@@ -36,19 +36,19 @@ theorem constant_coeff_aeval_int2 {ι F : Type} [Field F] {T : Finset ι} (x : �
 
 theorem formal_tangent_parameter_eq_delta {ι F : Type} [Field F] [DecidableEq ι] {T : Finset ι} (x : ι → F)
     (w : ι → MvPowerSeries T F)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t) (s t : T) :
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t) (s t : T) :
     formalTangentCoordinate w s t = if s = t then 1 else 0 := by
-  rw [formalTangentCoordinate, hTEstimate t, map_add, Derivation.map_algebraMap, zero_add, MvPowerSeries.pderiv_X]
+  rw [formalTangentCoordinate, hShiftX3 t, map_add, Derivation.map_algebraMap, zero_add, MvPowerSeries.pderiv_X]
   by_cases h : s = t
   · subst h
     simp
   · simp [h]
 
 theorem formal_tangent_jacobian_sum_eq_zero {ι F : Type} [Fintype ι] [Field F] {T : Finset ι}
-    (residueMap : ι → MvPolynomial ι ℤ) (x : ι → F) (w : ι → MvPowerSeries T F)
+    (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F) (w : ι → MvPowerSeries T F)
     (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) (s : T) (i : ι) (hi : i ∉ T) :
-    ∑ j, formalTangentCoordinate w s j * aeval x (pderiv j (residueMap i)) = 0 := by
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (s : T) (i : ι) (hi : i ∉ T) :
+    ∑ j, formalTangentCoordinate w s j * aeval x (pderiv j (polys5 i)) = 0 := by
   have h := congrArg (fun f => MvPowerSeries.constantCoeff (MvPowerSeries.pderiv s f)) (hw i hi)
   simp only [LocalHeightEstimates.pderiv_aeval, map_zero, map_sum, map_mul, constant_coeff_aeval_int2 x w hw0]
     at h
@@ -65,20 +65,20 @@ theorem formal_tangent_of_cleared_pderiv {ι F : Type} [Field F] {T : Finset ι}
 
 theorem formal_tangent_at_projective_point {k : Type} [Field k] [NumberField k] {r : ℕ} {Index3 : Type}
     {ρ : Index3 → MvPolynomial (Fin (r + 1)) k} {F : Type} [Field F] [Algebra k F]
-    (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzEq : z o = 1) {ι : Type} {T : Finset ι}
+    (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzOne2 : z o = 1) {ι : Type} {T : Finset ι}
     (x : ι → F) (indexedWittVariables : Fin (r + 1) → ι) (hxc : ∀ l, x (indexedWittVariables l) = z l) (w : ι → MvPowerSeries T F)
     (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l) (Z : NormalizedFunctionField k r)
     (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F))
-    (hXiCoords : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l))) (hRoot12 : ∀ i, aeval Z.ξ (ρ i) = 0) (s : T) :
-    ArithmeticCore.AmpleCotangent2.IsTangentData ρ z (fun l => formalTangentCoordinate w s (indexedWittVariables l)) := by
+    (hEmbedXi : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l))) (hRoot12 : ∀ i, aeval Z.ξ (ρ i) = 0) (s : T) :
+    ArithmeticCore.Specialization16.IsTangentData ρ z (fun l => formalTangentCoordinate w s (indexedWittVariables l)) := by
   have hZeroTerm : ∀ i, aeval (fun l => w (indexedWittVariables l)) (ρ i) = 0 := fun i => by
     apply IsFractionRing.injective (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))
-    rw [← embedding_aeval_eq Z e (fun l => w (indexedWittVariables l)) hXiCoords, hRoot12, map_zero, map_zero]
+    rw [← embedding_aeval_eq Z e (fun l => w (indexedWittVariables l)) hEmbedXi, hRoot12, map_zero, map_zero]
   have hcc : ∀ p : MvPolynomial (Fin (r + 1)) k,
       MvPowerSeries.constantCoeff (aeval (fun l => w (indexedWittVariables l)) p) = aeval z p := fun p => by
     rw [constant_coeff_aeval2]
     simp only [hw0, hxc]
-  refine ⟨fun h => by simpa [hzEq] using congrFun h o, fun i => ⟨?_, ?_⟩⟩
+  refine ⟨fun h => by simpa [hzOne2] using congrFun h o, fun i => ⟨?_, ?_⟩⟩
   · rw [← hcc, hZeroTerm, map_zero]
   · have h := congrArg (fun f => MvPowerSeries.constantCoeff (MvPowerSeries.pderiv s f)) (hZeroTerm i)
     simp only [LocalHeightEstimates.pderiv_aeval, map_zero, map_sum, map_mul, hcc] at h

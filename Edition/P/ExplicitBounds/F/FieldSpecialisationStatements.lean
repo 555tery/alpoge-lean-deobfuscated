@@ -60,7 +60,8 @@ def TangentBasisExists : Prop :=
       (∀ i, aeval x (ρ i) = 0) →
       (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0 →
         AlgebraicIndependent ℚ (x ∘ .inl) →
-          ∃ derivBasis : Basis σ K (Derivation ℚ K K), ArithmeticCore.V.Vojta.IsRegularSystemWithTangentFrame ρ x fun s l => derivBasis s (x l)
+          ∃ derivBasis : Basis σ K (Derivation ℚ K K), ArithmeticCore.V.Vojta.IsRegularSystemWithTangentFrame ρ x fun s l =>
+              derivBasis s (x l)
 
 def _root_.ArithmeticCore.V.Vojta.Field.SpecialisationExists : Prop :=
   ∀ (E : ArithmeticCore.V.Vojta.IndependentParameterField) (g : ℕ) (ι : Type) [Fintype ι] (w : ι → E.K) (𝒢 : Finset E.K),
@@ -71,7 +72,8 @@ def _root_.ArithmeticCore.V.Vojta.Field.SpecialisationExists : Prop :=
 
 def GeneratorHeightControl : Prop :=
   ∀ (E : ArithmeticCore.V.Vojta.IndependentParameterField) (g : ℕ) (ι : Type) [Fintype ι] (w : ι → E.K) (S : Finset E.K),
-    E.StructuralData g w → ArithmeticCore.V.Vojta.Field.SmallAlgSet g E.y S → (∀ f ∈ S, f ∈ ArithmeticCore.V.Vojta.gen w) → ∃ 𝒢 : Finset E.K,
+    E.StructuralData g w → ArithmeticCore.V.Vojta.Field.SmallAlgSet g E.y S → (∀ f ∈ S,
+        f ∈ ArithmeticCore.V.Vojta.gen w) → ∃ 𝒢 : Finset E.K,
         ArithmeticCore.V.Vojta.Field.SmallAlgSet (G g) E.y 𝒢 ∧
       ∀ (F : Type) [Field F] [NumberField F] (z : ArithmeticCore.V.RationalPoint2 E.K F), (∀ f ∈ 𝒢, f ∈ z.A) →
         ∀ f ∈ S, ht (z.val f) ≤ G g * (1 + ∑ l, ht (z.val (w l)))

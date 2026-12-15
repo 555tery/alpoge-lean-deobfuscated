@@ -145,7 +145,7 @@ theorem exists_depth_split_of_interlacing {n : ℕ} {σ : Type} [DecidableEq σ]
       level2 (fun i => r (X, i)) j = level2 (fun i => r (Y, i)) j := by
   set e := adjacentPairWeights X Y j with he
   set θ : ℝ≥0 := level2 (fun i => a (X, i)) j - level2 (fun i => a (Y, i)) j with hθ
-  have hThetaCoe : (θ : ℝ) = level2 (fun i => a (X, i)) j - level2 (fun i => a (Y, i)) j :=
+  have hThetaEqDiff : (θ : ℝ) = level2 (fun i => a (X, i)) j - level2 (fun i => a (Y, i)) j :=
     NNReal.coe_sub (hI j).1
   have hle : ∀ x, θ * e x ≤ a x := by
     rintro ⟨l, i⟩
@@ -174,7 +174,7 @@ theorem exists_depth_split_of_interlacing {n : ℕ} {σ : Type} [DecidableEq σ]
     funext x
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hr]
     exact (add_tsub_cancel_of_le (hle x)).symm
-  have hComp2 : ∀ ρ m, (level2 (fun i => a (ρ, i)) m : ℝ) = θ * level2 (fun i => e (ρ, i)) m + level2 (fun i => r (ρ, i)) m := by
+  have hRowDecomp : ∀ ρ m, (level2 (fun i => a (ρ, i)) m : ℝ) = θ * level2 (fun i => e (ρ, i)) m + level2 (fun i => r (ρ, i)) m := by
     intro ρ m
     have h := tail_sum_mul_add θ (fun i => e (ρ, i)) (fun i => r (ρ, i)) m
     have h' : (fun i => a (ρ, i)) = fun i => θ * e (ρ, i) + r (ρ, i) := funext fun i => congrFun hsplit (ρ, i)
@@ -183,8 +183,8 @@ theorem exists_depth_split_of_interlacing {n : ℕ} {σ : Type} [DecidableEq σ]
     ring
   refine ⟨θ, r, tsub_le_iff_left.2 (hI j).2.1, hsplit, fun m => ?_, ?_⟩
   · rw [← NNReal.coe_le_coe]
-    have h1 := hComp2 X m
-    have h2 := hComp2 Y m
+    have h1 := hRowDecomp X m
+    have h2 := hRowDecomp Y m
     rw [he, depth_weight_top_tail hXY] at h1
     rw [he, depth_weight_bot_tail hXY] at h2
     have h3 := NNReal.coe_le_coe.2 (hI m).1
@@ -195,18 +195,18 @@ theorem exists_depth_split_of_interlacing {n : ℕ} {σ : Type} [DecidableEq σ]
       push_cast at h1 h2
       linarith
     · rw [ite_eq_right hm] at h2
-      by_cases hMJ : m ≤ (j : ℕ)
-      · have hMaxTwoThree : m = j := by omega
-        rw [ite_eq_left hMJ] at h1
-        subst hMaxTwoThree
+      by_cases hMLeJ2 : m ≤ (j : ℕ)
+      · have hMEqJ : m = j := by omega
+        rw [ite_eq_left hMLeJ2] at h1
+        subst hMEqJ
         push_cast at h1 h2
         linarith
-      · rw [ite_eq_right hMJ] at h1
+      · rw [ite_eq_right hMLeJ2] at h1
         push_cast at h1 h2
         linarith
   · rw [← NNReal.coe_inj]
-    have h1 := hComp2 X j
-    have h2 := hComp2 Y j
+    have h1 := hRowDecomp X j
+    have h2 := hRowDecomp Y j
     rw [he, depth_weight_top_tail hXY, ite_eq_left le_rfl] at h1
     rw [he, depth_weight_bot_tail hXY, ite_eq_right (by omega)] at h2
     push_cast at h1 h2
@@ -316,50 +316,50 @@ end ScaledDepthWitnessOfPairWitness
 open Classical in
 theorem scaled_depth_witness_of_pair_witness : ScaledDepthWitnessOfPairWitness := by
   intro p _ _ W n ξ κ ζ hr A σ B _ _ _ _ _ Z w top bot k N s a β j θ c hDataZ hw hinj hI hP
-  obtain ⟨B₀, hSubsetF, hB⟩ := hP.fib
+  obtain ⟨B₀, hBaseFiber, hB⟩ := hP.fib
   have hsep : ∀ β₁ β₂, top β₁ ≠ bot β₂ := fun β₁ β₂ h => Sum.inl_ne_inr (@hinj (.inl β₁) (.inr β₂) h)
   have hXY : top β ≠ bot β := hsep β β
   have hframe : ∀ t, IsFrame2 (inverseBasisMatrix top bot t w) := fun t => SlopeEstimates.RowShearEstimates.is_frame_add_scaled_rows hinj t hw
-  have hFramePres : ∀ (t : ResidueClosureWittVectors p) {M : Matrix σ A (ResidueClosureWittVectors p)}, IsFrame2 M → IsFrame2 (rowShear (top β) (bot β) t M) :=
+  have hUpdatePreserves : ∀ (t : ResidueClosureWittVectors p) {M : Matrix σ A (ResidueClosureWittVectors p)}, IsFrame2 M → IsFrame2 (rowShear (top β) (bot β) t M) :=
     fun t _ hM => SlopeEstimates.RowShearEstimates.is_frame_add_scaled_rows (SaturatedPairRestrictionLaw.injective_unit_pair_of_ne hXY) t hM
   set S : σ → Prop := fun α => α = top β ∨ α = bot β with hS
   set e := adjacentPairWeights (top β) (bot β) j with he
   have he0 : ∀ x : σ × Fin n, ¬ S x.1 → e x = 0 := fun x hx => by
     simp only [he, adjacentPairWeights]
     rw [ite_eq_right (fun h => hx (Or.inl h.1)), ite_eq_right (fun h => hx (Or.inr h.1))]
-  have hSizeBound29 : ∀ t, ξ Z (inverseBasisMatrix top bot t w) e = ξ Z (rowShear (top β) (bot β) t w) e := fun t =>
-    SaturatedPairRestrictionLaw.combination_eq_of_agree_on_support hr hDataZ S (hframe t) (hFramePres t hw) (SaturatedPairRestrictionLaw.add_scaled_rows_eq_shear_on_pair hinj β t w) he0
-  have hsB : s.coeff 0 ∉ B₀ := fun h => Finset.disjoint_left.1 hSubsetF h (Finset.mem_insert_self _ _)
-  have hSmulCompat : ∀ t, ξ Z (inverseBasisMatrix top bot t w) (θ • e) = θ • ξ Z (inverseBasisMatrix top bot t w) e := fun t =>
+  have hXiEqSingleUpdate : ∀ t, ξ Z (inverseBasisMatrix top bot t w) e = ξ Z (rowShear (top β) (bot β) t w) e := fun t =>
+    SaturatedPairRestrictionLaw.combination_eq_of_agree_on_support hr hDataZ S (hframe t) (hUpdatePreserves t hw) (SaturatedPairRestrictionLaw.add_scaled_rows_eq_shear_on_pair hinj β t w) he0
+  have hsB : s.coeff 0 ∉ B₀ := fun h => Finset.disjoint_left.1 hBaseFiber h (Finset.mem_insert_self _ _)
+  have hXiSmul : ∀ t, ξ Z (inverseBasisMatrix top bot t w) (θ • e) = θ • ξ Z (inverseBasisMatrix top bot t w) e := fun t =>
     hr.smul Z _ θ e hDataZ (hframe t)
   refine ⟨hP.fin.smul θ, ?_, ?_, ?_⟩
-  · rw [LocalModels.ProjectiveFiltration.eval_smul_of_ne_zero, hSmulCompat]
-    exact congrArg (θ • ·) ((hB _ hsB s rfl).1.trans (hSizeBound29 s).symm)
+  · rw [LocalModels.ProjectiveFiltration.eval_smul_of_ne_zero, hXiSmul]
+    exact congrArg (θ • ·) ((hB _ hsB s rfl).1.trans (hXiEqSingleUpdate s).symm)
   · refine Filter.eventually_cofinite.2 (B₀.finite_toSet.subset fun t ht => ?_)
-    by_contra hSumLe2
+    by_contra hTNotMem
     apply ht
-    rw [LocalModels.ProjectiveFiltration.eval_smul_of_ne_zero, hSmulCompat]
-    exact congrArg (θ • ·) ((hB t hSumLe2 _ (WittVector.teichmuller_coeff_zero p t)).1.trans (hSizeBound29 _).symm)
-  have third_joint_of_generation_and_bounds : (θ • c).degree4 ≤ θ * (mass2 n κ (fun i => e (top β, i)) - mass2 n κ fun i => e (bot β, i)) := by
+    rw [LocalModels.ProjectiveFiltration.eval_smul_of_ne_zero, hXiSmul]
+    exact congrArg (θ • ·) ((hB t hTNotMem _ (WittVector.teichmuller_coeff_zero p t)).1.trans (hXiEqSingleUpdate _).symm)
+  have hSmulLeMassDiff : (θ • c).degree4 ≤ θ * (mass2 n κ (fun i => e (top β, i)) - mass2 n κ fun i => e (bot β, i)) := by
     have h : (θ • c).degree4 = θ * c.degree4 := by
       simp [LocalModels.ProjectiveFiltration.degree4, LocalModels.ProjectiveFiltration.extended_degree_smul, ENNReal.toReal_mul]
     rw [h]
     exact mul_le_mul_of_nonneg_left hP.dg θ.coe_nonneg
-  have hpPow : pairedMassDifference κ top bot (θ • e) =
+  have hSmulEqMassDiff : pairedMassDifference κ top bot (θ • e) =
       θ * (mass2 n κ (fun i => e (top β, i)) - mass2 n κ fun i => e (bot β, i)) := by
     unfold pairedMassDifference
     rw [Finset.sum_eq_single β]
     · simp only [EffectiveMixedShimuraModelForm.mass2, Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, Finset.mul_sum, mul_sub]
       congr 1 <;> exact Finset.sum_congr rfl fun _ _ => by ring
-    · intro β' _ hNonzero
+    · intro β' _ hBetaNe
       have h1 : ∀ i, e (top β', i) = 0 := fun i => he0 _ (by
         rintro (h | h)
-        · exact hNonzero (Sum.inl_injective (@hinj (.inl β') (.inl β) h))
+        · exact hBetaNe (Sum.inl_injective (@hinj (.inl β') (.inl β) h))
         · exact hsep β' β h)
       have h2 : ∀ i, e (bot β', i) = 0 := fun i => he0 _ (by
         rintro (h | h)
         · exact hsep β β' h.symm
-        · exact hNonzero (Sum.inr_injective (@hinj (.inr β') (.inr β) h)))
+        · exact hBetaNe (Sum.inr_injective (@hinj (.inr β') (.inr β) h)))
       simp [EffectiveMixedShimuraModelForm.mass2, h1, h2]
     · simp
   have hWitness : ∀ v, pairing2 (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) e) ≤
@@ -367,30 +367,30 @@ theorem scaled_depth_witness_of_pair_witness : ScaledDepthWitnessOfPairWitness :
     intro v
     set u : ResidueClosureWittVectors p := (N v : ResidueClosureWittVectors p) with hu
     set M := inverseBasisMatrix top bot u w with hM
-    obtain ⟨thetaZero, r, hθ₁, hsplit, hr₁, hr₂⟩ := ScaledDepthWitnessOfPairWitness.exists_depth_split_of_interlacing hXY (hI β) j
-    have hPoint4 : residueProjectivePoint (N v : ZMod p) = ((u.coeff 0 : PrimeCoordinates.PrimeFieldClosure p) : OnePoint (PrimeCoordinates.PrimeFieldClosure p)) := by
+    obtain ⟨theta, r, hθ₁, hsplit, hr₁, hr₂⟩ := ScaledDepthWitnessOfPairWitness.exists_depth_split_of_interlacing hXY (hI β) j
+    have hReductionEqCoeff : residueProjectivePoint (N v : ZMod p) = ((u.coeff 0 : PrimeCoordinates.PrimeFieldClosure p) : OnePoint (PrimeCoordinates.PrimeFieldClosure p)) := by
       simp only [residueProjectivePoint, hu, ← WittVector.constantCoeff_apply, map_intCast]
     have huB : u.coeff 0 ∉ B₀ := fun h =>
-      Finset.disjoint_left.1 hSubsetF h (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ v)))
-    have hFiberSum := hB _ huB u rfl
-    have hNormBound : norm2 (ξ Z M e) ^ 2 = ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ e e := by
+      Finset.disjoint_left.1 hBaseFiber h (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ v)))
+    have hFiberAtU := hB _ huB u rfl
+    have hXiMNormSq : norm2 (ξ Z M e) ^ 2 = ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ e e := by
       rw [← inner_self]
       exact hr.gram Z M e e hDataZ (hframe u)
-    have hNorm : norm2 (ξ Z w e) ^ 2 = ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ e e := by
+    have hXiWNormSq : norm2 (ξ Z w e) ^ 2 = ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ e e := by
       rw [← inner_self]
       exact hr.gram Z w e e hDataZ hw
-    have hNormEq9 : norm2 c = norm2 (ξ Z M e) := by
-      rw [← LocalModels.ProjectiveFiltration.normFromZero_genericFiber c ((u.coeff 0 : PrimeCoordinates.PrimeFieldClosure p) : OnePoint (PrimeCoordinates.PrimeFieldClosure p)), hFiberSum.1, hM, hSizeBound29]
+    have hNormEqXiNorm : norm2 c = norm2 (ξ Z M e) := by
+      rw [← LocalModels.ProjectiveFiltration.normFromZero_genericFiber c ((u.coeff 0 : PrimeCoordinates.PrimeFieldClosure p) : OnePoint (PrimeCoordinates.PrimeFieldClosure p)), hFiberAtU.1, hM, hXiEqSingleUpdate]
     have hcon : ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ e e ≤ c.localPairing (residueProjectivePoint (N v : ZMod p)) (ξ Z M e) := by
-      rw [← hNorm, hPoint4, hM, hSizeBound29]
-      exact hFiberSum.2
-    have hlip := LocalModels.ProjectiveFiltration.local_pairing_sub_le_dist_mul_norm c (residueProjectivePoint (N v : ZMod p)) (ξ Z M e) (thetaZero • ξ Z M e)
-    have hdist : dist (ξ Z M e) (thetaZero • ξ Z M e) = (1 - thetaZero) * norm2 (ξ Z M e) := by
-      have h1 : (0 : ℝ) ≤ 1 - thetaZero := by
+      rw [← hXiWNormSq, hReductionEqCoeff, hM, hXiEqSingleUpdate]
+      exact hFiberAtU.2
+    have hlip := LocalModels.ProjectiveFiltration.local_pairing_sub_le_dist_mul_norm c (residueProjectivePoint (N v : ZMod p)) (ξ Z M e) (theta • ξ Z M e)
+    have hdist : dist (ξ Z M e) (theta • ξ Z M e) = (1 - theta) * norm2 (ξ Z M e) := by
+      have h1 : (0 : ℝ) ≤ 1 - theta := by
         have := NNReal.coe_le_coe.2 hθ₁
         push_cast at this
         linarith
-      have h2 : dist (ξ Z M e) (thetaZero • ξ Z M e) ^ 2 = ((1 - thetaZero) * norm2 (ξ Z M e)) ^ 2 := by
+      have h2 : dist (ξ Z M e) (theta • ξ Z M e) ^ 2 = ((1 - theta) * norm2 (ξ Z M e)) ^ 2 := by
         rw [dist_sq_eq_norm_sq_sub_inner, normOf_smul, inner_smul_right2, inner_self]
         ring
       exact (pow_left_inj₀ dist_nonneg (mul_nonneg h1 (normOf_nonneg _)) two_ne_zero).1 h2
@@ -403,39 +403,39 @@ theorem scaled_depth_witness_of_pair_witness : ScaledDepthWitnessOfPairWitness :
       · exact Set.mem_insert _ _
       · rename_i t
         refine Set.mem_insert_of_mem _ ⟨t, ?_, rfl⟩
-        by_contra hSumLe2
+        by_contra hTNotMem
         apply hx
-        have htMem2 : t ∉ B₀ := fun h => hSumLe2 (Finset.mem_insert_of_mem h)
-        have htu : t ≠ u.coeff 0 := fun h => hSumLe2 (h ▸ Finset.mem_insert_self _ _)
+        have hTNotMemBase : t ∉ B₀ := fun h => hTNotMem (Finset.mem_insert_of_mem h)
+        have htu : t ≠ u.coeff 0 := fun h => hTNotMem (h ▸ Finset.mem_insert_self _ _)
         set t' := WittVector.teichmuller p t
         have hd : IsUnit (t' - u) := by
           refine WittVector.isUnit_of_coeff_zero_ne_zero _ ?_
           rw [← WittVector.constantCoeff_apply, map_sub, WittVector.constantCoeff_apply,
             WittVector.constantCoeff_apply, WittVector.teichmuller_coeff_zero]
           exact sub_ne_zero.2 htu
-        have h2 := SaturatedPairRestrictionLaw.combination_eq_of_agree_on_support hr hDataZ S (hFramePres (t' - u) (hframe u)) (hFramePres t' hw)
+        have h2 := SaturatedPairRestrictionLaw.combination_eq_of_agree_on_support hr hDataZ S (hUpdatePreserves (t' - u) (hframe u)) (hUpdatePreserves t' hw)
           (SaturatedPairRestrictionLaw.shear_sub_after_add_scaled_rows hinj β t' u w) he0
         beta_reduce
-        rw [LocalModels.ProjectiveFiltration.genericFiber_constantLift, (hB t htMem2 t' (WittVector.teichmuller_coeff_zero p t)).1, ← h2]
+        rw [LocalModels.ProjectiveFiltration.genericFiber_constantLift, (hB t hTNotMemBase t' (WittVector.teichmuller_coeff_zero p t)).1, ← h2]
         exact (ScaledDepthWitnessOfPairWitness.gram_shear_depth_of_tail_eq hr hDataZ (hframe u) hXY hd hr₁ j hr₂).symm
-    have hza : ξ Z M a = thetaZero • ξ Z M e ⊞₂ ξ Z M r := by
+    have hza : ξ Z M a = theta • ξ Z M e ⊞₂ ξ Z M r := by
       conv_lhs => rw [hsplit]
-      rw [hr.add Z _ _ r hDataZ (hframe u), hr.smul Z _ thetaZero e hDataZ (hframe u)]
-    have hProduct3 := LocalModels.ProjectiveFiltration.local_pairing_add_limit_le c (residueProjectivePoint (N v : ZMod p)) (thetaZero • ξ Z M e) (ξ Z M r)
-    rw [hcst, ← hza] at hProduct3
-    have hip : pairing2 (ξ Z M a) (ξ Z M e) = thetaZero * ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ e e + ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ r e := by
+      rw [hr.add Z _ _ r hDataZ (hframe u), hr.smul Z _ theta e hDataZ (hframe u)]
+    have hNormDecomp := LocalModels.ProjectiveFiltration.local_pairing_add_limit_le c (residueProjectivePoint (N v : ZMod p)) (theta • ξ Z M e) (ξ Z M r)
+    rw [hcst, ← hza] at hNormDecomp
+    have hip : pairing2 (ξ Z M a) (ξ Z M e) = theta * ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ e e + ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ r e := by
       rw [hr.gram Z M a e hDataZ (hframe u)]
       conv_lhs => rw [hsplit]
-      exact ScaledDepthWitnessOfPairWitness.block_gram_smul_add_left κ thetaZero e r e
-    have hsq : (1 - (thetaZero : ℝ)) * norm2 (ξ Z M e) * norm2 (ξ Z M e) = (1 - thetaZero) * ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ e e := by
-      rw [mul_assoc, ← sq, hNormBound]
-    rw [hdist, hNormEq9, hsq] at hlip
+      exact ScaledDepthWitnessOfPairWitness.block_gram_smul_add_left κ theta e r e
+    have hsq : (1 - (theta : ℝ)) * norm2 (ξ Z M e) * norm2 (ξ Z M e) = (1 - theta) * ScaledDepthWitnessOfPairWitness.blockMinGramPairing2 κ e e := by
+      rw [mul_assoc, ← sq, hXiMNormSq]
+    rw [hdist, hNormEqXiNorm, hsq] at hlip
     rw [hip]
     linarith
   have hv' : ∀ v, pairing2 (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) (θ • e)) ≤
       (θ • c).localPairing (residueProjectivePoint (N v : ZMod p)) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) := by
     intro v
-    rw [hSmulCompat, inner_smul_right2, LocalModels.ProjectiveFiltration.local_pairing_smul_right]
+    rw [hXiSmul, inner_smul_right2, LocalModels.ProjectiveFiltration.local_pairing_smul_right]
     exact mul_le_mul_of_nonneg_left (hWitness v) θ.coe_nonneg
   have hsum := Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) => hv' v
   linarith

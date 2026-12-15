@@ -36,10 +36,10 @@ theorem assemble_row_estimate : finitePlaceBoundReduction := fun bounds2 hBounds
   residue_ratio_bound_assembly extension_place_properties place_norm_facts_hold residue_characteristic_facts (local_residue_estimate_reduction bounds2 place_norm_facts_hold) small_prime_cost_bound
       (finite_place_bound_of_radical_bound hBoundsInput) (ramification_cost_bound_holds hBoundsInput)
 
-theorem assemble_minor_and_row_bounds : LogDerivTangentHeightReduction2 := fun bounds2 minor slot_optional_label_card_le indicatorDivisor row =>
-  tangent_height_reduction_from_place_bounds minor slot_optional_label_card_le row (nonarchimedean_minor_bound_holds nonarchimedean_det_bound extension_place_properties)
+theorem assemble_minor_and_row_bounds : LogDerivTangentHeightReduction2 := fun bounds2 minor hMinorData hColumnData row =>
+  tangent_height_reduction_from_place_bounds minor hMinorData row (nonarchimedean_minor_bound_holds nonarchimedean_det_bound extension_place_properties)
       (archimedean_minor_bound_holds bounds2 ExtendedVars.PrimeDefects.InvariantTangentHeightBound.complex_det_column_bound)
-    (tangent_bound_base_change_holds slot_optional_label_card_le log_product_formula6 weighted_sum_over_places_above) (global_minor_sum_bound slot_optional_label_card_le weighted_sum_over_places_above indicatorDivisor) log_error_le_invariant_size
+    (tangent_bound_base_change_holds hMinorData log_product_formula6 weighted_sum_over_places_above) (global_minor_sum_bound hMinorData weighted_sum_over_places_above hColumnData) log_error_le_invariant_size
 
 end ArithmeticCore.UniformExplicitBoundsForm.ScaledLevelEstimates
 
@@ -247,7 +247,7 @@ end ArithmeticCore.UniformExplicitBoundsForm
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial NumberField AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.One
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 
 section
 variable {F : Type} [Field F] [NumberField F]
@@ -310,7 +310,7 @@ theorem arithmetic_model_gate : TangentHeightAuxiliaryReduction2 := by
   clear mono hGrowth add pa up
   generalize G^[2] g = g₂ at *
   generalize G^[3] g = g₃ at *
-  have hLambdaNonneg2 : 0 ≤ Λ := by
+  have hLambdaNonneg : 0 ≤ Λ := by
     obtain ⟨-, -, m, -, h, -⟩ := hN
     exact (HeightElimination.logHouse_nonneg2 m).trans h
   have H1 : 1 + Λ ≤ parameterHeight c₀ + Λ := add_le_add
@@ -325,10 +325,10 @@ theorem arithmetic_model_gate : TangentHeightAuxiliaryReduction2 := by
     exact_mod_cast h.trans ((Nat.mul_le_mul_left _
         (Nat.lt_pow_self (by omega : 1 < Q + 2)).le).trans
       ((pow_add _ _ _).ge.trans (Nat.pow_le_pow_right (by omega) (by omega))))
-  have hundred_le_lam : ∀ t : ℕ, t ≤ (Q + 2) ^ g₃ * g₃ → t * (parameterHeight c₀ + Λ) ≤ J := fun t h =>
+  have hTBoundNoScale : ∀ t : ℕ, t ≤ (Q + 2) ^ g₃ * g₃ → t * (parameterHeight c₀ + Λ) ≤ J := fun t h =>
     (mul_le_mul_of_nonneg_left (by linarith) t.cast_nonneg).trans (hCardT t h)
   have hQLePow : Q + 2 ≤ (Q + 2) ^ g₃ := Nat.le_self_pow (by omega) _
-  have HJ : parameterHeight c₀ + Λ ≤ J := by simpa using hundred_le_lam 1 (Nat.mul_pos (by omega) (by omega))
+  have HJ : parameterHeight c₀ + Λ ≤ J := by simpa using hTBoundNoScale 1 (Nat.mul_pos (by omega) (by omega))
   have hJNonneg : 0 ≤ J := by linarith
   obtain ⟨u, integerShift, κ₁, u₁, secondVolume, u₃, u₄, u₅⟩ :=
       hCBound F σ r r' _ K k D W l' 𝓛 c₀ (Fintype.equivFin σ).symm x V A ν J Λ hr hK hk e₂
@@ -339,14 +339,14 @@ theorem arithmetic_model_gate : TangentHeightAuxiliaryReduction2 := by
       (by omega) hr' e₂ hLeMul hLeCube hg hComm2 hc' hδ hApprox
     hN hq with h | ⟨γ, Φ, ψ, _, _, _, 𝓜, I, c, j, 𝒩, ϑ, v, val, size, sat, hc, eventually_sizeParams_of_large_radius, pt, hWitness, hz, all⟩
   · refine has_small_aux_polynomial_mono10 h (by omega) ((le_div_iff₀' (by positivity)).2 ?_)
-    have := hundred_le_lam ((Q + 1) * G g) (Nat.mul_le_mul (by omega) (by omega))
+    have := hTBoundNoScale ((Q + 1) * G g) (Nat.mul_le_mul (by omega) (by omega))
     push_cast at this
     linarith
   choose f₀ hf₀ using fun w => all _ (secondVolume _ (.inl ⟨w, rfl⟩))
   choose f₁ hf₁ using fun w => all _ (secondVolume _ (.inr ⟨w, rfl⟩))
   obtain ⟨-, -, rep⟩ := eventually_sizeParams_of_large_radius F c _ ϑ v sat pt
   rw [hz] at rep
-  have partitionEntropy := fun f i => option_eval_eq_of_representation ((rep f).2.2 i) u (regular_denominator_ne_zero (rep f).1 hApprox.ne_zero i)
+  have hRepVal := fun f i => option_eval_eq_of_representation ((rep f).2.2 i) u (regular_denominator_ne_zero (rep f).1 hApprox.ne_zero i)
   have auxiliary_structure_of_components := fun f => option_eval_eq_of_representation (rep f).2.1 u (pow_ne_zero _ ((rep f).1.2.2 _).ne_zero)
   have le : G g ≤ g₂ := by omega
   have hBoundedMono : ∀ {ι : Type} {P : MvPolynomial ι ℤ}, Bounded2 (G g) P → Bounded2 g₂ P := fun h =>
@@ -373,7 +373,7 @@ theorem arithmetic_model_gate : TangentHeightAuxiliaryReduction2 := by
     rw [hIter3]
     push_cast at this
     exact (mul_le_mul_of_nonneg_left (by linarith) (by positivity)).trans this
-  · have := hundred_le_lam ((Q + 2) ^ g₃ * G g) (Nat.mul_le_mul_left _ (by omega))
+  · have := hTBoundNoScale ((Q + 2) ^ g₃ * G g) (Nat.mul_le_mul_left _ (by omega))
     rw [hIter3]
     push_cast at this
     exact (mul_le_mul_of_nonneg_left (hc i) (by positivity)).trans (by rwa [← mul_assoc])
@@ -381,8 +381,8 @@ theorem arithmetic_model_gate : TangentHeightAuxiliaryReduction2 := by
     linarith [mul_le_mul_of_nonneg_left (add_le_add HJ hH) (Nat.cast_nonneg (α := ℝ) (G g)),
         mul_le_mul_of_nonneg_right h₂ hJNonneg]
   · exact_mod_cast (by omega : 6 * K + 1 ≤ g₂)
-  · exact (congrArg w (partitionEntropy _ i)).trans_le (hf₀ w ▸ u₃ w i)
-  · exact (congrArg w (partitionEntropy _ i)).trans_le (hf₁ w ▸ u₄ w i)
+  · exact (congrArg w (hRepVal _ i)).trans_le (hf₀ w ▸ u₃ w i)
+  · exact (congrArg w (hRepVal _ i)).trans_le (hf₁ w ▸ u₄ w i)
   · have e : ∀ f, 𝒩.classes.auxiliary_structure_of_components v u f = _ := auxiliary_structure_of_components
     have h : Module.finrank ℚ F * J ≤ negLogPlaceSum (𝒩.classes.auxiliary_structure_of_components v u) f₀ f₁ := by
       simpa only [negLogPlaceSum, e, hf₀, hf₁] using u₅
@@ -396,8 +396,8 @@ end
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial NumberField ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.One ArithmeticCore.One.TowerExponentReduction2
-  ArithmeticCore.NumberFields.PeriodBounds
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+  ArithmeticCore.NumberFields.Constants2
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 
 private theorem total_degree_subst_le {γ ι F : Type} [Field F] (c : γ → F)
     (P : MvPolynomial (γ ⊕ ι) ℤ) :
@@ -427,14 +427,14 @@ theorem bound_of_arithmetic_model_gate : TowerExponentReduction2 := by
     ((Fintype.bijective_iff_injective_and_card _).2 ⟨𝓛.e.injective, by simp [hs']⟩).2
   have red : ∀ q, HasPivotedQuotientProperty x A (Fin.elim0 : Matrix (Fin 0) _ F) q :=
       fun q => ⟨fun j => .inl (𝓛.e j), by
-    rw [show A.submatrix id (fun j => Sum.inl (𝓛.e j)) = 1 from Matrix.ext fun i j => hApprox.hIdentityBlock i j,
+    rw [show A.submatrix id (fun j => Sum.inl (𝓛.e j)) = 1 from Matrix.ext fun i j => hApprox.A_inl i j,
         Matrix.det_one]
     exact one_ne_zero, fun b => b.elim0⟩
   obtain ⟨H, H0, deg, coeffs, ev⟩ := gate
       ⟨Empty, inferInstance, Empty.elim, 0, Fin.elim0, by simp, fun j => j.elim, by simp,
     fun b => b.elim0, fun b => b.elim0, fun z => ⟨z ∘ 𝓛.e, 0, fun i => by
       obtain ⟨j, rfl⟩ := hSurj i
-      simp [Matrix.vecMul, dotProduct, hApprox.hIdentityBlock]⟩, 1, one_ne_zero, by
+      simp [Matrix.vecMul, dotProduct, hApprox.A_inl]⟩, 1, one_ne_zero, by
       have : house (1 : F) = 1 := by simpa using house_intCast (K := F) 1
       simp [HeightElimination.logHouse, this], fun _ => red _, fun _ => red _⟩ (le_trans (by
       have h₀ : 0 ≤ parameterHeight c := add_nonneg zero_le_one (Finset.sum_nonneg fun _ _ =>

@@ -9,8 +9,8 @@ import P.AdditionalResults.F.FormulaConnectiveClosure
 import P.AdditionalResults.L.ListCodePrimrecToolkit
 
 set_option autoImplicit false
-namespace FieldClosureComparison.NumericalLemmas
-open FieldClosureComparison.complementDigitSum FieldClosureComparison.complementDigitSum.NatCoded
+namespace Complexes.NumericalLemmas
+open Complexes.FirstOrder3 Complexes.FirstOrder3.NatCoded
 
 theorem encode_intList_le_top (b : ℕ) : ∀ l : List ℤ, (∀ x ∈ l, cd x < b) → Encodable.encode l ≤ NumericalLemmas.top b l.length
   | [], _ => le_rfl
@@ -23,7 +23,7 @@ theorem is_formula_exists_le {Γ : EncodedContext} {N : Γ.α → ℕ} (hN : big
   refine ⟨_, Γ.L.not _ (Γ.L.pow_bound_le_counting_bound _ _ (Γ.L.not _ r) (Primrec.succ.comp hg)), fun a => ⟨fun ⟨n, l, p⟩ H => H n (Nat.lt_succ_of_le (l.trans_eq (e a))) ((q ⟨a, n⟩).1 p),
     fun H => not_not.1 fun c => H fun n l p => c ⟨n, (Nat.le_of_lt_succ l).trans_eq (e a).symm, (q ⟨a, n⟩).2 p⟩⟩⟩
 
-theorem bounded_quantifier_closure : FieldClosureComparison.complementDigitSum.BoundedSearchClosure := by
+theorem bounded_quantifier_closure : Complexes.FirstOrder3.BoundedSearchClosure := by
   intro Γ ι _ _ T N hN
   refine ⟨is_formula_exists_le hN, fun P h => ?_⟩
   obtain ⟨b, m, hb, hm, H⟩ := T
@@ -58,4 +58,4 @@ theorem bounded_quantifier_closure : FieldClosureComparison.complementDigitSum.B
       exact Nat.zero_le _
   rw [natAbs_eq_cd_succ_div_two] at this
   omega
-end FieldClosureComparison.NumericalLemmas
+end Complexes.NumericalLemmas

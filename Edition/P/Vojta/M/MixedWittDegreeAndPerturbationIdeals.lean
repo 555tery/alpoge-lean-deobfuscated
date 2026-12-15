@@ -10,7 +10,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.WittPerturbationFiltrations
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
+    ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 
@@ -223,7 +224,8 @@ theorem ev_coeff_evalWittPolynomial_wittVariables2 {K ι S : Type} [Field K] [Co
   have h1 :
       φ ((evalWittPolynomial p K (AuxiliaryTheory.CoordinateModels.WittPolynomials.wittVariables p (fun _ : ι => m + 1) K) f).coeff j) =
       (WittVector.map (p := p) φ.toRingHom
-        (evalWittPolynomial p K (AuxiliaryTheory.CoordinateModels.WittPolynomials.wittVariables p (fun _ : ι => m + 1) K) f)).coeff j := by
+        (evalWittPolynomial p K (AuxiliaryTheory.CoordinateModels.WittPolynomials.wittVariables p (fun _ : ι =>
+            m + 1) K) f)).coeff j := by
     rw [WittVector.map_coeff]; rfl
   rw [h1]
   simp only [ArithmeticCore.UniformSelection.WittPolynomialInputs.evalWittPolynomial, coe_eval₂Hom]
@@ -284,7 +286,8 @@ theorem linearSubstitution_X2 {ι κ S : Type} [Fintype κ] [CommRing S] (J : ι
 
 theorem isWeightedPerturbation_add_zero_base (hSupport21 : WeightedLinearPartCalculus) {ι κ S : Type} [CommRing S] [CharP S p] [Finite ι]
     [Fintype κ] (x : CoordinateFamily p ι S) (J₀ J₁ : ι → κ → S) (x₁ y : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1))
-    (h₁ : HasWeightedLinearPart p m x J₀ x₁) (h₂ : HasWeightedLinearPart p m 0 J₁ y) : HasWeightedLinearPart p m x (J₀ + J₁) (x₁ + y) := by
+    (h₁ : HasWeightedLinearPart p m x J₀ x₁) (h₂ : HasWeightedLinearPart p m 0 J₁ y) : HasWeightedLinearPart p m x (J₀ +
+        J₁) (x₁ + y) := by
   classical
   have := Fintype.ofFinite ι
   have hz : HasWeightedLinearPart p m (Sum.elim x 0) (Sum.elim J₀ J₁) (Sum.elim x₁ y) := by
@@ -315,7 +318,8 @@ theorem isWeightedPerturbation_add_zero_base (hSupport21 : WeightedLinearPartCal
   exact h
 
 theorem constantCoeff_evalWittPolynomial_coeff_zero {K ι κ Ω : Type} [Field K] [Field Ω] [Algebra K Ω] [Fintype κ]
-    (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω) (x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ => m + 1)) (h : HasWeightedLinearPart p m x J x')
+    (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω) (x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ =>
+        m + 1)) (h : HasWeightedLinearPart p m x J x')
     (f : MvPolynomial ι (WittVector p K)) :
     constantCoeff ((evalWittPolynomial p K x' f).coeff 0) = (evalWittPolynomial p K x f).coeff 0 := by
   have h0 : ∀ l, constantCoeff ((x' l).coeff 0) = (x l).coeff 0 := by

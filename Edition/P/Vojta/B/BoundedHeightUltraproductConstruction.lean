@@ -10,7 +10,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open NumberField StatementData Filter
 
 variable {U : Ultrafilter ℕ} {J : ℕ → ℝ} {F : ℕ → Type} [∀ i, Field (F i)] [∀ i, NumberField (F i)]
@@ -130,4 +130,4 @@ theorem exists_bounded_height_ultraproduct : UltraproductExistenceOfHeights := b
     refine ⟨Ideal.Quotient.mk _ ⟨a, C, ha⟩, ?_⟩
     exact quotientEval_mk_eventually (F := F) hL h1 ⟨a, C, ha⟩
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

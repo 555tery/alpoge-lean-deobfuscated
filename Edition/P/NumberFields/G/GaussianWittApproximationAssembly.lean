@@ -7,8 +7,10 @@ import P.NumberFields.G.GaussianWittApproximationCriteria
 
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.GaussianWittApproximation
 
-theorem gaussian_approximation_of_criteria (h : GaussianApproximationReduction) (h₁ : TorusOperatorExpansion) (h₂ : WittProductActionConstruction) (h₃ : ShearedIdentityFrame)
-    (h₄ : ShearedIndicatorConeDecomposition) (h₅ : OrderedProductIndicatorEstimate) : ArithmeticCore.NumberFields.gaussianWittActionApproximation :=
+theorem gaussian_approximation_of_criteria (h : GaussianApproximationReduction) (h₁ : TorusOperatorExpansion)
+    (h₂ : WittProductActionConstruction) (h₃ : ShearedIdentityFrame)
+    (h₄ : ShearedIndicatorConeDecomposition) (h₅ : OrderedProductIndicatorEstimate) :
+        ArithmeticCore.NumberFields.gaussianWittActionApproximation :=
   h h₁ h₂ h₃ h₄ h₅
 
 end ArithmeticCore.NumberFields.CMFieldProperties2.GaussianWittApproximation

@@ -49,14 +49,16 @@ private theorem index_weight_eq_sum_slot_degrees {d n : ℕ} (p : ℕ) [Fact p.P
 theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
   intro hCoeffExists g₁ d n M p _ hB K _ _ _ θ Q hθ hQ hWeight
   by_contra hQNonneg
-  have hSupportWeightLe : ∀ (z : Fin d → ℤ) a, a ∈ (translateWitt _ K (integerWittPoint p K z) Q).support → indexWeight p 1 a ≤ M * θ := by
+  have hSupportWeightLe : ∀ (z : Fin d → ℤ) a, a ∈ (translateWitt _ K (integerWittPoint p K z) Q).support →
+      indexWeight p 1 a ≤ M * θ := by
     intro z a ha
     obtain ⟨q, hq, hle, -⟩ := slot_degree_of_mem_translate_support ha
     refine le_trans ?_ (mem_weightAtMost_iff.1 hQ q hq)
     rw [index_weight_eq_sum_slot_degrees, index_weight_eq_sum_slot_degrees]
     gcongr with l
     exact_mod_cast hle l
-  have hSlotDegreeAdd : ∀ (x y : WittMultiIndex (constantDepth d n)) l, slotDegree p (x + y) l = slotDegree p x l + slotDegree p y l := fun _ _ _ => map_add _ _ _
+  have hSlotDegreeAdd : ∀ (x y : WittMultiIndex (constantDepth d n)) l, slotDegree p (x + y) l =
+      slotDegree p x l + slotDegree p y l := fun _ _ _ => map_add _ _ _
   have key : ∀ S : Finset (Fin d), ∃ z : Fin d → ℤ, (∀ i, 0 ≤ z i ∧ z i ≤ gridBound d n M) ∧
       (∀ i ∉ S, z i = 0) ∧ ∃ a ∈ (translateWitt _ K (integerWittPoint p K z) Q).support,
         ∀ l ∈ S, (slotDegree p a l : ℝ) * p / (p : ℝ) ^ n ≤ θ / d := by
@@ -82,17 +84,20 @@ theorem extendZeroCriterionToAllDimensions : GridVanishingOfCoeffSlices := by
         by_cases hWitness : v.1.1 = l
         · obtain ⟨w, rfl⟩ : v ∈ Set.range (embedWittCoord l) :=
             ⟨⟨(0, v.1.2), v.2⟩, Subtype.ext (Prod.ext hWitness.symm rfl)⟩
-          rw [Finsupp.add_apply, hb, Finsupp.filter_apply_neg (fun v : CoordIndex (constantDepth d n) => v.1.1 ≠ l) a (not_not.2 hWitness),
+          rw [Finsupp.add_apply, hb, Finsupp.filter_apply_neg (fun v : CoordIndex (constantDepth d n) =>
+              v.1.1 ≠ l) a (not_not.2 hWitness),
             zero_add, mapDomain_apply_of_injective (embed_witt_coord_injective l), hI, comapDomain_apply]
         · rw [Finsupp.add_apply, hb, Finsupp.filter_apply_pos (fun v : CoordIndex (constantDepth d n) => v.1.1 ≠ l) a hWitness,
             mapDomain_of_notMem_range _ _ ?_, add_zero]
           rintro ⟨w, hw⟩
           exact hWitness (congrArg (fun v : CoordIndex (constantDepth d n) => v.1.1) hw).symm
       obtain ⟨c, hc, hcSpec⟩ := hCoeffExists p K d n l b hbl
-      have hRetargetDegree : ∀ J : WittMultiIndex (constantDepth 1 n), slotDegree p (mapDomain (embedWittCoord l) J) l = slotDegree p J 0 := fun J => by
+      have hRetargetDegree : ∀ J : WittMultiIndex (constantDepth 1 n), slotDegree p (mapDomain (embedWittCoord l) J) l =
+          slotDegree p J 0 := fun J => by
         rw [slot_degree_retarget]
         simp
-      have hOtherDegreeZero : ∀ (J : WittMultiIndex (constantDepth 1 n)) (l' : Fin d), l' ≠ l → slotDegree p (mapDomain (embedWittCoord l) J) l' = 0 :=
+      have hOtherDegreeZero : ∀ (J : WittMultiIndex (constantDepth 1 n)) (l' : Fin d), l' ≠ l →
+          slotDegree p (mapDomain (embedWittCoord l) J) l' = 0 :=
         fun J l' h => by
           rw [slot_degree_retarget]
           simp [h]

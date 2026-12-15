@@ -73,9 +73,9 @@ theorem exists_integral_spanning_basis {g d : ℕ} (hg : 2 ≤ g) (F : Type) [Fi
   have hBasisIndep3 : LinearIndependent F b' := by
     have h := b.linearIndependent.map' (descendedPluricanonicalSpace F (AlgebraicClosure F) L x 4).subtype (Submodule.ker_subtype _)
     exact h
-  have hBasicBound : FunctionFields.derivWithRespectTo F x x = 1 := (algebraMap K L).injective (by
+  have hBasicBound : FunctionFields.derivativeWrt F x x = 1 := (algebraMap K L).injective (by
     rw [differential_base_change (AlgebraicClosure F) L hx,
-      FunctionFields.deriv_self_of_separating (separating_of_transcendental_map (AlgebraicClosure F) L hx), map_one])
+      FunctionFields.derivative_self (separating_of_transcendental_map (AlgebraicClosure F) L hx), map_one])
   obtain ⟨T, hT⟩ := exists_good_reduction_almost_all (AlgebraicClosure F) L hx (I := Unit)
     (κ := fun _ => Fin (7 * (g - 1))) (u := fun _ => b') fun _ => hBasisIndep3
   have key : ∀ l (hl : l ∉ S), ∃ (r : GoodReductionWithPrimitiveCoord K (AlgebraicClosure F) L l) (u : Fin (7 * (g - 1)) → K),
@@ -83,10 +83,10 @@ theorem exists_integral_spanning_basis {g d : ℕ} (hg : 2 ≤ g) (F : Type) [Fi
       localIntegralSpan l u = r.levelLattice x 4 ∧ (l ∉ T → u = b') := by
     intro l hl
     by_cases hLogT : l ∈ T
-    · obtain ⟨hFirstCoord2, ExtendedLabel, _, _, _, _, _, R, hLiesOver6, hGood⟩ := hS l hl
+    · obtain ⟨residueField6, boundedField, _, _, _, _, _, R, hLiesOver6, hGood⟩ := hS l hl
       obtain ⟨z, hz⟩ := hGood.exists_separating_reduction
       obtain ⟨e, -, he⟩ := hGood.exists_integral_section_basis hx hz 4
-      let r : GoodReductionWithPrimitiveCoord K (AlgebraicClosure F) L l := ⟨hFirstCoord2, ExtendedLabel, R, hLiesOver6, hGood, z, hz⟩
+      let r : GoodReductionWithPrimitiveCoord K (AlgebraicClosure F) L l := ⟨residueField6, boundedField, R, hLiesOver6, hGood, z, hz⟩
       let σ := finCongr hr
       have hSpan : Submodule.span F (Set.range fun a => (e (σ.symm a) : K)) =
           descendedPluricanonicalSpace F (AlgebraicClosure F) L x 4 := by
@@ -100,10 +100,10 @@ theorem exists_integral_spanning_basis {g d : ℕ} (hg : 2 ≤ g) (F : Type) [Fi
       rw [hs]
       refine (he (c ∘ σ)).trans ⟨fun h a => ?_, fun h a => h (σ a)⟩
       simpa using h (σ.symm a)
-    · obtain ⟨hFirstCoord2, ExtendedLabel, _, _, _, _, _, R, hLiesOver6, hGood, hprim, hPairing⟩ := hT l hLogT
-      let r : GoodReductionWithPrimitiveCoord K (AlgebraicClosure F) L l := ⟨hFirstCoord2, ExtendedLabel, R, hLiesOver6, hGood, x, hprim⟩
-      have h1 : ∀ a, b' a / FunctionFields.derivWithRespectTo F x x ^ 4 = b' a := fun a => by rw [hBasicBound, one_pow, div_one]
-      have ho : R.HasIndependentReductions fun a => algebraMap K L (b' a / FunctionFields.derivWithRespectTo F x x ^ 4) := by
+    · obtain ⟨residueField6, boundedField, _, _, _, _, _, R, hLiesOver6, hGood, hprim, hPairing⟩ := hT l hLogT
+      let r : GoodReductionWithPrimitiveCoord K (AlgebraicClosure F) L l := ⟨residueField6, boundedField, R, hLiesOver6, hGood, x, hprim⟩
+      have h1 : ∀ a, b' a / FunctionFields.derivativeWrt F x x ^ 4 = b' a := fun a => by rw [hBasicBound, one_pow, div_one]
+      have ho : R.HasIndependentReductions fun a => algebraMap K L (b' a / FunctionFields.derivativeWrt F x x ^ 4) := by
         simpa only [h1] using hPairing ()
       exact ⟨r, b', hSpanBasis, localIntegralSpan_eq_unitSublattice r hSpanBasis
         (FrobeniusPointReduction.HasIndependentReductions.integral_sum_iff_coeff_mem (fun a => (b a).2) ho), fun _ => rfl⟩

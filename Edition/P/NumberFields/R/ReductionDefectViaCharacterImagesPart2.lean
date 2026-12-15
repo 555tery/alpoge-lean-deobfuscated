@@ -12,7 +12,7 @@ open AuxiliaryTheory NumberField Module
 
 universe u
 
-section UniformizationBounds
+section FieldRingLemmas
 variable {K G T : Type} [Field K] [CommRing G]
 
 private theorem span_character_evaluations_eq_top (s : Finset T) (χ : T → G →+* K) (hχ : Set.InjOn χ s) :
@@ -85,7 +85,7 @@ private theorem sum_rel_character_images_le (s : Finset T) (χ : T → G →+* K
         rw [map_stackMatrices_eq_stack s χ hχ R ρ hR hZ', map_stackMatrices_eq_stack s χ hχ R ρ hR hDataZ]
     _ ≤ M.rel Z' Z := MeasuredSystem.rel_map_le _ _ _ _
 
-end UniformizationBounds
+end FieldRingLemmas
 
 
 section Extension

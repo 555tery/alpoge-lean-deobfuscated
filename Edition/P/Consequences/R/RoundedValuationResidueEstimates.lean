@@ -28,14 +28,16 @@ def importedProjectiveLevelBound (q : HeightOneSpectrum (𝓞 K)) (m : K → ℤ
 theorem third_ceiling_pos {Δ : ℕ} (hΔ : 1 ≤ Δ) : 0 < ceilThird Δ := by
   unfold ceilThird; omega
 
-theorem rounded_level_le_valuation (m : K → ℤ) {Δ : ℕ} (hΔ : 1 ≤ Δ) (c : K) : importedProjectiveLevelBound q m Δ c ≤ valuationOrder2 q c := by
+theorem rounded_level_le_valuation (m : K → ℤ) {Δ : ℕ} (hΔ : 1 ≤ Δ) (c : K) : importedProjectiveLevelBound q m Δ c ≤
+    valuationOrder2 q c := by
   have h := third_ceiling_pos hΔ
   unfold importedProjectiveLevelBound
   have := Int.mul_ediv_add_emod (valuationOrder2 q c - m c) (ceilThird Δ)
   have := Int.emod_nonneg (valuationOrder2 q c - m c) h.ne'
   linarith
 
-theorem valuation_lt_rounded_level_add_width (m : K → ℤ) {Δ : ℕ} (hΔ : 1 ≤ Δ) (c : K) : valuationOrder2 q c < importedProjectiveLevelBound q m Δ c + ceilThird Δ := by
+theorem valuation_lt_rounded_level_add_width (m : K → ℤ) {Δ : ℕ} (hΔ : 1 ≤ Δ) (c : K) : valuationOrder2 q c <
+    importedProjectiveLevelBound q m Δ c + ceilThird Δ := by
   have h := third_ceiling_pos hΔ
   unfold importedProjectiveLevelBound
   have := Int.mul_ediv_add_emod (valuationOrder2 q c - m c) (ceilThird Δ)

@@ -25,7 +25,7 @@ theorem sub_mul_slot_degree_sum_le_index {p m Γ : ℕ} {κ : Type} [Fintype κ]
   rw [weighted_sum_eq_indexWeight]
   simp only [index, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, Finset.mul_sum]
   refine Finset.sum_le_sum fun v _ => ?_
-  have hWitness : v.1.2 < m + 1 := v.2
+  have hvLt : v.1.2 < m + 1 := v.2
   calc (Γ - 2 * m) * (I v * p ^ v.1.2) = I v * (p ^ v.1.2 * (Γ - 2 * m)) := by ring
     _ ≤ I v * (p ^ v.1.2 * (Γ - 2 * v.1.2)) :=
       Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega))
@@ -46,33 +46,33 @@ theorem isStageIndex_of_slot_sum_le {s r : ℕ} {φ : Type} (P : Wiring s r φ) 
   set L := Finset.univ.filter fun k : Fin (s + r) => k.val < P.j₁ with hL
   set U := Finset.univ.filter fun k : Fin (s + r) => P.j₁ ≤ k.val with hU
   have hLc : L.card = P.j₁ := by rw [hL, Fin.card_filter_val_lt]; omega
-  have hU5 : U = Finset.univ.filter fun k : Fin (s + r) => ¬ k.val < P.j₁ := by
+  have hUEq : U = Finset.univ.filter fun k : Fin (s + r) => ¬ k.val < P.j₁ := by
     rw [hU]; simp only [not_lt]
   have hUc : U.card = s + r - P.j₁ := by
     have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin (s + r))))
       (fun k : Fin (s + r) => k.val < P.j₁)
-    rw [← hL, ← hU5, hLc, Finset.card_univ, Fintype.card_fin] at this
+    rw [← hL, ← hUEq, hLc, Finset.card_univ, Fintype.card_fin] at this
     omega
   have hsplit : ∑ k ∈ L, slotDegree p I k + ∑ k ∈ U, slotDegree p I k = ∑ k, slotDegree p I k := by
-    rw [hU5, hL]; exact Finset.sum_filter_add_sum_filter_not _ _ _
+    rw [hUEq, hL]; exact Finset.sum_filter_add_sum_filter_not _ _ _
   set X : ℤ := ∑ k ∈ L, ((T * q : ℕ) - (slotDegree p I k : ℤ)) with hDef8
   have hX : X = (P.j₁ : ℤ) * T * q - ∑ k ∈ L, (slotDegree p I k : ℤ) := by
     rw [hDef8, Finset.sum_sub_distrib, Finset.sum_const, hLc]; push_cast; ring
-  have hMulLeX : ((T : ℤ) - 3 - P.y P.j₁) * q ≤ X := by
+  have hLowerX : ((T : ℤ) - 3 - P.y P.j₁) * q ≤ X := by
     have e1 : ((∑ k ∈ L, slotDegree p I k : ℕ) : ℤ) + ((∑ k ∈ U, slotDegree p I k : ℕ) : ℤ) = ((∑ k, slotDegree p I k : ℕ) : ℤ) := by
       exact_mod_cast hsplit
     have e2 : ((s + r - P.j₁) * T * q : ℕ) ≤ ((∑ k ∈ U, slotDegree p I k + P.y P.j₁ * q : ℕ) : ℤ) := by
       exact_mod_cast h2
-    have e3 : ((∑ k, slotDegree p I k : ℕ) : ℤ) ≤ (((s + r - 1) * T + 3) * q : ℕ) := by exact_mod_cast hN
+    have hSlotSumLe : ((∑ k, slotDegree p I k : ℕ) : ℤ) ≤ (((s + r - 1) * T + 3) * q : ℕ) := by exact_mod_cast hN
     have c1 : ((s + r - P.j₁ : ℕ) : ℤ) = (s : ℤ) + r - P.j₁ := by push_cast [show P.j₁ ≤ s + r by omega]; ring
     have c2 : ((s + r - 1 : ℕ) : ℤ) = (s : ℤ) + r - 1 := by push_cast [show 1 ≤ s + r by omega]; ring
-    push_cast [c1, c2] at e1 e2 e3
+    push_cast [c1, c2] at e1 e2 hSlotSumLe
     rw [hX]
     linarith
   have hsum : ∑ k, ((P.σ P.j₁ k : ℤ) * slotDegree p I k) =
       (T * q : ℤ) * ∑ k, (P.σ P.j₁ k : ℤ) - ∑ k, (P.σ P.j₁ k : ℤ) * ((T * q : ℕ) - (slotDegree p I k : ℤ)) := by
     simp only [mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]; push_cast; ring_nf
-  have hLow4 : (a : ℤ) * X ≤ ∑ k, (P.σ P.j₁ k : ℤ) * ((T * q : ℕ) - (slotDegree p I k : ℤ)) := by
+  have hWeightedLe : (a : ℤ) * X ≤ ∑ k, (P.σ P.j₁ k : ℤ) * ((T * q : ℕ) - (slotDegree p I k : ℤ)) := by
     have hnn : ∀ k, (0 : ℤ) ≤ (P.σ P.j₁ k : ℤ) * ((T * q : ℕ) - (slotDegree p I k : ℤ)) := fun k => by
       have := h1 k; push_cast; nlinarith
     calc (a : ℤ) * X = ∑ k ∈ L, (a : ℤ) * ((T * q : ℕ) - (slotDegree p I k : ℤ)) := by rw [hDef8, Finset.mul_sum]
@@ -83,12 +83,12 @@ theorem isStageIndex_of_slot_sum_le {s r : ℕ} {φ : Type} (P : Wiring s r φ) 
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast ha k hk') (by push_cast; linarith)
       _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun k _ _ => hnn k
   have ha0 : (0 : ℤ) ≤ a := by positivity
-  have hqPos2 : (0 : ℤ) ≤ q := by positivity
-  have h3 : (a : ℤ) * (((T : ℤ) - 3 - P.y P.j₁) * q) ≤ a * X := mul_le_mul_of_nonneg_left hMulLeX ha0
+  have hqNonneg : (0 : ℤ) ≤ q := by positivity
+  have h3 : (a : ℤ) * (((T : ℤ) - 3 - P.y P.j₁) * q) ≤ a * X := mul_le_mul_of_nonneg_left hLowerX ha0
   have hG' : ((T * ∑ i, P.σ P.j₁ i + Finset.univ.sup (P.σ P.j₁) + (P.y P.j₁ + 3) * a : ℕ) : ℤ) * q ≤
-      ((P.G P.j₁ + T * a : ℕ) : ℤ) * q := mul_le_mul_of_nonneg_right (by exact_mod_cast hG) hqPos2
+      ((P.G P.j₁ + T * a : ℕ) : ℤ) * q := mul_le_mul_of_nonneg_right (by exact_mod_cast hG) hqNonneg
   zify
-  push_cast at hG' hsum hLow4 ⊢
+  push_cast at hG' hsum hWeightedLe ⊢
   rw [hsum]
   linarith
 
@@ -103,10 +103,10 @@ theorem slot_sum_le_of_index_lt_threshold {p m D T Γ θ' n : ℕ} {κ : Type} [
     have h0 : θ' + 1 ≤ Γ * (E + 1) + 1 := by
       have : stageThresholdBound m D n = Γ * (E + 1) := by rw [stageThresholdBound, hΓ]
       omega
-    have hGammaBound9 : Γ = 2 * m * (E + 3) + 2 := by rw [hΓ, stageWeightParameter]
+    have hGammaEq : Γ = 2 * m * (E + 3) + 2 := by rw [hΓ, stageWeightParameter]
     rw [hG]
     refine h0.trans ?_
-    rw [hGammaBound9]
+    rw [hGammaEq]
     nlinarith
   have h1 := sub_mul_slot_degree_sum_le_index (p := p) (Γ := Γ) I
   have h2 : (Γ - 2 * m) * ∑ k, slotDegree p I k < (Γ - 2 * m) * ((E + 3) * p ^ m) := by
@@ -128,39 +128,39 @@ end ActiveKeyBoundReduction
 
 open ActiveKeyBoundReduction in
 theorem active_key_bound_reduction : ActiveKeyBoundReduction := by
-  intro hSL hL4 hInO hDomainAux hFI p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔅 hC hΓ hθ hk hVanish2 I hI
-  have hjs : P.j₁ ≤ s := hC.DegreeEstimates3.2.1
-  obtain ⟨M, -, hcSpec2, hMSpec2⟩ := hFI p m D W T θ B e t g K S η s r φ P ρ Q z w ⟨P.j₁, by omega⟩ hC
-  have hSpecialized2 : P.auxiliary z P.j₁ * M = 1 := hcSpec2
-  have hGammaLower5 : 2 * m + 1 ≤ Γ := by
+  intro hSL hL2 hInO hDomainAux hFI p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔅 hC hΓ hθ hk hVanish I hI
+  have hjs : P.j₁ ≤ s := hC.shapeSpec.2.1
+  obtain ⟨M, -, hcSpec, hMSpec⟩ := hFI p m D W T θ B e t g K S η s r φ P ρ Q z w ⟨P.j₁, by omega⟩ hC
+  have hStageInv : P.auxiliary z P.j₁ * M = 1 := hcSpec
+  have hGammaGe : 2 * m + 1 ≤ Γ := by
     have : 2 * m ≤ 2 * m * ((s + r - 1) * (D + 1) + 3) := Nat.le_mul_of_pos_right _ (by omega)
     rw [hΓ, stageWeightParameter]; omega
-  obtain ⟨towerBound4, hPowerBound, hRealization⟩ := hL4 p m Γ K (Fin (s + r)) (Fin s ⊕ Fin r) (by omega)
-  have hFormula : (shift p m z.x Q).coeff I = (segmentPoint p m z.x (P.auxiliary z P.j₁ * M) Q).coeff I := by
-    rw [hSpecialized2, hInO]
-  rw [hFormula, (hRealization S M I).1 _ z.x (P.auxiliary z P.j₁) Q]
+  obtain ⟨towerBound, hPowerBound, hEval⟩ := hL2 p m Γ K (Fin (s + r)) (Fin s ⊕ Fin r) (by omega)
+  have hShiftCoeff : (shift p m z.x Q).coeff I = (segmentPoint p m z.x (P.auxiliary z P.j₁ * M) Q).coeff I := by
+    rw [hStageInv, hInO]
+  rw [hShiftCoeff, (hEval S M I).1 _ z.x (P.auxiliary z P.j₁) Q]
   refine Submodule.sum_mem _ fun I' _ => ?_
-  by_cases h0 : towerBound4 I' I = 0
+  by_cases h0 : towerBound I' I = 0
   · simp [h0]
   obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.2 (mt MvPolynomial.support_eq_empty.1 h0)
   obtain ⟨-, -, hind⟩ := hPowerBound I' I b hb
   have hI' : index p m Γ I' < (θ' + 1) * p ^ m := by omega
   have hmem : (segmentPoint p m z.x (P.auxiliary z P.j₁) Q).coeff I' ∈ 𝔅 :=
-    hVanish2 ⟨I', hI', isStageIndex_of_slot_sum_le P hC.DegreeEstimates3 I' (slot_sum_le_of_index_lt_threshold hC.degree_lt hΓ hθ I' hI'), rfl⟩
-  have hSumAux12 : ∑ l, slotDegree p I l ≤ (θ' + 1) * p ^ m := by
+    hVanish ⟨I', hI', isStageIndex_of_slot_sum_le P hC.shapeSpec I' (slot_sum_le_of_index_lt_threshold hC.degree_lt hΓ hθ I' hI'), rfl⟩
+  have hSlotSumLe2 : ∑ l, slotDegree p I l ≤ (θ' + 1) * p ^ m := by
     have := sub_mul_slot_degree_sum_le_index (p := p) (Γ := Γ) I
     have h1 : 1 ≤ Γ - 2 * m := by omega
     nlinarith
-  have hd : towerBound4 I' I ∈ weightAtMost p _ K 1 ((θ' + 1 : ℕ) : ℝ) := by
-    refine hDomainAux p m K (Fin (s + r) × (Fin s ⊕ Fin r)) (towerBound4 I' I) (θ' + 1) fun b' hb' => ?_
-    obtain ⟨-, hSlotAdd, -⟩ := hPowerBound I' I b' hb'
+  have hd : towerBound I' I ∈ weightAtMost p _ K 1 ((θ' + 1 : ℕ) : ℝ) := by
+    refine hDomainAux p m K (Fin (s + r) × (Fin s ⊕ Fin r)) (towerBound I' I) (θ' + 1) fun b' hb' => ?_
+    obtain ⟨-, hSlotBound, -⟩ := hPowerBound I' I b' hb'
     rw [Fintype.sum_prod_type, Finset.sum_comm]
-    simpa only [hSlotAdd] using hSumAux12
-  have hJ1 : ev K _ (fun q : Fin (s + r) × (Fin s ⊕ Fin r) => M q.1 q.2) (towerBound4 I' I) ∈
+    simpa only [hSlotBound] using hSlotSumLe2
+  have hJ1 : ev K _ (fun q : Fin (s + r) × (Fin s ⊕ Fin r) => M q.1 q.2) (towerBound I' I) ∈
       evalSpace p K (m + 1) (fun q : Fin (s + r) × (Fin s ⊕ Fin r) => M q.1 q.2) ((θ' + 1 : ℕ) : ℝ) :=
     Submodule.mem_map_of_mem hd
   have hJ2 := (hSL p K (m + 1) η S w).2.2.2.2.2.2.2 _ (fun q : Fin (s + r) × (Fin s ⊕ Fin r) => M q.1 q.2)
-    ((g + 2) ^ 3) ((θ' + 1 : ℕ) : ℝ) (fun q => hMSpec2 q.1 q.2) hJ1
+    ((g + 2) ^ 3) ((θ' + 1 : ℕ) : ℝ) (fun q => hMSpec q.1 q.2) hJ1
   have hle : (((g + 2) ^ 3 : ℕ) : ℝ) * ((θ' + 1 : ℕ) : ℝ) ≤ (((g + k + 2) ^ 5 : ℕ) : ℝ) := by
     rw [← Nat.cast_mul]; exact_mod_cast cube_mul_succ_le_fifth_power (by omega)
   exact Submodule.mul_mem_mul hmem ((hSL p K (m + 1) η S w).1 hle hJ2)

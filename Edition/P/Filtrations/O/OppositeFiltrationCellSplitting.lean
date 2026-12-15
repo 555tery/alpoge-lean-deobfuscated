@@ -19,7 +19,8 @@ variable {L : Type*} [CompleteValuedLattice L]
 
 variable {x x' : Filtration2 L}
 
-theorem compatible_iff_inner_add_eq_zero (h : IsOpposite x x') (z : Filtration2 L) : CancelsOnSteps x x' z ↔ pairing2 z x + pairing2 z x' = 0 := by
+theorem compatible_iff_inner_add_eq_zero (h : IsOpposite x x') (z : Filtration2 L) : CancelsOnSteps x x' z ↔
+    pairing2 z x + pairing2 z x' = 0 := by
   have split : ∀ a, (pairing2 (indicator2 (z.step a)) x - if a ≤ 0 then x.mean2 else 0) +
       (pairing2 (indicator2 (z.step a)) x' - if a ≤ 0 then x'.mean2 else 0) =
       pairing2 (indicator2 (z.step a)) x + pairing2 (indicator2 (z.step a)) x' := fun a => by
@@ -27,8 +28,10 @@ theorem compatible_iff_inner_add_eq_zero (h : IsOpposite x x') (z : Filtration2 
     split_ifs <;> ring
   have int : Integrable fun a => pairing2 (indicator2 (z.step a)) x + pairing2 (indicator2 (z.step a)) x' :=
     ((integrable_centered_inner_step z x).add (integrable_centered_inner_step z x')).congr (.of_forall split)
-  have hGramAddIntegral : pairing2 z x + pairing2 z x' = ∫ a, (pairing2 (indicator2 (z.step a)) x + pairing2 (indicator2 (z.step a)) x') := by
-    rw [inner_eq_integral_centered_step z x, inner_eq_integral_centered_step z x', ← integral_add (integrable_centered_inner_step z x) (integrable_centered_inner_step z x')]
+  have hGramAddIntegral : pairing2 z x + pairing2 z x' = ∫ a, (pairing2 (indicator2 (z.step a)) x + pairing2
+      (indicator2 (z.step a)) x') := by
+    rw [inner_eq_integral_centered_step z x, inner_eq_integral_centered_step z x',
+        ← integral_add (integrable_centered_inner_step z x) (integrable_centered_inner_step z x')]
     simp only [split]
   rw [hGramAddIntegral]
   refine ⟨fun k => integral_eq_zero_of_ae (.of_forall k), fun e a => ?_⟩
@@ -56,7 +59,8 @@ private theorem gram_boolIndicator_add_eq_integral (x x' : Filtration2 L) (S : L
 
 private theorem val_sup_inf_steps_of_no_atom (h : IsOpposite x x') (S : L) {a : ℝ} (ha : x.extendedGroupLaw {a} = 0) :
     val (S ⊓ x.step a ⊔ S ⊓ x'.step (-a)) = val (S ⊓ x.step a) + val (S ⊓ x'.step (-a)) := by
-  rw [← ValuedLattice.val_sup_add_val_inf2, ← inf_inf_distrib_left, (isCompl_step_of_no_atom2 h ha).inf_eq_bot, inf_bot_eq, CompleteValuedLattice.val_bot, add_zero]
+  rw [← ValuedLattice.val_sup_add_val_inf2, ← inf_inf_distrib_left, (isCompl_step_of_no_atom2 h ha).inf_eq_bot,
+      inf_bot_eq, CompleteValuedLattice.val_bot, add_zero]
 
 theorem isCellSplit_iff_val_le (h : IsOpposite x x') (S : L) :
     IsCellSplit x x' S ↔ ∀ a, val S ≤ val (S ⊓ x.step a) + val (S ⊓ x'.step (-a)) := by

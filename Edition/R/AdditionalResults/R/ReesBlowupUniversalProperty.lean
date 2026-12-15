@@ -22,29 +22,29 @@ namespace SchemeGeometry
 universe u
 
 private theorem principal_image_gives_partition {R A : Type u} [CommRing R] [CommRing A]
-    (I : Ideal R) (φ : R →+* A) (s : A) (hMapEq12 : Ideal.map φ I = Ideal.span {s})
+    (I : Ideal R) (φ : R →+* A) (s : A) (hStepEq13 : Ideal.map φ I = Ideal.span {s})
     (hs : s ∈ nonZeroDivisors A) :
     ∃ (n : ℕ) (a : Fin n → ↥I) (c d : Fin n → A),
       (∀ i, φ (a i : R) = d i * s) ∧ ∑ i, c i * d i = 1 := by
   have hsMem2 : s ∈ Ideal.map φ I := by
-    rw [hMapEq12]; exact Ideal.subset_span rfl
+    rw [hStepEq13]; exact Ideal.subset_span rfl
   rw [← Ideal.span_eq I, Ideal.map_span] at hsMem2
   obtain ⟨n, c, gg, hsum⟩ := Submodule.mem_span_set'.mp hsMem2
   choose a ha hφa using fun i => (gg i).2
   have hDivBy : ∀ i, ∃ e : A, φ (a i) = e * s := by
     intro i
     have hmem : φ (a i) ∈ Ideal.span {s} := by
-      rw [← hMapEq12]
+      rw [← hStepEq13]
       exact Ideal.mem_map_of_mem _ (ha i)
     obtain ⟨e, he⟩ := Ideal.mem_span_singleton'.mp hmem
     exact ⟨e, he.symm⟩
-  choose d hDegreeLe using hDivBy
-  refine ⟨n, fun i => ⟨a i, ha i⟩, c, d, fun i => hDegreeLe i, ?_⟩
+  choose d hdSpec2 using hDivBy
+  refine ⟨n, fun i => ⟨a i, ha i⟩, c, d, fun i => hdSpec2 i, ?_⟩
   have hss : (∑ i, c i * d i) * s = s := by
     rw [Finset.sum_mul]
     conv_rhs => rw [← hsum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [smul_eq_mul, ← hφa i, hDegreeLe i, mul_assoc]
+    rw [smul_eq_mul, ← hφa i, hdSpec2 i, mul_assoc]
   have h1 : ((∑ i, c i * d i) - 1) * s = 0 := by
     rw [sub_mul, hss, one_mul, sub_self]
   have h2 := mem_nonZeroDivisors_iff_right.mp hs _ h1
@@ -114,14 +114,14 @@ private theorem exists_sections_iso_compat {R : Type u} [CommRing R] {W : Scheme
 
 theorem local_lift_to_rees_blowup {R : Type u} [CommRing R] (I : Ideal R)
     {W : Scheme.{u}} (g : W ⟶ Spec (CommRingCat.of R))
-    (hCenterAux : isEffectiveCartierIdeal ((specIdealSheaf I).comap g)) (w : ↥W) :
+    (hCartier2 : isEffectiveCartierIdeal ((specIdealSheaf I).comap g)) (w : ↥W) :
     ∃ (U : W.Opens) (_ : w ∈ U) (h : U.toScheme ⟶ blowup I),
       h ≫ ReesBlowup.structureMap3 I = U.ι ≫ g := by
-  obtain ⟨V, s, hwV, hs, hSpan⟩ := hCenterAux w
-  have hMapEq12 : Ideal.map (specSectionsHom g (V : W.Opens)) I = Ideal.span {s} :=
+  obtain ⟨V, s, hwV, hs, hSpan⟩ := hCartier2 w
+  have hStepEq13 : Ideal.map (specSectionsHom g (V : W.Opens)) I = Ideal.span {s} :=
     (spec_ideal_comap_ideal I g V).symm.trans hSpan
   obtain ⟨n, a, c, d, hd, hsum⟩ :=
-    principal_image_gives_partition I (specSectionsHom g (V : W.Opens)) s hMapEq12 hs
+    principal_image_gives_partition I (specSectionsHom g (V : W.Opens)) s hStepEq13 hs
   obtain ⟨i, hi⟩ := exists_mem_basic_open_of_span_top c d hsum w hwV
   have hLoc : IsLocalization.Away (d i) ↥Γ(W, W.basicOpen (d i)) :=
     V.2.isLocalization_basicOpen (d i)
@@ -143,7 +143,7 @@ theorem local_lift_to_rees_blowup {R : Type u} [CommRing R] (I : Ideal R)
     have h1 : Ideal.map (specSectionsHom g (W.basicOpen (d i))) I
         = Ideal.span {(W.presheaf.map (homOfLE hUV).op).hom (d i)
             * (W.presheaf.map (homOfLE hUV).op).hom s} := by
-      rw [hcomp, ← Ideal.map_map, hMapEq12, Ideal.map_span, Set.image_singleton]
+      rw [hcomp, ← Ideal.map_map, hStepEq13, Ideal.map_span, Set.image_singleton]
       exact (Ideal.span_singleton_mul_left_unit hunit _).symm
     rw [h1, hres (a i : R), hd i, map_mul]
   have hResA : specSectionsHom g (W.basicOpen (d i)) (a i : R)
@@ -174,9 +174,9 @@ private def pointwiseOpenCover {W : Scheme.{u}} (U : ↥W → W.Opens) (hU : ∀
 
 theorem exists_lift_to_rees_blowup {R : Type u} [CommRing R] (I : Ideal R)
     {W : Scheme.{u}} (g : W ⟶ Spec (CommRingCat.of R))
-    (hCenterAux : isEffectiveCartierIdeal ((specIdealSheaf I).comap g)) :
+    (hCartier2 : isEffectiveCartierIdeal ((specIdealSheaf I).comap g)) :
     ∃ h : W ⟶ blowup I, h ≫ ReesBlowup.structureMap3 I = g := by
-  choose U hU h hh using fun w => local_lift_to_rees_blowup I g hCenterAux w
+  choose U hU h hh using fun w => local_lift_to_rees_blowup I g hCartier2 w
   have hMapCompat : ∀ x y : ↥W,
       Limits.pullback.fst ((U x).ι) ((U y).ι) ≫ h x
         = Limits.pullback.snd ((U x).ι) ((U y).ι) ≫ h y := by
@@ -193,7 +193,7 @@ theorem exists_lift_to_rees_blowup {R : Type u} [CommRing R] (I : Ideal R)
               (Limits.pullback.fst ((U x).ι) ((U y).ι) ≫ (U x).ι) := by
         simp [Scheme.IdealSheafData.comap_comp]
       rw [h1, h2]
-      exact isEffectiveCartierIdeal.comap_of_open_immersion hCenterAux _
+      exact isEffectiveCartierIdeal.comap_of_open_immersion hCartier2 _
   refine ⟨(pointwiseOpenCover U hU).glueMorphisms h (fun x y => hMapCompat x y), ?_⟩
   refine (pointwiseOpenCover U hU).hom_ext _ _ fun x => ?_
   rw [← Category.assoc, (pointwiseOpenCover U hU).ι_glueMorphisms h (fun x y => hMapCompat x y) x]

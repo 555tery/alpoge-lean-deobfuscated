@@ -70,7 +70,8 @@ theorem intValuation_le_of_mem_pow_imp (w : pairConsistencyIndicator L) {a b : �
   rw [hn, ← hExp] at hb
   exact hb
 
-theorem preserves_valuation_of_fixed_prime {w : pairConsistencyIndicator L} {γ : L ≃ₐ[ℚ] L} (h : conjugatePrimeIdeal w γ = w.asIdeal) : CancelsOnSteps w γ := by
+theorem preserves_valuation_of_fixed_prime {w : pairConsistencyIndicator L} {γ : L ≃ₐ[ℚ] L} (h : conjugatePrimeIdeal w γ =
+    w.asIdeal) : CancelsOnSteps w γ := by
   have hint : ∀ a : 𝓞 L, w.intValuation (RingOfIntegers.mapAlgEquiv γ a) = w.intValuation a := by
     intro a
     by_cases ha : a = 0

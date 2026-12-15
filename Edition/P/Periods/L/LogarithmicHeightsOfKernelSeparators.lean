@@ -5,13 +5,13 @@ number field kernel vector preserving a nonzero complex pairing.
 
 import Mathlib
 
-namespace PeriodLatticeRealization.LocalPoleEquationProperties
+namespace PeriodLatticeRealization.PolyIntegerPoints
 
 open Height Matrix Module
 
 variable {L : Type} [Field L] [NumberField L]
 
-theorem log_height_prod_le_sum {α : Type} [Fintype α] {ι : Type} [Finite ι] (x : α → ι → L) :
+theorem logHeight_prod_le_sum {α : Type} [Fintype α] {ι : Type} [Finite ι] (x : α → ι → L) :
     logHeight (fun I : α → ι => ∏ a, x a (I a)) ≤ ∑ a, logHeight (x a) := by
   by_cases h : ∀ a, x a ≠ 0
   · exact (logHeight_fun_prod_eq (ι := fun _ => ι) h).le
@@ -26,7 +26,7 @@ theorem log_height_uncurry_le_sum {α : Type} [Fintype α] {ι : Type} [Finite �
   classical
   choose j hj using hx
   refine le_trans (le_of_eq ?_)
-    ((logHeight_comp_le (fun s : α × ι => Function.update j s.1 s.2) _).trans (log_height_prod_le_sum x))
+    ((logHeight_comp_le (fun s : α × ι => Function.update j s.1 s.2) _).trans (logHeight_prod_le_sum x))
   congr 1
   funext s
   rw [Function.comp_apply, Finset.prod_eq_single s.1 (fun b _ hb => by rw [Function.update_of_ne hb, hj]) (by simp),
@@ -59,7 +59,7 @@ theorem log_height_adjugate_column_le {n : Type} [Fintype n] [DecidableEq n] (B 
     · norm_num
   have hT : logHeight T ≤ ∑ i, logHeight (B i) := by
     refine ((logHeight_comp_le (fun σ : Equiv.Perm n => (σ : n → n)) _).trans
-      (log_height_prod_le_sum fun i => B.updateRow j 1 i)).trans (Finset.sum_le_sum fun i _ => ?_)
+      (logHeight_prod_le_sum fun i => B.updateRow j 1 i)).trans (Finset.sum_le_sum fun i _ => ?_)
     rcases eq_or_ne i j with rfl | hi
     · rw [updateRow_self, logHeight_one]
       exact logHeight_nonneg _
@@ -77,10 +77,10 @@ theorem log_height_adjugate_column_le {n : Type} [Fintype n] [DecidableEq n] (B 
   nlinarith [Nat.cast_nonneg (α := ℝ) (finrank ℚ L)]
 
 omit [NumberField L] in
-private theorem exists_flat_local_model {n Λ : Type} [Fintype n] [DecidableEq n] (r : Λ → n → L) :
+private theorem exists_basis_extension {n Λ : Type} [Fintype n] [DecidableEq n] (r : Λ → n → L) :
     ∃ B : Matrix n n L, B.det ≠ 0 ∧ (∀ j, B j ∈ Set.range r ∨ ∃ m, B j = Pi.single m 1) ∧
       ∀ l, r l ∈ Submodule.span L (Set.range r ∩ Set.range B) := by
-  obtain ⟨s, hs, hSpan, hli⟩ := exists_linearIndependent L (Set.range r)
+  obtain ⟨s, hs, hLinIndep13, hli⟩ := exists_linearIndependent L (Set.range r)
   have ht : ⊤ ≤ Submodule.span L (s ∪ Set.range (Pi.basisFun L n)) :=
     (Pi.basisFun L n).span_eq.ge.trans (Submodule.span_mono Set.subset_union_right)
   let b := Basis.extendLe (K := L) hli Set.subset_union_left ht
@@ -91,7 +91,7 @@ private theorem exists_flat_local_model {n Λ : Type} [Fintype n] [DecidableEq n
   · refine (Basis.extendLe_subset hli Set.subset_union_left ht (hc ▸ Set.mem_range_self j)).imp (fun h => hs h) ?_
     rintro ⟨m, hm⟩
     exact ⟨m, hm.symm.trans (Pi.basisFun_apply _ _ _)⟩
-  · refine Submodule.span_mono (Set.subset_inter hs ?_) (hSpan ▸ Submodule.subset_span (Set.mem_range_self l))
+  · refine Submodule.span_mono (Set.subset_inter hs ?_) (hLinIndep13 ▸ Submodule.subset_span (Set.mem_range_self l))
     exact (Basis.subset_extendLe hli Set.subset_union_left ht).trans hc.ge
 
 theorem exists_bounded_kernel_separator {n Λ : Type} [Fintype n] (i : L →+* ℂ) (r : Λ → n → L) {h : ℝ} (h0 : 0 ≤ h)
@@ -99,7 +99,7 @@ theorem exists_bounded_kernel_separator {n Λ : Type} [Fintype n] (i : L →+* �
     ∃ v : n → L, (∀ l, ∑ m, v m * r l m = 0) ∧ ∑ m, i (v m) * c m ≠ 0 ∧ (∃ m, v m = 1) ∧
       logHeight v ≤ Fintype.card n * (Fintype.card n * finrank ℚ L + h) := by
   classical
-  obtain ⟨B, hB, hB2, hSpan⟩ := exists_flat_local_model r
+  obtain ⟨B, hB, hB2, hLinIndep13⟩ := exists_basis_extension r
   have e : (c ᵥ* B.adjugate.map i) ⬝ᵥ (B.map i *ᵥ w) = i B.det * ∑ m, w m * c m := by
     rw [← dotProduct_mulVec, mulVec_mulVec, ← Matrix.map_mul, adjugate_mul, smul_one_eq_diagonal,
       diagonal_map (map_zero i), Finset.mul_sum]
@@ -125,7 +125,7 @@ theorem exists_bounded_kernel_separator {n Λ : Type} [Fintype n] (i : L →+* �
     | smul a x _ hx => rw [smul_dotProduct, hx, smul_zero]
   refine ⟨(B.adjugate m₀ j)⁻¹ • fun m => B.adjugate m j, fun l => ?_, ?_, ⟨m₀, inv_mul_cancel₀ hm₀⟩, ?_⟩
   · change _ ⬝ᵥ r l = 0
-    rw [smul_dotProduct, dotProduct_comm, kill _ (hSpan l), smul_zero]
+    rw [smul_dotProduct, dotProduct_comm, kill _ (hLinIndep13 l), smul_zero]
   · refine Eq.trans_ne ?_ (mul_ne_zero ((map_ne_zero i).2 (inv_ne_zero hm₀)) h1)
     simp only [vecMul, dotProduct, Finset.mul_sum, Pi.smul_apply, smul_eq_mul, map_mul, map_apply]
     exact Finset.sum_congr rfl fun m _ => by ring
@@ -138,4 +138,4 @@ theorem exists_bounded_kernel_separator {n Λ : Type} [Fintype n] (i : L →+* �
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hs
     linarith [log_height_adjugate_column_le B j]
 
-end PeriodLatticeRealization.LocalPoleEquationProperties
+end PeriodLatticeRealization.PolyIntegerPoints

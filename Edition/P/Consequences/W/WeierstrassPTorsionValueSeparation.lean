@@ -102,7 +102,8 @@ private lemma exists_periodPair_tau_one {τ : ℂ} (hτ : 0 < τ.im) :
 private lemma continuousAt_weierstrassP_torsion (hDVAux : WeierstrassPTorsionContinuity) {p : ℕ} [Fact p.Prime]
     {τ μ : ℂ → ℂ} (HasCompatibleGaloisLift : ℂ → PeriodPair) (hτ : ContinuousAt τ 0) (hμ : ContinuousAt μ 0)
     (hMapAux4 : 0 < (τ 0).im) (hμ0 : μ 0 ≠ 0)
-    (hL : ∀ᶠ t in 𝓝 (0 : ℂ), (HasCompatibleGaloisLift t).ω₁ = 2 * Real.pi / μ t * τ t ∧ (HasCompatibleGaloisLift t).ω₂ = 2 * Real.pi / μ t)
+    (hL : ∀ᶠ t in 𝓝 (0 : ℂ), (HasCompatibleGaloisLift t).ω₁ = 2 * Real.pi / μ t * τ t ∧ (HasCompatibleGaloisLift t).ω₂ =
+        2 * Real.pi / μ t)
     {a : Fin 2 → ZMod p} (ha : a ≠ 0) :
     ContinuousAt (fun t ↦ (HasCompatibleGaloisLift t).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift t) p a)) 0 := by
   have hp := (Fact.out : p.Prime).pos
@@ -155,13 +156,16 @@ private lemma continuousAt_weierstrassP_torsion (hDVAux : WeierstrassPTorsionCon
 theorem eventually_torsion_label_unique (hDVAux : WeierstrassPTorsionContinuity) {p : ℕ} [Fact p.Prime]
     {τ μ g : ℂ → ℂ} (HasCompatibleGaloisLift : ℂ → PeriodPair) (hτ : ContinuousAt τ 0) (hμ : ContinuousAt μ 0)
     (hMapAux4 : 0 < (τ 0).im) (hμ0 : μ 0 ≠ 0)
-    (hL : ∀ᶠ t in 𝓝 (0 : ℂ), (HasCompatibleGaloisLift t).ω₁ = 2 * Real.pi / μ t * τ t ∧ (HasCompatibleGaloisLift t).ω₂ = 2 * Real.pi / μ t)
+    (hL : ∀ᶠ t in 𝓝 (0 : ℂ), (HasCompatibleGaloisLift t).ω₁ = 2 * Real.pi / μ t * τ t ∧ (HasCompatibleGaloisLift t).ω₂ =
+        2 * Real.pi / μ t)
     (hg : ContinuousAt g 0) {a₀ : Fin 2 → ZMod p} (ha₀ : a₀ ≠ 0)
     (h0 : g 0 = (HasCompatibleGaloisLift 0).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift 0) p a₀)) :
     ∀ᶠ t in 𝓝 (0 : ℂ), ∀ a : Fin 2 → ZMod p, a ≠ 0 →
-      g t = (HasCompatibleGaloisLift t).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift t) p a) → a = a₀ ∨ a = -a₀ := by
+      g t = (HasCompatibleGaloisLift t).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift t) p a) →
+          a = a₀ ∨ a = -a₀ := by
   have hRealization : ∀ a : Fin 2 → ZMod p, ∀ᶠ t in 𝓝 (0 : ℂ), a ≠ 0 →
-      g t = (HasCompatibleGaloisLift t).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift t) p a) → a = a₀ ∨ a = -a₀ := by
+      g t = (HasCompatibleGaloisLift t).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift t) p a) →
+          a = a₀ ∨ a = -a₀ := by
     intro a
     by_cases hGood : a = 0 ∨ a = a₀ ∨ a = -a₀
     · refine Eventually.of_forall fun t ha _ ↦ ?_
@@ -171,9 +175,11 @@ theorem eventually_torsion_label_unique (hDVAux : WeierstrassPTorsionContinuity)
       · exact Or.inr h
     · push_neg at hGood
       obtain ⟨ha, hA7, haAux6⟩ := hGood
-      have hc : ContinuousAt (fun t ↦ g t - (HasCompatibleGaloisLift t).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift t) p a)) 0 :=
+      have hc : ContinuousAt (fun t ↦ g t - (HasCompatibleGaloisLift t).weierstrassP (torsionPeriodRepresentative
+          (HasCompatibleGaloisLift t) p a)) 0 :=
         hg.sub (continuousAt_weierstrassP_torsion hDVAux HasCompatibleGaloisLift hτ hμ hMapAux4 hμ0 hL ha)
-      have hNonzero : g 0 - (HasCompatibleGaloisLift 0).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift 0) p a) ≠ 0 := by
+      have hNonzero : g 0 - (HasCompatibleGaloisLift 0).weierstrassP (torsionPeriodRepresentative
+          (HasCompatibleGaloisLift 0) p a) ≠ 0 := by
         rw [h0, sub_ne_zero]
         intro h
         rcases weierstrassP_torsion_eq_iff_pm (HasCompatibleGaloisLift 0) ha ha₀ h.symm with h' | h'

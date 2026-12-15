@@ -23,9 +23,9 @@ theorem parameter_bounds_of_preconditions : primePowerTransvectionReduction := b
   have hRepTransfer : WittRepresentationSmul := by
     have h := hWindowData.rep; unfold DegreeTransferLaws at h; casesm* _ ∧ _; assumption
   have hEstimateLaw : mostPrimesMonotonicity := by
-    have h := hWindowData.toHeightEstimateModel2; unfold limitEstimateLaws at h; casesm* _ ∧ _; assumption
+    have h := hWindowData.isWellFormed; unfold limitEstimateLaws at h; casesm* _ ∧ _; assumption
   have hLimitEstimate : mostPrimesOfLogWeightedBound := by
-    have h := hWindowData.toHeightEstimateModel2; unfold limitEstimateLaws at h; casesm* _ ∧ _; assumption
+    have h := hWindowData.isWellFormed; unfold limitEstimateLaws at h; casesm* _ ∧ _; assumption
   have hRepAux2 : WindowWeightTheory.TransvectionWittRepresentationBound := hWindowData.window_weight_conclusion
   have hpb := stepOne S b C J t Q pre
   have hMainBound := stepTwo S b C J t Q pre
@@ -41,7 +41,7 @@ theorem parameter_bounds_of_preconditions : primePowerTransvectionReduction := b
       _ = (Q : ℝ) ^ 61 := by ring
       _ ≤ (Q : ℝ) ^ 200 := pow_le_pow_right₀ hOneLeQ (by norm_num)
       _ ≤ t := pre.t_lower_bound
-  have hTLePow : t ≤ t ^ b := le_self_pow₀ hOneLeT (by have := pre.hundred_le_lam.hTwentyLeB; omega)
+  have hTLePow : t ≤ t ^ b := le_self_pow₀ hOneLeT (by have := pre.hundred_le_lam.twenty_le_b; omega)
   have hQPowLeT : ((Q ^ 122 : ℕ) : ℝ) ≤ t := by
     push_cast
     exact (pow_le_pow_right₀ hOneLeQ (by norm_num)).trans pre.t_lower_bound
@@ -49,7 +49,7 @@ theorem parameter_bounds_of_preconditions : primePowerTransvectionReduction := b
   have hρ : ((⌊t ^ (b + 16)⌋₊ : ℕ) : ℝ) ≤ t ^ (b + 16) := Nat.floor_le (by positivity)
   have hScaleEq : (frameValueContext S b J t Q).invLogPow 60 = (S.lam : ℝ) / (Q : ℝ) ^ 60 := rfl
   have hSqrtLeScale : 2 + √(12 * ((⌊t ^ (b + 16)⌋₊ : ℕ) : ℝ) + 8) ≤ (S.lam : ℝ) / (Q : ℝ) ^ 60 :=
-    two_add_sqrt_le_div pre.hundred_le_lam.hTwentyLeB (one_le_pow₀ hOneLeQ) hEightQPowLe hPowLeLam hρ (Nat.cast_nonneg _)
+    two_add_sqrt_le_div pre.hundred_le_lam.twenty_le_b (one_le_pow₀ hOneLeQ) hEightQPowLe hPowLeLam hρ (Nat.cast_nonneg _)
   have hLambdaBound7 : 1 + (S.lam : ℝ) * √((n : ℝ) / ((Q ^ 122 : ℕ) : ℝ)) ≤ (S.lam : ℝ) / (Q : ℝ) ^ 60 := by
     refine one_add_mul_sqrt_le_div (by positivity) (by linarith) (Nat.cast_nonneg _) ?_ (by linarith)
     have hn : (n : ℝ) ≤ Q := by exact_mod_cast pre.scaled_linear_term_le_fourth_pow
@@ -79,7 +79,7 @@ theorem parameter_bounds_of_preconditions : primePowerTransvectionReduction := b
   have hQPowBounds : 0 < Q ^ 122 ∧ ((Q ^ 122 : ℕ) : ℝ) ≤ t ^ 9 := ⟨hOneLeQPow, hQPowLeT.trans (le_self_pow₀ hOneLeT (by norm_num))⟩
   have hQPowLeTPow : ((Q ^ 122 : ℕ) : ℝ) ≤ t ^ 10 := hQPowLeT.trans (le_self_pow₀ hOneLeT (by norm_num))
   have hnum := fun (u : ℕ) (hu : (u : ℝ) ≤ Real.exp J) =>
-    hRepAux2 F S b C J t a _ _ _ ((u : ℤ), 1) pre.num pre.hundred_le_lam pre.hNPos5 hc.ne hc.hCoordFamily.1 hy hc.shifted_power_root_bound.2 hsum hc.interleave2 hQPowBounds
+    hRepAux2 F S b C J t a _ _ _ ((u : ℤ), 1) pre.num pre.hundred_le_lam pre.bitsBound hc.ne hc.hCoordFamily.1 hy hc.shifted_power_root_bound.2 hsum hc.isPairCompatible hQPowBounds
       hQPowLeTPow hρ hc.hCardBound4.2 (hEvalAtInt u) (height_nat_le hJ1 hu)
   have hπ' : 2 * 0 + 2 * ((Q ^ 122 : ℕ) : ℝ) * Real.exp (z γ - z α) ≤ 2 * J ^ (-1 / 2 : ℝ) := by
     have hx : z γ - z α ≤ -t ^ 2 := by

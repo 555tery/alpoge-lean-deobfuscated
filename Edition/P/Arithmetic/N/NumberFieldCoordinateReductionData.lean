@@ -18,7 +18,8 @@ def logDiscriminantScale (F : Type) [Field F] [NumberField F] : ℝ := 1 + Real.
 def importedPrimitiveElementConstant (d : ℕ) : ℕ := 16 * (d + 1) ^ 3
 def importedNormFormConstant (d : ℕ) : ℕ := 16 * (d + 2) ^ 5
 def importedCRel (d k : ℕ) : ℕ := 128 * (k + 2) ^ 2 * (d + 2) ^ 5
-def importedBlockSize (k : ℕ) : ℕ := 32 * (k + 1) ^ 2 * (importedCRel k k + importedNormFormConstant k + importedPrimitiveElementConstant k)
+def importedBlockSize (k : ℕ) : ℕ := 32 * (k + 1) ^ 2 * (importedCRel k k + importedNormFormConstant k +
+    importedPrimitiveElementConstant k)
 def inverseQuadraticExponent (k : ℕ) : ℝ := 1 / (20 * (k : ℝ) ^ 2)
 
 theorem one_le_log_discriminant_scale (F : Type) [Field F] [NumberField F] : 1 ≤ logDiscriminantScale F := by
@@ -54,7 +55,8 @@ structure IntegralGeneratorData (F : Type) [Field F] [NumberField F] (d : ℕ) (
   coeffHeight4 : ∀ i, integerLogHeight (f.coeff i) ≤ importedPrimitiveElementConstant d * logDiscriminantScale F
   hθ : Real.log (max 1 (house (θ : F))) ≤ importedPrimitiveElementConstant d * logDiscriminantScale F
   coord : ∀ x : 𝓞 F, (Δ : 𝓞 F) * x = ∑ a : Fin d, co x a • θ ^ (a : ℕ)
-  heightBound3 : ∀ x a, integerLogHeight (co x a) ≤ Real.log (max 1 (house (x : F))) + importedPrimitiveElementConstant d * logDiscriminantScale F
+  heightBound3 : ∀ x a, integerLogHeight (co x a) ≤ Real.log (max 1 (house (x : F))) +
+      importedPrimitiveElementConstant d * logDiscriminantScale F
 
 def of_le_const_level {R σ : Type} [CommRing R] (Δ : R) (e : ℕ) (P : MvPolynomial σ R) : MvPolynomial σ R :=
   ∑ m ∈ P.support, monomial m (P.coeff m * Δ ^ (e - m.sum fun _ t => t))
@@ -65,7 +67,8 @@ def signedNormForm {F : Type} [Field F] [NumberField F] {d : ℕ} {ι : Type} (c
 
 def IntegerWittVanishing (p : ℕ) [Fact p.Prime] {ι κ : Type} [Fintype ι] [DecidableEq ι] (n s k' : ℕ) (ρ' : κ → MvPolynomial ι ℤ)
     (τ' : ι → ℝ) (γ' : ℕ → ℝ) (u' : ℕ → MvPolynomial ι ℤ) (g : ℕ → ℕ) (z' : ι → ℤ) : Prop :=
-  ∀ G ∈ null (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ' i)) τ' γ'
+  ∀ G ∈ null (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => aeval (wittVariables p (fun _ : ι =>
+      n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ' i)) τ' γ'
       (fun j _ => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u' j)) ^ g j) s,
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z') G = 0
 

@@ -12,7 +12,8 @@ import P.Consequences.S.SpecializedJacobianAndHeightEstimates
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2.JacobianSpecializationBounds
+open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2.JacobianSpecializationBounds
 
 private abbrev CoeffVar (g : ℕ) (φ S : Type) : Type :=
   (Fin (g + 1) × Fin (g + 1)) ⊕ (φ × Fin (g + 1) × Fin (g + 1)) ⊕ (φ × Fin (g + 1)) ⊕ S
@@ -65,7 +66,8 @@ private theorem pderiv_auxPolynomial_none (g : ℕ) {M φ S U : Type}
     (mem_adjoin primeIndex : U → MvPolynomial (M × φ) ℤ) :
     pderiv (.inr (.inr none)) (auxPolynomial (S := S) g mem_adjoin primeIndex none) = 1 ∧
     (∀ i, pderiv (.inr (.inr (some (.inl i)))) (auxPolynomial (S := S) g mem_adjoin primeIndex (some (.inl i))) =
-      ∑ selectedCoordinates : Fin (g + 1) × Fin (g + 1), X (.inl (.inl selectedCoordinates)) * X (.inr (.inl i)) ^ (selectedCoordinates.2 : ℕ) *
+      ∑ selectedCoordinates : Fin (g + 1) × Fin (g + 1), X (.inl (.inl selectedCoordinates)) * X (.inr (.inl i)) ^
+          (selectedCoordinates.2 : ℕ) *
         (((selectedCoordinates.1 : ℕ) : MvPolynomial (CoeffVar g φ S ⊕ M ⊕ AuxVar4 M φ U) ℤ) *
           X (.inr (.inr (some (.inl i)))) ^ ((selectedCoordinates.1 : ℕ) - 1))) ∧
     (∀ i f, pderiv (.inr (.inr (some (.inr (.inl (i, f))))))
@@ -127,7 +129,8 @@ private theorem auxPolynomial_bounded (hBAux : PolynomialBoundProperties) (g : �
         MvPolynomial.X t ^ (selectedCoordinates.2 : ℕ) * MvPolynomial.X y ^ (selectedCoordinates.1 : ℕ) : MvPolynomial V ℤ) := by
     intro c t y
     have h := hsum (Finset.univ : Finset (Fin (g + 1) × Fin (g + 1))) _
-      (fun selectedCoordinates _ => hPointwise (c selectedCoordinates) t y selectedCoordinates.1 selectedCoordinates.2 (Nat.lt_succ_iff.mp selectedCoordinates.1.2)
+      (fun selectedCoordinates _ => hPointwise (c selectedCoordinates) t y selectedCoordinates.1 selectedCoordinates.2
+          (Nat.lt_succ_iff.mp selectedCoordinates.1.2)
         (Nat.lt_succ_iff.mp selectedCoordinates.2.2))
     simpa [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, sq] using h
   have hB : ∀ (c : Fin (g + 1) → V) (t : V),
@@ -174,7 +177,8 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
   obtain ⟨hBadCard, hSizeAux⟩ := hR F K P₀ t y D g H hCongr3 hDNe hdeg hHeight
   have hH : 0 ≤ H := (height_nonneg11 P₀).trans hHeight
   obtain ⟨hWeightAux, hG4, hT9, hInvT40⟩ := growth_third_and_fortieth_bounds hB2 hG g
-  obtain ⟨hN1, hN2, hNCubeLe, hNFourth, hPowerBound2, hNLe4, hPowAux⟩ := auxiliary_sizes_le_of_eighth_power g (G g) (G^[3] g) (Fintype.card M)
+  obtain ⟨hN1, hN2, hNCubeLe, hNFourth, hPowerBound2, hNLe4, hPowAux⟩ := auxiliary_sizes_le_of_eighth_power g (G g)
+      (G^[3] g) (Fintype.card M)
     (Fintype.card φ) 𝒰.card S.card (G^[40] g) hcard hWeightAux hG4 hT9 hInvT40
   have hNz2 : ∀ O : points2 F K, residueValue O 0 = 0 := fun O => by
     obtain ⟨ψ, hψ, -⟩ := hVr O
@@ -275,7 +279,8 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
       rw [← hEvalRelation f, inv_mul_cancel_left₀ (hBAux16 f)]
     rw [this]
     exact mul_mem (hinv _ (hMatVec f)) (hEvalEvalMem O ht hy _ (hADegree f))
-  let c : CoeffVar g φ {c // c ∈ S} → F := coeffAssignment g (fun selectedCoordinates => (P₀.coeff selectedCoordinates.1).coeff selectedCoordinates.2)
+  let c : CoeffVar g φ {c // c ∈ S} → F := coeffAssignment g (fun selectedCoordinates =>
+      (P₀.coeff selectedCoordinates.1).coeff selectedCoordinates.2)
     (fun p => ((Af p.1).coeff p.2.1).coeff p.2.2) (fun p => (KernelContext p.1).coeff p.2) fun s => s.1
   let co : P.L → AuxVar4 M φ {u // u ∈ 𝒰} := fun u =>
     if h : u ∈ 𝒰 then some (.inr (.inr ⟨u, h⟩)) else none
@@ -396,9 +401,11 @@ theorem local_auxiliary_triangular_system : CoordinateHeightBoundsReduction := b
         rw [← sum_bivariate_coeff_eq_eval P₀ g hdeg t y]
         simp [auxPolynomial, W, auxAssignment2, c, coeffAssignment, map_sum, map_mul, map_pow, AlgHom.commutes]
       · have hK : (∑ b : Fin (g + 1), algebraMap F K ((KernelContext f).coeff b) * t ^ (b : ℕ)) * Φ f -
-            ∑ selectedCoordinates : Fin (g + 1) × Fin (g + 1), algebraMap F K (((Af f).coeff selectedCoordinates.1).coeff selectedCoordinates.2) *
+            ∑ selectedCoordinates : Fin (g + 1) × Fin (g + 1),
+                algebraMap F K (((Af f).coeff selectedCoordinates.1).coeff selectedCoordinates.2) *
               t ^ (selectedCoordinates.2 : ℕ) * y ^ (selectedCoordinates.1 : ℕ) = 0 := by
-          rw [aeval_eq_coeff_sum_symm (KernelContext f) g (hBDegree f) t, sum_bivariate_coeff_eq_eval (Af f) g (hADegree f) t y, hEvalRelation f,
+          rw [aeval_eq_coeff_sum_symm (KernelContext f) g (hBDegree f) t, sum_bivariate_coeff_eq_eval (Af f) g
+              (hADegree f) t y, hEvalRelation f,
             sub_self]
         have := congrArg (P.x (.inr i)) hK
         simp only [map_sub, map_mul, map_sum, map_pow, AlgHom.commutes, map_zero] at this

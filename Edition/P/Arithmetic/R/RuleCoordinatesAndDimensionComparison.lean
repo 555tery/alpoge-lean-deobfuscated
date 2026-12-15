@@ -37,12 +37,15 @@ def uniformDimensionComparison (F : ℕ → ℕ) : Prop :=
     ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (ζ : PrimePowerCombination W n) (σ : ℝ)
       (E : G.IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) {V : Type} (y : V → ι → ℤ),
       CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) → PrimeCoordinates.Uniform2 (fun ω α => E α ω) → F k ≤ σ → σ ^ 3 ≤ p →
-      1 ≤ F k * G.stageRelativeDimension s ζ E σ ∧ ∀ x x' : LatticeExpression (Constraint ι V), x.everyAtom (Constraint.withinBounds k) → x'.everyAtom (Constraint.withinBounds k) →
+      1 ≤ F k * G.stageRelativeDimension s ζ E σ ∧ ∀ x x' : LatticeExpression (Constraint ι V),
+          x.everyAtom (Constraint.withinBounds k) → x'.everyAtom (Constraint.withinBounds k) →
         CoordinateModels.AuxiliaryEstimate.atomCount x + CoordinateModels.AuxiliaryEstimate.atomCount x' ≤ k →
-        |ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y x) (G.evalConstraintExpr s ζ E σ y x') - G.stageRelativeDimension s ζ E σ * relativeDimensionGain p dep (s.N * σ) y x x'| ≤
+        |ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y x) (G.evalConstraintExpr s ζ E σ y x') -
+            G.stageRelativeDimension s ζ E σ * relativeDimensionGain p dep (s.N * σ) y x x'| ≤
           1 / k * G.stageRelativeDimension s ζ E σ
 def computableMonotoneComparison : Prop := ∃ F : ℕ → ℕ, Computable F ∧ Monotone F ∧ uniformDimensionComparison F
-def approximateRuleInequalities (T : RuleSystem) (len : LatticeExpression (Constraint T.ι T.V) → LatticeExpression (Constraint T.ι T.V) → ℝ) (dp : T.V → T.ι → ℝ) (e : ℝ) : Prop :=
+def approximateRuleInequalities (T : RuleSystem) (len : LatticeExpression (Constraint T.ι T.V) →
+    LatticeExpression (Constraint T.ι T.V) → ℝ) (dp : T.V → T.ι → ℝ) (e : ℝ) : Prop :=
   ∀ r ∈ T.rules, ((r.pl.map fun f => dp r.z f.ϖ * f.g).sum - r.γ) * len r.S (r.K T.o) ≤
     (r.pl.map fun f => dp r.z f.ϖ * f.g * (len r.S f.P + len r.S (.atom (.t r.z {f.ϖ} r.θ)))).sum + e
 

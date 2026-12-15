@@ -23,7 +23,7 @@ open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 structure InfiniteDepthScalingLaws : Prop where
   var : wittCoordinateLaws
-  toHeightEstimateModel2 : limitEstimateLaws
+  isWellFormed : limitEstimateLaws
   rep : DegreeCompatible.DegreeTransferLaws
   degree_compatibility_conclusions : DegreeCompatible.DegreeTransferConsequences
   fib : WindowWeightTheory.CoreTransvectionFiberLaws

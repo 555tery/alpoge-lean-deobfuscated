@@ -63,7 +63,8 @@ theorem projection_mem_opposite_intStep (m : ℤ) (w : M.W) : prob c m w ∈ (in
   exact (projection_mem_intersection c m w).2
 
 private theorem range_le_ker_of_ne {l m : ℤ} (h : l ≠ m) :
-    Sub.mapEnd (c.exists_idempotent_of_opposite.choose m) (⊤ : M.Sub Unit) ≤ Sub.comapEnd (gradedProjector c l) ⊥ := le_of_toSubmodule_le fun _ hw => by
+    Sub.mapEnd (c.exists_idempotent_of_opposite.choose m) (⊤ : M.Sub Unit) ≤ Sub.comapEnd (gradedProjector c l) ⊥ :=
+        le_of_toSubmodule_le fun _ hw => by
   obtain ⟨v, -, rfl⟩ := mem_pushforward_toSubmodule.1 hw
   exact mem_pullback_toSubmodule.2 (mem_bot_toSubmodule_iff.2 (projection_orthogonal c h v))
 
@@ -86,7 +87,8 @@ theorem mem_opposite_iff_projections_above : w ∈ (intStep c.z' (-m)).toSubmodu
   · intro hw l hl
     have : intStep c.z' (-m) ≤ Sub.comapEnd (gradedProjector c l) ⊥ :=
       (step_eq_intStep _ (Int.cast_neg m).symm).symm.trans_le <|
-        (c.exists_idempotent_of_opposite.choose_spec.2.2.2.2.2.1 m).trans_le (iSup₂_le fun i hi => range_le_ker_of_ne c (hi.trans_lt hl).ne')
+        (c.exists_idempotent_of_opposite.choose_spec.2.2.2.2.2.1 m).trans_le (iSup₂_le fun i hi =>
+            range_le_ker_of_ne c (hi.trans_lt hl).ne')
     exact mem_bot_toSubmodule_iff.1 (mem_pullback_toSubmodule.1 (toSubmodule_mono this hw))
   · intro h
     rw [← sum_projections_eq_self c w]
@@ -102,7 +104,8 @@ theorem projection_zero_above_bound (h : (c.R : ℤ) < m) (w : M.W) : prob c m w
   simpa only [intStep_eq_bot_of_lt c.int h, mem_bot_toSubmodule_iff] using projection_mem_intStep c m w
 
 theorem projection_zero_below_bound (h : m < -(c.R : ℤ)) (w : M.W) : prob c m w = 0 := by
-  simpa only [intStep_eq_bot_of_lt c.boundedBy_dual (lt_neg_of_lt_neg h), mem_bot_toSubmodule_iff] using projection_mem_opposite_intStep c m w
+  simpa only [intStep_eq_bot_of_lt c.boundedBy_dual (lt_neg_of_lt_neg h),
+      mem_bot_toSubmodule_iff] using projection_mem_opposite_intStep c m w
 
 theorem eq_zero_of_mem_separated_steps (h : w ∈ (intStep c.z (m + 1)).toSubmodule2) (h' : w ∈ (intStep c.z' (-m)).toSubmodule2) : w = 0 :=
   eq_of_projections_eq fun l _ _ => by
@@ -115,16 +118,20 @@ theorem sub_projection_mem_next_step (h : w ∈ (intStep c.z m).toSubmodule2) : 
     · rw [map_sub, projection_idempotent, sub_self]
     · rw [map_sub, projection_orthogonal c hNonzero, mem_intStep_iff_projections_below.1 h l (by omega), sub_self]
 
-theorem sub_projection_mem_opposite_next (h : w ∈ (intStep c.z' (-m)).toSubmodule2) : w - prob c m w ∈ (intStep c.z' (-(m - 1))).toSubmodule2 :=
+theorem sub_projection_mem_opposite_next (h : w ∈ (intStep c.z' (-m)).toSubmodule2) : w - prob c m w ∈
+    (intStep c.z' (-(m - 1))).toSubmodule2 :=
   mem_opposite_iff_projections_above.2 fun l hl => by
     rcases eq_or_ne l m with rfl | hNonzero
     · rw [map_sub, projection_idempotent, sub_self]
     · rw [map_sub, projection_orthogonal c hNonzero, mem_opposite_iff_projections_above.1 h l (by omega), sub_self]
 
-theorem projection_eq_self_of_mem_both (h : w ∈ (intStep c.z m).toSubmodule2) (h' : w ∈ (intStep c.z' (-m)).toSubmodule2) : prob c m w = w :=
-  (sub_eq_zero.1 (eq_zero_of_mem_separated_steps (sub_projection_mem_next_step h) (Submodule.sub_mem _ h' (projection_mem_opposite_intStep c m w)))).symm
+theorem projection_eq_self_of_mem_both (h : w ∈ (intStep c.z m).toSubmodule2) (h' : w ∈ (intStep c.z'
+    (-m)).toSubmodule2) : prob c m w = w :=
+  (sub_eq_zero.1 (eq_zero_of_mem_separated_steps (sub_projection_mem_next_step h) (Submodule.sub_mem _ h'
+      (projection_mem_opposite_intStep c m w)))).symm
 
-theorem compatibility_swap_iff {S : M.Sub Unit} : Filtration2.IsCellSplit (swap c).z (swap c).z' S ↔ Filtration2.IsCellSplit c.z c.z' S := by
+theorem compatibility_swap_iff {S : M.Sub Unit} : Filtration2.IsCellSplit (swap c).z (swap c).z' S ↔
+    Filtration2.IsCellSplit c.z c.z' S := by
   rw [Filtration2.IsCellSplit, Filtration2.IsCellSplit, add_comm]; rfl
 
 theorem gradedSubobject_eq_iSup (c : CellDecomposition M) (S : M.Sub Unit) :
@@ -133,7 +140,8 @@ theorem gradedSubobject_eq_iSup (c : CellDecomposition M) (S : M.Sub Unit) :
     Sub.ext fun x => (mem_sigmaTensor_iff _ x).trans ⟨fun h => h (), fun h _ => h⟩
   simp only [CellDecomposition.cellClosure, one, intStep, Int.cast_add, Int.cast_one, Int.cast_neg]
 
-theorem projection_mem_gradedSubobject {S : M.Sub Unit} (h : w ∈ S.toSubmodule2) (h' : w ∈ (intStep c.z m).toSubmodule2) : prob c m w ∈ (c.cellClosure Unit S).toSubmodule2 := by
+theorem projection_mem_gradedSubobject {S : M.Sub Unit} (h : w ∈ S.toSubmodule2) (h' : w ∈ (intStep c.z m).toSubmodule2) :
+    prob c m w ∈ (c.cellClosure Unit S).toSubmodule2 := by
   rw [gradedSubobject_eq_iSup]
   refine toSubmodule_mono (le_iSup (fun m => ((S ⊓ intStep c.z m) ⊔ intStep c.z (m + 1)) ⊓ intStep c.z' (-m)) m)
     (mem_inf_toSubmodule.2 ⟨mem_sup_toSubmodule_iff_sub.2 ⟨w, mem_inf_toSubmodule.2 ⟨h, h'⟩, ?_⟩, projection_mem_opposite_intStep c m w⟩)

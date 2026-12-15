@@ -12,7 +12,7 @@ public import P.Arithmetic.T.TranscendenceBasisValuationInputs
 
 noncomputable section
 namespace ArithmeticCore.ProofSteps
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights Real
 
 def isUnitStepSetup (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (e : ℕ) {s : ℕ} (t : Fin s → P.K) (b : P.K) : Prop :=

@@ -17,7 +17,8 @@ open Flat (halfSupportIntegral)
 variable {A B M ι ι' κ κ' : Type} [Fintype A] [Fintype B] [Fintype M] [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ']
   (F : Flat) {s G R : ℝ}
 
-theorem WeightedTensor.minimum_degree_filtration (a : WeightedTensor) (g : ∀ v, a.X v → ℕ) (e : ℕ) (h : ∀ x, a.T x ≠ 0 → e ≤ ∑ v, g v (x v)) :
+theorem WeightedTensor.minimum_degree_filtration (a : WeightedTensor) (g : ∀ v, a.X v → ℕ) (e : ℕ) (h : ∀ x,
+    a.T x ≠ 0 → e ≤ ∑ v, g v (x v)) :
     (a.withTensor2 fun x => if ∑ v, g v (x v) = e then a.T x else 0).filtrationScore a := by
   classical
   let A (v : a.V) (x x' : ∀ v, a.X v) : Polynomial ℚ := if x v = x' v then Polynomial.X ^ g v (x v) else 0
@@ -38,7 +39,8 @@ theorem WeightedTensor.minimum_degree_filtration (a : WeightedTensor) (g : ∀ v
   · obtain rfl : x = x' := funext fun v => not_not.1 fun hWitness => hx v (ite_eq_right hWitness)
     exact le_rfl
 
-theorem kernel_pair_half_support_le (hs : 0 ≤ s) (t : Compatibility B) (u : Compatibility A) (k : B → A → ℚ) (hR : 0 ≤ R) (ht : ∀ l, ‖t.d l‖ ≤ R)
+theorem kernel_pair_half_support_le (hs : 0 ≤ s) (t : Compatibility B) (u : Compatibility A) (k : B → A →
+    ℚ) (hR : 0 ≤ R) (ht : ∀ l, ‖t.d l‖ ≤ R)
     (hu : ∀ l, ‖u.d l‖ ≤ R) : halfSupportIntegral (contract2 s t u k).y ≤ s + 4 * R := by
   have h₀ (p q : EuclideanPlane) : dist (p + q) q = ‖p‖ := by simp
   have h₁ := halfSupport_le_of_close (contract2 s t u k).y (Sum.elim (fun _ => !₂[0, s]) fun _ => 0) hR (by
@@ -53,7 +55,8 @@ theorem kernel_pair_half_support_le (hs : 0 ≤ s) (t : Compatibility B) (u : Co
   exact h₁.trans (add_le_add h₂ (mul_le_mul_of_nonneg_right Real.pi_le_four hR))
 
 omit [Fintype A] in
-theorem Compatibility.matrix_block_norm_le {a : ι → Compatibility A} (hR : 0 ≤ R) (h : ∀ i l, ‖(a i).d l‖ ≤ R) (o) : ‖(matrixBlock a).d o‖ ≤ R := by
+theorem Compatibility.matrix_block_norm_le {a : ι → Compatibility A} (hR : 0 ≤ R) (h : ∀ i l, ‖(a i).d l‖ ≤ R)
+    (o) : ‖(matrixBlock a).d o‖ ≤ R := by
   rcases o with _ | ⟨i, l⟩
   exacts [norm_zero.trans_le hR, h i l]
 
@@ -77,7 +80,8 @@ theorem matrix_pair_eq_with_tensor (s : ℝ) (m m' : Matrix κ ι ℚ) (T : (∀
   congrArg (matrixPair s b a m).withTensor2 (funext fun z => (matrix_pair_tensor_apply b a s m' z).trans (h z))
 
 theorem matrix_pair_upper_stack (s : ℝ) (m : Matrix κ ι ℚ) (z) : (matrixPair s b a m).UpperStack z =
-    (Compatibility.matrixBlock b).UpperStack (fun l => z (.inl l)) + (Compatibility.matrixBlock a).UpperStack (fun l => z (.inr l)) - s * Real.log (Fintype.card A) :=
+    (Compatibility.matrixBlock b).UpperStack (fun l => z (.inl l)) + (Compatibility.matrixBlock a).UpperStack (fun l =>
+        z (.inr l)) - s * Real.log (Fintype.card A) :=
   (WeightedTensor.upper_stack_up ..).trans ((congrArg (· + _) (kernel_pair_upper_stack ..)).trans (sub_eq_add_neg ..).symm)
 
 theorem matrix_pair_ex_zero : (matrixPair s b a 0).ex F G = 0 :=
@@ -87,7 +91,8 @@ theorem matrix_pair_ex_sum_le (hs : 0 ≤ s) (m : M → Matrix κ ι ℚ) (hR : 
     (ha : ∀ i l, ‖(a i).d l‖ ≤ R) (hG : s + 4 * R ≤ G) (h0 : 0 < G) :
     (matrixPair s b a (∑ j, m j)).ex F G ≤ ∑ j, (matrixPair s b a (m j)).ex F G := by
   have hV : halfSupportIntegral (matrixPair s b a 0).y ≤ G :=
-    (kernel_pair_half_support_le hs _ _ (fun _ _ => 0) hR (Compatibility.matrix_block_norm_le hR hb) (Compatibility.matrix_block_norm_le hR ha)).trans hG
+    (kernel_pair_half_support_le hs _ _ (fun _ _ => 0) hR (Compatibility.matrix_block_norm_le hR hb)
+        (Compatibility.matrix_block_norm_le hR ha)).trans hG
   refine le_trans (le_of_eq (congrArg (WeightedTensor.ex F G) (matrix_pair_eq_with_tensor b a s 0 _ _ fun z => ?_)))
     (WeightedTensor.ex_sum_le F (matrixPair s b a 0) (fun j => (matrixPair s b a (m j)).T) h0 hV)
   refine (congrArg (· * _) (Matrix.sum_apply ..)).trans ((sum_mul ..).trans (Eq.symm ?_))
@@ -129,13 +134,15 @@ theorem minimum_degree_ex_le (m : Matrix κ ι ℚ) (ρ : κ → ℕ) (γ : ι �
     (Fintype.sum_sum_type fun v => g v (z v)).trans (congrArg₂ (· + ·)
       ((Fintype.sum_option fun v => g (.inl v) (z (.inl v))).trans ((congrArg _ sum_const_zero).trans (add_zero _)))
       ((Fintype.sum_option fun v => g (.inr v) (z (.inr v))).trans ((congrArg _ sum_const_zero).trans (add_zero _))))
-  refine le_trans (le_of_eq (congrArg (WeightedTensor.ex F G) ?_)) ((WeightedTensor.minimum_degree_filtration (matrixPair s b a m) g e fun z hz =>
+  refine le_trans (le_of_eq (congrArg (WeightedTensor.ex F G) ?_)) ((WeightedTensor.minimum_degree_filtration
+      (matrixPair s b a m) g e fun z hz =>
     (h _ _ (left_ne_zero_of_mul ((matrix_pair_tensor_apply b a s m z).symm.trans_ne hz))).trans (hg z).ge).ex_le F hG)
   refine matrix_pair_eq_with_tensor b a s m _ _ fun z => ?_
   exact (ite_mul ..).trans (if_congr (iff_of_eq (congrArg (· = e) (hg z).symm)) (matrix_pair_tensor_apply b a s m z).symm (zero_mul _))
 
 omit [Fintype A] in
-theorem Compatibility.matrix_block_upper_stack_up (c : ℝ) (z) : (matrixBlock fun i => (a i).up c).UpperStack z = (matrixBlock a).UpperStack z + c := by
+theorem Compatibility.matrix_block_upper_stack_up (c : ℝ) (z) : (matrixBlock fun i => (a i).up c).UpperStack z =
+    (matrixBlock a).UpperStack z + c := by
   refine (add_zero _).trans ((Fintype.sum_option fun o => (matrixBlock fun i => (a i).up c).wt o (z o)).trans (Eq.symm ?_))
   refine (congrArg (· + c) ((add_zero _).trans (Fintype.sum_option fun o => (matrixBlock a).wt o (z o)))).trans ?_
   exact add_right_comm ..
@@ -152,7 +159,9 @@ theorem matrix_pair_ex_up (m : Matrix κ ι ℚ) (c c' : ℝ) :
 
 theorem matrix_pair_reaches_reindex (m : Matrix κ ι ℚ) (e : ι' ≃ ι) (f : κ' ≃ κ) :
     (matrixPair s b a m).Reaches (matrixPair s (b ∘ f) (a ∘ e) (m.submatrix f e)) := by
-  refine WeightedTensor.Reaches.up (WeightedTensor.Reaches.trans ?_ (kernel_pair_forward_of_loc (Compatibility.matrix_block_comap_loc_reindexed b f) (Compatibility.matrix_block_comap_loc_reindexed a e) _).commutant_bound_of_pow_sub) _
+  refine WeightedTensor.Reaches.up (WeightedTensor.Reaches.trans ?_ (kernel_pair_forward_of_loc
+      (Compatibility.matrix_block_comap_loc_reindexed b f) (Compatibility.matrix_block_comap_loc_reindexed a
+      e) _).commutant_bound_of_pow_sub) _
   rw [kernel_pair_comap s _ _ _ _ fun g => ?_]
   · exact WeightedTensor.Reaches.refl2 _
   · exact Fintype.sum_equiv (f.prodCongr (Equiv.refl A)) _ _ fun β =>
@@ -177,10 +186,12 @@ theorem matrix_pair_ex_mul_left_le (b' : κ' → Compatibility A) (m : Matrix κ
     (h : ∀ k' k, p k' k ≠ 0 → (b' k').Reaches (b k)) (hR : 0 ≤ R) (hb : ∀ k l, ‖(b k).d l‖ ≤ R) (hG : 0 < G) :
     (matrixPair s b' a (p * m)).ex F G ≤
       (matrixPair s b a m).ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card (κ × κ')) / G) := by
-  rw [matrixPair, matrixPair, WeightedTensor.ex_up, WeightedTensor.ex_up, mul_assoc, kernel_pair_ex_swap, kernel_pair_ex_swap F G s (Compatibility.matrixBlock b)]
+  rw [matrixPair, matrixPair, WeightedTensor.ex_up, WeightedTensor.ex_up, mul_assoc, kernel_pair_ex_swap,
+      kernel_pair_ex_swap F G s (Compatibility.matrixBlock b)]
   refine mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_)
     (ex_mixed_matrix_block_le F (-s) _ b b' (fun k k' => p k' k) (fun k k' => h k' k) _ hR hb hG)) (Real.exp_pos _).le
-  refine congrArg (fun k => (contract2 (-s) (Compatibility.matrixBlock a) (Compatibility.matrixBlock b') k).ex F G) (funext₂ fun α β => ?_)
+  refine congrArg (fun k => (contract2 (-s) (Compatibility.matrixBlock a) (Compatibility.matrixBlock b') k).ex F G)
+      (funext₂ fun α β => ?_)
   split_ifs <;> simp [Matrix.mul_apply, mul_comm]
 
 open Classical in
@@ -191,15 +202,18 @@ private theorem matrix_pair_single_eq_kernel_pair (k : κ) (i : ι) (c : ℚ) : 
   simp [Fintype.sum_prod_type, Matrix.single_apply, ite_and, eq_comm]
 
 open Classical in
-theorem matrix_pair_single_reaches_pair (k : κ) (i : ι) (c : ℚ) : (matrixPair s b a (Matrix.single k i c)).Reaches (pair2 s (b k) (a i)) :=
+theorem matrix_pair_single_reaches_pair (k : κ) (i : ι) (c : ℚ) : (matrixPair s b a (Matrix.single k i c)).Reaches
+    (pair2 s (b k) (a i)) :=
   matrix_pair_single_eq_kernel_pair b a k i c ▸ ((kernel_pair_smul_reaches ..).trans
-    (kernel_pair_forward_of_loc (Compatibility.matrix_block_comap_loc_component b k) (Compatibility.matrix_block_comap_loc_component a i) _).commutant_bound_of_pow_sub).up _
+    (kernel_pair_forward_of_loc (Compatibility.matrix_block_comap_loc_component b k)
+        (Compatibility.matrix_block_comap_loc_component a i) _).commutant_bound_of_pow_sub).up _
 
 open Classical in
 theorem pair_reaches_matrix_pair_single_one (k : κ) (i : ι) : (pair2 s (b k) (a i)).Reaches (matrixPair s b a (Matrix.single k i 1)) := by
   rw [matrix_pair_single_eq_kernel_pair]
   simp only [one_mul]
-  exact (kernel_pair_forward_of_loc (Compatibility.component_loc_matrix_block_comap b k) (Compatibility.component_loc_matrix_block_comap a i) _).commutant_bound_of_pow_sub.up _
+  exact (kernel_pair_forward_of_loc (Compatibility.component_loc_matrix_block_comap b k)
+      (Compatibility.component_loc_matrix_block_comap a i) _).commutant_bound_of_pow_sub.up _
 
 theorem matrix_pair_ex_le_sum_pair_ex (hs : 0 ≤ s) (m : Matrix κ ι ℚ) (hR : 0 ≤ R) (hb : ∀ k l, ‖(b k).d l‖ ≤ R)
     (ha : ∀ i l, ‖(a i).d l‖ ≤ R) (hG : s + 4 * R ≤ G) (h0 : 0 < G) :

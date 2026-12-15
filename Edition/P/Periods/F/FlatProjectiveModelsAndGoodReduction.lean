@@ -11,7 +11,7 @@ import P.Periods.P.ProjectiveChartsFromHomogeneousIdeals
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaAlgebraization
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory Limits AlgebraicGeometry MvPolynomial MonoidalCategory CartesianMonoidalCategory
   TensorProduct
@@ -23,12 +23,12 @@ variable {K : AlgebraicIntermediateField2} {A : AbelianVariety5 K} {ι : Type} {
 section
 variable {S R : Type} [CommRing S] [CommRing R]
 
-noncomputable def homogenizeOn (k : ι) (n : ℕ) (p : MvPolynomial ι S) : MvPolynomial ι S :=
+noncomputable def homogenize15 (k : ι) (n : ℕ) (p : MvPolynomial ι S) : MvPolynomial ι S :=
   ∑ d ∈ Finset.range (p.totalDegree + 1), X k ^ (n - d) * homogeneousComponent d p
 
-private theorem homogenize_on_is_homogeneous (k : ι) {n : ℕ} {p : MvPolynomial ι S}
+private theorem homogenize_isHomogeneous6 (k : ι) {n : ℕ} {p : MvPolynomial ι S}
     (h : p.totalDegree < n) :
-    (homogenizeOn k n p).IsHomogeneous n := by
+    (homogenize15 k n p).IsHomogeneous n := by
   refine IsHomogeneous.sum _ _ _ fun d hd => ?_
   have := Finset.mem_range.1 hd
   have h₁ := (isHomogeneous_X_pow (R := S) k (n - d)).mul (homogeneousComponent_isHomogeneous d p)
@@ -36,19 +36,19 @@ private theorem homogenize_on_is_homogeneous (k : ι) {n : ℕ} {p : MvPolynomia
 
 private theorem eval2_homogenize_on_eq_of_one (e : S →+* R) {x : ι → R} {k : ι} (hx : x k = 1) (n : ℕ)
     (p : MvPolynomial ι S) :
-    eval₂ e x (homogenizeOn k n p) = eval₂ e x p := by
+    eval₂ e x (homogenize15 k n p) = eval₂ e x p := by
   conv_rhs => rw [← sum_homogeneousComponent p]
-  simp only [homogenizeOn, eval₂_sum, eval₂_mul, eval₂_pow, eval₂_X, hx, one_pow, one_mul]
+  simp only [homogenize15, eval₂_sum, eval₂_mul, eval₂_pow, eval₂_X, hx, one_pow, one_mul]
 
 private theorem eval2_homogenize_on_eq_zero_of_zero (e : S →+* R) {x : ι → R} {k : ι} (hx : x k = 0) {n : ℕ}
     {p : MvPolynomial ι S}
-    (h : p.totalDegree < n) : eval₂ e x (homogenizeOn k n p) = 0 := by
-  rw [homogenizeOn, eval₂_sum]
+    (h : p.totalDegree < n) : eval₂ e x (homogenize15 k n p) = 0 := by
+  rw [homogenize15, eval₂_sum]
   refine Finset.sum_eq_zero fun d hd => ?_
   have := Finset.mem_range.1 hd
   rw [eval₂_mul, eval₂_pow, eval₂_X, hx, zero_pow (by omega), zero_mul]
 
-private theorem eval2_smul_of_homogeneous3 (e : S →+* R) {n : ℕ} {p : MvPolynomial ι S}
+private theorem eval2_smul_of_isHomogeneous (e : S →+* R) {n : ℕ} {p : MvPolynomial ι S}
     (h : p.IsHomogeneous n) (a : R)
     (x : ι → R) : eval₂ e (fun i => a * x i) p = a ^ n * eval₂ e x p := by
   rw [eval₂_eq, eval₂_eq, Finset.mul_sum]
@@ -63,11 +63,11 @@ private theorem fraction_value_eq_section_value {P : Spec (.of R) ⟶ Y} (h : �
     evalSection P U s = sectionValueHom h s :=
   sectionValue_eq_hom h s
 
-noncomputable def constants2 (U : Y.Opens) : S →+* Γ(Y, U) :=
+noncomputable def globalSectionsMap (U : Y.Opens) : S →+* Γ(Y, U) :=
   ((Scheme.ΓSpecIso (.of S)).inv ≫ g.appLE ⊤ U le_top).hom
 
 private theorem from_spec_comp_eq_spec_constants (hU : IsAffineOpen U) :
-    hU.fromSpec ≫ g = specMap4 (constants2 g U) := by
+    hU.fromSpec ≫ g = specMap4 (globalSectionsMap g U) := by
   rw [← (isAffineOpen_top _).SpecMap_appLE_fromSpec g hU le_top, IsAffineOpen.fromSpec_top,
     Scheme.isoSpec_Spec_inv,
     ← Spec.map_comp]
@@ -75,11 +75,11 @@ private theorem from_spec_comp_eq_spec_constants (hU : IsAffineOpen U) :
 
 private theorem fraction_value_constants {P : Spec (.of R) ⟶ Y} (hP : ⊤ ≤ P ⁻¹ᵁ U) {e : S →+* R}
     (he : P ≫ g = specMap4 e) (a : S) :
-    evalSection P U (constants2 g U a) = e a :=
+    evalSection P U (globalSectionsMap g U a) = e a :=
   (section_value_pullback2 hP g (U := ⊤) le_top _).trans (he ▸ section_value_spec_map3 e a)
 
 private theorem is_unit_germ_of_constant {y : Y} (hy : y ∈ U) {a : S} (ha : a ∉ (g y).asIdeal) :
-    IsUnit (Y.presheaf.germ U y hy (constants2 g U a)) := by
+    IsUnit (Y.presheaf.germ U y hy (globalSectionsMap g U a)) := by
   rw [← Scheme.mem_basicOpen]
   refine (Scheme.basicOpen_appLE g U ⊤ le_top ((Scheme.ΓSpecIso (.of S)).inv a)).ge ?_
   rw [basicOpen_eq_of_affine]
@@ -95,7 +95,7 @@ private theorem is_reduced_affine_quotient_pullback (σ : S →+* R) (I : Ideal 
   exact isReduced_of_isOpenImmersion (pullbackSpecIso S R (S ⧸ I)).hom
 
 private theorem is_reduced_pullback_of_local_radical (I : Ideal S)
-    (h : ∀ y : Y, ∃ U, y ∈ U ∧ IsAffineOpen U ∧ (I.map (constants2 g U)).IsRadical) :
+    (h : ∀ y : Y, ∃ U, y ∈ U ∧ IsAffineOpen U ∧ (I.map (globalSectionsMap g U)).IsRadical) :
     IsReduced (pullback g (specMap4 (Ideal.Quotient.mk I))) := by
   choose U hy hU h using h
   let 𝒰 : Y.OpenCover :=
@@ -108,7 +108,7 @@ private theorem is_reduced_pullback_of_local_radical (I : Ideal S)
 
 end
 
-theorem IsNormalization.mul_intertwines_of_intertwines (h : IsNormalization c G j) {F : Type} [Field F] {i : K →+* F}
+theorem IsProperFlatModel.toSchemeHom_comp_hom (h : IsProperFlatModel c G j) {F : Type} [Field F] {i : K →+* F}
     (P : Points4 A i) :
     (P.toSchemeHom ≫ j) ≫ G.hom = specMap4 (i.comp O.subtype) := by
   rw [Category.assoc, h.generic2.w, ← Category.assoc,
@@ -116,16 +116,16 @@ theorem IsNormalization.mul_intertwines_of_intertwines (h : IsNormalization c G 
     ← Spec.map_comp]
   rfl
 
-theorem IsNormalization.aeval_homogenize_on (h : IsNormalization c G j) {U : G.left.Opens} {k : ι}
+theorem IsProperFlatModel.aeval_homogenize_relation_eq_zero (h : IsProperFlatModel c G j) {U : G.left.Opens} {k : ι}
     {φ : MvPolynomial ι O →+* Γ(G.left, U)} (hφ : ∀ (F : Type) [Field F] (i : K →+* F)
       (P : Points4 A i) x,
       c.HasChartCoordinates P.toSchemeHom x → x k = 1 → ∀ p,
         evalSection (P.toSchemeHom ≫ j) U (φ p) = eval₂ (i.comp O.subtype) x p)
     {p q : MvPolynomial ι O} {π : O} {m n : ℕ} (hm : m ≠ 0) (hp : p.totalDegree < n)
       (hq : q.totalDegree < n * m)
-    (e : φ p ^ m = constants2 G.hom U π * φ q) (P : GeometricPoints2 A) (y : ι →
+    (e : φ p ^ m = globalSectionsMap G.hom U π * φ q) (P : GeometricPoints2 A) (y : ι →
       AlgebraicClosureRat) (hy : c.HasChartCoordinates P.toSchemeHom y) :
-    aeval y (map O.subtype (homogenizeOn k n p ^ m - C π * homogenizeOn k (n * m) q)) = 0 := by
+    aeval y (map O.subtype (homogenize15 k n p ^ m - C π * homogenize15 k (n * m) q)) = 0 := by
   rw [aeval_def, eval₂_map]
   by_cases hk : y k = 0
   · rw [eval₂_sub, eval₂_pow, eval₂_mul, eval2_homogenize_on_eq_zero_of_zero _ hk hp,
@@ -142,21 +142,21 @@ theorem IsNormalization.aeval_homogenize_on (h : IsNormalization c G j) {U : G.l
     exact zero_ne_one this
   have h₂ := congrArg (sectionValueHom hP) e
   rw [map_pow, map_mul, ← fraction_value_eq_section_value, ← fraction_value_eq_section_value, ← fraction_value_eq_section_value, h₁, h₁,
-    fraction_value_constants _ hP (h.mul_intertwines_of_intertwines P)] at h₂
-  have h₃ := eval2_smul_of_homogeneous3 ((algebraMap K AlgebraicClosureRat).comp O.subtype)
-    (((homogenize_on_is_homogeneous k hp).pow m).sub ((homogenize_on_is_homogeneous k hq).C_mul π))
+    fraction_value_constants _ hP (h.toSchemeHom_comp_hom P)] at h₂
+  have h₃ := eval2_smul_of_isHomogeneous ((algebraMap K AlgebraicClosureRat).comp O.subtype)
+    (((homogenize_isHomogeneous6 k hp).pow m).sub ((homogenize_isHomogeneous6 k hq).C_mul π))
       (y k)⁻¹ y
   rw [eval₂_sub, eval₂_pow, eval₂_mul, eval₂_C, eval2_homogenize_on_eq_of_one _ (by
     exact inv_mul_cancel₀ hk),
     eval2_homogenize_on_eq_of_one _ (by exact inv_mul_cancel₀ hk), h₂, sub_self] at h₃
   exact (mul_eq_zero.1 h₃.symm).resolve_left (pow_ne_zero _ (inv_ne_zero hk))
 
-theorem IsNormalization.is_reduced_special_fiber [IsDiscreteValuationRing O] (h : IsNormalization c G j)
+theorem IsProperFlatModel.is_reduced_special_fiber [IsDiscreteValuationRing O] (h : IsProperFlatModel c G j)
     {π : O.toSubring}
-    (hπ : Irreducible π) (law : HasLocalLawAllExtensions c O.toSubring π) :
+    (hπ : Irreducible π) (law : ChartIntegralAtPrime c O.toSubring π) :
     IsReduced (pullback G.hom (specMap4 (IsLocalRing.residue O))) := by
   refine is_reduced_pullback_of_local_radical G.hom (IsLocalRing.maximalIdeal O) fun y₀ => ?_
-  obtain ⟨U, k, φ, hy₀, hU, hφ, hk, hRealization⟩ := h.toImportedCharts y₀
+  obtain ⟨U, k, φ, hy₀, hU, hφ, hk, hChart⟩ := h.toImportedCharts y₀
   refine ⟨U, hy₀, hU, ?_⟩
   have hπ' : Irreducible (M := O) π := hπ
   rw [hπ'.maximalIdeal_eq, Ideal.map_span, Set.image_singleton]
@@ -177,7 +177,7 @@ theorem IsNormalization.is_reduced_special_fiber [IsDiscreteValuationRing O] (h 
       (IsUnit.mk0 (π : K) fun h₀ => hπ.ne_zero (Subtype.ext h₀)))
   have := h.flat
   have := h.proper
-  obtain ⟨F, _, _, _, _, R, _, e, η, hR, -, hη⟩ := exists_special_point_local_model h.generic2 hj
+  obtain ⟨F, _, _, _, _, R, _, e, η, hR, -, hη⟩ := exists_dominant_point_outside h.generic2 hj
   let P : Points4 A (algebraMap K F) := Additive.ofMul η
   let ψ : Γ(G.left, U) →+* R := (G.left.presheaf.germ U y hy ≫ e.hom).hom
   have hP : P.toSchemeHom ≫ j = specMap4 (R.subtype.comp ψ) ≫ hU.fromSpec := by
@@ -195,8 +195,8 @@ theorem IsNormalization.is_reduced_special_fiber [IsDiscreteValuationRing O] (h 
     exact ⟨fun i => evalSection P.toSchemeHom (c.domain k) (c.ratio k i), h₄, k, h₃, by
       simp only [h₄, isUnit_one],
       fun i => by simp only [h₄, one_mul]⟩
-  have h₅ := hRealization F _ P _ hx h₄
-  have hg : Generates2 R x 1 := by
+  have h₅ := hChart F _ P _ hx h₄
+  have hg : IsProjectiveNormalizer R x 1 := by
     refine ⟨one_ne_zero, fun i => ?_, k, h₄ ▸ one_ne_zero, by simp only [h₄, div_one, one_mem]⟩
     have h₆ := h₅ (X i)
     rw [eval₂_X, h₂] at h₆
@@ -205,31 +205,31 @@ theorem IsNormalization.is_reduced_special_fiber [IsDiscreteValuationRing O] (h 
   have hp : p.totalDegree < p.totalDegree + q.totalDegree + 1 := by omega
   have hq : q.totalDegree < (p.totalDegree + q.totalDegree + 1) * m :=
     lt_of_lt_of_le (by omega) (Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero hm₀))
-  have hr := (law F R hR).reduced _ _ _ m (homogenize_on_is_homogeneous k hp)
-    (homogenize_on_is_homogeneous k hq)
-    (h.aeval_homogenize_on hRealization hm₀ hp hq ht) P _ hx hg
-  have h₇ := (h₂ _).symm.trans (fraction_value_constants G.hom h₁ (h.mul_intertwines_of_intertwines P) π)
+  have hr := (law F R hR).reduced _ _ _ m (homogenize_isHomogeneous6 k hp)
+    (homogenize_isHomogeneous6 k hq)
+    (h.aeval_homogenize_relation_eq_zero hChart hm₀ hp hq ht) P _ hx hg
+  have h₇ := (h₂ _).symm.trans (fraction_value_constants G.hom h₁ (h.toSchemeHom_comp_hom P) π)
   have h₈ := (eval2_homogenize_on_eq_of_one _ h₄ (p.totalDegree + q.totalDegree + 1) p).trans
     ((h₅ p).symm.trans (h₂ _))
   have h₉ : algebraMap K F π ≠ 0 := (map_ne_zero _).2 fun h₀ => hπ.ne_zero (Subtype.ext h₀)
-  have hd : ψ (constants2 G.hom U π) ∣ ψ (φ p) :=
+  have hd : ψ (globalSectionsMap G.hom U π) ∣ ψ (φ p) :=
     ⟨⟨_, hr⟩, Subtype.ext (h₈.symm.trans ((mul_div_cancel₀ _ h₉).symm.trans
       (congrArg₂ (· * ·) h₇.symm rfl)))⟩
   exact (map_dvd_iff e.commRingCatIsoToRingEquiv).1 hd
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaAlgebraization
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory Limits AlgebraicGeometry MvPolynomial MonoidalCategory CartesianMonoidalCategory
   TensorProduct
 
-private theorem exists_glue_hom {Y Z : Scheme.{0}} {ι : Type} {U : ι → Scheme.{0}} (f : ∀ k,
+private theorem exists_glue_of_spec_compatible {Y Z : Scheme.{0}} {ι : Type} {U : ι → Scheme.{0}} (f : ∀ k,
     U k ⟶ Y)
     [∀ k, IsOpenImmersion (f k)] (hf : ∀ x, ∃ k y, f k y = x) (g : ∀ k, U k ⟶ Z)
     (H : ∀ k l (R : CommRingCat.{0}) (a : Spec R ⟶ U k) (b : Spec R ⟶ U l), a ≫ f k = b ≫ f l →
@@ -242,7 +242,7 @@ private theorem exists_glue_hom {Y Z : Scheme.{0}} {ι : Type} {U : ι → Schem
     ((congrArg _ pullback.condition).trans (Category.assoc _ _ _).symm))).trans
       (Category.assoc _ _ _))
 
-private theorem isPullback_of_openCover2 {W Y Z S : Scheme.{0}} {ι : Type} {U V : ι →
+private theorem isPullback_of_open_cover {W Y Z S : Scheme.{0}} {ι : Type} {U V : ι →
     Scheme.{0}} {j : W ⟶ Y} {p : W ⟶ Z}
     {q : Y ⟶ S} {s : Z ⟶ S} (f : ∀ k, U k ⟶ Y) [∀ k, IsOpenImmersion (f k)] (hf : ∀ x, ∃ k y,
       f k y = x)
@@ -262,7 +262,7 @@ variable {K : Type} [Field K] {Y : Over (Spec (.of K))} {ι R : Type} [CommRing 
 noncomputable def importedCharts.const (k : ι) : K →+* Γ(Y.left, c.domain k) :=
   (Spec.preimage ((c.affine k).fromSpec ≫ Y.hom)).hom
 
-private theorem importedCharts.specMap_const_eq (k : ι) :
+private theorem importedCharts.specMap_const (k : ι) :
     specMap4 (c.const k) = (c.affine k).fromSpec ≫ Y.hom :=
   Spec.map_preimage _
 
@@ -277,31 +277,31 @@ private theorem specMap_injective {S : Type} [CommRing S] {a b : R →+* S}
     (h : specMap4 a = specMap4 b) : a = b :=
   congrArg CommRingCat.Hom.hom (Spec.map_injective h)
 
-private theorem importedCharts.comp_extra_coord {k : ι} {a : Γ(Y.left, c.domain k) →+* R} {e : K →+* R}
+private theorem importedCharts.ringHom_comp_const_eq {k : ι} {a : Γ(Y.left, c.domain k) →+* R} {e : K →+* R}
     (h : (specMap4 a ≫ (c.affine k).fromSpec) ≫ Y.hom = specMap4 e) :
       a.comp (c.const k) = e :=
-  specMap_injective (by rw [specMap_comp, c.specMap_const_eq, ← h, Category.assoc])
+  specMap_injective (by rw [specMap_comp, c.specMap_const, ← h, Category.assoc])
 
-private theorem importedCharts.eq_zero_of_zsmul_eq_zero {k l : ι} {a : Γ(Y.left, c.domain k) →+* R} {b : Γ(Y.left,
+private theorem importedCharts.chart_ratios_of_spec_eq {k l : ι} {a : Γ(Y.left, c.domain k) →+* R} {b : Γ(Y.left,
     c.domain l) →+* R}
     (H : specMap4 a ≫ (c.affine k).fromSpec = specMap4 b ≫ (c.affine l).fromSpec) :
     IsUnit (a (c.ratio k l)) ∧ a.comp (c.const k) = b.comp (c.const l) ∧
       ∀ i, a (c.ratio k i) = a (c.ratio k l) * b (c.ratio l i) := by
   obtain ⟨hk, hFactorEq2⟩ := eval_section_from_spec (c.affine k) a
   obtain ⟨hl, hIdentity5⟩ := eval_section_from_spec (c.affine l) b
-  refine ⟨?_, c.comp_extra_coord ?_, fun i => ?_⟩
+  refine ⟨?_, c.ringHom_comp_const_eq ?_, fun i => ?_⟩
   · rw [← hFactorEq2, ← maps_into_basicOpen_iff_isUnit hk, ← c.inf_eq, Scheme.Hom.preimage_inf]
     exact le_inf hk (hl.trans_eq (congrArg (· ⁻¹ᵁ _) H.symm))
-  · rw [H, specMap_comp, c.specMap_const_eq, Category.assoc]
+  · rw [H, specMap_comp, c.specMap_const, Category.assoc]
   · have := c.ratio_mul R _ l k i (hl.trans_eq (congrArg (· ⁻¹ᵁ _) H.symm)) hk
     rw [← hFactorEq2, ← hFactorEq2, ← hIdentity5]
     exact this.trans (congrArg (fun P => _ * evalSection P _ _) H)
 
-private theorem importedCharts.map_eval2 {k : ι} (a : Γ(Y.left, c.domain k) →+* R) (p : MvPolynomial ι O) :
+private theorem importedCharts.chartEvalHom_comp_apply {k : ι} (a : Γ(Y.left, c.domain k) →+* R) (p : MvPolynomial ι O) :
     a (c.value2 O k p) = eval₂ ((a.comp (c.const k)).comp O.subtype) (fun i => a (c.ratio k i)) p :=
   eval₂_comp_left a _ _ p
 
-private theorem importedCharts.exists_pow_mul_mem {k : ι} {p : MvPolynomial ι O} {n : ℕ}
+private theorem importedCharts.exists_pow_mul_eval_eq_zero {k : ι} {p : MvPolynomial ι O} {n : ℕ}
     (hp : p.IsHomogeneous n)
     (h : c.value2 O k p = 0) (l : ι) : ∃ N, c.ratio l k ^ N * c.value2 O l p = 0 := by
   let b := algebraMap Γ(Y.left, c.domain l) (Localization.Away (c.ratio l k))
@@ -311,24 +311,24 @@ private theorem importedCharts.exists_pow_mul_mem {k : ι} {p : MvPolynomial ι 
       ((hIdentity5 _).symm ▸ IsLocalization.Away.algebraMap_isUnit _)
     rw [← c.inf_eq, Scheme.Hom.preimage_inf] at this
     exact this.trans inf_le_right
-  obtain ⟨-, h1, h2⟩ := c.eq_zero_of_zsmul_eq_zero (spec_sectionValueHom_fromSpec (c.affine k) hk).symm
+  obtain ⟨-, h1, h2⟩ := c.chart_ratios_of_spec_eq (spec_sectionValueHom_fromSpec (c.affine k) hk).symm
   have : b (c.value2 O l p) = 0 := by
-    rw [c.map_eval2, h1, show (fun i => b (c.ratio l i)) = b (c.ratio l k) • fun i =>
+    rw [c.chartEvalHom_comp_apply, h1, show (fun i => b (c.ratio l i)) = b (c.ratio l k) • fun i =>
       _ from funext h2,
-      eval2_smul_of_is_homogeneous hp, ← c.map_eval2, h, map_zero, mul_zero]
+      eval2_smul_of_is_homogeneous hp, ← c.chartEvalHom_comp_apply, h, map_zero, mul_zero]
   obtain ⟨⟨_, N, rfl⟩, hN⟩ :=
     (IsLocalization.map_eq_zero_iff (Submonoid.powers (c.ratio l k)) _ _).1 this
   exact ⟨N, hN⟩
 
-noncomputable def importedCharts.ideal_bounded : Ideal (MvPolynomial ι O) :=
+noncomputable def importedCharts.homogeneousRelationIdeal : Ideal (MvPolynomial ι O) :=
   Ideal.span {p | (∃ n, p.IsHomogeneous n) ∧ ∀ k, c.value2 O k p = 0}
 
 attribute [local instance] MvPolynomial.gradedAlgebra in
 private theorem importedCharts.homogeneous_component_mem_ideal :
-    ∀ p ∈ c.ideal_bounded O, ∀ n, homogeneousComponent n p ∈ c.ideal_bounded O :=
+    ∀ p ∈ c.homogeneousRelationIdeal O, ∀ n, homogeneousComponent n p ∈ c.homogeneousRelationIdeal O :=
   fun _ => homogeneousComponent_mem_of_mem (Ideal.homogeneous_span _ _ fun _ hx => hx.1)
 
-private theorem importedCharts.value_eq_zero_of_mem_ideal (k : ι) : ∀ p ∈ c.ideal_bounded O, c.value2 O k p = 0 := fun _ hp =>
+private theorem importedCharts.value_eq_zero_of_mem_ideal (k : ι) : ∀ p ∈ c.homogeneousRelationIdeal O, c.value2 O k p = 0 := fun _ hp =>
   (Ideal.span_le (I := RingHom.ker (c.value2 O k))).2 (fun _ hx => hx.2 k) hp
 
 private theorem importedCharts.exists_scaled_value_eq (k : ι) (s : Γ(Y.left, c.domain k)) :
@@ -337,7 +337,7 @@ private theorem importedCharts.exists_scaled_value_eq (k : ι) (s : Γ(Y.left, c
   obtain ⟨hk, e⟩ := eval_section_from_spec (c.affine k) (RingHom.id _)
   have hs : s = p.eval₂ (c.const k) (c.ratio k) := by
     have := hp _ (c.const k) (Over.homMk (specMap4 (RingHom.id _) ≫ (c.affine k).fromSpec)
-      (by simp [specMap4, ← c.specMap_const_eq])) hk
+      (by simp [specMap4, ← c.specMap_const])) hk
     exact (e s).symm.trans (this.trans (congrArg (p.eval₂ _) (funext fun i => e _)))
   subst hs
   clear hp
@@ -361,23 +361,23 @@ private theorem importedCharts.exists_scaled_value_eq (k : ι) (s : Γ(Y.left, c
     rw [map_mul, ← hp, eval₂_mul, eval₂_X, importedCharts.value2, eval₂Hom_X']
     ring
 
-variable {c O} (M : ProjectiveChartModel (c.ideal_bounded O)) {α : ∀ k, M.ring k →+* Γ(Y.left, c.domain k)}
-  (hα : ∀ k, (α k).comp (M.aeval_dehomogenize_one k) = c.value2 O k)
+variable {c O} (M : ProjectiveChartModel (c.homogeneousRelationIdeal O)) {α : ∀ k, M.ring k →+* Γ(Y.left, c.domain k)}
+  (hα : ∀ k, (α k).comp (M.chartEval8 k) = c.value2 O k)
 include hα
 
-private theorem map_modelCoord_eq_chartEval (k : ι) (p : MvPolynomial ι O) : α k (M.aeval_dehomogenize_one k p) = c.value2 O k p :=
+private theorem modelEval_eq_chartEval (k : ι) (p : MvPolynomial ι O) : α k (M.chartEval8 k p) = c.value2 O k p :=
   RingHom.congr_fun (hα k) p
 
-private theorem map_modelCoord_X (k i : ι) : α k (M.aeval_dehomogenize_one k (X i)) = c.ratio k i :=
-  (map_modelCoord_eq_chartEval M hα k _).trans (eval₂Hom_X' _ _ _)
+private theorem chart_eval_X2 (k i : ι) : α k (M.chartEval8 k (X i)) = c.ratio k i :=
+  (modelEval_eq_chartEval M hα k _).trans (eval₂Hom_X' _ _ _)
 
-private theorem map_modelCoord_C (k : ι) (o : O) : α k (M.aeval_dehomogenize_one k (C o)) = c.const k o :=
-  (map_modelCoord_eq_chartEval M hα k _).trans (eval₂Hom_C _ _ _)
+private theorem chart_eval_C2 (k : ι) (o : O) : α k (M.chartEval8 k (C o)) = c.const k o :=
+  (modelEval_eq_chartEval M hα k _).trans (eval₂Hom_C _ _ _)
 
 private theorem chart_ring_hom_injective [Fintype ι] (k : ι) : Function.Injective (α k) := by
   refine (injective_iff_map_eq_zero _).2 fun s hs => ?_
-  obtain ⟨n, p, hp, rfl⟩ := M.jet_block_map_eq_top k s
-  choose N hN using c.exists_pow_mul_mem O hp ((map_modelCoord_eq_chartEval M hα k p).symm.trans hs)
+  obtain ⟨n, p, hp, rfl⟩ := M.hSurj28 k s
+  choose N hN using c.exists_pow_mul_eval_eq_zero O hp ((modelEval_eq_chartEval M hα k p).symm.trans hs)
   have := M.pull_zero_eq_one k (X k ^ (∑ l, N l) * p) (Ideal.subset_span ⟨⟨_,
     ((isHomogeneous_X O k).pow _).mul hp⟩, fun l => by
     obtain ⟨d, hd⟩ :=
@@ -386,14 +386,14 @@ private theorem chart_ring_hom_injective [Fintype ι] (k : ι) : Function.Inject
     rw [map_mul, map_pow, hd, pow_add, show c.value2 O l (X k) = c.ratio l k from eval₂Hom_X' _ _ _,
       mul_assoc, hN,
       mul_zero]⟩)
-  rwa [map_mul, map_pow, M.dehomogOne, one_pow, one_mul] at this
+  rwa [map_mul, map_pow, M.evalSelf, one_pow, one_mul] at this
 
 private theorem chart_flat_over_base [Fintype ι] (k : ι) : Flat (M.chart_iff_is_unit_and_coords_eq k ≫ M.space.hom) := by
   rw [M.chartComp, Flat.SpecMap_iff]
-  let := ((M.aeval_dehomogenize_one k).comp C).toAlgebra
+  let := ((M.chartEval8 k).comp C).toAlgebra
   refine Module.Flat.flat_iff_torsion_eq_bot_of_isBezout.2 (eq_bot_iff.2 fun s ⟨o, ho⟩ => ?_)
   have h1 : c.const k (o : O) * α k s = 0 := by
-    rw [← map_modelCoord_C M hα, ← map_mul]
+    rw [← chart_eval_C2 M hα, ← map_mul]
     exact (congrArg (α k) ho).trans (map_zero _)
   have u : IsUnit (c.const k (o : O)) :=
     (IsUnit.mk0 _ (Subtype.coe_injective.ne (nonZeroDivisors.coe_ne_zero o))).map _
@@ -402,58 +402,58 @@ private theorem chart_flat_over_base [Fintype ι] (k : ι) : Flat (M.chart_iff_i
 private theorem isPullback_chart [Fintype ι] (k : ι) :
     IsPullback (specMap4 (α k)) ((c.affine k).fromSpec ≫ Y.hom)
     (M.chart_iff_is_unit_and_coords_eq k ≫ M.space.hom) (specMap4 O.subtype) := by
-  rw [M.chartComp, ← c.specMap_const_eq]
+  rw [M.chartComp, ← c.specMap_const]
   let := (α k).toAlgebra
-  have : IsLocalization ((nonZeroDivisors O).map ((M.aeval_dehomogenize_one k).comp C)) Γ(Y.left, c.domain k) :=
+  have : IsLocalization ((nonZeroDivisors O).map ((M.chartEval8 k).comp C)) Γ(Y.left, c.domain k) :=
     { map_units := by
         rintro ⟨_, o, ho, rfl⟩
-        exact (map_modelCoord_C M hα k o).symm ▸
+        exact (chart_eval_C2 M hα k o).symm ▸
           (IsUnit.mk0 _ (Subtype.coe_injective.ne (nonZeroDivisors.ne_zero ho))).map (c.const k)
       surj := fun s => by
         obtain ⟨o, q, ho, h⟩ := c.exists_scaled_value_eq O k s
-        exact ⟨(M.aeval_dehomogenize_one k q, ⟨_, o, mem_nonZeroDivisors_of_ne_zero ho, rfl⟩),
-          (congrArg _ (map_modelCoord_C M hα k o)).trans (h.trans (map_modelCoord_eq_chartEval M hα k q).symm)⟩
+        exact ⟨(M.chartEval8 k q, ⟨_, o, mem_nonZeroDivisors_of_ne_zero ho, rfl⟩),
+          (congrArg _ (chart_eval_C2 M hα k o)).trans (h.trans (modelEval_eq_chartEval M hα k q).symm)⟩
       exists_of_eq := fun h => ⟨1, congrArg _ (chart_ring_hom_injective M hα k h)⟩ }
   exact isPullback_SpecMap_of_isPushout _ _ _ _ (CommRingCat.isPushout_of_isLocalization
-    ((M.aeval_dehomogenize_one k).comp C)
-    (c.const k) (RingHom.ext fun o => (map_modelCoord_C M hα k o).symm) (nonZeroDivisors O))
+    ((M.chartEval8 k).comp C)
+    (c.const k) (RingHom.ext fun o => (chart_eval_C2 M hα k o).symm) (nonZeroDivisors O))
 
 omit hα in
-private theorem importedCharts.exists_chart_preimage (x : Y.left) : ∃ k y, (c.affine k).fromSpec y = x := by
+private theorem importedCharts.exists_chart_cover_point (x : Y.left) : ∃ k y, (c.affine k).fromSpec y = x := by
   obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.1 (c.cover.ge (Set.mem_univ x))
   exact ⟨k, (c.affine k).range_fromSpec.ge hk⟩
 
-private theorem exists_generic_fiber_hom : ∃ j : Y.left ⟶ M.space.left,
+private theorem exists_chart_lift : ∃ j : Y.left ⟶ M.space.left,
     ∀ k, (c.affine k).fromSpec ≫ j = specMap4 (α k) ≫ M.chart_iff_is_unit_and_coords_eq k := by
-  refine exists_glue_hom _ c.exists_chart_preimage _ fun k l R a b H => ?_
+  refine exists_glue_of_spec_compatible _ c.exists_chart_cover_point _ fun k l R a b H => ?_
   obtain ⟨a, rfl⟩ := Spec.map_surjective a
   obtain ⟨b, rfl⟩ := Spec.map_surjective b
-  obtain ⟨h0, h1, h2⟩ := c.eq_zero_of_zsmul_eq_zero (a := a.hom) (b := b.hom) H
+  obtain ⟨h0, h1, h2⟩ := c.chart_ratios_of_spec_eq (a := a.hom) (b := b.hom) H
   have := M.glue k l _ (a.hom.comp (α k)) (b.hom.comp (α l)) _ h0
-    (fun o => by simpa [map_modelCoord_C M hα] using RingHom.congr_fun h1 o)
-    fun i => by simpa [map_modelCoord_X M hα] using h2 i
+    (fun o => by simpa [chart_eval_C2 M hα] using RingHom.congr_fun h1 o)
+    fun i => by simpa [chart_eval_X2 M hα] using h2 i
   rwa [specMap_comp, specMap_comp, Category.assoc, Category.assoc] at this
 
 variable {j : Y.left ⟶ M.space.left} (hj : ∀ k,
     (c.affine k).fromSpec ≫ j = specMap4 (α k) ≫ M.chart_iff_is_unit_and_coords_eq k)
 include hj
 
-private theorem preimage_model_chart_eq (k : ι) : j ⁻¹ᵁ (M.chart_iff_is_unit_and_coords_eq k).opensRange = c.domain k := by
+private theorem preimage_chart_range_eq (k : ι) : j ⁻¹ᵁ (M.chart_iff_is_unit_and_coords_eq k).opensRange = c.domain k := by
   ext x
-  obtain ⟨l, y, rfl⟩ := c.exists_chart_preimage x
+  obtain ⟨l, y, rfl⟩ := c.exists_chart_cover_point x
   have h1 : (c.affine l).fromSpec ⁻¹ᵁ (j ⁻¹ᵁ (M.chart_iff_is_unit_and_coords_eq k).opensRange) = PrimeSpectrum.basicOpen
     (c.ratio l k) := by
-    rw [← Scheme.Hom.comp_preimage, hj, Scheme.Hom.comp_preimage, M.preimage, ← map_modelCoord_X M hα]
+    rw [← Scheme.Hom.comp_preimage, hj, Scheme.Hom.comp_preimage, M.preimage, ← chart_eval_X2 M hα]
     rfl
   have h2 : (c.affine l).fromSpec ⁻¹ᵁ c.domain k = PrimeSpectrum.basicOpen (c.ratio l k) := by
     rw [← (c.affine l).fromSpec_preimage_basicOpen, ← c.inf_eq, Scheme.Hom.preimage_inf,
       (c.affine l).fromSpec_preimage_self, top_inf_eq]
   exact SetLike.ext_iff.1 (h1.trans h2.symm) y
 
-private theorem isPullback_generic_fiber [Fintype ι] :
+private theorem isPullback_normalization [Fintype ι] :
     IsPullback j Y.hom M.space.hom (specMap4 O.subtype) :=
-  isPullback_of_openCover2 M.chart_iff_is_unit_and_coords_eq M.cover (fun k => IsOpenImmersion.isPullback _ _ _ _ (hj k)
-    ((preimage_model_chart_eq M hα hj k).trans (c.affine k).opensRange_fromSpec.symm))
+  isPullback_of_open_cover M.chart_iff_is_unit_and_coords_eq M.cover (fun k => IsOpenImmersion.isPullback _ _ _ _ (hj k)
+    ((preimage_chart_range_eq M hα hj k).trans (c.affine k).opensRange_fromSpec.symm))
       (isPullback_chart M hα)
 
 end importedCharts
@@ -463,30 +463,30 @@ variable {K : AlgebraicIntermediateField2} {A : AbelianVariety5 K} {ι : Type} {
   {G : Over (Spec (.of O))} {j : A.X.left ⟶ G.left}
 
 theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.X ι) (O : ValuationSubring K) :
-    ∃ (G : Over (Spec (.of O))) (j : A.X.left ⟶ G.left), IsNormalization c G j := by
-  obtain ⟨M⟩ := ProjectiveChartModel.nonempty_of_card_le2 _ (c.homogeneous_component_mem_ideal O)
+    ∃ (G : Over (Spec (.of O))) (j : A.X.left ⟶ G.left), IsProperFlatModel c G j := by
+  obtain ⟨M⟩ := ProjectiveChartModel.nonempty_chartModel_of_homogeneous _ (c.homogeneous_component_mem_ideal O)
   choose α hα using fun k => M.lift k _ (c.value2 O k) ((eval₂Hom_X' _ _ _).trans (c.ratio_self2 k))
     (c.value_eq_zero_of_mem_ideal O k)
-  obtain ⟨j, hj⟩ := exists_generic_fiber_hom M hα
+  obtain ⟨j, hj⟩ := exists_chart_lift M hα
   have hDomainTop : ∀ {F : Type} [Field F] {i : K →+* F} (P : Points4 A i) {k},
     ⊤ ≤ P.toSchemeHom ⁻¹ᵁ c.domain k →
       ∃ a : Γ(A.X.left, c.domain k) →+* F, (∀ s, evalSection P.toSchemeHom _ s = a s) ∧
         specMap4 (a.comp (α k)) ≫ M.chart_iff_is_unit_and_coords_eq k = P.toSchemeHom ≫ j ∧
-        ∀ p, a (α k (M.aeval_dehomogenize_one k p)) = eval₂ (i.comp O.subtype) (fun l => a (c.ratio k l)) p := by
+        ∀ p, a (α k (M.chartEval8 k p)) = eval₂ (i.comp O.subtype) (fun l => a (c.ratio k l)) p := by
     intro F _ i P k hk
     have r := spec_sectionValueHom_fromSpec (c.affine k) hk
     refine ⟨sectionValueHom hk, sectionValue_eq_hom hk, ?_, fun p => ?_⟩
     · rw [specMap_comp, Category.assoc, ← hj, ← Category.assoc]
       exact congrArg (· ≫ j) r
-    · rw [map_modelCoord_eq_chartEval M hα, c.map_eval2,
-        c.comp_extra_coord ((congrArg (· ≫ _) r).trans (Over.w P.toOverHom))]
+    · rw [modelEval_eq_chartEval M hα, c.chartEvalHom_comp_apply,
+        c.ringHom_comp_const_eq ((congrArg (· ≫ _) r).trans (Over.w P.toOverHom))]
   have chart_iff_is_unit_and_coords_eq : ∀ {F : Type} [Field F] {P : Spec (.of F) ⟶ A.X.left} {x}, c.HasChartCoordinates P x → ∀ k,
     x k ≠ 0 →
       ⊤ ≤ P ⁻¹ᵁ c.domain k ∧ ∀ l, x l = x k * evalSection P _ (c.ratio k l) := fun h k hk =>
     have := ProjectiveCoordinateCover.HasProjectiveCoords.chart_iff_is_unit_and_coords_eq ⟨c.domain, c.ratio, c.affine, c.cover, c.ratio_self2,
       c.inf_eq, c.ratio_mul, c.generate⟩ h k
     ⟨this.1.2 hk.isUnit, this.2 hk.isUnit⟩
-  refine ⟨M.space, j, M.proper, ?_, isPullback_generic_fiber M hα hj, fun F _ i R _ P hR => ⟨?_, ?_⟩,
+  refine ⟨M.space, j, M.proper, ?_, isPullback_normalization M hα hj, fun F _ i R _ P hR => ⟨?_, ?_⟩,
     fun y => ?_⟩
   · have := HasRingHomProperty.instIsZariskiLocalAtSource (P := @Flat.{0}) (Q := RingHom.Flat)
     exact IsZariskiLocalAtSource.of_openCover (Scheme.Cover.mkOfCovers ι _ M.chart_iff_is_unit_and_coords_eq M.cover)
@@ -497,7 +497,7 @@ theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.
       (Scheme.preimage_eq_top_of_closedPoint_mem Q (U := M.chart_iff_is_unit_and_coords_eq k ''ᵁ ⊤) ⟨z, trivial, hz⟩).ge
     obtain ⟨φ, rfl⟩ := exists_spec_map_factorization _ hU
     have hk : ⊤ ≤ P.toSchemeHom ⁻¹ᵁ c.domain k := by
-      rw [← preimage_model_chart_eq M hα hj, ← Scheme.Hom.comp_preimage, ← hQ,
+      rw [← preimage_chart_range_eq M hα hj, ← Scheme.Hom.comp_preimage, ← hQ,
         ← Scheme.Hom.image_top_eq_opensRange]
       exact fun x _ => hU (Set.mem_univ (specMap4 R.subtype x))
     obtain ⟨a, ha, h1, -⟩ := hDomainTop P hk
@@ -506,13 +506,13 @@ theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.
     refine ⟨fun l => a (c.ratio k l), ⟨k, hk, by simp [one], fun l => by simp [one, ha]⟩,
       one_ne_zero,
       fun l => ?_, k, by simp [one], by simp [one]⟩
-    simp only [div_one, ← map_modelCoord_X M hα]
-    exact (RingHom.congr_fun (specMap_injective h1) _).symm ▸ (φ (M.aeval_dehomogenize_one k (X l))).2
+    simp only [div_one, ← chart_eval_X2 M hα]
+    exact (RingHom.congr_fun (specMap_injective h1) _).symm ▸ (φ (M.chartEval8 k (X l))).2
   · rintro ⟨x, hx, -, h1, k, hk, h2⟩
     obtain ⟨hk', hx'⟩ := chart_iff_is_unit_and_coords_eq hx k hk
     obtain ⟨a, ha, h3, h4⟩ := hDomainTop P hk'
     have mem : ∀ s, a.comp (α k) s ∈ R := fun s => by
-      obtain ⟨n, p, -, rfl⟩ := M.jet_block_map_eq_top k s
+      obtain ⟨n, p, -, rfl⟩ := M.hSurj28 k s
       rw [RingHom.comp_apply, h4]
       refine eval₂_mem (p := p) (f := i.comp O.subtype) (fun m _ => hR _ (p.coeff m).2) fun l => ?_
       rw [← ha, show evalSection P.toSchemeHom _ (c.ratio k l) = x l / 1 * (1 / x k) by
@@ -521,36 +521,36 @@ theorem exists_integral_model_over_valuation [Fintype ι] (c : importedCharts A.
     exact ⟨specMap4 ((a.comp (α k)).codRestrict R mem) ≫ M.chart_iff_is_unit_and_coords_eq k, by
       rw [← Category.assoc, ← specMap_comp]; exact h3⟩
   · obtain ⟨k, z, rfl⟩ := M.cover y
-    refine ⟨M.chart_iff_is_unit_and_coords_eq k ''ᵁ ⊤, k, (affineChartSection _).comp (M.aeval_dehomogenize_one k), ⟨z, trivial, rfl⟩,
+    refine ⟨M.chart_iff_is_unit_and_coords_eq k ''ᵁ ⊤, k, (affineChartSection _).comp (M.chartEval8 k), ⟨z, trivial, rfl⟩,
       (isAffineOpen_top _).image_of_isOpenImmersion _, (affine_chart_section_surjective _).comp fun s =>
         ?_, ?_,
       fun F _ i P x hx hk p => ?_⟩
-    · obtain ⟨n, p, -, e⟩ := M.jet_block_map_eq_top k s
+    · obtain ⟨n, p, -, e⟩ := M.hSurj28 k s
       exact ⟨p, e⟩
-    · rw [Scheme.Hom.image_top_eq_opensRange, preimage_model_chart_eq M hα hj]
+    · rw [Scheme.Hom.image_top_eq_opensRange, preimage_chart_range_eq M hα hj]
     · obtain ⟨hk', hx'⟩ := chart_iff_is_unit_and_coords_eq hx k (hk ▸ one_ne_zero)
       obtain ⟨a, ha, h3, h4⟩ := hDomainTop P hk'
       rw [← h3]
       refine ((section_value_affine_chart _ _).2 _).trans ((h4 p).trans ?_)
       exact congrArg (eval₂ _ · p) (funext fun l => by rw [hx' l, hk, one_mul, ha])
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open NumberField CategoryTheory
 
-theorem good_reduction_of_local_group_law : ModelFromLocalLaw := by
+theorem good_reduction_of_local_group_law : IntegralChartsGiveGoodReduction := by
   intro K _ A w ι _ c π hπ law
-  have : Finite (IsLocalRing.ResidueField (localRing2 w)) := by
-    rw [localRing2, ← w.valuationSubringAtPrime_eq_valuationSubring]
+  have : Finite (IsLocalRing.ResidueField (valuationSubringAt w)) := by
+    rw [valuationSubringAt, ← w.valuationSubringAtPrime_eq_valuationSubring]
     exact .of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal w.asIdeal
       (w.valuationSubringAtPrime K)).toEquiv
-  obtain ⟨G, j, h⟩ := exists_integral_model_over_valuation c (localRing2 w)
+  obtain ⟨G, j, h⟩ := exists_integral_model_over_valuation c (valuationSubringAt w)
   obtain ⟨d, hd⟩ := h.exists_generic_division_of_chart_law law
-  obtain ⟨_, k⟩ := h.exists_group_of_generic_division hd
-  exact ⟨Grp.mk G, h.proper, h.contDiff_mollify (h.is_reduced_special_fiber hπ law), k⟩
+  obtain ⟨_, k⟩ := h.exists_grpObj_of_genericDivision hd
+  exact ⟨Grp.mk G, h.proper, h.smooth_of_reduced_special_fiber (h.is_reduced_special_fiber hπ law), k⟩
 
-end PeriodLatticeRealization
+end Reduction24

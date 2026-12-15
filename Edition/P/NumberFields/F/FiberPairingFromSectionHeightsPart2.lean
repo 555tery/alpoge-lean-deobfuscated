@@ -10,7 +10,7 @@ import P.Auxiliary.I.IntegerStepBoundedFiltrations
 open MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace FiberLocalPairingLowerBound
@@ -44,11 +44,11 @@ theorem sum_step_index_eq_sum_range (f : ℕ → ℝ) : ∑ i ∈ Finset.Ioc (-(
   all_goals first | (intros; omega) | (congr 1; omega)
 
 theorem sum_rho_eq_radius_add_first_moments : ∑ e ∈ Finset.range (2 * E.degree2), E.rho2 (e + 1) = E.degree2 + ∑ v, (E.z v).mean2 := by
-  have exists_cubic_dominant := E.dim_sections_shift 0
+  have hE0Spec := E.dim_sections_shift 0
   have zero : FiniteRankModel.size2 (E.product_le_sections 0) = 0 := by rw [SubmoduleModel.Sub.eq_of_isEmpty (E.product_le_sections 0) ⊥, FiniteRankModel.dim_bot]
-  rw [zero_add (2 * E.degree2)] at exists_cubic_dominant
+  rw [zero_add (2 * E.degree2)] at hE0Spec
   refine (Finset.sum_range_sub (fun e => FiniteRankModel.size2 (E.product_le_sections e)) _).trans ?_
-  rw [zero, exists_cubic_dominant, A.mass2, Finset.sum_add_distrib]
+  rw [zero, hE0Spec, A.mass2, Finset.sum_add_distrib]
   simp [Data2.degree2, add_comm]
 
 theorem truncated_pairing_generated_zero (z : A.M.F) (R : ℕ) : (E.generatedFamily 0).truncatedLocalPairing 1 z R = 0 := by
@@ -103,4 +103,4 @@ theorem fiber_pairing_of_section_heights (h : SectionEvalLocalHeightLowerBound) 
     sum_rho_eq_radius_add_first_moments A E]
   ring
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

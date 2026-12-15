@@ -22,7 +22,7 @@ variable {T : RuleSystem} {s : InfiniteDepthScaling} {m : ℕ} {dp : T.V → T.�
 theorem stage_rule_relation_error_le (L : LatticeModel2 T s m dp w ε) (hH : satisfiesStageHypotheses T s m) (hε : 0 ≤ ε)
     (hw : 35 * m ^ 3 ≤ w) (ξ : WittFrameCombination W T.n) (Z : A → SampleDomain → ZMod (p ^ T.n))
     (wr : G.IsPlaneNorm T.dep → A → ResidueClosureWittVectors p) (σ : ℝ) (Y : T.V → T.ι → ResidueClosureWittVectors p) (hY : Y T.o = 0)
-    (hWeightCondition : ∀ x ∈ cmFieldPropertiesProof T s, |ValuedLattice.val (x.eval L.val) -
+    (hEvalClose : ∀ x ∈ cmFieldPropertiesProof T s, |ValuedLattice.val (x.eval L.val) -
       ValuedLattice.val ((x.map (G.StageDatum.map fun v : CoordinateFamily T => Y v.1)).eval (stageSubmodule2 ξ Z wr σ))| ≤
         atomCount x * ε) :
     ∀ r ∈ T.rules,
@@ -43,8 +43,8 @@ theorem stage_rule_relation_error_le (L : LatticeModel2 T s m dp w ε) (hH : sat
           ValuedLattice.rel (evalScaledStage ξ Z wr σ s Y u) (evalScaledStage ξ Z wr σ s Y u')| ≤ 2 * (w * ε) := by
     intro b b' u u' h₁ h₂
     rw [eval_scaled_eq_eval_up ξ Z wr σ s Y hY b u, eval_scaled_eq_eval_up ξ Z wr σ s Y hY b' u']
-    exact (rel_diff_le_of_val_bounds _ _ _ _ (w * ε) (w * ε) ((hWeightCondition _ h₁).trans (hWeightLe _ h₁))
-      ((hWeightCondition _ h₂).trans (hWeightLe _ h₂))).trans_eq (two_mul _).symm
+    exact (rel_diff_le_of_val_bounds _ _ _ _ (w * ε) (w * ε) ((hEvalClose _ h₁).trans (hWeightLe _ h₁))
+      ((hEvalClose _ h₂).trans (hWeightLe _ h₂))).trans_eq (two_mul _).symm
   intro r hr
   obtain ⟨hS, hK, hBoundF⟩ := hProp r hr
   exact ⟨key _ _ _ _ hS hK, fun f hf => ⟨key _ _ _ _ hS (hBoundF f hf).1, key _ _ _ _ hS (hBoundF f hf).2⟩⟩

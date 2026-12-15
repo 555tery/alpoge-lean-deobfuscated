@@ -44,8 +44,8 @@ theorem pushforward_witt_frame_base_laws {ζ : PrimePowerCombination c.W' n} {ξ
   pull Z L w a hDataZ hL hw := congrArg c.shiftIncrement (h.pull Z L w a hDataZ hL hw)
   hEquivariant Z w a g hDataZ hw := (c.pushforward_action g _).symm.trans (congrArg c.shiftIncrement (h.hEquivariant Z w a g hDataZ hw))
   congr Z w w' a hDataZ hw hd := congrArg c.shiftIncrement (h.congr Z w w' a hDataZ hw hd)
-  torusElement Z l hDataZ := by
-    obtain ⟨_, hN⟩ := h.torusElement Z l hDataZ
+  lim_mem Z l hDataZ := by
+    obtain ⟨_, hN⟩ := h.lim_mem Z l hDataZ
     exact ⟨_, pushforward_column_torus_compat c hN⟩
   remove_basic_tensor := by
     intro _ B _ _ _ _ Z Z' hDataZ hZ'

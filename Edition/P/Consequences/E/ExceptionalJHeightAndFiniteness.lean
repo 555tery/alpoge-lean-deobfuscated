@@ -38,7 +38,8 @@ private lemma conductor_two_sum_le_set_log_norm (W : WeierstrassCurve F) (S : Fi
     have h2 : condExp2 v W ≠ 2 := by have := hS v hMem; omega
     simp [Function.mem_support, h2] at hWitness
 
-private lemma exceptional_j_height_of_three_bounds (hR : ExceptionalDenominatorBound) (hT : TameConductorComparison) (hIndexJ : UniformFieldJHeightBound) :
+private lemma exceptional_j_height_of_three_bounds (hR : ExceptionalDenominatorBound) (hT : TameConductorComparison)
+    (hIndexJ : UniformFieldJHeightBound) :
     ExceptionalJHeightBound := by
   intro d
   obtain ⟨C, hC⟩ := hR

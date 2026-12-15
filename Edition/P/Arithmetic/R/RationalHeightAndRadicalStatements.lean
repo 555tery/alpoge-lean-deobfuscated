@@ -23,9 +23,11 @@ def RationalRadicalBound : Prop :=
 
 def RadicalBoundOfPrimeNormLaws : Prop := PrimeNormValuationCriterion → PrimeNormInjective → RationalRadicalBound
 
-def HeightConductorBoundMono : Prop := ∀ (d : ℕ) (ε A A' : ℝ), A ≤ A' → StatementData.FieldInequalityAt d ε A → StatementData.FieldInequalityAt d ε A'
+def HeightConductorBoundMono : Prop := ∀ (d : ℕ) (ε A A' : ℝ), A ≤ A' → StatementData.FieldInequalityAt d ε A →
+    StatementData.FieldInequalityAt d ε A'
 
 def NaturalInequalityOfHeightAndRadical : Prop :=
-  RationalHeightFormula → RationalRadicalBound → ∀ (ε : ℝ) (A : ℕ), 0 ≤ ε → StatementData.FieldInequalityAt 1 ε A → StatementData.AbcInequalityAt ε ((3 ^ A : ℕ) : ℝ)
+  RationalHeightFormula → RationalRadicalBound → ∀ (ε : ℝ) (A : ℕ), 0 ≤ ε → StatementData.FieldInequalityAt 1 ε A →
+      StatementData.AbcInequalityAt ε ((3 ^ A : ℕ) : ℝ)
 
 end ArithmeticCore.E.AdmissibleBounds

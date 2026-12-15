@@ -9,7 +9,8 @@ import P.NumberFields.G.GenericFiberFinitenessAndDegreeStatements
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
-open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+    AuxiliaryTheory.LocalModels
 
 def MatrixMapDegreeBound : Prop :=
   ∀ (A : LocalExpansionData) {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ] (t : Matrix κ ι ℤ)
@@ -35,8 +36,10 @@ def LamDegreeFormula : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k), A.dg.deg (SupportReduction.lam E.z E.R) = ∑ v, -A.D (E.z v)
 
 def SectionDegreeWithDefectsLowerBound : Prop :=
-  ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ) (s : Finset Nat.Primes), 1 ≤ E.degree2 → e ≤ 2 * E.degree2 + 1 →
-    ∑ v, -A.D (E.z v) + ∑ P ∈ s, Real.log P * (A.B.localMapDefect P (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e))
+  ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (e : ℕ) (s : Finset Nat.Primes), 1 ≤ E.degree2 →
+      e ≤ 2 * E.degree2 + 1 →
+    ∑ v, -A.D (E.z v) + ∑ P ∈ s, Real.log P * (A.B.localMapDefect P (SupportReduction.binomialRowFactor
+        (SupportReduction.co E.mappedLift E.R e))
       ((⊤ : A.M.Sub (Fin e)).blockSum (SupportReduction.lam E.z E.R))).toReal -
       90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ A.dg.deg (E.product_le_sections e)
 

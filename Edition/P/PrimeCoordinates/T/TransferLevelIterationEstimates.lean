@@ -108,7 +108,7 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_total_iteration_error_le (a
       _ = 26 * s.invLogPow (a + 3) := by field_simp; ring
       _ ≤ s.invLogPow a := hScaleCondition3.trans (anti (by omega))
 theorem _root_.ArithmeticCore.canTransfer.exists_iteration_degree_exponent (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (C₁ : ℝ) (c c' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] (hOffNe : c + c' + 6 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ M : ℕ, M = c + c' + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter,
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] (hBeLe : c + c' + 6 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ M : ℕ, M = c + c' + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter,
     s.lam ^ c + s.lam ^ c' + s.residueRatio * (n * (s.logSizeBound n C₀ + 1)) ≤ s.lam ^ M ∧
     ∀ j z r : ℝ, j ≤ n → 0 ≤ z → z ≤ C₁ * s.J → r ≤ 5 * s.t →
       (r + 1) * s.lam ^ M ≤ s.lam ^ (M + 1) ∧ s.residueRatio * j * z + (r + 1) * s.lam ^ M ≤ s.J ^ 2 / 2) := by
@@ -122,7 +122,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_iteration_degree_exponent (n : 
     ArithmeticCore.canTransfer.eventually_scale_pos,
     ArithmeticCore.canTransfer.eventually_le_J 4 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))]
     with s ⟨σ₀, σ⟩ ⟨hScaleParam3, hΔ, _⟩ hn h6 hC hM ⟨ht, hLe3, _⟩ hIndexJ
-  clear hOffNe
+  clear hBeLe
   have hl : 2 ≤ s.lam := ht.trans hLe3
   rw [pow_one] at hn h6 hC
   refine ⟨?_, fun j z r hj hz hzJ hr => ?_⟩

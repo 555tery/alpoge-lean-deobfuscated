@@ -51,7 +51,7 @@ theorem growth_params_rePred (T : AuxiliaryInputs) {E : α → List SearchProced
         (Computable.snd.comp Computable.snd)) hC)).of_eq fun b => Iff.rfl
 
 omit [Primcodable α] in
-theorem exists_growth_params (T : AuxiliaryInputs) (hK : Compactness2) (heightConst : OpenComplementCriterion) (hCover6 : PrimitiveElementElimination) (E : α → List SearchProcedure2)
+theorem exists_growth_params (T : AuxiliaryInputs) (hK : Compactness2) (localCover : OpenComplementCriterion) (hCover6 : PrimitiveElementElimination) (E : α → List SearchProcedure2)
     (a : α) : ∃ c, Good E a c := by
   classical
   obtain ⟨G, -, hG⟩ := (decidableDiophantine_openSystem T).2
@@ -64,7 +64,7 @@ theorem exists_growth_params (T : AuxiliaryInputs) (hK : Compactness2) (heightCo
       apply hNonzero
       have := hSection (fun i => z (i + 1)) hA' hd' (z 0) hRoot5 c hc
       rwa [prepend_head_tail] at this
-    · obtain ⟨A, d, hA, hd, hout⟩ := heightConst (E a) x hx
+    · obtain ⟨A, d, hA, hd, hout⟩ := localCover (E a) x hx
       exact ⟨Sum.inr (A, d), fun x' h => hout x' h.1.1 h.1.2 h.2, And.intro hA hd⟩
   let E' : ℕ → List SearchProcedure2 := fun i =>
     (decode (α := FiberChartCode ⊕ LocallyClosedCode) i).elim [] fun s => if HasNoCounterexample E a s then G (baseCondition5 s) else []

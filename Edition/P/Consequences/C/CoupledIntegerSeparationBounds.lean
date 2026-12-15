@@ -19,7 +19,8 @@ open scoped Classical
 
 theorem coupled_integer_separation_bound (ε θ : ℝ) (hε : 0 < ε) (hLeOne : ε ≤ 1) (hθ : 0 < θ) (hGAux6 : θ ≤ 1 / 2) :
     0 < (ε * θ / 24) ^ 2 / 2 ∧ (ε * θ / 24) ^ 2 / 2 ≤ 1 ∧
-    ∀ {Ω₁ Ω₂ α β γ : Type} (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β)
+    ∀ {Ω₁ Ω₂ α β γ : Type} (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ →
+        α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β)
       (W : Ω₁ × Ω₂ → γ), TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W → ∀ r : ℕ, 1 ≤ r → θ < totalAbsTailProb μ₁ μ₂ X Y (r - 1 : ℕ) →
       (ε * θ / 24) ^ 2 / 2 ≤ ((μ₁.abelianProd μ₂).copyFiltration W).hProb2 (fun p =>
           (⌈(ε * θ / 24) ^ 2 / 2 * r⌉₊ : ℤ) ≤ |Y p.1.2 - Y p.2.2|) := by
@@ -183,7 +184,8 @@ theorem estimate_of_separation_bound (additionLawsExistIff : EntropyBasics) (ε 
     linarith
 
 
-theorem CopySeparationOrVanishing.mono {ε κ₁ K₁ targetCols K₁' : ℝ} (h : CopySeparationOrVanishing ε κ₁ K₁) (hκ : targetCols ≤ κ₁) (hK : K₁ ≤ K₁') :
+theorem CopySeparationOrVanishing.mono {ε κ₁ K₁ targetCols K₁' : ℝ} (h : CopySeparationOrVanishing ε κ₁ K₁) (hκ :
+    targetCols ≤ κ₁) (hK : K₁ ≤ K₁') :
     CopySeparationOrVanishing ε targetCols K₁' := by
   intro Ω₁ Ω₂ α β γ μ₁ μ₂ X lam Y mu W h₁ h₂ hm₁ hm₂ hW hn₁ hn₂
   rcases h μ₁ μ₂ X lam Y mu W h₁ h₂ hm₁ hm₂ hW hn₁ hn₂ with h0 | ⟨Δ, hΔ, hp, hE⟩

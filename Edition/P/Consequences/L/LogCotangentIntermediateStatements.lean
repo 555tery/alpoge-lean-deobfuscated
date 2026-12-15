@@ -120,12 +120,12 @@ def FiniteCosetsFromDivisionStatement : Prop := torsionCosetsDifferInStabilizer 
 
 def projModelIntegralDivision : Prop :=
   ∀ (k : Type) [Field k] (r : ℕ) (ι : Type) (ρ : ι → MvPolynomial (Fin (r + 1)) k), Homogeneous2 ρ →
-    ∀ T : ProjectiveGroupFunctor ρ, (∀ j, T.IsChart2 j) → ∀ (t : ℕ) (X : TorusExtension T t) (r' : ℕ) (ι' : Type)
+    ∀ T : ProjectiveGroupFunctor ρ, (∀ j, T.degreeBound30 j) → ∀ (t : ℕ) (X : TorusExtension T t) (r' : ℕ) (ι' : Type)
       (ρ' : ι' → MvPolynomial (Fin (r' + 1)) k), Homogeneous2 ρ' → ∀ (T' : ProjectiveGroupFunctor ρ')
       (φ : ∀ (R : Type) [CommRing R] [Algebra k R], X.CoordinateFamily R ≃+ T'.CoordinateFamily R),
       (∀ (R S : Type) [CommRing R] [Algebra k R] [CommRing S] [Algebra k S] (f : R →ₐ[k] S) (P : X.CoordinateFamily R),
         φ S (X.map f P) = T'.map f (φ R P)) →
-      ∀ (ω : importedLogForms ρ') (G : ω.importedGroupLaw), (∀ b, ω.Λ b = ∅ ↔ T'.IsChart2 b) →
+      ∀ (ω : importedLogForms ρ') (G : ω.importedGroupLaw), (∀ b, ω.Λ b = ∅ ↔ T'.degreeBound30 b) →
       (∀ (L : Type) [Field L] [Algebra k L], ∃ e : T'.CoordinateFamily L ≃+ G.RationalPoint2 L, ∀ P x, (e P).Has2 x ↔ T'.Has2 P x) →
       G.integralDivision
 

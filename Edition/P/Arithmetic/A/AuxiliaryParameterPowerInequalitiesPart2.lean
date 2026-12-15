@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AuxiliaryGrowthBoundSpecificationsPart2
 
 @[expose] public section
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 
 namespace AuxiliaryPowerBounds
 
@@ -28,4 +28,4 @@ theorem auxiliary_power_bounds2 : AuxiliaryPowerBounds := by
       _ ≤ 2 ^ q * 2 ^ (2 * q + 16) := Nat.mul_le_mul_right _ h
       _ = 2 ^ (3 * q + 16) := by ring
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

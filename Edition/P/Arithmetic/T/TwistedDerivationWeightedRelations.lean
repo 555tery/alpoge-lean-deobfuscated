@@ -51,7 +51,8 @@ theorem iterate_isWeightedHomogeneous {p : ℕ} (hp : 1 ≤ p) (ω : Fin 3 → �
     have h2 := (MvPolynomial.isWeightedHomogeneous_C (fun v => (level2 ω p v : ℤ)) ((2 * j + 1 : ℕ) : K)).mul (hng.mul ih)
     rw [map_natCast] at h2
     show (g * twistedDerivation p K (blockProjectionMatrix (twistedDerivation p K) g u (j + 1)) -
-      ((2 * j + 1 : ℕ) : hInitialBound3 K) * (twistedDerivation p K g * blockProjectionMatrix (twistedDerivation p K) g u (j + 1))).IsWeightedHomogeneous _ _
+      ((2 * j + 1 : ℕ) : hInitialBound3 K) * (twistedDerivation p K g * blockProjectionMatrix (twistedDerivation p K) g u
+          (j + 1))).IsWeightedHomogeneous _ _
     refine weighted_homogeneous_add ?_ ?_
     · convert h1 using 1
       push_cast
@@ -87,10 +88,12 @@ end weightedHomogeneousRelationStatement
 
 theorem weighted_homogeneous_relation : weightedHomogeneousRelationStatement := by
   intro p _ K _ _ ω eg D κ δ T e w0 hWidthBound Q leftKer hω hg hw1 hMain hw0 hLocalSpec hQ hΔ hmem hle
-  obtain ⟨hLin2, hAdd2, hdiff, hIdealEq⟩ := iteratedDerivPow p K (hInitialBound3 K) (twistedDerivation p K) (twistedDerivation p K w0) w0 hWidthBound hg rfl hw1
+  obtain ⟨hLin2, hAdd2, hdiff, hIdealEq⟩ := iteratedDerivPow p K (hInitialBound3 K) (twistedDerivation p K)
+      (twistedDerivation p K w0) w0 hWidthBound hg rfl hw1
   have hX : ∀ k : ℕ, twistedDerivation p K (X ((2 : Fin 3), (0 : Fin 2)) ^ k) = 0 := fun k => by
     rw [Derivation.leibniz_pow, wittDeriv_X_zero_of_ne_one p K 2 (by decide), smul_zero, smul_zero]
-  have hGeneratedAux : (proj p (twistedDerivation p K) (twistedDerivation p K w0) w0 (Q ^ T)).IsWeightedHomogeneous (level2 ω p) (T * D + 2 * p * eg) := by
+  have hGeneratedAux : (proj p (twistedDerivation p K) (twistedDerivation p K w0) w0 (Q ^ T)).IsWeightedHomogeneous
+      (level2 ω p) (T * D + 2 * p * eg) := by
     have hDepAux := (isWeightedHomogeneous_coe_int_iff (level2 ω p) _ _).2 hMain
     have hWidthCast := (isWeightedHomogeneous_coe_int_iff (level2 ω p) _ _).2 hw0
     rw [Nat.cast_add] at hWidthCast
@@ -118,7 +121,8 @@ theorem weighted_homogeneous_relation : weightedHomogeneousRelationStatement := 
     rw [Derivation.leibniz_pow, nsmul_eq_mul, Nat.cast_mul, CharP.cast_eq_zero (hInitialBound3 K) p, zero_mul, zero_mul]
   have hAux : leftKer ^ (p * T) * proj p (twistedDerivation p K) (twistedDerivation p K w0) w0 (Q ^ T) =
       X ((2 : Fin 3), (0 : Fin 2)) ^ ((D + κ) * T) * proj p (twistedDerivation p K) (twistedDerivation p K w0) w0 (α ^ T) +
-        (proj p (twistedDerivation p K) (twistedDerivation p K w0) w0 (w0 * E) + proj p (twistedDerivation p K) (twistedDerivation p K w0) w0 (hWidthBound * E')) := by
+        (proj p (twistedDerivation p K) (twistedDerivation p K w0) w0 (w0 * E) + proj p (twistedDerivation p K)
+            (twistedDerivation p K w0) w0 (hWidthBound * E')) := by
     rw [← hLin2 _ _ hc]
     have e' : leftKer ^ (p * T) * Q ^ T =
         X ((2 : Fin 3), (0 : Fin 2)) ^ ((D + κ) * T) * α ^ T + (w0 * E + hWidthBound * E') := by
@@ -149,7 +153,8 @@ theorem weighted_homogeneous_relation : weightedHomogeneousRelationStatement := 
     · exact hLocalSpec
   have hPe := (isWeightedHomogeneous_pow hΔ (p * T)).mul hGeneratedAux
   obtain ⟨c, hc, hWeightLeFour⟩ := weighted_homogeneous_ideal_mem_holds K (level2 ω p) _ _ _ _ hInvGen hPe hMemIdeal
-  refine ⟨proj p (twistedDerivation p K) (twistedDerivation p K w0) w0 (Q ^ T), c 0, c 1, c 2, hGeneratedAux, hVanishImplies, ?_, (hWeightLeFour 0).1, (hWeightLeFour 1).1,
+  refine ⟨proj p (twistedDerivation p K) (twistedDerivation p K w0) w0 (Q ^ T), c 0, c 1, c 2, hGeneratedAux,
+      hVanishImplies, ?_, (hWeightLeFour 0).1, (hWeightLeFour 1).1,
     (hWeightLeFour 2).1⟩
   rw [hc, Fin.sum_univ_three]
   rfl

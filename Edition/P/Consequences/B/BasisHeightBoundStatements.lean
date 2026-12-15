@@ -11,7 +11,8 @@ public import P.Consequences.L.LocalAuxiliaryFunctionBoundStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 def TraceDerivationUniqueness : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K)
   (v : Fin (𝓑.m + 1) → K),

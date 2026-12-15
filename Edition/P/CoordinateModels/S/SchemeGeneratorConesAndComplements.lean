@@ -20,7 +20,7 @@ namespace AuxiliaryTheory.CoordinateModels
 open MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W}
 
-def combined_hypotheses (D : WeightedSupportSystem W) (n : ℕ) : LevelFunction W n := weighted_digit_sum_mem D n fun _ => 1 - windowOne p
+def combined_hypotheses (D : WeightedSupportSystem W) (n : ℕ) : LevelFunction W n := weightedDigitConeSum D n fun _ => 1 - windowOne p
 
 open AuxiliaryTheory.PrimeCoordinates.DigitPartitionGeometry in
 private theorem gram_partition_eq_of_fixed_reduction [W.IsDense] {n j : ℕ} (hj : j ≤ n) {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) {x : W.M.F}
@@ -54,7 +54,7 @@ theorem generator_fixed_by_reduced_stabilizer (hγ : isWindowWeight p γ) (hj : 
 theorem generator_unit_invariant (hγ : isWindowWeight p γ) (hj : j ≤ n) (β : (ZMod (p ^ n))ˣ) (hE : Uniform2 E) :
     S.G γ n j (fun ω => β * E ω) = S.G γ n j E := RowInterpolation.up_unit_invariant hj (fun β' E' => S.unit γ j β' E' hγ) β hE
 theorem generator_controlled_by_digit_sum (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) :
-    ControlledApprox (prefixPartitionSum W n E) (S.G γ n j E) (weighted_digit_sum_mem D n (fun i => if i < j then γ else 0) E) := by
+    ControlledApprox (prefixPartitionSum W n E) (S.G γ n j E) (weightedDigitConeSum D n (fun i => if i < j then γ else 0) E) := by
   have low := RowInterpolation.nondegenerate_reduce hj hE
   rw [← weighted_digit_sum_up hj (fun _ => hγ.1) hE]
   exact approx_pull hj hE (S.generator_fixed_by_reduced_stabilizer hγ hj hE) ((weighted_digit_sum_symmetric fun _ => hγ.1).eqv.perm_apply_eq_of_fixes_torsion low) (S.controlled_approx_of_same_point γ j _ hγ low)
@@ -90,13 +90,13 @@ theorem complement_digit_sum_symmetric2 (n : ℕ) : EquivariantPolarFamily (comb
 
 include S in
 private theorem gram_weightedDigitSum_low_eq_sum (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) {δ : ℕ → ℝ → ℝ≥0} (hδ : ∀ i, isAdmissibleWeight p (δ i)) :
-    pairing2 (weighted_digit_sum_mem D n (low γ j) E) (weighted_digit_sum_mem D n δ E) = ∑ i ∈ Finset.range j, logInner p γ (δ i) := by
+    pairing2 (weightedDigitConeSum D n (low γ j) E) (weightedDigitConeSum D n δ E) = ∑ i ∈ Finset.range j, logInner p γ (δ i) := by
   rw [(weighted_digit_sum_linear_and_gram (isAdmissibleWeight_low hγ j) hδ 1 hE).2.2, D.measure_eq_canonical (by have := S.hScaledBound8; omega),
     ← Finset.sum_subset (Finset.range_mono hj) fun i _ hi => by simp [low, Finset.mem_range.not.1 hi]]
   exact Finset.sum_congr rfl fun i hi => by rw [low, ite_eq_left (Finset.mem_range.1 hi), logInner]
 include S in
 private theorem gram_weightedDigitSum_low_eq (hγ : isWindowWeight p γ) (hγ' : isWindowWeight p γ') (hj : j ≤ n) (hE : Uniform2 E) :
-    pairing2 (weighted_digit_sum_mem D n (low γ j) E) (weighted_digit_sum_mem D n (low γ' j') E) = (min j j' : ℕ) * logInner p γ γ' := by
+    pairing2 (weightedDigitConeSum D n (low γ j) E) (weightedDigitConeSum D n (low γ' j') E) = (min j j' : ℕ) * logInner p γ γ' := by
   rw [S.gram_weightedDigitSum_low_eq_sum hγ hj hE (isAdmissibleWeight_low hγ' j'), ← Finset.sum_subset (Finset.range_mono (min_le_left j j'))
     fun i hi hi' => by
       have : ¬i < j' := fun h => hi' (Finset.mem_range.2 (lt_min (Finset.mem_range.1 hi) h))
@@ -105,17 +105,17 @@ private theorem gram_weightedDigitSum_low_eq (hγ : isWindowWeight p γ) (hγ' :
   simp
 include S in
 private theorem gram_weightedDigitSum_combined_eq_zero (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) :
-    pairing2 (weighted_digit_sum_mem D n (low γ j) E) (combined_hypotheses D n E) = 0 := by
+    pairing2 (weightedDigitConeSum D n (low γ j) E) (combined_hypotheses D n E) = 0 := by
   rw [combined_hypotheses, S.gram_weightedDigitSum_low_eq_sum hγ hj hE fun _ => complement_weight_admissible]
   simp only [logInner, weight_mul_complement_eq_zero hγ, MeasureTheory.integral_zero, Finset.sum_const_zero]
 include S in
 private theorem gram_weightedDigitSum_partition (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) :
-    pairing2 (weighted_digit_sum_mem D n (low γ j) E) (partitionValue W E) = j * logIntegral p γ := by
+    pairing2 (weightedDigitConeSum D n (low γ j) E) (partitionValue W E) = j * logIntegral p γ := by
   rw [← weighted_digit_sum_one (D := D) hE, S.gram_weightedDigitSum_low_eq_sum hγ hj hE fun _ => DigitCombination.is_admissible_weight_one]
   simp [logInner, logIntegral]
 
 private inductive LowRelation (S : Scheme2 D) (n : ℕ) (E : SampleDomain → ZMod (p ^ n)) : W.M.F → W.M.F → Prop
-  | jets {γ : ℝ → ℝ≥0} {j : ℕ} (hγ : isWindowWeight p γ) (hj : j ≤ n) : LowRelation S n E (S.G γ n j E) (weighted_digit_sum_mem D n (low γ j) E)
+  | jets {γ : ℝ → ℝ≥0} {j : ℕ} (hγ : isWindowWeight p γ) (hj : j ≤ n) : LowRelation S n E (S.G γ n j E) (weightedDigitConeSum D n (low γ j) E)
   | combined_hypotheses : LowRelation S n E (combined_hypotheses D n E) (combined_hypotheses D n E)
   | top : LowRelation S n E (partitionValue W E) (partitionValue W E)
 
@@ -152,7 +152,7 @@ private theorem LowRelation.perm_apply_eq_of_fixes_torsion {S : Scheme2 D} (hE :
   | top => exact partitionElement_fixedByStabilizer hE.1
 
 private theorem gram_le_of_lowRelation (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) {x y : W.M.F} (hx : LowRelation S n E x y) :
-    pairing2 (weighted_digit_sum_mem D n (low γ j) E) y ≤ pairing2 (S.G γ n j E) x := by
+    pairing2 (weightedDigitConeSum D n (low γ j) E) y ≤ pairing2 (S.G γ n j E) x := by
   have fix := hx.perm_apply_eq_of_fixes_torsion hE
   cases hx with
   | jets hγ' hj' => exact ((S.gram_weightedDigitSum_low_eq hγ hγ' hj hE).trans (S.gram _ _ n _ _ E hγ hγ' hj hj' hE).symm).le
@@ -227,7 +227,7 @@ theorem generator_finset_sum {ι : Type} {s : Finset ι} {f : ι → ℝ → ℝ
 theorem generator_box_complement_eq_partition (hE : Uniform2 E) : S.G (windowOne p) n n E ⊞₂ combined_hypotheses D n E = partitionValue W E := by
   obtain ⟨_, G⟩ := S.exists_stepLevel_relation hE
   refine G.left_unique ?_ (.gen .top)
-  have hPartitionSplit : weighted_digit_sum_mem D n (low (windowOne p) n) E ⊞₂ combined_hypotheses D n E = partitionValue W E := by
+  have hPartitionSplit : weightedDigitConeSum D n (low (windowOne p) n) E ⊞₂ combined_hypotheses D n E = partitionValue W E := by
     rw [combined_hypotheses, ← (weighted_digit_sum_linear_and_gram (isAdmissibleWeight_low isWindowWeight_windowOne n) (fun _ => complement_weight_admissible) 1 hE).1, ← weighted_digit_sum_one (D := D) hE]
     exact DigitCombination.weighted_digit_sum_congr (fun i hi => by rw [Pi.add_apply, low, ite_eq_left hi, indicator_add_complement]) E
   rw [← hPartitionSplit]

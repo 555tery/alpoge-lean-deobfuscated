@@ -220,9 +220,9 @@ theorem standard_relations_definable : standardRelationsDefinable := by
       · rw [← hxDef, hCubeEq]; nlinarith
   · intro S _ c t ϑ
     constructor
-    · intro h j hWNeZero hD
+    · intro h j hRegFirst hD
       rw [evalCoeffPoly_liftEmpty] at hD
-      obtain ⟨witness, ht⟩ := h ((regular_iff_eval_zero_and_guard_ne_zero 𝒮 c t ϑ).2 ⟨hWNeZero, hD⟩)
+      obtain ⟨witness, ht⟩ := h ((regular_iff_eval_zero_and_guard_ne_zero 𝒮 c t ϑ).2 ⟨hRegFirst, hD⟩)
       rcases j with i | j
       · simp only [Sum.elim_inl]
         rw [evalCoeffPoly_liftEmpty, eval_cleared_denominator_poly 𝒮 c t ϑ _ (hρ i).1 (eval_B_ne_zero_of_guard 𝒮 (.inr i) hD), witness i, zero_mul]
@@ -234,16 +234,16 @@ theorem standard_relations_definable : standardRelationsDefinable := by
         rw [div_eq_iff hB0] at h2
         rw [h2, sub_self]
     · intro h hreg
-      obtain ⟨hWNeZero, hD⟩ := (regular_iff_eval_zero_and_guard_ne_zero 𝒮 c t ϑ).1 hreg
+      obtain ⟨hRegFirst, hD⟩ := (regular_iff_eval_zero_and_guard_ne_zero 𝒮 c t ϑ).1 hreg
       have hD' : evalCoeffPoly (Sum.elim c Empty.elim) t ϑ (liftEmpty (guard 𝒮)) ≠ 0 := by rwa [evalCoeffPoly_liftEmpty]
       refine ⟨fun i => ?_, fun j => ?_⟩
       · have hB0 := eval_B_ne_zero_of_guard 𝒮 (.inr i) hD
-        have h2 := h (.inl i) hWNeZero hD'
+        have h2 := h (.inl i) hRegFirst hD'
         simp only [Sum.elim_inl] at h2
         rw [evalCoeffPoly_liftEmpty, eval_cleared_denominator_poly 𝒮 c t ϑ _ (hρ i).1 hB0] at h2
         exact (mul_eq_zero.1 h2).resolve_right (pow_ne_zero _ hB0)
       · have hB0 := eval_B_ne_zero_of_guard 𝒮 (.inl (e j)) hD
-        have h2 := h (.inr j) hWNeZero hD'
+        have h2 := h (.inr j) hRegFirst hD'
         simp only [Sum.elim_inr] at h2
         rw [evalCoeffPoly_liftEmpty, evalCoeffPoly_coordinateConstraint, sub_eq_zero] at h2
         simp only [ScaledEmbedding.coord2]

@@ -29,12 +29,14 @@ theorem exists_dist_le_for_related_points (iso : ∀ {a a' b b'}, P a a' → P b
     obtain ⟨k, hk⟩ := eventually_atTop.1 (lim.eventually_lt_const (half_pos hε))
     refine ⟨k, fun m hm n hn => ?_⟩
     rw [iso (hb' m) (hb' n)]
-    linarith [valDist_triangle (b m) a (b n), valDist_comm (b m) a, controlled_approx_of_same_point m, controlled_approx_of_same_point n, hk m hm, hk n hn]
+    linarith [valDist_triangle (b m) a (b n), valDist_comm (b m) a, controlled_approx_of_same_point m,
+        controlled_approx_of_same_point n, hk m hm, hk n hn]
   refine ⟨c, fun x x' hx => ?_⟩
   have lim' := (hc.add lim).add_const (dist2 a x)
   rw [add_zero, zero_add] at lim'
   refine ge_of_tendsto' lim' fun n => ?_
-  linarith [iso (hb' n) hx, valDist_triangle c (b' n) x', valDist_comm c (b' n), valDist_triangle (b n) a x, valDist_comm (b n) a, controlled_approx_of_same_point n]
+  linarith [iso (hb' n) hx, valDist_triangle c (b' n) x', valDist_comm c (b' n), valDist_triangle (b n) a x,
+      valDist_comm (b n) a, controlled_approx_of_same_point n]
 
 theorem exists_lattice_hom_of_dense_relation (val_eq : ∀ {a a'}, P a a' → val a' = val a)
     (sup : ∀ {a a' b b'}, P a a' → P b b' → P (a ⊔ b) (a' ⊔ b')) (dense : ∀ a, a ∈ valClosure {b | ∃ b', P b b'}) :

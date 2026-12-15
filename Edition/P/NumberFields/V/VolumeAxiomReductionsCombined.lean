@@ -195,10 +195,10 @@ theorem local_defect_split_of_lift (placeImage : frobeniusLiftCompat) : LocalDef
   have hCompat : S.map (intMatrixCast A.F t) = (⊤ ⊓ S.comap2 (intMatrixCast A.F s)) ⊓ Sub.comap2
       (intMatrixCast A.F (1 - t * s)) ⊥ := by
     rw [map_eq_inf_comap_of_leftInverse hc, top_inf_eq, inf_comm, e]
-  have hFrob : A.B.placeImage ℓ (S.map (intMatrixCast A.F t)) ≤ (A.B.placeImage ℓ S).map t := by
+  have hMapLe : A.B.placeImage ℓ (S.map (intMatrixCast A.F t)) ≤ (A.B.placeImage ℓ S).map t := by
     rw [hCompat, (placeImage A ℓ (1 - t * s) _).2.2.1, A.B.frobeniusLift_comap, map_eq_inf_comap_of_leftInverse h]
     exact le_inf inf_le_right (inf_le_left.trans inf_le_right)
-  exact (A.bracket2 ℓ).T.rel_eq_zero_of_le hFrob
+  exact (A.bracket2 ℓ).T.rel_eq_zero_of_le hMapLe
 
 end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
 
@@ -388,11 +388,11 @@ open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.Numb
 
 theorem volume_congr_of_local_congr : LocalDefectCongr → VolumeCongr := by
   intro congr A ι κ _ _ t t' S h
-  have hEq : A.B.tau2 t S = A.B.tau2 t' S := by
+  have hValueEq : A.B.tau2 t S = A.B.tau2 t' S := by
     unfold ArithmeticModel2.tau2
     exact tsum_congr fun ℓ => by rw [congr A ℓ t t' S h]
   unfold mapDegreeDefect3
-  rw [MatrixAndDegreeTheory.inf_ker_eq_of_le_ker_sub h, MatrixAndDegreeTheory.map_eq_of_le_ker_sub h, hEq]
+  rw [MatrixAndDegreeTheory.inf_ker_eq_of_le_ker_sub h, MatrixAndDegreeTheory.map_eq_of_le_ker_sub h, hValueEq]
 
 end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
 

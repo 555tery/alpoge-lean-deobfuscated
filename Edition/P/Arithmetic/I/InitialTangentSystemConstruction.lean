@@ -8,9 +8,9 @@ import P.Arithmetic.P.PointBoundStageStatements
 
 noncomputable section
 namespace ArithmeticCore.PointBounds2
-open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open MvPolynomial StatementData Height ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt IsTangentVectorAt height2)
 variable {F : Type} [Field F]

@@ -40,7 +40,7 @@ variable {A : ArithmeticModel} {F : Type} [Field F] [NumberField F]
 
 structure IntegralBasisChange2 {ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F)} (B : ArithmeticModel2 A F) extends ArithmeticRestrictionOfScalars (ω := ω) B where
   pow : ∀ ℓ, TensorIdentityEquivalence (A.pl ℓ).T (B.pl ℓ).T (Fin (finrank ℚ F))
-  e_frobeniusLift : ∀ ℓ ι [Fintype ι] (S : B.M.Sub ι), (pow ℓ).e ι (B.placeImage ℓ S) = A.placeImage ℓ (st.e ι S)
+  pow_e_sub : ∀ ℓ ι [Fintype ι] (S : B.M.Sub ι), (pow ℓ).e ι (B.placeImage ℓ S) = A.placeImage ℓ (st.e ι S)
   e_op : ∀ ℓ ι κ [Fintype ι] [Fintype κ] (t : Matrix κ ι (𝓞 F)) X,
     (pow ℓ).e κ (B.op ℓ t X) = ((pow ℓ).e ι X).map (restrictScalarsMatrix ω t)
 
@@ -84,7 +84,7 @@ def DegreeTheoryFromBasisChange : Prop := ∀ (A : ArithmeticModel) (d : DegreeT
 theorem arithmetic_model_exists_of_inputs (importedPlaneHeightTheorem : BoundedPlaneBasisExistence) (power : ClosedSystemPowerExistence) (act : PowerActionLift) (bounded_images_form_sublattice : ScalarExtensionExistence)
     (scaledPartitionFamily : EquivariantScalarExtensionExistence) (char : LogNormCharacterization) (prime : WittResidueKernelAndUniqueness) (cmFieldPropertiesProof : GeneratedExtensionAndDensity) (swapLabel : GeneratedScalarDefectFromLogNorm)
     (haStep : ScalarDefectExtensionByDensity) (progression2 : ReductionDimensionFromScalarDefect) (rw : ScalarExtensionReductionCompatibility) (project2 : ReductionDefectBoundFromWittResidues) (powers : ScalarExtensionExistenceReduction)
-    (hDegreeInput : IntegralBasisChangeLaws) (degree : DegreeTheoryFromBasisChange) : ArithmeticModelExistence := by
+    (hFrob6 : IntegralBasisChangeLaws) (degree : DegreeTheoryFromBasisChange) : ArithmeticModelExistence := by
   intro A d F _ _ frob
   let ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F) := finBasisOfFinrankEq ℤ (𝓞 F) (RingOfIntegers.rank F)
   obtain ⟨E⟩ := scaledPartitionFamily bounded_images_form_sublattice A.toEquivariantModel F ω
@@ -93,6 +93,6 @@ theorem arithmetic_model_exists_of_inputs (importedPlaneHeightTheorem : BoundedP
     (rw A F ω E) (project2 prime A F ω E)
   obtain ⟨e, he⟩ := importedPlaneHeightTheorem F
   obtain ⟨dg, hDegree⟩ := degree A d F ω e B he powerData
-  exact ⟨B, dg, hDegreeInput A F ω B powerData, hDegree⟩
+  exact ⟨B, dg, hFrob6 A F ω B powerData, hDegree⟩
 
 end ArithmeticCore.NumberFields

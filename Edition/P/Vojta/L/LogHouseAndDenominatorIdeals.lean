@@ -15,7 +15,8 @@ variable {F : Type} [Field F] [NumberField F]
 
 theorem infinite_place_le_exp_log_house2 (v : InfinitePlace F) (x : 𝓞 F) :
     v (x : F) ≤ Real.exp (HeightElimination.logHouse x) :=
-  (ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_le_iff_forall_infinite_place_le x (ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_nonneg4 x)).mp le_rfl v
+  (ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_le_iff_forall_infinite_place_le x
+      (ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_nonneg4 x)).mp le_rfl v
 
 theorem log_house_nonneg (x : 𝓞 F) : 0 ≤ HeightElimination.logHouse x :=
   ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_nonneg4 x
@@ -59,7 +60,8 @@ theorem log_abs_norm_span_eq_integer_log_height_norm {x : 𝓞 F} (hx : x ≠ 0)
   unfold ArithmeticCore.integerLogHeight
   rw [hc, max_eq_right h1]
 
-theorem exists_denominator_ideal_with_norm_bound (hCD : ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.BoundedDenominatorClearingStatement) {ζ : Type}
+theorem exists_denominator_ideal_with_norm_bound (hCD :
+    ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.BoundedDenominatorClearingStatement) {ζ : Type}
     [Fintype ζ] (z : ζ → F) :
     ∃ I : Ideal (𝓞 F), I ≠ ⊥ ∧
       Real.log (Ideal.absNorm I) ≤ (finrank ℚ F : ℝ) ^ 2 * ∑ i, ht (z i) ∧

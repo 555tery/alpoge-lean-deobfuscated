@@ -21,10 +21,12 @@ universe u
 namespace Filtration2
 variable {L : Type*} [CompleteValuedLattice L]
 def gram2 (x y : Filtration2 L) : ℝ := ∫ p, p.1 * p.2 ∂jointMeasure x y
-theorem filtrationDist_sq_eq_integral (x y : Filtration2 L) : filtrationDist x y ^ 2 = ∫ p, (p.1 - p.2) ^ 2 ∂jointMeasure x y := Filtration5.filtrationDist_sq_eq_integral x y
+theorem filtrationDist_sq_eq_integral (x y : Filtration2 L) : filtrationDist x y ^ 2 = ∫ p,
+    (p.1 - p.2) ^ 2 ∂jointMeasure x y := Filtration5.filtrationDist_sq_eq_integral x y
 theorem integrable_rel (x y : Filtration2 L) (r : ℝ) (hr : 0 ≤ r) :
     Integrable fun a => ValuedLattice.rel (x.step a) (y.step (a - r)) := Filtration5.integrable_rel x y r
-theorem pairing_eq_of_comparable (x y : Filtration2 L) (r : ℝ) (hr : 0 ≤ r) : shiftOverlap x y r = ∫ p, max (p.1 - p.2 - r) 0 ∂jointMeasure x y :=
+theorem pairing_eq_of_comparable (x y : Filtration2 L) (r : ℝ) (hr : 0 ≤ r) : shiftOverlap x y r = ∫ p,
+    max (p.1 - p.2 - r) 0 ∂jointMeasure x y :=
   Filtration5.pairing_eq_of_comparable x y r
 theorem integrableOn_pair (x y : Filtration2 L) : IntegrableOn (shiftOverlap x y) (Set.Ioi 0) := Filtration5.integrableOn_pair x y
 theorem sum_step_mem_sublattice {S : Sublattice L} {x y : Filtration2 L} (hx : (Set.range x.step).Finite) (hxS : ∀ a, x.step a ∈ S)
@@ -41,8 +43,10 @@ theorem jointMeasure_self (x : Filtration2 L) : jointMeasure x x = x.extendedGro
 theorem jointMeasure_scale (s t : ℝ≥0) (x y : Filtration2 L) :
     jointMeasure (scale_transfer_props s x) (scale_transfer_props t y) = (jointMeasure x y).map fun p => ((s : ℝ) * p.1, (t : ℝ) * p.2) :=
   Pairing2.jointMeasure_scale s t x y
-theorem jointMeasure_sum_right (x y : Filtration2 L) : jointMeasure x (sum2 x y) = (jointMeasure x y).map fun p => (p.1, p.1 + p.2) := Pairing2.jointMeasure_sum_right x y
-theorem measure_sum (x y : Filtration2 L) : (sum2 x y).extendedGroupLaw = (jointMeasure x y).map fun p => p.1 + p.2 := Pairing2.measure_sum x y
+theorem jointMeasure_sum_right (x y : Filtration2 L) : jointMeasure x (sum2 x y) = (jointMeasure x y).map fun p =>
+    (p.1, p.1 + p.2) := Pairing2.jointMeasure_sum_right x y
+theorem measure_sum (x y : Filtration2 L) : (sum2 x y).extendedGroupLaw = (jointMeasure x y).map fun p =>
+    p.1 + p.2 := Pairing2.measure_sum x y
 theorem gram_add_le_gram_sum (z : Filtration2 L) {x y : Filtration2 L} (hx : (Set.range x.step).Finite) (hy : (Set.range y.step).Finite) :
     gram2 z x + gram2 z y ≤ gram2 z (sum2 x y) := Pairing2.pairing_add_le_pairing_sum z hx hy
 end Filtration2

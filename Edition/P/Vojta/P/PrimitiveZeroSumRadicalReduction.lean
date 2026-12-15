@@ -167,7 +167,7 @@ private theorem finite_place_sum_le_log_radical {m : ℕ} (b : Fin (m + 1) → �
     ∑ᶠ (w : FinitePlace ℚ) (_ : w (1 + ∑ j : Fin m, (b j.succ : ℚ) / b 0) ≠ 1 ∨
       ∃ j : Fin m, w ((b j.succ : ℚ) / b 0) ≠ 1), importedCharts.logNorm2 w ≤
         Real.log (abcRadical ((∏ i, b i) * c).natAbs) := by
-  obtain ⟨e, he⟩ := AbcCriteria.ArithmeticFoundations.rational_finite_place_prime_equivalence
+  obtain ⟨e, he⟩ := AbcCriteria.Assumptions2.rational_finite_place_prime_equivalence
   set S : Set (FinitePlace ℚ) := {w | w (1 + ∑ j : Fin m, (b j.succ : ℚ) / b 0) ≠ 1 ∨
     ∃ j : Fin m, w ((b j.succ : ℚ) / b 0) ≠ 1}
   have hProdBound : (∏ i, b i) * c ≠ 0 := mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i _ => hb i) hc

@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LocalRatioDeterminantHeightAssembly
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
-open Polynomial NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open Polynomial NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 namespace LargePrimeDetAssembly
 
@@ -141,20 +141,20 @@ theorem large_prime_det_assembly : LargePrimeDetAssembly := by
     (fun a a' => by split_ifs; exacts [local_prime_defect_nonneg _ _ _, le_rfl]) ?_ hDetNe
   intro a a' hNonzero
   simp only [residueRatioMatrix, Matrix.of_apply] at hNonzero ⊢
-  have hFactor : residueRatio x₀ ((C' * v) a) ≠ 0 := fun h => hNonzero (by rw [h, map_zero])
+  have hRatioNeZero : residueRatio x₀ ((C' * v) a) ≠ 0 := fun h => hNonzero (by rw [h, map_zero])
   have hMulApply : (C' * v) a = fun j => ∑ b, C' a b * v b j := funext fun j => Matrix.mul_apply
   split_ifs with ha
   ·
     rw [← ha] at hcEq
-    have hLogFactorZero : residueRatio x₀ (0 : Fin d → ℚ) = 0 := by simpa using hSL F d x₀ 1 0 0
-    have hsAux7 : residueRatio x₀ ((q : ℚ) • (C' * v) a) = (q : F) * residueRatio x₀ ((C' * v) a) := by
-      simpa [hLogFactorZero] using hSL F d x₀ q ((C' * v) a) 0
+    have hRatioZero : residueRatio x₀ (0 : Fin d → ℚ) = 0 := by simpa using hSL F d x₀ 1 0 0
+    have hRatioSmul : residueRatio x₀ ((q : ℚ) • (C' * v) a) = (q : F) * residueRatio x₀ ((C' * v) a) := by
+      simpa [hRatioZero] using hSL F d x₀ q ((C' * v) a) 0
     have hψ : ψ a' (residueRatio x₀ ((q : ℚ) • (C' * v) a)) = (q : L) * ψ a' (residueRatio x₀ ((C' * v) a)) := by
-      rw [hsAux7, map_mul, map_natCast]
-    have hLogFactorNeZero : residueRatio x₀ ((q : ℚ) • (C' * v) a) ≠ 0 := by
-      rw [hsAux7]
-      exact mul_ne_zero (Nat.cast_ne_zero.2 hw.1.ne_zero) hFactor
-    have hOBound : normalizedValue2 w q (ψ a' (residueRatio x₀ ((q : ℚ) • (C' * v) a))) = 1 + normalizedValue2 w q (ψ a' (residueRatio x₀ ((C' * v) a))) := by
+      rw [hRatioSmul, map_mul, map_natCast]
+    have hSmulNeZero : residueRatio x₀ ((q : ℚ) • (C' * v) a) ≠ 0 := by
+      rw [hRatioSmul]
+      exact mul_ne_zero (Nat.cast_ne_zero.2 hw.1.ne_zero) hRatioNeZero
+    have hValSucc : normalizedValue2 w q (ψ a' (residueRatio x₀ ((q : ℚ) • (C' * v) a))) = 1 + normalizedValue2 w q (ψ a' (residueRatio x₀ ((C' * v) a))) := by
       rw [hψ, normalized_ord_prime_mul hw hNonzero]
     obtain ⟨γ, hγ⟩ := hGProp ((q : ℚ) • C' a)
     have hu : (fun l => ∑ b, ((q : ℚ) • C' a) b * v b l) = (q : ℚ) • (C' * v) a := by
@@ -168,11 +168,11 @@ theorem large_prime_det_assembly : LargePrimeDetAssembly := by
       intro f hf h0
       obtain ⟨l, hxl, hl⟩ := hsym f hf h0
       have hfac : ((d.factorial : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.2 d.factorial_ne_zero
-      have hWitness : padicValRat q (x l) = padicValRat q (MvPolynomial.eval (lmulCharpolyCoeffs d x₀) f) := by
+      have hPadicEq : padicValRat q (x l) = padicValRat q (MvPolynomial.eval (lmulCharpolyCoeffs d x₀) f) := by
         rw [hxl, padicValRat.mul (pow_ne_zero _ hfac) h0, padicValRat.pow, padicValRat.of_nat,
           padicValNat.eq_zero_of_not_dvd ((Nat.Prime.dvd_factorial hw.1).not.2 (by omega))]
         simp
-      rw [log_deriv_direction_smul, log_deriv_matrix_mul_eq_div_coord _ C' v x V f l hl, ← hWitness]
+      rw [log_deriv_direction_smul, log_deriv_matrix_mul_eq_div_coord _ C' v x V f l hl, ← hPadicEq]
       have h : (q : ℚ) * ((C' * V) a l / x l) - q * c * padicValRat q (x l) =
           q * ((C' * V) a l / x l - c * padicValRat q (x l)) := by ring
       rw [h]
@@ -191,7 +191,7 @@ theorem large_prime_det_assembly : LargePrimeDetAssembly := by
               (q * c) * padicValRat q (MvPolynomial.eval (lmulCharpolyCoeffs d x₀) f)) := by rw [sub_add_cancel]
         _ ≤ _ := padicNorm.nonarchimedean
         _ ≤ 1 := max_le (hcong f hf h0).le hρ
-    have hValBound := hPIn F L (ψ a') w q d x₀ ((q : ℚ) • (C' * v) a) γ hd hw hx0 hx1 hγ hLogFactorNeZero hint'
+    have hValBound := hPIn F L (ψ a') w q d x₀ ((q : ℚ) • (C' * v) a) γ hd hw hx0 hx1 hγ hSmulNeZero hint'
     unfold localPrimeDefect
     split_ifs with hunit
     · have hw0 := valuation_map_eq_one_of_valuation_eq_one (ψ a') (P a') w (hP a') hunit.1
@@ -200,16 +200,16 @@ theorem large_prime_det_assembly : LargePrimeDetAssembly := by
         exact valuation_map_eq_one_of_valuation_eq_one (ψ a') (P a') w (hP a') hunit.2
       rw [local_contribution_eq_zero_of_units q hw0 hw1]
       have h := hValBound.2.2 hqAux ((q : ℚ) * c) (padic_norm_le_one_of_val_nonneg4 hc) hcong hw0 (P a') (hP a')
-      rw [hOBound] at h
+      rw [hValSucc] at h
       linarith
     · have h := hValBound.2.1 hqAux
-      rw [hOBound] at h
+      rw [hValSucc] at h
       linarith
   ·
     obtain ⟨γ, hγ⟩ := hGProp (C' a)
     rw [← hMulApply] at hγ
     rw [sub_zero]
-    refine (hPIn F L (ψ a') w q d x₀ ((C' * v) a) γ hd hw hx0 hx1 hγ hFactor ?_).2.1 hqAux
+    refine (hPIn F L (ψ a') w q d x₀ ((C' * v) a) γ hd hw hx0 hx1 hγ hRatioNeZero ?_).2.1 hqAux
     intro f hf
     by_cases h0 : MvPolynomial.eval (lmulCharpolyCoeffs d x₀) f = 0
     · simp [directionalLogDeriv, h0]

@@ -138,7 +138,8 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
     exact h
   have hRootHtLe : ∀ i, (hParamEq i).eval₂ (selectedVariablesToQuotient E W U T) (Ideal.Quotient.mk _ (X (.inr i))) = 0 :=
     fun i => hRoot5 _ _ (hPR i)
-  have hEvalAux21 : ∀ j, ((PolyFamilyClosureProperties j).map (rename (Sum.inl : U → U ⊕ T)).toRingHom).eval₂ (selectedVariablesToQuotient E W U T)
+  have hEvalAux21 : ∀ j, ((PolyFamilyClosureProperties j).map (rename (Sum.inl : U →
+      U ⊕ T)).toRingHom).eval₂ (selectedVariablesToQuotient E W U T)
       (Ideal.Quotient.mk _ (X (.inl j))) = 0 := by
     intro j
     refine hRoot5 _ _ ?_
@@ -208,7 +209,8 @@ private lemma exists_specialisation_domain {E Ω γ ι : Type} [Field E] [Field 
   let chart_reciprocal_coord : EvaluationQuotient E W →ₐ[E] E :=
     Ideal.Quotient.liftₐ _ (aeval (R := E) (Sum.elim c x)) fun q hq => homogeneous_eq_span_variable_pow q (RingHom.mem_ker.mp hq)
   have hPsiNonneg : ∀ t, chart_reciprocal_coord (Ideal.Quotient.mk _ t) = aeval (Sum.elim c x) t := fun t => rfl
-  have hProductSpec : ∀ r, chart_reciprocal_coord (selectedVariablesToQuotient E W U T r) = aeval (Sum.elim (fun u : U => c u) fun t : T => x t) r := by
+  have hProductSpec : ∀ r, chart_reciprocal_coord (selectedVariablesToQuotient E W U T r) = aeval (Sum.elim (fun u : U =>
+      c u) fun t : T => x t) r := by
     intro r
     rw [selectedVariablesToQuotient, RingHom.comp_apply, hPsiNonneg]
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe]

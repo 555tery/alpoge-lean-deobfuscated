@@ -22,7 +22,8 @@ def labelBox (Φ B : Type) [Fintype Φ] [Fintype B] (s g : ℕ) : Finset (B × �
     Finset.range (g + 1) ×ˢ Finset.range (g + 1)
 
 theorem bounded_labels_subset_box_image (Φ B : Type) [Fintype Φ] [Fintype B] (s g : ℕ) :
-    {κ : FrameExponentData Φ B s | labelBoundedBy g κ} ⊆ labelOfTuple2 '' (labelBox Φ B s g : Set (B × Φ × Bool × (Fin s → ℤ) × ℕ × ℕ)) := by
+    {κ : FrameExponentData Φ B s | labelBoundedBy g κ} ⊆ labelOfTuple2 '' (labelBox Φ B s g : Set (B × Φ × Bool × (Fin s →
+        ℤ) × ℕ × ℕ)) := by
   intro κ hκ
   obtain ⟨he, hN⟩ := hκ
   refine ⟨(κ.frame, κ.top, κ.side, κ.e, κ.ε, κ.N), ?_, rfl⟩

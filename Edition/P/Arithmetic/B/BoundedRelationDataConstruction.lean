@@ -48,8 +48,8 @@ theorem relation_data_existence_of_inputs : RelationDataExistenceReduction := by
       hZetaSpec := ⟨hADeg, hALog, hAMonic⟩
       hXiSpec := ⟨hBDeg, hBLog, hBMonic⟩
       sc := ⟨hCDeg, hCLog, hCMonic⟩
-      approxA := ⟨na1, na2, hAlphaSpec4⟩
-      hApprox5 := ⟨hBetaFirstBound, hBetaSecondBound, hBetaApprox⟩
+      aBalance := ⟨na1, na2, hAlphaSpec4⟩
+      cBalance2 := ⟨hBetaFirstBound, hBetaSecondBound, hBetaApprox⟩
       hBezoutBound := hBezoutBound
       hBezoutAuxBound := hBezoutAuxBound }
 

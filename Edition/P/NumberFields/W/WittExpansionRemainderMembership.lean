@@ -69,10 +69,10 @@ end WittDifferenceMonomialEstimate
 
 open AuxiliaryTheory.CoordinateModels.WittPolynomials.WeightBounds (relax_weight_bound indicatorWeight_nonneg) in
 theorem witt_difference_monomial_estimate : WittDifferenceMonomialEstimate := by
-  intro _h ι κ _ _ n s k _ _ hn _ _ p _ z ρ pl N _ _ i C A coeffBound2 weightBound _ hC hA hN
+  intro _h ι κ _ _ n s k _ _ hn _ _ p _ z ρ pl N _ _ i C A hcAux hcBound _ hC hA hN
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   classical
-  have hIndexMap : copyIndex (κ := κ) (φ := Unit) (s := s) p (m + 1) C =
+  have hDecompEq : copyIndex (κ := κ) (φ := Unit) (s := s) p (m + 1) C =
       ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support,
         copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
           ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := m + 1) p i) (monomial J 1) := by
@@ -80,10 +80,10 @@ theorem witt_difference_monomial_estimate : WittDifferenceMonomialEstimate := by
       ← WittFiltrationBounds.copy_add_difference_eq_original (ι := ι) (κ := κ) (φ := Unit) (m := m) (p := p) i,
       ev_add_taylor _ _ _ (Finset.Subset.refl _)]
     exact Finset.sum_congr rfl fun J _ => by rw [WittFiltrationBounds.eval_copy_witt_family]
-  have hdeg : ∀ J : WittMultiIndex (fun _ : ι => m + 1),
+  have hProdEq : ∀ J : WittMultiIndex (fun _ : ι => m + 1),
       copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := m + 1) p i) (monomial J 1) ∈
-        weightAtMost p _ _ 1 coeffBound2 := by
+        weightAtMost p _ _ 1 hcAux := by
     intro J
     have hB := WittFiltrationBounds.eval_weight_le (WittDifferenceMonomialEstimate.coordinate_depth_le_succ (ι := ι) (κ := κ) (s := s)) zero_le_one
       (WittFiltrationBounds.copy_degree_bound_univ (p := p) i) (deriv_mem_weightedDegLe J hC)
@@ -108,7 +108,7 @@ theorem witt_difference_monomial_estimate : WittDifferenceMonomialEstimate := by
   refine ⟨(wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support.filter (fun J => indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N),
     fun J hIndexJ => ?_, ?_⟩
   · have hJ' := (Finset.mem_filter.1 hIndexJ).2
-    exact ⟨hJ', hdeg J, hoff J hJ'⟩
+    exact ⟨hJ', hProdEq J, hoff J hJ'⟩
   ·
     have hsplit : copyIndex (κ := κ) (φ := Unit) (s := s) p (m + 1) C * A -
         ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support.filter
@@ -119,7 +119,7 @@ theorem witt_difference_monomial_estimate : WittDifferenceMonomialEstimate := by
             (fun J => ¬ indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N),
           copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := m + 1) p i) (monomial J 1) * A := by
-      rw [hIndexMap, Finset.sum_mul, ← Finset.sum_filter_add_sum_filter_not
+      rw [hDecompEq, Finset.sum_mul, ← Finset.sum_filter_add_sum_filter_not
         (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support (fun J => indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N)]
       exact add_sub_cancel_left _ _
     rw [hsplit]
@@ -128,7 +128,7 @@ theorem witt_difference_monomial_estimate : WittDifferenceMonomialEstimate := by
           copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := m + 1) p i) (monomial J 1) * A ∈
         truncatedSpace p (coordinateDepth ι κ Unit (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) N :=
-      Submodule.sum_mem _ fun J _ => mem_weight_lt_iff.2 fun a ha => (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (hdeg J) hA) a ha).trans_lt hN
+      Submodule.sum_mem _ fun J _ => mem_weight_lt_iff.2 fun a ha => (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (hProdEq J) hA) a ha).trans_lt hN
     have hEvalBound : ∀ g : ι → Fin (b_le_T2 ι (m + 1) s k + 1),
         ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support.filter
             (fun J => ¬ indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N),

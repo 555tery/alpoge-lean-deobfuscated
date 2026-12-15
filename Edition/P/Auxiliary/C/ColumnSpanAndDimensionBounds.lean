@@ -30,11 +30,13 @@ theorem mapVector_le_columnSpan (v : Matrix ρ κ R) (U : κ → M.Sub Unit) (i 
 theorem shift_span_le {v : Matrix ρ κ R} {U : κ → M.Sub Unit} {B : M.Sub ρ}
     (h : ∀ i, (U i).mapVector (fun j => v j i) ≤ B) : span_bounded_elements_eq_top v U ≤ B := Finset.sup_le fun i _ => h i
 
-theorem shift_span_mono (v : Matrix ρ κ R) {U V : κ → M.Sub Unit} (h : ∀ i, U i ≤ V i) : span_bounded_elements_eq_top v U ≤ span_bounded_elements_eq_top v V :=
+theorem shift_span_mono (v : Matrix ρ κ R) {U V : κ → M.Sub Unit} (h : ∀ i, U i ≤ V i) :
+    span_bounded_elements_eq_top v U ≤ span_bounded_elements_eq_top v V :=
   shift_span_le fun i => (vectorImage_mono _ (h i)).trans (mapVector_le_columnSpan v V i)
 
 theorem columnSpan_fromCols (v : Matrix ρ κ R) (v' : Matrix ρ κ' R) (U : κ ⊕ κ' → M.Sub Unit) :
-    span_bounded_elements_eq_top (Matrix.fromCols v v') U = span_bounded_elements_eq_top v (fun i => U (.inl i)) ⊔ span_bounded_elements_eq_top v' fun i => U (.inr i) := by
+    span_bounded_elements_eq_top (Matrix.fromCols v v') U = span_bounded_elements_eq_top v (fun i =>
+        U (.inl i)) ⊔ span_bounded_elements_eq_top v' fun i => U (.inr i) := by
   refine le_antisymm (shift_span_le ?_) (sup_le (shift_span_le fun i => ?_) (shift_span_le fun i => ?_))
   · rintro (i | i)
     · exact (mapVector_le_columnSpan v (fun i => U (.inl i)) i).trans le_sup_left
@@ -50,7 +52,8 @@ theorem mem_columnSpan_one [DecidableEq ρ] {U : ρ → M.Sub Unit} {x : ρ → 
     x ∈ (span_bounded_elements_eq_top (1 : Matrix ρ ρ R) U).1 ↔ ∀ j, (fun _ : Unit => x j) ∈ (U j).1 := by
   constructor
   · intro hx j
-    have h : span_bounded_elements_eq_top (1 : Matrix ρ ρ R) U ≤ (U j).comap2 (coordinateMatrix R fun _ => j) := shift_span_le fun i y hy => by
+    have h : span_bounded_elements_eq_top (1 : Matrix ρ ρ R) U ≤ (U j).comap2 (coordinateMatrix R fun _ =>
+        j) := shift_span_le fun i y hy => by
       obtain ⟨w, hw, rfl⟩ := mem_vectorImage.1 hy
       rw [mem_comap_coordinateMatrix]
       by_cases e : j = i
@@ -109,7 +112,8 @@ end Rel
 section FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {ρ : Type} [Fintype ρ]
 
-theorem sigmaTensor_eq_columnSpan_one [DecidableEq ρ] (U : ρ → M.Sub Unit) : LocalModels.productSub U = span_bounded_elements_eq_top (1 : Matrix ρ ρ K) U := by
+theorem sigmaTensor_eq_columnSpan_one [DecidableEq ρ] (U : ρ → M.Sub Unit) : LocalModels.productSub U =
+    span_bounded_elements_eq_top (1 : Matrix ρ ρ K) U := by
   have e : LocalModels.productSub U = ⨅ j, (U j).comap2 (coordinateMatrix K fun _ : Unit => j) := rfl
   rw [e]
   refine le_antisymm (fun x hx => mem_columnSpan_one.2 fun j => ?_) (le_iInf fun j x hx => ?_)
@@ -124,7 +128,8 @@ theorem dim_sup_sub_antitone {A B : M.Sub ρ} (h : A ≤ B) (C : M.Sub ρ) :
 theorem dim_sup_mapVector_sub_le (v : ρ → K) {U U' : M.Sub Unit} (h : U ≤ U') {B : M.Sub ρ} (hB : U.mapVector v ≤ B) :
     FiniteRankModel.size2 (B ⊔ U'.mapVector v) - FiniteRankModel.size2 B ≤ FiniteRankModel.size2 U' - FiniteRankModel.size2 U := by
   refine (dim_sup_sub_antitone hB _).trans ?_
-  rw [sup_eq_right.2 (vectorImage_mono v h), ← FiniteRankModel.rel_toReal_eq_dim_sub (vectorImage_mono v h), ← FiniteRankModel.rel_toReal_eq_dim_sub h]
+  rw [sup_eq_right.2 (vectorImage_mono v h), ← FiniteRankModel.rel_toReal_eq_dim_sub (vectorImage_mono v h),
+      ← FiniteRankModel.rel_toReal_eq_dim_sub h]
   exact ENNReal.toReal_mono (FiniteRankModel.rel_ne_top _ _) (M.toMeasuredSystem.rel_map_le _ _ _)
 
 theorem dim_columnSpan_one [DecidableEq ρ] (U : ρ → M.Sub Unit) :

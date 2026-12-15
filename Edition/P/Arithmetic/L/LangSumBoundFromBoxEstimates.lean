@@ -34,12 +34,15 @@ theorem lang_sum_bound_of_box_estimates (size : ThreeJumpBoxEstimates) (all : Se
   intro G hG hC G' hG'
   have hBoxFive : Size2.BoxEstimates (jump2^[5] G) := size G hG hC _ fun b => hG.jump_iterate_mono 3 2 b
   have hBoxSix : Size2.BoxEstimates (jump2^[6] G) := size G hG hC _ fun b => hG.jump_iterate_mono 3 3 b
-  have point : Field.finiteFamilyBounds (jump2^[6] G) := Field.specialization_of_bounded_quotients _ _ (lift_iterate_jump_of_succ_le2 hG 5 fun _ => le_rfl) hBoxFive
+  have point : Field.finiteFamilyBounds (jump2^[6] G) := Field.specialization_of_bounded_quotients _ _
+      (lift_iterate_jump_of_succ_le2 hG 5 fun _ => le_rfl) hBoxFive
   have quot : QuotientHeightBound (jump2^[5] G) := quot_height_bound_holds _ _ (lift_iterate_jump_of_succ_le2 hG 4 fun _ => le_rfl)
-  have root : Lang2.ImplicitDerivativeHeightBound (jump2^[6] G) := coeff_height_bound_of_quotient_bounds _ _ (lift_iterate_jump_of_succ_le2 hG 5 fun _ => le_rfl) quot
+  have root : Lang2.ImplicitDerivativeHeightBound (jump2^[6] G) := coeff_height_bound_of_quotient_bounds _ _
+      (lift_iterate_jump_of_succ_le2 hG 5 fun _ => le_rfl) quot
   have sections : Lang2.PolynomialSectionHeightBound (jump2^[7] G) :=
     coordinate_bound_of_relation_polys _ _ (lift_iterate_jump_of_succ_le2 hG 6 fun _ => le_rfl) hBoxSix point root
-  have periodBounds_simplify : PeriodHeightTruncatedCountBound (jump2^[7] G) (growthValue (jump2^[7] G)) := (all G hG hC _ fun _ => le_rfl).2.2.2.2.2
+  have periodBounds_simplify : PeriodHeightTruncatedCountBound (jump2^[7] G) (growthValue (jump2^[7] G)) :=
+      (all G hG hC _ fun _ => le_rfl).2.2.2.2.2
   exact explicit_bound_of_coupled_estimates _ _ (lift_iterate_jump_of_succ_le2 hG 7 hG') sections periodBounds_simplify
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

@@ -11,7 +11,7 @@ public import P.Vojta.E.EffectiveGrowthAndPolynomialPredicates
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+namespace ArithmeticCore.Heights6.ExplicitInequalities2.Sized2
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height MvPolynomial
 
@@ -42,4 +42,4 @@ def cubicDiscriminantSizeBound (E : ℕ → ℕ → ℕ → ℕ) (m : ℕ) : ℕ
 
 def cubicCoefficientSizeBound (E : ℕ → ℕ → ℕ → ℕ) (m : ℕ) : ℕ := cubicDiscriminantSizeBound E (2 * m + 1)
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+end ArithmeticCore.Heights6.ExplicitInequalities2.Sized2

@@ -32,7 +32,8 @@ private theorem lam_sq_le_log {u : ℕ → ℕ} (h : (Place2.inf u).withinBounds
   simp only [Place2.u] at hLogBound28
   linarith
 
-theorem exists_inf_coneData (u : ℕ → ℕ) : ∃ v : S.CATZeroModel, (Place2.inf u).withinBounds R → v.BoxEstimates ∧ LaurentAndBoxEstimates u v := by
+theorem exists_inf_coneData (u : ℕ → ℕ) : ∃ v : S.CATZeroModel, (Place2.inf u).withinBounds R → v.BoxEstimates ∧
+    LaurentAndBoxEstimates u v := by
   by_cases h : (Place2.inf u).withinBounds R
   · obtain ⟨P⟩ := S.d.coneLimitData_nonempty R.U R.hU u S.lam (S.tendsto_lambda_atTop.mono_left R.hU) (S.lam_sq_le_log h)
     obtain ⟨ι, hι, hIotaSpec, val⟩ := exists_centered_gram_embedding P

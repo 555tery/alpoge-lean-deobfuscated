@@ -20,7 +20,7 @@ def RidoutExponentBound : Prop := ∀ D t : ℕ, ExtendedAdmissibleKappa (cherno
 
 def AugmentedHomogenizationProperties : Prop :=
   ∀ (d : ℕ) (f : Polynomial ℤ), f.natDegree = d → 2 ≤ d → Irreducible (f.map (Int.castRingHom ℚ)) →
-    SquarefreeHomogeneousForm (d + 2) (augmentedHomogenization d f) ∧ binaryCoeffNorm (augmentedHomogenization d f) = polynomialCoeffNorm f
+    SquarefreeHomogeneousForm (d + 2) (augmentedHomogenization d f) ∧ binaryCoeffNorm (augmentedHomogenization d f) = integerPolynomialCoeffL1 f
 
 def PadicProductLogBounds : Prop :=
   ∀ S : Finset ℕ, (∀ l ∈ S, l.Prime) → ∀ m x y : ℤ, m ≠ 0 → x ≠ 0 → y ≠ 0 →

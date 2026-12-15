@@ -13,7 +13,8 @@ noncomputable section
 namespace ArithmeticCore.E.DegreeConstants
 open AuxiliaryTheory
 
-theorem degree_estimates_of_constant_bounds {A : ArithmeticModel} (d : DegreeTheory A) {C : ℝ} (hP : (3 + 4 * √gaussianFourthMoment) * Real.pi ≤ C)
+theorem degree_estimates_of_constant_bounds {A : ArithmeticModel} (d : DegreeTheory A) {C : ℝ} (hP : (3 + 4 *
+    √gaussianFourthMoment) * Real.pi ≤ C)
     (hC : 16 * 90 + 416 ≤ C) : d.DegreeEstimates C :=
   ⟨by linarith, bound_of_pi_mul_le d hP, box_defect_lower_bound d (by linarith), disjoint_block_degree_bound d (by linarith),
     evaluation_degree_bound d (by linarith), local_evaluation_bounds d (by linarith),

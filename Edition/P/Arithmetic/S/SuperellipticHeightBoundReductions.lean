@@ -10,7 +10,7 @@ public import P.AdditionalResults.U.UniformNumberFieldAbcStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.sourceSuperelliptic
+namespace ArithmeticCore.WittRelations2
 open NumberField IsDedekindDomain Module Polynomial StatementData
 
 section
@@ -128,4 +128,4 @@ def BadPlaceSumHeightBound : Prop := ∀ (F ι : Type) [Field F] [NumberField F]
 def SuperellipticBoundFromPowerCases : Prop := AbsoluteHeightProperties → SquarefreeSplittingFieldBounds → BadPlaceSumHeightBound → FivePointSquareHeightBound → FourPointCubeHeightBound → ThreePointPowerHeightBound → SuperellipticBoundFromSharpInequality
 def PairedImplicationsFromCommonHypothesis : Prop := SuperellipticBoundFromSharpInequality → (UniformNumberFieldAbc → GridBoundary) ∧ (ComputableNumberFieldAbc → ComputableSuperellipticHeightBound)
 
-end ArithmeticCore.sourceSuperelliptic
+end ArithmeticCore.WittRelations2

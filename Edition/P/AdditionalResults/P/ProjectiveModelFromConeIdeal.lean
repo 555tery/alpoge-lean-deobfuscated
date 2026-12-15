@@ -11,7 +11,7 @@ import P.AdditionalResults.S.SchemeSectionEvalAndCoords
 import P.AdditionalResults.P.ProjSchemeCoverAndPoints
 import P.AdditionalResults.F.FinitePolynomialDescentOverSubfields
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses
 section
@@ -205,4 +205,4 @@ theorem GaloisProjVariety.exists_proper_geometrically_integral_model {k : Comple
     rw [Equiv.ofBijective_symm_apply_apply]
     exact hP a
 
-end flagWeightsSatisfy
+end Torsion5

@@ -17,36 +17,36 @@ open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 section
 variable {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0)
 structure LayeredChainIndexLaws : Prop where
-  mem_ker_of_span : ∀ l, 1 ≤ slotExponent K τ l ∧ slotExponent K τ l ≤ K.Q ^ 13 + 1 ∧ τ l * (K.Q : ℝ) ^ 13 + 1 ≤ slotExponent K τ l ∧ slotExponent K τ l ≤ τ l * (K.Q : ℝ) ^ 13 + 2
-  chainIndex_injective_on_le : ∀ β β' i i', i ≤ K.Q ^ 13 + 1 → i' ≤ K.Q ^ 13 + 1 → chainIndex K dep β i = chainIndex K dep β' i' → β = β' ∧ i = i'
-  chainIndexNeTrue : ∀ β β' i, chainIndex K dep β i ≠ .inr (β', true)
-  chainIndexInl : ∀ x : DigitLayerIndex K dep, chainIndex K dep x.1 ((x.2 : ℕ) + 1) = .inl x
-  budgetChainIndex : ∀ β i, i ≤ K.Q ^ 13 + 1 → budget K dep (chainIndex K dep β i) = K.zInW + i * K.L
-  actionChainIndex : ∀ β i j, i ≤ slotExponent K τ (G.SignedDigitExpansion.slot β) → action2 K dep τ (chainIndex K dep β i, j) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i j
-  prodABaseFalse : ∀ β j, prodA K dep τ (base_proof K dep τ (β, false), j) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) (slotExponent K τ (G.SignedDigitExpansion.slot β)) j
+  hRowBounds : ∀ l, 1 ≤ slotExponent K τ l ∧ slotExponent K τ l ≤ K.Q ^ 13 + 1 ∧ τ l * (K.Q : ℝ) ^ 13 + 1 ≤ slotExponent K τ l ∧ slotExponent K τ l ≤ τ l * (K.Q : ℝ) ^ 13 + 2
+  hInj33 : ∀ β β' i i', i ≤ K.Q ^ 13 + 1 → i' ≤ K.Q ^ 13 + 1 → chainIndex K dep β i = chainIndex K dep β' i' → β = β' ∧ i = i'
+  hChainNe : ∀ β β' i, chainIndex K dep β i ≠ .inr (β', true)
+  hTop13 : ∀ x : DigitLayerIndex K dep, chainIndex K dep x.1 ((x.2 : ℕ) + 1) = .inl x
+  valueAt : ∀ β i, i ≤ K.Q ^ 13 + 1 → budget K dep (chainIndex K dep β i) = K.kernelMap + i * K.L
+  hWeight17 : ∀ β i j, i ≤ slotExponent K τ (G.SignedDigitExpansion.slot β) → action2 K dep τ (chainIndex K dep β i, j) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i j
+  hBaseEq7 : ∀ β j, prodA K dep τ (base_proof K dep τ (β, false), j) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) (slotExponent K τ (G.SignedDigitExpansion.slot β)) j
   compat7 : ∀ (β : SignedDigitExpansion dep) i, InterlacingTails (scaledCoordWeight (n := n) (G.SignedDigitExpansion.depth3 β) (i + 1)) (scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i)
   kind : (∀ β i, IndexIntegrality.int (chainIndex K dep β i) = false) ∧ ∀ α, IndexIntegrality.int (base_proof K dep τ α) = IndexIntegrality.int α
-  three_injective : Function.Injective (base_proof K dep τ)
-  extendSpec : ∀ ω, (∀ α j, rightLayerWeights K dep τ ω (base_proof K dep τ α, j) = exceptionRateNNReal K dep τ ω (α, j)) ∧
+  injective9 : Function.Injective (base_proof K dep τ)
+  weightSpec3 : ∀ ω, (∀ α j, rightLayerWeights K dep τ ω (base_proof K dep τ α, j) = exceptionRateNNReal K dep τ ω (α, j)) ∧
     ∀ x, x.1 ∉ Set.range (base_proof K dep τ) → rightLayerWeights K dep τ ω x = 0
   card : Fintype.card (LayeredIndex K dep) ≤ K.Q ^ 15 ∧ Fintype.card (DigitLayerIndex K dep) ≤ K.Q ^ 15 ∧ Fintype.card (IsPlaneNorm dep) ≤ K.Q ^ 15
   size : ∀ x, K.Size2 (IndexIntegrality.int x) (budget K dep x) ∧ K.hXAux ≤ budget K dep x
   sum : ∑ x, (activeLayerWeight K dep τ x : ℝ) ≤ (K.Q : ℝ) ^ 28 ∧ ∑ x, (action2 K dep τ x : ℝ) ≤ (K.Q : ℝ) ^ 28 ∧
     ∀ ω, ∑ x, (exceptionRateNNReal K dep τ ω x : ℝ) ≤ (K.Q : ℝ) ^ 28
 structure LayeredShearIdentities : Prop where
-  frontSlotComp : ∀ z v, embeddedDigitShear K dep τ z v ∘ Prod.map (base_proof K dep τ) id = pairedCoordinateShear K dep z (v ∘ Prod.map (base_proof K dep τ) id)
-  map_inl2 : ∀ y v x c, rightDigitShear K dep y v (.inl x, c) = v (.inl x, c)
-  compBaseMap : ∀ u y v, mapFirstCoordinate (chainPowerSum K dep τ u) (rightDigitShear K dep y v) ∘ Prod.map (base_proof K dep τ) id =
+  mapComm2 : ∀ z v, embeddedDigitShear K dep τ z v ∘ Prod.map (base_proof K dep τ) id = pairedCoordinateShear K dep z (v ∘ Prod.map (base_proof K dep τ) id)
+  hShearInl2 : ∀ y v x c, rightDigitShear K dep y v (.inl x, c) = v (.inl x, c)
+  hColumnMap : ∀ u y v, mapFirstCoordinate (chainPowerSum K dep τ u) (rightDigitShear K dep y v) ∘ Prod.map (base_proof K dep τ) id =
     pairedCoordinateShear K dep (fun l I => y l I * u ^ slotExponent K τ l) (mapFirstCoordinate (chainPowerSum K dep τ u) v ∘ Prod.map (base_proof K dep τ) id)
-  existsCoordinateFunction : ∀ u β, ∃ f : (DigitLayerIndex K dep → ℤ) → ℤ, ∀ v, chainPowerSum K dep τ u v (base_proof K dep τ (β, false)) =
+  integralCoeffs : ∀ u β, ∃ f : (DigitLayerIndex K dep → ℤ) → ℤ, ∀ v, chainPowerSum K dep τ u v (base_proof K dep τ (β, false)) =
     f (v ∘ Sum.inl) + u ^ slotExponent K τ (G.SignedDigitExpansion.slot β) * v (.inr (β, false))
 structure WeightedBoundEstimates2 : Prop where
   top_and_neg_decomposition : hRelation3 K.S (prodA K dep τ) (action2 K dep τ) ≤ 7 / 10 * (K.Q : ℝ) ^ 2 * K.lam
   all : K.L * hRelation3 K.S (prodA K dep τ) 0 ≤ (K.Q : ℝ) ^ 8 * K.lam * K.J / 2
-  exceptionRateBound : ∀ ω, hRelation3 K.S (exceptionRateNNReal K dep τ ω) 0 ≤ 7 / 10 * (K.Q : ℝ) ^ 14 * K.lam
-  restrictedWeightEstimate : ∀ ω : ι → ℝ≥0, (∀ l, ω l = τ l ∨ ω l = 0) →
+  hExceptionBound2 : ∀ ω, hRelation3 K.S (exceptionRateNNReal K dep τ ω) 0 ≤ 7 / 10 * (K.Q : ℝ) ^ 14 * K.lam
+  hScaledBound14 : ∀ ω : ι → ℝ≥0, (∀ l, ω l = τ l ∨ ω l = 0) →
     hRelation3 K.S (exceptionRateNNReal K dep τ ω) (((K.Q ^ 13 : ℕ) : ℝ≥0) • G.wt dep 0 fun β => ω (G.SignedDigitExpansion.slot β)) ≤ 7 / 10 * (K.Q : ℝ) ^ 2 * K.lam
-  digitWeightEstimate : ∀ (N : ℕ) (s t : SignedDigitExpansion dep → ℝ≥0), (∀ β, s β ≤ 1 ∧ t β ≤ 1) →
+  weighted_bound_le : ∀ (N : ℕ) (s t : SignedDigitExpansion dep → ℝ≥0), (∀ β, s β ≤ 1 ∧ t β ≤ 1) →
     hRelation3 K.S ((N : ℝ≥0) • G.wt dep s t) 0 ≤ N * (9 / 10 * K.Q * K.lam) ∧ ∑ x, (G.wt (n := n) dep s t x : ℝ) ≤ 2 * K.Q
 end
 
@@ -65,10 +65,10 @@ def supportedWeightExtensionBound : Prop := ∀ {A : LocalExpansionData} {n : �
 def boundedProductExpansionExistence : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Std → RectangleRepresentation K dep τ → Nonempty (boundedProductExpansion K dep τ)
 def divisorPowersControlledAt {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n) (q : Nat.Primes) (M : A.CoordPolynomial) : Prop :=
-  ∀ (u : A.CoordPolynomial) (G : ℕ), u ∣ M → logNorm2 (u ^ G) = G * logNorm2 u ∧ G * (logNorm2 u - K.S.linearTerm) ≤ logNormAwayFrom q (u ^ G)
+  ∀ (u : A.CoordPolynomial) (G : ℕ), u ∣ M → logNorm2 (u ^ G) = G * logNorm2 u ∧ G * (logNorm2 u - K.S.logP2) ≤ logNormAwayFrom q (u ^ G)
 def ExistsGrowthPrimeAvoidingDivisor : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0),
-  K.Admissible6 → RectangleRepresentation K dep τ → ∀ (R : boundedProductExpansion K dep τ) (nonneg_of_cut_nonneg_min_transitive : List (ι → ℝ≥0)) (M : A.CoordPolynomial), nonneg_of_cut_nonneg_min_transitive.length ≤ K.Q → M ≠ 0 →
-  logNorm2 M ≤ K.Q * K.J → ∃ (q : Nat.Primes) (m : ℕ), Good R q m ∧ divisorPowersControlledAt K q M ∧ ∀ ω ∈ nonneg_of_cut_nonneg_min_transitive, R.DefectVanishesOn q ω
+  K.Admissible6 → RectangleRepresentation K dep τ → ∀ (R : boundedProductExpansion K dep τ) (weights17 : List (ι → ℝ≥0)) (M : A.CoordPolynomial), weights17.length ≤ K.Q → M ≠ 0 →
+  logNorm2 M ≤ K.Q * K.J → ∃ (q : Nat.Primes) (m : ℕ), Good R q m ∧ divisorPowersControlledAt K q M ∧ ∀ ω ∈ weights17, R.DefectVanishesOn q ω
 def LayeredContractionConclusion : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Admissible6 → RectangleRepresentation K dep τ → ∀ (q : Nat.Primes) (Z : LayeredIndex K dep × K.C → IntegerObservable) (pt : A.X q) (u : ℤ) (p δ : ℝ),
   (∀ α, Loc (Z α)) → 0 ≤ p → 0 ≤ δ → (∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ slotExponent K τ (G.SignedDigitExpansion.slot β) →
@@ -108,8 +108,8 @@ def exponentBoundsAndShearRenamings : Prop := ∀ {A : LocalExpansionData} {n : 
   ∀ z, HasScaledCoefficientBound K q (fun l => m * slotExponent K τ l) 2 z →
     IsAdapted (renameFamily2 (mv z) R.Z) (map_mem2 (embeddedDigitShear K dep τ z) R.Z) K.π ∧ IsAdapted (renameFamily2 (mv z) R.F) (map_mem2 (pairedCoordinateShear K dep z) R.F) K.π
 def primeFrameExistenceAvoidingDivisors : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n) (dep : ι → ℕ) (τ : ι → ℝ≥0),
-  K.Std → RectangleRepresentation K dep τ → ∀ (nonneg_of_cut_nonneg_min_transitive : List (ι → ℝ≥0)) (M : A.CoordPolynomial), nonneg_of_cut_nonneg_min_transitive.length ≤ K.Q → M ≠ 0 →
+  K.Std → RectangleRepresentation K dep τ → ∀ (weights17 : List (ι → ℝ≥0)) (M : A.CoordPolynomial), weights17.length ≤ K.Q → M ≠ 0 →
   logNorm2 M ≤ K.Q * K.J →
-  ∃ a : LocalGeodesicModel K dep τ, divisorPowersControlledAt K a.q M ∧ ∀ ω ∈ nonneg_of_cut_nonneg_min_transitive, (∀ l, ω l = τ l ∨ ω l = 0) → a.HasAlmostFixedWeightedPoint ω
+  ∃ a : LocalGeodesicModel K dep τ, divisorPowersControlledAt K a.q M ∧ ∀ ω ∈ weights17, (∀ l, ω l = τ l ∨ ω l = 0) → a.HasAlmostFixedWeightedPoint ω
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

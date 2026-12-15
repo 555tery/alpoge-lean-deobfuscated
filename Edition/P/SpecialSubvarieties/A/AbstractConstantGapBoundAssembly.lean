@@ -6,9 +6,9 @@ abelian points.
 
 import P.Periods.Q.QuantitativeThetaMatrixDescent
 
-namespace IteratedDegreeBounds.One
+namespace Bound3.One
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 abbrev heightThreshold4 := ℕ → ∀ (F : Type) [Field F] [NumberField F], ℝ
 
@@ -44,14 +44,14 @@ theorem relation_or_block_minor_bound (h : FieldwiseTangentHeightBound e C) {σ 
       residueRatio x (w ∘ E.symm) (ρ l) := fun w l => (derivAlong_rename E.symm (x ∘ E) w (ρ l)).trans (by rw [hxE])
   set M : Matrix {l // l ∉ range f} {l // l ∉ range f} F :=
     .of fun i j => aeval (x ∘ E) (pderiv (.inr j) (rename E.symm (ρ i))) with hM
-  have hDetAux4 : M.det ≠ 0 := fun h0 => by
-    obtain ⟨u, hu, hMAux3⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
+  have hDetNeZero : M.det ≠ 0 := fun h0 => by
+    obtain ⟨u, hu, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
     have := hx.unique (Sum.elim 0 u ∘ E.symm) (fun s => by simp [hE]) fun l hl => by
-      rw [← key, Fintype.sum_sum_type, ← Pi.zero_apply (M := fun _ => F) (⟨l, hl⟩ : {l // l ∉ range f}), ← hMAux3]
+      rw [← key, Fintype.sum_sum_type, ← Pi.zero_apply (M := fun _ => F) (⟨l, hl⟩ : {l // l ∉ range f}), ← hMulVecZero]
       simp [hM, Matrix.mulVec, dotProduct, mul_comm]
     exact hu (funext fun j => by simpa using congrFun this (E (.inr j)))
   choose u hu using fun s : σ => Matrix.mulVec_surjective_iff_isUnit.2
-    ((Matrix.isUnit_iff_isUnit_det M).2 hDetAux4.isUnit) fun i => -aeval (x ∘ E) (pderiv (.inl s) (rename E.symm (ρ i)))
+    ((Matrix.isUnit_iff_isUnit_det M).2 hDetNeZero.isUnit) fun i => -aeval (x ∘ E) (pderiv (.inl s) (rename E.symm (ρ i)))
   have htan : ∀ s (i : {l // l ∉ range f}), ∑ m, Sum.elim (fun t => if s = t then 1 else 0) (u s) m *
       aeval (x ∘ E) (pderiv m (rename E.symm (ρ i))) = 0 := fun s i => by
     have := congrFun (hu s) i
@@ -63,7 +63,7 @@ theorem relation_or_block_minor_bound (h : FieldwiseTangentHeightBound e C) {σ 
   refine (h n σ _ B (β ∘ E) (fun i => rename E.symm (ρ i)) ((Fintype.card_congr E).trans_le hn)
     (fun i => small_rename_of_injective id (fun l => by simp) E.symm.injective (hρ i i.2)) F (x ∘ E)
     (fun s => Sum.elim (fun t => if s = t then 1 else 0) (u s))
-    (fun i => by rw [aeval_rename, hxE]; exact hx.zero i i.2) hDetAux4 (fun _ _ => rfl) htan).imp_right fun hI => ?_
+    (fun i => by rw [aeval_rename, hxE]; exact hx.zero i i.2) hDetNeZero (fun _ _ => rfl) htan).imp_right fun hI => ?_
   refine ⟨fun s => Sum.elim (fun t => if s = t then 1 else 0) (u s) ∘ E.symm,
     ⟨fun s t => by simp [hE], fun s l hl => (key _ l).symm.trans (htan s ⟨l, hl⟩)⟩, le_trans ?_ (hI.trans ?_)⟩
   · refine logHeight_le_of_entries_subset fun I => ⟨⟨E.symm ∘ I.1, funext fun s => ?_⟩, rfl⟩
@@ -218,11 +218,11 @@ private theorem nondegenerate_erase_update [DecidableEq Z] {A : Finset Z} {G : Z
     · by_cases ht : t = s
       · exact ht ▸ (mul_eq_zero.1 h2).resolve_right hs
       · exact h1 t ht
-    · have hlAux : l ∉ A := by simpa using hl
-      rw [← update_of_ne (fun     h : l = s => hlAux (h ▸ s.2)) (rename Subtype.val G') G]
-      exact hw l (by simp [hlAux])
+    · have hlNotMem : l ∉ A := by simpa using hl
+      rw [← update_of_ne (fun     h : l = s => hlNotMem (h ▸ s.2)) (rename Subtype.val G') G]
+      exact hw l (by simp [hlNotMem])
 
-private theorem height_bound_induction_uniform (h : FieldwiseTangentHeightBound e C) (hCNonneg : ∀ m, 0 ≤ C m F) (hf : Injective f) {P : Set (ι → F)} {η μ : ℝ} (hμ : 0 ≤ μ)
+private theorem height_bound_induction_uniform (h : FieldwiseTangentHeightBound e C) (hNonneg46 : ∀ m, 0 ≤ C m F) (hf : Injective f) {P : Set (ι → F)} {η μ : ℝ} (hμ : 0 ≤ μ)
     (hP : ∀ x ∈ P, HasFiniteDegreeSteps f (fun b => stableLead z (R b)) x ∧ logHeight x ≤ μ ∧
       ∀ v, IsPolyBasis f (fun b => stableLead z (R b)) x v → η ≤ logHeight (restrictedTuple v)) {T : ℕ} (hd : HasDenseRange r T f P) (t : ℕ) :
     ∀ (n : ℕ) (A : Finset Z) (G : Z → MvPolynomial Z ℤ), A.card < t → Fintype.card Z + r * Fintype.card ι ≤ n →
@@ -238,9 +238,9 @@ private theorem height_bound_induction_uniform (h : FieldwiseTangentHeightBound 
   have hT' : exists_power_series_correction e n ≤ T := (le_iterate_correction e t _).trans hT
   have hs : n ≤ exists_power_series_correction e n := le_iterate_correction e 1 n
   by_cases hc : ∃ H : MvPolynomial (A ⊕ Fin r × σ) ℤ, H ≠ 0 ∧ Small2 glue2 (e n) H ∧ stableLead (z ∘ Subtype.val) H = 0
-  · obtain ⟨H, h0, hH, hZero⟩ := hc
+  · obtain ⟨H, h0, hH, hSum21⟩ := hc
     obtain ⟨G₀, h1, h2, h3⟩ := exists_small_relation_of_specialize_zero h0
-      (by simpa using small_rename_of_injective (β' := fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hZero
+      (by simpa using small_rename_of_injective (β' := fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hSum21
     obtain ⟨G', h4, h5, s, h6⟩ := exists_small_relation_nonsingular h1 h2 h3
     refine ih (exists_power_series_correction e n) _ _ (by have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
       (fun b hb => structure_constant_bound_mono (hR b hb) hs) (fun i hi => ?_) (nondegenerate_erase_update hz h5 h6) hT
@@ -250,11 +250,11 @@ private theorem height_bound_induction_uniform (h : FieldwiseTangentHeightBound 
         (structure_constant_bound_mono h4 ((Nat.le_add_left _ _).trans (Nat.le_add_right _ _)))
     · rw [update_of_ne his]
       exact structure_constant_bound_mono (hG i (by simpa [his] using hi)) hs
-  have hLinearEq : Fintype.card A ≤ Fintype.card Z := Fintype.card_subtype_le _
+  have hCardLe : Fintype.card A ≤ Fintype.card Z := Fintype.card_subtype_le _
   obtain ⟨S, hS, hmem⟩ := exists_finset_small_polys (ι := A ⊕ Fin r × σ) (n := n) (by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact (add_le_add hLinearEq (Nat.mul_le_mul_left r (Fintype.card_le_of_injective f hf))).trans hn) (e n)
-  obtain ⟨x, hx, hNonzero⟩ := hd ((S.filter fun H => H ≠ 0 ∧ Small2 glue2 (e n) H).image (stableLead (z ∘ Subtype.val)))
+    exact (add_le_add hCardLe (Nat.mul_le_mul_left r (Fintype.card_le_of_injective f hf))).trans hn) (e n)
+  obtain ⟨x, hx, hxSpec⟩ := hd ((S.filter fun H => H ≠ 0 ∧ Small2 glue2 (e n) H).image (stableLead (z ∘ Subtype.val)))
     (by
       refine (Finset.sum_le_card_nsmul _ _ (e n) (Finset.forall_mem_image.2 fun H hH =>
         (totalDegree_specialize_le2 _ H).trans (Finset.mem_filter.1 hH).2.2.2.1)).trans (le_trans ?_ hT')
@@ -263,9 +263,9 @@ private theorem height_bound_induction_uniform (h : FieldwiseTangentHeightBound 
       exact Nat.le_add_left _ _)
     (Finset.forall_mem_image.2 fun H hH => have := (Finset.mem_filter.1 hH).2
       ⟨fun h0 => hc ⟨H, this.1, this.2, h0⟩, IsBlockHomogeneous.stableLead _ this.2.1⟩)
-  obtain ⟨H, h0, hH, hZero⟩ | ⟨v, hWitness, hI⟩ := relation_or_minor_height_bound h hf Subtype.val_injective hn
+  obtain ⟨H, h0, hH, hSum21⟩ | ⟨v, hWitness, hI⟩ := relation_or_minor_height_bound h hf Subtype.val_injective hn
     (fun i hi => hG i (by simpa using hi)) hR hz fun j => (hP _ (hx j)).1
-  · exact absurd hZero (hNonzero _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hmem H hH.2.1 hH.2.2, h0, hH⟩)))
+  · exact absurd hSum21 (hxSpec _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hmem H hH.2.1 hH.2.2, h0, hH⟩)))
   have h1 : r * η ≤ ∑ j, logHeight (restrictedTuple (v j)) := by
     simpa using Finset.card_nsmul_le_sum Finset.univ _ η fun j _ => (hP _ (hx j)).2.2 _ (hWitness j)
   have h2 : ∑ j, logHeight (x j) ≤ r * μ := by
@@ -275,35 +275,35 @@ private theorem height_bound_induction_uniform (h : FieldwiseTangentHeightBound 
     rw [one_div_mul_eq_div, div_le_iff₀ (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hr) hμ, mul_nonneg h3 (Nat.cast_nonneg (α := ℝ) n)]
   have h6 : C n F ≤ ∑ m ∈ Finset.range T, C m F :=
-    Finset.single_le_sum (f := fun m => C m F) (fun m _ => hCNonneg m)
+    Finset.single_le_sum (f := fun m => C m F) (fun m _ => hNonneg46 m)
       (Finset.mem_range.2 (lt_of_lt_of_le (by unfold exists_power_series_correction; omega) hT'))
   nlinarith [h6,
-    mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hLinearEq) h3,
+    mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCardLe) h3,
     mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) (Fintype.card σ))]
 
-theorem height_bound_of_dense_specialization (h : FieldwiseTangentHeightBound e C) (hCNonneg : ∀ m, 0 ≤ C m F) (hf : Injective f) (hn : Fintype.card Z + r * Fintype.card ι ≤ n) (hr : r ≤ n)
+theorem height_bound_of_dense_specialization (h : FieldwiseTangentHeightBound e C) (hNonneg46 : ∀ m, 0 ≤ C m F) (hf : Injective f) (hn : Fintype.card Z + r * Fintype.card ι ≤ n) (hr : r ≤ n)
     (hR : ∀ b ∉ range f, Small2 Sum.isLeft n (R b)) {P : Set (ι → F)} {η μ : ℝ} (hμ : 0 ≤ μ)
     (hP : ∀ x ∈ P, HasFiniteDegreeSteps f (fun b => stableLead z (R b)) x ∧ logHeight x ≤ μ ∧
       ∀ v, IsPolyBasis f (fun b => stableLead z (R b)) x v → η ≤ logHeight (restrictedTuple v)) (hd : HasDenseRange r (bound e n) f P) :
     r * η ≤ (Fintype.card Z + 1) * logHeight z + (r * Fintype.card σ + 1) * μ +
       ∑ m ∈ Finset.range (bound e n), C m F :=
-  height_bound_induction_uniform h hCNonneg hf hμ hP hd (n + 1) n Finset.univ 0 (Nat.lt_succ_of_le (le_self_add.trans hn)) hn hr hR
+  height_bound_induction_uniform h hNonneg46 hf hμ hP hd (n + 1) n Finset.univ 0 (Nat.lt_succ_of_le (le_self_add.trans hn)) hn hr hR
     (fun i hi => absurd (Finset.mem_univ i) hi) ⟨fun _ _ => map_zero _, fun _ hw _ =>
       funext fun i => hw ⟨i, Finset.mem_univ i⟩⟩ le_rfl
 
 end
 
-end IteratedDegreeBounds.One
+end Bound3.One
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K IteratedDegreeBounds WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open Transcendence.K Bound3 HeightFunctions MvPolynomial NumberField Height Module Function Set
 
-theorem norm_jet_sum_le_add_error {g N M c : ℕ} {e : ℕ → ℕ} {k : ℕ → ℕ → ℕ} {C : One.heightThreshold4} (hC : One.FieldwiseTangentHeightBound e C)
+theorem logHeight_le_bound {g N M c : ℕ} {e : ℕ → ℕ} {k : ℕ → ℕ → ℕ} {C : One.heightThreshold4} (hC : One.FieldwiseTangentHeightBound e C)
     (hK : RelationGradientKernel)
     (hT : TorsionValueHeightBound) (hD : TorsionEvaluationDensity) (hE : ProjectiveChartBounds k) (h2 : Even N) (hI : TangentDeterminantNonzero g N)
     (hM : M ≠ 0) (hd : N * (degree3 e (k g N) g N).factorial ∣ M) (hH : TangentHeightComparison g N M c)
-    (L : Type) [Field L] [NumberField L] (hCNonneg : ∀ m, 0 ≤ C m L) (z : AlgebraicThetaPoint g M L) :
+    (L : Type) [Field L] [NumberField L] (hNonneg46 : ∀ m, 0 ≤ C m L) (z : AlgebraicThetaPoint g M L) :
     logHeight z.y ≤ bound e (size (k g N) g N) * (c + 1) * finrank ℚ L +
       ∑ n ∈ Finset.range (bound e (size (k g N) g N)), C n L := by
   obtain ⟨f, d, ρ, hk, hf, hz, hρ⟩ := hE g N M L z h2 hI hM
@@ -311,12 +311,12 @@ theorem norm_jet_sum_le_add_error {g N M c : ℕ} {e : ℕ → ℕ} {k : ℕ →
   generalize k g N = k at hd hk hz ⊢
   have inj : Injective f := fun i j o => X_injective (R := ℂ) (sub_eq_zero.1 (hf _ 1
     ((isHomogeneous_X ℂ i).sub (isHomogeneous_X ℂ j)) fun a => by simp [o]))
-  have hDataZ : Fintype.card (LayeredIndex (Fin g) N × (Fin d → Option (Option (Fin g)))) ≤ parameters_admissible k g N := by
-    rw [Fintype.card_prod, card_layeredIndex_eq_ncard_points, Fintype.card_fun, Fintype.card_option, Fintype.card_option, Fintype.card_fin,
+  have hIndexCardLe : Fintype.card (LayeredIndex (Fin g) N × (Fin d → Option (Option (Fin g)))) ≤ jetCountBound k g N := by
+    rw [Fintype.card_prod, card_layeredIndex, Fintype.card_fun, Fintype.card_option, Fintype.card_option, Fintype.card_fin,
       Fintype.card_fin]
     exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) hk)
   have h := One.height_bound_of_dense_specialization (n := size k g N) (r := replicate2 k g N) (R := Lemmas2 d f)
-    (z := fun s : _ × _ => ρ s.1 s.2) hC hCNonneg inj (by rw [card_layeredIndex_eq_ncard_points, size]; omega) (by rw [size]; omega)
+    (z := fun s : _ × _ => ρ s.1 s.2) hC hNonneg46 inj (by rw [card_layeredIndex, size]; omega) (by rw [size]; omega)
     (fun b _ => universalPoly_small (by rw [size]; omega) b) (logHeight_nonneg z.y)
     (fun x hx => by
       simp only [specialize_universalPoly]
@@ -327,8 +327,8 @@ theorem norm_jet_sum_le_add_error {g N M c : ℕ} {e : ℕ → ℕ} {k : ℕ →
       omega) hf fun b hb => by rw [map_genericPoly]; exact (hρ b hb).2)
   have hr : (replicate2 k g N : ℝ) ≤ bound e (size k g N) :=
     Nat.cast_le.2 (le_trans (by rw [size]; omega) (depth_le_bound_of_not_injective e _))
-  have hc : (replicate2 k g N : ℝ) = (parameters_admissible k g N + 1) * k + 2 := by rw [replicate2]; push_cast; rfl
-  have h3 := mul_le_mul (add_le_add_left (Nat.cast_le (α := ℝ).2 hDataZ) 1) hz (logHeight_nonneg _) (by positivity)
+  have hc : (replicate2 k g N : ℝ) = (jetCountBound k g N + 1) * k + 2 := by rw [replicate2]; push_cast; rfl
+  have h3 := mul_le_mul (add_le_add_left (Nat.cast_le (α := ℝ).2 hIndexCardLe) 1) hz (logHeight_nonneg _) (by positivity)
   have h4 : (replicate2 k g N : ℝ) * (c + 1) * finrank ℚ L ≤
       bound e (size k g N) * (c + 1) * finrank ℚ L := by gcongr
   rw [Fintype.card_option, Fintype.card_fin] at h

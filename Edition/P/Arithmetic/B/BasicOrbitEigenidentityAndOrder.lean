@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
 namespace BasicOrbitEigenBounds
@@ -109,23 +109,23 @@ theorem ord_pos_of_valuation_lt_one2 (w : pairConsistencyIndicator L) {y : L} (h
   rw [← he, ← WithZero.exp_zero, WithZero.exp_lt_exp] at h
   omega
 
-theorem one_div_le_normalized_ord_basic_orbit_base (hFixed2 : Approximation3.InertiaFixedValuationInteger) [IsGalois ℚ L] {d : ℕ} (ζ : L) (x : Fin d → L) (w : pairConsistencyIndicator L)
+theorem one_div_le_normalized_ord_basic_orbit_base (hBound85 : Approximation3.InertiaFixedValuationInteger) [IsGalois ℚ L] {d : ℕ} (ζ : L) (x : Fin d → L) (w : pairConsistencyIndicator L)
     (q : ℕ) (γ : L ≃ₐ[ℚ] L) (π : Equiv.Perm (Fin d)) (u : Fin 3) (i : Fin d) (k : Fin d.factorial) (e : ℕ)
-    (hζ : IsPrimitiveRoot ζ d.factorial) (hγ : RealizesPermutation ζ x γ π) (hw : Over w q) (hqAux : d < q)
+    (hζ : IsPrimitiveRoot ζ d.factorial) (hγ : RealizesPermutation ζ x γ π) (hw : Over w q) (hdLt : d < q)
     (hgen : IsInertiaGenerator w γ) (hk : (k : ℕ) ≠ 0) (he : 0 < e)
     (hfix : ∀ j : ℕ, (γ ^ e) (x ((π ^ j) i)) = x ((π ^ j) i))
-    (hCoord : ∀ j : ℕ, w.valuation L (coordinateTransform2 u (x ((π ^ j) i))) ≤ 1)
+    (hValLe21 : ∀ j : ℕ, w.valuation L (coordinateTransform2 u (x ((π ^ j) i))) ≤ 1)
     (hB0 : (unshiftedOrbitIndex π u i k).base_proof ζ x ≠ 0) :
     1 / (e : ℝ) ≤ normalizedValue2 w q ((unshiftedOrbitIndex π u i k).base_proof ζ x) := by
   set B := (unshiftedOrbitIndex π u i k).base_proof ζ x with hB
   have hE : ζ ^ (k : ℕ) * γ B = B := zeta_pow_mul_aut_basic_orbit_base ζ x γ π u i k hζ hγ
-  have hqNotDvdFact : ¬ q ∣ d.factorial := fun h => absurd ((Nat.Prime.dvd_factorial hw.1).1 h) (not_le.2 hqAux)
+  have hqNotDvdFact : ¬ q ∣ d.factorial := fun h => absurd ((Nat.Prime.dvd_factorial hw.1).1 h) (not_le.2 hdLt)
   have hζ1 : w.valuation L ζ ≤ 1 := valuation_le_one_of_pow_eq_one w d.factorial_pos hζ.pow_eq_one
   have hB1 : w.valuation L B ≤ 1 := by
     rw [hB, basic_orbit_base_eq_sum]
     refine Valuation.map_sum_le _ fun j _ => ?_
     rw [map_mul, map_pow]
-    exact mul_le_one' (pow_le_one' hζ1 _) (hCoord j)
+    exact mul_le_one' (pow_le_one' hζ1 _) (hValLe21 j)
   have hξ : ζ ^ (k : ℕ) ≠ 1 := fun h =>
     hk (Nat.eq_zero_of_dvd_of_lt ((hζ.pow_eq_one_iff_dvd _).1 h) k.isLt)
   have hPowOne3 : (ζ ^ (k : ℕ)) ^ d.factorial = 1 := by
@@ -163,7 +163,7 @@ theorem one_div_le_normalized_ord_basic_orbit_base (hFixed2 : Approximation3.Ine
   have hFixBPow : γ (B ^ e) = B ^ e := by
     calc γ (B ^ e) = (ζ ^ (k : ℕ)) ^ e * (γ B) ^ e := by rw [hce, one_mul, map_pow]
       _ = B ^ e := by rw [← mul_pow, hE]
-  obtain ⟨n, hn⟩ := hFixed2 L w q (B ^ e) hw fun h hh => fixed_of_mem_zpowers2 hFixBPow (hgen.2 h hh)
+  obtain ⟨n, hn⟩ := hBound85 L w q (B ^ e) hw fun h hh => fixed_of_mem_zpowers2 hFixBPow (hgen.2 h hh)
   have hOBound : normalizedValue2 w q (B ^ e) = e * normalizedValue2 w q B := by
     unfold normalizedValue2 ord2
     simp only [map_pow, WithZero.log_pow, nsmul_eq_mul, Int.cast_neg, Int.cast_mul, Int.cast_natCast]
@@ -186,8 +186,8 @@ end BasicOrbitEigenBounds
 open BasicOrbitEigenBounds
 
 theorem base_frobenius_eigen : OrbitBaseOrderLowerBound := by
-  intro hFixed2 L _ _ _ d ζ x w q γ π u i k e hζ hγ
-  exact ⟨zeta_pow_mul_aut_basic_orbit_base ζ x γ π u i k hζ hγ, fun hw hqAux hgen hk he hfix hCoord hB0 =>
-    one_div_le_normalized_ord_basic_orbit_base hFixed2 ζ x w q γ π u i k e hζ hγ hw hqAux hgen hk he hfix hCoord hB0⟩
+  intro hBound85 L _ _ _ d ζ x w q γ π u i k e hζ hγ
+  exact ⟨zeta_pow_mul_aut_basic_orbit_base ζ x γ π u i k hζ hγ, fun hw hdLt hgen hk he hfix hValLe21 hB0 =>
+    one_div_le_normalized_ord_basic_orbit_base hBound85 ζ x w q γ π u i k e hζ hγ hw hdLt hgen hk he hfix hValLe21 hB0⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
 open MvPolynomial
 open Fintype (card)
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5)
 
 namespace BoundedMonicRelations
 
@@ -274,10 +274,10 @@ theorem alg_of_size_aeval_of_constant_coeff_zero {τ K : Type} [CommRing K] [Non
   · refine (totalDegree_sub _ _).trans (max_le ?_ ?_)
     · rw [totalDegree_X]; omega
     · exact (totalDegree_rename_le _ _).trans (hP.1.trans (Nat.le_succ g))
-  · have h := ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_add_le (X none : MvPolynomial (Option τ) ℤ) (-(rename some P))
-    rw [← sub_eq_add_neg, ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_neg] at h
+  · have h := ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_add_le (X none : MvPolynomial (Option τ) ℤ) (-(rename some P))
+    rw [← sub_eq_add_neg, ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_neg] at h
     have hX : coeffNatAbsSum5 (X none : MvPolynomial (Option τ) ℤ) = 1 := by
-      rw [X, ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial]; rfl
+      rw [X, ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial]; rfl
     have hr : coeffNatAbsSum5 (rename some P) = coeffNatAbsSum5 P := by
       unfold coeffNatAbsSum5
       rw [support_rename_of_injective (Option.some_injective _), Finset.sum_image]
@@ -321,7 +321,7 @@ theorem exists_bounded_monic_of_injective_map (G : ℕ → ℕ) (hI : Size2.Inte
   have hx : AlgOfSize2 (g + 1) E.y (E.y i) := by
     have h := alg_of_size_aeval_of_constant_coeff_zero (g := g) E.y (X i : MvPolynomial ι ℤ) ⟨by rw [totalDegree_X]; omega, ?_⟩ (by simp)
     · rwa [aeval_X] at h
-    · have : coeffNatAbsSum5 (X i : MvPolynomial ι ℤ) = 1 := by rw [X, ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial]; rfl
+    · have : coeffNatAbsSum5 (X i : MvPolynomial ι ℤ) = 1 := by rw [X, ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial]; rfl
       change coeffNatAbsSum5 _ ≤ _
       rw [this]; exact Nat.one_le_two_pow
   have hZero2 : ∀ x : ι → AlgebraicClosure ℚ, (∀ k, aeval x (hFixedSmul k) = 0) → x = 0 := fun x hx =>

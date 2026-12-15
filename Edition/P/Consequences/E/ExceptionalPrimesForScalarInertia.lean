@@ -32,7 +32,8 @@ private theorem nat_cast_order_nonneg (w : HeightOneSpectrum (𝓞 L)) (n : ℕ)
   · exact (WithZero.log_le_iff_le_exp h).2 (by simpa using w.intValuation_le_one _)
 
 private theorem nat_mul_order_eq_zero_iff (w : HeightOneSpectrum (𝓞 L)) {x y : ℕ} (hx : x ≠ 0)
-    (hy : y ≠ 0) : projectiveVanishingOrder w ((x * y : ℕ) : L) = 0 ↔ projectiveVanishingOrder w (x : L) = 0 ∧ projectiveVanishingOrder w (y : L) = 0 := by
+    (hy : y ≠ 0) : projectiveVanishingOrder w ((x * y : ℕ) : L) = 0 ↔ projectiveVanishingOrder w (x : L) = 0 ∧
+        projectiveVanishingOrder w (y : L) = 0 := by
   have hx' : (x : L) ≠ 0 := Nat.cast_ne_zero.2 hx
   have hy' : (y : L) ≠ 0 := Nat.cast_ne_zero.2 hy
   have hmul : projectiveVanishingOrder w ((x * y : ℕ) : L) = projectiveVanishingOrder w (x : L) + projectiveVanishingOrder w (y : L) := by

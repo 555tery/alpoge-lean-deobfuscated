@@ -12,7 +12,8 @@ public import P.AdditionalResults.D.DiscriminantProductsAndLevelWeights
 @[expose] public section
 
 namespace LargeGaloisImages.E
-open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail exponentSum2 normalizedProduct partialProduct
+open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail
+    exponentSum2 normalizedProduct partialProduct
   jExponent modularRatio firstCuspOrder secondCuspOrder truncatedSeries fourierTransformRow latticeCoeff summedCoeff AuxiliaryData
 
 open UpperHalfPlane Matrix Real Function.Periodic
@@ -111,7 +112,8 @@ private theorem jExponent_adjugate (H : IsAdmissibleData t N₀ m₀ c F) (hψ :
   refine Finset.sum_congr rfl fun k _ => ?_
   simpa using h (-((p * k : ℕ) : ℤ) ^ 2) 0
 
-theorem IsAdmissibleData.modularRatio_adjugate_swap (hF : MatrixFourierIdentities) (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t)
+theorem IsAdmissibleData.modularRatio_adjugate_swap (hF : MatrixFourierIdentities) (H : IsAdmissibleData t N₀ m₀ c F)
+    (hψ : ψ.IsAdmissible13 t)
     (τ₁ τ₂ : ℍ) : modularRatio c ψ m₀ N₀ τ₁ τ₂ = modularRatio c ψ.adjugateMap m₀ N₀ τ₂ τ₁ := by
   have he : Even (jExponent c ψ m₀) := ⟨12 * ∑ k ∈ Finset.Icc 1 m₀,
     c ψ (-((p * k : ℕ) : ℤ) ^ 2) 0, by simp only [jExponent]; ring⟩

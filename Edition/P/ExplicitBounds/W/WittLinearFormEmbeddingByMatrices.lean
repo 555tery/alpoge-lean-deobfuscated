@@ -17,9 +17,11 @@ variable (p : ℕ) [Fact p.Prime] (n : ℕ)
 omit [Fact p.Prime] in
 def wittCoordWeight2 (v : CoordIndex (constDepth n)) : ℤ := (p : ℤ) ^ v.1.2
 
-def weightedHomogeneousFiltration3 : WittAuxiliary.Filtration2 (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) where
+def weightedHomogeneousFiltration3 : WittAuxiliary.Filtration2 (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    (constDepth n)) where
   F N := (weightedHomogeneousSubmodule (PrimeCoordinates.PrimeFieldClosure p) (wittCoordWeight2 p n) N).toAddSubgroup
-  one := show IsWeightedHomogeneous (wittCoordWeight2 p n) (1 : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) 0 from
+  one := show IsWeightedHomogeneous (wittCoordWeight2 p n) (1 : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+      (constDepth n)) 0 from
     isWeightedHomogeneous_one _ _
   mul := fun {_ _ _ _} ha hb => show IsWeightedHomogeneous _ _ _ from
       IsWeightedHomogeneous.mul ha hb
@@ -49,12 +51,14 @@ theorem mem_exact_weight_of_mem_filtration {P : CoordPolynomial (PrimeCoordinate
   rw [index_weight_eq_scaled_weight, (mem_filtration_iff_weighted_homogeneous2 p n).1 hP (mem_support_iff.1 ha)]
 
 theorem algebra_map_mem_filtration_zero (c : PrimeCoordinates.PrimeFieldClosure p) :
-    algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) c ∈ (weightedHomogeneousFiltration3 p n).F 0 := by
+    algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+        (constDepth n)) c ∈ (weightedHomogeneousFiltration3 p n).F 0 := by
   rw [mem_filtration_iff_weighted_homogeneous2, MvPolynomial.algebraMap_eq]
   exact isWeightedHomogeneous_C _ _
 
 theorem witt_variables_degree_bound4 (l : Fin 2) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration3 p n) 1 m (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) l) := fun j _ => by
+    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration3 p n) 1 m (wittVariables p (constDepth n)
+        (PrimeCoordinates.PrimeFieldClosure p) l) := fun j _ => by
   by_cases h : j < n
   · have e : (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff j = X ⟨(l, j), h⟩ := by
       simp only [wittVariables, WittVector.coeff_mk]; exact dif_pos h
@@ -70,14 +74,16 @@ section Substitution
 variable (p : ℕ) [Fact p.Prime] (n : ℕ)
 
 def matrixPullback (B : Matrix (Fin 2) (Fin 2) (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) :
-    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) :=
+    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure
+        p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) :=
   aeval fun v => (WittAuxiliary.act2 B (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) v.1.1).coeff v.1.2
 
 variable {p n}
 
 theorem matrix_pullback_X (B : Matrix (Fin 2) (Fin 2) (WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
     (v : CoordIndex (constDepth n)) :
-    matrixPullback p n B (X v) = (WittAuxiliary.act2 B (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) v.1.1).coeff v.1.2 := by
+    matrixPullback p n B (X v) = (WittAuxiliary.act2 B (wittVariables p (constDepth n)
+        (PrimeCoordinates.PrimeFieldClosure p)) v.1.1).coeff v.1.2 := by
   rw [matrixPullback, aeval_X]
 
 theorem witt_variables_coeff_of_lt (l : Fin 2) {j : ℕ} (h : j < n) :
@@ -88,17 +94,21 @@ theorem matrix_pullback_comp (B C : Matrix (Fin 2) (Fin 2) (WittVector p (PrimeC
     (matrixPullback p n B).comp (matrixPullback p n C) = matrixPullback p n (C * B) := by
   refine MvPolynomial.algHom_ext fun v => ?_
   rw [AlgHom.comp_apply, matrix_pullback_X, matrix_pullback_X, ← WittAuxiliary.arithmeticAction_comp_apply]
-  have hActionCoeffEq : matrixPullback p n B ((WittAuxiliary.act2 C (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) v.1.1).coeff v.1.2) =
+  have hActionCoeffEq : matrixPullback p n B ((WittAuxiliary.act2 C (wittVariables p (constDepth n)
+      (PrimeCoordinates.PrimeFieldClosure p)) v.1.1).coeff v.1.2) =
       (WittVector.map
-          (matrixPullback p n B : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))
+          (matrixPullback p n B : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+              (constDepth n) →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))
         (WittAuxiliary.act2 C (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) v.1.1)).coeff v.1.2 := by
     rw [WittVector.map_coeff]; rfl
   rw [hActionCoeffEq, WittAuxiliary.map_arithmeticAction]
   have ht : ∀ i, WittVector.truncate n
       (WittVector.map
-          (matrixPullback p n B : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))
+          (matrixPullback p n B : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+              (constDepth n) →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))
         (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) i)) =
-      WittVector.truncate n (WittAuxiliary.act2 B (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) i) := fun i => by
+      WittVector.truncate n (WittAuxiliary.act2 B (wittVariables p (constDepth n)
+          (PrimeCoordinates.PrimeFieldClosure p)) i) := fun i => by
     refine TruncatedWittVector.ext fun j => ?_
     rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff,
         witt_variables_coeff_of_lt i j.2]
@@ -146,7 +156,8 @@ theorem is_weighted_homogeneous_pullback_monomial
   exact h
 
 theorem matrix_pullback_mem_exact_weight (B : Matrix (Fin 2) (Fin 2) (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) {γ : ℝ}
-    {Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} (hQ : Q ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 γ) :
+    {Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} (hQ : Q ∈ exactWeight p (constDepth n)
+        (PrimeCoordinates.PrimeFieldClosure p) 1 γ) :
     matrixPullback p n B Q ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 γ := by
   rw [Q.as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha => ?_
@@ -157,7 +168,8 @@ theorem matrix_pullback_mem_exact_weight (B : Matrix (Fin 2) (Fin 2) (WittVector
 
 theorem matrix_pullback_comp_ev_first (B : Matrix (Fin 2) (Fin 2) (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) :
     (matrixPullback p n B).comp
-        (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 0)) =
+        (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittVariables p (constDepth n)
+            (PrimeCoordinates.PrimeFieldClosure p) 0)) =
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n)
           (fun _ => WittAuxiliary.act2 B (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) 0) := by
   refine MvPolynomial.algHom_ext fun w => ?_
@@ -166,14 +178,20 @@ theorem matrix_pullback_comp_ev_first (B : Matrix (Fin 2) (Fin 2) (WittVector p 
   exact matrix_pullback_X B _
 
 theorem arithmetic_action_zero_eq_linear_form (B : Matrix (Fin 2) (Fin 2) (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) :
-    WittAuxiliary.act2 B (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) 0 = linearWittForm p n (B 0 0) (B 0 1) := by
-  simp only [WittAuxiliary.act2, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.map_apply, WittAuxiliary.constantLift, linearWittForm]
+    WittAuxiliary.act2 B (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) 0 =
+        linearWittForm p n (B 0 0) (B 0 1) := by
+  simp only [WittAuxiliary.act2, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.map_apply,
+      WittAuxiliary.constantLift, linearWittForm]
 
-theorem matrix_pullback_mem_linear_form_filtration (B : Matrix (Fin 2) (Fin 2) (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) {t : ℝ}
+theorem matrix_pullback_mem_linear_form_filtration (B : Matrix (Fin 2) (Fin 2) (WittVector p
+    (PrimeCoordinates.PrimeFieldClosure p))) {t : ℝ}
     {Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)}
-    (hQ : Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 0) t) :
-    matrixPullback p n B Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n (B 0 0) (B 0 1)) t := by
-  have hle : approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 0) t ≤
+    (hQ : Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittVariables p
+        (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 0) t) :
+    matrixPullback p n B Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n
+        (linearWittForm p n (B 0 0) (B 0 1)) t := by
+  have hle : approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittVariables p
+      (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 0) t ≤
       (approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n (B 0 0) (B 0 1)) t).comap
           (matrixPullback p n B) := by
     refine Ideal.span_le.2 fun g hg => ?_

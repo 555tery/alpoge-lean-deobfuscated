@@ -10,7 +10,7 @@ public import P.Arithmetic.W.WittEvaluationAndDescentOperators
 public section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex pull QuantitativeInputs HasInjectivePullbackProperties)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex pull QuantitativeInputs HasInjectivePullbackProperties)
 
 section degrees
 variable {p : ℕ} [Fact p.Prime] {K L : Type} [Field K] {dep : L → ℕ} {ω : L → ℝ}

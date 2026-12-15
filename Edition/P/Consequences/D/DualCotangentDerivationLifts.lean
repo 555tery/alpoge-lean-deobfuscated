@@ -18,10 +18,10 @@ open NumberField Height Module MvPolynomial
 theorem exists_dual_cotangent_derivations {k : Type} [Field k] [NumberField k] {r : ℕ} {Index3 : Type}
     {ρ : Index3 → MvPolynomial (Fin (r + 1)) k} (ω : CotangentGenerators ρ) (o : Fin (r + 1)) (Z : NormalizedFunctionField k r)
     {F : Type} [Field F] [Algebra k F] {ι : Type} [Fintype ι] (T : Finset ι)
-    (residueMap : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T residueMap x)
+    (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x)
     (w : ι → MvPowerSeries T F) (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) (indexedWittVariables : Fin (r + 1) → ι)
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (indexedWittVariables : Fin (r + 1) → ι)
     (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F)) (I₀ : Fin Z.n → Fin ω.g) {d : ℕ}
     (V' : Fin d → Derivation ℚ Z.K Z.K) (intCast_mulVec_eq : Fin d → T → MvPowerSeries T F)
     (hcSpec : ∀ j t, IsRegularFraction x w (intCast_mulVec_eq j t))
@@ -45,7 +45,7 @@ theorem exists_dual_cotangent_derivations {k : Type} [Field k] [NumberField k] {
       (e : Z.K →+* FractionRing (MvPowerSeries T F)) (N i j) = algebraMap _ _ (M i j) :=
     fun i j => hEntrySpec2 j (P i)
   have hEntries : ∀ i j, IsRegularFraction x w (M i j) := fun i j =>
-    IsRegularFraction.sum2 _ fun t _ => (hcSpec j t).mul (isRegularAt_formalCotangentEntry ω o hx hw0 hTEstimate hw indexedWittVariables (P i) t)
+    IsRegularFraction.sum2 _ fun t _ => (hcSpec j t).mul (isRegularAt_formalCotangentEntry ω o hx hw0 hShiftX3 hw indexedWittVariables (P i) t)
   have hMAux3 : IsUnit M.det := is_unit_det_of_constant_coeff_ne_zero hP
   have hNSpec2 : IsUnit N.det := isUnit_iff_ne_zero.mpr (det_ne_zero_of_specialized_unit _ hNM hMAux3)
   have hinv : ∀ l j, e (N⁻¹ l j) = algebraMap _ _ (M⁻¹ l j) := fun l j =>

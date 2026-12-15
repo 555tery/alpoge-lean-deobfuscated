@@ -13,12 +13,12 @@ import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.HeightBounds3.RationalPlaces ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
+namespace ArithmeticCore.V.Main7.Main9
+open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7.stages2 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
 open ArithmeticCore.V.AbcCriteria (placeNorm archimedeanFactor2)
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (ProductFormulaProperties stageFactor)
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses (generated_app power2)
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.Order (selectedPowerProduct shiftedLaurentMonomial)
+open ArithmeticCore.V.AbcCriteria.stages2 (ProductFormulaProperties stageFactor)
+open ArithmeticCore.V.AbcCriteria.Main9 (generated_app power2)
+open ArithmeticCore.V.AbcCriteria.Main9.Order (selectedPowerProduct shiftedLaurentMonomial)
 
 private theorem bounded_mono56 {σ : Type} {a b : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 a P)
     (hab : a ≤ b) : Bounded2 b P :=
@@ -186,18 +186,18 @@ private theorem map_val_matrix_mul {K : Type} [Field K] (z : RationalPoint2 K �
   rw [HeightBoundAssembly.val_sum7 z _ _ fun l _ => z.A.mul_mem (hA i l) (hB l j)]
   exact Finset.sum_congr rfl fun l _ => HeightBoundAssembly.mem_and_val_mul z (hA i l) (hB l j)
 
-private theorem place_bound_pos (μ : ℝ) (w : Option Nat.Primes) : 0 < HeightBounds3.bound μ w := by
-  cases w <;> simp [HeightBounds3.bound, Real.exp_pos]
+private theorem place_bound_pos (μ : ℝ) (w : Option Nat.Primes) : 0 < Main7.bound μ w := by
+  cases w <;> simp [Main7.bound, Real.exp_pos]
 
 private theorem place_bound_pow_mul (Λ μ : ℝ) (m : ℕ) (w : Option Nat.Primes) :
-    HeightBounds3.bound (-Λ) w ^ m * HeightBounds3.bound μ w = HeightBounds3.bound (μ - m * Λ) w ^ 1 := by
+    Main7.bound (-Λ) w ^ m * Main7.bound μ w = Main7.bound (μ - m * Λ) w ^ 1 := by
   cases w with
   | none =>
-    simp only [HeightBounds3.bound, Option.elim, pow_one]
+    simp only [Main7.bound, Option.elim, pow_one]
     rw [← Real.exp_nat_mul, ← Real.exp_add]
     congr 1
     ring
-  | some q => simp [HeightBounds3.bound]
+  | some q => simp [Main7.bound]
 
 private theorem finite_support_and_log_sum_le_ht (slot_optional_label_card_le : ProductFormulaProperties) {x : ℚ} (hx : x ≠ 0) :
     (Function.support fun w => Real.log (max 1 (placeNorm w x))).Finite ∧
@@ -300,7 +300,7 @@ theorem monomial_estimate_of_leading_terms : VanishingOrderStep := by
       generated_app (v ∘ a) x ∈ X.z.A := fun hx =>
     iterated_derivation_mem_of_size hGenerated2 X hSystemSize2 (by omega) (by rw [hGEight]; exact hComp2 8 (by norm_num)) hgen v hDerivations hx
   obtain ⟨e, he, hFormula⟩ := hLatticeNorm
-  obtain ⟨I, hI⟩ := ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.Order.exists_tensor_action_ne_zero e he
+  obtain ⟨I, hI⟩ := ArithmeticCore.V.AbcCriteria.Main9.Order.exists_tensor_action_ne_zero e he
     (fun a : Fin m → Fin r => ∑ b, y b * X.z.val (generated_app (v ∘ a) (power2 t b))) hNonzero
   set θ : ℚ :=
     ∑ a : Fin m → Fin r, (∏ j, e (I j) (a j)) * ∑ b, y b * X.z.val (generated_app (v ∘ a) (power2 t b))
@@ -332,7 +332,7 @@ theorem monomial_estimate_of_leading_terms : VanishingOrderStep := by
     fun w => Finset.prod_pos fun j _ => pow_pos (lt_of_lt_of_le one_pos (le_max_left _ _)) _
   have hloc : ∀ w, 0 < mulVec_w_eq_zero w ∧ 0 < localFactor w ∧ placeNorm w θ * mulVec_w_eq_zero w ≤
       archimedeanFactor2 (stageFactor w) ((Fintype.card (Fin m → Fin r) : ℝ) * Fintype.card (Fin n → Fin k)) *
-        HeightBounds3.bound (k * J - m * Λ) w ^ 1 * localFactor w := by
+        Main7.bound (k * J - m * Λ) w ^ 1 * localFactor w := by
     intro w
     have hV₁ := (hv₁ w).1
     have hV' := (hv' w).1
@@ -367,8 +367,8 @@ theorem monomial_estimate_of_leading_terms : VanishingOrderStep := by
         · exact one_ne_zero
     have hValInv4 := HeightBoundAssembly.val_inv_properties X.z X.isLocal hValSpec.1 hValNeZero4
     have hClosed4 : ∀ b, (selectedPowerProduct t k T)⁻¹ * power2 t b = shiftedLaurentMonomial t k T b := fun b => by
-      rw [ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.Order.power_eq_selected_mul_mixed t hScalarCondition T b,
-        inv_mul_cancel_left₀ (ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.Order.selected_power_product_ne_zero t hScalarCondition k T)]
+      rw [ArithmeticCore.V.AbcCriteria.Main9.Order.power_eq_selected_mul_mixed t hScalarCondition T b,
+        inv_mul_cancel_left₀ (ArithmeticCore.V.AbcCriteria.Main9.Order.selected_power_product_ne_zero t hScalarCondition k T)]
     have hAux : ∀ κ : Fin m → Fin r, ∑ α : Fin m → Fin r, (∏ j, C.map X.z.val (κ j) (α j)) *
         ∑ b, y b * X.z.val (generated_app (v ∘ α) (power2 t b)) = X.z.val (selectedPowerProduct t k T) *
           ∑ b, y b * X.z.val (generated_app (fun j => ∑ q, C (κ j) q • v q) (shiftedLaurentMonomial t k T b)) := by
@@ -385,7 +385,7 @@ theorem monomial_estimate_of_leading_terms : VanishingOrderStep := by
     have hExp : θ = ∑ κ : Fin m → Fin r, (∏ j, s (I j) (κ j)) * (X.z.val (selectedPowerProduct t k T) *
         ∑ b, y b * X.z.val (generated_app (fun j => ∑ q, C (κ j) q • v q) (shiftedLaurentMonomial t k T b))) := by
       rw [hθ, exists_integer_log_deriv_relation]
-      refine (ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.Order.tensor_action_mul s (C.map X.z.val)
+      refine (ArithmeticCore.V.AbcCriteria.Main9.Order.tensor_action_mul s (C.map X.z.val)
         (fun α => ∑ b, y b * X.z.val (generated_app (v ∘ α) (power2 t b))) I).trans ?_
       exact Finset.sum_congr rfl fun κ _ => congrArg ((∏ j, s (I j) (κ j)) * ·) (hAux κ)
     have hxLe : ∀ b, placeNorm w (X.z.val (shiftedLaurentMonomial t k T b)) ≤ 1 := by
@@ -410,14 +410,14 @@ theorem monomial_estimate_of_leading_terms : VanishingOrderStep := by
       intro κ b
       rw [le_div_iff₀ (pow_pos hV₁ _), hKey2]
       exact hW _ (Finset.mem_image.2 ⟨(T, b), Finset.mem_univ _, rfl⟩) (hxLe b) κ
-    have hP : ∀ (κ : Fin m → Fin r) j, stageFactor w (s (I j) (κ j)) ≤ HeightBounds3.bound (-Λ) w :=
+    have hP : ∀ (κ : Fin m → Fin r) j, stageFactor w (s (I j) (κ j)) ≤ Main7.bound (-Λ) w :=
       fun κ j => by
         rw [hsq, hKey2]
         exact hFormula w (f (κ j)) (hf _).1 (hf _).2 (I j)
-    have hY : ∀ b, stageFactor w (y b) ≤ HeightBounds3.bound (k * J) w := fun b => by
+    have hY : ∀ b, stageFactor w (y b) ≤ Main7.bound (k * J) w := fun b => by
       rw [hKey2]
       exact hy w b
-    have hb := ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.Order.abs_nested_sum_prod_le (stageFactor w) (fun κ j => s (I j) (κ j))
+    have hb := ArithmeticCore.V.AbcCriteria.Main9.Order.abs_nested_sum_prod_le (stageFactor w) (fun κ j => s (I j) (κ j))
       (X.z.val (selectedPowerProduct t k T)) y
       (fun κ b => X.z.val (generated_app (fun j => ∑ q, C (κ j) q • v q) (shiftedLaurentMonomial t k T b)))
       _ _ _ (place_bound_pos _ w).le (place_bound_pos _ w).le
@@ -426,7 +426,7 @@ theorem monomial_estimate_of_leading_terms : VanishingOrderStep := by
     have hV0 : X.localVolume E Φ v w ^ 2 ^ m ≠ 0 := (pow_pos hV₁ _).ne'
     show placeNorm w θ * X.localVolume E Φ v w ^ 2 ^ m ≤
       archimedeanFactor2 (stageFactor w) ((Fintype.card (Fin m → Fin r) : ℝ) * Fintype.card (Fin n → Fin k)) *
-        HeightBounds3.bound (k * J - m * Λ) w ^ 1 *
+        Main7.bound (k * J - m * Λ) w ^ 1 *
           (X.localVolume E Φ' v w ^ 2 ^ m * ∏ j, max 1 (placeNorm w (X.z.val (t j))) ^ k)
     rw [← hKey2, hExp, ← place_bound_pow_mul]
     calc _ ≤ _ := mul_le_mul_of_nonneg_right hb (pow_nonneg hV₁.le _)
@@ -444,7 +444,7 @@ theorem monomial_estimate_of_leading_terms : VanishingOrderStep := by
     rw [Real.log_mul (pow_ne_zero _ (hv' w).1.ne') (hM w).ne', Real.log_pow,
       Real.log_prod fun j _ => (pow_pos (lt_of_lt_of_le one_pos (le_max_left _ _)) _).ne']
     simp only [Real.log_pow, Finset.mul_sum]
-  obtain ⟨hOrderLower, hOrderUpper2⟩ := ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.Order.finsum_weighted_add_sum _ _ (((2 ^ m : ℕ) : ℝ))
+  obtain ⟨hOrderLower, hOrderUpper2⟩ := ArithmeticCore.V.AbcCriteria.Main9.Order.finsum_weighted_add_sum _ _ (((2 ^ m : ℕ) : ℝ))
     (k : ℝ) hFinite fun j => (hDepK j).1
   rw [← hFun] at hOrderLower hOrderUpper2
   have hSum10 : ∑ᶠ w, Real.log (mulVec_w_eq_zero w) = ((2 ^ m : ℕ) : ℝ) * X.volume3 E Φ v := by
@@ -469,4 +469,4 @@ theorem monomial_estimate_of_leading_terms : VanishingOrderStep := by
   push_cast at key
   linarith [mul_le_mul_of_nonneg_left hLogSum4 hk]
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

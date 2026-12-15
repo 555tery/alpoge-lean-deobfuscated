@@ -122,10 +122,10 @@ theorem discr_lower_bound_of_separation {R : ℝ} (hR : 1 ≤ R)
   have h5 : ‖A.det‖ * ‖A⁻¹.det‖ = 1 := by
     rw [← norm_mul, ← Matrix.det_mul, h2, Matrix.det_one, norm_one]
   rw [hd, ← pow_mul] at h4
-  have h6 : 1 ≤ R ^ (finrank ℚ K * finrank ℚ K) * ‖A.det‖ := by
+  have hPowNear : 1 ≤ R ^ (finrank ℚ K * finrank ℚ K) * ‖A.det‖ := by
     rw [← h5, mul_comm]; gcongr
   rw [h1, norm_pow, mul_comm 2, pow_mul, ← mul_pow, pow_two (finrank ℚ K)]
-  exact one_le_pow₀ h6
+  exact one_le_pow₀ hPowNear
 
 theorem norm_sub_le_of_close_on_integers {ι τ : K →+* PadicAlgCl p} {δ : ℝ} (h1 : δ < 1)
     (h : ∀ x : 𝓞 K, ‖ι x - τ x‖ ≤ δ) {z : K} (hz : ‖ι z‖ ≤ 1) : ‖ι z - τ z‖ ≤ δ := by
@@ -168,12 +168,12 @@ theorem unit_separation_of_unramified (hu : InertiaFixesTorsion K p) (ι τ : K 
   simp only [one_mul, not_exists, not_le] at h
   refine hNonzero (embeddings_eq_of_contraction le_rfl h fun δ h0 h1 h2 x hx => ?_)
   obtain ⟨N, -, -, hN, h3⟩ := exists_common_unit_residue_exponent ι
-  have hPowBound8 : ∀ i : ℕ, ‖ι x ^ i‖ ≤ 1 := fun i => by rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) hx
+  have hPowNorm : ∀ i : ℕ, ‖ι x ^ i‖ ≤ 1 := fun i => by rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) hx
   have h4 : ‖ι (x ^ (N + 1) - x)‖ < 1 := by
     rw [map_sub, map_pow, show ι x ^ (N + 1) - ι x = ι x * (ι x ^ N - 1) by ring, norm_mul]
     rcases hx.eq_or_lt with h5 | h5
     · rw [h5, one_mul]; exact h3 x h5
-    · exact mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) h5 (norm_sub_le_of_le3 (hPowBound8 N) norm_one.le)
+    · exact mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) h5 (norm_sub_le_of_le3 (hPowNorm N) norm_one.le)
   have hp0 : (0 : ℝ) < p := zero_lt_one.trans one_lt_prime_cast2
   have h5 : ‖ι ((x ^ (N + 1) - x) / p)‖ ≤ 1 := by
     rw [map_div₀, norm_div, map_natCast, norm_prime_cast, div_le_one (by positivity)]
@@ -183,9 +183,9 @@ theorem unit_separation_of_unramified (hu : InertiaFixesTorsion K p) (ι τ : K 
     rw [hm, zpow_lt_one_iff_right₀ one_lt_prime_cast2] at h4
     rw [hm, ← zpow_neg_one, zpow_le_zpow_iff_right₀ one_lt_prime_cast2]
     omega
-  have h6 := h2 _ h5
+  have hPowNear := h2 _ h5
   rw [map_div₀, map_div₀, map_natCast, map_natCast, ← sub_div, norm_div, norm_prime_cast,
-    div_le_iff₀ (by positivity), mul_comm] at h6
+    div_le_iff₀ (by positivity), mul_comm] at hPowNear
   set S := ∑ i ∈ Finset.range (N + 1), ι x ^ i * τ x ^ (N + 1 - 1 - i) with hS
   have h7 : ‖S‖ < 1 := by
     have e : S = ((N + 1 : ℕ) : PadicAlgCl p) * ι x ^ N - ∑ i ∈ Finset.range (N + 1),
@@ -198,14 +198,14 @@ theorem unit_separation_of_unramified (hu : InertiaFixesTorsion K p) (ι τ : K 
     rw [e]
     refine norm_sub_lt_of_lt ?_ (norm_sum_lt_of_forall_lt _ one_pos fun i _ => ?_)
     · rw [norm_mul]
-      exact mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) (norm_nat_cast_lt_one_iff_dvd.2 hN) (hPowBound8 N)
+      exact mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) (norm_nat_cast_lt_one_iff_dvd.2 hN) (hPowNorm N)
     · rw [norm_mul]
-      exact mul_lt_one_of_nonneg_of_lt_one_right (hPowBound8 i) (norm_nonneg _)
-        ((h2 _ (by rw [map_pow]; exact hPowBound8 _)).trans_lt h1)
-  have hAuxBound : ‖1 - S‖ = 1 := by simpa using norm_eq_of_norm_sub_lt (a := 1) (b := 1 - S) (by simpa using h7)
-  have hGrowth : ι (x ^ (N + 1) - x) - τ (x ^ (N + 1) - x) = -((1 - S) * (ι x - τ x)) := by
+      exact mul_lt_one_of_nonneg_of_lt_one_right (hPowNorm i) (norm_nonneg _)
+        ((h2 _ (by rw [map_pow]; exact hPowNorm _)).trans_lt h1)
+  have hNormOne10 : ‖1 - S‖ = 1 := by simpa using norm_eq_of_norm_sub_lt (a := 1) (b := 1 - S) (by simpa using h7)
+  have hDiffEq : ι (x ^ (N + 1) - x) - τ (x ^ (N + 1) - x) = -((1 - S) * (ι x - τ x)) := by
     rw [sub_mul, hS, geom_sum₂_mul, map_sub, map_sub, map_pow, map_pow]; ring
-  rwa [hGrowth, norm_neg, norm_mul, hAuxBound, one_mul] at h6
+  rwa [hDiffEq, norm_neg, norm_mul, hNormOne10, one_mul] at hPowNear
 
 theorem norm_nat_mul_prime_part_eq_one {n : ℕ} (hn : n ≠ 0) :
     ‖(n : PadicAlgCl p)‖ * ((p ^ n.factorization p : ℕ) : ℝ) = 1 := by
@@ -227,18 +227,18 @@ theorem galois_embedding_separation [IsGalois ℚ K] (ι τ : K →+* PadicAlgCl
   set m := finrank ℚ K with hm
   have hm0 : m ≠ 0 := finrank_pos.ne'
   have hmp : m * p ≠ 0 := mul_ne_zero hm0 hp.out.ne_zero
-  have hComparison15 : (1 : ℝ) ≤ (m * p : ℕ) := by exact_mod_cast Nat.pos_of_ne_zero hmp
+  have hMpGe : (1 : ℝ) ≤ (m * p : ℕ) := by exact_mod_cast Nat.pos_of_ne_zero hmp
   let _ : Algebra K (PadicAlgCl p) := ι.toAlgebra
   have : IsScalarTower ℚ K (PadicAlgCl p) :=
     IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
   let σ : K ≃ₐ[ℚ] K := τ.toRatAlgHom.restrictNormal' K
   have hσ : ∀ z, ι (σ z) = τ z := fun z => τ.toRatAlgHom.restrictNormal_commutes K z
-  have hSigmaEq4 : σ ^ m = 1 := by rw [hm, ← IsGalois.card_aut_eq_finrank, pow_card_eq_one']
-  refine hNonzero (embeddings_eq_of_contraction (c := ((m * p : ℕ) : ℝ)⁻¹) (inv_le_one_of_one_le₀ hComparison15)
+  have hSigmaPow : σ ^ m = 1 := by rw [hm, ← IsGalois.card_aut_eq_finrank, pow_card_eq_one']
+  refine hNonzero (embeddings_eq_of_contraction (c := ((m * p : ℕ) : ℝ)⁻¹) (inv_le_one_of_one_le₀ hMpGe)
     (fun x => ?_) fun δ h0 h1 h2 x hx => ?_)
   · rw [← one_div, lt_div_iff₀' (by positivity)]
     exact not_le.1 fun h' => h ⟨x, h'⟩
-  have hδ : δ ≤ 1 := h1.le.trans (inv_le_one_of_one_le₀ hComparison15)
+  have hδ : δ ≤ 1 := h1.le.trans (inv_le_one_of_one_le₀ hMpGe)
   have h3 : ∀ i : ℕ, ‖ι ((σ ^ i) x) - ι x‖ ≤ δ := by
     intro i
     induction i with
@@ -251,7 +251,7 @@ theorem galois_embedding_separation [IsGalois ℚ K] (ι τ : K →+* PadicAlgCl
   have h4 : ι T - τ T = 0 := by
     rw [hT, map_sum, map_sum, ← Finset.sum_sub_distrib]
     have := Finset.sum_range_sub' (fun i => ι ((σ ^ i) x)) m
-    simp only [hSigmaEq4, pow_zero, sub_self] at this
+    simp only [hSigmaPow, pow_zero, sub_self] at this
     rw [← this]
     exact Finset.sum_congr rfl fun i _ => by rw [← hσ, ← AlgEquiv.mul_apply, ← pow_succ']
   have h5 : ‖ι T - m * ι x‖ ≤ δ := by
@@ -259,20 +259,20 @@ theorem galois_embedding_separation [IsGalois ℚ K] (ι τ : K →+* PadicAlgCl
       Finset.card_range, ← Finset.sum_sub_distrib]
     exact val_sum_le_log_card _ h0 fun i _ => h3 i
   have hn : 0 < ‖((m * p : ℕ) : PadicAlgCl p)‖ := norm_pos_iff.2 (Nat.cast_ne_zero.2 hmp)
-  have h6 : ‖ι ((T - m * x) / (m * p : ℕ))‖ ≤ 1 := by
+  have hPowNear : ‖ι ((T - m * x) / (m * p : ℕ))‖ ≤ 1 := by
     rw [map_div₀, norm_div, map_natCast, div_le_one hn, map_sub, map_mul, map_natCast]
     refine h5.trans (h1.le.trans ?_)
     rw [← one_div, div_le_iff₀ (by positivity)]
     exact one_le_norm_nat_mul_nat hmp
-  have h7 := h2 _ h6
-  have hAuxBound : ι x - τ x = -(p * (ι ((T - m * x) / (m * p : ℕ)) - τ ((T - m * x) / (m * p : ℕ)))) := by
+  have h7 := h2 _ hPowNear
+  have hNormOne10 : ι x - τ x = -(p * (ι ((T - m * x) / (m * p : ℕ)) - τ ((T - m * x) / (m * p : ℕ)))) := by
     have : (m : PadicAlgCl p) ≠ 0 := Nat.cast_ne_zero.2 hm0
     have : (p : PadicAlgCl p) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
     simp only [map_div₀, map_sub, map_mul, map_natCast, Nat.cast_mul]
     rw [sub_eq_zero.1 h4]
     field_simp
     ring
-  rw [hAuxBound, norm_neg, norm_mul, norm_prime_cast]
+  rw [hNormOne10, norm_neg, norm_mul, norm_prime_cast]
   gcongr
 
 end AbelianVarietyArithmetic.ArithmeticAuxiliaries

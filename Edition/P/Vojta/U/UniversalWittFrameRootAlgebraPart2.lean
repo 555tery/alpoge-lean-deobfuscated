@@ -174,7 +174,7 @@ theorem exists_witt_point_lifting_universal_root {I : Ideal (MvPolynomial γ ℤ
     have := map_eval_params_vars4 WittVector.constantCoeff (liftedParams 𝓜 c) (universalWittVars 𝓜 c) f
     rw [constant_coeff_comp_lifted_params, constant_coeff_comp_universal_witt_vars] at this
     exact this
-  obtain ⟨Θ, hΘ, hThetaPos⟩ := WittConstruction.PolynomialRootLifting.polynomial_root_lifting p (UniversalRootRing 𝓜 c) 1
+  obtain ⟨Θ, hΘ, hThetaProp⟩ := WittConstruction.PolynomialRootLifting.polynomial_root_lifting p (UniversalRootRing 𝓜 c) 1
     (𝓜.W.map (evaluationHom2 (liftedParams 𝓜 c) (universalWittVars 𝓜 c)))
     (WittVector.teichmuller p (AdjoinRoot.root (localizedModelPolynomial 𝓜 c))) one_pos
     (by
@@ -195,7 +195,7 @@ theorem exists_witt_point_lifting_universal_root {I : Ideal (MvPolynomial γ ℤ
     rw [hat, ← map_eval_params_vars4]
     exact is_unit_universal_denominator 𝓜 c
   refine ⟨Θ, fun f => ↑hdl.unit⁻¹ * evalCoeffPoly (liftedParams 𝓜 c) (universalWittVars 𝓜 c) Θ (𝓜.el f),
-    (hThetaPos 0 one_pos).trans (WittVector.teichmuller_coeff_zero _ _), hdl, ?_, fun f => ?_⟩
+    (hThetaProp 0 one_pos).trans (WittVector.teichmuller_coeff_zero _ _), hdl, ?_, fun f => ?_⟩
   · rw [Polynomial.eval_map] at hΘ; exact hΘ
   · rw [← mul_assoc, IsUnit.mul_val_inv, one_mul]
 

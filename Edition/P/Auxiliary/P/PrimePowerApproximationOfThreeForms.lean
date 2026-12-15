@@ -25,7 +25,8 @@ theorem exists_odd_nat_near (x : ℝ) : ∃ q : ℕ, Odd q ∧ (0 < x → 3 ≤ 
   have h₂ := Nat.ceil_lt_add_one (by linarith : 0 ≤ x / 2)
   refine ⟨by omega, ?_, ?_⟩ <;> push_cast <;> linarith
 
-theorem exists_injective_variable_code (q : ℕ) (I : Finset CoordSlot) : ∃ l₁ l₂, l₁ ≠ l₂ ∧ Disjoint I (coordinatePairSupport q l₁ l₂) := by
+theorem exists_injective_variable_code (q : ℕ) (I : Finset CoordSlot) : ∃ l₁ l₂, l₁ ≠ l₂ ∧
+    Disjoint I (coordinatePairSupport q l₁ l₂) := by
   refine ⟨I.sup Prod.snd + 1, I.sup Prod.snd + 2, by omega, Finset.disjoint_left.2 fun m hm h => ?_⟩
   have le : m.2 ≤ I.sup Prod.snd := Finset.le_sup (f := Prod.snd) hm
   rcases Finset.mem_insert.1 h with e | e
@@ -52,7 +53,8 @@ theorem eventually_log_q_le_log_J_mul {q : ℕ → ℕ} (h : ∀ᶠ i in (R.U : 
     exact mul_nonneg (by positivity) (Real.log_nonneg hOneLeJ)
   · simpa using Real.log_le_log (by exact_mod_cast pos) le
 
-theorem PrimePowerApproximation.exists_injective_variable_code {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerProcess} {E} (h : R.PrimePowerApproximation Z E) :
+theorem PrimePowerApproximation.exists_injective_variable_code {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ →
+    IntegerProcess} {E} (h : R.PrimePowerApproximation Z E) :
     ∃ I : ℕ → Finset CoordSlot, ∀ᶠ p in R.indexedPrimeFilter, DependsOn (fun ω α => E p α ω) (I p.1 : Set CoordSlot) := by
   obtain ⟨I, hI⟩ := (h.1.mono fun p hp => hp.1).choice
   refine ⟨fun i => ((R.joinShiftedUnit i).subtype Nat.Prime : Finset Nat.Primes).biUnion fun P => I (i, P), ?_⟩
@@ -94,10 +96,12 @@ end GrowthScale
 namespace FinitePlace2
 variable {R : GrowthScale} (S : FinitePlace2 R) {Z : Fin 2 → IntegerProcess} {z : Fin 2 → ℕ → ℝ}
 def processSumTriple (Z : Fin 2 → IntegerProcess) (v : Fin 3) : S.X := S.K (fun _ : Unit => GrowthScale.forms2 Z v) fun p => top R.n 1 p.2
-theorem controlledApprox_form_reduction (hDataZ : R.JointBoxLaw Z z) (hz : ∀ᶠ i in (R.U : Filter ℕ), z 1 i + 2 * Real.log (R.J i) ≤ z 0 i) {E}
+theorem controlledApprox_form_reduction (hDataZ : R.JointBoxLaw Z z) (hz : ∀ᶠ i in (R.U : Filter ℕ),
+    z 1 i + 2 * Real.log (R.J i) ≤ z 0 i) {E}
     (hE : R.PrimePowerApproximation Z E) (v : Fin 3) :
     S.ControlledApprox (fun p => S.A.restrictValue p.2 (S.rep (S.processSumTriple Z v) p.1)) fun p => zetaSumTriple (S.ζ p) (E p) v :=
-  (reduction_rep_of_representative (S.rep_spec2 _)).controlled_approx_of_same_point (S.combination_integralChange (fun _ => hDataZ.exists_boxLaw_forms hz v) (hE.forms2 v) _)
+  (reduction_rep_of_representative (S.rep_spec2 _)).controlled_approx_of_same_point (S.combination_integralChange
+      (fun _ => hDataZ.exists_boxLaw_forms hz v) (hE.forms2 v) _)
 end FinitePlace2
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm

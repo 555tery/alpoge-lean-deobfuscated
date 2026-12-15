@@ -26,19 +26,19 @@ def zeroSpecializationModel (P : Pair) (N : ℕ) : P.SpecializationModel (0 : Fi
   A := Algebra.adjoin ℚ (Set.range P.x)
   fg := by classical exact ⟨Finset.univ.image P.x, by simp⟩
   mapped_mem_singleton_field i := Algebra.subset_adjoin ⟨i, rfl⟩
-  mem_subring _ := Subalgebra.zero_mem _
+  adjoinMem _ := Subalgebra.zero_mem _
 
 theorem zero_specialization_height_bound (count : TruncatedCountProperties) (P : Pair) (m k N d : ℕ) {ε : ℝ} (hε : 0 ≤ ε)
-    {err : ℝ → ℝ} (hSumLe : ∀ L, 0 ≤ L → 0 ≤ err L) : P.SpecializationHeightBound m k (zeroSpecializationModel P N) d ε err := by
+    {err : ℝ → ℝ} (hErrNonneg12 : ∀ L, 0 ≤ L → 0 ≤ err L) : P.SpecializationHeightBound m k (zeroSpecializationModel P N) d ε err := by
   intro F _ _ hd φ
-  have hf : (fun i : Fin N => φ ⟨(0 : Fin N → P.K) i, (zeroSpecializationModel P N).mem_subring i⟩) = 0 := by
+  have hf : (fun i : Fin N => φ ⟨(0 : Fin N → P.K) i, (zeroSpecializationModel P N).adjoinMem i⟩) = 0 := by
     funext i
     exact (congrArg φ (Subtype.ext rfl)).trans (map_zero φ)
   rw [hf, logHeight_zero, zero_div]
   have h1 := (count P F fun i => φ ⟨P.x i, (zeroSpecializationModel P N).mapped_mem_singleton_field i⟩).2.1
   have h2 : 0 ≤ logHeight (fun i => φ ⟨P.x i, (zeroSpecializationModel P N).mapped_mem_singleton_field i⟩) :=
     Real.log_nonneg (one_le_mulHeight _)
-  have h3 := hSumLe _ (log_abs_discr_nonneg50 F)
+  have h3 := hErrNonneg12 _ (log_abs_discr_nonneg50 F)
   have h4 := mul_nonneg (Nat.cast_nonneg m : (0 : ℝ) ≤ m) h1
   have h5 := mul_nonneg (add_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k) hε)
     (div_nonneg h2 (Nat.cast_nonneg d : (0 : ℝ) ≤ d))
@@ -64,19 +64,19 @@ theorem scaled_error_le_abs_linear_bound (m d : ℕ) (C C' L : ℝ) (hL : 0 ≤ 
 theorem height_steps_of_count_and_forms : HeightConsequencesFromSpecialization := by
   intro count forms2
   refine ⟨fun 𝒟 frames P m k N f hf ε hε => ?_, fun frames P m k N f hf d ε hε => ?_⟩
-  · by_cases hfNeZero2 : f = 0
-    · subst hfNeZero2
+  · by_cases hNonzero41 : f = 0
+    · subst hNonzero41
       exact ⟨zeroSpecializationModel P N, fun d _ => ⟨0, zero_specialization_height_bound count P m k N d hε.le fun L _ => by simp⟩⟩
-    · obtain ⟨U, hU⟩ := forms2 𝒟 _ frames P m k N f hf hfNeZero2 ε hε
+    · obtain ⟨U, hU⟩ := forms2 𝒟 _ frames P m k N f hf hNonzero41 ε hε
       refine ⟨U, fun d hd => ?_⟩
       obtain ⟨C, C', h⟩ := hU d hd
       exact ⟨m * |C| + |C'|, specialization_height_bound_mono_error h fun L hL => scaled_error_le_abs_linear_bound m d C C' L hL⟩
-  · by_cases hfNeZero2 : f = 0
-    · subst hfNeZero2
+  · by_cases hNonzero41 : f = 0
+    · subst hNonzero41
       refine ⟨zeroSpecializationModel P N, 0, zero_specialization_height_bound count P m k N d hε.le fun L hL => ?_⟩
       show 0 ≤ (m : ℝ) * (L / d) + 0
       exact add_nonneg (mul_nonneg (Nat.cast_nonneg m) (div_nonneg hL (Nat.cast_nonneg d))) le_rfl
-    · obtain ⟨U, hU⟩ := forms2 {d} _ (frames d) P m k N f hf hfNeZero2 ε hε
+    · obtain ⟨U, hU⟩ := forms2 {d} _ (frames d) P m k N f hf hNonzero41 ε hε
       obtain ⟨C, C', h⟩ := hU d (Set.mem_singleton d)
       refine ⟨U, m * (C / d) + C', specialization_height_bound_mono_error h fun L _ => le_of_eq ?_⟩
       show (m : ℝ) * ((L + C) / d) + C' = m * (L / d) + (m * (C / d) + C')

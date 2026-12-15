@@ -14,7 +14,8 @@ noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.SphereAdditiveEnergy
 open ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
 
-theorem sphere_energy_bound_of_components (hQ : quadrupleSumMonotoneFacts) (hD : DegenerateEnergyBound) (hC : DegenerateOrPrimitiveDominance) (hS : SumLeadEnergyBound)
+theorem sphere_energy_bound_of_components (hQ : quadrupleSumMonotoneFacts) (hD : DegenerateEnergyBound) (hC :
+    DegenerateOrPrimitiveDominance) (hS : SumLeadEnergyBound)
     (hT : secondDominantCaseBound) (hU : thirdDominantCaseBound) (hP : PlaneSliceCountBound) (hM : SphereSetEnergyBound) (K : ℕ → ℕ)
     (hK : hyperplaneOrthogonalCountBound K) :
     sphereSumsetEnergyBound fun n => ⌈3 + 3 * (K ⌈1 / (1 / ((n : ℝ) + 1))⌉₊ : ℝ) * 4 ^ (1 / ((n : ℝ) + 1))⌉₊ :=

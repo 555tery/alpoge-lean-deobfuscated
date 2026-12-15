@@ -45,7 +45,8 @@ private lemma exists_aux_pair_controlling_j_orders {K : Type} [Field K] [NumberF
     refine ⟨j, j - 1728, hj.1, sub_ne_zero.mpr hj.2, ?_, fun q h₁ h₂ => Or.inr (Or.inr ⟨h₁, h₂⟩)⟩
     linarith [height_sub_1728_le j]
 
-theorem paired_torsion_height_reduction (hT : KroneckerFrickeInputs) (hPAux : PairedTorsionEvaluationData) (hPAux2 : LocalToGlobalHeightEstimate)
+theorem paired_torsion_height_reduction (hT : KroneckerFrickeInputs) (hPAux : PairedTorsionEvaluationData)
+    (hPAux2 : LocalToGlobalHeightEstimate)
     (hG3 : SmallSplitPrimeOutsideSet) (hL : LiftStatement) : TorsionPrimeFourthRootBound := by
   classical
   intro F _ _ W₁ W₂ p h hΔ₁ hDisc hOpenInter hp hc hh
@@ -98,7 +99,8 @@ theorem paired_torsion_height_reduction (hT : KroneckerFrickeInputs) (hPAux : Pa
   obtain ⟨Λ₀, hLambdaLe, hTauHalf, -⟩ := hτ 0
   obtain ⟨Λ₁, hDeriv5, hτ₁, -⟩ := hτ 1
   have hRBound : R ψ (τ 0) (τ 1) ≠ 0 := hR.ne_zero ψ (τ 0) (τ 1) rfl fun X hX _ =>
-    absurd hX (not_affine_compatible_of_no_scaling (hOpenInter (ι.comp (algebraMap F L))) Λ₀ Λ₁ hLambdaLe hDeriv5 (τ 0) (τ 1) hTauHalf hτ₁ X)
+    absurd hX (not_affine_compatible_of_no_scaling (hOpenInter (ι.comp (algebraMap F L))) Λ₀ Λ₁ hLambdaLe hDeriv5 (τ 0)
+        (τ 1) hTauHalf hτ₁ X)
   have hRhoNeZero : ρ ≠ 0 := by
     rintro rfl
     exact hRBound (by rw [← hRhoLift, map_zero])
@@ -115,7 +117,8 @@ theorem paired_torsion_height_reduction (hT : KroneckerFrickeInputs) (hPAux : Pa
         (e i v) = e i (((![(ρ₀ σ : Matrix (Fin 2) (Fin 2) (ZMod p)), (ρ₁ σ : Matrix (Fin 2) (Fin 2) (ZMod p))] :
           Fin 2 → Matrix (Fin 2) (Fin 2) (ZMod p)) i).mulVec v) := by
       intro i v; fin_cases i; exacts [hBoundAux σ v, hRho6 σ v]
-    convert frobenius_matrices_pair hT ι p hpThreshold W hΔ e he τ hτ hR ψ rfl hPsiSpec17 ρ hRhoLift hRhoNeZero l hl hLogBound10 hLogHeight2
+    convert frobenius_matrices_pair hT ι p hpThreshold W hΔ e he τ hτ hR ψ rfl hPsiSpec17 ρ hRhoLift hRhoNeZero
+        l hl hLogBound10 hLogHeight2
       hLogBound9 q hq hj w hw σ hσ _ hM (Or.inl (hψ σ)) using 1
     ring
   have hMainBound := log_norm_prime_le_height_bound hPAux2 ρ (algebraMap F L (jInv2 (W 0))) (algebraMap F L (jInv2 (W 1))) p N A hp

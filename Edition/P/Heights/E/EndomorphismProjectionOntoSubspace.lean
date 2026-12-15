@@ -113,15 +113,15 @@ theorem exists_scaled_projector_mod_subspace (hO : ∀ a, a ∈ O ↔ z a * j = 
   have o : 1 ∈ O := (hO _).2 (by rw [map_one, one_mul, mul_one])
   have placeRing := (hO _).2 a3
   have hOAux2 := O.sub_mem (O.zsmul_mem o m) placeRing
-  obtain ⟨y, isType_option, hy⟩ := pr (1 - q)
-  have e1 : y * p = 0 := nd _ (mu isType_option placeRing) fun w liftO => by
-    have := hy _ (mu placeRing liftO)
+  obtain ⟨y, hYMem29, hy⟩ := pr (1 - q)
+  have e1 : y * p = 0 := nd _ (mu hYMem29 placeRing) fun w hWMem21 => by
+    have := hy _ (mu placeRing hWMem21)
     rwa [← mul_assoc, sub_mul _ y, smul_mul_assoc, sub_mul 1, one_mul, qp, sub_self, smul_zero, zero_sub, neg_mul, trace_neg,
       neg_eq_zero] at this
-  have e2 : (m • 1 - p) * (N • 1 - y) = 0 := nd _ (mu hOAux2 (O.sub_mem (O.nsmul_mem o N) isType_option)) fun w liftO => by
-    have := hy _ (mu liftO hOAux2)
+  have e2 : (m • 1 - p) * (N • 1 - y) = 0 := nd _ (mu hOAux2 (O.sub_mem (O.nsmul_mem o N) hYMem29)) fun w hWMem21 => by
+    have := hy _ (mu hWMem21 hOAux2)
     rwa [← mul_assoc, trace_mul_cycle, mul_sub _ _ y, mul_smul_comm, mul_sub _ 1, hpq2, sub_zero, ← mul_smul_comm, ← mul_sub] at this
-  refine ⟨y, isType_option, fun v hWitness => (smul_eq_zero_iff_right d).1 ?_, fun v => ?_⟩
+  refine ⟨y, hYMem29, fun v hWitness => (smul_eq_zero_iff_right d).1 ?_, fun v => ?_⟩
   · rw [← hSecondProduct v hWitness, ← mulVec_smul, ← smul_mulVec, ← a2, mulVec_mulVec, ← mul_assoc, ← map_mul, e1, map_zero, zero_mul, zero_mulVec]
   · rw [sub_mul, smul_mul_assoc, one_mul, sub_eq_zero, ← qp, mul_assoc] at e2
     have := hFirstProduct (z (p * (N • 1 - y)) *ᵥ v)
@@ -131,16 +131,16 @@ theorem exists_scaled_projector_mod_subspace (hO : ∀ a, a ∈ O ↔ z a * j = 
 
 theorem exists_endo_kill_complex_subspace {n : Type} (hO : ∀ a, a ∈ O ↔ z a * j = j * z a) (sk : Eᵀ = -E) (pd : (jᵀ * z E).PosDef)
     (pr : ∀ x, ∃ y ∈ O, ∀ w ∈ O, ((N • x - y) * w).trace = 0) (nd : ∀ y ∈ O, (∀ w ∈ O, (y * w).trace = 0) → y = 0)
-    (om : (ι → ℝ) →ₗ[ℝ] (n → ℂ)) (bij : Function.Bijective om) (diagEntry : ∀ v, om (j *ᵥ v) = Complex.I • om v)
+    (om : (ι → ℝ) →ₗ[ℝ] (n → ℂ)) (bij : Function.Bijective om) (hComplexStruct : ∀ v, om (j *ᵥ v) = Complex.I • om v)
     (U : Submodule ℂ (n → ℂ)) {T : Set (n → ℂ)} (hT : ∀ w ∈ T, ∃ m : ι → ℤ, (om fun i => m i) = w)
     (hU : ∀ w ∈ U, w ∈ Submodule.span ℝ (U ∩ T : Set _)) : ∃ y ∈ O, ∀ f : (n → ℂ) → n → ℂ,
       (∀ v, om (z y *ᵥ v) = f (om v)) → (∀ w ∈ U, f w = 0) ∧ ∀ w, f w - N • w ∈ U := by
-  obtain ⟨y, isType_option, h1, h2⟩ := exists_scaled_projector_mod_subspace hO sk pd pr nd ((U.restrictScalars ℝ).comap om) (fun v hWitness => by
+  obtain ⟨y, hYMem29, h1, h2⟩ := exists_scaled_projector_mod_subspace hO sk pd pr nd ((U.restrictScalars ℝ).comap om) (fun v hWitness => by
     refine (Submodule.apply_mem_span_image_iff_mem_span bij.1).1 (Submodule.span_mono ?_ (hU _ hWitness))
     rintro w ⟨hWidthBound, two_mul_dist_le_of_geodesics⟩
     obtain ⟨m, rfl⟩ := hT w two_mul_dist_le_of_geodesics
-    exact ⟨_, ⟨hWidthBound, m, rfl⟩, rfl⟩) fun v hWitness => show om _ ∈ U from diagEntry v ▸ U.smul_mem _ hWitness
-  refine ⟨y, isType_option, fun f hf => ⟨bij.2.forall.2 fun v hWitness => ?_, bij.2.forall.2 fun v => ?_⟩⟩
+    exact ⟨_, ⟨hWidthBound, m, rfl⟩, rfl⟩) fun v hWitness => show om _ ∈ U from hComplexStruct v ▸ U.smul_mem _ hWitness
+  refine ⟨y, hYMem29, fun f hf => ⟨bij.2.forall.2 fun v hWitness => ?_, bij.2.forall.2 fun v => ?_⟩⟩
   · rw [← hf, h1 v hWitness, map_zero]
   · rw [← hf, ← map_nsmul, ← map_sub]
     exact h2 v

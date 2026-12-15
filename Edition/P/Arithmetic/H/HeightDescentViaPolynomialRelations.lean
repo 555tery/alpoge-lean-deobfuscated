@@ -9,7 +9,7 @@ public import P.Arithmetic.H.HeightDescentFramework
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore ArithmeticCore.UniformSelection.Core MvPolynomial NumberField IsDedekindDomain
 
 namespace HeightBoundAssembly2
@@ -58,7 +58,7 @@ theorem has_small_aux_polynomial_of_height_bound {s κ m X : ℕ} {J : ℝ} {t :
   exact Nat.mul_le_mul_right X ((support_card_le_of_total_degree_le9 hd).trans
     (Nat.pow_le_pow_left (Nat.lt_two_pow_self.trans_le (Nat.pow_le_pow_left hX κ)) s))
 
-theorem exponent_le_vanishing_bound {s b n c : ℕ} {J Y : ℝ} (hs : 0 < s) (hsb : s ≤ b) (hc : c ≤ b) (hn : 2 * (n + 2) ≤ b)
+theorem exponent_le_vanishing_bound {s b n c : ℕ} {J Y : ℝ} (hs : 0 < s) (hsLe3 : s ≤ b) (hc : c ≤ b) (hn : 2 * (n + 2) ≤ b)
     (hY : J / (n + 2) ≤ Y) (hIndexJ : 100 * ((b : ℝ) + 1) ^ 5 ≤ J) : J / b ≤ s * Y - 4 * (s + 1) * (c + 1) ^ 2 := by
   have hBPos : (0 : ℝ) < b := Nat.cast_pos.2 (by omega)
   have hJNonneg : 0 ≤ J := le_trans (by positivity) hIndexJ
@@ -137,9 +137,9 @@ def initialSumProductState3 (b : ℕ) (a : Fin d → ℚ) : SumProductState 2 b 
     exact ⟨by rw [Matrix.submatrix_mul_equiv, mul_one, Matrix.submatrix_one_equiv],
       by rw [Matrix.submatrix_mul_equiv, mul_one, Matrix.submatrix_one_equiv], fun _ _ => one _ _, fun _ _ => one _ _⟩
   scale := 1
-  scaleBounds := ⟨one_ne_zero, Nat.one_le_two_pow⟩
+  leadingBound := ⟨one_ne_zero, Nat.one_le_two_pow⟩
   eqn := Fin.elim0
-  compat2 := fun i => i.elim0
+  entries2 := fun i => i.elim0
 
 end HeightBoundAssembly2
 open HeightBoundAssembly2
@@ -170,7 +170,7 @@ theorem sharp_inequality_of_descent_bounds : SharpInequalityOfDescentBounds := b
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)] at this
     rw [div_le_iff₀ (by positivity)]
     linarith
-  have derivation_triangular_induction : ∀ s r b X : ℕ, s + r = d → d + 2 * n + 5 ≤ b → 2 ≤ X → SumProductState X b s r (lmulCharpolyCoeffs d x₀) →
+  have hRecursiveBound : ∀ s r b X : ℕ, s + r = d → d + 2 * n + 5 ≤ b → 2 ≤ X → SumProductState X b s r (lmulCharpolyCoeffs d x₀) →
       descentBound2 G dyadicThreshold s b * Real.log X ≤ StatementData.ht x₀ → False := by
     intro s
     induction s with
@@ -190,7 +190,7 @@ theorem sharp_inequality_of_descent_bounds : SharpInequalityOfDescentBounds := b
       have relativeMass : 0 ≤ Real.log X := by linarith
       have t1 : 0 ≤ dyadicThreshold (G b) (2 * Q) * Real.log X := by positivity
       have t2 : Real.log X ≤ Q * Real.log X := le_mul_of_one_le_left relativeMass (Nat.one_le_cast.2 hQZero2)
-      have hEstimate13 : (G (G b) : ℝ) * (1 / 2) ≤ G (G b) * Real.log X := mul_le_mul_of_nonneg_left routing_lower_bound (Nat.cast_nonneg _)
+      have hHalfLeLog : (G (G b) : ℝ) * (1 / 2) ≤ G (G b) * Real.log X := mul_le_mul_of_nonneg_left routing_lower_bound (Nat.cast_nonneg _)
       have hGGGrowth : 100 * ((G b : ℝ) + 1) ^ 5 ≤ G (G b) := by exact_mod_cast hG (G b)
       have hGGNonneg : (0 : ℝ) ≤ G (G b) := Nat.cast_nonneg _
       obtain ⟨X', hXBound9, hX1, hX2⟩ := exists_nat_log_scale_bounds (J := StatementData.ht x₀) hQZero2 hX (by linarith)
@@ -209,8 +209,8 @@ theorem sharp_inequality_of_descent_bounds : SharpInequalityOfDescentBounds := b
       obtain ⟨S', hS'⟩ := hM.1 X X' b (G (G (G b))) _ _ _ _ S hX hXBound9 (by omega)
       obtain ⟨S''⟩ := hD X' _ s r d _ S' hr (hX.trans hXBound9) (by omega) (hS' ▸ hrel)
       exact ih (r + 1) _ X' (by omega) (by omega) (hX.trans hXBound9) S'' (hQ ▸ hX1)
-  refine derivation_triangular_induction d 0 _ 2 rfl le_rfl le_rfl (initialSumProductState3 _ _) (le_trans (mul_le_of_le_one_right C0 ?_) hC)
+  refine hRecursiveBound d 0 _ 2 rfl le_rfl le_rfl (initialSumProductState3 _ _) (le_trans (mul_le_of_le_one_right C0 ?_) hC)
   push_cast
   linarith [Real.log_two_lt_d9]
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

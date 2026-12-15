@@ -1,6 +1,7 @@
 /- Reading edition
-Assembles the component proofs to derive nonsurjectivity, a conditional sparsity
-statement, pairing uniqueness and integer pairing exclusion from two hypotheses.
+Assuming a Jacobian bound and an integral point count, derives four results on binary
+polynomials. They exclude exact image ℕ on ℤ², give sparsity for bounded-below
+polynomials, classify Cantor pairings and rule out integer pairing.
 -/
 
 module
@@ -61,7 +62,7 @@ public import P.Arithmetic.R.RealToRationalPolynomialProjection
 
 namespace ArithmeticCore.Deduction2.BinaryValues2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem packingReductions : PackingReductionLemmas where
   jacobian_implies_deriv_bounds := jacobian_implies_deriv_bounds
   powerSaving_closure := powerSaving_closure
   power_saving_of_dyadic_bounds := power_saving_of_dyadic_bounds
@@ -115,7 +116,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   quadratic_bijection_coefficients := quadratic_bijection_coefficients
   real_case_of_rational_case := real_case_of_rational_case
 
-theorem effective_height_results (J : jacobianMatrix2) (K : IntegralPointBoundOffPolynomialCurves) : NotOntoNat2 ∧ sourceFewIfBelow ∧ PairingUnique2 ∧ NoIntPairing2 :=
-  slope_one_ingredients.effective_height_results J K
+theorem binary_values_and_pairings_from_estimates (J : BinaryJacobianDeterminantBound) (K : IntegralPointBoundOffPolynomialCurves) : BinaryRangeNeNaturals ∧ sourceFewIfBelow ∧ PairingUnique2 ∧ NoIntPairing2 :=
+  packingReductions.binary_values_and_pairings_from_estimates J K
 
 end ArithmeticCore.Deduction2.BinaryValues2

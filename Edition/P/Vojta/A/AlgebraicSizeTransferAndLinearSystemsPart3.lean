@@ -15,7 +15,7 @@ public import P.Vojta.E.EffectivePolynomialBoundClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility.TowerPlaceSumComparison
+namespace ArithmeticCore.V.Main7.Compatibility.TowerPlaceSumComparison
 open StatementData NumberField MvPolynomial Module ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -101,7 +101,7 @@ theorem exists_bounded_linear_solution {G : ℕ → ℕ} (hG : Good G) (hMAux8 :
         rintro ⟨k, rfl⟩
         exact hj (by simp)
       simp [c, Function.extend_apply' _ _ _ hj']
-  have hAction4 : ∀ k, ∑ j, A (f k) j * c j = b (f k) := by
+  have hRowEq : ∀ k, ∑ j, A (f k) j * c j = b (f k) := by
     intro k
     have hmul : M.mulVec c0 = b ∘ f := by
       rw [Matrix.mulVec_smul, Matrix.mulVec_cramer, inv_smul_smul₀ hDetAux4]
@@ -119,9 +119,9 @@ theorem exists_bounded_linear_solution {G : ℕ → ℕ} (hG : Good G) (hMAux8 :
         split_ifs
         · exact hb (f k₁)
         · exact hMatrixAlgSize k₁ k₂
-      have hVal2 : c (e k) = M.det⁻¹ * (M.updateCol k (b ∘ f)).det := by
+      have hCramer : c (e k) = M.det⁻¹ * (M.updateCol k (b ∘ f)).det := by
         simp [c, he.extend_apply, c0, Matrix.cramer_apply]
-      rw [hVal2]
+      rw [hCramer]
       have hd := (hR E g (Fin r)).2 M hcard hMatrixAlgSize
       have hn := (hR E g (Fin r)).2 _ hcard hentry
       have hinv := (hMAux8 E (G g) _ _ hd hd).2.2.2.1
@@ -132,14 +132,14 @@ theorem exists_bounded_linear_solution {G : ℕ → ℕ} (hG : Good G) (hMAux8 :
       rw [hc]
       exact Size2.BoundedLinearSystemSolution.alg_of_size_zero _ (by have := hG.add_two_le_growth (G (G g)); omega)
   · obtain ⟨l, hl⟩ := (Submodule.mem_span_range_iff_exists_fun E.K).mp (hSpan m)
-    have hLin2 : ∀ v : ι → E.K, ∑ j, A m j * v j = ∑ k, l k * ∑ j, A (f k) j * v j := by
+    have hRowComb : ∀ v : ι → E.K, ∑ j, A m j * v j = ∑ k, l k * ∑ j, A (f k) j * v j := by
       intro v
       rw [← hl]
       simp only [Finset.sum_apply, Pi.smul_apply, Function.comp_apply, smul_eq_mul, Finset.sum_mul,
         Finset.mul_sum, mul_assoc]
       exact Finset.sum_comm
-    rw [hLin2, ← hc', hLin2]
-    simp only [hAction4, hc']
+    rw [hRowComb, ← hc', hRowComb]
+    simp only [hRowEq, hc']
 
 theorem alg_of_size_trans_independent {G : ℕ → ℕ} (hG : Good G) (hD : Size2.HasTranscendenceBound G) {K τ ρ : Type} [Field K] [CharZero K]
     [Fintype τ] [Fintype ρ] {y : τ → K} (hy : AlgebraicIndependent ℚ y) {y' : ρ → K}
@@ -195,9 +195,9 @@ theorem alg_of_size_trans_independent {G : ℕ → ℕ} (hG : Good G) (hD : Size
     change card τ + 1 ≤ card u at hle
     omega
 
-end ArithmeticCore.V.HeightBounds3.Compatibility.TowerPlaceSumComparison
+end ArithmeticCore.V.Main7.Compatibility.TowerPlaceSumComparison
 
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
+namespace ArithmeticCore.V.Main7.Compatibility
 open StatementData NumberField Module MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria.Compatibility TowerPlaceSumComparison
 open ArithmeticCore.V.AbcCriteria.Compatibility.TowerPlaceSumComparisonReduction (derivation_map_eq_dual_sum linear_independent_deriv_vectors2 nonempty_lift_int algebraic_independent_comp_of_maps_onto2
   restrictPoint restrict_point_val)
@@ -295,7 +295,7 @@ theorem size_comparison_of_derivation_extension : TowerPlaceSumComparisonReducti
       exact (hDiffAt5.1.option_iff_transcendental v).mp h' (Algebra.IsAlgebraic.isAlgebraic v)
   obtain ⟨Bound2, hScaledEq, hYBound6⟩ := dual M baseField6 n' YT hTLeY
   let Y : DerivationFrame :=
-    { K := M, κ := baseField6, fg2 := IntermediateField.fg_adjoin_of_finite (Set.finite_range hFixedCone)
+    { K := M, κ := baseField6, finiteSet := IntermediateField.fg_adjoin_of_finite (Set.finite_range hFixedCone)
       fg := ⟨Finset.univ.image hYVal, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]; exact hAdjoinOverBaseTop⟩
       s := n', T := YT, basis := hTLeY, D := Bound2, vertical := hScaledEq, dual := hYBound6 }
   have hSized2 : Sized2 (G (G g)) Y ((↑) : hTauInv → M) hFixedCone hYVal :=
@@ -520,4 +520,4 @@ theorem size_comparison_of_derivation_extension : TowerPlaceSumComparisonReducti
       _ ≤ G' g * (1 + sc) := mul_le_mul_of_nonneg_right (by exact_mod_cast hEstimate20) (by linarith)
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hAux (Nat.cast_nonneg _))
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

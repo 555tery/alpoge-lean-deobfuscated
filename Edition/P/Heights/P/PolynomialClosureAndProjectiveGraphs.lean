@@ -123,8 +123,8 @@ theorem elim [Fintype τ] [IsAlgClosed k] {A : Type} {u : A → σ → k} {v : A
   rw [smul_eq_C_mul, map_mul, map_mul, map_C, eval_C, map_pow, map_pow, map_X, eval_X, Units.val_one, one_smul] at t
   exact (mul_eq_zero.1 t).resolve_right (pow_ne_zero _ hj)
 
-theorem exists_smul_of_minors_eq_zero {u w : τ → k} (u0 : u ≠ 0) (w0 : w ≠ 0) (h : ∀ i j, u i * w j = u j * w i) : ∃ c : k, c ≠ 0 ∧ u = c • w := by
-  obtain ⟨j, hj⟩ := Function.ne_iff.1 w0
+theorem exists_smul_of_minors_eq_zero {u w : τ → k} (u0 : u ≠ 0) (hWNeZero7 : w ≠ 0) (h : ∀ i j, u i * w j = u j * w i) : ∃ c : k, c ≠ 0 ∧ u = c • w := by
+  obtain ⟨j, hj⟩ := Function.ne_iff.1 hWNeZero7
   have e : u = (u j / w j) • w := funext fun i => by
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hj, h]
   exact ⟨_, fun o => u0 (by rw [e, o, zero_smul]), e⟩
@@ -135,21 +135,21 @@ def GroundRelation (y : G → σ → k) (z : G → τ → k) : Prop := ∀ (b : 
 
 theorem symm_comp_smul_comp (s : k ≃+* k) (c : k) (x : σ → k) : s.symm ∘ (c • s ∘ x) = s.symm c • x := funext fun i => by simp
 
-theorem GroundRelation.slotDegree (h : GroundRelation y z) (s : k ≃+* k) : GroundRelation (fun a => s ∘ y a) fun a => s ∘ z a := fun b c η c0 hEtaPos m => by
+theorem GroundRelation.slotDegree (h : GroundRelation y z) (s : k ≃+* k) : GroundRelation (fun a => s ∘ y a) fun a => s ∘ z a := fun b c η c0 hEtaNeZero2 m => by
   dsimp only at m
   have t := transport2.slotDegree (T := scaledGraph y z) m s.symm (by
     rintro _ ⟨a, d, d', d0, hDetPos2, rfl⟩
     exact ⟨a, _, _, (map_ne_zero s.symm).2 d0, (map_ne_zero s.symm).2 hDetPos2, by rw [Sum.comp_elim, symm_comp_smul_comp, symm_comp_smul_comp]⟩)
   rw [Sum.comp_elim, symm_comp_smul_comp] at t
-  obtain ⟨c', e⟩ := h b _ _ ((map_ne_zero s.symm).2 c0) (fun o => hEtaPos (funext fun i => (map_eq_zero s.symm).1 (congrFun o i))) t
+  obtain ⟨c', e⟩ := h b _ _ ((map_ne_zero s.symm).2 c0) (fun o => hEtaNeZero2 (funext fun i => (map_eq_zero s.symm).1 (congrFun o i))) t
   exact ⟨s c', funext fun i => (s.symm_apply_eq.1 (congrFun e i)).trans (map_mul s _ _)⟩
 
-theorem GroundRelation.comp_of_proportional (h : GroundRelation y z) (ρ : G → G) {y' : G → σ → k} (e : ∀ a, ∃ c : k, c ≠ 0 ∧ y (ρ a) = c • y' a) : GroundRelation y' fun a => z (ρ a) := fun b c η c0 hEtaPos m => by
+theorem GroundRelation.comp_of_proportional (h : GroundRelation y z) (ρ : G → G) {y' : G → σ → k} (e : ∀ a, ∃ c : k, c ≠ 0 ∧ y (ρ a) = c • y' a) : GroundRelation y' fun a => z (ρ a) := fun b c η c0 hEtaNeZero2 m => by
   have q : ∀ a (c : k), c ≠ 0 → ∃ d : k, d ≠ 0 ∧ c • y' a = d • y (ρ a) := fun a c c0 => (e a).elim fun d o =>
     ⟨c / d, div_ne_zero c0 o.1, by rw [o.2, smul_smul, div_mul_cancel₀ _ o.1]⟩
   obtain ⟨d, d0, r⟩ := q b c c0
   rw [r] at m
-  refine h (ρ b) d η d0 hEtaPos (transport2.mem_of_comp m id ?_)
+  refine h (ρ b) d η d0 hEtaNeZero2 (transport2.mem_of_comp m id ?_)
   rintro _ ⟨a, f, f', hAtZero3, hEvalNeZero6, rfl⟩
   obtain ⟨d, d0, r⟩ := q a f hAtZero3
   exact ⟨ρ a, d, f', d0, hEvalNeZero6, by rw [r]; rfl⟩
@@ -158,11 +158,11 @@ theorem vanishing_on_tensor_of_mem_closure [Fintype τ] [Fintype τ'] [IsAlgClos
     (h : y b ∈ transport2 {w | ∃ a ∈ S, ∃ c : k, c ≠ 0 ∧ w = c • y a}) :
     (∀ e (p : (Fin e → τ) → k), (∀ a ∈ S, (p ⬝ᵥ fun w => ∏ s, z a (w s)) = 0) → (p ⬝ᵥ fun w => ∏ s, z b (w s)) = 0) ∧
       ∀ e (p : (Fin e → τ × τ') → k), (∀ a ∈ S, (p ⬝ᵥ fun w => ∏ s, z a (w s).1 * z' a (w s).2) = 0) → (p ⬝ᵥ fun w => ∏ s, z b (w s).1 * z' b (w s).2) = 0 := by
-  obtain ⟨η, hEtaPos, m⟩ := elim (u := fun p : S × kˣ => p.2.1 • y p.1) (v := fun p => z p.1) (fun p => z0 _) (x := y b) (transport2.mem_of_comp h id (by
+  obtain ⟨η, hEtaNeZero2, m⟩ := elim (u := fun p : S × kˣ => p.2.1 • y p.1) (v := fun p => z p.1) (fun p => z0 _) (x := y b) (transport2.mem_of_comp h id (by
     rintro _ ⟨a, o, c, c0, rfl⟩
     exact ⟨(⟨a, o⟩, Units.mk0 c c0), rfl⟩))
   obtain ⟨η', hEtaSpec3, m'⟩ := elim (v := fun p : (S × kˣ) × kˣ => z' p.1.1) (fun p => hZAux10 _) m
-  obtain ⟨c, rfl⟩ := g b 1 η one_ne_zero hEtaPos (by
+  obtain ⟨c, rfl⟩ := g b 1 η one_ne_zero hEtaNeZero2 (by
     rw [one_smul]
     exact transport2.mem_of_comp m id (by rintro _ ⟨p, rfl⟩; exact ⟨p.1.1, _, _, p.1.2.ne_zero, p.2.ne_zero, rfl⟩))
   obtain ⟨c', rfl⟩ := g' b 1 η' one_ne_zero hEtaSpec3 (by
@@ -172,7 +172,7 @@ theorem vanishing_on_tensor_of_mem_closure [Fintype τ] [Fintype τ'] [IsAlgClos
     rw [Sum.comp_elim] at t
     rw [one_smul]
     exact t)
-  have c0 : c ≠ 0 := left_ne_zero_of_smul hEtaPos
+  have c0 : c ≠ 0 := left_ne_zero_of_smul hEtaNeZero2
   have hCNeZero : c' ≠ 0 := left_ne_zero_of_smul hEtaSpec3
   refine ⟨fun e p o => ?_, fun e p o => ?_⟩
   · obtain ⟨P, hP⟩ := right_base_of_compatible_forms (σ := σ ⊕ τ) p fun i => X (.inr i)

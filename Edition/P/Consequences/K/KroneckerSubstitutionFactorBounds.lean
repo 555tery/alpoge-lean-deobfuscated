@@ -207,7 +207,8 @@ theorem exists_bounded_integral_factor {b : ℕ} {R : MvPolynomial σ ℤ} (hR :
     refine (Finset.sum_le_sum_of_subset_of_nonneg hSupportImage fun _ _ _ => norm_nonneg _).trans ?_
     rw [Finset.sum_image fun m hm m' hm' h => encodedExponent_injective_of_lt hB (hRExponents m hm) (hRExponents m' hm') h]
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun m hm => ?_)) hCoeffSumBound
-    rw [hCBound2, Polynomial.coeff_map, hFinrankPos5, coeff_kroneckerSubstitution hB R hRExponents (hRExponents m hm), eq_intCast, Complex.norm_intCast]
+    rw [hCBound2, Polynomial.coeff_map, hFinrankPos5, coeff_kroneckerSubstitution hB R hRExponents (hRExponents m hm),
+        eq_intCast, Complex.norm_intCast]
   have hSumLe25 : (∑ k ∈ Finset.range (D + 1), |(q.coeff k : ℝ)|) ≤ 2 ^ D * 2 ^ b := by
     calc (∑ k ∈ Finset.range (D + 1), |(q.coeff k : ℝ)|) ≤ ∑ k ∈ Finset.range (D + 1), (D.choose k : ℝ) * 2 ^ b :=
           Finset.sum_le_sum fun k _ => by
@@ -249,7 +250,8 @@ theorem exists_bounded_integral_factor {b : ℕ} {R : MvPolynomial σ ℤ} (hR :
     have hEstimate20 : ∑ m ∈ P'.support, (P'.coeff m).natAbs ≤ ∑ k ∈ Finset.range (D + 1), (q.coeff k).natAbs := by
       calc ∑ m ∈ P'.support, (P'.coeff m).natAbs = ∑ m ∈ P'.support, (q.coeff (encodedExponent B m)).natAbs :=
             Finset.sum_congr rfl fun m hm => by rw [hPPrimeCoeff, if_pos (hPPrimeSupport hm)]
-        _ = ∑ k ∈ P'.support.image (encodedExponent B), (q.coeff k).natAbs := (Finset.sum_image (f := fun k => (q.coeff k).natAbs) (s := P'.support) (g := encodedExponent B) hinj).symm
+        _ = ∑ k ∈ P'.support.image (encodedExponent B), (q.coeff k).natAbs := (Finset.sum_image (f := fun k =>
+            (q.coeff k).natAbs) (s := P'.support) (g := encodedExponent B) hinj).symm
         _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hCompat fun _ _ _ => Nat.zero_le _
     have hTotalBound9 : ∑ k ∈ Finset.range (D + 1), (q.coeff k).natAbs ≤ 2 ^ D * 2 ^ b := by
       have h1 : ((∑ k ∈ Finset.range (D + 1), (q.coeff k).natAbs : ℕ) : ℝ) ≤ ((2 ^ D * 2 ^ b : ℕ) : ℝ) := by

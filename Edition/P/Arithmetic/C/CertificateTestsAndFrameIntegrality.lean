@@ -96,24 +96,24 @@ theorem div_log_jacobian_pow_mem {O : ValuationSubring K} {c : LocalCondition Δ
     simp only [eventual_base_mem, Option.some.injEq] at hu
     subst hu
     have hq := hA' (differenceQuotient Δ P ι m f u' 1 i) (by simp [integralElements])
-    exact mem_of_pow_div_pow_mem Δ.projective_level_two_pos (one_mem O) one_ne_zero hq
+    exact mem_of_pow_div_pow_mem Δ.levelPos (one_mem O) one_ne_zero hq
   | small u' x =>
     simp only [eventual_base_mem, Option.some.injEq] at hu
     subst hu
     have hx0 : x ≠ 0 := hc.2
     have hx : x ∈ O := (O.valuation_le_one_iff x).mp (hB' x (by simp [smallElements])).le
     have hq := hA' (differenceQuotient Δ P ι m f u' (x ^ Δ.level) i) (by simp [integralElements])
-    exact mem_of_pow_div_pow_mem Δ.projective_level_two_pos (pow_mem hx _) (pow_ne_zero _ hx0) hq
+    exact mem_of_pow_div_pow_mem Δ.levelPos (pow_mem hx _) (pow_ne_zero _ hx0) hq
   | eqn u' x j b l =>
     simp only [eventual_base_mem, Option.some.injEq] at hu
     subst hu
     have hx0 : x ≠ 0 := hc.2.1
     have hx : x ∈ O := (O.valuation_le_one_iff x).mp (hB' x (by simp [smallElements])).le
     have hq := hA' (differenceQuotient Δ P ι m f u' (x ^ Δ.weight j) i) (by simp [integralElements])
-    exact mem_of_pow_div_pow_mem Δ.projective_level_two_pos (pow_mem hx _) (pow_ne_zero _ hx0) hq
+    exact mem_of_pow_div_pow_mem Δ.levelPos (pow_mem hx _) (pow_ne_zero _ hx0) hq
   | integer n => simp [eventual_base_mem] at hu
 
-theorem height_bound_of_level_downward_closed [NumberField k] (hBReal : LocalLogJacobianIntegrality) {τ : Fin p → K} (hFiberSum : Δ.HasIndependentRegularPowers m τ f)
+theorem height_bound_of_level_downward_closed [NumberField k] (hLocalIntegrality : LocalLogJacobianIntegrality) {τ : Fin p → K} (hIndepPowers : Δ.HasIndependentRegularPowers m τ f)
     {h : P.n = p} {τ₀ : Fin P.n → P.K} {f₀ : Fin (p + 1) → P.K} (hbase : IsExplicitPairDescent (k := k) τ f P ι h τ₀ f₀)
     (O : ValuationSubring K) : ∃ c : LocalCondition Δ P, IsStandard Δ P c ∧ (∀ a ∈ standardIntegralElements Δ P ι m f c, a ∈ O) ∧
       ∀ b ∈ standardSmallElements Δ P c, O.valuation b < 1 := by
@@ -122,9 +122,9 @@ theorem height_bound_of_level_downward_closed [NumberField k] (hBReal : LocalLog
   · refine ⟨.integer n, trivial, ?_, ?_⟩
     · simp [standardIntegralElements, IsStandard, integralElements]
     · simpa [standardSmallElements, IsStandard, smallElements] using hn
-  obtain ⟨u, y, hIndexJ, hy0, hq, hCases⟩ := hBReal k K Y Δ p m τ f P ι h τ₀ f₀ hFiberSum hbase O hk
-  rcases hCases with ⟨hu, rfl⟩ | ⟨x, hx, rfl | ⟨j, ⟨b, l, hb, hWitness, hmax⟩, rfl⟩⟩
-  · have hV : IsStandard Δ P (.unit u) := hIndexJ
+  obtain ⟨u, y, hBound, hy0, hq, hYSpec⟩ := hLocalIntegrality k K Y Δ p m τ f P ι h τ₀ f₀ hIndepPowers hbase O hk
+  rcases hYSpec with ⟨hu, rfl⟩ | ⟨x, hx, rfl | ⟨j, ⟨b, l, hb, hWitness, hmax⟩, rfl⟩⟩
+  · have hV : IsStandard Δ P (.unit u) := hBound
     refine ⟨.unit u, hV, ?_, ?_⟩
     · simp only [standardIntegralElements, hV, ↓reduceIte, integralElements, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
       rintro a ((⟨i, rfl⟩ | ⟨i, rfl⟩) | ⟨i, rfl⟩)
@@ -134,8 +134,8 @@ theorem height_bound_of_level_downward_closed [NumberField k] (hBReal : LocalLog
     · simp [standardSmallElements, hV, smallElements]
   · have hx0 : x ≠ 0 := by
       rintro rfl
-      exact hy0 (zero_pow Δ.projective_level_two_pos.ne')
-    have hV : IsStandard Δ P (.small u x) := ⟨hIndexJ, hx0⟩
+      exact hy0 (zero_pow Δ.levelPos.ne')
+    have hV : IsStandard Δ P (.small u x) := ⟨hBound, hx0⟩
     refine ⟨.small u x, hV, ?_, ?_⟩
     · simp only [standardIntegralElements, hV, ↓reduceIte, integralElements, Finset.mem_image, Finset.mem_univ, true_and]
       rintro a ⟨i, rfl⟩
@@ -149,16 +149,16 @@ theorem height_bound_of_level_downward_closed [NumberField k] (hBReal : LocalLog
       have h0 := hmax l'
       rw [show aeval Y.x (Δ.eqn j l) = 0 from hE, map_zero, le_zero_iff, Valuation.zero_iff] at h0
       exact hl' h0
-    have hvBound : O.valuation (evalEquation Δ j l / Y.x b ^ Δ.deg j) ≠ 0 :=
+    have hValNeZero : O.valuation (evalEquation Δ j l / Y.x b ^ Δ.deg j) ≠ 0 :=
       (Valuation.ne_zero_iff _).mpr (div_ne_zero hE hxb)
     have hx0 : x ≠ 0 := by
       rintro rfl
       rw [map_zero] at hv'
-      exact hvBound hv'.symm
-    have hV : IsStandard Δ P (.eqn u x j b l) := ⟨hIndexJ, hx0, hE⟩
+      exact hValNeZero hv'.symm
+    have hV : IsStandard Δ P (.eqn u x j b l) := ⟨hBound, hx0, hE⟩
     have hunit : O.valuation (x * Y.x b ^ Δ.deg j / evalEquation Δ j l) = 1 := by
       rw [show x * Y.x b ^ Δ.deg j / evalEquation Δ j l = x / (evalEquation Δ j l / Y.x b ^ Δ.deg j) by
-        field_simp, map_div₀, hv', div_self hvBound]
+        field_simp, map_div₀, hv', div_self hValNeZero]
     refine ⟨.eqn u x j b l, hV, ?_, ?_⟩
     · simp only [standardIntegralElements, hV, ↓reduceIte, integralElements, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and,
         Finset.mem_insert, Finset.mem_singleton]

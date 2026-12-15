@@ -57,7 +57,8 @@ private theorem witt_derivation_second_coordinate (p : ℕ) [CharP K p] (f C0 : 
     (hPderiv2 : ∀ j, MvPolynomial.pderiv j C0 = MvPolynomial.pderiv j f ^ p * MvPolynomial.X j ^ (p - 1)
       - f ^ (p - 1) * MvPolynomial.pderiv j f) :
     correctedWittSDerivation p K (∑ j, renameToZerothCoordinates2 K (MvPolynomial.pderiv j f ^ p) * MvPolynomial.X (j, 1) +
-      renameToZerothCoordinates2 K C0) = -(renameToZerothCoordinates2 K f ^ (p - 1) * correctedWittSDerivation p K (renameToZerothCoordinates2 K f)) := by
+      renameToZerothCoordinates2 K C0) = -(renameToZerothCoordinates2 K f ^ (p - 1) * correctedWittSDerivation p K
+          (renameToZerothCoordinates2 K f)) := by
   have hPDerivPowZero (u : CurveWittPolynomial K) (v) : MvPolynomial.pderiv v (u ^ p) = 0 := by
     rw [Derivation.leibniz_pow, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
   rw [witt_derivation_lift, witt_derivation_apply]
@@ -162,9 +163,11 @@ theorem lifted_curve_chart_nonvanishing {p : ℕ} [Fact p.Prime] {K : Type} [Fie
     (hΔ : (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map (MvPolynomial.map wittReduction)) (derivative (wittPoly2.map
       (MvPolynomial.map wittReduction)))).IsHomogeneous (a * N * (N - 1)))
     (ξ : Fin 3 × Fin 2 → K) :
-    correctedWittSDerivation p K (curveWittCoefficient p K wittPoly2 1) = -(renameToZerothCoordinates2 K (threeVariableEmbedding (wittPoly2.map
+    correctedWittSDerivation p K (curveWittCoefficient p K wittPoly2 1) = -(renameToZerothCoordinates2 K
+        (threeVariableEmbedding (wittPoly2.map
       (MvPolynomial.map wittReduction))) ^ (p - 1) *
-      correctedWittSDerivation p K (renameToZerothCoordinates2 K (threeVariableEmbedding (wittPoly2.map (MvPolynomial.map wittReduction))))) ∧
+      correctedWittSDerivation p K (renameToZerothCoordinates2 K (threeVariableEmbedding (wittPoly2.map
+          (MvPolynomial.map wittReduction))))) ∧
     (correctedWittSDerivation p K (renameToZerothCoordinates2 K (threeVariableEmbedding (wittPoly2.map
       (MvPolynomial.map wittReduction))))).IsWeightedHomogeneous
       (curveWittWeights a p) (a * (N - 1)) ∧

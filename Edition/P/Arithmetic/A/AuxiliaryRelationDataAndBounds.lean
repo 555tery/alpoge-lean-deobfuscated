@@ -14,9 +14,9 @@ open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 structure AuxiliaryArithmeticData (F : Type) [Field F] [NumberField F] (r : ℕ) where
   a : 𝓞 F
   c : 𝓞 F
-  ua : Fin (r ^ 2 + 1) → 𝓞 F
+  hANorm2 : Fin (r ^ 2 + 1) → 𝓞 F
   ub : Fin (r ^ 2 + 1) → 𝓞 F
-  hHeight5 : Fin (r ^ 2 + 1) → 𝓞 F
+  hCNorm2 : Fin (r ^ 2 + 1) → 𝓞 F
   hInPolar : ℤ
   nb : ℤ
   hNormHeight2 : ℤ
@@ -32,9 +32,9 @@ structure AuxiliaryArithmeticData (F : Type) [Field F] [NumberField F] (r : ℕ)
   s₀ : 𝓞 F
   t₀ : 𝓞 F
   M₀ : ℤ
-  hFactorEq2 : (hInPolar : 𝓞 F) * a = (∏ j, ua j ^ ex r j) * a₂
+  hARelation : (hInPolar : 𝓞 F) * a = (∏ j, hANorm2 j ^ ex r j) * a₂
   hIdentity5 : (nb : 𝓞 F) * (c - a) = (∏ j, ub j ^ ex r j) * b₂
-  hCoeffEq7 : (hNormHeight2 : 𝓞 F) * c = (∏ j, hHeight5 j ^ ex r j) * c₂
+  hCRelation : (hNormHeight2 : 𝓞 F) * c = (∏ j, hCNorm2 j ^ ex r j) * c₂
   eα : ζ * α = toRatSubalgebra
   eβ : ξ * β = hbStep
   hBezout3 : s₀ * a + t₀ * c = M₀
@@ -45,15 +45,15 @@ namespace AuxiliaryArithmeticData
 variable {F : Type} [Field F] [NumberField F] {r : ℕ} (R : AuxiliaryArithmeticData F r)
 def M₁ : ℤ := R.toRatSubalgebra ^ r * R.hbStep ^ r * R.hInPolar * R.nb * R.hNormHeight2
 def μ : ℤ := R.M₀ * R.M₁
-def U : 𝓞 F := ∏ j, R.ua j ^ ex r j
+def U : 𝓞 F := ∏ j, R.hANorm2 j ^ ex r j
 def V : 𝓞 F := ∏ j, R.ub j ^ ex r j
-def W : 𝓞 F := ∏ j, R.hHeight5 j ^ ex r j
+def W : 𝓞 F := ∏ j, R.hCNorm2 j ^ ex r j
 def a₁ : 𝓞 F := R.ζ ^ r * (R.hbStep : 𝓞 F) ^ r * R.nb * R.hNormHeight2 * R.a₂
 def b₁ : 𝓞 F := R.ξ ^ r * (R.toRatSubalgebra : 𝓞 F) ^ r * R.hInPolar * R.hNormHeight2 * R.b₂
 def c₁ : 𝓞 F := (R.toRatSubalgebra : 𝓞 F) ^ r * (R.hbStep : 𝓞 F) ^ r * R.hInPolar * R.nb * R.c₂
 def s' : 𝓞 F := (R.s₀ + R.t₀) * R.a₁
 def t' : 𝓞 F := R.t₀ * R.b₁
-def φ : 𝓞 F := (∏ j, R.ua j ^ (ex r j - 1)) * (∏ j, R.ub j ^ (ex r j - 1)) * (∏ j, R.hHeight5 j ^ (ex r j - 1))
+def φ : 𝓞 F := (∏ j, R.hANorm2 j ^ (ex r j - 1)) * (∏ j, R.ub j ^ (ex r j - 1)) * (∏ j, R.hCNorm2 j ^ (ex r j - 1))
 end AuxiliaryArithmeticData
 
 def auxVarValues {F : Type} [Field F] [NumberField F] {r : ℕ} (R : AuxiliaryArithmeticData F r) : AuxVar2 r → 𝓞 F
@@ -61,7 +61,7 @@ def auxVarValues {F : Type} [Field F] [NumberField F] {r : ℕ} (R : AuxiliaryAr
       (R.μ : 𝓞 F) * R.M₁ * R.a, (R.μ : 𝓞 F) * R.M₁ * (R.c - R.a), (R.μ : 𝓞 F) * R.M₁ * R.c,
       (R.μ : 𝓞 F) ^ 2, R.t₀, R.s₀ + R.t₀, R.φ] i
   | Sum.inr (Sum.inl i) => ![R.t' * R.c₁, R.s' * R.c₁, R.t' * R.a₁ - R.s' * R.b₁] i
-  | Sum.inr (Sum.inr vj) => ![R.ua, R.ub, R.hHeight5] vj.1 vj.2
+  | Sum.inr (Sum.inr vj) => ![R.hANorm2, R.ub, R.hCNorm2] vj.1 vj.2
 
 def FactorProductHeightBounds {F : Type} [Field F] [NumberField F] (r : ℕ) (u : Fin (r ^ 2 + 1) → 𝓞 F) (n : ℤ) (y : 𝓞 F) : Prop :=
   Real.log |(n : ℝ)| ≤ (r : ℝ) ^ 4 * finrank ℚ F * onePlusLogAbsDiscriminant F ∧
@@ -83,13 +83,13 @@ structure RelationDataBounds {F : Type} [Field F] [NumberField F] {r : ℕ} (R :
   gcd : Real.log (Ideal.absNorm (Ideal.span {R.a, R.c}) : ℝ) ≤ finrank ℚ F * onePlusLogAbsDiscriminant F
   radius2 : logRadical (Ideal.span {R.a}) + logRadical (Ideal.span {R.c - R.a}) + logRadical (Ideal.span {R.c}) ≤
     finrank ℚ F * StatementData.logarithmicRadical2 X + 3 * (finrank ℚ F * onePlusLogAbsDiscriminant F)
-  toRatSubalgebra : FactorProductHeightBounds r R.ua R.hInPolar R.a
+  toRatSubalgebra : FactorProductHeightBounds r R.hANorm2 R.hInPolar R.a
   hbStep : FactorProductHeightBounds r R.ub R.nb (R.c - R.a)
-  sc : FactorProductHeightBounds r R.hHeight5 R.hNormHeight2 R.c
-  approxA : AuxiliaryElementHeightBounds r R.ζ R.α R.toRatSubalgebra R.a
-  hApprox5 : AuxiliaryElementHeightBounds r R.ξ R.β R.hbStep (R.c - R.a)
-  logMZeroLe : Real.log |(R.M₀ : ℝ)| ≤ Real.log (Ideal.absNorm (Ideal.span {R.a, R.c}) : ℝ) + cubicDegreeBound2 (finrank ℚ F) * onePlusLogAbsDiscriminant F
-  heightSZeroLe : logHouse R.s₀ ≤ finrank ℚ F * logHouse R.c + cubicDegreeBound2 (finrank ℚ F) * onePlusLogAbsDiscriminant F
+  sc : FactorProductHeightBounds r R.hCNorm2 R.hNormHeight2 R.c
+  aBalance : AuxiliaryElementHeightBounds r R.ζ R.α R.toRatSubalgebra R.a
+  cBalance2 : AuxiliaryElementHeightBounds r R.ξ R.β R.hbStep (R.c - R.a)
+  hLogBound44 : Real.log |(R.M₀ : ℝ)| ≤ Real.log (Ideal.absNorm (Ideal.span {R.a, R.c}) : ℝ) + cubicDegreeBound2 (finrank ℚ F) * onePlusLogAbsDiscriminant F
+  hLogHouseLe7 : logHouse R.s₀ ≤ finrank ℚ F * logHouse R.c + cubicDegreeBound2 (finrank ℚ F) * onePlusLogAbsDiscriminant F
 
 def BoundedRelationDataExistence : Prop := ∀ (F : Type) [Field F] [NumberField F] (r : ℕ), 2 ≤ r → ∀ X : F, X ≠ 0 → X ≠ 1 →
   (∀ w : InfinitePlace F, w X ≤ Real.exp (3 * finrank ℚ F + 1)) → ∃ R : AuxiliaryArithmeticData F r, RelationDataBounds R X

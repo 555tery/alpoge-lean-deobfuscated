@@ -59,10 +59,12 @@ theorem dist_opposite_interpolants_eq (h : IsMetricSquare G.toTensorValuation L 
     G.d (G.interp A B x) (G.interp D C x) = L := by
   have hDistDCEq : G.d D C = L := G.d_comm C D ▸ h.cd
   refine le_antisymm (dist_opposite_interpolants_le h.hBCLe.le h.hDALe.le hx) (h.side_le_opposite_points_dist hx.2 ?_ ?_ ?_ ?_)
-  exacts [h.selectedCoordinates ▸ (G.interp_distances A B x hx).1, h.selectedCoordinates ▸ (G.interp_distances A B x hx).2, hDistDCEq ▸ (G.interp_distances D C x hx).1,
+  exacts [h.selectedCoordinates ▸ (G.interp_distances A B x hx).1, h.selectedCoordinates ▸ (G.interp_distances A B x hx).2,
+      hDistDCEq ▸ (G.interp_distances D C x hx).1,
     hDistDCEq ▸ (G.interp_distances D C x hx).2]
 
-theorem dist_squareInterp_sq_le (h : IsMetricSquare G.toTensorValuation L A B C D) {p : P} {ξ η x y : ℝ} (hp : ControlledApprox G.toTensorValuation L A B C D p ξ η)
+theorem dist_squareInterp_sq_le (h : IsMetricSquare G.toTensorValuation L A B C D) {p : P} {ξ η x y : ℝ} (hp :
+    ControlledApprox G.toTensorValuation L A B C D p ξ η)
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
     G.d (squareInterp2 G A B C D x y) p ^ 2 ≤ L ^ 2 * ((x - ξ) ^ 2 + (y - η) ^ 2) := by
   have h₁ := dist_geodesic_sq_le_quadratic h.nonneg2 h.selectedCoordinates.ge hx hp.a hp.b
@@ -82,7 +84,8 @@ theorem corner_bounds_c (h : IsMetricSquare F L A B C D) : ControlledApprox F L 
 theorem corner_bounds_d (h : IsMetricSquare F L A B C D) : ControlledApprox F L A B C D D 0 1 :=
   ⟨by simp [F.d_comm A D, h.hDALe], by rw [h.rowSchedule]; linarith, by simp [h.cd], by simp [F.d_self]⟩
 
-theorem corner_bounds_squareInterp (h : IsMetricSquare G.toTensorValuation L A B C D) {x y : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
+theorem corner_bounds_squareInterp (h : IsMetricSquare G.toTensorValuation L A B C D) {x y : ℝ} (hx : x ∈ Icc (0 :
+    ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
     ControlledApprox G.toTensorValuation L A B C D (squareInterp2 G A B C D x y) x y := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [G.d_comm]
   · exact (h.dist_squareInterp_sq_le h.corner_bounds_a hx hy).trans_eq (by ring)
@@ -121,10 +124,12 @@ theorem midline_dist_sq_ge (h : IsMetricSquare G.toTensorValuation L A B C D) {x
   have t₁ := G.d_triangle (squareInterp2 G A B C D 0 (1 / 2)) (squareInterp2 G A B C D x (1 / 2)) (squareInterp2 G A B C D 1 (1 / 2))
   have t₂ := G.d_triangle (squareInterp2 G A B C D x (1 / 2)) (squareInterp2 G A B C D x' (1 / 2)) (squareInterp2 G A B C D 1 (1 / 2))
   have := pow_le_pow_left₀ (mul_nonneg h.nonneg2 (sub_nonneg.2 hle))
-    (show L * (x' - x) ≤ G.d (squareInterp2 G A B C D x (1 / 2)) (squareInterp2 G A B C D x' (1 / 2)) by linarith [h.le_dist_opposite_midpoints]) 2
+    (show L * (x' - x) ≤ G.d (squareInterp2 G A B C D x (1 / 2)) (squareInterp2 G A B C D x' (1 /
+        2)) by linarith [h.le_dist_opposite_midpoints]) 2
   linarith
 
-theorem dist_sq_ge_of_midline_bound (h : IsMetricSquare G.toTensorValuation L A B C D) {p : P} {ξ η x y : ℝ} (hp : ControlledApprox G.toTensorValuation L A B C D p ξ η)
+theorem dist_sq_ge_of_midline_bound (h : IsMetricSquare G.toTensorValuation L A B C D) {p : P} {ξ η x y :
+    ℝ} (hp : ControlledApprox G.toTensorValuation L A B C D p ξ η)
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1)
     (hmid : L ^ 2 * ((x - ξ) ^ 2 + (1 / 2 - η) ^ 2) ≤ G.d (squareInterp2 G A B C D x (1 / 2)) p ^ 2) :
     L ^ 2 * ((x - ξ) ^ 2 + (y - η) ^ 2) ≤ G.d (squareInterp2 G A B C D x y) p ^ 2 := by
@@ -154,7 +159,8 @@ theorem dist_sq_ge_of_midline_bound (h : IsMetricSquare G.toTensorValuation L A 
   beta_reduce at h₆
   linarith
 
-theorem dist_squareInterp_sq_ge (h : IsMetricSquare G.toTensorValuation L A B C D) {x y x' y' : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1)
+theorem dist_squareInterp_sq_ge (h : IsMetricSquare G.toTensorValuation L A B C D) {x y x' y' : ℝ} (hx :
+    x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1)
     (hx' : x' ∈ Icc (0 : ℝ) 1) (hy' : y' ∈ Icc (0 : ℝ) 1) :
     L ^ 2 * ((x - x') ^ 2 + (y - y') ^ 2) ≤ G.d (squareInterp2 G A B C D x y) (squareInterp2 G A B C D x' y') ^ 2 := by
   have hm : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
@@ -163,10 +169,12 @@ theorem dist_squareInterp_sq_ge (h : IsMetricSquare G.toTensorValuation L A B C 
   rw [G.d_comm]
   linarith
 
-theorem dist_squareInterp_sq_eq (h : IsMetricSquare G.toTensorValuation L A B C D) {p : P} {ξ η x y : ℝ} (hp : ControlledApprox G.toTensorValuation L A B C D p ξ η)
+theorem dist_squareInterp_sq_eq (h : IsMetricSquare G.toTensorValuation L A B C D) {p : P} {ξ η x y : ℝ} (hp :
+    ControlledApprox G.toTensorValuation L A B C D p ξ η)
     (hξ : ξ ∈ Icc (0 : ℝ) 1) (hη : η ∈ Icc (0 : ℝ) 1) (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
     G.d (squareInterp2 G A B C D x y) p ^ 2 = L ^ 2 * ((x - ξ) ^ 2 + (y - η) ^ 2) := by
-  refine le_antisymm (h.dist_squareInterp_sq_le hp hx hy) ((h.dist_squareInterp_sq_ge hx hy hξ hη).trans (pow_le_pow_left₀ (G.d_nonneg _ _) ?_ 2))
+  refine le_antisymm (h.dist_squareInterp_sq_le hp hx hy) ((h.dist_squareInterp_sq_ge hx hy hξ hη).trans
+      (pow_le_pow_left₀ (G.d_nonneg _ _) ?_ 2))
   have h0 : G.d (squareInterp2 G A B C D ξ η) p = 0 :=
     pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm (by simpa using h.dist_squareInterp_sq_le hp hξ hη) (sq_nonneg _))
   have := G.d_triangle (squareInterp2 G A B C D x y) p (squareInterp2 G A B C D ξ η)

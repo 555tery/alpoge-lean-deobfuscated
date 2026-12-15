@@ -10,7 +10,7 @@ public import P.Arithmetic.D.DescentStateBoundMonotonicity
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent.QuantitativeMatrixDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms.QuantitativeMatrixDescent
 open MvPolynomial IntermediateField
 
 section Constants
@@ -31,64 +31,64 @@ theorem natAbs_le_of_constant_bound {X a : ℕ} {σ : Type} {c : ℤ} (h : Small
 
 end Constants
 
-section Kronecker2
-variable (hHC : ComplexGrowthBoundProperties) {X s : ℕ} (hX : 2 ≤ X)
-include hHC hX
+section GrowthSection
+variable (hIntegral59 : ComplexGrowthBoundProperties) {X s : ℕ} (hX : 2 ≤ X)
+include hIntegral59 hX
 
 theorem integral_size_mono {a b : ℕ} {y : IntegralFunctionRing s} (hy : HasComplexGrowthBound X a y) (hab : a ≤ b) : HasComplexGrowthBound X b y :=
-  (hHC s X a b y y hX).1 hy hab
+  (hIntegral59 s X a b y y hX).1 hy hab
 
 theorem integral_size_mul {a b : ℕ} {y y' : IntegralFunctionRing s} (hy : HasComplexGrowthBound X a y) (hy' : HasComplexGrowthBound X b y') : HasComplexGrowthBound X (a + b) (y * y') :=
-  (hHC s X a b y y' hX).2.2.2.1 hy hy'
+  (hIntegral59 s X a b y y' hX).2.2.2.1 hy hy'
 
 theorem integral_size_add {a b : ℕ} {y y' : IntegralFunctionRing s} (hy : HasComplexGrowthBound X a y) (hy' : HasComplexGrowthBound X b y') :
     HasComplexGrowthBound X (max a b + 1) (y + y') :=
-  (hHC s X a b y y' hX).2.2.1 hy hy'
+  (hIntegral59 s X a b y y' hX).2.2.1 hy hy'
 
 theorem integral_size_of_small_poly {b : ℕ} {P : IntegerPolynomialRing s} (h : Small2 X b P) : HasComplexGrowthBound X b (integralClosureInclusion P) :=
-  (hHC s X b b 0 0 hX).2.2.2.2.1 P h
+  (hIntegral59 s X b b 0 0 hX).2.2.2.2.1 P h
 
 theorem integralSize_zero (a : ℕ) : HasComplexGrowthBound X a (0 : IntegralFunctionRing s) := by
-  have h := integral_size_of_small_poly hHC hX (small_poly_C (σ := Fin s) (X := X) (a := a) (c := 0) (by simp))
+  have h := integral_size_of_small_poly hIntegral59 hX (small_poly_C (σ := Fin s) (X := X) (a := a) (c := 0) (by simp))
   rwa [map_zero, map_zero] at h
 
 theorem integral_size_one : HasComplexGrowthBound X 0 (1 : IntegralFunctionRing s) := by
-  have h := integral_size_of_small_poly hHC hX (small_poly_C (σ := Fin s) (X := X) (a := 0) (c := 1) (by simp))
+  have h := integral_size_of_small_poly hIntegral59 hX (small_poly_C (σ := Fin s) (X := X) (a := 0) (c := 1) (by simp))
   rwa [map_one, map_one] at h
 
 theorem integral_size_pow {a : ℕ} {y : IntegralFunctionRing s} (hy : HasComplexGrowthBound X a y) : ∀ n : ℕ, HasComplexGrowthBound X (n * a) (y ^ n)
-  | 0 => by simpa using integral_size_one hHC hX
+  | 0 => by simpa using integral_size_one hIntegral59 hX
   | n + 1 => by
     rw [pow_succ, Nat.succ_mul]
-    exact integral_size_mul hHC hX (integral_size_pow hy n) hy
+    exact integral_size_mul hIntegral59 hX (integral_size_pow hy n) hy
 
 theorem integralSize_sum_range {a : ℕ} (f : ℕ → IntegralFunctionRing s) :
     ∀ n : ℕ, (∀ k < n, HasComplexGrowthBound X a (f k)) → HasComplexGrowthBound X (a + n) (∑ k ∈ Finset.range n, f k)
-  | 0, _ => by simpa using integralSize_zero hHC hX a
+  | 0, _ => by simpa using integralSize_zero hIntegral59 hX a
   | n + 1, h => by
     rw [Finset.sum_range_succ, ← add_assoc]
     have h1 := integralSize_sum_range f n fun k hk => h k (Nat.lt_succ_of_lt hk)
-    have := integral_size_add hHC hX h1 (h n (Nat.lt_succ_self n))
+    have := integral_size_add hIntegral59 hX h1 (h n (Nat.lt_succ_self n))
     rwa [max_eq_left (Nat.le_add_right a n)] at this
 
-end Kronecker2
+end GrowthSection
 
 theorem coe_int_poly_embed {s : ℕ} (P : IntegerPolynomialRing s) :
     ((integralClosureInclusion P : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) = algebraMap (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s) (algebraMap (IntegerPolynomialRing s) (RationalFunctionField4 s) P) := by
   rw [← IsScalarTower.algebraMap_apply]; rfl
 
-theorem integral_size_scaled_eval (hHC : ComplexGrowthBoundProperties) {X β n s : ℕ} (hX : 2 ≤ X) (q : Polynomial (IntegerPolynomialRing s))
+theorem integral_size_scaled_eval (hIntegral59 : ComplexGrowthBoundProperties) {X β n s : ℕ} (hX : 2 ≤ X) (q : Polynomial (IntegerPolynomialRing s))
     (hq : SmallUnivariate X β q) (hn : q.natDegree ≤ n) (h₀ : ℤ) (hh : h₀.natAbs ≤ X ^ β) (τ : IntegralFunctionRing s)
     (hτ : HasComplexGrowthBound X β τ) :
     ∃ z : IntegralFunctionRing s, HasComplexGrowthBound X ((n + 1) * β + (n + 1)) z ∧ (z : FunctionFieldAlgebraicClosure s) ∈ (RationalFunctionField4 s)⟮(τ : FunctionFieldAlgebraicClosure s)⟯ ∧
       ∀ (χ : IntegralFunctionRing s →+* ℂ) (c : ℂ), χ τ = h₀ * c → χ z = h₀ ^ n * q.eval₂ (χ.comp integralClosureInclusion) c := by
   refine ⟨∑ k ∈ Finset.range (n + 1), integralClosureInclusion (q.coeff k) * integralClosureInclusion (C h₀) ^ (n - k) * τ ^ k, ?_, ?_, ?_⟩
-  · refine integralSize_sum_range hHC hX _ (n + 1) fun k hk => ?_
+  · refine integralSize_sum_range hIntegral59 hX _ (n + 1) fun k hk => ?_
     have hk' : k ≤ n := Nat.lt_succ_iff.mp hk
-    have h1 := integral_size_of_small_poly hHC hX (hq.2 k)
-    have h2 := integral_size_pow hHC hX (integral_size_of_small_poly hHC hX (small_poly_C (σ := Fin s) hh)) (n - k)
-    have h3 := integral_size_pow hHC hX hτ k
-    refine integral_size_mono hHC hX (integral_size_mul hHC hX (integral_size_mul hHC hX h1 h2) h3) (le_of_eq ?_)
+    have h1 := integral_size_of_small_poly hIntegral59 hX (hq.2 k)
+    have h2 := integral_size_pow hIntegral59 hX (integral_size_of_small_poly hIntegral59 hX (small_poly_C (σ := Fin s) hh)) (n - k)
+    have h3 := integral_size_pow hIntegral59 hX hτ k
+    refine integral_size_mono hIntegral59 hX (integral_size_mul hIntegral59 hX (integral_size_mul hIntegral59 hX h1 h2) h3) (le_of_eq ?_)
     rw [add_assoc, ← add_mul, Nat.sub_add_cancel hk']; ring
   · have hTauMem : (τ : FunctionFieldAlgebraicClosure s) ∈ (RationalFunctionField4 s)⟮(τ : FunctionFieldAlgebraicClosure s)⟯ := mem_adjoin_simple_self _ _
     have hP : ∀ P : IntegerPolynomialRing s, ((integralClosureInclusion P : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈ (RationalFunctionField4 s)⟮(τ : FunctionFieldAlgebraicClosure s)⟯ := fun P => by
@@ -181,4 +181,4 @@ theorem mul_shift_inr_succ {n : Type} [Fintype n] (M : Matrix n (Fin (s + 1) ⊕
 
 end PointDifferenceCriterion
 
-end ArithmeticCore.UniformSelection.HeightDescent.QuantitativeMatrixDescent
+end ArithmeticCore.UniformSelection.PolyNorms.QuantitativeMatrixDescent

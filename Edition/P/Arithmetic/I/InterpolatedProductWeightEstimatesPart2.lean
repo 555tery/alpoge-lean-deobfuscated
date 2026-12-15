@@ -7,8 +7,8 @@ import P.Arithmetic.I.InterpolatedProductMembershipStatementsPart2
 import P.CoordinateModels.W.WittAdditionPullbackVariables
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 namespace InterpolatedProductWeightBound
 
@@ -91,19 +91,19 @@ theorem frobenius_copy_weight_bound (ω : Constraint r × Fin d → ℝ) {M : �
   · simpa using mem_weight_at_most_of_le20 ha (frobenius_lift_X_mem_weight_at_most5 (p := p) (K := K) (m := m) ω (Constraint.denominatorVar, i))
   · simpa using mem_weight_at_most_of_le20 hb (frobenius_lift_X_mem_weight_at_most5 (p := p) (K := K) (m := m) ω (Constraint.numeratorVar, i))
 
-theorem frobenius_initial_factor_weight_bound (ω : Constraint r × Fin d → ℝ) {M : ℝ} (mem_of_pow_mem3 : ℕ) (h : Fin d → MvPolynomial (Fin 2) K)
+theorem frobenius_initial_factor_weight_bound (ω : Constraint r × Fin d → ℝ) {M : ℝ} (baseDegree2 : ℕ) (h : Fin d → MvPolynomial (Fin 2) K)
     {δ : ℕ} (i : Fin d) (hh : (h i).IsHomogeneous δ) (ha : ω (Constraint.denominatorVar, i) ≤ M)
     (hb : ω (Constraint.numeratorVar, i) ≤ M) :
-    wittFrobeniusSubstitution p (constraintDepth d r m) K (scaledPolynomialCopy K d r mem_of_pow_mem3 h i) ∈
-      weightAtMost p (constraintDepth d r m) K ω (((mem_of_pow_mem3 : ℝ) + δ) * M) := by
+    wittFrobeniusSubstitution p (constraintDepth d r m) K (scaledPolynomialCopy K d r baseDegree2 h i) ∈
+      weightAtMost p (constraintDepth d r m) K ω (((baseDegree2 : ℝ) + δ) * M) := by
   rw [scaledPolynomialCopy, map_mul, map_pow]
   refine mem_weight_at_most_of_le20 (le_of_eq (by ring)) (mul_mem_weightAtMost (pow_mem_weight_le (mem_weight_at_most_of_le20 ha
-    (frobenius_lift_X_mem_weight_at_most5 (p := p) (K := K) (m := m) ω (Constraint.denominatorVar, i))) mem_of_pow_mem3) (frobenius_copy_weight_bound ω h i hh ha hb))
+    (frobenius_lift_X_mem_weight_at_most5 (p := p) (K := K) (m := m) ω (Constraint.denominatorVar, i))) baseDegree2) (frobenius_copy_weight_bound ω h i hh ha hb))
 
-theorem frobenius_monomial_factor_weight_bound (ω : Constraint r × Fin d → ℝ) {M : ℝ} (mem_of_pow_mem3 E : ℕ) (δ : Fin d → ℕ) (i : Fin d)
+theorem frobenius_monomial_factor_weight_bound (ω : Constraint r × Fin d → ℝ) {M : ℝ} (baseDegree2 E : ℕ) (δ : Fin d → ℕ) (i : Fin d)
     (ha : ∀ i', ω (Constraint.denominatorVar, i') ≤ M) :
-    wittFrobeniusSubstitution p (constraintDepth d r m) K (numeratorPowerProduct K d r mem_of_pow_mem3 E δ i) ∈
-      weightAtMost p (constraintDepth d r m) K ω (((mem_of_pow_mem3 : ℝ) + δ i) * M + E * (((d : ℝ) - 1) * M)) := by
+    wittFrobeniusSubstitution p (constraintDepth d r m) K (numeratorPowerProduct K d r baseDegree2 E δ i) ∈
+      weightAtMost p (constraintDepth d r m) K ω (((baseDegree2 : ℝ) + δ i) * M + E * (((d : ℝ) - 1) * M)) := by
   rw [numeratorPowerProduct, map_mul, map_pow, map_pow, map_prod]
   have hP := prod_mem_weight_at_most8 (p := p) (Finset.univ.erase i)
     (fun i' => wittFrobeniusSubstitution p (constraintDepth d r m) K (X (Constraint.denominatorVar, i'))) (fun _ => M)
@@ -112,7 +112,7 @@ theorem frobenius_monomial_factor_weight_bound (ω : Constraint r × Fin d → �
   rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, Nat.cast_sub hd, Nat.cast_one] at hP
   have H := mul_mem_weightAtMost (pow_mem_weight_le (mem_weight_at_most_of_le20 (ha i) (frobenius_lift_X_mem_weight_at_most5 (p := p) (K := K) (m := m) ω (Constraint.denominatorVar, i)))
-    (mem_of_pow_mem3 + δ i)) (pow_mem_weight_le hP E)
+    (baseDegree2 + δ i)) (pow_mem_weight_le hP E)
   refine mem_weight_at_most_of_le20 (le_of_eq ?_) H
   push_cast
   ring
@@ -134,21 +134,21 @@ theorem sum_const_ge_add_sum_const_lt {j : ℕ} (c : ℝ) :
       split_ifs <;> first | omega | simp]
   simp
 
-theorem frobenius_interpolated_weight_bound (ω : Constraint r × Fin d → ℝ) {M : ℝ} (hM : 0 ≤ M) (mem_of_pow_mem3 κ : ℕ) (E : ℕ → ℕ)
+theorem frobenius_interpolated_weight_bound (ω : Constraint r × Fin d → ℝ) {M : ℝ} (hM : 0 ≤ M) (baseDegree2 κ : ℕ) (E : ℕ → ℕ)
     (h : Fin d → MvPolynomial (Fin 2) K) (δ : Fin d → ℕ) (hh : ∀ i, (h i).IsHomogeneous (δ i) ∧ δ i ≤ κ)
     (ha : ∀ i, ω (Constraint.denominatorVar, i) ≤ M) (hb : ∀ i, ω (Constraint.numeratorVar, i) ≤ M) {j : ℕ} (hj : j ≤ d) :
-    wittFrobeniusSubstitution p (constraintDepth d r m) K (stageProduct2 K d r mem_of_pow_mem3 E h δ j) ∈ weightAtMost p (constraintDepth d r m) K ω
-      (((d : ℝ) * ((mem_of_pow_mem3 : ℝ) + κ) + ((d : ℝ) - 1) * ∑ i ∈ Finset.range j, (E (i + 1) : ℝ)) * M) := by
-  have hδ : ∀ i, ((mem_of_pow_mem3 : ℝ) + δ i) * M ≤ ((mem_of_pow_mem3 : ℝ) + κ) * M := fun i =>
-    mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.add_le_add_left (hh i).2 mem_of_pow_mem3) hM
+    wittFrobeniusSubstitution p (constraintDepth d r m) K (stageProduct2 K d r baseDegree2 E h δ j) ∈ weightAtMost p (constraintDepth d r m) K ω
+      (((d : ℝ) * ((baseDegree2 : ℝ) + κ) + ((d : ℝ) - 1) * ∑ i ∈ Finset.range j, (E (i + 1) : ℝ)) * M) := by
+  have hδ : ∀ i, ((baseDegree2 : ℝ) + δ i) * M ≤ ((baseDegree2 : ℝ) + κ) * M := fun i =>
+    mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.add_le_add_left (hh i).2 baseDegree2) hM
   rw [stageProduct2, map_mul, map_prod, map_prod]
   have h1 := prod_mem_weight_at_most8 (p := p) (Finset.univ.filter fun i : Fin d => j ≤ (i : ℕ))
-    (fun i => wittFrobeniusSubstitution p (constraintDepth d r m) K (scaledPolynomialCopy K d r mem_of_pow_mem3 h i)) (fun _ => ((mem_of_pow_mem3 : ℝ) + κ) * M)
-    fun i _ => mem_weight_at_most_of_le20 (hδ i) (frobenius_initial_factor_weight_bound ω mem_of_pow_mem3 h i (hh i).1 (ha i) (hb i))
+    (fun i => wittFrobeniusSubstitution p (constraintDepth d r m) K (scaledPolynomialCopy K d r baseDegree2 h i)) (fun _ => ((baseDegree2 : ℝ) + κ) * M)
+    fun i _ => mem_weight_at_most_of_le20 (hδ i) (frobenius_initial_factor_weight_bound ω baseDegree2 h i (hh i).1 (ha i) (hb i))
   have h2 := prod_mem_weight_at_most8 (p := p) (Finset.univ.filter fun i : Fin d => (i : ℕ) < j)
-    (fun i => wittFrobeniusSubstitution p (constraintDepth d r m) K (numeratorPowerProduct K d r mem_of_pow_mem3 (E ((i : ℕ) + 1)) δ i))
-    (fun i => ((mem_of_pow_mem3 : ℝ) + κ) * M + (E ((i : ℕ) + 1) : ℝ) * (((d : ℝ) - 1) * M))
-    fun i _ => mem_weight_at_most_of_le20 (add_le_add_left (hδ i) _) (frobenius_monomial_factor_weight_bound ω mem_of_pow_mem3 (E ((i : ℕ) + 1)) δ i ha)
+    (fun i => wittFrobeniusSubstitution p (constraintDepth d r m) K (numeratorPowerProduct K d r baseDegree2 (E ((i : ℕ) + 1)) δ i))
+    (fun i => ((baseDegree2 : ℝ) + κ) * M + (E ((i : ℕ) + 1) : ℝ) * (((d : ℝ) - 1) * M))
+    fun i _ => mem_weight_at_most_of_le20 (add_le_add_left (hδ i) _) (frobenius_monomial_factor_weight_bound ω baseDegree2 (E ((i : ℕ) + 1)) δ i ha)
   refine mem_weight_at_most_of_le20 (le_of_eq ?_) (mul_mem_weightAtMost h1 h2)
   rw [Finset.sum_add_distrib, ← add_assoc, sum_const_ge_add_sum_const_lt,
     sum_fin_filter_lt_eq_sum_range3 hj (fun i => (E (i + 1) : ℝ) * (((d : ℝ) - 1) * M)), ← Finset.sum_mul]
@@ -215,4 +215,4 @@ theorem interpolated_product_weight_bound : InterpolatedProductWeightBound := by
     refine mem_weight_at_most_of_le20 (le_of_eq ?_) H
     simp only [stageThreshold]
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

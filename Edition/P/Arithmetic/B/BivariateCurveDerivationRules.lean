@@ -102,13 +102,15 @@ private def SatisfiesBivariateChainRule [Algebra R S] (d : Derivation R S S) (x 
 
 theorem derivation_aevalAeval [Algebra R S] (d : Derivation R S S) (x y : S) (u : R[X][Y]) :
     d (aevalAeval x y u) = aevalAeval x y (partialX2 u) * d x + aevalAeval x y (derivative u) * d y := by
-  have hmul : ∀ p q : R[X][Y], SatisfiesBivariateChainRule d x y p → SatisfiesBivariateChainRule d x y q → SatisfiesBivariateChainRule d x y (p * q) := by
+  have hmul : ∀ p q : R[X][Y], SatisfiesBivariateChainRule d x y p → SatisfiesBivariateChainRule d x y q →
+      SatisfiesBivariateChainRule d x y (p * q) := by
     intro p q hp hq
     simp only [SatisfiesBivariateChainRule] at hp hq ⊢
     rw [map_mul, Derivation.leibniz, smul_eq_mul, smul_eq_mul, hp, hq, partialX_mul, derivative_mul]
     simp only [map_add, map_mul]
     ring
-  have hAdd2 : ∀ p q : R[X][Y], SatisfiesBivariateChainRule d x y p → SatisfiesBivariateChainRule d x y q → SatisfiesBivariateChainRule d x y (p + q) := by
+  have hAdd2 : ∀ p q : R[X][Y], SatisfiesBivariateChainRule d x y p → SatisfiesBivariateChainRule d x y q →
+      SatisfiesBivariateChainRule d x y (p + q) := by
     intro p q hp hq
     simp only [SatisfiesBivariateChainRule] at hp hq ⊢
     rw [map_add, map_add, hp, hq, partialX_add, derivative_add]

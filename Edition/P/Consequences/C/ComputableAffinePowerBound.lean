@@ -19,14 +19,14 @@ private theorem computable_nat_affine (a b : ℕ) : Computable fun n : ℕ => a 
 
 theorem computable_bound_of_computable_c : NaturalInequalityConstComputable := by
   intro C hC
-  have hCBound2 : Computable fun n : ℕ => C (4 * n + 5) := hC.comp (computable_nat_affine 4 5)
-  have hComp9 : Computable fun n : ℕ => 3 * C (4 * n + 5) + 14 :=
-    Primrec.nat_add.to_comp.comp (Primrec.nat_mul.to_comp.comp (Computable.const 3) hCBound2)
+  have hCompC : Computable fun n : ℕ => C (4 * n + 5) := hC.comp (computable_nat_affine 4 5)
+  have hCompLin : Computable fun n : ℕ => 3 * C (4 * n + 5) + 14 :=
+    Primrec.nat_add.to_comp.comp (Primrec.nat_mul.to_comp.comp (Computable.const 3) hCompC)
       (Computable.const 14)
-  have hComputable : Computable fun n : ℕ => 3 ^ (3 * C (4 * n + 5) + 14) :=
-    primrec_nat_pow3.to_comp.comp (Computable.const 3) hComp9
-  have hComputable3 : Computable fun n : ℕ => (12 * n + 18) ^ 2 :=
+  have hCompPow : Computable fun n : ℕ => 3 ^ (3 * C (4 * n + 5) + 14) :=
+    primrec_nat_pow3.to_comp.comp (Computable.const 3) hCompLin
+  have hCompSq : Computable fun n : ℕ => (12 * n + 18) ^ 2 :=
     primrec_nat_pow3.to_comp.comp (computable_nat_affine 12 18) (Computable.const 2)
-  exact Primrec.nat_mul.to_comp.comp hComputable hComputable3
+  exact Primrec.nat_mul.to_comp.comp hCompPow hCompSq
 
 end ArithmeticResults

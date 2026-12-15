@@ -23,7 +23,8 @@ def HasSmallHeightModel (F K : Type) [Field F] [NumberField F] [Field K] [Algebr
   ∃ (t y : K) (c : Fin (n + 1) × Fin (n + 1) → F), importedIsModel F K n t y c ∧ logHeight c ≤ h
 
 def UniformPointBoundPerField : Prop := ∀ g : ℕ, 2 ≤ g → ∀ (F : Type) [Field F] [NumberField F], ∃ B : ℕ,
-  ∀ (K : Type) [Field K] [Algebra F K], IsOneVarFunctionField F K → genus2 F K = g → (positive_genus_bound_after_three_jumps F K).encard ≤ B
+  ∀ (K : Type) [Field K] [Algebra F K], IsOneVarFunctionField F K → genus2 F K = g →
+      (positive_genus_bound_after_three_jumps F K).encard ≤ B
 
 def ManyPointsSmallModel : Prop := ∀ g : ℕ, 2 ≤ g → ∃ N n : ℕ, ∀ d : ℕ, ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F],
   finrank ℚ F = d → ∀ (K : Type) [Field K] [Algebra F K], IsOneVarFunctionField F K → genus2 F K = g →

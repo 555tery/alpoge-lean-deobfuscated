@@ -15,7 +15,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 noncomputable section
@@ -48,7 +49,8 @@ lemma HasGraphOn.ext (h : HasGraphOn TaggedIndex s a) {Ψ : (κ ⊕ μ → F) �
     exact bool_indicator_congr (by simp [funext_iff, ← q])
   · rw [bool_indicator_of_false q, zero_mul, bool_indicator_of_false fun o => q (by rw [o]; rfl)]
 
-lemma HasGraphOn.extend_by_composition (h : HasGraphOn TaggedIndex s a) {f : (κ → F) → μ → F} (h' : hasGraphSizeBound s' f) (e : ∀ x, TaggedIndex x → g x = f (a x)) :
+lemma HasGraphOn.extend_by_composition (h : HasGraphOn TaggedIndex s a) {f : (κ → F) → μ →
+    F} (h' : hasGraphSizeBound s' f) (e : ∀ x, TaggedIndex x → g x = f (a x)) :
     HasGraphOn TaggedIndex (s + s') fun x => Sum.elim (a x) (g x) :=
   h.ext h' fun x hx b => by rw [e x hx]; rfl
 
@@ -61,9 +63,11 @@ lemma HasGraphOn.proj [Fintype κ] [Fintype μ] (h : HasGraphOn TaggedIndex s a)
     funext i; cases i <;> rfl
   simp only [e1, h2 x hx, sum_indicator_eq_mul_right, Sum.elim_inl, Sum.elim_inr]
 
-lemma HasGraphOn.extend_by_keyed_lookup {Q D K V Z : Type} [Fintype Q] [Fintype D] [Fintype K] [Fintype V] {N q σ : ℕ} (h : HasGraphOn TaggedIndex s a)
+lemma HasGraphOn.extend_by_keyed_lookup {Q D K V Z : Type} [Fintype Q] [Fintype D] [Fintype K] [Fintype V]
+    {N q σ : ℕ} (h : HasGraphOn TaggedIndex s a)
     (queryKey2 : (κ → F) → Q → K → F) (dataKey : (κ → F) → D → K → F) (dataValue : (κ → F) → D → V → F)
-    (lq : ∀ j k, DependsOnOneCoord (queryKey2 · j k)) (ld : ∀ j k, DependsOnOneCoord (dataKey · j k)) (lv : ∀ j k, DependsOnOneCoord (dataValue · j k))
+    (lq : ∀ j k, DependsOnOneCoord (queryKey2 · j k)) (ld : ∀ j k, DependsOnOneCoord (dataKey · j k)) (lv : ∀ j k,
+        DependsOnOneCoord (dataValue · j k))
     {key : Z → K → F} (hCoeffEq20 : key.Injective) (val : (ι → F) → Z → V → F) (queryIndex : (ι → F) → Q → Z)
     (dataIndex : (ι → F) → D → Z) (e1 : ∀ x, TaggedIndex x → ∀ j, queryKey2 (a x) j = key (queryIndex x j))
     (e2 : ∀ x, TaggedIndex x → ∀ j, dataKey (a x) j = key (dataIndex x j) ∧ dataValue (a x) j = val x (dataIndex x j))
@@ -87,7 +91,8 @@ lemma HasGraphOn.extend_by_keyed_lookup {Q D K V Z : Type} [Fintype Q] [Fintype 
     exact ⟨fun j => ⟨fun j' o => by simp [o], fun d o => by simp [o]⟩,
       fun d => ⟨fun j o => by simp [o], fun d' o => by simp [o]⟩⟩
 
-lemma HasGraphOn.binomialRowFactor [Fintype μ] (h : HasGraphOn TaggedIndex s g) (hG : hasGraphSizeBound s' fun x (_ : Unit) => indicator2 (TaggedIndex x)) :
+lemma HasGraphOn.binomialRowFactor [Fintype μ] (h : HasGraphOn TaggedIndex s g) (hG : hasGraphSizeBound s' fun x (_ :
+    Unit) => indicator2 (TaggedIndex x)) :
     hasGraphSizeBound (1 + (s' + (10 * s + 10 * card μ))) fun x k => indicator2 (TaggedIndex x) * g x k := by
   obtain ⟨Φ, h1, h2⟩ := h
   have z : hasPlainSizeBound (card μ) fun y : (ι ⊕ μ) ⊕ Unit → F => indicator2 ((fun k => y (.inl (.inr k))) = 0) :=
@@ -100,16 +105,22 @@ lemma HasGraphOn.binomialRowFactor [Fintype μ] (h : HasGraphOn TaggedIndex s g)
   · rw [ite_eq_left q, e, h2 _ q]; simp [q]
   · rw [ite_eq_right q]; simp [q, Pi.zero_def]
 
-lemma hasGraphSizeBound.weight_le_indicator {J : Type} [Fintype J] {w : ℕ} (n : ℕ) {act : (ι → F) → J → F} (ha : ∀ j, DependsOnOneCoord (act · j))
+lemma hasGraphSizeBound.weight_le_indicator {J : Type} [Fintype J] {w : ℕ} (n : ℕ) {act : (ι → F) → J →
+    F} (ha : ∀ j, DependsOnOneCoord (act · j))
     (hIndexJ : card J < 2 ^ w) : hasGraphSizeBound (20 * (card J + 1) * (w + 1)) fun x (_ : Unit) => indicator2 (wt (act x) ≤ n) := by
   have v : ∀ t, DependsOnOneCoord fun x : (ι ⊕ Unit) ⊕ Fin (card J + 1) × Fin w → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
-  have hc : ∀ (p : J → Prop) t, binaryEncode (binaryDecode w (height_bound_of_offdiag p t)) = height_bound_of_offdiag p t := fun p t => binaryEncode_binaryDecode ((card_le_univ _).trans_lt hIndexJ)
-  have hn : binaryEncode (binaryDecode w (min n (card J))) = min n (card J) := binaryEncode_binaryDecode ((min_le_right ..).trans_lt hIndexJ)
+  have hc : ∀ (p : J → Prop) t, binaryEncode (binaryDecode w (height_bound_of_offdiag p t)) =
+      height_bound_of_offdiag p t := fun p t => binaryEncode_binaryDecode ((card_le_univ _).trans_lt hIndexJ)
+  have hn : binaryEncode (binaryDecode w (min n (card J))) = min n (card J) :=
+      binaryEncode_binaryDecode ((min_le_right ..).trans_lt hIndexJ)
   have hw : ∀ x, wt (act x) ≤ n ↔ height_bound_of_offdiag (act x · = 1) (card J) ≤ min n (card J) := fun x => by
     rw [prefixCount_card, le_min_iff, and_iff_left (card_le_univ _), wt]; congr!
-  refine of_size_le (elim_unique_witness (indicator_and (prefix_count_circuit (fun j => (ha j).reindex2 fun i => .inl (.inl i)) fun t k => v (t, k))
-    (SignedSumProduct.Carry2.binary_lt_with_carry w (fun k => v (.last _, k)) (fun k => DependsOnOneCoord.const (binaryDecode w (min n (card J)) k))
-      (DependsOnOneCoord.const 1) (DependsOnOneCoord.coord3 (.inl (.inr ()))))) (fun x p => binaryDecode w (height_bound_of_offdiag (act (fun i => x (.inl i)) · = 1) p.1) p.2)
+  refine of_size_le (elim_unique_witness (indicator_and (prefix_count_circuit (fun j => (ha j).reindex2 fun i =>
+      .inl (.inl i)) fun t k => v (t, k))
+    (SignedSumProduct.Carry2.binary_lt_with_carry w (fun k => v (.last _, k)) (fun k =>
+        DependsOnOneCoord.const (binaryDecode w (min n (card J)) k))
+      (DependsOnOneCoord.const 1) (DependsOnOneCoord.coord3 (.inl (.inr ()))))) (fun x p =>
+          binaryDecode w (height_bound_of_offdiag (act (fun i => x (.inl i)) · = 1) p.1) p.2)
     fun x b => ?_) (by simp; nlinarith [Nat.zero_le (card J * w)])
   simp only [Sum.elim_inl, Sum.elim_inr, and_true, hn, ← le_iff_lt_or_eq, hw, funext_iff (α := Unit),
     Unique.forall_iff, eq_indicator_iff_one_iff]
@@ -118,7 +129,8 @@ lemma hasGraphSizeBound.weight_le_indicator {J : Type} [Fintype J] {w : ℕ} (n 
   rintro ⟨rfl, h⟩
   exact ⟨fun t => hc _ t, by rw [h]; exact iff_of_eq (congrArg (· ≤ _) (hc _ _).symm)⟩
 
-lemma hasGraphSizeBound.embedded_growth_indicator [Fintype ι] {R : Type} [Fintype R] (e : R ↪ ι) {component2 : R → Option (ℕ × Bool)} {i₀ k w : ℕ} (σ : ℕ)
+lemma hasGraphSizeBound.embedded_growth_indicator [Fintype ι] {R : Type} [Fintype R] (e : R ↪ ι) {component2 : R →
+    Option (ℕ × Bool)} {i₀ k w : ℕ} (σ : ℕ)
     (hl : ∀ r j, component2 r = some j → i₀ ≤ j.1 ∧ j.1 < i₀ + k) (hw : card ι + 2 * k < 2 ^ w) :
     hasGraphSizeBound (50 * (card ι + 2 * k + 1) * (w + 1)) fun x (_ : Unit) =>
       indicator2 ((∀ p, (¬ ∃ r, e r = p) → x p = 0) ∧ DecodeBudget.Good σ component2 fun r => x (e r)) := by
@@ -133,12 +145,14 @@ lemma hasGraphSizeBound.embedded_growth_indicator [Fintype ι] {R : Type} [Finty
     rfl
   have h1 : hasGraphSizeBound (∑ j, 20 * (card (indexFibre j) + 1) * (w + 1)) fun (x : ι → F) (j : Fin k × Bool) =>
       indicator2 (wt (fun r : indexFibre j => x (e r)) ≤ σ) :=
-    congr_fun2 (hasSizeBound.prod_sum_size fun j => reindex_vars (hasGraphSizeBound.weight_le_indicator (w := w) σ (act := fun x (r : indexFibre j) => x (e r)) (fun _ => .coord3 _)
+    congr_fun2 (hasSizeBound.prod_sum_size fun j => reindex_vars (hasGraphSizeBound.weight_le_indicator (w :=
+        w) σ (act := fun x (r : indexFibre j) => x (e r)) (fun _ => .coord3 _)
       (by have := Fintype.card_subtype_le fun r => component2 r = some (i₀ + j.1, j.2); simp only [indexFibre]; omega))
       (Sum.map id fun _ => j)) fun x => by simp [prod_boolIndicator, funext_iff]
   have h2 := hasGraphSizeBound.weight_le_indicator (ι := ι ⊕ Fin k × Bool) (w := w) 0 (J := ι ⊕ Fin k × Bool)
     (act := fun y => Sum.elim (fun p => if ∃ r, e r = p then 0 else y (.inl p)) fun j => y (.inr j) + 1)
-    (by rintro (p | j); exacts [(DependsOnOneCoord.coord3 _).map fun a => if ∃ r, e r = p then 0 else a, (DependsOnOneCoord.coord3 _).map (· + 1)])
+    (by rintro (p | j); exacts [(DependsOnOneCoord.coord3 _).map fun a => if ∃ r, e r = p then 0 else a,
+        (DependsOnOneCoord.coord3 _).map (· + 1)])
     (by simp; omega)
   refine congr_fun2 (of_size_le (hasGraphSizeBound.use (h1.reindex2 (R := ι ⊕ Unit) .inl)
     (reindex_vars h2 (Sum.elim (Sum.map .inl id) fun u => .inl (.inr u)))) ?_) fun y => bool_indicator_congr ?_
@@ -151,7 +165,8 @@ lemma hasGraphSizeBound.embedded_growth_indicator [Fintype ι] {R : Type} [Finty
   refine iff_of_eq (congrArg _ (funext fun _ => bool_indicator_congr ?_))
   obtain ⟨x, hx⟩ : ∃ x : ι → F, ∀ i, y (.inl i) = x i := ⟨_, fun _ => rfl⟩
   simp only [hx]
-  have c : ∀ j : Fin k × Bool, wt (fun r : indexFibre j => x (e r)) = left_independent_input_proof component2 (fun r => x (e r)) (i₀ + j.1, j.2) := fun j => by
+  have c : ∀ j : Fin k × Bool, wt (fun r : indexFibre j => x (e r)) = left_independent_input_proof component2 (fun r =>
+      x (e r)) (i₀ + j.1, j.2) := fun j => by
     unfold wt left_independent_input_proof
     refine card_bij (fun r _ => r.1) (fun r h => by simpa [r.2] using h) (fun _ _ _ _ => Subtype.ext) fun r h => ?_
     have h := (mem_filter.1 h).2

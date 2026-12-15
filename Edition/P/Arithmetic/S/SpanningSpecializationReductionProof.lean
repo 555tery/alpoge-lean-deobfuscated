@@ -14,7 +14,7 @@ noncomputable section
 
 namespace ArithmeticCore.TangentBounds
 
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly (val_zero2 mem_and_val_mul val_sum7)
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.ForwardStep.TangentSpecialization (aeval_mem_and_val_eq2 val_ite_one_zero)
 

@@ -25,7 +25,7 @@ abbrev chartRing3 (c : s.σ.Γ) : Subring (∀ o, (V.X o).K) :=
   rationalFamilyRing (fun o => (V.X o).F) V.J (fun o => (V.C o).chartX3 c) fun o => (V.C o).chartY3 c
 
 theorem exists_chart_equation (c : s.σ.Γ) (o : Ω) : ∃ G, (V.X o).IsFourCanonicalChart (V.e o) (V.exists_bounded_coeffs_det_ne_zero c) G :=
-  ⟨_, (V.C o).isChart_ev_range c⟩
+  ⟨_, (V.C o).localCharts c⟩
 
 theorem weight_four_span_and_bound (o : Ω) : (V.X o).IsHeightBoundedBasis (V.J o) (V.e o) :=
   (V.admissible o).toIsHeightBoundedBasis
@@ -33,7 +33,7 @@ theorem weight_four_span_and_bound (o : Ω) : (V.X o).IsHeightBoundedBasis (V.J 
 theorem exists_monic_common_lift (c : s.σ.Γ) : ∃ G : V.coefficientRing[X][Y], G.Monic ∧
     ∀ o, (V.C o).G c = G.map (mapRingHom (heightControlledRing.value2 o)) := by
   obtain ⟨G, hm, -, hG⟩ := exists_uniform_monic_plane_equation s.σ.two_le V.weight_four_span_and_bound (V.exists_chart_equation c)
-  exact ⟨G, hm, fun o => ((V.C o).isChart_ev_range c).plane_model.unique2 (hG o).plane_model⟩
+  exact ⟨G, hm, fun o => ((V.C o).localCharts c).plane_model.unique2 (hG o).plane_model⟩
 
 theorem chartRing_le_chartRing (c c' : s.σ.Γ) : V.chartRing3 c ≤ V.chartRing3 c' := by
   obtain ⟨hx, hy⟩ := chart_ratios_mem_chart_ring s.σ.two_le V.weight_four_span_and_bound (V.exists_chart_equation c') (V.exists_bounded_coeffs_det_ne_zero c)
@@ -48,7 +48,7 @@ theorem aeval_mem_rationalFamilyRing {x y w : ∀ o, (V.X o).K} (hw : w ∈ rati
   rfl
 
 theorem exists_lift_of_natDegree_le : ∃ Q : V.coefficientRing[X], Q.natDegree ≤ s.β.d ∧ ∀ o, Q.map (heightControlledRing.value2 o) = (V.C o).π :=
-  heightControlledRing.exists_poly_of_bounded_degree_coeff_mem _ _ (fun o => (V.C o).monic.2) V.aeval_mem_valuation
+  heightControlledRing.exists_poly_of_bounded_degree_coeff_mem _ _ (fun o => (V.C o).monic.2) V.coeffInt
 
 theorem polar_mem_chartRing (c : s.σ.Γ) : (fun o => (V.C o).chartDerivative2 c) ∈ V.chartRing3 c := by
   obtain ⟨G, -, hG⟩ := V.exists_monic_common_lift c
@@ -72,12 +72,12 @@ theorem line_coord_mem_base_chartRing (η : s.LineIndex) : (fun o => (V.C o).lin
 theorem line_factor_mem_base_chartRing (η : s.LineIndex) : (fun o => (V.C o).lineMultiplier η) ∈ V.chartRing3 s.σ.baseChart := by
   rcases η with c | v
   · exact pow_mem (V.chartRing_le_chartRing c _ (V.polar_mem_chartRing c)) _
-  · let r : IndexQuadruple (Fin s.β.r) → V.coefficientRing := fun q => ⟨fun o => FilteredChartTree.differenceRatio (V.C o).a q, by
+  · let r : IndexQuadruple (Fin s.β.r) → V.coefficientRing := fun q => ⟨fun o => Difference.differenceRatio (V.C o).a q, by
       have ha := V.value_mem_filtration
       convert mul_mem (sub_mem (ha q.1) (ha q.2.1)) (heightControlledRing.inv_mem_regularSubalgebra (sub_mem (ha q.2.2.1) (ha q.2.2.2)))
         using 1
       funext o
-      simp [FilteredChartTree.differenceRatio, div_eq_mul_inv]⟩
+      simp [Difference.differenceRatio, div_eq_mul_inv]⟩
     convert V.aeval_mem_rationalFamilyRing (V.line_coord_mem_base_chartRing (.inr v)) (markedSetPolynomial r v) using 1
     funext o
     rw [← map_markedSetPolynomial]
@@ -88,12 +88,12 @@ theorem triv_mem_base_chartRing (η : s.LineIndex) {k : ℕ} {f : ∀ o, (V.X o)
     (fun o => ((V.C o).eventual_base_mem η).triv k (f o)) ∈ V.chartRing3 s.σ.baseChart := by
   obtain ⟨G, -, hG⟩ := V.exists_monic_common_lift s.σ.baseChart
   have hr := rationalFamilyRing.derivation_ratio_mem (G := G) (fun o => by
-    rw [← hG o]; exact ((V.C o).isChart_ev_range _).plane_model) (fun o => derivWithRespectTo (V.X o).F (V.X o).x) (V.line_coord_mem_base_chartRing η)
+    rw [← hG o]; exact ((V.C o).localCharts _).plane_model) (fun o => derivativeWrt (V.X o).F (V.X o).x) (V.line_coord_mem_base_chartRing η)
   have := mul_mem (mul_mem hf.bounded (pow_mem (V.line_factor_mem_base_chartRing η) k)) (pow_mem (rationalFamilyRing.inv_mem_regularSubalgebra hr) k)
   convert this using 1
   funext o
   obtain ⟨h1, h2⟩ := (V.C o).line_differential_reciprocal η
-  have h0 := ((V.C o).isChart_ev_range s.σ.baseChart).ne_zero_of_ne_zero.2.2
+  have h0 := ((V.C o).localCharts s.σ.baseChart).ne_zero_of_ne_zero.2.2
   have hq := right_ne_zero_of_mul_eq_one h2
   have ht := eq_inv_of_mul_eq_one_left h2
   simp only [Frame.triv_apply, ChartFrameData.eventual_base_mem, Pi.mul_apply, Pi.pow_apply]
@@ -118,7 +118,7 @@ theorem trace_prod_triv_coeff_mem (hT : ChartTreeHypotheses) (η : s.LineIndex) 
   obtain ⟨G, hGAux2, hG⟩ := V.exists_monic_common_lift (s.lineChart η)
   have hdeg : G.natDegree = s.σ.chartDegree2 := by
     rw [← hGAux2.natDegree_map (mapRingHom (heightControlledRing.value2 pt0)), ← hG pt0,
-      ((V.C pt0).isChart_ev_range _).natDegree_eq3 s.σ.two_le]
+      ((V.C pt0).localCharts _).natDegree_eq3 s.σ.two_le]
     rfl
   have hGEstimate : MonicOfDegree s.σ.chartDegree2 G := ⟨by rw [← hdeg]; exact hGAux2.coeff_natDegree, hdeg.le⟩
   have hn : 0 < s.σ.chartDegree2 := by
@@ -128,7 +128,7 @@ theorem trace_prod_triv_coeff_mem (hT : ChartTreeHypotheses) (η : s.LineIndex) 
   have hxy : ∀ o, IsPlaneModel ((V.C o).chartX3 (s.lineChart η)) ((V.C o).chartY3 (s.lineChart η))
       (G.map (mapRingHom (heightControlledRing.value2 o))) := fun o => by
     rw [← hG o]
-    exact ((V.C o).isChart_ev_range _).plane_model
+    exact ((V.C o).localCharts _).plane_model
   rcases η with c | v
   · let L : PlaneCoordinateData Empty V.coefficientRing := ⟨G, Polynomial.X, 0, 1, 1, 1, Empty.elim, Empty.elim⟩
     exact tracePoly_coeff_mem (L := L) hn one_pos ⟨hGEstimate, ⟨coeff_X_one, natDegree_X_le⟩, mul_one 1⟩

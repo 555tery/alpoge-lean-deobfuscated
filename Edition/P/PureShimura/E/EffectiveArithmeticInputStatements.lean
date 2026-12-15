@@ -11,7 +11,8 @@ noncomputable section
 namespace PureShimura2.E
 open Matrix Complex NumberField Filter Topology
 
-def BoundedFrobeniusPrime : Prop := ∃ c : ℕ, ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L] [IsGalois K L]
+def BoundedFrobeniusPrime : Prop := ∃ c : ℕ, ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L]
+    [Algebra K L] [IsGalois K L]
   (σ : L ≃ₐ[K] L) (r : ℕ), 0 < r → ∃ (p : ℕ) (Q : Ideal (𝓞 L)), p.Prime ∧ ¬ p ∣ r ∧ Q.IsMaximal ∧
     Ideal.absNorm (Q.under (𝓞 K)) = p ∧ IsArithFrobAt (𝓞 K) σ Q ∧
     (p : ℝ) ≤ (Module.finrank ℚ L + Real.log |(discr L : ℝ)| + Real.log r + 2) ^ c
@@ -27,7 +28,8 @@ def GlobalSections2 : Prop := ∀ (e k δ : ℕ) (F : Type) [Field F] [Algebra �
   (E : Subfield F) (V : Submodule ℂ F), Function.Injective j → (∀ x ∈ V, LaurentPoly j.toRingHom k x ∧ x / j (.X 0) ^ k ∈ E) →
   (∀ x : Fin (δ + 1) → F, (∀ i, x i ∈ E) → ∃ a : Fin (δ + 1) → MvPolynomial (Fin (e + 1)) ℂ, a ≠ 0 ∧ ∑ i, j (a i) * x i = 0) →
   (∀ i, j (.X i) / j (.X 0) ∈ E) → (∀ z : ℂ, algebraMap ℂ F z ∈ E) → Module.rank ℂ V ≤ (δ * (k + 1) ^ e : ℕ)
-def ArithmeticActionClosedSetCriterion : Prop := ∃ c : ℕ, ∀ (K : Type) [Field K] [NumberField K] (m n q : ℕ) (A : Matrix (Fin m) (Fin n) K) (H : ℝ),
+def ArithmeticActionClosedSetCriterion : Prop := ∃ c : ℕ, ∀ (K : Type) [Field K] [NumberField K] (m n q :
+    ℕ) (A : Matrix (Fin m) (Fin n) K) (H : ℝ),
   (∀ i, Height.logHeight (A i) ≤ H * Module.finrank ℚ K) → 0 ≤ H → 0 < q → n ≤ (q + 1) * m + Module.finrank K
     (Submodule.span K {x | A *ᵥ x = 0 ∧ ∀ j, IsIntegral ℤ (x j) ∧ house (x j) ≤ (Module.finrank ℚ K + n + 2) ^ c *
       Real.exp (c * Real.log |(discr K : ℝ)| / Module.finrank ℚ K + H / q)})

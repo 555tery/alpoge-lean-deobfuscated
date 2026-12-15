@@ -19,7 +19,8 @@ theorem degree_smul_indicator (A : LocalExpansionData) (T : A.M.Sub Unit) (x : ‚
   rw [Filtration2.translate_zero, A.D_boolIndicator] at h
   rw [h, mul_neg]
 
-theorem busemann_indicator_eq_local_height3 (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) (T : A.M.Sub Unit) (h0 : (A.bracket2 q).volume3 n = 0) :
+theorem busemann_indicator_eq_local_height3 (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) (T :
+    A.M.Sub Unit) (h0 : (A.bracket2 q).volume3 n = 0) :
     (A.bracket2 q).b (Filtration2.indicator2 T) n = A.B.localHeight q T n := by
   rw [(A.bracket2 q).busemann_eq_integral _ (FiltrationCost.finite_range_boolIndicator T) n h0]
   have htop : (A.bracket2 q).T.heightAt ((A.bracket2 q).placeImage ‚ä§) n.pt.1 = 0 := by
@@ -46,7 +47,9 @@ theorem local_value_smul_indicator : LocalValueScaledIndicator := by
   intro A q n T x h0
   have hb := (A.bracket2 q).busemann_smul_shift x 0 (Filtration2.indicator2 T) n
   rw [Filtration2.translate_zero] at hb
-  rw [LocalExpansionData.localFiltrationValue, LocalExpansionData.constrainedValue, LocalValueScaledIndicator.degree_smul_indicator, hb, LocalValueScaledIndicator.busemann_indicator_eq_local_height3 A q n T h0]
+  rw [LocalExpansionData.localFiltrationValue, LocalExpansionData.constrainedValue,
+      LocalValueScaledIndicator.degree_smul_indicator, hb,
+      LocalValueScaledIndicator.busemann_indicator_eq_local_height3 A q n T h0]
   ring
 
 end ArithmeticCore.NumberFields.BoxEstimates

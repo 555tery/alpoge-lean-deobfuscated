@@ -27,15 +27,15 @@ theorem isHeightBoundedBasis (o : Ω) : (V.X o).IsHeightBoundedBasis (V.J o) (V.
 theorem exists_uniform_monic_lift : ∃ G : s.σ.Γ → V.coefficientRing[X][Y], (∀ c, (G c).Monic ∧ TotalDegreeLE s.σ.chartDegree2 (G c)) ∧
     ∀ c o, (G c).map (mapRingHom (V.value2 o)) = (V.C o).G c := by
   choose G hG using fun c => exists_uniform_monic_plane_equation (X := V.X) (J := V.J) (e := V.e) (la := V.exists_bounded_coeffs_det_ne_zero c)
-    s.σ.two_le V.isHeightBoundedBasis (fun o => ⟨_, (V.C o).isChart_ev_range c⟩)
+    s.σ.two_le V.isHeightBoundedBasis (fun o => ⟨_, (V.C o).localCharts c⟩)
   exact ⟨G, fun c => ⟨(hG c).1, (hG c).2.1⟩,
-    fun c o => ((hG c).2.2 o).plane_model.unique2 ((V.C o).isChart_ev_range c).plane_model⟩
+    fun c o => ((hG c).2.2 o).plane_model.unique2 ((V.C o).localCharts c).plane_model⟩
 
 theorem exists_edge_slope_lower_bound : ∃ t : ∀ o, (V.X o).F, (∀ o, t o ≠ 0) ∧ ∀ c j,
     BoundedSectionFamily V.X V.J V.e (V.exists_bounded_coeffs_det_ne_zero s.σ.baseChart) 4 fun o => t o • evalLinearTriple (V.e o) (V.exists_bounded_coeffs_det_ne_zero c) j := by
   obtain ⟨t, ht, hb⟩ := exists_bounded_four_canonical_scaling (la := V.exists_bounded_coeffs_det_ne_zero (s.σ.base 0)) (la' := V.exists_bounded_coeffs_det_ne_zero (s.σ.base 1))
     s.σ.two_le V.isHeightBoundedBasis
-    (fun o => ⟨_, _, (V.C o).isChart_ev_range _, (V.C o).isChart_ev_range _, (V.C o).covers⟩)
+    (fun o => ⟨_, _, (V.C o).localCharts _, (V.C o).localCharts _, (V.C o).covers⟩)
   refine ⟨t, ht, fun c j => ⟨fun o => ?_, ?_⟩⟩
   · refine Submodule.smul_mem _ _ ?_
     simp only [evalLinearTriple, evalLinearForm]
@@ -43,9 +43,9 @@ theorem exists_edge_slope_lower_bound : ∃ t : ∀ o, (V.X o).F, (∀ o, t o �
     rw [← nsmul_eq_mul]
     exact Submodule.smul_of_tower_mem _ _ ((V.isHeightBoundedBasis o).span_eq ▸ Submodule.subset_span ⟨a, rfl⟩)
   · have e : (fun o => t o • evalLinearTriple (V.e o) (V.exists_bounded_coeffs_det_ne_zero c) j /
-        derivWithRespectTo (V.X o).F (V.X o).x (chartX (evalLinearTriple (V.e o) (V.exists_bounded_coeffs_det_ne_zero s.σ.baseChart))) ^ 4) =
+        derivativeWrt (V.X o).F (V.X o).x (chartX (evalLinearTriple (V.e o) (V.exists_bounded_coeffs_det_ne_zero s.σ.baseChart))) ^ 4) =
         ∑ a, ((V.exists_bounded_coeffs_det_ne_zero c j a : ℕ) : ∀ o, (V.X o).K) * fun o => t o • V.e o a /
-          derivWithRespectTo (V.X o).F (V.X o).x (chartX (evalLinearTriple (V.e o) (V.exists_bounded_coeffs_det_ne_zero s.σ.baseChart))) ^ 4 := by
+          derivativeWrt (V.X o).F (V.X o).x (chartX (evalLinearTriple (V.e o) (V.exists_bounded_coeffs_det_ne_zero s.σ.baseChart))) ^ 4 := by
       funext o
       simp only [evalLinearTriple, evalLinearForm, Finset.smul_sum, Finset.sum_div, Finset.sum_apply, Pi.mul_apply,
         Pi.natCast_apply]
@@ -58,8 +58,8 @@ theorem exists_uniform_pluricanonical_numerator {G : s.σ.Γ → V.coefficientRi
     ∃ N : V.coefficientRing[X][Y], TotalDegreeLE (k * s.σ.chartDegree2 ^ 2) N ∧ ∀ o,
       (V.X o).PluricanonicalNumerator ((V.C o).chartX3 s.σ.baseChart) ((V.C o).chartY3 s.σ.baseChart) ((V.C o).G s.σ.baseChart)
         k (w o) (N.map (mapRingHom (V.value2 o))) := by
-  obtain ⟨N, -, hN, hN'⟩ := hw.exists_numerator_of_change_of_chart s.σ.two_le V.isHeightBoundedBasis (fun o => ⟨_, (V.C o).isChart_ev_range _⟩)
-    (G' := G s.σ.baseChart) (fun o => by rw [hG]; exact (V.C o).isChart_ev_range _) hk
+  obtain ⟨N, -, hN, hN'⟩ := hw.exists_numerator_of_change_of_chart s.σ.two_le V.isHeightBoundedBasis (fun o => ⟨_, (V.C o).localCharts _⟩)
+    (G' := G s.σ.baseChart) (fun o => by rw [hG]; exact (V.C o).localCharts _) hk
   refine ⟨N, hN, fun o => ?_⟩
   have := hN' o
   rwa [hG] at this
@@ -94,8 +94,8 @@ theorem exists_derivative_inverse_relation (b : ChartBranchData s V.coefficientR
   have hn : 0 < s.σ.chartDegree2 := lt_of_lt_of_le (by norm_num) s.σ.eight_le_chartDegree
   refine heightControlledRing.exists_coordinate_denominator2 (x := fun o => (V.C o).chartX3 (s.lineChart η))
     (y := fun o => (V.C o).chartY3 (s.lineChart η)) hn (s.line_degree_pos η) (b.equation_monic_of_degree _)
-    (fun o => by rw [hG]; exact ((V.C o).isChart_ev_range _).plane_model) (b.restrict_to_line_monic_of_degree η) hρ _ fun o => ?_
-  have hP := ((V.C o).isChart_ev_range (s.lineChart η)).ne_zero_of_ne_zero.2.1
+    (fun o => by rw [hG]; exact ((V.C o).localCharts _).plane_model) (b.restrict_to_line_monic_of_degree η) hρ _ fun o => ?_
+  have hP := ((V.C o).localCharts (s.lineChart η)).ne_zero_of_ne_zero.2.1
   rw [Polynomial.map_mul, Polynomial.map_pow, ← derivative_map, hG, map_mul, map_pow, Polynomial.map_C,
     aevalAeval_C]
   refine mul_ne_zero (pow_ne_zero _ hP) ?_

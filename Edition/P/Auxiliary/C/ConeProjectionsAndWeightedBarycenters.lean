@@ -45,7 +45,8 @@ theorem inner_barycenter_bounds [Nonempty X] {ι : Type*} (s : Finset ι) (w : �
     have := barycenter_variance_le s w x h0 h1 u
     rw [weighted_dist_sq_expansion s w x h1, weighted_dist_sq_expansion s w x h1, dist_sq_eq_norm_sq_sub_inner, inner_comm u] at this
     linarith
-  have hsum : ∀ a : ℝ≥0, ∑ i ∈ s, w i * pairing2 (x i) (a • weightedBarycenter s w x) = a * ∑ i ∈ s, w i * pairing2 (x i) (weightedBarycenter s w x) :=
+  have hsum : ∀ a : ℝ≥0, ∑ i ∈ s, w i * pairing2 (x i) (a • weightedBarycenter s w x) = a * ∑ i ∈ s,
+      w i * pairing2 (x i) (weightedBarycenter s w x) :=
     fun a => by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by rw [inner_smul_right2]; ring

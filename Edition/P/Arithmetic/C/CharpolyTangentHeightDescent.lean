@@ -13,8 +13,8 @@ import P.Arithmetic.R.RelativeRadicalHeightInequality
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.One HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open ArithmeticCore.V.WittConstruction (IsPoint2)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open StatementData (ht)
@@ -52,8 +52,8 @@ structure FieldInequalityAt (x : σ ⊕ Fin r → F) (V : Matrix σ (σ ⊕ Fin 
   etale : IsRegularSystemAt (Finset.univ.map 𝓛.e) (fun i => subst c (𝓛.R i)) (x ∘ .inl)
   dual : ∀ i j, V i (.inl j) = if i = j then 1 else 0
   tangent : ∀ i, IsTangentVectorAt2 𝓛 c x (V i)
-  hIdentityBlock : ∀ i j, A i (.inl (𝓛.e j)) = if i = j then 1 else 0
-  hTangent : ∀ k, IsTangentVectorAt2 𝓛 c x (A k) ∧
+  A_inl : ∀ i j, A i (.inl (𝓛.e j)) = if i = j then 1 else 0
+  hSolutions2 : ∀ k, IsTangentVectorAt2 𝓛 c x (A k) ∧
     ∀ i ∉ Finset.univ.map 𝓛.e, ∑ l, evalParamsVars c (x ∘ .inl) (pderiv (.inr l) (𝓛.R i)) * A k (.inl l) = 0
 
 def HasPivotedQuotientProperty {s r' : ℕ} {ι : Type} (x : ι → F) (A : Matrix (Fin s) ι F) (ν : Matrix (Fin r') ι F)
@@ -314,8 +314,8 @@ end
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.One ArithmeticCore.NumberFields
-  ArithmeticCore.NumberFields.PeriodBounds
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+  ArithmeticCore.NumberFields.Constants2
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open StatementData (ht expTower)
 
 section Defs

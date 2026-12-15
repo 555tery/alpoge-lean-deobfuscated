@@ -50,7 +50,8 @@ theorem add {S' : (∀ v, X v) → ℚ} (h : PadicTensorBound ℓ m S) (h' : Pad
 theorem sub2 {S' : (∀ v, X v) → ℚ} (h : PadicTensorBound ℓ m S) (h' : PadicTensorBound ℓ m S') : PadicTensorBound ℓ m (S - S') := fun x =>
   padicNorm.sub.trans (max_le (h x) (h' x))
 
-protected theorem tensor2 (hS : PadicTensorBound ℓ m S) (hT : PadicTensorBound ℓ k T) : PadicTensorBound ℓ (m + k) (tensor2 S T) := fun x => by
+protected theorem tensor2 (hS : PadicTensorBound ℓ m S) (hT : PadicTensorBound ℓ k T) : PadicTensorBound ℓ (m +
+    k) (tensor2 S T) := fun x => by
   rw [tensor2, padicNorm.mul, prime_neg_zpow_add]
   exact mul_le_mul (hS _) (hT _) (padicNorm.nonneg _) (prime_neg_zpow_pos m).le
 
@@ -59,7 +60,8 @@ theorem smul_of_norm_le (h : PadicTensorBound ℓ m S) {c : ℚ} (hc : padicNorm
     rw [Pi.smul_apply, smul_eq_mul, mul_comm, padicNorm.mul, prime_neg_zpow_add]
     exact mul_le_mul (h _) hc (padicNorm.nonneg _) (prime_neg_zpow_pos m).le
 
-theorem smul (h : PadicTensorBound ℓ m S) (c : ℚ) : PadicTensorBound ℓ (m + padicValRat ℓ c) (c • S) := h.smul_of_norm_le (padic_norm_le_neg_val_zpow c)
+theorem smul (h : PadicTensorBound ℓ m S) (c : ℚ) : PadicTensorBound ℓ (m + padicValRat ℓ c) (c • S) :=
+    h.smul_of_norm_le (padic_norm_le_neg_val_zpow c)
 
 theorem of_integer_linear_combination (h : PadicTensorBound ℓ m T) (a : (∀ v, X v) → (∀ v, Y v) → ℤ) (hS : ∀ x, S x = ∑ z, a x z * T z) :
     PadicTensorBound ℓ m S := fun x => by
@@ -72,7 +74,8 @@ protected theorem localApply (h : PadicTensorBound ℓ m T) (A : ∀ v, X v → 
     PadicTensorBound ℓ m (localApply (fun v a b => (A v a b : ℚ)) T) :=
   h.of_integer_linear_combination (fun x z => ∏ v, A v (x v) (z v)) fun x => by simp [localApply]
 
-theorem exists_prime_pow_mul_of_integral {b : ℕ} (h : PadicTensorBound ℓ b S) (hS : Integral S) (x : ∀ v, X v) : ∃ k : ℤ, S x = ℓ ^ b * k := by
+theorem exists_prime_pow_mul_of_integral {b : ℕ} (h : PadicTensorBound ℓ b S) (hS : Integral S) (x : ∀ v,
+    X v) : ∃ k : ℤ, S x = ℓ ^ b * k := by
   obtain ⟨n, hn⟩ := hS x
   obtain ⟨k, hk⟩ := padicNorm.dvd_iff_norm_le.2 (hn ▸ h x)
   exact ⟨k, by rw [hn, hk]; push_cast; rfl⟩

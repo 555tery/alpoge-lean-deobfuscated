@@ -40,12 +40,14 @@ private theorem ceil_moment_factor_le_exp_neg {t σ a : ℝ} (ht : 2 ≤ t) (ha 
 theorem _root_.ArithmeticCore.Scales.eventually_dist_truncate_le_rate (c : ℕ)
     (hOffNe : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
         ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianMoments x →
-    (a : ℝ) ≤ s.lam ^ c → 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) * norm2 x ≤ a → dist x (x.truncate2 a) ≤ s.invLambdaPow c := by
+    (a : ℝ) ≤ s.lam ^ c → 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) * norm2 x ≤ a →
+        dist x (x.truncate2 a) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_log_J_le,
     ArithmeticCore.Scales.eventually_scale_pos,
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (4 * c) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
         (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s hLogNormBound2 ⟨ht, hl, hIndexJ⟩ hPowerComparison3 ⟨_, _, invLambdaPow, _⟩ L _ x a hx ha hσ
+    ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s hLogNormBound2 ⟨ht, hl, hIndexJ⟩ hPowerComparison3 ⟨_,
+        _, invLambdaPow, _⟩ L _ x a hx ha hσ
   clear hOffNe
   have hLamPos : 0 < s.lam := by linarith
   have hJPos : 0 < s.J := by linarith

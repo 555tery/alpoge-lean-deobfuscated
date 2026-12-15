@@ -7,7 +7,7 @@ shearing.
 import P.Arithmetic.S.ShearedRelationDataSpecifications
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 
 namespace BoundedShearFromCoordinateBounds
@@ -17,10 +17,10 @@ variable {F : Type} [Field F] [NumberField F]
 theorem homogeneousEval_smul {R : Type} [CommRing R] {G : MvPolynomial (Fin 2) R} {n : ℕ}
     (hG : G.IsHomogeneous n) (c x y : R) : evalBinaryForm G (c * x) (c * y) = c ^ n * evalBinaryForm G x y := by
   unfold evalBinaryForm
-  have hWitness : (![c * x, c * y] : Fin 2 → R) = fun i => c * ![x, y] i := by
+  have hPairMulEq : (![c * x, c * y] : Fin 2 → R) = fun i => c * ![x, y] i := by
     funext i
     fin_cases i <;> rfl
-  rw [hWitness, eval_eq, eval_eq, Finset.mul_sum]
+  rw [hPairMulEq, eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
   have hdeg : (∑ i ∈ m.support, m i) = n := by
     have := hG (mem_support_iff.mp hm)
@@ -121,4 +121,4 @@ theorem sheared_form_reduction_of_bounds : BoundedShearFromCoordinateBounds := b
   · rw [span_pair_eq_add_smul]
     exact hnorm
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

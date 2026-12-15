@@ -25,7 +25,7 @@ private theorem torus_coord_one {t : ℕ} {R : Type} [CommRing R] (ε : Option (
   rcases ε with _ | ⟨j, _ | _⟩ <;> simp [torusFactor]
 
 section Universal
-variable {T : ProjectiveGroupFunctor ρ} {t : ℕ} {E : TorusExtension T t} (hT : ∀ j, T.IsChart2 j)
+variable {T : ProjectiveGroupFunctor ρ} {t : ℕ} {E : TorusExtension T t} (hT : ∀ j, T.degreeBound30 j)
   (σ : ∀ (b : Fin (r + 1)) (R : Type) [CommRing R] [Algebra k R], ChartPoint ρ b R → E.CoordinateFamily R)
   (hσ : ∀ (b : Fin (r + 1)) (R : Type) [CommRing R] [Algebra k R] (x : ChartPoint ρ b R),
     T.FieldInequalityAt (E.proj (σ b R x)) b x.1)
@@ -38,7 +38,7 @@ private theorem rescale_chart_point {b c : Fin (r + 1)} {R : Type} [CommRing R] 
     (hx : x b = 1 ∧ ∀ i, aeval x (ρ i) = 0) {u : R} (hu : u * x c = 1) :
     (fun l => u * x l) c = 1 ∧ ∀ i, aeval (fun l => u * x l) (ρ i) = 0 := by
   obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution (hT b) hx.1 hx.2
-  exact T.eq_of_heightBound (T.smul (hT c) hP hu)
+  exact T.pointLift (T.smul (hT c) hP hu)
 
 include hT in
 private theorem exists_universal_overlap_algebra (b c : Fin (r + 1)) :
@@ -213,7 +213,7 @@ end Universal
 
 variable {T : ProjectiveGroupFunctor ρ} {t : ℕ} {E : TorusExtension T t}
 
-theorem exists_transition_data_of_sections (hT : ∀ j, T.IsChart2 j) (hE : E.HasNaturalChartSections) : Nonempty E.ChartData := by
+theorem exists_transition_data_of_sections (hT : ∀ j, T.degreeBound30 j) (hE : E.HasNaturalChartSections) : Nonempty E.ChartData := by
   choose σ hσ hMapEq12 using hE
   choose n A hA using fun b c ε => exists_transition_polynomial hT σ hσ hMapEq12 b c ε
   obtain ⟨N₁, hN₁⟩ : ∃ N₁, ∀ b c ε, n b c ε ≤ N₁ :=
@@ -249,19 +249,19 @@ theorem exists_transition_data_of_sections (hT : ∀ j, T.IsChart2 j) (hE : E.Ha
     chartVanishing := ?_ }⟩
   · rw [hAPrime5, ← pow_add, Nat.add_comm M N₁]
   · intro b R _ _ Q x hx ε
-    have hxx : ∀ l, x l = x b * x l := fun l => by rw [(T.eq_of_heightBound hx).1, one_mul]
-    obtain ⟨s, hs⟩ := section_sub_eq_torus_element hT σ hσ ⟨x, T.eq_of_heightBound hx⟩ ⟨x, T.eq_of_heightBound hx⟩ hxx
+    have hxx : ∀ l, x l = x b * x l := fun l => by rw [(T.pointLift hx).1, one_mul]
+    obtain ⟨s, hs⟩ := section_sub_eq_torus_element hT σ hσ ⟨x, T.pointLift hx⟩ ⟨x, T.pointLift hx⟩ hxx
     have hs1 : s = 1 := by
       apply Additive.ofMul.injective
       apply E.torusElementInjective
       rw [← hs, sub_self, ofMul_one, map_zero]
-    have e := hA' b b ε R ⟨x, T.eq_of_heightBound hx⟩ ⟨x, T.eq_of_heightBound hx⟩ hxx s hs
+    have e := hA' b b ε R ⟨x, T.pointLift hx⟩ ⟨x, T.pointLift hx⟩ hxx s hs
     dsimp only at e
-    rw [map_mul, map_pow, aeval_X, e, hs1, torus_coord_one, (T.eq_of_heightBound hx).1]
+    rw [map_mul, map_pow, aeval_X, e, hs1, torus_coord_one, (T.pointLift hx).1]
     simp
   · intro b b' R _ _ Q x x' hx hx' s hs b'' ε
     have hxx : ∀ l, x l = x b' * x' l := fun l => congrFun (T.compatible3 hx hx') l
-    have e := hm b b' b'' ε R ⟨x, T.eq_of_heightBound hx⟩ ⟨x', T.eq_of_heightBound hx'⟩ hxx s hs
+    have e := hm b b' b'' ε R ⟨x, T.pointLift hx⟩ ⟨x', T.pointLift hx'⟩ hxx s hs
     dsimp only at e
     have e' : x b'' ^ M * (aeval x (A' b b'' ε) - x b' ^ N₁ * aeval x' (A' b' b'' ε) * torusFactor s ε) = 0 := by
       rw [← Nat.sub_add_cancel (hMLe3 b b' b'' ε), pow_add, mul_assoc, e, mul_zero]

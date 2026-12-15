@@ -11,7 +11,7 @@ import P.Vojta.F.FrameSpecializationAndDeterminantSigns
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.Field
-open StatementData NumberField MvPolynomial Module ArithmeticCore.V.FrameSpecialization
+open StatementData NumberField MvPolynomial Module ArithmeticCore.V.Derivations2
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
 
@@ -164,7 +164,7 @@ theorem chart_transfer_of_model_and_gate : FrameRelationOfImportedModel := by
     · exact hInd2 le_rfl (hEvalSize β)
   refine ⟨𝒢, ⟨hcard, hsize⟩, fun g₁ δ C hg₁ hδ hC F _ _ g₂ r hg₂ hr z J hA hdisc hCoeffBound3 hNodeMem2 a b hsum =>
     ?_⟩
-  have hDeltaNonneg : 0 < δ := by
+  have hDeltaPos : 0 < δ := by
     by_contra h
     nlinarith [(Nat.cast_nonneg g₁ : (0 : ℝ) ≤ g₁)]
   have hr0 : 0 < r := by

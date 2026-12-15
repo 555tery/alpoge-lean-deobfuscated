@@ -8,7 +8,7 @@ import P.Arithmetic.K.KernelLocalHeightAndCountingEstimates
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open NumberField Module ArithmeticCore.FixedDegree2.StageChainConstructionAssembly.KernelLocalData
+open NumberField Module ArithmeticCore.FixedDegree2.StageChainConstructionAssembly.NumberFieldCase
 open StatementData (ht)
 
 private theorem infinite_place_bounds_of_sign {F ι : Type} [Field F] [NumberField F] [Fintype ι] [DecidableEq ι]

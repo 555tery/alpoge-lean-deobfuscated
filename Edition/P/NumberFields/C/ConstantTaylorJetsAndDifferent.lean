@@ -22,7 +22,8 @@ def differentTimesRadical (F : Type) [Field F] [NumberField F] : Ideal (𝓞 F) 
   differentIdeal ℤ (𝓞 F) * (differentIdeal ℤ (𝓞 F)).radical
 
 def ConstantTaylorJetClosure : Prop := ∀ (R : Type) [CommRing R] (m : ℕ), (∀ c : ℤ, HasConstantTaylorJet m (c : R)) ∧
-  (∀ x y : R, HasConstantTaylorJet m x → HasConstantTaylorJet m y → HasConstantTaylorJet m (x + y) ∧ HasConstantTaylorJet m (x - y) ∧ HasConstantTaylorJet m (x * y)) ∧
+  (∀ x y : R, HasConstantTaylorJet m x → HasConstantTaylorJet m y → HasConstantTaylorJet m (x + y) ∧
+      HasConstantTaylorJet m (x - y) ∧ HasConstantTaylorJet m (x * y)) ∧
   ∀ (m' : ℕ) (x : R), m' ≤ m → HasConstantTaylorJet m x → HasConstantTaylorJet m' x
 
 def DifferentAnnihilatesDifferentials : Prop := ∀ (F : Type) [Field F] [NumberField F] (δ x : 𝓞 F), δ ∈ differentIdeal ℤ (𝓞 F) →
@@ -31,7 +32,8 @@ def DifferentAnnihilatesDifferentials : Prop := ∀ (F : Type) [Field F] [Number
 def DifferentPowerGivesConstantJet : Prop := ∀ (F : Type) [Field F] [NumberField F] (m : ℕ) (δ x : 𝓞 F), δ ∈ differentIdeal ℤ (𝓞 F) →
   HasConstantTaylorJet m (δ ^ m ^ 3 * x)
 
-def ZeroDifferentialGivesConstantTwoJet : Prop := ∀ (R : Type) [CommRing R] (x : R), KaehlerDifferential.D ℤ R x = 0 → HasConstantTaylorJet 2 x
+def ZeroDifferentialGivesConstantTwoJet : Prop := ∀ (R : Type) [CommRing R] (x : R), KaehlerDifferential.D ℤ R x = 0 →
+    HasConstantTaylorJet 2 x
 
 def LocalPowerCriterionForZeroDifferential : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : 𝓞 F),
   (∀ (v : HeightOneSpectrum (𝓞 F)) (e : ℕ), v.asIdeal ^ e ∣ differentTimesRadical F → ¬ v.asIdeal ^ (e + 1) ∣ differentTimesRadical F →

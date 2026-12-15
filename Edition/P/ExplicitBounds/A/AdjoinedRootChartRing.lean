@@ -107,7 +107,8 @@ def liftedParameters : γ → WittVector p (RootAlgebra 𝓜 c) :=
 def universalWittVariables : Fin s → WittVector p (RootAlgebra 𝓜 c) :=
   fun i => WittVector.mk p fun j => coordinateRingToRootAlgebra 𝓜 c (X (i, j))
 
-theorem chartMap_C (k : PrimeFieldClosure p) : coordinateRingToRootAlgebra 𝓜 c (C k) = algebraMap (PrimeFieldClosure p) (RootAlgebra 𝓜 c) k := rfl
+theorem chartMap_C (k : PrimeFieldClosure p) : coordinateRingToRootAlgebra 𝓜 c (C k) =
+    algebraMap (PrimeFieldClosure p) (RootAlgebra 𝓜 c) k := rfl
 
 theorem eval_specialized_polynomial {S : Type} [CommRing S] (μ : LocalizedCoordinateRing 𝓜 c →+* S) (x : S) :
     (specializedPolynomial 𝓜 c).eval₂ μ x =
@@ -135,11 +136,13 @@ theorem is_unit_derivative_at_adjoined_root {I : Ideal (MvPolynomial γ ℤ)} (h
     (hc : vanishesOnIdeal I c) :
     IsUnit (evalAtRoot (coordinateRingToRootAlgebra 𝓜 c ∘ parameterConstants c) (coordinateRingToRootAlgebra 𝓜 c ∘ zeroCoordVariables p s)
       (AdjoinRoot.root (specializedPolynomial 𝓜 c)) (Polynomial.derivative 𝓜.W)) := by
-  have hd : IsUnit (evalParamsAndVars (coordinateRingToRootAlgebra 𝓜 c ∘ parameterConstants c) (coordinateRingToRootAlgebra 𝓜 c ∘ zeroCoordVariables p s) 𝓜.dl) :=
+  have hd : IsUnit (evalParamsAndVars (coordinateRingToRootAlgebra 𝓜 c ∘ parameterConstants c)
+      (coordinateRingToRootAlgebra 𝓜 c ∘ zeroCoordVariables p s) 𝓜.dl) :=
       by
     rw [← map_eval_parameters]; exact is_unit_mapped_denominator 𝓜 c
   exact (hM _ _ _ _ (fun f => ↑hd.unit⁻¹ * evalAtRoot (coordinateRingToRootAlgebra 𝓜 c ∘ parameterConstants c)
-    (coordinateRingToRootAlgebra 𝓜 c ∘ zeroCoordVariables p s) (AdjoinRoot.root _) (𝓜.el f)) (ideal_vanishing_parameter_constants 𝓜 c hc) hd
+    (coordinateRingToRootAlgebra 𝓜 c ∘ zeroCoordVariables p s) (AdjoinRoot.root _) (𝓜.el f))
+        (ideal_vanishing_parameter_constants 𝓜 c hc) hd
     (eval_at_adjoined_root_eq_zero 𝓜 c) (fun f => by rw [← mul_assoc, IsUnit.mul_val_inv, one_mul])).1
 
 theorem char_p_of_residue_closure_hom {A : Type} [CommRing A] [Nontrivial A] (f : PrimeFieldClosure p →+* A) :
@@ -162,7 +165,8 @@ theorem exists_witt_point_lifting_adjoined_root {I : Ideal (MvPolynomial γ ℤ)
   have : CharP (RootAlgebra 𝓜 c) p := char_p_of_residue_closure_hom ((coordinateRingToRootAlgebra 𝓜 c).comp C)
   have hEvalZero23 : ∀ (a : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) (θ : WittVector p (RootAlgebra 𝓜 c)),
       (evalAtRoot (liftedParameters 𝓜 c) (universalWittVariables 𝓜 c) θ a).coeff 0 =
-        evalAtRoot (coordinateRingToRootAlgebra 𝓜 c ∘ parameterConstants c) (coordinateRingToRootAlgebra 𝓜 c ∘ zeroCoordVariables p s) (θ.coeff 0) a :=
+        evalAtRoot (coordinateRingToRootAlgebra 𝓜 c ∘ parameterConstants c) (coordinateRingToRootAlgebra 𝓜 c ∘
+            zeroCoordVariables p s) (θ.coeff 0) a :=
             by
     intro a θ
     have := map_eval_univariate WittVector.constantCoeff (liftedParameters 𝓜 c) (universalWittVariables 𝓜 c) θ a
@@ -170,7 +174,8 @@ theorem exists_witt_point_lifting_adjoined_root {I : Ideal (MvPolynomial γ ℤ)
     exact this
   have hat : ∀ f : MvPolynomial (γ ⊕ Fin s) ℤ,
       (evalParamsAndVars (liftedParameters 𝓜 c) (universalWittVariables 𝓜 c) f).coeff 0 =
-        evalParamsAndVars (coordinateRingToRootAlgebra 𝓜 c ∘ parameterConstants c) (coordinateRingToRootAlgebra 𝓜 c ∘ zeroCoordVariables p s) f := by
+        evalParamsAndVars (coordinateRingToRootAlgebra 𝓜 c ∘ parameterConstants c) (coordinateRingToRootAlgebra 𝓜 c ∘
+            zeroCoordVariables p s) f := by
     intro f
     have := map_eval_parameters WittVector.constantCoeff (liftedParameters 𝓜 c) (universalWittVariables 𝓜 c) f
     rw [constant_coeff_comp_lifted_parameters, constant_coeff_comp_universal_witt_variables] at this
@@ -206,7 +211,8 @@ theorem exists_root_algebra_hom_of_witt_point {S : Type} [CommRing S] [Algebra (
     (hModelCondition3 : WittPerturbations.IsFrameSolution 𝓜
         (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T Θ v) :
     ∃ φ : RootAlgebra 𝓜 c →+* S,
-      (∀ q, φ (coordinateRingToRootAlgebra 𝓜 c q) = eval₂ (algebraMap (PrimeFieldClosure p) S) (fun index5 => (T index5.1).coeff index5.2) q) ∧
+      (∀ q, φ (coordinateRingToRootAlgebra 𝓜 c q) = eval₂ (algebraMap (PrimeFieldClosure p) S) (fun index5 =>
+          (T index5.1).coeff index5.2) q) ∧
         φ (AdjoinRoot.root (specializedPolynomial 𝓜 c)) = Θ.coeff 0 := by
   set cS : γ → WittVector p S := fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)
   let β₀ : WittCoordinateRing p s →+* S := eval₂Hom (algebraMap (PrimeFieldClosure p) S) fun index5 => (T index5.1).coeff index5.2

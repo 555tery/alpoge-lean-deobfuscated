@@ -16,7 +16,8 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 private theorem integer_log_height_zero : ArithmeticCore.integerLogHeight 0 = 0 := by simp [ArithmeticCore.integerLogHeight]
 
-private theorem integer_log_height_mul_le (x y : ℤ) : ArithmeticCore.integerLogHeight (x * y) ≤ ArithmeticCore.integerLogHeight x + ArithmeticCore.integerLogHeight y := by
+private theorem integer_log_height_mul_le (x y : ℤ) : ArithmeticCore.integerLogHeight (x * y) ≤
+    ArithmeticCore.integerLogHeight x + ArithmeticCore.integerLogHeight y := by
   unfold ArithmeticCore.integerLogHeight
   rw [← Real.log_mul (by positivity) (by positivity)]
   refine Real.log_le_log (by positivity) (max_le ?_ ?_)
@@ -24,19 +25,22 @@ private theorem integer_log_height_mul_le (x y : ℤ) : ArithmeticCore.integerLo
   · rw [Int.cast_mul, abs_mul]
     exact mul_le_mul (le_max_right _ _) (le_max_right _ _) (abs_nonneg _) (by positivity)
 
-private theorem integer_log_height_mono_abs {x y : ℤ} (h : |x| ≤ |y|) : ArithmeticCore.integerLogHeight x ≤ ArithmeticCore.integerLogHeight y := by
+private theorem integer_log_height_mono_abs {x y : ℤ} (h : |x| ≤ |y|) : ArithmeticCore.integerLogHeight x ≤
+    ArithmeticCore.integerLogHeight y := by
   unfold ArithmeticCore.integerLogHeight
   refine Real.log_le_log (by positivity) (max_le_max le_rfl ?_)
   exact_mod_cast h
 
-private theorem integer_log_height_pow_le (x : ℤ) (n : ℕ) : ArithmeticCore.integerLogHeight (x ^ n) ≤ n * ArithmeticCore.integerLogHeight x := by
+private theorem integer_log_height_pow_le (x : ℤ) (n : ℕ) : ArithmeticCore.integerLogHeight (x ^ n) ≤ n *
+    ArithmeticCore.integerLogHeight x := by
   induction n with
   | zero => simp [ArithmeticCore.integerLogHeight]
   | succ n ih =>
     rw [pow_succ, Nat.cast_succ]
     linarith [integer_log_height_mul_le (x ^ n) x]
 
-private theorem integer_log_height_abs (x : ℤ) : ArithmeticCore.integerLogHeight |x| = ArithmeticCore.integerLogHeight x := by simp [ArithmeticCore.integerLogHeight]
+private theorem integer_log_height_abs (x : ℤ) : ArithmeticCore.integerLogHeight |x| =
+    ArithmeticCore.integerLogHeight x := by simp [ArithmeticCore.integerLogHeight]
 
 private theorem integer_log_height_sign_mul (b : Prop) [Decidable b] (x : ℤ) :
     ArithmeticCore.integerLogHeight ((if b then 1 else -1) * x) = ArithmeticCore.integerLogHeight x := by
@@ -212,13 +216,15 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
       rw [h0, integer_log_height_zero, zero_div, mul_zero] at hUFourth
       have : (0 : ℝ) < 1 / k := by positivity
       linarith
-    have hHeightMono : ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (u j))) ≤ ArithmeticCore.integerLogHeight (Δ ^ d * Algebra.norm ℤ (z (u j))) :=
+    have hHeightMono : ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (u j))) ≤ ArithmeticCore.integerLogHeight
+        (Δ ^ d * Algebra.norm ℤ (z (u j))) :=
         by
       apply integer_log_height_mono_abs
       rw [abs_mul, abs_pow]
       exact le_mul_of_one_le_left (abs_nonneg _) (one_le_pow₀ (Int.one_le_abs hT.ne_zero))
     have hHeightQuarter : ArithmeticCore.integerLogHeight (Δ ^ d * Algebra.norm ℤ (z (u j))) ≤ J / 4 := by
-      have e1 : (d : ℝ) * ArithmeticCore.integerLogHeight Δ ≤ d * (coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) := by
+      have e1 : (d : ℝ) * ArithmeticCore.integerLogHeight Δ ≤ d * (coordinateHeightFactor d *
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) := by
         gcongr; exact hT.deltaHeight
       have e2 := hc _ hPrimeBound
       push_cast at e2

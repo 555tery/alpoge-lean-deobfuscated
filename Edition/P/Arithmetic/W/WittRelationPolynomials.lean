@@ -12,7 +12,7 @@ public import P.Arithmetic.W.WittIntegerSpecializationAssembly
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.HasSmallRelation3
-open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.SplitGadget
 
 section
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {n : ℕ} {ι : Type}

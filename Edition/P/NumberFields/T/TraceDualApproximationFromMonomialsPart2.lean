@@ -109,7 +109,7 @@ theorem exists_trace_approx_of_linear {a r : ℕ} (s : Fin r → 𝓞 F) (sc : F
     simp [mul_sub]
   rw [hdiff]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  have hPointwise : ∀ i, |((Algebra.trace ℚ F (b' i * x) : ℚ) : ℝ) * (Y ((value2 sc (c i) : 𝓞 F) : F) - n i)| ≤
+  have hTraceBound : ∀ i, |((Algebra.trace ℚ F (b' i * x) : ℚ) : ℝ) * (Y ((value2 sc (c i) : 𝓞 F) : F) - n i)| ≤
       η * (finrank ℚ F * 2 ^ a * 8) * house x := by
     intro i
     rw [abs_mul]
@@ -125,7 +125,7 @@ theorem exists_trace_approx_of_linear {a r : ℕ} (s : Fin r → 𝓞 F) (sc : F
             (by positivity)
       _ = η * (finrank ℚ F * 2 ^ a * 8) * house x := by field_simp; ring
   calc ∑ i, |((Algebra.trace ℚ F (b' i * x) : ℚ) : ℝ) * (Y ((value2 sc (c i) : 𝓞 F) : F) - n i)|
-      ≤ ∑ _i : Fin (finrank ℚ F), η * (finrank ℚ F * 2 ^ a * 8) * house x := Finset.sum_le_sum fun i _ => hPointwise i
+      ≤ ∑ _i : Fin (finrank ℚ F), η * (finrank ℚ F * 2 ^ a * 8) * house x := Finset.sum_le_sum fun i _ => hTraceBound i
     _ = η * (finrank ℚ F ^ 2 * 2 ^ a * 8) * house x := by simp [Finset.card_univ]; ring
 
 theorem trace_intCast_mul (k : ℤ) (v : F) :
@@ -227,7 +227,7 @@ theorem approx_mul_omitted_generator {a r : ℕ} (s : Fin r → 𝓞 F) (sc : Fi
     (c : Fin (finrank ℚ F) → Finset (Fin a) → ℤ) (G : ℝ) (hG : 0 < G)
     (hc : ∀ i J, |(c i J : ℝ)| ≤ 2 * G) (b' : Fin (finrank ℚ F) → F)
     (hb : ∀ i j, Algebra.trace ℚ F (b' i * ((value2 sc (c j) : 𝓞 F) : F)) = if i = j then 1 else 0)
-    (hb' : ∀ i, house (b' i) * G ≤ 4) (hBridge : ∀ i, house ((value2 sc (c i) : 𝓞 F) : F) ≤ 2 * G)
+    (hb' : ∀ i, house (b' i) * G ≤ 4) (hValHouseLe : ∀ i, house ((value2 sc (c i) : 𝓞 F) : F) ≤ 2 * G)
     (Y : F →ₗ[ℚ] ℝ) (ξ : Finset (Fin r) → ℤ) (η C : ℝ) (hη : 0 ≤ η) (hC : 0 ≤ C)
     (hξ : ∀ J, |(ξ J : ℝ) - Y ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F)| ≤ η) (h : F)
     (hh : ∀ x : F, |Y x - (Algebra.trace ℚ F (h * x) : ℝ)| ≤ η * C * house x) :
@@ -266,7 +266,7 @@ theorem approx_mul_omitted_generator {a r : ℕ} (s : Fin r → 𝓞 F) (sc : Fi
     intro i
     have h2 := hh ((s k : F) * ((value2 sc (c i) : 𝓞 F) : F))
     have h3 : house ((s k : F) * ((value2 sc (c i) : 𝓞 F) : F)) ≤ house ((s k : 𝓞 F) : F) * (2 * G) :=
-      (house_mul_le _ _).trans (mul_le_mul_of_nonneg_left (hBridge i) hsk)
+      (house_mul_le _ _).trans (mul_le_mul_of_nonneg_left (hValHouseLe i) hsk)
     rw [show (s k : F) * h * ((value2 sc (c i) : 𝓞 F) : F) =
       h * ((s k : F) * ((value2 sc (c i) : 𝓞 F) : F)) by ring]
     calc _ ≤ |((Algebra.trace ℚ F (h * ((s k : F) * ((value2 sc (c i) : 𝓞 F) : F))) : ℚ) : ℝ) -
@@ -284,7 +284,7 @@ theorem approx_mul_omitted_generator {a r : ℕ} (s : Fin r → 𝓞 F) (sc : Fi
     exact Finset.sum_congr rfl fun i _ => (sub_smul _ _ _).symm
   rw [hdiff]
   refine (house_sum_le_sum_house _ _).trans ?_
-  have hPointwise : ∀ i, house ((Algebra.trace ℚ F ((s k : F) * h * ((value2 sc (c i) : 𝓞 F) : F)) - m i) •
+  have hTraceBound : ∀ i, house ((Algebra.trace ℚ F ((s k : F) * h * ((value2 sc (c i) : 𝓞 F) : F)) - m i) •
       b' i) ≤ η * (8 * (2 ^ a + C * house ((s k : 𝓞 F) : F))) := by
     intro i
     refine (house_rat_smul_le _ _).trans ?_
@@ -296,7 +296,7 @@ theorem approx_mul_omitted_generator {a r : ℕ} (s : Fin r → 𝓞 F) (sc : Fi
       _ = η * (8 * (2 ^ a + C * house ((s k : 𝓞 F) : F))) := by field_simp; ring
   calc ∑ i, house ((Algebra.trace ℚ F ((s k : F) * h * ((value2 sc (c i) : 𝓞 F) : F)) - m i) • b' i)
       ≤ ∑ _i : Fin (finrank ℚ F), η * (8 * (2 ^ a + C * house ((s k : 𝓞 F) : F))) :=
-        Finset.sum_le_sum fun i _ => hPointwise i
+        Finset.sum_le_sum fun i _ => hTraceBound i
     _ = _ := by simp [Finset.card_univ]; ring
 
 theorem approx_mono3 {ι : Type} {b : ι → 𝓞 F} {x : F} {ε ε' : ℝ} (h : nearTraceDual b x ε)

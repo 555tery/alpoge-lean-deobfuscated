@@ -20,7 +20,8 @@ theorem list_getD_mem_of_lt {β : Type} {l : List β} {i : ℕ} (d : β) (h : i 
   rw [List.getD_eq_getElem _ _ h]
   exact List.getElem_mem h
 
-theorem rePred_unsatisfiable_poly_system (hC : SignedPolynomialCorrectness) (hCMul : PolyFamilyClosure) (hXBound5 : REPredClosure) {α : Type} [Primcodable α]
+theorem rePred_unsatisfiable_poly_system (hC : SignedPolynomialCorrectness) (hCMul : PolyFamilyClosure) (hXBound5 :
+    REPredClosure) {α : Type} [Primcodable α]
     {E : α → List SearchProcedure2} (hE : Computable E) :
     REPred fun a => ∀ z : ℕ → ℂ, ∃ c ∈ E a, c.val z ≠ 0 := by
   have hP : ComputablePred fun b : α × (ℕ × List SearchProcedure2) =>

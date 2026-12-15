@@ -34,14 +34,14 @@ theorem three_step_weight_bounds {H c k' len t₀ g : ℕ} {J : ℝ} (hIndexJ : 
     have hHNonneg : (0 : ℝ) ≤ H := Nat.cast_nonneg H
     have hP : (1 : ℝ) ≤ ((H : ℝ) + 2) ^ (j / 3) := one_le_pow₀ (by linarith)
     set P : ℝ := ((H : ℝ) + 2) ^ (j / 3) with hPEq
-    have hVecMulZero : γ' (j / 3) + 1 / g ≤ v j / J := by rw [le_div_iff₀ hIndexJ]; exact hlo
+    have hRatioLower3 : γ' (j / 3) + 1 / g ≤ v j / J := by rw [le_div_iff₀ hIndexJ]; exact hlo
     have hGammaStep : γ' (j / 3) + 1 / g ≤ g := le_of_mul_le_mul_right (hlo.trans hhi) hIndexJ
     have hInv2 : 0 ≤ 1 / (g : ℝ) := by positivity
     have hEvalBound7 : (H : ℝ) * (1 / g) = g + t₀ + 1 := by
       rw [hEntropyBound2]; field_simp
     have hProductAux5 : 0 ≤ (H : ℝ) * P := by positivity
     have pathRayCut : (H : ℝ) * P * (γ' (j / 3) + 1 / g) ≤ (H : ℝ) * P * (v j / J) :=
-      mul_le_mul_of_nonneg_left hVecMulZero hProductAux5
+      mul_le_mul_of_nonneg_left hRatioLower3 hProductAux5
     have hEstimate21 : (H : ℝ) * P * (γ' (j / 3) + 1 / g) = H * P * γ' (j / 3) + P * (g + t₀ + 1) := by
       rw [← hEvalBound7]; ring
     have hd : 0 ≤ (g : ℝ) + t₀ + 1 - γ' (j / 3) := by linarith
@@ -52,7 +52,7 @@ theorem three_step_weight_bounds {H c k' len t₀ g : ℕ} {J : ℝ} (hIndexJ : 
   · simp only [h1, ite_false]
     refine ⟨hc, by positivity, ?_⟩
     have hWitness : J ≤ v j := hU j hj h1
-    have hVecMulZero : 1 ≤ v j / J := by rw [le_div_iff₀ hIndexJ]; linarith
+    have hRatioLower3 : 1 ≤ v j / J := by rw [le_div_iff₀ hIndexJ]; linarith
     have hc0 : (0 : ℝ) ≤ c := by positivity
     push_cast
     nlinarith

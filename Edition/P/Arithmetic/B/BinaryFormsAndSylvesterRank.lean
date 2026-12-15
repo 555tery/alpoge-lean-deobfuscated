@@ -122,13 +122,13 @@ theorem dehomogenize_degree_of_dvd {Δ h : BinaryPolynomial K} {n : ℕ} (hΔ : 
     (hPairZeroOne : MvPolynomial.eval ![0, 1] Δ ≠ 0) (hh : h ∣ Δ) : h.totalDegree ≤ (dehomogenize h).natDegree := by
   obtain ⟨q, rfl⟩ := hh
   have hNonzero : h * q ≠ 0 := fun h0 => hPairZeroOne (by rw [h0, map_zero])
-  have hhNonneg2 : h ≠ 0 := left_ne_zero_of_mul hNonzero
-  have hqPos2 : q ≠ 0 := right_ne_zero_of_mul hNonzero
+  have hhNe : h ≠ 0 := left_ne_zero_of_mul hNonzero
+  have hQNeZero : q ≠ 0 := right_ne_zero_of_mul hNonzero
   have hc : (dehomogenize (h * q)).coeff n ≠ 0 := by rwa [← eval_zero_one_eq_dehom_coeff hΔ]
   have hIndexWeightEq : (dehomogenize (h * q)).natDegree = n :=
     Polynomial.natDegree_eq_of_le_of_coeff_ne_zero ((natDegree_dehomogenize_le _).trans hΔ.totalDegree_le) hc
-  have hDegree : (h * q).totalDegree = n := hΔ.totalDegree hNonzero
-  rw [MvPolynomial.totalDegree_mul_of_isDomain hhNonneg2 hqPos2] at hDegree
+  have hTotalDeg : (h * q).totalDegree = n := hΔ.totalDegree hNonzero
+  rw [MvPolynomial.totalDegree_mul_of_isDomain hhNe hQNeZero] at hTotalDeg
   have hne' : dehomogenize (h * q) ≠ 0 := fun h0 => hc (by rw [h0, Polynomial.coeff_zero])
   rw [map_mul] at hIndexWeightEq hne'
   rw [Polynomial.natDegree_mul (left_ne_zero_of_mul hne') (right_ne_zero_of_mul hne')] at hIndexWeightEq
@@ -270,24 +270,24 @@ end GradedRankFunction
 section KernelBounds
 variable {K : Type} [Field K]
 
-theorem resultant_degree_bound {e D : ℕ} {δ φ h : K[X]} (hδ : δ.natDegree ≤ D) (hDeltaNonneg : δ ≠ 0)
+theorem resultant_degree_bound {e D : ℕ} {δ φ h : K[X]} (hδ : δ.natDegree ≤ D) (hDeltaNe10 : δ ≠ 0)
     (hφ : φ.natDegree ≤ e) (h1 : h ∣ δ) (h2 : h ∣ φ) :
     h.natDegree + (sylvesterMatrix e D δ φ).rank ≤ e + D := by
   obtain ⟨δ', rfl⟩ := h1
   obtain ⟨φ', rfl⟩ := h2
-  have hhNonneg2 : h ≠ 0 := left_ne_zero_of_mul hDeltaNonneg
-  have hDeltaPrimeNonneg : δ' ≠ 0 := right_ne_zero_of_mul hDeltaNonneg
+  have hhNe : h ≠ 0 := left_ne_zero_of_mul hDeltaNe10
+  have hDeltaNeZero : δ' ≠ 0 := right_ne_zero_of_mul hDeltaNe10
   set k := h.natDegree with hk
-  have hDeltaBound5 : k + δ'.natDegree ≤ D := by rw [← Polynomial.natDegree_mul hhNonneg2 hDeltaPrimeNonneg]; exact hδ
+  have hDegSum : k + δ'.natDegree ≤ D := by rw [← Polynomial.natDegree_mul hhNe hDeltaNeZero]; exact hδ
   have hw : ∀ w : degreeLT K k, ∀ i, k ≤ i → (w : K[X]).coeff i = 0 := fun w i hi =>
     Polynomial.coeff_eq_zero_of_degree_lt (lt_of_lt_of_le (Polynomial.mem_degreeLT.1 w.2) (by exact_mod_cast hi))
   have hu : ∀ w : degreeLT K k, ∀ i, e ≤ i → ((w : K[X]) * φ').coeff i = 0 := by
     intro w i hi
     by_cases h0 : φ' = 0
     · rw [h0, mul_zero, Polynomial.coeff_zero]
-    · have : k + φ'.natDegree ≤ e := by rw [← Polynomial.natDegree_mul hhNonneg2 h0]; exact hφ
+    · have : k + φ'.natDegree ≤ e := by rw [← Polynomial.natDegree_mul hhNe h0]; exact hφ
       exact coeff_mul_eq_zero_of_degree_bound (hw w)               le_rfl i (by omega)
-  have hWitness : ∀ w : degreeLT K k, ∀ i, D ≤ i → ((w : K[X]) * -δ').coeff i = 0 := by
+  have hCoeffZero : ∀ w : degreeLT K k, ∀ i, D ≤ i → ((w : K[X]) * -δ').coeff i = 0 := by
     intro w i hi
     rw [mul_neg, Polynomial.coeff_neg, coeff_mul_eq_zero_of_degree_bound (hw w) le_rfl i (by omega), neg_zero]
   let Ψ : degreeLT K k →ₗ[K] (Fin (e + D) → K) :=
@@ -309,7 +309,7 @@ theorem resultant_degree_bound {e D : ℕ} {δ φ h : K[X]} (hδ : δ.natDegree 
     funext i
     rw [sylvester_mulVec_apply, sum_smul_sylvester_columns]
     simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk, Fin.addCases_left, Fin.addCases_right]
-    rw [polynomial_of_coeff_vector (hu w), polynomial_of_coeff_vector (hWitness w)]
+    rw [polynomial_of_coeff_vector (hu w), polynomial_of_coeff_vector (hCoeffZero w)]
     have : (w : K[X]) * φ' * (h * δ') + (w : K[X]) * -δ' * (h * φ') = 0 := by ring
     rw [this, Polynomial.coeff_zero, Pi.zero_apply]
   have hPsiInj : Function.Injective Ψ := by
@@ -322,11 +322,11 @@ theorem resultant_degree_bound {e D : ℕ} {δ φ h : K[X]} (hδ : δ.natDegree 
       · have := congrFun hw0 (Fin.natAdd e ⟨i, hi⟩)
         simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk, Fin.addCases_right, Pi.zero_apply] at this
         exact this
-      · exact hWitness w i (not_lt.1 hi)
+      · exact hCoeffZero w i (not_lt.1 hi)
     have : (w : K[X]) = 0 := by
       rcases mul_eq_zero.1 hz with h' | h'
       · exact h'
-      · exact absurd (neg_eq_zero.1 h') hDeltaPrimeNonneg
+      · exact absurd (neg_eq_zero.1 h') hDeltaNeZero
     exact Subtype.ext this
   have hle : Module.finrank K (degreeLT K k) ≤
       Module.finrank K (LinearMap.ker (sylvesterMatrix e D (h * δ') (h * φ')).mulVecLin) :=
@@ -338,17 +338,17 @@ theorem resultant_degree_bound {e D : ℕ} {δ φ h : K[X]} (hδ : δ.natDegree 
   unfold Matrix.rank
   omega
 
-theorem natDegree_resultant_le [DecidableEq K] {e D : ℕ} {δ φ : K[X]} (hδ : δ.natDegree = D) (hDeltaNonneg : δ ≠ 0)
+theorem natDegree_resultant_le [DecidableEq K] {e D : ℕ} {δ φ : K[X]} (hδ : δ.natDegree = D) (hDeltaNe10 : δ ≠ 0)
     (hφ : φ.natDegree ≤ e) : e + D ≤ (gcd φ δ).natDegree + (sylvesterMatrix e D δ φ).rank := by
   set g := gcd φ δ with hg
-  have hg0 : g ≠ 0 := fun h => hDeltaNonneg (((gcd_eq_zero_iff _ _).1 h).2)
-  have hcop : IsCoprime (φ / g) (δ / g) := isCoprime_div_gcd_div_gcd hDeltaNonneg
+  have hg0 : g ≠ 0 := fun h => hDeltaNe10 (((gcd_eq_zero_iff _ _).1 h).2)
+  have hcop : IsCoprime (φ / g) (δ / g) := isCoprime_div_gcd_div_gcd hDeltaNe10
   have hGMulDivDelta : g * (δ / g) = δ := EuclideanDomain.mul_div_cancel' hg0 (gcd_dvd_right φ δ)
   have hφg : g * (φ / g) = φ := EuclideanDomain.mul_div_cancel' hg0 (gcd_dvd_left φ δ)
-  have hDeltaDivNe : δ / g ≠ 0 := fun h => hDeltaNonneg (by rw [← hGMulDivDelta, h, mul_zero])
+  have hDeltaDivNe : δ / g ≠ 0 := fun h => hDeltaNe10 (by rw [← hGMulDivDelta, h, mul_zero])
   have hIndexWeightEq : g.natDegree + (δ / g).natDegree = D := by rw [← Polynomial.natDegree_mul hg0 hDeltaDivNe, hGMulDivDelta, hδ]
   set s := (δ / g).natDegree with hs
-  have hKer : ∀ c ∈ LinearMap.ker (sylvesterMatrix e D δ φ).mulVecLin,
+  have hKerSpec : ∀ c ∈ LinearMap.ker (sylvesterMatrix e D δ φ).mulVecLin,
       polynomialOfVector (fun j : Fin e => c (Fin.castAdd D j)) * δ + polynomialOfVector (fun j : Fin D => c (Fin.natAdd e j)) * φ
         = 0 := by
     intro c hc
@@ -381,14 +381,14 @@ theorem natDegree_resultant_le [DecidableEq K] {e D : ℕ} {δ φ : K[X]} (hδ :
     have hr' : ∀ i, s ≤ i → r.coeff i = 0 := fun i hi =>
       Polynomial.coeff_eq_zero_of_degree_lt (lt_of_lt_of_le (Polynomial.mem_degreeLT.1 hr) (by exact_mod_cast hi))
     have hV : polynomialOfVector (fun j : Fin D => c (Fin.natAdd e j)) = -r := by
-      have hFun : (fun j : Fin D => c (Fin.natAdd e j)) = fun j : Fin D => (-r).coeff j := by
+      have hTailEq : (fun j : Fin D => c (Fin.natAdd e j)) = fun j : Fin D => (-r).coeff j := by
         funext j
         have := congrFun hx j
         simp only [Θ, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply] at this
         rw [Polynomial.coeff_neg]
         exact eq_neg_of_add_eq_zero_left this
-      rw [hFun, polynomial_of_coeff_vector (fun i hi => by rw [Polynomial.coeff_neg, hr' i (by omega), neg_zero])]
-    have hU := hKer c hc
+      rw [hTailEq, polynomial_of_coeff_vector (fun i hi => by rw [Polynomial.coeff_neg, hr' i (by omega), neg_zero])]
+    have hU := hKerSpec c hc
     rw [hV] at hU
     have h1 : δ / g ∣ r * (φ / g) := by
       refine ⟨polynomialOfVector (fun j : Fin e => c (Fin.castAdd D j)), ?_⟩
@@ -407,15 +407,15 @@ theorem natDegree_resultant_le [DecidableEq K] {e D : ℕ} {δ φ : K[X]} (hδ :
       omega
     rw [hr0, neg_zero] at hV
     rw [hr0, neg_zero, zero_mul, add_zero] at hU
-    have hU3 : polynomialOfVector (fun j : Fin e => c (Fin.castAdd D j)) = 0 := by
+    have hHeadZero : polynomialOfVector (fun j : Fin e => c (Fin.castAdd D j)) = 0 := by
       rcases mul_eq_zero.1 hU with h' | h'
       · exact h'
-      · exact absurd h' hDeltaNonneg
+      · exact absurd h' hDeltaNe10
     have hc0 : c = 0 := by
       funext j
       induction j using Fin.addCases with
       | left j =>
-        have := congrArg (fun p => p.coeff j) hU3
+        have := congrArg (fun p => p.coeff j) hHeadZero
         simpa [coeff_polynomial_of_vector] using this
       | right j =>
         have := congrArg (fun p => p.coeff j) hV

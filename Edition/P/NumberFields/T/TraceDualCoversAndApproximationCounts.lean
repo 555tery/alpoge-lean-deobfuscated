@@ -73,12 +73,12 @@ private theorem scaled_error_lt_exp_neg {L D ε : ℝ} (hL : 0 ≤ L) (hD : 2 * 
 private theorem quadratic_factor_mul_exp_lt {A μ L D : ℝ} (hA : 2 ≤ A) (hμ : 2 ≤ μ) (hL : 0 ≤ L)
     (hD : 2 * Real.log A + 2 * (Real.log (3 * μ) + L) + 5 ≤ D) :
     A ^ 2 * (1 + 8 * Real.exp (6 * D)) < Real.exp (7 * D) / 2 / (4 * μ) := by
-  have hNonneg : 0 < A := by linarith
+  have hAPos : 0 < A := by linarith
   have h3μ : 0 < 3 * μ := by linarith
-  have hExpBound13 : A * A * (3 * μ * (3 * μ)) * Real.exp 5 ≤ Real.exp D := by
+  have hSqProductExpLe : A * A * (3 * μ * (3 * μ)) * Real.exp 5 ≤ Real.exp D := by
     have h := Real.exp_le_exp.mpr (show (Real.log A + Real.log A) +
       (Real.log (3 * μ) + Real.log (3 * μ)) + 5 ≤ D by linarith)
-    simp only [Real.exp_add, Real.exp_log hNonneg, Real.exp_log h3μ] at h
+    simp only [Real.exp_add, Real.exp_log hAPos, Real.exp_log h3μ] at h
     linarith
   have h5 : (6 : ℝ) ≤ Real.exp 5 := by linarith [Real.add_one_le_exp 5]
   have hμA : 0 < μ * A ^ 2 := by positivity
@@ -86,13 +86,13 @@ private theorem quadratic_factor_mul_exp_lt {A μ L D : ℝ} (hA : 2 ≤ A) (hμ
     mul_le_mul_of_nonneg_left h5 (by positivity)
   have s2 : 72 * μ * A ^ 2 < A * A * (3 * μ * (3 * μ)) * 6 := by
     nlinarith [mul_le_mul_of_nonneg_left hμ hμA.le]
-  have hlAux := Real.log_nonneg (show (1 : ℝ) ≤ A by linarith)
-  have hLogBound9 := Real.log_nonneg (show (1 : ℝ) ≤ 3 * μ by linarith)
+  have hLogANonneg := Real.log_nonneg (show (1 : ℝ) ≤ A by linarith)
+  have hLogThreeMuNonneg := Real.log_nonneg (show (1 : ℝ) ≤ 3 * μ by linarith)
   have hE : 1 ≤ Real.exp (6 * D) := Real.one_le_exp (by linarith)
-  have hSumEstimate3 : A ^ 2 * (1 + 8 * Real.exp (6 * D)) * (2 * (4 * μ)) ≤
+  have hSqExpProductLe : A ^ 2 * (1 + 8 * Real.exp (6 * D)) * (2 * (4 * μ)) ≤
       72 * μ * A ^ 2 * Real.exp (6 * D) := by
     nlinarith [mul_le_mul_of_nonneg_left hE (by positivity : (0 : ℝ) ≤ 8 * μ * A ^ 2)]
-  have hFrame6 : 72 * μ * A ^ 2 * Real.exp (6 * D) < Real.exp D * Real.exp (6 * D) :=
+  have hScaledExpLt : 72 * μ * A ^ 2 * Real.exp (6 * D) < Real.exp D * Real.exp (6 * D) :=
     mul_lt_mul_of_pos_right (by linarith) (Real.exp_pos _)
   rw [div_div, lt_div_iff₀ (by positivity), show 7 * D = D + 6 * D by ring, Real.exp_add]
   linarith
@@ -123,42 +123,42 @@ private theorem approximation_count_le_of_cover (hb : houseBallCardLowerBound) (
     (hm : commonTraceDualApproximationStatement) {F : Type} [Field F] [NumberField F] (b : Fin (finrank ℚ F) → 𝓞 F)
     (T : Finset F) (hT : ∀ l, hasIntegralTracePairings b l → ∃ t ∈ T, hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) (l - t))
     (t : F) {D ε : ℝ} (hε : 0 < ε)
-    (hUpper : 8 * Real.exp (7 * D) * ε < Real.exp (-logRootDiscriminant F))
-    (hBadCard : ¬ hasBoundedDenominatorApproximation t (Real.exp (7 * D)) ε D) :
+    (hEpsSmall5 : 8 * Real.exp (7 * D) * ε < Real.exp (-logRootDiscriminant F))
+    (hNotSmall2 : ¬ hasBoundedDenominatorApproximation t (Real.exp (7 * D)) ε D) :
     (({s : 𝓞 F | house (s : F) ≤ Real.exp (7 * D) / 2 ∧
       nearTraceDual b ((s : F) * t) ε}.ncard : ℕ) : ℝ) ≤
       T.card * (1 + 8 * Real.exp (6 * D)) ^ finrank ℚ F := by
-  have hRBound : 0 < Real.exp (7 * D) := Real.exp_pos _
+  have hExpSevenDPos : 0 < Real.exp (7 * D) := Real.exp_pos _
   have h1 := hn F b T t (Real.exp (7 * D) / 2) ε hT
   rw [show 2 * (Real.exp (7 * D) / 2) = Real.exp (7 * D) by ring] at h1
   refine h1.trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
-  obtain ⟨y, I, hI, hmem, hSAux⟩ :=
-    hm F t (Real.exp (7 * D)) (2 * ε) hRBound.le (by positivity) (by linarith)
+  obtain ⟨y, I, hI, hmem, hIdealSpec⟩ :=
+    hm F t (Real.exp (7 * D)) (2 * ε) hExpSevenDPos.le (by positivity) (by linarith)
   set ρ : InfinitePlace F → ℝ := fun w =>
     2 * Real.exp (7 * D) * Real.exp (-Real.posLog (Real.exp (7 * D) * w (t - y) / ε)) with hρ
-  have hRhoPos : ∀ w, 0 ≤ ρ w := fun w => by positivity
-  have hRhoBound6 : ∀ w, ρ w ≤ 2 * Real.exp (7 * D) := fun w =>
+  have hRhoNonneg : ∀ w, 0 ≤ ρ w := fun w => by positivity
+  have hRhoLe : ∀ w, ρ w ≤ 2 * Real.exp (7 * D) := fun w =>
     mul_le_of_le_one_right (by positivity)
       (Real.exp_le_one_iff.mpr (neg_nonpos.mpr Real.posLog_nonneg))
   have hsub : {s : 𝓞 F | house (s : F) ≤ Real.exp (7 * D) ∧ ∃ η,
       hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) η ∧ house ((s : F) * t - η) ≤ 2 * ε} ⊆
       {s : 𝓞 F | s ∈ I ∧ ∀ w : InfinitePlace F, w (s : F) ≤ ρ w} := by
     rintro s ⟨hs, hη⟩
-    obtain ⟨hISpec, hst⟩ := hSAux s hs hη
-    refine ⟨hISpec, fun w => le_exp_neg_pos_log_of_mul_le (by positivity) hRBound.le hε
+    obtain ⟨target, hst⟩ := hIdealSpec s hs hη
+    refine ⟨target, fun w => le_exp_neg_pos_log_of_mul_le (by positivity) hExpSevenDPos.le hε
       ((infinite_place_le_house15 w _).trans hs) ?_⟩
     rw [← map_mul]
     exact (infinite_place_le_house15 w _).trans hst
   have hfin : {s : 𝓞 F | s ∈ I ∧ ∀ w : InfinitePlace F, w (s : F) ≤ ρ w}.Finite :=
     (finite_integers_of_house_le hb F (R := 2 * Real.exp (7 * D)) (by positivity)).subset fun s hs =>
-      house_le_of_infinite_places_le fun w => (hs.2 w).trans (hRhoBound6 w)
+      house_le_of_infinite_places_le fun w => (hs.2 w).trans (hRhoLe w)
   have hN : (0 : ℝ) < Ideal.absNorm I := by
     exact_mod_cast Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.mpr hI)
-  have hReduction3 : (finrank ℚ F : ℝ) * D < Real.log (Ideal.absNorm I) +
+  have hRankDMulLt : (finrank ℚ F : ℝ) * D < Real.log (Ideal.absNorm I) +
       ∑ w : InfinitePlace F, w.mult * Real.posLog (Real.exp (7 * D) * w (t - y) / ε) := by
     by_contra hle
-    exact hBadCard ⟨y, I, hI, hmem, not_lt.mp hle⟩
-  have hProdBound : ∏ w, ρ w ^ w.mult = (2 * Real.exp (7 * D)) ^ finrank ℚ F *
+    exact hNotSmall2 ⟨y, I, hI, hmem, not_lt.mp hle⟩
+  have hRhoProdEq : ∏ w, ρ w ^ w.mult = (2 * Real.exp (7 * D)) ^ finrank ℚ F *
       Real.exp (-∑ w : InfinitePlace F,
         w.mult * Real.posLog (Real.exp (7 * D) * w (t - y) / ε)) := by
     rw [hρ, Finset.prod_congr rfl (fun w _ => mul_pow _ _ _), Finset.prod_mul_distrib,
@@ -166,44 +166,44 @@ private theorem approximation_count_le_of_cover (hb : houseBallCardLowerBound) (
       Finset.prod_congr rfl (fun w _ => (Real.exp_nat_mul _ _).symm), ← Real.exp_sum,
       ← Finset.sum_neg_distrib]
     simp only [mul_neg]
-  have hAux : (∏ w, ρ w ^ w.mult) / (Ideal.absNorm I : ℝ) ≤
+  have hRhoProdDivNormLe : (∏ w, ρ w ^ w.mult) / (Ideal.absNorm I : ℝ) ≤
       (2 * Real.exp (6 * D)) ^ finrank ℚ F := by
     have e1 : (2 * Real.exp (6 * D)) ^ finrank ℚ F = (2 * Real.exp (7 * D)) ^ finrank ℚ F *
         Real.exp (-((finrank ℚ F : ℝ) * D)) := by
       rw [show -((finrank ℚ F : ℝ) * D) = (finrank ℚ F : ℝ) * (-D) by ring, Real.exp_nat_mul,
         ← mul_pow, mul_assoc, ← Real.exp_add]
       ring_nf
-    rw [hProdBound, div_le_iff₀ hN, e1, mul_assoc]
+    rw [hRhoProdEq, div_le_iff₀ hN, e1, mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     rw [← Real.exp_log hN, ← Real.exp_add]
     exact Real.exp_le_exp.mpr (by linarith)
-  have hdNonneg : finrank ℚ F ≠ 0 := Module.finrank_pos.ne'
-  have hXZero : 0 ≤ (∏ w, ρ w ^ w.mult) / (Ideal.absNorm I : ℝ) :=
-    div_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (hRhoPos w) _) (Nat.cast_nonneg _)
-  have hRoot5 : ((∏ w, ρ w ^ w.mult) / (Ideal.absNorm I : ℝ)) ^ ((finrank ℚ F : ℝ)⁻¹) ≤
+  have hRankNe : finrank ℚ F ≠ 0 := Module.finrank_pos.ne'
+  have hRhoProdDivNormNonneg : 0 ≤ (∏ w, ρ w ^ w.mult) / (Ideal.absNorm I : ℝ) :=
+    div_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (hRhoNonneg w) _) (Nat.cast_nonneg _)
+  have hRhoRatioRootLe : ((∏ w, ρ w ^ w.mult) / (Ideal.absNorm I : ℝ)) ^ ((finrank ℚ F : ℝ)⁻¹) ≤
       2 * Real.exp (6 * D) := by
     calc _ ≤ ((2 * Real.exp (6 * D)) ^ finrank ℚ F) ^ ((finrank ℚ F : ℝ)⁻¹) :=
-          Real.rpow_le_rpow hXZero hAux (by positivity)
-      _ = _ := Real.pow_rpow_inv_natCast (by positivity) hdNonneg
+          Real.rpow_le_rpow hRhoProdDivNormNonneg hRhoProdDivNormLe (by positivity)
+      _ = _ := Real.pow_rpow_inv_natCast (by positivity) hRankNe
   refine (Nat.cast_le.mpr (Set.ncard_le_ncard hsub hfin)).trans
-    ((hi F I ρ hI hRhoPos).trans (pow_le_pow_left₀ (by positivity) ?_ _))
+    ((hi F I ρ hI hRhoNonneg).trans (pow_le_pow_left₀ (by positivity) ?_ _))
   linarith
 
 theorem assemble_approximation_count_bound : traceDualMultiplierReduction := by
-  intro hb hc hi hn hm F _ _ b G D ε hG hbG hD hε hEpsilonMulLe
+  intro hb hc hi hn hm F _ _ b G D ε hG hbG hD hε hExtraCondition
   classical
-  obtain ⟨T, hCountBound, hBoundAux4, hT⟩ := hc F b G hbG
+  obtain ⟨T, hTCondition, hTBound, hT⟩ := hc F b G hbG
   have hL := log_root_discriminant_nonneg F
   have hμ := two_le_ideal_approximation_constant F
-  have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hdNonneg : finrank ℚ F ≠ 0 := Module.finrank_pos.ne'
+  have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hRankNe : finrank ℚ F ≠ 0 := Module.finrank_pos.ne'
   have hA : 2 ≤ 2 * (finrank ℚ F : ℝ) * G := by nlinarith
-  have hLogA := Real.log_nonneg (show (1 : ℝ) ≤ 2 * finrank ℚ F * G by linarith)
-  have hLogThree := Real.log_nonneg (show (1 : ℝ) ≤ 3 * idealApproximationConstant F by linarith)
+  have hLogTwoRankGNonneg := Real.log_nonneg (show (1 : ℝ) ≤ 2 * finrank ℚ F * G by linarith)
+  have hLogThreeFactorNonneg := Real.log_nonneg (show (1 : ℝ) ≤ 3 * idealApproximationConstant F by linarith)
   unfold logApproximationScale at hD
-  have hUpper : 8 * Real.exp (7 * D) * ε < Real.exp (-logRootDiscriminant F) :=
-    scaled_error_lt_exp_neg hL (by linarith) hEpsilonMulLe
-  set badLocus := T.filter (fun t => ¬ hasBoundedDenominatorApproximation t (Real.exp (7 * D)) ε D) with hBadCard
+  have hEpsSmall5 : 8 * Real.exp (7 * D) * ε < Real.exp (-logRootDiscriminant F) :=
+    scaled_error_lt_exp_neg hL (by linarith) hExtraCondition
+  set badLocus := T.filter (fun t => ¬ hasBoundedDenominatorApproximation t (Real.exp (7 * D)) ε D) with hNotSmall2
   have hex : ∃ s : 𝓞 F, house (s : F) ≤ Real.exp (7 * D) / 2 ∧
       ∀ t ∈ badLocus, ¬ nearTraceDual b ((s : F) * t) ε := by
     by_contra hcon
@@ -211,11 +211,11 @@ theorem assemble_approximation_count_bound : traceDualMultiplierReduction := by
     have hfin := finite_integers_of_house_le hb F (R := Real.exp (7 * D) / 2) (by positivity)
     set S : F → Set (𝓞 F) := fun t =>
       {s : 𝓞 F | house (s : F) ≤ Real.exp (7 * D) / 2 ∧ nearTraceDual b ((s : F) * t) ε} with hS
-    have hFinsetSubset : hfin.toFinset ⊆ badLocus.biUnion (fun t => hfin.toFinset.filter (· ∈ S t)) := by
+    have hFinsetSubsetBiUnion : hfin.toFinset ⊆ badLocus.biUnion (fun t => hfin.toFinset.filter (· ∈ S t)) := by
       intro s hs
       obtain ⟨t, ht, hst⟩ := hcon s (hfin.mem_toFinset.mp hs)
       exact Finset.mem_biUnion.mpr ⟨t, ht, Finset.mem_filter.mpr ⟨hs, hfin.mem_toFinset.mp hs, hst⟩⟩
-    have hCardEq : ∀ t ∈ badLocus, ((hfin.toFinset.filter (· ∈ S t)).card : ℝ) ≤
+    have hFilterCardLe : ∀ t ∈ badLocus, ((hfin.toFinset.filter (· ∈ S t)).card : ℝ) ≤
         T.card * (1 + 8 * Real.exp (6 * D)) ^ finrank ℚ F := by
       intro t ht
       have heq : ((hfin.toFinset.filter (· ∈ S t) : Finset (𝓞 F)) : Set (𝓞 F)) = S t := by
@@ -223,26 +223,26 @@ theorem assemble_approximation_count_bound : traceDualMultiplierReduction := by
         rw [Finset.mem_coe, Finset.mem_filter, Set.Finite.mem_toFinset]
         exact ⟨fun h => h.2, fun h => ⟨h.1, h⟩⟩
       rw [← Set.ncard_coe_finset, heq]
-      exact approximation_count_le_of_cover hb hi hn hm b T hT t hε hUpper (Finset.mem_filter.mp ht).2
+      exact approximation_count_le_of_cover hb hi hn hm b T hT t hε hEpsSmall5 (Finset.mem_filter.mp ht).2
     have hball := hb F (Real.exp (7 * D) / 2) (by positivity)
     rw [Set.ncard_eq_toFinset_card _ hfin] at hball
-    have hInd2 : (hfin.toFinset.card : ℝ) ≤
+    have hCardLeBadMul : (hfin.toFinset.card : ℝ) ≤
         badLocus.card * (T.card * (1 + 8 * Real.exp (6 * D)) ^ finrank ℚ F) := by
       calc (hfin.toFinset.card : ℝ)
           ≤ ((badLocus.biUnion (fun t => hfin.toFinset.filter (· ∈ S t))).card : ℝ) := by
-            exact_mod_cast Finset.card_le_card hFinsetSubset
+            exact_mod_cast Finset.card_le_card hFinsetSubsetBiUnion
         _ ≤ ∑ t ∈ badLocus, ((hfin.toFinset.filter (· ∈ S t)).card : ℝ) := by
             exact_mod_cast Finset.card_biUnion_le
         _ ≤ ∑ _t ∈ badLocus, (T.card * (1 + 8 * Real.exp (6 * D)) ^ finrank ℚ F) :=
-            Finset.sum_le_sum hCardEq
+            Finset.sum_le_sum hFilterCardLe
         _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
     have hBadCardLe : (badLocus.card : ℝ) ≤ T.card := by exact_mod_cast Finset.card_filter_le _ _
     have hY : (0 : ℝ) ≤ (1 + 8 * Real.exp (6 * D)) ^ finrank ℚ F := by positivity
-    have hLow4 : (badLocus.card : ℝ) * (T.card * (1 + 8 * Real.exp (6 * D)) ^ finrank ℚ F) ≤
+    have hBadCardMulLe : (badLocus.card : ℝ) * (T.card * (1 + 8 * Real.exp (6 * D)) ^ finrank ℚ F) ≤
         ((2 * finrank ℚ F * G) ^ 2 * (1 + 8 * Real.exp (6 * D))) ^ finrank ℚ F := by
       calc _ ≤ (2 * (finrank ℚ F : ℝ) * G) ^ finrank ℚ F *
             ((2 * finrank ℚ F * G) ^ finrank ℚ F * (1 + 8 * Real.exp (6 * D)) ^ finrank ℚ F) :=
-            mul_le_mul (hBadCardLe.trans hCountBound) (mul_le_mul_of_nonneg_right hCountBound hY)
+            mul_le_mul (hBadCardLe.trans hTCondition) (mul_le_mul_of_nonneg_right hTCondition hY)
               (by positivity) (by positivity)
         _ = _ := by
             have e : ∀ (a y : ℝ) (n : ℕ), a ^ n * (a ^ n * y ^ n) = (a ^ 2 * y) ^ n := by
@@ -250,19 +250,19 @@ theorem assemble_approximation_count_bound : traceDualMultiplierReduction := by
               rw [mul_pow, ← pow_mul, mul_comm 2 n, pow_mul]
               ring
             exact e _ _ _
-    have hlt := pow_lt_pow_left₀ (quadratic_factor_mul_exp_lt hA hμ hL hD) (by positivity) hdNonneg
+    have hlt := pow_lt_pow_left₀ (quadratic_factor_mul_exp_lt hA hμ hL hD) (by positivity) hRankNe
     linarith
-  obtain ⟨s, hs, hsApprox⟩ := hex
-  refine ⟨s, hs.trans (by linarith [Real.exp_pos (7 * D)]), fun g hg hApproxDist => ?_⟩
+  obtain ⟨s, hs, hSProperty⟩ := hex
+  refine ⟨s, hs.trans (by linarith [Real.exp_pos (7 * D)]), fun g hg hExistsWitness => ?_⟩
   obtain ⟨t, htT, hgt⟩ := hT g hg
   have hnt : nearTraceDual b ((s : F) * t) ε := by
-    obtain ⟨h, hh, hNormAux2⟩ := hApproxDist
+    obtain ⟨h, hh, hWitnessSpec⟩ := hExistsWitness
     refine ⟨h - (s : F) * (g - t), trace_integral_sub hh (trace_integral_mul_integer b s hgt), ?_⟩
     rw [show (s : F) * t - (h - (s : F) * (g - t)) = (s : F) * g - h by ring]
-    exact hNormAux2
+    exact hWitnessSpec
   have hden : hasBoundedDenominatorApproximation t (Real.exp (7 * D)) ε D := by
     by_contra hno
-    exact hsApprox t (Finset.mem_filter.mpr ⟨htT, hno⟩) hnt
+    exact hSProperty t (Finset.mem_filter.mpr ⟨htT, hno⟩) hnt
   obtain ⟨y, I, hI, hmem, hsum⟩ := hden
   refine ⟨y + (g - t), I, hI, fun x => ?_, ?_⟩
   · rw [hmem x]

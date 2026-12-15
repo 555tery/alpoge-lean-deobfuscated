@@ -25,8 +25,8 @@ structure AlgSizeClosureProperties (a : ℕ) (G : ℕ → ℕ) {K : Type} [Field
 
 structure ShiftChainCondition (a : ℕ) (G : ℕ → ℕ) : Prop where
   mono : Monotone G
-  tagCoordMap : ∀ b, (a + b + 2) ^ 4 ≤ G b
-  arithmetic : Size2.ArithmeticSizeBounds G
+  pow_four_le : ∀ b, (a + b + 2) ^ 4 ≤ G b
+  independence3 : Size2.ArithmeticSizeBounds G
   field : ∀ (K : Type) [Field K] [CharZero K] (n : ℕ) (z : Fin n → K), IsTranscendenceBasis ℚ z → n ≤ a →
     AlgSizeClosureProperties a G z
   root : Lang2.ImplicitDerivativeHeightBound G

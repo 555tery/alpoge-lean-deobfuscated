@@ -18,7 +18,8 @@ variable {k : Type} [Field k] {V : Variety2 k}
 
 variable [NumberField k]
 
-theorem not_big_of_transcendental_over_ratios (hP : BoundedFunctionsDimBound) (hE : FiniteAtlasExistence) (hD : DualBasisAndAlgebraicRelations) (hC : ValuativeCenterExists)
+theorem not_big_of_transcendental_over_ratios (hP : BoundedFunctionsDimBound) (hE : FiniteAtlasExistence) (hD :
+    DualBasisAndAlgebraicRelations) (hC : ValuativeCenterExists)
     (A : V.Divisor2) {y : V.K} (hy : Transcendental (sectionRatioField A) y) : ¬ A.IsBig2 := by
   rintro ⟨c, hc, hZeros⟩
   obtain ⟨q, s, 𝒜, -, hExpandEq⟩ := hE k V Unit fun _ => A

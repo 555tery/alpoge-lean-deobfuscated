@@ -15,15 +15,18 @@ variable {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F
 local notation "K" => PadicAlgCl p
 local notation "ι" => algebraMap (PadicAlgCl p) F
 
-def SquareStepRayCover.HasAdmissibleFactorizations : Prop := ∀ i, ∃ η Φ, IsIntegralAnnulusPresentation (A.z i) (A.c i) η Φ ∧ (A.H i).toHypotheses2.IsAdapted3 η ∧ HasCoprimeRationalUnitFactorization (A.z i) (A.c i) η
+def SquareStepRayCover.HasAdmissibleFactorizations : Prop := ∀ i, ∃ η Φ, IsIntegralAnnulusPresentation (A.z i)
+    (A.c i) η Φ ∧ (A.H i).toHypotheses2.IsAdapted3 η ∧ HasCoprimeRationalUnitFactorization (A.z i) (A.c i) η
 def SquareStepRayCover.IsOddRayValuation (s : A.I × K) (w : Valuation F Γ) : Prop := (InOpenDiscOrAnnulus (A.c s.1) s.2 ∨ s.2 = 0) ∧
   Odd (secondaryOrder (w (A.z s.1 - ι s.2))) ∧
   ∀ g h, (∀ ρ, AdmissibleRadius (A.c s.1) s.2 ρ → (A.H s.1).v s.2 ρ g ≤ (A.H s.1).v s.2 ρ h) → w g ≤ w h
-def SquareStepRayCover.drop (s : A.I × K) (w : Valuation F Γ) : ℤ := secondaryOrder (w (A.z s.1 - ι s.2)) - secondaryOrder (w (D (A.z s.1)))
+def SquareStepRayCover.drop (s : A.I × K) (w : Valuation F Γ) : ℤ := secondaryOrder (w (A.z s.1 - ι s.2)) -
+    secondaryOrder (w (D (A.z s.1)))
 def SquareStepRayCover.HasOrderControlAwayFromBase (base : Set F) (s : A.I × K) (w : Valuation F Γ) : Prop := ∃ P : Set K,
   (∀ b ∈ P, InOpenDiscOrAnnulus (A.c s.1) b ∧ ∀ g ∈ base, secondaryOrder ((A.H s.1).u b g) = 0) ∧
   ∀ g, (∀ b ∈ P, (A.H s.1).u b g ≤ 1) → 0 ≤ secondaryOrder (w g)
-def SquareStepRayCover.agreesWithPlaceOn (T : Set F) (s : A.I × K) (w : Valuation F Γ) : Prop := InOpenDiscOrAnnulus (A.c s.1) s.2 ∧ ∀ g ∈ T,
+def SquareStepRayCover.agreesWithPlaceOn (T : Set F) (s : A.I × K) (w : Valuation F Γ) : Prop :=
+    InOpenDiscOrAnnulus (A.c s.1) s.2 ∧ ∀ g ∈ T,
   secondaryOrder (w g) = secondaryOrder ((A.H s.1).u s.2 g) ∧ (w g ≤ 1 → (A.H s.1).u s.2 g ≤ 1) ∧
   ∀ t : K, t ≠ 0 → (A.H s.1).u s.2 (g - ι t) < 1 → w g = w (ι t)
 
@@ -57,20 +60,27 @@ structure RootedSquareComplex (base : Set F) (T : A.I × K → Set F) where
     ∃ e, src e = (i, a) ∧ A.agreesWithPlaceOn (T (i, a)) (i, a) ((S e.1).w e.2)
 end
 
-def LabeledRadiusGraphExistence : Prop := Over fun _ _ _ _ _ D => ∀ l (A : SquareStepRayCover l D), RegularDerivationWithConstantKernel D → ∀ base T, base.Finite →
+def LabeledRadiusGraphExistence : Prop := Over fun _ _ _ _ _ D => ∀ l (A : SquareStepRayCover l D),
+    RegularDerivationWithConstantKernel D → ∀ base T, base.Finite →
   (∀ s, (T s).Finite) → Nonempty (RootedSquareComplex A base T)
-def UnitDiscriminantAtlasWithChartData : Prop := Over fun p _ _ _ _ D => ∀ l α x y, isApproxLog p l → NormalizedWeierstrassModel D α x y → ‖α‖ ≤ 1 →
+def UnitDiscriminantAtlasWithChartData : Prop := Over fun p _ _ _ _ D => ∀ l α x y, isApproxLog p l →
+    NormalizedWeierstrassModel D α x y → ‖α‖ ≤ 1 →
   ‖α ^ 3 - 27‖ = 1 → ∃ A : SquareStepRayCover l D, A.HasAdmissibleFactorizations
-def LargeParameterAtlasWithChartData : Prop := Over fun p _ _ _ _ D => ∀ l α x y, isApproxLog p l → NormalizedWeierstrassModel D α x y → 1 < ‖α‖ →
+def LargeParameterAtlasWithChartData : Prop := Over fun p _ _ _ _ D => ∀ l α x y, isApproxLog p l →
+    NormalizedWeierstrassModel D α x y → 1 < ‖α‖ →
   ∃ A : SquareStepRayCover l D, A.HasAdmissibleFactorizations
-def UnitDiscriminantChartDataReduction : Prop := importedCharts → GaussianGermValuationExistence → GaussApproximationComparison → DerivationFlowFromSmoothCubic → UnitDiscriminantAtlasWithChartData
-def LargeParameterChartDataReduction : Prop := importedCharts → GaussianGermValuationExistence → GaussApproximationComparison → DerivationFlowFromSmoothCubic → LargeParameterAtlasWithChartData
+def UnitDiscriminantChartDataReduction : Prop := importedCharts → GaussianGermValuationExistence →
+    GaussApproximationComparison → DerivationFlowFromSmoothCubic → UnitDiscriminantAtlasWithChartData
+def LargeParameterChartDataReduction : Prop := importedCharts → GaussianGermValuationExistence →
+    GaussApproximationComparison → DerivationFlowFromSmoothCubic → LargeParameterAtlasWithChartData
 def LabeledRadiusGraphReduction : Prop := LabeledRadiusGraphExistence → CoreExistenceOfFlowAndAtlas
 
-theorem unit_atlas_reduction_of_chart_data (h : UnitDiscriminantChartDataReduction) : UnitDiscriminantAtlasReduction := fun h1 h2 h3 h4 p _ F _ _ D l α x y a b c d =>
+theorem unit_atlas_reduction_of_chart_data (h : UnitDiscriminantChartDataReduction) : UnitDiscriminantAtlasReduction :=
+    fun h1 h2 h3 h4 p _ F _ _ D l α x y a b c d =>
   (h h1 h2 h3 h4 p F D l α x y a b c d).nonempty
 
-theorem large_atlas_reduction_of_chart_data (h : LargeParameterChartDataReduction) : LargeParameterAtlasReduction := fun h1 h2 h3 h4 p _ F _ _ D l α x y a b c =>
+theorem large_atlas_reduction_of_chart_data (h : LargeParameterChartDataReduction) : LargeParameterAtlasReduction :=
+    fun h1 h2 h3 h4 p _ F _ _ D l α x y a b c =>
   (h h1 h2 h3 h4 p F D l α x y a b c).nonempty
 
 end ArithmeticCore.PadicCubicGrowth

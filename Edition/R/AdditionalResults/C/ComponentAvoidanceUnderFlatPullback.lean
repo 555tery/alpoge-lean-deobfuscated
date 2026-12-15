@@ -59,12 +59,12 @@ theorem closure_image_component_generalizing
   refine ⟨isIrreducible_singleton.closure, ?_⟩
   intro Z hDataZ hsub
   have hZ' : IsIrreducible Z := hDataZ
-  have hSubset4 : closure ({f η} : Set ↥Y) ⊆ Z := hsub
+  have hImageSub6 : closure ({f η} : Set ↥Y) ⊆ Z := hsub
   obtain ⟨z, hz⟩ := QuasiSober.sober hZ'.closure isClosed_closure
   have hz' : closure ({z} : Set ↥Y) = closure Z := hz
   have h1 : f η ∈ closure ({z} : Set ↥Y) := by
     rw [hz']
-    exact subset_closure (hSubset4 (subset_closure rfl))
+    exact subset_closure (hImageSub6 (subset_closure rfl))
   have h2 : z = f η := hmax z (specializes_iff_mem_closure.mpr h1)
   show Z ⊆ closure ({f η} : Set ↥Y)
   intro w hw
@@ -83,13 +83,13 @@ theorem comap_of_generalizing2 {X Y : Scheme.{u}} {I : Y.IdealSheafData}
     (hf : GeneralizingMap (fun x : ↥X => f x)) :
     SupportContainsNoComponent (I.comap f) := by
   intro T hT hsub
-  have hSubset4 : closure ((fun x : ↥X => f x) '' T) ⊆ (I.support : Set ↥Y) := by
+  have hImageSub6 : closure ((fun x : ↥X => f x) '' T) ⊆ (I.support : Set ↥Y) := by
     refine closure_minimal ?_ I.support.2
     rintro _ ⟨x, hxScale, rfl⟩
     have hx : x ∈ ((I.comap f).support : Set ↥X) := hsub hxScale
     rw [support_comap_eq_preimage2 f I] at hx
     exact hx
-  exact hI _ (closure_image_component_generalizing f hf hT) hSubset4
+  exact hI _ (closure_image_component_generalizing f hf hT) hImageSub6
 
 theorem comap_of_flat2 {X Y : Scheme.{u}} {I : Y.IdealSheafData}
     (hI : SupportContainsNoComponent I) (f : X ⟶ Y) [AlgebraicGeometry.Flat f] :

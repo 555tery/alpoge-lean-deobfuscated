@@ -13,7 +13,7 @@ public import P.Arithmetic.C.ChartEvaluationAndJacobianRatios
 
 noncomputable section
 namespace ArithmeticCore.EffectiveDerivationBounds
-open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.EffectiveHeights ArithmeticCore.EffectiveHeights.RegularGaussianRankBound
 
 namespace HasBoundedGaussianWitness

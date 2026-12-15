@@ -38,7 +38,8 @@ private theorem primrec_iterate_recursion {σ : Type*} [Primcodable σ] {step : 
   refine (hG.comp (Primrec.fst.pair Primrec.snd) Primrec.fst).of_eq fun p => ?_
   rw [key p.1 p.2 p.1 le_rfl, Nat.sub_self, Function.iterate_zero, id]
 
-attribute [local irreducible] splitAbcPrecisionIndex splitGapErrorBound descentDegreeBound descentHeightBound gapTransferErrorBound degreeHeightBound
+attribute [local irreducible] splitAbcPrecisionIndex splitGapErrorBound descentDegreeBound descentHeightBound
+    gapTransferErrorBound degreeHeightBound
 
 private theorem primrec_step : Primrec stepTriple :=
   (primrec_descent_degree_bound.comp Primrec.fst).pair ((primrec_descent_height_bound.comp Primrec.fst

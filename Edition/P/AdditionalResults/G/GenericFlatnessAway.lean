@@ -26,7 +26,7 @@ private theorem flat_away_of_flat_lattice {A R M : Type*} [CommRing A] [CommRing
   set L := Localization.Away (algebraMap A R a)
   let f : M →ₗ[A] L := (IsScalarTower.toAlgHom A R L).toLinearMap ∘ₗ φ
   have hf : ∀ v, f v = algebraMap R L (φ v) := fun _ => rfl
-  have hSmulCompat : ∀ (k : ℕ) (y : L), a ^ k • y = algebraMap R L (algebraMap A R a) ^ k * y := by
+  have hSmulPow : ∀ (k : ℕ) (y : L), a ^ k • y = algebraMap R L (algebraMap A R a) ^ k * y := by
     intro k y
     rw [Algebra.smul_def, IsScalarTower.algebraMap_apply A R L, map_pow, map_pow]
   have hunit : IsUnit (algebraMap R L (algebraMap A R a)) := IsLocalization.Away.algebraMap_isUnit _
@@ -37,12 +37,12 @@ private theorem flat_away_of_flat_lattice {A R M : Type*} [CommRing A] [CommRing
       convert (hunit.pow k).unit.mulLeft_bijective using 1
       funext y
       simp only [Module.algebraMap_end_apply, IsUnit.unit_spec]
-      exact hSmulCompat k y
+      exact hSmulPow k y
     · intro y
       obtain ⟨n, r, hr⟩ := IsLocalization.Away.surj (algebraMap A R a) y
-      obtain ⟨k, v, hWitness⟩ := hsurj r
+      obtain ⟨k, v, hrEq⟩ := hsurj r
       refine ⟨⟨v, ⟨a ^ (k + n), k + n, rfl⟩⟩, ?_⟩
-      rw [Submonoid.smul_def, hSmulCompat, hf, ← hWitness, Algebra.smul_def, map_mul, map_pow, map_pow, ← hr]
+      rw [Submonoid.smul_def, hSmulPow, hf, ← hrEq, Algebra.smul_def, map_mul, map_pow, map_pow, ← hr]
       ring
     · intro x₁ x₂ h
       rw [hf, hf] at h
@@ -63,8 +63,8 @@ theorem exists_generic_flatness_away (A R : Type*) [CommRing A] [IsDomain A] [Co
   set D : Set (Fin n →₀ ℕ) := {d | ∃ f, π f = 0 ∧ f ≠ 0 ∧ m.degree f = d} with hD
   set F : Set (Fin n →₀ ℕ) := {d | Minimal (· ∈ D) d} with hFDef
   have hF : F.Finite := WellQuasiOrderedLE.finite_of_isAntichain (setOfPred_minimal_antichain _)
-  have hRefinement : ∀ d ∈ F, ∃ f, π f = 0 ∧ f ≠ 0 ∧ m.degree f = d := fun d hd => hd.prop
-  choose! g hg using hRefinement
+  have hFSpec : ∀ d ∈ F, ∃ f, π f = 0 ∧ f ≠ 0 ∧ m.degree f = d := fun d hd => hd.prop
+  choose! g hg using hFSpec
   set a : A := ∏ d ∈ hF.toFinset, m.leadingCoeff (g d) with haDef
   have ha : a ≠ 0 := Finset.prod_ne_zero_iff.mpr fun d hd =>
     fun h => (hg d (hF.mem_toFinset.mp hd)).2.1 (m.leadingCoeff_eq_zero_iff.mp h)
@@ -83,7 +83,7 @@ theorem exists_generic_flatness_away (A R : Type*) [CommRing A] [IsDomain A] [Co
       rintro f' (rfl | hlt)
       · exact ⟨0, 0, zero_mem _, by simp⟩
       · exact ih _ hlt f' rfl
-    by_cases hMapLe2 : m.degree f ∈ S
+    by_cases hDegMem : m.degree f ∈ S
     ·
       obtain ⟨k, p, hp, hkp⟩ := ih' (f - m.leadingTerm f) (by
         by_cases h0 : f - m.leadingTerm f = 0
@@ -93,20 +93,20 @@ theorem exists_generic_flatness_away (A R : Type*) [CommRing A] [IsDomain A] [Co
       refine ⟨k, p + C (a ^ k) * m.leadingTerm f, add_mem hp ?_, ?_⟩
       · rw [MonomialOrder.leadingTerm, C_mul_monomial]
         rw [mem_restrictSupport_iff]
-        exact fun x hx => (Finset.mem_singleton.mp (support_monomial_subset hx)) ▸ hMapLe2
+        exact fun x hx => (Finset.mem_singleton.mp (support_monomial_subset hx)) ▸ hDegMem
       · rw [map_add, ← hkp, ← map_add]
         congr 1
         ring
     ·
-      simp only [hSDef, Set.mem_ofPred_eq, not_forall, not_not] at hMapLe2
-      obtain ⟨d, hDLeMul, hdBound2⟩ := hMapLe2
-      obtain ⟨e, hed, heF⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ D) d hDLeMul
-      obtain ⟨hOrderNonneg2, -, hgDegree⟩ := hg e heF
+      simp only [hSDef, Set.mem_ofPred_eq, not_forall, not_not] at hDegMem
+      obtain ⟨d, hdMem, hdOther⟩ := hDegMem
+      obtain ⟨e, hed, heF⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ D) d hdMem
+      obtain ⟨hPiZero, -, hDegEq⟩ := hg e heF
       obtain ⟨b, hb⟩ := hdvd e heF
-      have hle : m.degree (g e) ≤ m.degree f := by rw [hgDegree]; exact hed.trans hdBound2
+      have hle : m.degree (g e) ≤ m.degree f := by rw [hDegEq]; exact hed.trans hdOther
       have hs : π (m.sPolynomial f (g e)) = π (C (m.leadingCoeff (g e)) * f) := by
         rw [MonomialOrder.sPolynomial_def, sup_eq_left.mpr hle, tsub_self, ← C_apply, map_sub,
-          map_mul π _ (g e), hOrderNonneg2, mul_zero, sub_zero]
+          map_mul π _ (g e), hPiZero, mul_zero, sub_zero]
       obtain ⟨k, p, hp, hkp⟩ := ih' (m.sPolynomial f (g e)) (by
         rcases m.degree_sPolynomial f (g e) with h | h
         · right
@@ -117,10 +117,10 @@ theorem exists_generic_flatness_away (A R : Type*) [CommRing A] [IsDomain A] [Co
       refine ⟨k + 1, C b * p, ?_, ?_⟩
       · rw [← smul_eq_C_mul]
         exact Submodule.smul_mem _ _ hp
-      · have hPolyBound4 : C (a ^ (k + 1)) * f = C b * (C (a ^ k) * (C (m.leadingCoeff (g e)) * f)) := by
+      · have hCMul : C (a ^ (k + 1)) * f = C b * (C (a ^ k) * (C (m.leadingCoeff (g e)) * f)) := by
           rw [pow_succ, hb, map_mul, map_mul]
           ring
-        rw [hPolyBound4, map_mul, map_mul, hs.symm, ← map_mul, hkp, ← map_mul]
+        rw [hCMul, map_mul, map_mul, hs.symm, ← map_mul, hkp, ← map_mul]
   have : Module.Free A (restrictSupport A S) := Module.Free.of_basis (basisRestrictSupport A S)
   refine ⟨a, ha, flat_away_of_flat_lattice a (π.toLinearMap ∘ₗ (restrictSupport A S).subtype) ?_ ?_⟩
   · rw [injective_iff_map_eq_zero]

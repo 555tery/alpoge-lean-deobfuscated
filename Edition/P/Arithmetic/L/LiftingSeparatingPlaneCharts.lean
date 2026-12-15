@@ -20,8 +20,8 @@ open scoped Polynomial.Bivariate
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
 
 theorem aeval_aeval_map_algebra_map {A B C : Type} [CommRing A] [CommRing B] [CommRing C] [Algebra A B]
     [Algebra B C] [Algebra A C] [IsScalarTower A B C] (x y : C) (p : A[X][Y]) :
@@ -49,8 +49,8 @@ theorem degree_x_pow_sub_monic_lt {A : Type} [CommRing A] [Nontrivial A] {G : A[
 
 theorem reduce_eval_linear_form {io : Type} [Fintype io] {c : ℕ} {e : io → L} (he : ∀ a, e a ∈ R.W)
     (la : io → Fin (c + 1)) :
-    evalLinearForm e la ∈ R.W ∧ R.localBallFamily (evalLinearForm e la) = evalLinearForm (fun a => R.localBallFamily (e a)) la := by
-  have hn : ∀ m : ℕ, (m : L) ∈ R.W ∧ R.localBallFamily (m : L) = m := fun m => by
+    evalLinearForm e la ∈ R.W ∧ R.residueMap8 (evalLinearForm e la) = evalLinearForm (fun a => R.residueMap8 (e a)) la := by
+  have hn : ∀ m : ℕ, (m : L) ∈ R.W ∧ R.residueMap8 (m : L) = m := fun m => by
     have h := R.reduce_coe (m : R.W)
     rw [map_natCast] at h
     exact ⟨(m : R.W).2, by simpa using h⟩
@@ -61,33 +61,33 @@ theorem reduce_eval_linear_form {io : Type} [Fintype io] {c : ℕ} {e : io → L
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [R.reduce_mul3 (hn _).1 (he a), (hn _).2]
 
-variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] {sp : Place2 k L → Place2 hFirstCoord2 ExtendedLabel} {A : Divisor3 k L} {s : Fin 3 → L}
+variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] {sp : Place2 k L → Place2 residueField6 boundedField} {A : Divisor3 k L} {s : Fin 3 → L}
 
 theorem preservesStageValues.attains_divisor_bound_of_reduction (homogeneous_eq_span_variable_pow : R.preservesStageValues sp) {f : L} (hf : f ∈ combinedStageValue A) {P : Place2 k L}
-    (hP : AttainsDivisorBound (A.mapDomain sp) (R.localBallFamily f) (sp P)) : AttainsDivisorBound A f P := by
-  have h0 : R.localBallFamily f ≠ 0 := hP.ne_zero_of_ne_zero
+    (hP : AttainsDivisorBound (A.mapDomain sp) (R.residueMap8 f) (sp P)) : AttainsDivisorBound A f P := by
+  have h0 : R.residueMap8 f ≠ 0 := hP.ne_zero_of_ne_zero
   have hfNe : f ≠ 0 := by
     rintro rfl
     exact h0 (by simp)
   exact (nonvanishing_iff_order_eq hfNe).2 (homogeneous_eq_span_variable_pow.order_eq_of_reduced_order_eq hf h0 ((nonvanishing_iff_order_eq h0).1 hP))
 
 theorem preservesStageValues.chart_and_frame_of_reduced_chart (homogeneous_eq_span_variable_pow : R.preservesStageValues sp) (hs : ∀ i, s i ∈ combinedStageValue A)
-    (hW : ∀ i, s i ∈ R.W) (hc : BasePointFreeGeneratingTriple (A.mapDomain sp) fun i => R.localBallFamily (s i)) :
-    BasePointFreeGeneratingTriple A s ∧ chartY s ∈ R.W ∧ R.localBallFamily (chartX s) = chartX (fun i => R.localBallFamily (s i)) ∧
-      R.localBallFamily (chartY s) = chartY (fun i => R.localBallFamily (s i)) ∧
+    (hW : ∀ i, s i ∈ R.W) (hc : BasePointFreeGeneratingTriple (A.mapDomain sp) fun i => R.residueMap8 (s i)) :
+    BasePointFreeGeneratingTriple A s ∧ chartY s ∈ R.W ∧ R.residueMap8 (chartX s) = chartX (fun i => R.residueMap8 (s i)) ∧
+      R.residueMap8 (chartY s) = chartY (fun i => R.residueMap8 (s i)) ∧
       R.IsFrame2 (chartX s) fun j : Fin (finrank k⟮chartX s⟯ L) => chartY s ^ (j : ℕ) := by
   have hc0 := hc.ne_zero_of_ne_zero
   have h0 : R.valuation4 (s 0) = 1 := R.reduce_ne_zero_iff_valuation_eq_one.1 hc0.1
   obtain ⟨hxW, hxr⟩ := R.div_mem_and_reduce_div (hW 1) h0
   obtain ⟨hyAux8, hyr⟩ := R.div_mem_and_reduce_div (hW 2) h0
-  have hMapX : R.localBallFamily (chartX s) = chartX fun i => R.localBallFamily (s i) := hxr
+  have hMapX : R.residueMap8 (chartX s) = chartX fun i => R.residueMap8 (s i) := hxr
   have hxWAux : chartX s ∈ R.W := hxW
   have hyW : chartY s ∈ R.W := hyAux8
-  have hMapY2 : R.localBallFamily (chartY s) = chartY fun i => R.localBallFamily (s i) := hyr
-  have hNonzero : ∀ i, R.localBallFamily (s i) ≠ 0 → s i ≠ 0 := fun i h h' => h (by rw [h']; simp)
+  have hMapY2 : R.residueMap8 (chartY s) = chartY fun i => R.residueMap8 (s i) := hyr
+  have hNonzero : ∀ i, R.residueMap8 (s i) ≠ 0 → s i ≠ 0 := fun i h h' => h (by rw [h']; simp)
   have hVanish : ∀ P, AttainsDivisorBound A (s 0) P ∨ AttainsDivisorBound A (s 1) P := fun P =>
     (hc.free (sp P)).imp (homogeneous_eq_span_variable_pow.attains_divisor_bound_of_reduction (hs 0)) (homogeneous_eq_span_variable_pow.attains_divisor_bound_of_reduction (hs 1))
-  have hStepError : Transcendental hFirstCoord2 (R.localBallFamily (chartX s)) := hMapX ▸ hc.transcendental
+  have hStepError : Transcendental residueField6 (R.residueMap8 (chartX s)) := hMapX ▸ hc.transcendental
   have projHeight_factorial : R.IsGoodReductionParameter (chartX s) := by
     refine ⟨hxWAux, hStepError, ?_⟩
     have h1 := hc.finrank_eq_degree
@@ -96,7 +96,7 @@ theorem preservesStageValues.chart_and_frame_of_reduced_chart (homogeneous_eq_sp
     rw [pole_divisor_ratio_of_no_common_zero (hs 0) (hs 1) (hNonzero 0 hc0.1) (hNonzero 1 hc0.2) hVanish, map_add, degree_principal_divisor, zero_add] at h2
     rw [degree_map_domain2, ← hMapX] at h1
     exact_mod_cast h1.trans h2
-  have hfr := projHeight_factorial.power_frame_of_adjoin_eq_top hyW (by rw [hMapX, hMapY2]; exact hc.adjoin_eq_top2)
+  have hfr := projHeight_factorial.power_frame_of_adjoin_eq_top hyW (by rw [hMapX, hMapY2]; exact hc.heightBound22)
   refine ⟨⟨hs, hVanish, transcendental_of_residue_transcendental hStepError, ?_⟩, hyW, hMapX, hMapY2, hfr⟩
   rw [eq_top_iff]
   intro f _
@@ -114,10 +114,10 @@ theorem preservesStageValues.chart_and_frame_of_reduced_chart (homogeneous_eq_sp
     exact mul_mem (hle c.2) ha
 
 theorem preservesStageValues.lift_separating_plane_chart [CharZero k] (homogeneous_eq_span_variable_pow : R.preservesStageValues sp)
-    (hs : ∀ i, s i ∈ combinedStageValue A) (hW : ∀ i, s i ∈ R.W) {frobeniusPower : hFirstCoord2[X][Y]}
-    (hc : IsSeparatingPlaneChart (A.mapDomain sp) (fun i => R.localBallFamily (s i)) frobeniusPower) :
+    (hs : ∀ i, s i ∈ combinedStageValue A) (hW : ∀ i, s i ∈ R.W) {frobeniusPower : residueField6[X][Y]}
+    (hc : IsSeparatingPlaneChart (A.mapDomain sp) (fun i => R.residueMap8 (s i)) frobeniusPower) :
     ∃ G : R.baseValuationSubring[X][Y], IsSeparatingPlaneChart A s (G.map (mapRingHom (algebraMap R.baseValuationSubring k))) ∧
-      G.map (mapRingHom R.coefficientHom2) = frobeniusPower ∧ R.IsSeparatingReduction (chartX s) ∧
+      G.map (mapRingHom R.baseMap9) = frobeniusPower ∧ R.IsSeparatingReduction (chartX s) ∧
       R.valuation4 (aevalAeval (chartX s) (chartY s) (derivative G)) = 1 := by
   classical
   obtain ⟨hch, hyAux8, hxr, hyr, hfr⟩ := homogeneous_eq_span_variable_pow.chart_and_frame_of_reduced_chart hs hW hc.toBasePointFreeGeneratingTriple
@@ -153,7 +153,7 @@ theorem preservesStageValues.lift_separating_plane_chart [CharZero k] (homogeneo
     rw [← hG, aeval_aeval_map_algebra_map]
   have hxW := hfr.regular4.mem
   have hres := R.aevalAeval_mem_and_reduce hxW hyAux8 G
-  have hCoeffBound2 : G.map (mapRingHom R.coefficientHom2) = frobeniusPower := by
+  have hCoeffBound2 : G.map (mapRingHom R.baseMap9) = frobeniusPower := by
     refine eq_of_monic_of_dvd_of_natDegree_le hc.importedPlaneHeightTheorem.monic (hGAux2.map _) ?_ ?_
     · rw [← hc.importedPlaneHeightTheorem.aeval_aeval_eq_zero_iff_dvd, ← hxr, ← hyr, ← hres.2, hRealization, hGNonneg.importedPlaneHeightTheorem.aeval_eq_zero]
       simp
@@ -165,9 +165,9 @@ theorem preservesStageValues.lift_separating_plane_chart [CharZero k] (homogeneo
 
 theorem preservesStageValues.good_reduction_of_specialization (homogeneous_eq_span_variable_pow : R.preservesStageValues sp) (hW : ∀ i, s i ∈ R.W)
     {G : R.baseValuationSubring[X][Y]} (hG : IsSeparatingPlaneChart A s (G.map (mapRingHom (algebraMap R.baseValuationSubring k))))
-    (hc : IsSeparatingPlaneChart (A.mapDomain sp) (fun i => R.localBallFamily (s i)) (G.map (mapRingHom R.coefficientHom2))) {P : Place2 k L}
-    (hP : IsRegularChartAt (chartX fun i => R.localBallFamily (s i)) (chartY fun i => R.localBallFamily (s i))
-      (G.map (mapRingHom R.coefficientHom2)) (sp P)) :
+    (hc : IsSeparatingPlaneChart (A.mapDomain sp) (fun i => R.residueMap8 (s i)) (G.map (mapRingHom R.baseMap9))) {P : Place2 k L}
+    (hP : IsRegularChartAt (chartX fun i => R.residueMap8 (s i)) (chartY fun i => R.residueMap8 (s i))
+      (G.map (mapRingHom R.baseMap9)) (sp P)) :
     IsRegularChartAt (chartX s) (chartY s) (G.map (mapRingHom (algebraMap R.baseValuationSubring k))) P := by
   have hc0 := hc.ne_zero_of_ne_zero
   have h0 : R.valuation4 (s 0) = 1 := R.reduce_ne_zero_iff_valuation_eq_one.1 hc0.1
@@ -175,16 +175,16 @@ theorem preservesStageValues.good_reduction_of_specialization (homogeneous_eq_sp
   obtain ⟨hyAux8, hyr⟩ := R.div_mem_and_reduce_div (hW 2) h0
   have hxWAux : chartX s ∈ R.W := hxW
   have hyW : chartY s ∈ R.W := hyAux8
-  have hMapX : R.localBallFamily (chartX s) = chartX fun i => R.localBallFamily (s i) := hxr
-  have hMapY2 : R.localBallFamily (chartY s) = chartY fun i => R.localBallFamily (s i) := hyr
-  have hMappedDegree : (G.map (mapRingHom R.coefficientHom2)).natDegree =
+  have hMapX : R.residueMap8 (chartX s) = chartX fun i => R.residueMap8 (s i) := hxr
+  have hMapY2 : R.residueMap8 (chartY s) = chartY fun i => R.residueMap8 (s i) := hyr
+  have hMappedDegree : (G.map (mapRingHom R.baseMap9)).natDegree =
       (G.map (mapRingHom (algebraMap R.baseValuationSubring k))).natDegree := by
     have h1 := hc.natDegree_eq3
     rw [degree_map_domain2] at h1
     exact_mod_cast h1.trans hG.natDegree_eq3.symm
   have hDerivative := R.aevalAeval_mem_and_reduce hxWAux hyW (derivative G)
-  have hres : R.localBallFamily (scaledPlaneDerivative s (G.map (mapRingHom (algebraMap R.baseValuationSubring k)))) =
-      scaledPlaneDerivative (fun i => R.localBallFamily (s i)) (G.map (mapRingHom R.coefficientHom2)) := by
+  have hres : R.residueMap8 (scaledPlaneDerivative s (G.map (mapRingHom (algebraMap R.baseValuationSubring k)))) =
+      scaledPlaneDerivative (fun i => R.residueMap8 (s i)) (G.map (mapRingHom R.baseMap9)) := by
     unfold scaledPlaneDerivative
     rw [derivative_map, aeval_aeval_map_algebra_map, R.reduce_mul3 (pow_mem (hW 0) _) hDerivative.1, R.reduce_pow2,
       hDerivative.2, derivative_map, hMappedDegree, hMapX, hMapY2]
@@ -200,8 +200,8 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K] [Algebra F k] [Algebra K
 
 variable (F) in
 theorem preservesStageValues.lift_separating_chart_over_base [CharZero k] (homogeneous_eq_span_variable_pow : R.preservesStageValues sp) {s : Fin 3 → K}
-    (hs : ∀ i, algebraMap K L (s i) ∈ combinedStageValue A) (hW : ∀ i, algebraMap K L (s i) ∈ R.W) {frobeniusPower : hFirstCoord2[X][Y]}
-    (hc : IsSeparatingPlaneChart (A.mapDomain sp) (fun i => R.localBallFamily (algebraMap K L (s i))) frobeniusPower) :
+    (hs : ∀ i, algebraMap K L (s i) ∈ combinedStageValue A) (hW : ∀ i, algebraMap K L (s i) ∈ R.W) {frobeniusPower : residueField6[X][Y]}
+    (hc : IsSeparatingPlaneChart (A.mapDomain sp) (fun i => R.residueMap8 (algebraMap K L (s i))) frobeniusPower) :
     ∃ G : F[X][Y], IsSeparatingPlaneChart A (fun i => algebraMap K L (s i)) (G.map (mapRingHom (algebraMap F k))) ∧
       (∀ j i, algebraMap F L ((G.coeff j).coeff i) ∈ R.W ∧
         R.reduceBase (algebraMap F k ((G.coeff j).coeff i)) = (frobeniusPower.coeff j).coeff i) ∧

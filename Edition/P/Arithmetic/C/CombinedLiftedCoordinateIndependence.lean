@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RegularLiftExtensionCriteria
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.RationalExtensions
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.SubstMap
 
 open Classical in
 private theorem inl_mem_free_of_not_in_range (X : GaussianRayAgreement) {τ : Type} [Fintype τ] (S : SumProductState (Fin X.s ⊕ τ)) (a : Fin X.m → S.γ)

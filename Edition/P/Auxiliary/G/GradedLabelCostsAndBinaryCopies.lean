@@ -32,17 +32,21 @@ theorem ite_eq_mul_indicator_of_iff {p q : Prop} {hp : Decidable p} {hq : Decida
   by_cases hq' : q <;> simp [h, hq']
 
 omit [Fintype Z'] [Fintype W] [Fintype W'] [Fintype V'] [DecidableEq V'] [∀ v, Fintype (X' v)] in
-theorem LocallyRestricts.weighted_reindex_pullback [Fintype V'] {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' → P} {y : V → P}
+theorem LocallyRestricts.weighted_reindex_pullback [Fintype V'] {S : StructuralData B Z' W' V' X'} {T :
+    StructuralData B Z W V X} {y' : V' → P} {y : V → P}
     (e : Z' ≃ Z) (κ : W' → W) (a : ∀ v, X' v → ℚ) {g : (∀ v, X' v) → ∀ v, X v} (hg : IsLocalMap y' y g)
     (h : ∀ z w x, S z w x = (∏ v, a v (x v)) * T (fun b => e (z b)) (fun b => κ (w b)) (g x)) : LocallyRestricts S y' T y := by
   classical
-  refine LocallyRestricts.of_grade_equiv_and_local_kernel (fun _ => e) (fun _ _ => κ) (fun _ _ _ => 1) ((Loc.abelianProd univ (L := fun v x _ => a v (x v))
-    fun v _ => DependsOnlyOnLabel.compare_of_coordinate_dependence (p := y' v) fun x x' _ _ h _ => by rw [h v rfl]).mul (Loc.subst hg)) fun z w x => ?_
+  refine LocallyRestricts.of_grade_equiv_and_local_kernel (fun _ => e) (fun _ _ => κ) (fun _ _ _ =>
+      1) ((Loc.abelianProd univ (L := fun v x _ => a v (x v))
+    fun v _ => DependsOnlyOnLabel.compare_of_coordinate_dependence (p :=
+        y' v) fun x x' _ _ h _ => by rw [h v rfl]).mul (Loc.subst hg)) fun z w x => ?_
   rw [h, applyKernel_weighted_subst]; simp
 
 omit [Fintype Z'] [Fintype W] [Fintype W'] [Fintype V'] [DecidableEq V'] [∀ v, Fintype (X' v)] in
 open Classical in
-theorem LocallyRestricts.of_injOn_grades [Nonempty Z'] {S : StructuralData B Z' W' V' X'} {T : StructuralData B Z W V X} {y' : V' → P} {y : V → P}
+theorem LocallyRestricts.of_injOn_grades [Nonempty Z'] {S : StructuralData B Z' W' V' X'} {T :
+    StructuralData B Z W V X} {y' : V' → P} {y : V → P}
     (j : B → Z' → Z) (D : B → Set Z') (hj : ∀ b, (D b).InjOn (j b)) (κ : W' → W) {K} (hK : Loc y' y K)
     (h : ∀ z w x, S z w x = if ∀ b, z b ∈ D b then applyKernel K (T (fun b => j b (z b)) fun b => κ (w b)) x else 0) :
     LocallyRestricts S y' T y := by
@@ -74,11 +78,13 @@ theorem labelCopy_ne_zero (node : A → B) {choices : B → Finset M} (h : ∀ b
 
 theorem attachLabels_le_outerProduct (T : StructuralData B Z W V X) (node : A → B) (choices : B → Finset M) (y : V ⊕ A → P) :
     LocallyRestricts (T.attachLabels node choices) y (gradedOuterProduct T (component2 node choices)) y :=
-  LocallyRestricts.reindex_pullback (.refl _) (fun w => (w, ())) (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => ite_eq_mul_indicator_of_iff Iff.rfl
+  LocallyRestricts.reindex_pullback (.refl _) (fun w => (w, ())) (g := id) (fun v _ _ h => h v rfl) fun _ _ _ =>
+      ite_eq_mul_indicator_of_iff Iff.rfl
 
 theorem outerProduct_le_attachLabels (T : StructuralData B Z W V X) (node : A → B) (choices : B → Finset M) (y : V ⊕ A → P) :
     LocallyRestricts (gradedOuterProduct T (component2 node choices)) y (T.attachLabels node choices) y :=
-  LocallyRestricts.reindex_pullback (.refl _) Prod.fst (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => (ite_eq_mul_indicator_of_iff Iff.rfl).symm
+  LocallyRestricts.reindex_pullback (.refl _) Prod.fst (g := id) (fun v _ _ h => h v rfl) fun _ _ _ =>
+      (ite_eq_mul_indicator_of_iff Iff.rfl).symm
 
 theorem labelCopy_le_of_card_le {M' : Type} [Fintype M'] [Nonempty M] [Nonempty M'] (node : A → B) (pos : A → P)
     {choices : B → Finset M} {targetChoices : B → Finset M'} (h : ∀ b, (choices b).card ≤ (targetChoices b).card) :
@@ -101,9 +107,12 @@ theorem labelCopy_le_of_card_le {M' : Type} [Fintype M'] [Nonempty M] [Nonempty 
 
 theorem labelCopy_prod_tensor_equiv {M' : Type} [Fintype M'] (node : A → B) (pos : A → P) (choices : B → Finset M)
     (targetChoices : B → Finset M') :
-    LocallyRestricts (component2 node fun b => choices b ×ˢ targetChoices b) pos ((component2 node choices).tensor2 (component2 node targetChoices)) pos ∧
-      LocallyRestricts ((component2 node choices).tensor2 (component2 node targetChoices)) pos (component2 node fun b => choices b ×ˢ targetChoices b) pos := by
-  have key : ∀ z w w' x, (component2 node fun b => choices b ×ˢ targetChoices b) z w x = (component2 node choices).tensor2 (component2 node targetChoices) z w' x := by
+    LocallyRestricts (component2 node fun b => choices b ×ˢ targetChoices b) pos ((component2 node choices).tensor2
+        (component2 node targetChoices)) pos ∧
+      LocallyRestricts ((component2 node choices).tensor2 (component2 node targetChoices)) pos (component2 node fun b =>
+          choices b ×ˢ targetChoices b) pos := by
+  have key : ∀ z w w' x, (component2 node fun b => choices b ×ˢ targetChoices b) z w x =
+      (component2 node choices).tensor2 (component2 node targetChoices) z w' x := by
     intro z w w' x
     refine ite_one_zero_and_eq_mul ?_
     simp only [mem_product, Prod.ext_iff, forall_and]
@@ -192,14 +201,16 @@ theorem card_canonicalLabelSet (m : B → ℕ) (b : B) : (canonicalLabelSet m b)
 theorem val_labelCopy_eq_of_card_eq {M' : Type} [Fintype M'] [Nonempty M] [Nonempty M'] (node : A → B) (pos : A → P)
     {choices : B → Finset M} {targetChoices : B → Finset M'} (h : ∀ b, (choices b).card = (targetChoices b).card) :
     ψ.val (component2 node choices) pos = ψ.val (component2 node targetChoices) pos :=
-  val_eq_of_mutual_local_restrictions ψ (labelCopy_le_of_card_le node pos fun b => (h b).le) (labelCopy_le_of_card_le node pos fun b => (h b).ge)
+  val_eq_of_mutual_local_restrictions ψ (labelCopy_le_of_card_le node pos fun b =>
+      (h b).le) (labelCopy_le_of_card_le node pos fun b => (h b).ge)
 
 theorem val_labelCopy_eq_sum (node : A → B) (pos : A → P) {choices : B → Finset M} (hM : ∀ b, (choices b).Nonempty) :
     ψ.val (component2 node choices) pos = ∑ b, ψ.I b (fun a : {a // node a = b} => pos a) * Real.log (choices b).card := by
   rcases isEmpty_or_nonempty B with _ | ⟨⟨b₀⟩⟩
   · rw [sum_of_isEmpty]
     refine le_antisymm ((val_mono2 ψ ?_).trans (val_scalarFamily ψ 1 Empty.elim).le) (nonneg2 ..)
-    refine LocallyRestricts.of_grade_equiv_and_local_kernel (fun b => isEmptyElim b) (fun _ _ => id) (fun _ _ _ => 1) Loc.one2 fun z w x => ?_
+    refine LocallyRestricts.of_grade_equiv_and_local_kernel (fun b => isEmptyElim b) (fun _ _ => id) (fun _ _ _ =>
+        1) Loc.one2 fun z w x => ?_
     have : IsEmpty A := node.isEmpty
     simp [component2, applyKernel, scalarFamily, StructuralData.trivialGrading]
   have : Nonempty M := ⟨(hM b₀).choose⟩
@@ -207,7 +218,8 @@ theorem val_labelCopy_eq_sum (node : A → B) (pos : A → P) {choices : B → F
   have ne : ∀ {m : B → ℕ}, (∀ b, 0 < m b) → component2 node (canonicalLabelSet m) ≠ 0 := fun h =>
     labelCopy_ne_zero node fun b => card_pos.1 (by rw [card_canonicalLabelSet]; exact h b)
   have mul : ∀ m m' : B → ℕ, (∀ b, 0 < m b) → (∀ b, 0 < m' b) → lam (m * m') = lam m + lam m' := fun m m' h h' => by
-    rw [← ψ.mul pos (ne h) (ne h'), ← val_eq_of_mutual_local_restrictions ψ (labelCopy_prod_tensor_equiv ..).1 (labelCopy_prod_tensor_equiv ..).2]
+    rw [← ψ.mul pos (ne h) (ne h'), ← val_eq_of_mutual_local_restrictions ψ (labelCopy_prod_tensor_equiv ..).1
+        (labelCopy_prod_tensor_equiv ..).2]
     exact val_labelCopy_eq_of_card_eq ψ node pos fun b => by simp [card_canonicalLabelSet]
   have mono : ∀ m m' : B → ℕ, m ≤ m' → lam m ≤ lam m' := fun m m' h =>
     val_mono2 ψ (labelCopy_le_of_card_le node pos fun b => by simpa only [card_canonicalLabelSet] using h b)
@@ -218,7 +230,8 @@ theorem val_labelCopy_eq_sum (node : A → B) (pos : A → P) {choices : B → F
     have := monotone_mul_add_eq_log (fun k => lam (Pi.mulSingle b k))
       (fun a a' ha ha' => by rw [Pi.mulSingle_mul]; exact mul _ _ (pos1 b a ha) (pos1 b a' ha'))
       (fun a a' _ h => mono _ _ (Pi.mulSingle_le_mulSingle.2 h)) hk
-    rw [this, GradedValuation.I, val_eq_of_mutual_local_restrictions ψ (binaryCopy_le_labelCopy node pos b) (labelCopy_le_binaryCopy node pos b)]
+    rw [this, GradedValuation.I, val_eq_of_mutual_local_restrictions ψ (binaryCopy_le_labelCopy node pos b)
+        (labelCopy_le_binaryCopy node pos b)]
     congr 2
     refine val_labelCopy_eq_of_card_eq ψ node pos fun b' => ?_
     rw [card_canonicalLabelSet, Pi.mulSingle_apply, binaryLabelSet]
@@ -244,7 +257,8 @@ theorem val_attach_eq_add_sum {T : StructuralData B Z W V X} (h0 : T ≠ 0) (y :
     (pos : A → P) (choices : B → Finset M) (hM : ∀ b, (choices b).Nonempty) :
     ψ.val (T.attachLabels node choices) (Sum.elim y pos) =
       ψ.val T y + ∑ b, ψ.I b (fun a : {a // node a = b} => pos a) * Real.log (choices b).card := by
-  rw [val_eq_of_mutual_local_restrictions ψ (attachLabels_le_outerProduct ..) (outerProduct_le_attachLabels ..), val_gradedOuterProduct ψ h0 (labelCopy_ne_zero node hM), val_labelCopy_eq_sum ψ node pos hM]
+  rw [val_eq_of_mutual_local_restrictions ψ (attachLabels_le_outerProduct ..) (outerProduct_le_attachLabels ..),
+      val_gradedOuterProduct ψ h0 (labelCopy_ne_zero node hM), val_labelCopy_eq_sum ψ node pos hM]
 
 theorem nodeCost_nonneg (b : B) (pos : A → P) : 0 ≤ ψ.I b pos := div_nonneg (nonneg2 ..) (Real.log_pos one_lt_two).le
 
@@ -254,7 +268,8 @@ theorem nodeCost_comp_le {A' : Type} [Fintype A'] [DecidableEq A'] (b : B) (pos 
   refine div_le_div_of_nonneg_right (val_mono2 ψ ?_) (Real.log_pos one_lt_two).le
   refine LocallyRestricts.of_grade_equiv_and_local_kernel (fun _ => .refl _) (fun _ _ => id) (fun _ _ _ => 1) (Loc.abelianProd univ
     (L := fun a (x' : A' → Bool) (x : A → Bool) => if x' a = x (f a) then (1 : ℚ) else 0) fun a _ =>
-    DependsOnlyOnLabel.compare_of_coordinate_dependence (p := pos (f a)) fun x x' _ _ h h' => by simp only [h a rfl, h' (f a) rfl]) fun z w x => ?_
+    DependsOnlyOnLabel.compare_of_coordinate_dependence (p := pos (f a)) fun x x' _ _ h h' => by simp only [h a rfl,
+        h' (f a) rfl]) fun z w x => ?_
   simp only [applyKernel, prod_const_one, one_mul, Equiv.refl_apply]
   rw [sum_eq_single (fun _ => z b) (fun x' _ hx => ?_) (by simp)]
   · simp only [StructuralData.binaryCopy, prod_ite_zero, prod_const_one, mem_univ, forall_const, ite_zero_mul_ite_zero, mul_one,
@@ -274,7 +289,8 @@ theorem g_le_nodeCost {F : TensorValuation P} (hF : ψ.ExtendsTensorValuation F 
   · rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => isEmptyElim u, zero_div]
     exact nodeCost_nonneg ..
   refine div_le_div_of_nonneg_right ((hF _ pos).symm.trans_le ?_) (Real.log_pos one_lt_two).le
-  have : diagonalIndicator (A := Bool) (univ : Finset A) = (StructuralData.binaryCopy b A).weightedContraction (fun _ _ => ()) fun _ _ => 1 := by
+  have : diagonalIndicator (A := Bool) (univ : Finset A) = (StructuralData.binaryCopy b A).weightedContraction (fun _ _ =>
+      ()) fun _ _ => 1 := by
     funext x
     simp only [StructuralData.weightedContraction, prod_const_one, one_mul]
     rw [sum_eq_single (Pi.single b (x a₀)) (fun z _ hz => ?_) (by simp)]

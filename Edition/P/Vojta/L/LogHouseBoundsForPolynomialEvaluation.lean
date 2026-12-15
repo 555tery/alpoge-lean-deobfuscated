@@ -15,7 +15,8 @@ section Integers
 
 theorem integer_log_height_nonneg (a : ℤ) : 0 ≤ ArithmeticCore.integerLogHeight a := Real.log_nonneg (le_max_left _ _)
 
-theorem integer_log_height_mul_le3 (a b : ℤ) : ArithmeticCore.integerLogHeight (a * b) ≤ ArithmeticCore.integerLogHeight a + ArithmeticCore.integerLogHeight b := by
+theorem integer_log_height_mul_le3 (a b : ℤ) : ArithmeticCore.integerLogHeight (a * b) ≤
+    ArithmeticCore.integerLogHeight a + ArithmeticCore.integerLogHeight b := by
   unfold ArithmeticCore.integerLogHeight
   rw [← Real.log_mul (by positivity) (by positivity)]
   apply Real.log_le_log (by positivity)
@@ -31,12 +32,15 @@ theorem integer_log_height_eq_log_abs_of_ne_zero2 {a : ℤ} (ha : a ≠ 0) : Ari
   rw [← Int.cast_abs]
   exact_mod_cast this
 
-theorem integer_log_height_mul_of_ne_zero {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) : ArithmeticCore.integerLogHeight (a * b) = ArithmeticCore.integerLogHeight a + ArithmeticCore.integerLogHeight b := by
-  rw [integer_log_height_eq_log_abs_of_ne_zero2 ha, integer_log_height_eq_log_abs_of_ne_zero2 hb, integer_log_height_eq_log_abs_of_ne_zero2 (mul_ne_zero ha hb)]
+theorem integer_log_height_mul_of_ne_zero {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) : ArithmeticCore.integerLogHeight (a * b) =
+    ArithmeticCore.integerLogHeight a + ArithmeticCore.integerLogHeight b := by
+  rw [integer_log_height_eq_log_abs_of_ne_zero2 ha, integer_log_height_eq_log_abs_of_ne_zero2 hb,
+      integer_log_height_eq_log_abs_of_ne_zero2 (mul_ne_zero ha hb)]
   push_cast
   rw [abs_mul, Real.log_mul (by positivity) (by positivity)]
 
-theorem integer_log_height_pow {a : ℤ} (ha : a ≠ 0) (m : ℕ) : ArithmeticCore.integerLogHeight (a ^ m) = m * ArithmeticCore.integerLogHeight a := by
+theorem integer_log_height_pow {a : ℤ} (ha : a ≠ 0) (m : ℕ) : ArithmeticCore.integerLogHeight (a ^ m) =
+    m * ArithmeticCore.integerLogHeight a := by
   induction m with
   | zero => simp [ArithmeticCore.integerLogHeight]
   | succ m ih =>
@@ -47,30 +51,37 @@ theorem integer_log_height_pow {a : ℤ} (ha : a ≠ 0) (m : ℕ) : ArithmeticCo
 end Integers
 
 section AdditionLaws
-variable (additionLawsExistIff : ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.LogHouseProperties) {F : Type} [Field F] [NumberField F]
+variable (additionLawsExistIff : ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.LogHouseProperties)
+    {F : Type} [Field F] [NumberField F]
 include additionLawsExistIff
 
-theorem logHouse_mul_le (x y : 𝓞 F) : HeightElimination.logHouse (x * y) ≤ HeightElimination.logHouse x + HeightElimination.logHouse y := ((additionLawsExistIff F).2 x y).1
+theorem logHouse_mul_le (x y : 𝓞 F) : HeightElimination.logHouse (x * y) ≤ HeightElimination.logHouse x +
+    HeightElimination.logHouse y := ((additionLawsExistIff F).2 x y).1
 
-theorem logHouse_add_le (x y : 𝓞 F) : HeightElimination.logHouse (x + y) ≤ max (HeightElimination.logHouse x) (HeightElimination.logHouse y) + 1 := ((additionLawsExistIff F).2 x y).2.1
+theorem logHouse_add_le (x y : 𝓞 F) : HeightElimination.logHouse (x + y) ≤ max (HeightElimination.logHouse x)
+    (HeightElimination.logHouse y) + 1 := ((additionLawsExistIff F).2 x y).2.1
 
 theorem logHouse_neg (x : 𝓞 F) : HeightElimination.logHouse (-x) = HeightElimination.logHouse x := ((additionLawsExistIff F).2 x x).2.2.1
 
 theorem log_house_nonneg4 (x : 𝓞 F) : 0 ≤ HeightElimination.logHouse x := ((additionLawsExistIff F).2 x x).2.2.2.1
 
-theorem log_house_le_log_house_mul_add (x y : 𝓞 F) (hy : y ≠ 0) : HeightElimination.logHouse x ≤ HeightElimination.logHouse (x * y) + ((finrank ℚ F : ℝ) - 1) * HeightElimination.logHouse y :=
+theorem log_house_le_log_house_mul_add (x y : 𝓞 F) (hy : y ≠ 0) : HeightElimination.logHouse x ≤
+    HeightElimination.logHouse (x * y) + ((finrank ℚ F : ℝ) - 1) * HeightElimination.logHouse y :=
   ((additionLawsExistIff F).2 x y).2.2.2.2.1 hy
 
-theorem integer_log_height_norm_le_finrank_mul_house (x : 𝓞 F) : ArithmeticCore.integerLogHeight (Algebra.norm ℤ x) ≤ finrank ℚ F * HeightElimination.logHouse x := ((additionLawsExistIff F).2 x x).2.2.2.2.2.2.1
+theorem integer_log_height_norm_le_finrank_mul_house (x : 𝓞 F) : ArithmeticCore.integerLogHeight (Algebra.norm ℤ x) ≤
+    finrank ℚ F * HeightElimination.logHouse x := ((additionLawsExistIff F).2 x x).2.2.2.2.2.2.1
 
 theorem integer_log_height_norm_eq_sum_log2 (x : 𝓞 F) (hx : x ≠ 0) :
     ArithmeticCore.integerLogHeight (Algebra.norm ℤ x) = ∑ w : InfinitePlace F, w.mult * Real.log (w (x : F)) :=
   ((additionLawsExistIff F).2 x x).2.2.2.2.2.2.2.1 hx
 
-theorem log_house_le_iff_forall_infinite_place_le (x : 𝓞 F) (L : ℝ) (hL : 0 ≤ L) : HeightElimination.logHouse x ≤ L ↔ ∀ w : InfinitePlace F, w (x : F) ≤ Real.exp L :=
+theorem log_house_le_iff_forall_infinite_place_le (x : 𝓞 F) (L : ℝ) (hL : 0 ≤ L) : HeightElimination.logHouse x ≤ L ↔
+    ∀ w : InfinitePlace F, w (x : F) ≤ Real.exp L :=
   ((additionLawsExistIff F).2 x x).2.2.2.2.2.2.2.2.1 L hL
 
-theorem logHouse_intCast (m : ℤ) : HeightElimination.logHouse (m : 𝓞 F) = ArithmeticCore.integerLogHeight m := ((additionLawsExistIff F).2 0 0).2.2.2.2.2.2.2.2.2 m
+theorem logHouse_intCast (m : ℤ) : HeightElimination.logHouse (m : 𝓞 F) = ArithmeticCore.integerLogHeight m :=
+    ((additionLawsExistIff F).2 0 0).2.2.2.2.2.2.2.2.2 m
 
 theorem logHouse_one : HeightElimination.logHouse (1 : 𝓞 F) = 0 := by
   have := logHouse_intCast additionLawsExistIff (F := F) 1
@@ -91,7 +102,8 @@ theorem logHouse_pow_le (x : 𝓞 F) (m : ℕ) : HeightElimination.logHouse (x ^
     push_cast
     linarith
 
-theorem log_house_prod_le_sum {ι : Type} (s : Finset ι) (f : ι → 𝓞 F) : HeightElimination.logHouse (∏ i ∈ s, f i) ≤ ∑ i ∈ s, HeightElimination.logHouse (f i) := by
+theorem log_house_prod_le_sum {ι : Type} (s : Finset ι) (f : ι → 𝓞 F) : HeightElimination.logHouse (∏ i ∈ s,
+    f i) ≤ ∑ i ∈ s, HeightElimination.logHouse (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp [logHouse_one additionLawsExistIff]
@@ -100,7 +112,8 @@ theorem log_house_prod_le_sum {ι : Type} (s : Finset ι) (f : ι → 𝓞 F) : 
     have := logHouse_mul_le additionLawsExistIff (f a) (∏ i ∈ s, f i)
     linarith
 
-theorem log_house_sum_le_add_card {ι : Type} (s : Finset ι) (f : ι → 𝓞 F) (B : ℝ) (hB : 0 ≤ B) (h : ∀ i ∈ s, HeightElimination.logHouse (f i) ≤ B) :
+theorem log_house_sum_le_add_card {ι : Type} (s : Finset ι) (f : ι → 𝓞 F) (B : ℝ) (hB : 0 ≤ B) (h : ∀ i ∈ s,
+    HeightElimination.logHouse (f i) ≤ B) :
     HeightElimination.logHouse (∑ i ∈ s, f i) ≤ B + s.card := by
   classical
   induction s using Finset.induction_on with
@@ -117,7 +130,8 @@ theorem log_house_sum_le_add_card {ι : Type} (s : Finset ι) (f : ι → 𝓞 F
     linarith
 
 theorem log_house_det_le_card_mul_add_factorial {μ : Type} [Fintype μ] [DecidableEq μ] (A : Matrix μ μ (𝓞 F)) (B : ℝ) (hB : 0 ≤ B)
-    (h : ∀ b i, HeightElimination.logHouse (A b i) ≤ B) : HeightElimination.logHouse A.det ≤ Fintype.card μ * B + (Fintype.card μ).factorial := by
+    (h : ∀ b i, HeightElimination.logHouse (A b i) ≤ B) : HeightElimination.logHouse A.det ≤ Fintype.card μ *
+        B + (Fintype.card μ).factorial := by
   rw [Matrix.det_apply]
   have hSignedProdBound : ∀ π : Equiv.Perm μ, HeightElimination.logHouse (Equiv.Perm.sign π • ∏ i, A (π i) i) ≤ Fintype.card μ * B := by
     intro π
@@ -131,7 +145,8 @@ theorem log_house_det_le_card_mul_add_factorial {μ : Type} [Fintype μ] [Decida
   have := log_house_sum_le_add_card additionLawsExistIff Finset.univ _ (Fintype.card μ * B) (by positivity) fun π _ => hSignedProdBound π
   simpa [Fintype.card_perm] using this
 
-theorem log_house_eval_monomial_le_degree_mul {σ : Type} [Fintype σ] (b : σ →₀ ℕ) (f : σ → 𝓞 F) (Y : ℝ) (hY : ∀ s, HeightElimination.logHouse (f s) ≤ Y) :
+theorem log_house_eval_monomial_le_degree_mul {σ : Type} [Fintype σ] (b : σ →₀ ℕ) (f : σ → 𝓞 F) (Y : ℝ) (hY : ∀ s,
+    HeightElimination.logHouse (f s) ≤ Y) :
     HeightElimination.logHouse (eval f (monomial b 1)) ≤ b.degree * Y := by
   rw [eval_monomial, one_mul, Finsupp.prod_fintype _ _ (fun i => pow_zero _), Finsupp.degree_eq_sum]
   refine (log_house_prod_le_sum additionLawsExistIff _ _).trans ?_
@@ -141,7 +156,8 @@ theorem log_house_eval_monomial_le_degree_mul {σ : Type} [Fintype σ] (b : σ �
   exact mul_le_mul_of_nonneg_left (hY s) (by positivity)
 
 theorem coeff_eq_zero_of_no_small_relation {σ : Type} [Fintype σ] (κ : ℕ) (R : ℝ) (hR : 0 ≤ R) (y : σ → 𝓞 F)
-    (h : ¬ ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.HasSmallHomogeneousRelation κ R y) [Fintype {b : σ →₀ ℕ // b.degree = κ}] (c : {b : σ →₀ ℕ // b.degree = κ} → 𝓞 F)
+    (h : ¬ ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.HasSmallHomogeneousRelation κ R y) [Fintype {b :
+        σ →₀ ℕ // b.degree = κ}] (c : {b : σ →₀ ℕ // b.degree = κ} → 𝓞 F)
     (hc : ∀ i, HeightElimination.logHouse (c i) ≤ R) (hsum : ∑ i, c i * eval y (monomial i.1 1) = 0) : c = 0 := by
   classical
   by_contra hNonzero
@@ -175,7 +191,8 @@ section CharacteristicP
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {n : ℕ} {α β S : Type} [CommRing S] [Algebra K S]
 
 theorem eval_witt_denominator (hn : 0 < n) (den : MvPolynomial α (WittVector p K)) (x : CoordinateFamily p (α ⊕ β) S) :
-    ev K (fun _ : α ⊕ β => n) x (ArithBounds.Construction6.denominatorPower p K n (β := β) den) = (ArithBounds.Construction6.wittEval p K (x ∘ Sum.inl) den).coeff 0 ^ p ^ (n - 1) := by
+    ev K (fun _ : α ⊕ β => n) x (ArithBounds.Construction6.denominatorPower p K n (β := β) den) =
+        (ArithBounds.Construction6.wittEval p K (x ∘ Sum.inl) den).coeff 0 ^ p ^ (n - 1) := by
   simp only [ArithBounds.Construction6.denominatorPower, map_pow]
   congr 1
   have key : ∀ W : WittVector p (ArithBounds.Construction6.TruncWittPoly K n (α ⊕ β)),
@@ -183,7 +200,8 @@ theorem eval_witt_denominator (hn : 0 < n) (den : MvPolynomial α (WittVector p 
     fun W => by simp [WittVector.map_coeff]
   rw [key]
   change WittVector.constantCoeff (WittVector.map (ev K _ x).toRingHom
-      (eval₂ (WittVector.map (algebraMap K (ArithBounds.Construction6.TruncWittPoly K n (α ⊕ β)))) (fun a => wittVariables p _ K (Sum.inl a)) den)) =
+      (eval₂ (WittVector.map (algebraMap K (ArithBounds.Construction6.TruncWittPoly K n (α ⊕ β)))) (fun a =>
+          wittVariables p _ K (Sum.inl a)) den)) =
     WittVector.constantCoeff (eval₂ (WittVector.map (algebraMap K S)) (x ∘ Sum.inl) den)
   rw [eval₂_comp_left, eval₂_comp_left, eval₂_comp_left]
   congr 1

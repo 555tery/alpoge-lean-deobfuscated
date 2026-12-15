@@ -13,7 +13,8 @@ namespace AuxiliaryTheory.SignedSumProduct.IndexSet
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -22,12 +23,15 @@ attribute [local instance] Val.empty2
 
 variable {J J' : Type} [Fintype J] {n b T : ℕ}
 
-lemma output_eq_of_injective_placement {O G P C : Type} [Fintype O] {Ψ : O → Option (G × (J ⊕ P))} (h : IsPartialInjection Ψ) (c : O → C → F) {o : O}
-    {p : G × J} (e : exists_int_lift_of_reduction Ψ o = some p) : leftOutputKeys Ψ c p = c o := funext fun _ => action_eq_of_partial_injection h.exists_int_lift_of_reduction e
+lemma output_eq_of_injective_placement {O G P C : Type} [Fintype O] {Ψ : O → Option (G × (J ⊕ P))} (h :
+    IsPartialInjection Ψ) (c : O → C → F) {o : O}
+    {p : G × J} (e : exists_int_lift_of_reduction Ψ o = some p) : leftOutputKeys Ψ c p = c o := funext fun _ =>
+        action_eq_of_partial_injection h.exists_int_lift_of_reduction e
 lemma exists_preimage_of_output_eq_one {O G P C : Type} [Fintype O] {Ψ : O → Option (G × (J ⊕ P))} {c : O → C → F} {p : G × J} {t : C}
     (e : leftOutputKeys Ψ c p t = 1) : ∃ o, exists_int_lift_of_reduction Ψ o = some p := exists_preimage_of_action_eq_one e
 
-lemma HasContiguousFibers.card_residue_class_mul_le {R : Type} {e : J ≃ Fin n} {k : J → R} (h : HasContiguousFibers e k) (r : R) (m j : ℕ) :
+lemma HasContiguousFibers.card_residue_class_mul_le {R : Type} {e : J ≃ Fin n} {k : J →
+    R} (h : HasContiguousFibers e k) (r : R) (m j : ℕ) :
     m * dist_sq_le_of_segment (fun s => k s = r ∧ (e s : ℕ) % m = j) ≤ dist_sq_le_of_segment (k · = r) + m := by
   have hi : Function.Injective fun s => (e s : ℕ) := Fin.val_injective.comp e.injective
   have := Comp.card_residue_class_mul_le (q := m) (j := j) (({s | k s = r} : Finset J).image fun s => (e s : ℕ)) (by
@@ -36,14 +40,16 @@ lemma HasContiguousFibers.card_residue_class_mul_le {R : Type} {e : J ≃ Fin n}
     have hi : i < n := l'.trans_lt (e s'').2
     exact ⟨e.symm ⟨i, hi⟩, (h s _ s'' (by simpa [Fin.le_def] using l) (by simpa [Fin.le_def] using l')
       (hs.trans hs''.symm)).trans hs, by simp⟩)
-  rwa [filter_image, card_image_of_injective _ hi, card_image_of_injective _ hi, filter_filter, card_filter_eq_pred_count, card_filter_eq_pred_count,
+  rwa [filter_image, card_image_of_injective _ hi, card_image_of_injective _ hi, filter_filter,
+      card_filter_eq_pred_count, card_filter_eq_pred_count,
     mul_comm] at this
 
 def shift (e : J ≃ Fin n) (m : ℕ) (ι : ℕ → BinaryVector T) : J ⊕ J' → BinaryVector T := Sum.elim (fun s => ι (e s % m)) 0
 
 lemma shifted_label_count_le (e : J ≃ Fin n) {m : ℕ} (hm : 0 < m) (ι : ℕ → BinaryVector T) (c : BinaryVector T × J → Option (Fin b) → F)
     (k : BinaryVector T → J → Option (Fin b) → F) (φ : BinaryVector T → J → Option (J ⊕ J'))
-    (hφ : ∀ g, IsKeyedRouting (k g) (fun a => c (g, a)) (φ g)) (hk : ∀ g, HasContiguousFibers e (k g)) (γ : Fin b → F) (g : BinaryVector T) :
+    (hφ : ∀ g, IsKeyedRouting (k g) (fun a => c (g, a)) (φ g)) (hk : ∀ g, HasContiguousFibers e (k g)) (γ : Fin b →
+        F) (g : BinaryVector T) :
     m * dist_sq_le_of_segment (fun s => leftOutputKeys (shiftPlacement (shift e m ι) φ) c (g, s) = act2 γ) ≤
       ∑ j ∈ range m, dist_sq_le_of_segment (k (g - ι j) · = act2 γ) + m * m := by
   have h1 : dist_sq_le_of_segment (fun s => leftOutputKeys (shiftPlacement (shift e m ι) φ) c (g, s) = act2 γ) ≤

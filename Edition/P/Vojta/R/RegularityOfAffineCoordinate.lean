@@ -29,8 +29,8 @@ private lemma nontrivial_away {f : MvPolynomial (Fin 2) ℚ} (hf : f ≠ 0) :
   exact zero_ne_one h'
 
 private lemma nonempty_basicOpen_of_homogeneous {f : MvPolynomial (Fin 2) ℚ} {m : ℕ} (hf : f ∈ gradedPieces m)
-    (hm : 0 < m) (hfNeZero2 : f ≠ 0) : Nonempty (Proj.basicOpen gradedPieces f) := by
-  have := nontrivial_away hfNeZero2
+    (hm : 0 < m) (hfNe11 : f ≠ 0) : Nonempty (Proj.basicOpen gradedPieces f) := by
+  have := nontrivial_away hfNe11
   have hU := Proj.isAffineOpen_basicOpen gradedPieces f hf hm
   obtain ⟨q⟩ : Nonempty (PrimeSpectrum (Away gradedPieces f)) := inferInstance
   exact ⟨⟨_, from_spec_mem_open hU

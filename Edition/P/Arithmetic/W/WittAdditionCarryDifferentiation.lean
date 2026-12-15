@@ -24,7 +24,7 @@ private theorem derivation_aeval_eq_sum_pderiv_mul5 (d : Derivation k K K) (v : 
     fin_cases i <;> simp <;> ring
 
 open MvPolynomial in
-private theorem pderiv_wittCarry (i : Fin 2) : pderiv i (floorMismatchSet p (X 0 : MvPolynomial (Fin 2) ℤ) (X 1)) =
+private theorem pderiv_wittCarry (i : Fin 2) : pderiv i (signedWittAddCorrection p (X 0 : MvPolynomial (Fin 2) ℤ) (X 1)) =
     X i ^ (p - 1) - (X 0 + X 1) ^ (p - 1) := by
   have hp : (p : MvPolynomial (Fin 2) ℤ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   apply mul_left_cancel₀ hp
@@ -35,7 +35,7 @@ private theorem pderiv_wittCarry (i : Fin 2) : pderiv i (floorMismatchSet p (X 0
   fin_cases i <;> simp <;> ring
 
 theorem derivation_wittCarry (d : Derivation k K K) (a b : K) :
-    d (floorMismatchSet p a b) = a ^ (p - 1) * d a + b ^ (p - 1) * d b - (a + b) ^ (p - 1) * d (a + b) := by
+    d (signedWittAddCorrection p a b) = a ^ (p - 1) * d a + b ^ (p - 1) * d b - (a + b) ^ (p - 1) * d (a + b) := by
   have h := map_wittCarry (p := p) (MvPolynomial.aeval (R := ℤ) ![a, b]).toRingHom (MvPolynomial.X 0) (MvPolynomial.X 1)
   simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, MvPolynomial.aeval_X, Matrix.cons_val_zero,
     Matrix.cons_val_one] at h

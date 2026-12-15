@@ -9,7 +9,7 @@ import P.Periods.T.ThetaSectionsAndTorsionNonvanishing
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -21,38 +21,38 @@ structure IsSymplecticProjection (Ω : Matrix (Fin g) (Fin g) ℂ) (e : RealCoor
   adjoint : ∀ a b, symplecticPairing3 (e a) b = symplecticPairing3 a (e b)
   idempotent : ∀ a, e (e a) = e a
 
-structure IsIntegralSymplecticEmbedding (Ω : Matrix (Fin g) (Fin g) ℂ) (Ω' : Matrix (Fin c) (Fin c) ℂ)
+structure IsPrimitiveSymplecticEmbedding (Ω : Matrix (Fin g) (Fin g) ℂ) (Ω' : Matrix (Fin c) (Fin c) ℂ)
     (T : RealCoordinatePair (Fin c) →ₗ[ℝ] RealCoordinatePair (Fin g)) :
     Prop where
-  siegelProof : IsPeriodMatrix Ω'
+  isPeriodMatrix : IsPeriodMatrix Ω'
   linear : ∃ A : Matrix (Fin g) (Fin c) ℂ, ∀ a, periodMap Ω (T a) = A *ᵥ periodMap Ω' a
   form : ∀ a b, symplecticPairing3 (T a) (T b) = symplecticPairing3 a b
   integral : ∀ a l, T a = integerToRealPair l → ∃ l', a = integerToRealPair l'
 
-def integralLattice2 (g : ℕ) : AddSubgroup (RealCoordinatePair (Fin g)) :=
+def integerLattice3 (g : ℕ) : AddSubgroup (RealCoordinatePair (Fin g)) :=
   (AddMonoidHom.mk' integerToRealPair lattice_cast_add).range
 
 def symplecticDual (Λ : AddSubgroup (RealCoordinatePair (Fin g))) : AddSubgroup (RealCoordinatePair (Fin g)) where
-  carrier := {b | IsDualDerivationFamily Λ b}
-  add_mem' := IsDualDerivationFamily.add
+  carrier := {b | IsInDualLattice Λ b}
+  add_mem' := IsInDualLattice.add
   zero_mem' _ _ := ⟨0, by simp [symplecticPairing3]⟩
   neg_mem' h l hl := (h l hl).elim fun n e => ⟨-n, by rw [symplectic_neg_left, e, Int.cast_neg]⟩
 
-def ThetaZeroSubgroupProjectionBound : Prop :=
+def ThetaZeroLocusProjection : Prop :=
   ∀ (g N : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (H : AddSubgroup (RealCoordinatePair (Fin g)))
   (S : Set (RealCoordinatePair (Fin g) → ℂ)), IsPeriodMatrix Ω → Even N → N ≠ 0 →
-    (∀ F ∈ S, IsSection2 N Ω 1 F) → (∀ x, x ∈ H ↔ ∀ F ∈ S, F x = 0) →
+    (∀ F ∈ S, PeriodicThetaForm N Ω 1 F) → (∀ x, x ∈ H ↔ ∀ F ∈ S, F x = 0) →
   ∃ e, IsSymplecticProjection Ω e ∧ (∀ x, e x ∈ H) ∧
     ∀ x ∈ H, ∃ l, (relationDegree2 g N ^ 2).factorial • (x - e x) = (N : ℝ) • integerToRealPair l
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Filter Topology
 
@@ -148,7 +148,7 @@ theorem exists_projection_of_complex_stable (h : IsPeriodMatrix Ω) (W : Submodu
     LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate refl
       (LinearMap.BilinForm.Nondegenerate.ofSeparatingRight fun x hx =>
         Subtype.ext (eq_zero_of_sym_mul_I_eq_zero h (hIndexJ x) (hx ⟨_, hW x x.2 _ (hIndexJ x)⟩)))
-  have bounded_images_form_sublattice :
+  have hOrthStableI :
     ∀ y ∈ (symplecticForm g).orthogonal W, P.symm (Complex.I • P y) ∈ (symplecticForm g).orthogonal W :=
     fun y hy w hw => by
       rw [symplecticForm_apply, symplectic_pairing_swap, sym_mul_I_swap h (hIndexJ y) (hIndexJ w),
@@ -167,7 +167,7 @@ theorem exists_projection_of_complex_stable (h : IsPeriodMatrix Ω) (W : Submodu
     obtain ⟨x, rfl⟩ := P.surjective z
     obtain ⟨u, hu, v, hWitness, rfl⟩ := split x
     rw [P.symm_apply_apply, map_add, smul_add, map_add, map_add, map_add e, left u hu, right v hWitness,
-      left _ (hW u hu _ (hIndexJ u)), right _ (bounded_images_form_sublattice v hWitness), add_zero, add_zero, P.apply_symm_apply]
+      left _ (hW u hu _ (hIndexJ u)), right _ (hOrthStableI v hWitness), add_zero, add_zero, P.apply_symm_apply]
   let L : (Fin g → ℂ) →ₗ[ℂ] Fin g → ℂ :=
     { toFun := fun z => P (e (P.symm z))
       map_add' := fun _ _ => by simp
@@ -188,7 +188,7 @@ theorem exists_projection_of_complex_stable (h : IsPeriodMatrix Ω) (W : Submodu
         show symplecticPairing3 u v' = 0 from hv' u hu, show symplecticPairing3 u' v = 0 from hWitness u' hu',
       neg_zero]
 
-theorem IsSymplecticProjection.one_sub_fromBlocks (h : IsSymplecticProjection Ω e) : IsSymplecticProjection Ω (LinearMap.id - e) := by
+theorem IsSymplecticProjection.id_sub (h : IsSymplecticProjection Ω e) : IsSymplecticProjection Ω (LinearMap.id - e) := by
   obtain ⟨A, hA⟩ := h.linear
   refine ⟨⟨1 - A, fun a => ?_⟩, fun a b => ?_, fun a => by simp [h.idempotent]⟩
   · rw [LinearMap.sub_apply, LinearMap.id_apply, sub_eq_add_neg, period_map_add, period_map_neg, hA,
@@ -223,7 +223,7 @@ private theorem exists_nsmul_sub_lattice_mem_nhds (w : RealCoordinatePair (Fin g
   simp only [Function.comp_apply]
   abel
 
-theorem IsSymplecticProjection.exists_bounded_bezout_denominator (h : IsSymplecticProjection Ω e)
+theorem IsSymplecticProjection.exists_denominator_integral2 (h : IsSymplecticProjection Ω e)
     (discrete : ∀ K, IsCompact K →
       {y ∈ K | ∃ l, y = integerToRealPair l - e (integerToRealPair l)}.Finite) :
     ∃ δ : ℕ, δ ≠ 0 ∧ ∀ l, ∃ l', δ • e (integerToRealPair l) = integerToRealPair l' := by
@@ -301,6 +301,6 @@ theorem IsSymplecticProjection.exists_bounded_bezout_denominator (h : IsSymplect
     obtain ⟨k, hk⟩ := a
     exact ⟨z • k, by rw [lattice_cast_zsmul, lattice_cast_zsmul, map_smul, smul_comm, hk]⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

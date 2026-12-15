@@ -8,11 +8,11 @@ import P.Periods.T.ThetaJetAnalyticityAndDerivativesPart2
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open NumberField Height Matrix Module Real
 
-def EnlargedPeriodHeightBound (g M d D A : ℕ) : Prop :=
+def PeriodHeightBound (g M d D A : ℕ) : Prop :=
   ∀ (K : AlgebraicIntermediateField2) [NumberField K] (X : AbelianVariety5 K) (S : Finset (Place4 K))
     (σ : K →+* ℂ) (U : _) (t : Fin (dimension6 X) → _)
     (u : _ →+ Points4 X σ), finrank ℚ K ≤ d → dimension6 X = g →
@@ -26,9 +26,9 @@ def EnlargedPeriodHeightBound (g M d D A : ℕ) : Prop :=
 
 def EffectiveEnlargedHeightTransfer : Prop := ∃ D : ℕ → ℕ, Computable D ∧ ∀ (g M d A : ℕ) (C : ℕ → ℕ), M ≠ 0 → 8 ∣ M →
   ThetaHeightBound2 (8 * g) M C → (∀ n ≤ D (g + M + d), C n ≤ A) →
-    EnlargedPeriodHeightBound g M d (D (g + M + d)) (D (g + M + d) * A)
+    PeriodHeightBound g M d (D (g + M + d)) (D (g + M + d) * A)
 
-def FixedPeriodHeightBound (g M d k D A : ℕ) : Prop :=
+def GivenPeriodHeightBound (g M d k D A : ℕ) : Prop :=
   ∀ (K : AlgebraicIntermediateField2) [NumberField K] (X : AbelianVariety5 K) (S : Finset (Place4 K))
     (σ : K →+* ℂ) (U : _) (t : Fin (dimension6 X) → _)
     (u : _ →+ Points4 X σ) (Ω N : Matrix (Fin (dimension6 X)) (Fin (dimension6 X)) ℂ),
@@ -45,15 +45,15 @@ def FixedPeriodHeightBound (g M d k D A : ℕ) : Prop :=
 def EffectiveFixedPeriodTransfer : Prop :=
   ∃ D : ℕ → ℕ, Computable D ∧ ∀ (g M d k A : ℕ) (C : ℕ → ℕ), M ≠ 0 → 8 ∣ M → k ≠ 0 →
   ThetaHeightBound2 g M C → (∀ n ≤ D (g + M + d + k), C n ≤ A) →
-    FixedPeriodHeightBound g M d k (D (g + M + d + k)) (D (g + M + d + k) * A)
+    GivenPeriodHeightBound g M d k (D (g + M + d + k)) (D (g + M + d + k) * A)
 
-def EnlargedPeriodBoundsExist : Prop := ∀ g, ∃ M ≠ 0, 8 ∣ M ∧ ∀ d, ∃ D A, EnlargedPeriodHeightBound g M d D A
+def EnlargedPeriodBoundsExist : Prop := ∀ g, ∃ M ≠ 0, 8 ∣ M ∧ ∀ d, ∃ D A, PeriodHeightBound g M d D A
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 variable {M : ℕ → ℕ} {C : ℕ → ℕ → ℕ}
 
@@ -63,4 +63,4 @@ theorem uniform_bound_of_height_bound (p : EffectiveEnlargedHeightTransfer) (h :
   ⟨_, a, b, fun d => ⟨_, _, p g _ d _ _ a b c fun _ l =>
     Finset.le_sup (Finset.mem_range_succ_iff.2 l)⟩⟩
 
-end PeriodLatticeRealization
+end Reduction24

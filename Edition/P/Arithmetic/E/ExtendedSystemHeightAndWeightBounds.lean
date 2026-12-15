@@ -24,7 +24,8 @@ theorem logHeight_mul_le2 (a b : ℤ) : integerLogHeight (a * b) ≤ integerLogH
   · nlinarith [le_max_left 1 |(a : ℝ)|, le_max_left 1 |(b : ℝ)|]
   · exact mul_le_mul (le_max_right _ _) (le_max_right _ _) (abs_nonneg _) ha.le
 
-theorem integer_log_height_prod_le {α : Type} (t : Finset α) (x : α → ℤ) : integerLogHeight (∏ i ∈ t, x i) ≤ ∑ i ∈ t, integerLogHeight (x i) := by
+theorem integer_log_height_prod_le {α : Type} (t : Finset α) (x : α → ℤ) : integerLogHeight (∏ i ∈ t,
+    x i) ≤ ∑ i ∈ t, integerLogHeight (x i) := by
   classical
   induction t using Finset.induction_on with
   | empty => simp [integerLogHeight]
@@ -134,14 +135,17 @@ theorem height_transfer_bounds : HeightTransferBounds := by
       · show 0 ≤ 1 / (4 * (weightDenominator k : ℝ)) ∧ 1 / (4 * (weightDenominator k : ℝ)) ≤ 1 / 4
         rw [hFourK]
         exact ⟨by positivity, one_div_le_one_div_of_le (by norm_num) (by linarith)⟩
-      · show 0 ≤ (weightedDegree2 (ackermannBound2 n k τ) (u j f) : ℝ) * baseWeight3 n k ∧ (weightedDegree2 (ackermannBound2 n k τ) (u j f) : ℝ) * baseWeight3 n k ≤ 1 / 4
+      · show 0 ≤ (weightedDegree2 (ackermannBound2 n k τ) (u j f) : ℝ) * baseWeight3 n k ∧
+          (weightedDegree2 (ackermannBound2 n k τ) (u j f) : ℝ) * baseWeight3 n k ≤ 1 / 4
         have hHeightBound : (weightedDegree2 (ackermannBound2 n k τ) (u j f) : ℝ) ≤ (k : ℝ) * (((n : ℝ) + 1) * (k : ℝ) ^ 2) := by
-          have h1 := weighted_degree_le_total_degree_mul (ackermannBound2 n k τ) (u j f) ((n + 1) * k ^ 2) (fun l => hLamSqBound n k τ l (hz l).2)
+          have h1 := weighted_degree_le_total_degree_mul (ackermannBound2 n k τ) (u j f) ((n + 1) * k ^ 2) (fun l =>
+              hLamSqBound n k τ l (hz l).2)
           have h2 : (u j f).totalDegree ≤ k := ((hu j j.isLt).1 f).1.1
           have h3 := Nat.mul_le_mul_right ((n + 1) * k ^ 2) h2
           exact_mod_cast h1.trans h3
         refine ⟨mul_nonneg (Nat.cast_nonneg _) hBoundN, ?_⟩
-        calc (weightedDegree2 (ackermannBound2 n k τ) (u j f) : ℝ) * baseWeight3 n k ≤ (k : ℝ) * (((n : ℝ) + 1) * (k : ℝ) ^ 2) * baseWeight3 n k :=
+        calc (weightedDegree2 (ackermannBound2 n k τ) (u j f) : ℝ) * baseWeight3 n k ≤ (k : ℝ) * (((n :
+            ℝ) + 1) * (k : ℝ) ^ 2) * baseWeight3 n k :=
               mul_le_mul_of_nonneg_right hHeightBound hBoundN
           _ = (k : ℝ) * (((n : ℝ) + 1) * (k : ℝ) ^ 2 * baseWeight3 n k) := by ring
           _ ≤ (k : ℝ) * (3 / (40 * (k : ℝ))) := mul_le_mul_of_nonneg_left hT hK0.le

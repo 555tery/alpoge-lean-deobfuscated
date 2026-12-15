@@ -8,7 +8,7 @@ import P.NumberFields.L.LiftedConvolutionEstimateConditions
 open MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace MapVectorGridSumFormula
@@ -61,15 +61,15 @@ open MapVectorGridSumFormula in
 theorem map_vector_grid_sum_formula : MapVectorGridSumFormula := by
   intro A ℓ y z δ R hδ hy hz
   obtain ⟨hY, hy'⟩ := hy.sample_bounds_and_top hδ le_rfl
-  obtain ⟨hDataZ, hz'⟩ := hz.sample_bounds_and_top hδ le_rfl
+  obtain ⟨hzBound, hz'⟩ := hz.sample_bounds_and_top hδ le_rfl
   simp only [convolution_defect_eq_integral, convolution_defect_at_eq_lifted_index ℓ hδ hy hz]
   refine integral_ceil_div_eq_sum hδ (fun i => ((liftedConvolution _ _ _ i).index ℓ).toReal) _ fun i hi => ?_
   refine (congrArg _ ((A.bracket2 ℓ).T.rel_eq_zero_of_le ?_)).trans ENNReal.toReal_zero
   rcases not_and_or.1 (mt Finset.mem_Ioc.2 hi) with h | h
-  · refine le_trans ?_ ((LatticeConvolution.inf_le_conv (canonicalLift_preserves_bounds hY) (canonicalLift_preserves_bounds hDataZ).anti i (-⌊R / δ⌋₊)).2 ℓ)
+  · refine le_trans ?_ ((LatticeConvolution.inf_le_conv (canonicalLift_preserves_bounds hY) (canonicalLift_preserves_bounds hzBound).anti i (-⌊R / δ⌋₊)).2 ℓ)
     exact le_inf ((A.B.placeImage ℓ).mono (le_top.trans hy'.ge))
-      ((A.B.placeImage ℓ).mono (le_top.trans (hz'.ge.trans (hDataZ.anti (by omega)))))
-  · rw [liftedConvolution_fst, LatticeConvolution.conv_eq_bot_of_two_mul_lt hDataZ (not_le.1 h), lift_bot]
+      ((A.B.placeImage ℓ).mono (le_top.trans (hz'.ge.trans (hzBound.anti (by omega)))))
+  · rw [liftedConvolution_fst, LatticeConvolution.conv_eq_bot_of_two_mul_lt hzBound (not_le.1 h), lift_bot]
     exact bot_le
 
-end ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+end ArithmeticCore.NumberFields.BoxEstimates.BoxBounds

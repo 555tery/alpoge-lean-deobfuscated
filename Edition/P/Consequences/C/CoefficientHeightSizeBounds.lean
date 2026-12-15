@@ -91,9 +91,9 @@ private theorem isSizeBounded_of_coeffwise_le [DecidableEq τ] (hs : (finrank �
       finrank ℚ F * Real.log 2 + logHeight₁ (p.coeff α) + logHeight₁ (q.coeff α)) :
     IsSizeBounded (2 * (C + C')) s r := by
   obtain ⟨hp1, hp2, hp3⟩ := hp
-  obtain ⟨hqLower, hTwoLe7, hq3⟩ := hq
+  obtain ⟨hSupp9, hDeg25, hq3⟩ := hq
   have hcard : r.support.card ≤ C + C' :=
-    (Finset.card_le_card hsupp).trans ((Finset.card_union_le _ _).trans (add_le_add hp2 hTwoLe7))
+    (Finset.card_le_card hsupp).trans ((Finset.card_union_le _ _).trans (add_le_add hp2 hDeg25))
   have hw0 : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hl : (finrank ℚ F : ℝ) * Real.log 2 ≤ s :=
     (mul_le_of_le_one_right hw0 (Real.log_two_lt_d9.le.trans (by norm_num))).trans hs
@@ -135,11 +135,11 @@ theorem IsSizeBounded.mul (hs : (finrank ℚ F : ℝ) ≤ s) (hp : IsSizeBounded
     IsSizeBounded ((C + C' + 1) ^ 4) s (p * q) := by
   classical
   obtain ⟨hp1, hp2, hp3⟩ := hp
-  obtain ⟨hqLower, hTwoLe7, hq3⟩ := hq
+  obtain ⟨hSupp9, hDeg25, hq3⟩ := hq
   have hw0 : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   have hs0 : 0 ≤ s := hw0.trans hs
   set t := p.support ×ˢ q.support with htDef
-  have ht : t.card ≤ C * C' := by rw [Finset.card_product]; exact Nat.mul_le_mul hp2 hTwoLe7
+  have ht : t.card ≤ C * C' := by rw [Finset.card_product]; exact Nat.mul_le_mul hp2 hDeg25
   have hBase4 : ∀ x : (τ →₀ ℕ) × (τ →₀ ℕ),
       (monomial (x.1 + x.2) (p.coeff x.1 * q.coeff x.2)).support.card ≤ 1 := fun x =>
     (Finset.card_le_card support_monomial_subset).trans (by simp)
@@ -169,19 +169,19 @@ theorem IsSizeBounded.mul (hs : (finrank ℚ F : ℝ) ≤ s) (hp : IsSizeBounded
         (finrank ℚ F * Real.log t.card) ≤ (C * C') * (s * (C * C')) :=
       mul_le_mul (hSupportCardSum.trans hN) hLogBound28 (mul_nonneg hw0 (Real.log_natCast_nonneg _)) (by positivity)
     have hp' : (q.support.card : ℝ) * coeffHeight2 p ≤ C' * (C * s) :=
-      mul_le_mul (by exact_mod_cast hTwoLe7) hp3 (coeff_height_nonneg p) (by positivity)
+      mul_le_mul (by exact_mod_cast hDeg25) hp3 (coeff_height_nonneg p) (by positivity)
     have hq' : (p.support.card : ℝ) * coeffHeight2 q ≤ C * (C' * s) :=
       mul_le_mul (by exact_mod_cast hp2) hq3 (coeff_height_nonneg q) (by positivity)
     push_cast
     nlinarith
-  have hEstimate20 : (C * C') ^ 2 + 2 * (C * C') ≤ (C + C' + 1) ^ 4 := by
+  have hBound102 : (C * C') ^ 2 + 2 * (C * C') ≤ (C + C' + 1) ^ 4 := by
     have h1 : C * C' + 1 ≤ (C + C' + 1) ^ 2 := by nlinarith
     calc (C * C') ^ 2 + 2 * (C * C') ≤ (C * C' + 1) ^ 2 := by nlinarith
       _ ≤ ((C + C' + 1) ^ 2) ^ 2 := Nat.pow_le_pow_left h1 2
       _ = (C + C' + 1) ^ 4 := by ring
   have hGrowthLe3 : C + C' + 1 ≤ (C + C' + 1) ^ 4 := Nat.le_self_pow (by norm_num) _
   refine ⟨(totalDegree_mul p q).trans (by omega), hcard.trans (by nlinarith), hH.trans ?_⟩
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hEstimate20) hs0
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hBound102) hs0
 
 theorem IsSizeBounded.sum2 {ι : Type} (hs : (finrank ℚ F : ℝ) ≤ s) (t : Finset ι) {f : ι → MvPolynomial τ F}
     (h : ∀ j ∈ t, IsSizeBounded C s (f j)) : IsSizeBounded (2 * (t.card + 1) ^ 2 * C) s (∑ j ∈ t, f j) := by
@@ -258,9 +258,9 @@ theorem IsSizeBounded.pderiv2 (hs : (finrank ℚ F : ℝ) ≤ s) (h : IsSizeBoun
     rw [coeff_pderiv]
     refine (logHeight₁_mul_le _ _).trans (add_le_add le_rfl ?_)
     have hmi : m i + 1 ≤ C := (Nat.add_le_add_right (Finsupp.le_degree i m) 1).trans (hDegree12 m hm)
-    have hEstimate20 : logHeight₁ ((m i : F) + 1) ≤ finrank ℚ F * Real.log ((m i + 1 : ℕ) : ℝ) := by
+    have hBound102 : logHeight₁ ((m i : F) + 1) ≤ finrank ℚ F * Real.log ((m i + 1 : ℕ) : ℝ) := by
       simpa using log_height_natCast_le (F := F) (m i + 1)
-    refine hEstimate20.trans (mul_le_mul_of_nonneg_left ((log_natCast_le_self _).trans ?_) hw0)
+    refine hBound102.trans (mul_le_mul_of_nonneg_left ((log_natCast_le_self _).trans ?_) hw0)
     exact_mod_cast hmi
   have hshift : ∑ m ∈ S, logHeight₁ (p.coeff (m + e)) ≤ coeffHeight2 p := by
     rw [← Finset.sum_image (f := fun β => logHeight₁ (p.coeff β)) fun x hx y hy h => hinj hx hy h]

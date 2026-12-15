@@ -24,7 +24,7 @@ variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGrap
 variable (k) in
 def isFrobeniusCorrection (p : ℕ) (x : F) (ε : Place2 k F → F) : Prop :=
   ε ∈ adeleSpace k F ∧ ∀ P : Place2 k F,
-    P.1 (x ^ (p - 1) + derivWithRespectTo k x (ε P)) ≤ WithZero.exp ((1 - (p : ℤ)) * differentialDivisor k x P)
+    P.1 (x ^ (p - 1) + derivativeWrt k x (ε P)) ≤ WithZero.exp ((1 - (p : ℤ)) * differentialDivisor k x P)
 
 theorem exists_split_indices {n p : ℕ} (hn : 1 ≤ n) (hp : n + 2 ≤ p) :
     ∃ m j : ℕ, n * (m + 1) + 2 ≤ p ∧ n * m + j = p + 1 ∧ n + 3 ≤ j ∧ j ≤ 2 * n + 2 := by
@@ -38,7 +38,7 @@ theorem exists_split_indices {n p : ℕ} (hn : 1 ≤ n) (hp : n + 2 ≤ p) :
 
 variable {p : ℕ} [Fact p.Prime] [CharP F p] {x : F}
 
-theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : isSeparatingParameter k x) (hg : 2 ≤ genus2 k F)
+theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : IsSeparatingElement k x) (hg : 2 ≤ genus2 k F)
     {ε : Place2 k F → F} (hε : isFrobeniusCorrection k p x ε) {n m j : ℕ} (hp : n * (m + 1) + 2 ≤ p)
     (hj : n * m + j = p + 1) {e : F} (he : e ∈ pluricanonicalSpace k x n) (he0 : e ≠ 0) :
     ∃ η ∈ pluricanonicalSpace k x j, residueSum k x ((e ^ m * η) • ε) ≠ 0 := by
@@ -47,7 +47,7 @@ theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : isSeparatingParame
   set W := differentialDivisor k x with hW
   set Z : Divisor3 k F := principalDivisorOfFunction k e + (n : ℤ) • W with hDataZ
   have hZPos : 0 ≤ Z := (mem_riemann_roch_iff_effective he0).1 he
-  have hTotalDegLe : W.degree = 2 * (genus2 k F : ℤ) - 2 := (canonical_degree_and_dimension hx).1
+  have hTotalDegLe : W.degree = 2 * (genus2 k F : ℤ) - 2 := (degree_and_dimension_differentialDivisor hx).1
   have hα : e ^ m • ε ∈ adeleSpace k F := (adeleSpace k F).smul_mem _ hε.1
   have hsub : W - (1 - (j : ℤ)) • W = (j : ℤ) • W := by rw [sub_smul, one_smul]; abel
   obtain ⟨f, hf⟩ := exists_const_approx_of_residues_vanish hx ((1 - (j : ℤ)) • W) hα (by
@@ -81,7 +81,7 @@ theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : isSeparatingParame
     have hj' : (j : ℤ) = p + 1 - n * m := by omega
     rw [hj', nsmul_eq_mul]
     ring
-  have hDerivative : ∀ P : Place2 k F, P.1 (derivWithRespectTo k x (ε P - hh)) ≤
+  have hDerivative : ∀ P : Place2 k F, P.1 (derivativeWrt k x (ε P - hh)) ≤
       WithZero.exp ((1 - (p : ℤ)) * W P + ((m : ℤ) + 1) * Z P) := by
     intro P
     have hZNonneg2 : 0 ≤ Z P := hZPos P
@@ -96,10 +96,10 @@ theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : isSeparatingParame
     · refine (valuation_deriv_le_of_le_exp hx P (hApprox2 P)).trans (WithZero.exp_le_exp.2 ?_)
       rw [← hW]
       nlinarith
-  set θ := x ^ (p - 1) + derivWithRespectTo k x hh with hθ
+  set θ := x ^ (p - 1) + derivativeWrt k x hh with hθ
   have hRingMem : θ ∈ combinedStageValue (((m : ℤ) + 1) • Z + (1 - (p : ℤ)) • W) := by
     intro P
-    have hsplit : θ = (x ^ (p - 1) + derivWithRespectTo k x (ε P)) - derivWithRespectTo k x (ε P - hh) := by
+    have hsplit : θ = (x ^ (p - 1) + derivativeWrt k x (ε P)) - derivativeWrt k x (ε P - hh) := by
       rw [hθ, map_sub]
       ring
     simp only [LinearMap.pi_apply, LinearMap.id_apply, Finsupp.add_apply, Finsupp.smul_apply,
@@ -122,7 +122,7 @@ theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : isSeparatingParame
   rw [riemann_roch_eq_bot_of_degree_neg hdeg, Submodule.mem_bot] at hRingMem
   exact pow_pred_add_derivative_ne_zero p hx hh hRingMem
 
-theorem isFrobeniusCorrection.exists_spanning_residueSum_ne_zero (hx : isSeparatingParameter k x) (hg : 2 ≤ genus2 k F)
+theorem isFrobeniusCorrection.exists_spanning_residueSum_ne_zero (hx : IsSeparatingElement k x) (hg : 2 ≤ genus2 k F)
     {ε : Place2 k F → F} (hε : isFrobeniusCorrection k p x ε) {n m j : ℕ} (hp : n * (m + 1) + 2 ≤ p)
     (hj : n * m + j = p + 1) {e : F} (he : e ∈ pluricanonicalSpace k x n) (he0 : e ≠ 0) {κ : Type} {η : κ → F}
     (hη : pluricanonicalSpace k x j ≤ Submodule.span k (Set.range η)) :

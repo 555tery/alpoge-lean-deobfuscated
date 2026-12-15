@@ -16,13 +16,18 @@ def AbelianCosetBoundTransfer : Prop := ProjectiveGroupModel → OrdinaryCotange
   ∀ G G', IteratedLift 1 G G' → BoundedLogFormReconstruction G → BoundaryFreeCosetHeightBound G → BoundedCosetRepresentatives2 G'
 
 def FinitePlaceProximityTransfer : Prop := ProjectiveGroupModel → OrdinaryCotangentRealization → ClosedLocusAndInclusionProperties →
-  ∀ G G', IteratedLift 1 G G' → BoundedLogFormReconstruction G → EmptyBoundaryProximityBound G (growthValue G) → FinitePlaceProximityBound G'
+  ∀ G G', IteratedLift 1 G G' → BoundedLogFormReconstruction G → EmptyBoundaryProximityBound G (growthValue G) →
+      FinitePlaceProximityBound G'
 
-def DivisorHeightBoundTransfer : Prop := ProjectiveGroupModel → OrdinaryCotangentRealization → ClosedLocusAndInclusionProperties → DerivativeWitnessOfEmptyBoundary →
-  EmptyBoundaryDerivativeRegularity → ∀ G G', IteratedLift 1 G G' → BoundedLogFormReconstruction G → SinglePolynomialHeightBound G (growthValue G) → DivisorSupportHeightBound G'
+def DivisorHeightBoundTransfer : Prop := ProjectiveGroupModel → OrdinaryCotangentRealization →
+    ClosedLocusAndInclusionProperties → DerivativeWitnessOfEmptyBoundary →
+  EmptyBoundaryDerivativeRegularity → ∀ G G', IteratedLift 1 G G' → BoundedLogFormReconstruction G →
+      SinglePolynomialHeightBound G (growthValue G) → DivisorSupportHeightBound G'
 
-def PolynomialImageHeightTransfer : Prop := ProjectiveGroupModel → ClosedSetHomogeneousCuts → OrdinaryCotangentRealization → ClosedLocusAndInclusionProperties → DerivativeWitnessOfEmptyBoundary →
-  EmptyBoundaryDerivativeRegularity → ∀ G G', IteratedLift 1 G G' → BoundedLogFormReconstruction G → PolynomialFamilyHeightBound G (growthValue G) → PolynomialImageHeightBound G'
+def PolynomialImageHeightTransfer : Prop := ProjectiveGroupModel → ClosedSetHomogeneousCuts →
+    OrdinaryCotangentRealization → ClosedLocusAndInclusionProperties → DerivativeWitnessOfEmptyBoundary →
+  EmptyBoundaryDerivativeRegularity → ∀ G G', IteratedLift 1 G G' → BoundedLogFormReconstruction G →
+      PolynomialFamilyHeightBound G (growthValue G) → PolynomialImageHeightBound G'
 
 def CommonChartSize : Prop := importedAdditionLawsExist → ExistsCommonChartSize
 

@@ -82,7 +82,8 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.adjusted_section_bound_holds {C
   intro k E ν e he
   linarith [SupportReduction.adjustedDegree_sections_large_degree E d ν he, mul_sq_log_mono hC E.H e]
 
-private theorem sum_prime_terms_le_degree_add_error {C : ℝ} (hC : 90 ≤ C) {k : ℕ} (E : IntegralSupportData A k) (hR : 1 ≤ E.degree2) {e : ℕ}
+private theorem sum_prime_terms_le_degree_add_error {C : ℝ} (hC : 90 ≤ C) {k : ℕ} (E : IntegralSupportData A k)
+    (hR : 1 ≤ E.degree2) {e : ℕ}
     (he : e ≤ 2 * E.degree2 + 1) (s : Finset Nat.Primes) :
     ∑ P ∈ s, A.localDefect P (SupportReduction.jointJetMatrix E e) (SupportReduction.jointJetDomain E e) * Real.log P ≤
       ∑ v, d.D (E.z v) + C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) := by

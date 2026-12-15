@@ -24,7 +24,7 @@ private theorem zpow_sum_eq_prod {G ι : Type} [CommGroup G] (a : G) (s : Finset
   | insert i s hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi, zpow_add, ih]
 
 private theorem zpow_det_eq_one_of_row_relations {G μ : Type} [CommGroup G] [Fintype μ] [DecidableEq μ]
-    (r : μ → G) (A : Matrix μ μ ℤ) (hAction4 : ∀ j, ∏ k, r k ^ A j k = 1) (m : μ) :
+    (r : μ → G) (A : Matrix μ μ ℤ) (hRel33 : ∀ j, ∏ k, r k ^ A j k = 1) (m : μ) :
     r m ^ A.det = 1 := by
   have hBase4 : r m ^ A.det = ∏ k, r k ^ ((A.adjugate * A) m k) := by
     rw [Matrix.adjugate_mul, Finset.prod_eq_single m]
@@ -41,7 +41,7 @@ private theorem zpow_det_eq_one_of_row_relations {G μ : Type} [CommGroup G] [Fi
     _ = ∏ j, ∏ k, (r k ^ A j k) ^ A.adjugate m j := Finset.prod_comm
     _ = ∏ j, (∏ k, r k ^ A j k) ^ A.adjugate m j :=
         Finset.prod_congr rfl fun j _ => Finset.prod_zpow _ _ _
-    _ = 1 := by simp [hAction4]
+    _ = 1 := by simp [hRel33]
 
 private theorem prod_zpow_indicator_eq_one {G μ : Type} [CommGroup G] [Fintype μ] [DecidableEq μ]
     (r : μ → G) (T : Finset μ) (hT : ∏ m ∈ T, r m = 1) :
@@ -130,7 +130,7 @@ theorem subset_product_congruence_witness : SubsetProductCongruenceWitness := by
     simp only [r, Units.val_mk0, Units.val_one] at h'
     exact hm₀ (hinj ((div_eq_one_iff_eq (hNonzero (hy m₀))).1 h'))
   have hFactor2 : 1 ≤ (card μ).factorial := Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero _)
-  rcases parity_witness_or_bounded_torsion r with ⟨c, hc0, hc⟩ | ⟨d, hdNonneg, hdBound2, hd⟩
+  rcases parity_witness_or_bounded_torsion r with ⟨c, hc0, hc⟩ | ⟨d, hdPos4, hdBound2, hd⟩
   · refine ⟨2, fun m => (c m).val, by omega, fun m => ZMod.val_lt _, fun hu => hc0 ?_, ?_⟩
     · ext m
       exact (ZMod.val_eq_zero _).1 (congrFun hu m)
@@ -139,7 +139,7 @@ theorem subset_product_congruence_witness : SubsetProductCongruenceWitness := by
       simpa only [ZMod.natCast_zmod_val] using hc T (hProdBound T hT)
   · have hmem : ∀ m, r m ∈ rootsOfUnity d (FractionRing R) := fun m =>
       (mem_rootsOfUnity d (r m)).2 (hd m)
-    have : NeZero d := ⟨hdNonneg.ne'⟩
+    have : NeZero d := ⟨hdPos4.ne'⟩
     obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := rootsOfUnity d (FractionRing R))
     have hPowBound8 : ∀ m, ∃ k, k < orderOf g ∧ g ^ k = ⟨r m, hmem m⟩ := by
       intro m

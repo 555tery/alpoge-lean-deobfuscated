@@ -610,7 +610,8 @@ theorem disc_germ_order_nonneg {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
     rw [if_pos rfl] at hGerm3
     linarith
   obtain ⟨ρ, σ, hR, hSigmaSpec6, hσ1, hRhoPos⟩ :=
-    exists_two_radii_below_one p (max r (max boundedAbelianWeightRepresentation BoundedDescendedSections)) (max_lt hr1 (max_lt hAction hDiscNeZero2))
+    exists_two_radii_below_one p (max r (max boundedAbelianWeightRepresentation BoundedDescendedSections))
+        (max_lt hr1 (max_lt hAction hDiscNeZero2))
   have hSigma : σ ≠ 0 := norm_pos_iff.1 ((norm_nonneg ρ).trans_lt hSigmaSpec6)
   have hKeyRho := key ρ hR (hSigmaSpec6.trans hσ1) hRhoPos
   have hKeySigma := key σ (hR.trans hSigmaSpec6) hσ1 hSigma
@@ -985,7 +986,8 @@ theorem wronskian_bound_of_strict_dominance {p : ℕ} [Fact p.Prime] (P Q : (Pad
   obtain ⟨basisL, hBSub⟩ : ∃ B, B = galoisClosedDescent - Q := ⟨_, rfl⟩
   rw [← hBTau] at hbData htP
   rw [← hBSub] at hqAux5 hLocalAux4
-  obtain ⟨eval_monomial_sum_zero_iff, hTPDef⟩ : ∃ t, t = X * derivative UniformStatement - C (k : PadicAlgCl p) * UniformStatement := ⟨_, rfl⟩
+  obtain ⟨eval_monomial_sum_zero_iff, hTPDef⟩ : ∃ t, t = X * derivative UniformStatement - C (k :
+      PadicAlgCl p) * UniformStatement := ⟨_, rfl⟩
   obtain ⟨bound_mul_of_mem_span_pow, hTQDef⟩ : ∃ t, t = X * derivative basisL - C (k' : PadicAlgCl p) * basisL := ⟨_, rfl⟩
   rw [← hTPDef] at htP
   rw [← hTQDef] at hLocalAux4
@@ -1001,15 +1003,19 @@ theorem wronskian_bound_of_strict_dominance {p : ℕ} [Fact p.Prime] (P Q : (Pad
     simp only [pow_one, Nat.cast_one, one_mul] at h
     rw [hDAux7]
     exact h
-  have hPApprox3 := shifted_euler_geometric_identity P JetPolyRing UniformStatement eval_monomial_sum_zero_iff GP (k : PadicAlgCl p) M hkLe4 hBTau hTPDef hG3
-  have hQApprox3 := shifted_euler_geometric_identity Q galoisClosedDescent basisL bound_mul_of_mem_span_pow padicGL (k' : PadicAlgCl p) M hQAux4 hBSub hTQDef hQBound12
+  have hPApprox3 := shifted_euler_geometric_identity P JetPolyRing UniformStatement eval_monomial_sum_zero_iff GP (k :
+      PadicAlgCl p) M hkLe4 hBTau hTPDef hG3
+  have hQApprox3 := shifted_euler_geometric_identity Q galoisClosedDescent basisL bound_mul_of_mem_span_pow padicGL (k' :
+      PadicAlgCl p) M hQAux4 hBSub hTQDef hQBound12
   have hCoeffPZero : (-eval_monomial_sum_zero_iff * GP).coeff (k * M) = 0 :=
     coeff_neg_euler_geometric_sum_zero UniformStatement eval_monomial_sum_zero_iff GP (P.coeff k) k M hTPDef (by rw [hG3, hDBound3])
   have hCoeffQZero : (-bound_mul_of_mem_span_pow * padicGL).coeff (k' * M) = 0 :=
     coeff_neg_euler_geometric_sum_zero basisL bound_mul_of_mem_span_pow padicGL (Q.coeff k') k' M hTQDef (by rw [hQBound12, hDAux7])
-  obtain ⟨Z, hDataZ⟩ : ∃ Z, Z = (-eval_monomial_sum_zero_iff * GP) * galoisClosedDescent ^ M - (-bound_mul_of_mem_span_pow * padicGL) * JetPolyRing ^ M +
+  obtain ⟨Z, hDataZ⟩ : ∃ Z, Z = (-eval_monomial_sum_zero_iff * GP) * galoisClosedDescent ^ M -
+      (-bound_mul_of_mem_span_pow * padicGL) * JetPolyRing ^ M +
       C σ * (JetPolyRing ^ M * galoisClosedDescent ^ M) := ⟨_, rfl⟩
-  obtain ⟨E, hE⟩ : ∃ E, E = -(Q * galoisClosedDescent ^ M * (eval_monomial_sum_zero_iff * UniformStatement ^ M)) + P * JetPolyRing ^ M * (bound_mul_of_mem_span_pow * basisL ^ M) :=
+  obtain ⟨E, hE⟩ : ∃ E, E = -(Q * galoisClosedDescent ^ M * (eval_monomial_sum_zero_iff * UniformStatement ^ M)) +
+      P * JetPolyRing ^ M * (bound_mul_of_mem_span_pow * basisL ^ M) :=
     ⟨_, rfl⟩
   have hN : (X * derivative P * Q - X * derivative Q * P - C τ * P * Q) * (JetPolyRing ^ M * galoisClosedDescent ^ M) =
       P * (Q * Z) + E := by
@@ -2163,7 +2169,8 @@ theorem rat_restricts_of_param_ne_zero {p : ℕ} [Fact p.Prime] {F : Type} [Fiel
       (D g / g - algebraMap (PadicAlgCl p) F (hKappa * τ))
       (fun n : ℤ => ‖(n : PadicAlgCl p)‖ ≠ ‖τ‖)
       (fun n : ℤ => Real.log (‖hKappa‖ * max ‖(n : PadicAlgCl p)‖ ‖τ‖))
-      (fun ρ hρ k k' hP hQ hq => rat_restricts_of_param_ne_zero.log_deriv_dim_lower_of_norm_ne (A.H i).toHypotheses2 hKappa hKappaPos hst' ρ hρ g hg
+      (fun ρ hρ k k' hP hQ hq => rat_restricts_of_param_ne_zero.log_deriv_dim_lower_of_norm_ne
+          (A.H i).toHypotheses2 hKappa hKappaPos hst' ρ hρ g hg
         P0 hQZero2 (hs 0 ρ hρ) k k' hP hQ τ hq)
       (by rw [hn]; exact hτ)
     beta_reduce at key
@@ -2221,8 +2228,10 @@ theorem rat_restricts_of_param_ne_zero {p : ℕ} [Fact p.Prime] {F : Type} [Fiel
         ≠ 0 := (_root_.map_ne_zero _).2 hAuxBound6
     rw [e1]
     apply le_antisymm
-    · rw [rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le (A.S e.1) e.2 hm0 hMapKappaNeZero, hconst _ hAuxBound6, hconst _ hκ', hnorm]
-    · rw [rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le (A.S e.1) e.2 hMapKappaNeZero hm0, hconst _ hAuxBound6, hconst _ hκ', hnorm]
+    · rw [rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le (A.S e.1) e.2 hm0 hMapKappaNeZero,
+        hconst _ hAuxBound6, hconst _ hκ', hnorm]
+    · rw [rat_restricts_of_param_ne_zero.base_indicator_le_iff_dim_le (A.S e.1) e.2 hMapKappaNeZero hm0,
+        hconst _ hAuxBound6, hconst _ hκ', hnorm]
 
 theorem valuation_order_div4 (x y : Γ) (hx : x ≠ 0) (hy : y ≠ 0) : secondaryOrder (x / y) = secondaryOrder x - secondaryOrder y := by
   obtain ⟨a, rfl⟩ := WithZero.ne_zero_iff_exists.mp hx

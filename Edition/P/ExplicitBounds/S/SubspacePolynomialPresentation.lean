@@ -63,14 +63,17 @@ def presentationPolynomial (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex
   | .inr (.inl ρ) => X (PresentationVariable.n' ρ) - X (PresentationVariable.f670928 ρ) * X PresentationVariable.firstSingleton
   | .inr (.inr (.inl k)) =>
     ![X PresentationVariable.energy - (∑ ρ : Fin d, X (PresentationVariable.f670928 ρ)) ^ e * X PresentationVariable.firstSingleton,
-      X PresentationVariable.squareInterp - X PresentationVariable.energy * ∏ f : Fin q, ∏ i : Fin N, X (PresentationVariable.u f i) ^ G] k
+      X PresentationVariable.squareInterp - X PresentationVariable.energy * ∏ f : Fin q, ∏ i : Fin N,
+          X (PresentationVariable.u f i) ^ G] k
   | .inr (.inr (.inr (.inl (f, i, b)))) => C (M : R) ^ r * matrixRowLinearForm R B f i b - X (PresentationVariable.u f
       i) ^ r * X (PresentationVariable.y' f i b)
   | .inr (.inr (.inr (.inr k))) =>
     ![(∑ f : Fin q, X (PresentationVariable.A f) * baseWeight R f) - C (M : R),
       C (M₀ : R) * signedMaximalMinor2 R j₁ - X PresentationVariable.g * X PresentationVariable.a,
-      C (M₀ : R) * (signedMaximalMinor2 R j₂ + C (shiftCoeff2 : R) * signedMaximalMinor2 R j₁) - X PresentationVariable.g * X PresentationVariable.fifthSingleton,
-      X PresentationVariable.seventhSingleton * X PresentationVariable.a + X PresentationVariable.eighthSingleton * X PresentationVariable.fifthSingleton - C (M₀ : R)] k
+      C (M₀ : R) * (signedMaximalMinor2 R j₂ + C (shiftCoeff2 : R) * signedMaximalMinor2 R j₁) -
+          X PresentationVariable.g * X PresentationVariable.fifthSingleton,
+      X PresentationVariable.seventhSingleton * X PresentationVariable.a + X PresentationVariable.eighthSingleton *
+          X PresentationVariable.fifthSingleton - C (M₀ : R)] k
 end
 
 def distinguishedVariable {N q d : ℕ} : ℕ → PresentationVariable N q d

@@ -82,7 +82,8 @@ theorem ChartLift.shift_eq_one_add_quotient (l : Fin (r + 1)) (b : B) :
   exact h
 
 theorem ChartLift.section_mul_coord_pow_eq (b : B) :
-    uniformThetaSelfBound.w (ChartVariable.sectionRatio b) * uniformThetaSelfBound.Z.ξ b ^ e = aeval uniformThetaSelfBound.Z.ξ (specialise2 θ qs) := by
+    uniformThetaSelfBound.w (ChartVariable.sectionRatio b) * uniformThetaSelfBound.Z.ξ b ^ e =
+        aeval uniformThetaSelfBound.Z.ξ (specialise2 θ qs) := by
   have h := uniformThetaSelfBound.aeval_chart_equation_eq_zero (i := ChartVariable.sectionRatio b)
     (by simp [freeCoordinateVariables, ChartVariable.sectionRatio, ChartVariable.coord2])
   simp only [augmentedEquations, ChartVariable.sectionRatio, map_sub, map_mul, map_pow, aeval_X] at h

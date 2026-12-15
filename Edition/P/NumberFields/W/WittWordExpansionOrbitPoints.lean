@@ -82,7 +82,8 @@ theorem teichmullerWordSum_append (u u' : List (LevelVector p m × PrimeFieldClo
 def basisPrimePowerWord2 (l : ℕ) (L : List (ℕ × PrimeFieldClosure p)) : List (LevelVector p m × PrimeFieldClosure p) :=
   L.map fun d => ((p : ZMod (p ^ (m + 1))) ^ d.1 • basisVector l, d.2)
 
-theorem teichmuller_word_sum_basis_prime_power2 (l : ℕ) (L : List (ℕ × PrimeFieldClosure p)) : teichmullerWordSum (basisPrimePowerWord2 (m := m) l L) =
+theorem teichmuller_word_sum_basis_prime_power2 (l : ℕ) (L : List (ℕ × PrimeFieldClosure p)) :
+    teichmullerWordSum (basisPrimePowerWord2 (m := m) l L) =
     Finsupp.single l (L.map fun d =>
       WittVector.teichmuller p d.2 * (((p : ZMod (p ^ (m + 1))) ^ d.1).val : ResidueClosureWittVectors p)).sum := by
   induction L with
@@ -93,7 +94,8 @@ theorem teichmuller_word_sum_basis_prime_power2 (l : ℕ) (L : List (ℕ × Prim
     congr 1
     simp only [liftLevelVector, Finsupp.mapRange_single, Finsupp.smul_single, smul_eq_mul, mul_one]
 
-theorem singleCoordinateWord_zero_at_zero {l : ℕ} (hl : l ≠ 0) (L : List (ℕ × PrimeFieldClosure p)) : ∀ y ∈ basisPrimePowerWord2 (m := m) l L,
+theorem singleCoordinateWord_zero_at_zero {l : ℕ} (hl : l ≠ 0) (L : List (ℕ × PrimeFieldClosure p)) :
+    ∀ y ∈ basisPrimePowerWord2 (m := m) l L,
     y.1 0 = 0 := by
   intro y hy
   obtain ⟨d, -, rfl⟩ := List.mem_map.1 hy
@@ -161,9 +163,11 @@ theorem liftedGeneratorAction_add (g : LinearGroup p m) (v v' : WittCoordinates3
     liftedGeneratorAction g v + liftedGeneratorAction g v' :=
   Finsupp.sum_add_index' (fun _ => zero_smul _ _) fun _ _ _ => add_smul _ _ _
 
-theorem liftedGeneratorAction_smul (g : LinearGroup p m) (c : ResidueClosureWittVectors p) (v : WittCoordinates3 p) : liftedGeneratorAction g (c • v) =
+theorem liftedGeneratorAction_smul (g : LinearGroup p m) (c : ResidueClosureWittVectors p) (v : WittCoordinates3 p) :
+    liftedGeneratorAction g (c • v) =
     c • liftedGeneratorAction g v := by
-  rw [liftedGeneratorAction, Finsupp.sum_smul_index' fun k => zero_smul (ResidueClosureWittVectors p) (liftLevelVector (g.1 (basisVector k))), liftedGeneratorAction,
+  rw [liftedGeneratorAction, Finsupp.sum_smul_index' fun k => zero_smul (ResidueClosureWittVectors p)
+      (liftLevelVector (g.1 (basisVector k))), liftedGeneratorAction,
       Finsupp.smul_sum]
   simp only [smul_eq_mul, mul_smul]
 
@@ -216,13 +220,15 @@ theorem zero_coord_of_hyperplane_fixed {g : LinearGroup p m} (hH : modularAction
   mem_hyp_one_iff.1 (hH.le (Submodule.mem_map_of_mem (mem_hyp_one_iff.2 hWitness)))
 
 omit [Fact p.Prime] in
-theorem map_eq_smul_basis_zero_add_map_erase {g : LinearGroup p m} (hg : g.1 (basisVector 0) = basisVector 0) (v : LevelVector p m) : g.1 v =
+theorem map_eq_smul_basis_zero_add_map_erase {g : LinearGroup p m} (hg : g.1 (basisVector 0) = basisVector 0)
+    (v : LevelVector p m) : g.1 v =
     v 0 • basisVector 0 + g.1 (v.erase 0) := by
   conv_lhs => rw [← Finsupp.single_add_erase 0 v]
   rw [map_add, ← Finsupp.smul_single_one, map_smul, hg]
 
 omit [Fact p.Prime] in
-theorem mul_transvection_eq_transvection_mul {g : LinearGroup p m} (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) = hyp 1 0) (u : LevelVector p m) :
+theorem mul_transvection_eq_transvection_mul {g : LinearGroup p m} (hg : g.1 (basisVector 0) = basisVector 0)
+    (hH : modularAction g (hyp 1 0) = hyp 1 0) (u : LevelVector p m) :
     g * transvectionElem 0 u = transvectionElem 0 (g.1 u) * g := by
   have off : ∀ v : LevelVector p m, g.1 (v.erase 0) 0 = 0 :=
       fun v => zero_coord_of_hyperplane_fixed hH Finsupp.erase_same
@@ -240,7 +246,8 @@ theorem mul_transvection_eq_transvection_mul {g : LinearGroup p m} (hg : g.1 (ba
 section Action
 variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ) {g : LinearGroup p m}
 
-theorem action_mul_torusConjugate (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) = hyp 1 0) (u : LevelVector p m) (D : ℕ)
+theorem action_mul_torusConjugate (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) =
+    hyp 1 0) (u : LevelVector p m) (D : ℕ)
     (t : PrimeFieldClosure p) :
     X.a g * X.indicatorWeight 0 u D t = X.indicatorWeight 0 (g.1 u) D t * X.a g := by
   have fix : X.actGrading g (X.coordGrading 0) = X.coordGrading 0 := by
@@ -258,7 +265,8 @@ theorem action_mul_torusConjugate (hg : g.1 (basisVector 0) = basisVector 0) (hH
         mul_transvection_eq_transvection_mul hg hH,
       map_mul, mul_assoc, comm]
 
-theorem action_mul_levelProduct (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) = hyp 1 0) (u : List (LevelVector p m × PrimeFieldClosure p))
+theorem action_mul_levelProduct (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) =
+    hyp 1 0) (u : List (LevelVector p m × PrimeFieldClosure p))
     (D : ℕ) :
     X.a g * X.levelProduct D u = X.levelProduct D (u.map fun x => (g.1 x.1, x.2)) * X.a g := by
   induction u with
@@ -267,7 +275,8 @@ theorem action_mul_levelProduct (hg : g.1 (basisVector 0) = basisVector 0) (hH :
     simp only [TorusOrbits.levelProduct, List.map_cons, List.prod_cons] at ih ⊢
     rw [← mul_assoc, action_mul_torusConjugate X hg hH, mul_assoc, ih, mul_assoc]
 
-theorem action_smul_tensorPow (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) = hyp 1 0) (u : List (LevelVector p m × PrimeFieldClosure p))
+theorem action_smul_tensorPow (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) =
+    hyp 1 0) (u : List (LevelVector p m × PrimeFieldClosure p))
     (D : ℕ) :
     X.a g • X.scale2 D u = X.scale2 D (u.map fun x => (g.1 x.1, x.2)) := by
   rw [TorusOrbits.scale2, TorusOrbits.scale2, ← mul_smul, action_mul_levelProduct X hg hH, mul_smul,
@@ -278,7 +287,8 @@ theorem action_smul_tensorPow (hg : g.1 (basisVector 0) = basisVector 0) (hH : m
 
 end Action
 
-def scaleWordCoordinate (a : ℕ) (t : PrimeFieldClosure p) (u : List (LevelVector p m × PrimeFieldClosure p)) : List (LevelVector p m × PrimeFieldClosure p) :=
+def scaleWordCoordinate (a : ℕ) (t : PrimeFieldClosure p) (u : List (LevelVector p m × PrimeFieldClosure p)) :
+    List (LevelVector p m × PrimeFieldClosure p) :=
   u.flatMap fun x => [(x.1 - x.1 a • basisVector a, x.2), (x.1 a • basisVector a, t * x.2)]
 
 theorem scaleWordCoordinate_zero_at_zero {a : ℕ} (ha : a ≠ 0) (t : PrimeFieldClosure p) {u : List (LevelVector p m × PrimeFieldClosure p)}
@@ -295,7 +305,8 @@ theorem wordSum_scaleWordCoordinate_apply (a : ℕ) (t : PrimeFieldClosure p) (u
   induction u with
   | nil => simp [scaleWordCoordinate, teichmullerWordSum_nil]
   | cons x u ih =>
-    rw [scaleWordCoordinate, List.flatMap_cons, ← scaleWordCoordinate, teichmullerWordSum_append, teichmullerWordSum_cons, teichmullerWordSum_cons,
+    rw [scaleWordCoordinate, List.flatMap_cons, ← scaleWordCoordinate, teichmullerWordSum_append,
+        teichmullerWordSum_cons, teichmullerWordSum_cons,
         teichmullerWordSum_nil,
       teichmullerWordSum_cons]
     simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, liftLevelVector_apply, ih, map_mul,
@@ -307,7 +318,8 @@ theorem wordSum_scaleWordCoordinate_apply (a : ℕ) (t : PrimeFieldClosure p) (u
       ring
     · simp [e]
 
-theorem scaleWordCoordinate_congr_update {a : ℕ} (t : PrimeFieldClosure p) {u : List (LevelVector p m × PrimeFieldClosure p)} {w : WittCoordinates3 p}
+theorem scaleWordCoordinate_congr_update {a : ℕ} (t : PrimeFieldClosure p) {u :
+    List (LevelVector p m × PrimeFieldClosure p)} {w : WittCoordinates3 p}
     (h : (teichmullerWordSum u).CompatibleOrder (m + 1) w) :
     (teichmullerWordSum (scaleWordCoordinate a t u)).CompatibleOrder (m + 1) (w.update a (WittVector.teichmuller p t * w a)) :=
         fun l => by
@@ -331,11 +343,13 @@ theorem val_zsmul_eq_smul (c : ZMod (p ^ (m + 1))) (v : LevelVector p m) : ((c.v
   rw [← Int.cast_smul_eq_zsmul (ZMod (p ^ (m + 1))), Int.cast_natCast, ZMod.natCast_zmod_val]
 
 theorem indexed_word_coordinate_decomp (a : ℕ) (u : List (LevelVector p m × PrimeFieldClosure p)) :
-    toFinsupp2 (inverseFrobeniusIndexedWord u) = scaleChain (coordinateGroupRingSum a u) (basisVector a) + erasedFrobeniusCoeffChains a u := by
+    toFinsupp2 (inverseFrobeniusIndexedWord u) = scaleChain (coordinateGroupRingSum a u) (basisVector a) +
+        erasedFrobeniusCoeffChains a u := by
   induction u with
   | nil => simp [inverseFrobeniusIndexedWord, coordinateGroupRingSum, erasedFrobeniusCoeffChains, toFinsupp2, scaleChain_zero]
   | cons x u ih =>
-    simp only [inverseFrobeniusIndexedWord, coordinateGroupRingSum, erasedFrobeniusCoeffChains, List.map_cons, List.sum_cons, toFinsupp_cons] at ih ⊢
+    simp only [inverseFrobeniusIndexedWord, coordinateGroupRingSum, erasedFrobeniusCoeffChains, List.map_cons,
+        List.sum_cons, toFinsupp_cons] at ih ⊢
     rw [ih, scaleChain_add, scaleChain_single, val_zsmul_eq_smul]
     have e : (Finsupp.single (fun i => inverseIterateFrobenius i x.2) x.1 : CoeffChains p m ℕ) =
         Finsupp.single (fun i => inverseIterateFrobenius i x.2) (x.1 a • basisVector a) +
@@ -363,18 +377,22 @@ theorem monoElt_mul_zsmul_monoElt (r s : ℕ → PrimeFieldClosure p) (z : ℤ) 
 
 theorem scaled_word_coordinate_decomp (a : ℕ) (t : (PrimeFieldClosure p)ˣ) (u : List (LevelVector p m × PrimeFieldClosure p)) :
     toFinsupp2 (inverseFrobeniusIndexedWord (scaleWordCoordinate a (t : PrimeFieldClosure p) u)) =
-      scaleChain ((monoElt fun i => ((inverseFrobeniusUnit i t : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p)) * coordinateGroupRingSum a u)
+      scaleChain ((monoElt fun i => ((inverseFrobeniusUnit i t : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p)) *
+          coordinateGroupRingSum a u)
                (basisVector a) + erasedFrobeniusCoeffChains a u := by
   induction u with
-  | nil => simp [inverseFrobeniusIndexedWord, scaleWordCoordinate, coordinateGroupRingSum, erasedFrobeniusCoeffChains, toFinsupp2, scaleChain_zero]
+  | nil => simp [inverseFrobeniusIndexedWord, scaleWordCoordinate, coordinateGroupRingSum, erasedFrobeniusCoeffChains,
+      toFinsupp2, scaleChain_zero]
   | cons x u ih =>
     have e : (fun i => inverseIterateFrobenius i ((t : PrimeFieldClosure p) * x.2)) =
         (fun i => ((inverseFrobeniusUnit i t : (PrimeFieldClosure p)ˣ) : PrimeFieldClosure p)) * fun i => inverseIterateFrobenius i x.2 :=
       funext fun i => inverseIterateFrobenius_mul i _ _
-    simp only [inverseFrobeniusIndexedWord, scaleWordCoordinate, coordinateGroupRingSum, erasedFrobeniusCoeffChains, List.flatMap_cons, List.map_append,
+    simp only [inverseFrobeniusIndexedWord, scaleWordCoordinate, coordinateGroupRingSum, erasedFrobeniusCoeffChains,
+        List.flatMap_cons, List.map_append,
         List.map_cons,
       List.map_nil, List.sum_cons, toFinsupp_append, toFinsupp_cons] at ih ⊢
-    rw [ih, mul_add, scaleChain_add, monoElt_mul_zsmul_monoElt, scaleChain_single, val_zsmul_eq_smul, ← e, show toFinsupp2 ([] : IndexedLevelList p m ℕ) =
+    rw [ih, mul_add, scaleChain_add, monoElt_mul_zsmul_monoElt, scaleChain_single, val_zsmul_eq_smul, ← e,
+        show toFinsupp2 ([] : IndexedLevelList p m ℕ) =
         0 from rfl]
     abel
 
@@ -397,7 +415,8 @@ theorem geometric_approx_of_eventually_close {L : Type} [CompleteValuedLattice L
   obtain ⟨c', hc'⟩ := h'
   exact ⟨c + c', (hc.and hc').mono fun D hD => add_div c c' ((p : ℝ) ^ D) ▸ hD.1.trans hD.2⟩
 
-theorem word_geometric_approx_orbitPoint (lim : FiltrationApproximationLaws) (hcg : WordCongruenceApproximation X) (hca : WordCauchyEstimate X)
+theorem word_geometric_approx_orbitPoint (lim : FiltrationApproximationLaws) (hcg : WordCongruenceApproximation X)
+    (hca : WordCauchyEstimate X)
     (u : List (LevelVector p m × PrimeFieldClosure p)) (w : WittCoordinates3 p) (hu : ∀ x ∈ u, x.1 0 = 0)
     (hw : (teichmullerWordSum u).CompatibleOrder (m + 1) w) :
     HasGeometricApproximation p (wordOrbitSequence X u) (orbitPoint4 X w) := by
@@ -405,7 +424,8 @@ theorem word_geometric_approx_orbitPoint (lim : FiltrationApproximationLaws) (hc
   obtain ⟨u', hu', hw', hl⟩ := Classical.epsilon_spec (p := IsWordOrbitLimit X w) ⟨y, u, hu, hw, hy⟩
   exact geometric_approx_of_eventually_close (hcg u u' hu hu' (compatibleOrder_trans hw (compatibleOrder_symm hw'))) hl
 
-theorem action_smul_orbitPoint (lim : FiltrationApproximationLaws) (hcg : WordCongruenceApproximation X) (hca : WordCauchyEstimate X) (g : LinearGroup p m)
+theorem action_smul_orbitPoint (lim : FiltrationApproximationLaws) (hcg : WordCongruenceApproximation X) (hca :
+    WordCauchyEstimate X) (g : LinearGroup p m)
     (w : WittCoordinates3 p)
     (hw : w 0 = 0) (hg : g.1 (basisVector 0) = basisVector 0) (hH : modularAction g (hyp 1 0) = hyp 1 0) :
     X.a g • orbitPoint4 X w = orbitPoint4 X (liftedGeneratorAction g w) := by
@@ -427,23 +447,28 @@ theorem action_smul_orbitPoint (lim : FiltrationApproximationLaws) (hcg : WordCo
     (compatibleOrder_trans (compatibleOrder_symm (liftedGeneratorAction_word_congr g u)) (liftedGeneratorAction_congr g hc)))
 
 theorem torus_word_scale_approx {a : ℕ} (ha : a ≠ 0) (t : (PrimeFieldClosure p)ˣ) (u : List (LevelVector p m × PrimeFieldClosure p)) :
-    ∃ c : ℝ, ∀ᶠ D in atTop, ControlledApprox (unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • wordOrbitSequence X u D)
+    ∃ c : ℝ, ∀ᶠ D in atTop, ControlledApprox (unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) •
+        wordOrbitSequence X u D)
       (wordOrbitSequence X (scaleWordCoordinate a (t : PrimeFieldClosure p) u) D) (c / (p : ℝ) ^ D) := by
-  have s₁ := (X.stable_projectiveNumerator (inverseFrobeniusIndexedWord u)).smul fun D i => unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit i t))
+  have s₁ := (X.stable_projectiveNumerator (inverseFrobeniusIndexedWord u)).smul fun D i =>
+      unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit i t))
   rw [indexed_word_coordinate_decomp a u] at s₁
   have s₂ := X.stable_torus_scale ha (coordinateGroupRingSum a u) (remainder_chain_coord_eq_zero a u) fun i => inverseFrobeniusUnit i t
   have s₃ := X.stable_projectiveNumerator (inverseFrobeniusIndexedWord (scaleWordCoordinate a (t : PrimeFieldClosure p) u))
   rw [scaled_word_coordinate_decomp a t u] at s₃
   obtain ⟨c, hc⟩ := s₁.trans (s₂.trans s₃.symm)
-  have e : ∀ v : List (LevelVector p m × PrimeFieldClosure p), ∀ D, X.orbitPoint (inverseFrobeniusIndexedWord v) D D = wordOrbitSequence X v D :=
+  have e : ∀ v : List (LevelVector p m × PrimeFieldClosure p), ∀ D, X.orbitPoint (inverseFrobeniusIndexedWord v) D D =
+      wordOrbitSequence X v D :=
       fun v D => by
-    simp [TorusOrbits.orbitPoint, IndexedLevelList.at, inverseFrobeniusIndexedWord, wordOrbitSequence, inverseFrobeniusWord, List.map_map, Function.comp_def]
+    simp [TorusOrbits.orbitPoint, IndexedLevelList.at, inverseFrobeniusIndexedWord, wordOrbitSequence,
+        inverseFrobeniusWord, List.map_map, Function.comp_def]
   refine ⟨c, hc.mono fun D hD => ?_⟩
   have h := hD D
   simp only at h
   rwa [e, e] at h
 
-theorem torus_orbitPoint_geometric_approx (lim : FiltrationApproximationLaws) (hcg : WordCongruenceApproximation X) (hca : WordCauchyEstimate X) {a : ℕ}
+theorem torus_orbitPoint_geometric_approx (lim : FiltrationApproximationLaws) (hcg : WordCongruenceApproximation X)
+    (hca : WordCauchyEstimate X) {a : ℕ}
     (t : (PrimeFieldClosure p)ˣ)
     (w : WittCoordinates3 p) (ha : a ≠ 0) (hw : w 0 = 0) :
     HasGeometricApproximation p (fun D => unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • orbitPoint4 X w)

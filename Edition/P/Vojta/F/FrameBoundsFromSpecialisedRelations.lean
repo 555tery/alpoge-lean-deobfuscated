@@ -392,7 +392,7 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
     ⟨by change card (Fin P.n) ≤ G g; simpa using hn1, by simpa using hM,
       fun l ↦ alg_of_size_mono2 (le_growth12 hG g) (hx l)⟩
     (few_optimal_image_of_alg_of_size _ (fun p ↦ hu1 p.1 p.2) (by simpa using hB3))
-    (fun f _ ↦ by rw [show gen P.x = ⊤ from P.adjoin_eq_top]; exact IntermediateField.mem_top)
+    (fun f _ ↦ by rw [show gen P.x = ⊤ from P.auxProof]; exact IntermediateField.mem_top)
   let extra : Fin (P.M + 1) ⊕ (B × Fin P.n) ⊕ (B × Fin P.n) ⊕ (Fin P.n × B × Fin P.n) ⊕ B ⊕ B ⊕
       (B × Fin P.n) ⊕ (B × Fin P.n) → P.K :=
     Sum.elim P.x <| Sum.elim (fun p ↦ u p.1 p.2) <| Sum.elim (fun p ↦ (u p.1 p.2)⁻¹) <|

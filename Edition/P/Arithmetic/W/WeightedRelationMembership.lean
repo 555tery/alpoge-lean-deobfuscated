@@ -26,7 +26,8 @@ theorem const_mem_weight_at_most_zero (ω : ι → ℝ) (c : K) : (C c : CoordPo
     simp [AuxiliaryTheory.CoordinateModels.WittPolynomials.indexWeight]
   · exact absurd rfl ha
 
-theorem X_pow_mem_exact_weight (v : CoordIndex dep) (e : ℕ) : (X v ^ e : CoordPolynomial K dep) ∈ exactWeight p dep K 1 (e * AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p v) := by
+theorem X_pow_mem_exact_weight (v : CoordIndex dep) (e : ℕ) : (X v ^ e : CoordPolynomial K dep) ∈
+    exactWeight p dep K 1 (e * AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p v) := by
   classical
   refine mem_exactWeight_iff.2 fun a ha => ?_
   simp only [X_pow_eq_monomial, support_monomial, one_ne_zero, ↓reduceIte, Finset.mem_singleton] at ha
@@ -34,7 +35,8 @@ theorem X_pow_mem_exact_weight (v : CoordIndex dep) (e : ℕ) : (X v ^ e : Coord
   rw [AuxiliaryTheory.CoordinateModels.WittPolynomials.indexWeight, Finsupp.weight_single, nsmul_eq_mul]
   simp
 
-theorem var_mem_weight_at_most_coord_weight (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K 1 (AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p v) := by
+theorem var_mem_weight_at_most_coord_weight (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈
+    weightAtMost p dep K 1 (AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p v) := by
   have h := X_pow_mem_exact_weight (p := p) (K := K) v 1
   rw [pow_one, Nat.cast_one, one_mul] at h
   exact mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 h a ha).le
@@ -50,7 +52,8 @@ theorem prod_pow_mem_weight_at_most {σ : Type} (f : σ → CoordPolynomial K de
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
     exact mul_mem_weightAtMost (pow_mem_weight_le (hf i) _) ih
 
-theorem aeval_mem_weight_at_most_of_homogeneous {σ : Type} (f : σ → CoordPolynomial K dep) {γ : ℝ} (hf : ∀ i, f i ∈ weightAtMost p dep K 1 γ)
+theorem aeval_mem_weight_at_most_of_homogeneous {σ : Type} (f : σ → CoordPolynomial K dep) {γ : ℝ} (hf : ∀ i,
+    f i ∈ weightAtMost p dep K 1 γ)
     {F : MvPolynomial σ K} {d : ℕ} (hF : F.IsHomogeneous d) : aeval f F ∈ weightAtMost p dep K 1 (d * γ) := by
   classical
   rw [F.as_sum, map_sum]
@@ -73,11 +76,13 @@ theorem cast_mul_one_div_prime (x : ℕ) : ((p * x : ℕ) : ℝ) * (1 / p) = x :
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   rw [Nat.cast_mul, mul_comm, ← mul_assoc, one_div_mul_cancel hp0, one_mul]
 
-theorem x_coord_zero_mem_weight_inv_prime (l : Fin 5) : (X (boundedPolyCount_bound l 0) : CoordPolynomial K depthTwo) ∈ weightAtMost p depthTwo K 1 (1 / p) := by
+theorem x_coord_zero_mem_weight_inv_prime (l : Fin 5) : (X (boundedPolyCount_bound l 0) : CoordPolynomial K depthTwo) ∈
+    weightAtMost p depthTwo K 1 (1 / p) := by
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   have h := var_mem_weight_at_most_coord_weight (p := p) (K := K) (boundedPolyCount_bound l 0)
   have hValInv : AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p (boundedPolyCount_bound l 0) = 1 / p := by
-    simp only [AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight, boundedPolyCount_bound, depthTwo, Fin.val_zero, zero_add, pow_one]
+    simp only [AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight, boundedPolyCount_bound, depthTwo,
+        Fin.val_zero, zero_add, pow_one]
     rw [div_eq_div_iff (pow_ne_zero 2 hp0) hp0]
     ring
   rwa [hValInv] at h
@@ -109,10 +114,12 @@ theorem coeff_zero_pow_and_coeff_one_mem (r : Fin 2 → WittVector p (CoordPolyn
     simpa using this
 
 
-theorem monomial_split_by_disc_and_frobenius (hS : HomogeneousDivisionStatement) {Δ : MvPolynomial (Fin 2) K} {δ T n : ℕ} (hΔ : Δ.IsHomogeneous δ)
+theorem monomial_split_by_disc_and_frobenius (hS : HomogeneousDivisionStatement) {Δ : MvPolynomial (Fin 2) K}
+    {δ T n : ℕ} (hΔ : Δ.IsHomogeneous δ)
     (hPairZeroOne : MvPolynomial.eval ![0, 1] Δ ≠ 0) {i j : ℕ} (hij : i + j = p * (T * δ + n + 1)) :
     ∃ a b : CoordPolynomial K depthTwo, X (boundedPolyCount_bound 0 0) ^ i * X (boundedPolyCount_bound 2 0) ^ j =
-      a * aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] Δ ^ (p * T) + b * wittFrobeniusSubstitution p depthTwo K (X 0) ^ (n + 1) ∧
+      a * aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] Δ ^ (p * T) + b *
+          wittFrobeniusSubstitution p depthTwo K (X 0) ^ (n + 1) ∧
       a ∈ weightAtMost p depthTwo K 1 ((n + 1 : ℕ) : ℝ) ∧ b ∈ weightAtMost p depthTwo K 1 ((T * δ : ℕ) : ℝ) := by
   have hp := (Fact.out : p.Prime)
   have h1 : 1 ≤ p * (n + 1) := Nat.mul_pos hp.pos n.succ_pos
@@ -128,13 +135,16 @@ theorem monomial_split_by_disc_and_frobenius (hS : HomogeneousDivisionStatement)
   have eB : p * (T * δ + n + 1) - p * (n + 1) = p * (T * δ) := Nat.sub_eq_of_eq_add (by ring)
   rw [eA] at hA
   rw [eB] at hB
-  have hf : ∀ l, (![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] : Fin 2 → CoordPolynomial K depthTwo) l ∈ weightAtMost p depthTwo K 1 (1 / p) := by
+  have hf : ∀ l, (![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] : Fin 2 →
+      CoordPolynomial K depthTwo) l ∈ weightAtMost p depthTwo K 1 (1 / p) := by
     intro l
     fin_cases l
     · simpa using x_coord_zero_mem_weight_inv_prime (p := p) (K := K) 0
     · simpa using x_coord_zero_mem_weight_inv_prime (p := p) (K := K) 2
-  refine ⟨aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] A, aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] B, ?_, ?_, ?_⟩
-  · have := congrArg (aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] : MvPolynomial (Fin 2) K →ₐ[K] CoordPolynomial K depthTwo) hAB
+  refine ⟨aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] A,
+      aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] B, ?_, ?_, ?_⟩
+  · have := congrArg (aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] :
+      MvPolynomial (Fin 2) K →ₐ[K] CoordPolynomial K depthTwo) hAB
     simp only [map_mul, map_pow, map_add, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one] at this
     rw [this, frobenius_lift_x_zero, ← pow_mul]
   · have := aeval_mem_weight_at_most_of_homogeneous _ hf hA
@@ -145,13 +155,16 @@ theorem monomial_split_by_disc_and_frobenius (hS : HomogeneousDivisionStatement)
 
 theorem linear_form_power_split (hS : HomogeneousDivisionStatement) {Δ : MvPolynomial (Fin 2) K} {δ T n : ℕ} (hΔ : Δ.IsHomogeneous δ)
     (hPairZeroOne : MvPolynomial.eval ![0, 1] Δ ≠ 0) :
-    ∃ a b : CoordPolynomial K depthTwo, (X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) * X (boundedPolyCount_bound 2 0)) ^ (p * (T * δ + n + 1)) =
-      a * aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] Δ ^ (p * T) + b * wittFrobeniusSubstitution p depthTwo K (X 0) ^ (n + 1) ∧
+    ∃ a b : CoordPolynomial K depthTwo, (X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) +
+        X (boundedPolyCount_bound 4 0) * X (boundedPolyCount_bound 2 0)) ^ (p * (T * δ + n + 1)) =
+      a * aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] Δ ^ (p * T) + b *
+          wittFrobeniusSubstitution p depthTwo K (X 0) ^ (n + 1) ∧
       a ∈ weightAtMost p depthTwo K 1 (((T * δ + n + 1 : ℕ) : ℝ) + ((n + 1 : ℕ) : ℝ)) ∧
       b ∈ weightAtMost p depthTwo K 1 (((T * δ + n + 1 : ℕ) : ℝ) + ((T * δ : ℕ) : ℝ)) := by
   rw [add_pow]
   refine Finset.sum_induction _ (fun y => ∃ a b : CoordPolynomial K depthTwo,
-      y = a * aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] Δ ^ (p * T) + b * wittFrobeniusSubstitution p depthTwo K (X 0) ^ (n + 1) ∧
+      y = a * aeval ![X (boundedPolyCount_bound 0 0), X (boundedPolyCount_bound 2 0)] Δ ^ (p * T) + b *
+          wittFrobeniusSubstitution p depthTwo K (X 0) ^ (n + 1) ∧
       a ∈ weightAtMost p depthTwo K 1 (((T * δ + n + 1 : ℕ) : ℝ) + ((n + 1 : ℕ) : ℝ)) ∧
       b ∈ weightAtMost p depthTwo K 1 (((T * δ + n + 1 : ℕ) : ℝ) + ((T * δ : ℕ) : ℝ))) ?_ ?_ ?_
   · rintro _ _ ⟨a, b, rfl, ha, hb⟩ ⟨a', b', rfl, ha', hb'⟩
@@ -163,7 +176,8 @@ theorem linear_form_power_split (hS : HomogeneousDivisionStatement) {Δ : MvPoly
     have hch : (((p * (T * δ + n + 1)).choose i : ℕ) : CoordPolynomial K depthTwo) ∈ weightAtMost p depthTwo K 1 0 := by
       rw [← map_natCast (C : K →+* CoordPolynomial K depthTwo)]
       exact const_mem_weight_at_most_zero 1 _
-    have hc := mul_mem_weightAtMost (mul_mem_weightAtMost hch (pow_mem_weight_le (x_coord_zero_mem_weight_inv_prime (p := p) (K := K) 3) i))
+    have hc := mul_mem_weightAtMost (mul_mem_weightAtMost hch (pow_mem_weight_le (x_coord_zero_mem_weight_inv_prime (p :=
+        p) (K := K) 3) i))
       (pow_mem_weight_le (x_coord_zero_mem_weight_inv_prime (p := p) (K := K) 4) (p * (T * δ + n + 1) - i))
     rw [zero_add, ← add_mul, ← Nat.cast_add, Nat.add_sub_of_le hi', cast_mul_one_div_prime] at hc
     refine ⟨_ * a, _ * b, ?_, mul_mem_weightAtMost hc ha, mul_mem_weightAtMost hc hb⟩
@@ -172,10 +186,12 @@ theorem linear_form_power_split (hS : HomogeneousDivisionStatement) {Δ : MvPoly
 
 theorem geometric_sum_mem_weight_le (m : K) (L : ℕ) :
     ∑ i ∈ Finset.range L, ((C m : CoordPolynomial K depthTwo) ^ p) ^ i *
-      ((X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) * X (boundedPolyCount_bound 2 0)) ^ p) ^ (L - 1 - i) ∈
+      ((X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) *
+          X (boundedPolyCount_bound 2 0)) ^ p) ^ (L - 1 - i) ∈
       weightAtMost p depthTwo K 1 (2 * (L : ℝ)) := by
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  have hη : (X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) * X (boundedPolyCount_bound 2 0) : CoordPolynomial K depthTwo) ∈
+  have hη : (X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) *
+      X (boundedPolyCount_bound 2 0) : CoordPolynomial K depthTwo) ∈
       weightAtMost p depthTwo K 1 (1 / p + 1 / p) :=
     add_mem (mul_mem_weightAtMost (x_coord_zero_mem_weight_inv_prime 3) (x_coord_zero_mem_weight_inv_prime 0))
       (mul_mem_weightAtMost (x_coord_zero_mem_weight_inv_prime 4) (x_coord_zero_mem_weight_inv_prime 2))
@@ -204,18 +220,24 @@ theorem relation_membership_statement_holds : boundedRelationSpaceMembership := 
   have hL := linear_form_power_split (p := p) (K := K) hS hΔ hPairZeroOne (T := T) (n := n)
   obtain ⟨a, b, hη, ha, hb⟩ := hL
   have hg := geometric_sum_mem_weight_le (p := p) m (T * δ + n + 1)
-  have h1 : (C m : CoordPolynomial K depthTwo) ^ p - (X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) * X (boundedPolyCount_bound 2 0)) ^ p =
+  have h1 : (C m : CoordPolynomial K depthTwo) ^ p - (X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) +
+      X (boundedPolyCount_bound 4 0) * X (boundedPolyCount_bound 2 0)) ^ p =
       (r 1).coeff 0 ^ p := by
     rw [hr1, sub_pow_char]
   have h2 := geom_sum₂_mul ((C m : CoordPolynomial K depthTwo) ^ p)
-    ((X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) * X (boundedPolyCount_bound 2 0)) ^ p) (T * δ + n + 1)
+    ((X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) *
+        X (boundedPolyCount_bound 2 0)) ^ p) (T * δ + n + 1)
   have hPowEq : (C m : CoordPolynomial K depthTwo) ^ (p * (T * δ + n + 1)) =
-      (X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) * X (boundedPolyCount_bound 2 0)) ^ (p * (T * δ + n + 1)) +
+      (X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) *
+          X (boundedPolyCount_bound 2 0)) ^ (p * (T * δ + n + 1)) +
       (r 1).coeff 0 ^ p * ∑ i ∈ Finset.range (T * δ + n + 1), ((C m : CoordPolynomial K depthTwo) ^ p) ^ i *
-        ((X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) * X (boundedPolyCount_bound 2 0)) ^ p) ^ (T * δ + n + 1 - 1 - i) := by
+        ((X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) *
+            X (boundedPolyCount_bound 2 0)) ^ p) ^ (T * δ + n + 1 - 1 - i) := by
     rw [pow_mul, pow_mul]
-    linear_combination (-1 : CoordPolynomial K depthTwo) * h2 + (∑ i ∈ Finset.range (T * δ + n + 1), ((C m : CoordPolynomial K depthTwo) ^ p) ^ i *
-      ((X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) * X (boundedPolyCount_bound 2 0)) ^ p) ^ (T * δ + n + 1 - 1 - i)) * h1
+    linear_combination (-1 : CoordPolynomial K depthTwo) * h2 + (∑ i ∈ Finset.range (T * δ + n + 1), ((C m :
+        CoordPolynomial K depthTwo) ^ p) ^ i *
+      ((X (boundedPolyCount_bound 3 0) * X (boundedPolyCount_bound 0 0) + X (boundedPolyCount_bound 4 0) *
+          X (boundedPolyCount_bound 2 0)) ^ p) ^ (T * δ + n + 1 - 1 - i)) * h1
   have hRelBound := mul_eq_combination_identity hPowEq hη hrel
   have hk' : 2 * ((T * δ : ℕ) : ℝ) + 3 * n + 2 + c ≤ k := by
     have := hk
@@ -229,13 +251,17 @@ theorem relation_membership_statement_holds : boundedRelationSpaceMembership := 
   obtain ⟨hw0, hw1⟩ := coeff_zero_pow_and_coeff_one_mem r hOneLeK 0
   have he := (coeff_zero_pow_and_coeff_one_mem r hOneLeK 1).1
   have hmem : (C m : CoordPolynomial K depthTwo) ^ (p * (T * δ + n + 1)) * P ∈
-      (Submodule.span K {wittFrobeniusSubstitution p depthTwo K (X 0) ^ (n + 1)} ⊔ relationSpace p K 2 k r) * weightAtMost p depthTwo K 1 k := by
+      (Submodule.span K {wittFrobeniusSubstitution p depthTwo K (X 0) ^ (n + 1)} ⊔ relationSpace p K 2 k r) *
+          weightAtMost p depthTwo K 1 k := by
     rw [hRelBound]
     refine add_mem (add_mem (add_mem ?_ ?_) ?_) ?_
     · refine Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _)) ?_
-      refine add_mem (mem_weight_at_most_of_le9 (mul_mem_weightAtMost ha hA) ?_) (mem_weight_at_most_of_le9 (mul_mem_weightAtMost hb hP) ?_) <;> linarith
-    · exact Submodule.mul_mem_mul (Submodule.mem_sup_right hw0) (mem_weight_at_most_of_le9 (mul_mem_weightAtMost ha hENonneg) (by linarith))
-    · exact Submodule.mul_mem_mul (Submodule.mem_sup_right hw1) (mem_weight_at_most_of_le9 (mul_mem_weightAtMost ha hEBound) (by linarith))
+      refine add_mem (mem_weight_at_most_of_le9 (mul_mem_weightAtMost ha hA) ?_) (mem_weight_at_most_of_le9
+          (mul_mem_weightAtMost hb hP) ?_) <;> linarith
+    · exact Submodule.mul_mem_mul (Submodule.mem_sup_right hw0) (mem_weight_at_most_of_le9
+        (mul_mem_weightAtMost ha hENonneg) (by linarith))
+    · exact Submodule.mul_mem_mul (Submodule.mem_sup_right hw1) (mem_weight_at_most_of_le9
+        (mul_mem_weightAtMost ha hEBound) (by linarith))
     · exact Submodule.mul_mem_mul (Submodule.mem_sup_right he) (mem_weight_at_most_of_le9 (mul_mem_weightAtMost hg hP) (by linarith))
   have hu : (m ^ (p * (T * δ + n + 1)))⁻¹ • ((C m : CoordPolynomial K depthTwo) ^ (p * (T * δ + n + 1)) * P) = P := by
     rw [← C_mul', ← mul_assoc, ← map_pow, ← map_mul, inv_mul_cancel₀ (pow_ne_zero _ hm), map_one, one_mul]

@@ -37,7 +37,7 @@ structure IsCompatibleThetaWeight (Λ : AddSubgroup (Fin g → ℂ)) (R : Set (F
 
 structure AuxIndex2 (Λ : AddSubgroup (Fin g → ℂ)) (H : Matrix (Fin g) (Fin g) ℂ)
     (ϑ : (Fin g → ℂ) → I → ℂ) : Prop where
-  polynomial_matrix_degree_bounds : H.IsHermitian
+  hHerm2 : H.IsHermitian
   diff : Differentiable ℂ ϑ
   remaining_condition : ∀ l ∈ Λ, ∃ χ : ℂ, ‖χ‖ = 1 ∧ ∀ z,
     ϑ (z + l) = (χ * Complex.exp (Real.pi * (hermitianForm H z l + hermitianForm H l l / 2))) • ϑ z

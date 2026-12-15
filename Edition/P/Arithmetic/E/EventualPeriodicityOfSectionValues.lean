@@ -134,7 +134,8 @@ theorem section_coverage_eventually_periodic2 {f : BinaryPolynomial2} {S : Set (
   | succ k ih =>
     rw [ih]
     have hnk : n₁ ≤ n + k * D := le_trans hn (Nat.le_add_right _ _)
-    rw [section_covers_iff_exists_integral_eval2 hL _ _ rfl, section_covers_iff_exists_integral_eval2 hL (((n + k * D : ℕ) : ℚ) + D) (n + (k + 1) * D)
+    rw [section_covers_iff_exists_integral_eval2 hL _ _ rfl, section_covers_iff_exists_integral_eval2 hL (((n +
+        k * D : ℕ) : ℚ) + D) (n + (k + 1) * D)
       (by push_cast; ring)]
     refine exists_congr fun l => and_congr_right fun hl => ?_
     rw [eval_mem_int_iff_add_denominator2 l.1 D (hDenDvd l hl), eval_mem_int_iff_add_denominator2 l.2 D (hDvdAux l hl), hn₁ _ hnk l hl]

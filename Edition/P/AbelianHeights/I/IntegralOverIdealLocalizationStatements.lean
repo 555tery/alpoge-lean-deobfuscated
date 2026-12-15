@@ -9,7 +9,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 def integralOverIdeal {A : Type*} [CommRing A] (J : Ideal A) (x : A) : Prop :=
   ∃ p : Polynomial A, p.Monic ∧ (∀ i, p.coeff i ∈ J ^ (p.natDegree - i)) ∧ p.eval x = 0
@@ -29,4 +29,4 @@ def localizationSpanTopOfIntegralStatement : Prop :=
     (∀ s a, integralOverIdeal (Ideal.span (Set.range W)) (χ s * θ a ^ e)) →
     Ideal.span (Set.range fun f => algebraMap A (Localization.Away ch) (W f)) = ⊤
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

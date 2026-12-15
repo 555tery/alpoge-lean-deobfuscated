@@ -12,16 +12,16 @@ open ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.AuxiliaryOrTangen
 
 namespace LevelSizeEstimate
 
-theorem one_le_certificateBound (M g : ℕ) : 1 ≤ Nullstellensatz2.certificateBound M g := by
-  unfold Nullstellensatz2.certificateBound
+theorem one_le_certificateBound (M g : ℕ) : 1 ≤ HeightGrowth.certificateBound M g := by
+  unfold HeightGrowth.certificateBound
   exact Nat.one_le_pow _ _ (by omega)
 
 theorem scaled_product_bounds (P E GroundRelation H e₀ S : ℝ) (hP : 1 ≤ P) (hE : 1 ≤ E) (hH : 1 ≤ H) (he₀ : 0 ≤ e₀)
-    (hS : 0 ≤ S) (hSLeG : S ≤ GroundRelation * (GroundRelation * H)) :
+    (hS : 0 ≤ S) (hSLe14 : S ≤ GroundRelation * (GroundRelation * H)) :
     0 ≤ P * (E * (1 + S) + e₀) ∧ P * (E * (1 + S) + e₀) ≤ P * E * (1 + GroundRelation ^ 2) * (H + e₀) := by
-  have hDetermined2 : 1 ≤ P * E := one_le_mul_of_one_le_of_one_le hP hE
+  have hOneLePE : 1 ≤ P * E := one_le_mul_of_one_le_of_one_le hP hE
   have hS' : 1 + S ≤ (1 + GroundRelation ^ 2) * H := by nlinarith
-  have hGSq : 1 ≤ 1 + GroundRelation ^ 2 := by nlinarith
+  have hOneLeSq : 1 ≤ 1 + GroundRelation ^ 2 := by nlinarith
   refine ⟨by positivity, ?_⟩
   have h1 : P * E * (1 + S) ≤ P * E * ((1 + GroundRelation ^ 2) * H) :=
     mul_le_mul_of_nonneg_left hS' (by linarith)
@@ -34,32 +34,32 @@ end LevelSizeEstimate
 
 open LevelSizeEstimate in
 theorem level_size_estimate : LevelSizeEstimate := by
-  intro a G G' h g m r s H e₀ S hs ha hH he₀ hS hSLeG
+  intro a G G' h g m r s H e₀ S hs ha hH he₀ hS hSLe14
   have hK : G g * (1 + (scaledLevelDegreeBound G g m r s + 2) ^ 6 *
-      Nullstellensatz2.certificateBound (G (G (G g))) (G (G (G g))) ^ 3 * (1 + G g ^ 2)) ≤ 2 ^ G' g :=
+      HeightGrowth.certificateBound (G (G (G g))) (G (G (G g))) ^ 3 * (1 + G g ^ 2)) ≤ 2 ^ G' g :=
     certificate_bound_le_two_pow_forward_growth h g m r s hs ha
-  have hEraseSumLe := one_le_certificateBound (G (G (G g))) (G (G (G g)))
-  have hgGrowth : (1000 : ℝ) ≤ G g := by exact_mod_cast thousand_le_iterate h.1 g
+  have hTripleG := one_le_certificateBound (G (G (G g))) (G (G (G g)))
+  have hThousandLeG : (1000 : ℝ) ≤ G g := by exact_mod_cast thousand_le_iterate h.1 g
   set N := scaledLevelDegreeBound G g m r s
-  set hEqS := Nullstellensatz2.certificateBound (G (G (G g))) (G (G (G g)))
-  set K : ℕ := (N + 2) ^ 6 * hEqS ^ 3 * (1 + G g ^ 2) with hKDef7
+  set tripleConst := HeightGrowth.certificateBound (G (G (G g))) (G (G (G g)))
+  set K : ℕ := (N + 2) ^ 6 * tripleConst ^ 3 * (1 + G g ^ 2) with hKDef7
   have hKr : (G g : ℝ) * (1 + K) ≤ ((2 ^ G' g : ℕ) : ℝ) := by exact_mod_cast hK
-  have hT : scaledLevelHeightBound G g m r s S e₀ = ((N : ℝ) + 2) ^ 6 * ((hEqS : ℝ) ^ 3 * (1 + S) + e₀) := rfl
-  obtain ⟨hT0, hTK⟩ := scaled_product_bounds (((N : ℝ) + 2) ^ 6) ((hEqS : ℝ) ^ 3) (G g) H e₀ S
+  have hT : scaledLevelHeightBound G g m r s S e₀ = ((N : ℝ) + 2) ^ 6 * ((tripleConst : ℝ) ^ 3 * (1 + S) + e₀) := rfl
+  obtain ⟨threshold, hTK⟩ := scaled_product_bounds (((N : ℝ) + 2) ^ 6) ((tripleConst : ℝ) ^ 3) (G g) H e₀ S
     (one_le_pow₀ (by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)]))
-    (one_le_pow₀ (by exact_mod_cast hEraseSumLe)) hH he₀ hS hSLeG
-  have hHeightPos3 : ((N : ℝ) + 2) ^ 6 * (hEqS : ℝ) ^ 3 * (1 + (G g : ℝ) ^ 2) = K := by rw [hKDef7]; push_cast; ring
-  rw [hHeightPos3, ← hT] at hTK
-  rw [← hT] at hT0
+    (one_le_pow₀ (by exact_mod_cast hTripleG)) hH he₀ hS hSLe14
+  have hKEq : ((N : ℝ) + 2) ^ 6 * (tripleConst : ℝ) ^ 3 * (1 + (G g : ℝ) ^ 2) = K := by rw [hKDef7]; push_cast; ring
+  rw [hKEq, ← hT] at hTK
+  rw [← hT] at threshold
   have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg _
-  have hHNonneg2 : 0 ≤ H + e₀ := by linarith
+  have hHENonneg : 0 ≤ H + e₀ := by linarith
   have hB : (G g : ℝ) * (1 + K) * (H + e₀) ≤ ((2 ^ G' g : ℕ) : ℝ) * (H + e₀) :=
-    mul_le_mul_of_nonneg_right hKr hHNonneg2
+    mul_le_mul_of_nonneg_right hKr hHENonneg
   refine ⟨?_, ?_, ?_⟩
   · have : (K : ℝ) * (H + e₀) ≤ G g * (1 + K) * (H + e₀) :=
-      mul_le_mul_of_nonneg_right (by nlinarith) hHNonneg2
+      mul_le_mul_of_nonneg_right (by nlinarith) hHENonneg
     linarith
-  · rw [abs_of_nonneg hT0]
+  · rw [abs_of_nonneg threshold]
     calc (G g : ℝ) * (H + scaledLevelHeightBound G g m r s S e₀) ≤ G g * (H + K * (H + e₀)) := by gcongr
       _ ≤ G g * (1 + K) * (H + e₀) := by nlinarith
       _ ≤ _ := hB

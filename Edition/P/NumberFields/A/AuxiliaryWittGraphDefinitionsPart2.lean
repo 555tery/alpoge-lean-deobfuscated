@@ -8,7 +8,8 @@ import P.Arithmetic.W.WittPerturbationAndDivisibilityStatements
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
+    ArithmeticCore.NumberFields
 
 abbrev Constraint (r : ℕ) : Type := witnessIndex r
 
@@ -32,10 +33,12 @@ abbrev auxVarDepth (r m : ℕ) : Constraint r → ℕ := fun _ => m + 1
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ)
 
-def evaluatedRelations (ρ : Fin 5 → MvPolynomial (Constraint r) (WittVector p K)) : CoordinateFamily p (Fin 5) (CoordPolynomial K (auxVarDepth r m)) :=
+def evaluatedRelations (ρ : Fin 5 → MvPolynomial (Constraint r) (WittVector p K)) : CoordinateFamily p (Fin 5)
+    (CoordPolynomial K (auxVarDepth r m)) :=
   fun j => eval₂ (WittVector.map (C : K →+* CoordPolynomial K (auxVarDepth r m))) (wittVariables p (auxVarDepth r m) K) (ρ j)
 
-def relationSubmodule2 (k : ℕ) (ρ : Fin 5 → MvPolynomial (Constraint r) (WittVector p K)) : Submodule K (CoordPolynomial K (auxVarDepth r m)) :=
+def relationSubmodule2 (k : ℕ) (ρ : Fin 5 → MvPolynomial (Constraint r) (WittVector p K)) :
+    Submodule K (CoordPolynomial K (auxVarDepth r m)) :=
   relationSpace p K (m + 1) k (evaluatedRelations p K r m ρ)
 
 def liftedVariable (y : Constraint r) : CoordPolynomial K (auxVarDepth r m) := wittFrobeniusSubstitution p (auxVarDepth r m) K (X y)
@@ -53,11 +56,13 @@ def evalAuxiliaryBinaryForm (G : MvPolynomial (Fin 2) (WittVector p K)) : WittVe
 def rootCofactor {q : ℕ} (g₀ : WittVector p K) (θ : Fin q → WittVector p K) (v : Fin q) :
     WittVector p (CoordPolynomial K (auxVarDepth r m)) :=
   WittVector.map C g₀ * ∏ w ∈ Finset.univ.erase v,
-    (wittVariables p (auxVarDepth r m) K Constraint.numeratorVar - WittVector.map C (θ w) * wittVariables p (auxVarDepth r m) K Constraint.denominatorVar)
+    (wittVariables p (auxVarDepth r m) K Constraint.numeratorVar - WittVector.map C (θ w) * wittVariables p
+        (auxVarDepth r m) K Constraint.denominatorVar)
 
 end
 
 def binaryWeightBound (q r : ℕ) (τ : Constraint r → ℝ) : ℝ :=
-  max (τ Constraint.denominatorVar) (max (τ Constraint.numeratorVar) ((r * τ Constraint.beta + τ Constraint.normalize_with_positions) / q))
+  max (τ Constraint.denominatorVar) (max (τ Constraint.numeratorVar) ((r * τ Constraint.beta +
+      τ Constraint.normalize_with_positions) / q))
 
 end ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData

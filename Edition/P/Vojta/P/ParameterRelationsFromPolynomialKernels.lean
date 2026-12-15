@@ -12,8 +12,8 @@ public section
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions.RegularPointHeightFromSmallSolutions (splitVariables2 coeff_subst_eq_aeval_coeff coeff_splitVariables_eq_zero_of_degree_lt
+open ArithmeticCore.V.Main7.SubstMap (subst)
+open ArithmeticCore.V.Main7.SubstMap.RegularPointHeightFromSmallSolutions (splitVariables2 coeff_subst_eq_aeval_coeff coeff_splitVariables_eq_zero_of_degree_lt
   bounded_coeff_splitVariables sum_eq_sum_compl_of_vanishing boxPolynomial aeval_boxPolynomial boxPolynomial_ne_zero2 exists_nonzero_solution_of_mass_lt)
 open Fintype (card)
 
@@ -165,12 +165,12 @@ theorem eval_map_sumAlgEquiv_eq_aeval_sumElim {N R ι κ : Type} [CommRing κ] (
 
 theorem exists_ne_zero_coeff_aeval_eq_zero {ι κ K O : Type} [Fintype ι] [DecidableEq ι] [Field κ] [Field K] [CharZero K]
     [Algebra κ K] (T : Finset ι) (q : ι → MvPolynomial ι κ) (x : ι → K) (s : O → MvPolynomial ι κ)
-    (hx : IsRegularSystemAt T q x) (W : MvPolynomial ({i // i ∉ T} ⊕ O) κ) (hWNeZero : W ≠ 0)
+    (hx : IsRegularSystemAt T q x) (W : MvPolynomial ({i // i ∉ T} ⊕ O) κ) (hSubstNe : W ≠ 0)
     (hW : aeval (Sum.elim (fun j : {i // i ∉ T} => q j) s) W = 0) :
     ∃ β, (sumAlgEquiv κ _ O W).coeff β ≠ 0 ∧
       aeval (fun o => aeval x (s o)) ((sumAlgEquiv κ _ O W).coeff β) = 0 := by
   set W' := sumAlgEquiv κ {i // i ∉ T} O W with hW'
-  have hWPrimeNeZero : W' ≠ 0 := fun h => hWNeZero ((sumAlgEquiv κ _ _).injective (h.trans (map_zero _).symm))
+  have hWPrimeNeZero : W' ≠ 0 := fun h => hSubstNe ((sumAlgEquiv κ _ _).injective (h.trans (map_zero _).symm))
   obtain ⟨β, hβ, hBetaMinDegree⟩ := W'.support.exists_min_image Finsupp.degree (support_nonempty.2 hWPrimeNeZero)
   obtain ⟨witnessData, hWitness2⟩ := exists_derivations_dual_jacobian T q
   have key := ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2.differential_specialization_bound (MvPolynomial ι κ) K {i // i ∉ T}
@@ -280,7 +280,7 @@ theorem parameter_relation_from_kernel : algebraicRelationFromLinearSolutions :=
     refine (?_ : _ = (0 : κ)).trans (by simp)
     rw [← hYRelation m]
     exact Finset.sum_congr rfl fun β _ => by rw [coeff_smul, smul_eq_mul, hCoeffEval, mul_comm]
-  have hWNeZero : subst p (parameterBoxPolynomial y) ≠ 0 := by
+  have hSubstNe : subst p (parameterBoxPolynomial y) ≠ 0 := by
     rw [subst_parameterBoxPolynomial]
     exact boxPolynomial_ne_zero2 fun h0 => hβ₀ (congrFun h0 β₀)
   have hEvalElim : aeval (Sum.elim (fun j : {i // i ∉ T} => subst p (ρ j))
@@ -288,7 +288,7 @@ theorem parameter_relation_from_kernel : algebraicRelationFromLinearSolutions :=
     rw [subst_parameterBoxPolynomial, aeval_boxPolynomial, ← hsum]
     refine Finset.sum_congr rfl fun β _ => ?_
     rw [subst_gradedMonomial]
-  obtain ⟨β, hBetaMem, hBetaSpec⟩ := exists_ne_zero_coeff_aeval_eq_zero T (fun i => subst p (ρ i)) x _ hx _ hWNeZero hEvalElim
+  obtain ⟨β, hBetaMem, hBetaSpec⟩ := exists_ne_zero_coeff_aeval_eq_zero T (fun i => subst p (ρ i)) x _ hx _ hSubstNe hEvalElim
   refine ⟨splitCoeff (parameterBoxPolynomial y) β, ?_, ?_, ?_⟩
   · have hAux := elimination_cost_le_of_forwardStep hS hcard hD
     have hb := PolynomialBoundProperties.bounded_coeff_sum_alg_equiv7

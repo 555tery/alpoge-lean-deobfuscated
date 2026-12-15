@@ -36,7 +36,7 @@ private theorem growth_le_of_lift {G G' : ℕ → ℕ} (h : Lift G G') (b : ℕ)
 
 theorem coordinate_size_bounds_of_lift : RegularSystemBoundOfDependence := by
   classical
-  intro G G' hG hSetAux hHeightEstimates g ι F _ _ _ T ρ x hcard hρ hx l
+  intro G G' hG hGNe hHeightEstimates g ι F _ _ _ T ρ x hcard hρ hx l
   have hg : 1 ≤ g := (Fintype.card_pos_iff.2 ⟨l⟩).trans_le hcard
   have hf : ∀ o : Option ι,
       Bounded2 g ((fun o : Option ι => o.elim (X l) fun i => if i ∈ T then X i else ρ i) o) := by
@@ -46,7 +46,7 @@ theorem coordinate_size_bounds_of_lift : RegularSystemBoundOfDependence := by
       split_ifs with hi
       · exact bounded_X hg i
       · exact hρ i hi
-  have h := hSetAux ι F T ρ x (X l) (G g) hx (hHeightEstimates g ι _ hcard hf)
+  have h := hGNe ι F T ρ x (X l) (G g) hx (hHeightEstimates g ι _ hcard hf)
   rw [aeval_X] at h
   exact algOfSize_mono17 (growth_le_of_lift hG g) h
 

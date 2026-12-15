@@ -38,7 +38,7 @@ theorem ExpPoly.pow (h : ExpPoly y e a) (h' : Poly y e' b) : ExpPoly y (e + e') 
 theorem ExpPoly.factorial2 (h : Poly y e a) : ExpPoly y (e + e) a.factorial := (Nat.factorial_le_pow a).trans (h.to_exp_poly.pow h)
 
 theorem default_constant_le_exp_poly (a N d : ℕ) :
-    gramBoundConstant PrimeDefectBounds.exponentialBound importedBlockSize (combinedHeightThreshold2 cubicBound) a N d ≤ 2 ^ (a + N + d + 2) ^ 16000 := by
+    HasBoundedAlgebraicRelation4 PrimeDefectBounds.exponentialBound importedBlockSize (combinedHeightThreshold2 cubicBound) a N d ≤ 2 ^ (a + N + d + 2) ^ 16000 := by
   have var : ∀ {x}, x ≤ a + N + d → Poly (a + N + d) 1 x := fun h => by rw [Poly, pow_one]; omega
   have ha := var (x := a) (by omega)
   have hN := var (x := N) (by omega)

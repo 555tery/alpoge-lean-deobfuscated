@@ -17,7 +17,7 @@ public import P.Arithmetic.A.AuxiliaryEstimatesAssembly
 @[expose] public section
 
 namespace ArithmeticCore.V.QuotientClosure
-open ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+open ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates
 
 theorem ratio_ingredients_of_witt_vanishing : auxiliaryParameterReduction :=
   auxiliary_parameter_reduction homogeneous_relation_of_monomial_sum witt_constant_coeff_of_norm_coprime_holds auxiliary_polynomial_naturality_holds norm_balancing_multiplier_reduction_holds specialization_evaluation_naturality denominator_frobenius_power_ne_zero

@@ -11,9 +11,9 @@ public import P.Arithmetic.C.ComputableBoundsFromUniformExposure
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
+namespace ArithmeticCore.UniformSelection.Height4
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField IsDedekindDomain Filter
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.WittPolynomialInputs
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.SplitGadget
 
 def Bounded2 (g : ℕ) {σ : Type} (P : MvPolynomial σ ℤ) : Prop :=
   P.totalDegree ≤ g ∧ ∑ a ∈ P.support, (P.coeff a).natAbs ≤ 2 ^ g
@@ -21,7 +21,7 @@ def BoundedCoeffPoly (g : ℕ) {σ : Type} (q : Polynomial (MvPolynomial σ ℤ)
   q.natDegree ≤ g ∧ ∀ k, Bounded2 g (q.coeff k)
 def schemeDataBounded (g : ℕ) {γ ι η ζ φ : Type} (𝒜 : MonicPolynomialData γ ι η ζ φ) : Prop :=
   Bounded2 g 𝒜.D ∧ BoundedCoeffPoly g 𝒜.W ∧ (∀ f, BoundedCoeffPoly g (𝒜.be f)) ∧ (∀ f i, BoundedCoeffPoly g (𝒜.y f i)) ∧
-    (∀ f i, BoundedCoeffPoly g (𝒜.exceptionRateNNReal f i)) ∧ (∀ f i, BoundedCoeffPoly g (𝒜.hMemSet f i)) ∧ ∀ f i, BoundedCoeffPoly g (𝒜.traceOrthogonalCenter f i)
+    (∀ f i, BoundedCoeffPoly g (𝒜.exceptionRateNNReal f i)) ∧ (∀ f i, BoundedCoeffPoly g (𝒜.secondaryRate f i)) ∧ ∀ f i, BoundedCoeffPoly g (𝒜.extraSets f i)
 def BoundedModel (g : ℕ) {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ B) : Prop :=
   Bounded2 g 𝓜.dl ∧ BoundedCoeffPoly g 𝓜.W ∧ (∀ f, BoundedCoeffPoly g (𝓜.el f)) ∧ (∀ f, BoundedCoeffPoly g (𝓜.mp f)) ∧
     ∀ β, Bounded2 g (𝓜.P β)
@@ -73,17 +73,17 @@ def integerVanishingAt (α β σ φ : Type) [Fintype α] [Fintype β] [Fintype �
       ∃ H : MvPolynomial σ ℤ, H ≠ 0 ∧ H.IsHomogeneous κ ∧ SmallHeight κ m J H ∧ eval (fun s => z (.inl (e s))) H = 0
 def schemeTranslationBoundAt {γ σ ν η ζ φ : Type} (𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ) (δ n C integerShift k κ m J₀ Q : ℕ) : Prop :=
   ∀ (J : ℝ) (c : γ → ℤ) (t : σ ⊕ ν → ℚ) (M : ℤ), J₀ ≤ J → (∀ g, Q * integerLogHeight (c g) ≤ J) → 𝒜.IsGradeExposed c →
-      (∀ l, Height.logHeight₁ (t l) ≤ k * J) → evalParameters c t 𝒜.D ≠ 0 → (∀ f i, ((𝒜.hMemSet f i).map (evalParameters c t)).Separable) →
+      (∀ l, Height.logHeight₁ (t l) ≤ k * J) → evalParameters c t 𝒜.D ≠ 0 → (∀ f i, ((𝒜.secondaryRate f i).map (evalParameters c t)).Separable) →
       M ≠ 0 → integerLogHeight M ≤ k * J →
       ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (ϑ : L) (Ps : Finset Nat.Primes) (cls : Nat.Primes → φ)
         (w : Nat.Primes → pairConsistencyIndicator L) (τ : L →+* ℂ), Nat.card (L ≃ₐ[ℚ] L) ≤ δ → (𝒜.W.map (evalParameters c (MonicPolynomialData.point2 t L))).Splits →
-        (∀ f i, ((𝒜.hMemSet f i).map (evalParameters c (MonicPolynomialData.point2 t L))).Splits) → evalConstraintExpr c (MonicPolynomialData.point2 t L) ϑ 𝒜.W = 0 → (∀ f, 𝒜.normalizedBe c t ϑ f ≠ 0) →
+        (∀ f i, ((𝒜.secondaryRate f i).map (evalParameters c (MonicPolynomialData.point2 t L))).Splits) → evalConstraintExpr c (MonicPolynomialData.point2 t L) ϑ 𝒜.W = 0 → (∀ f, 𝒜.normalizedBe c t ϑ f ≠ 0) →
         (∀ q ∉ Ps, ∀ l, 0 ≤ padicValRat (q : ℕ) (t (.inl l))) → ∑ q ∈ Ps, Real.log (q : ℕ) ≤ k * J →
         (∀ q ∈ Ps, Over (w q) q ∧ (∀ i, (w q).valuation L (𝒜.normalizedY c t ϑ (cls q) i) ≤ 1) ∧
           (∀ i, (w q).valuation L (𝒜.normalizedTraceOrthogonalCenter c t ϑ (cls q) i) ≤ 1) ∧
-          (𝒜.badPrime (cls q) = false → δ < (q : ℕ) ∧ ∀ i, IsFixedByInertia (w q) (𝒜.evaluatedRoot c t ϑ (cls q) i))) →
+          (𝒜.isActive2 (cls q) = false → δ < (q : ℕ) ∧ ∀ i, IsFixedByInertia (w q) (𝒜.evaluatedRoot c t ϑ (cls q) i))) →
         (∀ i, Q * Real.log (max 1 ‖τ (𝒜.normalizedY c t ϑ 𝒜.inf i)‖) ≤ J) → (∀ i, Q * Real.log (max 1 ‖τ (𝒜.normalizedTraceOrthogonalCenter c t ϑ 𝒜.inf i)‖) ≤ J) →
-        J / k ≤ (∑ q ∈ Ps, (normalizedValue2 (w q) q (𝒜.normalizedBe c t ϑ (cls q)) - 1 - if 𝒜.badPrime (cls q) then (C * (integerShift + 1) : ℝ) else 0) *
+        J / k ≤ (∑ q ∈ Ps, (normalizedValue2 (w q) q (𝒜.normalizedBe c t ϑ (cls q)) - 1 - if 𝒜.isActive2 (cls q) then (C * (integerShift + 1) : ℝ) else 0) *
           Real.log (q : ℕ)) - Real.log ‖τ (𝒜.normalizedBe c t ϑ 𝒜.inf)‖ →
         (∀ (p : ℕ) [Fact p.Prime], k < p → ¬ (p : ℤ) ∣ M →
           ∃ (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n) (R : φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : η ⊕ ζ => n), Q₀ ≠ 0 ∧
@@ -112,7 +112,7 @@ def uniformRationalBound (ackermannBound2 : ℕ → ℕ) (dyadicThreshold : ℕ 
     rationalPointCriterion σ ν ζ φ n k (ackermannBound2 g) m (dyadicThreshold g m) (dyadicThreshold g m)
 def uniformSchemeTranslationBound (transferCost : ℕ → ℕ → ℕ) (ackermannBound2 : ℕ → ℕ) (dyadicThreshold : ℕ → ℕ → ℕ) : Prop :=
   ∀ (δ n : ℕ) (γ σ ν η ζ φ : Type) [Fintype γ] [Fintype σ] [Fintype ν] [Fintype η] [Fintype ζ] [Fintype φ]
-    (𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ) (integerShift k g m : ℕ), 0 < n → 0 < k → 𝒜.W.natDegree ≤ δ → (∀ f i, (𝒜.hMemSet f i).natDegree ≤ δ) →
+    (𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ) (integerShift k g m : ℕ), 0 < n → 0 < k → 𝒜.W.natDegree ≤ δ → (∀ f i, (𝒜.secondaryRate f i).natDegree ≤ δ) →
     δ + n + integerShift + k + Fintype.card γ + Fintype.card σ + Fintype.card ν + Fintype.card η + Fintype.card ζ +
       Fintype.card φ ≤ g → schemeDataBounded g 𝒜 → schemeTranslationBoundAt 𝒜 δ n (transferCost δ n) integerShift k (ackermannBound2 g) m (dyadicThreshold g m) (dyadicThreshold g m)
 def uniformModelTranslationBound (ackermannBound2 : ℕ → ℕ) (dyadicThreshold : ℕ → ℕ → ℕ) : Prop :=
@@ -160,4 +160,4 @@ theorem uniform_model_bound_of_transfers {B : ℕ → ℕ} {degreeBound6 : ℕ �
       fun g m => (B (degreeBound6 g m) + 1) * degreeBound6 g m))) :=
   h₃ _ _ (h₂ _ _ (h₁ _ _ (h₀ B hB)))
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4

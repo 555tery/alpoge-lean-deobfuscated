@@ -13,16 +13,16 @@ import P.ExplicitBounds.T.ThetaSeriesBoundsAndShiftedProductLaws
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k] {g r : ℕ}
 
 structure QuarticThetaLaws (E : ℚ → k) (θ : RationalCoordinatePair n → k) : Prop where
-  twistMatrix : RationalThetaLaws 2 E θ
-  exists_torsion_shift_prod_norm_le : ∀ a : Fin 4 → RationalCoordinatePair n, 2 ^ Fintype.card n * ∏ i, θ (a i - (2 : ℚ)⁻¹ • ∑ j, a j) =
+  hThetaRel2 : RationalThetaLaws 2 E θ
+  hSixProd : ∀ a : Fin 4 → RationalCoordinatePair n, 2 ^ Fintype.card n * ∏ i, θ (a i - (2 : ℚ)⁻¹ • ∑ j, a j) =
     ∑ b : BoundedCoordinatePair n 2, E (rationalSymplecticPairing (boundedToRationalPair b) (∑ j, a j)) * ∏ i,
       θ (a i + boundedToRationalPair b)
 
@@ -63,7 +63,7 @@ def SatisfiesThetaRelations2 (ζ : k) (D : ℕ) (N : ℕ∞) (y : BoundedCoordin
 def characteristicEquivFin (g r : ℕ) : BoundedCoordinatePair (Fin g) r ≃ Fin (r ^ g * r ^ g) :=
   (finFunctionFinEquiv.prodCongr finFunctionFinEquiv).trans finProdFinEquiv
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 
@@ -72,7 +72,7 @@ end
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k] {g r : ℕ} {E : ℚ → k}
   {θ θ' : RationalCoordinatePair n → k} {a a' b b' : RationalCoordinatePair n}
@@ -86,7 +86,7 @@ theorem four_torsion_shift_eq_bounded (E : ℚ →
   obtain ⟨l, rfl⟩ : ∃ l, β = boundedToRationalPair i + l := ⟨β - boundedToRationalPair i, by abel⟩
   rw [add_sub_cancel_left] at hl
   refine ⟨i, l.1 ⬝ᵥ l.2 + rationalSymplecticPairing (boundedToRationalPair i) l, fun θ h A => ?_⟩
-  rw [shiftedTheta, shiftedTheta, ← add_assoc, h.remaining_condition _ l hl, ← mul_assoc, ← mul_assoc, ← h.add,
+  rw [shiftedTheta, shiftedTheta, ← add_assoc, h.hPeriodic18 _ l hl, ← mul_assoc, ← mul_assoc, ← h.add,
     ← h.add]
   simp only [rational_pairing_eq_form, map_add, LinearMap.add_apply, rational_symplectic_form_swap l A]
   congr 2
@@ -95,7 +95,7 @@ theorem four_torsion_shift_eq_bounded (E : ℚ →
 theorem four_smul_mem_of_two_smul_mem2 {β : RationalCoordinatePair n} (h : 2 • β ∈ integerLattice2 n) :
     4 • β ∈ integerLattice2 n := sq_smul_mem_lattice h
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 
@@ -104,7 +104,7 @@ end
 section
 open Matrix Polynomial
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k] {E : ℚ → k} {θ : RationalCoordinatePair n →
     k}
@@ -116,10 +116,10 @@ include s
 theorem exists_theta_four_coord_ne_zero (a : RationalCoordinatePair n) : ∃ i, rationalThetaCoordinates 4 E θ a i ≠ 0 := by
   obtain ⟨b, m, o⟩ := s (4 • a)
   obtain ⟨i, w, e⟩ := four_torsion_shift_eq_bounded E (four_smul_mem_of_two_smul_mem2 m)
-  exact ⟨i, right_ne_zero_of_mul ((e θ h.twistMatrix (4 • a)).symm.trans_ne
-    (mul_ne_zero (character_ne_zero h.twistMatrix _) o))⟩
+  exact ⟨i, right_ne_zero_of_mul ((e θ h.hThetaRel2 (4 • a)).symm.trans_ne
+    (mul_ne_zero (character_ne_zero h.hThetaRel2 _) o))⟩
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 
@@ -128,7 +128,7 @@ end
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k] {g r : ℕ} {E : ℚ → k}
   {θ θ' : RationalCoordinatePair n → k} {a a' b b' : RationalCoordinatePair n}
@@ -136,7 +136,7 @@ variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k] {g r : ℕ}
 theorem IsDyadicTorsion.neg2 (h : IsDyadicTorsion a) : IsDyadicTorsion (-a) :=
   h.imp fun _ u => by rw [smul_neg]; exact neg_mem u
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 
@@ -149,7 +149,7 @@ section
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -184,7 +184,7 @@ def symmetricPeriodMatrix (u : ScalarSymmetricCoords g) : Matrix (Fin g) (Fin g)
 def thetaConeParametrization (r : ℕ) (u : ScalarSymmetricCoords g) : BoundedCoordinatePair (Fin g) r → ℂ :=
   Complex.exp u.1 • thetaValueVector r (symmetricPeriodMatrix u)
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -193,7 +193,7 @@ end
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -307,7 +307,7 @@ theorem theta_vector_norm_le {K : ℕ} (h : HasImaginaryLowerBound K Ω) :
   simpa [thetaValueVector] using theta_norm_le_of_quadratic_lower_bound h (rationalToRealPair (boundedToRationalPair b))
     (μ := 0) fun l => h.1.2.posSemidef.dotProduct_mulVec_nonneg _
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -316,7 +316,7 @@ end
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -488,7 +488,7 @@ theorem exists_compact_of_theta_lower_bound (g : ℕ) (d : 8 ∣ r) (z : r ≠ 0
     exact (Complex.norm_le_abs_re_add_abs_im _).trans
       (add_le_add (h.2 i j) (hC Ω h.1 (exists_short_parity_representative d z h.1 m k) i j))
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 

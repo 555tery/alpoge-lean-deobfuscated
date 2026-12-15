@@ -9,7 +9,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 theorem derivation_finset_sum_apply2 {K : Type} [Field K] [CharZero K] {τ : Type} (t : Finset τ) (f : τ → Derivation ℚ K K)
     (x : K) : (∑ k ∈ t, f k) x = ∑ k ∈ t, f k x := by
   classical
@@ -55,4 +55,4 @@ theorem scaled_embedding_foundations : ScaledEmbeddingConstruction := by
   · show ι.fieldRange = _
     rw [hrange, hLevelSet]
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

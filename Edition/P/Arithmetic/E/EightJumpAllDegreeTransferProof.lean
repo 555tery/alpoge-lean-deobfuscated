@@ -8,7 +8,7 @@ import P.Vojta.A.ArithmeticBoundsGrowthAssembly
 import P.Arithmetic.E.EffectiveVojtaBoundsAssembly
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 theorem eight_jump_all_degree_transfer_holds : EightJumpAllDegreeTransfer := by
   intro G h₀ hc

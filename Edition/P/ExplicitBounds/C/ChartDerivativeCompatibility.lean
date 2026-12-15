@@ -17,11 +17,13 @@ private theorem coeff_coord_weight (i : Fin 2) (G : (BinaryPolynomial F)[X]) (n 
     (coefficientPartialDerivative i G).coeff n = MvPolynomial.pderiv i (G.coeff n) := by
   by_cases h : G.coeff n = 0 <;> simp [coefficientPartialDerivative, Polynomial.coeff_monomial, h]
 
-private theorem coord_weight_add (i : Fin 2) (G H : (BinaryPolynomial F)[X]) : coefficientPartialDerivative i (G + H) = coefficientPartialDerivative i G + coefficientPartialDerivative i H := by
+private theorem coord_weight_add (i : Fin 2) (G H : (BinaryPolynomial F)[X]) : coefficientPartialDerivative i (G + H) =
+    coefficientPartialDerivative i G + coefficientPartialDerivative i H := by
   ext1 n
   simp [coeff_coord_weight]
 
-private theorem coord_weight_mul (i : Fin 2) (G H : (BinaryPolynomial F)[X]) : coefficientPartialDerivative i (G * H) = coefficientPartialDerivative i G * H + G * coefficientPartialDerivative i H := by
+private theorem coord_weight_mul (i : Fin 2) (G H : (BinaryPolynomial F)[X]) : coefficientPartialDerivative i (G * H) =
+    coefficientPartialDerivative i G * H + G * coefficientPartialDerivative i H := by
   ext1 n
   simp only [coeff_coord_weight, Polynomial.coeff_add, Polynomial.coeff_mul, map_sum, Derivation.leibniz,
       smul_eq_mul,
@@ -37,7 +39,8 @@ private theorem coord_weight_X (i : Fin 2) : coefficientPartialDerivative i (Pol
   ext1 n
   by_cases hn : n = 1 <;> simp [coeff_coord_weight, Polynomial.coeff_X, hn, eq_comm]
 
-private theorem derivation_shear_chain_rule (u v : F) (δ : (BinaryPolynomial F)[X] → (BinaryPolynomial F)[X]) (hAdd2 : ∀ a b, δ (a + b) = δ a + δ b)
+private theorem derivation_shear_chain_rule (u v : F) (δ : (BinaryPolynomial F)[X] → (BinaryPolynomial F)[X])
+    (hAdd2 : ∀ a b, δ (a + b) = δ a + δ b)
     (hmul : ∀ a b, δ (a * b) = δ a * b + a * δ b)
     (hC : ∀ c : F, δ (Polynomial.C (MvPolynomial.C c)) = 0)
     (Q : MvPolynomial (Fin 3) F) :
@@ -66,13 +69,15 @@ private theorem chart_X_two (u v : F) :
 
 private theorem coord_weight_zero_chart (u v : F) (Q : MvPolynomial (Fin 3) F) :
     coefficientPartialDerivative 0 (shearHom u v Q) = shearHom u v (MvPolynomial.pderiv 0 Q) := by
-  rw [derivation_shear_chain_rule u v (coefficientPartialDerivative 0) (coord_weight_add 0) (coord_weight_mul 0) (fun c => by simp [coord_weight_C]),
+  rw [derivation_shear_chain_rule u v (coefficientPartialDerivative 0) (coord_weight_add 0) (coord_weight_mul 0)
+      (fun c => by simp [coord_weight_C]),
     Fin.sum_univ_three, chart_X_zero, chart_X_one, chart_X_two]
   simp [coord_weight_add, coord_weight_mul, coord_weight_C, coord_weight_X, MvPolynomial.pderiv_X]
 
 private theorem coord_weight_one_chart (u v : F) (Q : MvPolynomial (Fin 3) F) :
     coefficientPartialDerivative 1 (shearHom u v Q) = shearHom u v (MvPolynomial.pderiv 2 Q) := by
-  rw [derivation_shear_chain_rule u v (coefficientPartialDerivative 1) (coord_weight_add 1) (coord_weight_mul 1) (fun c => by simp [coord_weight_C]),
+  rw [derivation_shear_chain_rule u v (coefficientPartialDerivative 1) (coord_weight_add 1) (coord_weight_mul 1)
+      (fun c => by simp [coord_weight_C]),
     Fin.sum_univ_three, chart_X_zero, chart_X_one, chart_X_two]
   simp [coord_weight_add, coord_weight_mul, coord_weight_C, coord_weight_X, MvPolynomial.pderiv_X]
 
@@ -115,7 +120,8 @@ private theorem value_lift_add (L : Type) [Field L] [Algebra F L] (A B : (Binary
 theorem partials_not_all_zero_of_smooth {N : ℕ} {G : MvPolynomial (Fin 3) F} (hS : ProjectiveSmoothnessCondition N G) {u v : F}
     (hc : MvPolynomial.eval ![u, 1, v] G ≠ 0) {x y z : AlgebraicClosure F}
     (hp : x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) :
-    evalTernary (lift _ (coefficientPartialDerivative 0 (normalizedShear G u v))) x y z ≠ 0 ∨ evalTernary (lift _ (coefficientPartialDerivative 1 (normalizedShear G u v))) x y z ≠ 0 ∨
+    evalTernary (lift _ (coefficientPartialDerivative 0 (normalizedShear G u v))) x y z ≠ 0 ∨
+        evalTernary (lift _ (coefficientPartialDerivative 1 (normalizedShear G u v))) x y z ≠ 0 ∨
       evalTernary (lift _ (derivative (normalizedShear G u v))) x y z ≠ 0 := by
   obtain ⟨P, hPZero⟩ : ∃ P : Fin 3 → AlgebraicClosure F,
       P = ![x + algebraMap F _ u * y, y, z + algebraMap F _ v * y] := ⟨_, rfl⟩

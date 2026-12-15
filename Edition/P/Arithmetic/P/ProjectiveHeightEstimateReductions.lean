@@ -11,7 +11,7 @@ import P.NumberFields.E.ExplicitAbcParametersAndBoundPredicates
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open StatementData (ht)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open ArithmeticCore.V.QuotientAndDeterminantSizeBounds (specialize IsLiftData WeightedCopyFamily hasSmallHomogeneousRelation)
@@ -104,8 +104,8 @@ structure LaurentFrameAuxiliaryInputs : Prop where
 variable {a} in
 theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs) (prime_selection_bound_holds : explicitPrimeSelectionBound) (transferCost : heightScaleProperties) (cancel : largeNormTranslate)
     (denominator : IntegralScalingEstimates) (lifts : ExplicitInequalities2.PeriodTransferOfLevelDownwardClosure) (sizes : AuxiliaryTower.selectedPlaceHeightBound) (additionLawsExistIff : GrowthIterationProperties)
-    (card_weightLevel_sqrt_growth : IteratedBaseGrowthAddBound) (height : holdsAfterForwardStep QuotientHeightBound) (importedLogarithmicSpecialBound : holdsAfterForwardStep Vojta.TransferCertificate.SpecializationDegreeAndLogHouseBounds)
-    (hForward : holdsAfterForwardStep Vojta.TransferCertificate.WeightedCopyAuxiliarySubspaceBound) (jacobianMatrix : holdsAfterForwardStep Vojta.TransferCertificate.LinearPeriodPolynomialEncodingBound) (input : holdsAfterForwardStep LinearPeriodQuotientReduction)
+    (card_weightLevel_sqrt_growth : IteratedBaseGrowthAddBound) (height : holdsAfterForwardStep QuotientHeightBound) (specializationHeight : holdsAfterForwardStep Vojta.TransferCertificate.SpecializationDegreeAndLogHouseBounds)
+    (wittMembership : holdsAfterForwardStep Vojta.TransferCertificate.WeightedCopyAuxiliarySubspaceBound) (jacobianMatrix : holdsAfterForwardStep Vojta.TransferCertificate.LinearPeriodPolynomialEncodingBound) (input : holdsAfterForwardStep LinearPeriodQuotientReduction)
     (weights : holdsAfterForwardStep Vojta.TransferCertificate.RootDerivativePowerSumBound) (base : holdsAfterForwardStep Vojta.TransferCertificate.LevelDownwardClosureBound) (cover : holdsAfterForwardStep MonomialChartPeriodRepresentation)
     (three_step_transfer : LevelDescentBound a (importedProjectiveLevelBound a 5)) (family : SectionExpansionBound a (importedProjectiveLevelBound a 6)) :
     HoldsAbove (importedProjectiveLevelBound a 7) (LaurentFrameAuxiliaryBound a) := by
@@ -115,10 +115,10 @@ theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs
     have := card_weightLevel_sqrt_growth a (9 ^ 2 - 1) b Q
     rwa [Nat.sub_add_cancel (by norm_num)] at this
   have st := s.slope_one_ingredients transferCost cancel a _ _ (up 2) hLevelAddBound
-    (s.wide transferCost a _ _ (up 1) (leaf (s.prime_selection_bound_holds prime_selection_bound_holds) 0)) (leaf s.field.2.1 1) (leaf s.field.1 1) (leaf importedLogarithmicSpecialBound 1)
-  have hZero5 := s.independence transferCost denominator a _ _ (up 4) (s.decomposition2 transferCost a _ _ (up 3) (leaf hForward 2) (leaf importedLogarithmicSpecialBound 2) st)
-    (leaf s.field.2.2 3) (leaf jacobianMatrix 3) (leaf input 3) (leaf importedLogarithmicSpecialBound 3) (leaf height 3)
+    (s.wide transferCost a _ _ (up 1) (leaf (s.prime_selection_bound_holds prime_selection_bound_holds) 0)) (leaf s.field.2.1 1) (leaf s.field.1 1) (leaf specializationHeight 1)
+  have hDenomProp := s.independence transferCost denominator a _ _ (up 4) (s.decomposition2 transferCost a _ _ (up 3) (leaf wittMembership 2) (leaf specializationHeight 2) st)
+    (leaf s.field.2.2 3) (leaf jacobianMatrix 3) (leaf input 3) (leaf specializationHeight 3) (leaf height 3)
   exact fun _ h => s.formula transferCost sizes a _ _ (step_eq_top_of_le_neg additionLawsExistIff h) family (leaf cover 5)
-    (s.cover transferCost lifts a _ _ (up 5) (leaf weights 4) (leaf base 4) three_step_transfer hZero5)
+    (s.cover transferCost lifts a _ _ (up 5) (leaf weights 4) (leaf base 4) three_step_transfer hDenomProp)
 
 end ArithmeticCore.UniformExplicitBoundsForm

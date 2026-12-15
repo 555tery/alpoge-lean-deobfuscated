@@ -304,7 +304,7 @@ private theorem base_mem_range_of_ratio_basicOpen {R : Type u} [CommRing R]
 
 theorem base_mem_chart_range_of_principal {R : Type u} [CommRing R]
     (I : Ideal R) {W : Scheme.{u}} (h : W ⟶ blowup I)
-    (hCenterAux : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)))
+    (hCartier2 : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)))
     (w : ↥W) (a : ↥I)
     (hex : ∃ V : W.affineOpens, w ∈ (V : W.Opens) ∧
       ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)).ideal V =
@@ -313,13 +313,13 @@ theorem base_mem_chart_range_of_principal {R : Type u} [CommRing R]
     h.base w ∈ (chartInclusion I a).opensRange := by
   obtain ⟨V, hwV, hSpanIff⟩ := hex
   obtain ⟨c, hc⟩ := exists_chart_containing2 I (h.base w)
-  obtain ⟨affineOpen, g, hUnitAt, hNonZeroDiv, hRepresentation9⟩ := hCenterAux w
+  obtain ⟨affineOpen, g, hMemOpen4, hNonZeroDiv, hRepresentation9⟩ := hCartier2 w
   have hwMemOpen : w ∈ ((V : W.Opens) ⊓ h ⁻¹ᵁ (chartInclusion I c ''ᵁ ⊤) : W.Opens) := by
     refine ⟨hwV, ?_⟩
     rw [Scheme.Hom.image_top_eq_opensRange]
     exact hc
   obtain ⟨r, hRLe10, hwr⟩ := affineOpen.2.exists_basicOpen_le
-    (⟨w, hwMemOpen⟩ : ↥((V : W.Opens) ⊓ h ⁻¹ᵁ (chartInclusion I c ''ᵁ ⊤) : W.Opens)) hUnitAt
+    (⟨w, hwMemOpen⟩ : ↥((V : W.Opens) ⊓ h ⁻¹ᵁ (chartInclusion I c ''ᵁ ⊤) : W.Opens)) hMemOpen4
   have hBasicRAffine : IsAffineOpen (W.basicOpen r) := affineOpen.2.basicOpen r
   have hVAux5 : W.basicOpen r ≤ (V : W.Opens) := le_trans hRLe10 inf_le_left
   have hVc : W.basicOpen r ≤ h ⁻¹ᵁ (chartInclusion I c ''ᵁ ⊤) := le_trans hRLe10 inf_le_right
@@ -376,7 +376,7 @@ theorem base_mem_chart_range_of_principal {R : Type u} [CommRing R]
 
 private theorem mem_chart_preimage_iff_principal {R : Type u} [CommRing R] (I : Ideal R)
     {W : Scheme.{u}} (h : W ⟶ blowup I)
-    (hCenterAux : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)))
+    (hCartier2 : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)))
     (a : ↥I) (w : ↥W) :
     w ∈ h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) ↔
       ∃ V : W.affineOpens, w ∈ (V : W.Opens) ∧
@@ -393,30 +393,30 @@ private theorem mem_chart_preimage_iff_principal {R : Type u} [CommRing R] (I : 
         ≤ h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) := SetLike.coe_subset_coe.mp hVLeRange
     exact ⟨⟨V, hNotSupp⟩, hwV, comap_ideal_eq_span_generator I h a ⟨V, hNotSupp⟩ hle⟩
   · intro hex
-    have hmem := base_mem_chart_range_of_principal I h hCenterAux w a hex
+    have hmem := base_mem_chart_range_of_principal I h hCartier2 w a hex
     rw [Scheme.Hom.image_top_eq_opensRange]
     exact hmem
 
 theorem chart_preimage_eq_of_comp_eq {R : Type u} [CommRing R] {I : Ideal R} {W : Scheme.{u}}
     (h₁ h₂ : W ⟶ blowup I)
     (he : h₁ ≫ ReesBlowup.structureMap3 I = h₂ ≫ ReesBlowup.structureMap3 I)
-    (hCenterAux : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h₁ ≫ ReesBlowup.structureMap3 I)))
+    (hCartier2 : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h₁ ≫ ReesBlowup.structureMap3 I)))
     (a : ↥I) :
     h₁ ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) = h₂ ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) := by
   have hIdealProperty : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h₂ ≫ ReesBlowup.structureMap3 I)) := by
     rw [← he]
-    exact hCenterAux
+    exact hCartier2
   apply TopologicalSpace.Opens.ext
   apply Set.ext
   intro w
-  have e1 := mem_chart_preimage_iff_principal I h₁ hCenterAux a w
+  have e1 := mem_chart_preimage_iff_principal I h₁ hCartier2 a w
   have e2 := mem_chart_preimage_iff_principal I h₂ hIdealProperty a w
   rw [he] at e1
   exact e1.trans e2.symm
 
 theorem exists_chart_affine_nonZeroDivisor {R : Type u} [CommRing R] (I : Ideal R)
     {W : Scheme.{u}} (h : W ⟶ blowup I)
-    (hCenterAux : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)))
+    (hCartier2 : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h ≫ ReesBlowup.structureMap3 I)))
     (w : ↥W) :
     ∃ (a : ↥I) (V : W.affineOpens), w ∈ (V : W.Opens) ∧
       (V : W.Opens) ≤ h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) ∧
@@ -427,10 +427,10 @@ theorem exists_chart_affine_nonZeroDivisor {R : Type u} [CommRing R] (I : Ideal 
     have h1 := ha
     rw [← Scheme.Hom.image_top_eq_opensRange (chartInclusion I a)] at h1
     exact h1
-  obtain ⟨U, c, hUnitAt, hSectionC, hIdealEq⟩ := hCenterAux w
+  obtain ⟨U, c, hMemOpen4, hSectionC, hIdealEq⟩ := hCartier2 w
   have hAffine2 : IsAffineOpen (U : W.Opens) := U.2
   obtain ⟨t, hLe2, hwt⟩ :=
-    hAffine2.exists_basicOpen_le (V := h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤)) ⟨w, hwMemPreimage⟩ hUnitAt
+    hAffine2.exists_basicOpen_le (V := h ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤)) ⟨w, hwMemPreimage⟩ hMemOpen4
   have hLocalBound11 : w ∈ W.basicOpen t := hwt
   have : IsLocalization.Away t ↥Γ(W, W.basicOpen t) := hAffine2.isLocalization_basicOpen t
   have hres : specSectionsHom (h ≫ ReesBlowup.structureMap3 I) (W.basicOpen t)
@@ -487,12 +487,12 @@ private theorem chart_sections_mul_pow_eq {R : Type u} [CommRing R] (I : Ideal R
   rw [map_mul, hPowBound8, chart_sections_hom_ring_elem, chart_sections_hom_ring_elem] at h0
   exact h0
 
-private def affineOpenCoverOf {W : Scheme.{u}} (hGramIntegral2 : ↥W → W.Opens)
-    (hAffineOpen : ∀ w : ↥W, IsAffineOpen (hGramIntegral2 w)) (hmem : ∀ w : ↥W, w ∈ hGramIntegral2 w) : W.OpenCover :=
-  Scheme.Cover.mkOfCovers ↥W (fun w => Spec Γ(W, hGramIntegral2 w)) (fun w => (hAffineOpen w).fromSpec)
+private def affineOpenCoverOf {W : Scheme.{u}} (affineNbhd : ↥W → W.Opens)
+    (hAffineBasic2 : ∀ w : ↥W, IsAffineOpen (affineNbhd w)) (hmem : ∀ w : ↥W, w ∈ affineNbhd w) : W.OpenCover :=
+  Scheme.Cover.mkOfCovers ↥W (fun w => Spec Γ(W, affineNbhd w)) (fun w => (hAffineBasic2 w).fromSpec)
     (fun x => by
-      have hx : x ∈ Set.range ((hAffineOpen x).fromSpec).base := by
-        rw [(hAffineOpen x).range_fromSpec]
+      have hx : x ∈ Set.range ((hAffineBasic2 x).fromSpec).base := by
+        rw [(hAffineBasic2 x).range_fromSpec]
         exact hmem x
       obtain ⟨y, hy⟩ := hx
       exact ⟨x, y, hy⟩)
@@ -501,14 +501,14 @@ private def affineOpenCoverOf {W : Scheme.{u}} (hGramIntegral2 : ↥W → W.Open
 private theorem fromSpec_comp_eq_of_nonZeroDivisor {R : Type u} [CommRing R] {I : Ideal R}
     {W : Scheme.{u}} (h₁ h₂ : W ⟶ blowup I)
     (he : h₁ ≫ ReesBlowup.structureMap3 I = h₂ ≫ ReesBlowup.structureMap3 I)
-    (hCenterAux : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h₁ ≫ ReesBlowup.structureMap3 I)))
-    (a : ↥I) (V : W.Opens) (hAffineOpen : IsAffineOpen V)
+    (hCartier2 : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h₁ ≫ ReesBlowup.structureMap3 I)))
+    (a : ↥I) (V : W.Opens) (hAffineBasic2 : IsAffineOpen V)
     (hle : V ≤ h₁ ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤))
     (hnzd : specSectionsHom (h₁ ≫ ReesBlowup.structureMap3 I) V (a : R) ∈
       nonZeroDivisors ↥Γ(W, V)) :
-    hAffineOpen.fromSpec ≫ h₁ = hAffineOpen.fromSpec ≫ h₂ := by
+    hAffineBasic2.fromSpec ≫ h₁ = hAffineBasic2.fromSpec ≫ h₂ := by
   have hle₂ : V ≤ h₂ ⁻¹ᵁ (chartInclusion I a ''ᵁ ⊤) := by
-    rw [← chart_preimage_eq_of_comp_eq h₁ h₂ he hCenterAux a]
+    rw [← chart_preimage_eq_of_comp_eq h₁ h₂ he hCartier2 a]
     exact hle
   have hChartImageAffine : IsAffineOpen (chartInclusion I a ''ᵁ ⊤) :=
     (isAffineOpen_top _).image_of_isOpenImmersion (chartInclusion I a)
@@ -532,20 +532,20 @@ private theorem fromSpec_comp_eq_of_nonZeroDivisor {R : Type u} [CommRing R] {I 
             h₂.appLE (chartInclusion I a ''ᵁ ⊤) V hle₂ := by rw [hCompatEq]
       _ = h₂.appLE (chartInclusion I a ''ᵁ ⊤) V hle₂ := by
           rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-  have E₁ := IsAffineOpen.SpecMap_appLE_fromSpec h₁ hChartImageAffine hAffineOpen hle
-  have E₂ := IsAffineOpen.SpecMap_appLE_fromSpec h₂ hChartImageAffine hAffineOpen hle₂
+  have E₁ := IsAffineOpen.SpecMap_appLE_fromSpec h₁ hChartImageAffine hAffineBasic2 hle
+  have E₂ := IsAffineOpen.SpecMap_appLE_fromSpec h₂ hChartImageAffine hAffineBasic2 hle₂
   rw [← E₁, ← E₂, happ]
 
 theorem blowup_hom_ext_of_invertible {R : Type u} [CommRing R] {I : Ideal R} {W : Scheme.{u}}
     (h₁ h₂ : W ⟶ blowup I)
     (he : h₁ ≫ ReesBlowup.structureMap3 I = h₂ ≫ ReesBlowup.structureMap3 I)
-    (hCenterAux : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h₁ ≫ ReesBlowup.structureMap3 I))) :
+    (hCartier2 : isEffectiveCartierIdeal ((specIdealSheaf I).comap (h₁ ≫ ReesBlowup.structureMap3 I))) :
     h₁ = h₂ := by
   classical
-  choose A_comp_add hGramIntegral2 hmem hle hnzd using exists_chart_affine_nonZeroDivisor I h₁ hCenterAux
-  refine (affineOpenCoverOf (fun w => (hGramIntegral2 w : W.Opens)) (fun w => (hGramIntegral2 w).2) hmem).hom_ext
+  choose localCenter affineNbhd hmem hle hnzd using exists_chart_affine_nonZeroDivisor I h₁ hCartier2
+  refine (affineOpenCoverOf (fun w => (affineNbhd w : W.Opens)) (fun w => (affineNbhd w).2) hmem).hom_ext
     h₁ h₂ fun w => ?_
-  exact fromSpec_comp_eq_of_nonZeroDivisor h₁ h₂ he hCenterAux (A_comp_add w) ((hGramIntegral2 w : W.Opens)) (hGramIntegral2 w).2
+  exact fromSpec_comp_eq_of_nonZeroDivisor h₁ h₂ he hCartier2 (localCenter w) ((affineNbhd w : W.Opens)) (affineNbhd w).2
     (hle w) (hnzd w)
 
 end SchemeGeometry

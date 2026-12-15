@@ -26,7 +26,8 @@ theorem residue_eq_of_levels_le {n n' : HeightOneSpectrum (𝓞 K) → ℤ} (hn 
     exact ValuationSubgroups.valuation_subgroup_antitone q (hn q) h'
   · simp [localBallFamily, hq]
 
-theorem standard_of_subset_and_levels_le (σ : SumProductState K) (hσ : σ.IsStandard P A C) {A'' : Finset K} (hA : A'' ⊆ σ.A') (hNonzero : A''.Nonempty)
+theorem standard_of_subset_and_levels_le (σ : SumProductState K) (hσ : σ.IsStandard P A C) {A'' : Finset K} (hA :
+    A'' ⊆ σ.A') (hNonzero : A''.Nonempty)
     {n' : HeightOneSpectrum (𝓞 K) → ℤ} (hn : σ.n ≤ n') :
     (⟨A'', n', σ.lam, σ.mu, σ.F⟩ : SumProductState K).IsStandard P A C := by
   obtain ⟨hsub, _, hF, hF₂, hGraded2⟩ := hσ
@@ -34,7 +35,8 @@ theorem standard_of_subset_and_levels_le (σ : SumProductState K) (hσ : σ.IsSt
     fun a ha a' ha' c hc c' hc' => hF₂ a (hA ha) a' (hA ha') c hc c' hc', fun a ha a' ha' c hc h => ?_⟩
   exact hGraded2 a (hA ha) a' (hA ha') c hc (residue_eq_of_levels_le P hn h)
 
-theorem forward_step_increment_empty_right (σ : SumProductState K) (hσ : σ.IsStandard P A C) (q : HeightOneSpectrum (𝓞 K)) (τ₂ : SumProductState K)
+theorem forward_step_increment_empty_right (σ : SumProductState K) (hσ : σ.IsStandard P A C) (q :
+    HeightOneSpectrum (𝓞 K)) (τ₂ : SumProductState K)
     (h₂ : τ₂.A' = ∅) (hn₂ : σ.n ≤ τ₂.n) (hl₂ : τ₂.lam ≤ σ.lam) (hm₂ : τ₂.mu ≤ σ.mu) (hF₂ : τ₂.F ≤ σ.F) :
     SumProductState.ForwardStep P A C σ ⟨σ.A', Function.update σ.n q (σ.n q + 1), σ.lam, σ.mu, σ.F⟩ τ₂ := by
   have hle : σ.n ≤ Function.update σ.n q (σ.n q + 1) := by
@@ -50,7 +52,8 @@ theorem forward_step_increment_empty_right (σ : SumProductState K) (hσ : σ.Is
   · exact ⟨hle, le_rfl, le_rfl, le_rfl⟩
   · exact ⟨hn₂, hl₂, hm₂, hF₂⟩
 
-theorem forward_step_subset_complement (σ : SumProductState K) (hσ : σ.IsStandard P A C) {A₁ : Finset K} (hA : A₁ ⊆ σ.A') (hNonzero : A₁.Nonempty)
+theorem forward_step_subset_complement (σ : SumProductState K) (hσ : σ.IsStandard P A C) {A₁ : Finset K} (hA :
+    A₁ ⊆ σ.A') (hNonzero : A₁.Nonempty)
     {n₁ : HeightOneSpectrum (𝓞 K) → ℤ} (hn : σ.n ≤ n₁) :
     SumProductState.ForwardStep P A C σ ⟨A₁, n₁, σ.lam, σ.mu, σ.F⟩ ⟨σ.A' \ A₁, σ.n, σ.lam, σ.mu, σ.F⟩ := by
   refine ⟨standard_of_subset_and_levels_le P A C σ hσ hA hNonzero hn, ?_, disjoint_sdiff, union_sdiff_of_subset hA, ?_⟩

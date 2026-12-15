@@ -45,7 +45,7 @@ def ValuationAdmissibility {F : Type} [Field F] [NumberField F] (S : Set (Height
 
 def FullTupleHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F))), S.Finite →
   ∀ a : Fin 4 → F, NondegenerateZeroSum a → ValuationAdmissibility S a → OnPermutedOctic a ∨
-    logHeight a ≤ ack 13 28 * count2 (· ∈ S) + ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|)
+    logHeight a ≤ ack 13 28 * primeLogNormSum (· ∈ S) + ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|)
 
 def FullTupleInfinitudeEquivalence : Prop := ∀ (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F))), S.Finite →
   (∀ v ∉ S, v.valuation F 2 = 1) → ({a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ ValuationAdmissibility S a}.Infinite ↔ (hScale11 F).Infinite)
@@ -56,7 +56,7 @@ def EighthPowerSumFiniteness : Prop := ∀ (F : Type) [Field F] [NumberField F],
       P.rep 0 ^ 8 + P.rep 1 ^ 8 ≠ 0 ∧ P.rep 0 ^ 8 ≠ P.rep 2 ^ 8 ∧ P.rep 0 ^ 8 ≠ P.rep 3 ^ 8}.Finite
 
 def sourceHeightLe {F : Type} [Field F] [NumberField F] (n N : ℕ) (c x : Fin 4 → F) : Prop :=
-  N * logHeight x ≤ logHeight c⁻¹ + (ack 13 28 * (count2 fun v : HeightOneSpectrum (𝓞 F) =>
+  N * logHeight x ≤ logHeight c⁻¹ + (ack 13 28 * (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) =>
     ∃ i, v.valuation F (c i) ≠ 1) + ack 13 (finrank ℚ F + n) * (1 + Real.log |(discr F : ℝ)|))
 
 def sourceOffLines : Prop := ∀ (F : Type) [Field F] [NumberField F] (N : ℕ), 7 ≤ N → N ≠ 8 → ∀ c x : Fin 4 → F,

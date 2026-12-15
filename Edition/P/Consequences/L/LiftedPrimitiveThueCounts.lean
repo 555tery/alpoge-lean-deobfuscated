@@ -12,7 +12,8 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
+    ArithmeticResults.Curves2
 
 private lemma thue_encard_le_of_large_value {G : ℕ → ℕ} (hsum : smallThueSolutionBoundWith G) {n : ℕ} (hn : 3 ≤ n) {φ : ℤ[X]} {H : ℕ}
     {m : ℤ} (hsq : IsSquarefreeBinaryForm n (φ.map (Int.castRingHom ℚ))) (hH : ∀ i, |φ.coeff i| ≤ H)

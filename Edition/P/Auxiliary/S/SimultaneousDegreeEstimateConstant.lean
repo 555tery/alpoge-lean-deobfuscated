@@ -24,7 +24,9 @@ variable {A : ArithmeticModel} (d : DegreeTheory A)
 
 theorem exists_degreeEstimates : ∃ C, d.DegreeEstimates C := by
   have h : ∀ᶠ C in atTop, d.DegreeEstimates C := by
-    filter_upwards [eventually_ge_atTop 0, d.eventually_discretizationBound, d.box_estimate_of_components, d.eventually_disjointBlockDegreeBound, d.eventually_evaluation_degree_bound, d.eventually_local_evaluation_bounds, d.eventually_good_reduction_bound, d.eventually_nodeEvaluationBound,
+    filter_upwards [eventually_ge_atTop 0, d.eventually_discretizationBound, d.box_estimate_of_components,
+        d.eventually_disjointBlockDegreeBound, d.eventually_evaluation_degree_bound, d.eventually_local_evaluation_bounds,
+        d.eventually_good_reduction_bound, d.eventually_nodeEvaluationBound,
       d.eventually_valuationPairingLowerBound, d.eventually_fourPointAbcBound] with C h₀ h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉
     exact ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩
   exact h.exists

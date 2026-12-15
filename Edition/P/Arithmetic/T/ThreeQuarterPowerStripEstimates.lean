@@ -57,15 +57,18 @@ theorem strip_bound_of_cube_le (κ : ℝ) (hκ : 0 ≤ κ) : ∃ C : ℝ, ∀ (B
     _ ≤ (2 + 6 * κ) * ((1 + 1) * N ^ (3 / 4 : ℝ)) := mul_le_mul_of_nonneg_left hTwoLe (by linarith)
     _ = _ := by ring
 
-theorem strip_bound_of_le_cube (K1 D K2 ProductExpansionNormBounds : ℝ) (hD : 0 ≤ D) (hK2 : 0 ≤ K2) (hThree : 0 ≤ ProductExpansionNormBounds) :
+theorem strip_bound_of_le_cube (K1 D K2 ProductExpansionNormBounds : ℝ) (hD : 0 ≤ D) (hK2 : 0 ≤ K2) (hThree :
+    0 ≤ ProductExpansionNormBounds) :
     ∃ C : ℝ, ∀ (B N R : ℝ) (e : ℕ), 1 ≤ B → 1 ≤ N → N ≤ B ^ 3 → B ^ 3 ≤ K1 * N ^ 4 → 0 ≤ R →
       R ^ 4 = D * B → 1 ≤ e → e ≤ 2 →
-      1 + B * ((K2 * R * N / B ^ 2 + ProductExpansionNormBounds / B) + (K2 * R * N / B ^ 2 + ProductExpansionNormBounds / B) ^ (1 / e : ℝ)) ≤
+      1 + B * ((K2 * R * N / B ^ 2 + ProductExpansionNormBounds / B) + (K2 * R * N / B ^ 2 + ProductExpansionNormBounds /
+          B) ^ (1 / e : ℝ)) ≤
         C * N ^ (3 / 4 : ℝ) := by
   set M := max 1 K1 with hM
   have hM1 : 1 ≤ M := le_max_left _ _
   have hKM : K1 ≤ M := le_max_right _ _
-  refine ⟨1 + 2 * K2 * (1 + D) + 2 * ProductExpansionNormBounds + (1 + (2 * K2 ^ 2 * (1 + D * M) + 2 * ProductExpansionNormBounds ^ 2 * M ^ 2)),
+  refine ⟨1 + 2 * K2 * (1 + D) + 2 * ProductExpansionNormBounds + (1 + (2 * K2 ^ 2 * (1 + D * M) + 2 *
+      ProductExpansionNormBounds ^ 2 * M ^ 2)),
     fun B N R e hB hN hNB hBK hR hRFour he hESq => ?_⟩
   have hB0 : 0 < B := by linarith
   have hNBound : 0 < N := by linarith

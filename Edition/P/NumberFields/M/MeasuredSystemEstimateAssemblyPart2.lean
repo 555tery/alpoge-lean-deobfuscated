@@ -8,13 +8,13 @@ import P.NumberFields.R.RelativeHeightAndJoinDefectEstimatesPart2
 namespace ArithmeticCore.NumberFields.BoxEstimates.StrictMeasuredSystem
 open ArithmeticCore.NumberFields.BoxEstimates
 
-theorem powered_bound_of_assembly (assemble : PoweredBoundAssembly) (le : RelHeightUpper) (hAssemblyAux : LogNormFormula) : RelativeHeightAwayBounds :=
-  assemble le hAssemblyAux
+theorem powered_bound_of_assembly (assemble : PoweredBoundAssembly) (le : RelHeightUpper) (logNorm3 : LogNormFormula) : RelativeHeightAwayBounds :=
+  assemble le logNorm3
 
 theorem triangle_of_assembly (assemble : TriangleAssembly) (lift_inf_compat : LiftInfCompat) (summable : JoinDefectSummable)
-    (index_formula_away_from : JoinDefectSummable → JoinDefectAwayBound) (sup : JoinDefectSummable → RelHeightSup)
-    (inf : LiftInfCompat → JoinDefectSummable → RelHeightInf) (lower : JoinDefectSummable → RelHeightLower) (hAssemblyAux : LogNormFormula) :
+    (toResult : JoinDefectSummable → JoinDefectAwayBound) (sup : JoinDefectSummable → RelHeightSup)
+    (inf : LiftInfCompat → JoinDefectSummable → RelHeightInf) (lower : JoinDefectSummable → RelHeightLower) (logNorm3 : LogNormFormula) :
     RelativeHeightAwayJoinMeetBounds :=
-  assemble (sup summable) (inf lift_inf_compat summable) (lower summable) hAssemblyAux (index_formula_away_from summable)
+  assemble (sup summable) (inf lift_inf_compat summable) (lower summable) logNorm3 (toResult summable)
 
 end ArithmeticCore.NumberFields.BoxEstimates.StrictMeasuredSystem

@@ -38,7 +38,8 @@ theorem root_count_prod_prime_powers (hM : RootCountMultiplicative) (f : ℤ[X])
 end SquarefreePowerRootCountBound
 
 open SquarefreePowerRootCountBound in
-theorem squarefree_power_root_count_bound (hM : RootCountMultiplicative) (hB : IntegralBezoutWithDerivative) (hP : PrimeRootCountDegreeBound)
+theorem squarefree_power_root_count_bound (hM : RootCountMultiplicative) (hB : IntegralBezoutWithDerivative)
+    (hP : PrimeRootCountDegreeBound)
     (hL : PrimePowerRootCountBound) : SquarefreePowerRootCountBound := by
   classical
   intro f k hsep hdeg hk

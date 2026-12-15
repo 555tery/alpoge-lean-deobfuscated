@@ -9,9 +9,9 @@ import P.Arithmetic.T.TangentSystemHeightIteration
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
-section Helpers3
+section CoordinateSection
 variable {k : Type} [Field k] {d : ℕ} (𝓛 : RationalPolynomialData (Fin d) 0) (c : 𝓛.γ → k) (a : Fin d → k)
 
 def augmentedJacobian : Matrix (Fin d) (Fin d) k := Matrix.of fun i l =>
@@ -61,7 +61,7 @@ theorem augmented_jacobian_injective (h : isRegularAtPoint 𝓛 c a) :
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [aeval_pderiv_subst, mul_comm]
 
-end Helpers3
+end CoordinateSection
 
 theorem tangent_vectors_of_regular_system : CharZeroFieldReduction := by
   intro k _ d 𝓛 c a h
@@ -77,11 +77,11 @@ theorem tangent_vectors_of_regular_system : CharZeroFieldReduction := by
     rcases eq_or_ne i j with rfl | hij
     · simp
     · simp [𝓛.e.injective.ne (Ne.symm hij), hij]
-  · have hNonzero : i ≠ 𝓛.e b := fun h' =>
+  · have hiNe : i ≠ 𝓛.e b := fun h' =>
       hi (h' ▸ Finset.mem_map_of_mem 𝓛.e (Finset.mem_univ b))
     have hb := congrFun (hWitness b) i
     simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, augmentedJacobian, Matrix.of_apply,
       hi, ↓reduceIte] at hb
-    simp [hb, hNonzero]
+    simp [hb, hiNe]
 
 end ArithmeticCore.UniformExplicitBoundsForm

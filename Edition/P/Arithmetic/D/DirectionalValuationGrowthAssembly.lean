@@ -10,7 +10,8 @@ noncomputable section
 namespace ArithmeticCore.GaussNorm
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
-theorem dirValuation_eq_base_of_order_zero {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (e : S.Dir)
+theorem dirValuation_eq_base_of_order_zero {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
+    (S : DirectionalValuationSystem 2 K F D) (e : S.Dir)
     {g : F} (h : secondaryOrder (S.w e g) = 0) : S.w e g = S.projectedUnitValuation g := by
   rcases eq_or_ne g 0 with rfl | hStepAux5
   · simp
@@ -28,7 +29,8 @@ theorem growthFunction_holds : Statement2.Good := by
     obtain ⟨g, hg, b⟩ := badLocus d
     exact Set.mem_biUnion hg b)
   haveI := Fintype.ofFinite S.Dir
-  have cc : ∀ d (c : K), S.w d (algebraMap K F c) = S.projectedUnitValuation (algebraMap K F c) := fun d c => dirValuation_eq_base_of_order_zero S d (S.const d c)
+  have cc : ∀ d (c : K), S.w d (algebraMap K F c) = S.projectedUnitValuation (algebraMap K F c) := fun d c =>
+      dirValuation_eq_base_of_order_zero S d (S.const d c)
   have hNormHeight2 : ∀ f, S.projectedUnitValuation f = 1 → S.w d0 f ≠ 1 → ∃ d, 1 < S.w d f := fun f f1 f2 => by_contra fun b => by
     obtain ⟨c, hc⟩ := S.regular f fun d => le_of_not_gt fun z => b ⟨d, z⟩
     have c1 : S.w d0 (algebraMap K F c) = 1 := by
@@ -59,7 +61,8 @@ theorem growthFunction_holds : Statement2.Good := by
   obtain ⟨P, lo, hi⟩ : ∃ P, (∀ d, S.w d r ≤ 1 → S.w d P < 1) ∧ ∀ d, 1 < S.w d r → 1 < S.w d P := by
     refine ⟨∏ e, (r - algebraMap K F (c e)), fun d b => ?_, fun d b => ?_⟩ <;>
       rw [map_prod, ← Finset.mul_prod_erase _ _ (Finset.mem_univ d)]
-    · exact mul_lt_one_of_lt_of_le (finiteness_branch_of_auxiliary_results d b) (Finset.prod_le_one' fun e _ => (S.w d).map_sub_le b (c1 e d))
+    · exact mul_lt_one_of_lt_of_le (finiteness_branch_of_auxiliary_results d b) (Finset.prod_le_one' fun e _ =>
+        (S.w d).map_sub_le b (c1 e d))
     · have : ∀ e, 1 < S.w d (r - algebraMap K F (c e)) := fun e =>
         b.trans_eq ((S.w d).map_sub_eq_of_lt_left ((c1 e d).trans_lt b)).symm
       exact (this d).trans_le (le_mul_of_one_le_right' (Finset.one_le_prod' fun e _ => (this e).le))
@@ -76,7 +79,8 @@ theorem growthFunction_holds : Statement2.Good := by
   exact b2.false
 
 theorem max_pair_eq_maxValuation {F : Type} [Field F] {w : Valuation F Γ} {a : Fin 4 → F} {ζ : F} (hMapZetaPow : ζ ^ 8 = -1)
-    (hNormHeight2 : ∀ q, ¬ ExistsOcticWithUniqueSingularRoot.e721402 w (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ q) < 1) (i j : Fin 4) (h : i ≠ j) : max (w (a i)) (w (a j)) = n746359 w a := by
+    (hNormHeight2 : ∀ q, ¬ ExistsOcticWithUniqueSingularRoot.e721402 w (ExistsOcticWithUniqueSingularRoot.selectedColumn
+        a ζ q) < 1) (i j : Fin 4) (h : i ≠ j) : max (w (a i)) (w (a j)) = n746359 w a := by
   have wz : ∀ x, w (ζ * x) = w x := fun x => by
     rw [map_mul, (pow_eq_one_iff_of_nonneg zero_le' (by norm_num : 8 ≠ 0)).1 (show w ζ ^ 8 = 1 by
       rw [← map_pow, hMapZetaPow, Valuation.map_neg, map_one]), one_mul]
@@ -106,7 +110,8 @@ theorem max_pair_eq_maxValuation {F : Type} [Field F] {w : Valuation F Γ} {a : 
     (four (fun _ => hKey02.2) (fun _ => hKey21.1) (fun h => (h rfl).elim) fun _ => hKey23.1)
     (four (fun _ => hKeyZeroThree.2) (fun _ => hRatio11.2) (fun _ => hKey23.2) fun h => (h rfl).elim)
 
-theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (p2 : Statement2.BalancedCaseBound) : Statement2.logDerivShiftExists := by
+theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (p2 : Statement2.BalancedCaseBound) :
+    Statement2.logDerivShiftExists := by
   rintro K F _ _ _ _ _ _ D S a ζ X hK6 h2 hζ hs - hN hd hO hk
   haveI : CharZero F := (RingHom.charZero_iff (algebraMap K F).injective).1 inferInstance
   have hMapZetaPow : algebraMap K F ζ ^ 8 = -1 := by rw [← map_pow, hζ, map_neg, map_one]
@@ -116,7 +121,8 @@ theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (
     ⟨fun i => D (a i) / (a i * algebraMap K F hK6), fun i j => by
       have := hs.ne i; have := hs.ne j
       rw [la, derivativeBracket]; field_simp⟩
-  have up : ∀ d i, S.w d (a i) = n746359 (S.w d) a → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := fun d i h => by
+  have up : ∀ d i, S.w d (a i) = n746359 (S.w d) a → S.projectedUnitValuation (a i) =
+      n746359 S.projectedUnitValuation a := fun d i h => by
     obtain ⟨k, hk⟩ := exists_coord_valuation_eq_max S.projectedUnitValuation a
     exact le_antisymm (coord_valuation_le_max _ _ _) (hk ▸ base_indicator_le_of_direction_le2 S d (h ▸ coord_valuation_le_max _ _ _))
   have P := fun d => p1 K F D _ _ a _ X (dir_lt_one_of_base_lt_one S d base_two_lt_one) hMapZetaPow hs (hO d)
@@ -138,12 +144,15 @@ theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (
   have reg : ∀ f, (∀ d, S.w d f ≤ 1) → ∃ c : K, ‖c‖ ≤ 1 ∧ S.projectedUnitValuation (f - algebraMap K F c) < 1 := fun f h => by
     obtain ⟨c, hc⟩ := S.regular f h
     obtain ⟨d⟩ := hd
-    have := S.projectedUnitValuation.map_sub_le ((base_indicator_le_of_direction_le2 S (h := 1) d ((h d).trans (map_one _).ge)).trans (map_one _).le) hc.le
+    have := S.projectedUnitValuation.map_sub_le ((base_indicator_le_of_direction_le2 S (h :=
+        1) d ((h d).trans (map_one _).ge)).trans (map_one _).le) hc.le
     rw [sub_sub_cancel] at this
     exact ⟨c, by simpa using (hN c 1).1 (by simpa using this), hc⟩
   have fin : ∀ (b : Fin 4) (x y : K), ‖x‖ ≤ 1 → ‖y‖ ≤ 1 → (∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
       S.projectedUnitValuation (θ i - θ b - algebraMap K F (![x + y, x, y, 0] i - ![x + y, x, y, 0] b)) < 1) →
-      ∃ exceptionRateNNReal : Fin 4 → K, exceptionRateNNReal 3 = 0 ∧ exceptionRateNNReal 0 = exceptionRateNNReal 1 + exceptionRateNNReal 2 ∧ (∀ i, ‖exceptionRateNNReal i‖ ≤ 1) ∧ logDerivShiftApprox D a hK6 exceptionRateNNReal S.projectedUnitValuation ∧
+      ∃ exceptionRateNNReal : Fin 4 → K, exceptionRateNNReal 3 = 0 ∧ exceptionRateNNReal 0 =
+          exceptionRateNNReal 1 + exceptionRateNNReal 2 ∧ (∀ i, ‖exceptionRateNNReal i‖ ≤ 1) ∧
+          logDerivShiftApprox D a hK6 exceptionRateNNReal S.projectedUnitValuation ∧
         ∀ d, logDerivShiftApprox D a hK6 exceptionRateNNReal (S.w d) := fun b x y hx hy h => by
     have s0 : logDerivShiftApprox D a hK6 ![x + y, x, y, 0] S.projectedUnitValuation := fun i j hi hj => by
       rw [hθ]
@@ -217,12 +226,15 @@ theorem balanced_case_of_decay_and_poly (p1 : Statement2.NoSmallSelectedBlock) (
     by_cases b1 : S.w d (a 1) = n746359 (S.w d) a
     · exact le d 3 1 first_index_card_le_two_pow_T b1
     · exact (congrArg (S.w d) (by ring)).trans_le ((S.w d).map_add_le
-        ((S.w d).map_add_le g (le d 3 0 first_index_card_le_two_pow_T (hOtherIndices2 d 1 b1 0 (by decide)))) (le d 3 2 first_index_card_le_two_pow_T b2))
+        ((S.w d).map_add_le g (le d 3 0 first_index_card_le_two_pow_T (hOtherIndices2 d 1 b1 0 (by decide))))
+            (le d 3 2 first_index_card_le_two_pow_T b2))
   obtain ⟨x, hx, e1⟩ := reg _ fun d => (both d).1
   obtain ⟨y, hy, e2⟩ := reg _ fun d => (both d).2
   refine fin 3 x y hx hy (four (fun _ => ?_) (fun _ => by simpa using e1) (fun _ => by simpa using e2) fun _ => by simp)
   have one_le_y : S.projectedUnitValuation (algebraMap K F y) ≤ 1 := by simpa using (hN y 1).2 (by simpa using hy)
-  refine (congrArg S.projectedUnitValuation ?_).trans_lt (S.projectedUnitValuation.map_sub_lt (S.projectedUnitValuation.map_sub_lt (S.projectedUnitValuation.map_sub_lt e1 e2) ga) (base_indicator_mul_lt_one_of_lt_of_le base_two_lt_one one_le_y))
+  refine (congrArg S.projectedUnitValuation ?_).trans_lt (S.projectedUnitValuation.map_sub_lt
+      (S.projectedUnitValuation.map_sub_lt (S.projectedUnitValuation.map_sub_lt e1 e2) ga)
+      (base_indicator_mul_lt_one_of_lt_of_le base_two_lt_one one_le_y))
   show θ 0 - θ 3 - algebraMap K F (x + y - 0) = _
   rw [sub_zero, map_add]; ring
 

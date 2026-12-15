@@ -9,7 +9,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 
 open Matrix
 
@@ -111,4 +111,4 @@ theorem nonsingular_column_exchange : NonsingularColumnExchange := by
     rw [heq]
     exact hπ s le_rfl
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

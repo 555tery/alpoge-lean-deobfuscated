@@ -21,7 +21,8 @@ namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.UltralimitRepresentatio
 open FiltrationApproximation
 variable {R : GrowthScale} {S : FinitePlace2 R} {x x' : S.ambientCone} {y y' : ℕ → S.A.M.F}
 
-theorem represents_of_close (h : S.DegreeCompatible y x) (fin : ∀ i, S.A.isFiniteBasic (y' i)) {ρ : ℕ → ℕ} (component2 : ∀ i, LocalModels.IsIntegerStep (y' i) (ρ i))
+theorem represents_of_close (h : S.DegreeCompatible y x) (fin : ∀ i, S.A.isFiniteBasic (y' i)) {ρ : ℕ →
+    ℕ} (component2 : ∀ i, LocalModels.IsIntegerStep (y' i) (ρ i))
     (hρ : (fun i => (ρ i : ℝ)) =O[(R.U : Filter ℕ)] fun i => R.J i ^ (1 / 10 : ℝ))
     (controlled_approx_of_same_point : Tendsto (fun i => dist (y i) (y' i) / S.lam i) (R.U : Filter ℕ) (𝓝 0)) {c : ℝ}
     (height : ∀ ε > 0, ∀ᶠ i in (R.U : Filter ℕ), S.d.D (y' i) / ((S.lam i : ℝ) ^ 2 * R.J i) ≤ c + ε) :
@@ -63,7 +64,8 @@ theorem exists_truncated_rep (h : S.DegreeCompatible y x) {n : ℕ → ℕ}
   have hStepAtN := fun i => integer_step_truncate_nat (component2 i) (n i)
   have main := represents_of_close h (fun i => (h.1.fin i).truncate2 (n i)) hStepAtN hn (tendsto_dist_truncate2 h approx) (c := S.ht y)
     fun ε hε => by
-      filter_upwards [(FinitePlace2.IsAdmissibleExtension.tendsto_height_and_nonneg h.1).1.eventually_le_const (lt_add_of_pos_right _ hε), eventually_pos_lam_sq_mul_J S]
+      filter_upwards [(FinitePlace2.IsAdmissibleExtension.tendsto_height_and_nonneg h.1).1.eventually_le_const
+          (lt_add_of_pos_right _ hε), eventually_pos_lam_sq_mul_J S]
         with i hi pos
       exact (div_le_div_of_nonneg_right (S.d.D_truncate_le (h.1.fin i) _) pos.le).trans hi
   exact ⟨_, main.1, main.2, hStepAtN⟩

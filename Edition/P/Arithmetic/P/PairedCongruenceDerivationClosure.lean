@@ -64,8 +64,8 @@ private theorem dvd_curveDeriv_of_dvd {G x : K[X][X]} (h : G ∣ x) : G ∣ cast
 
 theorem paired_congruence_closure : pairedCongruenceClosure := by
   intro K _ p _ _ a N G b c Δ h
-  have hDegZero : cast_finrank_pos G (C (Δ ^ p)) = 0 := by rw [map_pow]; exact curveDeriv_pow_char p G _
-  have hDistSwap : cast_finrank_pos G (b ^ p) = 0 := curveDeriv_pow_char p G b
+  have hDeltaPow : cast_finrank_pos G (C (Δ ^ p)) = 0 := by rw [map_pow]; exact curveDeriv_pow_char p G _
+  have hBPow : cast_finrank_pos G (b ^ p) = 0 := curveDeriv_pow_char p G b
   have hgp : cast_finrank_pos G (coeffwiseDerivative2 G ^ p) = 0 := curveDeriv_pow_char p G (coeffwiseDerivative2 G)
   have hc : cast_finrank_pos G c = derivative G * coeffwiseDerivative2 G ^ p * htPos2 p - coeffwiseDerivative2 G * derivative G ^ p * X ^ (p - 1) := by
     simp only [cast_finrank_pos, h.cs, h.height_bound_of_offdiag]; ring
@@ -75,30 +75,30 @@ theorem paired_congruence_closure : pairedCongruenceClosure := by
     rw [e]
     exact dvd_pow h.hb (Fact.out : p.Prime).ne_zero
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rintro q qs exists_subgroup_transfer_data R R' ⟨hA, hB⟩
+  · rintro q qs qDouble R R' ⟨hA, hB⟩
     constructor
     · have h1 := dvd_curveDeriv_of_dvd hA
       have e1 : cast_finrank_pos G (C (Δ ^ p) * q - b ^ p * c * qs - R) =
           C (Δ ^ p) * cast_finrank_pos G q - b ^ p * (cast_finrank_pos G c * qs + c * cast_finrank_pos G qs) - cast_finrank_pos G R := by
-        simp only [curveDeriv_sub, curveDeriv_mul, hDegZero, hDistSwap]; ring
-      have key : C (Δ ^ p) * (cast_finrank_pos G q - derivative G * htPos2 p * exists_subgroup_transfer_data + coeffwiseDerivative2 G * X ^ (p - 1) * qs) -
+        simp only [curveDeriv_sub, curveDeriv_mul, hDeltaPow, hBPow]; ring
+      have key : C (Δ ^ p) * (cast_finrank_pos G q - derivative G * htPos2 p * qDouble + coeffwiseDerivative2 G * X ^ (p - 1) * qs) -
           b ^ p * c * cast_finrank_pos G qs - (cast_finrank_pos G R - derivative G * htPos2 p * R') =
           cast_finrank_pos G (C (Δ ^ p) * q - b ^ p * c * qs - R) -
-            derivative G * htPos2 p * (C (Δ ^ p) * exists_subgroup_transfer_data - b ^ p * coeffwiseDerivative2 G ^ p * qs - R') +
+            derivative G * htPos2 p * (C (Δ ^ p) * qDouble - b ^ p * coeffwiseDerivative2 G ^ p * qs - R') +
             coeffwiseDerivative2 G * X ^ (p - 1) * qs * (C (Δ ^ p) - b ^ p * derivative G ^ p) := by
         rw [e1, hc]; ring
       rw [key]
       exact dvd_add (dvd_sub h1 (dvd_mul_of_dvd_right hB _)) (dvd_mul_of_dvd_right hF _)
     · have h2 := dvd_curveDeriv_of_dvd hB
-      have e2 : cast_finrank_pos G (C (Δ ^ p) * exists_subgroup_transfer_data - b ^ p * coeffwiseDerivative2 G ^ p * qs - R') =
-          C (Δ ^ p) * cast_finrank_pos G exists_subgroup_transfer_data - b ^ p * coeffwiseDerivative2 G ^ p * cast_finrank_pos G qs - cast_finrank_pos G R' := by
-        simp only [curveDeriv_sub, curveDeriv_mul, hDegZero, hDistSwap, hgp]; ring
+      have e2 : cast_finrank_pos G (C (Δ ^ p) * qDouble - b ^ p * coeffwiseDerivative2 G ^ p * qs - R') =
+          C (Δ ^ p) * cast_finrank_pos G qDouble - b ^ p * coeffwiseDerivative2 G ^ p * cast_finrank_pos G qs - cast_finrank_pos G R' := by
+        simp only [curveDeriv_sub, curveDeriv_mul, hDeltaPow, hBPow, hgp]; ring
       rwa [e2] at h2
-  · rintro w q qs exists_subgroup_transfer_data R R' ⟨hA, hB⟩
+  · rintro w q qs qDouble R R' ⟨hA, hB⟩
     constructor
     · convert dvd_mul_of_dvd_right hA w using 1; ring
     · convert dvd_mul_of_dvd_right hB w using 1; ring
-  · rintro q qs exists_subgroup_transfer_data R R' q₂ qsTwo hRTwo R₂ R₂' ⟨hA, hB⟩ ⟨hA₂, hB₂⟩
+  · rintro q qs qDouble R R' q₂ hQ2Mem hQ2Prop R₂ R₂' ⟨hA, hB⟩ ⟨hA₂, hB₂⟩
     constructor
     · convert dvd_add hA hA₂ using 1; ring
     · convert dvd_add hB hB₂ using 1; ring

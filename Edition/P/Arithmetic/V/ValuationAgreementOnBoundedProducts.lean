@@ -466,7 +466,7 @@ lemma comparison_products_subset_append (L M : List F) : boundedLaurentProducts 
 
 end Final
 
-section Approximation3
+section AuxLemmas8
 
 variable {K : Type} [Field K] [Algebra K F] {D : Derivation K F F} {δ q : F → F}
 
@@ -499,7 +499,7 @@ lemma auxiliary_value_common_representative {u : Fin 4 → F} {w w' : Valuation 
   · exact Or.inl h0
   · exact Or.inr ⟨g, bounded_products_subset_comparisons (by norm_num) hg, h1, h2⟩
 
-end Approximation3
+end AuxLemmas8
 
 end equivalent_valuations_agree
 

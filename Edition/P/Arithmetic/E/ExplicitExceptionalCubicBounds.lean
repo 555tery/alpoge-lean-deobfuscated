@@ -12,7 +12,7 @@ public import P.Arithmetic.E.ExplicitArithmeticHeightInequalities
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2
+namespace ArithmeticCore.Heights6.ExplicitInequalities2
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height
 
@@ -45,4 +45,4 @@ def cubicCoefficientWeightBound (E : ℕ → ℕ → ℕ → ℕ) (m : ℕ) : �
 
 def cubicCoefficientConstant (C : ℕ → ℕ → ℕ → ℕ) (m : ℕ) : ℕ := 923521 * cubicDiscriminantConstant C (2 * m + 1) ^ 2
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2
+end ArithmeticCore.Heights6.ExplicitInequalities2

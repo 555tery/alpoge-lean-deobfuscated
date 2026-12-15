@@ -11,7 +11,8 @@ public import P.Consequences.E.ExpressionComplexityAndPointHeights
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData Finset ArithmeticResults.Curves2.PointExpressionBounds
+open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData Finset
+    ArithmeticResults.Curves2.PointExpressionBounds
 
 section TranscendenceBasisAlgSize
 variable {G : ℕ → ℕ}

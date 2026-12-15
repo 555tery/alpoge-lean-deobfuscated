@@ -100,11 +100,11 @@ def SmallAuxPolynomialOfPlaceLogJacobianSum (𝒟 : Set ℕ) : Prop :=
             HasBoundedRelation e (r * J) t
 
 def TrivialCaseReduction : Prop := PrimeSelectionBoundExists → RepresentationRelationsHold (· = 1)
-def AtlasFinitenessInput : Prop := RepresentationRelationsHold (· = 1) → RepresentationRelationsHold fun _ => True
+def MainTheorem : Prop := RepresentationRelationsHold (· = 1) → RepresentationRelationsHold fun _ => True
 def ModelReductionStep : Prop := (RepresentationRelationsHold fun _ => True) → SmallAuxPolynomialOfPlaceLogJacobianSum Set.univ
 def FieldTransferStep : Prop := ∀ 𝒟, SmallAuxPolynomialOfPlaceLogJacobianSum 𝒟 → TransferCertificate 𝒟
 
-theorem transfer_gate_of_reduction_steps (independence : TrivialCaseReduction) (cover : AtlasFinitenessInput) (model : ModelReductionStep) (field : FieldTransferStep) :
+theorem transfer_gate_of_reduction_steps (independence : TrivialCaseReduction) (cover : MainTheorem) (model : ModelReductionStep) (field : FieldTransferStep) :
     TransferAllDegreesGate := fun arg2 => field _ (model (cover (independence arg2)))
 
 theorem pair_height_of_uniform_pair_height (h : UniformModelPairHeightConjecture) : PairHeightConjecture := fun P m k N f hf d ε hε =>

@@ -85,7 +85,8 @@ theorem polynomial_factor_bound (j : ℕ) : j ^ 2 * (j + 300) ≤ 2 ^ (15 + 3 * 
 theorem cutoff_of_height : SizeBoundToCutoff := by
   intro size height j hj
   have hSixLeDepthExp : 6 ≤ AbcCriteria.depthExponent j := by unfold AbcCriteria.depthExponent; omega
-  have hDepthLower : 64 ≤ AbcCriteria.depth j := (Nat.pow_le_pow_right (by norm_num) hSixLeDepthExp : 2 ^ 6 ≤ 2 ^ AbcCriteria.depthExponent j)
+  have hDepthLower : 64 ≤ AbcCriteria.depth j := (Nat.pow_le_pow_right (by norm_num) hSixLeDepthExp :
+      2 ^ 6 ≤ 2 ^ AbcCriteria.depthExponent j)
   have ResidueVector : (AbcCriteria.depth j + 1) ^ 3 ≤ 2 * 2 ^ (3 * AbcCriteria.depthExponent j) := by
     rw [mul_comm 3, pow_mul]
     change _ ≤ 2 * AbcCriteria.depth j ^ 3

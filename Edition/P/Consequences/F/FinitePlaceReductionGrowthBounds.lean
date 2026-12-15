@@ -48,7 +48,8 @@ theorem add_and_mul_le_growth_iterate_succ (hG : Good G) {i b x y : ℕ} (hx : x
   have hsq : (G^[i] b + 2) ^ 2 = G^[i] b * G^[i] b + 4 * G^[i] b + 4 := by ring
   constructor <;> omega
 
-theorem iterate_le_lift_of_le_ninety_nine3 {G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') {i : ℕ} (hi : i ≤ 99) (b : ℕ) : G^[i] b ≤ G' b := by
+theorem iterate_le_lift_of_le_ninety_nine3 {G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') {i : ℕ} (hi : i ≤ 99)
+    (b : ℕ) : G^[i] b ≤ G' b := by
   have h := hIndexJ.2 b
   simp only [Function.iterate_one, jump2] at h
   refine le_trans (growth_iterate_mono_count3 hIndexJ.1 b ?_) h

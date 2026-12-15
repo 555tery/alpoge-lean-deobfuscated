@@ -7,14 +7,16 @@ import P.NumberFields.W.WittOrbitLineExtensionConditionsPart2
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+    ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 namespace SwapFixesLineZeta
 
 variable {p m : ℕ}
 
-theorem swap_fix_of_coords_zero2 {g : LinearGroup p m} {i : ℕ} {a : LevelVector p m} (h0 : a 0 = 0) (hi : a i = 0) (hg : IsSwapGenerator g i) :
+theorem swap_fix_of_coords_zero2 {g : LinearGroup p m} {i : ℕ} {a : LevelVector p m} (h0 : a 0 = 0) (hi : a i =
+    0) (hg : IsSwapGenerator g i) :
     g.1 a = a := by
   conv_lhs => rw [← Finsupp.sum_single a]
   rw [map_finsuppSum]
@@ -25,9 +27,11 @@ theorem swap_fix_of_coords_zero2 {g : LinearGroup p m} {i : ℕ} {a : LevelVecto
   have hs : Finsupp.single l (a l) = a l • basisVector (p := p) (j := m) l := by simp [basisVector]
   rw [hs, map_smul, hg l, Equiv.swap_apply_of_ne_of_ne hLNeZero hli]
 
-theorem act_linePoint {g : LinearGroup p m} {i : ℕ} {a : LevelVector p m} (h0 : a 0 = 0) (hi : a i = 0) (hg : IsSwapGenerator g i) (j : ℕ) :
+theorem act_linePoint {g : LinearGroup p m} {i : ℕ} {a : LevelVector p m} (h0 : a 0 = 0) (hi : a i =
+    0) (hg : IsSwapGenerator g i) (j : ℕ) :
     modularAction g (linearCombo a j) = linearCombo a j := by
-  rw [modularAction, linearCombo, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, map_smul, swap_fix_of_coords_zero2 h0 hi hg]
+  rw [modularAction, linearCombo, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, map_smul,
+      swap_fix_of_coords_zero2 h0 hi hg]
 
 end SwapFixesLineZeta
 

@@ -57,7 +57,7 @@ def padMonic {F : Type} [Field F] (r : ℕ) (N : F[X]) : F[X] :=
 
 end Algebra
 
-section SaturatedFiltration
+section CurveCells
 
 variable {k L : Type} [Field k] [Field L] [Algebra k L]
 
@@ -68,7 +68,7 @@ structure IsPlaneModel (x y : L) (G : k[X][Y]) : Prop where
   transcendental : Transcendental k x
   monic : G.Monic
   aeval_eq_zero : aevalAeval x y G = 0
-  adjoin_eq_top2 : adjoin k {x, y} = ⊤
+  heightBound22 : adjoin k {x, y} = ⊤
   natDegree_eq : G.natDegree = finrank k⟮x⟯ L
 
 def IsRegularChartAt (x y : L) (G : k[X][Y]) (P : Place2 k L) : Prop :=
@@ -82,12 +82,12 @@ structure BasePointFreeGeneratingTriple (A : Divisor3 k L) (s : Fin 3 → L) : P
   mem : ∀ i, s i ∈ combinedStageValue A
   free : ∀ P, AttainsDivisorBound A (s 0) P ∨ AttainsDivisorBound A (s 1) P
   transcendental : Transcendental k (chartX s)
-  adjoin_eq_top2 : adjoin k {chartX s, chartY s} = ⊤
+  heightBound22 : adjoin k {chartX s, chartY s} = ⊤
 
 structure IsSeparatingPlaneChart (A : Divisor3 k L) (s : Fin 3 → L) (G : k[X][Y]) : Prop extends BasePointFreeGeneratingTriple A s where
   importedPlaneHeightTheorem : IsPlaneModel (chartX s) (chartY s) G
   isDeg : TotalDegreeLE G.natDegree G
-  is_separating_parameter2 : isSeparatingParameter k (chartX s)
+  is_separating_parameter2 : IsSeparatingElement k (chartX s)
 
 def scaledPlaneDerivative (s : Fin 3 → L) (G : k[X][Y]) : L :=
   s 0 ^ G.natDegree * aevalAeval (chartX s) (chartY s) (derivative G)
@@ -96,6 +96,6 @@ def evalLinearTriple {io : Type} [Fintype io] {c : ℕ} (e : io → L) (la : Fin
     Fin 3 → L :=
   fun i => evalLinearForm e (la i)
 
-end SaturatedFiltration
+end CurveCells
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

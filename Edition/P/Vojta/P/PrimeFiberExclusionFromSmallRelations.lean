@@ -60,7 +60,7 @@ private theorem is_algebraic_adjoin_of_range_or_mem {L κ : Type} [Field L] [Cha
 
 private theorem adjoin_frame_generators_eq_top {P : Pair} (𝒰 : Frames2 P) : IntermediateField.adjoin ℚ (Set.range 𝒰.gen) = ⊤ := by
   refine top_le_iff.mp ?_
-  rw [← P.adjoin_eq_top, IntermediateField.adjoin_le_iff]
+  rw [← P.auxProof, IntermediateField.adjoin_le_iff]
   rintro _ ⟨i, rfl⟩
   exact IntermediateField.subset_adjoin _ _ ⟨Sum.inl i, rfl⟩
 

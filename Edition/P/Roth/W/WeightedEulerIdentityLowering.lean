@@ -34,10 +34,12 @@ theorem weighted_euler_identity {R : Type*} [CommRing R] (a b δ : ℕ) (f : MvP
 
 theorem weighted_euler_identity_pow_prime (p : ℕ) [Fact p.Prime] (a b δ : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ)
     (hΨ : IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) Ψ δ) :
-    (a : BivariatePolynomial p) * X 0 ^ p * pderiv 0 (reducePolynomial p Ψ) ^ p + (b : BivariatePolynomial p) * X 1 ^ p * pderiv 1 (reducePolynomial p Ψ) ^ p =
+    (a : BivariatePolynomial p) * X 0 ^ p * pderiv 0 (reducePolynomial p Ψ) ^ p + (b : BivariatePolynomial p) *
+        X 1 ^ p * pderiv 1 (reducePolynomial p Ψ) ^ p =
       (δ : BivariatePolynomial p) * reducePolynomial p Ψ ^ p := by
   haveI : CharP (ResidueFieldClosure p) p := charP_of_injective_algebraMap (algebraMap (ZMod p) (ResidueFieldClosure p)).injective p
-  haveI : CharP (BivariatePolynomial p) p := charP_of_injective_algebraMap (algebraMap (ResidueFieldClosure p) (BivariatePolynomial p)).injective p
+  haveI : CharP (BivariatePolynomial p) p := charP_of_injective_algebraMap (algebraMap (ResidueFieldClosure p)
+      (BivariatePolynomial p)).injective p
   have hn : ∀ n : ℕ, (n : BivariatePolynomial p) ^ p = n := fun n => by rw [← frobenius_def, map_natCast]
   have hf : (reducePolynomial p Ψ).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) δ := by
     intro d hd
@@ -45,8 +47,10 @@ theorem weighted_euler_identity_pow_prime (p : ℕ) [Fact p.Prime] (a b δ : ℕ
     intro h0
     apply hd
     rw [reducePolynomial, coeff_map, h0, map_zero]
-  calc (a : BivariatePolynomial p) * X 0 ^ p * pderiv 0 (reducePolynomial p Ψ) ^ p + (b : BivariatePolynomial p) * X 1 ^ p * pderiv 1 (reducePolynomial p Ψ) ^ p
-      = ((a : BivariatePolynomial p) * X 0 * pderiv 0 (reducePolynomial p Ψ) + (b : BivariatePolynomial p) * X 1 * pderiv 1 (reducePolynomial p Ψ)) ^ p := by
+  calc (a : BivariatePolynomial p) * X 0 ^ p * pderiv 0 (reducePolynomial p Ψ) ^ p + (b : BivariatePolynomial p) *
+      X 1 ^ p * pderiv 1 (reducePolynomial p Ψ) ^ p
+      = ((a : BivariatePolynomial p) * X 0 * pderiv 0 (reducePolynomial p Ψ) + (b : BivariatePolynomial p) *
+          X 1 * pderiv 1 (reducePolynomial p Ψ)) ^ p := by
         rw [add_pow_char, mul_pow, mul_pow, mul_pow, mul_pow, hn, hn]
     _ = ((δ : BivariatePolynomial p) * reducePolynomial p Ψ) ^ p := by rw [weighted_euler_identity a b δ _ hf]
     _ = (δ : BivariatePolynomial p) * reducePolynomial p Ψ ^ p := by rw [mul_pow, hn]
@@ -54,13 +58,16 @@ theorem weighted_euler_identity_pow_prime (p : ℕ) [Fact p.Prime] (a b δ : ℕ
 theorem lo_X (p : ℕ) [Fact p.Prime] (i : Fin 2) : lo p (X i) = X (depthTwoCoordIdx i 0) := by
   simp [lo]
 
-theorem lowered_euler_identity (hInitial16 : FirstWittCoordinateFormula) (hModel7 : SecondWittCoordinateFormula) : AuxiliaryLinearWittIdentities := by
+theorem lowered_euler_identity (hInitial16 : FirstWittCoordinateFormula) (hModel7 : SecondWittCoordinateFormula) :
+    AuxiliaryLinearWittIdentities := by
   intro p _ a b δ Ψ hΨ
   have hE := congrArg (lo p) (weighted_euler_identity_pow_prime p a b δ Ψ hΨ)
   simp only [map_add, map_mul, map_pow, map_natCast, lo_X] at hE
   rw [hModel7 p Ψ, hInitial16 p Ψ]
-  simp only [copyIndex, firstAuxiliaryLinear, secondAuxiliaryLinear, weightedWittMinor, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_add, Polynomial.eval₂_mul,
-    Polynomial.eval₂_neg, Polynomial.eval₂_pow, Polynomial.eval₂_natCast, Polynomial.eval₂_C, Polynomial.eval₂_X, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
+  simp only [copyIndex, firstAuxiliaryLinear, secondAuxiliaryLinear, weightedWittMinor, Polynomial.coe_eval₂RingHom,
+      Polynomial.eval₂_add, Polynomial.eval₂_mul,
+    Polynomial.eval₂_neg, Polynomial.eval₂_pow, Polynomial.eval₂_natCast, Polynomial.eval₂_C, Polynomial.eval₂_X,
+        AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
     map_mul, map_pow, map_natCast, lo_X]
   constructor
   · linear_combination (-(X (depthTwoCoordIdx 1 1) : CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo)) * hE

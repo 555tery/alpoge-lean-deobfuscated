@@ -57,7 +57,8 @@ theorem graded_sum {n : ℕ} {J : Type} (s : Finset J) {f : J → ℤ → K} (h 
 theorem affine_choose_zero (a b : ℤ) : binomialSequence K a b 0 = 1 := by
   funext i; simp [binomialSequence]
 
-theorem neg_choose_succ_eq_add (n : ℕ) : binomialSequence K (-1) 0 (n + 1) = binomialSequence K (-1) (-1) n + binomialSequence K (-1) (-1) (n + 1) := by
+theorem neg_choose_succ_eq_add (n : ℕ) : binomialSequence K (-1) 0 (n + 1) = binomialSequence K (-1) (-1) n +
+    binomialSequence K (-1) (-1) (n + 1) := by
   funext i
   simp only [binomialSequence, Pi.add_apply]
   rw [← Int.cast_add, ← Ring.choose_succ_succ]
@@ -76,7 +77,8 @@ theorem pos_shift_choose_succ_eq_neg_sum (n : ℕ) : binomialSequence K 1 1 (n +
   push_cast
   rfl
 
-theorem neg_choose_shift_bound (anti : Antitone P) (h : ∀ n, HasShiftBound P n (G.subst_computed_inputs (binomialSequence K (-1) (-1) n))) (n : ℕ) :
+theorem neg_choose_shift_bound (anti : Antitone P) (h : ∀ n, HasShiftBound P n (G.subst_computed_inputs
+    (binomialSequence K (-1) (-1) n))) (n : ℕ) :
     HasShiftBound P n (G.subst_computed_inputs (binomialSequence K (-1) 0 n)) := by
   cases n with
   | zero => rw [affine_choose_zero, G.diagonal_one2]; exact HasShiftBound.one2

@@ -84,7 +84,8 @@ theorem abs_compoundMatrix_adjugate_le {κ : ℕ → ℝ} {v : AbsoluteValue A �
   have hFactorialProdNonneg : 0 ≤ κ n.factorial * ((∏ r, α r) * ∏ c, β c) :=
     mul_nonneg (hκ _) (mul_nonneg (Finset.prod_nonneg fun r _ => (hα r).le)
       (Finset.prod_nonneg fun c _ => (hβ c).le))
-  have h := abs_det_le_of_entry_le_mul hWitness ((adjugate G).submatrix (fixedCardSubsetEnumeration n k I) (fixedCardSubsetEnumeration n k J))
+  have h := abs_det_le_of_entry_le_mul hWitness ((adjugate G).submatrix (fixedCardSubsetEnumeration n k I)
+      (fixedCardSubsetEnumeration n k J))
     (fun a => (κ n.factorial * ((∏ r, α r) * ∏ c, β c)) * (β (fixedCardSubsetEnumeration n k I a))⁻¹)
     (fun b => (α (fixedCardSubsetEnumeration n k J b))⁻¹)
     (fun a => mul_nonneg hFactorialProdNonneg (inv_nonneg.mpr (hβ _).le)) (fun b => inv_nonneg.mpr (hα _).le)
@@ -157,12 +158,14 @@ theorem constantFamily_fixedCardSubsetsEquivFin {k : ℕ} (s : SubsetIndex n k) 
 theorem constantFamily_strictMono {k : ℕ} (I : Fin (n.choose k)) : StrictMono (fixedCardSubsetEnumeration n k I) :=
   (Finset.orderEmbOfFin _ _).strictMono
 
-theorem constantFamily_initialSubsetIndex {k : ℕ} (hk : k ≤ n) : fixedCardSubsetEnumeration n k (initialSubsetIndex n k hk) = Fin.castLE hk := by
+theorem constantFamily_initialSubsetIndex {k : ℕ} (hk : k ≤ n) : fixedCardSubsetEnumeration n k
+    (initialSubsetIndex n k hk) = Fin.castLE hk := by
   rw [initialSubsetIndex, constantFamily_fixedCardSubsetsEquivFin]
   exact (Finset.orderEmbOfFin_unique _ (fun a => mem_initialSubset_iff.mpr (by simp))
     (Fin.strictMono_castLE hk)).symm
 
-theorem constantFamily_injective {k : ℕ} {I J : Fin (n.choose k)} (h : fixedCardSubsetEnumeration n k I = fixedCardSubsetEnumeration n k J) :
+theorem constantFamily_injective {k : ℕ} {I J : Fin (n.choose k)} (h : fixedCardSubsetEnumeration n k I =
+    fixedCardSubsetEnumeration n k J) :
     I = J := by
   have h1 : ((subsetEquivFin n k).symm I).1 = ((subsetEquivFin n k).symm J).1 := by
     have := congrArg Set.range h

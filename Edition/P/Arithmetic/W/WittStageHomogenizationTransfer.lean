@@ -59,8 +59,8 @@ end
 
 def stageHomogenizationTransfer : Prop := ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ) (hn : 0 < n),
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → n ≤ k → s ≤ k →
-  ∀ (heightScale : ℕ) (J : ℝ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (g : ℕ → φ → ℕ)
-    (τ : ι → ℝ) (γ : ℕ → ℝ), 0 < J → ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ →
+  ∀ (count6 : ℕ) (J : ℝ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (g : ℕ → φ → ℕ)
+    (τ : ι → ℝ) (γ : ℕ → ℝ), 0 < J → ConstantTuple2.arithmeticHypotheses s k count6 J z ρ u g τ γ →
   ∀ (p : ℕ) [Fact p.Prime], ∀ i < s,
   ∀ P ∈ ConstantTuple2.stageSubmodule p n k (originalWittRelations p n ρ) τ γ (liftedConstraintPow p n u g) i,
     scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (extendedWeight (s := s) n k τ) (levelExponent n k γ i) ∧

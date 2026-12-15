@@ -17,7 +17,7 @@ open Polynomial
 
 theorem dvd_of_eval_root_zero {V K K' : Type} [CommRing V] [IsDomain V] [Field K] [Field K']
     (s : V →+* K) (hs : Function.Injective s) (hV : V[X]) (hm : hV.Monic) (hK : K[X])
-    (hHeightPos3 : hV.map s = hK) (i : AdjoinRoot hK ≃+* K') (g : V[X])
+    (hMapEq62 : hV.map s = hK) (i : AdjoinRoot hK ≃+* K') (g : V[X])
     (hg : g.eval₂ ((i : AdjoinRoot hK →+* K').comp ((AdjoinRoot.of hK).comp s))
       (i (AdjoinRoot.root hK)) = 0) : hV ∣ g := by
   have key : ∀ r : V[X], r.eval₂ ((i : AdjoinRoot hK →+* K').comp ((AdjoinRoot.of hK).comp s))
@@ -27,7 +27,7 @@ theorem dvd_of_eval_root_zero {V K K' : Type} [CommRing V] [IsDomain V] [Field K
     exact (Polynomial.hom_eval₂ r ((algebraMap K (AdjoinRoot hK)).comp s)
       (i : AdjoinRoot hK →+* K') (AdjoinRoot.root hK)).symm
   have hGrowthLe3 : i (AdjoinRoot.mk hK (hV.map s)) = 0 := by
-    rw [hHeightPos3, AdjoinRoot.mk_self, map_zero]
+    rw [hMapEq62, AdjoinRoot.mk_self, map_zero]
   have hr : i (AdjoinRoot.mk hK ((g %ₘ hV).map s)) = 0 := by
     rw [← key]
     have h2 := Polynomial.modByMonic_add_div g hV
@@ -37,7 +37,7 @@ theorem dvd_of_eval_root_zero {V K K' : Type} [CommRing V] [IsDomain V] [Field K
     rw [← AdjoinRoot.mk_eq_zero]
     exact (map_eq_zero_iff i i.injective).mp hr
   have hlt : ((g %ₘ hV).map s).degree < hK.degree := by
-    rw [← hHeightPos3, Polynomial.degree_map_eq_of_injective hs, Polynomial.degree_map_eq_of_injective hs]
+    rw [← hMapEq62, Polynomial.degree_map_eq_of_injective hs, Polynomial.degree_map_eq_of_injective hs]
     exact Polynomial.degree_modByMonic_lt g hm
   have h0 : g %ₘ hV = 0 := by
     have := Polynomial.eq_zero_of_dvd_of_degree_lt hdvd hlt
@@ -69,14 +69,14 @@ theorem algebraic_residue_in_base (hC : Estimates8) (hE : UniqueValuationAboveCo
   have hResidueComp : Γ.ρ.comp β = (algebraMap M.residueField4 Γ.L).comp (IsLocalRing.residue M.O) :=
     RingHom.ext fun a => Γ.const a
   have hVAux7 : (h.map β).Monic := hhProp.map β
-  have hHeightPos3 : (h.map β).map s = h.map (algebraMap M.O M.K) := by rw [Polynomial.map_map, hBetaSpec]
+  have hMapEq62 : (h.map β).map s = h.map (algebraMap M.O M.K) := by rw [Polynomial.map_map, hBetaSpec]
   have hAreaAux : (h.map β).map Γ.ρ = (minpoly M.residueField4 x).map (algebraMap M.residueField4 Γ.L) := by
     rw [Polynomial.map_map, hResidueComp, ← Polynomial.map_map, hh]
   let ev : Γ.V[X] →+* K' := Polynomial.eval₂RingHom
     ((i : AdjoinRoot (h.map (algebraMap M.O M.K)) →+* K').comp ((AdjoinRoot.of _).comp s))
     (i (AdjoinRoot.root _))
   have hDvdKer : ∀ g ∈ RingHom.ker ev, h.map β ∣ g := fun g hg =>
-    dvd_of_eval_root_zero s Subtype.val_injective _ hVAux7 _ hHeightPos3 i g hg
+    dvd_of_eval_root_zero s Subtype.val_injective _ hVAux7 _ hMapEq62 i g hg
   have hRealization : ∀ v : Γ.V, ev (C v) = i (AdjoinRoot.of _ v.1) := fun v => by
     show Polynomial.eval₂ _ _ (C v) = _
     rw [Polynomial.eval₂_C]
@@ -122,13 +122,13 @@ theorem algebraic_residue_in_base (hC : Estimates8) (hE : UniqueValuationAboveCo
     have hmem : ∀ g ∈ J, ev g ∈ W.nonunits := fun g hg =>
       hWAux3 ⟨ev.rangeRestrict g, Ideal.mem_map_of_mem _ hg, rfl⟩
     refine ⟨W, fun f => ⟨fun hf => ?_, fun hf => ?_⟩, hmem⟩
-    · by_contra hMapAux2
-      have hn : f⁻¹ ∈ Γ.V.nonunits := Γ.V.inv_mem_nonunits_iff.mpr (Or.inr hMapAux2)
+    · by_contra hfNotMem2
+      have hn : f⁻¹ ∈ Γ.V.nonunits := Γ.V.inv_mem_nonunits_iff.mpr (Or.inr hfNotMem2)
       have hinv : f⁻¹ ∈ Γ.V := Γ.V.mem_of_valuation_le_one _ (Γ.V.mem_nonunits_iff.mp hn).le
       have hRhoPos : Γ.ρ ⟨f⁻¹, hinv⟩ = 0 := (hcomp _).mpr (Γ.V.mem_nonunits_iff.mp hn)
       have h2 := hmem _ (hMulBound _ hRhoPos)
       rw [hRealization] at h2
-      have hfNeZero2 : f ≠ 0 := fun h0 => hMapAux2 (h0 ▸ Γ.V.zero_mem)
+      have hfNeZero2 : f ≠ 0 := fun h0 => hfNotMem2 (h0 ▸ Γ.V.zero_mem)
       have hmul : i (AdjoinRoot.of _ f) * i (AdjoinRoot.of _ f⁻¹) = 1 := by
         rw [← map_mul, ← map_mul, mul_inv_cancel₀ hfNeZero2, map_one, map_one]
       have hinv' : i (AdjoinRoot.of _ f⁻¹) = (i (AdjoinRoot.of _ f))⁻¹ :=

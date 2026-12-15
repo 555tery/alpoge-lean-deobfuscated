@@ -126,19 +126,19 @@ lemma squarefree_shiftPoly {K : Type*} [Field K] {p : K[X]} {d : ℕ} {t : K} (h
     ![MvPolynomial.X 0, MvPolynomial.X 1 - MvPolynomial.C t * MvPolynomial.X 0] with hS
   have hInvSmul : S ((shiftPoly p d t).homogenize d) = p.homogenize d := by
     rw [homogenize_shiftPoly, hS, aeval_shiftForm hp]
-  have hfNeZero2 : shiftPoly p d t ≠ 0 := by
+  have hShiftNe : shiftPoly p d t ≠ 0 := by
     intro h
     rw [h, homogenize_zero, map_zero] at hInvSmul
     rw [← hInvSmul] at hG
     exact not_squarefree_zero hG
   intro a ⟨b, hb⟩
-  have ha : a ≠ 0 := by rintro rfl; simp at hb; exact hfNeZero2 hb
-  have hNonneg6 : b ≠ 0 := by rintro rfl; simp at hb; exact hfNeZero2 hb
-  have hdeg : a.natDegree + a.natDegree + b.natDegree = d := by
+  have ha : a ≠ 0 := by rintro rfl; simp at hb; exact hShiftNe hb
+  have hNonneg6 : b ≠ 0 := by rintro rfl; simp at hb; exact hShiftNe hb
+  have hDegEq22 : a.natDegree + a.natDegree + b.natDegree = d := by
     rw [← hd, hb, natDegree_mul (mul_ne_zero ha ha) hNonneg6, natDegree_mul ha ha]
   have key : (shiftPoly p d t).homogenize d = a.homogenize a.natDegree *
       a.homogenize a.natDegree * b.homogenize b.natDegree := by
-    rw [hb, ← hdeg, homogenize_mul _ _ natDegree_mul_le le_rfl, homogenize_mul _ _ le_rfl le_rfl]
+    rw [hb, ← hDegEq22, homogenize_mul _ _ natDegree_mul_le le_rfl, homogenize_mul _ _ le_rfl le_rfl]
   rw [key, map_mul, map_mul] at hInvSmul
   have hu : IsUnit (S (a.homogenize a.natDegree)) :=
     hG _ ⟨S (b.homogenize b.natDegree), hInvSmul.symm⟩
@@ -155,11 +155,11 @@ lemma discr_ne_zero_of_squarefree {f : ℤ[X]} (hf : Squarefree (f.map (Int.cast
   · have hsep : (f.map (Int.castRingHom ℚ)).Separable :=
       PerfectField.separable_iff_squarefree.mpr hf
     have hres := resultant_ne_zero _ _ ((separable_def _).mp hsep)
-    have hdeg : (f.map (Int.castRingHom ℚ)).natDegree = f.natDegree :=
+    have hDegEq22 : (f.map (Int.castRingHom ℚ)).natDegree = f.natDegree :=
       natDegree_map_eq_of_injective (RingHom.injective_int _) _
     have hDegBound : (derivative (f.map (Int.castRingHom ℚ))).natDegree = f.natDegree - 1 := by
-      rw [natDegree_derivative, hdeg]
-    rw [hDegBound, hdeg, derivative_map, resultant_map_map,
+      rw [natDegree_derivative, hDegEq22]
+    rw [hDegBound, hDegEq22, derivative_map, resultant_map_map,
       resultant_deriv (natDegree_pos_iff_degree_pos.mp h)] at hres
     intro hd
     apply hres
@@ -171,7 +171,7 @@ lemma exists_shift_top_ne_zero {p : ℤ[X]} {d : ℕ} (hp : p ≠ 0) (hpd : p.na
   have heval : ∀ t : ℤ, h.eval t = ∑ i ∈ Finset.range (d + 1), p.coeff i * t ^ (d - i) := by
     intro t
     simp [hh, eval_finsetSum]
-  have hdeg : h.natDegree ≤ d :=
+  have hDegEq22 : h.natDegree ≤ d :=
     natDegree_sum_le_of_forall_le _ _ fun i _ =>
       (natDegree_C_mul_X_pow_le _ _).trans (Nat.sub_le _ _)
   have hiBound3 : p.natDegree ∈ Finset.range (d + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hpd)
@@ -195,7 +195,7 @@ lemma exists_shift_top_ne_zero {p : ℤ[X]} {d : ℕ} (hp : p ≠ 0) (hpd : p.na
       have ht := Nat.lt_succ_iff.mp (Finset.mem_range.mp ht)
       rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots h0, IsRoot.def, heval]
       exact H t ht) (fun a _ b _ hab => by simpa using hab)
-  have := (Multiset.toFinset_card_le h.roots).trans ((card_roots' h).trans hdeg)
+  have := (Multiset.toFinset_card_le h.roots).trans ((card_roots' h).trans hDegEq22)
   simp at hcard
   omega
 
@@ -298,7 +298,7 @@ theorem binary_form_reduction_of_discr_root_formula : BinaryFormShearOfDiscrRoot
     rw [binary_form_reduction_of_discr_root_formula.coeff_shiftPoly_top]
     exact ht
   have hfd := natDegree_eq_of_le_of_coeff_ne_zero (binary_form_reduction_of_discr_root_formula.natDegree_shiftPoly_le p d t) hfc
-  have hfNeZero2 : binary_form_reduction_of_discr_root_formula.shiftPoly p d (t : ℤ) ≠ 0 := fun h => hfc (by rw [h, coeff_zero])
+  have hShiftNe : binary_form_reduction_of_discr_root_formula.shiftPoly p d (t : ℤ) ≠ 0 := fun h => hfc (by rw [h, coeff_zero])
   have hSquarefree : Squarefree ((binary_form_reduction_of_discr_root_formula.shiftPoly p d (t : ℤ)).map (Int.castRingHom ℚ)) := by
     rw [binary_form_reduction_of_discr_root_formula.map_shiftPoly]
     refine binary_form_reduction_of_discr_root_formula.squarefree_shiftPoly (natDegree_map_le.trans hpd) ?_ ?_
@@ -311,7 +311,7 @@ theorem binary_form_reduction_of_discr_root_formula : BinaryFormShearOfDiscrRoot
     have := hL (Finsupp.single 0 i + Finsupp.single 1 (d - i))
     rw [← hProj5, coeff_homogenize, if_pos (by simp; omega)] at this
     simpa using this
-  refine ⟨binary_form_reduction_of_discr_root_formula.shiftPoly p d t, t, htd, hfNeZero2, hfd,
+  refine ⟨binary_form_reduction_of_discr_root_formula.shiftPoly p d t, t, htd, hShiftNe, hfd,
     binary_form_reduction_of_discr_root_formula.discr_ne_zero_of_squarefree hSquarefree, ?_, ?_⟩
   · unfold size
     rcases (binary_form_reduction_of_discr_root_formula.shiftPoly p d (t : ℤ)).support.eq_empty_or_nonempty with he | hNonzero

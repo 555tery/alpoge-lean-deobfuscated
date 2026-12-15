@@ -12,25 +12,25 @@ namespace ExplicitArithmeticBounds
 
 open RealInnerProductSpace
 
-structure weightedRootTraceStatement (R V : Type) [Ring R] [NormedAddCommGroup V] [InnerProductSpace ℝ V] where
+structure AdjointEmbedding (R V : Type) [Ring R] [NormedAddCommGroup V] [InnerProductSpace ℝ V] where
   embed : R →+ V
   action : R →+ V →ₗ[ℝ] V
   adjoint : R → R
-  embedMul : ∀ a b, embed (a * b) = action a (embed b)
-  innerActionAdjoint : ∀ a u v, ⟪action a u, v⟫ = ⟪u, action (adjoint a) v⟫
+  embed_mul : ∀ a b, embed (a * b) = action a (embed b)
+  action_adjoint : ∀ a u v, ⟪action a u, v⟫ = ⟪u, action (adjoint a) v⟫
   innerEmbedMul : ∀ a b x, ⟪embed (a * x), embed b⟫ = ⟪embed a, embed (b * adjoint x)⟫
-  normActionLe : ∀ a v, ‖action a v‖ ≤ ‖embed a‖ * ‖v‖
+  norm_action_le2 : ∀ a v, ‖action a v‖ ≤ ‖embed a‖ * ‖v‖
   integral : ∀ a b, ∃ z : ℤ, ⟪embed a, embed b⟫ = z
   injective : Function.Injective embed
 
-def cutOutInDegree {M V : Type} [AddCommGroup M] [NormedAddCommGroup V] (ι : M →+ V) : Prop :=
+def IsSeparated3 {M V : Type} [AddCommGroup M] [NormedAddCommGroup V] (ι : M →+ V) : Prop :=
   ∀ m ≠ 0, 1 ≤ ‖ι m‖
 
-structure HasShortTangentBasis {M V κ : Type} [AddCommGroup M] [NormedAddCommGroup V] [NormedSpace ℝ V]
+structure ShortSpanningFamily {M V κ : Type} [AddCommGroup M] [NormedAddCommGroup V] [NormedSpace ℝ V]
     (ι : M →+ V) (x : κ → M)
     (ρ : ℕ) : Prop where
   independent : LinearIndependent ℝ fun k => ι (x k)
-  coeffs_eq_zero : ∀ m, ι m ∈ Submodule.span ℝ (Set.range fun k => ι (x k))
+  spans : ∀ m, ι m ∈ Submodule.span ℝ (Set.range fun k => ι (x k))
   short : ∀ k, ‖ι (x k)‖ ≤ ρ
 
 end ExplicitArithmeticBounds
@@ -43,49 +43,49 @@ variable {M V σ : Type} [AddCommGroup M] [NormedAddCommGroup V] [InnerProductSp
     [FiniteDimensional ℝ V]
   {A : σ → M → M} {B : σ → V →ₗ[ℝ] V}
 
-noncomputable def contractToward (W : Submodule ℝ V) (s : ℝ) (v : V) : V :=
+noncomputable def scaleOrthComplement2 (W : Submodule ℝ V) (s : ℝ) (v : V) : V :=
   W.starProjection v + s • (v - W.starProjection v)
 
 theorem contract_toward_add (W : Submodule ℝ V) (s : ℝ) (u v : V) :
-    contractToward W s (u + v) = contractToward W s u + contractToward W s v := by
-  simp only [contractToward, map_add]; module
+    scaleOrthComplement2 W s (u + v) = scaleOrthComplement2 W s u + scaleOrthComplement2 W s v := by
+  simp only [scaleOrthComplement2, map_add]; module
 
-theorem contract_toward_one (W : Submodule ℝ V) (v : V) : contractToward W 1 v = v := by
-  simp [contractToward]
+theorem contract_toward_one (W : Submodule ℝ V) (v : V) : scaleOrthComplement2 W 1 v = v := by
+  simp [scaleOrthComplement2]
 
-theorem contract_toward_eq_of_mem {W : Submodule ℝ V} (s : ℝ) {v : V} (h : v ∈ W) : contractToward W s v = v := by
-  simp [contractToward, Submodule.starProjection_eq_self_iff.2 h]
+theorem contract_toward_eq_of_mem {W : Submodule ℝ V} (s : ℝ) {v : V} (h : v ∈ W) : scaleOrthComplement2 W s v = v := by
+  simp [scaleOrthComplement2, Submodule.starProjection_eq_self_iff.2 h]
 
-theorem mem_of_contract_toward_mem {W : Submodule ℝ V} {s : ℝ} (hs : s ≠ 0) {v : V} (h : contractToward W s v ∈ W) :
+theorem mem_of_contract_toward_mem {W : Submodule ℝ V} {s : ℝ} (hs : s ≠ 0) {v : V} (h : scaleOrthComplement2 W s v ∈ W) :
     v ∈ W := by
   have hP := W.starProjection_apply_mem v
   have h1 := (W.smul_mem_iff hs).1 ((W.add_mem_iff_right hP).1 h)
   simpa using W.add_mem h1 hP
 
 theorem norm_contract_toward_sq (W : Submodule ℝ V) (s : ℝ) (v : V) :
-    ‖contractToward W s v‖ ^ 2 = ‖W.starProjection v‖ ^ 2 + s ^ 2 * ‖v - W.starProjection v‖ ^ 2 := by
+    ‖scaleOrthComplement2 W s v‖ ^ 2 = ‖W.starProjection v‖ ^ 2 + s ^ 2 * ‖v - W.starProjection v‖ ^ 2 := by
   have h := W.starProjection_inner_eq_zero v _ (W.starProjection_apply_mem v)
-  rw [contractToward, norm_add_sq_real, real_inner_smul_right, real_inner_comm, h, norm_smul, mul_pow,
+  rw [scaleOrthComplement2, norm_add_sq_real, real_inner_smul_right, real_inner_comm, h, norm_smul, mul_pow,
     Real.norm_eq_abs,
     sq_abs]
   ring
 
 theorem norm_contract_le_twice_half (W : Submodule ℝ V) (s : ℝ) (v : V) :
-    ‖contractToward W s v‖ ≤ 2 * ‖contractToward W (s * (1 / 2)) v‖ := by
+    ‖scaleOrthComplement2 W s v‖ ≤ 2 * ‖scaleOrthComplement2 W (s * (1 / 2)) v‖ := by
   refine le_of_sq_le_sq ?_ (by positivity)
   rw [mul_pow, norm_contract_toward_sq, norm_contract_toward_sq]
   nlinarith [sq_nonneg ‖W.starProjection v‖]
 
 theorem contract_toward_commutes (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) {W : Submodule ℝ V}
     (bounded_images_form_sublattice : ∀ a, ∀ v ∈ W, B a v ∈ W) (s : ℝ) (a : σ) (v : V) :
-      contractToward W s (B a v) = B a (contractToward W s v) := by
+      scaleOrthComplement2 W s (B a v) = B a (scaleOrthComplement2 W s v) := by
   obtain ⟨a', ha⟩ := adjoint a
   have h : W.starProjection (B a v) = B a (W.starProjection v) :=
     Submodule.eq_starProjection_of_mem_of_inner_eq_zero (bounded_images_form_sublattice a _ (W.starProjection_apply_mem v))
       fun w hw => by
       rw [← map_sub, ha]
       exact W.starProjection_inner_eq_zero v _ (bounded_images_form_sublattice a' w hw)
-  simp only [contractToward, h, map_add, map_smul, map_sub]
+  simp only [scaleOrthComplement2, h, map_add, map_smul, map_sub]
 
 theorem exists_outside_projection_le {ι : M →+ V} {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ)
     {W : Submodule ℝ V} (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (out : ∃ m,
@@ -111,15 +111,15 @@ theorem exists_outside_projection_le {ι : M →+ V} {r ρ : ℕ} {x : Fin r →
     exact (mul_le_of_le_one_left (norm_nonneg _) (Int.fract_lt_one _).le).trans (hx k)
 
 theorem exists_equivariant_short_extension (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) {ι : M →+ V}
-    (hA : ∀ a m, ι (A a m) = B a (ι m)) (hι : cutOutInDegree ι) {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k,
+    (hA : ∀ a m, ι (A a m) = B a (ι m)) (hι : IsSeparated3 ι) {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k,
       ‖ι (x k)‖ ≤ ρ)
     {W : Submodule ℝ V} (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (bounded_images_form_sublattice : ∀ a,
       ∀ v ∈ W, B a v ∈ W)
     (out : ∃ m, ι m ∉ W) : ∃ (ι' : M →+ V) (y : M), (∀ a m, ι' (A a m) = B a (ι' m)) ∧
-      cutOutInDegree ι' ∧
+      IsSeparated3 ι' ∧
       (∀ k, ι' (x k) = ι (x k)) ∧ ι' y ∉ W ∧ ‖ι' y‖ ≤ r * ρ + 2 := by
   classical
-  have ex : ∃ n : ℕ, ∃ y, ι y ∉ W ∧ ‖contractToward W ((1 / 2) ^ n) (ι y)‖ ≤ r * ρ + 2 := by
+  have ex : ∃ n : ℕ, ∃ y, ι y ∉ W ∧ ‖scaleOrthComplement2 W ((1 / 2) ^ n) (ι y)‖ ≤ r * ρ + 2 := by
     obtain ⟨y, hy, hn⟩ := exists_outside_projection_le hx hW out
     have h0 : 0 < ‖ι y - W.starProjection (ι y)‖ + 1 := by positivity
     obtain ⟨n, h⟩ := exists_pow_lt_of_lt_one (inv_pos.2 h0) (by norm_num : (1 / 2 : ℝ) < 1)
@@ -128,32 +128,32 @@ theorem exists_equivariant_short_extension (adjoint : ∀ a, ∃ a', ∀ u v, �
     rw [← one_div, lt_div_iff₀ h0] at h
     nlinarith [pow_pos (by norm_num : (0 : ℝ) < 1 / 2) n]
   obtain ⟨y, hy, hn⟩ := Nat.find_spec ex
-  refine ⟨AddMonoidHom.mk' (fun m => contractToward W ((1 / 2) ^ Nat.find ex) (ι m)) fun a b => by
+  refine ⟨AddMonoidHom.mk' (fun m => scaleOrthComplement2 W ((1 / 2) ^ Nat.find ex) (ι m)) fun a b => by
     rw [map_add, contract_toward_add],
     y, fun a m => ?_, fun m hm => ?_, fun k => contract_toward_eq_of_mem _ (hW ▸ Submodule.subset_span ⟨k,
       rfl⟩),
     fun h => hy (mem_of_contract_toward_mem (by positivity) h), hn⟩
   · simp only [AddMonoidHom.mk'_apply, hA, contract_toward_commutes adjoint bounded_images_form_sublattice]
   · rw [AddMonoidHom.mk'_apply]
-    by_cases hIndBound : ι m ∈ W
-    · rw [contract_toward_eq_of_mem _ hIndBound]; exact hι m hm
+    by_cases hmMem5 : ι m ∈ W
+    · rw [contract_toward_eq_of_mem _ hmMem5]; exact hι m hm
     rcases hk : Nat.find ex with _ | k
     · rw [pow_zero, contract_toward_one]; exact hι m hm
     · have h1 := Nat.find_min ex (m := k) (by omega)
-      have h2 : r * ρ + 2 < ‖contractToward W ((1 / 2) ^ k) (ι m)‖ := lt_of_not_ge fun h => h1 ⟨m, hIndBound, h⟩
+      have h2 : r * ρ + 2 < ‖scaleOrthComplement2 W ((1 / 2) ^ k) (ι m)‖ := lt_of_not_ge fun h => h1 ⟨m, hmMem5, h⟩
       have h3 := norm_contract_le_twice_half W ((1 / 2) ^ k) (ι m)
       have h4 : (0 : ℝ) ≤ r * ρ := by positivity
       rw [pow_succ]
       linarith
 
-private theorem exists_liftStep (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) {t : ℕ}
+private theorem exists_equivariant_shrink_new_short_vector (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) {t : ℕ}
     (generate : ∀ W : Submodule ℝ V, (∀ a, (∀ v, ‖B a v‖ ≤ t * ‖v‖) → ∀ v ∈ W, B a v ∈ W) → ∀ a,
       ∀ v ∈ W, B a v ∈ W)
-    {ι : M →+ V} (hA : ∀ a m, ι (A a m) = B a (ι m)) (hι : cutOutInDegree ι) {r ρ : ℕ} (hr : r ≤ t)
+    {ι : M →+ V} (hA : ∀ a m, ι (A a m) = B a (ι m)) (hι : IsSeparated3 ι) {r ρ : ℕ} (hr : r ≤ t)
       (hρ : 1 ≤ ρ)
     {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ)
     (out : ∃ m, ι m ∉ Submodule.span ℝ (Set.range fun k => ι (x k))) :
-    ∃ (ι' : M →+ V) (y : M), (∀ a m, ι' (A a m) = B a (ι' m)) ∧ cutOutInDegree ι' ∧
+    ∃ (ι' : M →+ V) (y : M), (∀ a m, ι' (A a m) = B a (ι' m)) ∧ IsSeparated3 ι' ∧
       (∀ k, ι' (x k) = ι (x k)) ∧
       ι' y ∉ Submodule.span ℝ (Set.range fun k => ι (x k)) ∧ ‖ι' y‖ ≤ (t + 2) * ρ := by
   have hr' : (r : ℝ) ≤ t := by exact_mod_cast hr
@@ -161,8 +161,8 @@ private theorem exists_liftStep (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v�
   by_cases h : ∀ a, (∀ v, ‖B a v‖ ≤ t * ‖v‖) → ∀ k,
     B a (ι (x k)) ∈ Submodule.span ℝ (Set.range fun k => ι (x k))
   · obtain ⟨ι', y, h1, h2, h3, h4, h5⟩ := exists_equivariant_short_extension adjoint hA hι hx rfl
-      (generate _ fun a ha v hWitness => Submodule.mem_comap.1 (Submodule.span_le.2
-        (Set.range_subset_iff.2 fun k => Submodule.mem_comap.2 (h a ha k)) hWitness)) out
+      (generate _ fun a ha v hv => Submodule.mem_comap.1 (Submodule.span_le.2
+        (Set.range_subset_iff.2 fun k => Submodule.mem_comap.2 (h a ha k)) hv)) out
     exact ⟨ι', y, h1, h2, h3, h4, h5.trans (by nlinarith)⟩
   · push Not at h
     obtain ⟨a, ha, k, hk⟩ := h
@@ -175,13 +175,13 @@ theorem exists_equivariant_short_basis (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a
     B a' v⟫) {t : ℕ} (ht : finrank ℝ V ≤ t)
     (generate : ∀ W : Submodule ℝ V, (∀ a, (∀ v, ‖B a v‖ ≤ t * ‖v‖) → ∀ v ∈ W, B a v ∈ W) → ∀ a,
       ∀ v ∈ W, B a v ∈ W)
-    {ι : M →+ V} (hA : ∀ a m, ι (A a m) = B a (ι m)) (hι : cutOutInDegree ι) :
+    {ι : M →+ V} (hA : ∀ a m, ι (A a m) = B a (ι m)) (hι : IsSeparated3 ι) :
     ∃ (ι' : M →+ V) (r : ℕ) (x : Fin r → M), r ≤ t ∧ (∀ a m, ι' (A a m) = B a (ι' m)) ∧
-      cutOutInDegree ι' ∧
-      HasShortTangentBasis ι' x ((t + 2) ^ t) := by
+      IsSeparated3 ι' ∧
+      ShortSpanningFamily ι' x ((t + 2) ^ t) := by
   by_contra H
   have key : ∀ r ≤ t + 1, ∃ (ι' : M →+ V) (x : Fin r → M), (∀ a m, ι' (A a m) = B a (ι' m)) ∧
-    cutOutInDegree ι' ∧
+    IsSeparated3 ι' ∧
       (LinearIndependent ℝ fun k => ι' (x k)) ∧ ∀ k, ‖ι' (x k)‖ ≤ ((t + 2) ^ r : ℕ) := by
     intro r
     induction r with
@@ -194,15 +194,15 @@ theorem exists_equivariant_short_basis (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a
         push Not at h
         exact H ⟨ι', r, x, by omega, h1, h2, h3, h, fun k => (h4 k).trans
           (Nat.cast_le.2 (Nat.pow_le_pow_right (by omega) (by omega)))⟩
-      obtain ⟨j, y, k1_2, k2, hLower8, hFirstTerm, hMulLe18⟩ :=
-        exists_liftStep adjoint generate h1 h2 (by omega) (Nat.one_le_pow _ _ (by omega)) h4 out
+      obtain ⟨j, y, hAdjointPairs, hkAddTwo, hLower, hWeightedMul, hDiffMem⟩ :=
+        exists_equivariant_shrink_new_short_vector adjoint generate h1 h2 (by omega) (Nat.one_le_pow _ _ (by omega)) h4 out
       have e : (fun k => j ((Fin.cons y x : Fin (r + 1) → M) k)) = Fin.cons (j y) fun k =>
         ι' (x k) := by
         funext k
-        refine Fin.cases rfl (fun k => hLower8 k) k
-      refine ⟨j, Fin.cons y x, k1_2, k2, e ▸ linearIndependent_finCons.2 ⟨h3, hFirstTerm⟩, fun k => ?_⟩
-      refine Fin.cases (hMulLe18.trans_eq (by push_cast; ring)) (fun k => ?_) k
-      rw [Fin.cons_succ, hLower8]
+        refine Fin.cases rfl (fun k => hLower k) k
+      refine ⟨j, Fin.cons y x, hAdjointPairs, hkAddTwo, e ▸ linearIndependent_finCons.2 ⟨h3, hWeightedMul⟩, fun k => ?_⟩
+      refine Fin.cases (hDiffMem.trans_eq (by push_cast; ring)) (fun k => ?_) k
+      rw [Fin.cons_succ, hLower]
       exact (h4 k).trans (Nat.cast_le.2 (Nat.pow_le_pow_right (by omega) (by omega)))
   obtain ⟨ι', x, -, -, h, -⟩ := key (t + 1) le_rfl
   have := h.fintype_card_le_finrank
@@ -243,7 +243,7 @@ theorem exists_simultaneous_approximation2 (a : κ → ℝ) {Q : ℕ} (Q₀ : Q 
   · exact key q p h (Finset.mem_range.1 hp) (congrFun e.symm)
 
 omit [DecidableEq κ] in
-theorem HasShortTangentBasis.exists_approx_energy {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : HasShortTangentBasis ι x ρ)
+theorem ShortSpanningFamily.exists_simultaneous_approximation3 {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : ShortSpanningFamily ι x ρ)
     (hK : (2 * Fintype.card κ * ρ + 1) ^ Fintype.card κ ≤ K) (a : κ → ℝ) :
     ∃ q : ℕ, q ≠ 0 ∧ q ≤ K ∧ ∃ z : κ → ℤ, (∀ k, |q * a k - z k| < 1) ∧
       ‖(q : ℝ) • ∑ k, a k • ι (x k) - ι (∑ k, z k • x k)‖ ≤ 1 / 2 := by
@@ -267,7 +267,7 @@ theorem HasShortTangentBasis.exists_approx_energy {ι : M →+ V} {x : κ → M}
       linarith
 
 omit [DecidableEq κ] in
-theorem HasShortTangentBasis.coeff_eq_of_sum_zsmul_eq {ι : M →+ V} {x : κ → M} {ρ : ℕ} (h : HasShortTangentBasis ι x ρ)
+theorem ShortSpanningFamily.coeff_eq_of_sum_zsmul_eq {ι : M →+ V} {x : κ → M} {ρ : ℕ} (h : ShortSpanningFamily ι x ρ)
     {z z' : κ → ℤ}
     (e : ∑ k, z k • x k = ∑ k, z' k • x k) : z = z' := by
   have := congrArg ι e
@@ -276,14 +276,14 @@ theorem HasShortTangentBasis.coeff_eq_of_sum_zsmul_eq {ι : M →+ V} {x : κ �
   exact_mod_cast Fintype.linearIndependent_iffₛ.1 h.independent _ _ this k
 
 omit [DecidableEq κ] in
-theorem HasShortTangentBasis.abs_apply_le {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : HasShortTangentBasis ι x ρ)
-    (hι : cutOutInDegree ι)
+theorem ShortSpanningFamily.abs_coeff_le_mul_norm_sum {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : ShortSpanningFamily ι x ρ)
+    (hι : IsSeparated3 ι)
     (hK : (2 * Fintype.card κ * ρ + 1) ^ Fintype.card κ ≤ K) (a : κ → ℝ) (k : κ) :
     |a k| ≤ 2 * K * ‖∑ j, a j • ι (x j)‖ := by
   rcases eq_or_ne (a k) 0 with h0 | h0
   · rw [h0, abs_zero]
     positivity
-  obtain ⟨q, q0, hq, z, hz, hn⟩ := h.exists_approx_energy hK fun j => (a k)⁻¹ * a j
+  obtain ⟨q, q0, hq, z, hz, hn⟩ := h.exists_simultaneous_approximation3 hK fun j => (a k)⁻¹ * a j
   have z0 : ∑ j, z j • x j ≠ 0 := fun e => by
     have h1 := hz k
     rw [h.coeff_eq_of_sum_zsmul_eq (z := z) (z' := 0) (by simpa using e), inv_mul_cancel₀ h0] at h1
@@ -298,14 +298,14 @@ theorem HasShortTangentBasis.abs_apply_le {ι : M →+ V} {x : κ → M} {ρ K :
   have h4 : (q : ℝ) ≤ K := by exact_mod_cast hq
   nlinarith [norm_nonneg (∑ j, a j • ι (x j))]
 
-theorem HasShortTangentBasis.exists_bounded_log_pairing_solution {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : HasShortTangentBasis ι x ρ)
-    (hι : cutOutInDegree ι)
+theorem ShortSpanningFamily.exists_factorial_coordinates {ι : M →+ V} {x : κ → M} {ρ K : ℕ} (h : ShortSpanningFamily ι x ρ)
+    (hι : IsSeparated3 ι)
     (hK : (2 * Fintype.card κ * ρ + 1) ^ Fintype.card κ ≤ K) : ∃ c : M →+ κ → ℤ,
       (∀ m, K.factorial • m = ∑ k, c m k • x k) ∧ (∀ k, c (x k) = Pi.single k (K.factorial : ℤ)) ∧
         ∀ m k, |(c m k : ℝ)| ≤ (2 * K * K.factorial : ℕ) * ‖ι m‖ := by
   have ex : ∀ m, ∃ c : κ → ℤ, K.factorial • m = ∑ k, c k • x k := fun m => by
-    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 (h.coeffs_eq_zero m)
-    obtain ⟨q, q0, hq, z, -, hn⟩ := h.exists_approx_energy hK a
+    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 (h.spans m)
+    obtain ⟨q, q0, hq, z, -, hn⟩ := h.exists_simultaneous_approximation3 hK a
     rw [ha, Nat.cast_smul_eq_nsmul, ← map_nsmul, ← map_sub] at hn
     have e : q • m = ∑ k, z k • x k := sub_eq_zero.1 (by_contra fun hNonzero => by linarith [hι _ hNonzero])
     obtain ⟨r, hr⟩ := Nat.dvd_factorial (Nat.pos_of_ne_zero q0) hq
@@ -317,14 +317,14 @@ theorem HasShortTangentBasis.exists_bounded_log_pairing_solution {ι : M →+ V}
     fun m k => ?_⟩
   · simp [← hc, add_smul, Finset.sum_add_distrib]
   · simp [← hc, Pi.single_apply]
-  · have h1 := h.abs_apply_le hι hK (fun k => (c m k : ℝ)) k
+  · have h1 := h.abs_coeff_le_mul_norm_sum hι hK (fun k => (c m k : ℝ)) k
     have h2 := congrArg ι (hc m)
     simp only [map_sum, map_zsmul, map_nsmul, ← Int.cast_smul_eq_zsmul ℝ,
       ← Nat.cast_smul_eq_nsmul ℝ] at h2
     rw [← h2, norm_smul, Real.norm_natCast, ← mul_assoc] at h1
     exact_mod_cast h1
 
-theorem exists_left_inverse_mul_scalar {G : Matrix κ κ ℤ} (hG : G.det ≠ 0) {X t : ℕ} (hX : ∀ i j,
+theorem exists_mul_eq_factorial_smul_one {G : Matrix κ κ ℤ} (hG : G.det ≠ 0) {X t : ℕ} (hX : ∀ i j,
     |G i j| ≤ X)
     (ht : Fintype.card κ ≤ t) :
       ∃ G' : Matrix κ κ ℤ, G' * G = (t.factorial * (X + 1) ^ t).factorial • 1 := by
@@ -346,7 +346,7 @@ namespace ExplicitArithmeticBounds
 
 open RealInnerProductSpace Matrix
 
-theorem exists_differential_equiv_rat (n : Type) [Fintype n] : ∃ e : Matrix n n ℝ ≃ₗ[ℝ] EuclideanSpace ℝ (n × n),
+theorem exists_matrix_frobenius_isometry2 (n : Type) [Fintype n] : ∃ e : Matrix n n ℝ ≃ₗ[ℝ] EuclideanSpace ℝ (n × n),
     (∀ A B, ⟪e A, e B⟫ = (A * Bᵀ).trace) ∧ ∀ A B, ‖e (A * B)‖ ≤ ‖e A‖ * ‖e B‖ := by
   let e : Matrix n n ℝ ≃ₗ[ℝ] EuclideanSpace ℝ (n × n) :=
     { toFun := fun A => WithLp.toLp 2 fun p => A p.1 p.2
@@ -365,12 +365,12 @@ theorem exists_differential_equiv_rat (n : Type) [Fintype n] : ∃ e : Matrix n 
       Finset.sum_mul_sq_le_sq_mul_sq _ _ _
 
 open scoped MatrixOrder in
-theorem exists_uniform_root_filtration_bound {R n : Type} [Ring R] [Fintype n] [DecidableEq n] (r : R →+* Matrix n n ℤ)
+theorem exists_adjoint_embedding2 {R n : Type} [Ring R] [Fintype n] [DecidableEq n] (r : R →+* Matrix n n ℤ)
     (hr : Function.Injective r) {P : Matrix n n ℝ} (hP : P.PosDef) (adj : R → R)
     (h : ∀ a, P * (r (adj a)).map ((↑) : ℤ → ℝ) = ((r a).map ((↑) : ℤ → ℝ))ᵀ * P) :
-    ∃ F : weightedRootTraceStatement R (EuclideanSpace ℝ (n × n)), F.adjoint = adj ∧
+    ∃ F : AdjointEmbedding R (EuclideanSpace ℝ (n × n)), F.adjoint = adj ∧
       ∀ a b, ⟪F.embed a, F.embed b⟫ = (r a * r (adj b)).trace := by
-  obtain ⟨e, inner, norm⟩ := exists_differential_equiv_rat n
+  obtain ⟨e, inner, norm⟩ := exists_matrix_frobenius_isometry2 n
   obtain ⟨U, hU, rfl⟩ :=
     CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 hP.isStrictlyPositive
   rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] at h

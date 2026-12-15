@@ -86,15 +86,15 @@ theorem triple_apply_le_iterate {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : G (G
 end BoundedLinearSystemSolution
 
 theorem bounded_linear_solution_of_lift : CramerBoundOfArithmeticAndDet := by
-  intro G G' hGG' hMAux8 hR E g L μ ι _ A b hι hAStep hSolution
+  intro G G' hGG' hAStep2 hR E g L μ ι _ A b hι hMAux hBStep
   classical
-  obtain ⟨c', hc'⟩ := hSolution
-  obtain ⟨r, f, e, hDetAux4, hSpan⟩ := BoundedLinearSystemSolution.exists_nonsingular_minor_spanning_rows2 A
+  obtain ⟨c', hc'⟩ := hBStep
+  obtain ⟨r, f, e, hIndep, hSpan⟩ := BoundedLinearSystemSolution.exists_nonsingular_minor_spanning_rows2 A
   set M : Matrix (Fin r) (Fin r) E.K := Matrix.of fun k k' => A (f k) (e k')
   have he : Function.Injective e := by
     intro k k' hIndexRelation
     by_contra hNonzero
-    exact hDetAux4 (Matrix.det_zero_of_column_eq hNonzero fun i => by simp [M, hIndexRelation])
+    exact hIndep (Matrix.det_zero_of_column_eq hNonzero fun i => by simp [M, hIndexRelation])
   let c0 : Fin r → E.K := M.det⁻¹ • M.cramer (b ∘ f)
   let c : ι → E.K := Function.extend e c0 0
   have hsum : ∀ v : ι → E.K, ∑ j, v j * c j = ∑ k, v (e k) * c0 k := by
@@ -106,10 +106,10 @@ theorem bounded_linear_solution_of_lift : CramerBoundOfArithmeticAndDet := by
         rintro ⟨k, rfl⟩
         exact hj (by simp)
       simp [c, Function.extend_apply' _ _ _ hj']
-  have hAction4 : ∀ k, ∑ j, A (f k) j * c j = b (f k) := by
+  have hRowEq : ∀ k, ∑ j, A (f k) j * c j = b (f k) := by
     intro k
     have hmul : M.mulVec c0 = b ∘ f := by
-      rw [Matrix.mulVec_smul, Matrix.mulVec_cramer, inv_smul_smul₀ hDetAux4]
+      rw [Matrix.mulVec_smul, Matrix.mulVec_cramer, inv_smul_smul₀ hIndep]
     have hk := congrFun hmul k
     rw [hsum]
     simpa [M, Matrix.mulVec, dotProduct] using hk
@@ -119,24 +119,24 @@ theorem bounded_linear_solution_of_lift : CramerBoundOfArithmeticAndDet := by
     by_cases hj : ∃ k, e k = j
     · obtain ⟨k, rfl⟩ := hj
       have hcard : Fintype.card (Fin r) ≤ g := (Fintype.card_le_of_injective e he).trans hι
-      have hMatrixAlgSize : ∀ k₁ k₂, M k₁ k₂ ∈ L ∧ AlgOfSize2 g E.y (M k₁ k₂) := fun k₁ k₂ => (hAStep (f k₁)).2 (e k₂)
+      have hEntryMem : ∀ k₁ k₂, M k₁ k₂ ∈ L ∧ AlgOfSize2 g E.y (M k₁ k₂) := fun k₁ k₂ => (hMAux (f k₁)).2 (e k₂)
       have hentry : ∀ k₁ k₂, M.updateCol k (b ∘ f) k₁ k₂ ∈ L ∧
           AlgOfSize2 g E.y (M.updateCol k (b ∘ f) k₁ k₂) := by
         intro k₁ k₂
         rw [Matrix.updateCol_apply]
         split_ifs
-        · exact (hAStep (f k₁)).1
-        · exact hMatrixAlgSize k₁ k₂
-      have hVal2 : c (e k) = M.det⁻¹ * (M.updateCol k (b ∘ f)).det := by
+        · exact (hMAux (f k₁)).1
+        · exact hEntryMem k₁ k₂
+      have hCramer : c (e k) = M.det⁻¹ * (M.updateCol k (b ∘ f)).det := by
         simp [c, he.extend_apply, c0, Matrix.cramer_apply]
-      rw [hVal2]
-      have hd := (hR E g (Fin r)).2 M hcard fun k₁ k₂ => (hMatrixAlgSize k₁ k₂).2
+      rw [hCramer]
+      have hd := (hR E g (Fin r)).2 M hcard fun k₁ k₂ => (hEntryMem k₁ k₂).2
       have hn := (hR E g (Fin r)).2 _ hcard fun k₁ k₂ => (hentry k₁ k₂).2
-      have hinv := (hMAux8 E (G g) _ _ hd hd).2.2.2.1
+      have hinv := (hAStep2 E (G g) _ _ hd hd).2.2.2.1
       have hn' := BoundedLinearSystemSolution.alg_of_size_mono2 (BoundedLinearSystemSolution.le_growth20 hG (G g)) hn
-      have hProdBound := (hMAux8 E (G (G g)) _ _ hinv hn').2.1
-      exact ⟨L.mul_mem (L.inv_mem (BoundedLinearSystemSolution.det_mem_intermediate_field2 L M fun k₁ k₂ => (hMatrixAlgSize k₁ k₂).1))
-        (BoundedLinearSystemSolution.det_mem_intermediate_field2 L _ fun k₁ k₂ => (hentry k₁ k₂).1), BoundedLinearSystemSolution.alg_of_size_mono2 htop hProdBound⟩
+      have hGGInv := (hAStep2 E (G (G g)) _ _ hinv hn').2.1
+      exact ⟨L.mul_mem (L.inv_mem (BoundedLinearSystemSolution.det_mem_intermediate_field2 L M fun k₁ k₂ => (hEntryMem k₁ k₂).1))
+        (BoundedLinearSystemSolution.det_mem_intermediate_field2 L _ fun k₁ k₂ => (hentry k₁ k₂).1), BoundedLinearSystemSolution.alg_of_size_mono2 htop hGGInv⟩
     · have hc : c j = 0 := by
         simp [c, Function.extend_apply' _ _ _ hj]
       rw [hc]
@@ -144,13 +144,13 @@ theorem bounded_linear_solution_of_lift : CramerBoundOfArithmeticAndDet := by
       exact ⟨L.zero_mem, BoundedLinearSystemSolution.alg_of_size_zero _
         (h1.trans (((BoundedLinearSystemSolution.le_growth20 hG _).trans (BoundedLinearSystemSolution.le_growth20 hG _)).trans htop))⟩
   · obtain ⟨l, hl⟩ := (Submodule.mem_span_range_iff_exists_fun E.K).mp (hSpan m)
-    have hLin2 : ∀ v : ι → E.K, ∑ j, A m j * v j = ∑ k, l k * ∑ j, A (f k) j * v j := by
+    have hRowComb : ∀ v : ι → E.K, ∑ j, A m j * v j = ∑ k, l k * ∑ j, A (f k) j * v j := by
       intro v
       rw [← hl]
       simp only [Finset.sum_apply, Pi.smul_apply, Function.comp_apply, smul_eq_mul, Finset.sum_mul,
         Finset.mul_sum, mul_assoc]
       exact Finset.sum_comm
-    rw [hLin2, ← hc', hLin2]
-    simp only [hAction4, hc']
+    rw [hRowComb, ← hc', hRowComb]
+    simp only [hRowEq, hc']
 
 end ArithmeticCore.V.Vojta.Size2

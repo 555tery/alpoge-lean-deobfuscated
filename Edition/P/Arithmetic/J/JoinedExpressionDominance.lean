@@ -11,8 +11,10 @@ namespace ArithmeticCore.E.LiftedConstraints.isWindowWeight
 open AuxiliaryTheory
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 
-theorem up_le_up_joinExpressions (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) {𝔏 : Type} [Lattice 𝔏] (val : FieldInequalityAt T → 𝔏)
-    (b : Bool) (x₀ : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)) (l : List (LatticeExpression (ArithmeticCore.Constraint T.ι T.V))) :
+theorem up_le_up_joinExpressions (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) {𝔏 : Type} [Lattice 𝔏]
+    (val : FieldInequalityAt T → 𝔏)
+    (b : Bool) (x₀ : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)) (l : List (LatticeExpression
+        (ArithmeticCore.Constraint T.ι T.V))) :
     (up T s b x₀).eval val ≤ (up T s b (LatticeExpression.joinExpressions x₀ l)).eval val ∧
       ∀ x ∈ l, (up T s b x).eval val ≤ (up T s b (LatticeExpression.joinExpressions x₀ l)).eval val := by
   simp only [up, LatticeExpression.eval_compose]

@@ -67,16 +67,21 @@ def SumLogNormAbovePlacesBound : Prop := ∀ (k : Type) [Field k] [NumberField k
     ∑ w ∈ T, w.logNorm2 ≤ C * finrank k F
 
 def BoundedFunctionsDimReduction : Prop := TranscendenceDenominatorExists → TraceIsBoundedPolynomial → BoundedFunctionsDimBound
-def FiniteAtlasExistenceReduction : Prop := ExistsIntegralPrimitiveElement → AffineCoordinatesExist → RegularFractionOnAffine → LocalCoordDifferentialBasis → FiniteAtlasExistence
-def BigByReduction : Prop := BoundedFunctionsDimBound → FiniteAtlasExistence → DualBasisAndAlgebraicRelations → ValuativeCenterExists → BigDivisorIsBigBy
+def FiniteAtlasExistenceReduction : Prop := ExistsIntegralPrimitiveElement → AffineCoordinatesExist →
+    RegularFractionOnAffine → LocalCoordDifferentialBasis → FiniteAtlasExistence
+def BigByReduction : Prop := BoundedFunctionsDimBound → FiniteAtlasExistence → DualBasisAndAlgebraicRelations →
+    ValuativeCenterExists → BigDivisorIsBigBy
 def AdjoinBoundedReduction : Prop := ProductFormulaProperties → AdjoinBoundedValues
 def LocalWeilBoundReduction : Prop := ProductFormulaProperties → AdjoinBoundedValues → AffinePartitionOfUnity → LocalWeilEquationBound
 def WeilFiniteSupportReduction : Prop := ProductFormulaProperties → WeilFunctionFiniteSupport
 def PlacesOverFiniteSetBound : Prop := ProductFormulaProperties → SumLogNormAbovePlacesBound
-def AtlasMainInequalityReduction : Prop := ProductFormulaProperties → FiniteAtlasExistence → BigDivisorIsBigBy → DualBasisAndAlgebraicRelations → KaehlerRankEqDim → DetPairingExists →
+def AtlasMainInequalityReduction : Prop := ProductFormulaProperties → FiniteAtlasExistence → BigDivisorIsBigBy →
+    DualBasisAndAlgebraicRelations → KaehlerRankEqDim → DetPairingExists →
   AdjoinBoundedValues → LocalWeilEquationBound → GenericProperClosedFacts → ∀ G₀, AtlasCoordinateBound G₀ → ∀ G,
     (SharpAtlasInequality G → boundedDegreeLocalHeightBound) ∧ (UniformAtlasInequality G → uniformExceptionalLocalHeightBound)
-def MainInequalityConsequencesReduction : Prop := ProductFormulaProperties → WeilFunctionFiniteSupport → GenericProperClosedFacts → SumLogNormAbovePlacesBound →
-  (boundedDegreeLocalHeightBound → boundedDegreeProximityBound ∧ boundedDegreeTruncatedCountBound) ∧ (uniformExceptionalLocalHeightBound → fixedFieldProximityBound)
+def MainInequalityConsequencesReduction : Prop := ProductFormulaProperties → WeilFunctionFiniteSupport →
+    GenericProperClosedFacts → SumLogNormAbovePlacesBound →
+  (boundedDegreeLocalHeightBound → boundedDegreeProximityBound ∧ boundedDegreeTruncatedCountBound) ∧
+      (uniformExceptionalLocalHeightBound → fixedFieldProximityBound)
 
 end ArithmeticCore.Complete2

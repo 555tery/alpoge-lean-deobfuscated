@@ -286,7 +286,7 @@ private lemma integralAt_int_baseChange (v : HeightOneSpectrum (𝓞 ℚ)) (W : 
     algebraMap_int_eq, eq_intCast, valuation_int_cast_rat_le_one, and_self]
 
 private lemma one_le_scale_of_globally_minimal (v : HeightOneSpectrum (𝓞 ℚ)) (W : WeierstrassCurve ℤ)
-    (hΔ : W.Δ ≠ 0) (hMin2 : ImportedIsGloballyMinimal W) (C : VariableChange ℚ)
+    (hΔ : W.Δ ≠ 0) (hIntegralMin : ImportedIsGloballyMinimal W) (C : VariableChange ℚ)
     (hC : IntegralAt2 v (C • W.baseChange ℚ)) : 1 ≤ v.valuation ℚ (C.u : ℚ) := by
   by_contra hlt
   rw [not_le] at hlt
@@ -364,7 +364,7 @@ private lemma one_le_scale_of_globally_minimal (v : HeightOneSpectrum (𝓞 ℚ)
     have h' : (W''.Δ : ℚ) = (p : ℚ)⁻¹ ^ 12 * (W.Δ : ℚ) := h
     exact_mod_cast (show ((W''.Δ * (p : ℤ) ^ 12 : ℤ) : ℚ) = (W.Δ : ℚ) by
       push_cast; rw [h']; field_simp)
-  have hle := hMin2 C'' W'' heq
+  have hle := hIntegralMin C'' W'' heq
   have hNonzero : W''.Δ ≠ 0 := fun h0 => hΔ (by rw [← hDiscrEq, h0, zero_mul])
   have hp2 : (1 : ℤ) < (p : ℤ) ^ 12 := one_lt_pow₀ (by exact_mod_cast hp.one_lt) (by norm_num)
   rw [← hDiscrEq, abs_mul, abs_of_nonneg (by positivity : (0 : ℤ) ≤ (p : ℤ) ^ 12)] at hle
@@ -387,7 +387,7 @@ private lemma valuation_c4_change (v : HeightOneSpectrum (𝓞 ℚ)) (W : Weiers
   rw [variableChange_c₄, Units.val_inv_eq_inv_val, map_mul, map_pow, map_inv₀]
 
 private lemma minDiscOrd_eq_factorization (v : HeightOneSpectrum (𝓞 ℚ)) (W : WeierstrassCurve ℤ)
-    (hΔ : W.Δ ≠ 0) (hMin2 : ImportedIsGloballyMinimal W) :
+    (hΔ : W.Δ ≠ 0) (hIntegralMin : ImportedIsGloballyMinimal W) :
     minDiscOrd2 v (W.baseChange ℚ) = W.Δ.natAbs.factorization (natGenerator v) := by
   set m := W.Δ.natAbs.factorization (natGenerator v)
   have hValDelta : v.valuation ℚ (W.baseChange ℚ).Δ = WithZero.exp (-(m : ℤ)) := by
@@ -397,7 +397,7 @@ private lemma minDiscOrd_eq_factorization (v : HeightOneSpectrum (𝓞 ℚ)) (W 
     simp only [DivAt2, hValDelta, WithZero.exp_le_exp]; omega
   refine le_antisymm (Nat.sInf_le hm) (le_csInf ⟨m, hm⟩ ?_)
   rintro n ⟨W', ⟨⟨C, rfl⟩, hC⟩, hn⟩
-  have hu := one_le_scale_of_globally_minimal v W hΔ hMin2 C hC
+  have hu := one_le_scale_of_globally_minimal v W hΔ hIntegralMin C hC
   have hle : v.valuation ℚ (C • W.baseChange ℚ).Δ ≤ WithZero.exp (-(m : ℤ)) := by
     rw [valuation_discriminant_change, hValDelta]
     exact mul_le_of_le_one_left' (pow_le_one' (inv_le_one_of_one_le₀ hu) _)
@@ -405,24 +405,24 @@ private lemma minDiscOrd_eq_factorization (v : HeightOneSpectrum (𝓞 ℚ)) (W 
   omega
 
 private lemma condExp_eq_of_globally_minimal (v : HeightOneSpectrum (𝓞 ℚ)) (W : WeierstrassCurve ℤ)
-    (hΔ : W.Δ ≠ 0) (hMin2 : ImportedIsGloballyMinimal W) :
+    (hΔ : W.Δ ≠ 0) (hIntegralMin : ImportedIsGloballyMinimal W) :
     condExp2 v (W.baseChange ℚ) = if (natGenerator v : ℤ) ∣ W.Δ then
       (if (natGenerator v : ℤ) ∣ W.c₄ then 2 else 1) else 0 := by
   classical
-  rw [condExp2, minDiscOrd_eq_factorization v W hΔ hMin2]
+  rw [condExp2, minDiscOrd_eq_factorization v W hΔ hIntegralMin]
   set p := natGenerator v
   set m := W.Δ.natAbs.factorization p
   have hValDelta : v.valuation ℚ (W.baseChange ℚ).Δ = WithZero.exp (-(m : ℤ)) := by
     rw [discriminant_int_baseChange]; exact valuation_int_eq_exp_factorization v _ hΔ
-  by_cases hpDvdDelta : (p : ℤ) ∣ W.Δ
+  by_cases hDvdDisc : (p : ℤ) ∣ W.Δ
   · have hm : m ≠ 0 := (Nat.Prime.factorization_pos_of_dvd Fact.out
-      (Int.natAbs_ne_zero.2 hΔ) (Int.natCast_dvd.1 hpDvdDelta)).ne'
-    simp only [hm, hpDvdDelta, ↓reduceIte]
+      (Int.natAbs_ne_zero.2 hΔ) (Int.natCast_dvd.1 hDvdDisc)).ne'
+    simp only [hm, hDvdDisc, ↓reduceIte]
     by_cases hpc : (p : ℤ) ∣ W.c₄
     · simp only [hpc, ↓reduceIte, ite_eq_right_iff]
       rintro ⟨W', ⟨⟨C, rfl⟩, hC⟩, hn, hc⟩
       refine (hc ?_).elim
-      have hu := one_le_scale_of_globally_minimal v W hΔ hMin2 C hC
+      have hu := one_le_scale_of_globally_minimal v W hΔ hIntegralMin C hC
       obtain ⟨k, hk⟩ : ∃ k : ℤ, v.valuation ℚ (C.u : ℚ) = WithZero.exp k :=
         ⟨_, (WithZero.exp_log (by simp)).symm⟩
       rw [hk, ← WithZero.exp_zero, WithZero.exp_le_exp] at hu
@@ -439,8 +439,8 @@ private lemma condExp_eq_of_globally_minimal (v : HeightOneSpectrum (𝓞 ℚ)) 
       · simp only [DivAt2, hValDelta, WithZero.exp_le_exp]; omega
       · rw [DivAt2, c4_int_baseChange, valuation_int_le_iff_pow_dvd]; simpa using hpc
   · have hm : m = 0 :=
-      Nat.factorization_eq_zero_of_not_dvd fun h => hpDvdDelta (Int.natCast_dvd.2 h)
-    simp only [hm, hpDvdDelta, ↓reduceIte]
+      Nat.factorization_eq_zero_of_not_dvd fun h => hDvdDisc (Int.natCast_dvd.2 h)
+    simp only [hm, hDvdDisc, ↓reduceIte]
 
 private lemma two_cubic_zero_set_finite (W : WeierstrassCurve ℂ) :
     {x : ℂ | importedTwoCubic W x = 0}.Finite := by
@@ -465,7 +465,7 @@ private lemma curve_area_pos_of_integrable (hInt : ComplexPeriodIntegrability) (
   exact mul_pos two_pos hpos
 
 private lemma rational_invariants_of_integrable (hInt : ComplexPeriodIntegrability) : MinimalModelHeightSpecialization := by
-  intro W hΔ hMin2
+  intro W hΔ hIntegralMin
   have hfin : (finrank ℚ ℚ : ℝ) = 1 := by simp
   have hDelta17 : W.Δ.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hΔ
   have habs : |(W.Δ : ℝ)| = (W.Δ.natAbs : ℝ) := by rw [Nat.cast_natAbs, Int.cast_abs]
@@ -476,7 +476,7 @@ private lemma rational_invariants_of_integrable (hInt : ComplexPeriodIntegrabili
     set g : ℕ → ℝ := fun p => (W.Δ.natAbs.factorization p : ℝ) * log p with hg
     have hf : ∀ v : HeightOneSpectrum (𝓞 ℚ), (minDiscOrd2 v (W.baseChange ℚ) : ℝ) *
         log (Ideal.absNorm v.asIdeal) = g (natGenerator v) := fun v => by
-      rw [minDiscOrd_eq_factorization v W hΔ hMin2, absNorm_eq_natGenerator]
+      rw [minDiscOrd_eq_factorization v W hΔ hIntegralMin, absNorm_eq_natGenerator]
     rw [logMinDisc2, hfin, div_one, habs, log_eq_sum_primeFactors, finsum_congr hf,
       finsum_places_eq_sum_primes g _ hprime]
     intro p hp hs
@@ -486,15 +486,15 @@ private lemma rational_invariants_of_integrable (hInt : ComplexPeriodIntegrabili
         (if (p : ℤ) ∣ W.c₄ then 2 else 1) else 0 : ℕ) : ℝ) * log p with hg
     have hf : ∀ v : HeightOneSpectrum (𝓞 ℚ), (condExp2 v (W.baseChange ℚ) : ℝ) *
         log (Ideal.absNorm v.asIdeal) = g (natGenerator v) := fun v => by
-      rw [condExp_eq_of_globally_minimal v W hΔ hMin2, absNorm_eq_natGenerator]
+      rw [condExp_eq_of_globally_minimal v W hΔ hIntegralMin, absNorm_eq_natGenerator]
     rw [logTameCond2, hfin, div_one, curveWeightedRadical, weightedRadical, Nat.cast_prod,
       Real.log_prod fun p hp => by
         have := (Nat.prime_of_mem_primeFactors hp).pos
         split_ifs <;> positivity,
       finsum_congr hf, finsum_places_eq_sum_primes g _ hprime]
     · refine Finset.sum_congr rfl fun p hp => ?_
-      have hpDvdDelta : (p : ℤ) ∣ W.Δ := Int.natCast_dvd.2 (Nat.dvd_of_mem_primeFactors hp)
-      simp only [hg, hpDvdDelta, ↓reduceIte]
+      have hDvdDisc : (p : ℤ) ∣ W.Δ := Int.natCast_dvd.2 (Nat.dvd_of_mem_primeFactors hp)
+      simp only [hg, hDvdDisc, ↓reduceIte]
       split_ifs <;> push_cast [Real.log_pow] <;> ring
     · exact fun p hp hs ↦ by simp [hg, hNotDvd2 p hp hs]
   · have hA := curve_area_pos_of_integrable hInt (W.map (Int.castRingHom ℂ))

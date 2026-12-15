@@ -10,9 +10,9 @@ public import P.Vojta.R.RationalExtensionEliminationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AtlasAssembly.RationalExtensions
+namespace ArithmeticCore.V.AtlasAssembly.SubstMap
 open MvPolynomial
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 namespace BaseRelationFromZeroSubstitution
 
@@ -85,4 +85,4 @@ theorem relation_of_subst_eq_zero : BaseRelationFromZeroSubstitution := by
   · rw [← coeff_subst_eq_aeval_coordinateSubmodule, hsub]
     rfl
 
-end ArithmeticCore.V.AtlasAssembly.RationalExtensions
+end ArithmeticCore.V.AtlasAssembly.SubstMap

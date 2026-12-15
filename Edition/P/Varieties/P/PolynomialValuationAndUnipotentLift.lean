@@ -10,9 +10,9 @@ noncomputable section
 
 open Polynomial IsLocalRing
 
-namespace ProjectiveVarieties2.IntegralCoefficientDescent
+namespace ProjectiveVarieties2.ExpPoly2
 
-theorem stageFactor (k : Type) [Field k] [IsAlgClosed k] : ∃ (K : Type) (_ : Field K) (_ : Algebra k K)
+theorem exists_valuationSubring_perfect_not_mem (k : Type) [Field k] [IsAlgClosed k] : ∃ (K : Type) (_ : Field K) (_ : Algebra k K)
     (O : ValuationSubring K) (u : K), PerfectField (ResidueField O) ∧ (∀ a : k, algebraMap k K a ∈ O) ∧ u ∉ O := by
   let R := PowerSeries k
   let K := FractionRing R
@@ -35,7 +35,7 @@ theorem stageFactor (k : Type) [Field k] [IsAlgClosed k] : ∃ (K : Type) (_ : F
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem mem_and_val_aeval_int (O : ValuationSubring K) (hO : ∀ a : k, algebraMap k K a ∈ O) {u : K} (hu : u ∉ O) {p : k[X]}
+theorem valuation_aeval_eq_pow_natDegree (O : ValuationSubring K) (hO : ∀ a : k, algebraMap k K a ∈ O) {u : K} (hu : u ∉ O) {p : k[X]}
     (hp : p ≠ 0) : O.valuation (aeval u p) = O.valuation u ^ p.natDegree := by
   have u0 : u ≠ 0 := fun h => hu (h ▸ O.zero_mem)
   letI := invertibleOfNonzero u0
@@ -59,12 +59,12 @@ theorem mem_and_val_aeval_int (O : ValuationSubring K) (hO : ∀ a : k, algebraM
   rw [hc, map_mul]
   exact lt_of_le_of_lt (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (hm _))) h1
 
-theorem totalDegree_le_iff_word_expansion (O : ValuationSubring K) (hO : ∀ a : k, algebraMap k K a ∈ O) {u : K} (hu : u ∉ O) (p : k[X])
+theorem inv_pow_mul_aeval_mem_iff (O : ValuationSubring K) (hO : ∀ a : k, algebraMap k K a ∈ O) {u : K} (hu : u ∉ O) (p : k[X])
     (B : ℕ) : u⁻¹ ^ B * aeval u p ∈ O ↔ p.natDegree ≤ B := by
   by_cases hp : p = 0
   · simp [hp]
   have h1 : 1 < O.valuation u := not_le.1 fun h => hu ((O.valuation_le_one_iff u).1 h)
-  rw [← O.valuation_le_one_iff, map_mul, mem_and_val_aeval_int O hO hu hp, map_pow, map_inv₀, inv_pow,
+  rw [← O.valuation_le_one_iff, map_mul, valuation_aeval_eq_pow_natDegree O hO hu hp, map_pow, map_inv₀, inv_pow,
     inv_mul_le_one₀ (pow_pos (zero_lt_one.trans h1) _), pow_le_pow_iff_right₀ h1]
 
 theorem const {p : k[X]} {B : ℕ} (hB : ∀ m : ℕ, m < B → (m : k) + 1 ≠ 0) (hd : p.natDegree ≤ B)
@@ -80,7 +80,7 @@ theorem const {p : k[X]} {B : ℕ} (hB : ∀ m : ℕ, m < B → (m : k) + 1 ≠ 
       exact (mul_eq_zero.1 h2.symm).resolve_right (hB m hm)
     · exact coeff_eq_zero_of_natDegree_lt (by omega)
 
-theorem to_exp_poly {N : ℕ} (Y : Matrix (Fin N) (Fin N) k) (hY : IsNilpotent Y) (hN : ∀ m : ℕ, m < N → (m : k) + 1 ≠ 0) :
+theorem exists_polynomial_solution_of_nilpotent {N : ℕ} (Y : Matrix (Fin N) (Fin N) k) (hY : IsNilpotent Y) (hN : ∀ m : ℕ, m < N → (m : k) + 1 ≠ 0) :
     ∃ g : GL (Fin N) k[X], (∀ i j, (g.val i j).natDegree ≤ N) ∧ g.val.map (constantCoeff : k[X] →+* k) = 1 ∧
       g.val.map (derivative' : Derivation k k[X] k[X]) = Y.map (C : k →+* k[X]) * g.val ∧
       ∀ i j, (g.val i j).coeff 1 = Y i j := by
@@ -139,4 +139,4 @@ theorem to_exp_poly {N : ℕ} (Y : Matrix (Fin N) (Fin N) k) (hY : IsNilpotent Y
   · rw [IsUnit.unit_spec, hc]
     simp
 
-end ProjectiveVarieties2.IntegralCoefficientDescent
+end ProjectiveVarieties2.ExpPoly2

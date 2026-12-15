@@ -25,7 +25,8 @@ def logNorm2 (v : HeightOneSpectrum (𝓞 F)) : ℝ := log (Ideal.absNorm v.asId
 
 def localWeightedRadical (a b c : ℝ) (v : HeightOneSpectrum (𝓞 F)) (x : F) : ℝ :=
   max 0 ((if v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1 then 1 else 0)
-    - a * max 0 (projectiveVanishingOrder v x : ℝ) - b * max 0 (projectiveVanishingOrder v (x - 1) : ℝ) - c * max 0 (-(projectiveVanishingOrder v x) : ℝ))
+    - a * max 0 (projectiveVanishingOrder v x : ℝ) - b * max 0 (projectiveVanishingOrder v (x - 1) : ℝ) - c *
+        max 0 (-(projectiveVanishingOrder v x) : ℝ))
 
 def weightedLogRadical (a b c : ℝ) (x : F) : ℝ :=
   (∑ᶠ v : HeightOneSpectrum (𝓞 F), localWeightedRadical a b c v x * logNorm2 v) / finrank ℚ F

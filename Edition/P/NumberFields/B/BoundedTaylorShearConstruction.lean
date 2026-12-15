@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open NumberField Module MvPolynomial
 
-section CombinationSystem
+section RingSections
 variable {R : Type} [CommRing R] {r : ℕ}
 
 private lemma coeff_add_eq (p q : MvPolynomial (Fin r) R) (μ : Fin r →₀ ℕ) :
@@ -28,7 +28,7 @@ private lemma aeval_linear_preserves_congr_zero {m : ℕ} (f : Fin r → MvPolyn
   conv_lhs => rw [p.as_sum]
   rw [map_sum, coeff_sum]
   refine Finset.sum_eq_zero fun μ hμ => ?_
-  have hdeg : m ≤ μ.degree := by
+  have hMLeDeg : m ≤ μ.degree := by
     by_contra h
     have := hp μ (not_le.mp h)
     simp only [coeff_zero_eq] at this
@@ -72,7 +72,7 @@ private lemma totalDegree_mapTruncatedCoeffs_lt (g : MvPolynomial (Fin r) R) {m 
   refine (Finset.sup_lt_iff hm).mpr fun μ hμ => ?_
   exact lt_of_le_of_lt (totalDegree_monomial_le _ _) (Finset.mem_filter.mp hμ).2
 
-end CombinationSystem
+end RingSections
 
 section NumberFields2
 variable {F : Type} [Field F] [NumberField F]
@@ -107,16 +107,16 @@ private lemma exists_coset_mixed_approximation (γ : 𝓞 F) (hγ : γ ≠ 0) (c
   have hnorm :
       ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤ ∏ w : InfinitePlace F, w (γ : F) ^ w.mult := by
     rw [hI, FractionalIdeal.absNorm_span_singleton, InfinitePlace.prod_eq_abs_norm]
-  obtain ⟨v, hWitness, hApprox2⟩ :=
+  obtain ⟨v, hVMem, hNormLe40⟩ :=
     fractional_ideal_approximation F I (fun w => w (γ : F)) hI0 hN hnorm (x - mixedEmbedding F (c : F))
-  obtain ⟨t, rfl⟩ := (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 F))).mp hWitness
+  obtain ⟨t, rfl⟩ := (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 F))).mp hVMem
   refine ⟨t, fun w => ?_⟩
   have he : x - mixedEmbedding F (c : F) - mixedEmbedding F (t • (γ : F)) =
       x - mixedEmbedding F ((c + γ * t : 𝓞 F) : F) := by
     rw [sub_sub, ← map_add]
     congr 2
     simp [Algebra.smul_def, mul_comm]
-  have h := hApprox2 w
+  have h := hNormLe40 w
   rwa [he] at h
 
 private lemma place_bound_of_house_bound {γ : 𝓞 F} {β : ℝ} (hβ : idealApproximationConstant F * house (γ : F) ≤ Real.exp β)
@@ -143,7 +143,7 @@ private lemma exists_coset_place_bounds (γ : 𝓞 F) (hγ : γ ≠ 0) {β A : �
   have hyw : normAtPlace w y = 2 * Real.exp A :=
     normAtPlace_mixedSpaceOfRealSpace (by positivity)
   have hzw : normAtPlace w (mixedEmbedding F z) = w z := normAtPlace_apply w z
-  have hApprox2 : normAtPlace w (y - mixedEmbedding F z) ≤ Real.exp A :=
+  have hNormLe40 : normAtPlace w (y - mixedEmbedding F z) ≤ Real.exp A :=
     (ht w).trans ((place_bound_of_house_bound hβ w).trans (Real.exp_le_exp.mpr hBetaLeA))
   have h1 := normAtPlace_add_le w (y - mixedEmbedding F z) (mixedEmbedding F z)
   have h2 := normAtPlace_add_le w y (-(y - mixedEmbedding F z))
@@ -154,8 +154,8 @@ private lemma exists_coset_place_bounds (γ : 𝓞 F) (hγ : γ ≠ 0) {β A : �
 end NumberFields2
 
 theorem exists_bounded_taylor_shear_data : boundedShearExistenceStatement := by
-  intro F _ _ r m s i₁ i₂ γ β A hm hNonzero hγ hInitial hLin2 hβ hBetaLeA
-  choose a₀ P₀ hP₀ using hLin2
+  intro F _ _ r m s i₁ i₂ γ β A hm hPowNeZero hγ hAux2 hLin hβ hBetaLeA
+  choose a₀ P₀ hP₀ using hLin
   choose τ hτ using exists_add_mul_house_le_exp γ hγ hβ
   obtain ⟨t₂, ht₂⟩ := exists_coset_place_bounds γ hγ hβ hBetaLeA (a₀ i₂)
   let t : Fin r → 𝓞 F := fun i => if i = i₂ then t₂ else τ (a₀ i)
@@ -170,10 +170,10 @@ theorem exists_bounded_taylor_shear_data : boundedShearExistenceStatement := by
   let h : Fin r → MvPolynomial (Fin r) (𝓞 F) := fun i =>
     if i = i₁ then 0 else mapTruncatedCoeffs (g i) m (fun c => c + γ * τ c)
   let U : Fin r → MvPolynomial (Fin r) (𝓞 F) := fun i => mapTruncatedCoeffs (g i) m (fun c => -τ c)
-  have hTwoLe7 : ∀ i, congrBelowDegree 2 (q i) 0 := fun i μ hμ => by
+  have hVanishQ : ∀ i, congrBelowDegree 2 (q i) 0 := fun i μ hμ => by
     simp only [q, coeff_sub, hP₀ i μ hμ, sub_self, coeff_zero_eq]
-  have hg2 : ∀ i, congrBelowDegree 2 (g i) 0 := fun i => aeval_linear_preserves_congr_zero L' (add_shear_isHomogeneous i₁ a) (hTwoLe7 i)
-  have hLocalBound : ∀ i, aeval L (g i) = q i := fun i => aeval_sub_shear_add_shear i₁ a ha₁ (q i)
+  have hg2 : ∀ i, congrBelowDegree 2 (g i) 0 := fun i => aeval_linear_preserves_congr_zero L' (add_shear_isHomogeneous i₁ a) (hVanishQ i)
+  have hEvalG : ∀ i, aeval L (g i) = q i := fun i => aeval_sub_shear_add_shear i₁ a ha₁ (q i)
   have hD : ∀ i, i ≠ i₁ → congrBelowDegree m (g i - h i - C γ * U i) 0 := by
     intro i hi ν hν
     simp only [h, hi, ite_false, U, coeff_sub, coeff_C_mul, coeff_mapTruncatedCoeffs,
@@ -185,25 +185,25 @@ theorem exists_bounded_taylor_shear_data : boundedShearExistenceStatement := by
         by_contra hc
         exact hν' (Finset.mem_filter.mpr ⟨mem_support_iff.mpr hc, hν⟩)
       simp [hc]
-  have hAbsBound : a i₁ = 0 ∧ h i₁ = 0 := ⟨ha₁, by simp [h]⟩
+  have hAHZero : a i₁ = 0 ∧ h i₁ = 0 := ⟨ha₁, by simp [h]⟩
   refine ⟨{ a := a
             h := h
-            first := hAbsBound
-            ack_le_growth_of_le_nine := ?_
+            first := hAHZero
+            houseBound4 := ?_
             placeBounds := ?_
-            polyDegreeBounds := ?_
+            hVanishDeg := ?_
             h_le := ?_
             rel := ?_ }⟩
-  · intro i hDivUpper
+  · intro i hI2
     by_cases hi1 : i = i₁
     · subst hi1
       rw [ha₁]
       simp [house, (Real.exp_pos β).le]
     · rw [hai i hi1]
-      simp only [t, hDivUpper, ite_false]
+      simp only [t, hI2, ite_false]
       exact hτ (a₀ i)
   · intro w
-    rw [hai i₂ hNonzero.symm]
+    rw [hai i₂ hPowNeZero.symm]
     simpa [t] using ht₂ w
   · intro i
     by_cases hi : i = i₁
@@ -225,14 +225,14 @@ theorem exists_bounded_taylor_shear_data : boundedShearExistenceStatement := by
       · exact hτ _
       · simp [house, (Real.exp_pos β).le]
   · intro i hi
-    obtain ⟨P', hP'⟩ := hInitial (-(C (t i) * X i₁) - aeval L (U i))
+    obtain ⟨P', hP'⟩ := hAux2 (-(C (t i) * X i₁) - aeval L (U i))
     refine ⟨P₀ i + P', ?_⟩
     have hDL := aeval_linear_preserves_congr_zero L (sub_shear_isHomogeneous i₁ a) (hD i hi)
-    have hAux : shearedCoordinate2 i₁ a h i = taylorExpansion s (P₀ i) + C γ * (-(C (t i) * X i₁) - aeval L (U i)) -
+    have hDiffEq : shearedCoordinate2 i₁ a h i = taylorExpansion s (P₀ i) + C γ * (-(C (t i) * X i₁) - aeval L (U i)) -
         aeval L (g i - h i - C γ * U i) := by
       have e1 : shearedCoordinate2 i₁ a h i = L i + aeval L (h i) := by
         simp [shearedCoordinate2, L]
-      rw [e1, map_sub, map_sub, hLocalBound, map_mul, aeval_C, algebraMap_eq]
+      rw [e1, map_sub, map_sub, hEvalG, map_mul, aeval_C, algebraMap_eq]
       simp only [L, q, hai i hi, map_add, map_mul]
       ring
     have e2 : taylorExpansion s (P₀ i + P') = taylorExpansion s (P₀ i) + taylorExpansion s P' := by
@@ -240,7 +240,7 @@ theorem exists_bounded_taylor_shear_data : boundedShearExistenceStatement := by
     intro ν hν
     have h0 := hDL ν hν
     simp only [coeff_zero_eq] at h0
-    rw [e2, hAux, coeff_sub, coeff_add_eq, coeff_add_eq, hP' ν hν, h0, sub_zero]
+    rw [e2, hDiffEq, coeff_sub, coeff_add_eq, coeff_add_eq, hP' ν hν, h0, sub_zero]
 
 theorem bounded_taylor_shear_data : boundedShearExistenceStatement := exists_bounded_taylor_shear_data
 

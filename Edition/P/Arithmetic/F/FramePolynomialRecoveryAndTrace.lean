@@ -47,7 +47,7 @@ theorem aeval_polynomial_representative {r : F⟮η.T⟯} (hr : η.IsIntegralOve
   rw [← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen, hQ]
 
 theorem nat_degree_le_of_has_pole_bound {D : ℕ} {Q : F[X]} (h : η.HasPoleBound2 D (aeval η.T Q)) : Q.natDegree ≤ D := by
-  rcases eq_or_ne Q 0 with rfl | hQNonneg
+  rcases eq_or_ne Q 0 with rfl | hNonneg60
   · simp
   have hT : Transcendental F η.T := η.transcendental
   have ten_pow_eight_le_T : η.T ≠ 0 := fun h0 => hT (h0 ▸ isAlgebraic_zero)
@@ -70,7 +70,7 @@ theorem nat_degree_le_of_has_pole_bound {D : ℕ} {Q : F[X]} (h : η.HasPoleBoun
     rw [e, aeval_def, aeval_def, ← hrefl, inv_pow]
     field_simp
   have h1 := congrArg natDegree (transcendental_iff_injective.1 hT key)
-  rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hQNonneg, natDegree_X_pow] at h1
+  rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hNonneg60, natDegree_X_pow] at h1
   have h2 := natDegree_mul_le (p := (X : F[X]) ^ D) (q := reflect R.natDegree R)
   have h3 := natDegree_reflect_le (N := R.natDegree) (p := R)
   rw [max_self] at h3

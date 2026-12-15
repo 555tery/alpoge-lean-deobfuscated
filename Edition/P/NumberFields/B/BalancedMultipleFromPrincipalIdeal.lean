@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
 open AuxiliaryTheory NumberField HeightElimination
 
-namespace BalancedMultiples
+namespace IdealBounds2
 
 lemma balance_constant_pos (F : Type) [Field F] [NumberField F] : 0 < balanceConstant F := by
   have hd : (0 : ℝ) < Module.finrank ℚ F := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
@@ -27,13 +27,13 @@ lemma abs_norm_span_singleton_le_prod_exp {F : Type} [Field F] [NumberField F] (
   push_cast
   exact le_max_right _ _
 
-end BalancedMultiples
+end IdealBounds2
 
 theorem balanced_multiple_of_ideal_approx : ∀ (_ : FractionalIdealApproximation), BalancedMultipleExistence := by
   intro h F _ _ u hu
   have huF : (u : F) ≠ 0 := by exact_mod_cast hu
   obtain ⟨x, hx, hxw⟩ := h F (FractionalIdeal.spanSingleton (𝓞 F)⁰ (u : F)) (fun _ => Real.exp (logNorm2 u))
-    (by rwa [Ne, FractionalIdeal.spanSingleton_eq_zero_iff]) (fun _ => Real.exp_pos _) (BalancedMultiples.abs_norm_span_singleton_le_prod_exp u)
+    (by rwa [Ne, FractionalIdeal.spanSingleton_eq_zero_iff]) (fun _ => Real.exp_pos _) (IdealBounds2.abs_norm_span_singleton_le_prod_exp u)
   obtain ⟨v, rfl⟩ := (FractionalIdeal.mem_spanSingleton (𝓞 F)⁰).mp hx
   have hcast : ((u * v : 𝓞 F) : F) = v • (u : F) := by
     rw [Algebra.smul_def]; push_cast; ring
@@ -42,6 +42,6 @@ theorem balanced_multiple_of_ideal_approx : ∀ (_ : FractionalIdealApproximatio
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace F))
   have h1 := (hxw w).1
   rw [zero_smul, map_zero] at h1
-  exact absurd h1 (not_le.mpr (mul_pos (BalancedMultiples.balance_constant_pos F) (Real.exp_pos _)))
+  exact absurd h1 (not_le.mpr (mul_pos (IdealBounds2.balance_constant_pos F) (Real.exp_pos _)))
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension

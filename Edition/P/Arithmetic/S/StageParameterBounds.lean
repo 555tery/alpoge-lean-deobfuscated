@@ -24,8 +24,8 @@ theorem gamma_bounds_of_arithmetic {s k Q : ℕ} {J : ℝ} {z : ι → ℤ} {ρ 
     {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ} (hIndexJ : 0 < J)
     (hφ : Fintype.card φ ≤ k) (h : ConstantTuple2.arithmeticHypotheses s k Q J z ρ u g τ γ) {j : ℕ} (hj : j < s) :
     0 ≤ γ j ∧ γ j ≤ (k : ℝ) ^ 2 / 4 := by
-  obtain ⟨hf, -, hGamma, hγ⟩ := h.2.2 j hj
-  refine ⟨hGamma, ?_⟩
+  obtain ⟨hf, -, hGammaNonneg19, hγ⟩ := h.2.2 j hj
+  refine ⟨hGammaNonneg19, ?_⟩
   have hWeightedRatioBound : ∀ f, (g j f : ℝ) * (integerLogHeight (eval z (u j f)) / J) ≤ (k : ℝ) * (1 / 4) := by
     intro f
     obtain ⟨-, hg, -, hl⟩ := hf f
@@ -71,13 +71,13 @@ theorem stage_weight_le_three_mul_pow_five {n k : ℕ} {γ : ℕ → ℝ} {i : �
   unfold levelExponent
   linarith
 
-theorem scaled_stage_weight_le {n k : ℕ} {γ : ℕ → ℝ} {i : ℕ} (hk : 1 ≤ k) (hn : n ≤ k) (hGamma : 0 ≤ γ i)
+theorem scaled_stage_weight_le {n k : ℕ} {γ : ℕ → ℝ} {i : ℕ} (hk : 1 ≤ k) (hn : n ≤ k) (hGammaNonneg19 : 0 ≤ γ i)
     (hγ : γ i ≤ (k : ℝ) ^ 2 / 4) : baseWeight3 n k * (levelExponent n k γ i : ℝ) ≤ levelWeight3 k γ i := by
   have hK : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hK0 : (k : ℝ) ≠ 0 := by positivity
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
   have hFactorPos : (0 : ℝ) < (stageCount n k : ℝ) := by rw [cast_stage_count]; positivity
-  have hr0 : (0 : ℝ) ≤ (stageCount n k : ℝ) * γ i := mul_nonneg hFactorPos.le hGamma
+  have hr0 : (0 : ℝ) ≤ (stageCount n k : ℝ) * γ i := mul_nonneg hFactorPos.le hGammaNonneg19
   have hD1 : (levelExponent n k γ i : ℝ) ≤ (stageCount n k : ℝ) * γ i + ((n : ℝ) + 1) * (k : ℝ) := by
     unfold levelExponent
     push_cast
@@ -126,8 +126,8 @@ theorem stage_homogenization_parameter_bounds : stageHomogenizationParameterBoun
     push_cast
     have hpos : (0 : ℝ) ≤ 4 * ((n : ℝ) + 1) * (k : ℝ) ^ 2 := by positivity
     nlinarith [mul_le_mul_of_nonneg_left h4 hpos]
-  · obtain ⟨hGamma, hγ⟩ := gamma_bounds_of_arithmetic hIndexJ hφ h hi
-    refine ⟨hGamma, hγ, ?_, ?_, scaled_stage_weight_le hk hnk hGamma hγ⟩
+  · obtain ⟨hGammaNonneg19, hγ⟩ := gamma_bounds_of_arithmetic hIndexJ hφ h hi
+    refine ⟨hGammaNonneg19, hγ, ?_, ?_, scaled_stage_weight_le hk hnk hGammaNonneg19 hγ⟩
     · unfold levelExponent
       push_cast
       linarith [Nat.le_ceil ((stageCount n k : ℝ) * γ i)]

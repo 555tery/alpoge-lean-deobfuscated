@@ -41,7 +41,8 @@ def BezoutWithHeightBounds : Prop :=
     (∀ v : FinitePlace F, ∃ g, v ((x : 𝓞 F) : F) ≤ v ((∏ g' ∈ Finset.univ.erase g, V g' : 𝓞 F) :
         F)) →
     ∃ A : ι → 𝓞 F, ∑ g, A g * ∏ g' ∈ Finset.univ.erase g, V g' = (x : 𝓞 F) ∧
-      ∀ g, HeightElimination.logHouse (A g) ≤ ((d : ℝ) + 2) * ∑ g', HeightElimination.logHouse (V g') + ArithmeticCore.integerLogHeight x + ((Fintype.card ι : ℝ) +
+      ∀ g, HeightElimination.logHouse (A g) ≤ ((d : ℝ) + 2) * ∑ g', HeightElimination.logHouse (V g') +
+          ArithmeticCore.integerLogHeight x + ((Fintype.card ι : ℝ) +
           1) * discLogBound F d
 
 def CofactorsProportionalToNormal : Prop :=
@@ -50,7 +51,8 @@ def CofactorsProportionalToNormal : Prop :=
 
 def HeightControlledByTwoCoords : Prop :=
   ∀ (N : ℕ) (F : Type) [Field F] [NumberField F], 2 ≤ N → ∀ ξ : Fin N → F, ξ ≠ 0 →
-    ∃ j₁ j₂ : Fin N, j₁ ≠ j₂ ∧ ξ j₁ ≠ 0 ∧ absoluteLogProjectiveHeight ξ ≤ ((N : ℝ) - 1) * absoluteLogProjectiveHeight (![ξ j₁, ξ j₂] : Fin 2 → F)
+    ∃ j₁ j₂ : Fin N, j₁ ≠ j₂ ∧ ξ j₁ ≠ 0 ∧ absoluteLogProjectiveHeight ξ ≤ ((N : ℝ) - 1) * absoluteLogProjectiveHeight
+        (![ξ j₁, ξ j₂] : Fin 2 → F)
 
 def TwoTermGcdReduction : Prop :=
   ∀ (d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
@@ -58,7 +60,8 @@ def TwoTermGcdReduction : Prop :=
     ∃ (a cc g s₀ t₀ : 𝓞 F) (M₀ : ℤ) (shiftCoeff2 : ℕ), shiftCoeff2 ≤ d ∧ M₀ ≠ 0 ∧ ArithmeticCore.integerLogHeight M₀ ≤ discLogBound F d ∧
       (M₀ : 𝓞 F) * ξ₁ = g * a ∧ (M₀ : 𝓞 F) * (ξ₂ + (shiftCoeff2 : 𝓞 F) * ξ₁) = g * cc ∧
       s₀ * a + t₀ * cc = (M₀ : 𝓞 F) ∧ cc ≠ 0 ∧
-      (∀ x ∈ [a, cc, s₀, t₀], HeightElimination.logHouse x ≤ absoluteLogProjectiveHeight (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) + discLogBound F d) ∧
+      (∀ x ∈ [a, cc, s₀, t₀], HeightElimination.logHouse x ≤ absoluteLogProjectiveHeight (![(ξ₁ : F),
+          (ξ₂ : F)] : Fin 2 → F) + discLogBound F d) ∧
       HeightElimination.logHouse g ≤ max (HeightElimination.logHouse ξ₁) (HeightElimination.logHouse ξ₂) + discLogBound F d ∧
       (d : ℝ) * absoluteLogProjectiveHeight (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) - discLogBound F d ≤ Real.log |(Algebra.norm ℤ cc
           : ℝ)|

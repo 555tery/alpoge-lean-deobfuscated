@@ -127,7 +127,7 @@ theorem witt_derivative_and_evaluation_bounds : PolynomialIdentities := by
   have hf := (D.weighted_homogeneous_intCast_iff _ _ _).2 (weightedHomogenize_isWeightedHomogeneous2 hA.ternaryWittCoeff)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [wittFirstCoordinatePolynomial]
-    exact D.wittDeriv_first_witt_coord p _ C0 hC.hBSize
+    exact D.wittDeriv_first_witt_coord p _ C0 hC.hPderivC
   · rw [D.wittDeriv_embedZero, ← D.weighted_homogeneous_intCast_iff]
     have h := isWeightedHomogeneous_embedZero (p := p) (D.pderiv_is_weighted_homogeneous hf 1)
     convert h using 1

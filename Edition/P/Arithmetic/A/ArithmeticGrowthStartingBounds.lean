@@ -9,7 +9,7 @@ public import P.Vojta.E.ExplicitAckermannArithmeticBounds
 @[expose] public section
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 def ackermannStartingBound (b : ℕ) : ℕ := ack (4 * b + 21) (b + 5)
 

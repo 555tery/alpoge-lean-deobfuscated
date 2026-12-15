@@ -96,22 +96,22 @@ private theorem combined_cost_le_tower {g m R e : ℕ} (hm : m ≤ g)
     nlinarith
   exact h1.trans ((mul_tower_three_le_succ hc).trans (tower_le_tower 3 hY))
 
-private theorem iterate_growth_le_tower_two (hFAux3 : GrowthIterationProperties) (g : ℕ) : g ≤ (baseGrowth (g + 1))^[9 ^ (2 + 1)] g ∧
+private theorem iterate_growth_le_tower_two (hAckInput2 : GrowthIterationProperties) (g : ℕ) : g ≤ (baseGrowth (g + 1))^[9 ^ (2 + 1)] g ∧
     (baseGrowth (g + 1))^[9 ^ (2 + 1)] g ≤ expTower 2 (2 * 10 ^ 22 * (g + 1) ^ 60) ∧
       (baseGrowth (g + 1))^[9 ^ (2 + 1)] ((baseGrowth (g + 1))^[9 ^ (2 + 1)] g) ≤
         expTower 2 (2 * 10 ^ 22 * (g + 1) ^ 60) := by
-  obtain ⟨hMem, hclosed, hContain⟩ := hFAux3 (g + 1)
+  obtain ⟨hMem, hclosed, hContain⟩ := hAckInput2 (g + 1)
   obtain ⟨hWitness, -⟩ := hContain (baseGrowth (g + 1)) hMem
   obtain ⟨-, hWY, -, -⟩ := polynomial_exponent_bounds g
   have hTripleNormLimit : (baseGrowth (g + 1))^[9 ^ (2 + 1)] ((baseGrowth (g + 1))^[9 ^ (2 + 1)] g) ≤
       expTower 2 (2 * 10 ^ 22 * (g + 1) ^ 60) := by
     rw [← Function.iterate_add_apply]
     exact (hclosed _ g).trans ((growth_base_le_tower_two g).trans (tower_le_tower 2 hWY))
-  have hFix := hWitness 0 (9 ^ (2 + 1)) g g (Nat.zero_le _) le_rfl
+  have hIterLe16 := hWitness 0 (9 ^ (2 + 1)) g g (Nat.zero_le _) le_rfl
   have hS2 := hWitness 0 (9 ^ (2 + 1)) ((baseGrowth (g + 1))^[9 ^ (2 + 1)] g)
     ((baseGrowth (g + 1))^[9 ^ (2 + 1)] g) (Nat.zero_le _) le_rfl
-  rw [Function.iterate_zero_apply] at hFix hS2
-  exact ⟨hFix, hS2.trans hTripleNormLimit, hTripleNormLimit⟩
+  rw [Function.iterate_zero_apply] at hIterLe16 hS2
+  exact ⟨hIterLe16, hS2.trans hTripleNormLimit, hTripleNormLimit⟩
 
 private theorem tower_parameter_bounds2 (g : ℕ) :
     expTower 2 (2 * 10 ^ 22 * (g + 1) ^ 60) + 1 ≤ expTower 3 (10 ^ 23 * (g + 1) ^ 60) ∧
@@ -128,16 +128,16 @@ private theorem tower_parameter_bounds2 (g : ℕ) :
     have h1 : 1 ≤ expTower 3 Y := by rw [h3]; exact Nat.one_le_two_pow
     omega
   exact ⟨by omega, Nat.add_le_add_right (tower_le_tower 3 hXY) 1, hTowerLe4⟩
-theorem base_growth_iterate_and_tower_bounds (hFAux3 : GrowthIterationProperties) {g m : ℕ} (hm : m ≤ g) :
+theorem base_growth_iterate_and_tower_bounds (hAckInput2 : GrowthIterationProperties) {g m : ℕ} (hm : m ≤ g) :
     g ≤ (baseGrowth (g + 1))^[9 ^ (2 + 1)] g ∧
       (baseGrowth (g + 1))^[9 ^ (2 + 1)] ((baseGrowth (g + 1))^[9 ^ (2 + 1)] g) ≤ expTower 3 (10 ^ 23 * (g + 1) ^ 60) ∧
       expTower 3 (10 ^ 15 * ((2 * (g + 1) ^ 4 + 1) ^ 3 + 1) ^ 5) + 1 ≤ expTower 3 (10 ^ 23 * (g + 1) ^ 60) ∧
       ∀ R, R ≤ 2 ^ (baseGrowth (g + 1))^[9 ^ (2 + 1)] g →
         2 * (m * (expTower 3 (10 ^ 15 * ((2 * (g + 1) ^ 4 + 1) ^ 3 + 1) ^ 5) + 1) + (m + 2) * R) ≤
           expTower 3 (10 ^ 23 * (g + 1) ^ 60) := by
-  obtain ⟨hFix, hFixLe, hTripleNormLimit⟩ := iterate_growth_le_tower_two hFAux3 g
+  obtain ⟨hIterLe16, hFixLe, hTripleNormLimit⟩ := iterate_growth_le_tower_two hAckInput2 g
   obtain ⟨hDouble, hEPrime, hPowMono⟩ := tower_parameter_bounds2 g
-  refine ⟨hFix, hTripleNormLimit.trans (by omega), hEPrime.trans hPowMono, fun R hR => combined_cost_le_tower hm ?_ hEPrime⟩
+  refine ⟨hIterLe16, hTripleNormLimit.trans (by omega), hEPrime.trans hPowMono, fun R hR => combined_cost_le_tower hm ?_ hEPrime⟩
   have h3 : expTower 3 (2 * 10 ^ 22 * (g + 1) ^ 60) = 2 ^ expTower 2 (2 * 10 ^ 22 * (g + 1) ^ 60) := by
     simp only [expTower]
   rw [h3]

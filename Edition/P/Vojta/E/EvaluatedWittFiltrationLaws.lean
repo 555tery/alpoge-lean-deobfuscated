@@ -68,7 +68,8 @@ theorem sum_mem_filtration {σ : Type} (g : σ → S) (u : σ → ℝ) (hg : ∀
   simpa [Finsupp.weight_apply, Finsupp.sum, nsmul_eq_mul] using ht d.support
 
 omit [Algebra K S] in
-theorem variable_mem_weight_at_most_coord_weight (v : CoordIndex fun _ : η => n) : (X v : CoordPolynomial K fun _ : η => n) ∈ weightAtMost p (fun _ : η => n) K 1 (coordWeight p v) :=
+theorem variable_mem_weight_at_most_coord_weight (v : CoordIndex fun _ : η => n) : (X v : CoordPolynomial K fun _ : η =>
+    n) ∈ weightAtMost p (fun _ : η => n) K 1 (coordWeight p v) :=
   mem_weightAtMost_iff.2 fun d hd => by
     rw [support_X, Finset.mem_singleton] at hd
     subst hd
@@ -120,7 +121,8 @@ theorem weighted_span_laws : weightedSpanLawsStatement := by
     · exact ⟨fun j hj => absurd hj (Nat.not_lt_zero _), fun j hj => absurd hj (Nat.not_lt_zero _)⟩
     · have ha' := (weightedSpanBound_iff_wittDegreeBound p K n x hn).1 ha
       have hb' := (weightedSpanBound_iff_wittDegreeBound p K n x hn).1 hb
-      exact ⟨(weightedSpanBound_iff_wittDegreeBound p K n x hn).2 (ha'.add hb'), (weightedSpanBound_iff_wittDegreeBound p K n x hn).2 ha'.neg2⟩
+      exact ⟨(weightedSpanBound_iff_wittDegreeBound p K n x hn).2 (ha'.add hb'),
+          (weightedSpanBound_iff_wittDegreeBound p K n x hn).2 ha'.neg2⟩
   · rcases Nat.eq_zero_or_pos n with rfl | hn
     · exact fun j hj => absurd hj (Nat.not_lt_zero _)
     · have ha' := (weightedSpanBound_iff_wittDegreeBound p K n x hn).1 ha

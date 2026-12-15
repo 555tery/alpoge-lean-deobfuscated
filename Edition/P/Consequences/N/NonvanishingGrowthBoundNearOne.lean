@@ -185,7 +185,7 @@ private lemma exp_le_three_pow (k : ℕ) : Real.exp k ≤ 3 ^ k := by
 
 private lemma norm_log_le_on_strip {G h : ℂ → ℂ} {a m η : ℝ} (ha : 1 ≤ a)
     (hm : 0 ≤ m) (hη : 0 < η) (hEtaLe : η ≤ 1 / 2) (hh : DifferentiableOn ℂ h {s | 1 < s.re})
-    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hlog : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
+    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
     (hA : ∀ s : ℂ, 0 ≤ s.re → s.re ≤ 12 → ‖G s‖ ≤ Real.exp (a * (1 + |s.im| + m)))
     {s : ℂ} (hs1 : 1 + η ≤ s.re) (hLeFifth : s.re ≤ 5) :
     ‖h s‖ ≤ 16 * (a * (5 + |s.im| + m) + 1) / η := by
@@ -227,7 +227,7 @@ private lemma norm_log_le_on_strip {G h : ℂ → ℂ} {a m η : ℝ} (ha : 1 �
     linarith
   have key := Complex.borelCaratheodory hM hdiff hmaps hR hzb
   simp only [add_sub_cancel, add_zero] at key
-  have hc1 : ‖h c‖ ≤ 1 := hlog c (by norm_num [hc])
+  have hc1 : ‖h c‖ ≤ 1 := hLogLe58 c (by norm_num [hc])
   rw [hnz] at key
   have hd : η / 2 ≤ 4 - η / 2 - (5 - s.re) := by linarith
   have hdNonneg : 0 < η / 2 := by linarith
@@ -241,7 +241,7 @@ private lemma norm_log_le_on_strip {G h : ℂ → ℂ} {a m η : ℝ} (ha : 1 �
 
 private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ} (ha : 1 ≤ a) (hm : 0 ≤ m) (hη : 0 < η)
     (hEtaLe : η ≤ 1 / 2) (hh : DifferentiableOn ℂ h {s | 1 < s.re})
-    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hlog : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
+    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
     (hA : ∀ s : ℂ, 0 ≤ s.re → s.re ≤ 12 → ‖G s‖ ≤ Real.exp (a * (1 + |s.im| + m)))
     {z : ℂ} (hz : z.re = 1 + 2 * η) :
     ‖h z‖ ≤ Real.exp 25 *
@@ -264,7 +264,7 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
   have hbound : ∀ s ∈ verticalClosedStrip (1 + η) 5, ‖F s‖ ≤ B := by
     intro s hs
     obtain ⟨hs1, hLeFifth⟩ := hs
-    have hNormAux2 := norm_log_le_on_strip ha hm hη hEtaLe hh hExp hlog hA hs1 hLeFifth
+    have hNormAux2 := norm_log_le_on_strip ha hm hη hEtaLe hh hExp hLogLe58 hA hs1 hLeFifth
     simp only [hF, norm_mul, hNormExpSq]
     have hu := abs_mul_exp_neg_sq_le_one (s.im - t)
     have mul_exp_mono : Real.exp (s.re ^ 2 - (s.im - t) ^ 2) ≤
@@ -303,7 +303,7 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
     intro s hs
     have hLeFifth : s.re = 5 := hs
     simp only [hF, norm_mul, hNormExpSq, hLeFifth]
-    have h1 := hlog s (by rw [hLeFifth]; norm_num)
+    have h1 := hLogLe58 s (by rw [hLeFifth]; norm_num)
     have h2 : Real.exp (5 ^ 2 - (s.im - t) ^ 2) ≤ Real.exp 25 :=
       Real.exp_le_exp.mpr (by nlinarith [sq_nonneg (s.im - t)])
     calc ‖h s‖ * Real.exp (5 ^ 2 - (s.im - t) ^ 2) ≤ 1 * Real.exp 25 :=
@@ -355,14 +355,14 @@ private lemma norm_log_le_on_interpolated_line {G h : ℂ → ℂ} {a m η : ℝ
 
 private lemma norm_le_exp_on_shifted_vertical_line {G h : ℂ → ℂ} {a m η δ T : ℝ} (ha : 1 ≤ a) (hm : 0 ≤ m)
     (hη : 0 < η) (hEtaLe : η ≤ 1 / 2) (hδ : 0 < δ) (hh : DifferentiableOn ℂ h {s | 1 < s.re})
-    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hlog : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
+    (hExp : ∀ s : ℂ, 1 < s.re → Complex.exp (h s) = G s) (hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1)
     (hA' : ∀ s : ℂ, 0 ≤ s.re → s.re ≤ 12 → ‖G s‖ ≤ Real.exp (a * (1 + |s.im| + m)))
     (hT : ∀ x : ℝ, 0 ≤ x → x ^ (1 - η / (4 - η)) ≤
       δ / 2 * η / (16 * (Real.exp 25 * Real.exp 25) * a) * x + T)
     {z : ℂ} (hz' : z.re = 1 + 2 * η) :
     ‖G z‖ ≤ Real.exp (δ / 2 * (|z.im| + m) + (7 * (δ / 2) + Real.exp 25 * T)) := by
   have h1 : 1 < z.re := by rw [hz']; linarith
-  have hb := norm_log_le_on_interpolated_line ha hm hη hEtaLe hh hExp hlog hA' hz'
+  have hb := norm_log_le_on_interpolated_line ha hm hη hEtaLe hh hExp hLogLe58 hA' hz'
   have hB0 : 0 ≤ 16 * Real.exp 25 * (a * (6 + |z.im| + m) + 1) / η := by
     have : 0 ≤ a * (6 + |z.im| + m) + 1 := by
       have := abs_nonneg z.im
@@ -513,9 +513,9 @@ theorem norm_le_exp_near_one_of_growth {G : ℂ → ℂ} {a m η δ Q R : ℝ} (
   have hD : 0 ≤ 7 * (δ / 2) + Real.exp 25 * T :=
     add_nonneg (by linarith) (mul_nonneg (Real.exp_pos _).le hT0)
   obtain ⟨h, hh, hExp, h5⟩ := exists_holomorphic_log_right_half hG hz
-  have hlog : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1 := fun s hs => norm_log_branch_le_one hG h4 hh hExp h5 hs
+  have hLogLe58 : ∀ s : ℂ, 4 < s.re → ‖h s‖ ≤ 1 := fun s hs => norm_log_branch_le_one hG h4 hh hExp h5 hs
   have hright := fun (z : ℂ) (hz' : z.re = 1 + 2 * η) =>
-    norm_le_exp_on_shifted_vertical_line ha hm hη hEtaLe hδ hh hExp hlog hA hT hz'
+    norm_le_exp_on_shifted_vertical_line ha hm hη hEtaLe hδ hh hExp hLogLe58 hA hT hz'
   have hApproxDist := norm_le_exp_near_one ha hm hη hEtaLe (by linarith : (0 : ℝ) ≤ δ / 2) hD hG hA hright hs
   have hExpBound22 : Real.exp 25 ≤ 3 ^ 25 := by
     have := exp_le_three_pow 25

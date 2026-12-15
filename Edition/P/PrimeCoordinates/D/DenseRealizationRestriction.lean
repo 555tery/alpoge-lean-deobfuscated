@@ -83,8 +83,10 @@ theorem exists_right_continuous_of_dense (hD : Dense D) : ∃ R' : ControlData X
     le_of_tendsto (hE t).pairing_self ((ev h).mono fun k hk => R.pairing_self_mono (uD t k) hd hk.le)
   have hs : ∀ t, Compatible3 P₀ (((p : ℝ≥0) - 1) • E t) := fun t => compatible_smul_right (c₀ t).symm _
   have hQ : ∀ t, HasTaggedMatrixLimit (fun k => R.Q (u t k)) (P₀.box _ (hs t)) := fun t =>
-    limit_of_sum_certificates (fun k => R.sum _ (uD t k)) (is_sum_box _) (ultraproduct_const _) (ultraproduct_smul tendsto_const_nhds (hE t))
-  have hQCompatX : ∀ t k, Compatible3 (R.Q (u t k)) X := fun t k => R.compatible_sum_of_compatible (uD t k) R.baseCompat (R.base _ (uD t k))
+    limit_of_sum_certificates (fun k => R.sum _ (uD t k)) (is_sum_box _) (ultraproduct_const _)
+        (ultraproduct_smul tendsto_const_nhds (hE t))
+  have hQCompatX : ∀ t k, Compatible3 (R.Q (u t k)) X := fun t k => R.compatible_sum_of_compatible
+      (uD t k) R.baseCompat (R.base _ (uD t k))
   have hSeqQCompatible : ∀ t m k, Compatible3 (R.Q (u t m)) (R.Q (u t k)) := fun t m k =>
     R.compatible_sum_of_compatible (uD t m) (R.compatible_sum_of_compatible (uD t k) (compatible_refl _) (R.compatZero _ (uD t k))).symm
       (R.compatible_sum_of_compatible (uD t k) (R.compatZero _ (uD t m)).symm (hSeqECompatible t k m)).symm

@@ -12,7 +12,7 @@ public import P.Consequences.R.RelativeDeterminantHeightAveraging
 
 noncomputable section
 namespace ArithmeticResults.RelativeHeightBounds
-open NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 open ArithmeticResults.RelativeHeightBounds.RelativeDeterminantAveraging
 
 namespace DenseHeightBoundReduction

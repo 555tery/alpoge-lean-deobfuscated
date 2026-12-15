@@ -76,12 +76,14 @@ theorem smul_basis_mem_box {c : ZMod (p ^ (m + 1))} {l : ℕ} (h : (p : ZMod (p 
   · rw [Finsupp.single_eq_of_ne ne]
     exact dvd_zero _
 
-theorem eq_sum_transformed_basis (g : LinearGroup p m) (a : LevelVector p m) : a = ∑ l ∈ (g.1.symm a).support, g.1.symm a l • PrimeCoordinates.survives g l := by
+theorem eq_sum_transformed_basis (g : LinearGroup p m) (a : LevelVector p m) : a = ∑ l ∈ (g.1.symm a).support,
+    g.1.symm a l • PrimeCoordinates.survives g l := by
   conv_lhs => rw [← g.1.apply_symm_apply a, ← (g.1.symm a).sum_single, Finsupp.sum, map_sum]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [← map_smul, Finsupp.smul_single, smul_eq_mul, mul_one]
 
-theorem box_le_of_pow_smul_mem (h : ∀ l, e l ≤ m → (p : ZMod (p ^ (m + 1))) ^ e l • PrimeCoordinates.survives g l ∈ N) : box g e ≤ N := fun a ha => by
+theorem box_le_of_pow_smul_mem (h : ∀ l, e l ≤ m → (p : ZMod (p ^ (m + 1))) ^ e l • PrimeCoordinates.survives g l ∈ N) :
+    box g e ≤ N := fun a ha => by
   rw [eq_sum_transformed_basis g a]
   refine N.sum_mem fun l _ => ?_
   obtain ⟨c, hc⟩ := ha l
@@ -154,7 +156,8 @@ theorem full_diagonal_eq_initial_span (g : LinearGroup p m) (d : ℕ) :
   by_cases hl : l < d <;> simp [hl]
 
 theorem exists_move_weighted_copies (s : ZMod (p ^ (m + 1))) :
-    ∃ t : LinearGroup p m, PrimeCoordinates.survives t 0 = basisVector 0 + s • basisVector 1 ∧ ∀ l, l ≠ 0 → PrimeCoordinates.survives t l = basisVector l := by
+    ∃ t : LinearGroup p m, PrimeCoordinates.survives t 0 = basisVector 0 + s • basisVector 1 ∧ ∀ l, l ≠ 0 →
+        PrimeCoordinates.survives t l = basisVector l := by
   let u : ZMod (p ^ (m + 1)) → LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m := fun c =>
     LinearMap.id + (Finsupp.lapply 0).smulRight (c • basisVector 1)
   have hUDef : ∀ c a, u c a = a + a 0 • c • basisVector 1 := fun _ _ => rfl

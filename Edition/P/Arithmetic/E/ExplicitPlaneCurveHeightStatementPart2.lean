@@ -22,12 +22,12 @@ def Genus2 (g : ℕ) : Prop := ∃ N : ℤ, ∀ D : FunctionFieldPlace Ω →₀
   (finrank AlgNumbers (Submodule.span AlgNumbers {f : Ω | ∀ v, v.1 f ≤ WithZero.exp (D v)}) : ℤ) + g = D.degree + 1
 end
 
-def IsIrreduciblePlaneModelOfGenusAtLeastTwo (G : MvPolynomial (Fin 2) AlgNumbers) : Prop :=
+def IrreducibleWithGenusAtLeastTwo (G : MvPolynomial (Fin 2) AlgNumbers) : Prop :=
   Irreducible G ∧ ∃ (Ω : Type) (_ : Field Ω) (_ : Algebra AlgNumbers Ω) (x y : Ω) (g : ℕ),
     Transcendental AlgNumbers x ∧ AlgNumbers⟮x, y⟯ = ⊤ ∧ aeval ![x, y] G = 0 ∧ 2 ≤ g ∧ Genus2 Ω g
 
 def UniformPointCoordinateBounds : Prop := ∀ (d δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)
-  (H : ℝ), finrank ℚ K = d → G.totalDegree ≤ δ → IsIrreduciblePlaneModelOfGenusAtLeastTwo (map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
+  (H : ℝ), finrank ℚ K = d → G.totalDegree ≤ δ → IrreducibleWithGenusAtLeastTwo (map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∀ P : Fin 2 → K, eval P G = 0 → ∀ j, StatementData.ht (P j) ≤
       (15 * δ * d : ℝ) ^ (2 * 10 ^ 14 * d ^ 3) * (H + Real.log |(discr K : ℝ)| + 1) + (15 * δ * d : ℝ) ^ (2 * 10 ^ 39 * d ^ 3)
 

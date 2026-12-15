@@ -106,7 +106,8 @@ private theorem C_mem_weight_at_most2 (c : K) {g : ℝ} (hg : 0 ≤ g) : C c ∈
   change indexWeight p ω 0 ≤ g
   rwa [indexWeight, map_zero]
 
-private theorem X_mem_weight_at_most4 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω (ω v.1.1 * coordWeight p v) := by
+private theorem X_mem_weight_at_most4 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω
+    (ω v.1.1 * coordWeight p v) := by
   classical
   rw [weightAtMost, mem_restrictSupport_iff, support_X]
   intro m hm

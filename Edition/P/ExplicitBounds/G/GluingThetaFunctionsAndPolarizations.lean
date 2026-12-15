@@ -12,7 +12,7 @@ import P.ExplicitBounds.P.ProjectivePointLawsAndMorphismGluing
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.ThetaUniformization
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology
@@ -116,7 +116,7 @@ theorem IsNormalizedRepresentativeAt.eventually_nhds2 (a : IsNormalizedRepresent
 theorem IsNormalizedRepresentativeAt.frequently_ne_zero (h : IsPeriodicChartSystem Λ R) (a : IsNormalizedRepresentativeAt R H φ f x) :
     ∃ᶠ y in 𝓝 x, f y ≠ 0 := by
   obtain ⟨W, q, c, a, b⟩ := a
-  exact (((h.holomorphic W q a).2.2 x b.self_of_nhds.1).and_eventually b).mono fun y d =>
+  exact (((h.hTranslate6 W q a).2.2 x b.self_of_nhds.1).and_eventually b).mono fun y d =>
     d.2.2.2.2.1 ▸ smul_ne_zero d.2.2.2.1 d.1
 
 theorem IsNormalizedRepresentativeAt.smul (a : IsNormalizedRepresentativeAt R H φ f x) {u : ℂ} (hu : ‖u‖ = 1) :
@@ -138,7 +138,7 @@ theorem IsNormalizedRepresentativeAt.eventually_eq_up_to_unit_scalar (h : IsPeri
       f' z = (c' z * d z / c z) • f z ∧ ‖f' z‖ = ‖f z‖ := by
     filter_upwards [b, b'] with z ⟨p₁, p₂, p₃, p₄, p₅⟩ ⟨r₁, r₂, r₃, r₄, r₅⟩
     refine ⟨(r₂.mul (d₁.differentiableAt
-      (((h.holomorphic W q a).1.inter (h.holomorphic W' q' a').1).mem_nhds ⟨p₁, r₁⟩))).mul (p₂.inv p₃), by
+      (((h.hTranslate6 W q a).1.inter (h.hTranslate6 W' q' a').1).mem_nhds ⟨p₁, r₁⟩))).mul (p₂.inv p₃), by
       rw [p₄, r₄, d₂ z ⟨p₁, r₁⟩, smul_smul, smul_smul, div_mul_cancel₀ _ p₃], ?_⟩
     have := m.rel W q W' q' a a' 0 (zero_mem _) z p₁ (by rwa [add_zero])
     rw [add_zero] at this
@@ -200,13 +200,13 @@ theorem IsPeriodicChartSystem.exists_theta_representative (h : IsPeriodicChartSy
       obtain ⟨f, hf⟩ := fl W q b x a
       refine ⟨fun z => Complex.exp (-f z) • q z, IsNormalizedRepresentativeAt.eventually_nhds2 ⟨W, q, fun z =>
         Complex.exp (-f z), b, ?_⟩⟩
-      filter_upwards [hf, (h.holomorphic W q b).1.mem_nhds a] with z c d
+      filter_upwards [hf, (h.hTranslate6 W q b).1.mem_nhds a] with z c d
       refine ⟨d, c.1.neg.cexp, Complex.exp_ne_zero _, rfl, ?_⟩
       rw [norm_smul, Complex.norm_exp, c.2, mul_right_comm, ← Real.exp_add]
       simp
   refine ⟨H, ϑ, ⟨hH, fun x => ?_, fun l hl => ?_⟩, fun W q a z hz => ?_⟩
   · obtain ⟨W, q, c, a, b⟩ := hComparisonStep x
-    obtain ⟨d, e, -⟩ := h.holomorphic W q a
+    obtain ⟨d, e, -⟩ := h.hTranslate6 W q a
     exact (b.self_of_nhds.2.1.smul (e.differentiableAt
       (d.mem_nhds b.self_of_nhds.1))).congr_of_eventuallyEq
       (b.mono fun z p => p.2.2.2.1)
@@ -216,14 +216,14 @@ theorem IsPeriodicChartSystem.exists_theta_representative (h : IsPeriodicChartSy
       obtain ⟨W, q, c, a, b⟩ := hComparisonStep (x + l)
       refine ⟨_, _, fun z =>
         Complex.exp (-(Real.pi * (hermitianPairing H z l + hermitianPairing H l l / 2))) * c (z + l),
-        h.remaining_condition l hl W q a, ?_⟩
+        h.hPeriodic18 l hl W q a, ?_⟩
       filter_upwards [(continuous_add_const l).continuousAt.tendsto.eventually b]
         with z ⟨p₁, p₂, p₃, p₄, p₅⟩
       refine ⟨p₁, DifferentiableAt.mul (by
         simp only [hermitianPairing, dotProduct, mulVec]
         fun_prop) (p₂.comp z (differentiableAt_id.add_const l)),
         mul_ne_zero (Complex.exp_ne_zero _) p₃, by rw [p₄, smul_smul], ?_⟩
-      have := m.rel _ _ W q (h.remaining_condition l hl W q a) a l hl z p₁ p₁
+      have := m.rel _ _ W q (h.hPeriodic18 l hl W q a) a l hl z p₁ p₁
       rw [re_pairing_translate_self hH, mul_add, Real.exp_add] at p₅
       rw [norm_smul, Complex.norm_exp, Complex.neg_re, Complex.re_ofReal_mul, Real.exp_neg]
       by_cases e : ‖q (z + l)‖ = 0
@@ -256,7 +256,7 @@ end
 section
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.HolomorphicDivision ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.HolomorphicDivision ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.ThetaUniformization
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology
@@ -281,14 +281,14 @@ theorem frequently_maps_into_nonempty_open {O : B.X.left.Opens} (hO : (O : Set B
     refine isClosed_of_closure_subset fun x hx => ?_
     obtain ⟨W, hW, hWidthBound, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
       (x := (u x).toSchemeHom default) trivial
-    obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 (hu.holomorphic W 0).1 x (top_le_preimage_iff_point_mem.2 hWidthBound)
+    obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 (hu.hTranslate6 W 0).1 x (top_le_preimage_iff_point_mem.2 hWidthBound)
     obtain ⟨y, one_le_y, y2⟩ := mem_closure_iff.1 hx _ Metric.isOpen_ball (Metric.mem_ball_self ε0)
     refine Eventually.mono (Metric.ball_mem_nhds x ε0) fun v hWitness c => ?_
     obtain ⟨s, s1, s2⟩ :=
       hW.exists_basicOpen_le ⟨_, top_le_preimage_iff_point_mem.1 c⟩ (top_le_preimage_iff_point_mem.1 (hε hWitness))
     refine (basic_open_iff_section_value_ne_zero (hε hWitness) s).1 (top_le_preimage_iff_point_mem.2 s2)
       ((analyticOnNhd_of_scalar_diff Metric.isOpen_ball
-      ((hu.holomorphic W s).2.mono hε)).eqOn_zero_of_preconnected_of_eventuallyEq_zero
+      ((hu.hTranslate6 W s).2.mono hε)).eqOn_zero_of_preconnected_of_eventuallyEq_zero
         (convex_ball _ _).isPreconnected one_le_y ?_ hWitness)
     filter_upwards [y2, Metric.isOpen_ball.mem_nhds one_le_y] with w a b
     exact by_contra fun e => a fun q hq =>
@@ -310,18 +310,18 @@ theorem exists_local_common_denominator2 (x : Fin g → ℂ) :
   have : IsIntegral B.X.left := GeometricallyIntegral.isIntegral_of_subsingleton B.X.hom
   obtain ⟨W, hW, hWidthBound, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
     (x := (u x).toSchemeHom default) trivial
-  obtain ⟨q, hFirstProduct, hSecondProduct⟩ :=
+  obtain ⟨q, hHomogeneous15, hSecondProduct⟩ :=
     nonempty_preirreducible_inter W.2 U.2 ⟨_, hWidthBound⟩ ⟨_, top_le_preimage_iff_point_mem.1 hu.mem⟩
-  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hSecondProduct⟩ hFirstProduct
+  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hSecondProduct⟩ hHomogeneous15
   have := hW.isLocalization_basicOpen s
   choose n p hp using fun k => IsLocalization.Away.surj s
     (B.X.left.presheaf.map (homOfLE s1).op (t k))
-  have o := (hu.holomorphic W 0).1
+  have o := (hu.hTranslate6 W 0).1
   refine ⟨_, fun z => evalSection2 (u z).toSchemeHom W s ^ (∑ k, n k + 1), fun z k =>
     evalSection2 (u z).toSchemeHom W (p k) *
     evalSection2 (u z).toSchemeHom W s ^ (∑ k, n k + 1 - n k), o, top_le_preimage_iff_point_mem.2 hWidthBound,
-      (hu.holomorphic W s).2.pow _,
-    differentiableOn_pi.2 fun k => (hu.holomorphic W _).2.mul ((hu.holomorphic W s).2.pow _), fun z hz =>
+      (hu.hTranslate6 W s).2.pow _,
+    differentiableOn_pi.2 fun k => (hu.hTranslate6 W _).2.mul ((hu.hTranslate6 W s).2.pow _), fun z hz =>
       (frequently_maps_into_nonempty_open hu ⟨q, s2⟩ z).mono fun w hw => pow_ne_zero _
         ((basic_open_iff_section_value_ne_zero (fun a ha => B.X.left.basicOpen_le s (hw ha)) s).1
           hw), fun z hz h0 => ?_⟩
@@ -355,8 +355,8 @@ theorem section_ratio_polynomial_relation {i : M →+* ℂ} {U : B.X.left.Opens}
   refine PeriodicMeromorphicData.exists_polynomial_relation (A := {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ U})
     (D := closure (ZSpan.fundamentalDomain (b.ofZLatticeBasis ℝ _))) (Λ := Λ)
     (τ := fun z k => evalSection2 (u z).toSchemeHom U (t k))
-    ⟨(hu.holomorphic U 0).1, (ZSpan.fundamentalDomain_isBounded _).isCompact_closure,
-      differentiableOn_pi.2 fun k => (hu.holomorphic U _).2, hy, fun z => ?_, fun l hl => ?_,
+    ⟨(hu.hTranslate6 U 0).1, (ZSpan.fundamentalDomain_isBounded _).isCompact_closure,
+      differentiableOn_pi.2 fun k => (hu.hTranslate6 U _).2, hy, fun z => ?_, fun l hl => ?_,
         exists_local_common_denominator2 hu⟩
     (by simp)
   · refine ⟨_, ?_, subset_closure (ZSpan.fract_mem_fundamentalDomain (b.ofZLatticeBasis ℝ _) z)⟩
@@ -371,7 +371,7 @@ end ArithBounds.ThetaUniformization
 end
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.HolomorphicDivision ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.HolomorphicDivision ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.ThetaUniformization
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology
@@ -395,16 +395,16 @@ private theorem exists_local_section_denominator (k : Fin g) (x : Fin g → ℂ)
   have : IsIntegral B.X.left := GeometricallyIntegral.isIntegral_of_subsingleton B.X.hom
   obtain ⟨W, hW, hWidthBound, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
     (x := (u x).toSchemeHom default) trivial
-  obtain ⟨q, hFirstProduct, hSecondProduct⟩ :=
+  obtain ⟨q, hHomogeneous15, hSecondProduct⟩ :=
     nonempty_preirreducible_inter W.2 U.2 ⟨_, hWidthBound⟩ ⟨_, top_le_preimage_iff_point_mem.1 hu.mem⟩
-  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hSecondProduct⟩ hFirstProduct
+  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hSecondProduct⟩ hHomogeneous15
   have := hW.isLocalization_basicOpen s
   obtain ⟨n, p, hp⟩ := IsLocalization.Away.surj s (B.X.left.presheaf.map (homOfLE s1).op (t k))
-  have o := (hu.holomorphic W 0).1
+  have o := (hu.hTranslate6 W 0).1
   refine ⟨_, fun z => evalSection2 (u z).toSchemeHom W s ^ (n + 1), fun z =>
     evalSection2 (u z).toSchemeHom W p *
-    evalSection2 (u z).toSchemeHom W s, o, top_le_preimage_iff_point_mem.2 hWidthBound, (hu.holomorphic W s).2.pow _,
-    (hu.holomorphic W _).2.mul (hu.holomorphic W s).2, fun z hz =>
+    evalSection2 (u z).toSchemeHom W s, o, top_le_preimage_iff_point_mem.2 hWidthBound, (hu.hTranslate6 W s).2.pow _,
+    (hu.hTranslate6 W _).2.mul (hu.hTranslate6 W s).2, fun z hz =>
       (frequently_maps_into_nonempty_open hu ⟨q, s2⟩ z).mono fun w hw => pow_ne_zero _
         ((basic_open_iff_section_value_ne_zero (fun a ha => B.X.left.basicOpen_le s (hw ha)) s).1
           hw), fun z hz h0 => ?_⟩
@@ -446,17 +446,17 @@ private theorem periodic_ratio_chart_system {A : Set (Fin g → ℂ)} {τ : (Fin
     h.2.2.2.2 _ Set.inter_subset_left (h.1.inter h'.1) q' (h'.2.1.mono Set.inter_subset_right)
       fun z hz => h'.2.2.2.1 z hz.2, fun l hl W q ⟨h1, h2, h3, h4, h5⟩ => ?_⟩
   · obtain ⟨V, b, p, v1, v2, b1, p1, b2, first_index_card_le_two_pow_T⟩ := hl x
-    obtain ⟨W, q, p', hWidthBound, two_mul_dist_le_of_geodesics, hMul7, hFirstProduct, hSecondProduct, hDeltaLe4, fourCoordinateTensor⟩ := exists_local_universal_denominator v1 v2 p1 b1 (b2 x v2)
+    obtain ⟨W, q, p', hWidthBound, two_mul_dist_le_of_geodesics, hMul7, hHomogeneous15, hSecondProduct, hDeltaLe4, fourCoordinateTensor⟩ := exists_local_universal_denominator v1 v2 p1 b1 (b2 x v2)
     have key : ∀ z ∈ W, b z ≠ 0 → p' z = τ z * q z := fun z hz h =>
       mul_right_cancel₀ h (by rw [← hDeltaLe4 z hz, (first_index_card_le_two_pow_T z (hMul7 hz) h).2]; ring)
     obtain ⟨c₀, -, c2⟩ := fourCoordinateTensor W subset_rfl hWidthBound b p (b1.mono hMul7) (p1.mono hMul7) fun _ _ => rfl
     refine ⟨W, fun z => ![q z, p' z], two_mul_dist_le_of_geodesics, hWidthBound, differentiableOn_pi.2 fun i => by
-      fin_cases i; exacts [hFirstProduct, hSecondProduct], fun z hz => ?_, fun z hz hz' => ?_, fun W₂ s o a a1 a2 => ?_⟩
+      fin_cases i; exacts [hHomogeneous15, hSecondProduct], fun z hz => ?_, fun z hz hz' => ?_, fun W₂ s o a a1 a2 => ?_⟩
     · refine ((b2 z (hMul7 hz)).and_eventually (hWidthBound.mem_nhds hz)).mono fun y hy e => hy.1 ?_
       rw [c2 y hy.2, show q y = 0 from congrFun e 0, mul_zero]
     · exact eq_on_open_of_dense_eq (hWidthBound.inter hA) (hSecondProduct.mono Set.inter_subset_left)
         ((hτ.mono Set.inter_subset_right).mul
-        (hFirstProduct.mono Set.inter_subset_left)) (fun z hz => b2 z (hMul7 hz.1)) (fun z hz => key z hz.1) z
+        (hHomogeneous15.mono Set.inter_subset_left)) (fun z hz => b2 z (hMul7 hz.1)) (fun z hz => key z hz.1) z
         ⟨hz, hz'⟩
     · have a0 := differentiableOn_pi.1 a1
       have s' := s.trans hMul7
@@ -526,10 +526,10 @@ theorem exists_positive_integral_form {i : M →+* ℂ} {U : B.X.left.Opens} {t 
       ∃ H : Matrix (Fin g) (Fin g) ℂ, H.PosDef ∧
       ∀ l ∈ u.ker, ∀ l' ∈ u.ker, ∃ n : ℤ, (hermitianPairing H l l').im = n := by
   classical
-  have o := (hu.holomorphic U 0).1
+  have o := (hu.hTranslate6 U 0).1
   choose H h1 h2 h3 using fun a : Fin g =>
-    exists_semidefinite_form_for_ratio o (hu.holomorphic U (t a)).2 hu.mem
-    (periodic_ratio_chart_system (Λ := u.ker) o (hu.holomorphic U (t a)).2 (fun l hl z => by
+    exists_semidefinite_form_for_ratio o (hu.hTranslate6 U (t a)).2 hu.mem
+    (periodic_ratio_chart_system (Λ := u.ker) o (hu.hTranslate6 U (t a)).2 (fun l hl z => by
       have : u (z + l) = u z := by rw [map_add, show u l = 0 from hl, add_zero]
       simp only [Set.mem_ofPred_eq, this, and_self]) (exists_local_section_denominator hu a)) k
   have hOrderAux : (∑ a, H a).PosSemidef := posSemidef_sum _ fun a _ => h1 a

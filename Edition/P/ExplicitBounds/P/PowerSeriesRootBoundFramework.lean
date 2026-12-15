@@ -102,12 +102,15 @@ def RootCongruenceStep : Prop := ∀ (L : Type) [Field L] [CharZero L] [IsAlgClo
     RootCongruence w q ρ n → RootCongruence w q ρ (n + 1)
 
 def ShiftAssembly : Prop := invariantsFactorization → companionCharpolyEval → RootConstantNonzero → NearestCriticalShift
-def GeneralStepStatement : Prop := coeffBoundByDerivAtRoot → RootConstantNonzero → TaylorLogRatioIdentity → RescaledNearestRoot → NearestCriticalShift →
+def GeneralStepStatement : Prop := coeffBoundByDerivAtRoot → RootConstantNonzero → TaylorLogRatioIdentity →
+    RescaledNearestRoot → NearestCriticalShift →
     FactorialNormMonotone → GeneralRootBoundStep
-def UnitStepAssembly : Prop := coeffBoundByDerivAtRoot → RootConstantNonzero → TaylorLogRatioIdentity → RescaledNearestRoot → NearestCriticalShift →
+def UnitStepAssembly : Prop := coeffBoundByDerivAtRoot → RootConstantNonzero → TaylorLogRatioIdentity →
+    RescaledNearestRoot → NearestCriticalShift →
     UnitRootBoundStep
 def CongruenceStepAssembly : Prop :=
-  coeffBoundByDerivAtRoot → RootConstantNonzero → TaylorLogRatioIdentity → RescaledNearestRoot → NearestCriticalShift → NewtonRootValuation → LogRatioCongruence →
+  coeffBoundByDerivAtRoot → RootConstantNonzero → TaylorLogRatioIdentity → RescaledNearestRoot → NearestCriticalShift →
+      NewtonRootValuation → LogRatioCongruence →
       RootCongruenceStep
 
 section mainHeightStatement

@@ -79,7 +79,7 @@ theorem HomogeneousMonicForm.form_of_integral_form {a N : ℕ} {ParameterInputIn
 
 theorem height_bound_of_presentation2 {cr : ℕ → ℕ → ℕ → ℕ} (hs : NormCoeffBoundStatement cr) {a N d : ℕ} (hd : finrank ℚ F = d)
     {ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : HomogeneousMonicForm a N ParameterInputIndex) {L : ℝ} (hL : 0 ≤ L)
-    (hGEstimate : ∀ i e, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff e : 𝓞 F) : F))) ≤ L)
+    (hLogHouse3 : ∀ i e, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff e : 𝓞 F) : F))) ≤ L)
     (hDL : ∀ i e, Real.log (max 1 (house ((((derivative ParameterInputIndex).coeff i).coeff e : 𝓞 F) : F))) ≤ L)
     (hPairZeroOne : MvPolynomial.eval ![0, 1] (normInAdjoinRoot (chartTransform ParameterInputIndex) (derivative (chartTransform ParameterInputIndex))) ≠ 0)
     {t : F} (hz : MvPolynomial.eval ![1, t] (normInAdjoinRoot (chartTransform ParameterInputIndex) (derivative (chartTransform ParameterInputIndex))) = 0)
@@ -92,12 +92,12 @@ theorem height_bound_of_presentation2 {cr : ℕ → ℕ → ℕ → ℕ} (hs : N
   have hFormSpec := resultant_isHomogeneous (HomogeneousMonicForm.form_of_integral_form hG)
   have hh : (resultantNorm ParameterInputIndex (derivative ParameterInputIndex)).IsHomogeneous (N * (a * (N - 1))) :=
     is_homogeneous_of_map_injective3 hinj (by rw [hMapResultant]; exact hFormSpec)
-  set P := MvPolynomial.aeval (![1, X] : Fin 2 → (𝓞 F)[X]) (resultantNorm ParameterInputIndex (derivative ParameterInputIndex)) with hPEq
-  have hAevalZero : Polynomial.aeval t P = 0 := by rw [hPEq, aeval_homogeneous_eval, hMapResultant]; exact hz
+  set P := MvPolynomial.aeval (![1, X] : Fin 2 → (𝓞 F)[X]) (resultantNorm ParameterInputIndex (derivative ParameterInputIndex)) with hPDef6
+  have hAevalZero : Polynomial.aeval t P = 0 := by rw [hPDef6, aeval_homogeneous_eval, hMapResultant]; exact hz
   have htop : P.coeff (N * (a * (N - 1))) ≠ 0 := by
     intro h0
     apply hPairZeroOne
-    rw [dehomogenize_pow_eq hFormSpec, ← hMapResultant, MvPolynomial.coeff_map, ← coeff_aeval_one_X_of_homogeneous hh, ← hPEq,
+    rw [dehomogenize_pow_eq hFormSpec, ← hMapResultant, MvPolynomial.coeff_map, ← coeff_aeval_one_X_of_homogeneous hh, ← hPDef6,
       h0, map_zero]
   have hP0 : P ≠ 0 := fun h => htop (by rw [h, coeff_zero])
   have hc0 : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hP0
@@ -110,7 +110,7 @@ theorem height_bound_of_presentation2 {cr : ℕ → ℕ → ℕ → ℕ} (hs : N
     · have hHeightBound := hs a N d F hd ParameterInputIndex (derivative ParameterInputIndex) L hL hG
         ((natDegree_derivative_le _).trans (by rw [hG.deg]; omega))
         (fun i => (coeff_is_homogeneous hG i).totalDegree_le.trans
-          ((Nat.sub_le _ _).trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)))) hGEstimate hDL e
+          ((Nat.sub_le _ _).trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)))) hLogHouse3 hDL e
       have hLeadCoeff : P.coeff P.natDegree = (resultantNorm ParameterInputIndex (derivative ParameterInputIndex)).coeff e := he
       unfold ArithmeticCore.HeightElimination.logHouse
       rw [leadingCoeff, hLeadCoeff]

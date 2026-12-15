@@ -152,7 +152,7 @@ private def placeCoordinateVector (k : Σ w : InfinitePlace F, Fin (mult w)) (v 
   if v = k.1 then (if (k.2 : ℕ) = 0 then 1 else Complex.I) else 0
 
 private lemma weighted_place_sum_le_trace_sum (b : (Σ w : InfinitePlace F, Fin (mult w)) → F) {G : ℝ} (hG : 0 < G)
-    (hSumLe : ∀ v : InfinitePlace F,
+    (hApprox51 : ∀ v : InfinitePlace F,
       ∑ k, ‖v.embedding (b k) - G * placeCoordinateVector k v‖ ≤ 3 / 4 * G) (x : F) :
     G / 4 * ∑ w : InfinitePlace F, (mult w : ℝ) * w x ≤
       ∑ k, |((Algebra.trace ℚ F (x * b k) : ℚ) : ℝ)| := by
@@ -161,21 +161,21 @@ private lemma weighted_place_sum_le_trace_sum (b : (Σ w : InfinitePlace F, Fin 
     fun k => (mult k.1 : ℝ) * (k.1.embedding x * placeCoordinateVector k k.1).re with hMDef
   set R : (Σ w : InfinitePlace F, Fin (mult w)) → ℝ := fun k => ∑ v, (mult v : ℝ) *
     (v.embedding x * (v.embedding (b k) - G * placeCoordinateVector k v)).re with hRDef
-  have hStepError : ∀ k, ((Algebra.trace ℚ F (x * b k) : ℚ) : ℝ) = G * M k + R k := by
+  have hTraceSplit : ∀ k, ((Algebra.trace ℚ F (x * b k) : ℚ) : ℝ) = G * M k + R k := by
     intro k
     rw [trace_eq_sum_mult_mul_re]
-    have hGM : G * M k = ∑ v, (mult v : ℝ) * (v.embedding x * (G * placeCoordinateVector k v)).re := by
+    have hGMExpand : G * M k = ∑ v, (mult v : ℝ) * (v.embedding x * (G * placeCoordinateVector k v)).re := by
       rw [Finset.sum_eq_single k.1]
       · simp only [hMDef]
         rw [mul_left_comm _ (G : ℂ), Complex.re_ofReal_mul]; ring
       · intro v _ hWitness; simp [placeCoordinateVector, hWitness]
       · simp
-    rw [hGM, hRDef, ← Finset.sum_add_distrib]
+    rw [hGMExpand, hRDef, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun v _ => ?_
     rw [map_mul, show v.embedding x * v.embedding (b k) = v.embedding x * (G * placeCoordinateVector k v) +
       v.embedding x * (v.embedding (b k) - G * placeCoordinateVector k v) by ring, Complex.add_re]
     ring
-  have hMainBound : S ≤ ∑ k, |M k| := by
+  have hSLeSum : S ≤ ∑ k, |M k| := by
     rw [Fintype.sum_sigma]
     refine Finset.sum_le_sum fun w _ => ?_
     have hM : ∀ t : Fin (mult w), |M ⟨w, t⟩| = (fun n : ℕ => |(mult w : ℝ) *
@@ -202,24 +202,24 @@ private lemma weighted_place_sum_le_trace_sum (b : (Σ w : InfinitePlace F, Fin 
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun v _ => ?_)
     rw [abs_mul, Nat.abs_cast, ← norm_embedding_eq v x, ← norm_mul]
     exact mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (Nat.cast_nonneg _)
-  have hErrorBound9 : ∑ k, |R k| ≤ 3 / 4 * G * S := by
+  have hRSumLe : ∑ k, |R k| ≤ 3 / 4 * G * S := by
     refine (Finset.sum_le_sum fun k _ => hR k).trans ?_
     rw [Finset.sum_comm, hS4, Finset.mul_sum]
     refine Finset.sum_le_sum fun v _ => ?_
     simp_rw [← mul_assoc, ← Finset.mul_sum]
     have h0 : (0 : ℝ) ≤ (mult v : ℝ) * v x := by positivity
     calc (mult v : ℝ) * v x * ∑ k, ‖v.embedding (b k) - G * placeCoordinateVector k v‖
-        ≤ (mult v : ℝ) * v x * (3 / 4 * G) := mul_le_mul_of_nonneg_left (hSumLe v) h0
+        ≤ (mult v : ℝ) * v x * (3 / 4 * G) := mul_le_mul_of_nonneg_left (hApprox51 v) h0
       _ = 3 / 4 * G * (mult v : ℝ) * v x := by ring
   have hk : ∀ k, G * |M k| - |R k| ≤ |((Algebra.trace ℚ F (x * b k) : ℚ) : ℝ)| := by
     intro k
-    rw [hStepError, ← abs_of_pos hG, ← abs_mul, abs_of_pos hG]
+    rw [hTraceSplit, ← abs_of_pos hG, ← abs_mul, abs_of_pos hG]
     have := abs_sub (G * M k + R k) (R k)
     rw [add_sub_cancel_right] at this
     linarith
   calc G / 4 * S = G * S - 3 / 4 * G * S := by ring
     _ ≤ G * ∑ k, |M k| - ∑ k, |R k| := by
-        have := mul_le_mul_of_nonneg_left hMainBound hG.le
+        have := mul_le_mul_of_nonneg_left hSLeSum hG.le
         linarith
     _ = ∑ k, (G * |M k| - |R k|) := by rw [Finset.sum_sub_distrib, Finset.mul_sum]
     _ ≤ _ := Finset.sum_le_sum fun k _ => hk k
@@ -231,13 +231,13 @@ private lemma house_le_weighted_place_sum (x : F) : house x ≤ ∑ w : Infinite
           (fun w _ => by positivity) (Finset.mem_univ w)
 
 private lemma bounded_trace_duals_of_approximation (b : (Σ w : InfinitePlace F, Fin (mult w)) → 𝓞 F) {G : ℝ}
-    (hG : 0 < G) (hHouseBound : ∀ k, house ((b k : 𝓞 F) : F) ≤ 2 * G)
-    (hSumLe : ∀ v : InfinitePlace F,
+    (hG : 0 < G) (hHouseLe10 : ∀ k, house ((b k : 𝓞 F) : F) ≤ 2 * G)
+    (hApprox51 : ∀ v : InfinitePlace F,
       ∑ k, ‖v.embedding (b k : F) - G * placeCoordinateVector k v‖ ≤ 3 / 4 * G)
     (κ : Fin (finrank ℚ F) ≃ (Σ w : InfinitePlace F, Fin (mult w))) :
     hasBoundedTraceDualFrame (fun i => b (κ i)) G := by
-  refine ⟨fun i => hHouseBound _, ?_⟩
-  have hLow4 := weighted_place_sum_le_trace_sum (fun k => (b k : F)) hG hSumLe
+  refine ⟨fun i => hHouseLe10 _, ?_⟩
+  have hBasisAux := weighted_place_sum_le_trace_sum (fun k => (b k : F)) hG hApprox51
   let Φ : F →ₗ[ℚ] (Fin (finrank ℚ F) → ℚ) :=
     { toFun := fun x i => Algebra.trace ℚ F (x * b (κ i))
       map_add' := fun x y => by ext i; simp [add_mul]
@@ -248,7 +248,7 @@ private lemma bounded_trace_duals_of_approximation (b : (Σ w : InfinitePlace F,
   have hinj : Function.Injective Φ := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro x hx
-    have h0 := hLow4 x
+    have h0 := hBasisAux x
     rw [hsum, hx] at h0
     simp only [Pi.zero_apply, Rat.cast_zero, abs_zero, Finset.sum_const_zero] at h0
     have hS : ∑ w : InfinitePlace F, (mult w : ℝ) * w x ≤ 0 := by
@@ -271,7 +271,7 @@ private lemma bounded_trace_duals_of_approximation (b : (Σ w : InfinitePlace F,
     simp only [Φ, LinearMap.coe_mk, AddHom.coe_mk] at this
     rw [this, Pi.single_apply]
     simp [eq_comm]
-  · have h := hLow4 (e.symm (Pi.single i 1))
+  · have h := hBasisAux (e.symm (Pi.single i 1))
     rw [hsum, he] at h
     have h1 : ∑ j, |(((Pi.single i (1 : ℚ) : Fin (finrank ℚ F) → ℚ) j : ℚ) : ℝ)| = 1 := by
       simp only [Pi.single_apply, apply_ite (fun q : ℚ => |(q : ℝ)|), Rat.cast_one, abs_one,
@@ -326,25 +326,25 @@ private lemma selector_value_error_bound {g : ℕ} (hg : 0 < g) (s : Fin (dual_c
         (((2 * g) ^ dual_core_variant F * g : ℝ) : ℂ) * placeCoordinateVector k v‖ ≤
       ((2 * g) ^ dual_core_variant F * g : ℝ) * ((1 + idealApproximationConstant F / g) ^ (dual_core_variant F + 1) - 1) := by
   have hg' : (0 : ℝ) < g := by exact_mod_cast hg
-  have hSign5 : (g : ℂ) ≠ 0 := by exact_mod_cast hg.ne'
+  have hgNe : (g : ℂ) ≠ 0 := by exact_mod_cast hg.ne'
   have hμ : 0 ≤ idealApproximationConstant F := (norm_nonneg _).trans (hs 0 v)
   let sc : Fin (dual_core_variant F + 1) → ℂ := Fin.lastCases (motive := fun _ => ℂ) (g : ℂ)
     (fun _ => 2 * (g : ℂ))
-  have hFourK : ∀ j, sc j ≠ 0 := by
+  have hScNe : ∀ j, sc j ≠ 0 := by
     intro j; induction j using Fin.lastCases with
-    | last => simpa [sc] using hSign5
-    | cast i => simpa [sc] using hSign5
+    | last => simpa [sc] using hgNe
+    | cast i => simpa [sc] using hgNe
   let Z : Fin (dual_core_variant F + 1) → ℂ := fun j =>
     ((selectorSlope k j : ℂ) * v.embedding (s j) + selectorConstant g k j) / sc j
   let C : Fin (dual_core_variant F + 1) → ℂ := Fin.lastCases (motive := fun _ => ℂ)
     (if (k.2 : ℕ) = 0 then 1 else placeApproximationTarget g (Fin.last _) v / g)
     (fun i => (((placeBitSign k.1 i * placeBitSign v i : ℤ) : ℂ) + 1) / 2)
-  have hEmbedding : v.embedding ((value2 s (selectorCoefficients g k) : 𝓞 F) : F) =
+  have hEmbedEq : v.embedding ((value2 s (selectorCoefficients g k) : 𝓞 F) : F) =
       (((2 * g) ^ dual_core_variant F * g : ℝ) : ℂ) * ∏ j, Z j := by
     unfold selectorCoefficients
     rw [map_value_eq_prod_affine_factors]
     have h1 : ∀ j, (selectorSlope k j : ℂ) * v.embedding (s j) + selectorConstant g k j = sc j * Z j :=
-      fun j => (mul_div_cancel₀ _ (hFourK j)).symm
+      fun j => (mul_div_cancel₀ _ (hScNe j)).symm
     rw [Finset.prod_congr rfl fun j _ => h1 j, Finset.prod_mul_distrib, Fin.prod_univ_castSucc]
     simp [sc]
   have hT : placeCoordinateVector k v = ∏ j, C j := by
@@ -384,13 +384,13 @@ private lemma selector_value_error_bound {g : ℕ} (hg : 0 < g) (s : Fin (dual_c
     | cast i =>
       simp only [C, Fin.lastCases_castSucc]
       exact norm_place_bit_selector_le_one _ _ _
-  have hDataZ : ∀ j, ‖Z j - C j‖ ≤ idealApproximationConstant F / g := by
+  have hZCDist : ∀ j, ‖Z j - C j‖ ≤ idealApproximationConstant F / g := by
     intro j; induction j using Fin.lastCases with
     | last =>
       have h := hs (Fin.last _) v
       simp only [Z, C, sc, selectorSlope, selectorConstant, Fin.lastCases_last]
       split_ifs with ht
-      · simp only [Int.cast_zero, zero_mul, zero_add, Int.cast_natCast, div_self hSign5, sub_self,
+      · simp only [Int.cast_zero, zero_mul, zero_add, Int.cast_natCast, div_self hgNe, sub_self,
           norm_zero]
         positivity
       · simp only [Int.cast_one, one_mul, Int.cast_zero, add_zero]
@@ -408,8 +408,8 @@ private lemma selector_value_error_bound {g : ℕ} (hg : 0 < g) (s : Fin (dual_c
         Complex.norm_ofNat]
       calc _ ≤ idealApproximationConstant F / (2 * g) := div_le_div_of_nonneg_right h (by positivity)
         _ ≤ idealApproximationConstant F / g := div_le_div_of_nonneg_left hμ hg' (by linarith)
-  rw [hEmbedding, hT, ← mul_sub, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  exact mul_le_mul_of_nonneg_left (norm_prod_sub_prod_le3 Z C (by positivity) hC hDataZ)
+  rw [hEmbedEq, hT, ← mul_sub, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  exact mul_le_mul_of_nonneg_left (norm_prod_sub_prod_le3 Z C (by positivity) hC hZCDist)
     (by positivity)
 
 private lemma abs_selectorSlope_le_one (k : Σ w : InfinitePlace F, Fin (mult w)) (j : Fin (dual_core_variant F + 1)) :
@@ -432,22 +432,22 @@ theorem exists_bounded_squarefree_trace_duals : boundedTraceFrameStatement := by
     exact_mod_cast this
   have hμ : 0 < idealApproximationConstant F := by unfold idealApproximationConstant; positivity
   have hg0 : (0 : ℝ) < g := lt_of_lt_of_le (by positivity) hg
-  have hgEq2 : 0 < g := by exact_mod_cast hg0
-  have hDStep : 2 ≤ (dual_core_variant F : ℝ) * finrank ℚ F := by nlinarith
-  have hμg : 16 * idealApproximationConstant F ≤ g := by nlinarith [mul_le_mul_of_nonneg_right hDStep hμ.le]
+  have hgPos : 0 < g := by exact_mod_cast hg0
+  have hTwoLeProd : 2 ≤ (dual_core_variant F : ℝ) * finrank ℚ F := by nlinarith
+  have hμg : 16 * idealApproximationConstant F ≤ g := by nlinarith [mul_le_mul_of_nonneg_right hTwoLeProd hμ.le]
   set t := idealApproximationConstant F / g with ht
-  have hPos12 : 0 ≤ t := by positivity
-  have hTagSpec : 8 * dual_core_variant F * finrank ℚ F * t ≤ 1 := by
+  have htNonneg : 0 ≤ t := by positivity
+  have hEightLeOne : 8 * dual_core_variant F * finrank ℚ F * t ≤ 1 := by
     have : 8 * (dual_core_variant F : ℝ) * finrank ℚ F * t =
         8 * dual_core_variant F * finrank ℚ F * idealApproximationConstant F / g := by
       rw [ht]; ring
     rw [this, div_le_one hg0]
     exact hg
-  have hPowBound8 : (1 + t) ^ (dual_core_variant F + 1) - 1 ≤ 3 / (8 * finrank ℚ F) := by
+  have hPowSubLe : (1 + t) ^ (dual_core_variant F + 1) - 1 ≤ 3 / (8 * finrank ℚ F) := by
     have hdt : 0 ≤ (finrank ℚ F : ℝ) * t := by positivity
-    have h1 := one_add_pow_le_of_mul_le_one (dual_core_variant F + 1) hPos12 (by
+    have h1 := one_add_pow_le_of_mul_le_one (dual_core_variant F + 1) htNonneg (by
       push_cast
-      nlinarith [mul_nonneg (sub_nonneg.2 hD) hdt, mul_nonneg (sub_nonneg.2 hd) hPos12])
+      nlinarith [mul_nonneg (sub_nonneg.2 hD) hdt, mul_nonneg (sub_nonneg.2 hd) htNonneg])
     push_cast at h1
     rw [le_div_iff₀ (by positivity)]
     nlinarith [mul_nonneg (sub_nonneg.2 hD) hdt]
@@ -463,13 +463,13 @@ theorem exists_bounded_squarefree_trace_duals : boundedTraceFrameStatement := by
   have hcard : Fintype.card (Σ w : InfinitePlace F, Fin (mult w)) = finrank ℚ F := by
     simp [Fintype.card_sigma, sum_mult_eq]
   let κ := (Fintype.equivFinOfCardEq hcard).symm
-  have hApproxDist := selector_value_error_bound hgEq2 s hs
+  have hAux := selector_value_error_bound hgPos s hs
   set G : ℝ := (2 * g) ^ dual_core_variant F * g with hG
-  have hGNonneg : 0 < G := by positivity
+  have hGPos : 0 < G := by positivity
   have hX : G * ((1 + t) ^ (dual_core_variant F + 1) - 1) ≤ 3 / 8 * G / finrank ℚ F := by
     rw [mul_comm, div_eq_mul_inv]
     calc ((1 + t) ^ (dual_core_variant F + 1) - 1) * G ≤ 3 / (8 * finrank ℚ F) * G :=
-          mul_le_mul_of_nonneg_right hPowBound8 hGNonneg.le
+          mul_le_mul_of_nonneg_right hPowSubLe hGPos.le
       _ = 3 / 8 * G * (finrank ℚ F : ℝ)⁻¹ := by field_simp
   have hX1 : G * ((1 + t) ^ (dual_core_variant F + 1) - 1) ≤ G := by
     refine hX.trans ?_
@@ -485,20 +485,20 @@ theorem exists_bounded_squarefree_trace_duals : boundedTraceFrameStatement := by
     have h1 := norm_sub_norm_le (placeApproximationTarget g i w) (w.embedding (s i : F))
     rw [norm_sub_rev, norm_placeApproximationTarget] at h1
     linarith [hs i w]
-  · apply bounded_trace_duals_of_approximation (fun k => value2 s (selectorCoefficients g k)) hGNonneg _ _ κ
+  · apply bounded_trace_duals_of_approximation (fun k => value2 s (selectorCoefficients g k)) hGPos _ _ κ
     · intro k
       refine house_le_of_nonneg_of_forall_place_le2 _ (by positivity) fun v => ?_
       rw [← norm_embedding_eq]
-      have h1 := hApproxDist k v
+      have h1 := hAux k v
       have h2 : ‖placeCoordinateVector k v‖ ≤ 1 := by unfold placeCoordinateVector; split_ifs <;> simp
       have h3 := norm_sub_norm_le (v.embedding ((value2 s (selectorCoefficients g k) : 𝓞 F) : F))
         ((G : ℂ) * placeCoordinateVector k v)
-      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hGNonneg.le] at h3
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hGPos.le] at h3
       nlinarith
     · intro v
       calc ∑ k, ‖v.embedding ((value2 s (selectorCoefficients g k) : 𝓞 F) : F) - (G : ℂ) * placeCoordinateVector k v‖
           ≤ ∑ _k : (Σ w : InfinitePlace F, Fin (mult w)), G * ((1 + t) ^ (dual_core_variant F + 1) - 1) :=
-            Finset.sum_le_sum fun k _ => hApproxDist k v
+            Finset.sum_le_sum fun k _ => hAux k v
         _ = finrank ℚ F * (G * ((1 + t) ^ (dual_core_variant F + 1) - 1)) := by
             rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
         _ ≤ finrank ℚ F * (3 / 8 * G / finrank ℚ F) :=

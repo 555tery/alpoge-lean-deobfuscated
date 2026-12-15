@@ -11,7 +11,7 @@ import P.AdditionalResults.Z.ZilberPinkMathlibWrapperPart2
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open MvPolynomial NumberField Height Module Matrix
 
@@ -26,33 +26,33 @@ noncomputable def jets2 (Ω : Matrix ν ν ℂ) (a : RealCoordinatePair ν) (j :
     expPiI ((fun i => (l i : ℂ) + a.1 i) ⬝ᵥ Ω *ᵥ (fun i => (l i : ℂ) + a.1 i) + (fun i =>
       2 * (l i : ℂ) + a.1 i) ⬝ᵥ complexifyVector a.2)
 
-noncomputable def eventual_base_mem (N : ℕ) (Ω : Matrix ν ν ℂ) (a : RealCoordinatePair ν) :
+noncomputable def thetaJetMatrix (N : ℕ) (Ω : Matrix ν ν ℂ) (a : RealCoordinatePair ν) :
     Matrix (BoundedCoordinatePair ν N) (Option ν) ℂ :=
   of fun b j => expPiI (symplecticPairing3 (boundedToRealPair b) a) * jets2 Ω
     (a + boundedToRealPair b) j
 
-noncomputable def trivialAbelianVariety (N : ℕ) (Ω : Matrix ν ν ℂ) (a : RealCoordinatePair ν) (b : BoundedCoordinatePair ν N) : ℂ :=
-  eventual_base_mem N Ω a b none
+noncomputable def thetaCoordinate2 (N : ℕ) (Ω : Matrix ν ν ℂ) (a : RealCoordinatePair ν) (b : BoundedCoordinatePair ν N) : ℂ :=
+  thetaJetMatrix N Ω a b none
 
-noncomputable def tangent2 (N : ℕ) (Ω : Matrix ν ν ℂ) (a : RealCoordinatePair ν) (I : Option ν →
+noncomputable def jetMinor (N : ℕ) (Ω : Matrix ν ν ℂ) (a : RealCoordinatePair ν) (I : Option ν →
     BoundedCoordinatePair ν N) : ℂ :=
-  ((eventual_base_mem N Ω a).submatrix I id).det
+  ((thetaJetMatrix N Ω a).submatrix I id).det
 
-noncomputable def torsion_of_smooth_case (M : ℕ) (l : (ν → ℤ) × (ν → ℤ)) : RealCoordinatePair ν :=
+noncomputable def scaledLatticePoint (M : ℕ) (l : (ν → ℤ) × (ν → ℤ)) : RealCoordinatePair ν :=
   (M : ℝ)⁻¹ • integerToRealPair l
 
 end
 
-def matchesClassValue {L ι : Type} [Field L] (i : L →+* ℂ) (y : ι → L) (v : ι → ℂ) : Prop :=
+def RepresentsPoint3 {L ι : Type} [Field L] (i : L →+* ℂ) (y : ι → L) (v : ι → ℂ) : Prop :=
   ∃ κ : ℂ, κ ≠ 0 ∧ v = κ • (i ∘ y)
 
 structure AlgebraicThetaPoint (g M : ℕ) (L : Type) [Field L] where
   Ω : Matrix (Fin g) (Fin g) ℂ
   i : L →+* ℂ
   y : BoundedCoordinatePair (Fin g) M → L
-  siegelProof : IsPeriodMatrix Ω
+  isPeriodMatrix : IsPeriodMatrix Ω
   root : ∃ ζ, i ζ = expPiI (1 / M ^ 2)
-  hChartBounds : matchesClassValue i y (thetaNullValue M Ω)
+  hMatches : RepresentsPoint3 i y (thetaNullValue M Ω)
 
 def ThetaHeightBound2 (g M : ℕ) (C : ℕ → ℕ) : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L),
@@ -60,99 +60,99 @@ def ThetaHeightBound2 (g M : ℕ) (C : ℕ → ℕ) : Prop :=
 
 def UniformThetaHeightBound (M : ℕ → ℕ) (C : ℕ → ℕ → ℕ) : Prop := ∀ g, M g ≠ 0 ∧ 8 ∣ M g ∧ ThetaHeightBound2 g (M g) (C g)
 
-def TangentDeterminantNonzero (g N : ℕ) : Prop :=
-  ∀ Ω : Matrix (Fin g) (Fin g) ℂ, IsPeriodMatrix Ω → ∀ a, tangent2 N Ω a ≠ 0
+def JetMinorsNonvanishing (g N : ℕ) : Prop :=
+  ∀ Ω : Matrix (Fin g) (Fin g) ℂ, IsPeriodMatrix Ω → ∀ a, jetMinor N Ω a ≠ 0
 
 def TangentHeightComparison (g N M c : ℕ) : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L) l w,
-  matchesClassValue z.i w (tangent2 N z.Ω (torsion_of_smooth_case M l)) →
+  RepresentsPoint3 z.i w (jetMinor N z.Ω (scaledLatticePoint M l)) →
     (g + 2) * logHeight z.y ≤ logHeight w + c * finrank ℚ L
 
 def ComputableTangentComparison : Prop := ∃ (N : ℕ → ℕ) (c : ℕ → ℕ → ℕ), Computable N ∧ Computable₂ c ∧
-  ∀ g, N g ≠ 0 ∧ 8 ∣ N g ∧ TangentDeterminantNonzero g (N g) ∧ ∀ M ≠ 0, N g ∣ M → TangentHeightComparison g (N g) M (c g M)
+  ∀ g, N g ≠ 0 ∧ 8 ∣ N g ∧ JetMinorsNonvanishing g (N g) ∧ ∀ M ≠ 0, N g ∣ M → TangentHeightComparison g (N g) M (c g M)
 
-def RelationGradientKernel : Prop :=
+def VanishingDerivativeRelation : Prop :=
   ∀ (g N k : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ) (Q : MvPolynomial (BoundedCoordinatePair (Fin g) N) ℂ),
   IsPeriodMatrix Ω →
-  Q.IsHomogeneous k → (∀ a, eval (trivialAbelianVariety N Ω a) Q = 0) →
-    ∀ a j, ∑ b, eval (trivialAbelianVariety N Ω a) (pderiv b Q) * eventual_base_mem N Ω a b j = 0
+  Q.IsHomogeneous k → (∀ a, eval (thetaCoordinate2 N Ω a) Q = 0) →
+    ∀ a j, ∑ b, eval (thetaCoordinate2 N Ω a) (pderiv b Q) * thetaJetMatrix N Ω a b j = 0
 
 def TorsionValueHeightBound : Prop :=
   ∀ (g N M : ℕ) (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L), M ≠ 0 → N ∣ M →
-  ∀ l, ∃ x, matchesClassValue z.i x (trivialAbelianVariety N z.Ω (torsion_of_smooth_case M l)) ∧ logHeight x ≤ logHeight z.y
+  ∀ l, ∃ x, RepresentsPoint3 z.i x (thetaCoordinate2 N z.Ω (scaledLatticePoint M l)) ∧ logHeight x ≤ logHeight z.y
 
-def TorsionEvaluationDensity : Prop := ∀ (g N M k r : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ)
+def LatticeNonvanishingProperty : Prop := ∀ (g N M k r : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ)
   (S : Finset (MvPolynomial (Fin r × BoundedCoordinatePair (Fin g) N) ℂ)), IsPeriodMatrix Ω → Even N → M ≠ 0 →
     N * k.factorial ∣ M →
   ∑ H ∈ S, H.totalDegree ≤ k →
   (∀ H ∈ S, (∃ d : Fin r → ℕ, H.IsWeightedHomogeneous (fun v => Pi.single v.1 1) d) ∧
-    ∃ a : Fin r → RealCoordinatePair (Fin g), eval (fun v => trivialAbelianVariety N Ω (a v.1) v.2) H ≠ 0) →
-  ∃ l : Fin r → _, ∀ H ∈ S, eval (fun v => trivialAbelianVariety N Ω (torsion_of_smooth_case M (l v.1)) v.2) H ≠ 0
+    ∃ a : Fin r → RealCoordinatePair (Fin g), eval (fun v => thetaCoordinate2 N Ω (a v.1) v.2) H ≠ 0) →
+  ∃ l : Fin r → _, ∀ H ∈ S, eval (fun v => thetaCoordinate2 N Ω (scaledLatticePoint M (l v.1)) v.2) H ≠ 0
 
-def ProjectiveChartBounds (k : ℕ → ℕ → ℕ) : Prop :=
+def HasComputableDerivativeWitness (k : ℕ → ℕ → ℕ) : Prop :=
   ∀ (g N M : ℕ) (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L),
-  Even N → TangentDeterminantNonzero g N → M ≠ 0 → N * (k g N).factorial ∣ M →
+  Even N → JetMinorsNonvanishing g N → M ≠ 0 → N * (k g N).factorial ∣ M →
   ∃ (f : Option (Fin g) → BoundedCoordinatePair (Fin g) N) (d : ℕ) (ρ : BoundedCoordinatePair (Fin g) N →
     (Fin d → Option (Option (Fin g))) → L), d ≤ k g N ∧
     (∀ (Q : MvPolynomial (Option (Fin g)) ℂ) n, Q.IsHomogeneous n →
-      (∀ a, eval (trivialAbelianVariety N z.Ω a ∘ f) Q = 0) → Q = 0) ∧
+      (∀ a, eval (thetaCoordinate2 N z.Ω a ∘ f) Q = 0) → Q = 0) ∧
     logHeight (fun s : _ × _ => ρ s.1 s.2) ≤ k g N * (logHeight z.y + finrank ℚ L) ∧
     ∀ b ∉ Set.range f, let Q : MvPolynomial _ ℂ := ∑ m, C (z.i (ρ b m)) * ∏ j, X ((m j).elim b f)
-      (∀ a, eval (trivialAbelianVariety N z.Ω a) Q = 0) ∧ ∃ a, eval (trivialAbelianVariety N z.Ω a) (pderiv b Q) ≠ 0
+      (∀ a, eval (thetaCoordinate2 N z.Ω a) Q = 0) ∧ ∃ a, eval (thetaCoordinate2 N z.Ω a) (pderiv b Q) ≠ 0
 
-def QuantitativeMatrixDescent : Prop := ∀ (e : ℕ → ℕ) (k : ℕ → ℕ → ℕ), ∃ m r : ℕ → ℕ → ℕ,
-  (Computable e → Computable₂ k → Computable₂ m ∧ Computable₂ r) ∧ ∀ C, WeightedHeightBounds.EliminationBound e C →
-    RelationGradientKernel →
-    TorsionValueHeightBound → TorsionEvaluationDensity → ProjectiveChartBounds k → ∀ g N c, N ≠ 0 → Even N → TangentDeterminantNonzero g N →
+def ComputableHeightBound : Prop := ∀ (e : ℕ → ℕ) (k : ℕ → ℕ → ℕ), ∃ m r : ℕ → ℕ → ℕ,
+  (Computable e → Computable₂ k → Computable₂ m ∧ Computable₂ r) ∧ ∀ C, HeightFunctions.EliminationBound e C →
+    VanishingDerivativeRelation →
+    TorsionValueHeightBound → LatticeNonvanishingProperty → HasComputableDerivativeWitness k → ∀ g N c, N ≠ 0 → Even N → JetMinorsNonvanishing g N →
       TangentHeightComparison g N (N * (m g N + 1)) c →
         ThetaHeightBound2 g (N * (m g N + 1)) fun d => r g N * (c + 1) * d + ∑ n ∈ Finset.range (r g N), C n d
 
-def IntegralAndThueCorollaries : Prop := ∀ e C, WeightedHeightBounds.EliminationBound e C →
+def MainStatement6 : Prop := ∀ e C, HeightFunctions.EliminationBound e C →
   (∃ M C', UniformThetaHeightBound M C' ∧ (Computable₂ C → ∀ g, Computable (C' g))) ∧
     (Computable e → Computable₂ C → ∃ M C', Computable M ∧ Computable₂ C' ∧ UniformThetaHeightBound M C')
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex Topology
 
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ}
 
-def parameterTimesShear (a : RealCoordinatePair ν) (l : ν → ℤ) (i : ν) : ℂ := (l i : ℂ) + a.1 i
+def shiftedIndex3 (a : RealCoordinatePair ν) (l : ν → ℤ) (i : ν) : ℂ := (l i : ℂ) + a.1 i
 
 noncomputable def term (Ω : Matrix ν ν ℂ) (a : RealCoordinatePair ν) (l : ν → ℤ) : ℂ :=
-  expPiI (parameterTimesShear a l ⬝ᵥ Ω *ᵥ parameterTimesShear a l + (fun i => 2 * (l i : ℂ) + a.1 i) ⬝ᵥ complexifyVector a.2)
+  expPiI (shiftedIndex3 a l ⬝ᵥ Ω *ᵥ shiftedIndex3 a l + (fun i => 2 * (l i : ℂ) + a.1 i) ⬝ᵥ complexifyVector a.2)
 
 omit [DecidableEq ν] in
 theorem jets_eq_tsum (a : RealCoordinatePair ν) (j : Option ν) :
-    jets2 Ω a j = ∑' l, j.elim 1 (parameterTimesShear a l) * term Ω a l := rfl
+    jets2 Ω a j = ∑' l, j.elim 1 (shiftedIndex3 a l) * term Ω a l := rfl
 
 omit [DecidableEq ν] in
-theorem norm_term_eq2 (a : RealCoordinatePair ν) (l : ν → ℤ) : ‖term Ω a l‖ =
+theorem norm_term (a : RealCoordinatePair ν) (l : ν → ℤ) : ‖term Ω a l‖ =
     Real.exp (-(Real.pi * ((fun i => (l i : ℝ) + a.1 i) ⬝ᵥ Ω.map im *ᵥ fun i =>
       (l i : ℝ) + a.1 i))) := by
-  have e : parameterTimesShear a l = complexifyVector fun i => (l i : ℝ) + a.1 i := by
-    funext i; simp [parameterTimesShear, complexifyVector]
+  have e : shiftedIndex3 a l = complexifyVector fun i => (l i : ℝ) + a.1 i := by
+    funext i; simp [shiftedIndex3, complexifyVector]
   have e' : (fun i => 2 * (l i : ℂ) + a.1 i) = complexifyVector fun i => 2 * (l i : ℝ) + a.1 i := by
     funext i; simp [complexifyVector]
   rw [term, norm_exp_pi_i, e, e', dot_product_complexify, add_im, ofReal_im, add_zero,
     im_complexify_dot_product, im_mul_vec_complexify]
 
 omit [DecidableEq ν] in
-theorem term_bound_near_period (h : (Ω.map im).PosDef) (a : RealCoordinatePair ν) (R : ℝ) :
+theorem exists_term_exp_bound (h : (Ω.map im).PosDef) (a : RealCoordinatePair ν) (R : ℝ) :
     ∃ ε > 0, ∃ K : ℝ, ∀ W : Matrix ν ν ℂ,
     (∀ i j, ‖W i j - Ω i j‖ ≤ ε) → ∀ l : ν → ℤ,
       Real.exp (R * ∑ i, |(l i : ℝ)|) * ‖term W a l‖ ≤ K * Real.exp (-∑ i, |(l i : ℝ)|) := by
   obtain ⟨c, c0, hc⟩ := exists_pos_def_l1_lower_bound h
   refine ⟨c / 2, by
     positivity, Real.exp ((|R| + 1) * ∑ i, |a.1 i| + (|R| + 1) ^ 2 / (4 * c)), fun W hW l => ?_⟩
-  rw [norm_term_eq2, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
+  rw [norm_term, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
   set x : ν → ℝ := fun i => (l i : ℝ) + a.1 i with hx
   have h1 := hc x
   have h2 : |x ⬝ᵥ (W.map im - Ω.map im) *ᵥ x| ≤ c / 2 * (∑ i, |x i|) * ∑ i, |x i| := by
@@ -178,8 +178,8 @@ theorem term_bound_near_period (h : (Ω.map im).PosDef) (a : RealCoordinatePair 
   linarith
 
 omit [DecidableEq ν] in
-theorem monomial_growth_bound (a : RealCoordinatePair ν) (m : List ν) : ∃ K : ℝ, ∀ l : ν → ℤ,
-    ‖(m.map (parameterTimesShear a l)).prod‖ ≤ K * Real.exp (m.length * ∑ i, |(l i : ℝ)|) := by
+theorem norm_le_exp_bound2 (a : RealCoordinatePair ν) (m : List ν) : ∃ K : ℝ, ∀ l : ν → ℤ,
+    ‖(m.map (shiftedIndex3 a l)).prod‖ ≤ K * Real.exp (m.length * ∑ i, |(l i : ℝ)|) := by
   induction m with
   | nil => exact ⟨1, by simp⟩
   | cons i m ih =>
@@ -189,7 +189,7 @@ theorem monomial_growth_bound (a : RealCoordinatePair ν) (m : List ν) : ∃ K 
     have h1 : |(l i : ℝ)| ≤ ∑ i, |(l i : ℝ)| :=
       Finset.single_le_sum (f := fun i => |(l i : ℝ)|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i)
     have h2 := Real.add_one_le_exp (∑ i, |(l i : ℝ)|)
-    have h3 : ‖parameterTimesShear a l i‖ ≤ (1 + |a.1 i|) * Real.exp (∑ i, |(l i : ℝ)|) := by
+    have h3 : ‖shiftedIndex3 a l i‖ ≤ (1 + |a.1 i|) * Real.exp (∑ i, |(l i : ℝ)|) := by
       refine (norm_add_le _ _).trans ?_
       rw [norm_intCast, norm_real, Real.norm_eq_abs]
       nlinarith [abs_nonneg (a.1 i)]
@@ -198,10 +198,10 @@ theorem monomial_growth_bound (a : RealCoordinatePair ν) (m : List ν) : ∃ K 
       Real.exp_add]
     exact (mul_le_mul h3 (hK l) (norm_nonneg _) (by positivity)).trans_eq (by ring)
 
-theorem summable_monomial_mul_term (h : (Ω.map im).PosDef) (a : RealCoordinatePair ν) (m : List ν) :
-    Summable fun l => ‖(m.map (parameterTimesShear a l)).prod * term Ω a l‖ := by
-  obtain ⟨K, hK⟩ := monomial_growth_bound a m
-  obtain ⟨ε, ε0, K', hK'⟩ := term_bound_near_period h a m.length
+theorem summable_norm_prod_mul_term (h : (Ω.map im).PosDef) (a : RealCoordinatePair ν) (m : List ν) :
+    Summable fun l => ‖(m.map (shiftedIndex3 a l)).prod * term Ω a l‖ := by
+  obtain ⟨K, hK⟩ := norm_le_exp_bound2 a m
+  obtain ⟨ε, ε0, K', hK'⟩ := exists_term_exp_bound h a m.length
   refine (summable_exp_neg_lattice_l1.mul_left (|K| * K')).of_nonneg_of_le (fun _ =>
     norm_nonneg _) fun l => ?_
   rw [norm_mul, mul_assoc]
@@ -212,14 +212,14 @@ theorem summable_monomial_mul_term (h : (Ω.map im).PosDef) (a : RealCoordinateP
     (mul_le_mul_of_nonneg_right (le_abs_self K) (Real.exp_pos _).le)) (norm_nonneg _)
 
 theorem summable_norm_jet_terms (h : (Ω.map im).PosDef) (a : RealCoordinatePair ν) (j : Option ν) :
-    Summable fun l => ‖j.elim 1 (parameterTimesShear a l) * term Ω a l‖ := by
-  simpa using summable_monomial_mul_term h a j.toList |>.congr fun l => by cases j <;> simp
+    Summable fun l => ‖j.elim 1 (shiftedIndex3 a l) * term Ω a l‖ := by
+  simpa using summable_norm_prod_mul_term h a j.toList |>.congr fun l => by cases j <;> simp
 
 omit [DecidableEq ν] in
 theorem jets_none_eq_theta_char (h : Ω.IsSymm) (a : RealCoordinatePair ν) : jets2 Ω a none = theta7 Ω a := by
   rw [jets_eq_tsum, theta7, thetaSeries3, ← tsum_mul_left]
   refine tsum_congr fun l => ?_
-  have e : parameterTimesShear a l = (fun i => (l i : ℂ)) + complexifyVector a.1 := rfl
+  have e : shiftedIndex3 a l = (fun i => (l i : ℂ)) + complexifyVector a.1 := rfl
   have e' : (fun i => 2 * (l i : ℂ) + a.1 i) = (fun i => (l i : ℂ)) + (fun i =>
     (l i : ℂ)) + complexifyVector a.1 := by
     funext i; simp [complexifyVector, two_mul]
@@ -234,10 +234,10 @@ theorem jets_add_integral (a : RealCoordinatePair ν) (l : (ν → ℤ) × (ν �
     jets2 Ω (a + integerToRealPair l) j = expPiI ((l.1 ⬝ᵥ l.2 : ℤ) + symplecticPairing3 a
       (integerToRealPair l)) * jets2 Ω a j := by
   rw [jets_eq_tsum, jets_eq_tsum, ← (Equiv.addRight l.1).tsum_eq (fun n =>
-    j.elim 1 (parameterTimesShear a n) * term Ω a n), ← tsum_mul_left]
+    j.elim 1 (shiftedIndex3 a n) * term Ω a n), ← tsum_mul_left]
   refine tsum_congr fun n => ?_
-  have e : parameterTimesShear (a + integerToRealPair l) n = parameterTimesShear a (n + l.1) := by
-    funext i; simp [parameterTimesShear, integerToRealPair]; ring
+  have e : shiftedIndex3 (a + integerToRealPair l) n = shiftedIndex3 a (n + l.1) := by
+    funext i; simp [shiftedIndex3, integerToRealPair]; ring
   have e' : (fun i => 2 * (n i : ℂ) + (a + integerToRealPair l).1 i) ⬝ᵥ complexifyVector
     (a + integerToRealPair l).2 =
       ((l.1 ⬝ᵥ l.2 : ℤ) + symplecticPairing3 a (integerToRealPair l)) + (fun i =>
@@ -252,14 +252,14 @@ theorem jets_add_integral (a : RealCoordinatePair ν) (l : (ν → ℤ) × (ν �
     exp_pi_i_add _ (2 * _),
     exp_pi_i_two_mul_int, mul_one, add_left_comm]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.HolomorphicDivision ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex Topology
 
@@ -276,8 +276,8 @@ theorem analyticOnNhd_jets {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
   · simp only [dotProduct, mulVec]
     exact (DifferentiableOn.fun_sum fun i _ => DifferentiableOn.const_mul
       (DifferentiableOn.fun_sum fun j _ => (hW i j).mul_const _) _).add_const _
-  · obtain ⟨ε, hε, K, hK⟩ := term_bound_near_period (h u hu) a j.toList.length
-    obtain ⟨K', hK'⟩ := monomial_growth_bound a j.toList
+  · obtain ⟨ε, hε, K, hK⟩ := exists_term_exp_bound (h u hu) a j.toList.length
+    obtain ⟨K', hK'⟩ := norm_le_exp_bound2 a j.toList
     have h1 : ∀ᶠ x in 𝓝 u, ∀ i j, ‖W x i j - W u i j‖ ≤ ε := by
       simp only [Filter.eventually_all]
       intro i j
@@ -287,7 +287,7 @@ theorem analyticOnNhd_jets {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     refine ⟨fun l => |K'| * (K * Real.exp (-∑ i, |(l i : ℝ)|)),
       (summable_exp_neg_lattice_l1.mul_left _).mul_left _, ?_⟩
     filter_upwards [h1] with x hx l
-    have h2 : ‖j.elim 1 (parameterTimesShear a l)‖ ≤ |K'| * Real.exp (j.toList.length * ∑ i, |(l i : ℝ)|) :=
+    have h2 : ‖j.elim 1 (shiftedIndex3 a l)‖ ≤ |K'| * Real.exp (j.toList.length * ∑ i, |(l i : ℝ)|) :=
       (le_of_eq (by cases j <;> simp)).trans ((hK' l).trans (by gcongr; exact le_abs_self _))
     rw [norm_mul]
     exact (mul_le_mul_of_nonneg_right h2 (norm_nonneg _)).trans
@@ -313,9 +313,9 @@ theorem hasDerivAt_tsum_linear_twist {ι : Type} {c t : ι → ℂ} {u : ι →
 
 theorem hasDerivAt_jets_none_matrix (h : (Ω.map im).PosDef) (D : Matrix ν ν ℂ) (a : RealCoordinatePair ν) :
     HasDerivAt (fun s : ℂ => jets2 (Ω + s • D) a none)
-      (Real.pi * I * ∑' l, (parameterTimesShear a l ⬝ᵥ D *ᵥ parameterTimesShear a l) * term Ω a l) 0 := by
-  obtain ⟨ε, hε, K, hK⟩ := term_bound_near_period h a 0
-  have e : ∀ (s : ℂ) l, term (Ω + s • D) a l = expPiI (s * (parameterTimesShear a l ⬝ᵥ D *ᵥ parameterTimesShear a l)) * term
+      (Real.pi * I * ∑' l, (shiftedIndex3 a l ⬝ᵥ D *ᵥ shiftedIndex3 a l) * term Ω a l) 0 := by
+  obtain ⟨ε, hε, K, hK⟩ := exists_term_exp_bound h a 0
+  have e : ∀ (s : ℂ) l, term (Ω + s • D) a l = expPiI (s * (shiftedIndex3 a l ⬝ᵥ D *ᵥ shiftedIndex3 a l)) * term
     Ω a l := fun s l => by
     rw [term, term, ← exp_pi_i_add, add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul,
       smul_eq_mul]
@@ -335,29 +335,29 @@ theorem hasDerivAt_jets_none_matrix (h : (Ω.map im).PosDef) (D : Matrix ν ν �
 theorem translate_theta_char_eq_twisted_sum (h : Ω.IsSymm) (c a : RealCoordinatePair ν) :
     twisted_translate 1 c (theta7 Ω) a =
     expPiI (complexifyVector a.1 ⬝ᵥ periodMap Ω a) * ∑' l,
-      expPiI (2 * (parameterTimesShear c l ⬝ᵥ periodMap Ω a)) * term Ω c l := by
+      expPiI (2 * (shiftedIndex3 c l ⬝ᵥ periodMap Ω a)) * term Ω c l := by
   rw [twisted_translate, ← jets_none_eq_theta_char h, jets_eq_tsum, ← tsum_mul_left, ← tsum_mul_left]
   refine tsum_congr fun l => ?_
-  have e₁ : parameterTimesShear (a + c) l = complexifyVector a.1 + parameterTimesShear c l :=
-    funext fun i => by simp [parameterTimesShear, complexifyVector]; ring
+  have e₁ : shiftedIndex3 (a + c) l = complexifyVector a.1 + shiftedIndex3 c l :=
+    funext fun i => by simp [shiftedIndex3, complexifyVector]; ring
   have e₂ : ∀ b : RealCoordinatePair ν,
-    (fun i => 2 * (l i : ℂ) + b.1 i) = 2 • parameterTimesShear b l - complexifyVector b.1 := fun b =>
-    funext fun i => by simp [parameterTimesShear, complexifyVector]; ring
+    (fun i => 2 * (l i : ℂ) + b.1 i) = 2 • shiftedIndex3 b l - complexifyVector b.1 := fun b =>
+    funext fun i => by simp [shiftedIndex3, complexifyVector]; ring
   rw [term, term, e₂, e₂, e₁]
   simp only [Option.elim, one_mul, ← exp_pi_i_add, symplecticPairing3, periodMap, ofReal_sub,
     ← dot_product_complexify, ofReal_one,
     Prod.fst_add, Prod.snd_add, complexify_vector_add, mulVec_add, add_dotProduct, dotProduct_add,
       two_smul, sub_dotProduct,
-    dot_product_mul_vec_comm_of_symm h (complexifyVector a.1) (parameterTimesShear c l),
+    dot_product_mul_vec_comm_of_symm h (complexifyVector a.1) (shiftedIndex3 c l),
       dotProduct_comm (complexifyVector c.2)]
   congr 1
   ring
 
-theorem hasDerivAt_theta_linear_twist (h : (Ω.map im).PosDef) (c : RealCoordinatePair ν) (z : ν → ℂ) :
-    HasDerivAt (fun s : ℂ => ∑' l, expPiI (s * (2 * (parameterTimesShear c l ⬝ᵥ z))) * term Ω c l)
+theorem hasDerivAt_thetaSeries (h : (Ω.map im).PosDef) (c : RealCoordinatePair ν) (z : ν → ℂ) :
+    HasDerivAt (fun s : ℂ => ∑' l, expPiI (s * (2 * (shiftedIndex3 c l ⬝ᵥ z))) * term Ω c l)
       (2 * Real.pi * I * ((fun i => jets2 Ω c (some i)) ⬝ᵥ z)) 0 := by
-  obtain ⟨ε, hε, K, hK⟩ := term_bound_near_period h c (Real.pi * (2 * ‖z‖))
-  have h1 := hasDerivAt_tsum_linear_twist (c := fun l => 2 * (parameterTimesShear c l ⬝ᵥ z)) (t := term Ω c) one_pos
+  obtain ⟨ε, hε, K, hK⟩ := exists_term_exp_bound h c (Real.pi * (2 * ‖z‖))
+  have h1 := hasDerivAt_tsum_linear_twist (c := fun l => 2 * (shiftedIndex3 c l ⬝ᵥ z)) (t := term Ω c) one_pos
     ((summable_exp_neg_lattice_l1.mul_left K).mul_left (Real.exp (Real.pi * (2 * ‖z‖) * ∑ i,
       |c.1 i|))) fun l s hs => by
       refine le_trans ?_ (mul_le_mul_of_nonneg_left (hK Ω (fun _ _ => by
@@ -366,7 +366,7 @@ theorem hasDerivAt_theta_linear_twist (h : (Ω.map im).PosDef) (c : RealCoordina
         ← Finset.sum_add_distrib,
         mul_assoc, ← mul_neg]
       gcongr
-      have h2 : ‖parameterTimesShear c l ⬝ᵥ z‖ ≤ ‖z‖ * ∑ i, (|c.1 i| + |(l i : ℝ)|) := by
+      have h2 : ‖shiftedIndex3 c l ⬝ᵥ z‖ ≤ ‖z‖ * ∑ i, (|c.1 i| + |(l i : ℝ)|) := by
         rw [Finset.mul_sum]
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
         rw [norm_mul, mul_comm, add_comm]
@@ -376,7 +376,7 @@ theorem hasDerivAt_theta_linear_twist (h : (Ω.map im).PosDef) (c : RealCoordina
       rw [norm_mul, norm_mul, mul_assoc, Complex.norm_two]
       exact (mul_le_of_le_one_left (by positivity) (mem_ball_zero_iff.1 hs).le).trans (by gcongr)
   convert h1 using 1
-  have h3 : HasSum (fun l => ∑ i, parameterTimesShear c l i * term Ω c l * z i) ((fun i =>
+  have h3 : HasSum (fun l => ∑ i, shiftedIndex3 c l i * term Ω c l * z i) ((fun i =>
     jets2 Ω c (some i)) ⬝ᵥ z) :=
     hasSum_sum fun i _ => (summable_norm_jet_terms h c (some i)).of_norm.hasSum.mul_right _
   rw [← h3.tsum_eq, mul_comm 2, mul_right_comm _ 2, mul_assoc _ 2, ← tsum_mul_left (a := 2)]
@@ -393,7 +393,7 @@ theorem hasDerivAt_translate_theta_char2 (h : IsPeriodMatrix Ω) (c a : RealCoor
     simpa [expPiI] using ((((hasDerivAt_id' (0 : ℂ)).mul (hasDerivAt_id' 0)).mul_const
       (complexifyVector a.1 ⬝ᵥ periodMap Ω a)).const_mul
       (Real.pi * I)).cexp
-  have h2 := HasDerivAt.comp_ofReal (z := 0) (h1.mul (hasDerivAt_theta_linear_twist h.2 c (periodMap Ω a)))
+  have h2 := HasDerivAt.comp_ofReal (z := 0) (h1.mul (hasDerivAt_thetaSeries h.2 c (periodMap Ω a)))
   convert h2 using 1
   · funext t
     simp only [translate_theta_char_eq_twisted_sum h.1, period_map_smul, Prod.smul_fst, complexify_vector_smul,
@@ -401,6 +401,6 @@ theorem hasDerivAt_translate_theta_char2 (h : IsPeriodMatrix Ω) (c a : RealCoor
       smul_eq_mul, Pi.mul_apply, mul_assoc, mul_left_comm (t : ℂ) 2]
   · simp [expPiI]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

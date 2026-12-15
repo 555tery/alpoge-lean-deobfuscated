@@ -47,13 +47,15 @@ theorem exists_dist_le_for_related_points (a : L) : ∃ c : L', ∀ x x', P x x'
     obtain ⟨k, hk⟩ := eventually_atTop.1 (lim.eventually_lt_const (half_pos hε))
     refine ⟨k, fun m hm n hn => ?_⟩
     rw [dist_eq_of_related val_eq inf (hb' m) (hb' n)]
-    linarith [valDist_triangle (b m) a (b n), valDist_comm (b m) a, controlled_approx_of_same_point m, controlled_approx_of_same_point n, hk m hm, hk n hn]
+    linarith [valDist_triangle (b m) a (b n), valDist_comm (b m) a, controlled_approx_of_same_point m,
+        controlled_approx_of_same_point n, hk m hm, hk n hn]
   refine ⟨c, fun x x' hx => ?_⟩
   have lim' := (hc.add lim).add_const (dist2 a x)
   rw [add_zero, zero_add] at lim'
   refine ge_of_tendsto' lim' fun n => ?_
   have e := dist_eq_of_related val_eq inf (hb' n) hx
-  linarith [valDist_triangle c (b' n) x', valDist_comm c (b' n), valDist_triangle (b n) a x, valDist_comm (b n) a, controlled_approx_of_same_point n]
+  linarith [valDist_triangle c (b' n) x', valDist_comm c (b' n), valDist_triangle (b n) a x, valDist_comm (b n) a,
+      controlled_approx_of_same_point n]
 
 theorem reduction_baseChange : ∃ f : L → L', (∀ a a', P a a' → f a = a') ∧ (∀ a, val (f a) = val a) ∧
     ∀ a b, f (a ⊓ b) = f a ⊓ f b := by

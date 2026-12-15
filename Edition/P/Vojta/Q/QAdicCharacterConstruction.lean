@@ -44,7 +44,7 @@ private theorem val_intCast2 (m : ℤ) : z.val (m : K) = m := by
 private theorem val_natCast2 (m : ℕ) : z.val (m : K) = m := by
   simpa using val_intCast2 z m
 
-private theorem inv_mem_and_val_inv3 (hz : HeightBounds3.InvMemOfValNeZero z) {y : K} (hy : y ∈ z.A)
+private theorem inv_mem_and_val_inv3 (hz : Main7.InvMemOfValNeZero z) {y : K} (hy : y ∈ z.A)
     (h0 : z.val y ≠ 0) : y⁻¹ ∈ z.A ∧ z.val y⁻¹ = (z.val y)⁻¹ := by
   have hi := hz y hy h0
   refine ⟨hi, ?_⟩
@@ -53,7 +53,7 @@ private theorem inv_mem_and_val_inv3 (hz : HeightBounds3.InvMemOfValNeZero z) {y
   rw [mul_inv_cancel₀ hy0, val_one2] at h
   exact (inv_eq_of_mul_eq_one_right h.symm).symm
 
-private theorem ratCast_mem_and_val3 [CharZero F] (hz : HeightBounds3.InvMemOfValNeZero z) (r : ℚ) :
+private theorem ratCast_mem_and_val3 [CharZero F] (hz : Main7.InvMemOfValNeZero z) (r : ℚ) :
     (r : K) ∈ z.A ∧ z.val (r : K) = r := by
   have hd : z.val (r.den : K) ≠ 0 := by
     rw [val_natCast2]; exact Nat.cast_ne_zero.2 r.den_ne_zero
@@ -82,7 +82,7 @@ private theorem abs_natCast_eq_one_of_not_dvd {q j : ℕ} (hq : q.Prime) (hwq : 
   have hb := hle b
   have ha0 := w.nonneg (a : F)
   have hNonneg6 := w.nonneg (b : F)
-  have hqPos2 := w.nonneg (q : F)
+  have hQNonneg4 := w.nonneg (q : F)
   have hj0 := w.nonneg (j : F)
   rcases le_max_iff.1 h with h | h <;> nlinarith
 
@@ -99,7 +99,7 @@ private def boundedSubring : Subring K where
   neg_mem' := fun {a} ha => ⟨z.A.neg_mem ha.1, by
     rw [← zero_sub, val_sub11 z z.A.zero_mem ha.1, val_zero2, zero_sub, w.map_neg]; exact ha.2⟩
 
-private theorem isUnit_of_abs_eq_one (hz : HeightBounds3.InvMemOfValNeZero z) {y : K} (hy : y ∈ z.A)
+private theorem isUnit_of_abs_eq_one (hz : Main7.InvMemOfValNeZero z) {y : K} (hy : y ∈ z.A)
     (h1 : w (z.val y) = 1) : ∃ h, IsUnit (⟨y, h⟩ : boundedSubring z w hw) := by
   have h0 : z.val y ≠ 0 := by
     intro h; rw [h, w.map_zero] at h1; exact zero_ne_one h1
@@ -108,7 +108,7 @@ private theorem isUnit_of_abs_eq_one (hz : HeightBounds3.InvMemOfValNeZero z) {y
   refine ⟨⟨hy, h1.le⟩, isUnit_iff_exists_inv.2 ⟨⟨y⁻¹, hi, ?_⟩, Subtype.ext (mul_inv_cancel₀ hy0)⟩⟩
   rw [hWitness, map_inv₀, h1, inv_one]
 
-private theorem boundedSubring_isLocalRing (hz : HeightBounds3.InvMemOfValNeZero z) :
+private theorem boundedSubring_isLocalRing (hz : Main7.InvMemOfValNeZero z) :
     IsLocalRing (boundedSubring z w hw) := by
   refine IsLocalRing.of_isUnit_or_isUnit_one_sub_self fun ⟨y, hy, hy1⟩ => ?_
   rcases hy1.lt_or_eq with hlt | heq
@@ -131,7 +131,7 @@ private theorem boundedSubring_isLocalRing (hz : HeightBounds3.InvMemOfValNeZero
     obtain ⟨h, hu⟩ := isUnit_of_abs_eq_one z w hw hz hy heq
     exact hu
 
-private theorem exists_valuationSubring_extension (hz : HeightBounds3.InvMemOfValNeZero z) (L : Type) [Field L] [Algebra K L] :
+private theorem exists_valuationSubring_extension (hz : Main7.InvMemOfValNeZero z) (L : Type) [Field L] [Algebra K L] :
     ∃ O : ValuationSubring L, ∀ f ∈ z.A, (w (z.val f) ≤ 1 → algebraMap K L f ∈ O) ∧
       (w (z.val f) < 1 → O.valuation (algebraMap K L f) < 1) ∧
       (w (z.val f) = 1 → O.valuation (algebraMap K L f) = 1) := by
@@ -162,7 +162,7 @@ private def qAdicWitness (y : Ω) (j a b : ℕ) : Prop :=
   0 < j ∧ ¬ q ∣ j ∧ O.valuation (y ^ j * (q : Ω) ^ b) = O.valuation ((q : Ω) ^ a)
 
 omit [CharZero Ω] in
-private theorem witness_ratio_consistent (hq : O.valuation (q : Ω) < 1) (hqPos2 : (q : Ω) ≠ 0) {y : Ω}
+private theorem witness_ratio_consistent (hq : O.valuation (q : Ω) < 1) (hQNonneg4 : (q : Ω) ≠ 0) {y : Ω}
     {j a b j' a' b' : ℕ} (h : qAdicWitness O q y j a b) (h' : qAdicWitness O q y j' a' b') :
     ((a : ℤ) - b) * j' = ((a' : ℤ) - b') * j := by
   have e1 : (q : Ω) ^ (a * j' + b' * j) = ((q : Ω) ^ a) ^ j' * (q : Ω) ^ (b' * j) := by ring
@@ -176,7 +176,7 @@ private theorem witness_ratio_consistent (hq : O.valuation (q : Ω) < 1) (hqPos2
       ← map_mul, ← map_mul, e2]
   rw [map_pow, map_pow] at hWitness
   have hpos : 0 < O.valuation (q : Ω) := by
-    rw [zero_lt_iff]; exact (Valuation.ne_zero_iff _).2 hqPos2
+    rw [zero_lt_iff]; exact (Valuation.ne_zero_iff _).2 hQNonneg4
   have hn := pow_right_injective₀ hpos (ne_of_lt hq) hWitness
   have hz := congrArg (Nat.cast : ℕ → ℤ) hn
   push_cast at hz
@@ -191,7 +191,7 @@ private def witnessCharacter (ρ : ℚ) (y : Ω) : ℚ :=
   else 0
 
 omit [CharZero Ω] in
-private theorem witnessCharacter_eq (hq : O.valuation (q : Ω) < 1) (hqPos2 : (q : Ω) ≠ 0) (ρ : ℚ)
+private theorem witnessCharacter_eq (hq : O.valuation (q : Ω) < 1) (hQNonneg4 : (q : Ω) ≠ 0) (ρ : ℚ)
     {y : Ω} {j a b : ℕ} (h : qAdicWitness O q y j a b) :
     witnessCharacter O q ρ y = ρ * ((a : ℚ) - b) / j := by
   unfold witnessCharacter
@@ -200,30 +200,30 @@ private theorem witnessCharacter_eq (hq : O.valuation (q : Ω) < 1) (hqPos2 : (q
   · exact absurd (⟨j, a, b, h⟩ : ∃ j a b, qAdicWitness O q y j a b) ‹_›
   rename_i hex
   have spec := hex.choose_spec.choose_spec.choose_spec
-  have key := witness_ratio_consistent O q hq hqPos2 spec h
+  have key := witness_ratio_consistent O q hq hQNonneg4 spec h
   rw [div_eq_div_iff (Nat.cast_ne_zero.2 spec.1.ne') (Nat.cast_ne_zero.2 h.1.ne')]
   have hKey7 := congrArg (Int.cast : ℤ → ℚ) key
   push_cast at hKey7
   linear_combination ρ * hKey7
 
 omit [CharZero Ω] in
-private theorem ne_zero_of_witness (hqPos2 : (q : Ω) ≠ 0) {y : Ω} {j a b : ℕ}
+private theorem ne_zero_of_witness (hQNonneg4 : (q : Ω) ≠ 0) {y : Ω} {j a b : ℕ}
     (h : qAdicWitness O q y j a b) : y ≠ 0 := by
   rintro rfl
   have h2 := h.2.2
   rw [zero_pow h.1.ne', zero_mul, map_zero] at h2
-  exact pow_ne_zero a hqPos2 ((Valuation.zero_iff _).1 h2.symm)
+  exact pow_ne_zero a hQNonneg4 ((Valuation.zero_iff _).1 h2.symm)
 
 private def valuationCharData (n : ℕ) (ρ : ℚ) (hq : q.Prime) (hn : n < q) (hqv : O.valuation (q : Ω) < 1)
-    (hqPos2 : (q : Ω) ≠ 0) (hunit : ∀ j : ℕ, ¬ q ∣ j → O.valuation (j : Ω) = 1)
+    (hQNonneg4 : (q : Ω) ≠ 0) (hunit : ∀ j : ℕ, ¬ q ∣ j → O.valuation (j : Ω) = 1)
     (hρ : (ρ : Ω) ∈ O) : ValuationCharData O n where
   H := witnessSet O q
   ch y := (witnessCharacter O q ρ y : Ω)
-  ne_zero := fun ⟨_, _, _, h⟩ => ne_zero_of_witness O q hqPos2 h rfl
+  ne_zero := fun ⟨_, _, _, h⟩ => ne_zero_of_witness O q hQNonneg4 h rfl
   unit := fun y hy => by
     have hc : qAdicWitness O q y 1 0 0 := ⟨one_pos, hq.not_dvd_one, by simp [hy]⟩
     refine ⟨⟨1, 0, 0, hc⟩, ?_⟩
-    rw [witnessCharacter_eq O q hqv hqPos2 ρ hc]
+    rw [witnessCharacter_eq O q hqv hQNonneg4 ρ hc]
     simp
   mul := fun y ⟨j, a, b, hy⟩ y' ⟨j', a', b', hy'⟩ => by
     have hc : qAdicWitness O q (y * y') (j * j') (a * j' + a' * j) (b * j' + b' * j) := by
@@ -235,8 +235,8 @@ private def valuationCharData (n : ℕ) (ρ : ℚ) (hq : q.Prime) (hn : n < q) (
         map_pow O.valuation (y' ^ j' * (q : Ω) ^ b') j, hy.2.2, hy'.2.2,
         map_pow O.valuation ((q : Ω) ^ a) j', map_pow O.valuation ((q : Ω) ^ a') j]
     refine ⟨⟨_, _, _, hc⟩, ?_⟩
-    rw [witnessCharacter_eq O q hqv hqPos2 ρ hc, witnessCharacter_eq O q hqv hqPos2 ρ hy,
-      witnessCharacter_eq O q hqv hqPos2 ρ hy']
+    rw [witnessCharacter_eq O q hqv hQNonneg4 ρ hc, witnessCharacter_eq O q hqv hQNonneg4 ρ hy,
+      witnessCharacter_eq O q hqv hQNonneg4 ρ hy']
     have hj : (j : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hy.1.ne'
     have hj' : (j' : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hy'.1.ne'
     have h0 : ρ * (((a * j' + a' * j : ℕ) : ℚ) - ((b * j' + b' * j : ℕ) : ℚ)) / ((j * j' : ℕ) : ℚ)
@@ -245,7 +245,7 @@ private def valuationCharData (n : ℕ) (ρ : ℚ) (hq : q.Prime) (hn : n < q) (
     rw [← Rat.cast_sub, ← Rat.cast_sub, h0, Rat.cast_zero, map_zero]
     exact zero_lt_one
   inv := fun y ⟨j, a, b, hy⟩ => by
-    have hy0 := ne_zero_of_witness O q hqPos2 hy
+    have hy0 := ne_zero_of_witness O q hQNonneg4 hy
     refine ⟨j, b, a, hy.1, hy.2.1, ?_⟩
     calc O.valuation (y⁻¹ ^ j * (q : Ω) ^ a)
         = O.valuation (y⁻¹ ^ j) * O.valuation (y ^ j * (q : Ω) ^ b) := by rw [map_mul, hy.2.2]
@@ -257,7 +257,7 @@ private def valuationCharData (n : ℕ) (ρ : ℚ) (hq : q.Prime) (hn : n < q) (
       fun hd => (hq.dvd_mul.1 hd).elim (Nat.not_dvd_of_pos_of_lt hj' (by omega)) hy.2.1,
       by rw [pow_mul]; exact hy.2.2⟩
   integral := fun y ⟨j, a, b, hy⟩ => by
-    rw [witnessCharacter_eq O q hqv hqPos2 ρ hy]
+    rw [witnessCharacter_eq O q hqv hQNonneg4 ρ hy]
     have hj : (j : Ω)⁻¹ ∈ O :=
       (O.valuation_le_one_iff _).1 (by rw [map_inv₀, hunit j hy.2.1, inv_one])
     have he : ((ρ * ((a : ℚ) - b) / j : ℚ) : Ω) = (ρ : Ω) * ((a : Ω) - b) * (j : Ω)⁻¹ := by
@@ -267,14 +267,14 @@ private def valuationCharData (n : ℕ) (ρ : ℚ) (hq : q.Prime) (hn : n < q) (
   nat := fun j hj hjn => hunit j (Nat.not_dvd_of_pos_of_lt hj (by omega))
 
 private theorem mem_H_and_ch_of_witness (n : ℕ) (ρ : ℚ) (hq : q.Prime) (hn : n < q)
-    (hqv : O.valuation (q : Ω) < 1) (hqPos2 : (q : Ω) ≠ 0)
+    (hqv : O.valuation (q : Ω) < 1) (hQNonneg4 : (q : Ω) ≠ 0)
     (hunit : ∀ j : ℕ, ¬ q ∣ j → O.valuation (j : Ω) = 1) (hρ : (ρ : Ω) ∈ O) {y : Ω} {a b : ℕ}
     (h : qAdicWitness O q y 1 a b) :
-    y ∈ (valuationCharData O q n ρ hq hn hqv hqPos2 hunit hρ).H ∧
-      (valuationCharData O q n ρ hq hn hqv hqPos2 hunit hρ).ch y = ((ρ * ((a : ℚ) - b) : ℚ) : Ω) := by
+    y ∈ (valuationCharData O q n ρ hq hn hqv hQNonneg4 hunit hρ).H ∧
+      (valuationCharData O q n ρ hq hn hqv hQNonneg4 hunit hρ).ch y = ((ρ * ((a : ℚ) - b) : ℚ) : Ω) := by
   refine ⟨⟨1, a, b, h⟩, ?_⟩
   change ((witnessCharacter O q ρ y : ℚ) : Ω) = _
-  rw [witnessCharacter_eq O q hqv hqPos2 ρ h, Nat.cast_one, div_one]
+  rw [witnessCharacter_eq O q hqv hQNonneg4 ρ h, Nat.cast_one, div_one]
 
 end Weight
 
@@ -300,7 +300,7 @@ theorem nonarchValuationChar : NonarchValuationCharStatement := by
         O.valuation (algebraMap K (AlgebraicClosure K) f⁻¹) := mul_le_of_le_one_left zero_le hle
     rw [h1] at h2
     exact lt_irrefl _ (h2.trans_lt hlt')
-  have hqPos2 : (q : AlgebraicClosure K) ≠ 0 := by
+  have hQNonneg4 : (q : AlgebraicClosure K) ≠ 0 := by
     rw [← map_natCast (algebraMap K (AlgebraicClosure K))]
     exact (map_ne_zero _).2 (Nat.cast_ne_zero.2 hq.ne_zero)
   have hvAux : O.valuation (q : AlgebraicClosure K) < 1 := by
@@ -314,7 +314,7 @@ theorem nonarchValuationChar : NonarchValuationCharStatement := by
     obtain ⟨hm, hWitness⟩ := ratCast_mem_and_val3 z hz ρ
     have h := (hO _ hm).1 (by rw [hWitness]; exact hRhoAux17)
     rwa [map_ratCast] at h
-  refine ⟨O, valuationCharData O q n ρ hq hnq hvAux hqPos2 hunit hρ, fun y => ⟨_, rfl⟩, fun f hf => ?_⟩
+  refine ⟨O, valuationCharData O q n ρ hq hnq hvAux hQNonneg4 hunit hρ, fun y => ⟨_, rfl⟩, fun f hf => ?_⟩
   dsimp only
   refine ⟨⟨(hO f hf).1, fun h => not_lt.1 fun h' => hgt f hf h' h⟩, ⟨(hO f hf).2.1, fun h => ?_⟩,
     fun e he => ?_⟩
@@ -353,7 +353,7 @@ theorem nonarchValuationChar : NonarchValuationCharStatement := by
         simp
       rw [hsplit, map_mul, hRepr3, one_mul]
       simp
-    obtain ⟨hH, hch⟩ := mem_H_and_ch_of_witness O q n ρ hq hnq hvAux hqPos2 hunit hρ hc
+    obtain ⟨hH, hch⟩ := mem_H_and_ch_of_witness O q n ρ hq hnq hvAux hQNonneg4 hunit hρ hc
     refine ⟨hH, hch.trans ?_⟩
     have hToNatSub : ((e.toNat : ℚ) - ((-e).toNat : ℚ)) = (e : ℚ) := by exact_mod_cast hab
     rw [hToNatSub]

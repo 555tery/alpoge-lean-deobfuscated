@@ -55,12 +55,12 @@ theorem filtered_taylor_bounds_C (hc : ∀ x, c x ∈ Ψ.F 0) (r : Λ) : HasFilt
   · simp
   · simp [taylor_remainder_apply]
 
-theorem HasFilteredTaylorBounds.X_mul (hΨ : Monotone Ψ.F) (hDegAux : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ)))
+theorem HasFilteredTaylorBounds.X_mul (hΨ : Monotone Ψ.F) (hMemFiltration3 : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ)))
     {d : ℕ} {Q : MvPolynomial σ Λ} (hQ : HasFilteredTaylorBounds c Ψ κ δ a h d Q) (i : σ) :
     HasFilteredTaylorBounds c Ψ κ δ a h (d + 1) (X i * Q) := by
   obtain ⟨hE, hD, hR⟩ := hQ
-  have ha := (hDegAux i).1
-  have hh : ∀ k, h k ∈ Ψ.F (-(δ : ℤ)) := fun k => (hDegAux k).2
+  have ha := (hMemFiltration3 i).1
+  have hh : ∀ k, h k ∈ Ψ.F (-(δ : ℤ)) := fun k => (hMemFiltration3 k).2
   have hκ : (0 : ℤ) ≤ κ := Nat.cast_nonneg κ
   have hδ : (0 : ℤ) ≤ δ := Nat.cast_nonneg δ
   have up : ∀ {x : W} {m n : ℤ}, x ∈ Ψ.F m → m ≤ n → x ∈ Ψ.F n := fun hx hmn => hΨ hmn hx
@@ -92,17 +92,17 @@ theorem HasFilteredTaylorBounds.X_mul (hΨ : Monotone Ψ.F) (hDegAux : ∀ i, a 
     refine add_mem (up (Ψ.mul (add_mem ha (up (hh i) (by linarith))) hR) (by push_cast; linarith)) ?_
     exact up (Ψ.mul (hh i) (sum_mem fun k _ => Ψ.mul (hD k) (hh k))) (by push_cast; linarith)
 
-theorem HasFilteredTaylorBounds.x_pow_mul (hΨ : Monotone Ψ.F) (hDegAux : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ)))
+theorem HasFilteredTaylorBounds.x_pow_mul (hΨ : Monotone Ψ.F) (hMemFiltration3 : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ)))
     {d : ℕ} {Q : MvPolynomial σ Λ} (hQ : HasFilteredTaylorBounds c Ψ κ δ a h d Q) (i : σ) (b : ℕ) :
     HasFilteredTaylorBounds c Ψ κ δ a h (d + b) (X i ^ b * Q) := by
   induction b with
   | zero => simpa using hQ
   | succ b ih =>
     rw [pow_succ', mul_assoc, ← add_assoc]
-    exact ih.X_mul hΨ hDegAux i
+    exact ih.X_mul hΨ hMemFiltration3 i
 
 theorem filtered_taylor_bounds_monomial (hΨ : Monotone Ψ.F) (hc : ∀ x, c x ∈ Ψ.F 0)
-    (hDegAux : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ))) (m : σ →₀ ℕ) (r : Λ) :
+    (hMemFiltration3 : ∀ i, a i ∈ Ψ.F κ ∧ h i ∈ Ψ.F (-(δ : ℤ))) (m : σ →₀ ℕ) (r : Λ) :
     HasFilteredTaylorBounds c Ψ κ δ a h (m.sum fun _ e => e) (monomial m r) := by
   induction m using Finsupp.induction
   next =>
@@ -111,15 +111,15 @@ theorem filtered_taylor_bounds_monomial (hΨ : Monotone Ψ.F) (hc : ∀ x, c x �
   next x b f _ _ ih =>
     rw [monomial_single_add, Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl),
       Finsupp.sum_single_index rfl, add_comm b]
-    exact ih.x_pow_mul hΨ hDegAux x b
+    exact ih.x_pow_mul hΨ hMemFiltration3 x b
 
 theorem filtered_taylor_estimate : FilteredTaylorEstimate := by
-  intro Λ W σ _ _ _ _ c Ψ κ δ g a h P hΨ hc hDegAux hg
+  intro Λ W σ _ _ _ _ c Ψ κ δ g a h P hΨ hc hMemFiltration3 hg
   have hP : HasFilteredTaylorBounds c Ψ κ δ a h g P := by
     rw [P.as_sum]
     refine Finset.sum_induction _ (HasFilteredTaylorBounds c Ψ κ δ a h g) (fun _ _ => HasFilteredTaylorBounds.add)
       (HasFilteredTaylorBounds.topPath g) fun m hm => ?_
-    exact (filtered_taylor_bounds_monomial hΨ hc hDegAux m _).mono hΨ ((le_totalDegree hm).trans hg)
+    exact (filtered_taylor_bounds_monomial hΨ hc hMemFiltration3 m _).mono hΨ ((le_totalDegree hm).trans hg)
   obtain ⟨h1, -, h2⟩ := hP
   rw [taylor_remainder_apply] at h2
   exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩

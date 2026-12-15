@@ -29,7 +29,7 @@ theorem first_multiplier_le_of_relation {μ h X Z M U₂ U₁ : ℝ} (hμ : 2 �
 theorem log_house_bounds_of_place_estimates (t : F) (ht : ∀ w : InfinitePlace F, w t ≤ 2) {μ h E : ℝ} (hμ : 2 ≤ μ) (hh : 0 ≤ h)
     (hE : 1 ≤ E) (h3μ : 3 * μ ≤ Real.exp (2 * E)) (x z m₀ u₁ secondVolume : 𝓞 F) (hz : (z : F) = t * x)
     (hxw : ∀ w : InfinitePlace F, μ * Real.exp h ≤ 2 * w (x : F) ∧ w (x : F) ≤ 3 * μ * Real.exp h)
-    (hmAux : ∀ w : InfinitePlace F, w (m₀ : F) ≤ 9 * μ ^ 2 ∧ w (secondVolume : F) ≤ μ * w (x : F))
+    (hMuLe7 : ∀ w : InfinitePlace F, w (m₀ : F) ≤ 9 * μ ^ 2 ∧ w (secondVolume : F) ≤ μ * w (x : F))
     (hrel : m₀ = u₁ * x + secondVolume * z) :
     logHouse x ≤ h + 2 * E ∧ logHouse z ≤ h + 2 * E + 1 ∧ logHouse m₀ ≤ 4 * E ∧ logHouse u₁ ≤ h + 4 * E + 2 ∧ logHouse secondVolume ≤ h + 4 * E := by
   have hExpPos := Real.exp_pos h
@@ -56,7 +56,7 @@ theorem log_house_bounds_of_place_estimates (t : F) (ht : ∀ w : InfinitePlace 
     have h2 := hxW w
     have h3 := mul_le_mul_of_nonneg_left he1 (Real.exp_pos (h + 2 * E)).le
     linarith
-  · have := (hmAux w).1
+  · have := (hMuLe7 w).1
     nlinarith
   · have e : (u₁ : F) * x = m₀ - secondVolume * z := by rw [hrel]; push_cast; ring
     have h1 : w (u₁ : F) * w (x : F) ≤ w (m₀ :      F) + w (secondVolume : F) * w (z : F) := by
@@ -64,7 +64,7 @@ theorem log_house_bounds_of_place_estimates (t : F) (ht : ∀ w : InfinitePlace 
       refine (AbsoluteValue.sub_le_add _ _ _).trans ?_
       rw [map_mul]
       exact le_rfl
-    have h4 := first_multiplier_le_of_relation hμ hh (hxw                   w).1 (hxw w).2 (hzt w) (hmAux w).1 (hmAux w).2 (apply_nonneg w _) h1
+    have h4 := first_multiplier_le_of_relation hμ hh (hxw                   w).1 (hxw w).2 (hzt w) (hMuLe7 w).1 (hMuLe7 w).2 (apply_nonneg w _) h1
     have h5 : (8 / 3) * ((3 * μ) * (3 * μ)) * Real.exp h ≤ Real.exp 2 * Real.exp (4 * E) * Real.exp h := by
       have := mul_le_mul (by linarith : (8 / 3      : ℝ) ≤ Real.exp 2) hEAux2 (by positivity) (Real.exp_pos 2).le
       exact mul_le_mul_of_nonneg_right this hExpPos.le
@@ -73,7 +73,7 @@ theorem log_house_bounds_of_place_estimates (t : F) (ht : ∀ w : InfinitePlace 
     rw [e2]
     linarith
   · rw [Real.exp_add]
-    have h1 := (hmAux w).2
+    have h1 := (hMuLe7 w).2
     have h2 := (hxw w).2
     have h3 : μ * w (x : F) ≤ μ * (3 * μ * Real.exp h) := mul_le_mul_of_nonneg_left h2 (by linarith)
     have h4 := mul_le_mul_of_nonneg_right hEAux2 hExpPos.le
@@ -83,7 +83,7 @@ theorem log_house_linear_relation_coeff_le (m₀ : 𝓞 F) (m : Fin 5 →₀ ℕ
     logHouse ((MvPolynomial.C m₀ - MvPolynomial.X 3 * MvPolynomial.X 0 - MvPolynomial.X 4 * MvPolynomial.X 2 :
       MvPolynomial (Fin 5) (𝓞 F)).coeff m) ≤ logHouse m₀ + 2 := by
   have hHouseOne3 : house (1 : F) = 1 := by simpa using house_intCast (K := F) 1
-  have hSqLe : ∀ i j : Fin 5, house ((((MvPolynomial.X i * MvPolynomial.X j : MvPolynomial (Fin 5) (𝓞 F)).coeff m :
+  have hCoeffHouse : ∀ i j : Fin 5, house ((((MvPolynomial.X i * MvPolynomial.X j : MvPolynomial (Fin 5) (𝓞 F)).coeff m :
       𝓞 F)) : F) ≤ 1 := by
     intro i j
     classical
@@ -115,7 +115,7 @@ theorem log_house_linear_relation_coeff_le (m₀ : 𝓞 F) (m : Fin 5 →₀ ℕ
           refine (house_sub_le _ _).trans ?_
           gcongr
           exact house_sub_le _ _
-      _ ≤ house ((m₀ : 𝓞 F) : F) + 1 + 1 := by linarith [hC, hSqLe 3 0, hSqLe 4 2]
+      _ ≤ house ((m₀ : 𝓞 F) : F) + 1 + 1 := by linarith [hC, hCoeffHouse 3 0, hCoeffHouse 4 2]
       _ ≤ Real.exp 2 * Real.exp (logHouse m₀) := by linarith
       _ = Real.exp (logHouse m₀ + 2) := by rw [← Real.exp_add, add_comm]
   exact log_house_le_of_house_le_exp3 _ (by linarith) hb

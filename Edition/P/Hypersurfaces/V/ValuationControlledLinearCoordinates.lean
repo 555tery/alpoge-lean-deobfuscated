@@ -59,7 +59,7 @@ theorem exists_integral_coordinate_projection [Finite ι] (O : ValuationSubring 
     exacts [Submodule.mem_one.2 ⟨1, map_one _⟩, zero_mem _]) i)
   exact ha ▸ a.2
 
-theorem eventual_base_mem [Algebra K L] {J : Type} [Finite J] [Nonempty J] {p m : ℕ} (m0 : 0 < m) (O : ValuationSubring K) (O' : J → ValuationSubring L) (s : J → L) (q : J → ℕ)
+theorem exists_trace_power_bounds [Algebra K L] {J : Type} [Finite J] [Nonempty J] {p m : ℕ} (m0 : 0 < m) (O : ValuationSubring K) (O' : J → ValuationSubring L) (s : J → L) (q : J → ℕ)
     (f : (Σ j, Fin (q j)) → V →ₗ[K] K) (g : Fin p → V →ₗ[K] K) (c : ∀ j, Fin p → Fin (q j) → L) (M : J → Matrix (Fin p) (Fin p) L)
     (up : ∀ j, ∀ x ∈ O, algebraMap K L x ∈ O' j) (s0 : ∀ j, s j ≠ 0) (hc : ∀ j b i, c j b i ∈ O' j)
     (h : ∀ x j b, ∑ a, M j b a * algebraMap K L (g a x) = ∑ i, c j b i * algebraMap K L (f ⟨j, i⟩ x)) (hs : ∀ j, (O' j).valuation (s j) ≤ (O' j).valuation (M j).det ^ m) :

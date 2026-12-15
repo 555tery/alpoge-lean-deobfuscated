@@ -22,8 +22,8 @@ structure ChartTree (Λ 𝒜 : Type) [CommRing Λ] [CommRing 𝒜] [Algebra Λ �
   par : B → B
   rk : B → ℕ
   pos : B → Fin s
-  hRankLe3 : ∀ β, rk β ≤ s
-  rkRoot : rk root = 0
+  rank_le_s : ∀ β, rk β ≤ s
+  base_eq : rk root = 0
   step : ∀ β ≠ root, rk (par β) < rk β ∧ ∀ i ≠ pos β, fr (par β) i = fr β i
   P : B → MvPolynomial (Option (Fin s)) Λ
   u : B → G
@@ -37,8 +37,8 @@ structure ChartTree (Λ 𝒜 : Type) [CommRing Λ] [CommRing 𝒜] [Algebra Λ �
   jacStep : ∀ β ≠ root, jac β * gen (u' β) = -(jac (par β) * gen (u β))
   δ : MvPolynomial (Fin s) Λ
   ω : Fin (ρ + 1) → 𝒜
-  s_zero : ω 0 = 1
-  scaleBounds2 : IsUnit (aeval (fun i => gen (fr root i)) δ) ∧ δ.totalDegree ≤ g
+  atZero : ω 0 = 1
+  bounds8 : IsUnit (aeval (fun i => gen (fr root i)) δ) ∧ δ.totalDegree ≤ g
   table : ∀ x a, ∃ μ : Fin (ρ + 1) → MvPolynomial (Fin s) Λ, (∀ b, (μ b).totalDegree ≤ g) ∧
     aeval (fun i => gen (fr root i)) δ * gen x * ω a = ∑ b, aeval (fun i => gen (fr root i)) (μ b) * ω b
 

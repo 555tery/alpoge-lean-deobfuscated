@@ -35,13 +35,13 @@ theorem _root_.ArithmeticCore.canTransfer.approximable_of_good_approx
   exact ⟨g • y, hy.g hA g,
     (controlled_approx_of_same_point 𝒮 ς e _ x _ L' hx (eventually_sizeParams_of_large_radius z L' hz hL') hg (hl.g (fun p => (hx p).1) hL.compare_of_coordinate_dependence g)).mono hSigmaLe he⟩
 theorem _root_.ArithmeticCore.canTransfer.level_step_approximable_of_local_bounds (C₁ : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 30 * C₁ + 79 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 30 * C₁ + 77 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ) (α z ς e ε D : ℝ) (L : SampleDomain → ℤ)
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 30 * C₁ + 79 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 30 * C₁ + 77 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ) (α z ς e ε D : ℝ) (L : SampleDomain → ℤ)
     (w : A.M.F) (u : ∀ p, (𝒮 p).W.M.F), j < n → α ∈ Set.Icc (0 : ℝ) 1 → s.logSizeBound n C₀ ≤ z → BoxLaw s.J z L →
     IsRat d w (s.lam ^ C₁) D → D ≤ 2 * s.J ^ 2 → (ForMostGoodPrimes ς fun p => dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (u p)) ≤ e) →
     (∀ p E, PrimePowerApproximation s E L → dist (stabilizerProj L (u p)) ((𝒮 p).T.interpolated j α E) ≤ s.invLambdaPow 1) →
     ς + s.invLambdaPow 1 ≤ ε → e + 4 * s.invLambdaPow 1 ≤ ε → ε ≤ 1 / 2 →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j α) z ε (D + s.lam ^ C')) := by
-  obtain ⟨C', hConstPos, hTransferBound⟩ := ArithmeticCore.canTransfer.exists_rational_projection_approx (n := n) hA h₀ (C₁ + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hCPos6, hTransferBound⟩ := ArithmeticCore.canTransfer.exists_rational_projection_approx (n := n) hA h₀ (C₁ + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hTransferBound,
     ArithmeticCore.canTransfer.eventually_approx_bounded_radius (n := n) hA h₀ 1 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
@@ -52,7 +52,7 @@ theorem _root_.ArithmeticCore.canTransfer.level_step_approximable_of_local_bound
     ArithmeticCore.canTransfer.eventually_log_power_absorption n 0 1 (ArithmeticCore.canTransfer.linear_approach_le_t (n : ℝ)),
     ArithmeticCore.canTransfer.eventually_le_lambda 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))]
     with s hTransferBound hDistBound2 hLim3 eventually_sizeParams_of_large_radius ⟨_, invLogPow, pos, anti⟩ hw hn hl 𝒮 j α z ς e ε D L w u hj hα hz hL hParam6 hD controlled_approx_of_same_point hu hSigmaLe he hε
-  clear hOffNe hConstPos
+  clear hExp3 hCPos6
   have invLambdaPow : s.invLambdaPow (C₁ + 1) ≤ s.invLambdaPow 1 := anti (by omega)
   have hw₀ : 0 ≤ dyadicScale s.etaOfScale := by linarith [hw.hLowerLe, hw.pos]
   obtain ⟨w', hProjectedBound, -, hDistLe17⟩ := hTransferBound 𝒮 L w _ D u hL.compare_of_coordinate_dependence hParam6 (pow_le_pow_right₀ hl (by omega)) hD
@@ -71,7 +71,7 @@ theorem _root_.ArithmeticCore.canTransfer.level_step_approximable_of_local_bound
     (by linarith [pos 1]) hProjectedBound lift
   exact hLim3 𝒮 _ y L z _ _ ε _ (fun p => ⟨(levelStep_symmetric _ hj hα).eqv, levelStep_le_partitionElement _ hj hα⟩) hz hL hy hlift hSigmaLe (by linarith)
 theorem _root_.ArithmeticCore.canTransfer.approximable_level_step_sub_inv (C₁ : ℝ) (κ : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : κ + 6 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ C' : ℕ, C' = 219 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j k : ℕ), j < n → 5 ≤ k →
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : κ + 6 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ C' : ℕ, C' = 219 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j k : ℕ), j < n → 5 ≤ k →
     k ≤ 2 * s.t ^ κ → ∀ α z ε₁ ε₂ D₁ D₂ : ℝ, 30 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J → 1 / 2 ≤ α → α ≤ 1 →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j α) (z / 2 + s.logSizeBound n C₀) ε₁ D₁ →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) (z - Real.log (halfExpFloor z)) ε₂ D₂ →
@@ -80,7 +80,7 @@ theorem _root_.ArithmeticCore.canTransfer.approximable_level_step_sub_inv (C₁ 
       (D₁ + D₂ + s.residueRatio * Real.log (halfExpFloor z) + s.lam ^ C')) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact ⟨_, rfl, .of_forall fun _ _ _ _ hj => absurd hj (Nat.not_lt_zero _)⟩
-  obtain ⟨c₁, hConstPos, hTransferEstimate⟩ := ArithmeticCore.canTransfer.exists_rat_split_level_approx (n := n) hA h₀ C₁ κ (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨c₁, hCPos6, hTransferEstimate⟩ := ArithmeticCore.canTransfer.exists_rat_split_level_approx (n := n) hA h₀ C₁ κ (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   obtain ⟨c₂, hConstantSpec, hTransferAux⟩ := ArithmeticCore.canTransfer.level_step_approximable_of_local_bounds (n := n) hA h₀ 4 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨c₁ + c₂ + 1, by omega, ?_⟩
   filter_upwards [hTransferEstimate,
@@ -103,7 +103,7 @@ theorem _root_.ArithmeticCore.canTransfer.approximable_level_step_sub_inv (C₁ 
     ArithmeticCore.canTransfer.eventually_goodPrimeCount_pos h₀]
     with s hTransferEstimate hTransferAux hSpec23 hloc eventually_sizeParams_of_large_radius ⟨hΔ, _⟩ ⟨weight_test_cost_bound, _⟩ ⟨_, hBound20⟩ hw ⟨_, slope⟩ hti ⟨_, invLogPow, pos, _⟩ hκ hc₁ hC₁
       ⟨_, hLe3, hLamPowLeJ⟩ ht hLogPowLe 𝒮 j k hj hk hkBound7 α z ε₁ ε₂ D₁ D₂ hz hzJ hα hα' h₁ h₂ hε hDFirst hDSecond
-  clear hCoeffAux3 hConstPos hConstantSpec
+  clear hAlpha8 hCPos6 hConstantSpec
   have hk' : (5 : ℝ) ≤ k := by exact_mod_cast hk
   have hEightLeJ : 8 ≤ s.J := ht.trans (hLe3.trans hLamPowLeJ)
   obtain ⟨hQ, -, hQAux⟩ := floor_exp_half_log_bounds (show 0 ≤ z by linarith)

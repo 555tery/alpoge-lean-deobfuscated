@@ -11,7 +11,8 @@ import P.Consequences.C.CurveDerivationsAndDegreeCompatibility
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds CurveDegreeCompatibility
+open NumberField Module Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds CurveDegreeCompatibility
 
 private theorem totalDegree_aeval_linear_le {R σ τ S : Type} [CommRing R] [CommRing S] [Algebra R S]
     (f : σ → MvPolynomial τ S) (hf : ∀ i, (f i).totalDegree ≤ 1) (p : MvPolynomial σ R) :
@@ -292,7 +293,8 @@ private theorem encard_bi_union_le_card_mul {α β : Type} (s : Finset β) (S : 
         (h a (Finset.mem_insert_self a s))
 
 open IntermediateField in
-private theorem exists_point_eval_both_ne_zero (hV : PlaceResidueProperties) {G : ℕ → ℕ} (hR : FunctionArithmeticAndValueBounds G) {P₀ : F[X][X]} {t y : K}
+private theorem exists_point_eval_both_ne_zero (hV : PlaceResidueProperties) {G : ℕ →
+    ℕ} (hR : FunctionArithmeticAndValueBounds G) {P₀ : F[X][X]} {t y : K}
     {g : ℕ}
     (hCongr3 : importedIsModel P₀ t y) (hIndexWeightEq : DegreeLe2 P₀ g) {ψ : Type} [Fintype ψ] (Ψ : ψ → K)
     (hΨ : ∀ f, ∃ H, DegreeCompatible F t y g H (Ψ f)) (T : Set (points2 F K)) (hT : ∀ O ∈ T, ∀ f, Ψ f ∈ O.1)

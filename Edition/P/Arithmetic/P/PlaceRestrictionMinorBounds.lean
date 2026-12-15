@@ -130,13 +130,13 @@ namespace RamificationCostBound
 theorem place_lt_one_iff_order_pos3 {K : Type} [Field K] [NumberField K] (w : FinitePlace K) {x : K}
     (hx : x ≠ 0) :
     w x < 1 ↔ 0 < order w x := by
-  have hWitness : w.maximalIdeal.valuation K x ≠ 0 := by simpa using hx
+  have hValuationNeZero : w.maximalIdeal.valuation K x ≠ 0 := by simpa using hx
   have hw : w x = WithZeroMulInt.toNNReal (HeightOneSpectrum.absNorm_ne_zero w.maximalIdeal)
       (w.maximalIdeal.valuation K x) := by
     rw [← FinitePlace.norm_embedding_eq, FinitePlace.norm_embedding, HeightOneSpectrum.adicAbv_def]
   have hmono := WithZeroMulInt.toNNReal_strictMono
       (HeightOneSpectrum.one_lt_absNorm_nnreal w.maximalIdeal)
-  rw [hw, order, Left.neg_pos_iff, WithZero.log_lt_iff_lt_exp hWitness, WithZero.exp_zero,
+  rw [hw, order, Left.neg_pos_iff, WithZero.log_lt_iff_lt_exp hValuationNeZero, WithZero.exp_zero,
       ← NNReal.coe_one,
     NNReal.coe_lt_coe, ← map_one (WithZeroMulInt.toNNReal
         (HeightOneSpectrum.absNorm_ne_zero w.maximalIdeal)),
@@ -202,7 +202,7 @@ theorem ramification_cost_bound_holds : RamificationCostBound := by
       apply hP
       rw [h]
       ring
-    have hOneLe9 := one_le_height he P
+    have hENeOneCast := one_le_height he P
     have : e P ≠ 1 := fun h => hNonzero (by exact_mod_cast h)
     omega
   · left
@@ -335,18 +335,18 @@ end NonarchimedeanMinorBound
 
 open NonarchimedeanMinorBound in
 theorem nonarchimedean_minor_bound_holds : NonarchimedeanMinorBound := by
-  intro hDet6 hB k F L ι _ _ _ _ _ _ _ _ d s e x₀ v x V ψ transferCost W w P m C hG hVectorCard hW hψ hSubobject
+  intro hDet6 hB k F L ι _ _ _ _ _ _ _ _ d s e x₀ v x V ψ hTransferCost W w P m C hG hVectorCard hW hψ hSubobject
   obtain ⟨-, -, -, -, hCSpec2, hTranslate2⟩ := hG
   have hentry : ∀ b a, P a (residueRatio x₀ ((C * v) b)) ≤
-      Real.exp (transferCost (P a)) * min (P a x₀) (P a (1 - x₀)) := by
+      Real.exp (hTransferCost (P a)) * min (P a x₀) (P a (1 - x₀)) := by
     intro b a
     obtain ⟨c, hc, hClosed4⟩ := hSubobject b
     refine hVectorCard (P a) w ((C * v) b) c e (lies_over_of_composed_place hB (ψ a) W w (P a) (m a) hW (hψ a))
         (fun t => ?_) hc ?_
     · obtain ⟨γ, hγ⟩ := hCSpec2 fun b' => t * C b b'
       exact ⟨γ, by rwa [smul_matrix_mul_row_eq_sum]⟩
-    · intro f hf hfNeZero2
-      obtain ⟨l, hxl, hVl⟩ := hTranslate2 f hf hfNeZero2
+    · intro f hf hFProp
+      obtain ⟨l, hxl, hVl⟩ := hTranslate2 f hf hFProp
       have h1 : (C * V) b l / x l = directionalLogDeriv2 (lmulCharpolyCoeffs k d x₀) ((C * v) b) f := by
         rw [matrix_mul_entry_div_eq_sum, logDerivDirection_matrix_mul]
         simp only [hVl]
@@ -354,7 +354,7 @@ theorem nonarchimedean_minor_bound_holds : NonarchimedeanMinorBound := by
       rwa [h1, hxl] at h2
   have hna : IsNonarchimedean W.val := fun y z => W.add_le y z
   refine hDet6 L W.val s (Matrix.of fun b a => ψ a (residueRatio x₀ ((C * v) b)))
-    (fun a => (Real.exp (transferCost (P a)) * min (P a x₀) (P a (1 - x₀))) ^ m a) hna fun b a => ?_
+    (fun a => (Real.exp (hTransferCost (P a)) * min (P a x₀) (P a (1 - x₀))) ^ m a) hna fun b a => ?_
   change W (ψ a (residueRatio x₀ ((C * v) b))) ≤ _
   rw [hψ]
   exact pow_le_pow_left₀ (apply_nonneg _ _) (hentry b a) (m a)

@@ -14,29 +14,29 @@ variable {R : Type} [CommRing R] {r : ℕ}
 
 private def truncatedWeightIdeal (f : (Fin r →₀ ℕ) →+ ℕ) (m t : ℕ) : Ideal (MvPolynomial (Fin r) R) where
   carrier := {p | ∀ ν ∈ p.support, ν.degree < m → t ≤ f ν}
-  add_mem' {p q} hp hq ν hν hdeg := by
+  add_mem' {p q} hp hq ν hν hNuBound8 := by
     classical
     rcases Finset.mem_union.1 (support_add hν) with h | h
-    exacts [hp ν h hdeg, hq ν h hdeg]
+    exacts [hp ν h hNuBound8, hq ν h hNuBound8]
   zero_mem' ν hν := by simp at hν
-  smul_mem' c p hp ν hν hdeg := by
+  smul_mem' c p hp ν hν hNuBound8 := by
     classical
     rw [smul_eq_mul] at hν
     obtain ⟨a, -, b, hb, rfl⟩ := Finset.mem_add.1 (support_mul c p hν)
-    rw [map_add] at hdeg ⊢
+    rw [map_add] at hNuBound8 ⊢
     exact le_add_left (hp b hb (by omega))
 
 private theorem truncatedWeightIdeal_mul_le (f : (Fin r →₀ ℕ) →+ ℕ) (m s t : ℕ) :
     truncatedWeightIdeal (R := R) f m s * truncatedWeightIdeal f m t ≤ truncatedWeightIdeal f m (s + t) := by
   classical
-  refine Ideal.mul_le.2 fun p hp q hq ν hν hdeg => ?_
+  refine Ideal.mul_le.2 fun p hp q hq ν hν hNuBound8 => ?_
   obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.1 (support_mul p q hν)
-  rw [map_add] at hdeg ⊢
+  rw [map_add] at hNuBound8 ⊢
   exact add_le_add (hp a ha (by omega)) (hq b hb (by omega))
 
 private theorem truncatedWeightIdeal_antitone (f : (Fin r →₀ ℕ) →+ ℕ) (m : ℕ) {s t : ℕ} (h : s ≤ t) :
     truncatedWeightIdeal (R := R) f m t ≤ truncatedWeightIdeal f m s :=
-  fun _ hp ν hν hdeg => h.trans (hp ν hν hdeg)
+  fun _ hp ν hν hNuBound8 => h.trans (hp ν hν hNuBound8)
 
 private theorem truncatedWeightIdeal_pow_le (f : (Fin r →₀ ℕ) →+ ℕ) (m s : ℕ) :
     ∀ n : ℕ, truncatedWeightIdeal (R := R) f m s ^ n ≤ truncatedWeightIdeal f m (n * s)
@@ -47,7 +47,7 @@ private theorem truncatedWeightIdeal_pow_le (f : (Fin r →₀ ℕ) →+ ℕ) (m
 
 private theorem degreeIdeal_le_truncatedWeightIdeal (f : (Fin r →₀ ℕ) →+ ℕ) (m t : ℕ) :
     truncatedWeightIdeal (R := R) Finsupp.degree m m ≤ truncatedWeightIdeal f m t :=
-  fun _ hp ν hν hdeg => absurd (hp ν hν hdeg) (by omega)
+  fun _ hp ν hν hNuBound8 => absurd (hp ν hν hNuBound8) (by omega)
 
 private theorem monomial_mem_truncatedWeightIdeal (f : (Fin r →₀ ℕ) →+ ℕ) (m : ℕ) (α : Fin r →₀ ℕ) :
     monomial α (1 : R) ∈ truncatedWeightIdeal f m (f α) := fun ν hν _ => by
@@ -55,13 +55,13 @@ private theorem monomial_mem_truncatedWeightIdeal (f : (Fin r →₀ ℕ) →+ �
 
 private theorem sub_mem_degreeIdeal_of_congr {m : ℕ} {a b : MvPolynomial (Fin r) R} (h : congrBelowDegree m a b) :
     a - b ∈ truncatedWeightIdeal Finsupp.degree m m :=
-  fun ν hν hdeg => absurd (by rw [coeff_sub, h ν hdeg, sub_self]) (mem_support_iff.1 hν)
+  fun ν hν hNuBound8 => absurd (by rw [coeff_sub, h ν hNuBound8, sub_self]) (mem_support_iff.1 hν)
 
 private theorem mem_degreeIdeal_of_constantCoeff_zero {m : ℕ} {p : MvPolynomial (Fin r) R} (h : constantCoeff p = 0) :
     p ∈ truncatedWeightIdeal Finsupp.degree m 1 := fun ν hν _ => by
   by_contra h0
-  have hSignBound : ν = 0 := (Finsupp.degree_eq_zero_iff ν).1 (by omega)
-  subst hSignBound
+  have hNuEqZero : ν = 0 := (Finsupp.degree_eq_zero_iff ν).1 (by omega)
+  subst hNuEqZero
   exact mem_support_iff.1 hν h
 
 private theorem low_le_comap_degreeIdeal {m : ℕ} {Φ : Fin r → MvPolynomial (Fin r) R}
@@ -175,14 +175,14 @@ private theorem aeval_representative_has_leading {m : ℕ} {i₁ i₂ : Fin r}
     have := (hinv.2 (X j)).1
     rw [aeval_X] at this
     exact sub_mem_degreeIdeal_of_congr this
-  have hEvalZero2 : ∀ j t, f (Finsupp.single j 1) ≥ t → aeval Φ (G j) ∈ truncatedWeightIdeal (R := R) f m t :=
+  have hEvalGMem : ∀ j t, f (Finsupp.single j 1) ≥ t → aeval Φ (G j) ∈ truncatedWeightIdeal (R := R) f m t :=
     fun j t ht => by
       have := add_mem (degreeIdeal_le_truncatedWeightIdeal f m t (hG j)) (truncatedWeightIdeal_antitone f m ht (hX j))
       rwa [sub_add_cancel] at this
   have hS : Ideal.span (G '' {i₁}ᶜ) ≤ Ideal.comap (aeval Φ) (truncatedWeightIdeal f m (m + 2)) := by
     refine Ideal.span_le.2 ?_
     rintro _ ⟨j, hj, rfl⟩
-    refine hEvalZero2 j _ ?_
+    refine hEvalGMem j _ ?_
     have hj' : j ≠ i₁ := hj
     rw [hf, refinedWeight_single]
     split_ifs <;> omega
@@ -193,12 +193,12 @@ private theorem aeval_representative_has_leading {m : ℕ} {i₁ i₂ : Fin r}
   have hT : Ideal.span {G i₂} ≤ Ideal.comap (aeval Φ) (truncatedWeightIdeal f m (m + 3)) := by
     refine Ideal.span_le.2 ?_
     rintro _ rfl
-    refine hEvalZero2 i₂ _ ?_
+    refine hEvalGMem i₂ _ ?_
     rw [hf, refinedWeight_single]
     split_ifs <;> omega
   have hL : ∀ t, low R r m ≤ Ideal.comap (aeval Φ) (truncatedWeightIdeal f m t) := fun t =>
     (low_le_comap_degreeIdeal fun j => (hinv.1 j).1).trans (Ideal.comap_mono (degreeIdeal_le_truncatedWeightIdeal f m t))
-  have hMainBound : Γ i - G i ∈
+  have hDiffComapMem : Γ i - G i ∈
       Ideal.comap (aeval Φ) (truncatedWeightIdeal f m (f (Finsupp.single i 1) + 1)) := by
     by_cases h1 : i = i₁
     · subst h1
@@ -229,10 +229,10 @@ private theorem aeval_representative_has_leading {m : ℕ} {i₁ i₂ : Fin r}
     ring
   unfold HasLeadingMonomial2
   rw [e]
-  exact add_mem hMainBound (degreeIdeal_le_truncatedWeightIdeal f m _ (hG i))
+  exact add_mem hDiffComapMem (degreeIdeal_le_truncatedWeightIdeal f m _ (hG i))
 
 theorem coeff_aeval_prod_of_not_related : representativeCoefficientsStatement := by
-  intro R _ r m i₁ i₂ Φ G Γ h12 hinv hrep μ ν hν hEvent
+  intro R _ r m i₁ i₂ Φ G Γ h12 hinv hrep μ ν hν hCond
   classical
   set f := refinedWeight (m + 2) i₁ i₂
   have hlead : HasLeadingMonomial2 f m μ (aeval Φ (∏ i, Γ i ^ μ i)) := by
@@ -242,7 +242,7 @@ theorem coeff_aeval_prod_of_not_related : representativeCoefficientsStatement :=
         rw [map_pow]
         exact (aeval_representative_has_leading h12 hinv hrep i).pow (μ i)
     simpa [Finsupp.smul_single_one] using this
-  have hw : f ν ≤ f μ := refinedWeight_le_of_not_related hν hEvent
+  have hw : f ν ≤ f μ := refinedWeight_le_of_not_related hν hCond
   have hc : (aeval Φ (∏ i, Γ i ^ μ i) - monomial μ 1).coeff ν = 0 := by
     by_contra h
     have := hlead ν (mem_support_iff.2 h) hν

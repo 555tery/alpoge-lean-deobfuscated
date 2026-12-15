@@ -8,7 +8,7 @@ import P.ExplicitBounds.A.AlgebraicClosureOfRationalsGaloisFacts
 import P.ExplicitBounds.P.PadicRootsOfUnityAndNormDescent
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField
@@ -36,7 +36,7 @@ theorem nonempty_padic_embedding_above (w : IndexSet K) : Nonempty (PadicEmbeddi
     change ‖e ((p : 𝓞 RationalAlgebraicClosure) : RationalAlgebraicClosure)‖ < 1
     rw [show ((p : 𝓞 RationalAlgebraicClosure) : RationalAlgebraicClosure) = p from map_natCast
       (algebraMap (𝓞 RationalAlgebraicClosure) RationalAlgebraicClosure) p, map_natCast,
-      ImportedEmbedding.norm_natCast_lt_one_iff_dvd]
+      torsionInput.norm_natCast_lt_one_iff_dvd]
   have rho_inv_mul_rho : (p : 𝓞 RationalAlgebraicClosure) ∈ Q := by rwa [← h2, Ideal.mem_comap, map_natCast] at hAux3
   obtain ⟨g, hg⟩ := exists_galois_conj_of_primes_same_under ℚ (IndexSet.openUnitIdeal e) Q (Ideal.ext fun x => by
     obtain ⟨n, rfl⟩ := Rat.ringOfIntegersEquiv.symm.surjective x
@@ -71,7 +71,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField
@@ -127,7 +127,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField
@@ -150,7 +150,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField
@@ -173,7 +173,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField
@@ -189,7 +189,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField IsDedekindDomain WithZero

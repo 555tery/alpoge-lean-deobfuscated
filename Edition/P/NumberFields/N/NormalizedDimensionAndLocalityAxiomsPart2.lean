@@ -23,9 +23,11 @@ def NormalizedGainProperties : Prop := ∀ {ι V : Type} [Fintype ι] [Decidable
   normalizedDimensionGain p dep N y (x ⊔ x') x'' ≤ normalizedDimensionGain p dep N y x x'' + normalizedDimensionGain p dep N y x' x''
 
 def GainLowerBoundFromMultiplier : Prop := ∀ {ι V : Type} [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p.Prime] (dep : ι → ℕ) (N : ℝ)
-    (y : V → ι → ResidueClosureWittVectors p) (v : V) (θ : ℝ) (x' : LatticeExpression (Constraint ι V)) (F : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep),
+    (y : V → ι → ResidueClosureWittVectors p) (v : V) (θ : ℝ) (x' : LatticeExpression (Constraint ι V)) (F :
+        CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep),
   ev (PrimeCoordinates.PrimeFieldClosure p) dep (y v) F ≠ 0 → 0 < θ →
-  (∀ G ∈ weightBelow p dep (PrimeCoordinates.PrimeFieldClosure p) 1 (θ * N), ∃ h : F * G ∈ truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N,
+  (∀ G ∈ weightBelow p dep (PrimeCoordinates.PrimeFieldClosure p) 1 (θ * N), ∃ h : F * G ∈ truncatedSpace p dep
+      (PrimeCoordinates.PrimeFieldClosure p) N,
       (⟨F * G, h⟩ : truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N) ∈ expressionSubspace p dep N y x') →
   (Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (weightBelow p dep (PrimeCoordinates.PrimeFieldClosure p) 1 (θ * N)) : ℝ) /
       Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p dep (PrimeCoordinates.PrimeFieldClosure p) N) ≤
@@ -33,6 +35,7 @@ def GainLowerBoundFromMultiplier : Prop := ∀ {ι V : Type} [Fintype ι] [Decid
 
 def TranslatedAboveMono : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p.Prime] (dep : ι → ℕ)
     (y y' : ι → ResidueClosureWittVectors p) (T T' : Finset ι) (θ : ℝ), (∀ l ∈ T, ∀ i < dep l, (y l).coeff i = (y' l).coeff i) → T ⊆ T' →
-  translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p) y (indicatorWeight2 T) θ ≤ translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p) y' (indicatorWeight2 T') θ
+  translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p) y (indicatorWeight2 T) θ ≤
+      translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p) y' (indicatorWeight2 T') θ
 
 end ArithmeticCore.NumberFields.PrimeSelectionBound

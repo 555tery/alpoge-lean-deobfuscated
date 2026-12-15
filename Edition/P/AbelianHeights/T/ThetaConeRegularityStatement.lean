@@ -22,12 +22,12 @@ structure Cone where
   η : Type
   Φ : Type
   A : Type
-  [hMem15 : Fintype θ]
+  [fintypeTheta : Fintype θ]
   [hInstance : Fintype η]
-  [hUnionProp : Fintype Φ]
-  [hFixPair : Fintype A]
-  [hDelta5 : DecidableEq θ]
-  [coordDeriv : DecidableEq η]
+  [fintypePhi2 : Fintype Φ]
+  [fintypeA2 : Fintype A]
+  [decEqTheta : DecidableEq θ]
+  [instGrading : DecidableEq η]
   wt : η → ℕ
   I : Ideal (MvPolynomial (θ ⊕ η) ℤ)
   blockOfSubmodules : ∀ G ∈ I, ∀ m, weightedHomogeneousComponent (Sum.elim (fun _ => 1) wt) m G ∈ I
@@ -38,13 +38,13 @@ structure Cone where
   weightedHomogeneous : ∀ f, (W f).IsWeightedHomogeneous (Sum.elim (fun _ => 1) wt) k₁
   bound : A → Finset (θ ⊕ η)
   eqn : ∀ α, bound α → MvPolynomial (θ ⊕ η) ℤ
-  marked_value_mem_chart_ring : ∀ α i, eqn α i ∈ I
+  genMem : ∀ α i, eqn α i ∈ I
   Δ : A → MvPolynomial (θ ⊕ η) ℤ
   homogeneous2 : ∀ α, ∃ m, (Δ α).IsWeightedHomogeneous (Sum.elim (fun _ => 1) wt) m
   dvd2 : ∀ α, (Matrix.of fun i j : bound α => pderiv (j : θ ⊕ η) (eqn α i)).det ∣ Δ α
   span : ∀ α, ∀ G ∈ I, Δ α * G ∈ Ideal.span (Set.range (eqn α))
 
-attribute [instance] Cone.hMem15 Cone.hInstance Cone.hUnionProp Cone.hFixPair Cone.hDelta5 Cone.coordDeriv
+attribute [instance] Cone.fintypeTheta Cone.hInstance Cone.fintypePhi2 Cone.fintypeA2 Cone.decEqTheta Cone.instGrading
 
 namespace Cone
 
@@ -78,13 +78,13 @@ def thetaConePoint {g M : ℕ} (thetaEquiv : 𝒞.θ ≃ ThetaCharacteristic g M
 
 def HasThetaFrameRealization (g M : ℕ) : Prop :=
   𝒞.k₁ = thetaFrameExponent g ∧
-    ∃ (thetaEquiv : 𝒞.θ ≃ ThetaCharacteristic g M) (hPhiEq : 𝒞.Φ ≃ Frame g M)
+    ∃ (thetaEquiv : 𝒞.θ ≃ ThetaCharacteristic g M) (frameEquiv : 𝒞.Φ ≃ Frame g M)
       (value : 𝒞.η → Matrix (Fin g) (Fin g) ℂ → ℂ) (c : ℂ), c ≠ 0 ∧
       ∀ τ : Matrix (Fin g) (Fin g) ℂ, sourceSiegel τ →
         (∀ G ∈ 𝒞.I, aeval (𝒞.thetaConePoint thetaEquiv (fun y => value y τ) τ) G = 0) ∧
         (∃ α, aeval (𝒞.thetaConePoint thetaEquiv (fun y => value y τ) τ) (𝒞.Δ α) ≠ 0) ∧
         (∃ f, aeval (𝒞.thetaConePoint thetaEquiv (fun y => value y τ) τ) (𝒞.W f) ≠ 0) ∧
-        ∀ f, aeval (𝒞.thetaConePoint thetaEquiv (fun y => value y τ) τ) (𝒞.W f) = c * thetaFrameDeterminant M τ (hPhiEq f)
+        ∀ f, aeval (𝒞.thetaConePoint thetaEquiv (fun y => value y τ) τ) (𝒞.W f) = c * thetaFrameDeterminant M τ (frameEquiv f)
 
 end Cone
 

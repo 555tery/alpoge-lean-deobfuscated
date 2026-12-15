@@ -25,7 +25,8 @@ theorem log_card_tuple_eq_sum {n : Fin q → ℕ} (hn : ∀ r, 0 < n r) :
   simp
 
 open Classical in
-def tupleCompatibility (n : Fin q → ℕ) (p₀ : EuclideanPlane) (p : Fin q → EuclideanPlane) (c : ℝ) : Compatibility (CoordinateIndex n) where
+def tupleCompatibility (n : Fin q → ℕ) (p₀ : EuclideanPlane) (p : Fin q → EuclideanPlane) (c : ℝ) :
+    Compatibility (CoordinateIndex n) where
   L := Option (Fin q)
   X := Option.rec (∀ i, Fin (n i)) fun i => Fin (n i)
   coordinateInstance := Option.rec inferInstance fun _ => inferInstance
@@ -36,16 +37,19 @@ def tupleCompatibility (n : Fin q → ℕ) (p₀ : EuclideanPlane) (p : Fin q �
 
 variable {n : Fin q → ℕ}
 
-def tupleEncoding (p₀ : EuclideanPlane) (p : Fin q → EuclideanPlane) (c : ℝ) (ω : CoordinateIndex n) : ∀ l, (tupleCompatibility n p₀ p c).X l := Option.rec ω ω
+def tupleEncoding (p₀ : EuclideanPlane) (p : Fin q → EuclideanPlane) (c : ℝ) (ω : CoordinateIndex n) : ∀ l,
+    (tupleCompatibility n p₀ p c).X l := Option.rec ω ω
 
-theorem deterministic_tuple_compatibility (p₀ : EuclideanPlane) (p : Fin q → EuclideanPlane) (c : ℝ) : IsDeterministic2 (tupleCompatibility n p₀ p c) (tupleEncoding p₀ p c) := by
+theorem deterministic_tuple_compatibility (p₀ : EuclideanPlane) (p : Fin q → EuclideanPlane) (c : ℝ) :
+    IsDeterministic2 (tupleCompatibility n p₀ p c) (tupleEncoding p₀ p c) := by
   refine deterministic_of_one_and_support (fun ω => ite_eq_left ⟨rfl, fun _ => rfl⟩) fun ω z hz => ?_
   have h : z none = ω ∧ ∀ i, z (some i) = ω i := not_not.1 fun hNotEq => hz (ite_eq_right hNotEq)
   funext l
   rcases l with _ | r
   exacts [h.1, h.2 r]
 
-theorem upper_stack_tuple_compatibility (p₀ : EuclideanPlane) (p : Fin q → EuclideanPlane) (c : ℝ) (x) : (tupleCompatibility n p₀ p c).UpperStack x = c :=
+theorem upper_stack_tuple_compatibility (p₀ : EuclideanPlane) (p : Fin q → EuclideanPlane) (c : ℝ) (x) :
+    (tupleCompatibility n p₀ p c).UpperStack x = c :=
   (congrArg (· + c) sum_const_zero).trans (zero_add c)
 
 section units
@@ -61,9 +65,11 @@ def energy_bound_with_five_level_tower (n : Fin q → ℕ) (y : Fin q → U → 
   w0 := 0
 
 theorem coordinate_product_representation (y : Fin q → U → EuclideanPlane) :
-    HasWeightedRepresentation (energy_bound_with_five_level_tower n y) (fun _ : CoordinateIndex n => 1) fun ω (v : Fin q × U) => ω v.1 := fun _ => rfl
+    HasWeightedRepresentation (energy_bound_with_five_level_tower n y) (fun _ : CoordinateIndex n =>
+        1) fun ω (v : Fin q × U) => ω v.1 := fun _ => rfl
 
-theorem upper_stack_coordinate_product (y : Fin q → U → EuclideanPlane) (x) : (energy_bound_with_five_level_tower n y).UpperStack x = 0 := (add_zero _).trans sum_const_zero
+theorem upper_stack_coordinate_product (y : Fin q → U → EuclideanPlane) (x) :
+    (energy_bound_with_five_level_tower n y).UpperStack x = 0 := (add_zero _).trans sum_const_zero
 
 theorem ex_scale_parameter [Nonempty U] (M : Type) [Fintype M] [Nonempty M] (y : U → EuclideanPlane) (G : ℝ) :
     (WeightedTensor.scaleParameter M y).ex F G = Real.exp (halfSupportIntegral y * Real.log (Fintype.card M) / G) := by
@@ -71,27 +77,36 @@ theorem ex_scale_parameter [Nonempty U] (M : Type) [Fintype M] [Nonempty M] (y :
     one_ne_zero ((ite_eq_left fun _ _ => rfl).symm.trans (congrFun h fun _ => Classical.arbitrary M))
   rw [WeightedTensor.ex, ite_eq_right hT, WeightedTensor.value_diagonal]
 
-theorem ex_coordinate_product_empty (n : Fin 0 → ℕ) (y : Fin 0 → U → EuclideanPlane) {G : ℝ} (hG : 0 < G) : (energy_bound_with_five_level_tower n y).ex F G = 1 := by
-  have h := (constant_configuration_representation Unit fun _ : Unit => (0 : EuclideanPlane)).reindex3 (Equiv.ofUnique (CoordinateIndex n) Unit)
-  have hUpperZero : ∀ x, (WeightedTensor.scaleParameter Unit fun _ : Unit => (0 : EuclideanPlane)).UpperStack x = 0 := fun _ => (add_zero _).trans sum_const_zero
+theorem ex_coordinate_product_empty (n : Fin 0 → ℕ) (y : Fin 0 → U → EuclideanPlane) {G : ℝ} (hG : 0 < G) :
+    (energy_bound_with_five_level_tower n y).ex F G = 1 := by
+  have h := (constant_configuration_representation Unit fun _ : Unit => (0 : EuclideanPlane)).reindex3
+      (Equiv.ofUnique (CoordinateIndex n) Unit)
+  have hUpperZero : ∀ x, (WeightedTensor.scaleParameter Unit fun _ : Unit => (0 : EuclideanPlane)).UpperStack x = 0 :=
+      fun _ => (add_zero _).trans sum_const_zero
   have h1 := (coordinate_product_representation y).commutant_bound_of_pow_sub h (fun v : Fin 0 × U => v.1.elim0) fun _ =>
     ((upper_stack_coordinate_product y _).trans (hUpperZero _).symm).le
-  have h2 := h.commutant_bound_of_pow_sub (coordinate_product_representation y) (fun _ _ _ _ => rfl) fun _ => ((upper_stack_coordinate_product y _).trans (hUpperZero _).symm).ge
+  have h2 := h.commutant_bound_of_pow_sub (coordinate_product_representation y) (fun _ _ _ _ => rfl) fun _ =>
+      ((upper_stack_coordinate_product y _).trans (hUpperZero _).symm).ge
   rw [le_antisymm (h1.ex_le F hG) (h2.ex_le F hG), ex_scale_parameter]
   simp
 
 theorem ex_coordinate_product_succ [Nonempty U] (n : Fin (q + 1) → ℕ) (y : Fin (q + 1) → U → EuclideanPlane) {G : ℝ} (hG : 0 < G) :
-    (energy_bound_with_five_level_tower n y).ex F G = (WeightedTensor.scaleParameter (Fin (n 0)) (y 0)).ex F G * (energy_bound_with_five_level_tower (Fin.tail n) (Fin.tail y)).ex F G := by
-  have h := ((constant_configuration_representation (Fin (n 0)) (y 0)).mul (coordinate_product_representation (n := Fin.tail n) (Fin.tail y))).reindex3
+    (energy_bound_with_five_level_tower n y).ex F G = (WeightedTensor.scaleParameter (Fin (n 0)) (y 0)).ex F G *
+        (energy_bound_with_five_level_tower (Fin.tail n) (Fin.tail y)).ex F G := by
+  have h := ((constant_configuration_representation (Fin (n 0)) (y 0)).mul (coordinate_product_representation (n :=
+      Fin.tail n) (Fin.tail y))).reindex3
     (Fin.consEquiv fun r => Fin (n r)).symm
   have hμ : ((fun _ : Fin (n 0) × CoordinateIndex (Fin.tail n) => (1 : ℚ) * 1) ∘ (Fin.consEquiv fun r => Fin (n r)).symm) =
       fun _ => 1 := funext fun _ => mul_one 1
   erw [hμ] at h
-  have hUpperZero : ∀ x, ((WeightedTensor.scaleParameter (Fin (n 0)) (y 0)).mul (energy_bound_with_five_level_tower (Fin.tail n) (Fin.tail y))).UpperStack x = 0 := fun x => by
+  have hUpperZero : ∀ x, ((WeightedTensor.scaleParameter (Fin (n 0)) (y 0)).mul (energy_bound_with_five_level_tower
+      (Fin.tail n) (Fin.tail y))).UpperStack x = 0 := fun x => by
     refine (congrArg₂ (· + ·) (sum_eq_zero ?_) (add_zero 0)).trans (add_zero 0)
     rintro (v | v) - <;> rfl
-  have h1 := (coordinate_product_representation y).commutant_bound_of_pow_sub h ?_ fun _ => ((upper_stack_coordinate_product y _).trans (hUpperZero _).symm).le
-  have h2 := h.commutant_bound_of_pow_sub (coordinate_product_representation y) ?_ fun _ => ((upper_stack_coordinate_product y _).trans (hUpperZero _).symm).ge
+  have h1 := (coordinate_product_representation y).commutant_bound_of_pow_sub h ?_ fun _ =>
+      ((upper_stack_coordinate_product y _).trans (hUpperZero _).symm).le
+  have h2 := h.commutant_bound_of_pow_sub (coordinate_product_representation y) ?_ fun _ =>
+      ((upper_stack_coordinate_product y _).trans (hUpperZero _).symm).ge
   · rw [le_antisymm (h1.ex_le F hG) (h2.ex_le F hG), WeightedTensor.ex_mul]
   · rintro (u | ⟨r, u⟩) ω ω' hω
     exacts [hω (0, u) rfl, hω (r.succ, u) rfl]
@@ -106,20 +121,24 @@ theorem ex_coordinate_product [Nonempty U] (hn : ∀ r, 0 < n r) (y : Fin q → 
   | zero => simp [ex_coordinate_product_empty F n y hG]
   | succ q ih =>
     have : Nonempty (Fin (n 0)) := ⟨⟨0, hn 0⟩⟩
-    rw [ex_coordinate_product_succ F n y hG, ex_scale_parameter, ih (n := Fin.tail n) (fun r => hn r.succ), Fin.sum_univ_succ, add_div, Real.exp_add,
+    rw [ex_coordinate_product_succ F n y hG, ex_scale_parameter, ih (n := Fin.tail n) (fun r => hn r.succ),
+        Fin.sum_univ_succ, add_div, Real.exp_add,
       Fintype.card_fin]
     rfl
 end units
 
-theorem ex_pair_tuple_compatibility (hn : ∀ r, 0 < n r) (s : ℝ) (p₀ p₀' : EuclideanPlane) (p p' : Fin q → EuclideanPlane) (c c' : ℝ) {G : ℝ}
+theorem ex_pair_tuple_compatibility (hn : ∀ r, 0 < n r) (s : ℝ) (p₀ p₀' : EuclideanPlane) (p p' : Fin q →
+    EuclideanPlane) (c c' : ℝ) {G : ℝ}
     (hG : 0 < G) :
     (pair2 s (tupleCompatibility n p₀' p' c') (tupleCompatibility n p₀ p c)).ex F G = Real.exp ((c' + c +
       ∑ r, (halfSupportIntegral ![p₀, p r, p₀' + !₂[0, s], p' r + !₂[0, s]] - s) * Real.log (n r)) / G) := by
   let y : Fin q → Fin 4 → EuclideanPlane := fun r => ![p₀, p r, p₀' + !₂[0, s], p' r + !₂[0, s]]
   have hp := pair_representation s (deterministic_tuple_compatibility (n := n) p₀' p' c') (deterministic_tuple_compatibility p₀ p c)
   have hu := (coordinate_product_representation (n := n) y).up (c' + c - s * Real.log (Fintype.card (CoordinateIndex n)))
-  have hUpperZero : ∀ ω x, (pair2 s (tupleCompatibility n p₀' p' c') (tupleCompatibility n p₀ p c)).UpperStack (pairEncoding s (tupleEncoding p₀' p' c') (tupleEncoding p₀ p c) ω) =
-      ((energy_bound_with_five_level_tower n y).up (c' + c - s * Real.log (Fintype.card (CoordinateIndex n)))).UpperStack x := fun ω x => by
+  have hUpperZero : ∀ ω x, (pair2 s (tupleCompatibility n p₀' p' c') (tupleCompatibility n p₀ p c)).UpperStack
+      (pairEncoding s (tupleEncoding p₀' p' c') (tupleEncoding p₀ p c) ω) =
+      ((energy_bound_with_five_level_tower n y).up (c' + c - s * Real.log (Fintype.card
+          (CoordinateIndex n)))).UpperStack x := fun ω x => by
     rw [upper_stack_pair_encoding, upper_stack_tuple_compatibility, upper_stack_tuple_compatibility]
     exact (((upper_stack_up _ _ x).trans (congrArg (· + _) (upper_stack_coordinate_product y x))).trans (zero_add _)).symm
   have h1 := hp.commutant_bound_of_pow_sub hu ?_ fun _ => (hUpperZero _ _).le
@@ -142,7 +161,8 @@ theorem ex_matrix_pair_log_convex {ι κ : Type} [Fintype ι] [Fintype κ] (s : 
     (matrixPair s (fun k => tupleCompatibility n p₀ ((1 - θ) • t k + θ • t' k) ((1 - θ) * d k + θ * d' k))
         (fun i => tupleCompatibility n p₀ ((1 - θ) • p i + θ • p' i) ((1 - θ) * c i + θ * c' i)) m).ex F G ≤
       (matrixPair s (fun k => tupleCompatibility n p₀ (t k) (d k)) (fun i => tupleCompatibility n p₀ (p i) (c i)) m).ex F G ^ (1 - θ) *
-        (matrixPair s (fun k => tupleCompatibility n p₀ (t' k) (d' k)) (fun i => tupleCompatibility n p₀ (p' i) (c' i)) m).ex F G ^ θ := by
+        (matrixPair s (fun k => tupleCompatibility n p₀ (t' k) (d' k)) (fun i => tupleCompatibility n p₀ (p' i)
+            (c' i)) m).ex F G ^ θ := by
   let P := matrixPair s (fun k => tupleCompatibility n p₀ (t k) (d k)) (fun i => tupleCompatibility n p₀ (p i) (c i)) m
   let P' := matrixPair s (fun k => tupleCompatibility n p₀ (t' k) (d' k)) (fun i => tupleCompatibility n p₀ (p' i) (c' i)) m
   let interpolatedFamily := matrixPair s (fun k => tupleCompatibility n p₀ ((1 - θ) • t k + θ • t' k) ((1 - θ) * d k + θ * d' k))

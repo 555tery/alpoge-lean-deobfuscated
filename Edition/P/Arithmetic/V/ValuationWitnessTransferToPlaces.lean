@@ -12,7 +12,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds.TransferJacobianWitnessToPlaces
-open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.SchemeSetting2
+open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.SchemeSetting2
 open ArithmeticCore.Complete2 ArithmeticCore.Complete2.LogJacobianWitnessAssembly
 
 private theorem algOfSize_mono35 {τ K : Type} [CommRing K] {g g' : ℕ} {y : τ → K} {x : K} (h : g ≤ g')
@@ -95,7 +95,7 @@ theorem alg_of_size_log_jacobian_and_power {G : ℕ → ℕ} (hG : Good G) (hL :
 end ArithmeticCore.Complete2.IdealSheafHeightBounds.TransferJacobianWitnessToPlaces
 
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds
-open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.SchemeSetting2
+open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.SchemeSetting2
 open ArithmeticCore.Complete2 ArithmeticCore.Complete2.LogJacobianWitnessAssembly TransferJacobianWitnessToPlaces
 
 theorem transfer_jacobian_witness_to_places : TransferJacobianWitnessToPlaces := by

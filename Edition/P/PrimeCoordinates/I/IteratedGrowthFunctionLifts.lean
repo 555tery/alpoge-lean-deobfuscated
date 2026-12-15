@@ -17,7 +17,8 @@ namespace AuxiliaryTheory.PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {η l : ℝ}
 
 def IsLiftStep (D : WeightedSupportSystem W) (η l : ℝ) {j : ℕ} (G : LevelFunction W j) (G' q : LevelFunction W (j + 1)) : Prop :=
-  ∃ O : GrowthActionCompatibility D η l G, O.Lift 1 (windowIndicator η l) G' ∧ O.Lift (upperThreshold η l) (energy η l) q ∧ ∀ ρ : ℝ≥0, 1 ≤ ρ → ∀ L, Uniform2 L →
+  ∃ O : GrowthActionCompatibility D η l G, O.Lift 1 (windowIndicator η l) G' ∧ O.Lift (upperThreshold η l)
+      (energy η l) q ∧ ∀ ρ : ℝ≥0, 1 ≤ ρ → ∀ L, Uniform2 L →
     dist (meet2 W l.toNNReal (fun E => ρ • q E) L) (l.toNNReal • G' L) ^ 2 ≤ l ^ 2 / ρ
 
 variable [W.IsDense]

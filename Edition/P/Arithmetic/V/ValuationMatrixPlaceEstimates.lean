@@ -10,7 +10,7 @@ import P.Vojta.G.GermFromAtlasAndCutParametersPart2
 noncomputable section
 namespace ArithmeticCore.ExplicitTowerBounds
 open NumberField Module Height MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly ArithmeticCore.Complete2 Variety2
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 open ArithmeticCore.V.AtlasAssembly.AtlasFrameTransferAssembly (germOfAtlas)
 
 namespace ValuationMatrixEstimate
@@ -54,9 +54,9 @@ private theorem localBound_mono_set {F : Type} [Field F] [NumberField F] {𝒢 :
   obtain ⟨u, hu, hIndexJ, hle⟩ := hΦ
   exact ⟨u, fun i => h (hu i), hIndexJ, hle⟩
 
-private theorem sum_weight_le_of_aux_bound {sumWeight Frame2 H Y S B E d lambdaNNReal C1 ValuationMatrixBounds g : ℝ} (hsum : Frame2 = sumWeight) (hAux : Frame2 ≤ 1 / B * H + E + 2 * d * lambdaNNReal)
+private theorem sum_weight_le_of_aux_bound {sumWeight Frame2 H Y S B E d lambdaNNReal C1 totalConst g : ℝ} (hsum : Frame2 = sumWeight) (hFrameLe2 : Frame2 ≤ 1 / B * H + E + 2 * d * lambdaNNReal)
     (hH : H ≤ S * (Y + d * C1)) (hHNonneg : 0 ≤ H) (hS : 0 < S) (hSB : (g + 1) * S ≤ B) (hg : 0 ≤ g) (hd : 0 ≤ d)
-    (hC : 2 * lambdaNNReal + C1 ≤ ValuationMatrixBounds) (hOneLe2 : 0 ≤ C1) : sumWeight ≤ 1 / (g + 1) * Y + (E + d * ValuationMatrixBounds) := by
+    (hC : 2 * lambdaNNReal + C1 ≤ totalConst) (hLogNonneg61 : 0 ≤ C1) : sumWeight ≤ 1 / (g + 1) * Y + (E + d * totalConst) := by
   have hB : 0 < B := lt_of_lt_of_le (by positivity) hSB
   have hNonneg10 : 0 ≤ Y + d * C1 := by
     by_contra hneg
@@ -71,8 +71,8 @@ private theorem sum_weight_le_of_aux_bound {sumWeight Frame2 H Y S B E d lambdaN
         positivity
   have h2 : 1 / (g + 1) * (d * C1) ≤ d * C1 := by
     rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity)]
-    nlinarith [mul_nonneg hd hOneLe2]
-  have h3 : d * (2 * lambdaNNReal + C1) ≤ d * ValuationMatrixBounds := mul_le_mul_of_nonneg_left hC hd
+    nlinarith [mul_nonneg hd hLogNonneg61]
+  have h3 : d * (2 * lambdaNNReal + C1) ≤ d * totalConst := mul_le_mul_of_nonneg_left hC hd
   rw [← hsum]
   nlinarith
 
@@ -202,7 +202,7 @@ theorem valuation_matrix_bounds2 : ValuationMatrixEstimate := by
     exact ⟨H, hH, small_of_bounded hSizeLe6 hb, h0⟩
   have hTWeighted : ∀ i j, 𝒢.weightedSimplex 2 (g + 1) (𝒜.t i j) := fun i j => ⟨hTMem4 i j, hAtomCount2 _ (h𝒜.2 i j)⟩
   have hreg : ∀ f, AlgOfSize2 g 𝒜.τ f → 𝒢.weightedSimplex 2 (g + 1) f := fun f hf =>
-    hSR F (Fin s) 𝒢 (g + 1) 2 (g + 1) (𝒜.t 0) (hRBound 3 (by norm_num)) (hTWeighted 0) 𝒜.isUnit_ratio f (hAtomCount2 f hf)
+    hSR F (Fin s) 𝒢 (g + 1) 2 (g + 1) (𝒜.t 0) (hRBound 3 (by norm_num)) (hTWeighted 0) 𝒜.adjoinTop f (hAtomCount2 f hf)
   have hPolyBound4 := fun L => (hSizeAux F 𝒢 (g + 1) 2 L).2.2.2.1
   have hs1 : 𝒢.s ≤ g + 1 := show V.dim ≤ g + 1 by omega
   have hDivEq2 : ∀ x y : V.K, 𝒢.weightedSimplex 2 (g + 1) x → 𝒢.weightedSimplex 2 (g + 1) y → y ≠ 0 →
@@ -222,7 +222,7 @@ theorem valuation_matrix_bounds2 : ValuationMatrixEstimate := by
       _ = z.val x / z.val y := by rw [div_eq_mul_inv, inv_eq_of_mul_eq_one_right hv1]
   have hBase4 : ∀ i j, 𝒢.weightedSimplex 2 (g + 1 + endpointCutWeight (g + 1) 1) (1 + 𝒜.t i j : V.K) := by
     intro i j
-    have hS := ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure2
+    have hS := ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure2
     have h1 := (hPolyBound4 (g + 1)) (Fin 1) ![𝒜.t i j] (C 1 + X 0) hs1 (by omega) le_rfl
       (by rw [Fintype.card_fin]; exact Nat.one_le_two_pow) (fun l => by fin_cases l; exact hTWeighted i j)
       (small_size_of_small_two (by norm_num) _ ((hS (Fin 1) 2 1 1 _ _ le_rfl).2.2.1
@@ -241,7 +241,7 @@ theorem valuation_matrix_bounds2 : ValuationMatrixEstimate := by
     have hu' : AlgOfSize2 (size L₁) 𝒜.τ u := hu
     obtain ⟨H, hH, hb, h0⟩ := hu'
     exact hSR F (Fin s) 𝒢 (g + 1) 2 L₁ (𝒜.t 0) hRadius2
-      (fun l => 𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) (hTWeighted 0 l)) 𝒜.isUnit_ratio u
+      (fun l => 𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) (hTWeighted 0 l)) 𝒜.adjoinTop u
       ⟨H, hH, small_of_bounded le_rfl hb, h0⟩
   rcases hGBound2 F 𝒢 g (g + 1) L₁ β₀ hInvariant3.1.toFinset (show V.dim ≤ g by omega) hRadius2 hframe
       ((Set.ncard_eq_toFinset_card Φ hInvariant3.1).symm.le.trans
@@ -289,7 +289,7 @@ theorem valuation_matrix_bounds2 : ValuationMatrixEstimate := by
       · have hDiffAux := hD ⟨w, hw⟩
         have hpf := hCF k V q s 𝒜 shiftDerivation K φ (κ (b w)) (b w) (Y ⟨w, hw⟩) (W ⟨w, hw⟩) (c ⟨w, hw⟩) (h ⟨w, hw⟩)
           (j ⟨w, hw⟩) h𝒜 ⟨P.pt, hP _⟩ hDerivative hK hφ (hκ _) hDiffAux.1 hDiffAux.2.1 hDiffAux.2.2.1 hDiffAux.2.2.2.1 hDiffAux.2.2.2.2
-        have hfa2 := hPG F 𝒢 a₂ a₂ s g Φ (𝒜.t (b w)) φ (κ (b w)) (c ⟨w, hw⟩) (h ⟨w, hw⟩)
+        have hStage10 := hPG F 𝒢 a₂ a₂ s g Φ (𝒜.t (b w)) φ (κ (b w)) (c ⟨w, hw⟩) (h ⟨w, hw⟩)
           (j ⟨w, hw⟩) w N₁ hRealizable20 hInvariant3.1 (hCardRoots _ _ (show s ≤ g by omega) hcard)
           (fun u hu => 𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) (hSimplex4 u hu))
           (fun i => hMemPhi2 _ (h𝒜.2 _ i)) (hMemPhi2 _ hφ) (hMemPhi2 _ (hκ _).2)
@@ -300,8 +300,8 @@ theorem valuation_matrix_bounds2 : ValuationMatrixEstimate := by
                 Real.log (⨆ i, w.norm (z.val (j ⟨w, hw⟩ i))) - w.logNorm2) := by
           simp only [placeWeight, hw, ↓reduceDIte, hxDef]
         rw [hValLe7]
-        exact localBound_of_dvd hPL (dvd_mul_right _ _) hfa2
-      · have hfa2 := (hStageStep3 F 𝒢 a₂ a₂ s (𝒜.t (b w)) (κ (b w) / φ : V.K) w N₁ hRealizable23
+        exact localBound_of_dvd hPL (dvd_mul_right _ _) hStage10
+      · have hStage10 := (hStageStep3 F 𝒢 a₂ a₂ s (𝒜.t (b w)) (κ (b w) / φ : V.K) w N₁ hRealizable23
           (fun j => 𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) (hTWeighted _ j))
           (𝒢.weightedSimplex_mono2 (by norm_num) le_rfl (by omega) hq) (hLocal3 w)).2
           (hSumPowLe s 𝒢.s (show s ≤ g by omega) (show V.dim ≤ g by omega))
@@ -310,7 +310,7 @@ theorem valuation_matrix_bounds2 : ValuationMatrixEstimate := by
             -Real.log (w.norm (z.val (κ (b w) / φ))) := by
           simp only [placeWeight, hw, ↓reduceDIte, hqv, add_zero]
         rw [hValLe7]
-        refine localBound_of_dvd hPL ?_ (localBound_mono_set (fun u hu => ?_) hfa2)
+        refine localBound_of_dvd hPL ?_ (localBound_mono_set (fun u hu => ?_) hStage10)
         · exact Dvd.dvd.mul_left (mul_dvd_mul (pow_dvd_pow _ (show V.dim + 1 ≤ g + 1 by omega)) dvd_rfl) _
         · rcases hu with ⟨i, rfl⟩ | ⟨i, rfl⟩
           · exact hMemPhi2 _ (h𝒜.2 _ i)
@@ -322,13 +322,13 @@ theorem valuation_matrix_bounds2 : ValuationMatrixEstimate := by
   generalize transferCost N₁ (size (g + 1 + endpointCutWeight (g + 1) 5)) = N₃ at hBoundAux5 ⊢
   generalize transferCost N₁ (size (a₂ + endpointCutWeight a₂ 4)) *
       (N₁ ^ (g + 1) * transferCost N₁ (size (a₂ + endpointCutWeight a₂ 5))) = N₂ at key ⊢
-  have hOneLe2 : 0 ≤ 1 + 2 * Real.log ((N₃ : ℕ) : ℝ) :=
+  have hLogNonneg61 : 0 ≤ 1 + 2 * Real.log ((N₃ : ℕ) : ℝ) :=
     add_nonneg zero_le_one (mul_nonneg zero_le_two (Real.log_natCast_nonneg _))
   have hC : 2 * Real.log ((N₂ : ℕ) : ℝ) + (1 + 2 * Real.log ((N₃ : ℕ) : ℝ)) ≤
       1 + 2 * Real.log (((N₂ * N₃ : ℕ+) : ℕ) : ℝ) := by
     rw [PNat.mul_coe, Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.2 N₂.ne_zero) (Nat.cast_ne_zero.2 N₃.ne_zero)]
     exact le_of_eq (by ring)
   exact sum_weight_le_of_aux_bound hSumAux14 key hBoundAux5 hHNonneg (by exact_mod_cast hS) (by exact_mod_cast hSB) (Nat.cast_nonneg _)
-    (Nat.cast_nonneg _) hC hOneLe2
+    (Nat.cast_nonneg _) hC hLogNonneg61
 
 end ArithmeticCore.ExplicitTowerBounds

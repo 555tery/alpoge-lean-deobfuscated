@@ -124,8 +124,10 @@ theorem IteratedLift.lift {i : ℕ} (h : IteratedLift (i + 1) G G') : Lift G G' 
 
 theorem growth_closure_properties_hold : GrowthClosureProperties := fun _ h =>
   ⟨h.lowerTail, fun i => h.iterate i.succ_pos, h.jump2, fun _ _ _ _ => h.iterate_growth_le_tower, fun _ _ _ _ hx hy =>
-    ⟨h.val_add_le hx hy, h.val_prod_le_add hx hy, h.twice_pow_le hx hy, h.two_pow_le_growth hx, h.factorial_le_growth hx, h.growth_le_step hx⟩, h.billion_le_growth_iterate_three,
-    fun _ _ _ => h.iterate_growth_bound2, fun i _ hij => h.lift_of_iterate_bound i (h.projective_bound_le_discr_factor hij), fun _ hi => h.iterate_le_of_le_ninety_nine hi,
+    ⟨h.val_add_le hx hy, h.val_prod_le_add hx hy, h.twice_pow_le hx hy, h.two_pow_le_growth hx, h.factorial_le_growth hx,
+        h.growth_le_step hx⟩, h.billion_le_growth_iterate_three,
+    fun _ _ _ => h.iterate_growth_bound2, fun i _ hij => h.lift_of_iterate_bound i (h.projective_bound_le_discr_factor hij),
+        fun _ hi => h.iterate_le_of_le_ninety_nine hi,
     fun i j => ⟨h, h.jump_iterate_mono i j⟩, fun _ _ hj => ⟨hj.lift, h.jump2, hj.2⟩⟩
 
 end ArithmeticCore.V.Vojta

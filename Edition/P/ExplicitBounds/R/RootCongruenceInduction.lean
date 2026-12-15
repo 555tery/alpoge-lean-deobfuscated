@@ -172,12 +172,14 @@ theorem sum_valuation_congruence [CharZero L] (hw : IsNonarchimedean w) (hq : q.
     have hu' : w (a₀ / (a₀ + y₀)) < 1 := by rw [map_div₀]; exact (div_lt_one (w.pos hx0)).mpr hlt
     refine ⟨f, hf, by rw [← hValYEqValSum]; exact hy, ?_⟩
     rw [key, sub_self, mul_zero, add_zero]
-    refine three _ _ _ (mul_lt_one_of_le_one w hu hFirstClose) (mul_lt_one_of_le_one w hWitness hSecondClose) (mul_lt_one_of_le_one w hρ ?_)
+    refine three _ _ _ (mul_lt_one_of_le_one w hu hFirstClose) (mul_lt_one_of_le_one w hWitness hSecondClose)
+        (mul_lt_one_of_le_one w hρ ?_)
     rw [mul_comm]
     exact mul_lt_one_of_le_one w (hdiff exponent10 f hNotDvd8 hf) hu'
   · refine ⟨exponent10, hNotDvd8, by rw [← heq]; exact ha, ?_⟩
     rw [key, sub_self, mul_zero, zero_add]
-    refine three _ _ _ (mul_lt_one_of_le_one w hu hFirstClose) (mul_lt_one_of_le_one w hWitness hSecondClose) (mul_lt_one_of_le_one w hρ ?_)
+    refine three _ _ _ (mul_lt_one_of_le_one w hu hFirstClose) (mul_lt_one_of_le_one w hWitness hSecondClose)
+        (mul_lt_one_of_le_one w hρ ?_)
     rcases hyx.lt_or_eq with hylt | hValYEqValSum
     · have hv' : w (y₀ / (a₀ + y₀)) < 1 := by rw [map_div₀]; exact (div_lt_one (w.pos hx0)).mpr hylt
       rw [mul_comm]

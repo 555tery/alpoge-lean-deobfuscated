@@ -24,7 +24,8 @@ theorem witt_denominator_clearing_operator (p : ℕ) [Fact p.Prime] (K : Type) [
     fun b A hb hA hV => correction_relation_weight_bound den num hn ht hden hnum hNumDen hb hA hV⟩
 
 theorem jump_iterate_property : Construction6.wittToolkit := fun p _ K _ _ n =>
-  ⟨fun α β _ _ den num => witt_denominator_clearing_operator p K n α β den num, witt_derivative_weight_bound p K n, witt_derivative_estimate p K n,
+  ⟨fun α β _ _ den num => witt_denominator_clearing_operator p K n α β den num, witt_derivative_weight_bound p K n,
+      witt_derivative_estimate p K n,
     witt_reindex_properties p K n, clear p K n⟩
 
 end ArithBounds.WittRegularity

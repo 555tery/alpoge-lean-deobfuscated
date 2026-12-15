@@ -28,7 +28,8 @@ theorem ev_genericWitt_eq_rename : ev K depPrime (fun k => wittVariables p dep K
   rfl
 
 theorem wittMap_rename_genericWitt (k : κ) :
-    WittVector.map (rename (mapCoordIndex φ h) : CoordPolynomial K depPrime →ₐ[K] CoordPolynomial K dep).toRingHom (wittVariables p depPrime K k) = wittVariables p dep K (φ k) := by
+    WittVector.map (rename (mapCoordIndex φ h) : CoordPolynomial K depPrime →ₐ[K] CoordPolynomial K dep).toRingHom
+        (wittVariables p depPrime K k) = wittVariables p dep K (φ k) := by
   ext1 j
   rw [WittVector.map_coeff, wittVariables, wittVariables, WittVector.coeff_mk, WittVector.coeff_mk]
   by_cases hj : j < depPrime k
@@ -47,7 +48,8 @@ theorem indexWeight_mapDomain_reindex (ω : ι → ℝ) (a : WittMultiIndex depP
     simp only [mapCoordIndex, coordWeight, h]
 
 omit [Fact p.Prime] in
-theorem rename_mem_weightedSubmodule {ω : ι → ℝ} {γ : ℝ} {Q : CoordPolynomial K depPrime} (hQ : Q ∈ weightAtMost p depPrime K (fun k => ω (φ k)) γ) :
+theorem rename_mem_weightedSubmodule {ω : ι → ℝ} {γ : ℝ} {Q : CoordPolynomial K depPrime} (hQ :
+    Q ∈ weightAtMost p depPrime K (fun k => ω (φ k)) γ) :
     rename (mapCoordIndex φ h) Q ∈ weightAtMost p dep K ω γ := by
   classical
   intro a ha
@@ -59,10 +61,12 @@ theorem rename_mem_weightedSubmodule {ω : ι → ℝ} {γ : ℝ} {Q : CoordPoly
 variable {ω : ι → ℝ} {γ γ' : ℝ} {Q : CoordPolynomial K dep}
 
 omit [Fact p.Prime] in
-theorem multiIndexWeight_single (v : CoordIndex dep) (k : ℕ) : indexWeight p ω (Finsupp.single v k) = k * (ω v.1.1 * coordWeight p v) := by
+theorem multiIndexWeight_single (v : CoordIndex dep) (k : ℕ) : indexWeight p ω (Finsupp.single v k) =
+    k * (ω v.1.1 * coordWeight p v) := by
   rw [indexWeight, Finsupp.weight_single, nsmul_eq_mul]
 
-theorem X_pow_mem_weightedHomog (v : CoordIndex dep) (k : ℕ) : (X v ^ k : CoordPolynomial K dep) ∈ exactWeight p dep K ω (k * (ω v.1.1 * coordWeight p v)) := by
+theorem X_pow_mem_weightedHomog (v : CoordIndex dep) (k : ℕ) : (X v ^ k : CoordPolynomial K dep) ∈
+    exactWeight p dep K ω (k * (ω v.1.1 * coordWeight p v)) := by
   classical
   rw [mem_exactWeight_iff, X_pow_eq_monomial]
   intro a ha
@@ -80,7 +84,8 @@ theorem mem_weightAbove_of_atLeast (hQ : Q ∈ weightAtLeast p dep K ω γ) (hγ
 theorem mem_weightBelow_of_atMost (hQ : Q ∈ weightAtMost p dep K ω γ) (hγ : γ < γ') : Q ∈ weightBelow p dep K ω γ' :=
   mem_weight_lt_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans_lt hγ
 
-theorem mul_mem_weightAbove (hω : ∀ l, 0 ≤ ω l) (hQ : Q ∈ weightAbove p dep K ω γ) (R : CoordPolynomial K dep) : Q * R ∈ weightAbove p dep K ω γ := by
+theorem mul_mem_weightAbove (hω : ∀ l, 0 ≤ ω l) (hQ : Q ∈ weightAbove p dep K ω γ) (R : CoordPolynomial K dep) :
+    Q * R ∈ weightAbove p dep K ω γ := by
   simpa using mul_mem_weight_gt_of_gt_ge hQ (mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg hω a : R ∈ weightAtLeast p dep K ω 0)
 
 theorem mem_weightBelow_of_X_pow_mul {v : CoordIndex dep} {k : ℕ} (hQ : X v ^ k * Q ∈ weightBelow p dep K ω γ) :
@@ -111,13 +116,16 @@ omit [Fact p.Prime] in
 theorem filtration_mono : Monotone (weightFiltration p dep K n T).F := WittAuxiliary.weightFiltration_monotone _
 
 omit [Fact p.Prime] in
-theorem algebraMap_mem_weightFiltration_zero (c : K) : algebraMap K (CoordPolynomial K dep) c ∈ (weightFiltration p dep K n T).F 0 := WittAuxiliary.C_mem_weightFiltration _ c
+theorem algebraMap_mem_weightFiltration_zero (c : K) : algebraMap K (CoordPolynomial K dep) c ∈
+    (weightFiltration p dep K n T).F 0 := WittAuxiliary.C_mem_weightFiltration _ c
 
 theorem translateFiltration_monotone (y : CoordinateFamily p ι K) : Monotone (vanishingFiltration dep K n T y).F :=
   fun _ _ hx _ hQ => WittAuxiliary.weightFiltration_monotone (R := K) (fun v : CoordIndex dep => -(scaledCoordWeight p n T v : ℤ)) hx hQ
 
-theorem algebraMap_mem_translateFiltration_zero (y : CoordinateFamily p ι K) (c : K) : algebraMap K (CoordPolynomial K dep) c ∈ (vanishingFiltration dep K n T y).F 0 := by
-  show translateWitt dep K y (algebraMap K (CoordPolynomial K dep) c) ∈ (WittAuxiliary.weightFiltration2 K fun v : CoordIndex dep => -(scaledCoordWeight p n T v : ℤ)).F 0
+theorem algebraMap_mem_translateFiltration_zero (y : CoordinateFamily p ι K) (c : K) :
+    algebraMap K (CoordPolynomial K dep) c ∈ (vanishingFiltration dep K n T y).F 0 := by
+  show translateWitt dep K y (algebraMap K (CoordPolynomial K dep) c) ∈ (WittAuxiliary.weightFiltration2 K fun v :
+      CoordIndex dep => -(scaledCoordWeight p n T v : ℤ)).F 0
   rw [AlgHom.commutes]
   exact WittAuxiliary.C_mem_weightFiltration _ c
 
@@ -131,7 +139,8 @@ theorem mem_weightAtMost_of_filtration (hn : ∀ l, dep l ≤ n) {x : ℤ} (hQ :
   rw [le_div_iff₀ (by positivity), ← scaled_weight_eq_index_weight_mul hn]
   gcongr
 
-theorem translate_mem_weightAtLeast_of_filtration (hn : ∀ l, dep l ≤ n) {y : CoordinateFamily p ι K} {s : ℕ} (hQ : Q ∈ (vanishingFiltration dep K n T y).F (-s)) :
+theorem translate_mem_weightAtLeast_of_filtration (hn : ∀ l, dep l ≤ n) {y : CoordinateFamily p ι K} {s :
+    ℕ} (hQ : Q ∈ (vanishingFiltration dep K n T y).F (-s)) :
     translateWitt dep K y Q ∈ weightAtLeast p dep K (indicatorWeight2 T) (s * p / (p : ℝ) ^ n) := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   refine mem_weightedDegGeOne.2 fun a ha => ?_
@@ -148,10 +157,12 @@ theorem indexWeight_constantDepth (a : WittMultiIndex fun _ : κ => m + 1) :
   simp
 
 theorem ev_mem_degreeSubmodule (hn : ∀ l, dep l ≤ m + 1) {c : ℕ} {z : CoordinateFamily p κ (CoordPolynomial K dep)}
-    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K (m + 1) Finset.univ) c m (z l)) {A : CoordPolynomial K fun _ : κ => m + 1}
+    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K (m + 1) Finset.univ) c m (z l)) {A :
+        CoordPolynomial K fun _ : κ => m + 1}
     (hA : A ∈ weightAtMost p _ K 1 γ) : ev K _ z A ∈ weightAtMost p dep K 1 (c * γ) := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have h1 := ev_mem_filtration_of_slot_bound (Q := A) (weightFiltration p dep K (m + 1) Finset.univ) filtration_mono algebraMap_mem_weightFiltration_zero (z := z)
+  have h1 := ev_mem_filtration_of_slot_bound (Q := A) (weightFiltration p dep K (m +
+      1) Finset.univ) filtration_mono algebraMap_mem_weightFiltration_zero (z := z)
     (g := fun _ => (c : ℤ)) (fun l j hj => hz l j (Nat.lt_succ_iff.1 hj))
     (x := ⌊c * γ * (p : ℝ) ^ (m + 1) / p⌋) fun a ha => by
       have h2 := mem_weightAtMost_iff.1 hA a ha
@@ -167,12 +178,15 @@ theorem ev_mem_degreeSubmodule (hn : ∀ l, dep l ≤ m + 1) {c : ℕ} {z : Coor
   exact Int.floor_le _
 
 omit [Fintype ι] in
-theorem translate_ev_monomial_mem_weightAtLeast (hn : ∀ l, dep l ≤ m + 1) {y : CoordinateFamily p ι K} {η : CoordinateFamily p κ (CoordPolynomial K dep)}
-    (hη : ∀ l, WittAuxiliary.HasWittDegreeBound (vanishingFiltration dep K (m + 1) T y) (-1) m (η l)) (I : WittMultiIndex fun _ : κ => m + 1) :
+theorem translate_ev_monomial_mem_weightAtLeast (hn : ∀ l, dep l ≤ m + 1) {y : CoordinateFamily p ι K} {η :
+    CoordinateFamily p κ (CoordPolynomial K dep)}
+    (hη : ∀ l, WittAuxiliary.HasWittDegreeBound (vanishingFiltration dep K (m + 1) T y) (-1) m (η l)) (I :
+        WittMultiIndex fun _ : κ => m + 1) :
     translateWitt dep K y (ev K _ η (monomial I 1)) ∈ weightAtLeast p dep K (indicatorWeight2 T) (indexWeight p 1 I) := by
   classical
   rw [indexWeight_constantDepth]
-  refine translate_mem_weightAtLeast_of_filtration hn (ev_mem_filtration_of_slot_bound _ (translateFiltration_monotone y) (algebraMap_mem_translateFiltration_zero y) (g := fun _ => -1)
+  refine translate_mem_weightAtLeast_of_filtration hn (ev_mem_filtration_of_slot_bound _ (translateFiltration_monotone y)
+      (algebraMap_mem_translateFiltration_zero y) (g := fun _ => -1)
     (fun l j hj => hη l j (Nat.lt_succ_iff.1 hj)) fun a ha => ?_)
   rw [Finset.mem_singleton.1 (support_monomial_subset ha)]
   simp

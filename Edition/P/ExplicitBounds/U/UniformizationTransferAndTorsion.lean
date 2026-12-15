@@ -10,7 +10,7 @@ section
 
 section
 open Module
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 private theorem geom_sum_double {R : Type} [Ring R] (T : R) (k : ℕ) :
     ∑ i ∈ Finset.range (2 * k), T ^ i = (1 + T) * ∑ i ∈ Finset.range k, (T ^ 2) ^ i := by
@@ -110,11 +110,11 @@ theorem periodic_orbit_first_step_eq {Λ : Type} [AddCommGroup Λ] [Module.Free 
   · rw [Int.natAbs_pow]
     exact Nat.lt_two_pow_self
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {V B C G ι : Type} [AddCommGroup V] [AddCommGroup B] [AddCommGroup C]
 
@@ -157,13 +157,13 @@ theorem vanish_on_two_primary_image (π : V →+ B) (D : B →+ C) {n c k : ℕ}
   rw [map_nsmul, map_nsmul, smul_smul, e, mul_comm, mul_smul, h (j + k) b (by
     rw [pow_add, mul_smul, ← map_nsmul π (2 ^ k), p]), smul_zero]
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 section
-open ArithBounds.IsArithmeticSubgroup ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.IsArithmeticSubgroup ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Module
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K M L : AlgebraicIntermediateField} [NumberField K] [NumberField M] [NumberField L] {A : AbelianVariety4 K}
   {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ → RationalAlgebraicClosure} {g l : ℕ} {n ι : Type} [Fintype n] [DecidableEq n]
@@ -187,7 +187,7 @@ theorem exists_torsion_kernel_index_bound {G C : Type} [Group G] [AddCommGroup C
         Equiv.ext fun y =>
         Subtype.ext (q _ y.2)⟩⟩
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
@@ -198,7 +198,7 @@ end
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open Filter Topology CategoryTheory AlgebraicGeometry ArithBounds.AbelianVariety2.Complex MonObj Matrix
@@ -210,39 +210,39 @@ variable {F : AlgebraicIntermediateField} {E : Type} [NormedAddCommGroup E] [Nor
 
 structure IsHolomorphicAtOrigin (u : E → Points2 A σ) : Prop where
   zero : u 0 = 0
-  holomorphic : ∀ (V : A.X.left.Opens) (s : Γ(A.X.left, V)), ⊤ ≤ (u 0).toSchemeHom ⁻¹ᵁ V →
+  hTranslate6 : ∀ (V : A.X.left.Opens) (s : Γ(A.X.left, V)), ⊤ ≤ (u 0).toSchemeHom ⁻¹ᵁ V →
     (∀ᶠ z in 𝓝 0, ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V) ∧ DifferentiableAt ℂ (fun z =>
       evalSection2 (u z).toSchemeHom V s) 0
 
 theorem normalized_holomorphic_at_origin {I : Type} [Fintype I] {t : I → Γ(A.X.left, V)} {u : (I →
     ℂ) →+ Points2 A σ}
     (h : IsNormalizedComplexUniformization t u) : IsHolomorphicAtOrigin u :=
-  ⟨u.map_zero, fun W s hs => have := (h.holomorphic W s).1.mem_nhds hs
-    ⟨this, (h.holomorphic W s).2.differentiableAt this⟩⟩
+  ⟨u.map_zero, fun W s hs => have := (h.hTranslate6 W s).1.mem_nhds hs
+    ⟨this, (h.hTranslate6 W s).2.differentiableAt this⟩⟩
 
 theorem IsHolomorphicAtOrigin.comp {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℂ E'] {u : E →
     Points2 A σ}
     (h : IsHolomorphicAtOrigin u) (L : E' →L[ℂ] E) : IsHolomorphicAtOrigin fun z => u (L z) :=
   ⟨by rw [map_zero, h.zero], fun W s hs => by
     rw [map_zero] at hs
-    exact ⟨(L.continuous.tendsto' 0 0 L.map_zero).eventually (h.holomorphic W s hs).1,
+    exact ⟨(L.continuous.tendsto' 0 0 L.map_zero).eventually (h.hTranslate6 W s hs).1,
       DifferentiableAt.comp (g := fun z => evalSection2 (u z).toSchemeHom W s) 0
-        (L.map_zero ▸ (h.holomorphic W s hs).2)
+        (L.map_zero ▸ (h.hTranslate6 W s hs).2)
         L.differentiableAt⟩⟩
 
 section
 variable (C : StandardEtaleChart A n)
 
-noncomputable def StandardEtaleChart.uniformCoordIndex (l : Fin n) : C.S :=
+noncomputable def StandardEtaleChart.coordinate10 (l : Fin n) : C.S :=
   algebraMap (MvPolynomial (Fin n) F) C.S (.X l)
 
 noncomputable def StandardEtaleChart.coordinateSection (l : Fin n) : Γ(A.X.left, C.U) :=
-  (C.sec (C.uniformCoordIndex l)).choose
+  (C.sec (C.coordinate10 l)).choose
 
 theorem StandardEtaleChart.coordinate_section_value {R : Type} [CommRing R] (w : C.S →+* R) (l : Fin n) :
     evalSection2 (Affine.specMap5 w ≫ Complex.underlyingSchemeHom C.θ) C.U (C.coordinateSection l) = w
-      (C.uniformCoordIndex l) :=
-  ((section_value_comp_specMap C.le w).2 _).trans (congrArg w (C.sec (C.uniformCoordIndex l)).choose_spec)
+      (C.coordinate10 l) :=
+  ((section_value_comp_specMap C.le w).2 _).trans (congrArg w (C.sec (C.coordinate10 l)).choose_spec)
 
 theorem StandardEtaleChart.one_eq_origin_comp_chart {R : Type} [CommRing R] [Algebra F R] :
     (1 : Complex.specOverField F R ⟶ A.X) = Complex.specOverMap2 ((Algebra.ofId F R).comp C.o) ≫ C.θ := by
@@ -283,12 +283,12 @@ theorem StandardEtaleChart.exists_differentiable_chart_lift_at_zero {u : E → P
   choose Z h1 h2 using ex
   have h0 : ⊤ ≤ (u 0).toSchemeHom ⁻¹ᵁ C.U :=
     h.zero ▸ C.zero_point_eq_origin_comp_chart σ ▸ (section_value_comp_specMap C.le _).1
-  have h3 := (h.holomorphic _ 0 h0).1.mono h2
+  have h3 := (h.hTranslate6 _ 0 h0).1.mono h2
   refine ⟨Z, Affine.ring_hom_eq_of_chart_comp_eq (Complex.underlyingSchemeHom C.θ)
     ((h2 0 h0).symm.trans (h.zero ▸ C.zero_point_eq_origin_comp_chart σ)), h1,
     fun a => ?_, h3⟩
   obtain ⟨s, rfl⟩ := C.sec a
-  exact (h.holomorphic _ s h0).2.congr_of_eventuallyEq (h3.mono fun x hx => by
+  exact (h.hTranslate6 _ s h0).2.congr_of_eventuallyEq (h3.mono fun x hx => by
     simp only [hx, (section_value_comp_specMap C.le _).2])
 
 theorem StandardEtaleChart.exists_section_derivative_matrix {I : Type} [Fintype I]
@@ -302,17 +302,17 @@ theorem StandardEtaleChart.exists_section_derivative_matrix {I : Type} [Fintype 
   choose c hc using fun i => section_fderiv_linear_combination (fun a =>
     etale_differential_expansion (n := n) C.o.toRingHom a 0) _ h0 (t i)
   refine ⟨of c, fun σ E _ _ u h => ?_⟩
-  obtain ⟨Z, z0, hOneLeZ2, topGram, three_term_ratio_bound⟩ := C.exists_differentiable_chart_lift_at_zero h
-  refine ⟨_, _, hasFDerivAt_pi.2 fun l => ((topGram (C.uniformCoordIndex l)).hasFDerivAt).congr_of_eventuallyEq
+  obtain ⟨Z, z0, hOneLeZ2, hMulVec8, three_term_ratio_bound⟩ := C.exists_differentiable_chart_lift_at_zero h
+  refine ⟨_, _, hasFDerivAt_pi.2 fun l => ((hMulVec8 (C.coordinate10 l)).hasFDerivAt).congr_of_eventuallyEq
     (three_term_ratio_bound.mono fun x hx => by simp only [hx, StandardEtaleChart.coordinate_section_value]), hasFDerivAt_pi.2 fun i =>
-    ((section_value_differentiableAt_zero _ topGram (by
+    ((section_value_differentiableAt_zero _ hMulVec8 (by
       simpa only [z0, Affine.spec_map_comp,
         Category.assoc] using (section_value_comp_specMap h0 σ).1)
       (t i)).2.hasFDerivAt).congr_of_eventuallyEq (three_term_ratio_bound.mono fun x hx => by simp only [hx]),
     fun v => funext fun i => ?_⟩
-  simp [hc i σ E Z z0 hOneLeZ2 topGram, mulVec, dotProduct, StandardEtaleChart.uniformCoordIndex]
+  simp [hc i σ E Z z0 hOneLeZ2 hMulVec8, mulVec, dotProduct, StandardEtaleChart.coordinate10]
 
-theorem StandardEtaleChart.exists_normalized_exponential (σ : F →+* ℂ) :
+theorem StandardEtaleChart.exists_uniformization (σ : F →+* ℂ) :
     ∃ u : (Fin n → ℂ) →+ Points2 A σ, IsNormalizedComplexUniformization C.coordinateSection u ∧
     DiscreteTopology u.ker ∧
     Submodule.span ℝ (u.ker : Set (Fin n → ℂ)) = ⊤ ∧
@@ -341,8 +341,8 @@ theorem StandardEtaleChart.exists_normalized_exponential (σ : F →+* ℂ) :
     obtain ⟨f, g, k, h0, -, h2⟩ :=
       Complex.local_chart_fraction_formula C.θ h (congrArg Complex.underlyingSchemeHom (h1.trans ho))
     refine analyticAt_pi_iff.2 fun l =>
-      ((((hDataZ (g (C.uniformCoordIndex l))).div ((hDataZ f).pow (k (C.uniformCoordIndex l)))
-      (pow_ne_zero _ h0))).sub (analyticAt_const (v := o (C.uniformCoordIndex l)))).congr ?_
+      ((((hDataZ (g (C.coordinate10 l))).div ((hDataZ f).pow (k (C.coordinate10 l)))
+      (pow_ne_zero _ h0))).sub (analyticAt_const (v := o (C.coordinate10 l)))).congr ?_
     filter_upwards [(hDataZ f).continuousAt.eventually_ne h0] with x hx
     obtain ⟨w, h3, h4⟩ := h2 _ hx
     rw [h3, e2, a2, h4]; rfl
@@ -358,9 +358,9 @@ theorem StandardEtaleChart.exists_normalized_exponential (σ : F →+* ℂ) :
     | add a b h k => exact (h.add k).congr (.of_forall fun x => (map_add _ _ _).symm)⟩
   have := Complex.compact_space_of_proper2 (X := A.X)
   obtain ⟨-, -, -, hd, -⟩ := Complex.exists_analytic_abelian_variety_chart A
-  obtain ⟨u, u1, hLeMul3, hLeU, ⟨k, k1_2, k2, hLower8⟩, u4⟩ := exists_exponential_with_lattice hc hd
+  obtain ⟨u, u1, hLeMul3, hLeU, ⟨k, k1_2, hApplied8, hLower8⟩, u4⟩ := exists_exponential_with_lattice hc hd
   have chainDim : ∀ a, DifferentiableAt ℂ (fun x => e₀.symm (k x) a) 0 := fun a =>
-    DifferentiableAt.comp (g := fun x => e₀.symm x a) 0 (by rw [k2]; exact (a3 a).differentiableAt)
+    DifferentiableAt.comp (g := fun x => e₀.symm x a) 0 (by rw [hApplied8]; exact (a3 a).differentiableAt)
       hLower8.differentiableAt
   have key : ∀ (z : Fin n → ℂ) (W : A.X.left.Opens) (s : Γ(A.X.left, W)),
       ⊤ ≤ Complex.underlyingSchemeHom (u z).toMul ⁻¹ᵁ W →
@@ -397,8 +397,8 @@ theorem StandardEtaleChart.exists_normalized_exponential (σ : F →+* ℂ) :
     fun E _ _ w L hw hL => ?_⟩
   · exact (congrArg (fun P : Points2 A σ => ⊤ ≤ P.toSchemeHom ⁻¹ᵁ C.U) u.map_zero).mpr
       (C.zero_point_eq_origin_comp_chart σ ▸ (section_value_comp_specMap C.le _).1)
-  · refine (hLower8.add_const fun l => o (C.uniformCoordIndex l)).congr_of_eventuallyEq ?_
-    filter_upwards [k1_2, (k2 ▸ hLower8.continuousAt.tendsto :).eventually
+  · refine (hLower8.add_const fun l => o (C.coordinate10 l)).congr_of_eventuallyEq ?_
+    filter_upwards [k1_2, (hApplied8 ▸ hLower8.continuousAt.tendsto :).eventually
       (prodB ▸ e₀.eventually_right_inverse' a1)] with x h1 h2
     funext l
     rw [e3] at h1
@@ -406,7 +406,7 @@ theorem StandardEtaleChart.exists_normalized_exponential (σ : F →+* ℂ) :
       h1).trans ((C.coordinate_section_value _ l).trans ?_)
     rw [Pi.add_apply, ← congrFun h2 l, a2]
     exact (sub_add_cancel _ _).symm
-  · obtain ⟨Z, z0, hOneLeZ2, topGram, three_term_ratio_bound⟩ := C.exists_differentiable_chart_lift_at_zero hw
+  · obtain ⟨Z, z0, hOneLeZ2, hMulVec8, three_term_ratio_bound⟩ := C.exists_differentiable_chart_lift_at_zero hw
     let Z' : E → C.S →ₐ[F] ℂ := fun x => ⟨Z x, hOneLeZ2 x⟩
     have derivativeFourthPowerValue : ∀ᶠ x in 𝓝 0, (w x).toOverHom = Complex.specOverMap2 (Z' x) ≫ C.θ :=
       three_term_ratio_bound.mono fun x hx => Over.OverMorphism.ext hx
@@ -416,8 +416,8 @@ theorem StandardEtaleChart.exists_normalized_exponential (σ : F →+* ℂ) :
     · refine Tendsto.congr' (derivativeFourthPowerValue.mono fun x hx => hx.symm) ?_
       rw [ho, ← hZAux3]
       exact ((Complex.continuous_affine_point_map2 C.θ).tendsto _).comp
-        (Complex.tendsto_alg_hom_iff.2 fun a => (topGram a).continuousAt)
-    · refine ((hL.sub_const fun l => o (C.uniformCoordIndex l)).restrictScalars ℝ).congr_of_eventuallyEq ?_
+        (Complex.tendsto_alg_hom_iff.2 fun a => (hMulVec8 a).continuousAt)
+    · refine ((hL.sub_const fun l => o (C.coordinate10 l)).restrictScalars ℝ).congr_of_eventuallyEq ?_
       filter_upwards [three_term_ratio_bound, derivativeFourthPowerValue] with x h1 h2
       funext l
       refine (congrFun ((congrArg e h2).trans (e2 _)) l).trans ((a2 _ l).trans ?_)
@@ -452,7 +452,7 @@ theorem normalized_uniformization_properties {t : Fin (dimension2 A) →
   obtain ⟨L, M, l1, routing_lower_bound, routing_index_count_le_two_pow_T⟩ := hc σ _ u (normalized_holomorphic_at_origin h)
   obtain rfl := h.deriv.unique routing_lower_bound
   obtain ⟨c1, c2⟩ := det_unit_and_inverse_of_right_inverse routing_index_count_le_two_pow_T
-  obtain ⟨u₀, -, k2, hLower8, hFirstTerm⟩ := C.exists_normalized_exponential σ
+  obtain ⟨u₀, -, hApplied8, hLower8, hFirstTerm⟩ := C.exists_uniformization σ
   have e := hFirstTerm _ u L (normalized_holomorphic_at_origin h) l1
   have inv : ∀ (τ : F →+* ℂ) v, c⁻¹.map τ *ᵥ c.map τ *ᵥ v = v ∧ c.map τ *ᵥ c⁻¹.map τ *ᵥ v = v :=
     fun τ v => by
@@ -469,15 +469,15 @@ theorem normalized_uniformization_properties {t : Fin (dimension2 A) →
     refine Submodule.span_mono ?_ ((congrArg (· ∈ _) (routing_index_count_le_two_pow_T v)).mpr this)
     rintro _ ⟨x, hx, rfl⟩
     exact (e _).trans ((congrArg u₀ ((c2 _).trans (inv σ x).1)).trans hx)
-  · obtain ⟨v, v1, -⟩ := C.exists_normalized_exponential τ
+  · obtain ⟨v, v1, -⟩ := C.exists_uniformization τ
     let N := LinearMap.toContinuousLinearMap (c⁻¹.map τ).mulVecLin
     obtain ⟨L', M', m1, rho_inv_mul_rho, hBound2_2⟩ := hc τ _ _ ((normalized_holomorphic_at_origin v1).comp N)
     have := m1.unique (HasFDerivAt.comp (g := fun z l =>
       evalSection2 (v z).toSchemeHom C.U (C.coordinateSection l)) 0
       (N.map_zero ▸ v1.deriv) N.hasFDerivAt)
     refine ⟨v.comp N.toLinearMap.toAddMonoidHom,
-      v1.surj.comp fun x => ⟨_, (inv τ x).1⟩, fun W s => ⟨(v1.holomorphic W s).1.preimage N.continuous,
-        (v1.holomorphic W s).2.comp N.differentiable.differentiableOn fun _ hx => hx⟩,
+      v1.surj.comp fun x => ⟨_, (inv τ x).1⟩, fun W s => ⟨(v1.hTranslate6 W s).1.preimage N.continuous,
+        (v1.hTranslate6 W s).2.comp N.differentiable.differentiableOn fun _ hx => hx⟩,
       by rw [map_zero]; exact C.zero_mem_iff_chart_origin_mem2.2 h0, rho_inv_mul_rho.congr_fderiv (ContinuousLinearMap.ext
         fun x => ?_)⟩
     rw [hBound2_2, this]
@@ -497,7 +497,7 @@ open Algebra.TensorProduct (productMap includeLeft includeRight)
 
 theorem uniformization_chart_exists : UniformizationChartExists := fun _ X => by
   obtain ⟨C⟩ := exists_jacobian_chart_of_dimension X
-  exact ⟨⟨C.U, C.coordinateSection, fun σ => (C.exists_normalized_exponential σ).imp fun _ h => h.1⟩⟩
+  exact ⟨⟨C.U, C.coordinateSection, fun σ => (C.exists_uniformization σ).imp fun _ h => h.1⟩⟩
 
 theorem uniformization_kernel_is_lattice : UniformizationKernelIsLattice :=
   fun _ _ _ _ _ _ h => (normalized_uniformization_properties h).1
@@ -505,7 +505,7 @@ theorem uniformization_kernel_is_lattice : UniformizationKernelIsLattice :=
 end ArithBounds.AbelianVariety2
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField

@@ -26,7 +26,8 @@ private lemma exceptional_map_embedding {K K' σ : Type} [Field K] [Field K'] (�
   simp only [AlgHom.comp_apply, h0, map_zero] at this
   simpa using this.symm
 
-private lemma affine_height_sub_one_le {K : Type} [Field K] [NumberField K] (x : K) : affineHeight2 (x - 1) ≤ affineHeight2 x + Real.log 2 := by
+private lemma affine_height_sub_one_le {K : Type} [Field K] [NumberField K] (x : K) : affineHeight2 (x - 1) ≤
+    affineHeight2 x + Real.log 2 := by
   have hd : (0 : ℝ) < finrank ℚ K := by exact_mod_cast finrank_pos
   have h := logHeight₁_sub_le x 1
   rw [logHeight₁_one, totalWeight_eq_finrank] at h
@@ -35,7 +36,8 @@ private lemma affine_height_sub_one_le {K : Type} [Field K] [NumberField K] (x :
   linarith
 
 theorem energy_bound_of_field_estimates : DiscriminantToValuationReduction := by
-  intro additional_joint_input_proof G quadratic_budget_ineq r k g ε hkLeG2 hLogEq hEpsilonBound3 K _ _ hK S s u T hT hs hu hS hSqrtBound hTScale hErrorBound3
+  intro additional_joint_input_proof G quadratic_budget_ineq r k g ε hkLeG2 hLogEq hEpsilonBound3 K _ _ hK S
+      s u T hT hs hu hS hSqrtBound hTScale hErrorBound3
   obtain ⟨K', _, _, φ, v, hWitness, hgen⟩ := exists_generating_tuple_embedding K (k + 1) (Fin.cons s u)
   have hNz2 : φ (v 0) = s := by simpa using hWitness 0
   have hvs : ∀ j : Fin k, φ (v j.succ) = u j := fun j => by simpa using hWitness j.succ

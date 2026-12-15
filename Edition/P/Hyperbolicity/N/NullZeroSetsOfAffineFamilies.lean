@@ -25,24 +25,24 @@ private theorem locally_null_affine_family_zeros (U : Set E) (hU : IsOpen U) (a 
     ∃ O ∈ 𝓝 t₀, volume {p : ι → ℝ | ∃ t ∈ O, a t + L t p = 0} = 0 := by
   obtain ⟨S, hS⟩ := (L t₀).exists_rightInverse_of_surjective
     (LinearMap.range_eq_top.2 (hs t₀ ht₀))
-  have hSApply : ∀ v, L t₀ (S v) = v := fun v => by
+  have hLeftInv : ∀ v, L t₀ (S v) = v := fun v => by
     simpa using congrArg (fun T : Y →L[ℝ] Y => T v) hS
   set M : E → Y →L[ℝ] Y := fun t => (L t).comp S with hM
-  have hPowerBound : ∀ t ∈ U, ContDiffAt ℝ 1 M t := fun t ht => (hL t ht).clm_comp contDiffAt_const
-  have hM5 : IsUnit (M t₀) := by
-    have : M t₀ = 1 := by ext v; simp [hM, hSApply]
+  have hMContDiff : ∀ t ∈ U, ContDiffAt ℝ 1 M t := fun t ht => (hL t ht).clm_comp contDiffAt_const
+  have hMUnit : IsUnit (M t₀) := by
+    have : M t₀ = 1 := by ext v; simp [hM, hLeftInv]
     rw [this]; exact isUnit_one
   set O : Set E := U ∩ M ⁻¹' {x | IsUnit x} with hO
-  have hOn : O ∈ 𝓝 t₀ := Filter.inter_mem (hU.mem_nhds ht₀)
-    ((hPowerBound t₀ ht₀).continuousAt.preimage_mem_nhds (Units.isOpen.mem_nhds hM5))
-  refine ⟨O, hOn, ?_⟩
+  have hONhds : O ∈ 𝓝 t₀ := Filter.inter_mem (hU.mem_nhds ht₀)
+    ((hMContDiff t₀ ht₀).continuousAt.preimage_mem_nhds (Units.isOpen.mem_nhds hMUnit))
+  refine ⟨O, hONhds, ?_⟩
   let K := LinearMap.ker ((L t₀ : (ι → ℝ) →L[ℝ] Y) : (ι → ℝ) →ₗ[ℝ] Y)
   let Θ : E × K → (ι → ℝ) := fun q => (q.2 : ι → ℝ) - S (Ring.inverse (M q.1) (a q.1 + L q.1 q.2))
   have hsub : {p : ι → ℝ | ∃ t ∈ O, a t + L t p = 0} ⊆ Θ '' (O ×ˢ univ) := by
     rintro p ⟨t, ht, hp⟩
     have hk : p - S (L t₀ p) ∈ K := by
       change L t₀ (p - S (L t₀ p)) = 0
-      rw [map_sub, hSApply, sub_self]
+      rw [map_sub, hLeftInv, sub_self]
     refine ⟨(t, ⟨_, hk⟩), ⟨ht, mem_univ _⟩, ?_⟩
     have hu : IsUnit (M t) := ht.2
     have h1 : a t + L t (p - S (L t₀ p)) = -(M t (L t₀ p)) := by
@@ -57,13 +57,13 @@ private theorem locally_null_affine_family_zeros (U : Set E) (hU : IsOpen U) (a 
     have hinv : ContDiffAt ℝ 1 (fun q : E × K => Ring.inverse (M q.1)) (t, k) := by
       have h := contDiffAt_ringInverse ℝ (n := 1) (IsUnit.unit ht.2)
       rw [IsUnit.unit_spec] at h
-      exact h.comp (t, k) ((hPowerBound t htU).comp (t, k) contDiffAt_fst)
+      exact h.comp (t, k) ((hMContDiff t htU).comp (t, k) contDiffAt_fst)
     have hsnd : ContDiff ℝ 1 (fun q : E × K => (q.2 : ι → ℝ)) :=
       K.subtypeL.contDiff.comp contDiff_snd
-    have hVal2 : ContDiffAt ℝ 1 (fun q : E × K => a q.1 + L q.1 q.2) (t, k) :=
+    have hContDiffAt : ContDiffAt ℝ 1 (fun q : E × K => a q.1 + L q.1 q.2) (t, k) :=
       ((ha t htU).comp (t, k) contDiffAt_fst).add
         (((hL t htU).comp (t, k) contDiffAt_fst).clm_apply hsnd.contDiffAt)
-    exact hsnd.contDiffAt.sub (S.contDiff.contDiffAt.comp (t, k) (hinv.clm_apply hVal2))
+    exact hsnd.contDiffAt.sub (S.contDiff.contDiffAt.comp (t, k) (hinv.clm_apply hContDiffAt))
   have hdim : dimH (Θ '' (O ×ˢ univ)) < Fintype.card ι := by
     refine lt_of_le_of_lt (dimH_image_le_of_locally_lipschitzOn fun q hq => ?_) ?_
     · obtain ⟨C, s, hs', hC⟩ := (hΘ q hq).exists_lipschitzOnWith
@@ -85,12 +85,12 @@ theorem volume_affine_family_zeros_eq_zero {E Y ι : Type} [NormedAddCommGroup E
     (ha : ∀ t ∈ U, ContDiffAt ℝ 1 a t) (hL : ∀ t ∈ U, ContDiffAt ℝ 1 L t)
     (hs : ∀ t ∈ U, Function.Surjective (L t)) (hd : finrank ℝ E < finrank ℝ Y) :
     volume {p : ι → ℝ | ∃ t ∈ U, a t + L t p = 0} = 0 := by
-  choose! O hO hMeasureZero using locally_null_affine_family_zeros U hU a L ha hL hs hd
+  choose! O hO hNull3 using locally_null_affine_family_zeros U hU a L ha hL hs hd
   obtain ⟨T, hTU, hT, hcov⟩ := TopologicalSpace.countable_cover_nhdsWithin
     (f := fun t => O t ∩ U) (s := U) fun t ht => by
       rw [inter_comm]; exact inter_mem_nhdsWithin U (hO t ht)
   refine measure_mono_null (t := ⋃ t ∈ T, {p : ι → ℝ | ∃ s ∈ O t, a s + L s p = 0}) ?_
-    ((measure_biUnion_null_iff hT).2 fun t ht => hMeasureZero t (hTU ht))
+    ((measure_biUnion_null_iff hT).2 fun t ht => hNull3 t (hTU ht))
   rintro p ⟨s, hs', hp⟩
   obtain ⟨t, ht, hst⟩ := mem_iUnion₂.1 (hcov hs')
   exact mem_iUnion₂.2 ⟨t, ht, s, hst.1, hp⟩

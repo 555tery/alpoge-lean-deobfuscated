@@ -41,7 +41,7 @@ def LogTangentForms.value2 {τ L : Type} {Λ : Set τ} (s : LogTangentForms F Λ
 structure LogTangentForms.AdmissibleAt {ι τ : Type} [Fintype τ] {Λ : Set τ} (s : LogTangentForms F Λ)
     (ρ : ι → MvPolynomial τ F) (z : τ → F) : Prop where
   glue : ∀ y, IsTangentVector ρ z y → ∀ a b c, z c ^ (s.W + s.k) * s.value2 a b z y = z b ^ (s.W + s.k) * s.value2 a c z y
-  radial2 : ∀ y, IsTangentVector ρ z y → ∀ a b (t : F), s.value2 a b z (y + t • z) = s.value2 a b z y
+  pairCondition : ∀ y, IsTangentVector ρ z y → ∀ a b (t : F), s.value2 a b z (y + t • z) = s.value2 a b z y
   free : ∀ y : τ → AlgebraicClosure F, IsTangentVector ρ (algebraMap F _ ∘ z) y →
     (∀ a b, s.value2 a b (algebraMap F _ ∘ z) y = 0) → ∃ t : AlgebraicClosure F, y = t • (algebraMap F _ ∘ z)
 
@@ -49,18 +49,18 @@ def logSmoothPlaneCurve (Λ : Finset (Fin 3)) (G : MvPolynomial (Fin 3) F) : Pro
   ∀ P : Fin 3 → AlgebraicClosure F, P ≠ 0 → aeval P G = 0 → ∃ c, aeval P (pderiv c G) ≠ 0 ∧ (c ∈ Λ → P c ≠ 0)
 end
 
-def tangentFormHeightBound (unitEdge : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
+def tangentFormHeightBound (baseProp : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
   ∀ (n : ℕ) (ι τ F : Type) [Fintype ι] [Fintype τ] [Field F] [NumberField F] (Λ : Set τ) (ρ : ι → MvPolynomial τ F)
-    (s : LogTangentForms F Λ) (z : τ → F), finrank ℚ F ∈ 𝒟 → unitEdge ∨ Λ = ∅ → Fintype.card ι ≤ n → Fintype.card τ ≤ n →
+    (s : LogTangentForms F Λ) (z : τ → F), finrank ℚ F ∈ 𝒟 → baseProp ∨ Λ = ∅ → Fintype.card ι ≤ n → Fintype.card τ ≤ n →
     (∀ i, ∃ δ ≤ n, (ρ i).IsHomogeneous δ) → s.m ≤ n → s.W ≤ n → s.k ≤ n →
     (∀ l ∈ Λ, z l ≠ 0) → (∀ i, eval z (ρ i) = 0) → s.AdmissibleAt ρ z →
       (s.k / s.m - 1 / (n + 1) : ℝ) * logHeight z ≤ blockRadical (fun _ => ()) Λ z +
         A n * (coeffHeight2 ρ + coeffHeight2 s.σ + finrank ℚ F) +
         B n (finrank ℚ F) * Real.log |(discr F : ℝ)| + C n (finrank ℚ F)
 
-def planeCurveHeightBound2 (unitEdge : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
+def planeCurveHeightBound2 (baseProp : Prop) (𝒟 : Set ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) : Prop :=
   ∀ (n N : ℕ) (F : Type) [Field F] [NumberField F] (Λ : Finset (Fin 3)) (G : MvPolynomial (Fin 3) F) (z : Fin 3 → F),
-    finrank ℚ F ∈ 𝒟 → unitEdge ∨ Λ = ∅ → N ≤ n → G.IsHomogeneous N → logSmoothPlaneCurve Λ G → (∀ l ∈ Λ, z l ≠ 0) → eval z G = 0 →
+    finrank ℚ F ∈ 𝒟 → baseProp ∨ Λ = ∅ → N ≤ n → G.IsHomogeneous N → logSmoothPlaneCurve Λ G → (∀ l ∈ Λ, z l ≠ 0) → eval z G = 0 →
       (N - 3 + Λ.card - 1 / (n + 1) : ℝ) * logHeight z ≤ blockRadical (fun _ => ()) (Λ : Set (Fin 3)) z +
         A n * (coeffHeight2 (fun _ : Unit => G) + finrank ℚ F) +
         B n (finrank ℚ F) * Real.log |(discr F : ℝ)| + C n (finrank ℚ F)

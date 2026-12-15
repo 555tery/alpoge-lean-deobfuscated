@@ -13,7 +13,8 @@ namespace ArithmeticCore.Roth2.Subspace2
 
 theorem initial_level_linear_combination_bound {N q d t : ℕ} {S E psiCoeff radius6 x J : ℝ} (hN : 2 ≤ N) (hd : 1 ≤ d) (hIndexJ : 0 < J)
     (hvol : S * J - E ≤ -((d : ℝ) * J / ((t : ℝ) + 1)))
-    (hψ : ((d : ℝ) * (2 * heightParam2 N q d t * approxDenominator N q d t + heightParam2 N q d t) - exponentScale N q t * S - d * N * logOffset2 N q - d) * J ≤ psiCoeff)
+    (hψ : ((d : ℝ) * (2 * heightParam2 N q d t * approxDenominator N q d t + heightParam2 N q d t) -
+        exponentScale N q t * S - d * N * logOffset2 N q - d) * J ≤ psiCoeff)
     (hu : exponentScale N q t * E - exponentScale N q t * d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * logOffset2 N q * J ≤ radius6)
     (hx : psiCoeff + radius6 ≤ x) :
     ((d : ℝ) * (2 * heightParam2 N q d t * approxDenominator N q d t + heightParam2 N q d t + 1) + 1) * J ≤ x := by

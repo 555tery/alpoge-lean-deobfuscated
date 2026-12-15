@@ -12,7 +12,8 @@ namespace ArithmeticCore.UniformDegreeBound2
 
 namespace BoundedLinearFormAvoidance
 
-theorem card_linear_relation_solutions_le {K : Type} [Field K] [CharZero K] [DecidableEq K] {m : ℕ} (N : ℕ) {l : Fin (m + 1) → K} (hl : l ≠ 0) :
+theorem card_linear_relation_solutions_le {K : Type} [Field K] [CharZero K] [DecidableEq K] {m : ℕ} (N : ℕ) {l :
+    Fin (m + 1) → K} (hl : l ≠ 0) :
     ((Fintype.piFinset fun _ : Fin (m + 1) => Finset.range (N + 1)).filter
       fun c : Fin (m + 1) → ℕ => ∑ i, (c i : K) * l i = 0).card ≤ (N + 1) ^ m := by
   obtain ⟨j, hj⟩ : ∃ j, l j ≠ 0 := Function.ne_iff.1 hl
@@ -49,7 +50,8 @@ theorem bounded_linear_form_avoidance : BoundedLinearFormAvoidance := by
     have hB : B.card < G.card := by
       have hpos : 0 < (N + 1) ^ m := by positivity
       calc B.card ≤ ∑ l ∈ L, (G.filter fun c : Fin (m + 1) → ℕ => ∑ i, (c i : K) * l i = 0).card := Finset.card_biUnion_le
-        _ ≤ ∑ _l ∈ L, (N + 1) ^ m := Finset.sum_le_sum fun l hl => BoundedLinearFormAvoidance.card_linear_relation_solutions_le N (hL l hl)
+        _ ≤ ∑ _l ∈ L, (N + 1) ^ m := Finset.sum_le_sum fun l hl =>
+            BoundedLinearFormAvoidance.card_linear_relation_solutions_le N (hL l hl)
         _ = L.card * (N + 1) ^ m := by rw [Finset.sum_const, smul_eq_mul]
         _ ≤ N * (N + 1) ^ m := Nat.mul_le_mul_right _ hcard
         _ < (N + 1) ^ (m + 1) := by rw [pow_succ]; nlinarith

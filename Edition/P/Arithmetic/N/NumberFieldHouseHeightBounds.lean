@@ -10,7 +10,7 @@ import P.Arithmetic.L.LogHeightRealInequalities
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.ConstantTuple2.CoordinateVanishing.Over
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PrimeSelectionBound HeightEstimates4 HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PrimeSelectionBound ThetaRelations2 HeightElimination
 open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 variable [Size2]
 

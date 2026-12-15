@@ -58,16 +58,16 @@ theorem hasBoundedInputLifts_of_bounds (hA : d.DegreeEstimates C) (h₀ : 10 ≤
   induction j with
   | zero => exact fun _ a _ _ => hasBoundedInputLifts_zero hA a
   | succ j ih =>
-    intro hj a₅ haLe4 hbe
+    intro hj a₅ hAlLower2 hbe
     have pos : 1 ≤ 1755 ^ j := Nat.one_le_pow _ _ (by norm_num)
     have e : 1755 ^ (j + 1) * (a₅ + 3) = 1755 ^ j * (1755 * a₅ + 5265) := by ring
-    have low : 1755 * a₅ + 5265 ≤ K.al := (Nat.le_mul_of_pos_left _ pos).trans (e ▸ haLe4)
+    have low : 1755 * a₅ + 5265 ≤ K.al := (Nat.le_mul_of_pos_left _ pos).trans (e ▸ hAlLower2)
     rw [affineDoublingSeq] at hbe ⊢
     obtain ⟨a₄, e₄, h₅⟩ := is_unit_of_componentwise_is_unit hA h₀ hj a₅ (by omega)
     obtain ⟨a₃, e₃, h₄⟩ := exists_transfer_parameters hA h₀ hj a₄ (by omega)
     obtain ⟨a₂, e₂, h₃⟩ := residue_zero_iff_exists_nsmul hA h₀ hj a₃ (by omega)
     obtain ⟨a₁, e₁, h₂⟩ := eq_zero_of_zsmul_eq_zero hA h₀ hj a₂ (by omega)
-    have hc := ih (Nat.le_of_lt hj) a₁ ((Nat.mul_le_mul_left _ (by omega)).trans (e ▸ haLe4)) (by omega)
+    have hc := ih (Nat.le_of_lt hj) a₁ ((Nat.mul_le_mul_left _ (by omega)).trans (e ▸ hAlLower2)) (by omega)
     obtain ⟨c₂, f₂, k₂⟩ := h₂ (affineDoublingSeq j) (by omega)
     obtain ⟨c₃, f₃, k₃⟩ := h₃ c₂ (by omega)
     obtain ⟨c₄, f₄, k₄⟩ := h₄ c₃ (by omega)
@@ -80,18 +80,18 @@ theorem hasLinearBoxLiftBound_of_bounds (hA : d.DegreeEstimates C) (h₀ : 10 �
   induction j with
   | zero => exact fun _ a _ _ => (graded_approximation_zero hA h₀ C₁ a).mono (Nat.zero_le _)
   | succ j ih =>
-    intro hj a' haLe4 hbe
+    intro hj a' hAlLower2 hbe
     have pos : 1 ≤ 1755 ^ j := Nat.one_le_pow _ _ (by norm_num)
     have e : 1755 ^ (j + 1) * (a' + 12) = 1755 ^ j * (1755 * a' + 21060) := by ring
-    have low : 1755 * a' + 21060 ≤ K.al := (Nat.le_mul_of_pos_left _ pos).trans (e ▸ haLe4)
+    have low : 1755 * a' + 21060 ≤ K.al := (Nat.le_mul_of_pos_left _ pos).trans (e ▸ hAlLower2)
     have hS : affineDoublingSeq (j + 1) = 2 * affineDoublingSeq j + 1729 := rfl
     obtain ⟨a, hASpec, h⟩ := graded_approximation_succ hA h₀ C₁ hj a' (by omega)
-    have h₁ := hasBoundedInputLifts_of_bounds hA h₀ (j + 1) hj a ((Nat.mul_le_mul_left _ (by omega)).trans haLe4) (by omega)
-    have h₂ := ih (Nat.le_of_lt hj) a ((Nat.mul_le_mul_left _ (by omega)).trans (e ▸ haLe4)) (by omega)
+    have h₁ := hasBoundedInputLifts_of_bounds hA h₀ (j + 1) hj a ((Nat.mul_le_mul_left _ (by omega)).trans hAlLower2) (by omega)
+    have h₂ := ih (Nat.le_of_lt hj) a ((Nat.mul_le_mul_left _ (by omega)).trans (e ▸ hAlLower2)) (by omega)
     obtain ⟨c, hCEq, hc⟩ := h (affineDoublingSeq (j + 1)) (by omega)
     exact hCEq ▸ hc h₁ (h₂.mono (by omega))
 
-theorem eventually_level_bound (hA : d.DegreeEstimates C) (h₀ : 10 ≤ C₀) (C₁ : ℝ) [Control C₁] (haLe4 : 17 * 1755 ^ n ≤ K.al)
+theorem eventually_level_bound (hA : d.DegreeEstimates C) (h₀ : 10 ≤ C₀) (C₁ : ℝ) [Control C₁] (hAlLower2 : 17 * 1755 ^ n ≤ K.al)
     {c : ℕ} (hc : 1729 * 2 ^ n ≤ c) (hbe : c ≤ K.be) : ∀ᶠ s : Sc in scaleFilter, ∀ j : Fin n,
     ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (z : ℝ), 10 * s.logSizeBound n C₀ ≤ z → z ≤ C₁ * s.J →
       ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G (j + 1)) z ((ArithmeticCore.Scales.invLogPow s) 5) ((ArithmeticCore.Scales.residueRatio s) * ((j : ℕ) + 1 : ℕ) * z + s.lam ^ c) := by
@@ -125,34 +125,34 @@ def hasPrimeCombinationLifts {A : ArithmeticModel} (d : DegreeTheory A)
               2 * t⁻¹ ^ 5
 
 theorem prime_combination_lifts_of_params {A : ArithmeticModel} (d : DegreeTheory A) {C : ℝ} (h : d.DegreeEstimates C) {n C₀ m b c : ℕ} {C₁ J t : ℝ} (h₀ : 10 ≤ C₀)
-    (combinedGeneratorSystem : n ≤ m) (hCZeroLe : C₀ ≤ m) (hInConeAux : C₁ ≤ m) (hInCone : C ≤ m) (hb : 17 * 1755 ^ n + m + 5 ≤ b)
+    (combinedGeneratorSystem : n ≤ m) (hCZeroLeM : C₀ ≤ m) (hC1LeM : C₁ ≤ m) (hInCone : C ≤ m) (hb : 17 * 1755 ^ n + m + 5 ≤ b)
     (hc : 1729 * 2 ^ n ≤ c)
-    (hT : 10 ^ 6 * ((m : ℝ) + 1) ^ 3 ≤ t) (hUpper : t ^ (b * c) ≤ J) (hLogBound28 : Real.log J ≤ t) :
+    (hT : 10 ^ 6 * ((m : ℝ) + 1) ^ 3 ≤ t) (hLogPowLe4 : t ^ (b * c) ≤ J) (hLogBound28 : Real.log J ≤ t) :
     hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => HasFrameApproximation (p := p) 𝒥) n C₀ C₁ b
       (max (b * c) (10 * ((n + 4) * C₀ + 21))) J t := by
   have two : 1 ≤ 2 ^ n := Nat.one_le_two_pow
   let K : logT := ⟨m, b - 1, c, t, by omega, by omega⟩
   have : Control (n : ℝ) := ⟨Nat.cast_le.2 combinedGeneratorSystem⟩
-  have : Control (C₀ : ℝ) := ⟨Nat.cast_le.2 hCZeroLe⟩
-  have : Control C₁ := ⟨hInConeAux⟩
+  have : Control (C₀ : ℝ) := ⟨Nat.cast_le.2 hCZeroLeM⟩
+  have : Control C₁ := ⟨hC1LeM⟩
   have : Control C := ⟨hInCone⟩
   have all := eventually_scale_iff.1 ((eventually_level_bound (n := n) h h₀ C₁ (show _ ≤ b - 1 by omega) hc le_rfl).and
     ((eventually_size_and_log_bounds n (C₀ := C₀) (by omega)).and (eventually_scale_pos.and (eventually_mul_lambda_pow_le_J 2 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))))))
   have hSevenLeT : (7 : ℝ) ≤ t := (le_T_of_le_million (by norm_num)).trans hT
   have ht : (3 : ℝ) ≤ t := by linarith
   have hSevenLeJ : (7 : ℝ) ≤ J :=
-    hSevenLeT.trans ((le_self_pow₀ (by linarith) (Nat.mul_ne_zero (by omega) (by omega))).trans hUpper)
+    hSevenLeT.trans ((le_self_pow₀ (by linarith) (Nat.mul_ne_zero (by omega) (by omega))).trans hLogPowLe4)
   have ok : ∀ l : ℝ, t ^ b / 2 ≤ l → l ≤ t ^ b → logT.withinBounds ⟨J, l⟩ := fun l hl hl' => by
-    have hPowBound8 : t ^ (b - 1) ≤ l :=
+    have hTPowPredLeL : t ^ (b - 1) ≤ l :=
       calc t ^ (b - 1) = t ^ (b - 1) * 2 / 2 := by ring
         _ ≤ t ^ (b - 1) * t / 2 := by gcongr; linarith
         _ = t ^ b / 2 := by rw [← pow_succ, Nat.sub_add_cancel (by omega)]
         _ ≤ l := hl
-    refine ⟨hT, hPowBound8, ?_, hLogBound28⟩
-    calc l ^ c ≤ (t ^ b) ^ c := pow_le_pow_left₀ (le_trans (by positivity) hPowBound8) hl' c
+    refine ⟨hT, hTPowPredLeL, ?_, hLogBound28⟩
+    calc l ^ c ≤ (t ^ b) ^ c := pow_le_pow_left₀ (le_trans (by positivity) hTPowPredLeL) hl' c
       _ ≤ J := by rwa [← pow_mul]
   have H := fun l hl hl' => all ⟨J, l⟩ (ok l hl hl')
-  clear all ok hT hUpper hSevenLeT
+  clear all ok hT hLogPowLe4 hSevenLeT
   have e_t : ∀ s : Sc, encoding_of_combined_input s = t := fun _ => rfl
   intro Λ hΛ hd
   have hη : (0 : ℝ) < t⁻¹ ^ 2 := by positivity

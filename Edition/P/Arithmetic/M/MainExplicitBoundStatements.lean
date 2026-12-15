@@ -11,7 +11,8 @@ public import P.AdditionalResults.E.ExplicitAbcTowerBounds
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps
+open StatementData NumberField MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2
+    ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps
 
 def mainExponent (g : ℕ) : ℕ := expTower 8 (10 ^ 25 * (g + 1) ^ 2)
 

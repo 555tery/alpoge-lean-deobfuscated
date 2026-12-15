@@ -108,12 +108,12 @@ theorem eventually_tensor_difference_bounds (hx : Algebra.adjoin M (Set.range x)
   | add a b ha hb =>
     refine (ha.conj2 hb).mono fun _ _ _ h r hr u u' w w' k k' => ?_
     obtain ⟨a1, a2, a3⟩ := h.1 r hr _ _ _ _ k k'
-    obtain ⟨b1, b2, first_index_card_le_two_pow_T⟩ := h.2 r hr _ _ _ _ k k'
+    obtain ⟨hScaledLe, hTagCapacity, hFirstCardLe⟩ := h.2 r hr _ _ _ _ k k'
     simp only [map_add]
-    refine ⟨val_add_le a1 b1, ?_, ?_⟩
-    · convert val_add_le a2 b2 using 2
+    refine ⟨val_add_le a1 hScaledLe, ?_, ?_⟩
+    · convert val_add_le a2 hTagCapacity using 2
       ring
-    · convert val_add_le a3 first_index_card_le_two_pow_T using 2
+    · convert val_add_le a3 hFirstCardLe using 2
       ring
 
 end AbelianVarietyArithmetic.TorsionInertia

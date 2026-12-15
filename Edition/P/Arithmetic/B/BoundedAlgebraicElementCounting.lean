@@ -152,7 +152,8 @@ theorem bounded_algebraic_element_count : EffectiveTranscendence.BoundedAlgebrai
     rintro f ⟨H, hHNonneg, hErrorBound, hHeightAux17⟩
     rw [Finset.mem_coe, hS, Finset.mem_biUnion]
     refine ⟨H, hfin.mem_toFinset.mpr ⟨hHNonneg, hErrorBound⟩, ?_⟩
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots (specialize_coefficients_ne_zero hy hHNonneg), Polynomial.IsRoot, ← aeval_option_elim_eq_eval_specialization]
+    rw [Multiset.mem_toFinset, Polynomial.mem_roots (specialize_coefficients_ne_zero hy hHNonneg), Polynomial.IsRoot,
+        ← aeval_option_elim_eq_eval_specialization]
     exact hHeightAux17
   refine ⟨S.finite_toSet.subset hsub, (Set.ncard_le_ncard hsub S.finite_toSet).trans ?_⟩
   rw [Set.ncard_coe_finset]

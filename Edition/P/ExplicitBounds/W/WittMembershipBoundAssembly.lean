@@ -22,8 +22,10 @@ private theorem membership_bound_core (jump_iterate_property : Construction6.wit
     (num : β → MvPolynomial α (WittVector p K))
     (e : σ → α) (u : α) (τ : α ⊕ β → ℝ) (γ t₀ : ℝ) (hden : den.totalDegree ≤ N)
     (hnum : ∀ l, (num l).totalDegree ≤ N) (hDenNeZero5 : Construction6.denominatorPower p K n (β := β) den ≠ 0)
-    (hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) (hPeriodBounds : PeriodBounds.QuotientAndDeterminantSizeBounds.CoordinateDualityTransfer p K n den num e u τ γ κ k) :
-    PeriodBounds.QuotientAndDeterminantSizeBounds.BoundedFrobeniusLiftReduction p K n den num e u τ (a * γ + t₀ * (((n * N + N + 1) * 1 : ℕ) : ℝ)) a a κ
+    (hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) (hPeriodBounds : PeriodBounds.QuotientAndDeterminantSizeBounds.CoordinateDualityTransfer
+        p K n den num e u τ γ κ k) :
+    PeriodBounds.QuotientAndDeterminantSizeBounds.BoundedFrobeniusLiftReduction p K n den num e u τ (a * γ +
+        t₀ * (((n * N + N + 1) * 1 : ℕ) : ℝ)) a a κ
       (n * (b - 1) + n + a) (b + n * N * b + (a + n) * N + a * k + (n * N + N + 1) * 1) := by
   have := Fintype.ofFinite α
   have := Fintype.ofFinite β
@@ -43,7 +45,8 @@ private theorem membership_bound_core (jump_iterate_property : Construction6.wit
   have ht₀ : 0 ≤ t₀ := (hτ (.inl u)).1.trans (hτ (.inl u)).2
   have hUnitBounds : ∀ l : α ⊕ β, 0 ≤ (1 : α ⊕ β → ℝ) l ∧ (1 : α ⊕ β → ℝ) l ≤ 1 :=
       fun _ => ⟨zero_le_one, le_rfl⟩
-  have hD : D ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 N := PeriodBounds.QuotientAndDeterminantSizeBounds.denominator_lift_mem_weightAtMost hn hden
+  have hD : D ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 N :=
+      PeriodBounds.QuotientAndDeterminantSizeBounds.denominator_lift_mem_weightAtMost hn hden
   have hH : H ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 κ := by
     have h1 := homogeneous_lift_exactWeight (p := p) (K := K) (dep := fun _ : α ⊕ β => n) (fun _ => hn)
       (hhom.rename_isHomogeneous (f := fun s => (Sum.inl (e s) : α ⊕ β)))
@@ -80,11 +83,13 @@ private theorem membership_bound_core (jump_iterate_property : Construction6.wit
       intro f
       refine ⟨T (∏ j, R (f j)), hTWeight _ (PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weightAtMost2 _
           fun j => (hPR (f j)).2.2.1), ?_⟩
-      have hPolyCondition2 := PeriodBounds.QuotientAndDeterminantSizeBounds.chart_vanishing_prod_sub_pow_mul (den := den) (num := num) (fun j => P (f j))
+      have hPolyCondition2 := PeriodBounds.QuotientAndDeterminantSizeBounds.chart_vanishing_prod_sub_pow_mul (den :=
+          den) (num := num) (fun j => P (f j))
           (fun j => R (f j)) stageCost
         fun j => (hPR (f j)).2.2.2.2
       have hIndexWeightEq : ∏ j, P (f j) - stageCost ^ a * ∏ j, R (f j) ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 b := by
-        refine sub_mem (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weightAtMost2 _
+        refine sub_mem (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le
+            (PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weightAtMost2 _
             fun j => (hPR (f j)).2.1) ?_)
           (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (mul_mem_weightAtMost (pow_mem_weight_le hStageWeight a)
               (PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weightAtMost2 _ fun j => (hPR (f j)).2.2.1)) ?_)
@@ -146,7 +151,8 @@ private theorem membership_bound_core (jump_iterate_property : Construction6.wit
       Submodule.sum_mem _ fun i _ => mul_mem_weightAtMost
           ((hIterRegular Sum.inl Sum.inl_injective).1 1 _ _ (hPR i).2.2.2.1) (hPR i).2.1
     have hIndexWeightEq : (D * H) ^ a - Y ^ a ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 b := by
-      refine sub_mem (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (pow_mem_weight_le (mul_mem_weightAtMost hD hH) a) ?_)
+      refine sub_mem (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (pow_mem_weight_le
+          (mul_mem_weightAtMost hD hH) a) ?_)
           (PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_of_le (pow_mem_weight_le hYWeight a) ?_)
       · exact_mod_cast hab (N + κ) (by omega)
       · exact_mod_cast hab (k + k) (by omega)

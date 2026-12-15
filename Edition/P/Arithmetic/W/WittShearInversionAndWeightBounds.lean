@@ -65,7 +65,7 @@ theorem map_aeval_int {σ A B : Type} [CommRing A] [CommRing B] (φ : A →+* B)
   | mul_X f s hf => simp [hf]
 end HasWittDegreeBound
 
-section AffineChartFieldMaps
+section FieldParams
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ)
 
 def hNormLe9 : CoordinateFamily p (AuxVar2 r) (CoordPolynomial K (auxVarDepth r m)) := fun y => if y = AuxVar2.prodA then wittVariables p (auxVarDepth r m) K AuxVar2.prodA + aeval (wittVariables p (auxVarDepth r m) K) (auxTensorSum r)
@@ -75,7 +75,7 @@ def shiftedWittVariables : CoordinateFamily p (AuxVar2 r) (CoordPolynomial K (au
 
 theorem shear_forward_eq_ev : additiveCorrection p K r m = ev (p := p) K (auxVarDepth r m) (hNormLe9 p K r m) := rfl
 theorem shear_backward_eq_ev : productShiftEnd p K r m = ev (p := p) K (auxVarDepth r m) (shiftedWittVariables p K r m) := rfl
-end AffineChartFieldMaps
+end FieldParams
 
 theorem rel_zero_eq_prod_a_sub (r : ℕ) : rel r 0 = X AuxVar2.prodA - auxTensorSum r := rfl
 theorem rel_one_eq_prodB_sub_tensor (r : ℕ) : rel r 1 = X AuxVar2.base_specialization - auxTensorDifference r := rfl
@@ -84,9 +84,9 @@ theorem tensor_evals_eq_of_agree_off_products {r : ℕ} {A : Type} [CommRing A] 
     (h : ∀ y, y ≠ AuxVar2.prodA → y ≠ AuxVar2.base_specialization → f y = f' y) : aeval f (auxTensorSum r) = aeval f' (auxTensorSum r) ∧ aeval f (auxTensorDifference r) = aeval f' (auxTensorDifference r) := by
   have hu : ∀ v j, f (AuxVar2.u v j) = f' (AuxVar2.u v j) := fun v j => h _ (by simp) (by simp)
   have hq : ∀ i, f (AuxVar2.q i) = f' (AuxVar2.q i) := fun i => h _ (by simp) (by simp)
-  have haLe4 : f AuxVar2.unitA = f' AuxVar2.unitA := h _ (by simp) (by simp)
+  have hAuxVarEq : f AuxVar2.unitA = f' AuxVar2.unitA := h _ (by simp) (by simp)
   have hbe : f AuxVar2.unitB = f' AuxVar2.unitB := h _ (by simp) (by simp)
-  constructor <;> simp [auxTensorSum, auxTensorDifference, scale2, map_prod, hu, hq, haLe4, hbe]
+  constructor <;> simp [auxTensorSum, auxTensorDifference, scale2, map_prod, hu, hq, hAuxVarEq, hbe]
 
 end WittShear
 
@@ -121,22 +121,22 @@ theorem shear_backward_forward (Q : CoordPolynomial K (auxVarDepth r m)) : produ
       WittVector.truncate (m + 1) (shiftedWittVariables p K r m l) := fun l => truncate_map_ev_genericWitt (K := K) (dep := auxVarDepth r m) (shiftedWittVariables p K r m) l
   have hR : ∀ R : MvPolynomial (AuxVar2 r) ℤ, aeval (shiftedWittVariables p K r m) R = aeval U R →
       WittVector.truncate (m + 1) (WittVector.map φ (aeval U R)) = WittVector.truncate (m + 1) (aeval U R) := by
-    intro R hFiltration
+    intro R hR2
     rw [map_aeval_int (WittVector.map φ) U R, map_aeval_int (WittVector.truncate (m + 1)) _ R]
     simp only [hT]
-    rw [← map_aeval_int (WittVector.truncate (m + 1)) (shiftedWittVariables p K r m) R, hFiltration]
-  have hBallMem := (tensor_evals_eq_of_agree_off_products (f := shiftedWittVariables p K r m) (f' := U) fun y ha hb => backward_family_eq_of_other ha hb)
+    rw [← map_aeval_int (WittVector.truncate (m + 1)) (shiftedWittVariables p K r m) R, hR2]
+  have hBound53 := (tensor_evals_eq_of_agree_off_products (f := shiftedWittVariables p K r m) (f' := U) fun y ha hb => backward_family_eq_of_other ha hb)
   have h : ∀ l, WittVector.truncate (auxVarDepth r m l) (CoordinateFamily.map φ (hNormLe9 p K r m) l) =
       WittVector.truncate (auxVarDepth r m l) (U l) := by
     intro l
     show WittVector.truncate (m + 1) (WittVector.map φ (hNormLe9 p K r m l)) = WittVector.truncate (m + 1) (U l)
     by_cases ha : l = AuxVar2.prodA
     · subst ha
-      rw [forward_family_prodA, map_add, map_add, hR _ hBallMem.1, hT]
+      rw [forward_family_prodA, map_add, map_add, hR _ hBound53.1, hT]
       rw [show shiftedWittVariables p K r m AuxVar2.prodA = U AuxVar2.prodA - aeval U (auxTensorSum r) by simp [shiftedWittVariables, U], map_sub, sub_add_cancel]
     by_cases hb : l = AuxVar2.base_specialization
     · subst hb
-      rw [forward_family_prodB, map_add, map_add, hR _ hBallMem.2, hT]
+      rw [forward_family_prodB, map_add, map_add, hR _ hBound53.2, hT]
       rw [show shiftedWittVariables p K r m AuxVar2.base_specialization = U AuxVar2.base_specialization - aeval U (auxTensorDifference r) by simp [shiftedWittVariables, U, prodB_ne_prodA], map_sub, sub_add_cancel]
     rw [forward_family_eq_of_other ha hb, hT, backward_family_eq_of_other ha hb]
   calc productShiftEnd p K r m (additiveCorrection p K r m Q) = ev K (auxVarDepth r m) (CoordinateFamily.map φ (hNormLe9 p K r m)) Q := by
@@ -207,11 +207,11 @@ theorem has_witt_degree_bound_witt_variables (l : AuxVar2 r) :
 
 theorem tensor_polynomials_total_degree_le (hr : 2 ≤ r) : (auxTensorSum r).totalDegree ≤ 6 * r ^ 4 ∧ (auxTensorDifference r).totalDegree ≤ 6 * r ^ 4 := by
   have h1 : 1 ≤ 6 * r ^ 4 := by have : 1 ≤ r ^ 4 := Nat.one_le_pow _ _ (by omega); omega
-  have hFactorEq2 : auxTensorSum r = X AuxVar2.prodA - rel r 0 := by rw [rel_zero_eq_prod_a_sub]; ring
-  have hIdentity5 : auxTensorDifference r = X AuxVar2.base_specialization - rel r 1 := by rw [rel_one_eq_prodB_sub_tensor]; ring
+  have hSubRelZero : auxTensorSum r = X AuxVar2.prodA - rel r 0 := by rw [rel_zero_eq_prod_a_sub]; ring
+  have hSubRelOne : auxTensorDifference r = X AuxVar2.base_specialization - rel r 1 := by rw [rel_one_eq_prodB_sub_tensor]; ring
   constructor
-  · rw [hFactorEq2]; refine (totalDegree_sub _ _).trans (max_le ?_ (relation_degree_coeff_bound hr 0).1); rw [totalDegree_X]; exact h1
-  · rw [hIdentity5]; refine (totalDegree_sub _ _).trans (max_le ?_ (relation_degree_coeff_bound hr 1).1); rw [totalDegree_X]; exact h1
+  · rw [hSubRelZero]; refine (totalDegree_sub _ _).trans (max_le ?_ (relation_degree_coeff_bound hr 0).1); rw [totalDegree_X]; exact h1
+  · rw [hSubRelOne]; refine (totalDegree_sub _ _).trans (max_le ?_ (relation_degree_coeff_bound hr 1).1); rw [totalDegree_X]; exact h1
 
 theorem witt_eval_degree_of_total_degree_le (f : MvPolynomial (AuxVar2 r) ℤ) {c : ℕ} (hf : f.totalDegree ≤ c) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (auxVarDepth r m) K (m + 1) Finset.univ) (c : ℤ) m (aeval (wittVariables p (auxVarDepth r m) K) f) :=
@@ -240,8 +240,8 @@ theorem shear_forward_weight_bounds (hr : 2 ≤ r) (x y : ℝ) (Q : CoordPolynom
     additiveCorrection p K r m Q ∈ weightAtMost p (auxVarDepth r m) K 1 (x + 6 * r ^ 4 * y) ∧
       additiveCorrection p K r m Q ∈ weightAtMost p (auxVarDepth r m) K (indicatorWeight2 {AuxVar2.prodA, AuxVar2.base_specialization}) y := by
   set U := wittVariables p (auxVarDepth r m) K
-  obtain ⟨hBallMem, hRb⟩ := tensor_polynomials_total_degree_le hr
-  have h6 : (0 : ℤ) ≤ 6 * (r : ℤ) ^ 4 := by positivity
+  obtain ⟨hBound53, hRb⟩ := tensor_polynomials_total_degree_le hr
+  have hSixMulRPowFourNonneg : (0 : ℤ) ≤ 6 * (r : ℤ) ^ 4 := by positivity
   constructor
   · have hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p (auxVarDepth r m) K (m + 1) Finset.univ) (forwardDegreeWeight r l) m (hNormLe9 p K r m l) := by
       intro l
@@ -250,7 +250,7 @@ theorem shear_forward_weight_bounds (hr : 2 ≤ r) (x y : ℝ) (Q : CoordPolynom
         have hg : ((forwardDegreeWeight r AuxVar2.prodA : ℕ) : ℤ) = 1 + 6 * r ^ 4 := by simp [forwardDegreeWeight, productVariables]
         rw [hg, forward_family_prodA]
         refine ((has_witt_degree_bound_witt_variables _).mono SevenSlotEmbedding.filtration_mono (by linarith)).add
-          ((witt_eval_degree_of_total_degree_le (auxTensorSum r) hBallMem).mono SevenSlotEmbedding.filtration_mono (by push_cast; linarith))
+          ((witt_eval_degree_of_total_degree_le (auxTensorSum r) hBound53).mono SevenSlotEmbedding.filtration_mono (by push_cast; linarith))
       by_cases hb : l = AuxVar2.base_specialization
       · subst hb
         have hg : ((forwardDegreeWeight r AuxVar2.base_specialization : ℕ) : ℤ) = 1 + 6 * r ^ 4 := by simp [forwardDegreeWeight, productVariables]

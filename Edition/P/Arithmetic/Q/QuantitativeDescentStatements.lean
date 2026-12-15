@@ -34,9 +34,9 @@ def IsGrowthBound : Prop := ∀ (a : ℕ) (G : ℕ → ℕ), IsGrowthFunction a 
   (K + 1) * (2 * l + δ + 10 * K + 20) ≤ 2 ^ y → 100 * k * (K + 1) ^ 2 * (y + K + 1) ≤ l → 2 ^ (l + 1) ≤ a →
   𝓛.Size2 g → 𝓛.FieldInequalityAt x V A → ∑ i, logHeight₁ (x i) = H → HasHeightGap x V (H / k) →
   ((Q : ℝ) + 2) ^ G (G g) * (1 + 2 ^ G g) * 𝓛.height2 ≤ H →
-    Exceptional2 (2 ^ G g) (x ∘ .inl) ∨ ∃ (extendedSystem : RationalPolynomialData σ r) (A' : Matrix (Fin extendedSystem.s) (σ ⊕ Fin r) ℚ),
-      extendedSystem.Size2 (G^[3] g) ∧ extendedSystem.FieldInequalityAt x V A' ∧ extendedSystem.s < 𝓛.s ∧ (∀ i f, 𝓛.ρ i = rename .inr f → extendedSystem.ρ i = rename .inr f) ∧
-      extendedSystem.height2 ≤ 𝓛.height2 + G^[3] g * max (2 ^ G g * 𝓛.height2) (H / ((Q : ℝ) + 1))
+    Exceptional2 (2 ^ G g) (x ∘ .inl) ∨ ∃ (extendedLattice : RationalPolynomialData σ r) (A' : Matrix (Fin extendedLattice.s) (σ ⊕ Fin r) ℚ),
+      extendedLattice.Size2 (G^[3] g) ∧ extendedLattice.FieldInequalityAt x V A' ∧ extendedLattice.s < 𝓛.s ∧ (∀ i f, 𝓛.ρ i = rename .inr f → extendedLattice.ρ i = rename .inr f) ∧
+      extendedLattice.height2 ≤ 𝓛.height2 + G^[3] g * max (2 ^ G g * 𝓛.height2) (H / ((Q : ℝ) + 1))
 
 def HeightGapDescentAssembly : Prop := InitialTangentSystemExists → DescentScaleSchedule → IsGrowthBound → HeightGapRelationFromReduction
 

@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 
 noncomputable section
 
-namespace CyclicIsogenyBounds.PeriodMethod.AuxiliaryDerivations
+namespace CyclicIsogenyBounds.PeriodMethod.PeriodData2
 
 open CyclicIsogenyBounds.PeriodMethod
 
@@ -44,11 +44,11 @@ theorem rho_mul_order (ℓ : ℕ) : A.rho2 ℓ * Compat ℓ = 2 * 10 ^ 5 * (ℓ 
   push_cast
   ring
 
-end CyclicIsogenyBounds.PeriodMethod.AuxiliaryDerivations
+end CyclicIsogenyBounds.PeriodMethod.PeriodData2
 
 namespace CyclicIsogenyBounds.PeriodMethod
 
-open CyclicIsogenyBounds.PeriodMethod.AuxiliaryDerivations
+open CyclicIsogenyBounds.PeriodMethod.PeriodData2
 
 theorem exists_odd_interpolation_parameter : CyclicIsogenyBounds.PeriodMethod.A.OddSampleCountExists := by
   intro ℓ hℓ
@@ -66,11 +66,11 @@ theorem interpolation_counting_inequality : CyclicIsogenyBounds.PeriodMethod.A.S
   intro ℓ n1 hℓ hn1
   have h1 : 1 ≤ ℓ := by omega
   have hL : (46000 : ℝ) ≤ (ℓ : ℝ) := by exact_mod_cast hℓ
-  have hLBound : (0 : ℝ) < (ℓ : ℝ) := by linarith
+  have hEllPos : (0 : ℝ) < (ℓ : ℝ) := by linarith
   rw [three_mul_rho_mul_order_div_lambda ℓ h1] at hn1
   set q : ℝ := A.rho2 ℓ * Compat ℓ with hq
   have hQEq : q = 2 * 10 ^ 5 * (ℓ : ℝ) ^ 30 := rho_mul_order ℓ
-  have hqLower : 6 ≤ q := by
+  have hSixLeQ : 6 ≤ q := by
     rw [hQEq]
     have : (1 : ℝ) ≤ (ℓ : ℝ) ^ 30 := one_le_pow₀ (by linarith)
     nlinarith
@@ -97,34 +97,34 @@ theorem interpolation_counting_inequality : CyclicIsogenyBounds.PeriodMethod.A.S
     ring
   push_cast
   rw [hT, hD]
-  have hnNonneg : (0 : ℝ) ≤ n1 := Nat.cast_nonneg n1
+  have hN1Nonneg : (0 : ℝ) ≤ n1 := Nat.cast_nonneg n1
   have hA : Real.log 4 + 7 / 2 * q ≤ 4 * q := by linarith
-  have hNonneg : 0 ≤ Real.log 4 + 7 / 2 * q := by
+  have hLogFourNonneg : 0 ≤ Real.log 4 + 7 / 2 * q := by
     have := Real.log_nonneg (show (1 : ℝ) ≤ 4 by norm_num)
     linarith
-  set L := (ℓ : ℝ) with hLDef
+  set L := (ℓ : ℝ) with hSlopeDef2
   have hLPowTwentyEightPos : 0 < L ^ 28 := by positivity
   have hLPowFiftyThreePos : 0 < L ^ 53 := by positivity
-  have hCubeLower : (46000 : ℝ) ^ 3 ≤ L ^ 3 := pow_le_pow_left₀ (by norm_num) hL 3
+  have hLCubeLe : (46000 : ℝ) ^ 3 ≤ L ^ 3 := pow_le_pow_left₀ (by norm_num) hL 3
   have key : (4 * (2 * 10 ^ 5 * L ^ 28) * n1) * (Real.log 4 + 7 / 2 * q) ≤
       (4 * (2 * 10 ^ 5 * L ^ 28)) * (6 * 10 ^ 5 * L ^ 23) * (4 * (2 * 10 ^ 5 * L ^ 30)) := by
-    have hOneLeN2 : (n1 : ℝ) ≤ 6 * 10 ^ 5 * L ^ 23 := by linarith
+    have hN1Le : (n1 : ℝ) ≤ 6 * 10 ^ 5 * L ^ 23 := by linarith
     have e1 : (4 * (2 * 10 ^ 5 * L ^ 28) * n1) ≤ (4 * (2 * 10 ^ 5 * L ^ 28)) * (6 * 10 ^ 5 * L ^ 23) :=
-      mul_le_mul_of_nonneg_left hOneLeN2 (by positivity)
+      mul_le_mul_of_nonneg_left hN1Le (by positivity)
     rw [← hQEq]
     calc (4 * (2 * 10 ^ 5 * L ^ 28) * n1) * (Real.log 4 + 7 / 2 * q)
         ≤ ((4 * (2 * 10 ^ 5 * L ^ 28)) * (6 * 10 ^ 5 * L ^ 23)) * (Real.log 4 + 7 / 2 * q) :=
-          mul_le_mul_of_nonneg_right e1 hNonneg
+          mul_le_mul_of_nonneg_right e1 hLogFourNonneg
       _ ≤ _ := mul_le_mul_of_nonneg_left hA (by positivity)
   refine lt_of_le_of_lt key ?_
   have e2 : (4 * (2 * 10 ^ 5 * L ^ 28)) * (6 * 10 ^ 5 * L ^ 23) * (4 * (2 * 10 ^ 5 * L ^ 30)) =
       (2 * 10 ^ 5 * L ^ 28) * (192 * 10 ^ 10 * L ^ 53) := by ring
-  have e3 : 2 * 10 ^ 5 * L ^ 28 * L ^ 56 * Real.log 2 =
+  have hFactor : 2 * 10 ^ 5 * L ^ 28 * L ^ 56 * Real.log 2 =
       (2 * 10 ^ 5 * L ^ 28) * (L ^ 53 * L ^ 3 * Real.log 2) := by ring
-  rw [e2, e3]
+  rw [e2, hFactor]
   apply mul_lt_mul_of_pos_left _ (by positivity)
   have : L ^ 53 * (46000 : ℝ) ^ 3 * 0.6931471803 ≤ L ^ 53 * L ^ 3 * Real.log 2 := by
-    apply mul_le_mul (mul_le_mul_of_nonneg_left hCubeLower hLPowFiftyThreePos.le) hLogTwo.le (by norm_num) (by positivity)
+    apply mul_le_mul (mul_le_mul_of_nonneg_left hLCubeLe hLPowFiftyThreePos.le) hLogTwo.le (by norm_num) (by positivity)
   nlinarith
 
 end CyclicIsogenyBounds.PeriodMethod

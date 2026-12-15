@@ -216,7 +216,8 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (Ïƒ : K â
     small_torsion_relations_generate small_height_root_of_unity twice_degree_height_eq_abs_log_sum scalar_height_basic_facts
   have hCoreAux2 : BoundedTorusParametrization := exists_torus_multiplicative_param
   have hKW2 : QuantitativeTorusApproximation := quantitative_torus_approximation
-  have hMin : TorusLaurentNegativityGapSpec := torus_exponential_sum_assembly exists_torus_minimizer_critical_eq exists_bounded_laurent_mul_matrix
+  have hMin : TorusLaurentNegativityGapSpec := torus_exponential_sum_assembly exists_torus_minimizer_critical_eq
+      exists_bounded_laurent_mul_matrix
     leading_coeff_vanishes_of_unbounded_roots charPoly_height_bound_holds root_norm_lower_bound_of_height scalar_height_basic_facts
   have hHC : BasicScalarHeightBounds := scalar_height_basic_facts
   classical

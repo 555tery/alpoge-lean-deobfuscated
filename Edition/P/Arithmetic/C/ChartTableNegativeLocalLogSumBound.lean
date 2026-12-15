@@ -58,11 +58,11 @@ theorem LineClassChart.negative_local_log_sum_lt (hΓ : IsWittGluingLogBound Γ)
     fun f => hG.up (htZeroSize.size_convolve_matrix_le hG c f) (by omega), fun A _ π hK => ?_⟩
   have hSmooth : (t₀.filtrationRingMap π).Valid2 c :=
     BoundedKernelInclusion.line_class_chart_valid_of_stage hG (i := 5) (hK.dropUnit hG (by omega)) hsSize hBadCard4 htZeroSize (heq ▸ ht)
-  have hForms := (hSmooth.has_filtered_common_multiple hG (i := 5) hsSize hBadCard4 (htZeroSize.map_trivial_size π)).mono
+  have hCommon3 := (hSmooth.has_filtered_common_multiple hG (i := 5) hsSize hBadCard4 (htZeroSize.map_trivial_size π)).mono
     (hG.iterate_growth_le_tower (j := 100) (by omega) le_rfl)
   have e₁ : (t₀.filtrationRingMap π).selectiveStack c = fun f => π '' t₀.selectiveStack c f := funext fun f => by rw [LineClassChart.constraint_coeffs_map]
   have e₂ : (t₀.filtrationRingMap π).convolveMatrix c = fun f => π (t₀.convolveMatrix c f) := funext fun f => by rw [LineClassChart.distinguished_factor_map]
-  rwa [e₁, e₂] at hForms
+  rwa [e₁, e₂] at hCommon3
 
 theorem ChartPairTables.negative_local_log_sum_lt (hΓ : IsWittGluingLogBound Γ) (hT : ChartTreeHypotheses) (hb : 0 < b) (hd : finrank ℚ F ≤ b)
     (hIndexJ : 1 ≤ J) (hs : s.PolynomialSizeBound b) (hψ : Nat.card ψ ≤ b) (hφ : Nat.card φ ≤ b) {c : ChartPairSelection s ψ φ} (hc : c.PolynomialSizeBound b)
@@ -92,10 +92,10 @@ theorem ChartPairTables.negative_local_log_sum_lt (hΓ : IsWittGluingLogBound Γ
     fun f => hG.up (htZeroSize.size_convolve_matrix_le hG c f) (by omega), fun A _ π hK => ?_⟩
   have hSmooth : (t₀.filtrationRingMap π).Valid2 c :=
     BoundedKernelInclusion.chart_pair_tables_valid_of_stage hG (i := 5) (hK.dropUnit hG (by omega)) hsSize hBadCard4 htZeroSize (heq ▸ ht)
-  have hForms := (hSmooth.has_filtered_common_multiple hG (i := 5) hT hsSize hBadCard4 (htZeroSize.map_trivial_size π)).mono
+  have hCommon3 := (hSmooth.has_filtered_common_multiple hG (i := 5) hT hsSize hBadCard4 (htZeroSize.map_trivial_size π)).mono
     (hG.iterate_growth_le_tower (j := 100) (by omega) le_rfl)
   have e₁ : (t₀.filtrationRingMap π).selectiveStack c = fun f => π '' t₀.selectiveStack c f := funext fun f => by rw [ChartPairTables.constraint_coeffs_map]
   have e₂ : (t₀.filtrationRingMap π).convolveMatrix c = fun f => π (t₀.convolveMatrix c f) := funext fun f => by rw [ChartPairTables.distinguished_factor_map]
-  rwa [e₁, e₂] at hForms
+  rwa [e₁, e₂] at hCommon3
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

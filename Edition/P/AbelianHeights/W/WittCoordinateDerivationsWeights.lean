@@ -300,11 +300,11 @@ theorem pderiv_mem_weightAtMost {ω : ι → ℝ} (v : CoordIndex (fun _ : ι =>
   rw [F.as_sum, map_sum]
   refine Submodule.sum_mem _ fun s hs => ?_
   rw [pderiv_monomial]
-  by_cases hSqrtPos : s v = 0
-  · simp [hSqrtPos]
+  by_cases hZero39 : s v = 0
+  · simp [hZero39]
   · apply monomial_mem_weightAtMost2
     have h1 : Finsupp.single v 1 ≤ s := by
-      simpa [Finsupp.single_le_iff] using Nat.one_le_iff_ne_zero.2 hSqrtPos
+      simpa [Finsupp.single_le_iff] using Nat.one_le_iff_ne_zero.2 hZero39
     have h2 := multiIndexWeight_add (p := p) ω (s - Finsupp.single v 1) (Finsupp.single v 1)
     rw [tsub_add_cancel_of_le h1] at h2
     have h3 : indexWeight p ω (Finsupp.single v 1) = ω v.1.1 * coordWeight p v := by
@@ -354,7 +354,7 @@ theorem pow_frobenius_mem_weightAtMost {ω : ι → ℝ} (hω : ∀ l, 0 ≤ ω 
 
 end CombinationSystem
 
-section CramerQuotientBound
+section Auxiliary51
 
 variable {ι : Type} [DecidableEq ι] (p : ℕ) [Fact p.Prime] (V : JacobianPresentation ι)
 
@@ -437,6 +437,6 @@ theorem dualDerivation_mem_weightAtMost [Fintype V.dependent] {ω : ι → ℝ}
     div_le_div_of_nonneg_right (by exact_mod_cast he l) hp.le
   linarith
 
-end CramerQuotientBound
+end Auxiliary51
 
 end ArithmeticCore.AbelianHeights2.WittJetDerivations

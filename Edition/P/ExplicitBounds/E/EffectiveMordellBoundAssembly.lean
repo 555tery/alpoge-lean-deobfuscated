@@ -24,12 +24,15 @@ open NumberField PlaneModel2 FunctionFieldReduction
 
 theorem bounded_plane_models : BoundedWeightedModelReduction :=
   weighted_model_of_auxiliary_results conclusion_of_existence_witness exists_bounded_uniformizer_quotient
-    (auxiliary_function_of_local_bounds finite_place_bounds_and_integrality local_derivative_cancellation (pole_clearing_of_local_derivative local_derivative_cancellation) exists_bounded_uniformizer_quotient iterated_derivative_numerator_bound)
+    (auxiliary_function_of_local_bounds finite_place_bounds_and_integrality local_derivative_cancellation
+        (pole_clearing_of_local_derivative local_derivative_cancellation) exists_bounded_uniformizer_quotient
+        iterated_derivative_numerator_bound)
     exists_bounded_quotient_relation exists_shift_large_norm_denominator data_of_norm_denominator_bound
 
 theorem plane_curve_coordinate_height_bound : GenusTwoOrMoreCoordinateBound := by
   intro d δ K _ _ i G H hd hG hIrreducibleGenusAtLeastTwo hH P hP j
-  obtain ⟨N, hDegLeDelta, G', α, β, lam, hD, hS, hPointHeightAlternatives⟩ := bounded_plane_models δ K i G H hG hIrreducibleGenusAtLeastTwo hH
+  obtain ⟨N, hDegLeDelta, G', α, β, lam, hD, hS, hPointHeightAlternatives⟩ :=
+      bounded_plane_models δ K i G H hG hIrreducibleGenusAtLeastTwo hH
   rw [hd] at hS hPointHeightAlternatives
   have hT := weighted_parameter_height_bound (28 * δ ^ 9) N d K hd G' α β lam hD
   have hOneLeD : 1 ≤ d := hd ▸ Module.finrank_pos

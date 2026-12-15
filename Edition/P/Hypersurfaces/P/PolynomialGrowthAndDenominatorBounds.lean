@@ -6,7 +6,7 @@ integers, homogeneous scaling estimates, and common denominator bounds.
 import Mathlib
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.hBetaLe5
+namespace SmoothHypersurfaces2.AuxInequalities
 open MvPolynomial NumberField
 
 theorem mono {a b c : ℕ} {M : ℝ} (h : 1 ≤ M) (ha : a ≤ c) (hb : b ≤ c) : a * M ^ b ≤ c * M ^ c :=
@@ -36,18 +36,18 @@ theorem exists_uniform_polynomial_growth_bound {ι : Type} [Finite ι] {u : ι �
   obtain ⟨b, hb⟩ := (Set.finite_range c).bddAbove
   exact ⟨b, fun i => (hc i).le (hb ⟨i, rfl⟩)⟩
 
-theorem norm2 {L : Type} [Field L] [NumberField L] {w : L} {B : ℝ} {r : ℕ} (hr : Module.finrank ℚ L ≤ r) (i : IsIntegral ℤ w) (w0 : w ≠ 0) (hBOne : 1 ≤ B)
+theorem norm2 {L : Type} [Field L] [NumberField L] {w : L} {B : ℝ} {r : ℕ} (hr : Module.finrank ℚ L ≤ r) (i : IsIntegral ℤ w) (hwNe5 : w ≠ 0) (hOneLeB9 : 1 ≤ B)
     (h : ∀ ι : L →+* ℂ, ‖ι w‖ ≤ B) : ∃ D : ℕ, 0 < D ∧ (∃ z, IsIntegral ℤ z ∧ (D : L) = w * z) ∧ ∀ ι : L →+* ℂ, D ≤ ‖ι w‖ * B ^ r := by
   obtain ⟨w, rfl⟩ : ∃ v : 𝓞 L, (v : L) = w := ⟨⟨w, i⟩, rfl⟩
   obtain ⟨z, hz⟩ := Ideal.mem_span_singleton.1 (Ideal.absNorm_mem (Ideal.span {w}))
   rw [Ideal.absNorm_span_singleton] at hz
-  refine ⟨(Algebra.norm ℤ w).natAbs, Int.natAbs_pos.2 (Algebra.norm_ne_zero_iff.2 fun e => w0 (by simp [e])),
+  refine ⟨(Algebra.norm ℤ w).natAbs, Int.natAbs_pos.2 (Algebra.norm_ne_zero_iff.2 fun e => hwNe5 (by simp [e])),
     ⟨z, z.2, by simpa using congrArg (algebraMap (𝓞 L) L) hz⟩, fun ι => ?_⟩
   have := norm_norm_le_norm_mul_house_pow (w : L) ι
   rw [← Algebra.coe_norm_int, Int.norm_cast_rat, Int.norm_eq_abs] at this
   rw [Nat.cast_natAbs, Int.cast_abs]
   exact this.trans (mul_le_mul_of_nonneg_left ((pow_le_pow_left₀ (house_nonneg _) ((canonicalEmbedding.norm_le_iff _ _).2 h) _).trans
-    (pow_le_pow_right₀ hBOne (by omega))) (norm_nonneg _))
+    (pow_le_pow_right₀ hOneLeB9 (by omega))) (norm_nonneg _))
 
 theorem eval_smul_of_is_homogeneous4 {n e : ℕ} {P : MvPolynomial (Fin n) ℂ} (h : P.IsHomogeneous e) (c : ℂ) (x : Fin n → ℂ) : eval (c • x) P = c ^ e * eval x P := by
   rw [eval_eq', eval_eq', Finset.mul_sum]
@@ -56,7 +56,7 @@ theorem eval_smul_of_is_homogeneous4 {n e : ℕ} {P : MvPolynomial (Fin n) ℂ} 
     rw [← h (mem_support_iff.1 hm), Finsupp.weight_apply, Finsupp.sum_fintype] <;> simp
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, this]
   ring
-theorem norm_pow_le_of_normalized_eval_bound {n e : ℕ} {P : Fin n → MvPolynomial (Fin n) ℂ} (hP : ∀ j, (P j).IsHomogeneous e) (e0 : e ≠ 0) {T : ℝ} (ten_pow_eight_le_T : 0 ≤ T)
+theorem norm_pow_le_of_normalized_eval_bound {n e : ℕ} {P : Fin n → MvPolynomial (Fin n) ℂ} (hP : ∀ j, (P j).IsHomogeneous e) (e0 : e ≠ 0) {T : ℝ} (hTNonneg17 : 0 ≤ T)
     (h : ∀ (x : Fin n → ℂ) i, (∀ a, ‖x a‖ ≤ 1) → x i = 1 → 1 ≤ T * ‖fun j => eval x (P j)‖) (x : Fin n → ℂ) : ‖x‖ ^ e ≤ T * ‖fun j => eval x (P j)‖ := by
   rcases eq_or_ne x 0 with rfl | x0
   · rw [norm_zero, zero_pow e0]
@@ -74,8 +74,8 @@ theorem norm_pow_le_of_normalized_eval_bound {n e : ℕ} {P : Fin n → MvPolyno
 theorem den {L : Type} [Field L] {n d : ℕ} (d0 : d ≠ 0) {F : MvPolynomial (Fin n) L} (hom : F.IsHomogeneous d) {H : ℝ}
     (h : ∀ α, ∃ b : ℕ, 0 < b ∧ (b : ℝ) ≤ H ∧ IsIntegral ℤ ((b : L) * F.coeff α)) : ∃ b : ℕ, 0 < b ∧
       (b : ℝ) ≤ H ^ (Finset.finsuppAntidiag (Finset.univ : Finset (Fin n)) d).card ∧ ∀ α, IsIntegral ℤ ((b : L) ^ d * F.coeff α) := by
-  choose b prodB b1 b2 using h
-  refine ⟨∏ α ∈ Finset.finsuppAntidiag Finset.univ d, b α, Finset.prod_pos fun α _ => prodB α, ?_, fun α => ?_⟩
+  choose b hNonneg56 b1 b2 using h
+  refine ⟨∏ α ∈ Finset.finsuppAntidiag Finset.univ d, b α, Finset.prod_pos fun α _ => hNonneg56 α, ?_, fun α => ?_⟩
   · rw [Nat.cast_prod, ← Finset.prod_const]
     gcongr with α
     exact b1 α
@@ -87,4 +87,4 @@ theorem den {L : Type} [Field L] {n d : ℕ} (d0 : d ≠ 0) {F : MvPolynomial (F
   obtain ⟨t, ht⟩ := (Finset.dvd_prod_of_mem b (Finset.mem_finsuppAntidiag.2 ⟨this, Finset.subset_univ _⟩)).trans (dvd_pow_self _ d0)
   rw [← Nat.cast_pow, ht, Nat.cast_mul, mul_right_comm]
   exact (b2 α).mul (isIntegral_natCast t)
-end SmoothHypersurfaces2.hBetaLe5
+end SmoothHypersurfaces2.AuxInequalities

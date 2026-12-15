@@ -159,8 +159,10 @@ private theorem aeval_law_eq_zero_of_zariskiDominated_sub {N : Type} [Field N] [
     exact (aeval_eq_zero_iff_of_isHomogeneous S (RationalPoint2.has_rep _) hs hq).1 (hAB q e hq hEvalZero)
 
 theorem zariskiDominated_sub {M : Type} [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M]
-    (H : AddSubgroup (S.G.RationalPoint2 S.E)) {δ δ' : S.G.RationalPoint2 M} (hδ : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) δ)
-    (hDiffPos : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) δ') : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) (δ - δ') := by
+    (H : AddSubgroup (S.G.RationalPoint2 S.E)) {δ δ' : S.G.RationalPoint2 M} (hδ : S.zariskiDominated (H :
+        Set (S.G.RationalPoint2 S.E)) δ)
+    (hDiffPos : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) δ') : S.zariskiDominated (H :
+        Set (S.G.RationalPoint2 S.E)) (δ - δ') := by
   intro q e hq hEvalZero
   have hX : ∀ (w : Fin (S.r + 1) → M) (z : Fin (S.r + 1) → M),
       (fun s => aeval z (Sum.elim X (fun m => C (w m)) s)) = Sum.elim z w := by
@@ -195,6 +197,7 @@ theorem zariskiDominated_sub {M : Type} [Field M] [Algebra S.k M] [Algebra S.E M
     exact hMemStep hx h hh s hs j
   obtain ⟨j, l, hjl⟩ := S.G.complete M δ δ' _ _ (RationalPoint2.has_rep δ) (RationalPoint2.has_rep δ')
   have hs := S.G.sound M δ δ' _ _ (RationalPoint2.has_rep δ) (RationalPoint2.has_rep δ') j l hjl
-  exact (aeval_eq_zero_iff_of_isHomogeneous S hs (RationalPoint2.has_rep _) hq).1 (hXLeNull (RationalPoint2.has_rep δ) (RationalPoint2.has_rep δ') j)
+  exact (aeval_eq_zero_iff_of_isHomogeneous S hs (RationalPoint2.has_rep _) hq).1 (hXLeNull (RationalPoint2.has_rep δ)
+      (RationalPoint2.has_rep δ') j)
 
 end ArithmeticResults.LogCotangent2.IntegralApproximationReduction.ZariskiDominationSubtraction

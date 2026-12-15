@@ -29,10 +29,10 @@ abbrev AuxiliaryModel (γ Φ B : Type) (s A : ℕ) :=
   MonicPolynomialData γ (Fin s ⊕ PrimeClassIndex B s A × Bool) (Φ ⊕ Unit ⊕ Fin s) (Option (Fin s)) (PrimeClassIndex B s A)
 
 def IsAuxiliaryModel (𝓜 : ImportedModel γ s Φ B) (l c W D₀ : ℕ) (𝒜 : AuxiliaryModel γ Φ B s A) : Prop :=
-  let reindex2 := (rename (Sum.map id Sum.inl) :
+  let renameInl := (rename (Sum.map id Sum.inl) :
     MvPolynomial (γ ⊕ Fin s) ℤ →ₐ[ℤ] MvPolynomial (γ ⊕ (Fin s ⊕ PrimeClassIndex B s A × Bool)) ℤ).toRingHom
-  (∀ f, 𝒜.badPrime f = false ↔ f.2.1 = 0) ∧ 𝒜.W = 𝓜.W.map reindex2 ∧ (∀ f, 𝒜.hMemSet f none = Polynomial.X ∧ 𝒜.exceptionRateNNReal f none = 0) ∧
-  (∀ f i, 𝒜.hMemSet f (some i) = (𝓜.mp (𝓜.fr f.1 i)).map reindex2 ∧ 𝒜.exceptionRateNNReal f (some i) = (𝓜.el (𝓜.fr f.1 i)).map reindex2) ∧
+  (∀ f, 𝒜.isActive2 f = false ↔ f.2.1 = 0) ∧ 𝒜.W = 𝓜.W.map renameInl ∧ (∀ f, 𝒜.secondaryRate f none = Polynomial.X ∧ 𝒜.exceptionRateNNReal f none = 0) ∧
+  (∀ f i, 𝒜.secondaryRate f (some i) = (𝓜.mp (𝓜.fr f.1 i)).map renameInl ∧ 𝒜.exceptionRateNNReal f (some i) = (𝓜.el (𝓜.fr f.1 i)).map renameInl) ∧
   ∀ (κ : γ → ℤ) (S : Type) [CommRing S] (x : Fin s ⊕ PrimeClassIndex B s A × Bool → S) (Θ : S),
     let D := evalParameters κ x 𝒜.D
     let dl := evalParameters κ (fun i => x (.inl i)) 𝓜.dl
@@ -44,11 +44,11 @@ def IsAuxiliaryModel (𝓜 : ImportedModel γ s Φ B) (l c W D₀ : ℕ) (𝒜 :
       (∀ i, dl * u ^ (-(f.exponent17 i + f.firstErrorBound)).toNat * evalConstraintExpr κ x Θ (𝒜.y f (.inr (.inr i))) =
         D * u ^ (f.exponent17 i + f.firstErrorBound).toNat * el (𝓜.inv (𝓜.fr f.1 i))) ∧
       dl ^ l * ϖ ^ D₀ * u ^ f.scalingExponent l c W * evalConstraintExpr κ x Θ (𝒜.be f) = D * el (𝓜.twistedBlock f.1) ^ l ∧
-      evalConstraintExpr κ x 0 (𝒜.traceOrthogonalCenter f none) = D * u ∧
-      ∀ i Ξ, dl * u ^ (f.exponent17 i).toNat * evalConstraintExpr κ x Ξ (𝒜.traceOrthogonalCenter f (some i)) = D * u ^ (-f.exponent17 i).toNat * Ξ
+      evalConstraintExpr κ x 0 (𝒜.extraSets f none) = D * u ∧
+      ∀ i Ξ, dl * u ^ (f.exponent17 i).toNat * evalConstraintExpr κ x Ξ (𝒜.extraSets f (some i)) = D * u ^ (-f.exponent17 i).toNat * Ξ
 
-def AuxiliaryModelExists : Prop := ∀ (γ Φ B : Type) [Fintype B] (s A l c W D₀ : ℕ) (𝓜 : ImportedModel γ s Φ B) (bounds_pull : PrimeClassIndex B s A),
-  ∃ 𝒜 : AuxiliaryModel γ Φ B s A, 𝒜.inf = bounds_pull ∧ IsAuxiliaryModel 𝓜 l c W D₀ 𝒜
+def AuxiliaryModelExists : Prop := ∀ (γ Φ B : Type) [Fintype B] (s A l c W D₀ : ℕ) (𝓜 : ImportedModel γ s Φ B) (stage4 : PrimeClassIndex B s A),
+  ∃ 𝒜 : AuxiliaryModel γ Φ B s A, 𝒜.inf = stage4 ∧ IsAuxiliaryModel 𝓜 l c W D₀ 𝒜
 
 def UniversalChartTreeExists : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintype Φ] [Fintype B] (s : ℕ) (𝓜 : ImportedModel γ s Φ B),
   ∃ g : ℕ, 0 < g ∧ ∀ c : γ → ℤ, 𝓜.IsGradeExposed c → ∃ (𝒜 : Type) (_ : CommRing 𝒜) (M : ChartTree ℤ 𝒜 s g 𝓜.W.natDegree Φ B),
@@ -78,13 +78,13 @@ def ModelValueDenominatorAndHeightBound : Prop := ∀ (γ Φ B : Type) [Fintype 
       ∀ τ : L →+* ℂ, ‖τ (𝓜.val κ t ϑ a)‖ ≤ Real.exp (C₁ * J)
 
 open Classical in
-def PrimeClassValuationInequality : Prop := ∀ (Φ B : Type) [Fintype B] (s A l c W D₀ GateVarIndex δ : ℕ) (L : Type) [Field L] [NumberField L]
+def PrimeClassValuationInequality : Prop := ∀ (Φ B : Type) [Fintype B] (s A l c W D₀ classOffset δ : ℕ) (L : Type) [Field L] [NumberField L]
   [IsGalois ℚ L] (x : Φ → L) (inv : Φ → Φ) (fr : B → Fin s → Φ) (twistedBlock : B → Φ) (w : Nat.Primes → pairConsistencyIndicator L) (β : Nat.Primes → B)
-  (τ : L →+* ℂ) (βi : B) (v E : ℤ) (H : ℝ), 0 < s → 0 < W → W + GateVarIndex ≤ A → v ≠ 0 → E ≠ 0 → integerLogHeight v ≤ H →
+  (τ : L →+* ℂ) (βi : B) (v E : ℤ) (H : ℝ), 0 < s → 0 < W → W + classOffset ≤ A → v ≠ 0 → E ≠ 0 → integerLogHeight v ≤ H →
   (∀ a, x a * x (inv a) = 1 ∧ IsIntegral ℤ ((v : L) * x a) ∧ ‖τ (x a)‖ ≤ Real.exp H) →
   (∀ q : Nat.Primes, Over (w q) q ∧ (¬ ((q : ℕ) : ℤ) ∣ E → ∀ i, IsFixedByInertia (w q) (x (fr (β q) i)))) →
   ∃ (a : PrimeClassIndex B s A × Bool → ℚ) (Ps : Finset Nat.Primes) (cls : Nat.Primes → PrimeClassIndex B s A)
-    (bounds_pull : PrimeClassIndex B s A),
+    (stage4 : PrimeClassIndex B s A),
     let u := fun f => ((a (f, false) : ℚ) : L)
     let ϖ := fun f => ((a (f, true) : ℚ) : L)
     let b := fun f : PrimeClassIndex B s A => x (twistedBlock f.1) ^ l / (ϖ f ^ D₀ * u f ^ f.scalingExponent l c W)
@@ -93,12 +93,12 @@ def PrimeClassValuationInequality : Prop := ∀ (Φ B : Type) [Fintype B] (s A l
     (∀ n, a n ≠ 0 ∧ Height.logHeight₁ (a n) ≤ 2 * H + 1) ∧ (∀ q : Nat.Primes, q ∈ Ps ↔ ((q : ℕ) : ℤ) ∣ v) ∧
     (∀ q ∈ Ps, (cls q).1 = β q ∧ All (cls q) (fun y => (w q).valuation L y ≤ 1) ∧
       ((cls q).2.1 = 0 → δ < (q : ℕ) ∧ ¬ ((q : ℕ) : ℤ) ∣ E)) ∧
-    All bounds_pull (fun y => ‖τ y‖ ≤ 1) ∧
+    All stage4 (fun y => ‖τ y‖ ≤ 1) ∧
     l * ((∑ᶠ q : Nat.Primes, (normalizedValue2 (w q) q (x (twistedBlock (β q))) -
           if ∀ i, (w q).valuation L (x (fr (β q) i)) = 1 then 0 else 1) * Real.log (q : ℕ)) -
         Real.log ‖τ (x (twistedBlock βi))‖) - (2 * D₀ + c + s + 3) * H - D₀ - W - A * (integerLogHeight E + δ ^ 2) ≤
-      (∑ q ∈ Ps, (normalizedValue2 (w q) q (b (cls q)) - 1 - if (cls q).2.1 = 0 then 0 else (GateVarIndex : ℝ)) * Real.log (q : ℕ)) -
-        Real.log ‖τ (b bounds_pull)‖
+      (∑ q ∈ Ps, (normalizedValue2 (w q) q (b (cls q)) - 1 - if (cls q).2.1 = 0 then 0 else (classOffset : ℝ)) * Real.log (q : ℕ)) -
+        Real.log ‖τ (b stage4)‖
 
 def NormalizedOrderDenominatorBound : Prop := ∀ (L : Type) [Field L] [NumberField L] (w : pairConsistencyIndicator L) (q : ℕ) (v : ℤ) (y y' : L), Over w q → v ≠ 0 →
   y * y' = 1 → IsIntegral ℤ ((v : L) * y) → IsIntegral ℤ ((v : L) * y') → |normalizedValue2 w q y| ≤ padicValInt q v
@@ -111,11 +111,11 @@ def NormalizedOrderLaws : Prop := ∀ (L : Type) [Field L] [NumberField L] (w : 
 def BoundedRounding : Prop := ∀ (a lam n : ℝ) (W : ℕ), 0 < W → |a| ≤ n → n < W * lam →
   ∃ e : ℤ, |e| ≤ W ∧ 0 ≤ a - e * lam ∧ a - e * lam < lam
 
-def PrimeClassMultipliers : Prop := ∀ (φ : Type) [DecidableEq φ] (v : ℤ) (cls : Nat.Primes → φ) (queryMap : Nat.Primes → ℕ), v ≠ 0 →
-  (∀ q : Nat.Primes, ((q : ℕ) : ℤ) ∣ v → queryMap q ≤ 2 * padicValInt q v) →
+def PrimeClassMultipliers : Prop := ∀ (φ : Type) [DecidableEq φ] (v : ℤ) (cls : Nat.Primes → φ) (multiplier4 : Nat.Primes → ℕ), v ≠ 0 →
+  (∀ q : Nat.Primes, ((q : ℕ) : ℤ) ∣ v → multiplier4 q ≤ 2 * padicValInt q v) →
   ∃ (Ps : Finset Nat.Primes) (u : φ → ℕ), (∀ q, q ∈ Ps ↔ ((q : ℕ) : ℤ) ∣ v) ∧
     ∑ q ∈ Ps, (padicValInt q v : ℝ) * Real.log (q : ℕ) = integerLogHeight v ∧
-    (∀ f, 0 < u f ∧ Real.log (u f) ≤ 2 * integerLogHeight v) ∧ ∀ q ∈ Ps, padicValNat q (u (cls q)) = queryMap q
+    (∀ f, 0 < u f ∧ Real.log (u f) ≤ 2 * integerLogHeight v) ∧ ∀ q ∈ Ps, padicValNat q (u (cls q)) = multiplier4 q
 
 def ExceptionalPrimeLogBound2 : Prop := ∀ (v E : ℤ) (A δ : ℕ) (Ps : Finset Nat.Primes), v ≠ 0 → E ≠ 0 → 0 < A →
   (∀ q ∈ Ps, A < padicValInt q v ∨ ((q : ℕ) : ℤ) ∣ E ∨ (q : ℕ) ≤ δ) →

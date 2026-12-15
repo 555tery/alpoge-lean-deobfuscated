@@ -39,7 +39,8 @@ theorem mul_two_mul_pow_le_pow_bound {σ Y : ℝ} (hσ : 0 < σ) (hY : 1 ≤ Y) 
       _ ≤ 2 ^ (q + 2) * σ ^ 2 * Y ^ k := by gcongr
       _ ≤ 2 ^ (q + 2) * (σ * (1 + σ)) * Y ^ k := by gcongr; nlinarith
 
-theorem abs_sub_le_of_small_box_values {ι : Type*} (k : ℕ) (a : ℝ) (ha : a ≠ 0) (ua_mem_univ FrameSolutionRing : Finset ι) (c : ι → ℝ) (p d : ι → ℕ)
+theorem abs_sub_le_of_small_box_values {ι : Type*} (k : ℕ) (a : ℝ) (ha : a ≠ 0) (ua_mem_univ FrameSolutionRing :
+    Finset ι) (c : ι → ℝ) (p d : ι → ℕ)
     (hSA : ∀ i ∈ ua_mem_univ, c i ≠ 0) (hinj : Set.InjOn d ua_mem_univ)
     (hSR : ∀ i ∈ FrameSolutionRing, 1 ≤ p i ∧ p i + d i ≤ k + 1 ∧ ¬ (p i = 1 ∧ d i = k)) {e : ℝ} (he : 0 < e) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ (B σ G : ℝ) (s t : Fin 2 → ℝ), C ≤ B → C ≤ σ * B → σ ≤ B →
@@ -124,10 +125,12 @@ theorem abs_sub_le_of_small_box_values {ι : Type*} (k : ℕ) (a : ℝ) (ha : a 
   have htp : ∀ i, ∀ n : ℕ, |t i| ^ n ≤ Y ^ n := fun i n => pow_le_pow_left₀ (abs_nonneg _) (htY i) n
   obtain ⟨hParamEq, hPR⟩ : ∃ x : ℝ, x = ∑ i ∈ FrameSolutionRing, c i * powerDividedDifference2 (s 0) (s 1) (p i) * t 0 ^ d i := ⟨_, rfl⟩
   obtain ⟨IsAdmissible10, hQLeAux⟩ : ∃ x : ℝ, x = ∑ i ∈ ua_mem_univ, c i * powerDividedDifference2 (t 0) (t 1) (d i) := ⟨_, rfl⟩
-  obtain ⟨modulusBound, hQR⟩ : ∃ x : ℝ, x = ∑ i ∈ FrameSolutionRing, c i * s 1 ^ p i * powerDividedDifference2 (t 0) (t 1) (d i) := ⟨_, rfl⟩
+  obtain ⟨modulusBound, hQR⟩ : ∃ x : ℝ, x = ∑ i ∈ FrameSolutionRing, c i * s 1 ^ p i * powerDividedDifference2 (t 0)
+      (t 1) (d i) := ⟨_, rfl⟩
   obtain ⟨P, hP⟩ : ∃ x : ℝ, x = a * (s 0 + s 1) * t 0 ^ k + hParamEq := ⟨_, rfl⟩
   obtain ⟨Q, hQ⟩ : ∃ x : ℝ, x = a * s 1 ^ 2 * powerDividedDifference2 (t 0) (t 1) k + IsAdmissible10 + modulusBound := ⟨_, rfl⟩
-  have auxiliaryBlockCompatibility : boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 0) (t 0) - boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 1) (t 1) =
+  have auxiliaryBlockCompatibility : boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 0) (t 0) -
+      boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 1) (t 1) =
       (s 0 - s 1) * P + (t 0 - t 1) * Q := by
     have eA : ∑ i ∈ ua_mem_univ, c i * t 0 ^ d i - ∑ i ∈ ua_mem_univ, c i * t 1 ^ d i = (t 0 - t 1) * IsAdmissible10 := by
       rw [← Finset.sum_sub_distrib, hQLeAux, Finset.mul_sum]
@@ -263,12 +266,15 @@ theorem abs_sub_le_of_small_box_values {ι : Type*} (k : ℕ) (a : ℝ) (ha : a 
     linarith
   have hStep13 : |s 0 - s 1| * |P| ≤ 2 * G + |t 0 - t 1| * |Q| := by
     have h1 : (s 0 - s 1) * P =
-        (boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 0) (t 0) - boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 1) (t 1)) -
+        (boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 0) (t 0) -
+            boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 1) (t 1)) -
         (t 0 - t 1) * Q := by rw [auxiliaryBlockCompatibility]; ring
     rw [← abs_mul, h1]
-    have h2 := hsub (boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 0) (t 0) - boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 1) (t 1))
+    have h2 := hsub (boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 0) (t 0) -
+        boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 1) (t 1))
       ((t 0 - t 1) * Q)
-    have h3 := hsub (boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 0) (t 0)) (boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 1) (t 1))
+    have h3 := hsub (boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 0) (t 0))
+        (boxSeparationPoly k a ua_mem_univ FrameSolutionRing c p d (s 1) (t 1))
     rw [abs_mul] at h2
     linarith
   have hErrorBound5 : |s 0 - s 1| * (L * σ * Y ^ (k + 1)) ≤

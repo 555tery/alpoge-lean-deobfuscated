@@ -20,9 +20,16 @@ import P.AuxiliaryPolynomials.A.AuxiliaryPolynomialLevelReduction
 namespace ArithmeticCore.AuxiliaryPolynomials
 
 theorem auxiliary_polynomial : AuxiliaryPolynomialExistence :=
-  (assemble_auxiliary_polynomial_and_certificates weightedMeanLowerBound tailEstimate tailToExcessBound weightedDimensionCount explicitHarmonicInequality linearChangeWeights substitutionSupport existsPolynomialWithSupport supportToDivisibility derivativeDivisibilityLoss supportToVanishing eliminationToCertificates).1
+  (assemble_auxiliary_polynomial_and_certificates weightedMeanLowerBound tailEstimate tailToExcessBound
+      weightedDimensionCount explicitHarmonicInequality linearChangeWeights substitutionSupport
+      existsPolynomialWithSupport supportToDivisibility derivativeDivisibilityLoss supportToVanishing
+      eliminationToCertificates).1
 
-theorem certificate_family_of_elimination : PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeAtLevel :=
-  (assemble_auxiliary_polynomial_and_certificates weightedMeanLowerBound tailEstimate tailToExcessBound weightedDimensionCount explicitHarmonicInequality linearChangeWeights substitutionSupport existsPolynomialWithSupport supportToDivisibility derivativeDivisibilityLoss supportToVanishing eliminationToCertificates).2
+theorem certificate_family_of_elimination : PolynomialElimination.Elimination →
+    CertificateFamily 4 certificateDepth certificateDegreeAtLevel :=
+  (assemble_auxiliary_polynomial_and_certificates weightedMeanLowerBound tailEstimate tailToExcessBound
+      weightedDimensionCount explicitHarmonicInequality linearChangeWeights substitutionSupport
+      existsPolynomialWithSupport supportToDivisibility derivativeDivisibilityLoss supportToVanishing
+      eliminationToCertificates).2
 
 end ArithmeticCore.AuxiliaryPolynomials

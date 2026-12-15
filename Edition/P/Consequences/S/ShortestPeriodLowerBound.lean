@@ -113,38 +113,38 @@ private lemma norm_weierstrass_p_except_series_coeff_le (hrec : EvenEisensteinRe
 
 private lemma weierstrassPExcept_norm_le (hrec : EvenEisensteinRecurrence) {L : PeriodPair}
     {c₄ c₆ : ℂ} {u : ℝ} (hu : 0 ≤ u) (h₂ : L.g₂ = c₄ / 12) (h₃ : L.g₃ = c₆ / 216)
-    (h₄ : ‖c₄‖ ≤ u ^ 4) (h₆ : ‖c₆‖ ≤ u ^ 6) {r : ℝ} (hUnitPow : u * r < 1)
+    (h₄ : ‖c₄‖ ≤ u ^ 4) (h₆ : ‖c₆‖ ≤ u ^ 6) {r : ℝ} (hURLtOne : u * r < 1)
     (hr : ∀ l ∈ L.lattice, l ≠ 0 → r ≤ ‖l‖) {z : ℂ} (hz : ‖z‖ < r) :
     ‖L.weierstrassPExcept 0 z‖ ≤ u ^ 2 / 200 * (1 - u * r)⁻¹ := by
   have hr0 : 0 ≤ r := (norm_nonneg _).trans hz.le
   have hs := L.weierstrassPExceptSeries_hasSum 0 z 0 fun l hl => by
     simpa using hz.trans_le (hr l l.2 hl)
   refine hs.norm_le_of_bounded
-    ((hasSum_geometric_of_lt_one (mul_nonneg hu hr0) hUnitPow).mul_left (u ^ 2 / 200)) fun i => ?_
+    ((hasSum_geometric_of_lt_one (mul_nonneg hu hr0) hURLtOne).mul_left (u ^ 2 / 200)) fun i => ?_
   rw [sub_zero, norm_mul, norm_pow, mul_pow]
   calc ‖(L.weierstrassPExceptSeries 0 0).coeff i‖ * ‖z‖ ^ i ≤ (u ^ 2 / 200 * u ^ i) * r ^ i :=
         mul_le_mul (norm_weierstrass_p_except_series_coeff_le hrec hu h₂ h₃ h₄ h₆ i)
           (pow_le_pow_left₀ (norm_nonneg _) hz.le i) (by positivity) (by positivity)
     _ = u ^ 2 / 200 * (u ^ i * r ^ i) := by ring
 
-private lemma exists_shortest_period (L : PeriodPair) {pt2 : ℂ} (h₀ : pt2 ∈ L.lattice)
-    (h₀' : pt2 ≠ 0) :
-    ∃ ω ∈ L.lattice, ω ≠ 0 ∧ ‖ω‖ ≤ ‖pt2‖ ∧ ∀ l ∈ L.lattice, l ≠ 0 → ‖ω‖ ≤ ‖l‖ := by
+private lemma exists_shortest_period (L : PeriodPair) {latticePoint2 : ℂ} (h₀ : latticePoint2 ∈ L.lattice)
+    (h₀' : latticePoint2 ≠ 0) :
+    ∃ ω ∈ L.lattice, ω ≠ 0 ∧ ‖ω‖ ≤ ‖latticePoint2‖ ∧ ∀ l ∈ L.lattice, l ≠ 0 → ‖ω‖ ≤ ‖l‖ := by
   have : DiscreteTopology (L.lattice : Set ℂ) := inferInstanceAs (DiscreteTopology L.lattice)
-  have hfin : (Metric.closedBall (0 : ℂ) ‖pt2‖ ∩ (L.lattice : Set ℂ)).Finite :=
+  have hfin : (Metric.closedBall (0 : ℂ) ‖latticePoint2‖ ∩ (L.lattice : Set ℂ)).Finite :=
     Metric.finite_isBounded_inter_isClosed DiscreteTopology.isDiscrete
       Metric.isBounded_closedBall L.isClosed_lattice
-  obtain ⟨ω, ⟨⟨hIntegralBound13, hRootSpec6⟩, hOmega2⟩, hMin2⟩ :=
-    Set.exists_min_image ((Metric.closedBall (0 : ℂ) ‖pt2‖ ∩ (L.lattice : Set ℂ)) \ {0})
-      (‖·‖) (hfin.subset Set.sdiff_subset) ⟨pt2, ⟨by simp, h₀⟩, h₀'⟩
-  have hOmegaNormLe : ‖ω‖ ≤ ‖pt2‖ := by simpa using hIntegralBound13
-  refine ⟨ω, hRootSpec6, hOmega2, hOmegaNormLe, fun l hl hLowerBound => ?_⟩
-  by_cases hle : ‖l‖ ≤ ‖pt2‖
+  obtain ⟨ω, ⟨⟨hIntegralBound13, hOmegaMem13⟩, hOmegaNeZero⟩, hMin2⟩ :=
+    Set.exists_min_image ((Metric.closedBall (0 : ℂ) ‖latticePoint2‖ ∩ (L.lattice : Set ℂ)) \ {0})
+      (‖·‖) (hfin.subset Set.sdiff_subset) ⟨latticePoint2, ⟨by simp, h₀⟩, h₀'⟩
+  have hOmegaNormLe : ‖ω‖ ≤ ‖latticePoint2‖ := by simpa using hIntegralBound13
+  refine ⟨ω, hOmegaMem13, hOmegaNeZero, hOmegaNormLe, fun l hl hLowerBound => ?_⟩
+  by_cases hle : ‖l‖ ≤ ‖latticePoint2‖
   · exact hMin2 l ⟨⟨by simpa using hle, hl⟩, hLowerBound⟩
   · exact hOmegaNormLe.trans (le_of_not_ge hle)
 
 theorem period_lower_bound : PeriodBoundOfEisensteinRecurrence := by
-  intro hrec W L hL pt2 hOmegaAux8 hLattice
+  intro hrec W L hL latticePoint2 hOmegaAux8 hLattice
   obtain ⟨h₂, h₃⟩ := hL
   have hS0 : 0 ≤ invariantSize W := le_max_of_le_left (by positivity)
   rcases hS0.eq_or_lt with hS | hSPos
@@ -172,9 +172,9 @@ theorem period_lower_bound : PeriodBoundOfEisensteinRecurrence := by
       rw [hPowTwelve]
       exact le_max_right _ _
     exact le_of_pow_le_pow_left₀ (by norm_num) (by positivity) h
-  obtain ⟨ω, hRootSpec6, hOmega2, hNormFromZeroLe, hShortest⟩ := exists_shortest_period L hOmegaAux8 hLattice
+  obtain ⟨ω, hOmegaMem13, hOmegaNeZero, hNormFromZeroLe, hShortest⟩ := exists_shortest_period L hOmegaAux8 hLattice
   set a := ‖ω‖
-  have ha0 : 0 < a := norm_pos_iff.mpr hOmega2
+  have ha0 : 0 < a := norm_pos_iff.mpr hOmegaNeZero
   have hneg : S ^ (-(1 / 12 : ℝ)) = u⁻¹ := Real.rpow_neg hSPos.le _
   have hua : u * a < 1 := by
     have h1 : a < u⁻¹ := hneg ▸ hNormFromZeroLe.trans_lt hlt
@@ -210,7 +210,7 @@ theorem period_lower_bound : PeriodBoundOfEisensteinRecurrence := by
     simpa using L.weierstrassPExcept_add 0 z₂
   have hWeierstrassPEq : L.weierstrassP z₂ = L.weierstrassP z₁ := by
     rw [← hsub]
-    exact L.weierstrassP_sub_coe z₁ ⟨ω, hRootSpec6⟩
+    exact L.weierstrassP_sub_coe z₁ ⟨ω, hOmegaMem13⟩
   have key : 1 / z₂ ^ 2 =
       L.weierstrassPExcept 0 z₁ - L.weierstrassPExcept 0 z₂ + 1 / z₁ ^ 2 := by
     linear_combination e₂ - e₁ + hWeierstrassPEq

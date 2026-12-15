@@ -201,13 +201,15 @@ theorem relation_bound_holds : EmbeddedRelationOfFrameRelation := by
             (Nat.pow_le_pow_right (by omega) (by omega)))
       _ = (g + 2) ^ (g + 2) := by ring
       _ ≤ G g := hG.2 g
-  obtain ⟨heightGens, hGateAux, hgate⟩ := exists_few_optimal_relation hG gate (G g) X y c w (boundedFieldSetup_mono2 hg0 hS) (nonvanishingMinorIndex X ι u)
+  obtain ⟨heightGens, hGateAux, hgate⟩ := exists_few_optimal_relation hG gate (G g) X y c w
+      (boundedFieldSetup_mono2 hg0 hS) (nonvanishingMinorIndex X ι u)
     (fun β => ι ∘ u β.1.1 ∘ β.1.2) hMAux6 (fun β i => algOfSize_mono20 hg0 (hu _ _)) fun β => β.2
   obtain ⟨auxGens, hR1Aux, hR1⟩ := independence (toIndependentParameterField2 X y hS.indep) (G g) γ c Sc
     ⟨show card τ ≤ _ by omega, by omega, fun j => algOfSize_mono20 hg0 (hS.size.1 j)⟩
     (fewOptimal_subset contractionN hContractionAux) fun f hf => by have h := hContractionData f hf; rw [hS.base] at h; exact h
   have hgg : g ≤ G (G g) := hg0.trans (self_le_apply2 hG _)
-  obtain ⟨extraGens, hR2Aux, hSqBound⟩ := independence (toIndependentParameterField2 X y hS.indep) (G (G g)) (γ ⊕ μ) (Sum.elim c w) heightGens
+  obtain ⟨extraGens, hR2Aux, hSqBound⟩ := independence (toIndependentParameterField2 X y hS.indep) (G (G g))
+      (γ ⊕ μ) (Sum.elim c w) heightGens
     ⟨show card τ ≤ _ by omega, by simp only [Fintype.card_sum]; omega,
       fun l => algOfSize_mono20 hgg (l.rec (hS.size.1 ·) (hS.size.2.1 ·))⟩
     hGateAux fun f _ => by

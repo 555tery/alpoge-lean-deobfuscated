@@ -83,14 +83,16 @@ theorem unit_witt_variables_filtered {R : Type} [CommRing R] {s m : ℕ} (c : Op
     · exact zero_mem _
 
 theorem normalized_power_substitution_mem {R : Type} [CommRing R] {s m : ℕ} [CharP (MvPolynomial (UnitShiftVar s m) R) p]
-    (e : Fin s → ℤ) (v : Fin s × Fin m) : normalizedPowerSubstitution p R e v ∈ admissible2 (unitShiftWeight p) (chartVariableWeight p v : ℤ) := by
+    (e : Fin s → ℤ) (v : Fin s × Fin m) : normalizedPowerSubstitution p R e v ∈ admissible2 (unitShiftWeight p)
+        (chartVariableWeight p v : ℤ) := by
   have hm := weighted_filtration_monotone (R := R) (unitShiftWeight p (s := s) (m := m))
   have h : WittFilteredShifted (weightFiltration5 (R := R) (unitShiftWeight p (s := s) (m := m))) 0 m
       (normalizedWittProduct p (X : UnitShiftVar s m → MvPolynomial (UnitShiftVar s m) R)
           (e v.1 % (p : ℤ) ^ m).toNat v.1) := by
     unfold normalizedWittProduct
     simpa only [add_zero] using
-      WittFilteredShifted.mul hm (WittFilteredShifted.pow hm (unit_witt_variables_filtered p none) _) (unit_witt_variables_filtered p (some v.1))
+      WittFilteredShifted.mul hm (WittFilteredShifted.pow hm (unit_witt_variables_filtered p none) _)
+          (unit_witt_variables_filtered p (some v.1))
   have hIndexLt := v.2.isLt
   refine hm (le_of_eq ?_) (h ((v.2 : ℕ) + 1) (by omega))
   simp only [chartVariableWeight]
@@ -283,12 +285,14 @@ theorem eval_homogenizing_factor {R A : Type} [CommRing R] [CommRing A] (f : R �
       eval₂ f (wittVarEval p u u' t) (unitShiftHomogenizingFactor p R v) := by
   obtain ⟨_ | i, j⟩ := v
   · have h : (u.coeff 0 * a) ^ p ^ ((j : ℕ) + 1) = 1 := by rw [ha, one_pow]
-    simp only [unitShiftHomogenizingFactor, scaledWittCoordinates, homogenizingWeight, eval₂_X, wittVarEval, Sum.elim_inl, Option.elim_none,
+    simp only [unitShiftHomogenizingFactor, scaledWittCoordinates, homogenizingWeight, eval₂_X, wittVarEval,
+        Sum.elim_inl, Option.elim_none,
         Fin.val_zero,
       Fin.val_succ]
     linear_combination u.coeff ((j : ℕ) + 1) * h
   · have h : (u.coeff 0 * a) ^ p ^ ((j : ℕ) + 1) = 1 := by rw [ha, one_pow]
-    simp only [unitShiftHomogenizingFactor, scaledWittCoordinates, homogenizingWeight, eval₂_mul, eval₂_pow, eval₂_X, wittVarEval, Sum.elim_inl,
+    simp only [unitShiftHomogenizingFactor, scaledWittCoordinates, homogenizingWeight, eval₂_mul, eval₂_pow,
+        eval₂_X, wittVarEval, Sum.elim_inl,
         Sum.elim_inr,
       Option.elim_none, Option.elim_some, Fin.val_zero, Fin.val_succ]
     linear_combination t i ^ p ^ ((j : ℕ) + 1) * (u' i).coeff ((j : ℕ) + 1) * h
@@ -296,7 +300,8 @@ theorem eval_homogenizing_factor {R A : Type} [CommRing R] [CommRing A] (f : R �
 end ArithmeticCore.UniformSelection.Approximation3.UnitShift
 
 open MvPolynomial ArithmeticCore.UniformSelection.Approximation3.UnitShift in
-theorem ArithmeticCore.UniformSelection.Approximation3.prime_characteristic_approximation_property : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
+theorem ArithmeticCore.UniformSelection.Approximation3.prime_characteristic_approximation_property : ∀ (p :
+    ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
     ArithmeticCore.UniformSelection.Approximation3.ShiftReductionOfNormalization p K := by
   intro p _ K _ _ hNormAux hNormInput R _ _ s m W V q hV hW e
   unfold ArithmeticCore.UniformSelection.Approximation3.HasWittReduction
@@ -306,13 +311,16 @@ theorem ArithmeticCore.UniformSelection.Approximation3.prime_characteristic_appr
   · exact Subsingleton.elim _ _
   haveI : CharP A p := charP_of_injective_algebraMap (algebraMap K A).injective p
   obtain ⟨a, ha⟩ := hu.exists_right_inv
-  have hz : ArithmeticCore.UniformSelection.Approximation3.wittVarEval p u u' t (Sum.inl (none, 0) : ArithmeticCore.UniformSelection.Approximation3.WittReductionVar s m) =
+  have hz : ArithmeticCore.UniformSelection.Approximation3.wittVarEval p u u' t (Sum.inl (none,
+      0) : ArithmeticCore.UniformSelection.Approximation3.WittReductionVar s m) =
       u.coeff 0 := by
     simp [ArithmeticCore.UniformSelection.Approximation3.wittVarEval]
-  have key := hNormInput R A (UnitShiftVar s m) (ArithmeticCore.UniformSelection.Approximation3.WittReductionVar s m) f.toRingHom (homogenizingWeight p) W
+  have key := hNormInput R A (UnitShiftVar s m) (ArithmeticCore.UniformSelection.Approximation3.WittReductionVar
+      s m) f.toRingHom (homogenizingWeight p) W
     (aeval (normalizedPowerSubstitution p R e) q) (scaledWittCoordinates p u u' a fun i => t i * a) (unitShiftHomogenizingFactor p R)
         (ArithmeticCore.UniformSelection.Approximation3.wittVarEval p u u' t)
-    (Sum.inl (none, 0)) (fun b hb => (homogenizing_weight_le_shift_weight p b).trans (normalized_substitution_weight_bound p K e q hW b hb))
+    (Sum.inl (none, 0)) (fun b hb => (homogenizing_weight_le_shift_weight p b).trans
+        (normalized_substitution_weight_bound p K e q hW b hb))
     (eval_homogenizing_factor p f.toRingHom u u' t a ha)
   rw [hz] at key
   rw [unitShiftPolynomial]

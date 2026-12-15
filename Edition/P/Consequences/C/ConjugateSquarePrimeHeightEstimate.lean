@@ -29,10 +29,10 @@ private lemma valuation_prod_sub_prod_lt_one {ι : Type*} (s : Finset ι) (f g :
     rw [Finset.prod_insert hj, Finset.prod_insert hj,
       show f j * ∏ i ∈ s, f i - g j * ∏ i ∈ s, g i =
         f j * (∏ i ∈ s, f i - ∏ i ∈ s, g i) + (f j - g j) * ∏ i ∈ s, g i by ring]
-    have hProdBound : v (∏ i ∈ s, g i) ≤ 1 := map_prod v g s ▸ Finset.prod_le_one hg.2
+    have hProdLeOne : v (∏ i ∈ s, g i) ≤ 1 := map_prod v g s ▸ Finset.prod_le_one hg.2
     refine v.map_add_lt ?_ ?_ <;> rw [map_mul]
     · exact (mul_le_of_le_one_left' hf.1).trans_lt (ih hf.2 hg.2 hfg.2)
-    · exact (mul_le_of_le_one_right' hProdBound).trans_lt hfg.1
+    · exact (mul_le_of_le_one_right' hProdLeOne).trans_lt hfg.1
 
 private lemma valuation_eval_sub_eval_lt_one {ι S : Type*} [CommSemiring S] (φ : S →+* R)
     (P : MvPolynomial ι S) (x y : ι → R) (hP : ∀ m, v (φ (P.coeff m)) ≤ 1)
@@ -74,22 +74,22 @@ private lemma eval_small_or_conjugate_large (σ : K ≃ₐ[ℚ] K) {M : ℕ} (e 
   have hNonzero : v.valuation K (σ z - σ (e a)) ≠ 1 := by
     rw [← map_sub]
     exact valuation_ne_one_of_square_product v ha (hsq a)
-  have heProp : v.valuation K (e a) = 1 := (he a).1
+  have heaVal : v.valuation K (e a) = 1 := (he a).1
   have hValSigma2 : v.valuation K (σ (e a)) = 1 := (hSigmaEq8 a).1
   rcases hNonzero.lt_or_gt with hlt | hgt
   · left
-    have hA7 : v.valuation K (z - e a) < 1 := by
+    have hDiffValLt : v.valuation K (z - e a) < 1 := by
       rw [ha, ← exp_zero, exp_lt_exp]
       norm_num
     have hz : v.valuation K z ≤ 1 := by
       rw [← sub_add_cancel z (e a)]
-      exact (Valuation.map_add _ _ _).trans (max_le hA7.le heProp.le)
-    have hScale17 : v.valuation K (σ z) ≤ 1 := by
+      exact (Valuation.map_add _ _ _).trans (max_le hDiffValLt.le heaVal.le)
+    have hSigmaZVal : v.valuation K (σ z) ≤ 1 := by
       rw [← sub_add_cancel (σ z) (σ (e a))]
       exact (Valuation.map_add _ _ _).trans (max_le hlt.le hValSigma2.le)
     have key := valuation_eval_sub_eval_lt_one (v.valuation K) (algebraMap ℤ K) P
-      ![z, σ z] ![e a, σ (e a)] (fun m ↦ ?_) (Fin.forall_fin_two.2 ⟨hz, hScale17⟩)
-      (Fin.forall_fin_two.2 ⟨heProp.le, hValSigma2.le⟩) (Fin.forall_fin_two.2 ⟨hA7, hlt⟩)
+      ![z, σ z] ![e a, σ (e a)] (fun m ↦ ?_) (Fin.forall_fin_two.2 ⟨hz, hSigmaZVal⟩)
+      (Fin.forall_fin_two.2 ⟨heaVal.le, hValSigma2.le⟩) (Fin.forall_fin_two.2 ⟨hDiffValLt, hlt⟩)
     · rwa [← MvPolynomial.aeval_def, ← MvPolynomial.aeval_def, hP a, sub_zero] at key
     · have h := v.valuation_le_one (K := K) (P.coeff m : 𝓞 K)
       simpa using h

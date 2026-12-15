@@ -29,13 +29,13 @@ theorem heightLeftTail_of_involutive_kernel (hGBound2 : InvolutiveKernelClosure)
     (ω : CotangentGenerators ρ) (hω : ω.Closed2) (hD : DataOfSize2 g θ ρ ω)
     {F : Type} [Field F] [NumberField F] [Algebra k F] (z : Fin (r + 1) → F) (o : Fin (r + 1))
     (hzEq : z o = 1) {ι : Type} [Fintype ι] (T : Finset ι)
-    (residueMap : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T residueMap x) (m : ℕ)
-    (hm : ∀ i ∉ T, ArithmeticCore.V.Vojta.Bounded2 m (residueMap i)) (hcard : Fintype.card ι ≤ m) (hgm : g ≤ m)
-    (indexedWittVariables : Fin (r + 1) → ι) (thetaParam : ι) (hxc : ∀ l, x (indexedWittVariables l) = z l) (hxSpec9 : x thetaParam = algebraMap k F θ)
-    (hcov : ∀ i, i = thetaParam ∨ ∃ l, i = indexedWittVariables l)
+    (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x) (m : ℕ)
+    (hm : ∀ i ∉ T, ArithmeticCore.V.Vojta.Bounded2 m (polys5 i)) (hcard : Fintype.card ι ≤ m) (hgm : g ≤ m)
+    (indexedWittVariables : Fin (r + 1) → ι) (baseIndex12 : ι) (hxc : ∀ l, x (indexedWittVariables l) = z l) (hxSpec9 : x baseIndex12 = algebraMap k F θ)
+    (hcov : ∀ i, i = baseIndex12 ∨ ∃ l, i = indexedWittVariables l)
     (w : ι → MvPowerSeries T F) (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) (hwAux11 : w thetaParam = algebraMap F (MvPowerSeries T F) (x thetaParam))
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (hwBase : w baseIndex12 = algebraMap F (MvPowerSeries T F) (x baseIndex12))
     (Z : NormalizedFunctionField k r) (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F)) (ν : Fin Z.n ≃ T)
     (hZAux14 : Z.o = o) (hXiCoords : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l)))
     (hZEval : ∀ (s : Fin Z.n) (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
@@ -61,8 +61,8 @@ theorem heightLeftTail_of_involutive_kernel (hGBound2 : InvolutiveKernelClosure)
     apply hI₀
     apply he
     rw [map_minor_eq_formal_minor ω o Z T w indexedWittVariables e hZAux14 hXiCoords ν hZEval, h, map_zero, map_zero]
-  have h₀ := formal_minor_constant_coeff_ne_zero ω hD o T residueMap x hx m hm hcard hgm indexedWittVariables thetaParam hxSpec9 w hw0
-    hTEstimate hw hwAux11 hnew ν I₀ hf₀
+  have h₀ := formal_minor_constant_coeff_ne_zero ω hD o T polys5 x hx m hm hcard hgm indexedWittVariables baseIndex12 hxSpec9 w hw0
+    hShiftX3 hw hwBase hnew ν I₀ hf₀
   have hDivBound := fun I => map_minor_ratio_eq_formal_ratio ω o Z T w indexedWittVariables e hZAux14 hXiCoords ν hZEval I₀ I h₀
   have hμ0 : (Matrix.of fun i j =>
       MvPowerSeries.pderiv (ν (C (.inl j))) (formalMinorRatio ω o w indexedWittVariables ν I₀ (R i))).det ≠ 0 := by
@@ -77,12 +77,12 @@ theorem heightLeftTail_of_involutive_kernel (hGBound2 : InvolutiveKernelClosure)
       ext i j
       exact hZEval _ _ _ (hDivBound _)
     rw [hM, ← RingHom.map_det, h, map_zero]
-  have hμ := ratio_jacobian_constant_coeff_ne_zero ω hD o T residueMap x hx m hm hcard hgm indexedWittVariables thetaParam
-    hxSpec9 w hw0 hTEstimate hw hwAux11 hnew ν I₀ h₀ R (fun j => ν (C (.inl j))) hμ0
+  have hμ := ratio_jacobian_constant_coeff_ne_zero ω hD o T polys5 x hx m hm hcard hgm indexedWittVariables baseIndex12
+    hxSpec9 w hw0 hShiftX3 hw hwBase hnew ν I₀ h₀ R (fun j => ν (C (.inl j))) hμ0
   obtain ⟨P, V, cLift, hcU, hV, hCastVEq, hProdNe⟩ :=
-    exists_dual_derivations_killing_ratios ω o Z T residueMap x hx w hw0 hTEstimate hw indexedWittVariables e ν hZEval I₀ hEvalEq6 hDivBound h₀ R C hKer hμ
+    exists_dual_derivations_killing_ratios ω o Z T polys5 x hx w hw0 hShiftX3 hw indexedWittVariables e ν hZEval I₀ hEvalEq6 hDivBound h₀ R C hKer hμ
   obtain ⟨hcomm, hconst⟩ := hTransport P V hCastVEq hProdNe
-  have hCoeffBound := lift_coeff_identity_of_commuting Z T w indexedWittVariables e hXiCoords thetaParam hcov x hTEstimate hwAux11 V cLift hV hcomm
+  have hCoeffBound := lift_coeff_identity_of_commuting Z T w indexedWittVariables e hXiCoords baseIndex12 hcov x hShiftX3 hwBase V cLift hV hcomm
   let U : Fin d → Derivation F (MvPowerSeries T F) (MvPowerSeries T F) :=
     fun j => ∑ t, cLift j t • MvPowerSeries.pderiv t
   have hU (j : Fin d) (f : MvPowerSeries T F) : U j f = ∑ t, cLift j t * MvPowerSeries.pderiv t f := by
@@ -119,9 +119,9 @@ theorem heightLeftTail_of_involutive_kernel (hGBound2 : InvolutiveKernelClosure)
   have hwo : w (indexedWittVariables o) = 1 := by
     apply hinj
     rw [map_one, ← hXiCoords, ← hZAux14, Z.one, map_one]
-  exact heightLeftTail_of_formal_cotangent ω z o hzEq T residueMap x hx indexedWittVariables thetaParam hxc hcov w hw0 hTEstimate hw hwAux11 hwo hRho2 hd (C.trans ν)
+  exact heightLeftTail_of_formal_cotangent ω z o hzEq T polys5 x hx indexedWittVariables baseIndex12 hxc hcov w hw0 hShiftX3 hw hwBase hwo hRho2 hd (C.trans ν)
     cLift hcU Φ (fun f => hPhi f) (fun j f => by rw [hPhiSpec3, hU])
     (fun i => formalMinorRatio ω o w indexedWittVariables ν I₀ (R i))
-    (fun i => isRegularAt_formalMinorRatio ω o hx hw0 hTEstimate hw indexedWittVariables ν I₀ (R i) h₀) hLogQUpper hμ P hP hκ
+    (fun i => isRegularAt_formalMinorRatio ω o hx hw0 hShiftX3 hw indexedWittVariables ν I₀ (R i) h₀) hLogQUpper hμ P hP hκ
 
 end ArithmeticResults.GeneratedCotangent2

@@ -11,7 +11,7 @@ open NumberField AbelianVarietyArithmetic
 variable {K : ComplexSubfield} [NumberField K]
 
 theorem finite_places_norm_lt_one {c : AlgNumbers} (hc : IsIntegral ℤ c) (h0 : c ≠ 0) :
-    {w : RulePiece K | ∃ E : CoordinateRankEmbedding w, ‖E.e c‖ < 1}.Finite := by
+    {w : FinitePlace6 K | ∃ E : CoordinateRankEmbedding w, ‖E.e c‖ < 1}.Finite := by
   obtain ⟨c, rfl⟩ : ∃ x : 𝓞 AlgNumbers, (x : AlgNumbers) = c := ⟨⟨c, hc⟩, rfl⟩
   have h1 : c ≠ 0 := fun h => h0 (by rw [h]; rfl)
   obtain ⟨r, hr, d, hd⟩ := (Algebra.IsIntegral.isIntegral (R := ℤ) c).isAlgebraic.exists_nonzero_dvd
@@ -23,7 +23,7 @@ theorem finite_places_norm_lt_one {c : AlgNumbers} (hc : IsIntegral ℤ c) (h0 :
     hd, map_mul, map_mul, norm_mul]
   exact mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) hE (ArithmeticAuxiliaries.hStepLe3 E.e d)
 
-theorem finite_places_inertia_moves (z : AlgNumbers) : {w : RulePiece K | ∃ g, isInertiaAt w g ∧ g.1 z ≠ z}.Finite := by
+theorem finite_places_inertia_moves (z : AlgNumbers) : {w : FinitePlace6 K | ∃ g, isInertiaAt w g ∧ g.1 z ≠ z}.Finite := by
   have alg : IsAlgebraic ℤ z :=
     (IsFractionRing.isAlgebraic_iff ℤ ℚ AlgNumbers).2 ((AlgebraicClosure.isAlgebraic ℚ).isAlgebraic z)
   obtain ⟨m, hm, ha⟩ := alg.exists_integral_multiple
@@ -42,7 +42,7 @@ theorem finite_places_inertia_moves (z : AlgNumbers) : {w : RulePiece K | ∃ g,
       ((congrArg _ hPa).trans (map_zero _))
 
 theorem finite_places_inertia_not_le {N : Subgroup (absoluteGaloisGroup K)} (ho : ContainsFiniteStabilizer N) :
-    {w : RulePiece K | ∃ g, isInertiaAt w g ∧ g ∉ N}.Finite := by
+    {w : FinitePlace6 K | ∃ g, isInertiaAt w g ∧ g ∉ N}.Finite := by
   obtain ⟨S, hS⟩ := ho
   refine (S.finite_toSet.biUnion fun z _ => finite_places_inertia_moves (K := K) z).subset ?_
   rintro w ⟨g, hg, hN⟩

@@ -119,7 +119,8 @@ private theorem max_sub_zero_eq_sub_min (p q : ℝ) : max (p - q) 0 = p - min p 
 
 variable {A : LocalExpansionData}
 
-private theorem step_dim_mem_unit_interval (y : A.M.F) (s : ℝ) : 0 ≤ FiniteRankModel.size2 (y.step s) ∧ FiniteRankModel.size2 (y.step s) ≤ 1 := by
+private theorem step_dim_mem_unit_interval (y : A.M.F) (s : ℝ) : 0 ≤ FiniteRankModel.size2 (y.step s) ∧
+    FiniteRankModel.size2 (y.step s) ≤ 1 := by
   refine ⟨ENNReal.toReal_nonneg, (FiniteRankModel.dim_strictMono.monotone le_top).trans_eq ?_⟩
   rw [FiniteRankModel.dim_top, A.mass2]
   simp
@@ -141,7 +142,8 @@ private theorem centered_norm_sq_eq_min_sum {y : A.M.F} {R : ℕ} (hy : LocalMod
     refine Finset.sum_congr rfl fun j _ => ?_
     push_cast
     ring
-  rw [Filtration2.normOf_truncation_sq (show AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 from A.mass2), sum_min_eq_weighted_of_monotone (step_dim_sub_monotone y R),
+  rw [Filtration2.normOf_truncation_sq (show AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 from A.mass2),
+      sum_min_eq_weighted_of_monotone (step_dim_sub_monotone y R),
     coeff, ← mean, norm]
   ring
 
@@ -153,9 +155,12 @@ theorem step_dim_positive_part_sum_lower_bound : StepDimDifferenceLowerBound := 
   have my := hy.state_comparison_of_same_subset
   have hZAux := hz.state_comparison_of_same_subset
   rw [A.mass2, mul_one] at my hZAux
-  have hConvolution := centered_min_sum_le_mul (fun j => FiniteRankModel.size2 (y.step ((R' : ℝ) - j))) (fun i => FiniteRankModel.size2 (z.step ((R : ℝ) - i)))
-    (2 * R') (2 * R) (fun j => (step_dim_mem_unit_interval y _).1) (fun j => (step_dim_mem_unit_interval y _).2) (fun i => (step_dim_mem_unit_interval z _).1)
-    (fun i => (step_dim_mem_unit_interval z _).2) (normOf_nonneg y.center2) (normOf_nonneg z.center2) (centered_norm_sq_eq_min_sum hy) (centered_norm_sq_eq_min_sum hz)
+  have hConvolution := centered_min_sum_le_mul (fun j => FiniteRankModel.size2 (y.step ((R' : ℝ) - j))) (fun i =>
+      FiniteRankModel.size2 (z.step ((R : ℝ) - i)))
+    (2 * R') (2 * R) (fun j => (step_dim_mem_unit_interval y _).1) (fun j => (step_dim_mem_unit_interval y _).2) (fun i =>
+        (step_dim_mem_unit_interval z _).1)
+    (fun i => (step_dim_mem_unit_interval z _).2) (normOf_nonneg y.center2) (normOf_nonneg z.center2)
+        (centered_norm_sq_eq_min_sum hy) (centered_norm_sq_eq_min_sum hz)
   simp only [max_sub_zero_eq_sub_min, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   rw [← my, ← hZAux] at hConvolution
   rw [← Finset.mul_sum, ← my]

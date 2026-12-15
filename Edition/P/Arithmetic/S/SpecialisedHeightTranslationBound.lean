@@ -9,8 +9,8 @@ public import P.Arithmetic.G.GenericModelSpecialisation
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
-open ArithmeticCore ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.UniformCountConsequences MvPolynomial NumberField
+namespace ArithmeticCore.UniformSelection.PolyNorms
+open ArithmeticCore ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Height4 MvPolynomial NumberField
 
 namespace TranslationBound
 
@@ -83,4 +83,4 @@ theorem generic_cover_reduction_holds : GenericCoverReduction := by
     (hPhiAux2 b m ⟨⟨s, hs2⟩, S, 𝓖, hCoverFamily⟩) hIndexJ hat ht hw hsum
   exact ⟨H, H0, ⟨diagonalEqualizer.1.trans ((hErrorBound4 b _).trans (hkLeG (b + 1))), diagonalEqualizer.2⟩, hVanish13⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

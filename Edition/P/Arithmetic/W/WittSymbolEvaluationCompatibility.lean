@@ -22,7 +22,8 @@ theorem map_eval_int {A B σ : Type} [CommRing A] [CommRing B] (k : A →+* B) (
 theorem witt_variables_coeff2 (l : ι) (j : ℕ) :
     (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff j = if h : j < n then X ⟨(l, j), h⟩ else 0 := rfl
 
-theorem ev_X_eq_coeff2 {S : Type} [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (z : CoordinateFamily p ι S) (v : CoordIndex fun _ : ι => n) :
+theorem ev_X_eq_coeff2 {S : Type} [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (z :
+    CoordinateFamily p ι S) (v : CoordIndex fun _ : ι => n) :
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) z (X v) = (z v.1.1).coeff v.1.2 := by
   simp [ev]
 
@@ -42,7 +43,8 @@ theorem ev_symbol_coeff (z : ι → ResidueClosureWittVectors p) (f : MvPolynomi
   exact ev_X_eq_coeff2 z ⟨(l, i), i.2⟩
 
 theorem int_frobenius_lift_eq_eval (f : MvPolynomial ι ℤ) : frobeniusSymbol p n f =
-    eval₂ (Int.castRingHom _) (fun l => (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff 0 ^ p ^ (n - 1)) f := by
+    eval₂ (Int.castRingHom _) (fun l => (wittVariables p (fun _ : ι =>
+        n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff 0 ^ p ^ (n - 1)) f := by
   rw [frobeniusSymbol, wittFrobeniusSubstitution, aeval_def, eval₂_map]
   congr 1
 
@@ -60,14 +62,18 @@ theorem ev_int_frobenius_lift (hn : 0 < n) (z : ι → ResidueClosureWittVectors
   refine h2.trans ?_
   congr 1
   funext l
-  change ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) z ((wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff 0 ^ p ^ (n - 1)) =
+  change ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) z ((wittVariables p (fun _ : ι =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff 0 ^ p ^ (n - 1)) =
     iterateFrobenius (PrimeCoordinates.PrimeFieldClosure p) p (n - 1) ((z l).coeff 0)
   rw [map_pow, witt_variables_coeff2, dif_pos hn, iterateFrobenius_def]
   exact congrArg (· ^ p ^ (n - 1)) (ev_X_eq_coeff2 z ⟨(l, 0), hn⟩)
 
-theorem ev_eq_zero_of_mem_relation_product {κ : Type} {k : ℕ} {ρ : κ → MvPolynomial ι ℤ} (z : ι → ResidueClosureWittVectors p) (hz : ∀ i, aeval z (ρ i) = 0)
-    {P : CombinationSystem p n ι} (hP : P ∈ truncatedRelationSpace p n k ρ) : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) z P = 0 := by
-  have hle : truncatedRelationSpace p n k ρ ≤ LinearMap.ker (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) z).toLinearMap := by
+theorem ev_eq_zero_of_mem_relation_product {κ : Type} {k : ℕ} {ρ : κ → MvPolynomial ι ℤ} (z : ι →
+    ResidueClosureWittVectors p) (hz : ∀ i, aeval z (ρ i) = 0)
+    {P : CombinationSystem p n ι} (hP : P ∈ truncatedRelationSpace p n k ρ) : ev (PrimeCoordinates.PrimeFieldClosure p)
+        (fun _ : ι => n) z P = 0 := by
+  have hle : truncatedRelationSpace p n k ρ ≤ LinearMap.ker (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι =>
+      n) z).toLinearMap := by
     rw [truncatedRelationSpace]
     refine Submodule.mul_le.2 fun a ha b _ => ?_
     rw [relationSpace, Submodule.mem_map] at ha
@@ -90,9 +96,11 @@ theorem ev_eq_zero_of_mem_relation_product {κ : Type} {k : ℕ} {ρ : κ → Mv
   exact hle hP
 
 theorem ev_extend {Φ Ψ : Type} (z' : Ext ι Φ Ψ → ResidueClosureWittVectors p) (P : CombinationSystem p n ι) :
-    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ => n) z' (extend2 p n P) = ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (fun l => z' (.inl l)) P := by
+    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ => n) z' (extend2 p n P) = ev (PrimeCoordinates.PrimeFieldClosure p)
+        (fun _ : ι => n) (fun l => z' (.inl l)) P := by
   have h : (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ => n) z').comp
-      (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) fun l => wittVariables p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) (.inl l)) =
+      (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) fun l => wittVariables p (fun _ : Ext ι Φ Ψ =>
+          n) (PrimeCoordinates.PrimeFieldClosure p) (.inl l)) =
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) fun l => z' (.inl l) := by
     apply MvPolynomial.algHom_ext
     intro v
@@ -105,6 +113,7 @@ end EvaluationCompatibility
 theorem evaluation_compatibility : EvaluationCompatibility := by
   intro p _ n k ι κ ρ z hn
   exact ⟨fun f => EvaluationCompatibility.ev_int_frobenius_lift hn z f, fun f j hj => EvaluationCompatibility.ev_symbol_coeff z f hj,
-    fun hz P hP => EvaluationCompatibility.ev_eq_zero_of_mem_relation_product z hz hP, fun Φ Ψ z' P => EvaluationCompatibility.ev_extend z' P⟩
+    fun hz P hP => EvaluationCompatibility.ev_eq_zero_of_mem_relation_product z hz hP, fun Φ Ψ z' P =>
+        EvaluationCompatibility.ev_extend z' P⟩
 
 end ArithmeticCore.Flat

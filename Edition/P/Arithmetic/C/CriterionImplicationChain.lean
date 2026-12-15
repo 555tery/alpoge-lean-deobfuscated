@@ -19,7 +19,8 @@ namespace ArithmeticCore.UniformSelection.Core
 def rationalImpliesAlgebraicCriterion : Prop := ValuationLowerBound2 → algebraicPointCriterion
 
 def algebraicImpliesModelCriterion : Prop :=
-  (∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p], ArithmeticCore.UniformSelection.AuxVar.AuxiliaryPolynomials p K) → algebraicPointCriterion → valuationModelCriterion
+  (∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
+      ArithmeticCore.UniformSelection.AuxVar.AuxiliaryPolynomials p K) → algebraicPointCriterion → valuationModelCriterion
 
 def TangentMinorDerivedBounds : Prop := valuationModelCriterion → StatementData.UniformNumberFieldAbc
 

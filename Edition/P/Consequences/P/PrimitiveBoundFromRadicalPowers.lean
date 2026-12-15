@@ -27,27 +27,27 @@ private lemma rescaled_factor_eq_six_add_delta {δ : ℝ} (hδ : 0 < δ) :
 
 private lemma le_of_rpow_le_mul_rpow {M K N a b : ℝ} (hM : 0 < M) (hN : 0 ≤ N) (ha : 0 < a)
     (h : M ^ a ≤ K * N ^ b) : M ≤ K ^ a⁻¹ * N ^ (b * a⁻¹) := by
-  have hNAux : 0 ≤ N ^ b := rpow_nonneg hN b
-  have hMEstimate : 0 < M ^ a := rpow_pos_of_pos hM a
+  have hNbNonneg : 0 ≤ N ^ b := rpow_nonneg hN b
+  have hMaPos : 0 < M ^ a := rpow_pos_of_pos hM a
   have hK : 0 ≤ K := by
     by_contra hK
     nlinarith [not_le.mp hK]
   calc M = (M ^ a) ^ a⁻¹ := (rpow_rpow_inv hM.le ha.ne').symm
-    _ ≤ (K * N ^ b) ^ a⁻¹ := rpow_le_rpow hMEstimate.le h (inv_nonneg.mpr ha.le)
-    _ = K ^ a⁻¹ * N ^ (b * a⁻¹) := by rw [mul_rpow hK hNAux, ← rpow_mul hN]
+    _ ≤ (K * N ^ b) ^ a⁻¹ := rpow_le_rpow hMaPos.le h (inv_nonneg.mpr ha.le)
+    _ = K ^ a⁻¹ * N ^ (b * a⁻¹) := by rw [mul_rpow hK hNbNonneg, ← rpow_mul hN]
 
 theorem radical_powers_imply_primitive_bound : RadicalPowersImplyPrimitiveBound := by
-  intro hApprox δ hδ
+  intro hPos δ hδ
   have hε0 : 0 < δ / (36 + 5 * δ) := by positivity
-  have hLeOne : δ / (36 + 5 * δ) < 1 / 5 := by
+  have hRatioLt : δ / (36 + 5 * δ) < 1 / 5 := by
     rw [div_lt_iff₀ (by positivity)]
     linarith
-  obtain ⟨K, hK⟩ := hApprox _ hε0 hLeOne
-  refine ⟨K ^ ((1 - 5 * (δ / (36 + 5 * δ))) / 6)⁻¹, fun x y hxy hReductionBound => ?_⟩
+  obtain ⟨K, hK⟩ := hPos _ hε0 hRatioLt
+  refine ⟨K ^ ((1 - 5 * (δ / (36 + 5 * δ))) / 6)⁻¹, fun x y hxy hDist => ?_⟩
   have hM : (0 : ℝ) < ((max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| : ℤ) : ℝ) :=
     Int.cast_pos.mpr ((abs_pos.mpr (sub_ne_zero.mpr hxy)).trans_le (le_max_right _ _))
   have ha : 0 < (1 - 5 * (δ / (36 + 5 * δ))) / 6 := by linarith
-  have h := le_of_rpow_le_mul_rpow hM (Nat.cast_nonneg _) ha (hK x y hxy hReductionBound)
+  have h := le_of_rpow_le_mul_rpow hM (Nat.cast_nonneg _) ha (hK x y hxy hDist)
   rwa [rescaled_factor_eq_six_add_delta hδ] at h
 
 end ArithmeticResults

@@ -26,7 +26,8 @@ theorem order_algebra_map_eq_ramification_idx_mul {F L : Type} [Field F] [Number
   have : w.asIdeal.LiesOver v.asIdeal := ⟨h.symm⟩
   have he : v.asIdeal.ramificationIdx' w.asIdeal = w.asIdeal.ramificationIdx (𝓞 F) :=
     Ideal.ramificationIdx'_eq_ramificationIdx v.asIdeal w.asIdeal v.ne_bot
-  rw [projectiveVanishingOrder, projectiveVanishingOrder, ← HeightOneSpectrum.valuation_liesOver (A := 𝓞 F) (K := F) (B := 𝓞 L) L v w x, he,
+  rw [projectiveVanishingOrder, projectiveVanishingOrder, ← HeightOneSpectrum.valuation_liesOver (A := 𝓞 F) (K :=
+      F) (B := 𝓞 L) L v w x, he,
     WithZero.log_pow, nsmul_eq_mul, mul_neg]
 
 end OrderRamificationCompatibility

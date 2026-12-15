@@ -66,8 +66,10 @@ abbrev IntegralChangeOfBasis (P : Nat.Primes) : Type := {E' : Data2 (A.res P).M 
 
 def base_proof (C : ℝ) : ℝ := ∑ v, d.D (E.z v) + C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)
 
-theorem exists_level_reduction_bound {C : ℝ} (hC : d.SectionDegreeAndDefectBound C) {e : ℕ} (he : e ≤ 2 * E.degree2 + 1) (hR : 1 ≤ E.degree2) :
-    ∃ ε, DefectWitness d (E.product_le_sections e) (fun P (E' : IntegralChangeOfBasis E P) => E'.1.product_le_sections e) ε (2 * base_proof d E C) := by
+theorem exists_level_reduction_bound {C : ℝ} (hC : d.SectionDegreeAndDefectBound C) {e : ℕ} (he : e ≤ 2 *
+    E.degree2 + 1) (hR : 1 ≤ E.degree2) :
+    ∃ ε, DefectWitness d (E.product_le_sections e) (fun P (E' : IntegralChangeOfBasis E P) =>
+        E'.1.product_le_sections e) ε (2 * base_proof d E C) := by
   obtain ⟨deg, δ, nonneg, sum, hBound⟩ := hC E e he hR
   rw [Finset.sum_neg_distrib] at deg
   refine ⟨δ, generated_sections_of_finite_basic E.toData2 E.fin e, nonneg, fun s => ?_, fun P E' => ?_⟩
@@ -79,14 +81,17 @@ theorem exists_level_reduction_bound {C : ℝ} (hC : d.SectionDegreeAndDefectBou
 theorem cast_coprime_pair_ne_zero (K : Type) [Field K] {p : ℤ × ℤ} (hp : IsCoprime p.1 p.2) : ((p.1 : K), (p.2 : K)) ≠ 0 :=
   fun h => (hp.map (Int.castRingHom K)).ne_zero_or_ne_zero.elim (· (congrArg Prod.fst h)) (· (congrArg Prod.snd h))
 
-theorem reduction_radius_eq {P : Nat.Primes} (E' : IntegralChangeOfBasis E P) : E'.1.degree2 = E.degree2 := by rw [Data2.degree2, E'.2.2.2, Data2.degree2]
+theorem reduction_radius_eq {P : Nat.Primes} (E' : IntegralChangeOfBasis E P) : E'.1.degree2 =
+    E.degree2 := by rw [Data2.degree2, E'.2.2.2, Data2.degree2]
 
 def importedProjectiveLevelBound (C : ℝ) (p : ℤ × ℤ) : ℝ := (2 * E.degree2 + 1) * (2 * base_proof d E C) +
   (104 * (E.degree2 + 1) ^ 2 * Real.log (2 * E.H * (E.degree2 + 1)) + 2 * (E.degree2 + 1) * ht p)
 
-theorem exists_eval_step_reduction_bound {C : ℝ} (hC : d.SectionDegreeAndDefectBound C) {p : ℤ × ℤ} (hp : IsCoprime p.1 p.2) {j : ℕ} (hj : j < 2 * E.degree2) :
+theorem exists_eval_step_reduction_bound {C : ℝ} (hC : d.SectionDegreeAndDefectBound C) {p : ℤ × ℤ} (hp :
+    IsCoprime p.1 p.2) {j : ℕ} (hj : j < 2 * E.degree2) :
     ∃ ε, DefectWitness d ((E.supportFiltration.eval2 (intPairToRat p)).step (E.degree2 - j))
-      (fun P (E' : IntegralChangeOfBasis E P) => (E'.1.supportFiltration.eval2 (p.1, p.2)).step (E.degree2 - j)) ε (importedProjectiveLevelBound d E C p) := by
+      (fun P (E' : IntegralChangeOfBasis E P) => (E'.1.supportFiltration.eval2 (p.1, p.2)).step (E.degree2 -
+          j)) ε (importedProjectiveLevelBound d E C p) := by
   have hR : 1 ≤ E.degree2 := by omega
   have hH := SupportReduction.one_le_height_of_totalRadius_pos E hR
   have size : (1 : ℝ) ≤ (2 * E.H) ^ (2 * E.degree2) := one_le_pow₀ (by linarith [(Nat.one_le_cast (α := ℝ)).2 hH])
@@ -94,12 +99,14 @@ theorem exists_eval_step_reduction_bound {C : ℝ} (hC : d.SectionDegreeAndDefec
     rcases hp.ne_zero_or_ne_zero with h | h
     exacts [le_max_of_le_left (Int.natAbs_pos.2 h), le_max_of_le_right (Int.natAbs_pos.2 h)]))
   obtain ⟨_, start⟩ := exists_level_reduction_bound d E hC (e := j + 1) (by omega) hR
-  obtain ⟨_, middle⟩ := ((start.replicate2 _).commutant_bound_of_pow_sub _ le_rfl (stackedShiftMatrix_entries_le_one (j + 1) (j + 1 + 2 * E.degree2))).comap2 _ size
+  obtain ⟨_, middle⟩ := ((start.replicate2 _).commutant_bound_of_pow_sub _ le_rfl (stackedShiftMatrix_entries_le_one (j +
+      1) (j + 1 + 2 * E.degree2))).comap2 _ size
     (product_multMatrix_entries_bound E (j + 1) _)
   have hHeight := middle.commutant_bound_of_pow_sub _ height (evalRow_entries_bound p j)
   rw [intPairToRat, supportFiltration_step_eq_matrix_image E.toData2 E.cast (cast_coprime_pair_ne_zero ℚ hp) hj]
   refine ⟨_, (hHeight.congr fun P E' => ?_).mono ?_⟩
-  · have step := supportFiltration_step_eq_matrix_image E'.1 E'.2.1 (cast_coprime_pair_ne_zero _ hp) (j := j) (by rwa [reduction_radius_eq])
+  · have step := supportFiltration_step_eq_matrix_image E'.1 E'.2.1 (cast_coprime_pair_ne_zero _ hp) (j :=
+      j) (by rwa [reduction_radius_eq])
     rwa [E'.2.2.2, reduction_radius_eq] at step
   simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
   have count : ((j + 1 + 2 * E.degree2 - (j + 1) + 1 : ℕ) : ℝ) = 2 * E.degree2 + 1 := by

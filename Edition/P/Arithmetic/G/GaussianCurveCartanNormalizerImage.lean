@@ -206,7 +206,8 @@ lemma torsion_matrix_apply {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussian
   have hAction4 : ∀ k, e (torsionBasisMatrix he f k) = f (e (Pi.single k 1)) :=
     fun k => (exists_torsion_basis_preimage_of_map he f (Pi.single k 1)).choose_spec
   rw [show f (e a) = f (e (a 0 • Pi.single 0 1 + a 1 • Pi.single 1 1)) by rw [← ha], hIndexJ,
-    map_add, map_zmod_smul_eq_val_nsmul, map_zmod_smul_eq_val_nsmul, hAction4, hAction4, map_add, map_zmod_smul_eq_val_nsmul, map_zmod_smul_eq_val_nsmul,
+    map_add, map_zmod_smul_eq_val_nsmul, map_zmod_smul_eq_val_nsmul, hAction4, hAction4, map_add,
+        map_zmod_smul_eq_val_nsmul, map_zmod_smul_eq_val_nsmul,
     map_add, map_nsmul, map_nsmul]
 
 lemma rotate_matrix_mul_self {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussianCurve}

@@ -15,7 +15,8 @@ open scoped Classical
 
 variable {p : ℕ} [Fact p.Prime] {J : Matrix (Fin 2) (Fin 2) (ZMod p)}
 
-theorem IsAnisotropicTraceless.card_scalar_pow_translates_le (hIndexJ : IsAnisotropicTraceless J) (hp : p ≠ 2) {k : ℕ} (hk : 0 < k) (hkp : k < p) :
+theorem IsAnisotropicTraceless.card_scalar_pow_translates_le (hIndexJ : IsAnisotropicTraceless J) (hp :
+    p ≠ 2) {k : ℕ} (hk : 0 < k) (hkp : k < p) :
     (Finset.univ.filter fun t : ZMod p => IsScalarMatrix ((t • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + J) ^ k)).card ≤ k - 1 := by
   obtain ⟨P, Q, hdeg, hcoeff, hPowBound8⟩ := IsAnisotropicTraceless.exists_polynomials_add_scalar_pow hIndexJ k
   have hkReal : (k : ZMod p) ≠ 0 := by

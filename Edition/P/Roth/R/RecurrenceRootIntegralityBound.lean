@@ -40,17 +40,17 @@ private theorem recurrence_root_norm_le {k H : ℕ} (a : Fin k → ℤ) (ha : �
   nlinarith
 
 private theorem recurrence_poly_eq_rev_form (N : ℕ) (c : Fin N → ℤ) :
-    recurrencePoly N c = X ^ N - ∑ i : Fin N, C (c (Fin.rev i)) * X ^ (i : ℕ) := by
-  unfold recurrencePoly
+    reverseStateCharacteristicPolynomial N c = X ^ N - ∑ i : Fin N, C (c (Fin.rev i)) * X ^ (i : ℕ) := by
+  unfold reverseStateCharacteristicPolynomial
   congr 1
   exact Fintype.sum_equiv Fin.revPerm _ _ (fun i => by simp [Fin.revPerm_apply])
 
-private theorem recurrence_poly_monic (N : ℕ) (c : Fin N → ℤ) : (recurrencePoly N c).Monic := by
+private theorem recurrence_poly_monic (N : ℕ) (c : Fin N → ℤ) : (reverseStateCharacteristicPolynomial N c).Monic := by
   rw [recurrence_poly_eq_rev_form]
   exact monic_X_pow_sub (degree_sum_fin_lt _)
 
 private theorem root_pow_eq_recurrence_sum {F : Type*} [Field F] {N : ℕ} (c : Fin N → ℤ)
-    {x : F} (hx : aeval x (recurrencePoly N c) = 0) :
+    {x : F} (hx : aeval x (reverseStateCharacteristicPolynomial N c) = 0) :
     x ^ N = ∑ i : Fin N, ((c (Fin.rev i) : ℤ) : F) * x ^ (i : ℕ) := by
   rw [recurrence_poly_eq_rev_form] at hx
   simp only [map_sub, map_pow, aeval_X, map_sum, map_mul, aeval_C, algebraMap_int_eq,
@@ -59,7 +59,7 @@ private theorem root_pow_eq_recurrence_sum {F : Type*} [Field F] {N : ℕ} (c : 
 
 theorem recurrence_root_integral_bounded : CharRootIntegralHouseBoundSpec := by
   intro K _ _ N M c hc x hx
-  refine ⟨⟨recurrencePoly N c, recurrence_poly_monic N c, by simpa [aeval_def] using hx⟩, ?_⟩
+  refine ⟨⟨reverseStateCharacteristicPolynomial N c, recurrence_poly_monic N c, by simpa [aeval_def] using hx⟩, ?_⟩
   intro σ
   have h := congrArg σ (root_pow_eq_recurrence_sum c hx)
   simp only [map_pow, map_sum, map_mul, map_intCast] at h

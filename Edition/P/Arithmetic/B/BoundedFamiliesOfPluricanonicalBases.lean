@@ -24,7 +24,7 @@ variable {g d : ℕ} {Ω : Type} {X : Ω → Datum3 g d} {J : Ω → ℝ} {e : �
 variable (X J e la) in
 structure BoundedSectionFamily (k : ℕ) (s : ∀ o, (X o).K) : Prop where
   mem : ∀ o, s o ∈ (X o).indexedComponent k
-  bounded : (fun o => s o / derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k) ∈
+  bounded : (fun o => s o / derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k) ∈
     rationalFamilyRing (fun o => (X o).F) J (fun o => chartX (evalLinearTriple (e o) la))
       fun o => chartY (evalLinearTriple (e o) la)
 
@@ -42,15 +42,15 @@ theorem BoundedSectionFamily.exists_numerator_of_change_of_chart (h : ∀ o, ∃
   obtain ⟨frobeniusPower, -, -, hCoeffBound2⟩ := exists_uniform_monic_plane_equation hg he h
   have hG := fun o => (hCoeffBound2 o).plane_model
   obtain ⟨hu', hv'⟩ := chart_ratios_mem_chart_ring hg he h la'
-  have hD := rationalFamilyRing.derivation_ratio_mem hG (fun o => derivWithRespectTo (X o).F (X o).x) hu'
+  have hD := rationalFamilyRing.derivation_ratio_mem hG (fun o => derivativeWrt (X o).F (X o).x) hu'
   have hY := rationalFamilyRing.eval_mem_of_mem hu' hv' (derivative G')
   have hw := rationalFamilyRing.div_mem_regularSubalgebra (mul_mem hs.bounded (pow_mem hY (k * (8 * g - 8)))) (pow_mem hD k)
   have hN : ∀ o, ∃ q : (X o).F[X][Y], q.degree < (8 * g - 8 : ℕ) ∧ TotalDegreeLE (k * (8 * g - 8) ^ 2) q ∧
-      (s / (fun o => derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k) *
+      (s / (fun o => derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k) *
         (fun o => evalBivariateAt (fun o => chartX (evalLinearTriple (e o) la')) (fun o => chartY (evalLinearTriple (e o) la')) o
           (derivative G')) ^ (k * (8 * g - 8)) /
-        (fun o => derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la')) /
-          derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la))) ^ k) o =
+        (fun o => derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la')) /
+          derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la))) ^ k) o =
         aevalAeval (chartX (evalLinearTriple (e o) la')) (chartY (evalLinearTriple (e o) la')) q := by
     intro o
     obtain ⟨N, hN⟩ := (h' o).exists_pluricanonical_numerator hg hk (hs.mem o)
@@ -93,7 +93,7 @@ theorem exists_bounded_section_basis (h : ∀ o, ∃ G G', (X o).IsFourCanonical
     obtain ⟨G, G', h1, h2, h3⟩ := h o
     rwa [h1.plane_model.unique2 (hCoeffBound2 o).plane_model, h2.plane_model.unique2 (hTwoPEq o).plane_model] at h3
   obtain ⟨hu', hv'⟩ := chart_ratios_mem_chart_ring hg he hla la'
-  have hq := rationalFamilyRing.derivation_ratio_mem hG (fun o => derivWithRespectTo (X o).F (X o).x) hu'
+  have hq := rationalFamilyRing.derivation_ratio_mem hG (fun o => derivativeWrt (X o).F (X o).x) hu'
   have hY := rationalFamilyRing.eval_mem2 (F := fun o => (X o).F) (H := J) (x := fun o => chartX (evalLinearTriple (e o) la))
     (y := fun o => chartY (evalLinearTriple (e o) la)) (derivative frobeniusPower)
   have hY' := rationalFamilyRing.eval_mem_of_mem hu' hv' (derivative secondPoly)
@@ -123,16 +123,16 @@ theorem exists_bounded_section_basis (h : ∀ o, ∃ G G', (X o).IsFourCanonical
   obtain ⟨z, hz⟩ := rationalFamilyRing.exists_common_relation_generators hG (fun (_ : Unit) => _) fun _ => hf
   have hKey5 := fun o => Datum3.span_sections_of_chart_relations hg (hCoeffBound2 o) (hTwoPEq o) (hcov o) (by omega) (fun a i => (z a i).1 o)
     fun c => by simpa using hz o c
-  have hD : ∀ o, derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k ≠ 0 := fun o => pow_ne_zero _ (hCoeffBound2 o).ne_zero_of_ne_zero.2.2
-  have hinj : ∀ o, Function.Injective (LinearMap.mulRight (X o).F (derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k)) :=
+  have hD : ∀ o, derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k ≠ 0 := fun o => pow_ne_zero _ (hCoeffBound2 o).ne_zero_of_ne_zero.2.2
+  have hinj : ∀ o, Function.Injective (LinearMap.mulRight (X o).F (derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k)) :=
     fun o x y hxy => mul_right_cancel₀ (hD o) (by simpa using hxy)
   have hw := fun a => rationalFamilyRing.sum_smul_mem_rationalFamilyRing (fun t => z a (Sum.inl t)) fun t => hf (Sum.inl t)
   obtain ⟨b, hb, hbo⟩ := rationalFamilyRing.exists_fibrewise_basis_of_constant_rank _ hw (r := (2 * k - 1) * (g - 1)) fun o => by
     rw [(Submodule.equivMapOfInjective _ (hinj o) _).finrank_eq, ← span_range_mul_right, hKey5 o,
-      finrank_regularFunctions_eq (hx := (X o).transcendental) (hn := hk) (hg := by rw [(X o).genus_eq_sum_basis_degrees_sub_one]; exact hg), (X o).genus_eq_sum_basis_degrees_sub_one]
-  have hMapEq12 : ∀ o, Submodule.span (X o).F (Set.range fun a => b a o * derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k) = (X o).indexedComponent k := fun o => by
+      finrank_regularFunctions_eq (hx := (X o).transcendental) (hn := hk) (hg := by rw [(X o).genusEq]; exact hg), (X o).genusEq]
+  have hMapEq12 : ∀ o, Submodule.span (X o).F (Set.range fun a => b a o * derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k) = (X o).indexedComponent k := fun o => by
     rw [span_range_mul_right, (hbo o).2, ← span_range_mul_right, hKey5 o]
-  refine ⟨fun a o => b a o * derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k, fun a => ⟨fun o => ?_, ?_⟩, fun o => ⟨?_, hMapEq12 o⟩⟩
+  refine ⟨fun a o => b a o * derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k, fun a => ⟨fun o => ?_, ?_⟩, fun o => ⟨?_, hMapEq12 o⟩⟩
   · rw [← hMapEq12 o]
     exact Submodule.subset_span ⟨a, rfl⟩
   · convert hb a using 1
@@ -153,11 +153,11 @@ theorem exists_bounded_four_canonical_scaling (h : ∀ o, ∃ G G', (X o).IsFour
   have hG := fun o => (hCoeffBound2 o).plane_model
   obtain ⟨b, hb, hbo⟩ := exists_bounded_section_basis hg he h (k := 4) (by norm_num)
   have hρ := normalized_coord_mem_chart_ring hg he hla
-  have hD : ∀ o, derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ 4 ≠ 0 := fun o => pow_ne_zero _ (hCoeffBound2 o).ne_zero_of_ne_zero.2.2
+  have hD : ∀ o, derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ 4 ≠ 0 := fun o => pow_ne_zero _ (hCoeffBound2 o).ne_zero_of_ne_zero.2.2
   have hs0 : ∀ o, evalLinearTriple (e o) la 0 ≠ 0 := fun o => (hCoeffBound2 o).ne_zero_of_ne_zero.1
   let upperUnit : Fin (gridDimension g d) → Fin ((2 * 4 - 1) * (g - 1)) ⊕ (Fin (gridDimension g d) × Fin ((2 * 4 - 1) * (g - 1))) →
-      ∀ o, (X o).K := fun a => Sum.elim (fun i o => b i o / derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ 4 * (e o a / evalLinearTriple (e o) la 0))
-    fun p o => if p.1 = a then -(b p.2 o / derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ 4) else 0
+      ∀ o, (X o).K := fun a => Sum.elim (fun i o => b i o / derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ 4 * (e o a / evalLinearTriple (e o) la 0))
+    fun p o => if p.1 = a then -(b p.2 o / derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ 4) else 0
   have hu : ∀ a i, upperUnit a i ∈ rationalFamilyRing (fun o => (X o).F) J (fun o => chartX (evalLinearTriple (e o) la))
       (fun o => chartY (evalLinearTriple (e o) la)) := by
     rintro a (i | ⟨a', i⟩)
@@ -170,7 +170,7 @@ theorem exists_bounded_four_canonical_scaling (h : ∀ o, ∃ G G', (X o).IsFour
   obtain ⟨z, hz⟩ := rationalFamilyRing.exists_common_relation_generators hG upperUnit hu
   have hsum : ∀ o (c : Fin ((2 * 4 - 1) * (g - 1)) ⊕ (Fin (gridDimension g d) × Fin ((2 * 4 - 1) * (g - 1))) → (X o).F) a,
       ∑ i, c i • upperUnit a i o = ((∑ i, c (Sum.inl i) • b i o) * (e o a / evalLinearTriple (e o) la 0) -
-        ∑ i, c (Sum.inr (a, i)) • b i o) / derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ 4 := by
+        ∑ i, c (Sum.inr (a, i)) • b i o) / derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ 4 := by
     intro o c a
     simp only [upperUnit, Fintype.sum_sum_type, Fintype.sum_prod_type, Sum.elim_inl, Sum.elim_inr, smul_ite, smul_zero,
       Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte,
@@ -240,15 +240,15 @@ theorem BoundedSectionFamily.exists_coeffs_of_fibrewise_span (h : ∀ o, ∃ G, 
     ∃ t : ι → heightControlledRing (fun o => (X o).F) J, ∀ o, s o = ∑ i, (t i).1 o • b i o := by
   obtain ⟨frobeniusPower, -, -, hCoeffBound2⟩ := exists_uniform_monic_plane_equation hg he h
   have hG := fun o => (hCoeffBound2 o).plane_model
-  have hNonzero : ∀ o, derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k ≠ 0 := fun o =>
+  have hNonzero : ∀ o, derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k ≠ 0 := fun o =>
     pow_ne_zero _ (h o).choose_spec.ne_zero_of_ne_zero.2.2
   obtain ⟨t, ht⟩ := rationalFamilyRing.exists_coeffs_of_fibrewise_span hG
-    (fun i o => b i o / derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k) (fun i => (hb i).bounded) hs.bounded fun o => by
+    (fun i o => b i o / derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k) (fun i => (hb i).bounded) hs.bounded fun o => by
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 (hSpan o)
     refine (Submodule.mem_span_range_iff_exists_fun _).2 ⟨c, ?_⟩
     simp only [← hc, Finset.sum_div, smul_div_assoc]
   refine ⟨t, fun o => ?_⟩
-  have := congrArg (· * derivWithRespectTo (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k) (ht o)
+  have := congrArg (· * derivativeWrt (X o).F (X o).x (chartX (evalLinearTriple (e o) la)) ^ k) (ht o)
   simpa only [div_mul_cancel₀ _ (hNonzero o), Finset.sum_mul, smul_mul_assoc] using this
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

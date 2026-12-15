@@ -9,7 +9,7 @@ public import P.AbelianHeights.D.DeterminantMinorAndFrameStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open MvPolynomial
 
@@ -45,4 +45,4 @@ theorem eq_of_eval_eq_infinite_field : polyEqOfEvalEqInfinite := by
     rw [eval_mapCoeffsByFunctional, map_sub, h t, sub_self, map_zero, map_zero]
   simpa [coeff_mapCoeffsByFunctional] using congrArg (fun R => R.coeff m) hf
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

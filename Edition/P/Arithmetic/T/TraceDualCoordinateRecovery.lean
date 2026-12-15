@@ -16,13 +16,13 @@ def traceCoordinates (A : Subalgebra F E) (Ω : Finset E) : A →ₗ[F] (Ω → 
   LinearMap.pi fun i : Ω => (Algebra.trace F E).comp ((LinearMap.mulLeft F (i : E)).comp A.val.toLinearMap)
 
 theorem traceCoordinates_injective (A : Subalgebra F E) (Ω : Finset E)
-    (hSpan : Subalgebra.toSubmodule A ≤ Submodule.span F (Ω : Set E)) :
+    (hSpanLe12 : Subalgebra.toSubmodule A ≤ Submodule.span F (Ω : Set E)) :
     Function.Injective (traceCoordinates A Ω) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro a ha
   by_contra hNonzero
   have ha0 : (a : E) ≠ 0 := fun h => hNonzero (Subtype.ext h)
-  have hZeroTerm : ∀ b ∈ Submodule.span F (Ω : Set E), Algebra.trace F E (b * a) = 0 := by
+  have hTraceSpanZero : ∀ b ∈ Submodule.span F (Ω : Set E), Algebra.trace F E (b * a) = 0 := by
     intro b hb
     induction hb using Submodule.span_induction with
     | mem x hx =>
@@ -33,7 +33,7 @@ theorem traceCoordinates_injective (A : Subalgebra F E) (Ω : Finset E)
     | smul c x _ hx => rw [smul_mul_assoc, map_smul, hx, smul_zero]
   have hinv : (a : E)⁻¹ ∈ A :=
     Subalgebra.inv_mem_of_algebraic A (Algebra.IsAlgebraic.isAlgebraic (R := F) (a : E))
-  have h1 := hZeroTerm _ (hSpan hinv)
+  have h1 := hTraceSpanZero _ (hSpanLe12 hinv)
   rw [inv_mul_cancel₀ ha0, ← map_one (algebraMap F E), Algebra.trace_algebraMap, nsmul_eq_mul, mul_one] at h1
   exact (Module.finrank_pos (R := F) (M := E)).ne' (by exact_mod_cast h1)
 
@@ -41,9 +41,9 @@ end TraceSpanReconstruction
 
 open TraceSpanReconstruction in
 theorem trace_span_reconstruction_holds : TraceSpanReconstruction := by
-  intro F E γ _ _ _ _ _ A Ω _ hSpan
+  intro F E γ _ _ _ _ _ A Ω _ hSpanLe12
   obtain ⟨L, hL⟩ := LinearMap.exists_leftInverse_of_injective (traceCoordinates A Ω)
-    (LinearMap.ker_eq_bot.mpr (traceCoordinates_injective A Ω hSpan))
+    (LinearMap.ker_eq_bot.mpr (traceCoordinates_injective A Ω hSpanLe12))
   classical
   refine ⟨fun ω => if h : ω ∈ Ω then (L (Pi.single ⟨ω, h⟩ 1) : E) else 0, fun z hz => ?_⟩
   funext k

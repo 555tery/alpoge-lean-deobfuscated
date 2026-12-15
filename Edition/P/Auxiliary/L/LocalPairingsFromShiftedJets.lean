@@ -63,10 +63,13 @@ private theorem exists_limit_of_uniform_approx {c : ℕ → ℝ}
 
 section
 variable {J : Type} [Fintype J]
-theorem dist_coordinateFiltration_sq (x y : J → M.F) : dist (coordinateFiltration x) (coordinateFiltration y) ^ 2 = ∑ j, dist (x j) (y j) ^ 2 := by
-  simp only [dist_sq_eq_norm_sq_sub_inner, ← inner_self, inner_coordinateFiltration, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.mul_sum]
+theorem dist_coordinateFiltration_sq (x y : J → M.F) : dist (coordinateFiltration x) (coordinateFiltration y) ^ 2 =
+    ∑ j, dist (x j) (y j) ^ 2 := by
+  simp only [dist_sq_eq_norm_sq_sub_inner, ← inner_self, inner_coordinateFiltration, Finset.sum_sub_distrib,
+      Finset.sum_add_distrib, Finset.mul_sum]
 
-theorem boolIndicator_sigmaTensor (S : J → M.Sub Unit) : Filtration2.indicator2 (productSub S) = coordinateFiltration fun j => Filtration2.indicator2 (S j) := by
+theorem boolIndicator_sigmaTensor (S : J → M.Sub Unit) : Filtration2.indicator2 (productSub S) =
+    coordinateFiltration fun j => Filtration2.indicator2 (S j) := by
   ext1
   funext a
   change _ = productSub fun j => (Filtration2.indicator2 (S j)).step a
@@ -75,9 +78,11 @@ theorem boolIndicator_sigmaTensor (S : J → M.Sub Unit) : Filtration2.indicator
   exacts [sigmaTensor_top.symm, rfl, sigmaTensor_bot.symm]
 end
 
-theorem shiftedJetFiltration_step (z : M.F) (q : ℕ) (a : ℝ) : (shiftedJetFiltration z q).step a = productSub fun i : Fin q => z.step (a - (i : ℕ)) := rfl
+theorem shiftedJetFiltration_step (z : M.F) (q : ℕ) (a : ℝ) : (shiftedJetFiltration z q).step a =
+    productSub fun i : Fin q => z.step (a - (i : ℕ)) := rfl
 
-theorem dist_shiftedJetFiltration (z z' : M.F) (q : ℕ) : dist (shiftedJetFiltration z q) (shiftedJetFiltration z' q) = √q * dist z z' := by
+theorem dist_shiftedJetFiltration (z z' : M.F) (q : ℕ) : dist (shiftedJetFiltration z q) (shiftedJetFiltration z' q) =
+    √q * dist z z' := by
   rw [← Real.sqrt_sq dist_nonneg, shiftedJetFiltration, shiftedJetFiltration, dist_coordinateFiltration_sq]
   simp [Filtration2.dist_translate_translate]
 
@@ -93,7 +98,8 @@ namespace SaturatedFamily
 variable (𝔟 : SaturatedFamily M) {g : Matrix (Fin 2) (Fin 2) K}
 
 def jetPairing (g : Matrix (Fin 2) (Fin 2) K) (z : M.F) (q : ℕ) : ℝ :=
-  pairing2 (shiftedJetFiltration z q) (Filtration2.indicator2 (𝔟.jets g q)) - pairing2 (shiftedJetFiltration (0 : M.F) q) (Filtration2.indicator2 (𝔟.jets g q))
+  pairing2 (shiftedJetFiltration z q) (Filtration2.indicator2 (𝔟.jets g q)) - pairing2 (shiftedJetFiltration (0 :
+      M.F) q) (Filtration2.indicator2 (𝔟.jets g q))
 
 def jetProfile (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ) (z : M.F) (a : ℝ) : ℝ := 𝔟.jetIntersectionDim g q fun i => z.step (a - i)
 
@@ -105,8 +111,10 @@ theorem integrable_jetProfile_sub (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ) (z z'
 
 theorem jetPairing_sub_eq_integral (g : Matrix (Fin 2) (Fin 2) K) (z z' : M.F) (q : ℕ) :
     𝔟.jetPairing g z q - 𝔟.jetPairing g z' q = ∫ a, (𝔟.jetProfile g q z a - 𝔟.jetProfile g q z' a) := by
-  rw [jetPairing, jetPairing, sub_sub_sub_cancel_right, inner_comm, inner_comm (shiftedJetFiltration z' q), Filtration2.inner_indicator_eq_integral,
-    Filtration2.inner_indicator_eq_integral, ← integral_sub (Filtration2.integrable_centered_val_inf_step _ _) (Filtration2.integrable_centered_val_inf_step _ _)]
+  rw [jetPairing, jetPairing, sub_sub_sub_cancel_right, inner_comm, inner_comm (shiftedJetFiltration z' q),
+      Filtration2.inner_indicator_eq_integral,
+    Filtration2.inner_indicator_eq_integral, ← integral_sub (Filtration2.integrable_centered_val_inf_step _ _)
+        (Filtration2.integrable_centered_val_inf_step _ _)]
   exact integral_congr_ae (.of_forall fun a => sub_sub_sub_cancel_right _ _ _)
 
 theorem jetPairing_zero (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ) : 𝔟.jetPairing g 0 q = 0 := sub_self _
@@ -127,7 +135,8 @@ theorem jetProfile_succ_of_gt {z : M.F} {R : ℝ} (hz : z.SupportedIn R) (q : �
   rw [jetProfile, 𝔟.jet_intersection_dim_succ_of_bot hg (hz.high _ (by simpa using h)), jetProfile]
   simp only [Nat.cast_succ, sub_sub, add_comm]
 
-theorem jetProfile_zero_on_unit_interval {R : ℕ} {a : ℝ} (h : a ∈ Set.Ioc (R - 1 : ℝ) R) : 𝔟.jetProfile g (2 * R) 0 a = R * 𝔟.growthRate := by
+theorem jetProfile_zero_on_unit_interval {R : ℕ} {a : ℝ} (h : a ∈ Set.Ioc (R - 1 : ℝ) R) : 𝔟.jetProfile g (2 * R) 0 a =
+    R * 𝔟.growthRate := by
   have bot : ∀ i < R, (0 : M.F).step (a - i) = ⊥ := fun i hi => by
     have : (i : ℝ) + 1 ≤ R := by exact_mod_cast hi
     exact Filtration2.step_const_of_lt (by linarith [h.1])
@@ -161,7 +170,8 @@ theorem normalized_jetPairing_sub_le (z z' : M.F) (q : ℕ) :
     positivity
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq
   have h := abs_inner_sub_le_norm_mul_dist (Filtration2.indicator2 (𝔟.jets g q)) (shiftedJetFiltration z q) (shiftedJetFiltration z' q)
-  rw [← Real.sqrt_sq (normOf_nonneg _), Filtration2.norm_indicator_sq, FiniteRankModel.val_eq_dim, 𝔟.val_jet hg, dist_shiftedJetFiltration,
+  rw [← Real.sqrt_sq (normOf_nonneg _), Filtration2.norm_indicator_sq, FiniteRankModel.val_eq_dim, 𝔟.val_jet hg,
+      dist_shiftedJetFiltration,
     Real.sqrt_mul hq'.le, mul_mul_mul_comm, Real.mul_self_sqrt hq'.le] at h
   rw [← sub_div, abs_div, abs_of_pos hq', div_le_iff₀' hq', jetPairing, jetPairing, sub_sub_sub_cancel_right, inner_comm,
     inner_comm (shiftedJetFiltration z' q)]

@@ -13,7 +13,7 @@ namespace ArithmeticResults
 
 open ArithmeticResults.ConductorCount2 WeierstrassCurve
 
-section DiscriminantBounds
+section BoundCalc
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -58,7 +58,7 @@ theorem prime_constant_model_normal_form : IsMultiplicativeNormalForm (⟨1, 0, 
   have hp : (p : ℤ_[p]) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   simp [IsMultiplicativeNormalForm, b₂, b₄, b₆, b₈, hp]
 
-end DiscriminantBounds
+end BoundCalc
 
 def WeightedCosetIndexBound : Prop :=
   ∀ (G : Type) [AddCommGroup G] (H : AddSubgroup G) (S T : List (Set G)),

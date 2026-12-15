@@ -63,7 +63,7 @@ def LowDegreeClassificationReduction : Prop := LineFamilyNotInjective → Quadra
 
 def RealSectorPackingReduction : Prop := PackingDegreeAtMostTwo → LowDegreePackingClassification → sourceSectorPacking
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PackingReductionLemmas : Prop where
   rational_sector_dichotomy_of_shear : RationalSectorDichotomyReduction
   nonroot_sparsity_from_edge_estimate : NonrootSparsityFromEdgeEstimate
   irrational_direction_dichotomy : IrrationalDirectionReduction
@@ -75,7 +75,7 @@ structure AuxiliaryParameterEstimates : Prop where
   low_degree_packing_classification : LowDegreeClassificationReduction
   real_sector_packing_of_rat_results : RealSectorPackingReduction
 
-theorem AuxiliaryParameterEstimates.top (n : AuxiliaryParameterEstimates) (h : BinaryValues2.AuxiliaryParameterEstimates) (J : jacobianMatrix2) (K : IntegralPointBoundOffPolynomialCurves) : sourceSectorPacking := by
+theorem PackingReductionLemmas.top (n : PackingReductionLemmas) (h : BinaryValues2.PackingReductionLemmas) (J : BinaryJacobianDeterminantBound) (K : IntegralPointBoundOffPolynomialCurves) : sourceSectorPacking := by
   have c := h.jacobian_implies_deriv_bounds J
   have d := h.root_deriv_lower_bound h.uniform_weighted_edge_approx
   have a := h.away_root_bound_of_edge_approx h.uniform_weighted_edge_approx

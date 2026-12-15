@@ -57,7 +57,8 @@ theorem germ_ray_bounded (p : P) (t : ℝ) : ∃ b, ∀ n : ℕ, n * G.d z (G.in
 
 noncomputable def upperRay (p : P) (t : ℝ) : Germ G z := ⟨fun n => G.interp z p (clampUnit (t / n)), germ_ray_bounded G z p t⟩
 
-def scaledGermValuation (n : ℕ) : TensorValuation (Germ G z) := (G.comap2 fun p : Germ G z => p.1 n).scale_transfer_props n (Nat.cast_nonneg n)
+def scaledGermValuation (n : ℕ) : TensorValuation (Germ G z) := (G.comap2 fun p : Germ G z =>
+    p.1 n).scale_transfer_props n (Nat.cast_nonneg n)
 
 theorem scaledGermValuation_d (n : ℕ) (p q : Germ G z) : (scaledGermValuation G z n).d p q = n * G.d (p.1 n) (q.1 n) := by
   rw [scaledGermValuation, TensorValuation.scale_d, TensorValuation.comap_d]
@@ -73,8 +74,10 @@ def TangentRealization {Q : Type} (G₁ : TensorValuation Q) (upperRay : P → �
   ∀ p p' s t, 0 ≤ s → 0 ≤ t → Tendsto (fun n : ℕ => n * G.d (G.interp z p (s / n)) (G.interp z p' (t / n)))
     (hyperfilter ℕ) (𝓝 (G₁.d (upperRay p s) (upperRay p' t)))
 
-theorem exists_tangent_cone : ∃ (Q : Type) (G₁ : GeodesicValuation Q) (upperRay : P → ℝ → Q), (∀ O, G.AsympMonotone O → G₁.AsympMonotone O) ∧
-    (∀ x : LabeledTensor P, G₁.val { x with y := fun v => upperRay (x.y v) 1 } ≤ G.val x) ∧ TangentRealization G z G₁.toTensorValuation upperRay := by
+theorem exists_tangent_cone : ∃ (Q : Type) (G₁ : GeodesicValuation Q) (upperRay : P → ℝ → Q), (∀ O, G.AsympMonotone O →
+    G₁.AsympMonotone O) ∧
+    (∀ x : LabeledTensor P, G₁.val { x with y := fun v => upperRay (x.y v) 1 } ≤ G.val x) ∧
+        TangentRealization G z G₁.toTensorValuation upperRay := by
   obtain ⟨F, hF, hFSpec⟩ := TensorValuation.exists_ultralimit (hyperfilter ℕ) (scaledGermValuation G z) fun p q => by
     obtain ⟨b, hb⟩ := p.2
     obtain ⟨b', hb'⟩ := q.2
@@ -91,7 +94,8 @@ theorem exists_tangent_cone : ∃ (Q : Type) (G₁ : GeodesicValuation Q) (upper
     · simp only [scaledGermValuation_d, germGeodesic, clampUnit_of_mem hr, d_left_geodesic G _ _ hr]; ring
     · simp only [scaledGermValuation_d, germGeodesic, clampUnit_of_mem hr, d_geodesic_right G _ _ hr]; ring
   refine ⟨Germ G z, ⟨F, germGeodesic G z, hInterpDistances⟩, upperRay G z, fun O hO => ?_, fun x => ?_, fun p p' s t hs ht => ?_⟩
-  · exact hFSpec O (Eventually.of_forall fun n => TensorValuation.AsympMonotone.scale_transfer_props (TensorValuation.AsympMonotone.comap2 hO _) _ _)
+  · exact hFSpec O (Eventually.of_forall fun n => TensorValuation.AsympMonotone.scale_transfer_props
+      (TensorValuation.AsympMonotone.comap2 hO _) _ _)
   · refine le_of_tendsto (hF _) ?_
     filter_upwards [eventually_ratio_mem_Icc zero_le_one] with n ⟨hn, hr⟩
     have h := G.isBetweenAt_of_affine x.T (fun _ => z) x.y (fun v => G.interp z (x.y v) (1 / n)) hr fun v => G.interp_distances _ _ _ hr

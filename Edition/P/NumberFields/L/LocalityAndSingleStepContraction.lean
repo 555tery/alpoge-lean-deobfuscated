@@ -22,7 +22,7 @@ private theorem loc_map_family {σ τ : Type} [Fintype σ] (φ : (σ → ℤ) �
 
 theorem single_step_contraction_reduction : singleStepContractionStatement := by
   intro X _ _ _ σ _ Z pt hDataZ
-  obtain ⟨-, -, -, -, hEval3, -, -, -, -, hCompAux, hComp, -, -, -, -, -, -, -, -, -, -, -, -, hLocal4, hInput,
+  obtain ⟨-, -, -, -, hEval, -, -, -, -, hCompAux, hComp, -, -, -, -, -, -, -, -, -, -, -, -, hLocal, hInput,
     -, -, -, -, -⟩ := E.InfiniteDepthScaling.infinite_depth_scaling_laws.var
   refine ⟨⟨1, ?_, by simp⟩, ?_, ?_, ?_⟩
   · exact is_adapted_refl_zero2 Z
@@ -33,18 +33,18 @@ theorem single_step_contraction_reduction : singleStepContractionStatement := by
     · have h1 : IsAdapted (renameFamily2 g (renameFamily2 g' Z)) (renameFamily2 g (map_mem2 φ' Z)) p' :=
         hCompAux _ _ _ g (fun α => (hDataZ α).rename2 g') (loc_map_family φ' Z hDataZ) hg'
       have h2 : IsAdapted (map_mem2 φ' (renameFamily2 g Z)) (map_mem2 φ' (map_mem2 φ Z)) p :=
-        hEval3 (renameFamily2 g Z) (map_mem2 φ Z) p hg fun β v => φ' v β
+        hEval (renameFamily2 g Z) (map_mem2 φ Z) p hg fun β v => φ' v β
       rw [hComp, add_comm]
       exact hInput _ _ _ _ _ h1 h2
     · calc dist ((g * g') • pt) pt ≤ dist (g • g' • pt) (g • pt) + dist (g • pt) pt := by
             rw [mul_smul]; exact dist_triangle _ _ _
         _ = dist (g' • pt) pt + dist (g • pt) pt := by rw [_root_.dist_smul]
         _ ≤ δ + δ' := by linarith
-  · rintro φ p δ newPoint ⟨g, hg, hd⟩
+  · rintro φ p δ hDelta ⟨g, hg, hd⟩
     refine ⟨g, hg, ?_⟩
-    calc dist (g • newPoint) newPoint ≤ dist (g • newPoint) (g • pt) + (dist (g • pt) pt + dist pt newPoint) :=
+    calc dist (g • hDelta) hDelta ≤ dist (g • hDelta) (g • pt) + (dist (g • pt) pt + dist pt hDelta) :=
           (dist_triangle _ _ _).trans (by gcongr; exact dist_triangle _ _ _)
-      _ = dist newPoint pt + (dist (g • pt) pt + dist pt newPoint) := by rw [_root_.dist_smul]
-      _ ≤ δ + 2 * dist pt newPoint := by rw [dist_comm newPoint pt]; linarith
+      _ = dist hDelta pt + (dist (g • pt) pt + dist pt hDelta) := by rw [_root_.dist_smul]
+      _ ≤ δ + 2 * dist pt hDelta := by rw [dist_comm hDelta pt]; linarith
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

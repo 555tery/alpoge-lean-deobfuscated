@@ -22,7 +22,7 @@ theorem aeval_mem_localization (P : Pair) (g p : MvPolynomial (Fin (P.M + 1)) �
 theorem exists_eq_aeval_div_aeval (P : Pair) (a : P.K) :
     ∃ p q : MvPolynomial (Fin (P.M + 1)) ℚ, aeval P.x q ≠ 0 ∧ a = aeval P.x p / aeval P.x q := by
   have ha : a ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by
-    rw [P.adjoin_eq_top]
+    rw [P.auxProof]
     exact IntermediateField.mem_top
   obtain ⟨r, hr, s, hs, rfl⟩ := (IntermediateField.mem_adjoin_iff_div).1 ha
   rw [Algebra.adjoin_range_eq_range_aeval] at hr hs

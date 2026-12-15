@@ -33,7 +33,7 @@ private lemma theta_vector_add_level_period (hQ : ThetaTranslationFormula) {N : 
   set P : Fin g → ℂ := fun j => (((N : ℤ) * p j : ℤ) : ℂ) with hP
   refine ⟨exp (-(Real.pi * I * (P ⬝ᵥ τ *ᵥ P)) - 2 * Real.pi * I * (P ⬝ᵥ z)), exp_ne_zero _, ?_⟩
   funext c
-  have hContN : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hN
+  have hNNe : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hN
   simp only [thetaVector, Pi.smul_apply, smul_eq_mul]
   rw [← latticePoint_nsmul3, hQ g N τ z _ _ c hτ]
   congr 1
@@ -97,18 +97,18 @@ private lemma recover_p_from_im (N : ℕ) {τ : Matrix (Fin g) (Fin g) ℂ}
   rw [h, mulVec_mulVec, nonsing_inv_mul _ hτ, one_mulVec]
 
 theorem theta_translation_rigidity : ThetaTranslationImpliesLiftPeriods := by
-  intro hQ hInj g N τ τ' F hN hτ hτ' hF hProp p q
-  have hNBound : N ≠ 0 := by omega
-  have hNLeReal : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hNBound
+  intro hQ hInj g N τ τ' F hN hτ hτ' hF hNLarge p q
+  have hNNe2 : N ≠ 0 := by omega
+  have hNRealNe : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hNNe2
   set shift : Fin g → ℂ := (N : ℂ) • periodVector2 τ p q with hshift
   set d : (Fin g → ℂ) → Fin g → ℂ := fun z => F (z + shift) - F z with hd
   have hdc : Continuous d := (hF.comp (continuous_id.add continuous_const)).sub hF
-  have hM4 : ∀ z, ∃ hpq2 : (Fin g → ℤ) × (Fin g → ℤ),
-      d z = (N : ℂ) • periodVector2 τ' hpq2.1 hpq2.2 := by
+  have hDecomp : ∀ z, ∃ pairPath : (Fin g → ℤ) × (Fin g → ℤ),
+      d z = (N : ℂ) • periodVector2 τ' pairPath.1 pairPath.2 := by
     intro z
-    obtain ⟨κ₁, hκ₁, h₁⟩ := hProp z
-    obtain ⟨κ₂, hκ₂, h₂⟩ := hProp (z + shift)
-    obtain ⟨e, he, h₃⟩ := theta_vector_add_level_period hQ hNBound hτ.1 z p q
+    obtain ⟨κ₁, hκ₁, h₁⟩ := hNLarge z
+    obtain ⟨κ₂, hκ₂, h₂⟩ := hNLarge (z + shift)
+    obtain ⟨e, he, h₃⟩ := theta_vector_add_level_period hQ hNNe2 hτ.1 z p q
     have hP : ProjectivelyEqualThetaVectors N τ' τ' (F z) (F (z + shift)) := by
       refine ⟨κ₂ * e / κ₁, div_ne_zero (mul_ne_zero hκ₂ he) hκ₁, ?_⟩
       rw [h₂, h₁, h₃, smul_smul, smul_smul]
@@ -116,26 +116,26 @@ theorem theta_translation_rigidity : ThetaTranslationImpliesLiftPeriods := by
       field_simp
     obtain ⟨p', q', h⟩ := hInj g N τ' (F z) (F (z + shift)) hN hτ' hP
     exact ⟨(p', q'), by simp only [hd, h]; abel⟩
-  choose hpq2 hpq using hM4
+  choose pairPath hpq using hDecomp
   have hunit : IsUnit (τ'.map Complex.im).det :=
     isUnit_iff_ne_zero.mpr (hτ'.2.det_pos).ne'
-  have hp : ∀ z, (hpq2 z).1 = (hpq2 0).1 := by
+  have hp : ∀ z, (pairPath z).1 = (pairPath 0).1 := by
     intro z
     funext j
     refine int_valued_continuous_const (f := fun w => ((τ'.map Complex.im)⁻¹ *ᵥ fun k => (d w k).im) j / N)
-      ?_ (fun w => (hpq2 w).1 j) ?_ z 0
+      ?_ (fun w => (pairPath w).1 j) ?_ z 0
     · simp only [mulVec, dotProduct]
       exact (continuous_finsetSum _ fun k _ => continuous_const.mul
         (Complex.continuous_im.comp ((continuous_apply k).comp hdc))).div_const _
     · intro w
       rw [hpq w, recover_p_from_im N hunit]
       field_simp
-  have hq : ∀ z, (hpq2 z).2 = (hpq2 0).2 := by
+  have hq : ∀ z, (pairPath z).2 = (pairPath 0).2 := by
     intro z
     funext j
     refine int_valued_continuous_const
-      (f := fun w => (d w j).re / N - ∑ k, (τ' j k).re * ((hpq2 0).1 k : ℝ))
-      ?_ (fun w => (hpq2 w).2 j) ?_ z 0
+      (f := fun w => (d w j).re / N - ∑ k, (τ' j k).re * ((pairPath 0).1 k : ℝ))
+      ?_ (fun w => (pairPath w).2 j) ?_ z 0
     · exact ((Complex.continuous_re.comp ((continuous_apply j).comp hdc)).div_const _).sub
         continuous_const
     · intro w

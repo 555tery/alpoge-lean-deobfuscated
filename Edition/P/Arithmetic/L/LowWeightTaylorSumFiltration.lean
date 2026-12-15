@@ -6,7 +6,7 @@ that the low weight Taylor sum respects the prescribed filtration.
 import P.Arithmetic.W.WittPerturbationAndDivisibilityStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+namespace ArithmeticCore.Gadget.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace LowWeightTaylorWeightBound
@@ -67,4 +67,4 @@ theorem low_weight_taylor_weight_bound : LowWeightTaylorWeightBound := by
   rw [← mul_add, sub_add_cancel] at h
   exact h
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

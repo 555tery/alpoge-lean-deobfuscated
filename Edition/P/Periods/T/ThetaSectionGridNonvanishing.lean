@@ -11,10 +11,10 @@ open Transcendence.K Transcendence.K.hBetaLe5 Matrix
 
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ} {N M k m : ℕ} {F G G' : V ν → ℂ}
 
-structure IsFirstPeriodicTheta (m : ℕ) (Ω : Matrix ν ν ℂ) (G : V ν → ℂ) : Prop where
+structure IsPeriodicThetaFunction (m : ℕ) (Ω : Matrix ν ν ℂ) (G : V ν → ℂ) : Prop where
   holomorphic : IsHolomorphicAtIdentity Ω 1 G
   period : ∀ l, translateWitt 1 ((m : ℝ) • localShiftPoint l) G = G
-  hTranslationInvariant : ∀ u, translateWitt 1 (localShiftPoint (u, 0)) G = G
+  local_shift_invariant : ∀ u, translateWitt 1 (localShiftPoint (u, 0)) G = G
 
 theorem lattice_theta_translates_commute (l l' : (ν → ℤ) × (ν → ℤ)) (G : V ν → ℂ) :
     translateWitt 1 (localShiftPoint l) (translateWitt 1 (localShiftPoint l') G) = translateWitt 1 (localShiftPoint l') (translateWitt 1 (localShiftPoint l) G) := by
@@ -22,14 +22,14 @@ theorem lattice_theta_translates_commute (l l' : (ν → ℤ) × (ν → ℤ)) (
   push_cast
   ring
 
-theorem IsFirstPeriodicTheta.snd_eq_zero_of_coeff_ne_zero [NeZero m] (hG : IsFirstPeriodicTheta m Ω G) (h : CellAssignment Ω) (hm : Even m) {b : LayeredIndex ν m}
+theorem IsPeriodicThetaFunction.snd_eq_zero_of_coeff_ne_zero [NeZero m] (hG : IsPeriodicThetaFunction m Ω G) (h : CellAssignment Ω) (hm : Even m) {b : LayeredIndex ν m}
     (hb : P b G ≠ 0) : b.2 = 0 := by
   obtain ⟨c, hc⟩ := projection_eq_smul_translate_theta h hm hG.holomorphic hG.period b
   obtain ⟨w, hw⟩ := Function.ne_iff.1 hb
   funext i
   have e : translateWitt 1 (localShiftPoint (Pi.single i 1, 0)) (P b G) = P b G := by
     rw [P, translate_finset_sum]
-    exact Finset.sum_congr rfl fun c _ => by rw [S, translate_smul, translate_smul, lattice_theta_translates_commute, hG.hTranslationInvariant]
+    exact Finset.sum_congr rfl fun c _ => by rw [S, translate_smul, translate_smul, lattice_theta_translates_commute, hG.local_shift_invariant]
   have e₁ := congrFun e w
   rw [hc] at hw e₁
   rw [translateWitt, Pi.smul_apply, translateTheta_add_lattice h, smul_eq_mul, Pi.smul_apply, smul_eq_mul] at e₁
@@ -47,7 +47,7 @@ theorem IsFirstPeriodicTheta.snd_eq_zero_of_coeff_ne_zero [NeZero m] (hG : IsFir
   have e₄ : ((b.2 i : ℕ) : ℤ) = m * -z := by exact_mod_cast e₃
   exact Fin.ext (Nat.eq_zero_of_dvd_of_lt (Int.natCast_dvd_natCast.1 ⟨_, e₄⟩) (b.2 i).2)
 
-theorem IsFirstPeriodicTheta.zero_at_origin_of_grid_vanishing (hG : IsFirstPeriodicTheta m Ω G) (hG' : IsFirstPeriodicTheta m Ω G') (h : CellAssignment Ω) (hm : Even m)
+theorem IsPeriodicThetaFunction.eq_zero_of_vanish_on_torsion2 (hG : IsPeriodicThetaFunction m Ω G) (hG' : IsPeriodicThetaFunction m Ω G') (h : CellAssignment Ω) (hm : Even m)
     (m₀ : m ≠ 0) (G₀ : G ≠ 0) (hz : ∀ u v : ν → ℤ, G (fun i => u i / m, fun i => v i) = 0) : G' 0 = 0 := by
   have := NeZero.mk m₀
   have m₁ : (m : ℝ) ≠ 0 := NeZero.ne _
@@ -80,8 +80,8 @@ theorem IsFirstPeriodicTheta.zero_at_origin_of_grid_vanishing (hG : IsFirstPerio
   rw [hc', Pi.smul_apply, translateWitt, e', mul_zero, smul_zero]
 
 omit [DecidableEq ν] in
-theorem IsSection2.rescale_first_periodic_theta (hF : IsSection2 N Ω k F) (N₀ : N ≠ 0) (k₀ : k ≠ 0) :
-    IsFirstPeriodicTheta (k * N ^ 2) ((k * N ^ 2 : ℂ) • Ω) fun a => F ((N : ℝ) • a.1, (k * N : ℝ)⁻¹ • a.2) := by
+theorem IsWeightedAutomorphic.rescale_first_periodic_theta (hF : IsWeightedAutomorphic N Ω k F) (N₀ : N ≠ 0) (k₀ : k ≠ 0) :
+    IsPeriodicThetaFunction (k * N ^ 2) ((k * N ^ 2 : ℂ) • Ω) fun a => F ((N : ℝ) • a.1, (k * N : ℝ)⁻¹ • a.2) := by
   have N₁ : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.2 N₀
   have k₁ : (k : ℂ) ≠ 0 := Nat.cast_ne_zero.2 k₀
   have N₂ : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 N₀
@@ -114,7 +114,7 @@ theorem IsSection2.rescale_first_periodic_theta (hF : IsSection2 N Ω k F) (N₀
       field_simp
   · ext i <;> simp [localShiftPoint]
 
-theorem IsSection2.exists_nonzero_torsion_eval (hF : IsSection2 N Ω k F) (h : CellAssignment Ω) (hN : Even N) (M₀ : M ≠ 0) (hM : N * k ∣ M)
+theorem IsWeightedAutomorphic.exists_torsion_representation (hF : IsWeightedAutomorphic N Ω k F) (h : CellAssignment Ω) (hN : Even N) (M₀ : M ≠ 0) (hM : N * k ∣ M)
     (F₀ : F ≠ 0) : ∃ l, F (torsion_of_smooth_case M l) ≠ 0 := by
   obtain ⟨j, rfl⟩ := hM
   have N₀ : N ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul M₀)
@@ -128,11 +128,11 @@ theorem IsSection2.exists_nonzero_torsion_eval (hF : IsSection2 N Ω k F) (h : C
     simp only [map_apply, Matrix.smul_apply, smul_eq_mul, ← Complex.im_ofReal_mul]
     push_cast
     rfl⟩
-  obtain ⟨b, hb⟩ := Function.ne_iff.1 (extended_coord_ne_zero h hN N₀ 0)
+  obtain ⟨b, hb⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero h hN N₀ 0)
   have hF' := (isSection_theta_const h hN b).pow k
   rw [mul_one] at hF'
   by_contra! hz
-  have e := (hF.rescale_first_periodic_theta N₀ k₀).zero_at_origin_of_grid_vanishing (hF'.rescale_first_periodic_theta N₀ k₀) h'
+  have e := (hF.rescale_first_periodic_theta N₀ k₀).eq_zero_of_vanish_on_torsion2 (hF'.rescale_first_periodic_theta N₀ k₀) h'
     ((hN.pow_of_ne_zero two_ne_zero).mul_left _) (by positivity)
     (fun e => F₀ (funext fun a => by
       simpa only [smul_inv_smul₀ N₂, inv_smul_smul₀ (mul_ne_zero k₂ N₂), Pi.zero_apply] using
@@ -143,13 +143,13 @@ theorem IsSection2.exists_nonzero_torsion_eval (hF : IsSection2 N Ω k F) (h : C
   simp only [Prod.fst_zero, Prod.snd_zero, smul_zero, Pi.pow_apply] at e
   exact pow_ne_zero k hb e
 
-theorem IsSection2.exists_nonzero_factorial_grid_eval (hF : IsSection2 N Ω k F) (h : CellAssignment Ω) (hN : Even N) (M₀ : M ≠ 0) {K : ℕ}
+theorem IsWeightedAutomorphic.exists_torsion_ne_zero (hF : IsWeightedAutomorphic N Ω k F) (h : CellAssignment Ω) (hN : Even N) (M₀ : M ≠ 0) {K : ℕ}
     (hM : N * K.factorial ∣ M) (hk : k ≤ K) (F₀ : F ≠ 0) : ∃ l, F (torsion_of_smooth_case M l) ≠ 0 := by
   obtain rfl | k₀ := k.eq_zero_or_pos
-  · obtain ⟨b, hb⟩ := Function.ne_iff.1 (extended_coord_ne_zero h hN (left_ne_zero_of_mul (ne_zero_of_dvd_ne_zero M₀ hM)) 0)
+  · obtain ⟨b, hb⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero h hN (left_ne_zero_of_mul (ne_zero_of_dvd_ne_zero M₀ hM)) 0)
     have hb' := isSection_theta_const h hN b
-    exact ((hF.mul hb').exists_nonzero_torsion_eval h hN M₀ ((mul_dvd_mul_left N (one_dvd _)).trans hM)
+    exact ((hF.mul hb').exists_torsion_representation h hN M₀ ((mul_dvd_mul_left N (one_dvd _)).trans hM)
       (hF.holomorphic.mul_ne_zero2 h hb'.holomorphic F₀ (Function.ne_iff.2 ⟨0, hb⟩))).imp fun l => left_ne_zero_of_mul
-  · exact hF.exists_nonzero_torsion_eval h hN M₀ ((mul_dvd_mul_left N (Nat.dvd_factorial k₀ hk)).trans hM) F₀
+  · exact hF.exists_torsion_representation h hN M₀ ((mul_dvd_mul_left N (Nat.dvd_factorial k₀ hk)).trans hM) F₀
 
 end PeriodLatticeRealization

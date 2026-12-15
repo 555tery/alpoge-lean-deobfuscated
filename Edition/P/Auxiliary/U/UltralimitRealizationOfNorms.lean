@@ -25,7 +25,8 @@ theorem norm_eq_of_realizes [𝒰.NeBot] (h : ConvergesToForm F 𝒰 s u t r) (h
     [Fintype κ] (b : κ → Tag R) (a : ι → Tag C) (m : Matrix κ ι ℚ) : (r.N b a m : ℝ) = r'.N b a m :=
   tendsto_nhds_unique (h b a m) (h' b a m)
 
-theorem realizes_of_triangle [𝒰.NeBot] (h : ConvergesToForm F 𝒰 s u t r) (h' : ConvergesToForm F 𝒰 s u t r') (h'' : ConvergesToForm F 𝒰 s' u t r') :
+theorem realizes_of_triangle [𝒰.NeBot] (h : ConvergesToForm F 𝒰 s u t r) (h' : ConvergesToForm F 𝒰 s u t r')
+    (h'' : ConvergesToForm F 𝒰 s' u t r') :
     ConvergesToForm F 𝒰 s' u t r := by
   intro ι κ _ _ b a m
   rw [norm_eq_of_realizes h h']
@@ -49,9 +50,11 @@ variable {A B : Type} [Fintype A] [Fintype B]
 theorem trivial_radius_eq_zero : (Compatibility.basis2 A).radius2 = 0 := by simp [Compatibility.radius2, Compatibility.basis2]
 
 theorem identity_scale_eqv_identity {e : Compatibility A} (h : e.IsBasis2) {t : ℝ} (ht : 0 ≤ t) : (e.scale_transfer_props t).IsBasis2 :=
-  ⟨(h.1.scale_transfer_props ht).trans (Compatibility.identity_scale_eqv_identity t).1, (Compatibility.identity_scale_eqv_identity t).2.trans (h.2.scale_transfer_props ht)⟩
+  ⟨(h.1.scale_transfer_props ht).trans (Compatibility.identity_scale_eqv_identity t).1,
+      (Compatibility.identity_scale_eqv_identity t).2.trans (h.2.scale_transfer_props ht)⟩
 
-theorem identity_mul_eqv_identity {e : Compatibility A} {e' : Compatibility B} (h : e.IsBasis2) (h' : e'.IsBasis2) : (e.mul e').IsBasis2 :=
+theorem identity_mul_eqv_identity {e : Compatibility A} {e' : Compatibility B} (h : e.IsBasis2) (h' :
+    e'.IsBasis2) : (e.mul e').IsBasis2 :=
   ⟨(h.1.mul h'.1).trans Compatibility.identity_mul_eqv_identity.1, Compatibility.identity_mul_eqv_identity.2.trans (h.2.mul h'.2)⟩
 
 theorem pair_trivial_ex_eq_one (F : Flat) [Nonempty A] {e : Compatibility A} (h : e.IsBasis2) :
@@ -76,7 +79,8 @@ variable (hF : F.PositivelyHomogeneous) (W : Setup2 F 𝒱 u c₀ r)
 include W
 
 include hF in
-theorem realizes_all_scales {s : ℝ} (hs : 0 < s) : ConvergesToForm F (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)) s
+theorem realizes_all_scales {s : ℝ} (hs : 0 < s) : ConvergesToForm F (A := fun z : ℕ × S =>
+    𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)) s
     (scaledSeq u) (fun _ z => Compatibility.basis2 (𝒜 z.2)) r := by
   obtain ⟨r', -, h⟩ := exists_eigen_of_tagged_limits hF W.radius2 W.input_bound_double_exp
   exact realizes_of_triangle W.convergesToForm (h 1 one_pos) (h s hs)
@@ -106,7 +110,8 @@ theorem norm_height_scale_lower {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {ι ρ : Typ
       r.N (fun _ : ρ => ⟨(), 0⟩) (Sum.elim a fun _ : ρ => ⟨c₀, 0⟩) (Matrix.fromCols v 1)) ≤
       r.N (fun _ : ρ => ⟨(), 0⟩) (fun i => ⟨(a i).c, l * (a i).h⟩) v := by
   classical
-  have frob := identity_column_gain_interpolation F W.eventually_nonempty W.radius2.scaled W.eventually_plain h0 h1 (W.realizes_all_scales hF h0)
+  have frob := identity_column_gain_interpolation F W.eventually_nonempty W.radius2.scaled W.eventually_plain h0 h1
+      (W.realizes_all_scales hF h0)
     W.convergesToForm a v
   have hD : (0 : ℝ) ≤ r.N (fun _ : ρ => ⟨(), 0⟩) (Sum.elim a fun _ : ρ => ⟨c₀, 0⟩) (Matrix.fromCols v 1) -
       r.N (fun _ : ρ => ⟨(), 0⟩) a v := by
@@ -141,10 +146,12 @@ theorem exists_quotient_lift : ∃ r₂ : TaggedMatrixRank (C × C) Unit,
     refine ⟨B * B', fun η hη => ((hB η hη).and (hB' η hη)).mono fun σ h => ?_⟩
     refine le_trans ?_ (mul_le_mul h.1 h.2 (WeightedTensor.ex_nonneg ..) ((WeightedTensor.ex_nonneg ..).trans h.1))
     rw [← pair_ex_mul, TaggedRankDuality.scale_mul]
-    exact (pair_mono ((Compatibility.identity_scale_eqv_identity η).1.trans (identity_mul_eqv_identity (Compatibility.identity_scale_eqv_identity η) (Compatibility.identity_scale_eqv_identity η)).2)
+    exact (pair_mono ((Compatibility.identity_scale_eqv_identity η).1.trans (identity_mul_eqv_identity
+        (Compatibility.identity_scale_eqv_identity η) (Compatibility.identity_scale_eqv_identity η)).2)
       (.refl2 _)).ex_le F one_pos
   obtain ⟨r₂, -, h₂⟩ := exists_eigen_of_tagged_limits hF radius2 input_bound_double_exp
-  refine ⟨r₂, ⟨W.nonempty.mono fun _ _ => inferInstance, radius2, input_bound_double_exp, W.plain.mono fun _ h => identity_mul_eqv_identity h h,
+  refine ⟨r₂, ⟨W.nonempty.mono fun _ _ => inferInstance, radius2, input_bound_double_exp, W.plain.mono fun _ h =>
+      identity_mul_eqv_identity h h,
     h₂ 1 one_pos⟩, fun a v a' v' => ?_⟩
   have scaled : VanishingRadius (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S))
       fun (_ : Unit) z => Compatibility.basis2 (𝒜 z.2) := fun _ => by simpa only [trivial_radius_eq_zero] using tendsto_const_nhds

@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.TangentBounds
 
 open StatementData NumberField Height MvPolynomial Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria
-open ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.Main7
 open Fintype (card)
 
 namespace ExistsAbsoluteFrame

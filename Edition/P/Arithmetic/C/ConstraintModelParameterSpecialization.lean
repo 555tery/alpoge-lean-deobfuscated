@@ -9,7 +9,7 @@ public import P.Arithmetic.G.GenericModelSpecialisation
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core MvPolynomial
 
 namespace Local4
@@ -62,4 +62,4 @@ theorem model_specialization_compatibility : SpecialisationTransfer := by
       fun f => by rw [← (heAux f).2, Polynomial.map_map, eval_comp_specialise]⟩
   · rw [ImportedModel.val, ImportedModel.val, ← hdl, eval_specialise2, ← (heAux f).1, eval_constraint_expr_specialise]
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

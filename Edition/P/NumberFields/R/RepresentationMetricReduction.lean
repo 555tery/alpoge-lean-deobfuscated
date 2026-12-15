@@ -32,7 +32,7 @@ theorem representation_metric_reduction : metricEstimatesReduction := by
     hc.trans (Nat.pow_le_pow_right (by linarith [hK.Q_lower_bound]) (by norm_num))
   have hLowY := (hYStep K hK).low c y hy.1 (le_trans (Nat.le_add_right c c') hSumLeQPow)
   have hLowYPrime := (hYStep K hK).low c' y' hy'.1 (le_trans (Nat.le_add_left c' c) hSumLeQPow)
-  have hπ := hK.hProb2.1
+  have hπ := hK.piBound2.1
   have lower : ∀ (d : σ × Fin n → ℝ≥0) (x : A.M.F) (f : ℝ) (j m : ℕ), 10 ≤ j → K.WittRepresentable Z w d x f j m →
       K.S.IsWittRepresentation Z w d x f ((10 : ℕ) * K.π) (m * K.μ) := by
     intro d x f j m hj hx

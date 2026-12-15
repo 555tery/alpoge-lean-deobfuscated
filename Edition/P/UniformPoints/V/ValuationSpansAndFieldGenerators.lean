@@ -13,13 +13,13 @@ variable {k K ι : Type} [Field k] [Field K] [Algebra k K] {O : ValuationSubring
 
 theorem div_mem_of_valuation_le {a b : K} (h : O.valuation a ≤ O.valuation b) : a / b ∈ O :=
   (O.valuation_le_one_iff _).1 (by rw [map_div₀]; exact div_le_one_of_le₀ h zero_le)
-theorem scaled_ratio_pow_mul_mem_of_valuation_bounds {φ p p' X W u y : K} {A A' : O.ValueGroup} {c m δ l g : ℕ} (hNonneg7 : X ≠ 0) (hExponentPos : W ≠ 0) (p0 : p ≠ 0) (boundConstant : 1 / X ∈ O) (hy : y / X ∈ O)
+theorem scaled_ratio_pow_mul_mem_of_valuation_bounds {φ p p' X W u y : K} {A A' : O.ValueGroup} {c m δ l g : ℕ} (hXNeZero6 : X ≠ 0) (hWNeZero8 : W ≠ 0) (p0 : p ≠ 0) (hInvXMem2 : 1 / X ∈ O) (hy : y / X ∈ O)
     (h : O.valuation φ * A' ^ (l * (g + 1)) ≤ A ^ (l * (g + 1)) * O.valuation X ^ g) (a' : O.valuation (p' * (X ^ c * W ^ (m + (δ + 1)))) ≤ A')
     (a : A ≤ O.valuation (p * (X ^ c * W ^ m))) (hu : O.valuation u ≤ (O.valuation X)⁻¹ * O.valuation W ^ l) :
     φ * (p' / p) ^ (l * (g + 1)) * u ^ ((δ + 1) * (g + 1)) * y ∈ O := by
   have h1 := ((mul_le_mul' le_rfl (pow_le_pow_left' a' _)).trans h).trans (mul_le_mul' (pow_le_pow_left' a _) le_rfl)
   simp only [← map_pow, ← map_mul, ← map_inv₀] at h1 hu
-  convert mul_mem (mul_mem (mul_mem (div_mem_of_valuation_le h1) (pow_mem (div_mem_of_valuation_le hu) ((δ + 1) * (g + 1)))) hy) (pow_mem boundConstant (δ * (g + 1))) using 1
+  convert mul_mem (mul_mem (mul_mem (div_mem_of_valuation_le h1) (pow_mem (div_mem_of_valuation_le hu) ((δ + 1) * (g + 1)))) hy) (pow_mem hInvXMem2 (δ * (g + 1))) using 1
   simp only [div_pow, mul_pow, inv_pow]
   field_simp
   ring

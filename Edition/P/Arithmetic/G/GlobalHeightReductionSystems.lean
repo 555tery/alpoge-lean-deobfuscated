@@ -11,7 +11,7 @@ public import P.Vojta.B.BoundedIntegerPolynomialClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Nullstellensatz2
+namespace ArithmeticCore.HeightGrowth
 open MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -142,4 +142,4 @@ theorem global_height_reduction : ConstructibleImpliesHeightTransfer := by
   obtain ⟨hOriginalZero, hRZero, hInverseEq⟩ := (invertedParameterSystem_zero_iff V R μ _ y).1 hy
   exact (hEvalSpec _ (y ∘ Sum.inl) (left_ne_zero_of_mul_eq_one hInverseEq) hRZero).1 (hgen _ _ _ hSigmaSpec hOriginalZero)
 
-end ArithmeticCore.Nullstellensatz2
+end ArithmeticCore.HeightGrowth

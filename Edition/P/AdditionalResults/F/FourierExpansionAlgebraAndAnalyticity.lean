@@ -6,7 +6,7 @@ evaluation, and analyticity of represented functions on open domains.
 import P.AdditionalResults.E.ExplicitFourierSystemHeightConstants
 import P.AdditionalResults.A.AnalyticityFromComplexLineDerivatives
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open Complex MvPolynomial
 
@@ -89,4 +89,4 @@ theorem HasFourierExpansion.analytic_on_nhd (ha : HasFourierExpansion H a F) (hH
       exact mul_le_mul_of_nonneg_left (fourier_monomial_norm_antitone_im d fun j => by simpa using (hx j).le) (norm_nonneg _)
   exact h1.congr hH fun ξ hξ => (ha ξ hξ).tsum_eq
 
-end BoundedFourierSystems
+end HeightConstants

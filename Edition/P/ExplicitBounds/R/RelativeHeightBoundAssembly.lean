@@ -14,7 +14,8 @@ open ArithmeticCore ArithmeticCore.V MvPolynomial NumberField _root_.StatementDa
   ProjectiveEstimates.WittBounds ProjectiveEstimates.WittBounds.GrowthMonotone
 open Fintype (card)
 
-theorem relative_height_bounds_assembly (hLift15 : WittBounds.RegularSystemIndependentLift) (relation : WittBounds.BoundedRelationOfPolynomialRoot)
+theorem relative_height_bounds_assembly (hLift15 : WittBounds.RegularSystemIndependentLift) (relation :
+    WittBounds.BoundedRelationOfPolynomialRoot)
     (model : WittBounds.SpecializationBoundReduction) :
     PointModelFromMonicGenerator := by
   intro hlift hAux hcover a G G' hStep hquot hRegular hgen hinv g s F γ ι Ψ _ _ _ _ _ c e ρ num den x

@@ -18,13 +18,13 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 variable {hT : ChartTreeHypotheses} {s : WeightedBasisSetup} {d : ℕ} {Ω : Type}
 
-theorem ReducedBasisFamily.exists_branch_data_with_units (hs : s.Admissible5) (V : ReducedBasisFamily hT s d Ω) {U invU q quotOfSize_inv : V.coefficientRing}
-    (hU : U * invU = 1) (hq : q * quotOfSize_inv = 1) :
-    ∃ b : ChartBranchData s V.coefficientRing, b.U = U ∧ b.invU = invU ∧ b.q = q ∧ b.quotOfSize_inv = quotOfSize_inv ∧
+theorem ReducedBasisFamily.exists_branch_data_with_units (hs : s.Admissible5) (V : ReducedBasisFamily hT s d Ω) {U invU q scale33 : V.coefficientRing}
+    (hU : U * invU = 1) (hq : q * scale33 = 1) :
+    ∃ b : ChartBranchData s V.coefficientRing, b.U = U ∧ b.invU = invU ∧ b.q = q ∧ b.scale33 = scale33 ∧
       ∀ o, (V.C o).CompatibleBranchData (V.f o) (b.filtrationRingMap (V.value2 o)) := by
   classical
   obtain ⟨x, y, HasCompatibleGaloisLift, t, W, hKey5, hSecondAux8, hLAux4, hG, hπ, hVal2, hPos12, hFrame, hValid3, hOutsideRange2⟩ := V.exists_common_chart_branch_parameters hs
-  let b₀ : ChartBranchData s V.coefficientRing := ⟨x, y, HasCompatibleGaloisLift, U, invU, q, quotOfSize_inv, 0, 0, 0, 0⟩
+  let b₀ : ChartBranchData s V.coefficientRing := ⟨x, y, HasCompatibleGaloisLift, U, invU, q, scale33, 0, 0, 0, 0⟩
   choose Uc D hD hUc using V.exists_derivative_inverse_relation b₀ hG hπ hSecondAux8
   choose l hl using fun η => heightControlledRing.exists_mulCoeffOne (D η) (hD η)
   have key : ∀ η, b₀.equation2 (s.lineChart η) ∣
@@ -35,7 +35,7 @@ theorem ReducedBasisFamily.exists_branch_data_with_units (hs : s.Admissible5) (V
       have := (hUc η).mul_left (Polynomial.C (Polynomial.C (b₀.lineScale η)) * b₀.auxiliaryNumerator2 η)
       convert this using 1
       ring
-  let b : ChartBranchData s V.coefficientRing := ⟨x, y, HasCompatibleGaloisLift, U, invU, q, quotOfSize_inv,
+  let b : ChartBranchData s V.coefficientRing := ⟨x, y, HasCompatibleGaloisLift, U, invU, q, scale33,
     fun η => Polynomial.C (Polynomial.C (b₀.lineScale η)) * b₀.auxiliaryNumerator2 η * Uc η, D, l, fun η => (D η).natDegree⟩
   have hSmooth : b.Valid2 := ⟨hKey5, hSecondAux8, hLAux4, hU, hq, hl, key⟩
   refine ⟨b, rfl, rfl, rfl, rfl, fun o => ⟨hSmooth.map (V.value2 o), fun c => ?_, ?_, ?_, fun c i => ?_,

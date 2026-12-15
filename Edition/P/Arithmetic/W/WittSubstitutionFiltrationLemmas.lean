@@ -188,11 +188,11 @@ end
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial NumberField Module AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds ArithmeticCore.UniformExplicitBoundsForm
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm
 open ArithmeticCore.One (lead LeadingMinorPivotBounds BorderedMinorLinearCombination factorialBound)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open StatementData (ht)
 open Fintype (card)
 

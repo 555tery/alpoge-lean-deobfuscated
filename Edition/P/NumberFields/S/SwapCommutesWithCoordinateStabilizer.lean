@@ -40,7 +40,7 @@ private lemma swap_fix_vector {s : LinearGroup p m} {i : ℕ} (hs : IsSwapGenera
   rw [swap_apply_single hs, Equiv.swap_apply_of_ne_of_ne hkReal hki]
 
 private lemma swap_commutes_on_basis {g s : LinearGroup p m} {i : ℕ} (hs : IsSwapGenerator s i) (hg0 : g.1 (basisVector 0) = basisVector 0)
-    (hgi : g.1 (basisVector i) = basisVector i) (hhNonneg2 : modularAction g (hyp 1 0) = hyp 1 0) (hhi : modularAction g (hyp 1 i) = hyp 1 i) (k : ℕ) :
+    (hgi : g.1 (basisVector i) = basisVector i) (hFixHyp : modularAction g (hyp 1 0) = hyp 1 0) (hhi : modularAction g (hyp 1 i) = hyp 1 i) (k : ℕ) :
     s.1 (g.1 (basisVector k)) = g.1 (s.1 (basisVector k)) := by
   by_cases hkReal : k = 0
   · subst hkReal
@@ -49,17 +49,17 @@ private lemma swap_commutes_on_basis {g s : LinearGroup p m} {i : ℕ} (hs : IsS
   · subst hki
     rw [hgi, hs k, Equiv.swap_apply_right, hg0]
   have hImageMemHypZero : g.1 (basisVector k) ∈ hyp (1 : LinearGroup p m) 0 := by
-    rw [← hhNonneg2]; exact Submodule.mem_map_of_mem (basisVector_mem_hyp_one hkReal)
+    rw [← hFixHyp]; exact Submodule.mem_map_of_mem (basisVector_mem_hyp_one hkReal)
   have hImageMemHypI : g.1 (basisVector k) ∈ hyp (1 : LinearGroup p m) i := by
     rw [← hhi]; exact Submodule.mem_map_of_mem (basisVector_mem_hyp_one hki)
   rw [swap_fix_vector hs (apply_eq_zero_of_mem_hyp_one hImageMemHypZero) (apply_eq_zero_of_mem_hyp_one hImageMemHypI), hs k,
     Equiv.swap_apply_of_ne_of_ne hkReal hki]
 
 theorem swap_commutes_of_fixes : SwapCommutation := by
-  intro p _ m g s i hs hg0 hgi hhNonneg2 hhi
+  intro p _ m g s i hs hg0 hgi hFixHyp hhi
   refine Subtype.ext (LinearEquiv.toLinearMap_injective (Finsupp.lhom_ext fun k c => ?_))
   have hk : (Finsupp.single k c : LevelVector p m) = c • basisVector k := by simp [basisVector]
   simp only [Subgroup.coe_mul, LinearEquiv.coe_toLinearMap, LinearEquiv.mul_apply, hk, map_smul]
-  rw [swap_commutes_on_basis hs hg0 hgi hhNonneg2 hhi k]
+  rw [swap_commutes_on_basis hs hg0 hgi hFixHyp hhi k]
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex

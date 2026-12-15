@@ -17,10 +17,10 @@ namespace DisjointCopySystem
 structure admissibleDefect (A : LocalExpansionData) (n : ℕ) where
   V : Type
   R : Type
-  instFintype2 : Fintype V
-  instDecEq : DecidableEq V
-  hNeTop : Fintype R
-  instFintype8 : DecidableEq R
+  fintypeV : Fintype V
+  decEqV : DecidableEq V
+  fintypeR : Fintype R
+  decEqR : DecidableEq R
   Z : V → IntegerObservable
   z : V → ℝ
   w : R → V → A.CoordPolynomial
@@ -29,7 +29,7 @@ structure admissibleDefect (A : LocalExpansionData) (n : ℕ) where
   e : ℝ
   c : ℕ
 
-attribute [local instance] admissibleDefect.instFintype2 admissibleDefect.instDecEq admissibleDefect.hNeTop admissibleDefect.instFintype8
+attribute [local instance] admissibleDefect.fintypeV admissibleDefect.decEqV admissibleDefect.fintypeR admissibleDefect.decEqR
 
 variable {A : LocalExpansionData} {n : ℕ}
 
@@ -53,10 +53,10 @@ theorem chosen_doubling_witness_spec {K : ValueContext A n} {s : admissibleDefec
 def next (K : ValueContext A n) (s : admissibleDefect A n) : admissibleDefect A n where
   V := s.V ⊕ s.V
   R := s.R ⊕ s.R
-  instFintype2 := inferInstance
-  instDecEq := inferInstance
-  hNeTop := inferInstance
-  instFintype8 := inferInstance
+  fintypeV := inferInstance
+  decEqV := inferInstance
+  fintypeR := inferInstance
+  decEqR := inferInstance
   Z := Sum.elim s.Z (representativeOrZero K s).2
   z := Sum.elim s.z s.z
   w := blockDiagWeights s.w s.w
@@ -92,8 +92,8 @@ theorem doubling_invariant_next {K : ValueContext A n} (hK : K.Admissible6) (hD 
     have h₂ := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 60) (by norm_num)
     have h₃ : 2 ^ (l + 1 + 1) = 2 * 2 ^ (l + 1) := by rw [pow_succ, mul_comm]
     linarith [I.left_independent_input_proof]
-  obtain ⟨g', Z', hBaseRelation, hrep, hEstimate2⟩ := hD K hK s.Z s.z s.w s.a s.y s.e 100 s.c I.hCoordFamily I.rep hc
-  obtain ⟨h₁, h₂, h₃⟩ := chosen_doubling_witness_spec ⟨(g', Z'), hBaseRelation, hrep, hEstimate2⟩
+  obtain ⟨g', Z', hMemZ5, hrep, hZSpec⟩ := hD K hK s.Z s.z s.w s.a s.y s.e 100 s.c I.hCoordFamily I.rep hc
+  obtain ⟨h₁, h₂, h₃⟩ := chosen_doubling_witness_spec ⟨(g', Z'), hMemZ5, hrep, hZSpec⟩
   refine ⟨h₁, ?_, ?_, h₂, ?_, ?_, ?_⟩
   · rintro (α | α) <;> exact I.size α
   · change Fintype.card (s.V ⊕ s.V) ≤ 2 ^ (l + 1) * N
@@ -119,10 +119,10 @@ theorem scaled_bounds_and_centered_norm_le {K : ValueContext A n} (hK : K.Admiss
     (I : DoublingInvariant K N g l s) :
     K.HasScaledBounds (K.Q ^ 43) s.y ∧ norm2 s.y.center2 ≤ √2 ^ l * g + 2 ^ l * (2 * K.invLogPow 60) := by
   have h₄ := two_pow_succ_le_four_mul_pow hK hl
-  have hIndepPair15 := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 43) (by norm_num)
-  have hPairBound4 := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 59) (by norm_num)
-  have hPairEstimate5 := hK.hundred_mul_pow_le_pow_nat (i := 57) (j := 60) (by norm_num)
-  have hCount2 := I.left_independent_input_proof
+  have hMomentLow := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 43) (by norm_num)
+  have hMomentMid := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 59) (by norm_num)
+  have hMomentHigh := hK.hundred_mul_pow_le_pow_nat (i := 57) (j := 60) (by norm_num)
+  have hIProp := I.left_independent_input_proof
   refine ⟨(hM K hK).mono s.c _ s.y I.rep.1 (by linarith), ?_⟩
   have hcard : Fintype.card s.V ≤ K.Q ^ 60 * 2 ^ K.r := by
     have h₁ : 2 ^ l ≤ 2 ^ K.j₀ := Nat.pow_le_pow_right (by norm_num) hl
@@ -131,25 +131,25 @@ theorem scaled_bounds_and_centered_norm_le {K : ValueContext A n} (hK : K.Admiss
       _ ≤ 2 * K.Q ^ 42 * (K.Q ^ 15 * 2 ^ K.r) := Nat.mul_le_mul_right _ hK.depth.2.1
       _ = 2 * K.Q ^ 57 * 2 ^ K.r := by ring
       _ ≤ K.Q ^ 60 * 2 ^ K.r := Nat.mul_le_mul_right _ (by linarith [Nat.zero_le (K.Q ^ 57)])
-  have hFrameCond := ((hB K hK).1 s.Z s.z 10 I.hCoordFamily I.size hcard (by norm_num)).1
-  have hNormBound := (hR K hK s.Z s.w s.a s.a s.y s.y s.e s.e 100 100 s.c s.c hFrameCond I.rep I.rep
+  have hBCard := ((hB K hK).1 s.Z s.z 10 I.hCoordFamily I.size hcard (by norm_num)).1
+  have hRSelf := (hR K hK s.Z s.w s.a s.a s.y s.y s.e s.e 100 100 s.c s.c hBCard I.rep I.rep
     (by norm_num) (by norm_num) (by linarith)).2.2.1
-  have preliminary_input_proof := hK.one_le_invLogPow (i := 60) le_rfl
+  have hKBound := hK.one_le_invLogPow (i := 60) le_rfl
   have h2 : (0 : ℝ) ≤ 2 ^ l := by positivity
-  have hmul := mul_le_mul_of_nonneg_left preliminary_input_proof h2
-  have hSumLe := I.err
-  rw [I.gram] at hNormBound
-  linarith [(abs_sub_le_iff.1 hNormBound).1]
+  have hmul := mul_le_mul_of_nonneg_left hKBound h2
+  have hErr := I.err
+  rw [I.gram] at hRSelf
+  linarith [(abs_sub_le_iff.1 hRSelf).1]
 
 end DisjointCopySystem
 
 open DisjointCopySystem in
 theorem disjoint_copy_system_of_inputs : DisjointSupportSwaps := by
-  intro hM _ hB hR hD A n K hK 𝒜 σ _ _ _ _ Z z w a y hBaseRelation hsize hcard hrep
+  intro hM _ hB hR hD A n K hK 𝒜 σ _ _ _ _ Z z w a y hMemZ5 hsize hcard hrep
   let s₀ : admissibleDefect A n := ⟨𝒜, σ, inferInstance, inferInstance, inferInstance, inferInstance,
     Z, z, w, a, y, K.invLogPow 60, 1⟩
   have h₀ : DoublingInvariant K (K.Q ^ 15 * 2 ^ K.r) (hRelation3 K.S a 0) 0 s₀ :=
-    ⟨hBaseRelation, hsize, by simpa using hcard, hrep, by simp [s₀], by simp [s₀], by simp [s₀]⟩
+    ⟨hMemZ5, hsize, by simpa using hcard, hrep, by simp [s₀], by simp [s₀], by simp [s₀]⟩
   refine ⟨fun l => (scaledGermValuation K s₀ l).y, fun l => (representativeOrZero K (scaledGermValuation K s₀ l)).1, rfl, fun _ => rfl, ?_⟩
   intro l hl
   exact scaled_bounds_and_centered_norm_le hK hM hB hR le_rfl hl (doubling_invariant_iterate hK hD h₀ l hl)

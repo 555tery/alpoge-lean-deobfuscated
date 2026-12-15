@@ -10,7 +10,7 @@ public import P.Vojta.A.AdmissiblePairPlaceSumFromTangentsPart2
 @[expose] public section
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 namespace TenJumpHeightConsequence
 

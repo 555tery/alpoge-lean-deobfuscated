@@ -9,8 +9,8 @@ import P.Arithmetic.I.InterpolatedProductMembershipStatementsPart2
 import P.Arithmetic.I.IteratedNullSubmoduleMembership
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 theorem null_membership_of_auxiliary_results (hLiftAux22 : frobeniusRelationsMembership) (hTransfer37 : copyEmbeddingProperties) (hLevel4 : boundedMonomialDecomposition) (hEnergy : InterpolatedProductStep)
     (hScoreBound : InterpolatedProductWeightBound) (hKBound7 : finalInterpolatedProductFormula) (hSat2 : RootConstraintClosedUnderWeightedComponents) (hSecondInput : DiscountedWeightBound) (hEvalEq13 : FirstStageMembership2)
@@ -26,7 +26,7 @@ theorem null_membership_of_auxiliary_results (hLiftAux22 : frobeniusRelationsMem
   have hY : 0 < numeratorPower q m + depthScaledWeightBound s l m + initialNumeratorDegree q s l m + stageVanishingOrder d q s l m κ (d + 1) := by omega
   have hSB : annihilatingPolynomialDegreeBound d q r s l m κ =
       100 * d * q * r ^ 4 * (numeratorPower q m + depthScaledWeightBound s l m + initialNumeratorDegree q s l m + stageVanishingOrder d q s l m κ (d + 1)) := rfl
-  have hR5 : r ^ 2 < p := by
+  have hSqLtP : r ^ 2 < p := by
     have h1 : r ^ 2 ≤ r ^ 4 := Nat.pow_le_pow_right (by omega) (by omega)
     have h2 : r ^ 4 ≤ 100 * d * q * r ^ 4 := Nat.le_mul_of_pos_left _ (by
       exact Nat.mul_pos (Nat.mul_pos (by norm_num) (by omega)) (by omega))
@@ -42,7 +42,7 @@ theorem null_membership_of_auxiliary_results (hLiftAux22 : frobeniusRelationsMem
   have cert : ∀ i, ∃ (h : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧
       wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) h ∈
         rootAuxiliaryProductSpace p (PrimeCoordinates.PrimeFieldClosure p) m (L.root i) (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ :=
-    fun i => hC p (PrimeCoordinates.PrimeFieldClosure p) (L.root i) (r ^ 2) (L.rootCoeffZeroInjective i) hR5 hκ
+    fun i => hC p (PrimeCoordinates.PrimeFieldClosure p) (L.root i) (r ^ 2) (L.rootCoeffZeroInjective i) hSqLtP hκ
   choose h δ hh using cert
   refine ⟨finalNumeratorExponent d (initialNumeratorDegree q s l m) (stageVanishingOrder d q s l m κ) δ, ?_⟩
   rw [← hKBound7 (PrimeCoordinates.PrimeFieldClosure p) d r (initialNumeratorDegree q s l m) (stageVanishingOrder d q s l m κ) h δ]
@@ -60,4 +60,4 @@ theorem null_membership_of_auxiliary_results (hLiftAux22 : frobeniusRelationsMem
       (fun i => ⟨(hh i).2.1, (hh i).2.2.1⟩) τ hτ j hj1 hj2
     exact ⟨mem_weightAtMost_iff.2 fun a ha => le_trans (mem_weightAtMost_iff.1 h1 a ha) (by exact_mod_cast hk), h2⟩
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

@@ -63,7 +63,8 @@ theorem local_order_bound_of_paired_inertia
   obtain ⟨K, hK, hsum⟩ := exists_range_with_large_weighted_sum hp hN1Pos hN2Pos2 hN1Sq hN2Sq
   set Λ : ℝ := (projectiveVanishingOrder w (n : L) : ℝ) + N * (e * squareRootThreshold p) with hΛ
   obtain ⟨Ω, _, _, ν, κ, x₁, x₂, g₁, g₂, ε₁, ε₂, r₁, r₂, D₁, hν, hκ, hx₁, hx₂, hg₁, hg₂, hε₁, hε₂,
-    hApproxOne2, hApproxTwo, hr, hDBound⟩ := compatible_torsion_bases_valuation_data hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2 hQLower
+    hApproxOne2, hApproxTwo, hr, hDBound⟩ := compatible_torsion_bases_valuation_data hW8 hWBound hGAuxiliary2
+        hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2 hQLower
       hQProp hQBound hΔ₁ hDisc hp hζ P₁ P₂ hR ψ hψ ρ hρ hwv hvSix
       ⟨h₁.1, by rw [hn₁]; exact_mod_cast hnOneLtP⟩ ⟨h₂.1, by rw [hn₂]; exact_mod_cast hnTwoLtP⟩
       σ M₁ M₂ hσ hM₁ hM₂ Λ

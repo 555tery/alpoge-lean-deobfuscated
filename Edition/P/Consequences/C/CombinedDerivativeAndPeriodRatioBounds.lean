@@ -162,20 +162,20 @@ private lemma eventual_derivative_regulator_bound (hIntegralScale : WeierstrassL
   have hcAux12 : 0 < c₂ * c₃ := mul_pos hc₂ hc₃
   refine ⟨max C₁ 0 * (N₀ : ℝ) ^ 2 / (c₂ * c₃), ?_⟩
   intro K hK W L M f G θ hCurveData hG hθ P hP
-  obtain ⟨hΔ, hMin2, -, hM, hf⟩ := hCurveData
-  have hE := hIntegralScale W hΔ hMin2
+  obtain ⟨hΔ, hIntegralMin, -, hM, hf⟩ := hCurveData
+  have hE := hIntegralScale W hΔ hIntegralMin
   have hEstimateStep2 := hC₁ M f _ G θ hM hf hE.2.1 (hCoeff W _ hE) hG hθ
   have hdvd := hConductorBound2 W M f _ hΔ hE hf
-  obtain ⟨A, B, e, hdisc, -, -, -⟩ := hSM W hΔ hMin2
+  obtain ⟨A, B, e, hdisc, -, -, -⟩ := hSM W hΔ hIntegralMin
   have hT : rationalTorsionCard (W.baseChange ℚ) ≤ N₀ := torsion_card_le _ e N₀ (hN₀ A B hdisc)
-  have hOmegaPos := (hC₂ W hΔ hMin2).1
-  have hR := hC3 W hΔ hMin2 P hP
-  have hlog := one_le_log_invariant_size W hΔ
+  have hOmegaPos := (hC₂ W hΔ hIntegralMin).1
+  have hR := hC3 W hΔ hIntegralMin P hP
+  have hLogLe58 := one_le_log_invariant_size W hΔ
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
   have hN1 : (1 : ℝ) ≤ curveWeightedRadical W := by exact_mod_cast Nat.pos_of_dvd_of_pos hdvd hM
   have hNPos : (0 : ℝ) < curveWeightedRadical W := by linarith
   have hR' : c₃ ≤ heightPairingDet2 (W.baseChange ℚ) P := by
-    have h1 : (1 : ℝ) ≤ log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k := one_le_pow₀ hlog
+    have h1 : (1 : ℝ) ≤ log (invariantSize (W.map (Int.castRingHom ℂ))) ^ k := one_le_pow₀ hLogLe58
     nlinarith
   have hScalarAux3 : c₂ ≤ (curveWeightedRadical W : ℝ) ^ (1 / 2 + δ) * realPeriod (W.map (Int.castRingHom ℝ)) := by
     have hsplit : (curveWeightedRadical W : ℝ) ^ (1 / 2 + δ) * (curveWeightedRadical W : ℝ) ^ (-(1 / 2 + δ / 2)) =
@@ -229,9 +229,9 @@ private lemma eventual_central_period_ratio_bound (hIntegralScale : WeierstrassL
   obtain ⟨c₄, hc₄, hC4_2⟩ := hCurveAux (δ / 4) (by positivity)
   refine ⟨3 * max C₁ 0 * max C₂ 0 * (16 * 2 ^ (δ / 2) / δ ^ 2) * max C₃ 0 / c₄, ?_⟩
   intro K hK W L M f G θ hW hG hθ Ω hOmegaPos r hr hGOne n hnNonneg hn
-  obtain ⟨hΔ, hMin2, hL, hM, hf⟩ := hW
+  obtain ⟨hΔ, hIntegralMin, hL, hM, hf⟩ := hW
   set a : ℕ → ℤ := ⇑(W.baseChange ℚ).LFunction with ha
-  have hE : satisfiesWeierstrassRecurrence W a := hIntegralScale W hΔ hMin2
+  have hE : satisfiesWeierstrassRecurrence W a := hIntegralScale W hΔ hIntegralMin
   have hR : satisfiesDivisorSqrtBound a := hCoeff W a hE
   obtain ⟨c, hc1, hConstBound2, hGenCond⟩ := hC₁ W L M f a hΔ hL hM hE hf
   obtain ⟨l, hLogHeight2, hLogMax, hCastNe⟩ := hC₂ M hM
@@ -313,14 +313,14 @@ private lemma eventual_central_period_ratio_bound (hIntegralScale : WeierstrassL
       hCastNe.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hX.le)
     have hClosed4 : (c : ℝ) * l ≤ (max C₁ 0 * log (2 * M)) * (max C₂ 0 * log (2 * M)) :=
       mul_le_mul hcBound5 hlBound6 (Nat.cast_nonneg _) (mul_nonneg hMaxOneNonneg hX.le)
-    have hlog := log_sq_le_rpow2 hM1 hδ
+    have hLogLe58 := log_sq_le_rpow2 hM1 hδ
     rw [hMBound2]
     calc (c : ℝ) * t ≤ c * (3 * l) := mul_le_mul_of_nonneg_left hCube2 (Nat.cast_nonneg _)
       _ = 3 * (c * l) := by ring
       _ ≤ 3 * ((max C₁ 0 * log (2 * M)) * (max C₂ 0 * log (2 * M))) := by linarith
       _ = 3 * max C₁ 0 * max C₂ 0 * log (2 * M) ^ 2 := by ring
       _ ≤ 3 * max C₁ 0 * max C₂ 0 * (16 * 2 ^ (δ / 2) / δ ^ 2 * (M : ℝ) ^ (δ / 2)) :=
-          mul_le_mul_of_nonneg_left hlog (by positivity)
+          mul_le_mul_of_nonneg_left hLogLe58 (by positivity)
   have hCoeffBound2 : ‖G 1‖ ≤ max C₃ 0 * (M : ℝ) ^ (θ + δ / 4) := by
     have := hC3 M f a G θ hM hf hE.2.1 hR hG hθ
     rw [iteratedDeriv_zero] at this
@@ -331,7 +331,7 @@ private lemma eventual_central_period_ratio_bound (hIntegralScale : WeierstrassL
   have hNBound : (0 : ℝ) < curveWeightedRadical W := by linarith
   have hInvOmegaBound : |Ω|⁻¹ ≤ (curveWeightedRadical W : ℝ) ^ (1 / 2 + δ / 4) / c₄ := by
     have hM4 : (Ω : ℂ) ∈ L.lattice := (hOmegaPos Ω).mpr ⟨1, by simp⟩
-    have h1 := (hC4_2 W hΔ hMin2).2 L hL (Ω : ℂ) hM4 (Complex.ofReal_ne_zero.mpr hOmegaNonneg)
+    have h1 := (hC4_2 W hΔ hIntegralMin).2 L hL (Ω : ℂ) hM4 (Complex.ofReal_ne_zero.mpr hOmegaNonneg)
     rw [Complex.norm_real, Real.norm_eq_abs] at h1
     have h4 : 0 < c₄ * (curveWeightedRadical W : ℝ) ^ (-(1 / 2 + δ / 4)) := by positivity
     calc |Ω|⁻¹ ≤ (c₄ * (curveWeightedRadical W : ℝ) ^ (-(1 / 2 + δ / 4)))⁻¹ := inv_anti₀ h4 h1

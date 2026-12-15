@@ -33,7 +33,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
   have hInit := hInitApp K dep τ hN hS
   have hInputApp := hInput3 K dep τ hN hS
   have hDataZ : ∀ α, Loc (R.Z α) := R.hCoordFamily.1
-  have hπ := hN.hProb2.1
+  have hπ := hN.piBound2.1
   have hInjPair : SeparatedByPoints (fun β : SignedDigitExpansion dep => (Sum.inr (β, false) : LayeredIndex K dep)) (fun β => .inr (β, true)) :=
     ⟨fun β β' h => by simpa using h, fun β β' h => by simp at h⟩
   have side : ∀ l I, I ≠ ∅ → y l I = 0 := fun l I hI => by simpa [hI] using hy l I
@@ -65,7 +65,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
   have hFunEq : (fun (x : DigitLayerIndex K dep × K.C) (ω : SampleDomain) => map_mem2 (rightDigitShear K dep y) R.Z (.inl x.1, x.2) ω) =
       R.Z ∘ Prod.map Sum.inl id := by
     funext x ω
-    exact hInputApp.map_inl2 y _ x.1 x.2
+    exact hInputApp.hShearInl2 y _ x.1 x.2
   rw [hFunEq] at hAdaptedRename
   have hDistLe : dist (gamma3 • R.point2 q m) (R.point2 q m) ≤ m * (3 * K.invLogPow 60) :=
     hSetup gamma3 (le_trans hAdaptedRename (by linarith))
@@ -80,7 +80,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
             dist (R.point2 q m) (perm • R.point2 q m) := dist_triangle4 _ _ _ _
         _ = 2 * dist (perm • R.point2 q m) (R.point2 q m) + dist (gamma3 • R.point2 q m) (R.point2 q m) := by
             rw [_root_.dist_smul, dist_comm (R.point2 q m)]; ring
-    have hlog : 0 ≤ Real.log ((q : ℕ) : ℝ) := Real.log_nonneg (by exact_mod_cast q.2.one_lt.le)
+    have hLogQNonneg : 0 ≤ Real.log ((q : ℕ) : ℝ) := Real.log_nonneg (by exact_mod_cast q.2.one_lt.le)
     have hMLogLe : (m : ℝ) * Real.log ((q : ℕ) : ℝ) ≤ K.L := hG.hi.trans (by linarith [hN.xs2.1])
     have hNBound := hN.j_pos
     have hLQLam : K.L * ((K.Q : ℝ) ^ 2 * K.lam) = K.invLogPow 11 * K.J := by
@@ -98,7 +98,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
         (mul_nonneg (by norm_num) (hN.errorBound_pos 60).le)
     calc Real.log ((q : ℕ) : ℝ) * dist ((perm⁻¹ * gamma3 * perm) • R.point2 q m) (R.point2 q m)
         ≤ Real.log ((q : ℕ) : ℝ) * (2 * (m * (2 * (K.Q : ℝ) ^ 2 * K.lam)) + m * (3 * K.invLogPow 60)) :=
-          mul_le_mul_of_nonneg_left (hdist.trans (by linarith)) hlog
+          mul_le_mul_of_nonneg_left (hdist.trans (by linarith)) hLogQNonneg
       _ = ((m : ℝ) * Real.log ((q : ℕ) : ℝ)) * (4 * ((K.Q : ℝ) ^ 2 * K.lam) + 3 * K.invLogPow 60) := by
           ring
       _ ≤ K.L * (4 * ((K.Q : ℝ) ^ 2 * K.lam) + 3 * K.invLogPow 60) := mul_le_mul_of_nonneg_right hMLogLe hB
@@ -130,7 +130,7 @@ theorem small_shear_displacement_reduction : SmallShearDisplacementReduction := 
           (fun (x : IsPlaneNorm dep × K.C) (ω : SampleDomain) =>
             mapEmptyColumn (chainPowerSum K dep τ (((q : ℕ) : ℤ) ^ m)) (fun α => R.Z α ω) (base_proof K dep τ x.1, x.2)) := by
       funext x ω
-      exact hPowMul4 ▸ congrFun (hInputApp.compBaseMap (((q : ℕ) : ℤ) ^ m) y (fun α => R.Z α ω) side) x
+      exact hPowMul4 ▸ congrFun (hInputApp.hColumnMap (((q : ℕ) : ℤ) ^ m) y (fun α => R.Z α ω) side) x
     rw [hFunEqPerm] at hAdaptedGamma
     have E6 := hEval _ _ _ (hLocal2 _ _ _ hAdaptedPerm) fun (x : IsPlaneNorm dep × K.C) v =>
       pairedCoordinateShear K dep (fun l I => y l I * ((q : ℕ) : ℤ) ^ (m * slotExponent K τ l)) v x

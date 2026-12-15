@@ -76,7 +76,8 @@ theorem exists_reduced_family_with_minima_bounds (A : LocalFormMatrices K n) (a 
           ∀ i, ‖(weightedArchimedeanMatrix A b w *ᵥ (embedVector2 w (x J) + ∑ l, τ l • embedVector2 w (G l))) (π w i)‖ ≤
             (1 + 2 ^ n * n) * lam J := by
         intro w
-        obtain ⟨u, hu, huJacobian, huBound⟩ := exists_initial_span_correction_with_bound (is_unit_weighted_archimedean_matrix A b w (hA w))
+        obtain ⟨u, hu, huJacobian, huBound⟩ := exists_initial_span_correction_with_bound
+            (is_unit_weighted_archimedean_matrix A b w (hA w))
           (linear_independent_embed_vector hx.1 w) (hπ w) J (hLamNonneg J) (fun r => hMulVecNormLeLam w r J)
         obtain ⟨Y, hY⟩ : ∃ Y : Fin n → Fin n → ℂ, ∀ l,
             Y l = if l.val < j then embedVector2 w (G l) else embedVector2 w (x l) := ⟨_, fun _ => rfl⟩

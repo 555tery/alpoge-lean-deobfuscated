@@ -266,7 +266,8 @@ theorem exists_tangent_system_of_series {k : Type} [Field k] [NumberField k] {r 
     split_ifs <;> simp)
   have hadj : IntermediateField.adjoin k (Set.range fun l => EffectiveAlgebra (indexedWittVariables l)) = ⊤ := by
     refine eq_top_iff.mpr fun y _ => ?_
-    have hMapEq12 := IntermediateField.adjoin_map (F := k) (S := Set.range fun l => EffectiveAlgebra (indexedWittVariables l)) ValuedField.val
+    have hMapEq12 := IntermediateField.adjoin_map (F := k) (S := Set.range fun l =>
+        EffectiveAlgebra (indexedWittVariables l)) ValuedField.val
     rw [← Set.range_comp] at hMapEq12
     have hy : (y : FractionRing (MvPowerSeries T F)) ∈
         (IntermediateField.adjoin k (Set.range fun l => EffectiveAlgebra (indexedWittVariables l))).map ValuedField.val := by

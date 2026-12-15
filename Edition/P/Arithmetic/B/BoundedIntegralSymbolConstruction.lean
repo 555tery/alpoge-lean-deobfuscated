@@ -8,7 +8,7 @@ import P.Arithmetic.T.TangentHeightReductionFramework
 
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
-open MvPolynomial ArithmeticCore.One ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.One ArithmeticCore.UniformSelection.PolyNorms
 
 namespace BoundedIntegralSymbols
 
@@ -58,27 +58,27 @@ theorem bounded_integral_symbols : BoundedIntegralSymbols := by
   have hF : ∀ i : Fin 𝒮.length, ∃ F : MvPolynomial (Fin d) ℤ, Small2 2 (factorialBound d) F ∧
       F.map (Int.castRingHom ℚ) = ((d.factorial : ℚ) ^ (d + 1).factorial ^ 2) • 𝒮.get i :=
     fun i => by simpa using (hListDegBound.2 _ (List.get_mem _ _)).2
-  choose ξ hXi5 hξ using hF
-  refine ⟨𝒮.length, ξ, hListDegBound.1.trans (twice_factorial_le_symbol_bound d), fun i => hXi5 i, ?_⟩
-  intro k F _ _ _ _ _ x₀ s v hd h0 h1 hWitness hLocal9
+  choose ξ hXiMem12 hξ using hF
+  refine ⟨𝒮.length, ξ, hListDegBound.1.trans (twice_factorial_le_symbol_bound d), fun i => hXiMem12 i, ?_⟩
+  intro k F _ _ _ _ _ x₀ s v hd h0 h1 hFormalAux hFormalExtra
   set a := lmulCharpolyCoeffs k d x₀
   set c : k := (d.factorial : k) ^ (d + 1).factorial ^ 2
   have hc : c ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero d))
   refine hG k F {i // aeval a (ξ i) ≠ 0} d s ((d + 1).factorial ^ 2) x₀ v (fun i => aeval a (ξ i.1))
-    (Matrix.of fun b i => ∑ l, aeval a (pderiv l (ξ i.1)) * v b l) hd h0 h1 hWitness ?_ ?_
+    (Matrix.of fun b i => ∑ l, aeval a (pderiv l (ξ i.1)) * v b l) hd h0 h1 hFormalAux ?_ ?_
   · intro cc
-    obtain ⟨γ, hGammaBase, hγ⟩ := hLocal9 cc
+    obtain ⟨γ, hGammaBase, hγ⟩ := hFormalExtra cc
     refine ⟨γ, hGammaBase, ?_⟩
     intro g hg hg0
-    have hCompX : γ = (aeval γ : MvPolynomial (Fin d) ℚ →ₐ[ℚ] PowerSeries k) ∘ X := by
+    have hGammaEq : γ = (aeval γ : MvPolynomial (Fin d) ℚ →ₐ[ℚ] PowerSeries k) ∘ X := by
       funext l; simp
-    have hmem : g ∈ 𝒮.map (aeval γ) := by rw [hPolynomialListDef, ← hS.1, ← hCompX]; exact hg
+    have hmem : g ∈ 𝒮.map (aeval γ) := by rw [hPolynomialListDef, ← hS.1, ← hGammaEq]; exact hg
     obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hmem
     obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hf
     have haEqCoeffZero : a = fun l => PowerSeries.coeff 0 (γ l) := funext fun l => (hGammaBase l).1.symm
-    have hZeroTerm : aeval a (ξ i) = 0 := by
+    have hAevalZero : aeval a (ξ i) = 0 := by
       rw [aeval_eq_pow_mul_of_map_eq (hξ i), haEqCoeffZero, ← coeff_zero_aeval, hg0, mul_zero]
-    have h := hγ i hZeroTerm
+    have h := hγ i hAevalZero
     rw [show aeval γ (ξ i) = ((d.factorial : ℚ) ^ (d + 1).factorial ^ 2) • aeval γ (𝒮.get i) by
       convert aeval_eq_smul_of_map_eq_smul (hξ i) γ <;> exact Subsingleton.elim _ _] at h
     exact (smul_eq_zero.1 h).resolve_left (pow_ne_zero _ (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero d)))

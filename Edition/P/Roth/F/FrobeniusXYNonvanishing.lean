@@ -14,7 +14,8 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 private theorem ev_integer_witt_var_coeff_zero (p : ℕ) [Fact p.Prime] {ι : Type} (n : ℕ) (hn : 1 ≤ n) (z : ι → ℤ) (l : ι) :
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z)
-      ((wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff 0) = (z l : PrimeCoordinates.PrimeFieldClosure p) := by
+      ((wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff 0) =
+          (z l : PrimeCoordinates.PrimeFieldClosure p) := by
   have hu : (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff 0 =
       X (⟨(l, 0), hn⟩ : CoordIndex (fun _ : ι => n)) := by
     simp only [wittVariables, WittVector.coeff_mk, dif_pos (show 0 < n from hn)]
@@ -29,7 +30,8 @@ theorem frobenius_xy_nonvanishing : frobeniusXYNonvanishing := by
   rw [map_pow, map_mul, wittFrobeniusSubstitution, aeval_X, aeval_X, map_mul, map_pow, map_pow,
     ev_integer_witt_var_coeff_zero p n hn, ev_integer_witt_var_coeff_zero p n hn, ← mul_pow]
   refine pow_ne_zero _ (pow_ne_zero _ ?_)
-  have hx : (factorSystemPoint r F x y (Sum.inl 0) : PrimeCoordinates.PrimeFieldClosure p) * (factorSystemPoint r F x y (Sum.inl 1) : PrimeCoordinates.PrimeFieldClosure p) =
+  have hx : (factorSystemPoint r F x y (Sum.inl 0) : PrimeCoordinates.PrimeFieldClosure p) *
+      (factorSystemPoint r F x y (Sum.inl 1) : PrimeCoordinates.PrimeFieldClosure p) =
       ((x * y : ℤ) : PrimeCoordinates.PrimeFieldClosure p) := by
     simp [factorSystemPoint]
   rw [hx]

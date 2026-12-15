@@ -13,6 +13,7 @@ open ArithmeticCore
 theorem primrec_two_nat_pow : NatPowPrimrec := Primrec₂.unpaired'.1 Nat.Primrec.pow
 
 theorem computable_nat_arithmetic : ComputableNatArithmetic := fun _ _ _ _ hf hg =>
-  ⟨computable_nat_add hf hg, computable_nat_mul hf hg, computable_nat_pow hf hg, Primrec.nat_max.to_comp.comp hf hg, Primrec.nat_sub.to_comp.comp hf hg⟩
+  ⟨computable_nat_add hf hg, computable_nat_mul hf hg, computable_nat_pow hf hg, Primrec.nat_max.to_comp.comp hf hg,
+      Primrec.nat_sub.to_comp.comp hf hg⟩
 
 end ArithmeticCore.E.AdmissibleBounds

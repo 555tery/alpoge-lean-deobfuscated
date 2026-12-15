@@ -15,16 +15,20 @@ namespace ArithmeticCore.E.UniformDimensionBounds
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 
-def stageDimensionApproximation {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n k : ℕ) (s : InfiniteDepthScaling) (v₀ σ₀ : ℝ) : Prop :=
+def stageDimensionApproximation {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n k : ℕ) (s :
+    InfiniteDepthScaling) (v₀ σ₀ : ℝ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (ζ : PrimePowerCombination W n) (σ : ℝ)
     (E : G.IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) {V : Type} (y : V → ι → ℤ),
     CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) → PrimeCoordinates.Uniform2 (fun ω α => E α ω) → σ₀ ≤ σ → σ ^ 3 ≤ p →
-    v₀ ≤ G.stageRelativeDimension s ζ E σ ∧ ∀ x x' : LatticeExpression (Constraint ι V), x.everyAtom (Constraint.withinBounds k) → x'.everyAtom (Constraint.withinBounds k) →
+    v₀ ≤ G.stageRelativeDimension s ζ E σ ∧ ∀ x x' : LatticeExpression (Constraint ι V),
+        x.everyAtom (Constraint.withinBounds k) → x'.everyAtom (Constraint.withinBounds k) →
       CoordinateModels.AuxiliaryEstimate.atomCount x + CoordinateModels.AuxiliaryEstimate.atomCount x' ≤ k →
-      |ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y x) (G.evalConstraintExpr s ζ E σ y x') - G.stageRelativeDimension s ζ E σ * relativeDimensionGain p dep (s.N * σ) y x x'| ≤
+      |ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y x) (G.evalConstraintExpr s ζ E σ y x') -
+          G.stageRelativeDimension s ζ E σ * relativeDimensionGain p dep (s.N * σ) y x x'| ≤
         1 / k * G.stageRelativeDimension s ζ E σ
 
-def orthogonalToStageApproximation : Prop := G.ScaleEvalCompatibility → ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n k : ℕ), Nonempty ι →
+def orthogonalToStageApproximation : Prop := G.ScaleEvalCompatibility → ∀ {ι : Type} [Fintype ι] [DecidableEq ι]
+    (dep : ι → ℕ) (n k : ℕ), Nonempty ι →
   (∀ l, 0 < dep l ∧ dep l ≤ n) → 1 ≤ k →
   ∀ (C ε : ℝ) (hε : 0 < ε), 0 ≤ C → relativeDimensionBound dep C 1 → ε ≤ 1 → 100 * ((o097893 dep : ℝ) + 1) * ε ≤ 1 →
   C * k * ε ≤ 1 / k →
@@ -47,7 +51,8 @@ def comparisonParameterBounds : Prop := ∀ b n k : ℕ, 1 ≤ b → 1 ≤ n →
   max (scaleThreshold b n (comparisonTolerance b k)) (radiusThreshold b n (comparisonTolerance b k)) ≤ importedComparisonConstant b n k
 def toleranceToParameterBounds : Prop := errorConstantAndToleranceBounds → comparisonParameterBounds
 
-def comparisonBoundMonotone : Prop := ∀ b b' n n' k k' : ℕ, b ≤ b' → n ≤ n' → k ≤ k' → importedComparisonConstant b n k ≤ importedComparisonConstant b' n' k'
+def comparisonBoundMonotone : Prop := ∀ b b' n n' k k' : ℕ, b ≤ b' → n ≤ n' → k ≤ k' →
+    importedComparisonConstant b n k ≤ importedComparisonConstant b' n' k'
 def diagonalComparisonBoundComputable : Prop := Computable importedComparisonConstantDiagonal
 
 end ArithmeticCore.E.UniformDimensionBounds

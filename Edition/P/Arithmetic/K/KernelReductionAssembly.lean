@@ -1,0 +1,32 @@
+/- Reading edition
+Combines the underdetermined minor-kernel theorem with an auxiliary algebraic hypothesis
+and intermediate lemmas to establish the target kernel reduction step.
+-/
+
+import P.Arithmetic.W.WeightedScalingNormalization
+import P.Arithmetic.D.DehomogenizedSystemNondegeneracy
+import P.Arithmetic.D.DehomogenizedDegreeBoundProof
+import P.Arithmetic.D.DehomogenizedPolynomialCoefficientBounds
+import P.Arithmetic.M.MonomialCountComparison
+import P.Arithmetic.E.EliminationPolynomialConstruction
+import P.Arithmetic.E.EliminationEntryCoefficientNormBounds
+import P.Arithmetic.N.NonarchimedeanEliminationEntryBounds
+import P.Arithmetic.N.NonarchimedeanDeterminantBound
+import P.Arithmetic.M.MinorAbsoluteValueBound
+import P.Arithmetic.R.RootHeightFromCoefficients
+import P.Arithmetic.H.HeightFromPlaceBoundsProof
+import P.Arithmetic.P.PrependOneHeightEquality
+import P.Arithmetic.C.CoordinateHeightViaTensorProducts
+import P.Arithmetic.L.LogMinorConstantEstimate
+import P.Arithmetic.E.ExponentFitsConstantProof
+import P.Arithmetic.E.EliminationMinorHeightBoundAssembly
+
+namespace ArithmeticCore.WeightedCopyFamily
+open IsolatedPointHeightBound
+
+theorem kernel_reduction_holds : IsolatedPointHeightReduction := fun kernel hEtale3 =>
+  normalized_case_reduction_holds (height_bound_of_elimination_estimates dehomogenized_roots_nondegenerate_holds dehomogenized_degree_bound_holds dehomogenized_coeff_bound (elimination_polynomial_reduction_holds matrix_index_card_bound kernel hEtale3)
+    (minor_abs_bound_reduction_holds archimedean_matrix_entry_bound nonarch_elimination_entry_bound nonarch_det_bound_holds) polynomial_root_height_bound2 height_from_place_bounds_holds height_prepend_one_eq_holds coordinate_height_le_sum_pair_heights
+    log_minor_constant_bound_holds exponent_fits_height_constant_holds)
+
+end ArithmeticCore.WeightedCopyFamily

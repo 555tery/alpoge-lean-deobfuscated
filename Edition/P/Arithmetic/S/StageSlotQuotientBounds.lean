@@ -10,7 +10,7 @@ public import P.Arithmetic.E.EliminationTreeFrameworkStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core MvPolynomial IntermediateField
 
 namespace SlotSmallness
@@ -305,4 +305,4 @@ theorem slot_smallness_reduction : SlotSmallnessReduction := by
   obtain ⟨h0, hfr⟩ := stage_slot_small_of_bounds hSC hHC hF hV X b₀ b₁ b s d t c 𝔽 𝒟 S 𝒯 hX hb₀ hb₁ hs hd hc φ
   exact ⟨h0, has_small_quotient_mono hHC hX hfr (hle b)⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

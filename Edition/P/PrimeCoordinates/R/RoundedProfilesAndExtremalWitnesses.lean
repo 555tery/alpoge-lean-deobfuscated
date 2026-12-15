@@ -25,7 +25,8 @@ namespace ProfileRealization
 open EquivariantFiltrationPair FiltrationIntegration
 variable [IsAlgClosed K] (hM : M.mass2 = 1) {X : EquivariantFiltrationPair a} (B : ProfileRealization X)
 include hM
-private theorem is_extremal_on_weight_level_subset (γ : BoundedProfile) {A : Set ℝ} (hA : MeasurableSet A) {n : ℤ} (h : A ⊆ γ.weightLevelSet n) :
+private theorem is_extremal_on_weight_level_subset (γ : BoundedProfile) {A : Set ℝ} (hA : MeasurableSet A) {n :
+    ℤ} (h : A ⊆ γ.weightLevelSet n) :
     (B.weight3 (γ.on hA)).IsExtremal := by
   have hWeightAux := (B.indicator_profile A (BoundedProfile.id2.on hA) fun _ => rfl).smul_zpow_p hM n
   refine hWeightAux.congr hM (eqv_symm (B.realize_smul_on_interval fun μ hμ => ?_))
@@ -76,11 +77,13 @@ private theorem tagged_matrix_limit_of_eventual_cover (γ : BoundedProfile) {A :
   · rw [← (B.dist_sq_eq_integral_shiftOverlap _ _).2, Real.sqrt_sq dist_nonneg]
 theorem is_extremal_of_geometric_values (γ : BoundedProfile) (h : ∀ μ ∈ Set.Ico (1 : ℝ) p, γ.1 μ = 0 ∨ ∃ n : ℤ, γ.1 μ = μ * (p : ℝ) ^ n) :
     (B.weight3 γ).IsExtremal := by
-  have lim := B.tagged_matrix_limit_of_eventual_cover γ (fun N : ℕ => (Finset.Icc (-N : ℤ) N).measurableSet_biUnion fun n _ => γ.measurableSet_weight_level n)
+  have lim := B.tagged_matrix_limit_of_eventual_cover γ (fun N : ℕ => (Finset.Icc (-N :
+      ℤ) N).measurableSet_biUnion fun n _ => γ.measurableSet_weight_level n)
     fun μ hμ => (h μ hμ).imp_right fun ⟨n, hn⟩ => (eventually_ge_atTop n.natAbs).mono fun N hN =>
       Set.mem_biUnion (Finset.mem_coe.2 (Finset.mem_Icc.2 ⟨by omega, by omega⟩)) hn
   exact IsExtremal.of_tendsto hM (fun N => B.is_extremal_on_finite_weight_levels hM γ _) lim.1 lim.2
-theorem is_extremal_rounded_profile (γ : BoundedProfile) : (B.weight3 γ.roundedProfile).IsExtremal := B.is_extremal_of_geometric_values hM _ fun _ => γ.rounded_eq_zero_or_geometric
+theorem is_extremal_rounded_profile (γ : BoundedProfile) : (B.weight3 γ.roundedProfile).IsExtremal :=
+    B.is_extremal_of_geometric_values hM _ fun _ => γ.rounded_eq_zero_or_geometric
 theorem star_eq_rounding_error_coordinate (γ : BoundedProfile) (s) :
     (B.weight3 γ).star 1 (embed2 p s) = (B.weight3 ((γ.roundingExcess.add γ.roundingDeficit).smul 2)).coordinateSetoid s := by
   have smul := fun c (δ : BoundedProfile (p := p)) => B.smul c δ (δ.smul c) fun _ => rfl
@@ -94,16 +97,21 @@ theorem star_eq_rounding_error_coordinate (γ : BoundedProfile) (s) :
     refine integral_eq_zero_of_ae (.of_forall fun μ => ?_)
     change ((2 * γ.roundingDeficit.1 μ : ℝ≥0) * (2 * γ.roundingExcess.1 μ : ℝ≥0) : ℝ) = 0
     rw [← NNReal.coe_mul, mul_mul_mul_comm, γ.rounding_deficit_mul_excess_eq_zero, mul_zero, NNReal.coe_zero]
-  rw [star_eq_add_of_orthogonal_certificates hM (B.is_extremal_rounded_profile hM γ) (B.realize_le_of_le_on_interval fun _ => γ.le_rounded_profile) (le fun _ => γ.eventually_ceil_mul_lambda_le)
-    (le fun _ => γ.twice_deficit_le_mul_rounded) (le fun μ _ => γ.twice_excess_le_mul_rounded μ) (B.realizations_compatible _ _) hOrthogonal
-    (sum_certificate_congr_eqv hW (smul _ _) (eqv_refl _) (eqv_refl _)) (sum_certificate_congr_eqv hW' (smul _ _) (eqv_refl _) (eqv_refl _))]
+  rw [star_eq_add_of_orthogonal_certificates hM (B.is_extremal_rounded_profile hM γ) (B.realize_le_of_le_on_interval fun _ =>
+      γ.le_rounded_profile) (le fun _ => γ.eventually_ceil_mul_lambda_le)
+    (le fun _ => γ.twice_deficit_le_mul_rounded) (le fun μ _ => γ.twice_excess_le_mul_rounded μ)
+        (B.realizations_compatible _ _) hOrthogonal
+    (sum_certificate_congr_eqv hW (smul _ _) (eqv_refl _) (eqv_refl _)) (sum_certificate_congr_eqv hW' (smul _ _)
+        (eqv_refl _) (eqv_refl _))]
   exact ((B.add _ _ _ fun μ => (mul_add _ _ _).trans (add_comm _ _)).coordinateSetoid s).symm
 theorem S_sq_eq_rounding_error_integral (γ : BoundedProfile) : (B.weight3 γ).S ^ 2 = γ.roundingErrorIntegral B.m := by
-  rw [← EquivariantFiltrationPair.one_smul3 (B.weight3 γ), ← norm_star_eq_S_smul hM _ 1 (embed2 p OnePoint.infty), B.star_eq_rounding_error_coordinate hM, norm_coordinate_sq_eq_half,
+  rw [← EquivariantFiltrationPair.one_smul3 (B.weight3 γ), ← norm_star_eq_S_smul hM _ 1 (embed2 p OnePoint.infty),
+      B.star_eq_rounding_error_coordinate hM, norm_coordinate_sq_eq_half,
     ← pairing_self, B.inner_eq_integral_mul, ← integral_div]
   refine B.integral_congr_on_interval fun μ hμ => ?_
   rw [← γ.rounding_excess_add_deficit_sq hμ]
-  change ((2 * (γ.roundingExcess.1 μ + γ.roundingDeficit.1 μ) : ℝ≥0) * (2 * (γ.roundingExcess.1 μ + γ.roundingDeficit.1 μ) : ℝ≥0) : ℝ) / 2 = _
+  change ((2 * (γ.roundingExcess.1 μ + γ.roundingDeficit.1 μ) : ℝ≥0) * (2 * (γ.roundingExcess.1 μ +
+      γ.roundingDeficit.1 μ) : ℝ≥0) : ℝ) / 2 = _
   push_cast
   ring
 private theorem extremal_witness_of_sq_error_eq {γ δ : BoundedProfile} (hδ : (B.weight3 δ).IsExtremal) (h : ∀ μ ∈ Set.Ico (1 : ℝ) p,
@@ -114,12 +122,14 @@ private theorem extremal_witness_of_sq_error_eq {γ δ : BoundedProfile} (hδ : 
   have e : γ.roundingErrorIntegral B.m = (∫ μ, ((p + 1) * γ.1 μ - 2 * δ.1 μ : ℝ) ^ 2 ∂B.m) / 2 := by
     rw [← integral_div]
     exact B.integral_congr_on_interval fun μ hμ => by rw [← h μ hμ]; ring
-  rw [B.S_sq_eq_rounding_error_integral hM, scaled_coordinate_dist_sq (B.realizations_compatible γ δ), e, integral_scaled_sub_sq_eq, pairing_self, pairing_self]
+  rw [B.S_sq_eq_rounding_error_integral hM, scaled_coordinate_dist_sq (B.realizations_compatible γ δ), e,
+      integral_scaled_sub_sq_eq, pairing_self, pairing_self]
   ring
 theorem rounded_profile_extremal_witness (γ : BoundedProfile) : IsExtremalWitness (B.weight3 γ) (B.weight3 γ.roundedProfile) :=
   B.extremal_witness_of_sq_error_eq hM (B.is_extremal_rounded_profile hM γ) fun _ hμ => by rw [γ.coe_rounded_profile hμ]
 set_option linter.unusedSectionVars false in
-theorem rounding_difference_norm_sq (γ : BoundedProfile) (i) : norm2 (B.level2 γ.roundingExcess γ.roundingDeficit i) ^ 2 = γ.roundingErrorIntegral B.m / 2 := by
+theorem rounding_difference_norm_sq (γ : BoundedProfile) (i) : norm2 (B.level2 γ.roundingExcess γ.roundingDeficit i) ^ 2 =
+    γ.roundingErrorIntegral B.m / 2 := by
   rw [profile_difference_norm_sq_eq, BoundedProfile.roundingErrorIntegral, ← integral_div]
   exact B.integral_congr_on_interval fun μ hμ => by rw [← γ.rounding_deficit_sub_excess hμ]; ring
 theorem rounded_const_extremal_witness {l l' : ℝ≥0} (h0 : 0 < l) (h : l < l') (h' : l' < p * l) :
@@ -136,7 +146,8 @@ theorem rounded_const_extremal_witness {l l' : ℝ≥0} (h0 : 0 < l) (h : l < l'
 theorem star_infty_norm_sq_eq_log_integral (l : ℝ≥0) (hl : 0 < l) : norm2 (X.star l OnePoint.infty) ^ 2 =
     ∫ μ, 2 * ((p + 1) * l / 2 - μ * (p : ℝ) ^ ⌈Real.logb p (l / μ)⌉) ^ 2 ∂B.m := by
   rw [norm_star_eq_S_smul hM, ← (B.realize_const_eqv_smul l).S hM, B.S_sq_eq_rounding_error_integral hM]
-  simp only [BoundedProfile.roundingErrorIntegral, BoundedProfile.const, BoundedProfile.geometricCeil, NNReal.coe_eq_zero, hl.ne', ↓reduceIte]
+  simp only [BoundedProfile.roundingErrorIntegral, BoundedProfile.const, BoundedProfile.geometricCeil,
+      NNReal.coe_eq_zero, hl.ne', ↓reduceIte]
 end ProfileRealization
 
 end AuxiliaryTheory.PrimeCoordinates

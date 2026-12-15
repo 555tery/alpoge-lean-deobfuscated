@@ -88,13 +88,15 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 theorem orient_pairs_false (a : Fin 4 → F) : homogeneous_vanish_of_generic false a = a := rfl
 theorem orient_pairs_true (a : Fin 4 → F) : homogeneous_vanish_of_generic true a = swapPairs3 a := rfl
 
-theorem coordinate_sup_orient_pairs (w : Valuation F Γ) (a : Fin 4 → F) (s : Bool) : n746359 w (homogeneous_vanish_of_generic s a) = n746359 w a := by
+theorem coordinate_sup_orient_pairs (w : Valuation F Γ) (a : Fin 4 → F) (s : Bool) :
+    n746359 w (homogeneous_vanish_of_generic s a) = n746359 w a := by
   cases s
   · rfl
   · exact coordinate_sup_swap_pairs w a
 
 theorem admissible_ratio_eq_min_pair_ratio (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0) (s : Bool)
-    (hR : IsAdmissibleBlock D w δ (homogeneous_vanish_of_generic s a)) : e721402 w (homogeneous_vanish_of_generic s a) = pairMaxRatio w a := by
+    (hR : IsAdmissibleBlock D w δ (homogeneous_vanish_of_generic s a)) : e721402 w (homogeneous_vanish_of_generic s a) =
+        pairMaxRatio w a := by
   have hN : 0 < n746359 w a := zero_lt_iff.mpr (coordinate_sup_ne_zero w a ha)
   have hM : n746359 w a = max (max (w (a 0)) (w (a 1))) (max (w (a 2)) (w (a 3))) := coordinate_sup_eq_max w a
   have hem : e721402 w a = max (w (a 0)) (w (a 1)) / n746359 w a := rfl
@@ -248,7 +250,8 @@ theorem lambda_term_le_of_controlled (w : Valuation F Γ) (δ : F → F) (a : Fi
     (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).mp h
   refine le_trans ?_ hpos
   calc w (scaledLambdaSquare D a) ^ 2
-      = (w (derivativeBracket D a 3 1) / n746359 w a ^ 2) ^ 4 * o097893 w a ^ 2 / (pairMaxRatio w a ^ 4 * (w 4 * pairMaxRatio w a ^ 8)) := by
+      = (w (derivativeBracket D a 3 1) / n746359 w a ^ 2) ^ 4 * o097893 w a ^ 2 / (pairMaxRatio w a ^ 4 *
+          (w 4 * pairMaxRatio w a ^ 8)) := by
         rw [o097893, hFourK, hnA]
         rcases le_total (w (a 1)) (w (a 3)) with h | h
         · rw [min_eq_left h, max_eq_right h, ← map_pow,
@@ -278,11 +281,13 @@ theorem deriv_octic_relation (a : Fin 4 → F) (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 
   norm_num at h
   linear_combination h
 
-theorem lambda_term_eq_pair_difference (a : Fin 4 → F) (hSolution : NondegenerateSolution D a) (hMulLe33 : (8 : F) ≠ 0) : scaledLambdaSquare D a = scaledSecondPairMinor D a - scaledFirstPairMinor D a := by
+theorem lambda_term_eq_pair_difference (a : Fin 4 → F) (hSolution : NondegenerateSolution D a) (hMulLe33 :
+    (8 : F) ≠ 0) : scaledLambdaSquare D a = scaledSecondPairMinor D a - scaledFirstPairMinor D a := by
   have h1 := hSolution.ne 1
   have h3 := hSolution.ne 3
   have hd := deriv_octic_relation (D := D) a hSolution.eq hMulLe33
-  have hPolyBound4 : a 1 * a 2 ^ 7 * derivativeBracket D a 3 2 - a 0 ^ 7 * a 3 * derivativeBracket D a 1 0 = derivativeBracket D a 3 1 * octicDifference a := by
+  have hPolyBound4 : a 1 * a 2 ^ 7 * derivativeBracket D a 3 2 - a 0 ^ 7 * a 3 * derivativeBracket D a 1 0 =
+      derivativeBracket D a 3 1 * octicDifference a := by
     simp only [derivativeBracket, octicDifference]
     linear_combination (-(a 1 * a 3)) * hd + (a 1 * D (a 3)) * hSolution.eq
   have hAux : a 2 ^ 7 * derivativeBracket D a 3 2 / a 3 - a 0 ^ 7 * derivativeBracket D a 1 0 / a 1 = lam D a * octicDifference a := by
@@ -320,7 +325,8 @@ theorem first_term_le_scaled_bound (w : Valuation F Γ) (a : Fin 4 → F) (ha : 
     w (scaledFirstPairMinor D a) ≤ X * (w (a 1) / w (a 3)) := by
   have h1 := ha 1
   have h3 := ha 3
-  have e : scaledFirstPairMinor D a = derivativeBracket D a 3 1 * derivativeBracket D a 1 0 / (2 * a 3 ^ 4) * (a 1 / a 3) * (a 0 / a 1) ^ 7 := by
+  have e : scaledFirstPairMinor D a = derivativeBracket D a 3 1 * derivativeBracket D a 1 0 / (2 * a 3 ^ 4) *
+      (a 1 / a 3) * (a 0 / a 1) ^ 7 := by
     simp only [scaledFirstPairMinor, lam]; field_simp
   have hw1 : w (a 1) ≠ 0 := (Valuation.ne_zero_iff w).mpr h1
   rw [e, map_mul, map_mul, map_pow, map_div₀ w (a 0), hPair2, div_self hw1, one_pow, mul_one,
@@ -337,7 +343,8 @@ theorem second_term_le_scaled_bound (w : Valuation F Γ) (a : Fin 4 → F) (ha :
     w (scaledSecondPairMinor D a) ≤ X * (w (a 3) / w (a 1)) := by
   have h1 := ha 1
   have h3 := ha 3
-  have e : scaledSecondPairMinor D a = derivativeBracket D a 3 1 * derivativeBracket D a 3 2 / (2 * a 1 ^ 4) * (a 3 / a 1) * (a 2 / a 3) ^ 7 := by
+  have e : scaledSecondPairMinor D a = derivativeBracket D a 3 1 * derivativeBracket D a 3 2 / (2 * a 1 ^ 4) *
+      (a 3 / a 1) * (a 2 / a 3) ^ 7 := by
     simp only [scaledSecondPairMinor, lam]; field_simp
   have hPowBound : w (a 3) ≠ 0 := (Valuation.ne_zero_iff w).mpr h3
   rw [e, map_mul, map_mul, map_pow, map_div₀ w (a 2), h23, div_self hPowBound, one_pow, mul_one,
@@ -350,7 +357,8 @@ theorem second_term_le_scaled_bound (w : Valuation F Γ) (a : Fin 4 → F) (ha :
   simpa only [map_div₀, map_mul, map_pow] using this
 
 theorem pair_term_bounds_of_controlled (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (X : Γ) (hX : X ≠ 0)
-    (hSolution : NondegenerateSolution D a) (h2 : (2 : F) ≠ 0) (hMulLe33 : (8 : F) ≠ 0) (hz : AdmissiblePairBounds D w δ a X) (hn : LocalConfiguration w a)
+    (hSolution : NondegenerateSolution D a) (h2 : (2 : F) ≠ 0) (hMulLe33 : (8 : F) ≠ 0) (hz :
+        AdmissiblePairBounds D w δ a X) (hn : LocalConfiguration w a)
     (hnn : o153732 D w a * f670928 D w a ≤ w 2 * X) :
     w (scaledFirstPairMinor D a) ≤ X ∧ w (scaledSecondPairMinor D a) ≤ X ∧ (w (a 1) < w (a 3) → w (scaledFirstPairMinor D a) < X) ∧
       (w (a 3) < w (a 1) → w (scaledSecondPairMinor D a) < X) := by
@@ -409,7 +417,8 @@ theorem dim_one16 : size2 (1 : Γ) = 0 := by simp [size2]; rfl
 theorem lt_of_dim_lt2 {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : size2 x < size2 y) : x < y := by
   rw [rep hx, rep hy, coe_of_add_to_lex_lt_iff]; exact Or.inl h
 
-theorem dim_lt_of_lt_of_valuation_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : x < y) (reduction_main2 : secondaryOrder x = secondaryOrder y) :
+theorem dim_lt_of_lt_of_valuation_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h : x < y) (reduction_main2 :
+    secondaryOrder x = secondaryOrder y) :
     size2 x < size2 y := by
   rw [rep hx, rep hy, coe_of_add_to_lex_lt_iff, reduction_main2] at h
   rcases h with h | ⟨_, h⟩
@@ -423,14 +432,16 @@ theorem order_nonneg_of_le_same_dim {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h 
   rw [rep hx, rep hy, coe_of_add_to_lex_lt_iff, hl, reduction_main2]
   exact Or.inr ⟨rfl, by omega⟩
 
-theorem eq_of_dim_eq_of_valuation_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h1 : size2 x = size2 y) (h2 : secondaryOrder x = secondaryOrder y) :
+theorem eq_of_dim_eq_of_valuation_order_eq {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (h1 : size2 x = size2 y) (h2 :
+    secondaryOrder x = secondaryOrder y) :
     x = y := by
   rw [rep hx, rep hy, h1, h2]
 
 section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 
-theorem direction_lt_of_base_lt6 (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) {g h : F} (hgh : S.projectedUnitValuation g < S.projectedUnitValuation h) :
+theorem direction_lt_of_base_lt6 (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) {g h : F} (hgh :
+    S.projectedUnitValuation g < S.projectedUnitValuation h) :
     S.w d g < S.w d h := by
   have hh : h ≠ 0 := by
     intro h0; rw [h0, map_zero] at hgh; exact absurd hgh (not_lt.mpr zero_le)
@@ -442,7 +453,8 @@ theorem direction_lt_of_base_lt6 (S : DirectionalValuationSystem 2 K F D) (d : S
   rw [← S.size d, ← S.size d] at l
   exact lt_of_dim_lt2 ((Valuation.ne_zero_iff _).mpr hg) ((Valuation.ne_zero_iff _).mpr hh) l
 
-theorem all_directions_eq_of_base_eq (S : DirectionalValuationSystem 2 K F D) (g : F) (X : Γ) (hX : X ≠ 0) (reduction_main2 : secondaryOrder X = 0)
+theorem all_directions_eq_of_base_eq (S : DirectionalValuationSystem 2 K F D) (g : F) (X : Γ) (hX : X ≠ 0)
+    (reduction_main2 : secondaryOrder X = 0)
     (h0 : S.projectedUnitValuation g = X) (hd : ∀ d, S.w d g ≤ X) : ∀ d, S.w d g = X := by
   have hg : g ≠ 0 := by intro h; rw [h, map_zero] at h0; exact hX h0.symm
   have nd : ∀ d, S.w d g ≠ 0 := fun d => (Valuation.ne_zero_iff _).mpr hg
@@ -453,7 +465,8 @@ theorem all_directions_eq_of_base_eq (S : DirectionalValuationSystem 2 K F D) (g
   rw [S.sum g] at hle
   exact eq_of_dim_eq_of_valuation_order_eq (nd d) hX (hl d) (by rw [reduction_main2]; exact le_antisymm hle (hnn d))
 
-theorem base_lt_of_direction_lt (S : DirectionalValuationSystem 2 K F D) (g : F) (X : Γ) (hX : X ≠ 0) (reduction_main2 : secondaryOrder X = 0)
+theorem base_lt_of_direction_lt (S : DirectionalValuationSystem 2 K F D) (g : F) (X : Γ) (hX : X ≠ 0)
+    (reduction_main2 : secondaryOrder X = 0)
     (h0 : S.projectedUnitValuation g ≤ X) (hd : ∀ d, S.w d g ≤ X) (d1 : S.Dir) (h1 : S.w d1 g < X) : S.projectedUnitValuation g < X := by
   by_contra hc
   have := all_directions_eq_of_base_eq S g X hX reduction_main2 (le_antisymm h0 (not_lt.mp hc)) hd d1
@@ -490,16 +503,20 @@ theorem controlled_of_unitB_bounds (w : Valuation F Γ) (a : Fin 4 → F) (ha : 
   · exact h3.trans_le (mul_le_mul' le_rfl (pow_le_pow_left₀ zero_le (le_max_right _ _) 8))
 
 theorem controlled_direction_of_base (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0)
-    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hn : LocalConfiguration S.projectedUnitValuation a) : LocalConfiguration (S.w d) a := by
+    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hn : LocalConfiguration S.projectedUnitValuation a) :
+        LocalConfiguration (S.w d) a := by
   obtain ⟨h1, h3⟩ := unitB_lt_four_mul_coordinate_pows S.projectedUnitValuation a ha heq hn
   exact controlled_of_unitB_bounds (S.w d) a ha (direction_lt_of_base_lt6 S d h1) (direction_lt_of_base_lt6 S d h3)
 
-theorem controlled_of_small_bound_unit_ratio (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (X : Γ) (hSolution : NondegenerateSolution D a)
-    (hz : AdmissiblePairBounds D w δ a X) (hFourK : pairMaxRatio w a = 1) (hX : X < w 2 * f670928 D w a ^ 2) : LocalConfiguration w a := by
+theorem controlled_of_small_bound_unit_ratio (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (X : Γ) (hSolution :
+    NondegenerateSolution D a)
+    (hz : AdmissiblePairBounds D w δ a X) (hFourK : pairMaxRatio w a = 1) (hX : X < w 2 * f670928 D w a ^ 2) :
+        LocalConfiguration w a := by
   obtain ⟨s, hR, hz2, -⟩ := hz
   have hem := admissible_ratio_eq_min_pair_ratio w δ a hSolution.ne s hR
   have hpos : p531163 D w (homogeneous_vanish_of_generic s a) ≤ X ^ 2 := hz2 ▸ le_max_of_le_left (le_max_right _ _)
-  rw [p531163, hem, hFourK, normalized_unitB_orient_pairs w a hSolution.eq, normalized_minor_sup_orient_pairs, one_pow, one_pow, mul_one, one_mul] at hpos
+  rw [p531163, hem, hFourK, normalized_unitB_orient_pairs w a hSolution.eq, normalized_minor_sup_orient_pairs,
+      one_pow, one_pow, mul_one, one_mul] at hpos
   by_contra hn
   rw [LocalConfiguration, hFourK, one_pow, mul_one, not_lt] at hn
   rw [max_eq_left hn] at hpos
@@ -513,7 +530,8 @@ theorem controlled_of_small_bound_unit_ratio (w : Valuation F Γ) (δ : F → F)
     exact (mul_le_mul' le_rfl hn).trans hpos
   exact absurd h1 (not_le.mpr (pow_lt_pow_left₀ hX zero_le two_ne_zero))
 
-theorem base_normalized_minor_sup_order_zero (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) : secondaryOrder (f670928 D S.projectedUnitValuation a) = 0 := by
+theorem base_normalized_minor_sup_order_zero (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 →
+    F) : secondaryOrder (f670928 D S.projectedUnitValuation a) = 0 := by
   obtain ⟨q, -, hq⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
   obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
@@ -522,7 +540,8 @@ theorem base_normalized_minor_sup_order_zero (S : DirectionalValuationSystem 2 K
   exact S.real2 _
 
 theorem direction_pair_ratio_dim_zero_ne_zero (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0)
-    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hn : LocalConfiguration S.projectedUnitValuation a) (hFourK : pairMaxRatio S.projectedUnitValuation a = 1) :
+    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hn : LocalConfiguration S.projectedUnitValuation a) (hFourK :
+        pairMaxRatio S.projectedUnitValuation a = 1) :
     size2 (pairMaxRatio (S.w d) a) = 0 ∧ pairMaxRatio (S.w d) a ≠ 0 := by
   obtain ⟨hPair2, h23⟩ := pair_values_eq_of_controlled_approx S.projectedUnitValuation a ha heq hn
   obtain ⟨hEntry01, hPP23Eq⟩ := pair_values_eq_of_controlled_approx (S.w d) a ha heq (controlled_direction_of_base S d a ha heq hn)
@@ -549,7 +568,8 @@ theorem direction_pair_ratio_dim_zero_ne_zero (S : DirectionalValuationSystem 2 
 
 theorem direction_scaled_square_lower_bound (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0)
     (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (X L : Γ) (hXZero : X ≠ 0) (reduction_main2 : secondaryOrder X = 0)
-    (hn : LocalConfiguration S.projectedUnitValuation a) (hFourK : pairMaxRatio S.projectedUnitValuation a = 1) (hLBound : pairNormalizedMinorBound D S.projectedUnitValuation a = L)
+    (hn : LocalConfiguration S.projectedUnitValuation a) (hFourK : pairMaxRatio S.projectedUnitValuation a =
+        1) (hLBound : pairNormalizedMinorBound D S.projectedUnitValuation a = L)
     (hLocal : pairNormalizedMinorBound D (S.w d) a = L) (hLeftAux : X < S.projectedUnitValuation 2 * L ^ 2) (h2 : (2 : F) ≠ 0) :
     X ≤ S.w d 2 * (pairMaxRatio (S.w d) a * f670928 D (S.w d) a) ^ 2 := by
   obtain ⟨hl, hs0⟩ := direction_pair_ratio_dim_zero_ne_zero S d a ha heq hn hFourK
@@ -557,7 +577,8 @@ theorem direction_scaled_square_lower_bound (S : DirectionalValuationSystem 2 K 
     rw [← hLocal, pairNormalizedMinorBound, div_mul_cancel₀ _ hs0]
   have hL : L ≠ 0 := by
     rintro rfl; rw [zero_pow two_ne_zero, mul_zero] at hLeftAux; exact absurd hLeftAux (not_lt.mpr zero_le)
-  have hOrderZero7 : secondaryOrder L = 0 := by rw [← hLBound, pairNormalizedMinorBound, hFourK, div_one, base_normalized_minor_sup_order_zero]
+  have hOrderZero7 : secondaryOrder L = 0 := by rw [← hLBound, pairNormalizedMinorBound, hFourK, div_one,
+      base_normalized_minor_sup_order_zero]
   have hTwoNe4 : S.w d 2 ≠ 0 := (Valuation.ne_zero_iff _).mpr h2
   have hTwoBaseNe : S.projectedUnitValuation 2 ≠ 0 := (Valuation.ne_zero_iff _).mpr h2
   have hL2 : L ^ 2 ≠ 0 := pow_ne_zero _ hL
@@ -597,7 +618,8 @@ theorem div_congr_mod_valuation_lt_one (w : Valuation F Γ) {x y c e : F} (hx : 
   exact lt_of_le_of_lt (Valuation.map_sub _ _ _)
     (max_lt (by rw [map_mul, he, one_mul]; exact h1) (by rw [map_mul, hc, one_mul]; exact h2))
 
-theorem exists_opposite_pair_directions (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hSolution : NondegenerateSolution D a) (hn : LocalConfiguration S.projectedUnitValuation a)
+theorem exists_opposite_pair_directions (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hSolution :
+    NondegenerateSolution D a) (hn : LocalConfiguration S.projectedUnitValuation a)
     (hFourK : pairMaxRatio S.projectedUnitValuation a = 1) (hUnfold : HasNonconstantReduction S a) :
     (∃ d, S.w d (a 1) < S.w d (a 3)) ∧ ∃ d, S.w d (a 3) < S.w d (a 1) := by
   have ha := hSolution.ne
@@ -623,12 +645,14 @@ theorem exists_opposite_pair_directions (S : DirectionalValuationSystem 2 K F D)
       ∃ c : K, S.projectedUnitValuation (a i / a j - algebraMap K F c) < 1 := by
     intro i j h
     exact S.regular _ fun d => by rw [map_div₀, h d, div_self (pos d j).ne']
-  obtain ⟨c0, hrZeroCond⟩ := reg 0 1 fun d => (pair_values_eq_of_controlled_approx _ a ha heq (controlled_direction_of_base S d a ha heq hn)).1
+  obtain ⟨c0, hrZeroCond⟩ := reg 0 1 fun d => (pair_values_eq_of_controlled_approx _ a ha heq
+      (controlled_direction_of_base S d a ha heq hn)).1
   obtain ⟨c2, r2⟩ := reg 2 3 fun d => (pair_values_eq_of_controlled_approx _ a ha heq (controlled_direction_of_base S d a ha heq hn)).2
   have key : (∃ c : K, S.projectedUnitValuation (a 3 / a 1 - algebraMap K F c) < 1) → False := by
     rintro ⟨finiteness_branch_of_auxiliary_results, hImageEq2⟩
     have hMul7 : S.projectedUnitValuation (algebraMap K F finiteness_branch_of_auxiliary_results) ≤ 1 := by
-      rw [Valuation.map_eq_of_sub_lt S.projectedUnitValuation (x := a 3 / a 1) (y := algebraMap K F finiteness_branch_of_auxiliary_results)
+      rw [Valuation.map_eq_of_sub_lt S.projectedUnitValuation (x := a 3 / a 1) (y :=
+          algebraMap K F finiteness_branch_of_auxiliary_results)
         (by rw [Valuation.map_sub_swap, one]; exact hImageEq2), one]
     have happ : ∀ k, ∃ c : K, S.projectedUnitValuation (a k / a 1 - algebraMap K F c) < 1 := by
       intro k; fin_cases k
@@ -697,29 +721,44 @@ theorem flat_approximation_frame_reduction : Hypotheses2 FlatApproximationBounds
   have heq := hSolution.eq
   refine ⟨fun hn => ?_, fun hLeftAux hFourK => ?_⟩
   · have hnd := fun d => flat_approximation_frame_reduction.controlled_direction_of_base S d a ha heq hn
-    have hNonneg6 := flat_approximation_frame_reduction.lambda_term_le_of_controlled S.projectedUnitValuation S.δ0 a X hSolution hF0.1 hn h2
+    have hNonneg6 := flat_approximation_frame_reduction.lambda_term_le_of_controlled S.projectedUnitValuation
+        S.δ0 a X hSolution hF0.1 hn h2
     by_cases hlt : S.projectedUnitValuation (scaledLambdaSquare D a) < X
     · exact Or.inl hlt
-    · exact Or.inr (flat_approximation_frame_reduction.all_directions_eq_of_base_eq S _ X hXZero reduction_main2 (le_antisymm hNonneg6 (not_lt.mp hlt))
+    · exact Or.inr (flat_approximation_frame_reduction.all_directions_eq_of_base_eq S _ X hXZero reduction_main2
+        (le_antisymm hNonneg6 (not_lt.mp hlt))
         fun d => flat_approximation_frame_reduction.lambda_term_le_of_controlled (S.w d) (S.δ d) a X hSolution (hDiff d).1 (hnd d) h2)
-  · have hPos10 : pairNormalizedMinorBound D S.projectedUnitValuation a = f670928 D S.projectedUnitValuation a := by rw [pairNormalizedMinorBound, hFourK, div_one]
-    have hn : LocalConfiguration S.projectedUnitValuation a := flat_approximation_frame_reduction.controlled_of_small_bound_unit_ratio                    S.projectedUnitValuation S.δ0 a X hSolution hF0.1 hFourK
+  · have hPos10 : pairNormalizedMinorBound D S.projectedUnitValuation a =
+      f670928 D S.projectedUnitValuation a := by rw [pairNormalizedMinorBound, hFourK, div_one]
+    have hn : LocalConfiguration S.projectedUnitValuation a :=
+        flat_approximation_frame_reduction.controlled_of_small_bound_unit_ratio                    S.projectedUnitValuation
+        S.δ0 a X hSolution hF0.1 hFourK
       (by rw [← hPos10, hLBound]; exact hLeftAux)
     refine ⟨hn, fun hUnfold => ?_⟩
     obtain ⟨⟨d1, hBasicBound⟩, ⟨d2, hDistLe5⟩⟩ := flat_approximation_frame_reduction.exists_opposite_pair_directions            S a hSolution hn hFourK hUnfold
     have hnd := fun d => flat_approximation_frame_reduction.controlled_direction_of_base S d a                          ha heq hn
-    have prodB := flat_approximation_frame_reduction.pair_term_bounds_of_controlled S.projectedUnitValuation S.δ0 a X                  hXZero hSolution h2 hMulLe33 hF0.1 hn
+    have prodB := flat_approximation_frame_reduction.pair_term_bounds_of_controlled S.projectedUnitValuation
+        S.δ0 a X                  hXZero hSolution h2 hMulLe33 hF0.1 hn
       (flat_approximation_frame_reduction.minor_product_le_of_small_bound S.projectedUnitValuation S.δ0 a X hSolution hF0.1
         (by rw [hFourK, one_mul, ← hPos10, hLBound]; exact hLeftAux.le))
-    have rowSchedule := fun d => flat_approximation_frame_reduction.pair_term_bounds_of_controlled (S.w                       d) (S.δ d) a X hXZero hSolution h2 hMulLe33 (hDiff d).1
-      (hnd d) (flat_approximation_frame_reduction.minor_product_le_of_small_bound (S.w d) (S.δ d) a                        X hSolution (hDiff d).1
-        (flat_approximation_frame_reduction.direction_scaled_square_lower_bound S d a ha heq X L hXZero                       reduction_main2 hn hFourK hLBound (hLocal d) hLeftAux h2))
-    have hA := flat_approximation_frame_reduction.base_lt_of_direction_lt S (flat_approximation_frame_reduction.scaledFirstPairMinor                       D a) X hXZero reduction_main2 prodB.1 (fun d => (rowSchedule d).1) d1
+    have rowSchedule := fun d => flat_approximation_frame_reduction.pair_term_bounds_of_controlled
+        (S.w                       d) (S.δ d) a X hXZero hSolution h2 hMulLe33 (hDiff d).1
+      (hnd d) (flat_approximation_frame_reduction.minor_product_le_of_small_bound (S.w d)
+          (S.δ d) a                        X hSolution (hDiff d).1
+        (flat_approximation_frame_reduction.direction_scaled_square_lower_bound S d a ha heq X L
+            hXZero                       reduction_main2 hn hFourK hLBound (hLocal d) hLeftAux h2))
+    have hA := flat_approximation_frame_reduction.base_lt_of_direction_lt S
+        (flat_approximation_frame_reduction.scaledFirstPairMinor                       D a) X hXZero reduction_main2
+        prodB.1 (fun d => (rowSchedule d).1) d1
       ((rowSchedule d1).2.2.1 hBasicBound)
-    have hB := flat_approximation_frame_reduction.base_lt_of_direction_lt S (flat_approximation_frame_reduction.scaledSecondPairMinor                       D a) X hXZero reduction_main2 prodB.2.1 (fun d => (rowSchedule d).2.1) d2
+    have hB := flat_approximation_frame_reduction.base_lt_of_direction_lt S
+        (flat_approximation_frame_reduction.scaledSecondPairMinor                       D a) X hXZero
+        reduction_main2 prodB.2.1 (fun d => (rowSchedule d).2.1) d2
       ((rowSchedule d2).2.2.2 hDistLe5)
-    refine ⟨?_, ⟨d1, flat_approximation_frame_reduction.first_pair_ratio_lt_of_coord_lt _ a ha heq (hnd                    d1) hBasicBound⟩,
-      ⟨d2, flat_approximation_frame_reduction.swapped_pair_ratio_lt_of_coord_lt _ a ha heq (hnd                              d2) hDistLe5⟩⟩
+    refine ⟨?_, ⟨d1, flat_approximation_frame_reduction.first_pair_ratio_lt_of_coord_lt _ a ha heq
+        (hnd                    d1) hBasicBound⟩,
+      ⟨d2, flat_approximation_frame_reduction.swapped_pair_ratio_lt_of_coord_lt _ a ha heq
+          (hnd                              d2) hDistLe5⟩⟩
     rw [flat_approximation_frame_reduction.lambda_term_eq_pair_difference a hSolution hMulLe33]
     exact lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt              hB hA)
 

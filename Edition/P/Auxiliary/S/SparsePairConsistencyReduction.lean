@@ -16,7 +16,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -36,8 +37,10 @@ private lemma sixth_pow_mul_two_pow_le (j : ℕ) : (j + 1) ^ 6 * 2 ^ j ≤ 64 * 
     _ ≤ (8 * 2 ^ j) * (8 * 2 ^ j) * 2 ^ j := by gcongr
     _ = 64 * 8 ^ j := by rw [show 8 ^ j = 2 ^ j * 2 ^ j * 2 ^ j by rw [← mul_pow, ← mul_pow]; rfl]; ring
 
-private lemma prod_scheme_pair_indicator {a j n : ℕ} (h : n ≤ 2 ^ j * a) {J CodeBit Kv : Type} (y : J × WeightClassCompression.ComplexSubfield CodeBit Kv → F) :
-    (∏ κ : Fin (j + 1), if WeightClassCompression.InThresholdInterval a κ n then pairConsistencyIndicator y else 1) = pairConsistencyIndicator y := by
+private lemma prod_scheme_pair_indicator {a j n : ℕ} (h : n ≤ 2 ^ j * a) {J CodeBit Kv : Type} (y :
+    J × WeightClassCompression.ComplexSubfield CodeBit Kv → F) :
+    (∏ κ : Fin (j + 1), if WeightClassCompression.InThresholdInterval a κ n then pairConsistencyIndicator y else 1) =
+        pairConsistencyIndicator y := by
   obtain ⟨κ, hκ⟩ := WeightClassCompression.exists_weightClass h
   unfold pairConsistencyIndicator
   generalize (_ ∧ _ : Prop) = p
@@ -46,7 +49,8 @@ private lemma prod_scheme_pair_indicator {a j n : ℕ} (h : n ≤ 2 ^ j * a) {J 
   · rw [bool_indicator_of_false q]
     exact prod_eq_zero (mem_univ κ) (by simp [hκ])
 
-theorem exists_sparse_pair_reduction : ∃ c, ∀ (T W a j k : ℕ) (Q J CodeBit Kv : Type) [Fintype Q] [Fintype J] [Fintype CodeBit] [Fintype Kv],
+theorem exists_sparse_pair_reduction : ∃ c, ∀ (T W a j k : ℕ) (Q J CodeBit Kv : Type) [Fintype Q] [Fintype J]
+    [Fintype CodeBit] [Fintype Kv],
     card Q ≤ W → card J ≤ 2 ^ j * a → a ≤ 2 ^ k → 2 ^ (T / 2 + 1 + j) ≤ W → W ≤ 2 ^ T → 2 * j ≤ T →
     T ≤ a * (card CodeBit + card Kv + 1) →
     ∃ (Q' J' : Type) (_ : Fintype Q') (_ : Fintype J') (Good : (BinaryVector T × Q × J → F) → Prop),
@@ -64,14 +68,17 @@ theorem exists_sparse_pair_reduction : ∃ c, ∀ (T W a j k : ℕ) (Q J CodeBit
     convert (ExactReduction.comp (g := flaggedConsistencyProduct (Q := Empty) (J := Empty)) (fun _ p => p.1.elim) fun p => p.1.elim).mono
       (Nat.zero_le _) le_rfl (Nat.zero_le _) using 2 with x
     simp only [flaggedConsistencyProduct, boolIndicator_true, one_mul, univ_eq_empty (α := Empty), prod_empty, prod_const_one]
-    exact prod_eq_one fun g _ => prod_eq_one fun q _ => WeightClassCompression.pairConsistency_eq_one_of_inactive fun i => hE.elim (q, i, WeightClassCompression.act2)
+    exact prod_eq_one fun g _ => prod_eq_one fun q _ => WeightClassCompression.pairConsistency_eq_one_of_inactive fun i =>
+        hE.elim (q, i, WeightClassCompression.act2)
   have hj : T / 2 + 1 + j ≤ T := (Nat.pow_le_pow_iff_right one_lt_two).1 (hW.trans hW')
   have a0 : 0 < a := Nat.pos_of_mul_pos_right (lt_of_lt_of_le (by omega) hT)
   have hPowJLeW : 2 ^ j ≤ W := (Nat.pow_le_pow_right two_pos (by omega)).trans hW
   have hκ : ∀ κ : Fin (j + 1), κ.1 ≤ j := fun κ => Nat.le_of_lt_succ κ.2
-  choose Q₁ J₁ _ _ Good Z b1 b2 first_index_card_le_two_pow_T first_construction_cost_le_size first_size_le_two_pow_T using fun κ : Fin (j + 1) =>
+  choose Q₁ J₁ _ _ Good Z b1 b2 first_index_card_le_two_pow_T first_construction_cost_le_size
+      first_size_le_two_pow_T using fun κ : Fin (j + 1) =>
     H T W a j k κ Q J CodeBit Kv hQ hJ hk a0 (hκ κ) hW hW' hT
-  choose m ρ r1 r2 using fun κ : Fin (j + 1) => WeightClassCompression.exists_bucket_regrouping (Q := Q₁ κ) (J := J₁ κ) (CodeBit := CodeBit) (Kv := Kv)
+  choose m ρ r1 r2 using fun κ : Fin (j + 1) => WeightClassCompression.exists_bucket_regrouping (Q := Q₁ κ) (J :=
+      J₁ κ) (CodeBit := CodeBit) (Kv := Kv)
     (N := c * (j + 1) * 2 ^ j * a) (hκ κ) ((Nat.mul_le_mul_left _ (b2 κ)).trans_eq (by
       rw [← pow_sub_mul_pow 2 (hκ κ)]; ring))
   have c1 : c ≤ 128 * (c + 1) ^ 2 := by nlinarith
@@ -86,8 +93,10 @@ theorem exists_sparse_pair_reduction : ∃ c, ∀ (T W a j k : ℕ) (Q J CodeBit
     rw [card_univ, Fintype.card_fin, smul_eq_mul,
       show (j + 1) * ((c + 1) * (j + 1) ^ 3 * W) = (c + 1) * (j + 1) ^ 4 * W by ring]
     gcongr; nlinarith
-  refine WeightClassCompression.reduction_of_lifted_witness (A := Σ κ, Q₁ κ × J₁ κ × WeightClassCompression.ComplexSubfield CodeBit Kv) (fun x g p => Z p.1 x g p.2) ?_
-    ((hasFamilySizeWithAdvice.abelianProd fun κ => (hasFamilySizeWithAdvice.of_dist_le2 (first_size_le_two_pow_T κ)).reindex2 (Sum.map id fun p => ⟨κ, p⟩)).mono ?_ (by simp) fun _ x => ?_)
+  refine WeightClassCompression.reduction_of_lifted_witness (A :=
+      Σ κ, Q₁ κ × J₁ κ × WeightClassCompression.ComplexSubfield CodeBit Kv) (fun x g p => Z p.1 x g p.2) ?_
+    ((hasFamilySizeWithAdvice.abelianProd fun κ => (hasFamilySizeWithAdvice.of_dist_le2
+        (first_size_le_two_pow_T κ)).reindex2 (Sum.map id fun p => ⟨κ, p⟩)).mono ?_ (by simp) fun _ x => ?_)
     (fun x p => (ρ p.1.1 (p.1.2, p.2)).elim id fun s => x (.inr ⟨p.1.1, s⟩)) (fun p => ?_) fun x h => ?_
   · have : ∀ κ, card (Q₁ κ × J₁ κ × WeightClassCompression.ComplexSubfield CodeBit Kv) ≤
         c * (j + 1) ^ 4 * W * (c * (j + 1) * 2 ^ j * a * (2 * (card CodeBit + card Kv + 1))) := fun κ => by

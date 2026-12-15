@@ -20,7 +20,8 @@ variable {P : Type} (F : TensorValuation P)
 
 def satisfiesOpt (O : Option GrowthClass) (F : TensorValuation P) : Prop := ∀ O' ∈ O, F.AsympMonotone O'
 
-private theorem satisfiesOpt.comap_preserves_optional_bound {Q : Type} {O : Option GrowthClass} {F : TensorValuation P} (hF : F.satisfiesOpt O) (f : Q → P) :
+private theorem satisfiesOpt.comap_preserves_optional_bound {Q : Type} {O : Option GrowthClass} {F :
+    TensorValuation P} (hF : F.satisfiesOpt O) (f : Q → P) :
     (F.comap2 f).satisfiesOpt O := fun O' h => AsympMonotone.comap2 (hF O' h) f
 
 private theorem exists_mixture_extension2 {Z Ω : Type} [Fintype Ω] {O : Option GrowthClass} (hF : F.satisfiesOpt O) (w : Ω → ℝ)
@@ -79,7 +80,8 @@ private theorem exists_approx_interpolation {O : Option GrowthClass} (hF : F.sat
         G.d (.inl p) (.inr (p, q, r)) ≤ (r + 1 / N) * F.d p q ∧ G.d (.inr (p, q, r)) (.inl q) ≤ (1 - r) * F.d p q := by
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
   have hw1 : ∑ _ω : Fin N, (1 / N : ℝ) = 1 := by simp [hN'.ne']
-  obtain ⟨G, hG, fiberSumTensor, hle⟩ := F.exists_mixture_extension2 hF (fun _ : Fin N => 1 / N) (fun _ => by positivity) hw1 (roundedChoice N)
+  obtain ⟨G, hG, fiberSumTensor, hle⟩ := F.exists_mixture_extension2 hF (fun _ : Fin N =>
+      1 / N) (fun _ => by positivity) hw1 (roundedChoice N)
   refine ⟨G, hG, fiberSumTensor, fun a b => ?_, fun p q r hr => ?_⟩
   · refine ((hle a b).trans (sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left ?_ (by positivity))).trans_eq
       (by rw [← sum_mul, hw1, one_mul])
@@ -140,11 +142,13 @@ private theorem InterpTree.truncate_of_depth_le {n : ℕ} {t : InterpTree P} (h 
 private def AgreeThroughDepth (n : ℕ) (H K : TensorValuation (InterpTree P)) : Prop :=
   ∀ x : LabeledTensor (InterpTree P), (∀ v, (x.y v).depth ≤ n) → H.val x = K.val x
 
-private theorem AgreeThroughDepth.d_eq2 {n : ℕ} {H K : TensorValuation (InterpTree P)} (h : AgreeThroughDepth n H K) {a b : InterpTree P} (ha : a.depth ≤ n)
+private theorem AgreeThroughDepth.d_eq2 {n : ℕ} {H K : TensorValuation (InterpTree P)} (h : AgreeThroughDepth n H K)
+    {a b : InterpTree P} (ha : a.depth ≤ n)
     (hb : b.depth ≤ n) : H.d a b = K.d a b :=
   congrArg (· / Real.log 2) (h (mkLabeled _ ![a, b]) fun v => by fin_cases v <;> assumption)
 
-private theorem exists_extension_interpolating_next_depth {O : Option GrowthClass} (n : ℕ) (H : {H : TensorValuation (InterpTree P) // H.satisfiesOpt O}) :
+private theorem exists_extension_interpolating_next_depth {O : Option GrowthClass} (n : ℕ) (H : {H :
+    TensorValuation (InterpTree P) // H.satisfiesOpt O}) :
     ∃ K : {H : TensorValuation (InterpTree P) // H.satisfiesOpt O}, AgreeThroughDepth n K.1 H.1 ∧
       ∀ a b : InterpTree P, max a.depth b.depth = n → ∀ r ∈ Set.Icc (0 : ℝ) 1,
         K.1.d a (.interp a b r) = r * H.1.d a b ∧ K.1.d (.interp a b r) b = (1 - r) * H.1.d a b := by
@@ -161,7 +165,8 @@ private theorem exists_extension_interpolating_next_depth {O : Option GrowthClas
 theorem exists_geodesic_embedding (O : Option GrowthClass) (hF : F.satisfiesOpt O) :
     ∃ (Q : Type) (G : GeodesicValuation Q) (i : P → Q), G.toTensorValuation.comap2 i = F ∧ G.toTensorValuation.satisfiesOpt O := by
   choose next hAgree log_house_one_div_le using exists_extension_interpolating_next_depth (P := P) (O := O)
-  let S : ℕ → {H : TensorValuation (InterpTree P) // H.satisfiesOpt O} := Nat.rec ⟨F.comap2 InterpTree.leftLeaf, hF.comap_preserves_optional_bound _⟩ next
+  let S : ℕ → {H : TensorValuation (InterpTree P) // H.satisfiesOpt O} := Nat.rec ⟨F.comap2 InterpTree.leftLeaf,
+      hF.comap_preserves_optional_bound _⟩ next
   have hMono : ∀ n m, n ≤ m → AgreeThroughDepth n (S m).1 (S n).1 := fun n m h x hx => by
     induction m, h using Nat.le_induction with
     | base => rfl

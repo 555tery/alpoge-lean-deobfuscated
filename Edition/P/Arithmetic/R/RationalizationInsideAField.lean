@@ -65,10 +65,10 @@ instance rationalizationIsLocalization [FaithfulSMul B K] :
     IsLocalization (Algebra.algebraMapSubmonoid B (nonZeroDivisors ℤ)) (rationalization B K) where
   map_units := by
     rintro ⟨_, z, hz, rfl⟩
-    have hZero : (z : K) ≠ 0 := Int.cast_ne_zero.mpr (nonZeroDivisors.ne_zero hz)
+    have hCastZNeZero : (z : K) ≠ 0 := Int.cast_ne_zero.mpr (nonZeroDivisors.ne_zero hz)
     refine IsUnit.of_mul_eq_one
       (⟨((z : ℚ)⁻¹ : ℚ), rat_cast_mem_rationalization B K _⟩ : rationalization B K) (Subtype.ext ?_)
-    simp [hZero]
+    simp [hCastZNeZero]
   surj := by
     rintro ⟨x, hx⟩
     obtain ⟨n, b, hn, h⟩ := (mem_rationalization_iff B K).mp hx

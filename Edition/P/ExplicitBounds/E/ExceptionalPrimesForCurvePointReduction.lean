@@ -123,7 +123,8 @@ theorem exists_point_reduction_exception :
       MvPolynomial.eval ![((z 0 : 𝓞 F) : F), ((z 2 : 𝓞 F) : F)] (normInAdjoinRoot (mapToField poly4) (derivative
         (mapToField poly4))) ≠ 0 →
       (∀ q, MvPolynomial.eval z (curveRelations poly4 m0 q) = 0) →
-      ∃ E : ℤ, E ≠ 0 ∧ E₃ ∣ E ∧ ArithmeticCore.integerLogHeight E ≤ ArithmeticCore.integerLogHeight E₃ + (resultantDegreeConstant heightConstant3) a N d * (1
+      ∃ E : ℤ, E ≠ 0 ∧ E₃ ∣ E ∧ ArithmeticCore.integerLogHeight E ≤ ArithmeticCore.integerLogHeight E₃ +
+          (resultantDegreeConstant heightConstant3) a N d * (1
           + Λ) + 2 *
         d * (a * N ^ 2 + 1) * L ∧
         ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E →
@@ -207,7 +208,8 @@ theorem exists_point_reduction_exception :
     have hc0 : (0 : ℝ) ≤ heightConstant3 a N d := Nat.cast_nonneg _
     have hD0 : (0 : ℝ) ≤ D := Nat.cast_nonneg _
     have hNCastNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg _
-    have hsplit : ArithmeticCore.integerLogHeight E ≤ ArithmeticCore.integerLogHeight E₃ + (ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z 0)) + (ArithmeticCore.integerLogHeight (Algebra.norm
+    have hsplit : ArithmeticCore.integerLogHeight E ≤ ArithmeticCore.integerLogHeight E₃ +
+        (ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z 0)) + (ArithmeticCore.integerLogHeight (Algebra.norm
         ℤ m0) +
         (ArithmeticCore.integerLogHeight (Algebra.norm ℤ r1) + ArithmeticCore.integerLogHeight (Algebra.norm ℤ r2)))) := by
       linarith [integerLogHeight_mul_le E₃ (Algebra.norm ℤ (z 0) * (Algebra.norm ℤ m0 *

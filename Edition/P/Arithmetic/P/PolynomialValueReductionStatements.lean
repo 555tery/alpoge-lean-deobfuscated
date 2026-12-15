@@ -18,7 +18,8 @@ open Polynomial
 def ReciprocalErrorLogRadicalBounds : Prop := ∀ n t : ℕ, 2 ≤ n → ∃ A : ℝ, 0 ≤ A ∧ LogRadicalHeightBound2 n (1 / ((t : ℝ) + 1)) A
 
 def PowerFreeDensitySeriesIdentity : Prop :=
-  ∀ f : ℤ[X], (f.map (Int.castRingHom ℚ)).Separable → ∀ k : ℕ, 2 ≤ k → powerFreeDensitySeries f k = ArithmeticResults.SquarefreeValues.powerFreeDensity3 f k
+  ∀ f : ℤ[X], (f.map (Int.castRingHom ℚ)).Separable → ∀ k : ℕ, 2 ≤ k → powerFreeDensitySeries f k =
+      ArithmeticResults.SquarefreeValues.powerFreeDensity3 f k
 
 def SquarefreeIffTwoPowerFree : Prop := ∀ n : ℤ, Squarefree n ↔ isPowerFree 2 n
 

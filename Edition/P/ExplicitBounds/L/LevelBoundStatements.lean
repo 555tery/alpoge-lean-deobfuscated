@@ -95,7 +95,8 @@ def ForwardStep : Prop := ∀ (d n L m X s r : ℕ) (F : Type) [Field F] [Number
   Construction6.hasSmallHeightRelation (2 ^ 2 ^ levelParameter d n L) m (StatementData.ht x₀) S.leftCoordinates
 
 def LiftingImplication : Prop := powerSeriesHensel → IntegralElimination → tangentDichotomy
-def TangentHeightStepOfEstimates : Prop := simpleRootRescaling → tangentDichotomy → tangentSystemExistence → polynomialHeightBound → restrictionInheritsBound → LevelPolynomials →
+def TangentHeightStepOfEstimates : Prop := simpleRootRescaling → tangentDichotomy → tangentSystemExistence →
+    polynomialHeightBound → restrictionInheritsBound → LevelPolynomials →
     LevelBoundsAllLevels → ForwardStep
 
 def heightRecursion (d n : ℕ) : ℕ → ℕ → ℕ
@@ -104,9 +105,11 @@ def heightRecursion (d n : ℕ) : ℕ → ℕ → ℕ
 
 def sharp_inequality_all_degrees (d n : ℕ) : ℕ := heightRecursion d n d (d + n + 2)
 
-def SharpInequalityReduction : Prop := Construction6.SumProductStateReduction2 Construction6.SumProductStateReduction2.stateReductionBound →
+def SharpInequalityReduction : Prop := Construction6.SumProductStateReduction2
+    Construction6.SumProductStateReduction2.stateReductionBound →
     Construction6.TerminalStateHeightBound Construction6.sumProductHeightFactor →
-  Construction6.SumProductStateAndRelationMonotonicity → ForwardStep → ∀ d n : ℕ, StatementData.SharpInequalityAt2 d (1 / (n + 1)) (sharp_inequality_all_degrees d n)
+  Construction6.SumProductStateAndRelationMonotonicity → ForwardStep → ∀ d n : ℕ,
+      StatementData.SharpInequalityAt2 d (1 / (n + 1)) (sharp_inequality_all_degrees d n)
 
 def towerBoundComparison : Prop := ∀ d n : ℕ,
   sharp_inequality_all_degrees d n ≤ StatementData.expTower 3 ((d + 3).factorial ^ (80 * (d + 1)) * (n + 2) ^ (d + 1))

@@ -230,8 +230,11 @@ private lemma dual_pairing_zero_coeff_eq_zero (lam : (ℕ × Matrix (Fin 2) (Fin
     rw [hs, Rat.cast_mul, ← hr, dualCoeff]
   rw [← hl, hLamBound P hmem, Rat.cast_zero]
 
-theorem exists_j_polynomial_of_dual_pairing (hGen4 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion 1 1 modularJ (fun k => (a k : ℂ))) (ha0 : a 0 = 1) (lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ) (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0)
-    {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A : ℕ} {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hF : IsBoundedDenominatorMatrixForm F)
+theorem exists_j_polynomial_of_dual_pairing (hGen4 : jSurjectiveOrbits) {a : ℕ →
+    ℤ} (ha : HasShiftedQExpansion 1 1 modularJ (fun k => (a k : ℂ))) (ha0 : a 0 = 1) (lam : (ℕ × Matrix (Fin 2)
+    (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ) (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0)
+    {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A : ℕ} {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) →
+        ℂ} (hF : IsBoundedDenominatorMatrixForm F)
     (hc : HasMatrixLaurentExpansion F A c) :
     ∃ (P : Polynomial ℂ) (b : ℕ → ℂ), HasShiftedQExpansion 1 P.natDegree (fun τ => P.eval (modularJ τ)) b ∧
       ∀ n : ℤ, matrixPairingCoefficient A c (dualCoeff lam) n =

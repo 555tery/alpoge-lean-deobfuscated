@@ -7,7 +7,7 @@ import P.Arithmetic.S.SlopeOnePeriodConstructionStatements
 import P.Arithmetic.E.ExplicitAbcAssembly
 
 namespace ArithmeticCore.Flat.One
-open ArithmeticCore.NumberFields ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+open ArithmeticCore.NumberFields ArithmeticCore.Gadget ArithmeticCore.Gadget.LocalCertificateExistence
 
 structure AuxiliaryParameterEstimates : Prop where
   line : LinearCombinationReduction
@@ -30,7 +30,7 @@ theorem slope_one_abc_of_inputs (h : ExplicitAbcInputs) (s : AuxiliaryParameterE
     (hB : ∀ n a, 0 < n → n ≤ a → uniformGoodPrimeStatement (E n) n a (B n a)) :
     sourceSlopeOneWith discriminantCoefficient (fun t => constantFromBound (B (order (t + 1)) (7 * count2 (t + 1))) (certificateWeightBound (t + 1)) + discriminantCoefficient t)
       fun t => E (order (t + 1)) :=
-  have element := h.element (h.not_dvd_different_of_not_mem h.mapColumn h.conductor) hb
+  have element := h.element (h.hPowerJet h.mapColumn h.conductor) hb
   have form := s.formula (h.params2 element (h.arch hc) (h.place hb hr)) h.wittEvaluationIdentities
     (s.values h.ring (h.values h.ring (h.auxiliaryNumerator2 hc)) (h.auxiliaryNumerator2 hc) (s.line hb hr)) (s.first s.extend)
     s.second

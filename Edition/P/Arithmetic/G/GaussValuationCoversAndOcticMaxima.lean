@@ -18,8 +18,10 @@ theorem gauss_valuation_parameter_eq_one {t : F} {w : Valuation F Γ} (hw : w �
   simpa using h
 
 theorem bound_of_gauss_valuation_cover {V : Type} (S : V → DirectionalValuationSystem 2 K F D) {t g : F} {c : K}
-    (hN : ∀ x, isNormCompatible K (S x).projectedUnitValuation) (hcov : ∀ w ∈ gaussValuations K t, ∃ x, (S x).projectedUnitValuation.IsEquiv w)
-    (h : ∀ x, (∃ w ∈ gaussValuations K t, (S x).projectedUnitValuation.IsEquiv w) → (S x).projectedUnitValuation g ≤ (S x).projectedUnitValuation (ι c)) :
+    (hN : ∀ x, isNormCompatible K (S x).projectedUnitValuation) (hcov : ∀ w ∈ gaussValuations K t, ∃ x,
+        (S x).projectedUnitValuation.IsEquiv w)
+    (h : ∀ x, (∃ w ∈ gaussValuations K t, (S x).projectedUnitValuation.IsEquiv w) →
+        (S x).projectedUnitValuation g ≤ (S x).projectedUnitValuation (ι c)) :
     Le K t g ‖c‖ := by
   intro w hw c' hc'
   obtain ⟨x, hx⟩ := hcov w hw
@@ -28,7 +30,8 @@ theorem bound_of_gauss_valuation_cover {V : Type} (S : V → DirectionalValuatio
   exact (hx g (ι c')).1 (h1.trans h2)
 
 theorem strict_bound_of_finite_gauss_cover {V : Type} [Finite V] (S : V → DirectionalValuationSystem 2 K F D) {t g : F}
-    (hN : ∀ x, isNormCompatible K (S x).projectedUnitValuation) (hcov : ∀ w ∈ gaussValuations K t, ∃ x, (S x).projectedUnitValuation.IsEquiv w)
+    (hN : ∀ x, isNormCompatible K (S x).projectedUnitValuation) (hcov : ∀ w ∈ gaussValuations K t, ∃ x,
+        (S x).projectedUnitValuation.IsEquiv w)
     (h : ∀ x, (∃ w ∈ gaussValuations K t, (S x).projectedUnitValuation.IsEquiv w) → (S x).projectedUnitValuation g < 1) :
     StrictLe K t g 1 := by
   choose c hc using fun x => (S x).scale g
@@ -123,7 +126,8 @@ theorem valuation_lt_of_pow_eight_lt {x : F} {M : Γ} (h : v (x ^ 8) < M ^ 8) : 
 
 theorem all_coords_max_and_octic_diff_lt {K : Type} [Field K] [Algebra K F] (D : Derivation K F F) (δ : F → F) {a : Fin 4 → F}
     (hNonzero : ∀ i, a i ≠ 0) (e : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (h13 : v (a 1) = v (a 3)) (s : Bool)
-    (hR : ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D v δ (ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic s a)) :
+    (hR : ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D v δ
+        (ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic s a)) :
     (∀ i, v (a i) = n746359 v a) ∧ v (a 0 ^ 8 - a 1 ^ 8) < n746359 v a ^ 8 := by
   have hle := coord_valuation_le_max v a
   have hM : n746359 v a ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff v).2 (hNonzero 0))) (hle 0))
@@ -157,7 +161,8 @@ theorem all_coords_max_and_octic_diff_lt {K : Type} [Field K] [Algebra K F] (D :
   have hpos : 0 < n746359 v a := zero_lt_iff.2 hM
   have hNormPow8Pos : 0 < n746359 v a ^ 8 := pow_pos hpos 8
   cases s
-  · have hs : ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic false a = a := by simp [ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic]
+  · have hs : ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic false a =
+      a := by simp [ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic]
     rw [hs] at hR
     unfold ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock at hR
     split_ifs at hR with hem
@@ -166,7 +171,8 @@ theorem all_coords_max_and_octic_diff_lt {K : Type} [Field K] [Algebra K F] (D :
       have := hR.2.1
       simp only [ExistsOcticWithUniqueSingularRoot.o097893, ExistsOcticWithUniqueSingularRoot.octicDifference] at this
       exact (div_lt_one₀ hNormPow8Pos).1 this
-  · have hs : ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic true a = swapPairs3 a := by simp [ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic]
+  · have hs : ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic true a =
+      swapPairs3 a := by simp [ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic]
     rw [hs] at hR
     unfold ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock at hR
     have hA := coord_max_swap_pairs v a

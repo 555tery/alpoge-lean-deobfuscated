@@ -54,7 +54,8 @@ theorem exists_weak_ultralimit_of_moment_le [ProperSpace E] (𝒰 : Ultrafilter 
 variable {μ : I → Measure E} [∀ i, IsFiniteMeasure (μ i)] {l : Filter I} [l.NeBot] {γ : Measure E}
   [IsFiniteMeasure γ]
 
-theorem WeaklyConverges.integrable_and_integral_le_of_nonneg (h : WeaklyConverges μ l γ) {g : E → ℝ} (hg : Continuous g) (h0 : ∀ p, 0 ≤ g p)
+theorem WeaklyConverges.integrable_and_integral_le_of_nonneg (h : WeaklyConverges μ l γ) {g : E →
+    ℝ} (hg : Continuous g) (h0 : ∀ p, 0 ≤ g p)
     (int : ∀ i, Integrable g (μ i)) {M : ℝ} (hM : ∀ᶠ i in l, ∫ p, g p ∂μ i ≤ M) :
     Integrable g γ ∧ ∫ p, g p ∂γ ≤ M := by
   have cont : ∀ n : ℕ, Continuous fun p => min (g p) n := fun n => by fun_prop
@@ -105,7 +106,8 @@ theorem integrable_of_quadratic_growth {ν : Measure E} [IsFiniteMeasure ν] (in
 
 theorem integrable_squaredExcess {ν : Measure E} [IsFiniteMeasure ν] (int : Integrable (fun p => ‖p‖ ^ 2) ν) (A : ℝ) :
     Integrable (reductionDefect A) ν :=
-  integrable_of_quadratic_growth int (continuous_squaredExcess A) fun p => (abs_of_nonneg (sq_nonneg _)).trans_le (reductionDefect_le_sum_localDefect A p)
+  integrable_of_quadratic_growth int (continuous_squaredExcess A) fun p => (abs_of_nonneg (sq_nonneg _)).trans_le
+      (reductionDefect_le_sum_localDefect A p)
 
 theorem secondMoment_le_add_squaredExcess {ν : Measure E} [IsFiniteMeasure ν] (int : Integrable (fun p => ‖p‖ ^ 2) ν) (A : ℝ) :
     ∫ p, ‖p‖ ^ 2 ∂ν ≤ 2 * A ^ 2 * ν.real univ + 2 * ∫ p, reductionDefect A p ∂ν := by
@@ -127,7 +129,8 @@ private theorem integral_clip_error_le {ν : Measure E} [IsFiniteMeasure ν] (in
     integrable_of_continuous_bounded (B := T) (by fun_prop) fun p =>
       abs_le.2 ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
   rw [← integral_sub hIntNu hTruncIntegrable, ← integral_const_mul]
-  refine abs_integral_le_integral_abs.trans (integral_mono (hIntNu.sub hTruncIntegrable).abs ((integrable_squaredExcess int A).const_mul _)
+  refine abs_integral_le_integral_abs.trans (integral_mono (hIntNu.sub hTruncIntegrable).abs
+      ((integrable_squaredExcess int A).const_mul _)
     fun p => ?_)
   have h₁ := abs_le.1 ((hK p).trans (mul_le_mul_of_nonneg_left (add_le_add_right (norm_sq_le_add_squaredExcess A p) 1) hK0))
   have h₂ : 0 ≤ K * reductionDefect A p := mul_nonneg hK0 (sq_nonneg _)
@@ -141,7 +144,8 @@ theorem WeaklyConverges.tendsto_integral_of_quadratic_growth (h : WeaklyConverge
   have hK0 : 0 ≤ K := by simpa using (abs_nonneg _).trans (hK 0)
   refine Metric.tendsto_nhds.2 fun ε hε => ?_
   obtain ⟨A, hA⟩ := hU (ε / (8 * (K + 1))) (by positivity)
-  have hγ := (h.integrable_and_integral_le_of_nonneg (continuous_squaredExcess A) (fun p => sq_nonneg _) (fun i => integrable_squaredExcess (int i) A) hA).2
+  have hγ := (h.integrable_and_integral_le_of_nonneg (continuous_squaredExcess A) (fun p => sq_nonneg _) (fun i =>
+      integrable_squaredExcess (int i) A) hA).2
   have small : 2 * K * (ε / (8 * (K + 1))) ≤ ε / 4 := by
     rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
   set T := K * (1 + 2 * A ^ 2) with hT

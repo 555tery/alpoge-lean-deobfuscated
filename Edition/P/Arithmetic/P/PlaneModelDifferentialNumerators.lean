@@ -19,7 +19,7 @@ variable {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L] [hasGrap
 variable {x y : L} {G : k[X][Y]}
 
 theorem IsPlaneModel.exists_reduced_derivative_numerator (h : IsPlaneModel x y G) (hd : TotalDegreeLE G.natDegree G)
-    (hx : isSeparatingParameter k x) {m : ℕ} {w : L} (hw : w ∈ combinedStageValue ((m : ℤ) • (principalDivisorOfFunction k x)⁻)) :
+    (hx : IsSeparatingElement k x) {m : ℕ} {w : L} (hw : w ∈ combinedStageValue ((m : ℤ) • (principalDivisorOfFunction k x)⁻)) :
     ∃ q : k[X][Y], q.degree < G.natDegree ∧ TotalDegreeLE (m + G.natDegree - 1) q ∧
       w * aevalAeval x y (derivative G) = aevalAeval x y q := by
   have := h.finite_dimensional
@@ -71,7 +71,7 @@ theorem IsPlaneModel.exists_reduced_derivative_numerator (h : IsPlaneModel x y G
     congr 1
     have := i.2
     omega
-  choose Q hQ hTraceQ using fun i => exists_trace_polynomial_degree_le hx _ _ (hmem i)
+  choose Q hQ hTraceQ using fun i => exists_trace_eq_aeval_of_bounded_poles hx _ _ (hmem i)
   refine ⟨∑ i : Fin pb.dim, C (Q i) * Y ^ (i : ℕ), ?_, ?_, ?_⟩
   · rw [← hdim]
     exact degree_sum_fin_lt Q

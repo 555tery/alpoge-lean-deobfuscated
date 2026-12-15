@@ -31,14 +31,16 @@ structure BoundedValuationFamily (F : Flat) (I : Finset BinaryIndex) (E : Finset
     ∃ K : ℝ, ∀ᶠ p in slope_one_ingredients, |normalizedSchemeValue (Φ p) s I p.2 p.1| ≤ K
 
 open Classical in
-def BoundedValuationFamily.q {F : Flat} {I : Finset BinaryIndex} {E : Finset ℝ} (Φ : BoundedValuationFamily F I E) : Functional BinaryIndex := fun {ρ κ} s =>
+def BoundedValuationFamily.q {F : Flat} {I : Finset BinaryIndex} {E : Finset ℝ} (Φ : BoundedValuationFamily F I E) :
+    Functional BinaryIndex := fun {ρ κ} s =>
   if h : Finite ρ ∧ Finite κ then
     haveI := @Fintype.ofFinite ρ h.1
     haveI := @Fintype.ofFinite κ h.2
     limUnder (ingredientsUltrafilter : Filter (ℕ × ℕ)) fun p => normalizedSchemeValue (Φ.Φ p) s I p.2 p.1
   else 0
 
-theorem BoundedValuationFamily.tendsto_score_q {F : Flat} {I : Finset BinaryIndex} {E : Finset ℝ} (Φ : BoundedValuationFamily F I E) {ρ κ : Type} [Fintype ρ]
+theorem BoundedValuationFamily.tendsto_score_q {F : Flat} {I : Finset BinaryIndex} {E : Finset ℝ} (Φ :
+    BoundedValuationFamily F I E) {ρ κ : Type} [Fintype ρ]
     [DecidableEq ρ] [Fintype κ] {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
     Tendsto (fun p => normalizedSchemeValue (Φ.Φ p) s I p.2 p.1) ingredientsUltrafilter (𝓝 (Φ.q s)) := by
   obtain ⟨K, hK⟩ := Φ.bdd s hs
@@ -63,19 +65,23 @@ def IsGlueMonotone : Prop := ∀ {ρ κ ρ' κ' : Type} [Fintype ρ] [DecidableE
   s'.IsStandard (Local2 I E) → (s.glue2 u s').IsStandard (Local2 I E) → f (s.sum2 s') ≤ f (s.glue2 u s')
 
 def IsColumnScaleInvariant (ℓ : ℕ) : Prop := ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [DecidableEq κ]
-  (s : Scheme2 BinaryIndex ρ κ) (i : κ), s.IsStandard (Local2 I E) → (s.scaleColumn i ℓ 1).IsStandard (Local2 I E) → f (s.scaleColumn i ℓ 1) = f s
+  (s : Scheme2 BinaryIndex ρ κ) (i : κ), s.IsStandard (Local2 I E) → (s.scaleColumn i ℓ 1).IsStandard (Local2 I E) →
+      f (s.scaleColumn i ℓ 1) = f s
 
 def IsRenamingInvariant : Prop := ∀ {ρ κ ρ' κ' : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq ρ']
-  [Fintype κ'] (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') (g : Equiv.Perm (Config BinaryIndex)), s.IsStandard (Local2 I E) →
+  [Fintype κ'] (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') (g : Equiv.Perm (Config BinaryIndex)),
+      s.IsStandard (Local2 I E) →
   s'.IsStandard (Local2 I E) → Renaming g I → f ((s.mapPaths (PartitionPath.move g)).sum2 s') = f (s.sum2 s')
 
 def IsContextInvariant : Prop := ∀ {ρ κ ρ' κ' : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq ρ']
-  [Fintype κ'] (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') (I₁ I₂ : Finset BinaryIndex) (x' : PartitionPath BinaryIndex),
+  [Fintype κ'] (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') (I₁ I₂ : Finset BinaryIndex) (x' :
+      PartitionPath BinaryIndex),
   s.IsStandard (Local2 I E) → s'.IsStandard (Local2 I E) → s.On2 I₁ → Local2 I E x' → x'.Adapted2 I₂ → Disjoint I₁ I₂ →
   I₁ ⊆ I → I₂ ⊆ I → f ((s.mapPaths fun x => x.add x').sum2 s') = f (s.sum2 s')
 
 def IsShiftCovariant : Prop := ∀ {ρ κ ρ' κ' : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq ρ']
-  [Fintype κ'] (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') (c : ℝ), s.IsStandard (Local2 I E) → s'.IsStandard (Local2 I E) →
+  [Fintype κ'] (s : Scheme2 BinaryIndex ρ κ) (s' : Scheme2 BinaryIndex ρ' κ') (c : ℝ), s.IsStandard (Local2 I E) →
+      s'.IsStandard (Local2 I E) →
   f ((s.withShifts fun i => s.β i + c).sum2 s') = f (s.sum2 s') + Fintype.card ρ * c
 
 def IsSumSubadditive : Prop := ∀ {ρ κ ρ' κ' : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq ρ']
@@ -92,7 +98,8 @@ def IsSumAdditive : Prop := ∀ {ρ κ ρ' κ' : Type} [Fintype ρ] [DecidableEq
 def IsDiagonalNormalized : Prop := ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ] (x : ρ → PartitionPath BinaryIndex) (β : ρ → ℝ),
   (∀ j, Local2 I E (x j)) → f (Scheme2.diagonal2 x β) = ∑ j, β j
 
-def IsBoundedAboveBy (J : Functional BinaryIndex) : Prop := ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 BinaryIndex ρ κ),
+def IsBoundedAboveBy (J : Functional BinaryIndex) : Prop := ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
+    (s : Scheme2 BinaryIndex ρ κ),
   s.IsStandard (Local2 I E) → f s ≤ J s
 
 def HasDefectEntropyBound (J : Functional BinaryIndex) (P : Finset ℕ) (Δ : ℕ → Functional BinaryIndex) : Prop :=

@@ -97,7 +97,8 @@ private theorem exists_parameter_perturbation (B B' : Matrix (Fin 2) (Fin 2) (Wi
             fun l => WittVector.teichmuller p (C (X (parameterCoord m) ^ (e + m)) : PerturbationPolynomial K m) *
               wittVariables p (constantDepth 2 (m + 1)) (ParameterPolynomial K m) l) Q := by
   obtain ⟨c, hc⟩ := truncate_teichmuller_pow_factor (wittVariables p (constantDepth 3 (m + 1)) K 1) e m
-  have hu : (wittVariables p (constantDepth 3 (m + 1)) K 1).coeff 0 = X (parameterCoord m) := AdditionPullback.witt_variable_coeff_of_lt (parameterCoord m)
+  have hu : (wittVariables p (constantDepth 3 (m + 1)) K 1).coeff 0 = X (parameterCoord m) :=
+      AdditionPullback.witt_variable_coeff_of_lt (parameterCoord m)
   rw [hu] at hc
   set incl : ParameterPolynomial K m →+* PerturbationPolynomial K m :=
     ↑(IsScalarTower.toAlgHom K (ParameterPolynomial K m) (PerturbationPolynomial K m)) with hincl
@@ -124,7 +125,8 @@ private theorem exists_parameter_perturbation (B B' : Matrix (Fin 2) (Fin 2) (Wi
   simp only [CoordinateFamily.map, Pi.add_apply, constantDepth]
   have hshift : t * ε l = WittAuxiliary.act2 B' (fun i => t * WittAuxiliary.act2 B ε i) l := by
     rw [arithmetic_action_mul_scalar, WittAuxiliary.arithmeticAction_comp_apply, hB, WittAuxiliary.arithmeticAction_one_apply]
-  rw [WittAuxiliary.map_arithmeticAction, WittAuxiliary.map_arithmeticAction, hshift, ← congrFun (WittAuxiliary.arithmeticAction_add_apply B' _ _) l]
+  rw [WittAuxiliary.map_arithmeticAction, WittAuxiliary.map_arithmeticAction, hshift,
+      ← congrFun (WittAuxiliary.arithmeticAction_add_apply B' _ _) l]
   refine WittAuxiliary.truncate_arithmeticAction_congr B' (fun i => ?_) l
   fin_cases i
   · simp only [Fin.zero_eta, wittSubstFamily, Matrix.cons_val_zero, map_mul, map_pow, map_add, hTruncate2,

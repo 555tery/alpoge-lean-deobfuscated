@@ -12,7 +12,7 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCor
 open AuxiliaryTheory.CoordinateModels (sig)
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex ex_bounds)
 
-namespace AuxiliaryWittPair
+namespace Auxiliary41
 
 theorem ringHom_aeval_comm {A B ι : Type} [CommRing A] [CommRing B] (φ : A →+* B) (u : ι → A) (f : MvPolynomial ι ℤ) :
     φ (aeval u f) = aeval (fun i => φ (u i)) f := by
@@ -183,8 +183,8 @@ theorem shearedSupportCondition.field_point_ext_of_base_change {s l : ℕ} {y : 
     have := h v j hj
     rwa [Finsupp.add_apply, Finsupp.single_eq_of_ne ne, zero_add] at this
 
-end AuxiliaryWittPair
-open AuxiliaryWittPair
+end Auxiliary41
+open Auxiliary41
 
 theorem sheared_quotient_support : shearedQuotientSupport := by
   classical

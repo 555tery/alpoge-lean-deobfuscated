@@ -23,7 +23,8 @@ variable (K s n) in
 abbrev AffineJetRing : Type := CoordPolynomial (JetCoeffIndex K n (Fin s)) fun _ : Option (Fin s) => n
 
 variable (p K s n) in
-abbrev negWeightFiltration : WittAuxiliary.Filtration2 (AffineJetRing K s n) := WittAuxiliary.weightFiltration2 _ fun v => -perturbationWeight p v
+abbrev negWeightFiltration : WittAuxiliary.Filtration2 (AffineJetRing K s n) := WittAuxiliary.weightFiltration2 _ fun v =>
+    -perturbationWeight p v
 
 variable (p K s n) in
 abbrev affineCoeffFiltration : WittAuxiliary.Filtration2 (AffineJetRing K s n) :=
@@ -62,13 +63,15 @@ theorem algebraMap_mem_affineCoeffFiltration (c : K) : algebraMap K (AffineJetRi
   exact C_mem_filtration (WittAuxiliary.C_mem_weightFiltration _ _)
 
 theorem wittVariables_negWeight_bound (o : Option (Fin s)) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (negWeightFiltration p K s n) (-1) m (wittVariables p (fun _ : Option (Fin s) => n) (JetCoeffIndex K n (Fin s)) o) :=
+    WittAuxiliary.HasWittDegreeBound (negWeightFiltration p K s n) (-1) m (wittVariables p (fun _ : Option (Fin s) =>
+        n) (JetCoeffIndex K n (Fin s)) o) :=
   witt_variable_degree_bound _ o m fun v _ => by
     rw [neg_one_mul]
     exact WittAuxiliary.X_mem_weightFiltration _ v
 
 theorem none_variable_degree_zero (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (affineCoeffFiltration p K s n) 0 m (wittVariables p (fun _ : Option (Fin s) => n) (JetCoeffIndex K n (Fin s)) none) :=
+    WittAuxiliary.HasWittDegreeBound (affineCoeffFiltration p K s n) 0 m (wittVariables p (fun _ : Option (Fin s) =>
+        n) (JetCoeffIndex K n (Fin s)) none) :=
   witt_variable_degree_bound _ none m fun v hWitness => by
     have h := X_mem_coeffwiseFiltration (K := K) (wz := perturbationWeight (dep := fun _ : Fin s => n) p)
       (ws := fun v : CoordIndex (fun _ : Option (Fin s) => n) => if v.1.1 =
@@ -78,7 +81,8 @@ theorem none_variable_degree_zero (m : ℕ) :
     exact h
 
 theorem some_variable_degree_one (l : Fin s) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (affineCoeffFiltration p K s n) 1 m (wittVariables p (fun _ : Option (Fin s) => n) (JetCoeffIndex K n (Fin s)) (some l)) :=
+    WittAuxiliary.HasWittDegreeBound (affineCoeffFiltration p K s n) 1 m (wittVariables p (fun _ : Option (Fin s) =>
+        n) (JetCoeffIndex K n (Fin s)) (some l)) :=
   witt_variable_degree_bound _ (some l) m fun v hWitness => by
     have h := X_mem_coeffwiseFiltration (K := K) (wz := perturbationWeight (dep := fun _ : Fin s => n) p)
       (ws := fun v : CoordIndex (fun _ : Option (Fin s) => n) => if v.1.1 =
@@ -88,7 +92,8 @@ theorem some_variable_degree_one (l : Fin s) (m : ℕ) :
     exact h
 
 theorem map_C_negWeight_bound (w : WittVector p (JetCoeffIndex K n (Fin s))) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (negWeightFiltration p K s n) 0 m (WittVector.map (C : JetCoeffIndex K n (Fin s) →+* AffineJetRing K s n) w) := by
+    WittAuxiliary.HasWittDegreeBound (negWeightFiltration p K s n) 0 m (WittVector.map (C : JetCoeffIndex K n
+        (Fin s) →+* AffineJetRing K s n) w) := by
   intro j _
   rw [WittVector.map_coeff, zero_mul]
   exact WittAuxiliary.C_mem_weightFiltration _ _
@@ -113,7 +118,8 @@ theorem ev_affineChart_mem_weightAtMost (hn : 0 < n) {A : JetCoeffIndex K n (Opt
     ev K _ (affineChart p K s n) A ∈ weightAtMost p _ K 1 c := by
   refine coeff_mem_weightAtMost hn ?_ le_rfl
   unfold ev
-  refine WittAuxiliary.Filtration2.aeval_mem_of_weight_le _ (WittAuxiliary.weightFiltration_monotone _) (fun a => ?_) (perturbationWeight p) _ _ A (fun v _ => ?_)
+  refine WittAuxiliary.Filtration2.aeval_mem_of_weight_le _ (WittAuxiliary.weightFiltration_monotone _) (fun a =>
+      ?_) (perturbationWeight p) _ _ A (fun v _ => ?_)
     fun a ha => weight_le_of_indexWeight_le hn (mem_weightAtMost_iff.1 hA a ha)
   · rw [MvPolynomial.algebraMap_eq]
     exact WittAuxiliary.C_mem_weightFiltration _ _
@@ -123,7 +129,8 @@ theorem ev_affineChart_mem_weightAtMost (hn : 0 < n) {A : JetCoeffIndex K n (Opt
       show (1 : WittVector p (JetCoeffIndex K n (Fin s))).coeff j ∈ _
       rcases Nat.eq_zero_or_pos j with rfl | hj0
       · rw [WittVector.one_coeff_zero]
-        exact WittAuxiliary.weightFiltration_monotone _ (by simp [perturbationWeight]) (WittAuxiliary.weightFiltration2 K (perturbationWeight p)).one
+        exact WittAuxiliary.weightFiltration_monotone _ (by simp [perturbationWeight])
+            (WittAuxiliary.weightFiltration2 K (perturbationWeight p)).one
       · rw [WittVector.one_coeff_eq_of_pos _ _ _ hj0]
         exact zero_mem _
     | some l =>
@@ -344,7 +351,8 @@ theorem affine_coeff_weight_bound {k N : ℕ} (hN : 0 < N) {Q : JetCoeffIndex K 
         rwa [zero_mul] at this
       have := WittAuxiliary.Filtration2.pow _ (WittAuxiliary.Filtration2.pow _ h0 (p ^ (n - 1))) (n * k)
       rwa [mul_zero, mul_zero] at this
-    have hAffineBound := ev_monomial_mem_filtration (affineCoeffFiltration p K s n) weightedFiltration_mono3 algebraMap_mem_affineCoeffFiltration hDiffDeg J
+    have hAffineBound := ev_monomial_mem_filtration (affineCoeffFiltration p K s n) weightedFiltration_mono3
+        algebraMap_mem_affineCoeffFiltration hDiffDeg J
     have hNegBound := ev_monomial_mem_filtration (negWeightFiltration p K s n) m1 algebraMap_mem_negWeightFiltration hDiffNegDeg J
     have hMul4 := (affineCoeffFiltration p K s n).mul hCoeffPowMem hAffineBound
     have hNegMul := (negWeightFiltration p K s n).mul
@@ -366,7 +374,8 @@ end affine
 end ArithmeticCore.V.WittConstruction.Affine
 
 namespace ArithmeticCore.V.WittConstruction
-open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.WittConstruction.TruncCongr ArithmeticCore.V.WittConstruction.Affine
+open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.WittConstruction.TruncCongr
+    ArithmeticCore.V.WittConstruction.Affine
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
 
 end ArithmeticCore.V.WittConstruction

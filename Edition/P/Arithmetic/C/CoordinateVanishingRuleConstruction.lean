@@ -23,7 +23,8 @@ abbrev RuleParameters2 (ι φ : Type) (s k : ℕ) : Type :=
   (ι → Fin (Size2.sz k)) × (Fin s → Fin (k * k * Size2.sz k + 1)) × (Fin s → φ → Fin (k + 1)) ×
       (Fin s → φ → Bool)
 
-def homogeneous_vanish_of_generic (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ := Size2.exists_bounded_coeffs_det_ne_zero (Fintype.card ι) n (depthScaleCeiling k s)
+def homogeneous_vanish_of_generic (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ :=
+    Size2.exists_bounded_coeffs_det_ne_zero (Fintype.card ι) n (depthScaleCeiling k s)
 def extendGridIndex2 {ι : Type} [Fintype ι] {n s k : ℕ} (g : ι → Fin (homogeneous_vanish_of_generic ι n s k + 1)) (m : ι) :
     Fin (b_le_T2 ι n s k + 1) :=
   (g m).castLE (Nat.succ_le_succ (Size2.hLe14 _ _ _))
@@ -61,7 +62,8 @@ def stageWeight3 (x : RuleParameters2 ι φ s k) (i : Fin s) : AuxiliaryBounds �
   fun l => if l ∈ stageSlots2 κ i then baseWeight3 x l else 0
 
 open Classical in
-def stageRule2 (x : RuleParameters2 ι φ s k) (i : Fin s) (Pre : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) :
+def stageRule2 (x : RuleParameters2 ι φ s k) (i : Fin s) (Pre : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s)
+    (VertexInputIndex ι s (b_le_T2 ι n s k)))) :
     Rule2 (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)) where
   z := .inr (.inl i)
   T := stageSlots2 κ i
@@ -72,11 +74,14 @@ def stageRule2 (x : RuleParameters2 ι φ s k) (i : Fin s) (Pre : LatticeExpress
     { ϖ := .inr (.inr (.inl (i, f))), g := nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f), P :=
         Pre ⊓ product_le_sections κ n i ⊓ baseConstraint κ n }
 
-def prefixExpression2 (x : RuleParameters2 ι φ s k) : ℕ → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))
+def prefixExpression2 (x : RuleParameters2 ι φ s k) : ℕ → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s)
+    (VertexInputIndex ι s (b_le_T2 ι n s k)))
   | 0 => baseConstraint κ n
-  | j + 1 => if h : j < s then prefixExpression2 x j ⊓ (stageRule2 κ n x ⟨j, h⟩ (prefixExpression2 x j)).K (.inl ()) else prefixExpression2 x j
+  | j + 1 => if h : j < s then prefixExpression2 x j ⊓ (stageRule2 κ n x ⟨j, h⟩ (prefixExpression2 x j)).K
+      (.inl ()) else prefixExpression2 x j
 
-def LeadIndex (x : RuleParameters2 ι φ s k) (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) :=
+def LeadIndex (x : RuleParameters2 ι φ s k) (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s)
+    (VertexInputIndex ι s (b_le_T2 ι n s k))) :=
   (stageRule2 κ n x i (prefixExpression2 κ n x i)).K (.inl ())
 
 variable (ι φ s k)

@@ -30,7 +30,8 @@ theorem HoldsForAllHigherIterates.exists_power_series_correction (hG : Good G) (
     (h : ∀ G', Lift (growthIterate G k) G' → P G') : HoldsForAllHigherIterates G (k + 1) P :=
   fun _ hj => h _ (lift_between_iterated_jumps hG hj)
 
-theorem powerful_obstruction_above_four (h₁ : AuxiliaryDiscrReduction) (h₂ : RootHeightFromAuxiliaryDiscr) (h₃ : MahlerBoundFromRootHeights)
+theorem powerful_obstruction_above_four (h₁ : AuxiliaryDiscrReduction) (h₂ : RootHeightFromAuxiliaryDiscr) (h₃ :
+    MahlerBoundFromRootHeights)
     (h₄ : PowerfulObstructionFromMahler) {C : ℕ → ℕ → ℕ → ℕ → ℕ} (hC : NormalizedDiscriminantPolyBound C) :
     HoldsForAllHigherIterates (uniformParameterBound C) 4 PrimitivePowerfulValueObstruction := by
   have hG := envelope_is_growth_function C
@@ -40,7 +41,8 @@ theorem powerful_obstruction_above_four (h₁ : AuxiliaryDiscrReduction) (h₂ :
   have a₃ := h₃ _ _ (lift_between_iterated_jumps hG (by norm_num : 2 < 3)) a₂
   exact HoldsForAllHigherIterates.exists_power_series_correction hG 3 fun _ h => h₄ _ _ h a₃
 
-theorem polynomial_rigidity_of_discr_bound (h₁ : AuxiliaryDiscrReduction) (h₂ : RootHeightFromAuxiliaryDiscr) (h₃ : MahlerBoundFromRootHeights)
+theorem polynomial_rigidity_of_discr_bound (h₁ : AuxiliaryDiscrReduction) (h₂ : RootHeightFromAuxiliaryDiscr)
+    (h₃ : MahlerBoundFromRootHeights)
     (h₄ : PowerfulObstructionFromMahler) (h₅ : PowerfulAndSquareSequenceReduction) (h₆ : MonicPowerRigidityReduction)
     (h₇ : SquareValueObstructionReduction) {C : ℕ → ℕ → ℕ → ℕ → ℕ} (hC : NormalizedDiscriminantPolyBound C) :
     (MonicPowerfulValueObstruction (polynomialRigidityBound C) ∧ EventualConsecutiveSquares (polynomialRigidityBound C 2)) ∧
@@ -51,7 +53,8 @@ theorem polynomial_rigidity_of_discr_bound (h₁ : AuxiliaryDiscrReduction) (h�
     h₇ _ _ (lift_between_iterated_jumps (envelope_is_growth_function C) (by norm_num : 4 < 5)) (h 4 le_rfl)⟩
 
 def ArithmeticHeightEstimates2 (G : ℕ → ℕ) : Prop :=
-  BoundedDegreeBezoutSolutions G ∧ BoundedCoprimeBezout G ∧ PolynomialQuotientHeightBound G ∧ MonicDivisorHeightBound G ∧ BoundedIntegralMinpolyMultiple G ∧
+  BoundedDegreeBezoutSolutions G ∧ BoundedCoprimeBezout G ∧ PolynomialQuotientHeightBound G ∧ MonicDivisorHeightBound G ∧
+      BoundedIntegralMinpolyMultiple G ∧
     BoundedSeparableIntegerMultiple G ∧ BoundedHeightCount2 G ∧ BivariateSubstitutionBound G
 
 theorem arithmetic_estimates_above_two (hBase35 : RootHeightBound3) (hBaseAux8 : LinearSystemSolutionHeightBound2)
@@ -84,7 +87,8 @@ theorem orbit_estimates_above_five (hBaseStep6 : BoundedNonunitPrimeSupport) (hS
     (hLiftGrowth : BivariateSubstitutionLift)
     (hInitial18 : DehomogenizationHeightBound) (hThirdStep4 : HomogeneousBezoutReduction) (hFourthStep2 : HeightLowerBoundFromBezout)
     (hGrowthTransfer3 : OrbitGrowthFromHeightAndCount)
-    (hLiftTransfer : DehomogenizedTargetNonzero) (hInductionStep5 : IterateHeightFromSubstitution) (hJumpAux : NewFactorPrimeTransferReduction)
+    (hLiftTransfer : DehomogenizedTargetNonzero) (hInductionStep5 : IterateHeightFromSubstitution) (hJumpAux :
+        NewFactorPrimeTransferReduction)
     (hJumpStep : SimplePrimeTransferReduction)
     (hG : Good G) (hT : HoldsForAllHigherIterates (jump2 (jump2 G)) 2 ArithmeticHeightEstimates2) :
     HoldsForAllHigherIterates (jump2 (jump2 G)) 5 OrbitHeightAndPrimeEstimates := by
@@ -144,7 +148,8 @@ theorem geometric_reduction_above_eight (hReductionAux8 : PolynomialEvaluationHe
     (hInitial17 : RationalCastHeightComparison)
     (hBase35 : RootHeightBound3) (hBaseStep6 : BoundedNonunitPrimeSupport) (hBaseAux8 : LinearSystemSolutionHeightBound2)
     (hPreliminaryStep : RootProductCoefficientHeightBound)
-    (hStepAux25 : BivariateFamilyHeightBound) (hConclusionStep : PolynomialGapFromIntegerGap) (hFinalTransfer : RootSetGapFromPolynomialGap)
+    (hStepAux25 : BivariateFamilyHeightBound) (hConclusionStep : PolynomialGapFromIntegerGap) (hFinalTransfer :
+        RootSetGapFromPolynomialGap)
     (hFirstTransfer : LogHeightLeSumCoordinateHeights2)
     (hThirdTransfer : ConjugatePointHeightReduction) (hIntermediateStep5 : PolynomialPairHeightReduction)
     (hFifthStep : OffCurveHeightReduction)
@@ -183,7 +188,8 @@ theorem distance_set_bounds_at_twelve (hPairInput5 : TwoAnchorDistanceReduction)
     FewOutliersOrBoundedDistances (growthIterate G 12) ∧ FewOutliersOrBoundedCardinality (growthIterate G 12) ∧
       BoundedDegreeVanishingPolynomial (growthIterate G 12) ∧ UniformPorosityBound (growthIterate G 12) := by
   have h₈ := hF 8 (by norm_num)
-  have a₉ : HoldsForAllHigherIterates G 9 FewOutliersOrBoundedDistances := HoldsForAllHigherIterates.exists_power_series_correction hG 8 fun _ l =>
+  have a₉ : HoldsForAllHigherIterates G 9 FewOutliersOrBoundedDistances :=
+      HoldsForAllHigherIterates.exists_power_series_correction hG 8 fun _ l =>
     (hPairLift _).2
     (hPairTransfer _ _ l (hPairInput5 _ _ (lift_between_iterated_jumps hG (by norm_num : 7 < 8))) h₈.1
       h₈.2 (hC 8 le_rfl))

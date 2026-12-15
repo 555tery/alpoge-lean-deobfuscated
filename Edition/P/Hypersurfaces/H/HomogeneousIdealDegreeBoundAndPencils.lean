@@ -10,7 +10,7 @@ noncomputable section
 
 open MvPolynomial
 
-namespace SmoothHypersurfaces2.OperatorModel.hFamily7
+namespace SmoothHypersurfaces2.OperatorModel.form_line_reduction
 
 variable {n : ℕ}
 
@@ -71,4 +71,4 @@ theorem fin {f z : Fin n → MvPolynomial (Fin n) ℂ} {e : ℕ} (hf : ∀ i, (f
   rw [e1, hp, Submodule.coe_smul, smul_eval, map_pow, eval_X] at k
   exact (pow_eq_zero_iff'.1 ((mul_eq_zero.1 k).resolve_left (neg_ne_zero.2 t0))).1
 
-end SmoothHypersurfaces2.OperatorModel.hFamily7
+end SmoothHypersurfaces2.OperatorModel.form_line_reduction

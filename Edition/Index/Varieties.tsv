@@ -1,151 +1,176 @@
 projects	original	reading	layout	locals
-project-01	P.M24533	P.Varieties.A.AbsoluteValueBoundsFromValuations	-	-
-project-01	P.M38544	P.Varieties.A.AdelicExtensionToGaloisField	-	-
-project-01	P.M35266	P.Varieties.A.AdelicMinorNormIndex	-	-
-project-01	P.M51818	P.Varieties.A.AdelicSlopesAndInvariants	-	-
-project-01	P.M85223	P.Varieties.A.AdjoinedFractionRepresentation	-	-
-project-01	P.M12390	P.Varieties.A.AlgebraicOverTranscendenceBasis	-	-
-project-01	P.M01228	P.Varieties.A.AlgebraicRelationsSpecialization	-	-
-project-01	P.M84790	P.Varieties.A.AlgebraicityAndNaturalPoints	-	-
-project-01	P.M75064	P.Varieties.A.AnalyticChangeOfVariablesVolume	-	-
-project-01	P.M64796	P.Varieties.A.AnalyticReparametrizationOfConeCurves	-	-
-project-01	P.M43274	P.Varieties.A.AnalyticTaylorDeformation	-	-
-project-01	P.M56554	P.Varieties.A.AveragedDerivativeComplexParts	-	-
-project-01	P.M77585	P.Varieties.B.BaseFieldDescentLemmas	-	-
-project-01	P.M78683	P.Varieties.B.BlockSmithNormalForm	-	-
-project-01	P.M56022	P.Varieties.B.BranchedRootCoverConstruction	-	-
-project-01	P.M06496	P.Varieties.C.CauchyBinetMinorValuations	-	-
-project-01	P.M67289	P.Varieties.C.ChartTwistedSmoothness	-	-
-project-01	P.M27255	P.Varieties.C.CompactUniformBounds	-	-
-project-01	P.M07859	P.Varieties.C.ComplexBaseChangeOfDerivations	-	-
-project-01	P.M04370	P.Varieties.C.ComplexSmoothnessAndNormHelpers	-	-
-project-01	P.M43069	P.Varieties.C.ComputableMonotoneMajorants	-	-
-project-01	P.M12959	P.Varieties.C.ConjugationDerivativeEstimates	-	-
-project-01	P.M75009	P.Varieties.C.ConstantFieldOfDerivations	-	-
-project-01	P.M58356	P.Varieties.C.ConvolutionIntegralEstimates	-	-
-project-01	P.M79864	P.Varieties.D.DefinableFamilyQuantifierLemmas	-	v356603:definable_zero2 v379739:definable_one2 v568754:DefinableSetFamily v713283:isFormula_not2 w130823:definable_eval w139685:is_formula_exists_vector w191004:definable_comp_apply2 w309431:IsDefinablePolynomialFamily w408590:is_nat_comp w464246:isFormula_and2 w544493:isFormula_index_eq3 w616670:sort_fin2 w632472:EncodedContext w707904:NatCoded w834566:is_vector_fixed_row
-project-01	P.M28844	P.Varieties.D.DefinableScalarSetCharacterization	-	v356603:definable_zero2 v379739:definable_one2 v514491:is_scalar_unit_coordinate v568754:DefinableSetFamily v713283:isFormula_not2 v825352:isFormula_imp w139685:is_formula_exists_vector w191004:definable_comp_apply2 w309431:IsDefinablePolynomialFamily w454046:morphism_sigma_fst w464246:isFormula_and2 w544493:isFormula_index_eq3 w632472:EncodedContext w691979:is_formula_forall_vector w707904:NatCoded w834566:is_vector_fixed_row
-project-01	P.M89121	P.Varieties.D.DenominatorsAndHomogeneousRatios	-	-
-project-01	P.M60710	P.Varieties.D.DerivationDeterminantIntegralBound	-	-
-project-01	P.M73521	P.Varieties.D.DerivationDeterminantNonvanishing	-	-
-project-01	P.M04938	P.Varieties.D.DerivationDeterminantReduction	-	w900565:IsCompatible3
-project-01	P.M02171	P.Varieties.D.DerivationTaylorDegreeBound	-	-
-project-01	P.M46928	P.Varieties.D.DerivationTransferLemmas	-	-
-project-01	P.M27245	P.Varieties.D.DerivationVectorIntegrality	-	-
-project-01	P.M35240	P.Varieties.D.DerivationWordFiltration	t:214:1	-
-project-01	P.M27285	P.Varieties.D.DerivationWordHeightBounds	-	-
-project-01	P.M62632	P.Varieties.D.DerivationsAndJacobianDeterminants	-	-
-project-01	P.M92963	P.Varieties.D.DerivationsFromTangentVectors	-	-
-project-01	P.M95795	P.Varieties.D.DerivationsOnProjectiveCoordinates	-	-
-project-01	P.M26259	P.Varieties.D.DerivationsPreserveIntegrality	-	-
-project-01	P.M48305	P.Varieties.D.DiagonalBlockReduction	-	-
-project-01	P.M37675	P.Varieties.D.DiscriminantComplementConnectivity	-	-
-project-01	P.M77482	P.Varieties.E.EffectiveFiniteIdealClassification	-	-
-project-01	P.M62016	P.Varieties.E.EnumeratingFormCoefficients	-	-
-project-01	P.M15770	P.Varieties.E.EquivariantOperatorChartTransport	-	-
-project-01	P.M00685	P.Varieties.E.ExteriorProductDeterminantSmoothness	-	-
-project-01	P.M58657	P.Varieties.F.FiniteDataSpreadingOut	-	-
-project-01	P.M18746	P.Varieties.F.FiniteOrderAutomorphismRigidity	-	-
-project-01	P.M59368	P.Varieties.F.FinitenessConditionsForSmoothModels	-	-
-project-01	P.M01588	P.Varieties.F.FormalLocalNormalFormsAndLifting	-	w515110:spanningFamily
-project-01	P.M10042	P.Varieties.F.FractionRingOfAffineCharts	-	-
-project-01	P.M04368	P.Varieties.F.FubiniSliceL2Estimates	-	-
-project-01	P.M32107	P.Varieties.G.GaloisLiftCompatibilityFiniteness	-	-
-project-01	P.M36018	P.Varieties.G.GaloisTwistedMatrixFiniteness	-	v182749:galoisActionGL
-project-01	P.M45682	P.Varieties.G.GaloisTwistedMatrixScalars	-	v182749:galoisActionGL
-project-01	P.M58267	P.Varieties.G.GenericHilbertFunctionConstancy	-	-
-project-01	P.M56856	P.Varieties.G.GenericPointAutomorphisms	-	-
-project-01	P.M13823	P.Varieties.G.GenericSpanRankAndSymmetry	-	-
-project-01	P.M69144	P.Varieties.G.GramMatricesAndLinearCoordinateChange	-	-
-project-01	P.M29425	P.Varieties.G.GraphSubringSpecialization	-	-
-project-01	P.M60898	P.Varieties.H.HolomorphicChartDerivatives	-	-
-project-01	P.M95329	P.Varieties.H.HolomorphicGraphUniformBounds	-	-
-project-01	P.M55712	P.Varieties.H.HolomorphicProjectionFamilyLift	-	-
-project-01	P.M23546	P.Varieties.H.HolomorphicRootsAndDeterminants	-	-
-project-01	P.M78605	P.Varieties.H.HomogeneousChartRepresentatives	-	-
-project-01	P.M26928	P.Varieties.H.HomogeneousCoordinateAlgebraIsomorphism	-	-
-project-01	P.M90966	P.Varieties.H.HomogeneousDescentAlongFieldExtension	-	-
-project-01	P.M84672	P.Varieties.H.HomogeneousFractionValuationRing	-	-
-project-01	P.M61288	P.Varieties.H.HomogeneousPolynomialDerivatives	-	-
-project-01	P.M92946	P.Varieties.H.HomogeneousPowerIntegrality	-	-
-project-01	P.M32968	P.Varieties.H.HomogeneousQuotientValuations	-	-
-project-01	P.M10635	P.Varieties.H.HomogeneousScalingDeterminants	-	-
-project-01	P.M41528	P.Varieties.H.HomogeneousScalingIntegrality	-	-
-project-01	P.M60131	P.Varieties.H.HomogeneousSyzygySolutions	-	-
-project-01	P.M52595	P.Varieties.H.HomogenizationRootsAndValuations	-	-
-project-01	P.M38388	P.Varieties.I.IdentityMinorFramesOverValuationRings	-	-
-project-01	P.M52858	P.Varieties.I.IntegerRingLatticeGenerators	-	-
-project-01	P.M69752	P.Varieties.I.IntegralClosureOfSmoothAlgebras	-	-
-project-01	P.M88476	P.Varieties.I.IntegralRootsAndNormalizedBases	-	-
-project-01	P.M85580	P.Varieties.I.IntegralityFromDiscreteValuations	-	-
-project-01	P.M30060	P.Varieties.I.IntegralityViaValuationRings	-	-
-project-01	P.M68150	P.Varieties.I.IntermediateFieldAutomorphismCounts	-	-
-project-01	P.M41444	P.Varieties.I.InvariantHeightSlopeBound	-	-
-project-01	P.M40069	P.Varieties.J.JacobianDeterminantIntegrality	-	-
-project-01	P.M76751	P.Varieties.L.L2SectionSpaceConstruction	-	-
-project-01	P.M80145	P.Varieties.L.LagrangeWeightProjectorsForSl2	-	-
-project-01	P.M01124	P.Varieties.L.LineSubstitutionAndJacobianUniqueness	-	-
-project-01	P.M53092	P.Varieties.L.LocalDerivationFrames	-	v757872:exists_dual_derivations_of_separating
-project-01	P.M39323	P.Varieties.L.LocalIntegralComparisonByCover	-	-
-project-01	P.M23096	P.Varieties.L.LocalJetVanishingAnalytic	-	-
-project-01	P.M43800	P.Varieties.L.LocalMinorNormProperties	-	-
-project-01	P.M50345	P.Varieties.L.LocalizationAwaySubalgebra	-	-
-project-01	P.M43940	P.Varieties.L.LocalizationNearProjectiveCones	-	-
-project-01	P.M69013	P.Varieties.L.LogTensorExpansionBasics	-	-
-project-01	P.M32394	P.Varieties.M.MatrixInnerAnalyticAndKernelLemmas	-	-
-project-01	P.M53318	P.Varieties.M.MinimalPrimeCountingBounds	-	-
-project-01	P.M77473	P.Varieties.M.MinimumNormConvexCombination	-	-
-project-01	P.M08631	P.Varieties.M.MinkowskiSmallElementsInNumberFields	-	-
-project-01	P.M97777	P.Varieties.M.MomentGrowthEstimates	-	-
-project-01	P.M02018	P.Varieties.N.NaturalPowerBoundArithmetic	-	-
-project-01	P.M81334	P.Varieties.N.NonsingularMinorsAndIntegralMatrixLifts	-	-
-project-01	P.M19223	P.Varieties.N.NonvanishingJacobianMinorSelection	-	-
-project-01	P.M49350	P.Varieties.N.NonvanishingMinorsAndIntegralBases	-	-
-project-01	P.M51605	P.Varieties.N.NonzeroMinorFromInjectivity	-	-
+project-01	P.M24533	P.Varieties.A.AbsoluteValueBoundsFromValuations	-	v044035:exists_absValue_bounds_of_valuation_cover v122109:exists_bounds_of_valuation_cover_inverses v791575:exists_partition_of_unity_of_valuation_cover w236842:exists_absValue_bounds_of_mem_adjoin w583709:hUpper40 w588642:UniformAbsValueBound w747348:hLower35 w838305:hEq67
+project-01	P.M38544	P.Varieties.A.AdelicExtensionToGaloisField	-	v208596:finsum_prod_const_eq_card_mul v430934:linIndep_transpose_of_submatrix_eq_one v485831:abs_le_one_of_monic_root v651840:GaloisExtensionCompatibility w118672:eq_of_submatrix_eq_one_of_span_le w173738:hNonarch3 w643677:galoisCompatibility_holds w673750:logHeight5 w897455:exists_echelon_basis_matrix
+project-01	P.M35266	P.Varieties.A.AdelicMinorNormIndex	-	v015178:exists_nonzero_minor9 v469795:exists_basis_matrix v489398:exists_integral_normalization v569708:fromCols_basis_of_disjoint v585129:minorNorm_pos v688826:exists_minor_eq_norm v891008:det_mul_eq_sum_minors w162205:minorNorm_mul_le w173738:hNonarch3 w447835:det_map_submatrix w450000:hDetNe41 w586492:hDetNe42 w820074:IsIntegralUnimodular w847700:minorNorm_le_of_minors_le w853319:minorNorm_submodular
+project-01	P.M51818	P.Varieties.A.AdelicSlopesAndInvariants	-	v265048:SlopeSplittingStatement v306242:InvariantPolynomialExistence v490110:TensorSlopeBound v651840:GaloisExtensionCompatibility w036615:IsBlockDiagonal w173738:hNonarch3 w344779:nestedMinorProduct w673750:logHeight5 w820074:IsIntegralUnimodular w901268:BlockSmithDecomposition
+project-01	P.M85223	P.Varieties.A.AdjoinedFractionRepresentation	-	w749787:Normalization w972899:exists_quotient_repr2
+project-01	P.M06252	P.Varieties.A.AlgebraicOverGeneratedSubring	-	v317341:exists_algebraic_over_finite_and_basis w005260:substNorm w097175:hMonicMap w123946:IsAlgebraicOverClosure w174985:isAlgebraicOverClosure_map w436465:isAlgebraicOverClosure_iff_mem_matroid w505247:isAlgebraicOverClosure_of_subring w661304:isAlgebraicOverClosure_of_root w670872:exists_algIndep_base_of_conj_algebraic
+project-01	P.M12390	P.Varieties.A.AlgebraicOverTranscendenceBasis	-	w039467:isAlgebraicOverClosure_range_iff w123946:IsAlgebraicOverClosure2 w174985:isAlgebraicOverClosure_map2 w436465:isAlgebraicOverClosure_iff_mem_matroid2 w553314:isAlgebraicOverClosure_of_mem
+project-01	P.M01228	P.Varieties.A.AlgebraicRelationsSpecialization	-	w087246:hLeadNe4 w105579:hEval49 w228561:exists_minpoly_relations_over_generators
+project-01	P.M84790	P.Varieties.A.AlgebraicityAndNaturalPoints	-	w087246:hqEval w123946:IsAlgebraicOverValues w436465:isAlgebraic_closure_iff w691979:map_aeval_intPoly
+project-01	P.M75064	P.Varieties.A.AnalyticChangeOfVariablesVolume	-	v232785:det_matrix_of_eq_det v738330:exists_countable_injective_open_cover w361913:tsum_measure_le_mul_of_bounded_overlap w497879:lintegral_jacobian_sq_le_tsum_volume_image w787435:tsum_lintegral_jacobian_sq_le_mul_volume w947803:abs_det_real_eq_normSq_det_complex
+project-01	P.M21477	P.Varieties.A.AnalyticLowerBoundTruncation	-	v044886:hasLogSupport_mul_norm w464246:analyticAt_inv_eval_pow w609506:scaled_bound_le2
+project-01	P.M64796	P.Varieties.A.AnalyticReparametrizationOfConeCurves	-	v537254:analyticAt_of_proportional_immersion v563462:eval_smul_of_isHomogeneous26 v814383:tangent_condition_transfer w525304:hTauCont w575353:hRNeZero7 w778853:commutatorTerm2
+project-01	P.M43274	P.Varieties.A.AnalyticTaylorDeformation	-	v044035:exists_holomorphic_family_of_derivations v957874:hasSum_taylor_coord w161593:hEvalBound13 w476676:taylor_add2 w596958:factorial_mul_norm_iterate_le w669257:hRPos30 w689460:taylor_mul_antidiagonal w858269:hBNonneg14 w971503:hBNonneg15
+project-01	P.M56554	P.Varieties.A.AveragedDerivativeComplexParts	-	w759631:selection3
+project-01	P.M77585	P.Varieties.B.BaseFieldDescentLemmas	-	v072991:exists_invertible_rows_mem v454453:integral_eventually_finite_coeffs w085608:hFNe w933254:PolynomialReduction2
+project-01	P.M78683	P.Varieties.B.BlockSmithNormalForm	-	v345744:pivot_column_elimination v791119:of_offdiag_zero_outside w036615:IsBlockDiagonal w353001:hjMem11 w561525:ValuationMatrix w687994:mul33 w901268:BlockSmithDecomposition
+project-01	P.M07708	P.Varieties.B.BoundedIndexLatticeBases	-	v044035:exists_bounded_lattice_basis_change w109557:hDPos10 w223984:hyMem28 w269440:hEntryEq w277002:hNe39 w281353:integrality4 w456038:hInvMulVec w681963:hIntegral w747348:hBound81 w881442:exists_bounded_index_basis
+project-01	P.M77827	P.Varieties.B.BoundedRamificationFieldFiniteness	-	v044035:finite_bounded_discriminant_fields v062926:eq_of_valuation_close v212767:BoundedUnramifiedGaloisClosure v233583:abs_discr_le_of_trivial_inertia v418731:exists_primitive_integer_bounded v509008:mem_valuation_subring_of_is_integral v791575:inv_mem_and_valuation_eq_one_of_mul_inv_mem v952775:card_bound_le_pow w355143:IntegralValuation w361913:exists_finset_of_bounded_integers w581013:IsFixedByInertiaOver w627172:hTraceDual5 w739387:discr_bound_of_unramified
+project-01	P.M56022	P.Varieties.B.BranchedRootCoverConstruction	-	v508129:exists_compact_cover_space v852754:exists_root_cover w352017:rootCoveringExists w503539:eventually_eq_of_pow_eq2 w511153:hCover55
+project-01	P.M06496	P.Varieties.C.CauchyBinetMinorValuations	-	v482476:valuation_eq_one_iff9 v558972:not_mem_iff_valuation_inv_lt_one v784864:isAlgebraic_of_mem_all_valuations w984926:sum_det_submatrix_mul_eq_card_mul_det
+project-01	P.M67289	P.Varieties.C.ChartTwistedSmoothness	-	w556393:SectionRepresentation w942729:contDiffAt_smul_pullback
+project-01	P.M27255	P.Varieties.C.CompactUniformBounds	-	v224196:eventually_two_sided_bound_on_compact v387518:exists_uniform_norm_equiv_on_compact w184345:hDPos15 w930378:hDCont
+project-01	P.M65485	P.Varieties.C.CompletionWeakHarmonicApproximation	-	v076777:exists_approx_seq_of_orthogonal v925712:tendsto_inner_completion_zero w085608:hFNonneg6 w109557:hDNonneg16 w247127:tendsto_of_lipschitz_dense w462446:hRBound24 w583709:hOpBound w596958:norm_le_of_homotopy_estimate w643057:harmonicBase w747348:hNormLe48 w748634:hTendstoNorm w823203:hTendsto22 w859023:finiteDim_kernel_and_estimate w865629:le_of_sq_le_sq6
+project-01	P.M07859	P.Varieties.C.ComplexBaseChangeOfDerivations	-	v804937:TensorModel v964026:eval_sum_smul_baseChange_derivation w083519:exists_finset_adjoin_tensor_eq_top w739387:analyticOnNhd_and_fderiv_of_hasDerivAt
+project-01	P.M04370	P.Varieties.C.ComplexSmoothnessAndNormHelpers	-	v054026:fderiv_antiholomorphic_part_eq_zero v460242:fderiv_real_eq_complex_smul v728589:sesq_smul_self_div v811181:contDiffAt_real_of_smul_holomorphic w687699:exists_toEnd_algHom
+project-01	P.M43069	P.Varieties.C.ComputableMonotoneMajorants	-	v044035:exists_monotone_computable_majorant v436134:Proof6
+project-01	P.M12959	P.Varieties.C.ConjugationDerivativeEstimates	-	w405995:eventually_norm_taylor_remainder_le w515402:eventually_conj_inv_taylor_bound
+project-01	P.M75009	P.Varieties.C.ConstantFieldOfDerivations	-	v072991:exists_transcendenceBasis_over_constants v454453:linearIndependent_monomials_of_algIndep3 v616128:not_linearIndependent_of_wronskian_vanish v777704:linearIndependent_adjoin_of_algIndep2 w220534:constants6 w537118:sum_smul_derivation_apply10 w685942:derivationOverConstants4
+project-01	P.M58356	P.Varieties.C.ConvolutionIntegralEstimates	-	v015092:weighted_integral_sq_le v224196:l2_norm_le_of_convolution_bound v275329:contDiff_convolution3 v388347:aestronglyMeasurable_comp_sub v928440:integral_eq_zero_outside_thickening w608183:operatorBound
+project-01	P.M79864	P.Varieties.D.DefinableFamilyQuantifierLemmas	-	v356603:definable_zero2 v379739:definable_one2 v454453:isFormula_exists_power_relation v568754:DefinableSetFamily v713283:isFormula_not2 v873229:bigN_succ v879687:computable_comp3 w130823:definable_eval w139685:is_formula_exists_vector w191004:definable_comp_apply2 w220534:constants6 w309431:IsDefinablePolynomialFamily w408590:is_nat_comp w419881:Complexes w464246:isFormula_and2 w544493:isFormula_index_eq3 w616670:sort_fin2 w632472:EncodedContext w688233:FirstOrder3 w707904:NatCoded w834566:is_vector_fixed_row
+project-01	P.M28844	P.Varieties.D.DefinableScalarSetCharacterization	-	v104270:isFormula_forall_matrix2 v356603:definable_zero2 v379739:definable_one2 v514491:is_scalar_unit_coordinate v568754:DefinableSetFamily v713283:isFormula_not2 v825352:isFormula_imp v879687:computable_comp3 v940888:admissible_sum_of_pointwise w078504:isFormula_mul_eq_one w139685:is_formula_exists_vector w191004:definable_comp_apply2 w309431:IsDefinablePolynomialFamily w419881:Complexes w454046:morphism_sigma_fst w464246:isFormula_and2 w544493:isFormula_index_eq3 w632472:EncodedContext w646542:isFormula_mem_of_admissible w688233:FirstOrder3 w691979:is_formula_forall_vector w707904:NatCoded w790841:isFormula_exists_matrix2 w794211:hasExpansion_family_of_pointwise w834566:is_vector_fixed_row
+project-01	P.M89121	P.Varieties.D.DenominatorsAndHomogeneousRatios	-	v784864:isAlgebraic_over_image_adjoin w042049:hDenNe10 w067924:exists_common_denominator32 w087246:hNumMem2 w105579:hDenMem w182631:hQuotEq4 w358612:hOtherDenNe w448229:exists_specialization_point_nonvanishing w462446:hbSpec w583709:hbCond w702372:hApplyNe w747348:hbProp w780697:hEval63 w862949:hOtherEq
+project-01	P.M60710	P.Varieties.D.DerivationDeterminantIntegralBound	-	v044035:sum_lintegral_jacobian_det_sq_le v821038:exists_derivation_fderiv w511153:lintegral_le_tsum_of_cover w780697:hUBound19 w787435:tsum_lintegral_jacobian_sq_le_mul_volume w972899:fderiv_div_apply4
+project-01	P.M73521	P.Varieties.D.DerivationDeterminantNonvanishing	-	v791575:ne_zero_and_inv_mem_of_unit w588463:hDisc8 w951576:derivation_eq_zero_of_jacobian_ne_zero2
+project-01	P.M04938	P.Varieties.D.DerivationDeterminantReduction	-	v044035:jacobian_det_quotient_formula v284890:algHom_eval2_ev v791575:algHom_mul_inv_eq_one v807956:exists_localization_extending_algHom v957874:uniformizationHoms_eval2 w024994:hDeltaNe13 w047994:hDerivNe16 w209888:hDetEq w220534:derivation_algebraMap_eq_zero2 w263977:uniformizationHoms_aeval w413276:hQDerivNe w573381:hvMem w575353:hrNe w674330:hInvProd w714672:hAlgebraic29 w784294:hWEq w828684:hQRoot w845117:hBSpec w900565:IsCompatible3 w926895:hMatEq w972899:hRatioEq
+project-01	P.M49785	P.Varieties.D.DerivationScalarExtensionOverAlgebraics	-	v105279:exists_restrictScalars_rat v602423:nonempty_algebra_algebraicClosure_rat v777704:algebraicIndependent_of_rat w015032:hDerivCrit3 w700363:over_of_over_rat
+project-01	P.M02171	P.Varieties.D.DerivationTaylorDegreeBound	-	v044035:exists_bounded_minimal_polynomial v113546:derivation_eval_eq2 w352017:Reduction21 w361913:card_le_of_linearIndependent_bounded_degree w947723:coeff_add7
+project-01	P.M46928	P.Varieties.D.DerivationTransferLemmas	-	v891008:exists_linearIndependent_decomposition v959090:derivation_mem_adjoin3 w117370:valuation_eq_one_iff10 w184296:mul_sum_prod_eq_sum_smul w995028:map_mem_adjoin_range2
+project-01	P.M27245	P.Varieties.D.DerivationVectorIntegrality	-	v193183:mem_of_pow_mul_mem v511422:derivVector_eval_mem_of_unit_jacobian w269440:derivVector2 w561525:AuxInequalities w620623:exists_restriction_to_valuationSubring w700363:algebraMap_mem_of_inv_uniformizer_mem w884068:valuation_eq_one_iff7 w972899:derivVector_div_mem
+project-01	P.M35240	P.Varieties.D.DerivationWordFiltration	t:214:1	v156606:derivationWordSpan v302180:exists_sorted_word_representatives v537254:exists_differential_polynomial_relation v639631:wordAction_perm_sub_mem v847465:wordAction v952775:exists_degree_counting_bound w005232:hCommutator2 w005267:mono_succ w019502:mul_mem_pow_add w357666:sum_support_coeff_eq_sum w369498:pow_mono_of_one_mem w370779:exists_generating_span_closed
+project-01	P.M27285	P.Varieties.D.DerivationWordHeightBounds	-	v208596:finsum_log_le_of_bound v489123:wordDerivAction v657442:wordSpan2 v791119:deriv_mem_wordSpan_succ v807956:abs_derivation_combination_le_sq v952775:false_of_ceil_bound w173738:hNonarch3 w502884:hCoeffExist w684590:hFoldZero2 w951711:change_of_derivations_mem_wordSpan w973498:abs_derivation_combination_le_sup_pow
+project-01	P.M62632	P.Varieties.D.DerivationsAndJacobianDeterminants	-	v081207:eval2_smul_of_isHomogeneous2 v113546:derivation_eval2_sub_chain_mem v407508:derivation_eq_zero_on_adjoin4 v761929:exists_dual_derivations_det_factor v791575:ne_zero_and_inv_mem_of_unit v959090:derivation_mem_of_jacobian_unit w310890:hMuNeZero2
+project-01	P.M81446	P.Varieties.D.DerivationsAndTranscendenceDegree	-	v044035:mem_prime_of_tangent_independent v777704:algebraicIndependent_of_derivations w253539:hKerAeval2 w270753:exists_linearIndependent_restriction w276988:hDerivData w323419:linearIndepOn_frobenius w348245:exists_generators_of_surjective
+project-01	P.M92963	P.Varieties.D.DerivationsFromTangentVectors	-	v044035:exists_derivation_of_compatible w561525:AuxInequalities
+project-01	P.M95795	P.Varieties.D.DerivationsOnProjectiveCoordinates	-	v062926:exists_derivation_killing_basis v308409:inv_ratio_pow_eq_inv v537254:exists_scalar_homogeneous_derivative_relation v759039:valuation_mul_pow_le v761359:aeval_euler_derivation_relation w095070:eq_zero_of_mem_span_det_ne_zero w095620:hNuNe3 w537118:hSumApply w694113:hSumEq
+project-01	P.M26259	P.Varieties.D.DerivationsPreserveIntegrality	-	v480059:dvd_iterate_derivation_mul_pow v807956:derivation_mem_valuationSubring w379032:hFiniteClosure3
+project-01	P.M48305	P.Varieties.D.DiagonalBlockReduction	-	w344779:nestedMinorProduct w901268:BlockSmithDecomposition
+project-01	P.M37675	P.Varieties.D.DiscriminantComplementConnectivity	-	v375454:exists_nonzero_polynomial_dvd v532100:finite_zeros_on_line4 w236555:frequently_aeval_ne_zero w754461:isPreconnected_compl_zero_locus
+project-01	P.M77482	P.Varieties.E.EffectiveFiniteIdealClassification	-	v804745:FiniteModelClassification
+project-01	P.M62016	P.Varieties.E.EnumeratingFormCoefficients	-	v828609:exists_coefficient_enumeration w399778:CoeffBounds
+project-01	P.M15770	P.Varieties.E.EquivariantOperatorChartTransport	-	v284890:dbar_equivariant_under_pullback w819849:pairing_gamma_eq_det_mul w942729:hSmooth20
+project-01	P.M00685	P.Varieties.E.ExteriorProductDeterminantSmoothness	-	v275329:contDiff_of_contDiff_apply v365672:list_prod_linear_comb_eq_det_smul v511044:Model3 v757872:exists_basis_dual_det_mul v791119:contDiff_wedge_comp
+project-01	P.M54736	P.Varieties.F.FiberIntegralsAndLowerBoundEstimates	-	v479243:hasLogSupport_of_eventuallyEq_of_le v714144:eq_of_locally_constant_on_preconnected v952775:mul_le_of_volume_bounds w306442:psiAlt w401937:hMeasurable8 w570589:inv_scale_bounds w858269:hBPos9
+project-01	P.M58657	P.Varieties.F.FiniteDataSpreadingOut	-	v665726:eval_eq_zero_of_mem_span w534867:NonvanishingOnCommonZeros w684590:vanishesOnCommonZeros_spreadsOut w814753:hNullstellensatz4 w820043:HoldsOverLargeSubrings w946033:mem_span_spreadsOut
+project-01	P.M18746	P.Varieties.F.FiniteOrderAutomorphismRigidity	-	w050328:eq_one_of_inertia_finite_order w276988:Construction18
+project-01	P.M59368	P.Varieties.F.FinitenessConditionsForSmoothModels	-	v804745:FiniteModelClassification
+project-01	P.M38843	P.Varieties.F.FischerPairingOnPolynomials	-	v113546:pderiv_aeval5 v479243:pair_eq_sum_of_support_subset2 v665726:pair_zero_left w184513:pair_sum_left w663527:pair_mul_C_mul_X
+project-01	P.M01588	P.Varieties.F.FormalLocalNormalFormsAndLifting	-	v049081:pow_orderIdeal_le v113605:exists_prime_localization_at_smooth_point v393700:aeval_add_sub_linear_mem_mul v960297:aeval_X_eq_coe w042049:hPProp w053241:exists_lift_mod_pow w066881:hAlphaSupp w079641:hKerLe w087246:hqBound13 w105579:hqMem16 w142726:hBetaSupp w166225:hSpanLe w277002:hbNeZero5 w303567:hKeyG w305471:aeval_sub_eval_mem w324956:exists_taylor_remainder_mem w358612:hOrderLe w456038:hKeyH w475049:hKeyF w515110:spanningFamily w561243:exists_linear_taylor_mem w815428:exists_mul_mem_of_mem_sup_pow w824431:hOrderProd w862949:hSubMem w951349:hPMem
+project-01	P.M63273	P.Varieties.F.FoundationalInputBundle	-	v265048:SlopeSplittingStatement v306242:InvariantPolynomialExistence v490110:TensorSlopeBound v651840:GaloisExtensionCompatibility w125766:minNormPoint w334433:diagonalBlocks w534390:SlopeInputs2 w901268:BlockSmithDecomposition w941062:hMaxDist
+project-01	P.M10042	P.Varieties.F.FractionRingOfAffineCharts	-	v469795:exists_isTranscendenceBasis2 w040275:hSigmaNe w118748:hSigmaSpec w228768:exists_projective_generators_adjoin_ratios w348245:isFractionRing_adjoin_of_adjoin_eq_top w592866:hSigmaEq
+project-01	P.M04368	P.Varieties.F.FubiniSliceL2Estimates	-	v015092:norm_sum_mul_sq_le v227210:lintegral_fin_succ_eq_prod v460242:fderiv_comp_linear_projection v952775:le_weight_combination_of_le_mul w121314:hUOpen2 w331914:hGammaPos4 w349983:contDiffAt_derivs_mul_log_one_add w595411:dbar_norm_sq_sum_eq_zero_of_not_mem_tsupport w930378:continuous_dbar_norm_sq_sum w942729:real_linear_map_complex_smul2
+project-01	P.M32107	P.Varieties.G.GaloisLiftCompatibilityFiniteness	-	v430934:linearIndependent_baseChange v999912:Descent7 w309973:exists_algEquiv_trans_of_compatible w361913:finite_of_galois_compatible_lifts w925012:ExtendsAndFixes
+project-01	P.M36018	P.Varieties.G.GaloisTwistedMatrixFiniteness	-	v182749:galoisActionGL w310890:hNeZero66 w973823:Descent9
+project-01	P.M45682	P.Varieties.G.GaloisTwistedMatrixScalars	-	v182749:galoisActionGL v510590:isAlgClosed_residueField2 v537254:galois_twist_scalar2 w109557:hDNeZero6 w609610:hFixP3 w627752:hPowEq29 w684822:hScalarPower w702372:hLNeZero3 w942729:exists_GL_smul
+project-01	P.M58267	P.Varieties.G.GenericHilbertFunctionConstancy	-	v044035:exists_generic_hilbertFunction w085608:hFZero7 w583709:hCoeffNe17 w731638:hDvd33 w881442:linearIndependent_of_leading_monomials w969539:hSupport41
+project-01	P.M56856	P.Varieties.G.GenericPointAutomorphisms	-	w074208:card_algEquiv_le_card_algHom w844245:aeval_eq_zero_of_vanishes_on_zeros
+project-01	P.M13823	P.Varieties.G.GenericSpanRankAndSymmetry	-	v255836:exists_nonzero_preserving_linearIndependent v301926:exists_nonzero_finrank_span_le v365672:exists_nonzero_symmetry_specialization w442963:Determinants
+project-01	P.M69144	P.Varieties.G.GramMatricesAndLinearCoordinateChange	-	v409239:det_map_ne_zero v990159:vanish_iff_vanish_mulVec w311857:hData24 w455305:gram_eq_of_norm_eq
+project-01	P.M29425	P.Varieties.G.GraphSubringSpecialization	-	v044035:exists_specialization_preserving_relations3 v076777:exists_specialization_graph w779923:fractionPairSubring
+project-01	P.M57831	P.Varieties.H.HeightBoundsFromLocalEstimates	-	v050269:logHeight_le_sum v341924:log_abs_discr_nonneg55 v558972:logPrimeNorm3 v807956:log_place_bound v844889:exists_inv_closed_finset_superset w015032:indepBasis w064955:hMZeroPos4 w085608:hFNe3 w253539:hYNe5 w314287:hMulNe2 w575353:hRNonneg13 w646030:exists_subring_hom_extending_eval w702372:hLNonneg30 w739387:log_place_le_neg_log_prime_norm w763331:hBigLNonneg w847787:hJNe7 w873529:finite_place_nat_cast_le_one5 w911182:sum_log_finite_place_nat_cast
+project-01	P.M60898	P.Varieties.H.HolomorphicChartDerivatives	-	v387518:fderiv_transport_decomposition v460242:fderiv_regular_of_contDiffAt w083718:differentiableAt_jacobian_det
+project-01	P.M96353	P.Varieties.H.HolomorphicCoefficientEstimates	-	v258391:dist_difference_quotient_deriv_le v357690:mapsTo_ball_closedBall v680926:differentiableOn_fderiv_apply w015032:hDiffAt9 w344057:hTendsto w482155:hNormT w558163:differentiableAt_of_tendstoUniformlyOn w575353:hrPos16 w669257:hRPos32 w823796:contDiffOn_of_differentiableOn2 w873201:hRhoPos
+project-01	P.M19081	P.Varieties.H.HolomorphicFamiliesOfCanonicalCones	-	v439092:vanishingLocus2 v821188:MultiplicationOperatorModel w023567:ExistsInvariantFormMetric w456816:directionalPairing w487496:DeterminantChartData w505523:HolomorphicSmoothFamily w704041:ComplexPolynomial w907786:exists_measure_of_chart_densities
+project-01	P.M95329	P.Varieties.H.HolomorphicGraphUniformBounds	-	w375114:norm_bounded_of_sq_mul_volume_le w573381:hVolBall w575353:hrPos15 w873201:hRhoPos22
+project-01	P.M55712	P.Varieties.H.HolomorphicProjectionFamilyLift	-	v044035:exists_holomorphic_frame_projector v046139:continuous_semilinear_finiteDimensional v784864:idempotent_inverse_identities w029086:form_line_reduction w301269:inverse_product_difference_identity
+project-01	P.M23546	P.Varieties.H.HolomorphicRootsAndDeterminants	-	v485831:exists_local_root w197245:differentiableAt_fderiv_apply w492572:primeSelectionStep2 w557112:differentiableAt_det2 w708435:isLocallyConstant_of_holomorphic
+project-01	P.M78605	P.Varieties.H.HomogeneousChartRepresentatives	-	v485831:mem_of_pow_mem7 v874003:emptySumUnitProdFinEquiv w992543:exists_homogeneous_representatives_of_mem_adjoin
+project-01	P.M26928	P.Varieties.H.HomogeneousCoordinateAlgebraIsomorphism	-	v704198:fg_of_adjoin_ratios v939934:nonempty_algEquiv_of_same_relations w443571:aeval_smul_of_isHomogeneous22 w575453:exists_homogenization_iff w778720:Homogenize3
+project-01	P.M90966	P.Varieties.H.HomogeneousDescentAlongFieldExtension	-	v080706:isHomogeneous_of_coeff_proj v642264:exists_linear_factor_after_base_change v657442:mem_span_map_of_mem_map_homogeneous v891008:exists_basis_decomposition_of_coord
+project-01	P.M84672	P.Varieties.H.HomogeneousFractionValuationRing	-	w042989:hFNotMem w085608:hfNe w086941:hValDecomp w161593:hValCrit w290733:exists_valuation_of_homogeneous_prime w400965:hGNotMem w462446:hFirstCard w462872:hConstMem5 w579066:hwNe w583709:hTagCap w586492:hNotMem w657628:exists_homogeneous_localization_subring w747348:hScaledLe w780697:hMem w974855:hVarNotMem
+project-01	P.M61288	P.Varieties.H.HomogeneousPolynomialDerivatives	-	w002935:fderiv_param_eval_eq_zero w481299:eval_smul_of_isHomogeneous29 w864864:cellDecomposition
+project-01	P.M92946	P.Varieties.H.HomogeneousPowerIntegrality	-	v044035:isIntegral_of_homogeneous_nilpotence w020316:hMemZ7 w209388:hSurj25 w570589:exists_degree_all_homogeneous_mem w617143:hAlgMem8 w632733:hInput57 w961900:subMod
+project-01	P.M32968	P.Varieties.H.HomogeneousQuotientValuations	-	v999912:Projective2 w085608:hFMem13 w164545:hEvalC5 w290733:exists_valuation_of_homogeneous_prime w586492:hGMem20 w717005:hMaxIdeal3
+project-01	P.M78491	P.Varieties.H.HomogeneousSaturationByGenericForm	-	v489398:exists_linear_nonzerodivisor_of_saturated w055743:hBNeZero w570399:hDominance4 w865349:exists_degree_mem_of_saturation
+project-01	P.M10635	P.Varieties.H.HomogeneousScalingDeterminants	-	v044035:det_derivation_ratios_eq_unit_mul w479638:aeval_smul_of_isHomogeneous23 w537118:hSumApply w702372:hSMem
+project-01	P.M41528	P.Varieties.H.HomogeneousScalingIntegrality	-	v105279:exists_homogeneous_of_rees_mem v439092:exists_injective_rees_embedding v665726:aeval_scaled_eq_zero_iff_components w744651:hTNe6 w792351:RatFuncGenericPoint w874362:hMonomial2
+project-01	P.M60131	P.Varieties.H.HomogeneousSyzygySolutions	-	v345744:syzygyEntry v891008:sum_coeff_monomial_eq w067874:exists_scaled_pseudoinverse w097175:degreeMonomial w632132:sum_coeff_degreeMonomial_eq w684624:coeff_zero5 w860202:exists_generic_kernel_basis
+project-01	P.M52595	P.Varieties.H.HomogenizationRootsAndValuations	-	v485831:exists_finite_root_extension v489398:exists_homogenized_polynomial v537254:mem_bot_of_isAlgebraic w475112:exists_homogeneous_representative2
+project-01	P.M38388	P.Varieties.I.IdentityMinorFramesOverValuationRings	-	w074208:linearCombination_apply_pivot w395834:span_eq_of_linearIndependent_subset w399324:exists_nonzero_minor_of_linearIndependent2 w424436:basis9 w897455:exists_integral_reduced_basis
+project-01	P.M52858	P.Varieties.I.IntegerRingLatticeGenerators	-	v132842:monomialCombination4 v807956:exists_ringOfIntegers_localization w083519:exists_finite_lattice_generators
+project-01	P.M69752	P.Varieties.I.IntegralClosureOfSmoothAlgebras	-	v508129:isIntegrallyClosed_of_etale2 v666667:isIntegrallyClosed_of_smooth
+project-01	P.M88476	P.Varieties.I.IntegralRootsAndNormalizedBases	-	v208596:finsum_prod_const_eq_card_mul v430934:linIndep_transpose_of_submatrix_eq_one v485831:abs_le_one_of_monic_root w118672:eq_of_submatrix_eq_one_of_span_le w173738:hNonarch3 w897455:exists_echelon_basis_matrix
+project-01	P.M78564	P.Varieties.I.IntegralSizeArithmetic	-	v115716:size_of_logHeight_le v284890:integralSize_natCast2 v383748:exists_primitive_presentation v485831:integralSize_of_monic_root v709014:separable_map_of_dvd_derivative w029846:integralSize_natCast_mul w253539:hYNe6 w277002:hEvalNe42 w455305:eventually_eval_bounded w466488:norm_det_le_pow2 w684590:exists_coeff_height_bound2 w739387:log_discr_le_of_integral_generators w883369:exists_splitting_number_field w951349:natCast_le_pow_self2 w972899:logHeight_div_le3
+project-01	P.M85580	P.Varieties.I.IntegralityFromDiscreteValuations	-	v113605:exists_prime_of_not_mem_range w253539:hYNeZero w630540:isDiscreteValuationRing_localization w917920:hYMemP
+project-01	P.M30060	P.Varieties.I.IntegralityViaValuationRings	-	v044035:exists_unit_integral_scaling v144078:isIntegral_quotient_of_monic_in_primes w219048:exists_valuationSubring_of_prime3
+project-01	P.M86415	P.Varieties.I.InterleavedDeterminantPolynomials	-	v179057:det_smul_eq_cofactor_expansion v182749:map_separatedDet v365672:rename_perm_separatedDet v409239:separatedDet v482476:combineExponents v811181:coeff_separatedDet v879687:coeff_prod_rename v888293:coeffMatrix16 v957874:separatedDet_linear_combination w504903:coeff_eval_separatedDet w592257:derivation_det w685942:coeffDerivation_separatedDet w867932:derivation_finset_prod4
+project-01	P.M68150	P.Varieties.I.IntermediateFieldAutomorphismCounts	-	v772921:eqOn_adjoin_of_eqOn v857391:rank_le_card_of_restrictions_cover w309973:exists_algEquiv_trans_of_compatible w361913:finite_of_galois_compatible_lifts
+project-01	P.M41444	P.Varieties.I.InvariantHeightSlopeBound	-	v023688:log_abs_prod_eq_sum v208596:finsum_weighted_le_of_pointwise v791119:finite_log_det_support_and_bound w036615:IsBlockDiagonal w128421:hEntry14 w173738:hNonarch3 w194628:finite_support_log_abs_embed w236842:hAdmissible61 w298886:hfMem14 w344779:nestedMinorProduct w379032:hfInj2 w424436:MatrixLemmas2 w673750:logHeight5 w683382:det_eq_prod_blocks_of_blockDiagonal w820074:IsIntegralUnimodular w881442:det_blockDiagonal_of_blockTriangular w987613:finite_support_log_sup_action
+project-01	P.M40069	P.Varieties.J.JacobianDeterminantIntegrality	-	v044035:jacobian_det_mul_integral_mem_adjoin v393700:exists_difference_quotient_decomposition v481252:algHom_aeval_comp v537254:jacobian_det_mul_mem_adjoin_of_integrallyClosed v729879:exists_trace_formula_mem
+project-01	P.M76751	P.Varieties.L.L2SectionSpaceConstruction	-	v987712:contDiffAt_clm_apply2 w130284:hContinuous15 w419095:hConjSymm2 w603763:hPosDef9 w942729:hSmulLeft
+project-01	P.M80145	P.Varieties.L.LagrangeWeightProjectorsForSl2	-	v003453:aeval_mul_intertwine2 v191352:FiniteExpansion2 v259673:sl2_weights_injective_step_real v395425:lagrange_basis_shift_identities v657442:alternatingLagrangeSum v772921:aeval_eq_of_eval_eq_on_nodes w136914:hInj38 w460078:sum_aeval_lagrange_alternating w648953:aeval_apply_eigenvector w992341:alternatingLagrange_eval_node
+project-01	P.M69967	P.Varieties.L.LeadingTermNormalForm	-	v537254:exists_nat_balanced_combination w036615:IsBlockDiagonal w074002:SignedDigits2 w687994:mul32
+project-01	P.M01124	P.Varieties.L.LineSubstitutionAndJacobianUniqueness	-	v044035:exists_pderiv_eq_smul_pderiv_of_det_ne_zero v393700:eval_sub_eval_eq_sum_mul_sub v485831:exists_mem_of_eval_map_prod_eq_zero v584265:eq_of_jacobian_det_ne_zero v666667:isIntegrallyClosed_mvPolynomial v717013:derivative_eval_ne_zero_of_unique_root v761359:exists_pderiv_eq_smul_linear_coeffs v834982:exists_lift_of_isIntegral v852754:exists_conjugate_roots_of_isIntegral w005195:xiAdjoin w013014:hChiNe3 w022064:hRootEval8 w097175:hMinMonic w110703:isIntegral_of_le_range w161593:hEvalMap w204303:hMemIIff w246276:hqMonic4 w254510:hMinpolyMem w281353:hIntegral w348245:exists_mvPolynomial_algebra_adjoin w378918:homogeneousComponent_rename_mul_pow w382967:hAlgMapComp w456816:polyEvalRename w465623:hAlgIndep17 w583709:hBEval w589363:hFaithful w592866:hSurj18 w744206:hRootExists w747348:hBSpec
+project-01	P.M28761	P.Varieties.L.LinearProjectionAndTranscendence	-	v005054:exists_relation_transfer v439092:vanishingLocus2 v616128:exists_algebraic_relation_of_trdeg_le v761929:exists_noether_position v957874:exists_linear_form_of_homogeneous_one w276988:hDerivData w569026:Siegel6 w669257:hRNe11 w942729:hNullstellensatz3
+project-01	P.M53092	P.Varieties.L.LocalDerivationFrames	-	v757872:exists_dual_derivations_of_separating w188269:hInvMem42
+project-01	P.M39323	P.Varieties.L.LocalIntegralComparisonByCover	-	w109557:hDNonneg12 w260135:harmonicTransfer w375114:le_sqrt_mul_of_sq_le_sum w497879:integral_eq_of_local_setIntegral_eq w511153:hCover53 w847787:hJNonneg7
+project-01	P.M23096	P.Varieties.L.LocalJetVanishingAnalytic	-	v164489:eq_zero_of_isBigO_pow_of_degree_lt v393700:exists_polynomial_approx_analyticAt v511044:WeierstrassDiv v832321:eval_isBigO_one v930599:multilinear_apply_diag_eq_sum w377413:X_pow_dvd_of_isBigO_pow w854533:eq_zero_of_mem_span_sup_ker_pow
+project-01	P.M43800	P.Varieties.L.LocalMinorNormProperties	-	v015178:exists_nonzero_minor8 v532899:ValMinor v709357:inv_unimodular v891008:det_mul_submatrix w881442:exists_triangular_reduction
+project-01	P.M50345	P.Varieties.L.LocalizationAwaySubalgebra	-	v108557:awaySubalgebra v494659:awaySubalgebra_le v807956:isLocalization_away_awaySubalgebra w080348:PrincipalOpen
+project-01	P.M43940	P.Varieties.L.LocalizationNearProjectiveCones	-	v532100:exists_polynomial_homogeneous_components_scaling v852754:polynomial_eq_zero_of_vanish_nonzero w087246:hCoeffLe17 w145791:eval_smul_of_isHomogeneous31 w780697:hMulMem21
+project-01	P.M69013	P.Varieties.L.LogTensorExpansionBasics	b:28:8	-
+project-01	P.M32394	P.Varieties.M.MatrixInnerAnalyticAndKernelLemmas	-	v952775:mul_exp_le_of_bound w171972:approxLift w400965:hGNonneg8 w513605:analyticAt_sum_mul_comp w825663:mulVec_eq_zero_of_mem_span w857745:inner_mulVec_eq_sum_star_conjTranspose
+project-01	P.M26255	P.Varieties.M.MaximalSupermodularSubspace	-	-
+project-01	P.M53318	P.Varieties.M.MinimalPrimeCountingBounds	-	v236714:exists_prime_factors_cover w624511:hSpec73
+project-01	P.M77473	P.Varieties.M.MinimumNormConvexCombination	-	v478784:exists_minimal_norm_combination v540313:exists_norm_minimizer w544947:hMin9
+project-01	P.M08631	P.Varieties.M.MinkowskiSmallElementsInNumberFields	-	v163401:exists_approx_by_multiple v418731:exists_primitive_integer_small_embeddings v560712:one_le_abs_discr3 w042049:hMulLt w095620:hNuNonneg w109557:hDPos11 w182631:hMulLtRight w269440:hNormDvd w352937:minkowskiBound_lt2 w575353:hFinrankNe w648101:hINe w683407:hSpanEq w733626:hNormProd
+project-01	P.M97777	P.Varieties.M.MomentGrowthEstimates	-	v163401:exists_derivation_restrict v258391:norm_sq_mul_pow_le_factorial_sum w109557:hCoeffLe21 w332852:hzBound w513889:hBLeK w609506:exists_polynomial_growth_bound4 w744651:hTNonneg18 w858269:hBNonneg28
+project-01	P.M02018	P.Varieties.N.NaturalPowerBoundArithmetic	-	v015092:le_pow_self4 v132881:GrowthBounds6 v153280:le_two_mul_pow_one
+project-01	P.M81334	P.Varieties.N.NonsingularMinorsAndIntegralMatrixLifts	-	w455145:ResidueLift
+project-01	P.M19223	P.Varieties.N.NonvanishingJacobianMinorSelection	-	w594809:exists_det_ne_zero_of_injective2 w740558:JacobianMinors
+project-01	P.M49350	P.Varieties.N.NonvanishingMinorsAndIntegralBases	-	w552734:exists_nonsingular_minor_of_spanning w881619:Homogenization2
+project-01	P.M51605	P.Varieties.N.NonzeroMinorFromInjectivity	-	w581994:exists_det_ne_zero_of_injective
 project-01	P.M68679	P.Varieties.N.NullZeroSetsOfComplexPolynomials	-	-
-project-01	P.M49583	P.Varieties.N.NumberFieldCoefficientLemmas	-	-
-project-01	P.M82051	P.Varieties.N.NumberFieldIntegralityLemmas	-	-
-project-01	P.M27690	P.Varieties.O.OperatorCompactnessEstimates	-	-
-project-01	P.M90824	P.Varieties.O.OrthogonalProjectionSums	-	-
-project-01	P.M74258	P.Varieties.P.ParametricHolomorphicDerivatives	-	-
-project-01	P.M41163	P.Varieties.P.PolynomialValuationAndUnipotentLift	-	-
-project-01	P.M88697	P.Varieties.P.PrimeIdealsUnderFieldBaseChange	-	-
-project-01	P.M44112	P.Varieties.P.PrimitiveElementHypersurface	-	-
-project-01	P.M18453	P.Varieties.P.ProjectingPolynomialCoefficientsDownField	-	-
-project-01	P.M33888	P.Varieties.P.ProjectiveModelFinitenessStatements	-	-
-project-01	P.M73597	P.Varieties.P.ProjectorCommutatorDifferentialIdentities	-	-
-project-01	P.M92011	P.Varieties.P.ProjectorEmbeddingCharts	-	-
-project-01	P.M12139	P.Varieties.R.RankMinorsAndHomogeneousDeterminants	-	-
-project-01	P.M06368	P.Varieties.R.RationalWeightSizeTools	-	-
-project-01	P.M35356	P.Varieties.R.ResidueSpecializationTools	-	-
-project-01	P.M87753	P.Varieties.R.RootCoverHomeomorphismLift	-	-
-project-01	P.M88068	P.Varieties.S.ScalarExtensionIndependence	-	-
-project-01	P.M01838	P.Varieties.S.SecondDerivativeAlongComplexLines	-	v479103:nonneg_of_local_min
-project-01	P.M18576	P.Varieties.S.Sl2NilpotentCommutantVanishing	-	-
-project-01	P.M13405	P.Varieties.S.SpecializingFunctionFieldElements	-	-
-project-01	P.M53314	P.Varieties.S.SpreadingOutFinitelyGeneratedFields	-	-
-project-01	P.M16555	P.Varieties.S.SpreadingOutProjectiveRelations	-	-
-project-01	P.M88632	P.Varieties.S.SubstitutionFamilyProportionality	-	-
-project-01	P.M62990	P.Varieties.T.TensorSlopeBoundForBlocks	-	-
-project-01	P.M53652	P.Varieties.T.TraceInequalitiesForWeightOperators	-	-
-project-01	P.M83664	P.Varieties.T.TranscendenceAndHeightInputs	-	-
-project-01	P.M04660	P.Varieties.T.TranscendentalEmbeddingsAndDescent	-	-
-project-01	P.M25974	P.Varieties.T.TrivialValuationCase	-	-
-project-01	P.M76304	P.Varieties.U.UniformComputableBoundsByEncoding	-	v752736:polyOfCoeffs9 w309431:IsDefinablePolynomialFamily w632472:EncodedContext w698839:sort_closure_properties w707904:NatCoded
-project-01	P.M78748	P.Varieties.U.UnimodularTensorNormInvariance	-	-
-project-01	P.M76054	P.Varieties.U.UnipotentRootsOfScalars	-	-
-project-01	P.M51114	P.Varieties.U.UniversalHomogeneousFamilySpecialization	-	-
-project-01	P.M54180	P.Varieties.V.ValuationDenominatorClearing	-	-
-project-01	P.M55238	P.Varieties.V.ValuationDenominatorClearingPart2	-	-
-project-01	P.M20665	P.Varieties.V.ValuationIntegralityCriterion	-	-
-project-01	P.M70847	P.Varieties.V.ValuationMatrixInverses	-	-
-project-01	P.M91121	P.Varieties.V.ValuationNormalizedIdealGenerators	-	-
-project-01	P.M78241	P.Varieties.V.ValuationOfPrimeChainsAndMaps	-	-
-project-01	P.M80677	P.Varieties.V.ValuativeDegreeBounds	-	-
-project-01	P.M28195	P.Varieties.V.ValuativeSpecializationOfProjectivePoints	-	-
-project-01	P.M95761	P.Varieties.V.ValuativeToArchimedeanBounds	-	-
-project-01	P.M02439	P.Varieties.W.WeightedActionAxioms	-	-
-project-01	P.M68319	P.Varieties.W.WeightedIntegralBlowupBounds	-	-
-project-01	P.M10852	P.Varieties.W.WeightedL2HolomorphicExtension	-	-
-project-01	P.M56462	P.Varieties.W.WronskianJetNondegeneracy	-	w515110:spanningFamily
-project-01	P.M82944	P.Varieties.Z.ZariskiDensityOfIntegralLinearGroup	-	-
+project-01	P.M49583	P.Varieties.N.NumberFieldCoefficientLemmas	-	v758983:exists_spanning_family_of_finrank_le2
+project-01	P.M82051	P.Varieties.N.NumberFieldIntegralityLemmas	-	v023688:log_abs_prod_eq_sum v208596:finsum_weighted_le_of_pointwise w087246:hRatValLeOne w173738:hNonarch3 w277002:hBNonneg24 w424436:MatrixLemmas2 w683382:det_eq_prod_blocks_of_blockDiagonal w881442:det_blockDiagonal_of_blockTriangular
+project-01	P.M27690	P.Varieties.O.OperatorCompactnessEstimates	-	v036057:sqrt_integral_norm_sq_le w109557:hDNonneg11 w214124:twistOp w220534:setIntegral_const_sq_le w277002:hBNonneg10 w310048:exists_clm_of_bounded w785716:hFinite44 w917848:exists_finite_rank_approx w994276:norm_sub_le_of_fderiv_bound
+project-01	P.M51961	P.Varieties.O.OrientedChartTransitions	-	v122109:det_mul_det_of_comp_eq_id v308409:fderiv_transition_inv_comp v585129:det_pos_of_rightInverse v811181:contDiffAt_transition_comp v951689:transition_eventuallyEq_comp2 v957874:complex_linear w041592:hHolSmooth w088230:regular_of_holomorphic_transition w293545:det_comp2 w301269:differentiableAt_transition_comp w346350:fderiv_chart_comp_symm
+project-01	P.M90824	P.Varieties.O.OrthogonalProjectionSums	-	v817048:sum_range_succ_mul_comm w319538:sum_range_succ_mul_eq_self w511031:sum_range_mul_sum_range_of_le w683382:one_sub_sum_mul_mul_sum
+project-01	P.M74258	P.Varieties.P.ParametricHolomorphicDerivatives	-	v804236:fderiv_partial_eq w596958:eventually_partial_remainder_le w740591:OperatorExpansion
+project-01	P.M41163	P.Varieties.P.PolynomialValuationAndUnipotentLift	-	v485645:exists_valuationSubring_perfect_not_mem w246800:inv_pow_mul_aeval_mem_iff w651187:ExpPoly2 w921950:valuation_aeval_eq_pow_natDegree w986759:exists_polynomial_solution_of_nilpotent
+project-01	P.M88697	P.Varieties.P.PrimeIdealsUnderFieldBaseChange	-	v817012:ideal_map_map_comp2 v927822:exists_common_field_extension2 v975481:exists_witness_of_not_mem_map w652736:embedZero
+project-01	P.M44112	P.Varieties.P.PrimitiveElementHypersurface	-	v044035:exists_generators_with_relation v418731:exists_primitive_element_of_algebraic w276141:SizeReduction w807671:exists_primitive_over_closure
+project-01	P.M18453	P.Varieties.P.ProjectingPolynomialCoefficientsDownField	-	v037707:mem_map_algebraMap_of_coeffProj_mem v105279:mem_of_map_algebraMap_mem_map v424999:coeffProj v509008:coeffProj_mem_of_mem_map v665522:coeffProj_map_mul w592866:coeffProj_sum w800264:Ideals3
+project-01	P.M33888	P.Varieties.P.ProjectiveModelFinitenessStatements	-	w487496:DeterminantChartData
+project-01	P.M73597	P.Varieties.P.ProjectorCommutatorDifferentialIdentities	-	v034485:isBigO_antilinear_sub v185148:aeval_first_order_expansion v784864:commutator_partial_projection_sum v957874:isBigO_linear_sub w223984:hShift25 w253539:hYpZero
+project-01	P.M92011	P.Varieties.P.ProjectorEmbeddingCharts	-	v122109:proj_mulVec_ne_zero_and_normalize v481252:proj_mulVec_eq_smul w033666:hLw w069986:hLeftInverse5 w136914:hInvFun w382967:hcEq w441309:commutatorTerm w510753:hRange27 w574061:hLambdaOne w647082:hOpenD w667821:exists_projective_chart w694113:hLambda w729444:injective_tangent_affine w813080:hOpenOmega w942729:proj_smul_eq w955998:isOpen_nonvanishing_inter_preimage
+project-01	P.M03833	P.Varieties.Q.QuadraticLowerBoundsForImmersions	-	v046139:continuousAt_gramDet_comp v122109:exists_analytic_unit_logSupport v208596:exists_logSupport_of_injective_fderiv w004267:hMulLe w306442:Phi w314287:hPos w376869:hSqLe24 w450000:hKappaNonneg9 w556393:hData19 w694113:hSmallEv w702372:hNormEq w754179:hMulNorm w763331:hNormPos w891608:norm_sq_add_norm_sub_sq_le w911673:hExpBound31 w979631:sum_mul_prod_single_eq
+project-01	P.M12139	P.Varieties.R.RankMinorsAndHomogeneousDeterminants	-	v011509:GeneratedIdeal v857391:rank_add_eq_card_of_ker_eq_span v926915:homogeneousComponent_mul_isHomogeneous w552734:exists_submatrix_det_ne_zero_of_rank_eq w581994:exists_linearIndependent_rows_of_rank_eq
+project-01	P.M06368	P.Varieties.R.RationalWeightSizeTools	-	v537254:exists_nat_balanced_combination v779970:nonempty_algHom_of_finiteType3 w040689:hConvex w074002:SignedDigits2 w182488:hBetaEq w207706:hDiffNonneg w305471:hConvex8 w337210:hSqSumZero w544219:hCompSlack w694113:hIneqIff w816711:hSqExpand
+project-01	P.M35356	P.Varieties.R.ResidueSpecializationTools	-	v485645:exists_algClosed_lift_of_residue v493246:eval_pderiv_sum_map w440814:homogeneousComponent_map w581994:exists_nonzero_minor_of_mul_det_ne_zero
+project-01	P.M87753	P.Varieties.R.RootCoverHomeomorphismLift	-	w569026:selectionChain w575353:hRhoNe7
+project-01	P.M88068	P.Varieties.S.ScalarExtensionIndependence	-	v105279:mem_ideal_of_aeval_eq_zero v469795:isTranscendenceBasis_comp_of_trdeg_eq v957874:sum_proj_smul_eq_zero
+project-01	P.M01838	P.Varieties.S.SecondDerivativeAlongComplexLines	-	v017853:le_hessian_average_of_local_max v479103:nonneg_of_local_min v720774:hasSecondDerivAtZero_line_restriction w702372:hZeroSmul w877789:hAnalytic46
+project-01	P.M62866	P.Varieties.S.SizeAndHeightComparison	-	v485831:rowSchedule_exp_log_scaling v952775:le_add_div_of_bounds w009958:TransferLemmas3 w160042:hANonneg16 w283160:hBoundLemma2 w419095:hHyLe w484899:hRLeU w514675:hTLeU w579066:hWNonneg27 w702372:hLogNonneg67 w847787:hJNonneg8
+project-01	P.M18576	P.Varieties.S.Sl2NilpotentCommutantVanishing	-	v011509:SlTwo v537254:eq_zero_of_sl2_lowWeight w624511:hNilpotent7
+project-01	P.M13405	P.Varieties.S.SpecializingFunctionFieldElements	-	v403300:exists_mvPolynomial_aeval_eq2 v537254:exists_algebraic_function_representation w000881:hEvalMem15 w219833:coe_aeval_subalgebra3 w277002:hBNeZero2 w392343:norm_le_one_add_sum_sq w586492:hGNeZero5
+project-01	P.M53314	P.Varieties.S.SpreadingOutFinitelyGeneratedFields	-	v284890:ringHom_aeval_int2 v791575:isUnit_of_valuation_mul_eq_one v807956:exists_spreading_out_localization v952775:exists_bound_polynomial_in_height w236842:exists_norm_aeval_le_pow
+project-01	P.M16555	P.Varieties.S.SpreadingOutProjectiveRelations	-	v044035:exists_model_of_bounded_representation v357555:eventually_mem_subring v807956:specialization_extends v869863:substitutedRelations w027281:hData20 w124419:subring_specialization_descent w255389:eval_eq_zero_of_affine_saturation w357067:affineChartRelations w384715:eventually_mvPolynomial_descends w443571:aeval_smul_of_isHomogeneous20 w462446:hDegreeLe14 w582664:scaledVariable w583709:hHomogeneous16 w667821:exists_affine_generic_point w747348:hNonzero38 w892023:IsProjectiveGenericPoint
+project-01	P.M75128	P.Varieties.S.SubmeanValueVolumeLowerBound	-	v537254:volume_lower_bound_of_logSupport w024994:hDeltaNe17 w306442:psiPrime3 w493449:add_smul_mem_ball2 w575353:hrPos13 w586492:hgPos2 w645499:measurePreserving_affine_rotation w865756:logSupport_of_le w968726:norm_sq_le_sum_norm_sq10
+project-01	P.M88632	P.Varieties.S.SubstitutionFamilyProportionality	-	v122109:eval_rat_point_eq_aeval v279909:eq_zero_of_vanishes_on_zariski_dense v308409:proportional_of_eq_C_mul v601406:AreProportional w239012:OperatorBounds w507285:substitutionHom2 w626790:hAevalComp w919495:hkInj
+project-01	P.M62990	P.Varieties.T.TensorSlopeBoundForBlocks	-	v306242:InvariantPolynomialExistence v490110:TensorSlopeBound v537254:weighted_degree_le_sum_of_balanced v651840:GaloisExtensionCompatibility w036615:IsBlockDiagonal w143813:tensorSlopeBound_of_inputs w173738:hNonarch3 w393526:sum_le_one_of_nonarchimedean w583709:hRelBound7 w673750:logHeight5 w682172:ScalingEstimate w687994:mul34 w747348:hEmbed9 w820074:IsIntegralUnimodular
+project-01	P.M53652	P.Varieties.T.TraceInequalitiesForWeightOperators	-	v015092:norm_sq_combination_le_orthonormal v458626:commData v952775:lower_bound_of_product_bounds w033404:trace_mul_commutator_eq_two_trace w067924:commutator_finset_sum_smul w876548:trace_sq_le_of_weight_decomposition
+project-01	P.M83664	P.Varieties.T.TranscendenceAndHeightInputs	-	v281166:ExistsNonsingularRelations v651840:ExtendsToDualBasis w551459:NumberFieldHeightFacts2 w615724:CommonMultipleExists
+project-01	P.M04660	P.Varieties.T.TranscendentalEmbeddingsAndDescent	-	v105279:exists_derivation_restriction v152324:matrixOfInnerProducts v163401:exists_field_preserving_transcendental v456095:exists_extension_transcendental_over
+project-01	P.M25974	P.Varieties.T.TrivialValuationCase	-	v072991:exists_transcendenceBasis_in_generators v122109:top_valuation_eq_one2 v164908:ne_zero_of_transcendental3 w271445:hXjZero w683317:div_pow_eq_mul_pow
+project-01	P.M76304	P.Varieties.U.UniformComputableBoundsByEncoding	-	v056575:primrec_unpair_fst3 v115716:unpairNth v752736:polyOfCoeffs9 v775217:exists_primrec_tuple_code_bound v872073:exists_primrec_step_evaluator w201059:hUniformBound23 w293067:coordinateValue w309431:IsDefinablePolynomialFamily w419881:Complexes w467944:primrec_unpairNth w590779:hPrimrecClosed w632472:EncodedContext w688233:FirstOrder3 w698839:sort_closure_properties w707904:NatCoded w780697:primrec_unpair_snd3
+project-01	P.M78748	P.Varieties.U.UnimodularTensorNormInvariance	-	v015178:exists_nonzero_minor8 v094816:prod_le_one2 v281426:iSup_sum_le v532899:ValMinor v602622:row_operation_reduction v667774:IsUnimodularReduction v709357:inv_unimodular v743440:det_le_one v812981:sum_le_of_le2 v891008:det_mul_submatrix w173738:hNonarch8 w210497:htNe4 w382937:hLower38 w579066:hwZero3 w668941:sum_prod_inverse_cancel w881442:exists_triangular_reduction w887069:hjNotMem5
+project-01	P.M76054	P.Varieties.U.UnipotentRootsOfScalars	-	v044035:exists_scalar_of_pow_eq_smul_one w438664:MainReduction7 w721243:binomial_expansion_first_order
+project-01	P.M55080	P.Varieties.U.UnitaryTraceAndNormEquality	-	w098801:trace_conj_unitary w306342:FrameModel
+project-01	P.M51114	P.Varieties.U.UniversalHomogeneousFamilySpecialization	-	v003294:exists_universal_homogeneous_family
+project-01	P.M96102	P.Varieties.U.UnramifiedDiscriminantEstimate	-	v015092:le_pow_self4 v044035:finite_bounded_discriminant_fields v132881:GrowthBounds6 v153280:le_two_mul_pow_one v212767:BoundedUnramifiedGaloisClosure v224196:mul_mem_integers_of_unramified v418731:exists_primitive_integer_bounded v509008:mem_valuation_subring_of_is_integral v757872:mem_of_inertia_trivial v952775:card_bound_le_pow w087246:hqNeZero w109557:hDiscPos w207706:hFinrankLe w246276:hqMemJ w253539:hyNeZero w355143:IntegralValuation w361913:exists_finset_of_bounded_integers w506766:hAux w544493:hDiscBound w581013:IsFixedByInertiaOver w669257:hRPos w713276:hSigma0NeZero w732350:hDisjoint w739387:discr_bound_of_unramified w827422:ActsTriviallyOnResidueField w830720:hInvNotMem w911673:hValLtOne
+project-01	P.M54180	P.Varieties.V.ValuationDenominatorClearing	-	v807956:exists_pow_mul_mem_of_valuations w355143:valData
+project-01	P.M55238	P.Varieties.V.ValuationDenominatorClearingPart2	-	v454453:mul_mem_of_integral_equation w319400:sq_denominator_mul_mem_span
+project-01	P.M20665	P.Varieties.V.ValuationIntegralityCriterion	-	v500975:isAlgClosed_of_relative_algebraic_closure w085608:hTFinite w362200:hCompact8 w586492:hGNe13 w646030:nonempty_algHom_of_fg w859874:IsDiscreteLocalizationOf w870350:hIntersection2
+project-01	P.M70847	P.Varieties.V.ValuationMatrixInverses	-	v015178:exists_cols_det_ne_zero_of_ker_trivial v274435:sum_prod_mul_mem_of_integral_left v308409:exists_integral_left_inv_of_det_unit v602423:nonempty_algebra_algebraicClosure_complex
+project-01	P.M91121	P.Varieties.V.ValuationNormalizedIdealGenerators	-	v248192:exists_sum_of_mem_map w246276:hReduce19 w349351:hSpanStable w382937:hAlphaMax w805095:ValuationExtension6 w884758:comap_map_valuationSubring_ideal
+project-01	P.M78241	P.Varieties.V.ValuationOfPrimeChainsAndMaps	-	v481252:map_mulVec_map_comp v485645:exists_valuationSubring_of_prime_le w682172:StageReduction
+project-01	P.M80677	P.Varieties.V.ValuativeDegreeBounds	-	v122109:exists_bounded_denominator_of_isAlgebraic w236842:exists_valuation_bound2
+project-01	P.M28195	P.Varieties.V.ValuativeSpecializationOfProjectivePoints	-	v563462:aeval_mul_of_isHomogeneous8 v759039:valuation_le_of_eq_mul_mem2 w085608:hFNe w575353:hRPos27
+project-01	P.M95761	P.Varieties.V.ValuativeToArchimedeanBounds	-	v044035:archimedean_bound_of_valuative_domination v791575:exists_unit_relation_of_valuation w085608:hfZero7 w236842:exists_polynomial_growth_bound3 w269864:Elimination5 w575353:hOneLeR w748634:hOneLeSum w823203:hFactorZero w858269:hBNonneg26
+project-01	P.M02439	P.Varieties.W.WeightedActionAxioms	-	v930599:action_diagonal_apply2 w036615:IsBlockDiagonal w040872:indicator_mul2 w344779:nestedMinorProduct w649985:MatrixAction2 w881442:det_eq_of_blockTriangular
+project-01	P.M68319	P.Varieties.W.WeightedIntegralBlowupBounds	-	w314287:hNPos32 w873201:hRhoPos20 w921442:lintegral_exp_log_not_bounded w971503:hBOneLe
+project-01	P.M10852	P.Varieties.W.WeightedL2HolomorphicExtension	-	v537254:exists_weighted_L2_holomorphic_section v637389:lintegral_le_mul_add_volume v908994:lintegral_le_mul_lintegral v918387:exists_exponent_separation w085608:hfZero w087246:hScaledQ w098041:norm_sub_sq_le_two_mul w105420:hVPos4 w105579:hScaledX w127315:continuousOn_mul_log_max w172687:hExtract w236842:hIntBound4 w269957:hKappaPos5 w277002:hbPos4 w331914:hLowerSpec w352156:lintegral_le_of_tendsto w359194:hLZero4 w382967:hExpCont w450000:hkNonneg5 w575353:hrPos12 w595790:hScheduleLeR w681938:IsAdmissible17 w702372:hLNonneg w750543:DerivationTagIntegrality w818079:exists_smooth_bump_function2 w859874:hLCont2 w873201:hRhoPos w965897:hMono28
+project-01	P.M56462	P.Varieties.W.WronskianJetNondegeneracy	-	v509967:isEmpty_fin_of_adjoin_zero_top w085608:hfNe4 w324956:firstJet w515110:spanningFamily w702372:hxNe3
+project-01	P.M82944	P.Varieties.Z.ZariskiDensityOfIntegralLinearGroup	-	v224196:eq_zero_of_vanishes_on_invertible_pairs v279909:eval_eq_zero_of_vanishes_on_subgroup w091414:eval_aeval_eq3 w514042:hTransvection3 w583709:hEntryBound w645496:EstimateFacts w727035:IsPolynomialFunction w747348:hMulInv

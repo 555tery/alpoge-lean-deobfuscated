@@ -21,7 +21,8 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep
 def coordIdx (l : ι) (k : ℕ) (h : k < dep l) : CoordIndex dep := ⟨(l, k), h⟩
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
-theorem witt_variables_coeff_eq_X (l : ι) {k : ℕ} (h : k < dep l) : (wittVariables p dep A l).coeff k = X (coordIdx l k h) := dite_eq_left h
+theorem witt_variables_coeff_eq_X (l : ι) {k : ℕ} (h : k < dep l) : (wittVariables p dep A l).coeff k =
+    X (coordIdx l k h) := dite_eq_left h
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem isExponential_prod {α : Type} (s : Finset α) {T : α → CoordPolynomial A dep} (h : ∀ i ∈ s, IsWittExponential p (T i)) :
@@ -47,8 +48,10 @@ theorem iterFrob_wittVars_coeff (hp : (p : A) = 0) (l : ι) (i : ℕ) {k : ℕ} 
 omit [Fintype ι] [DecidableEq ι] in
 theorem algHom_branchSelector {S : Type} [CommRing S] [Algebra A S] (φ : CoordPolynomial A dep →ₐ[A] S) (l : ι) (i : ℕ) (ν : A) :
     φ (branchSelector p dep c l i ν) = wittCharacterSeries c (dep l)
-      (WittVector.map (φ : CoordPolynomial A dep →+* S) (CoordinateFamily.iterateFrobenius2 (fun _ => i) (wittVariables p dep A) l)) (algebraMap A S ν) := by
-  have := map_witt_character_series c (dep l) (φ : CoordPolynomial A dep →+* S) (CoordinateFamily.iterateFrobenius2 (fun _ => i) (wittVariables p dep A) l) (C ν)
+      (WittVector.map (φ : CoordPolynomial A dep →+* S) (CoordinateFamily.iterateFrobenius2 (fun _ =>
+          i) (wittVariables p dep A) l)) (algebraMap A S ν) := by
+  have := map_witt_character_series c (dep l) (φ : CoordPolynomial A dep →+* S) (CoordinateFamily.iterateFrobenius2
+      (fun _ => i) (wittVariables p dep A) l) (C ν)
   rw [RingHom.coe_coe, MvPolynomial.algHom_C] at this
   exact this
 
@@ -109,7 +112,8 @@ theorem branchSelector_linear_coeff (hc : IsWittCharacterSequence p c) (hp : (p 
       rw [CoordinateFamily.iterateFrobenius2, iterate_frobenius_coeff3              hp', h0, zero_pow (prime_pow_ne_zero i), map_zero]
 
 omit [Fact p.Prime] [Fintype ι] in
-theorem slot_degree_add (I J : WittMultiIndex dep) : slotDegree p (I + J) = slotDegree p I + slotDegree p J := funext fun _ => map_add _ _ _
+theorem slot_degree_add (I J : WittMultiIndex dep) : slotDegree p (I + J) = slotDegree p I + slotDegree p J :=
+    funext fun _ => map_add _ _ _
 
 omit [Fact p.Prime] [Fintype ι] in
 theorem slot_degree_zero : slotDegree p (0 : WittMultiIndex dep) = 0 := funext fun _ => map_zero _
@@ -189,7 +193,8 @@ theorem prod_branchSelector_coeff_sub_mem (hc : IsWittCharacterSequence p c) (hp
       ∑ a ∈ s, (if L a = l ∧ e a = i then ν a else 0) ∈ F.G (R' (Pi.single l (p ^ i))) := by
   have h1 := StructuralData.weightedCoeffBound.coeff_prod_sub_sum_mem (P' := fun I => R' (slotDegree p I)) (additive_comp_slotDegree hR)
     (fun I J w w' hI hJ h h' => by rw [slot_degree_add]; exact hR' _ _ _ _ (slotDegree_ne_zero hI) (slotDegree_ne_zero hJ) h h') s
-    (fun a ha => weightedCoeffBound_branchSelector (c := c) hp hR (hν a ha)) (fun a ha => (is_witt_character_branch_selector hc hp _ _ (hn a ha)).zero)
+    (fun a ha => weightedCoeffBound_branchSelector (c := c) hp hR (hν a ha)) (fun a ha =>
+        (is_witt_character_branch_selector hc hp _ _ (hn a ha)).zero)
     (I := Finsupp.single (coordIdx l 0 hl) (p ^ i)) (by simpa using prime_pow_ne_zero (p := p) i)
   have h2 := Submodule.sum_mem _ fun a (ha : a ∈ s) => branchSelector_coeff_sub_mem hc hp hR hR' hl i (hν a ha)
   rw [slotDegree_single_zero] at h1

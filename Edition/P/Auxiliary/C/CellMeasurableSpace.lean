@@ -16,7 +16,8 @@ noncomputable section
 namespace AuxiliaryTheory
 variable {L : Type*} [CompleteValuedLattice L] {𝒟 : Set L} {Ω : Type*} [mΩ : MeasurableSpace Ω]
 
-theorem Filtration2.IsOpposite.isCellSplit_family {x x' : Filtration2 L} (h : Filtration2.IsOpposite x x') : IsClosedBoundedSublattice {S | Filtration2.IsCellSplit x x' S} :=
+theorem Filtration2.IsOpposite.isCellSplit_family {x x' : Filtration2 L} (h : Filtration2.IsOpposite x x') :
+    IsClosedBoundedSublattice {S | Filtration2.IsCellSplit x x' S} :=
   let ⟨bot, top, sup, inf, lim⟩ := h.compatible_elements_closed
   ⟨top, bot, fun _ ha _ hb => sup ha hb, fun _ ha _ hb => inf ha hb, fun _ ha => lim ha⟩
 

@@ -14,8 +14,8 @@ namespace SpecializedTangentFrame
 
 open MvPolynomial Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.ForwardStep
 
-theorem mass_le_one (N : ℕ) : HeightBounds3.mass2 ((Finset.range (N + 1)).subtype Nat.Prime) ≤ (N + 1) * N := by
-  unfold HeightBounds3.mass2
+theorem mass_le_one (N : ℕ) : Main7.mass2 ((Finset.range (N + 1)).subtype Nat.Prime) ≤ (N + 1) * N := by
+  unfold Main7.mass2
   calc ∑ q ∈ (Finset.range (N + 1)).subtype Nat.Prime, Real.log ((q : ℕ) : ℝ)
       ≤ ∑ q ∈ (Finset.range (N + 1)).subtype Nat.Prime, (N : ℝ) := by
         refine Finset.sum_le_sum fun q hq => ?_
@@ -34,7 +34,7 @@ theorem mass_le_one (N : ℕ) : HeightBounds3.mass2 ((Finset.range (N + 1)).subt
         have h' : (((Finset.range (N + 1)).subtype Nat.Prime).card : ℝ) ≤ N + 1 := by exact_mod_cast h
         exact mul_le_mul_of_nonneg_right h' (Nat.cast_nonneg N)
 
-theorem add_div_le_div_of_mul_le {J A : ℝ} {g g₂ : ℕ} (hg : g + 1 ≤ g₂) (hNonneg : 0 ≤ A)
+theorem add_div_le_div_of_mul_le {J A : ℝ} {g g₂ : ℕ} (hg : g + 1 ≤ g₂) (hANonneg18 : 0 ≤ A)
     (hA : ((g + 1) * (g + 2) : ℝ) * A ≤ J) : A + J / (g₂ + 1) ≤ J / (g + 1) := by
   have hIndexJ : 0 ≤ J := le_trans (by positivity) hA
   have hg' : ((g + 1 : ℕ) : ℝ) ≤ g₂ := by exact_mod_cast hg

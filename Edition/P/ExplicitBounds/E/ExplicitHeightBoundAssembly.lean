@@ -136,9 +136,11 @@ private lemma height_with_parameter_le (x degree8 h t : ℝ) (hx : 2 ≤ x) (hd 
   linarith
 
 theorem weighted_model_of_auxiliary_results : polynomialDataFromModelBounds := by
-  intro hInitialModelExists hU hAdaptedGeneratorExists hCF hShiftedNormDenominators hDataOfNormDenominators δ K _ _ i G H hTotalDegreeLe hIrreducibleGenusAtLeastTwo hH
+  intro hInitialModelExists hU hAdaptedGeneratorExists hCF hShiftedNormDenominators hDataOfNormDenominators δ
+      K _ _ i G H hTotalDegreeLe hIrreducibleGenusAtLeastTwo hH
   classical
-  obtain ⟨M, Ω, _, _, C, y, g, hgen, hSimplePolesAtInfinity, hg2, hGenusAux, hInitialPointAlternatives⟩ := hInitialModelExists δ K i G H hTotalDegreeLe hIrreducibleGenusAtLeastTwo hH
+  obtain ⟨M, Ω, _, _, C, y, g, hgen, hSimplePolesAtInfinity, hg2, hGenusAux, hInitialPointAlternatives⟩ :=
+      hInitialModelExists δ K i G H hTotalDegreeLe hIrreducibleGenusAtLeastTwo hH
   obtain ⟨A, hA, hValueProperty2⟩ := hAdaptedGeneratorExists K δ _ M i Ω C y hgen
   have hAdaptedQuotient : C.isAdaptedGenerator (evalBivariate ((algebraMap AlgNumbers Ω).comp i) C.t y A /
       evalBivariate ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.Δ) ^ (2 * δ ^ 5 + 1)) := hValueProperty2
@@ -158,7 +160,8 @@ theorem weighted_model_of_auxiliary_results : polynomialDataFromModelBounds := b
   have hCardS : S.card ≤ 2 * δ ^ 3 :=
     (Multiset.toFinset_card_le _).trans ((card_roots' mappedDelta).trans
         ((natDegree_map_le (f := f)).trans hDeltaDeg))
-  obtain ⟨hTwoLeCoveringDegree, l, hl, hnorm⟩ := hShiftedNormDenominators Ω C g _ S hg2 hGenusAux hSimplePolesAtInfinity hAdaptedQuotient hRamifiedMem
+  obtain ⟨hTwoLeCoveringDegree, l, hl, hnorm⟩ := hShiftedNormDenominators Ω C g _ S hg2 hGenusAux
+      hSimplePolesAtInfinity hAdaptedQuotient hRamifiedMem
   have hDegLeDelta : C.coveringDegree ≤ δ := hgen.2.2 ▸ M.degree
   have hδ2 : 2 ≤ δ := hTwoLeCoveringDegree.trans hDegLeDelta
   have hl' : l ≤ 2 * δ ^ 4 := by
@@ -174,7 +177,8 @@ theorem weighted_model_of_auxiliary_results : polynomialDataFromModelBounds := b
   have ha : 2 * δ * (14 * δ ^ 8) = 28 * δ ^ 9 := by ring
   rw [ha] at hWeightedMonicForm
   have hOneLeBound : 1 ≤ 28 * δ ^ 9 := by have := Nat.one_le_pow 9 δ (by omega); omega
-  have hWeightedCurveData := hDataOfNormDenominators K i Ω C _ (28 * δ ^ 9) l G' hOneLeBound hTwoLeCoveringDegree hWeightedMonicForm hAdaptedQuotient.2.1 hQuotientSatisfiesEquation hnorm
+  have hWeightedCurveData := hDataOfNormDenominators K i Ω C _ (28 * δ ^ 9) l G' hOneLeBound hTwoLeCoveringDegree
+      hWeightedMonicForm hAdaptedQuotient.2.1 hQuotientSatisfiesEquation hnorm
   have hx2 : (2 : ℝ) ≤ δ := by exact_mod_cast hδ2
   have hFinrankOne : (1 : ℝ) ≤ finrank ℚ K := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := K)
   have hHNonneg : 0 ≤ H := (ht_nonneg _).trans (hH 0)

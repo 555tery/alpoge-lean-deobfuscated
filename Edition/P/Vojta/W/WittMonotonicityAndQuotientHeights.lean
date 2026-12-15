@@ -133,7 +133,7 @@ theorem height_evalCoeffPoly_le {G : ℕ → ℕ} (hQ : QuotientHeightBound G) {
   have hB0 : 0 ≤ B := by rw [hB]; positivity
   unfold evalCoeffPoly
   rw [Polynomial.eval₂_eq_sum_range]
-  have hPointwise : ∀ i ∈ Finset.range (P.natDegree + 1),
+  have hCoeffLe : ∀ i ∈ Finset.range (P.natDegree + 1),
       Real.log 2 + ht (evalParamsVars c t (P.coeff i) * ϑ ^ i) ≤ B := by
     intro i hi
     have hi' : (i : ℝ) ≤ g := by
@@ -149,13 +149,13 @@ theorem height_evalCoeffPoly_le {G : ℕ → ℕ} (hQ : QuotientHeightBound G) {
       nlinarith [Nat.cast_nonneg (α := ℝ) i]
     rw [hB]
     linarith
-  have hdeg : ((P.natDegree + 1 : ℕ) : ℝ) ≤ g + 1 := by exact_mod_cast Nat.add_le_add_right hP.1 1
+  have hDegLe : ((P.natDegree + 1 : ℕ) : ℝ) ≤ g + 1 := by exact_mod_cast Nat.add_le_add_right hP.1 1
   calc ht (∑ i ∈ Finset.range (P.natDegree + 1), evalParamsVars c t (P.coeff i) * ϑ ^ i)
       ≤ ∑ i ∈ Finset.range (P.natDegree + 1), (Real.log 2 + ht (evalParamsVars c t (P.coeff i) * ϑ ^ i)) :=
         ht_sum_range_le _ _
-    _ ≤ ∑ _i ∈ Finset.range (P.natDegree + 1), B := Finset.sum_le_sum hPointwise
+    _ ≤ ∑ _i ∈ Finset.range (P.natDegree + 1), B := Finset.sum_le_sum hCoeffLe
     _ = ((P.natDegree + 1 : ℕ) : ℝ) * B := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    _ ≤ (g + 1) * B := mul_le_mul_of_nonneg_right hdeg hB0
+    _ ≤ (g + 1) * B := mul_le_mul_of_nonneg_right hDegLe hB0
 
 theorem ht_eval_quotient_le {G : ℕ → ℕ} (hQ : QuotientHeightBound G) {γ ι : Type} [Fintype γ] [Fintype ι] {g : ℕ}
     {P : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} {D : MvPolynomial (γ ⊕ ι) ℤ} (hP : UnivariateCoefficientBound g P)
@@ -178,9 +178,9 @@ theorem ht_eval_quotient_le {G : ℕ → ℕ} (hQ : QuotientHeightBound G) {γ �
   have h5 : (G g : ℝ) * (1 + (card γ + card ι) * ((g + 1) * J)) ≤ G g * (g + 1) ^ 2 * J := by
     have := mul_le_mul_of_nonneg_left h4 hGNonneg
     linarith
-  have h6 : (1 : ℝ) + G g * (1 + (card γ + card ι) * ((g + 1) * J)) + g * ((g + 1) * J) ≤
+  have hSumLe : (1 : ℝ) + G g * (1 + (card γ + card ι) * ((g + 1) * J)) + g * ((g + 1) * J) ≤
       (1 + G g * (g + 1) ^ 2 + g * (g + 1)) * J := by nlinarith
-  have h7 := mul_le_mul_of_nonneg_left h6 (by positivity : (0 : ℝ) ≤ g + 1)
+  have h7 := mul_le_mul_of_nonneg_left hSumLe (by positivity : (0 : ℝ) ≤ g + 1)
   unfold univariateHeightBound
   push_cast
   nlinarith

@@ -26,13 +26,15 @@ def degree_le_of_bounded_shear (K : Type) [Field K] (m : Fin 3 → ℕ) : Ternar
 def coefficientMatrix {ι : Type} (f : ι → TernaryPolynomial K) (n : ℕ) : Matrix (WittMultiIndex n) ι K := fun m j =>
   (f j).coeff (Finsupp.equivFunOnFinite.symm m.1)
 
-theorem symPow_eq_coefficientMatrix (g : Matrix (Fin 3) (Fin 3) K) (n : ℕ) : homogeneousSubstitutionMatrix g n = coefficientMatrix (fun m : WittMultiIndex n => rowFormProduct g m.1) n :=
+theorem symPow_eq_coefficientMatrix (g : Matrix (Fin 3) (Fin 3) K) (n : ℕ) : homogeneousSubstitutionMatrix g n =
+    coefficientMatrix (fun m : WittMultiIndex n => rowFormProduct g m.1) n :=
   rfl
 
 theorem sum_exponents_eq (m : WittMultiIndex n) : m.1 0 + m.1 1 + m.1 2 = n := by
   simpa [Fin.sum_univ_three] using (Finset.mem_piAntidiag.1 m.2).1
 
-theorem prod_X_pow_eq_monomial2 (m : Fin 3 → ℕ) : degree_le_of_bounded_shear K m = MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm m) 1 := by
+theorem prod_X_pow_eq_monomial2 (m : Fin 3 → ℕ) : degree_le_of_bounded_shear K m =
+    MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm m) 1 := by
   rw [MvPolynomial.monomial_eq, Finsupp.prod_fintype _ _ fun _ => pow_zero _]
   simp [degree_le_of_bounded_shear]
 
@@ -79,7 +81,8 @@ theorem aeval_linearForm_eq_vecMul (γ : Matrix (Fin 3) (Fin 3) K) (l : Fin 3 �
     Matrix.vecMul, dotProduct, Finset.mul_sum, Finset.sum_mul, mul_assoc]
   exact Finset.sum_comm
 
-theorem symPow_mul_rev (g γ : Matrix (Fin 3) (Fin 3) K) (n : ℕ) : homogeneousSubstitutionMatrix (g * γ) n = homogeneousSubstitutionMatrix γ n * homogeneousSubstitutionMatrix g n := by
+theorem symPow_mul_rev (g γ : Matrix (Fin 3) (Fin 3) K) (n : ℕ) : homogeneousSubstitutionMatrix (g * γ) n =
+    homogeneousSubstitutionMatrix γ n * homogeneousSubstitutionMatrix g n := by
   ext m m'
   have h := sum_linearMap_monomial_coeff ((MvPolynomial.lcoeff K (Finsupp.equivFunOnFinite.symm m.1)) ∘ₗ
     (MvPolynomial.aeval fun r => ratio_scalar_descends (γ r)).toLinearMap) (rowFormProduct_homogeneous g m')
@@ -97,7 +100,8 @@ theorem symPow_one (n : ℕ) : homogeneousSubstitutionMatrix (1 : Matrix (Fin 3)
 
 theorem symPow_comap_bot_of_det_ne_zero {g : Matrix (Fin 3) (Fin 3) K} (hg : g.det ≠ 0) (n : ℕ) :
     comap2 (homogeneousSubstitutionMatrix g n) (⊥ : M.Sub (WittMultiIndex n)) = ⊥ :=
-  comap_bot_of_leftInverse (s := homogeneousSubstitutionMatrix g⁻¹ n) (by rw [← symPow_mul_rev, Matrix.mul_nonsing_inv g hg.isUnit, symPow_one])
+  comap_bot_of_leftInverse (s := homogeneousSubstitutionMatrix g⁻¹ n) (by rw [← symPow_mul_rev,
+      Matrix.mul_nonsing_inv g hg.isUnit, symPow_one])
 
 theorem sum_first_exponent (f : ℕ → ℝ) (n : ℕ) :
     ∑ m : WittMultiIndex n, f (m.1 0) = ∑ d ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (d + 1), f j := by
@@ -133,10 +137,12 @@ theorem card_multiIndex_eq_choose (n : ℕ) : (Fintype.card (WittMultiIndex n) :
 
 theorem codim_symPow_integer_steps {g : Matrix (Fin 3) (Fin 3) K} (hg : g.det ≠ 0) {z : M.F} {R : ℕ} (hz : IsIntegerStep z R)
     (hn : 2 * R ≤ n + 1) :
-    size2 (⊤ : M.Sub (WittMultiIndex n)) - size2 (transformedStepSubmodule g z R n) = (n + 1) * linearMomentDeficit z R - quadraticMomentDeficit z R := by
+    size2 (⊤ : M.Sub (WittMultiIndex n)) - size2 (transformedStepSubmodule g z R n) =
+        (n + 1) * linearMomentDeficit z R - quadraticMomentDeficit z R := by
   have h := triangular_step_codim_sum_eq hz hn
   rw [← sum_first_exponent fun j => M.mass2 - size2 (z.step (R - j)), Finset.sum_sub_distrib] at h
-  rw [transformedStepSubmodule, PolynomialTruncation.dim_map_of_comap_bot (symPow_comap_bot_of_det_ne_zero hg n), rank_sigmaTensor, dim_top]
+  rw [transformedStepSubmodule, PolynomialTruncation.dim_map_of_comap_bot (symPow_comap_bot_of_det_ne_zero hg n),
+      rank_sigmaTensor, dim_top]
   simpa using h
 
 end ProjectivePlane

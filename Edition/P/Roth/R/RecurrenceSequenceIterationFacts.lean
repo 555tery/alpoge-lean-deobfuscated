@@ -13,21 +13,21 @@ namespace ArithmeticCore.Roth2.Subspace2
 
 private lemma rec_step_iterate_coord_shift (N : ℕ) (c u0 : Fin N → ℤ) (j : ℕ) :
     ∀ (k : ℕ) (hj : j < N),
-      (recStep2 N c)^[k] u0 ⟨j, hj⟩ = (recStep2 N c)^[k + j] u0 ⟨0, by omega⟩ := by
+      (reverseStateRecurrenceStep N c)^[k] u0 ⟨j, hj⟩ = (reverseStateRecurrenceStep N c)^[k + j] u0 ⟨0, by omega⟩ := by
   induction j with
   | zero => intro k hj; rfl
   | succ j ih =>
     intro k hj
-    have h1 : (recStep2 N c)^[k + 1] u0 ⟨j, by omega⟩ = (recStep2 N c)^[k] u0 ⟨j + 1, hj⟩ := by
+    have h1 : (reverseStateRecurrenceStep N c)^[k + 1] u0 ⟨j, by omega⟩ = (reverseStateRecurrenceStep N c)^[k] u0 ⟨j + 1, hj⟩ := by
       rw [Function.iterate_succ_apply']
-      simp [recStep2, hj]
+      simp [reverseStateRecurrenceStep, hj]
     rw [← h1, ih (k + 1) (by omega)]
     rw [show k + 1 + j = k + (j + 1) by omega]
 
 private lemma iterate_rec_step_eq_rec_seq (N : ℕ) (c u0 : Fin N → ℤ) (k : ℕ) (j : Fin N) :
-    (recStep2 N c)^[k] u0 j = recSeq2 N c u0 (k + j) := by
+    (reverseStateRecurrenceStep N c)^[k] u0 j = reverseStateRecurrenceTerm N c u0 (k + j) := by
   have hN : 0 < N := by have := j.2; omega
-  simp only [recSeq2, hN, ↓reduceDIte]
+  simp only [reverseStateRecurrenceTerm, hN, ↓reduceDIte]
   rw [← rec_step_iterate_coord_shift N c u0 j k j.2]
 
 theorem rec_seq_initial_recurrence_unique : RecSeqCharAndUniquenessSpec := by
@@ -35,12 +35,12 @@ theorem rec_seq_initial_recurrence_unique : RecSeqCharAndUniquenessSpec := by
   · have h := iterate_rec_step_eq_rec_seq N c u0 0 k
     simpa using h.symm
   · rcases N with _ | n
-    · simp [recSeq2]
+    · simp [reverseStateRecurrenceTerm]
     · have h1 := iterate_rec_step_eq_rec_seq (n + 1) c u0 (k + 1) (Fin.last n)
       rw [Function.iterate_succ_apply'] at h1
       simp only [Fin.val_last, show k + 1 + n = k + (n + 1) by omega] at h1
       rw [← h1]
-      simp only [recStep2, Fin.val_last, lt_irrefl, dite_false, Int.cast_id]
+      simp only [reverseStateRecurrenceStep, Fin.val_last, lt_irrefl, dite_false, Int.cast_id]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [iterate_rec_step_eq_rec_seq]
   · intro R _ N c s t hs ht h0

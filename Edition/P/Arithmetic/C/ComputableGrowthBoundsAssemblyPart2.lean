@@ -44,7 +44,7 @@ import P.Arithmetic.C.ComputableAckermannGrowthBound
 import P.Arithmetic.L.LangBoundsByAbsorbingHeightTerms
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Main7
 
 theorem intermediate_growth_bound : WeakExplicitBoundStatement :=
   final_bound_of_stage_inputs three_jump_effective_conclusion_holds four_jump_inputs_hold seven_jump_combined_holds (of_seven_jump_combined seven_jump_combined_holds)

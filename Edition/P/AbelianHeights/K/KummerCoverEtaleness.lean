@@ -15,11 +15,11 @@ noncomputable section
 
 namespace ArithmeticCore.AbelianHeights2
 
-private theorem kummer_localization_etale (hRoot5 : kummerSingleEtale) {A B : Type} [CommRing A] [IsDomain A]
+private theorem kummer_localization_etale (hEtaleLift2 : kummerSingleEtale) {A B : Type} [CommRing A] [IsDomain A]
     [IsIntegrallyClosed A] [CommRing B] [IsDomain B] [Algebra A B] {ι : Type} (w : ι → B)
     (u : ι → A) (k : ℕ) (hinj : Function.Injective (algebraMap A B)) (hk : IsUnit (k : A))
     (hu : ∀ i, algebraMap A B (u i) = w i ^ k)
-    (hDivBound : ∀ i j, ∃ (a : A) (n : ℕ), algebraMap A B (u i ^ n) * w j = algebraMap A B a * w i)
+    (hRatio14 : ∀ i j, ∃ (a : A) (n : ℕ), algebraMap A B (u i ^ n) * w j = algebraMap A B a * w i)
     (hgen : Algebra.adjoin A (Set.range w) = ⊤) (i : ι) (hi : u i ≠ 0)
     (localRing3 targetRing2 : Type) [CommRing localRing3] [CommRing targetRing2] [Algebra A localRing3] [Algebra B targetRing2]
     [IsLocalization.Away (u i) localRing3] [IsLocalization.Away (algebraMap A B (u i)) targetRing2]
@@ -41,7 +41,7 @@ private theorem kummer_localization_etale (hRoot5 : kummerSingleEtale) {A B : Ty
     obtain ⟨v, hUnit⟩ := IsLocalization.Away.algebraMap_pow_isUnit (S := localRing3) (u i) m
     refine ⟨↑v⁻¹, ?_⟩
     rw [← hcomp, ← map_pow, ← hUnit, ← map_mul, Units.inv_mul, map_one]
-  refine hRoot5 localRing3 targetRing2 (algebraMap B targetRing2 (w i)) (algebraMap A localRing3 (u i)) k ?_ ?_
+  refine hEtaleLift2 localRing3 targetRing2 (algebraMap B targetRing2 (w i)) (algebraMap A localRing3 (u i)) k ?_ ?_
     (IsLocalization.Away.algebraMap_isUnit (u i)) (by rw [hcomp, hu, map_pow]) ?_
   · rw [injective_iff_map_eq_zero]
     intro x hx
@@ -60,7 +60,7 @@ private theorem kummer_localization_etale (hRoot5 : kummerSingleEtale) {A B : Ty
       induction hb using Algebra.adjoin_induction with
       | mem x hx =>
         obtain ⟨j, rfl⟩ := hx
-        obtain ⟨a, n, han⟩ := hDivBound i j
+        obtain ⟨a, n, han⟩ := hRatio14 i j
         obtain ⟨c, hc⟩ := hinv n
         have han' := congrArg (algebraMap B targetRing2) han
         simp only [map_mul, map_pow] at han'
@@ -90,7 +90,7 @@ private theorem kummer_localization_etale (hRoot5 : kummerSingleEtale) {A B : Ty
     exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _) (hB b)
 
 theorem kummer_cover_of_single_holds : kummerCoverOfSingle := by
-  intro hRoot5 A B _ _ _ _ _ _ ι _ w u k hinj hk hu hIndep hDivBound hgen
+  intro hEtaleLift2 A B _ _ _ _ _ _ ι _ w u k hinj hk hu hIndep hRatio14 hgen
   rw [← RingHom.etale_algebraMap]
   have hs : Ideal.span (Set.range u \ {0}) = ⊤ := by
     rw [eq_top_iff, ← hIndep, Ideal.span_le]
@@ -106,7 +106,7 @@ theorem kummer_cover_of_single_holds : kummerCoverOfSingle := by
   show RingHom.Etale (IsLocalization.Away.map _ _ (algebraMap A B) (u j))
   let := (IsLocalization.Away.map (Localization.Away (u j))
     (Localization.Away (algebraMap A B (u j))) (algebraMap A B) (u j)).toAlgebra
-  exact kummer_localization_etale hRoot5 w u k hinj hk hu hDivBound hgen j hj _ _
+  exact kummer_localization_etale hEtaleLift2 w u k hinj hk hu hRatio14 hgen j hj _ _
     (fun a ↦ by simp [RingHom.algebraMap_toAlgebra, IsLocalization.Away.map, IsLocalization.map_eq])
 
 end ArithmeticCore.AbelianHeights2

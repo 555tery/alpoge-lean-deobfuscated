@@ -208,7 +208,8 @@ private theorem truncated_vector_weight_bounds {ψ X : Matrix (Fin 2) (Fin 2) (Z
     (hm : 0 < m) (hM : m ≤ M) (hX : (m : ZMod p) = X.det) :
     9999 / 10000 * orthogonalAndScalarWeight liftO hMinpolyEval ψ X m ≤ (truncatedWeightedVector q ψ (3 * M) w (m, X) : ℝ) ∧
       (truncatedWeightedVector q ψ (3 * M) w (m, X) : ℝ) ≤ 10001 / 10000 * orthogonalAndScalarWeight liftO hMinpolyEval ψ X m := by
-  rw [extended_weights_eq_filtered_sum ψ X hm hM hX, truncated_weighted_vector_apply, singular_orthogonal_vector_apply, ite_eq_right hm.ne', zero_add,
+  rw [extended_weights_eq_filtered_sum ψ X hm hM hX, truncated_weighted_vector_apply, singular_orthogonal_vector_apply,
+      ite_eq_right hm.ne', zero_add,
     Finset.mul_sum, Finset.mul_sum]
   push_cast
   constructor <;> refine Finset.sum_le_sum fun i hi => ?_ <;> split_ifs
@@ -270,7 +271,8 @@ theorem exists_bounded_data_of_weight_approx {t : ZMod p} (ht : t ≠ 0)
       (2 * p : ℤ) * ∑ κ ∈ matrixTransporters (diagonalWithDet t) (σ ψ), z m (κ (σ X)) =
         (2 * p : ℤ) * ∑ κ ∈ matrixTransporters (diagonalWithDet t) ψ, z m (κ X) := fun hσ ψ m X => by
     rw [sum_transporters_comp hσ]
-  have hApprox2 : WeightedPrincipalPartBounds liftO hMinpolyEval t (2 * p * d * (matrixTransporters (diagonalWithDet t) (diagonalWithDet t)).card) M₀
+  have hApprox2 : WeightedPrincipalPartBounds liftO hMinpolyEval t (2 * p * d * (matrixTransporters (diagonalWithDet t)
+      (diagonalWithDet t)).card) M₀
       fun ψ m X => (2 * p : ℤ) * ∑ κ ∈ matrixTransporters (diagonalWithDet t) ψ, z m (κ X) := by
     intro ψ hψ m X hm hmM hX
     rw [← card_transporters_eq_card_stabilizer (ψ := ψ) (by rwa [hDetAux4]) (by rw [hDetAux4, hψ])]
@@ -339,7 +341,8 @@ theorem exists_bounded_data_of_weight_approx {t : ZMod p} (ht : t ≠ 0)
     split_ifs <;> push_cast <;> ring
   · have h := hApprox2 ψ hψ m X hm hmM hX
     rw [← card_transporters_eq_card_stabilizer (ψ := ψ) (by rwa [hDetAux4]) (by rw [hDetAux4, hψ])] at h
-    have h1 : periodExponentialWeights ψ X m / 1000 ≤ orthogonalAndScalarWeight liftO hMinpolyEval ψ X m ∧ 0 ≤ periodExponentialWeights ψ X m ∧
+    have h1 : periodExponentialWeights ψ X m / 1000 ≤ orthogonalAndScalarWeight liftO hMinpolyEval ψ X m ∧
+        0 ≤ periodExponentialWeights ψ X m ∧
         orthogonalAndScalarWeight liftO hMinpolyEval ψ X m ≤ 39 * slowExponentialWeights ψ X m ∧ 0 ≤ slowExponentialWeights ψ X m := by
       unfold periodExponentialWeights orthogonalAndScalarWeight slowExponentialWeights
       refine ⟨?_, by positivity, ?_, by positivity⟩ <;> split_ifs <;>

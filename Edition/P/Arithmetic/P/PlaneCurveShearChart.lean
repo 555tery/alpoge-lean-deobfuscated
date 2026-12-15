@@ -7,7 +7,7 @@ points, and base change.
 import P.Arithmetic.P.PlaneCurveHeightBoundPipeline
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -24,4 +24,4 @@ def value2 {L : Type} [Field L] (H : (BinaryPolynomial L)[X]) (x y z : L) : L :=
 def lift (L : Type) [Field L] [Algebra F L] (H : (BinaryPolynomial F)[X]) : (BinaryPolynomial L)[X] :=
   H.map (MvPolynomial.map (algebraMap F L))
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

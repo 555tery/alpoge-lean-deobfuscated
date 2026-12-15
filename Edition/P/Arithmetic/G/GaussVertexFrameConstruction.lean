@@ -27,7 +27,8 @@ theorem gauss_mem_of_equiv {t : F} {w v : Valuation F Γ} (hw : w ∈ gaussValua
 
 variable {D : Derivation K F F} {base : Set F} {pairing_radical_bound : (F → F) → Set F}
 
-def isGaussVertex (C : Complex 2 K F D base pairing_radical_bound) (t : F) (x : C.V) : Prop := (C.S x).projectedUnitValuation ∈ gaussValuations K t
+def isGaussVertex (C : Complex 2 K F D base pairing_radical_bound) (t : F) (x : C.V) : Prop :=
+    (C.S x).projectedUnitValuation ∈ gaussValuations K t
 
 inductive DirectionStep (C : Complex 2 K F D base pairing_radical_bound) (t : F) : (Σ x, (C.S x).Dir) → (Σ x, (C.S x).Dir) → Prop
   | edge {e e'} : C.Edge e e' → DirectionStep C t e e'
@@ -52,7 +53,8 @@ theorem vertex_path_connected (x y : C.V) : Relation.ReflTransGen (fun y z : C.V
 theorem reachable_gauss_vertex_or_direction_path (x0 : {x // isGaussVertex C t x}) (z : C.V)
     (hz : Relation.ReflTransGen (fun y z : C.V => ∃ d d', C.Edge ⟨y, d⟩ ⟨z, d'⟩) x0.1 z) :
     (∃ h : isGaussVertex C t z, Relation.ReflTransGen (fun y z => ∃ d d', GaussAdj C t ⟨y, d⟩ ⟨z, d'⟩) x0 ⟨z, h⟩) ∨
-    (¬ isGaussVertex C t z ∧ ∃ v : {x // isGaussVertex C t x}, Relation.ReflTransGen (fun y z => ∃ d d', GaussAdj C t ⟨y, d⟩ ⟨z, d'⟩) x0 v ∧
+    (¬ isGaussVertex C t z ∧ ∃ v : {x // isGaussVertex C t x}, Relation.ReflTransGen (fun y z => ∃ d d',
+        GaussAdj C t ⟨y, d⟩ ⟨z, d'⟩) x0 v ∧
       ∃ coordWeight, ∀ d, Relation.TransGen (DirectionStep C t) ⟨v.1, coordWeight⟩ ⟨z, d⟩) := by
   induction hz with
   | refl => exact Or.inl ⟨x0.2, Relation.ReflTransGen.refl⟩
@@ -68,7 +70,8 @@ theorem reachable_gauss_vertex_or_direction_path (x0 : {x // isGaussVertex C t x
       · exact Or.inr ⟨hz, v, r, coordWeight, fun d => ((p e1).tail (DirectionStep.edge he)).tail (DirectionStep.permutePairing e2 d hz)⟩
 
 variable {C t}
-def gaussFrame (hc : ∀ x, DiophantineExamples.HasAdaptedDerivativeParameter (C.S x) ∅) (hcov : ∀ w ∈ gaussValuations K t, ∃ x, (C.S x).projectedUnitValuation.IsEquiv w)
+def gaussFrame (hc : ∀ x, DiophantineExamples.HasAdaptedDerivativeParameter (C.S x) ∅) (hcov : ∀ w ∈ gaussValuations K t,
+    ∃ x, (C.S x).projectedUnitValuation.IsEquiv w)
     (x0 : {x // isGaussVertex C t x}) : Frame D t where
   V := {x // isGaussVertex C t x}
   finite := by haveI := C.finite; infer_instance
@@ -114,7 +117,8 @@ theorem gauss_norm_X_sub_C2 (r : K) :
       (p := Polynomial.X - Polynomial.C r) (hc := zero_le_one) (i := 0)
     rwa [c0, to_absolute_value_apply, norm_neg, pow_zero, mul_one] at this
 
-theorem exists_const_matching_linear_valuation (w : Valuation F Γ) (hN : isNormCompatible K w) {t : F} (h1 : w t = 1) (hs : ∀ c : K, ¬ w (t - ι c) < 1)
+theorem exists_const_matching_linear_valuation (w : Valuation F Γ) (hN : isNormCompatible K w) {t : F} (h1 : w t =
+    1) (hs : ∀ c : K, ¬ w (t - ι c) < 1)
     (r : K) : ∃ m : K, ‖m‖ = max 1 ‖r‖ ∧ w (t - ι r) = w (ι m) := by
   by_cases hr : ‖r‖ ≤ 1
   · refine ⟨1, by simp [max_eq_left hr], ?_⟩
@@ -179,7 +183,8 @@ theorem mem_centered_of_sub_not_lt_one2 (w : Valuation F Γ) (hN : isNormCompati
     rw [hm]; exact this
 end coneMetricMatrix
 
-theorem direction_le_one_of_order_zero {S : DirectionalValuationSystem 2 K F D} (d : S.Dir) {g : F} (h : S.projectedUnitValuation g ≤ 1) (ho : secondaryOrder (S.w d g) = 0) :
+theorem direction_le_one_of_order_zero {S : DirectionalValuationSystem 2 K F D} (d : S.Dir) {g : F} (h :
+    S.projectedUnitValuation g ≤ 1) (ho : secondaryOrder (S.w d g) = 0) :
     S.w d g ≤ 1 := by
   by_cases hStepAux5 : g = 0
   · simp [hStepAux5]
@@ -191,7 +196,8 @@ theorem direction_le_one_of_order_zero {S : DirectionalValuationSystem 2 K F D} 
   · exact Or.inl h
   · exact Or.inr ⟨h, by rwa [S.real2 g] at h'⟩
 
-theorem directions_le_one_or_gt_one (S : DirectionalValuationSystem 2 K F D) {t : F} (homogeneous_eq_span_variable_pow : ¬ (S.projectedUnitValuation t = 1 ∧ ∀ c : K, ¬ S.projectedUnitValuation (t - ι c) < 1)) :
+theorem directions_le_one_or_gt_one (S : DirectionalValuationSystem 2 K F D) {t : F} (homogeneous_eq_span_variable_pow :
+    ¬ (S.projectedUnitValuation t = 1 ∧ ∀ c : K, ¬ S.projectedUnitValuation (t - ι c) < 1)) :
     (∀ d, S.w d t ≤ 1) ∨ ∀ d, 1 < S.w d t := by
   rcases lt_trichotomy (S.projectedUnitValuation t) 1 with h | h | h
   · exact Or.inl fun d => (dir_lt_one_of_base_lt_one (S := S) d h).le
@@ -205,9 +211,11 @@ theorem directions_le_one_or_gt_one (S : DirectionalValuationSystem 2 K F D) {t 
     have := (S.w d).map_add (t - ι c) (ι c)
     rw [sub_add_cancel] at this
     exact this.trans (max_le (dir_lt_one_of_base_lt_one (S := S) d hc).le (direction_le_one_of_order_zero d hc1 (S.const d c)))
-  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 (S := S) d (show S.projectedUnitValuation 1 < S.projectedUnitValuation t by simpa using h)
+  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 (S := S) d (show S.projectedUnitValuation 1 <
+      S.projectedUnitValuation t by simpa using h)
 
-theorem exists_gauss_vertex3 (C : Complex 2 K F D base pairing_radical_bound) (core : Core C) {t : F} (h1 : (1 : F) ∈ base) (htBound5 : t ∈ base)
+theorem exists_gauss_vertex3 (C : Complex 2 K F D base pairing_radical_bound) (core : Core C) {t : F} (h1 :
+    (1 : F) ∈ base) (htBound5 : t ∈ base)
     (hT : ∀ δ, t ∈ pairing_radical_bound δ) (hD : D t ≠ 0) :
     ∃ x, (C.S x).projectedUnitValuation t = 1 ∧ ∀ c : K, ¬ (C.S x).projectedUnitValuation (t - ι c) < 1 := by
   by_contra hno
@@ -235,7 +243,8 @@ theorem exists_gauss_vertex3 (C : Complex 2 K F D base pairing_radical_bound) (c
   exact not_lt.2 (key x' (vertex_path_connected C _ _) d') hx'
 
 theorem exists_gauss_vertex [IsUltrametricDist K] [IsAlgClosed K] (C : Complex 2 K F D base pairing_radical_bound) (core : Core C)
-    (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {t : F} (h1 : (1 : F) ∈ base) (htBound5 : t ∈ base) (hT : ∀ δ, t ∈ pairing_radical_bound δ)
+    (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {t : F} (h1 : (1 : F) ∈ base) (htBound5 :
+        t ∈ base) (hT : ∀ δ, t ∈ pairing_radical_bound δ)
     (hD : D t ≠ 0) : ∃ x, isGaussVertex C t x := by
   obtain ⟨x, a, b⟩ := exists_gauss_vertex3 C core h1 htBound5 hT hD
   exact ⟨x, mem_centered_of_sub_not_lt_one2 _ (hN x) a b⟩

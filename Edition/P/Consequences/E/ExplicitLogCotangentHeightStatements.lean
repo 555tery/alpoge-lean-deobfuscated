@@ -18,7 +18,8 @@ def chartLogDifferential {r : ℕ} {L : Type} [Field L] (Λ : Finset (Fin (r + 1
     (c : Fin (r + 1) → L) (D : L → L) : L :=
   ∑ l, c l * if l ∈ Λ then D (x l / x b) / (x l / x b) else D (x l / x b)
 
-def ProductCompatibility.CompatibleChartEquations (S : ProductCompatibility) {ι' : Type} (σ : ι' → MvPolynomial (Fin (S.r + 1)) S.k) {p : ℕ}
+def ProductCompatibility.CompatibleChartEquations (S : ProductCompatibility) {ι' : Type} (σ : ι' →
+    MvPolynomial (Fin (S.r + 1)) S.k) {p : ℕ}
     (c : Fin p → Fin (S.r + 1) → Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.k) : Prop :=
   ∃ μ : Fin S.ω.g → Fin p → S.E, ∀ (L : Type) [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L]
     (o : Fin (S.r + 1)) (x : Fin (S.r + 1) → L), S.ω.Λ o = ∅ → x o = 1 → (∀ i, aeval x (σ i) = 0) →
@@ -67,7 +68,8 @@ def LocalIntegralityHeightBound : Prop :=
 
 def InfiniteStabilizerOfDerivation : Prop :=
   ∀ (S : ProductCompatibility) (K : Type) [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K] (P : S.G.RationalPoint2 K),
-    S.Generates2 P → ∀ D ≠ 0, PreservesFormImage (fun D : Derivation S.E K K => S.logDerivative D P) D → Infinite (S.specialisationStabilizer P)
+    S.Generates2 P → ∀ D ≠ 0, PreservesFormImage (fun D : Derivation S.E K K => S.logDerivative D P) D →
+        Infinite (S.specialisationStabilizer P)
 
 def CosetOrHeightBound2 : Prop :=
   ∀ (S : ProductCompatibility) (g p : ℕ) (ι' : Type) [Fintype ι'] (σ : ι' → MvPolynomial (Fin (S.r + 1)) S.k)
@@ -96,10 +98,13 @@ def AdditionLawIdentities : Prop :=
       ∀ i b l, (c i b l).totalDegree ≤ G g ∧
         coeffHeight2 (c i b l) ≤ G g * (∑ i, coeffHeight2 (σ i) + ∑ j, ∑ l, coeffHeight2 (law j l) + finrank ℚ S.k)
 
-def BoundedAlgebraicityStatement : Prop := ∀ G G', Good G → QuantitativeInputs G → BoundedGenericLift G G' → BoundedDifferentialSpecialization G G'
+def BoundedAlgebraicityStatement : Prop := ∀ G G', Good G → QuantitativeInputs G → BoundedGenericLift G G' →
+    BoundedDifferentialSpecialization G G'
 def LocalHeightBoundStatement : Prop := ∀ G G', IteratedLift 1 G G' → QuantitativeInputs G → LocalIntegralityHeightBound G'
-def DifferentialRelationsStatement : Prop := StableDerivationsAndConstants → FormCombinationDescent → DifferencesInStabilizerOfSteps → InfiniteStabilizerOfDerivation
-def SpecializationStatement : Prop := InfiniteStabilizerOfDerivation → ∀ G G' G'', IteratedLift 1 G G' → IteratedLift 1 G' G'' → QuantitativeInputs G →
+def DifferentialRelationsStatement : Prop := StableDerivationsAndConstants → FormCombinationDescent →
+    DifferencesInStabilizerOfSteps → InfiniteStabilizerOfDerivation
+def SpecializationStatement : Prop := InfiniteStabilizerOfDerivation → ∀ G G' G'', IteratedLift 1 G G' →
+    IteratedLift 1 G' G'' → QuantitativeInputs G →
   BoundedDifferentialSpecialization G G' → LocalIntegralityHeightBound G → CosetOrHeightBound2 G''
 def ExtendedEquationsStatement : Prop := ∀ G, CosetOrHeightBound2 G → importedCosetsUniform G (growthValue G)
 def CoefficientHeightEstimate : Prop := ∀ G G', IteratedLift 1 G G' → BoundedHomogeneousNullstellensatz G'

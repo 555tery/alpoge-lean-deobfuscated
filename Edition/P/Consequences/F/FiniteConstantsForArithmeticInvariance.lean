@@ -37,7 +37,7 @@ theorem aeval_map_eq_zero_of_fixing_coeffs {E L n : Type} [Field E] [Field L] [A
 theorem aeval_rep_eq_zero_iff_of_isHomogeneous2 {S : ProductCompatibility} {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L]
     {P : S.G.RationalPoint2 L} {x : Fin (S.r + 1) → L} (h : P.Has2 x) {q : MvPolynomial (Fin (S.r + 1)) S.E} {e : ℕ}
     (hq : q.IsHomogeneous e) : aeval P.1.rep q = 0 ↔ aeval x q = 0 := by
-  have := RationalPoint2.Has2.on_iff_fixed_by_preserving_maps (σ := fun _ : Unit => q) (fun _ => ⟨e, hq⟩) h
+  have := RationalPoint2.Has2.isOn_iff_of_chart_coordinates (σ := fun _ : Unit => q) (fun _ => ⟨e, hq⟩) h
   exact ⟨fun h0 => this.1 (fun _ => h0) (), fun h0 => this.2 (fun _ => h0) ()⟩
 
 theorem exists_constants_fixing_specialisations {G : ℕ → ℕ} (hConst : BoundedSpecializationEquations G) {S : ProductCompatibility} {m : ℕ} {L : Type} [Field L] [Algebra S.k L]

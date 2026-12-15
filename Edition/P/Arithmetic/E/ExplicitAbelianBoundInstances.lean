@@ -33,7 +33,8 @@ theorem specialized_bound_at_three_fifteen {M : ℕ → ℕ → ℕ} (hM : Unifo
 theorem explicit_constants_first_form :
     IntegralMultipleIndexBound (integralMultipleConstant (ExplicitConstantsForm2.importedIntegerConstant 49)
       (ReciprocalBoundConsequences.specializedUnitBound ExplicitConstantsForm2.abcVariantConstant)) :=
-  index_bound_of_sixth_bound _ _ RadicalHeightAndTorsion.primitive_radical_bound_one_fiftieth (ReciprocalBoundConsequences.specialized_unit_bound_valid ExplicitConstantsForm2.abc_variant_holds)
+  index_bound_of_sixth_bound _ _ RadicalHeightAndTorsion.primitive_radical_bound_one_fiftieth
+      (ReciprocalBoundConsequences.specialized_unit_bound_valid ExplicitConstantsForm2.abc_variant_holds)
 
 theorem explicit_constants_second_form :
     SIntegralMultipleBound (sIntegralMultipleConstant (ExplicitConstantsForm2.importedIntegerConstant 49)
@@ -42,8 +43,10 @@ theorem explicit_constants_second_form :
     (ReciprocalBoundConsequences.iterated_unit_bound_valid ExplicitConstantsForm2.abc_variant_holds 1 3 le_rfl)
 
 theorem explicit_constants_combined_form :
-    PrimitiveDivisorThreshold (primitiveDivisorConstant (ExplicitConstantsForm2.importedIntegerConstant 49) (polynomialValueExponent 3 15)) :=
-  primitive_prime_of_cubic_radical _ _ RadicalHeightAndTorsion.primitive_radical_bound_one_fiftieth (specialized_bound_at_three_fifteen explicit_bound_holds)
+    PrimitiveDivisorThreshold (primitiveDivisorConstant (ExplicitConstantsForm2.importedIntegerConstant 49)
+        (polynomialValueExponent 3 15)) :=
+  primitive_prime_of_cubic_radical _ _ RadicalHeightAndTorsion.primitive_radical_bound_one_fiftieth
+      (specialized_bound_at_three_fifteen explicit_bound_holds)
 
 theorem max_bound_first_property :
     SquareDefinable (max (HomogeneousMap.polynomialRigidityBound DerivedPolynomialBounds.sharpLevelConstant 2) 2) :=
@@ -54,14 +57,18 @@ theorem max_bound_second_property :
   square_sequence_bound_of_rigidity _ DerivedPolynomialBounds.sharp_quadratic_derived_bound
 
 theorem imported_first_estimate :
-    GeneralizedFermatBound (fermatExponentConst ExplicitConstantsForm2.abcVariantConstant UniformDegreeBound2.ExplicitInequalities2.sexticDegreeBound
+    GeneralizedFermatBound (fermatExponentConst ExplicitConstantsForm2.abcVariantConstant
+        UniformDegreeBound2.ExplicitInequalities2.sexticDegreeBound
       (lehmerConst boundedHeightCount)) :=
-  fermat_bound_of_height_estimates _ _ ExplicitConstantsForm2.abc_variant_holds UniformDegreeBound2.ExplicitInequalities2.log_discr_le_exportedConst_mul
+  fermat_bound_of_height_estimates _ _ ExplicitConstantsForm2.abc_variant_holds
+      UniformDegreeBound2.ExplicitInequalities2.log_discr_le_exportedConst_mul
 
 theorem imported_second_estimate :
-    FermatExponentBound (fermatExponentConst ExplicitConstantsForm2.abcVariantConstant UniformDegreeBound2.ExplicitInequalities2.sexticDegreeBound
+    FermatExponentBound (fermatExponentConst ExplicitConstantsForm2.abcVariantConstant
+        UniformDegreeBound2.ExplicitInequalities2.sexticDegreeBound
       (lehmerConst boundedHeightCount)) :=
-  fermat_corollary_of_height_estimates _ _ ExplicitConstantsForm2.abc_variant_holds UniformDegreeBound2.ExplicitInequalities2.log_discr_le_exportedConst_mul
+  fermat_corollary_of_height_estimates _ _ ExplicitConstantsForm2.abc_variant_holds
+      UniformDegreeBound2.ExplicitInequalities2.log_discr_le_exportedConst_mul
 
 theorem degree_weighted_bound :
     DistinctSquareClassCountBound (squarefreeValueThreshold polynomialValueBound) fun d H => d * squarefreeDensityDenominator d H :=

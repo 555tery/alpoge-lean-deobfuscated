@@ -117,10 +117,10 @@ theorem exists_parent_choice_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ F
           3 * log (v (halfVandermondeProduct y τ₀)) + (r - 1) * log (v (normalizedDifferenceProduct y)) + 32 * r ^ 4 * κ := by
   classical
   set L : Fin (m + 3) → Fin (m + 3) → ℝ := fun i j => log (v (cross_ratio y i - cross_ratio y j)) with hL
-  obtain ⟨Λ₀, hLambdaLe⟩ := Finite.exists_le fun q : Fin (m + 3) × Fin (m + 3) => |L q.1 q.2|
-  obtain ⟨Λ, hLambdaNonneg, hΛ⟩ : ∃ Λ : ℝ, 0 < Λ ∧ ∀ i j, -Λ < L i j ∧ L i j < Λ :=
-    ⟨Λ₀ + 1, by linarith [hLambdaLe (0, 0), abs_nonneg (L 0 0)], fun i j => abs_lt.1 (by linarith [hLambdaLe (i, j)])⟩
-  obtain ⟨D, hD0, hD1, hBoundD⟩ : ∃ D : Fin (m + 3) → Fin (m + 3) → ℝ, (∀ i, D i i = -Λ) ∧
+  obtain ⟨Λ₀, hLambdaBound⟩ := Finite.exists_le fun q : Fin (m + 3) × Fin (m + 3) => |L q.1 q.2|
+  obtain ⟨Λ, hLambdaPos, hΛ⟩ : ∃ Λ : ℝ, 0 < Λ ∧ ∀ i j, -Λ < L i j ∧ L i j < Λ :=
+    ⟨Λ₀ + 1, by linarith [hLambdaBound (0, 0), abs_nonneg (L 0 0)], fun i j => abs_lt.1 (by linarith [hLambdaBound (i, j)])⟩
+  obtain ⟨D, hD0, hD1, hDRest⟩ : ∃ D : Fin (m + 3) → Fin (m + 3) → ℝ, (∀ i, D i i = -Λ) ∧
       (∀ i j, i ≠ j → i = 0 ∨ j = 0 → D i j = Λ) ∧ ∀ i j, i ≠ j → i ≠ 0 → j ≠ 0 → D i j = L i j :=
     ⟨fun i j => if i = j then -Λ else if i = 0 ∨ j = 0 then Λ else L i j, fun i => if_pos rfl,
       fun i j h h' => (if_neg h).trans (if_pos h'), fun i j h h1 h2 => (if_neg h).trans (if_neg (by tauto))⟩
@@ -129,7 +129,7 @@ theorem exists_parent_choice_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ F
     · rw [h, hD0]; constructor <;> linarith
     · by_cases h' : i = 0 ∨ j = 0
       · rw [hD1 i j h h']; constructor <;> linarith
-      · rw [hBoundD i j h (by tauto) (by tauto)]; exact ⟨(hΛ i j).1.le, (hΛ i j).2.le⟩
+      · rw [hDRest i j h (by tauto) (by tauto)]; exact ⟨(hΛ i j).1.le, (hΛ i j).2.le⟩
   set μ : Fin (m + 3) → ℝ := fun i =>
     if i = 0 then Λ - log (v (scale_transfer_props y)) / 2 else log (v (scale_transfer_props y)) / 2 - log (v (y i - y 0)) with hμ
   have hD : ∀ i j, i ≠ j → D i j = log (v (y i - y j)) + (μ i + μ j) := fun i j h => by
@@ -147,7 +147,7 @@ theorem exists_parent_choice_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ F
         have h2 := v.ne_zero (sub_ne_zero_of_ne2 hy h)
         have h3 := v.ne_zero (sub_ne_zero_of_ne2 hy hi)
         have h4 := v.ne_zero (sub_ne_zero_of_ne2 hy hj)
-        rw [hBoundD i j h hi hj]
+        rw [hDRest i j h hi hj]
         simp only [hL, hμ, if_neg hi, if_neg hj]
         rw [crossRatio_sub_eq hy hi hj, map_div₀, map_mul, map_mul, log_div (mul_ne_zero h1 h2) (mul_ne_zero h3 h4),
           log_mul h1 h2, log_mul h3 h4]
@@ -158,7 +158,7 @@ theorem exists_parent_choice_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ F
     · rw [hD i j h, hD j i (Ne.symm h), v.map_sub, add_comm (μ i)]
   have latticeUltralimit : ∀ i j k, D i k ≤ max (D i j) (D j k) + κ := fun i j k => by
     have m1 := le_max_left (D i j) (D j k)
-    have rho_inv_mul_rho := le_max_right (D i j) (D j k)
+    have hMaxRight := le_max_right (D i j) (D j k)
     by_cases hik : i = k
     · rw [show D i k = -Λ by rw [hik, hD0]]; linarith [(hb i j).1]
     by_cases hij : i = j
@@ -175,41 +175,41 @@ theorem exists_parent_choice_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ F
     have h := log_le_log (v.pos (crossRatio_sub_ne_zero hy hi hk hik))
       (sub_add_sub_cancel (cross_ratio y i) (cross_ratio y j) (cross_ratio y k) ▸ hWitness (cross_ratio y i - cross_ratio y j) (cross_ratio y j - cross_ratio y k))
     rw [log_mul (exp_ne_zero _) (lt_max_of_lt_left p1).ne', log_exp] at h
-    have e1 := hBoundD i j hij hi hj
-    have e2 := hBoundD j k hjk hj hk
-    rw [hBoundD i k hik hi hk]
+    have e1 := hDRest i j hij hi hj
+    have e2 := hDRest j k hjk hj hk
+    rw [hDRest i k hik hi hk]
     simp only [hL] at e1 e2 ⊢
     rcases max_choice (v (cross_ratio y i - cross_ratio y j)) (v (cross_ratio y j - cross_ratio y k)) with h' | h' <;> rw [h'] at h <;> linarith
   have : Nonempty (Fin r ⊕ Fin r ≃ Fin (m + 3)) := ⟨τ₁⟩
-  obtain ⟨τ₀, hMin2⟩ := Finite.exists_min fun τ : Fin r ⊕ Fin r ≃ Fin (m + 3) => matchingWeight τ D
-  choose q hq controlled_approx_of_same_point using fun k : Fin (m + 2) =>
+  obtain ⟨τ₀, hTauMin⟩ := Finite.exists_min fun τ : Fin r ⊕ Fin r ≃ Fin (m + 3) => matchingWeight τ D
+  choose q hq hPivotMin using fun k : Fin (m + 2) =>
     exists_min_image (Iio k.succ) (D k.succ) ⟨0, mem_Iio.2 k.succ_pos⟩
-  simp only [mem_Iio] at hq controlled_approx_of_same_point
-  have hqPos2 : ∀ k : Fin (m + 2), 1 < k.succ → q k ≠ 0 := fun k hk h => by
-    have := controlled_approx_of_same_point k 1 hk
-    rw [h, hD1 _ _ k.succ_ne_zero (.inr rfl), hBoundD _ _ hk.ne' k.succ_ne_zero one_ne_zero_fin] at this
+  simp only [mem_Iio] at hq hPivotMin
+  have hqNe : ∀ k : Fin (m + 2), 1 < k.succ → q k ≠ 0 := fun k hk h => by
+    have := hPivotMin k 1 hk
+    rw [h, hD1 _ _ k.succ_ne_zero (.inr rfl), hDRest _ _ hk.ne' k.succ_ne_zero one_ne_zero_fin] at this
     linarith [(hΛ k.succ 1).2]
-  have hp : ∀ k : Fin m, q k.succ.succ ≠ 0 ∧ q k.succ.succ < linear_combination_not_torsion k := fun k => ⟨hqPos2 _ (one_lt_shift k), hq _⟩
-  have hVanish : ∀ k : Fin m, D (linear_combination_not_torsion k) (q k.succ.succ) = L (linear_combination_not_torsion k) (q k.succ.succ) := fun k =>
-    hBoundD _ _ (hp k).2.ne' (Fin.succ_ne_zero _) (hp k).1
+  have hp : ∀ k : Fin m, q k.succ.succ ≠ 0 ∧ q k.succ.succ < linear_combination_not_torsion k := fun k => ⟨hqNe _ (one_lt_shift k), hq _⟩
+  have hDEqL : ∀ k : Fin m, D (linear_combination_not_torsion k) (q k.succ.succ) = L (linear_combination_not_torsion k) (q k.succ.succ) := fun k =>
+    hDRest _ _ (hp k).2.ne' (Fin.succ_ne_zero _) (hp k).1
   have h21 : D 2 1 = 0 := by
-    rw [hBoundD _ _ two_ne_one_fin two_ne_zero_fin one_ne_zero_fin]
+    rw [hDRest _ _ two_ne_one_fin two_ne_zero_fin one_ne_zero_fin]
     simp only [hL, crossRatio_two hy, crossRatio_one, sub_zero, map_one, log_one]
-  have hAux2 : D 1 0 = Λ := hD1 _ _ one_ne_zero_fin (.inr rfl)
-  have hSuccSum : ∑ k : Fin (m + 2), D k.succ (q k) = Λ + ∑ k, L (linear_combination_not_torsion k) (q k.succ.succ) := by
+  have hD10 : D 1 0 = Λ := hD1 _ _ one_ne_zero_fin (.inr rfl)
+  have hSumD : ∑ k : Fin (m + 2), D k.succ (q k) = Λ + ∑ k, L (linear_combination_not_torsion k) (q k.succ.succ) := by
     have e0 : q 0 = 0 := by
       have := Fin.lt_def.1 (hq 0)
       exact Fin.ext (by simpa using this)
     have e1 : q (Fin.succ 0) = 1 := by
       have h1 := Fin.lt_def.1 (hq (Fin.succ 0))
-      have h2 := Fin.val_ne_of_ne (hqPos2 (Fin.succ 0) (Fin.lt_def.2 (by
+      have h2 := Fin.val_ne_of_ne (hqNe (Fin.succ 0) (Fin.lt_def.2 (by
         simp only [Fin.val_succ, Fin.val_zero, Fin.val_one]; omega)))
       refine Fin.ext ?_
       simp only [Fin.val_succ, Fin.val_zero, Fin.val_one] at h1 h2 ⊢
       omega
-    rw [Fin.sum_univ_succ, Fin.sum_univ_succ, e0, e1, ← sum_congr rfl fun k _ => hVanish k]
+    rw [Fin.sum_univ_succ, Fin.sum_univ_succ, e0, e1, ← sum_congr rfl fun k _ => hDEqL k]
     change D 1 0 + (D 2 1 + ∑ k, D (linear_combination_not_torsion k) (q k.succ.succ)) = _
-    rw [hAux2, h21, zero_add]
+    rw [hD10, h21, zero_add]
   have hw : log (v (normalizedDifferenceProduct y)) = 2 * ∑ i, μ i - 2 * Λ := by
     have h1 := v.ne_zero (scale_ne_zero2 hy)
     have h2 : ∀ k ∈ (univ : Finset (Fin (m + 2))), v (y k.succ - y 0) ≠ 0 := fun k _ =>
@@ -228,12 +228,12 @@ theorem exists_parent_choice_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ F
     · exact ⟨(2, 1), (2, 1), two_ne_one_fin, ⟨two_ne_zero_fin, one_ne_zero_fin⟩, by rwa [sub_self]⟩
     · rcases le_abs.1 hc with hc | hc
       · exact ⟨(linear_combination_not_torsion k, q k.succ.succ), (2, 1), two_ne_one_fin, ⟨Fin.succ_ne_zero k.succ.succ, (hp k).1⟩, by
-          rwa [h21, hVanish, sub_zero]⟩
+          rwa [h21, hDEqL, sub_zero]⟩
       · exact ⟨(2, 1), (linear_combination_not_torsion k, q k.succ.succ), (hp k).2.ne', ⟨two_ne_zero_fin, one_ne_zero_fin⟩, by
-          rwa [h21, hVanish, zero_sub]⟩
+          rwa [h21, hDEqL, zero_sub]⟩
   have main := triple_form_lower_bound hr τ₀ τ q hi lo D hκ symm (fun i j k => by rw [hD0]; exact (hb j k).1) (fun i j => (hb i j).2)
-    (fun j hj => hD1 _ _ (Ne.symm hj) (.inl rfl)) latticeUltralimit hMin2 controlled_approx_of_same_point hlo hhi
-  rw [pair_weight_functional_apply, (forms_of_log_distance hy v hD τ).1, (forms_of_log_distance hy v hD τ₀).2, hSuccSum, hAux2] at main
+    (fun j hj => hD1 _ _ (Ne.symm hj) (.inl rfl)) latticeUltralimit hTauMin hPivotMin hlo hhi
+  rw [pair_weight_functional_apply, (forms_of_log_distance hy v hD τ).1, (forms_of_log_distance hy v hD τ₀).2, hSumD, hD10] at main
   have h5 : (5 : ℝ) ≤ r := by exact_mod_cast hr
   have := mul_le_mul_of_nonneg_left hc (show (0 : ℝ) ≤ r - 1 by linarith)
   rw [hw]

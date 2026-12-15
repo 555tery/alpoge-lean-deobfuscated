@@ -58,7 +58,8 @@ theorem nodeCost_comp_le {A' : Type} [Fintype A'] [DecidableEq A'] (b : B) (pos 
   GradedValuationTheory.nodeCost_comp_le ψ b pos f
 theorem g_le_nodeCost {F : TensorValuation P} (hF : ψ.ExtendsTensorValuation F id id) (b : B) (pos : A → P) : F.g pos ≤ ψ.I b pos :=
   GradedValuationTheory.g_le_nodeCost ψ hF b pos
-theorem nodeCost_option_le (hG : 0 < G) {F : TensorValuation P} (hF : ψ.ExtendsTensorValuation F id id) [Nonempty A] (b : B) (pos : A → P) (q : P) :
+theorem nodeCost_option_le (hG : 0 < G) {F : TensorValuation P} (hF : ψ.ExtendsTensorValuation F id id)
+    [Nonempty A] (b : B) (pos : A → P) (q : P) :
     ψ.I b (fun o : Option A => o.elim q pos) ≤
       ψ.I b pos + (F.g (fun o : Option A => o.elim q pos) - F.g pos) :=
   GradedValuationTheory.nodeCost_option_le ψ hG hF b pos q
@@ -86,7 +87,8 @@ theorem exists_functional_of_pow_bound [Nonempty V] {T : StructuralData B Z W V 
   GradedValuationTheory.exists_functional_of_pow_bound (F := F.comap2 ι) hGPos3 hG h0 y node pos s r fun n M _ choices u θ hTheta =>
     (congrArg (fun y => F.val (mkLabeled _ y)) (Sum.comp_elim ..)).trans_le (h n M choices u θ hTheta)
 
-theorem exists_functional_of_marginal_bound {J : Type} [Fintype J] (p₀ : P₀) {T : StructuralData B Z W V X} (h0 : T ≠ 0) (y : V → P₀ ⊕ J) (s : ℝ)
+theorem exists_functional_of_marginal_bound {J : Type} [Fintype J] (p₀ : P₀) {T : StructuralData B Z W V X} (h0 :
+    T ≠ 0) (y : V → P₀ ⊕ J) (s : ℝ)
     (h : ∀ (n : ℕ) u θ φ, 0 < n → DependsOnFibers y φ → contractFibers y φ ((T.scale2 n).weightedContraction u θ) ≠ 0 →
       F.val (mkLabeled (contractFibers y φ ((T.scale2 n).weightedContraction u θ)) fun v => ι ((y v).elim id fun _ => p₀)) ≤ n * s) :
     ∃ ψ : GradedValuation (P₀ ⊕ J) B G, ψ.ExtendsTensorValuation F ι Sum.inl ∧ ψ.val T y ≤ s :=

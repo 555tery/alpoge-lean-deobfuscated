@@ -81,7 +81,7 @@ end ArithBounds.CoordinateBoundParameters
 
 section
 
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Complex Polynomial Matrix
@@ -181,7 +181,7 @@ variable {n : Type} [Fintype n] [DecidableEq n] {Ω Ω' : Matrix n n ℂ} {k : �
 theorem analytic_theta_series {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [FiniteDimensional ℂ E]
     {U : Set E} (hU : IsOpen U) {Ω : E → Matrix n n ℂ} {z : E → n → ℂ}
-    (hOmegaPos : ∀ i j, DifferentiableOn ℂ (fun u => Ω u i j) U) (hz : DifferentiableOn ℂ z U)
+    (hPeriod12 : ∀ i j, DifferentiableOn ℂ (fun u => Ω u i j) U) (hz : DifferentiableOn ℂ z U)
     (h : ∀ u ∈ U, IsPeriodMatrix (Ω u)) :
       AnalyticOnNhd ℂ (fun u => thetaSeries3 (Ω u) (z u)) U := by
   have hz' : ∀ i, DifferentiableOn ℂ (fun u => z u i) U := differentiableOn_pi.1 hz
@@ -191,14 +191,14 @@ theorem analytic_theta_series {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ
     simp only [dotProduct, mulVec, Pi.add_apply, two_smul]
     refine DifferentiableOn.fun_sum fun i _ => DifferentiableOn.const_mul ?_ _
     refine DifferentiableOn.add ?_ ((hz' i).add (hz' i))
-    exact DifferentiableOn.fun_sum fun j _ => (hOmegaPos i j).mul_const _
+    exact DifferentiableOn.fun_sum fun j _ => (hPeriod12 i j).mul_const _
   · obtain ⟨c, c0, hc⟩ := exists_pos_def_l1_lower_bound (h u hu).2
     have hn := hU.mem_nhds hu
     have h1 : ∀ᶠ x in nhds u, ∀ i j, |(Ω x i j).im - ((Ω u).map im) i j| ≤ c / 2 := by
       simp only [Filter.eventually_all]
       intro i j
       have := Metric.tendsto_nhds.1
-        ((continuous_im.continuousAt).comp ((hOmegaPos i j).continuousOn.continuousAt hn)).tendsto
+        ((continuous_im.continuousAt).comp ((hPeriod12 i j).continuousOn.continuousAt hn)).tendsto
         (c / 2) (by positivity)
       filter_upwards [this] with x hx
       exact le_of_lt (by simpa [Real.dist_eq] using hx)
@@ -220,7 +220,7 @@ theorem analytic_theta_series {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ
 theorem analytic_theta_coordinates {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [FiniteDimensional ℂ E]
     {U : Set E} (hU : IsOpen U) {Ω : E → Matrix n n ℂ} {z : E → n → ℂ}
-    (hOmegaPos : ∀ i j, DifferentiableOn ℂ (fun u => Ω u i j) U) (hz : DifferentiableOn ℂ z U)
+    (hPeriod12 : ∀ i j, DifferentiableOn ℂ (fun u => Ω u i j) U) (hz : DifferentiableOn ℂ z U)
     (h : ∀ u ∈ U, IsPeriodMatrix (Ω u)) (m : ℕ) :
       AnalyticOnNhd ℂ (fun u => holomorphicThetaCoordinates m (Ω u) (z u)) U := by
   have hz' : ∀ i, DifferentiableOn ℂ (fun u => z u i) U := differentiableOn_pi.1 hz
@@ -229,10 +229,10 @@ theorem analytic_theta_coordinates {E : Type} [NormedAddCommGroup E] [NormedSpac
   have hp : ∀ i, DifferentiableOn ℂ (fun u => periodMap (Ω u) (boundedToRealPair b) i) U := by
     intro i
     simp only [periodMap, dotProduct, mulVec, Pi.add_apply]
-    exact (DifferentiableOn.fun_sum fun j _ => (hOmegaPos i j).mul_const _).add_const _
+    exact (DifferentiableOn.fun_sum fun j _ => (hPeriod12 i j).mul_const _).add_const _
   unfold holomorphicThetaCoordinates
   refine AnalyticOnNhd.mul (analytic_on_nhd_of_differentiable_on hU ?_)
-    (analytic_theta_series hU hOmegaPos ?_ h)
+    (analytic_theta_series hU hPeriod12 ?_ h)
   · refine differentiable_exp_pi_i.comp_differentiableOn ?_
     simp only [dotProduct, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     exact DifferentiableOn.fun_sum fun i _ =>

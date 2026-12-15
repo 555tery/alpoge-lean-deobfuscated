@@ -19,7 +19,8 @@ open SubmoduleModel.Sub RankRealization
 variable {C R : Type} {r r' : TaggedMatrixRank C R} {ρ : RankRealization r} {ρ' : RankRealization r'} {k₀ : Tag R}
   {A B : ρ.Sub Unit} {A' B' : ρ'.Sub Unit} {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
 
-def MutuallyComparable (k₀ : Tag R) (W : IntervalDimensionModel ρ.M A B) (W' : IntervalDimensionModel ρ'.M A' B') (ι : Type) [Fintype ι] (S : W.N.Sub ι)
+def MutuallyComparable (k₀ : Tag R) (W : IntervalDimensionModel ρ.M A B) (W' : IntervalDimensionModel ρ'.M A' B')
+    (ι : Type) [Fintype ι] (S : W.N.Sub ι)
     (S' : W'.N.Sub ι) : Prop :=
   ∃ X X', CorrespondingSubmodules ρ ρ' (fun _ : Unit => k₀) ι X X' ∧ (pow ι B ≤ X ∧ X ≤ pow ι A ∧ W.read ι X = S) ∧
     (pow ι B' ≤ X' ∧ X' ≤ pow ι A' ∧ W'.read ι X' = S')
@@ -39,13 +40,15 @@ theorem mass_eq (hN : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → T
   rw [W.rel_read_eq ι _ _ h₁ h₂ h₃ h₄, W'.rel_read_eq ι _ _ h₁' h₂' h₃' hYPrimeLe,
     CorrespondingSubmodules.rel_eq_of_mem_graphClosure (c := 1) (fun b a m => by rw [hN, one_mul]) hX hY, ENNReal.coe_one, one_mul]
 
-theorem sup2 {S S' T T'} (h : MutuallyComparable k₀ W W' ι S S') (h₀ : MutuallyComparable k₀ W W' ι T T') : MutuallyComparable k₀ W W' ι (S ⊔ T) (S' ⊔ T') := by
+theorem sup2 {S S' T T'} (h : MutuallyComparable k₀ W W' ι S S') (h₀ : MutuallyComparable k₀ W W' ι T T') :
+    MutuallyComparable k₀ W W' ι (S ⊔ T) (S' ⊔ T') := by
   obtain ⟨X, X', hX, ⟨h₁, h₂, rfl⟩, h₁', h₂', rfl⟩ := h
   obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hYPrimeLe, rfl⟩ := h₀
   exact ⟨X ⊔ Y, X' ⊔ Y', hX.sup hY, ⟨le_sup_of_le_left h₁, sup_le h₂ h₄, W.read_inf ι _ _ h₁ h₂ h₃ h₄⟩,
     le_sup_of_le_left h₁', sup_le h₂' hYPrimeLe, W'.read_inf ι _ _ h₁' h₂' h₃' hYPrimeLe⟩
 
-theorem inf2 {S S' T T'} (h : MutuallyComparable k₀ W W' ι S S') (h₀ : MutuallyComparable k₀ W W' ι T T') : MutuallyComparable k₀ W W' ι (S ⊓ T) (S' ⊓ T') := by
+theorem inf2 {S S' T T'} (h : MutuallyComparable k₀ W W' ι S S') (h₀ : MutuallyComparable k₀ W W' ι T T') :
+    MutuallyComparable k₀ W W' ι (S ⊓ T) (S' ⊓ T') := by
   obtain ⟨X, X', hX, ⟨h₁, h₂, rfl⟩, h₁', h₂', rfl⟩ := h
   obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hYPrimeLe, rfl⟩ := h₀
   exact ⟨X ⊓ Y, X' ⊓ Y', hX.inf hY, ⟨le_inf h₁ h₃, inf_le_of_left_le h₂, W.read_inf_eq ι _ _ h₁ h₂ h₃ h₄⟩,
@@ -79,7 +82,8 @@ theorem top_unit : MutuallyComparable k₀ W W' Unit ⊤ ⊤ := by
   have hc := CorrespondingSubmodules.basic (ρ := ρ) (ρ' := ρ') (b₀ := fun _ : Unit => k₀) (fun _ : Unit => c₀) (Empty.elim : Empty → _)
     (1 : Matrix Unit Unit ℚ) 0 (1 : Matrix Unit Unit ℚ)
   have e : ∀ {s : TaggedMatrixRank C R} (σ : RankRealization s), σ.U ∘ (fun _ : Unit => c₀) = fun _ => σ.U c₀ := fun _ => rfl
-  simp only [cutOut_of_isEmpty, inf_top_eq, SubmoduleModel.Sub.map_one2, low_unit_eq2, pow_unit, e, span_one, row_constraints_one_const2] at hc
+  simp only [cutOut_of_isEmpty, inf_top_eq, SubmoduleModel.Sub.map_one2, low_unit_eq2, pow_unit, e, span_one,
+      row_constraints_one_const2] at hc
   rw [← L.hA, ← L.hA'] at hc
   exact ⟨_, _, hc, ⟨(pow_unit B).le.trans L.le, (pow_unit A).ge, (congrArg _ (pow_unit A).symm).trans (W.read_pow_top _)⟩,
     (pow_unit B').le.trans L.le', (pow_unit A').ge, (congrArg _ (pow_unit A').symm).trans (W'.read_pow_top _)⟩
@@ -106,7 +110,8 @@ theorem top (ι : Type) [Fintype ι] : MutuallyComparable k₀ W W' ι ⊤ ⊤ :
   have h := L.span2 (W := W) (W' := W') (1 : Matrix ι ι ℚ) fun _ => L.top_unit
   rwa [span_one, span_one, row_constraints_one_const2, row_constraints_one_const2, pow_top, pow_top] at h
 
-theorem comap2 (t : Matrix κ ι ℚ) {T T'} (h : MutuallyComparable k₀ W W' κ T T') : MutuallyComparable k₀ W W' ι (T.comap2 t) (T'.comap2 t) := by
+theorem comap2 (t : Matrix κ ι ℚ) {T T'} (h : MutuallyComparable k₀ W W' κ T T') : MutuallyComparable k₀ W W' ι
+    (T.comap2 t) (T'.comap2 t) := by
   obtain ⟨X, X', hX, ⟨h₁, h₂, e⟩, h₁', h₂', e'⟩ := L.top (W := W) (W' := W') ι
   obtain rfl : X = pow ι A := h₂.antisymm (ρ.M.strict (by
     rw [← W.rel_read_eq ι _ _ (pow_mono L.le) le_rfl h₁ h₂, e]; exact W.N.rel_eq_zero_of_le le_top))
@@ -125,7 +130,8 @@ theorem finset_inf2 {J : Type} (s : Finset J) {S : J → W.N.Sub ι} {S' : J →
   | insert j s _ ih => rw [Finset.inf_insert, Finset.inf_insert]; exact (h j).inf2 ih
 
 theorem importedIteratedJumpAckermannBound (p : Matrix κ μ ℚ) {K : κ → W.N.Sub Unit} {K' : κ → W'.N.Sub Unit}
-    (h : ∀ k, MutuallyComparable k₀ W W' Unit (K k) (K' k)) : MutuallyComparable k₀ W W' μ (importedIteratedJumpAckermannBound p K) (importedIteratedJumpAckermannBound p K') :=
+    (h : ∀ k, MutuallyComparable k₀ W W' Unit (K k) (K' k)) : MutuallyComparable k₀ W W' μ
+        (importedIteratedJumpAckermannBound p K) (importedIteratedJumpAckermannBound p K') :=
   L.finset_inf2 univ fun k => L.comap2 _ (h k)
 
 theorem vectorTimesRow {S S' T T'} (hS : MutuallyComparable k₀ W W' ι S S') (hT : MutuallyComparable k₀ W W' κ T T') :

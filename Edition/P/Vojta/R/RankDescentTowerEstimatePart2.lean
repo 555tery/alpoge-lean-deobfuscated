@@ -47,14 +47,14 @@ theorem growth_factor_lt_two_pow_cubic (a : ℕ) :
   have hx : a + 1 < 2 ^ (a + 1) := Nat.lt_two_pow_self
   have hRelBound : 2 ^ (a + 5) = 2 ^ (a + 1) * 16 := by ring
   have hEntry2 : 2 ^ (2 * a + 10) = 2 ^ (a + 1) * 2 ^ (a + 1) * 256 := by ring
-  have e3 : 2 ^ (2 * a + 3) = 2 ^ (a + 1) * 2 ^ (a + 1) * 2 := by ring
+  have hPowEq27 : 2 ^ (2 * a + 3) = 2 ^ (a + 1) * 2 ^ (a + 1) * 2 := by ring
   have h1 : a + 11 ≤ 2 ^ (a + 5) := by rw [hRelBound]; omega
   have h2 : 100 * (a ^ 2 + 2) ≤ 2 ^ (2 * a + 10) := by
     rw [hEntry2]
     generalize 2 ^ (a + 1) = x at hx ⊢
     nlinarith [Nat.mul_le_mul hx.le hx.le]
   have h3 : 2 * a ^ 2 + 2 ≤ 2 ^ (2 * a + 3) := by
-    rw [e3]
+    rw [hPowEq27]
     generalize 2 ^ (a + 1) = x at hx ⊢
     nlinarith [Nat.mul_le_mul hx.le hx.le]
   have h4 : (100 * (a ^ 2 + 2)) ^ (10 * (a ^ 2 + 2)) ≤ 2 ^ ((2 * a + 10) * (10 * (a ^ 2 + 2))) := by
@@ -78,7 +78,7 @@ theorem scaled_depth_exponent_lt {R l M q A c B : ℕ} (hR : 1 ≤ R) (hl : l = 
     (hA : R ≤ A * c) (hB : 2 ^ 24 * A * (M + 10) * q < B) (hc : 1 ≤ c) :
     (9 * (l + 11) + M * (l + 3)) * q + l < B * c := by
   have e2 : l ≤ q * (l + 11) := by nlinarith
-  have e3 : M * (l + 3) * q ≤ M * (l + 11) * q := by gcongr; norm_num
+  have hPowEq27 : M * (l + 3) * q ≤ M * (l + 11) * q := by gcongr; norm_num
   have hEstimate12 : l + 11 ≤ 2 ^ 24 * (A * c) := by
     generalize A * c = y at hA
     omega
@@ -120,15 +120,15 @@ theorem initial_exponent_lt_descent_size (hM : RankDescentGrowthBounds) (a β : 
     _ ≤ heightThreshold6 a β := by
         rw [heightThreshold6]; exact Nat.le_mul_of_pos_left _ (pow_pos hpos _)
 
-theorem two_pow_mul_one_add_two_pow_size_le_tower {R L T : ℕ} (hSizeAux : R < L) (hRpowLe : L < 2 ^ T) : 2 ^ R * (1 + 2 ^ size L) ≤ expTower 4 T := by
-  have hRs : R + 1 ≤ size L := hSizeAux.trans_le (le_size L)
+theorem two_pow_mul_one_add_two_pow_size_le_tower {R L T : ℕ} (hRLtL : R < L) (hLtPow : L < 2 ^ T) : 2 ^ R * (1 + 2 ^ size L) ≤ expTower 4 T := by
+  have hRs : R + 1 ≤ size L := hRLtL.trans_le (le_size L)
   have hs : 1 + 2 ^ size L ≤ 2 ^ (size L + 1) := by
     have := Nat.one_le_two_pow (n := size L); rw [pow_succ]; omega
   have h2s : size L + size L = 2 ^ (2 ^ L + 1) := by rw [size, pow_succ]; ring
   have hLBound2 : 2 ^ L + 1 ≤ 2 ^ 2 ^ T :=
     calc 2 ^ L + 1 ≤ 2 ^ (L + 1) := by
           have := Nat.one_le_two_pow (n := L); rw [pow_succ]; omega
-      _ ≤ 2 ^ 2 ^ T := Nat.pow_le_pow_right (by norm_num) hRpowLe
+      _ ≤ 2 ^ 2 ^ T := Nat.pow_le_pow_right (by norm_num) hLtPow
   calc 2 ^ R * (1 + 2 ^ size L) ≤ 2 ^ R * 2 ^ (size L + 1) := Nat.mul_le_mul_left _ hs
     _ = 2 ^ (R + 1 + size L) := by rw [← pow_add, add_comm (size L) 1, ← add_assoc]
     _ ≤ 2 ^ (size L + size L) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -142,9 +142,9 @@ end BudgetComparisonAssembly
 open BudgetComparisonAssembly in
 theorem tower_bound_of_rank_descent_growth : BudgetComparisonAssembly := by
   intro hM a β
-  have hRpowLe := descent_size_lt_double_exp hM a β
-  have hSizeAux := initial_exponent_lt_descent_size hM a β
+  have hLtPow := descent_size_lt_double_exp hM a β
+  have hRLtL := initial_exponent_lt_descent_size hM a β
   rw [baseBudget, tangentMinorTowerBound]
-  exact two_pow_mul_one_add_two_pow_size_le_tower hSizeAux hRpowLe
+  exact two_pow_mul_one_add_two_pow_size_le_tower hRLtL hLtPow
 
 end ArithmeticCore.V.AtlasAssembly

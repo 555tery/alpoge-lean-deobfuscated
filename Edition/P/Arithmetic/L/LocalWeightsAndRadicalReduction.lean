@@ -18,11 +18,13 @@ def orderWeight (k : ℕ) (a b : ℤ) : ℕ :=
 
 noncomputable def localOrderWeight {F : Type} [Field F] [NumberField F] (m k : ℕ) (x : F)
     (v : HeightOneSpectrum (𝓞 F)) : ℕ :=
-  if v.valuation F (m : F) = 1 ∧ 0 ≤ projectiveVanishingOrder v x then orderWeight k (projectiveVanishingOrder v x) (projectiveVanishingOrder v (x - 1728)) else 0
+  if v.valuation F (m : F) = 1 ∧ 0 ≤ projectiveVanishingOrder v x then orderWeight k (projectiveVanishingOrder v x)
+      (projectiveVanishingOrder v (x - 1728)) else 0
 
 def WeightedOrderHeightBound : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] (φ j : L) (p : ℕ) (g : HeightOneSpectrum (𝓞 L) → ℕ),
-    φ ≠ 0 → 1 ≤ p → (∀ w, 3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) + g w ≤ projectiveVanishingOrder w φ) →
+    φ ≠ 0 → 1 ≤ p → (∀ w, 3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p :
+        L) + g w ≤ projectiveVanishingOrder w φ) →
     (∀ σ : L →+* ℂ, ‖σ φ‖ ≤ (p : ℝ) ^ 300 * max 1 ‖σ j‖ ^ 3) →
       (∑ᶠ w, (g w : ℝ) * log (Ideal.absNorm w.asIdeal)) / finrank ℚ L ≤ 3 * ht j + 444 * log p
 
@@ -30,7 +32,8 @@ def OrderWeightBoundAwayFromSix : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L)) (c₄ c₆ Δ y : L) (k : ℕ),
     1728 * Δ = c₄ ^ 3 - c₆ ^ 2 → Δ ≠ 0 → y ≠ 0 → w.valuation L 6 = 1 → 0 ≤ projectiveVanishingOrder w (c₄ ^ 3 / Δ) →
     (k = 2 ∨ k = 10 ∧ (3 : ℤ) ∣ projectiveVanishingOrder w Δ) → 0 ≤ projectiveVanishingOrder w (y ^ 24 / Δ ^ (2 * k)) →
-      (orderWeight k (projectiveVanishingOrder w (c₄ ^ 3 / Δ)) (projectiveVanishingOrder w (c₄ ^ 3 / Δ - 1728)) : ℤ) ≤ projectiveVanishingOrder w (y ^ 24 / Δ ^ (2 * k))
+      (orderWeight k (projectiveVanishingOrder w (c₄ ^ 3 / Δ)) (projectiveVanishingOrder w (c₄ ^ 3 / Δ - 1728)) :
+          ℤ) ≤ projectiveVanishingOrder w (y ^ 24 / Δ ^ (2 * k))
 
 def CyclotomicUnramifiedAwayFromPrime : Prop :=
   ∀ (F L : Type) [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L] (p : ℕ) [Fact p.Prime],
@@ -70,7 +73,8 @@ def RadicalBoundFromWeightedSum : Prop :=
 def ScaledJRadicalBound : Prop := ElementaryHeightAndPrimeBounds → RadicalBoundFromWeightedSum
 
 def LargePrimeLocalBound : Prop :=
-  WeightedOrderHeightBound → OrderWeightBoundAwayFromSix → CyclotomicUnramifiedAwayFromPrime → OrderRamificationCompatibility → WeightedSumBaseChangeBound → RadicalBoundFromWeightedSum →
+  WeightedOrderHeightBound → OrderWeightBoundAwayFromSix → CyclotomicUnramifiedAwayFromPrime →
+      OrderRamificationCompatibility → WeightedSumBaseChangeBound → RadicalBoundFromWeightedSum →
     RadicalAlternativeOfLocalBounds
 
 end ArithmeticCore.ExtendedVars.RationalPlaces

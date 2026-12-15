@@ -15,18 +15,18 @@ section
 variable {B : ℕ → ℕ} (hB : ∀ j, B j ≤ expTower 8 (j + 180))
 include hB
 
-theorem imported_base_bound_below_tower (k : ℕ) : ImportedBelow 6 (k + 20) 170 (PeriodBounds.ExplicitInequalities2.importedBaseBound B k) := by
+theorem imported_base_bound_below_tower (k : ℕ) : ImportedBelow 6 (k + 20) 170 (Constants2.ExplicitInequalities2.importedBaseBound B k) := by
   have small : ∀ {h j : ℕ}, j ≤ k + 2 → ImportedBelow h (k + 20) 0 j := fun hj =>
     tower_bound_of_le_two_pow (le_trans (by omega) (Nat.lt_two_pow_self (n := k + 20 + 0)).le)
   have term : ∀ j ∈ Finset.range (k + 1), B j ≤ 2 ^ 2 ^ expTower 6 (k + 20 + 160) := fun j hj =>
-    (hB j).trans (tower_mono_input 8 (by have := Finset.mem_range.1 hj; omega))
+    (hB j).trans (tower_mono10 8 (by have := Finset.mem_range.1 hj; omega))
   have hsum := Finset.sum_le_card_nsmul _ _ _ term
   rw [Finset.card_range, smul_eq_mul] at hsum
   have hProdBound : ImportedBelow 6 (k + 20) _ _ := ((small (by omega : k + 1 ≤ k + 2)).mul
     (show ImportedBelow 6 (k + 20) 160 (2 ^ 2 ^ expTower 6 (k + 20 + 160)) from le_rfl)).of_le2 hsum
   exact ((((small le_rfl).compare_rescaled_matrices (small (h := 5) le_rfl))).add hProdBound).mono (by decide)
 
-theorem imported_vojta_bound_le_ack (g : ℕ) : PeriodBounds.ExplicitInequalities2.importedVojtaBound B g ≤ ack 12 (g + 5) := by
+theorem imported_vojta_bound_le_ack (g : ℕ) : Constants2.ExplicitInequalities2.importedVojtaBound B g ≤ ack 12 (g + 5) := by
   rw [Nat.add_comm]
   refine (iterate_amplify_le_ack_iterate (fun k => ?_) 7 g).trans (iterate_ack_le_ack_succ 11 5 g)
   refine le_trans (imported_base_bound_below_tower hB k) (le_trans (tower_le_ack_four 8 (k + 20 + 170)) ?_)
@@ -43,8 +43,8 @@ theorem imported_vojta_bound_le_ack (g : ℕ) : PeriodBounds.ExplicitInequalitie
   omega
 end
 
-theorem PeriodBounds.ExplicitInequalities2.EffectiveHeightBounds2.mono {G G' : ℕ → ℕ} (h : PeriodBounds.ExplicitInequalities2.EffectiveHeightBounds2 G) (le : ∀ g, G g ≤ G' g) :
-    PeriodBounds.ExplicitInequalities2.EffectiveHeightBounds2 G' := by
+theorem Constants2.ExplicitInequalities2.EffectiveHeightBounds2.mono {G G' : ℕ → ℕ} (h : Constants2.ExplicitInequalities2.EffectiveHeightBounds2 G) (le : ∀ g, G g ≤ G' g) :
+    Constants2.ExplicitInequalities2.EffectiveHeightBounds2 G' := by
   have bounded : ∀ {σ : Type} {g : ℕ} {H : MvPolynomial σ ℤ}, Bounded2 (G g) H → Bounded2 (G' g) H := fun hH =>
     ⟨hH.1.trans (le _), hH.2.trans (Nat.pow_le_pow_right two_pos (le _))⟩
   have reductionDefect : ∀ {σ F : Type} [CommRing F] {g : ℕ} {t : σ → F}, Exceptional2 (G g) t → Exceptional2 (G' g) t :=

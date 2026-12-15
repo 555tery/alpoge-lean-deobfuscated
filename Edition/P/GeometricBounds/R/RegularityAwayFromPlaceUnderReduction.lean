@@ -15,7 +15,7 @@ open Genus2 Genus2.LaurentFiltrations
 
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {g : ℕ}
 
-theorem FrobeniusPointReduction.regularOff_reduce_of_local_parameters (D : FrobeniusPointReduction F K g) (cl : IntegralClosureProperties) (pl : PlaceProperties) (hFlatRep : LocalAlgebraProperties) (on : IntegralClosureReductionSurjective)
+theorem FrobeniusPointReduction.regularOff_reduce_of_local_parameters (D : FrobeniusPointReduction F K g) (cl : IntegralClosureProperties) (pl : PlaceProperties) (hRegular51 : LocalAlgebraProperties) (on : IntegralClosureReductionSurjective)
     (j : K →ₐ[F] F⸨X⸩) (hj : D.IsAdmissibleExpansion j) (j' : D.L →ₐ[D.κ] D.κ⸨X⸩) (s u : D.ring D.φ.1)
     (hVal2 : ∀ f : D.ring D.φ.1, 0 ≤ (j' (D.reduce2 f)).order ∧
       ∃ c : D.O, (j f).coeff 0 = c ∧ (j' (D.reduce2 f)).coeff 0 = D.τ c)
@@ -26,7 +26,7 @@ theorem FrobeniusPointReduction.regularOff_reduce_of_local_parameters (D : Frobe
   have clear : ∀ ψ v : D.V, ψ.1 ∈ ({D.φ.1, D.φ.1⁻¹} : Set K) → v.1 ∈ D.ring ψ.1 →
       (0 ≤ (j ψ).order → (j v).coeff 0 = 0) → D.ρ ψ ∈ P → P.valuation (D.ρ v) = 1 → D.ρ f ∈ P := by
     intro ψ v hψ hWitness hNz2 hP h1
-    obtain ⟨d, hd⟩ := D.exists_pow_mul_mem_ring pl hFlatRep j hj.1 hψ hWitness hNz2 f.2 hf
+    obtain ⟨d, hd⟩ := D.exists_pow_mul_mem_ring pl hRegular51 j hj.1 hψ hWitness hNz2 f.2 hf
     have h := D.reduce_mem_of_mem_ring P hκ (f := v ^ d * f) hP hd
     rwa [← P.valuation_le_one_iff, map_mul, map_pow, map_mul, map_pow, h1, one_pow, one_mul,
       P.valuation_le_one_iff] at h
@@ -49,7 +49,7 @@ theorem FrobeniusPointReduction.regularOff_reduce_of_local_parameters (D : Frobe
     have hyi : 0 < (j' y⁻¹).order := by rw [order_map_inv]; omega
     obtain ⟨_, ⟨a, rfl⟩, _, ⟨b, rfl⟩, hb, hab⟩ := exists_fraction_with_unit_residue j' D.reduce2.range
       (by rintro _ ⟨a, rfl⟩; exact (hVal2 a).1) (fun y => by
-        obtain ⟨a, b, hb, h⟩ := (D.reduction_range_dedekind cl hFlatRep on).2 y
+        obtain ⟨a, b, hb, h⟩ := (D.reduction_range_dedekind cl hRegular51 on).2 y
         exact ⟨_, ⟨a, rfl⟩, _, ⟨b, rfl⟩, hb, h⟩) hs ⟨u, rfl⟩ hu (by
         rintro _ ⟨a, rfl⟩ ha
         obtain ⟨b, hb, hab⟩ := split a

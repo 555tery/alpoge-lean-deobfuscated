@@ -42,48 +42,48 @@ private theorem exists_local_prime_generators {R : Type*} [CommRing R] [IsNoethe
     (ht : t ∉ M) (hloc : ∀ x ∈ M, ∃ c, t * x - c * π ∈ I) :
     ∃ f : Fin r → R, (∀ i, f i ∈ I) ∧ ∃ t' ∉ M, ∀ P ∈ I, t' * P ∈ Ideal.span (Set.range f) := by
   classical
-  have hSpan : ∀ x ∈ M, ∃ a : Fin (r + 1) → R, ∑ i, a i * g i = x := by
+  have hSpanRepr : ∀ x ∈ M, ∃ a : Fin (r + 1) → R, ∑ i, a i * g i = x := by
     intro x hx
     rw [← hg] at hx
     obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun R).1 hx
     exact ⟨a, by simpa [smul_eq_mul] using ha⟩
-  have hCoordMem11 : t ∉ I := fun h ↦ ht (hIM h)
-  have hPiEval : π ∉ I := by
+  have htNotMem : t ∉ I := fun h ↦ ht (hIM h)
+  have hPiNotMem : π ∉ I := by
     intro h
     refine hNonzero (le_antisymm hIM fun x hx ↦ ?_)
     obtain ⟨c, hc⟩ := hloc x hx
     have htx : t * x ∈ I := by simpa using I.add_mem hc (I.mul_mem_left c h)
-    exact (hI.mem_or_mem htx).resolve_left hCoordMem11
-  have hMemSpan : ∀ i, g i ∈ M := fun i ↦ hg ▸ Ideal.subset_span ⟨i, rfl⟩
-  choose c hc using fun i ↦ hloc (g i) (hMemSpan i)
+    exact (hI.mem_or_mem htx).resolve_left htNotMem
+  have hgMem : ∀ i, g i ∈ M := fun i ↦ hg ▸ Ideal.subset_span ⟨i, rfl⟩
+  choose c hc using fun i ↦ hloc (g i) (hgMem i)
   set h : Fin (r + 1) → R := fun i ↦ t * g i - c i * π with hh
-  obtain ⟨b, hb⟩ := hSpan π hπ
+  obtain ⟨b, hb⟩ := hSpanRepr π hπ
   have key : (t - ∑ i, b i * c i) * π = ∑ i, b i * h i := by
-    have hMulPiSum : t * π = ∑ i, b i * (t * g i) := by
+    have hTPiEq : t * π = ∑ i, b i * (t * g i) := by
       rw [← hb, Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ ↦ by ring
-    rw [sub_mul, hMulPiSum, Finset.sum_mul, ← Finset.sum_sub_distrib]
+    rw [sub_mul, hTPiEq, Finset.sum_mul, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun i _ ↦ by simp only [hh]; ring
-  have hSumAux12 : (t - ∑ i, b i * c i) ∈ I := by
+  have hDiffMem : (t - ∑ i, b i * c i) ∈ I := by
     have : (t - ∑ i, b i * c i) * π ∈ I := key ▸ I.sum_mem fun i _ ↦ I.mul_mem_left _ (hc i)
-    exact (hI.mem_or_mem this).resolve_right hPiEval
+    exact (hI.mem_or_mem this).resolve_right hPiNotMem
   obtain ⟨j, hj⟩ : ∃ j, c j ∉ M := by
     by_contra! imported_bound_spec
     have hs : ∑ i, b i * c i ∈ M := M.sum_mem fun i _ ↦ M.mul_mem_left _ (imported_bound_spec i)
-    exact ht (by simpa using M.add_mem (hIM hSumAux12) hs)
-  have hGMul : g j ∉ I := by
-    intro hgAux3
+    exact ht (by simpa using M.add_mem (hIM hDiffMem) hs)
+  have hgjNotMem : g j ∉ I := by
+    intro hcjMem
     have : c j * π ∈ I := by
       have : c j * π = t * g j - h j := by simp only [hh]; ring
       rw [this]
-      exact I.sub_mem (I.mul_mem_left _ hgAux3) (hc j)
+      exact I.sub_mem (I.mul_mem_left _ hcjMem) (hc j)
     rcases hI.mem_or_mem this with h' | h'
     · exact hj (hIM h')
-    · exact hPiEval h'
+    · exact hPiNotMem h'
   set e : Fin (r + 1) → R := fun i ↦ c j * h i - c i * h j with he
   set f : Fin r → R := fun k ↦ e (j.succAbove k) with hf
   set J := Ideal.span (Set.range f) with hIndexJ
-  have heJBound : ∀ i, e i ∈ J := by
+  have heMem : ∀ i, e i ∈ J := by
     intro i
     rcases Fin.eq_self_or_eq_succAbove j i with rfl | ⟨k, rfl⟩
     · have : e i = 0 := by simp only [he]; ring
@@ -94,43 +94,43 @@ private theorem exists_local_prime_generators {R : Type*} [CommRing R] [IsNoethe
     rw [hIndexJ, Ideal.span_le]
     rintro _ ⟨k, rfl⟩
     exact I.sub_mem (I.mul_mem_left _ (hc _)) (I.mul_mem_left _ (hc j))
-  have hSq : c j * t ∉ M := fun h' ↦ (hM.isPrime.mem_or_mem h').elim hj ht
+  have hcjtNotMem : c j * t ∉ M := fun h' ↦ (hM.isPrime.mem_or_mem h').elim hj ht
   have hsplit : ∀ P ∈ I, ∃ q ∈ J, ∃ w ∈ I, c j * t * P = q + w * g j := by
     intro P hP
-    obtain ⟨a, ha⟩ := hSpan P (hIM hP)
-    refine ⟨∑ i, a i * e i, J.sum_mem fun i _ ↦ J.mul_mem_left _ (heJBound i),
+    obtain ⟨a, ha⟩ := hSpanRepr P (hIM hP)
+    refine ⟨∑ i, a i * e i, J.sum_mem fun i _ ↦ J.mul_mem_left _ (heMem i),
       ∑ i, a i * c i * t, ?_, ?_⟩
-    · have auxiliaryBlockCompatibility : (∑ i, a i * c i * t) * g j = c j * t * P - ∑ i, a i * e i := by
+    · have hSumMulEq : (∑ i, a i * c i * t) * g j = c j * t * P - ∑ i, a i * e i := by
         rw [← ha, Finset.mul_sum, Finset.sum_mul, eq_sub_iff_add_eq, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun i _ ↦ by simp only [he, hh]; ring
       have : (∑ i, a i * c i * t) * g j ∈ I := by
-        rw [auxiliaryBlockCompatibility]
-        exact I.sub_mem (I.mul_mem_left _ hP) (hJI (J.sum_mem fun i _ ↦ J.mul_mem_left _ (heJBound i)))
-      exact (hI.mem_or_mem this).resolve_right hGMul
+        rw [hSumMulEq]
+        exact I.sub_mem (I.mul_mem_left _ hP) (hJI (J.sum_mem fun i _ ↦ J.mul_mem_left _ (heMem i)))
+      exact (hI.mem_or_mem this).resolve_right hgjNotMem
     · rw [← ha, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun i _ ↦ by simp only [he, hh]; ring
   set N : Submodule R (R ⧸ J) := Submodule.map J.mkQ I with hN
   have hNFG : N.FG := (IsNoetherian.noetherian I).map _
   have hle : N ≤ M • N := by
     rintro _ ⟨P, hP, rfl⟩
-    obtain ⟨q, hq, w, hw, hSplitEq2⟩ := hsplit P hP
-    obtain ⟨y, z, hz, hyz⟩ := hM.exists_inv hSq
-    have hDecomp2 : J.mkQ P = g j • J.mkQ (y * w) + z • J.mkQ P := by
+    obtain ⟨q, hq, w, hw, hwSpec⟩ := hsplit P hP
+    obtain ⟨y, z, hz, hyz⟩ := hM.exists_inv hcjtNotMem
+    have hMkQEq : J.mkQ P = g j • J.mkQ (y * w) + z • J.mkQ P := by
       rw [← map_smul, ← map_smul, ← map_add, Submodule.mkQ_apply, Submodule.mkQ_apply,
         Submodule.Quotient.eq]
       have : P - (g j • (y * w) + z • P) = y * q := by
         simp only [smul_eq_mul]
-        linear_combination y * hSplitEq2 - P * hyz
+        linear_combination y * hwSpec - P * hyz
       rw [this]
       exact J.mul_mem_left _ hq
-    rw [hDecomp2]
-    exact add_mem (Submodule.smul_mem_smul (hMemSpan j) ⟨y * w, I.mul_mem_left _ hw, rfl⟩)
+    rw [hMkQEq]
+    exact add_mem (Submodule.smul_mem_smul (hgMem j) ⟨y * w, I.mul_mem_left _ hw, rfl⟩)
       (Submodule.smul_mem_smul hz ⟨P, hP, rfl⟩)
-  obtain ⟨t', htPrimeOne, ht'⟩ :=
+  obtain ⟨t', hSubOneMem, ht'⟩ :=
     Submodule.exists_sub_one_mem_and_smul_eq_zero_of_fg_of_le_smul M N hNFG hle
   refine ⟨f, fun k ↦ hJI (Ideal.subset_span ⟨k, rfl⟩), t', fun h' ↦ hM.ne_top ?_, fun P hP ↦ ?_⟩
   · rw [Ideal.eq_top_iff_one]
-    simpa using M.sub_mem h' htPrimeOne
+    simpa using M.sub_mem h' hSubOneMem
   · have h0 := ht' _ ⟨P, hP, rfl⟩
     rw [← map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at h0
     simpa [smul_eq_mul] using h0
@@ -138,12 +138,12 @@ private theorem exists_local_prime_generators {R : Type*} [CommRing R] [IsNoethe
 private theorem exists_local_principal_generator {O : Type*} [CommRing O] [IsDedekindDomain O]
     {p : Ideal O} [hp : p.IsPrime] (hbot : p ≠ ⊥) :
     ∃ π ∈ p, ∃ a ∉ p, ∀ x ∈ p, ∃ c, a * x = c * π := by
-  obtain ⟨π, hπ, hPiSq⟩ := SetLike.exists_of_lt (by simpa using Ideal.pow_succ_lt_pow hbot 1)
+  obtain ⟨π, hπ, hPiNotMemSq⟩ := SetLike.exists_of_lt (by simpa using Ideal.pow_succ_lt_pow hbot 1)
   have hdvd : p ∣ Ideal.span {π} := Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem _).2 hπ)
   obtain ⟨q, hq⟩ := hdvd
   have hqp : ¬ q ≤ p := by
     intro hle
-    apply hPiSq
+    apply hPiNotMemSq
     have : Ideal.span {π} ≤ p ^ 2 := by
       rw [hq, pow_two]
       exact Ideal.mul_mono_right hle
@@ -173,24 +173,24 @@ theorem local_generators_of_surjective_aeval : localKernelGeneratorsReduction :=
   have hcomap : (M.map φ).comap φ = M := by
     rw [Ideal.comap_map_of_surjective _ hφ, ← RingHom.ker_eq_comap_bot]
     exact sup_eq_left.2 hle
-  have hp4 : (M.map φ).IsMaximal := by
+  have hMapMax : (M.map φ).IsMaximal := by
     refine (Ideal.map_eq_top_or_isMaximal_of_surjective φ hφ hM).resolve_left fun htop ↦ ?_
     exact hM.ne_top (by rw [← hcomap, htop, Ideal.comap_top])
   have hbot : M.map φ ≠ ⊥ := by
     intro h
-    rw [h] at hp4
-    exact RingOfIntegers.not_isField F (Ring.isField_iff_maximal_bot.2 hp4)
+    rw [h] at hMapMax
+    exact RingOfIntegers.not_isField F (Ring.isField_iff_maximal_bot.2 hMapMax)
   have hNonzero : RingHom.ker φ ≠ M := by
     intro h
     exact hbot (by rw [Ideal.map_eq_bot_iff_le_ker, h])
-  have hKer : (RingHom.ker φ).IsPrime := RingHom.ker_isPrime φ
-  obtain ⟨q, hq, hMBound3⟩ : ∃ q : ℕ, q.Prime ∧ (q : MvPolynomial (Fin r) ℤ) ∈ M := by
+  have hKerPrime : (RingHom.ker φ).IsPrime := RingHom.ker_isPrime φ
+  obtain ⟨q, hq, hqMem⟩ : ∃ q : ℕ, q.Prime ∧ (q : MvPolynomial (Fin r) ℤ) ∈ M := by
     refine ⟨ringChar (𝓞 F ⧸ M.map φ), CharP.char_is_prime (𝓞 F ⧸ M.map φ) _, ?_⟩
     have h1 : ((ringChar (𝓞 F ⧸ M.map φ) : ℕ) : 𝓞 F) ∈ M.map φ := by
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_natCast]
       exact ringChar.Nat.cast_ringChar (R := 𝓞 F ⧸ M.map φ)
     exact hcomap.le (by rw [Ideal.mem_comap, map_natCast]; exact h1)
-  obtain ⟨g, hg⟩ := hmax r M q hM hq hMBound3
+  obtain ⟨g, hg⟩ := hmax r M q hM hq hqMem
   obtain ⟨π, hπ, a, ha, hloc⟩ := exists_local_principal_generator hbot
   obtain ⟨π', rfl⟩ := hφ π
   obtain ⟨a', rfl⟩ := hφ a
@@ -237,7 +237,7 @@ private def exponentRank {r : ℕ} (m : ℕ) (i₁ i₂ : Fin r) (μ : Fin r →
 private lemma exponentRank_lt_of_precedes {r m : ℕ} {i₁ i₂ : Fin r} {μ ν : Fin r →₀ ℕ} (hμ : μ ∈ positiveDegreeIndicesBelow r m)
     (hν : ν ∈ positiveDegreeIndicesBelow r m) (h : RefinedMonomialOrder i₁ i₂ ν μ) : exponentRank m i₁ i₂ ν < exponentRank m i₁ i₂ μ := by
   have hμm := (mem_positive_exponents_iff.1 hμ).2
-  have hNu := (mem_positive_exponents_iff.1 hν).2
+  have hNuSpec := (mem_positive_exponents_iff.1 hν).2
   have hμ₁ := apply_le_degree2 μ i₁
   have hμ₂ := apply_le_degree2 μ i₂
   have hν₁ := apply_le_degree2 ν i₁
@@ -305,13 +305,13 @@ private lemma card_exponentsAtMost_le (r k : ℕ) : (exponentsAtMost r k).card �
           omega
         obtain ⟨i, hi⟩ := hNonzero
         have hle : Finsupp.single i 1 ≤ μ := Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hi)
-        have hAdd2 : μ - Finsupp.single i 1 + Finsupp.single i 1 = μ := tsub_add_cancel_of_le hle
-        have hdeg : (μ - Finsupp.single i 1).degree + 1 = μ.degree := by
-          conv_rhs => rw [← hAdd2]
+        have hSubAddSingle : μ - Finsupp.single i 1 + Finsupp.single i 1 = μ := tsub_add_cancel_of_le hle
+        have hDegSum2 : (μ - Finsupp.single i 1).degree + 1 = μ.degree := by
+          conv_rhs => rw [← hSubAddSingle]
           rw [map_add, Finsupp.degree_single]
         have hν : μ - Finsupp.single i 1 ∈ exponentsAtMost r k := mem_exponentsAtMost_iff.2 (by omega)
         refine ⟨(some i, μ - Finsupp.single i 1), mem_product.2 ⟨mem_univ _, hν⟩, ?_⟩
-        simpa using hAdd2
+        simpa using hSubAddSingle
     calc (exponentsAtMost r (k + 1)).card ≤ _ := card_le_card hsub
       _ ≤ _ := card_image_le
       _ = (r + 1) * (exponentsAtMost r k).card := by simp [card_product]
@@ -335,25 +335,25 @@ theorem bounded_exponent_order_properties : monomialRankingAndCountStatement := 
   · classical
     let E := positiveDegreeIndicesBelow r m
     let code : (Fin r →₀ ℕ) → ℕ := fun μ => if h : μ ∈ E then (E.equivFin ⟨μ, h⟩ : ℕ) else 0
-    have hRep2 : ∀ μ ∈ E, code μ < E.card := by
+    have hCodeLtCard : ∀ μ ∈ E, code μ < E.card := by
       intro μ hμ
       simp only [code, hμ, ↓reduceDIte]
       exact (E.equivFin ⟨μ, hμ⟩).isLt
     refine ⟨fun μ => exponentRank m i₁ i₂ μ * E.card + code μ, ?_, ?_⟩
     · intro μ hμ ν hν h
-      have hAux : exponentRank m i₁ i₂ μ = exponentRank m i₁ i₂ ν := by
+      have hCodeEq : exponentRank m i₁ i₂ μ = exponentRank m i₁ i₂ ν := by
         rcases lt_trichotomy (exponentRank m i₁ i₂ μ) (exponentRank m i₁ i₂ ν) with hlt | heq | hgt
-        · exact absurd h (ne_of_lt (mul_add_lt_of_digit_lt hlt (hRep2 μ hμ)))
+        · exact absurd h (ne_of_lt (mul_add_lt_of_digit_lt hlt (hCodeLtCard μ hμ)))
         · exact heq
-        · exact absurd h (ne_of_gt (mul_add_lt_of_digit_lt hgt (hRep2 ν hν)))
+        · exact absurd h (ne_of_gt (mul_add_lt_of_digit_lt hgt (hCodeLtCard ν hν)))
       have hc : code μ = code ν := by
-        simp only [hAux] at h
+        simp only [hCodeEq] at h
         omega
       simp only [code, show μ ∈ E from hμ, show ν ∈ E from hν, ↓reduceDIte] at hc
       have := E.equivFin.injective (Fin.ext hc)
       exact congrArg Subtype.val this
     · intro μ hμ ν hν h
-      exact mul_add_lt_of_digit_lt (exponentRank_lt_of_precedes hμ hν h) (hRep2 ν hν)
+      exact mul_add_lt_of_digit_lt (exponentRank_lt_of_precedes hμ hν h) (hCodeLtCard ν hν)
   · simp only [mul_sub, sum_sub_distrib, sub_eq_zero]
     refine sum_nbij' (swapExponents i₁ i₂) (swapExponents i₁ i₂) ?_ ?_ ?_ ?_ ?_
     · intro μ hμ
@@ -376,11 +376,11 @@ theorem bounded_exponent_order_properties : monomialRankingAndCountStatement := 
         (Ico 1 m).image fun k => Finsupp.single i₁ k := by
       intro μ hμ
       rw [mem_filter] at hμ
-      obtain ⟨hMuLt, hdeg⟩ := hμ
+      obtain ⟨hMuMem, hDegSum2⟩ := hμ
       rw [mem_image]
-      refine ⟨μ i₁, ?_, (eq_single_of_degree_eq_coord hdeg).symm⟩
-      rw [mem_Ico, ← hdeg]
-      exact mem_positive_exponents_iff.1 hMuLt
+      refine ⟨μ i₁, ?_, (eq_single_of_degree_eq_coord hDegSum2).symm⟩
+      rw [mem_Ico, ← hDegSum2]
+      exact mem_positive_exponents_iff.1 hMuMem
     calc _ ≤ _ := card_le_card hsub
       _ ≤ (Ico 1 m).card := card_image_le
       _ ≤ m := by simp
@@ -408,12 +408,12 @@ theorem encoding_and_denominator_properties : WeightedPresentationInputs where
       polynomial_weight_bound_laws
   conductor := taylor_generation_cubic_scaling
   maximal := maximal_generators_over_prime
-  localGenerators := local_generators_of_surjective_aeval
+  base17 := local_generators_of_surjective_aeval
   power := taylor_vanishing_of_generator_property
   symbol := taylor_elimination_step_assembly
-  base4 := trace_interpolation_polynomial_exists
+  germs := trace_interpolation_polynomial_exists
   jets := bounded_taylor_lift_assembly
-  hSpan3 := bounded_linear_taylor_relations
+  integral3 := bounded_linear_taylor_relations
   normal := bounded_taylor_shear_data
   inverse := exists_truncated_shear_inverse
   parameter := bounded_implicit_approximation

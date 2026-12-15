@@ -15,17 +15,20 @@ open MvPolynomial
 
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {K : Type} [Field K] {N : ℝ}
 
-theorem deriv_eq_zero_of_weight_ge {I : WittMultiIndex dep} (hI : N ≤ indexWeight p 1 I) (Q : truncatedSpace p dep K N) : D p K I Q = 0 := by
+theorem deriv_eq_zero_of_weight_ge {I : WittMultiIndex dep} (hI : N ≤ indexWeight p 1 I) (Q : truncatedSpace p dep K N) :
+    D p K I Q = 0 := by
   rw [← support_eq_empty, Finset.eq_empty_iff_forall_notMem]
   intro a ha
   obtain ⟨b, hb, hab⟩ := slot_degree_of_mem_diff_support ha
-  have h1 : indexWeight p 1 b = indexWeight p 1 (a + I) := by rw [indexWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight, hab, slot_degree_add]
+  have h1 : indexWeight p 1 b = indexWeight p 1 (a + I) := by rw [indexWeight_eq_slotVectorWeight,
+      indexWeight_eq_slotVectorWeight, hab, slot_degree_add]
   have h2 := mem_weight_lt_iff.1 Q.2 b hb
   have h3 := indexWeight_nonneg (p := p) (ω := 1) (fun _ => zero_le_one) a
   rw [multiIndexWeight_add] at h1
   linarith
 
-theorem prime_le_indexWeight_of_overflow {I : WittMultiIndex dep} {l : ι} (h : p ^ dep l ≤ slotDegree p I l) : (p : ℝ) ≤ indexWeight p 1 I := by
+theorem prime_le_indexWeight_of_overflow {I : WittMultiIndex dep} {l : ι} (h : p ^ dep l ≤ slotDegree p I l) :
+    (p : ℝ) ≤ indexWeight p 1 I := by
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
   rw [indexWeight_eq_sum]
   refine le_trans ?_ (Finset.single_le_sum (fun l _ => by simp only [Pi.one_apply]; positivity) (Finset.mem_univ l))
@@ -37,7 +40,8 @@ section image
 variable {A : Type} [CommRing A] [Algebra K A] {T : CoordPolynomial A dep} {ν : ι → ℕ → A}
 
 theorem map_restrictSupport_eq_annihilator (h : IsWittExponential p T) (hν : ∀ l i, ν l i ∈ coeffSpan p K T (Pi.single l (p ^ i)))
-    (hT : weightedCoeffBound p K ν T) (ε : A →ₗ[K] TruncatedDual p dep K N) (hε : ∀ I, ε (T.coeff I) = conjugationEndomorphism p K N I) (S : (ι → ℕ) → Prop) :
+    (hT : weightedCoeffBound p K ν T) (ε : A →ₗ[K] TruncatedDual p dep K N) (hε : ∀ I, ε (T.coeff I) =
+        conjugationEndomorphism p K N I) (S : (ι → ℕ) → Prop) :
     (restrictSupport K {a : WittMultiIndex dep | S (reversedSlotDegree p a)}).map (ε.comp (gen dep K ν).toLinearMap) =
       truncatedAnnihilator p dep K N (restrictSupport K {a : WittMultiIndex dep | ¬ S (slotDegree p a)}) := by
   rw [annihilator_restrictSupport_eq_span]
@@ -58,7 +62,8 @@ theorem map_restrictSupport_eq_annihilator (h : IsWittExponential p T) (hν : �
 end image
 
 variable (p K N) in
-def is_trivial_scaling : Module.End K (truncatedSpace p dep K N) →ₗ[K] TruncatedDual p dep K N := LinearMap.llcomp K _ _ _ (conjugationEndomorphism p K N 0)
+def is_trivial_scaling : Module.End K (truncatedSpace p dep K N) →ₗ[K] TruncatedDual p dep K N :=
+    LinearMap.llcomp K _ _ _ (conjugationEndomorphism p K N 0)
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 theorem unitFunctional_mul (u u' : Module.End K (truncatedSpace p dep K N)) :
@@ -90,7 +95,8 @@ theorem exists_truncation_map_annihilator [CharP K p] [Infinite K] {c : ℕ → 
   have hgr : weightedCoeffBound p K ν T := hNuSpec ▸ weightedCoeffBound_prod_branchSelector hp hNuZero _
   have hε : ∀ I, ((is_trivial_scaling p K N).comp f.toLinearMap) (T.coeff I) = conjugationEndomorphism p K N I := fun I => by
     refine LinearMap.ext fun Q => ?_
-    rw [LinearMap.comp_apply, AlgHom.toLinearMap_apply, hRealization, coeffFunctional_apply, ← constant_coeff_diff (p := p), ← hTruncation]
+    rw [LinearMap.comp_apply, AlgHom.toLinearMap_apply, hRealization, coeffFunctional_apply, ← constant_coeff_diff (p :=
+        p), ← hTruncation]
     rfl
   refine ⟨_, map_restrictSupport_eq_annihilator hT hν hgr _ hε, fun z B M hB => ?_⟩
   have he : f (gen dep K ν (integerCharacterPolynomial p dep c K z)) = val t (integerWittPoint p K z) := by
@@ -98,7 +104,8 @@ theorem exists_truncation_map_annihilator [CharP K p] [Infinite K] {c : ℕ → 
   have hinv : ∀ y y' : CoordinateFamily p ι K, y + y' = 0 → ∀ Q, val t y (val t y' Q) = Q := fun y y' h Q => by
     apply Subtype.ext
     rw [hOperatorSpec, hOperatorSpec, ← translate_witt_add, h, translate_witt_zero, AlgHom.id_apply]
-  rw [← annihilator_map_dualMap_eq_comap (hOperatorSpec (integerWittPoint p K z)) (hinv _ _ (add_neg_cancel _)) (hinv _ _ (neg_add_cancel _)), ← hB,
+  rw [← annihilator_map_dualMap_eq_comap (hOperatorSpec (integerWittPoint p K z)) (hinv _ _ (add_neg_cancel _))
+      (hinv _ _ (neg_add_cancel _)), ← hB,
     ← Submodule.map_comp, ← Submodule.map_comp]
   congr 1
   refine LinearMap.ext fun φ => ?_

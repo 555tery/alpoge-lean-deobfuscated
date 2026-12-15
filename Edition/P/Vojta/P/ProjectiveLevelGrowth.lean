@@ -8,7 +8,7 @@ public import P.Vojta.R.RationalExtensionEliminationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.V.AtlasAssembly.RationalExtensions
+namespace ArithmeticCore.V.AtlasAssembly.SubstMap
 
 namespace ExtensionLevelGrowth
 
@@ -65,4 +65,4 @@ theorem levelBound4 : ExtensionLevelGrowth := by
   have h1 : 1 ≤ A := by have := ExtensionLevelGrowth.cut_weight_one_add_three_le hA; omega
   exact ⟨(ExtensionLevelGrowth.level_ge_and_level_mono h1 i).1, (ExtensionLevelGrowth.level_ge_and_level_mono h1 i).2, ExtensionLevelGrowth.level_add_cut_weight_le_pow hA hL i⟩
 
-end ArithmeticCore.V.AtlasAssembly.RationalExtensions
+end ArithmeticCore.V.AtlasAssembly.SubstMap

@@ -53,7 +53,8 @@ theorem exists_finite_subcover_of_valuation_subrings (A : Type) (q : A → Valua
   obtain ⟨p, h1, h2⟩ := (e1.and ((eventually_ge_atTop (({a}, ∅) : Finset A × Finset Ω)).filter_mono hU)).exists
   exact hq p a (h2.1 (Finset.mem_singleton_self a)) (hY _ _ h1 ha)
 
-theorem valuation_bound_of_mem_adjoin {s : Set R} {x : R} (hx : x ∈ Algebra.adjoin Ω s) : ∃ T : Finset Ω, ∀ (O : ValuationSubring R) (H : O.ValueGroup),
+theorem valuation_bound_of_mem_adjoin {s : Set R} {x : R} (hx : x ∈ Algebra.adjoin Ω s) : ∃ T : Finset Ω,
+    ∀ (O : ValuationSubring R) (H : O.ValueGroup),
     (∀ z ∈ s, z ∈ O) → (∀ c ∈ T, O.valuation (algebraMap Ω R c) ≤ H) → O.valuation x ≤ H := by
   classical
   have hx' : x ∈ Submodule.span Ω (Submonoid.closure s : Set R) := by

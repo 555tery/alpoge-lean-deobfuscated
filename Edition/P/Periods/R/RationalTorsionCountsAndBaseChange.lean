@@ -8,8 +8,8 @@ import P.Periods.T.ThetaHeightBoundsAndLatticeRealization
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.importedTwoVarietyStatement
-namespace PeriodLatticeRealization
+open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.Embedding6
+namespace Reduction24
 
 open IntermediateField CategoryTheory AlgebraicGeometry Limits
 
@@ -141,18 +141,18 @@ theorem exists_full_rational_torsion : FullRationalTorsionExistence := by
   exact ((Category.assoc (specMap4 (s.1 : AlgebraicClosureRat →+* AlgebraicClosureRat)) _ _).trans
     (congrArg (specMap4 (s.1 : AlgebraicClosureRat →+* AlgebraicClosureRat) ≫ ·) (hu P))).trans (fix.trans (hu P).symm)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory AlgebraicGeometry Limits
 
-private theorem ring_krull_dim_le_of_trdeg_le {F : Type} [Field F] (A : AbelianVariety5 F) {g : ℕ}
+private theorem dimension_le_of_krullDim_le {F : Type} [Field F] (A : AbelianVariety5 F) {g : ℕ}
     (hg : topologicalKrullDim A.X.left ≤ g) : dimension6 A ≤ g := by
   unfold dimension6
   generalize topologicalKrullDim A.X.left = k at hg
@@ -201,7 +201,7 @@ private theorem torsion_encard_le_field_equiv {F K : Type} [Field F] [Field K] (
   have : IsIso (CommRingCat.ofHom φ.toRingHom) := φ.toCommRingCatIso.isIso_hom
   exact torsion_encard_le_base_change φ.toRingHom A
 
-theorem IsUniformTorsionBound.encard_le_card_of_injOn {g d t : ℕ} (h : IsUniformTorsionBound g d t) (F : Type) [Field F]
+theorem IsUniformTorsionBound.encard_le_bound {g d t : ℕ} (h : IsUniformTorsionBound g d t) (F : Type) [Field F]
     [NumberField F] (A : AbelianVariety5 F)
     (hd : Module.finrank ℚ F ≤ d) (hg : topologicalKrullDim A.X.left ≤ g) :
     {P : Points4 A (RingHom.id F) | IsOfFinAddOrder P}.encard ≤ t := by
@@ -213,8 +213,8 @@ theorem IsUniformTorsionBound.encard_le_card_of_injOn {g d t : ℕ} (h : IsUnifo
   have : NumberField K := {}
   have hK : Module.finrank ℚ K ≤ d := φ.toLinearEquiv.finrank_eq.symm.trans_le hd
   exact (torsion_encard_le_field_equiv φ.toRingEquiv A).trans
-    (h K _ hK ((dim_base_change_field_equiv φ.toRingEquiv A).trans_le (ring_krull_dim_le_of_trdeg_le A hg))).1
+    (h K _ hK ((dim_base_change_field_equiv φ.toRingEquiv A).trans_le (dimension_le_of_krullDim_le A hg))).1
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

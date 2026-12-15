@@ -9,7 +9,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
@@ -41,4 +41,4 @@ theorem filtered_inverse_of_pointwise_units : polyLawsImplyFilteredInverse := by
   obtain ⟨V, hV, hdvd⟩ := key s hν hRoot5
   exact ⟨V, hmono (Nat.mul_le_mul_right _ hr) hV, hdvd⟩
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

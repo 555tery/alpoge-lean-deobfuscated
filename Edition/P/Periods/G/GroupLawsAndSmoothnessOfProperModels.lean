@@ -9,7 +9,7 @@ import P.Periods.G.GoodReductionStatementsOverAlgebraicClosure
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory Limits AlgebraicGeometry MvPolynomial MonoidalCategory CartesianMonoidalCategory
   TensorProduct
@@ -18,7 +18,7 @@ variable {K : AlgebraicIntermediateField2} {A : AbelianVariety5 K} {ι : Type} {
     {O : ValuationSubring K}
   {G : Over (Spec (.of O))} {j : A.X.left ⟶ G.left}
 
-structure IsNormalization (c : importedCharts A.X ι) (G : Over (Spec (.of O))) (j : A.X.left ⟶ G.left) :
+structure IsProperFlatModel (c : importedCharts A.X ι) (G : Over (Spec (.of O))) (j : A.X.left ⟶ G.left) :
     Prop where
   proper : IsProper G.hom
   flat : Flat G.hom
@@ -26,7 +26,7 @@ structure IsNormalization (c : importedCharts A.X ι) (G : Over (Spec (.of O))) 
   points : ∀ (F : Type) [Field F] (i : K →+* F) (R : Subring F) [IsLocalRing R]
     (P : Points4 A i), (∀ a ∈ O, i a ∈ R) →
     ((∃ Q : Spec (.of R) ⟶ G.left, specMap4 R.subtype ≫ Q = P.toSchemeHom ≫ j) ↔
-      ∃ x, c.HasChartCoordinates P.toSchemeHom x ∧ Generates2 R x 1)
+      ∃ x, c.HasChartCoordinates P.toSchemeHom x ∧ IsProjectiveNormalizer R x 1)
   toImportedCharts : ∀ y : G.left, ∃ (U : G.left.Opens) (k : ι) (φ : MvPolynomial ι O →+* Γ(G.left, U)),
     y ∈ U ∧
     IsAffineOpen U ∧ Function.Surjective φ ∧ j ⁻¹ᵁ U = c.domain k ∧
@@ -40,14 +40,14 @@ def IsGenericDivision (j : A.X.left ⟶ G.left) (d : G ⊗ G ⟶ G) : Prop :=
   (s : T.left ⟶ (G ⊗ G).left), s ≫ (fst G G).left = P.left ≫ j → s ≫ (snd G G).left = Q.left ≫ j →
     s ≫ d.left = (P / Q).left ≫ j
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory Limits AlgebraicGeometry MvPolynomial MonoidalCategory CartesianMonoidalCategory
   TensorProduct
@@ -56,7 +56,7 @@ variable {K : AlgebraicIntermediateField2} {A : AbelianVariety5 K} {ι : Type} {
     {O : ValuationSubring K}
   {G : Over (Spec (.of O))} {j : A.X.left ⟶ G.left}
 
-private theorem exists_abs_extension_alg_closed {X T Y : Scheme.{0}} [IsReduced T] [Y.IsSeparated] (t : X ⟶ T)
+private theorem exists_extension_of_local_extensions {X T Y : Scheme.{0}} [IsReduced T] [Y.IsSeparated] (t : X ⟶ T)
     [IsDominant t]
     [IsOpenImmersion t] (f : X ⟶ Y) (h : ∀ y ∉ Set.range t, ∃ (U : T.Opens) (g : U.toScheme ⟶ Y),
       y ∈ U ∧
@@ -86,7 +86,7 @@ private theorem exists_abs_extension_alg_closed {X T Y : Scheme.{0}} [IsReduced 
   change pullback.fst t (u y) ≫ t ≫ _ = pullback.fst t (u y) ≫ f
   rw [pullback.condition_assoc, glue, agree y _ _ pullback.condition.symm]
 
-private theorem geometricallyIntegral_tensor (A : AbelianVariety5 K) :
+private theorem geometricallyIntegral_prod_self2 (A : AbelianVariety5 K) :
     GeometricallyIntegral (A.X ⊗ A.X).hom := by
   refine ⟨fun k _ y Z a b h => ?_⟩
   have : IsIntegral (pullback A.X.hom y) :=
@@ -120,25 +120,25 @@ private theorem exists_product_generic_fiber_pullback (h : IsPullback j A.X.hom 
   exact ⟨pullback.lift _ _ w, pullback.lift_fst .., pullback.lift_snd .., square.paste_vert h⟩
 
 open MonObj in
-theorem IsNormalization.exists_generic_division_of_chart_law [IsDiscreteValuationRing O] (h : IsNormalization c G j)
+theorem IsProperFlatModel.exists_generic_division_of_chart_law [IsDiscreteValuationRing O] (h : IsProperFlatModel c G j)
     {π : O.toSubring}
-    (law : HasLocalLawAllExtensions c O.toSubring π) : ∃ d, IsGenericDivision j d := by
+    (law : ChartIntegralAtPrime c O.toSubring π) : ∃ d, IsGenericDivision j d := by
   obtain ⟨t, t₁, t₂, ht⟩ := exists_product_generic_fiber_pullback h.generic2
   have := h.proper
   have := h.flat
-  have := geometricallyIntegral_tensor A
+  have := geometricallyIntegral_prod_self2 A
   have : Flat (G ⊗ G).hom := by rw [Over.tensorObj_hom]; infer_instance
   have : LocallyOfFiniteType (G ⊗ G).hom := by rw [Over.tensorObj_hom]; infer_instance
   have : IsIntegral (A.X ⊗ A.X).left :=
     GeometricallyIntegral.isIntegral_of_subsingleton (A.X ⊗ A.X).hom
   have : G.left.IsSeparated := ⟨by rw [← terminal.comp_from G.hom]; infer_instance⟩
-  have := isOpenImmersion_generic_fiber ht
-  obtain ⟨_, _⟩ := generator_is_integral ht
+  have := isOpenImmersion_of_isPullback ht
+  obtain ⟨_, _⟩ := isIntegral_and_isDominant ht
   let f : A.X ⊗ A.X ⟶ A.X := fst A.X A.X / snd A.X A.X
   have base : (f.left ≫ j) ≫ G.hom = t ≫ (G ⊗ G).hom := by
     rw [Category.assoc, h.generic2.w, Over.w_assoc, ht.w]
-  obtain ⟨d, hd⟩ := exists_abs_extension_alg_closed t (f.left ≫ j) fun y hy => by
-    obtain ⟨F, _, _, _, _, R, _, e, ξ, hR, _, hξ⟩ := exists_special_point_local_model ht hy
+  obtain ⟨d, hd⟩ := exists_extension_of_local_extensions t (f.left ≫ j) fun y hy => by
+    obtain ⟨F, _, _, _, _, R, _, e, ξ, hR, _, hξ⟩ := exists_dominant_point_outside ht hy
     have mem (a) (ha : a ∈ O) : algebraMap K F a ∈ R := (SetLike.ext_iff.1 hR a).2 ha
     let P : Points4 A (algebraMap K F) := Additive.ofMul (ξ ≫ fst A.X A.X)
     let Q : Points4 A (algebraMap K F) := Additive.ofMul (ξ ≫ snd A.X A.X)
@@ -184,14 +184,14 @@ theorem IsNormalization.exists_generic_division_of_chart_law [IsDiscreteValuatio
   rw [hs, Category.assoc, hd, ← Category.assoc, ← Over.comp_left, GrpObj.comp_div, lift_fst,
     lift_snd]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory Limits AlgebraicGeometry MvPolynomial MonoidalCategory CartesianMonoidalCategory
   TensorProduct
@@ -221,10 +221,10 @@ theorem smooth_of_nonempty_smooth_locus {F : Type} [Field F] [IsAlgClosed F]
     simp [comp_lift_assoc]
   have ex : x'.left (IsLocalRing.closedPoint F) = x :=
     congrArg Subtype.val ((pointEquivClosedPoint X.hom).apply_symm_apply ⟨x, hxc⟩)
-  have hScale8 : y'.left (IsLocalRing.closedPoint F) = y :=
+  have hyLeft : y'.left (IsLocalRing.closedPoint F) = y :=
     congrArg Subtype.val ((pointEquivClosedPoint X.hom).apply_symm_apply ⟨y, hyc⟩)
   have hα' : α.hom.left x = y := by
-    rw [← ex, ← hScale8, ← hα, Over.comp_left]
+    rw [← ex, ← hyLeft, ← hα, Over.comp_left]
     exact (Scheme.Hom.comp_apply x'.left α.hom.left _).symm
   have : IsIso α.hom.left := inferInstanceAs (IsIso ((Over.forget _).map α.hom))
   rw! [← hα', ← α.hom.left.mem_preimage, Scheme.Hom.preimage_smoothLocus_eq, Over.w α.hom] at hy
@@ -281,9 +281,9 @@ theorem smooth_fiber_of_smooth_field_pullback {X S : Scheme} (f : X ⟶ S) {F : 
   have : Smooth (pullback.snd f (Spec.map φ ≫ S.fromSpecResidueField y)) := h
   infer_instance
 
-theorem IsNormalization.contDiff_mollify [IsDiscreteValuationRing O] [PerfectField (IsLocalRing.ResidueField O)]
+theorem IsProperFlatModel.smooth_of_reduced_special_fiber [IsDiscreteValuationRing O] [PerfectField (IsLocalRing.ResidueField O)]
     [GrpObj G]
-    (h : IsNormalization c G j) (importedLogarithmicSpecialBound : IsReduced
+    (h : IsProperFlatModel c G j) (importedLogarithmicSpecialBound : IsReduced
       (pullback G.hom (specMap4 (IsLocalRing.residue O)))) :
     Smooth G.hom := by
   have := h.proper
@@ -317,14 +317,14 @@ theorem IsNormalization.contDiff_mollify [IsDiscreteValuationRing O] [PerfectFie
     exact smooth_fiber_of_smooth_field_pullback G.hom _
       (smooth_of_reduced_over_perfect_field (Over.mk (pullback.snd G.hom (specMap4 (IsLocalRing.residue O)))))
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory Limits AlgebraicGeometry MvPolynomial MonoidalCategory CartesianMonoidalCategory
   TensorProduct
@@ -401,7 +401,7 @@ theorem hom_ext_of_dominant_precomp {S W : Scheme} {X Y : Over S} [IsSeparated Y
     ← Over.comp_left,
     ← Over.comp_left, equalizer.condition]
 
-theorem valuation_spec_schematic_dominance (O : ValuationSubring K) :
+theorem isSchemeTheoreticallyDominant_specMap (O : ValuationSubring K) :
     IsSchemeTheoreticallyDominant (specMap4 O.subtype) := by
   have : IsDominant (specMap4 O.subtype) :=
     ⟨(PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical O.subtype).2
@@ -409,7 +409,7 @@ theorem valuation_spec_schematic_dominance (O : ValuationSubring K) :
   exact .of_isDominant _
 
 open MonObj in
-theorem IsNormalization.exists_scalar_eq (h : IsNormalization c G j) :
+theorem IsProperFlatModel.exists_unit_section_extension (h : IsProperFlatModel c G j) :
     ∃ u : 𝟙_ (Over (Spec (.of O))) ⟶ G, specMap4 O.subtype ≫ u.left = η[A.X].left ≫ j := by
   have := h.proper
   have ex : ValuativeCriterion.Existence G.hom :=
@@ -423,11 +423,11 @@ theorem IsNormalization.exists_scalar_eq (h : IsNormalization c G j) :
   exact ⟨Over.homMk l l₂, l₁⟩
 
 open MonObj in
-theorem IsNormalization.exists_group_of_generic_division [IsDiscreteValuationRing O] (h : IsNormalization c G j) {d : G ⊗ G ⟶ G}
+theorem IsProperFlatModel.exists_grpObj_of_genericDivision [IsDiscreteValuationRing O] (h : IsProperFlatModel c G j) {d : G ⊗ G ⟶ G}
     (hd : IsGenericDivision j d) : ∃ _ : GrpObj G,
       Nonempty (Grp.mk A.X ≅ (Over.pullback (specMap4 O.subtype)).mapGrp.obj (Grp.mk G)) := by
   have := h.proper
-  have := valuation_spec_schematic_dominance O
+  have := isSchemeTheoreticallyDominant_specMap O
   let e : A.X ≅ (Over.pullback (specMap4 O.subtype)).obj G :=
     Over.isoMk h.generic2.isoPullback h.generic2.isoPullback_hom_snd
   have fac {T : Over (Spec (.of O))} (a : T ⟶ G) :
@@ -436,7 +436,7 @@ theorem IsNormalization.exists_group_of_generic_division [IsDiscreteValuationRin
     simp [e, pullback.lift_fst]
   have ext {T : Over (Spec (.of K))} {P Q : T ⟶ A.X} (k : P.left ≫ j = Q.left ≫ j) : P = Q :=
     Over.OverMorphism.ext (h.generic2.hom_ext k (P.w.trans Q.w.symm))
-  obtain ⟨u, hu⟩ := h.exists_scalar_eq
+  obtain ⟨u, hu⟩ := h.exists_unit_section_extension
   refine exists_group_of_unit_and_division _ e (fun T => Flat T.hom) (inferInstanceAs (Flat (𝟙 _))) h.flat
     (fun X Y _ _ => inferInstanceAs (Flat (pullback.fst X.hom Y.hom ≫ X.hom))) (fun T _ a b k => ?_)
     (u := u) (ext ?_) (d := d) (ext ?_)
@@ -448,6 +448,6 @@ theorem IsNormalization.exists_group_of_generic_division [IsDiscreteValuationRin
     exact hd (T := (Over.pullback (specMap4 O.subtype)).obj (G ⊗ G)) _ _
       (pullback.fst (G ⊗ G).hom (specMap4 O.subtype)) (fac (fst G G)).symm (fac (snd G G)).symm
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

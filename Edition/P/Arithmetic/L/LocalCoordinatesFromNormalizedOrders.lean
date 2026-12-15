@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
 variable {L : Type} [Field L] [NumberField L]
@@ -114,4 +114,4 @@ theorem local_coordinate_choice : LocalCoordinateChoice := by
       simp only [max_def]
       split_ifs <;> linarith
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

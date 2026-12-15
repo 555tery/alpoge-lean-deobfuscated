@@ -43,7 +43,8 @@ theorem large_power_divisor_count_bound (hD : IntermediateSmoothDivisor) : Large
         T.biUnion fun e => {m ∈ Finset.Icc 1 X | ((e ^ 2 : ℕ) : ℤ) ∣ f.eval ((m : ℕ) : ℤ)} := by
     intro m hm
     obtain ⟨hIntegralAux, hf, d, hYBound7, hd, hdvd⟩ := Finset.mem_filter.mp hm
-    rcases large_prime_or_intermediate_square hD f hk hY (Finset.mem_Icc.mp hIntegralAux).2 hf hYBound7 hd hdvd with hb | ⟨e, he, hsq, hDivEq2⟩
+    rcases large_prime_or_intermediate_square hD f hk hY (Finset.mem_Icc.mp hIntegralAux).2 hf hYBound7 hd hdvd with hb | ⟨e,
+        he, hsq, hDivEq2⟩
     · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hIntegralAux, hb⟩)
     · refine Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨e, Finset.mem_filter.mpr ⟨he, hsq⟩, ?_⟩)
       exact Finset.mem_filter.mpr ⟨hIntegralAux, by push_cast; exact hDivEq2⟩

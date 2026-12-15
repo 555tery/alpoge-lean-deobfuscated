@@ -49,24 +49,30 @@ theorem grade_active_insert_iff {H : Finset D.C} {i : D.C} {q : Q D} :
 
 omit [Fintype B] [DecidableEq B] [Fintype Z] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)]
   [∀ v, Fintype (X₀ v)] [Fintype Z₀] [DecidableEq Z₀] [Fintype W₀] in
-theorem fixedGradeFactor_off_component (ι : Z₀) {q : Q D} (hq : auxClass D q ≠ some i) (h : CombinedTensorIndex Z₀ W₀ X X₀ t) (x : SampleDomain Z₀ W₀ t) :
-    fixedGradeFactor t H i ι (.inr q) h x = growthFactor t (IsGradeExposed H) (IsSelected H) (fun q z => z (auxNode D q)) (.inr q) h x := by
+theorem fixedGradeFactor_off_component (ι : Z₀) {q : Q D} (hq : auxClass D q ≠ some i) (h :
+    CombinedTensorIndex Z₀ W₀ X X₀ t) (x : SampleDomain Z₀ W₀ t) :
+    fixedGradeFactor t H i ι (.inr q) h x = growthFactor t (IsGradeExposed H) (IsSelected H) (fun q z =>
+        z (auxNode D q)) (.inr q) h x := by
   simp only [fixedGradeFactor, growthFactor, grade_active_insert_iff, selected_insert_iff, hq, false_or, ite_false]
 
 omit [Fintype B] [DecidableEq B] [Fintype Z] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)]
   [∀ v, Fintype (X₀ v)] [Fintype Z₀] [DecidableEq Z₀] [Fintype W₀] in
-theorem fixedGradeFactor_on_component (ι : Z₀) {q : Q D} (hq : auxClass D q = some i) (h : CombinedTensorIndex Z₀ W₀ X X₀ t) (x : SampleDomain Z₀ W₀ t) :
+theorem fixedGradeFactor_on_component (ι : Z₀) {q : Q D} (hq : auxClass D q = some i) (h :
+    CombinedTensorIndex Z₀ W₀ X X₀ t) (x : SampleDomain Z₀ W₀ t) :
     fixedGradeFactor t H i ι (.inr q) h x = indicator2 (q.isLeft → x.1.2 = h.1.2.2 (auxNode D q)) * indicator2 (x.1.1 = ι) *
       (post t q (readCoordinate t q (h.2 ι)) x.2.2 * indicator2 (∀ ι', ι' ≠ ι → x.2.1 ι' = readCoordinate t q (h.2 ι'))) := by
-  simp only [fixedGradeFactor, growthFactor, gen, singleCoordinateWeight, grade_active_insert_iff, selected_insert_iff, hq, true_or, ite_true, box_coord_of_active t trivial,
+  simp only [fixedGradeFactor, growthFactor, gen, singleCoordinateWeight, grade_active_insert_iff,
+      selected_insert_iff, hq, true_or, ite_true, box_coord_of_active t trivial,
     forall_true_left]
 
 variable {ε γ₀ : ℝ} (hD : D.Good ε γ₀)
 include hD
 
-theorem auxiliary_eq_insert_add_corrections : imported_height_final_tail t T T₀ s H i = growthTensor t T T₀ s (insert i H) + ∑ ι, gradeCorrection t T T₀ s H i ι := by
+theorem auxiliary_eq_insert_add_corrections : imported_height_final_tail t T T₀ s H i =
+    growthTensor t T T₀ s (insert i H) + ∑ ι, gradeCorrection t T T₀ s H i ι := by
   funext x
-  simp only [imported_height_final_tail, growthTensor, gradeCorrection, weightedProductSum, Fintype.sum_prod_type (α₂ := Z₀), Pi.add_apply, Finset.sum_apply, weight_drop_eq]
+  simp only [imported_height_final_tail, growthTensor, gradeCorrection, weightedProductSum, Fintype.sum_prod_type (α₂ :=
+      Z₀), Pi.add_apply, Finset.sum_apply, weight_drop_eq]
   rw [sum_comm (γ := Z₀), ← sum_add_distrib]
   refine sum_congr rfl fun h _ => ?_
   have right : ∀ p, growthFactor t (IsGradeExposed (insert i H)) (IsSelected (insert i H)) (fun q z => z (auxNode D q)) p h (x p) =
@@ -89,11 +95,13 @@ omit [Fintype B] [Fintype Z] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)]
 theorem factor_before_insertion {q : Q D} (hq : auxClass D q = some i) (h : CombinedTensorIndex Z₀ W₀ X X₀ t) (x : SampleDomain Z₀ W₀ t) :
     growthFactor t (IsGradeExposed H) (IsSelected H) (fun q z => z (auxNode D q)) (.inr q) h x =
       indicator2 (q.isLeft → x.1.2 = h.1.2.2 (auxNode D q)) * indicator2 (x.2.1 = fun ι => readCoordinate t q (h.2 ι)) := by
-  simp only [growthFactor, gen, indexed_box_of_inactive t (not_selected_of_class_not_mem hi hq), not_exposed_of_class_not_mem hD hi hq, IsEmpty.forall_iff,
+  simp only [growthFactor, gen, indexed_box_of_inactive t (not_selected_of_class_not_mem hi hq),
+      not_exposed_of_class_not_mem hD hi hq, IsEmpty.forall_iff,
     boolIndicator_true, mul_one]
 
 theorem auxiliary_ratRestricts_tensor_copy [Nonempty Z₀] :
-    RatRestricts (imported_height_final_tail t T T₀ s H i) (tensor2 (growthTensor t T T₀ s H) (equalityTensor Z₀ (indexSet V fun q => auxClass D q = some i))) := by
+    RatRestricts (imported_height_final_tail t T T₀ s H i) (tensor2 (growthTensor t T T₀ s H) (equalityTensor Z₀
+        (indexSet V fun q => auxClass D q = some i))) := by
   rw [growthTensor, equalityTensor, tensor_weightedProductSum]
   refine weightedProductSum_ratRestricts (Equiv.refl _) (fun _ => (mul_one _).symm) ?_
   rintro (v | q)
@@ -109,9 +117,11 @@ theorem auxiliary_ratRestricts_tensor_copy [Nonempty Z₀] :
     · simp [e]
   · exact Loc.reindex4 (fun x => (x, Classical.arbitrary _)) fun h _ x => by simp [fixedGradeFactor_off_component t H i _ hq, hq]
 
-theorem correction_tensor_ratRestricts (ι : Z₀) : RatRestricts (tensor2 (gradeCorrection t T T₀ s H i ι) (int_matrix_ext_of_mod_mul_vec t V ∅))
+theorem correction_tensor_ratRestricts (ι : Z₀) : RatRestricts (tensor2 (gradeCorrection t T T₀ s H i ι)
+    (int_matrix_ext_of_mod_mul_vec t V ∅))
     (tensor2 (int_matrix_ext_of_mod_mul_vec t V {i}) (growthTensor t T T₀ (drop s (D.nodeOf i) ι) H)) := by
-  rw [gradeCorrection, int_matrix_ext_of_mod_mul_vec, int_matrix_ext_of_mod_mul_vec, growthTensor, tensor_weightedProductSum, tensor_weightedProductSum]
+  rw [gradeCorrection, int_matrix_ext_of_mod_mul_vec, int_matrix_ext_of_mod_mul_vec, growthTensor,
+      tensor_weightedProductSum, tensor_weightedProductSum]
   refine weightedProductSum_ratRestricts (swapAssignmentsEquiv t fun _ => only (D.nodeOf i) ι) (fun h => ?_) ?_
   · rw [mul_one, one_mul, weight_drop_eq, weight_drop_eq]
     by_cases e : h.1.1.2.1 (D.nodeOf i) = ι
@@ -123,27 +133,32 @@ theorem correction_tensor_ratRestricts (ι : Z₀) : RatRestricts (tensor2 (grad
       · simp
     simp only [wt, swapAssignmentsEquiv, swapNodeAssignments, Equiv.coe_fn_mk, key, ite_false]
   rintro (v | q)
-  · exact Loc.reindex4 (fun x => (x.2, x.1)) fun h _ x => by simp [fixedGradeFactor, growthFactor, selectedBoxFactor, swapAssignmentsEquiv]
+  · exact Loc.reindex4 (fun x => (x.2, x.1)) fun h _ x => by simp [fixedGradeFactor, growthFactor, selectedBoxFactor,
+      swapAssignmentsEquiv]
   by_cases hb : auxNode D q = D.nodeOf i
-  · refine Loc.subst (fun x : SampleDomain Z₀ W₀ t × CoordinatePair t × SegmentOutputs t => indicator2 (auxClass D q = some i → x.1.1.1 = ι))
+  · refine Loc.subst (fun x : SampleDomain Z₀ W₀ t × CoordinatePair t × SegmentOutputs t => indicator2 (auxClass D q =
+      some i → x.1.1.1 = ι))
       (fun x => ((x.1.2.1 ι, x.1.2.2), x.1.1, Function.update x.1.2.1 ι x.2.1, x.1.2.2)) fun h hh x => ?_
     have hc : only (D.nodeOf i) ι (auxNode D q) = some ι := ite_eq_left hb
     have hz : h.1.1.2.1 (auxNode D q) ≠ ι := by
       rw [mul_one, weight_drop_eq] at hh
       exact hb ▸ of_boolIndicator_ne_zero (left_ne_zero_of_mul hh)
     by_cases hq : auxClass D q = some i
-    · simp only [fixedGradeFactor_on_component t H i _ hq, factor_before_insertion t hD hi hq, selectedBoxFactor, Sum.elim_inr, swapAssignmentsEquiv, Equiv.coe_fn_mk,
+    · simp only [fixedGradeFactor_on_component t H i _ hq, factor_before_insertion t hD hi hq, selectedBoxFactor,
+        Sum.elim_inr, swapAssignmentsEquiv, Equiv.coe_fn_mk,
         read_coordinate_swap_fst, read_swap_family_eq_update t _ _ q hc, hc, box_coord_of_inactive t (not_selected_empty q),
         box_coord_of_active t (selected_singleton_iff.2 hq), indicator_update_eq_update, hq, forall_true_left, Option.elim_some]
       ring
-    · simp only [fixedGradeFactor_off_component t H i _ hq, growthFactor, gen, selectedBoxFactor, Sum.elim_inr, swapAssignmentsEquiv, Equiv.coe_fn_mk,
+    · simp only [fixedGradeFactor_off_component t H i _ hq, growthFactor, gen, selectedBoxFactor, Sum.elim_inr,
+        swapAssignmentsEquiv, Equiv.coe_fn_mk,
         read_coordinate_swap_fst, read_swap_family_eq_update t _ _ q hc, hc, box_coord_of_inactive t (not_selected_empty q),
         box_coord_of_inactive t (mt selected_singleton_iff.1 hq), hq, IsEmpty.forall_iff, boolIndicator_true, one_mul, Option.elim_some]
       rw [mul_left_comm, indexed_box_update_other t _ q hz fun ι => readCoordinate t q (h.1.2 ι), mul_assoc]
   · have hq : auxClass D q ≠ some i := mt (aux_node_eq_class_node hD) hb
     have hc : only (D.nodeOf i) ι (auxNode D q) = none := ite_eq_right hb
     refine Loc.reindex4 (fun x => (x.2, x.1)) fun h _ x => ?_
-    simp only [fixedGradeFactor_off_component t H i _ hq, growthFactor, selectedBoxFactor, Sum.elim_inr, swapAssignmentsEquiv, Equiv.coe_fn_mk,
+    simp only [fixedGradeFactor_off_component t H i _ hq, growthFactor, selectedBoxFactor, Sum.elim_inr,
+        swapAssignmentsEquiv, Equiv.coe_fn_mk,
       read_coordinate_swap_fst, read_swap_family_of_none t _ _ q hc, hc, box_coord_of_inactive t (not_selected_empty q),
       box_coord_of_inactive t (mt selected_singleton_iff.1 hq), Option.elim_none, mul_comm]
 
@@ -194,7 +209,8 @@ theorem val_insert_component_le [Nonempty V] [Nonempty Z₀] {G : ℝ} (hG : Fla
   by_cases hSizePos2 : R = 0
   · rw [hSizePos2, add_zero]
     linarith
-  have hunit : F.val (mkLabeled (diagonalIndicator (A := Bool) univ) (D.extendedPositions y)) ≤ G * Real.log 2 := (div_le_iff₀ hLogTwoPos).1 hg
+  have hunit : F.val (mkLabeled (diagonalIndicator (A := Bool) univ) (D.extendedPositions y)) ≤ G * Real.log 2 :=
+      (div_le_iff₀ hLogTwoPos).1 hg
   exact (F.add _ _ _ hI hSizePos2 h0).trans (add_le_add (max_le hPolynomial (by linarith [hValLeOfNeZero hSizePos2])) hunit)
 
 end AuxiliaryTheory.PlanarValuation.PlanarGrowthTensors

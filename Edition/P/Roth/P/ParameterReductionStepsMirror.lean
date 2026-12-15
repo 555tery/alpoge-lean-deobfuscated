@@ -36,9 +36,11 @@ def binaryEvalTriple (Φ : MvPolynomial (Fin 2) ℤ) (x y : ℤ) : Fin 3 → ℤ
 
 def AuxiliaryNonvanishingAtGraphPoint (p : ℕ) [Fact p.Prime] (k K : ℕ) (Φ : MvPolynomial (Fin 2) ℤ) (i : Fin 2) (σ x y : ℤ)
     (τ : Fin 3 → ℝ) (γ : ℝ) : Prop :=
-  ∃ F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) 2 k (fun j => aeval (wittVariables p (fun _ : Fin 3 => 2) (PrimeCoordinates.PrimeFieldClosure p)) (graphRelationPoly Φ j)) τ
+  ∃ F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) 2 k (fun j => aeval (wittVariables p (fun _ : Fin 3 =>
+      2) (PrimeCoordinates.PrimeFieldClosure p)) (graphRelationPoly Φ j)) τ
       (fun _ => γ) (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (hJoint4 i σ j f)) ^ K) 1,
-    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 3 => 2) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (binaryEvalTriple Φ x y)) F ≠ 0
+    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 3 =>
+        2) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (binaryEvalTriple Φ x y)) F ≠ 0
 
 def AuxiliaryConstructionExists (a b δ k K : ℕ) (e μ : ℝ) : Prop :=
   ∀ Φ : MvPolynomial (Fin 2) ℤ, Data2 a b δ Φ → ∃ D : ℤ, D ≠ 0 ∧ integerLogHeight D ≤ k * (1 + Real.log (binaryCoeffNorm Φ)) ∧
@@ -53,7 +55,8 @@ def AuxiliaryParameterConstraints (a b δ n k K : ℕ) (e μ : ℝ) : Prop :=
 
 def AuxiliaryParametersAchievable : Prop :=
   ∀ a b δ n : ℕ, 0 < a → a ≤ b → a + b < δ → 1 / ((n : ℝ) + 1) ≤ δ - sqrtDegreeSum a b δ →
-    ∃ (K : ℕ) (e μ : ℝ), AuxiliaryParameterConstraints a b δ n (auxiliaryOrderParameter δ n) K e μ ∧ AuxiliaryConstructionExists a b δ (auxiliaryOrderParameter δ n) K e μ
+    ∃ (K : ℕ) (e μ : ℝ), AuxiliaryParameterConstraints a b δ n (auxiliaryOrderParameter δ n) K e μ ∧
+        AuxiliaryConstructionExists a b δ (auxiliaryOrderParameter δ n) K e μ
 
 def AuxiliaryConstructionImpliesWeightedBound : Prop :=
   ∀ (a b δ n k K J₀ Q : ℕ) (e μ : ℝ), 0 < a → a ≤ b → a + b < δ → AuxiliaryParameterConstraints a b δ n k K e μ →
@@ -64,8 +67,12 @@ def WeightedBoundImpliesHomogeneousBound : Prop := EffectiveWeightedValueBound �
 def HomogeneousBoundImpliesDyson : Prop := EffectiveHomogeneousFormValueBound → EffectiveDysonApproximation
 def WeightedBoundImpliesMordellBound : Prop := EffectiveWeightedValueBound → EffectiveMordellDifferenceBound
 def CubicSyzygyImpliesRootApproximation : Prop :=
-  ∀ β hNonneg7 : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → CubicSyzygyValueBound β hNonneg7 → CubicRootApproximationBound β hNonneg7 ∧ CubicRootApproximationMahlerBound β hNonneg7
-def WeightedConstantsGiveHomogeneousConstants : Prop := ∀ C0 C1 : ℕ → ℕ → ℕ → ℕ → ℕ, WeightedValueBoundWithConstants C0 C1 → FormAndDysonBoundsWithConstants (homogeneousConstantC0FromWeighted C0) (homogeneousConstantC1FromWeighted C1)
-def WeightedConstantsGiveMordellThresholds : Prop := ∀ C0 C1 : ℕ → ℕ → ℕ → ℕ → ℕ, WeightedValueBoundWithConstants C0 C1 → MordellDifferenceBoundWithThresholds (mordellThresholdFromWeighted C0 C1)
+  ∀ β hNonneg7 : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → CubicSyzygyValueBound β hNonneg7 →
+      CubicRootApproximationBound β hNonneg7 ∧ CubicRootApproximationMahlerBound β hNonneg7
+def WeightedConstantsGiveHomogeneousConstants : Prop := ∀ C0 C1 : ℕ → ℕ → ℕ → ℕ →
+    ℕ, WeightedValueBoundWithConstants C0 C1 → FormAndDysonBoundsWithConstants (homogeneousConstantC0FromWeighted C0)
+    (homogeneousConstantC1FromWeighted C1)
+def WeightedConstantsGiveMordellThresholds : Prop := ∀ C0 C1 : ℕ → ℕ → ℕ → ℕ → ℕ, WeightedValueBoundWithConstants C0 C1 →
+    MordellDifferenceBoundWithThresholds (mordellThresholdFromWeighted C0 C1)
 
 end ArithmeticCore.Roth2

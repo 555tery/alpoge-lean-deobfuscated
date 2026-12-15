@@ -39,13 +39,15 @@ def PrimitiveShortModelComparison : Prop :=
           (h' : (shortWeierstrassCurve A B).toAffine.Nonsingular (a * x + b) y'),
           e (.some x y h) = .some (a * x + b) y' h'
 
-def ShortModelComparisonFromInputs : Prop := MinimalModelCommonScaleBound → VariableChangeAffinePointEquivalence → PrimitiveShortModelComparison
+def ShortModelComparisonFromInputs : Prop := MinimalModelCommonScaleBound → VariableChangeAffinePointEquivalence →
+    PrimitiveShortModelComparison
 
 def AffineLogHeightDifferenceBound : Prop :=
   ∀ a b : ℚ, a ≠ 0 → ∃ C : ℝ, ∀ x : ℚ, |Height.logHeight₁ (a * x + b) - Height.logHeight₁ x| ≤ C
 
 def CanonicalHeightBoundTransfer : Prop :=
-  CanonicalHeightLowerBound2 → PrimitiveShortModelComparison → CanonicalHeightProperties3 → AffineLogHeightDifferenceBound → MinimalCurveCanonicalHeightLowerBound
+  CanonicalHeightLowerBound2 → PrimitiveShortModelComparison → CanonicalHeightProperties3 →
+      AffineLogHeightDifferenceBound → MinimalCurveCanonicalHeightLowerBound
 
 theorem radical_to_minimal_curve_height_bound (hL : RadicalToCanonicalHeightBound) (hS : ShortModelComparisonFromInputs)
     (hM : MinimalModelCommonScaleBound) (hV : VariableChangeAffinePointEquivalence) (hH : CanonicalHeightProperties3)

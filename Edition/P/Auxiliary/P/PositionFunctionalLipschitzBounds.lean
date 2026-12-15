@@ -45,7 +45,8 @@ private theorem I_insert_le [Nonempty A] (b : B) (pos : A → R) (q : R) {pos' :
 
 private theorem I_le_add_of_subset_union [Nonempty A'] (b : B) (pos' : A' → R) (Z : Finset R) :
     ∀ (A : Type) [Fintype A] [DecidableEq A] (pos : A → R), Set.range pos ⊆ Set.range pos' ∪ Z →
-      ψ.I b pos ≤ ψ.I b pos' + (halfSupportIntegral2 (Subtype.val '' (Set.range pos' ∪ Z)) - halfSupportIntegral2 (Subtype.val '' Set.range pos')) := by
+      ψ.I b pos ≤ ψ.I b pos' + (halfSupportIntegral2 (Subtype.val '' (Set.range pos' ∪ Z)) - halfSupportIntegral2
+          (Subtype.val '' Set.range pos')) := by
   classical
   induction Z using Finset.induction_on with
   | empty =>

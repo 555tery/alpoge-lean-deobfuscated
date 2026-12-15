@@ -48,7 +48,8 @@ private theorem translate_mem_weight_at_most [Finite ι] (y : CoordinateFamily p
     mem_weight_lt_iff.2 fun b hb => (mem_weightAtMost_iff.1 h b hb).trans_lt (lt_add_of_pos_right γ hε)
   exact mem_weight_lt_iff.1 (translate_mem_weight_lt (fun _ => zero_le_one) y hQ) a ha
 
-private theorem translate_neg_cancel (y : CoordinateFamily p ι K) (Q : CoordPolynomial K dep) : translateWitt dep K y (translateWitt dep K (-y) Q) = Q := by
+private theorem translate_neg_cancel (y : CoordinateFamily p ι K) (Q : CoordPolynomial K dep) :
+    translateWitt dep K y (translateWitt dep K (-y) Q) = Q := by
   rw [← translate_witt_add, add_neg_cancel, translate_witt_zero, AlgHom.id_apply]
 
 private theorem mem_weight_above_of_at_least {Q : CoordPolynomial K dep} {θ γ : ℝ} (hθ : θ < γ)
@@ -76,12 +77,14 @@ theorem localDivision : unitDivisionExists := by
     ⟨Finset.univ.sup dep, fun l => Finset.le_sup (Finset.mem_univ l)⟩
   obtain ⟨δ, hDelta⟩ : ∃ δ : ℝ, δ = 1 / (p : ℝ) ^ n := ⟨_, rfl⟩
   have hδ : 0 < δ := hDelta ▸ one_div_pos.2 (pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) n)
-  have hUMem : u ∈ weightAtLeast p dep (PrimeFieldClosure2 p) 1 δ := mem_weightedDegGeOne.2 fun a ha => hDelta ▸ index_weight_ge_inv_pow_of_ne_zero hn (by
+  have hUMem : u ∈ weightAtLeast p dep (PrimeFieldClosure2 p) 1 δ := mem_weightedDegGeOne.2 fun a ha =>
+      hDelta ▸ index_weight_ge_inv_pow_of_ne_zero hn (by
     rintro rfl
     exact (mem_support_iff.1 ha) (by rw [← constantCoeff_eq, hu0]))
   obtain ⟨k, hk⟩ := exists_nat_gt (x / δ)
   have hxk : x < k * δ := (div_lt_iff₀ hδ).1 hk
-  obtain ⟨quotPoly, hQuotEq⟩ : ∃ quotPoly : CoordPolynomial (PrimeFieldClosure2 p) dep, quotPoly = C c⁻¹ * (∑ i ∈ Finset.range k, u ^ i) * G' :=
+  obtain ⟨quotPoly, hQuotEq⟩ : ∃ quotPoly : CoordPolynomial (PrimeFieldClosure2 p) dep, quotPoly =
+      C c⁻¹ * (∑ i ∈ Finset.range k, u ^ i) * G' :=
     ⟨_, rfl⟩
   have hcc : C c * C c⁻¹ = (1 : CoordPolynomial (PrimeFieldClosure2 p) dep) := by rw [← C_mul, mul_inv_cancel₀ hF, C_1]
   have hFEq : F' = C c * (1 - u) := by

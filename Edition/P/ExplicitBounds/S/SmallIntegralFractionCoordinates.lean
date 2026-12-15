@@ -23,8 +23,11 @@ private theorem log_ideal_absNorm_nonneg {F : Type} [Field F] [NumberField F] {I
 
 theorem exists_bounded_fraction_coordinates {F : Type} [Field F] [NumberField F] (X : F) (B : ℝ) (hB : 0 ≤ B)
     (hX : ∀ w : InfinitePlace F, w X ≤ Real.exp B) :
-    ∃ a c : 𝓞 F, c ≠ 0 ∧ (a : F) = X * c ∧ ArithmeticCore.HeightElimination.logHouse c ≤ StatementData.ht X + ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
-      ArithmeticCore.HeightElimination.logHouse a ≤ StatementData.ht X + ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + B ∧ ArithmeticCore.HeightElimination.logHouse (c - a) ≤ StatementData.ht X +
+    ∃ a c : 𝓞 F, c ≠ 0 ∧ (a : F) = X * c ∧ ArithmeticCore.HeightElimination.logHouse c ≤ StatementData.ht X +
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
+      ArithmeticCore.HeightElimination.logHouse a ≤ StatementData.ht X +
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + B ∧
+          ArithmeticCore.HeightElimination.logHouse (c - a) ≤ StatementData.ht X +
           ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + B + 1 ∧
       finrank ℚ F * (StatementData.ht X - B) ≤ logNorm2 c ∧
       Real.log (Ideal.absNorm (Ideal.span {a, c}) : ℝ) ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
@@ -46,7 +49,8 @@ theorem exists_bounded_fraction_coordinates {F : Type} [Field F] [NumberField F]
   obtain ⟨L, hL⟩ : ∃ L, Real.log (Ideal.absNorm J : ℝ) = L := ⟨_, rfl⟩
   have hLNonneg : 0 ≤ L := hL ▸ log_ideal_absNorm_nonneg hJNeBot
   have hFinrankDivCancel : (finrank ℚ F : ℝ) * (L / finrank ℚ F) = L := mul_div_cancel₀ _ hd.ne'
-  have hs : 0 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + L / finrank ℚ F := add_nonneg hLDNonneg (div_nonneg hLNonneg hd.le)
+  have hs : 0 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + L / finrank ℚ F :=
+      add_nonneg hLDNonneg (div_nonneg hLNonneg hd.le)
   have hnorm : logNorm2 c' = Real.log (Ideal.absNorm (Ideal.span {a', c'}) : ℝ) + L := by
     rw [logAbsNorm_eq_log_span_norm, hIdealFactor, map_mul, Nat.cast_mul, Real.log_mul _ hAbsNormJPos.ne', hL]
     exact_mod_cast mt Ideal.absNorm_eq_zero_iff.1 hD
@@ -76,10 +80,12 @@ theorem exists_bounded_fraction_coordinates {F : Type} [Field F] [NumberField F]
     rw [← hXFrac, div_mul_eq_mul_div,
       eq_div_iff (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hc')]
     exact_mod_cast ha
-  have hCHeightLe : ArithmeticCore.HeightElimination.logHouse c ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + L / finrank ℚ F :=
+  have hCHeightLe : ArithmeticCore.HeightElimination.logHouse c ≤
+      ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + L / finrank ℚ F :=
     logHouse_le_of_infinitePlace_le c hs fun w ↦ by
       rw [Real.exp_add]; exact hCPlaceBound w
-  have hAHeightLe : ArithmeticCore.HeightElimination.logHouse a ≤ B + (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + L / finrank ℚ F) :=
+  have hAHeightLe : ArithmeticCore.HeightElimination.logHouse a ≤ B +
+      (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + L / finrank ℚ F) :=
     logHouse_le_of_infinitePlace_le a (add_nonneg hB hs) fun w ↦ by
       rw [ha, map_mul, Real.exp_add, Real.exp_add]
       exact mul_le_mul (hX w) (hCPlaceBound w) (by positivity) (by positivity)
@@ -95,7 +101,8 @@ theorem exists_bounded_fraction_coordinates {F : Type} [Field F] [NumberField F]
   rw [logHouse_neg, ← sub_eq_add_neg] at hsub
   generalize L / finrank ℚ F = ℓ at *
   have hEllLeHeight : ℓ ≤ StatementData.ht X := le_of_mul_le_mul_left (by linarith) hd
-  have hmax : max (ArithmeticCore.HeightElimination.logHouse c) (ArithmeticCore.HeightElimination.logHouse a) ≤ StatementData.ht X + ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + B := max_le
+  have hmax : max (ArithmeticCore.HeightElimination.logHouse c) (ArithmeticCore.HeightElimination.logHouse a) ≤
+      StatementData.ht X + ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + B := max_le
       (by linarith) (by linarith)
   exact ⟨a, c, hc, ha, by linarith, by linarith, by linarith, by linarith, by linarith⟩
 

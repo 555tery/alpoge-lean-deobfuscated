@@ -8,7 +8,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Real
 
@@ -64,4 +64,4 @@ private theorem exists_integer_powers_bracketing_exp : exponentialPowerSandwich 
 
 theorem integer_power_approximation_pair : integerPowerApproximationBounds := ⟨exists_integer_power_approximation, exists_integer_powers_bracketing_exp⟩
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

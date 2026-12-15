@@ -13,10 +13,10 @@ noncomputable section
 
 variable {R S : Type} [CommRing R] [CommRing S] {Y : Scheme} {U : Y.Opens} {P Q : Spec (.of R) ⟶ Y}
 
-def evalPolynomialOverMv (h : ⊤ ≤ P ⁻¹ᵁ U) : Γ(Y, U) →+* R :=
+def sectionRingHom (h : ⊤ ≤ P ⁻¹ᵁ U) : Γ(Y, U) →+* R :=
   (P.appLE U ⊤ h ≫ (Scheme.ΓSpecIso (.of R)).hom).hom
 
-theorem value_eq_section_eval (h : ⊤ ≤ P ⁻¹ᵁ U) (s : Γ(Y, U)) : value2 P U s = evalPolynomialOverMv h s :=
+theorem value_eq_section_eval (h : ⊤ ≤ P ⁻¹ᵁ U) (s : Γ(Y, U)) : value2 P U s = sectionRingHom h s :=
   dite_eq_left h
 
 theorem value_spec_map (h : ⊤ ≤ P ⁻¹ᵁ U) (f : R →+* S) :
@@ -28,7 +28,7 @@ theorem value_spec_map (h : ⊤ ≤ P ⁻¹ᵁ U) (f : R →+* S) :
   exact congrArg (fun g => g.hom (P.appLE U ⊤ h s)) (Scheme.ΓSpecIso_naturality (CommRingCat.ofHom f))
 
 theorem spec_map_section_eval_from_spec (hU : IsAffineOpen U) (h : ⊤ ≤ P ⁻¹ᵁ U) :
-    specMap2 (evalPolynomialOverMv h) ≫ hU.fromSpec = P := by
+    specMap2 (sectionRingHom h) ≫ hU.fromSpec = P := by
   have := IsAffineOpen.SpecMap_appLE_fromSpec P hU (isAffineOpen_top _) h
   rw [IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv] at this
   change Spec.map (P.appLE U ⊤ h ≫ (Scheme.ΓSpecIso (.of R)).hom) ≫ _ = _
@@ -45,10 +45,10 @@ theorem value_spec_map_from_spec (hU : IsAffineOpen U) (φ : Γ(Y, U) →+* R) :
   rw [value_eq_section_eval h]
   exact congrArg (fun f => f.hom s) this
 
-theorem eq_of_value_eq (hU : IsAffineOpen U) (hP : ⊤ ≤ P ⁻¹ᵁ U) (hQ : ⊤ ≤ Q ⁻¹ᵁ U)
+theorem hom_ext_of_affine (hU : IsAffineOpen U) (hP : ⊤ ≤ P ⁻¹ᵁ U) (hQ : ⊤ ≤ Q ⁻¹ᵁ U)
     (e : ∀ s, value2 P U s = value2 Q U s) : P = Q := by
   rw [← spec_map_section_eval_from_spec hU hP, ← spec_map_section_eval_from_spec hU hQ,
-    show evalPolynomialOverMv hP = evalPolynomialOverMv hQ from RingHom.ext fun s => by
+    show sectionRingHom hP = sectionRingHom hQ from RingHom.ext fun s => by
     rw [← value_eq_section_eval, ← value_eq_section_eval, e]]
 
 theorem preimage_basic_open_iff_is_unit_value (h : ⊤ ≤ P ⁻¹ᵁ U) (s : Γ(Y, U)) :
@@ -71,31 +71,31 @@ namespace importedCharts
 def const (j : Fin m) : K →+* Γ(A.X.left, c.domain j) :=
   (Spec.preimage ((c.affine j).fromSpec ≫ A.X.hom)).hom
 
-theorem specMap_const_eq (j : Fin m) : specMap2 (c.const j) = (c.affine j).fromSpec ≫ A.X.hom :=
+theorem spec_const_eq_fromSpec_comp (j : Fin m) : specMap2 (c.const j) = (c.affine j).fromSpec ≫ A.X.hom :=
   Spec.map_preimage _
 
-def residueAlgHom (j : Fin m) : MvPolynomial (Fin m) K →+* Γ(A.X.left, c.domain j) :=
+def chartEvalHom3 (j : Fin m) : MvPolynomial (Fin m) K →+* Γ(A.X.left, c.domain j) :=
   eval₂Hom (c.const j) (c.ratio j)
 
 variable {c} {e : K →+* R} {j : Fin m}
 
 theorem section_eval_comp_const (P : A.RationalPoint2 e) (h : ⊤ ≤ P.left ⁻¹ᵁ c.domain j) :
-    (evalPolynomialOverMv h).comp (c.const j) = e := by
+    (sectionRingHom h).comp (c.const j) = e := by
   have w : P.left ≫ A.X.hom = specMap2 e := Over.w P
-  rw [← spec_map_section_eval_from_spec (c.affine j) h, Category.assoc, ← specMap_const_eq] at w
+  rw [← spec_map_section_eval_from_spec (c.affine j) h, Category.assoc, ← spec_const_eq_fromSpec_comp] at w
   simp only [specMap2] at w
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp] at w
   exact congrArg CommRingCat.Hom.hom (Spec.map_injective w)
 
 theorem value_residue_alg_hom (P : A.RationalPoint2 e) (h : ⊤ ≤ P.left ⁻¹ᵁ c.domain j) (p : MvPolynomial (Fin m) K) :
-    value2 P.left _ (c.residueAlgHom j p) = p.eval₂ e fun i => value2 P.left _ (c.ratio j i) := by
-  simp only [value_eq_section_eval h, residueAlgHom, coe_eval₂Hom, eval₂_comp_left, section_eval_comp_const P h]
+    value2 P.left _ (c.chartEvalHom3 j p) = p.eval₂ e fun i => value2 P.left _ (c.ratio j i) := by
+  simp only [value_eq_section_eval h, chartEvalHom3, coe_eval₂Hom, eval₂_comp_left, section_eval_comp_const P h]
   rfl
 
-theorem residue_alg_hom_surjective (j : Fin m) : Function.Surjective (c.residueAlgHom j) := by
+theorem residue_alg_hom_surjective (j : Fin m) : Function.Surjective (c.chartEvalHom3 j) := by
   intro s
   obtain ⟨p, hp⟩ := c.generate j s
-  let P : A.RationalPoint2 (c.const j) := Over.homMk (c.affine j).fromSpec (c.specMap_const_eq j).symm
+  let P : A.RationalPoint2 (c.const j) := Over.homMk (c.affine j).fromSpec (c.spec_const_eq_fromSpec_comp j).symm
   have key := value_spec_map_from_spec (c.affine j) (RingHom.id _)
   simp only [specMap2, CommRingCat.ofHom_id, Spec.map_id, Category.id_comp] at key
   refine ⟨p, ?_⟩
@@ -112,9 +112,9 @@ theorem mem_chart_iff_is_unit_ratio {P : Spec (.of R) ⟶ A.X.left} (h : ⊤ ≤
   rw [← preimage_basic_open_iff_is_unit_value h, ← c.inf_eq]
   exact ⟨fun hi x hx => ⟨h hx, hi hx⟩, fun hu x hx => (hu hx).2⟩
 
-theorem ext_of_generators {P Q : A.RationalPoint2 e} (hP : ⊤ ≤ P.left ⁻¹ᵁ c.domain j) (hQ : ⊤ ≤ Q.left ⁻¹ᵁ c.domain j)
+theorem ext_of_chart_ratios {P Q : A.RationalPoint2 e} (hP : ⊤ ≤ P.left ⁻¹ᵁ c.domain j) (hQ : ⊤ ≤ Q.left ⁻¹ᵁ c.domain j)
     (hWitness : ∀ i, value2 P.left _ (c.ratio j i) = value2 Q.left _ (c.ratio j i)) : P = Q := by
-  refine Over.OverMorphism.ext (eq_of_value_eq (c.affine j) hP hQ fun s => ?_)
+  refine Over.OverMorphism.ext (hom_ext_of_affine (c.affine j) hP hQ fun s => ?_)
   obtain ⟨p, rfl⟩ := c.residue_alg_hom_surjective j s
   rw [value_residue_alg_hom P hP, value_residue_alg_hom Q hQ]
   exact congrArg (fun g => eval₂ e g p) (funext hWitness)
@@ -123,7 +123,7 @@ theorem exists_point_of_bounded (φ : Γ(A.X.left, c.domain j) →+* R) (hφ : �
     ∃ P : A.RationalPoint2 e, ⊤ ≤ P.left ⁻¹ᵁ c.domain j ∧ ∀ s, value2 P.left _ s = φ s := by
   refine ⟨Over.homMk (specMap2 φ ≫ (c.affine j).fromSpec) ?_, value_spec_map_from_spec (c.affine j) φ⟩
   change (specMap2 φ ≫ (c.affine j).fromSpec) ≫ A.X.hom = specMap2 e
-  rw [Category.assoc, ← specMap_const_eq, ← hφ]
+  rw [Category.assoc, ← spec_const_eq_fromSpec_comp, ← hφ]
   simp [specMap2, Spec.map_comp]
 
 end importedCharts

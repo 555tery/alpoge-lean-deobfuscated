@@ -92,7 +92,8 @@ private theorem log_discr_le_of_generator_height (F : Type) [Field F] [NumberFie
           (finrank ℚ F : ℝ) ^ 2 * Real.log 2) * J := by
   obtain ⟨T, hTS, hTcard, hGen5⟩ := ArithmeticCore.UniformDegreeBound2.bounded_generating_subset F S hgen
   obtain ⟨c, hc, hThetaTop⟩ := ArithmeticCore.UniformDegreeBound2.primitive_element_of_generators
-    ArithmeticCore.UniformDegreeBound2.bounded_linear_form_avoidance ArithmeticCore.UniformDegreeBound2.primitive_of_separates_embeddings F T hGen5
+    ArithmeticCore.UniformDegreeBound2.bounded_linear_form_avoidance
+        ArithmeticCore.UniformDegreeBound2.primitive_of_separates_embeddings F T hGen5
   obtain ⟨n, hn, hnle, hScaledIntegral⟩ := exists_nat_le_mulHeight₁ (∑ t ∈ T, (c t : F) * t)
   have hθ := ArithmeticCore.UniformDegreeBound2.GeneratorDiscriminantReduction.log_height_weighted_sum_le F T c J hIndexJ
     (fun t ht => hS t (hTS ht)) hc hTcard

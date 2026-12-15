@@ -25,7 +25,8 @@ variable (d : DimensionPreservingMap M N)
 theorem split_map_of_invertible [DecidableEq ι] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : s * t = 1) (A : M.Sub ι) :
     d.inducedMap κ (A.map t) = (d.inducedMap ι A).map t := by
   refine (eq_of_le_of_dim_le (d.map_le t A) (le_of_eq ?_)).symm
-  rw [d.rank_split_eq, dim_map_of_comap_bot (comap_bot_of_leftInverse h), dim_map_of_comap_bot (comap_bot_of_leftInverse h), d.rank_split_eq]
+  rw [d.rank_split_eq, dim_map_of_comap_bot (comap_bot_of_leftInverse h),
+      dim_map_of_comap_bot (comap_bot_of_leftInverse h), d.rank_split_eq]
 
 theorem split_replicate {J : Type} [Fintype J] (A : J → M.Sub ι) :
     d.inducedMap (ι × J) (Sub.stack A) = Sub.stack fun j => d.inducedMap ι (A j) := by
@@ -40,15 +41,19 @@ section SubInterval
 variable {b a : M.Sub Unit} {h : b ≤ a}
 def four_point_height_bound (X : (M.interval b a h).Sub ι) : M.Sub ι := dropUnit (StrictMeasuredSystem.lift X)
 
-theorem above_inf (X Y : (M.interval b a h).Sub ι) : four_point_height_bound (X ⊓ Y) = four_point_height_bound X ⊓ four_point_height_bound Y :=
+theorem above_inf (X Y : (M.interval b a h).Sub ι) : four_point_height_bound (X ⊓ Y) = four_point_height_bound X ⊓
+    four_point_height_bound Y :=
   (congrArg dropUnit (StrictMeasuredSystem.lift_inf3 X Y)).trans (drop_unit_inf _ _)
 
-theorem above_sup (X Y : (M.interval b a h).Sub ι) : four_point_height_bound (X ⊔ Y) = four_point_height_bound X ⊔ four_point_height_bound Y :=
+theorem above_sup (X Y : (M.interval b a h).Sub ι) : four_point_height_bound (X ⊔ Y) = four_point_height_bound X ⊔
+    four_point_height_bound Y :=
   (congrArg dropUnit (StrictMeasuredSystem.lift_sup2 X Y)).trans (drop_unit_sup _ _)
 
-theorem above_top : four_point_height_bound (⊤ : (M.interval b a h).Sub ι) = a.pow ι := (congrArg dropUnit StrictMeasuredSystem.lift_top3).trans (drop_unit_power_eq_pow a)
+theorem above_top : four_point_height_bound (⊤ : (M.interval b a h).Sub ι) = a.pow ι :=
+    (congrArg dropUnit StrictMeasuredSystem.lift_top3).trans (drop_unit_power_eq_pow a)
 
-theorem above_bot : four_point_height_bound (⊥ : (M.interval b a h).Sub ι) = b.pow ι := (congrArg dropUnit StrictMeasuredSystem.lift_bot2).trans (drop_unit_power_eq_pow b)
+theorem above_bot : four_point_height_bound (⊥ : (M.interval b a h).Sub ι) = b.pow ι :=
+    (congrArg dropUnit StrictMeasuredSystem.lift_bot2).trans (drop_unit_power_eq_pow b)
 
 theorem interval_lift_map (t : Matrix κ ι R) (X : (M.interval b a h).Sub ι) :
     four_point_height_bound (X.map t : (M.interval b a h).Sub κ) = (four_point_height_bound X).map t ⊔ b.pow κ :=
@@ -64,12 +69,14 @@ theorem lower_pow_le_interval_lift (X : (M.interval b a h).Sub ι) : b.pow ι �
 theorem interval_lift_le_upper_pow (X : (M.interval b a h).Sub ι) : four_point_height_bound X ≤ a.pow ι :=
   (drop_unit_mono (lift_le_upper_power X)).trans_eq (drop_unit_power_eq_pow a)
 
-theorem dimension_eq_lift_sub_lower (X : (M.interval b a h).Sub ι) : size2 X = size2 (four_point_height_bound X) - size2 (M := M) (b.pow ι) := by
+theorem dimension_eq_lift_sub_lower (X : (M.interval b a h).Sub ι) : size2 X = size2 (four_point_height_bound X) -
+    size2 (M := M) (b.pow ι) := by
   rw [four_point_height_bound, exists_limit_of_antitone, ← drop_unit_power_eq_pow, exists_limit_of_antitone]
   exact measure_eq_lift_sub_lower X
 
 theorem interval_lift_interval_map (S : M.Sub ι) : four_point_height_bound (intervalMap h ι S) = S ⊓ a.pow ι ⊔ b.pow ι :=
-  (congrArg dropUnit (StrictMeasuredSystem.lift_project _)).trans (by rw [drop_unit_sup, drop_unit_inf, drop_unit_comap_insert_unit, drop_unit_power_eq_pow, drop_unit_power_eq_pow])
+  (congrArg dropUnit (StrictMeasuredSystem.lift_project _)).trans (by rw [drop_unit_sup, drop_unit_inf,
+      drop_unit_comap_insert_unit, drop_unit_power_eq_pow, drop_unit_power_eq_pow])
 end SubInterval
 
 variable (C : M.DescendingFlag)
@@ -113,7 +120,8 @@ theorem rank_chain_inf_eq_sum (S T : M.Sub ι) : size2 (C.gradedMap ι S ⊓ C.g
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [dimension_eq_lift_sub_lower, above_inf, interval_lift_interval_map, interval_lift_interval_map, gradedPiece, gradedPiece]
 
-theorem exists_lifted_group_action {G : Type} [Group G] (a : FiniteRankModel.GroupAction2 G M) (h : ∀ g j, (a.hom g).app Unit (C.c j) = C.c j) :
+theorem exists_lifted_group_action {G : Type} [Group G] (a : FiniteRankModel.GroupAction2 G M) (h : ∀ g j,
+    (a.hom g).app Unit (C.c j) = C.c j) :
     ∃ b : FiniteRankModel.GroupAction2 G C.inducedMap, C.pushforward2.IsEquivariant a b ∧
       ∀ g ι [Fintype ι] S, StrictMeasuredSystem.lift ((b.hom g).app ι S) = (a.hom g).app _ (StrictMeasuredSystem.lift S) := by
   obtain ⟨b, hb⟩ := a.toGroupAction2.exists_quotient_lift C.product_succ_le_product_castSucc (fun g => by simp only [Hom.app_pi, h])

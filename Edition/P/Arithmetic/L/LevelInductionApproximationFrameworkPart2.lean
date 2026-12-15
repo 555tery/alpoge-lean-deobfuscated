@@ -215,11 +215,11 @@ theorem all_levels_of_induction_estimates (num : PreliminaryApproximation.PrimeP
     (lines : lineFamilyEstimates)
     (cons : successiveLevelComparison) (hParamsEstimate : LineNormBounds) (width_params_exist : goodPrimeLineParameters) (to_classWord : levelWitnessLift)
     (red : combinationReductionEstimate)
-    (sectionMassDefect : normDefectOfTestAndHalf) (hCons : twoNodeIdentitiesOfConsistency) (hPointwiseEstimate4 : harmonicLevelEstimate) (saturated_of_lift_base : weightedModelOfEstimates)
+    (sectionMassDefect : normDefectOfTestAndHalf) (explicitBounds2 : twoNodeIdentitiesOfConsistency) (hPointwiseEstimate4 : harmonicLevelEstimate) (saturated_of_lift_base : weightedModelOfEstimates)
     (fibre : fiberApproxOfModelAndAverage)
     (exists_pair_stabilizer_proj_dist_le : doublingOfFiberApprox) (least : initialApproxOfPreliminaries) (sizes : allLevelsOfInitialAndDoubling) : allLevelsApproximation :=
   sizes (least num zero succ small) (exists_pair_stabilizer_proj_dist_le
       (fibre width_params_exist (saturated_of_lift_base width_params_exist to_classWord red lines (sectionMassDefect test cellsFromWires) hParamsEstimate)
-    (hPointwiseEstimate4 test cellsFromWires two lines (hCons cons))))
+    (hPointwiseEstimate4 test cellsFromWires two lines (explicitBounds2 cons))))
 
 end ArithmeticCore.E.PrimeLifting

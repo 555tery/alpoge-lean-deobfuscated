@@ -11,14 +11,14 @@ public import P.Vojta.E.ExplicitAckermannArithmeticBounds
 @[expose] public section
 
 namespace ArithmeticCore.Complete2
-def heightThreshold5 : ℕ → ℕ := V.Vojta.jump2^[2] V.HeightBounds3.strongAckermannBound
-def weakAckermannBound : ℕ → ℕ := V.Vojta.jump2^[2] V.HeightBounds3.weakAckermannBound
+def heightThreshold5 : ℕ → ℕ := V.Vojta.jump2^[2] V.Main7.strongAckermannBound
+def weakAckermannBound : ℕ → ℕ := V.Vojta.jump2^[2] V.Main7.weakAckermannBound
 def factorialPNat (g : ℕ) : ℕ+ := ⟨g.factorial, g.factorial_pos⟩
 end ArithmeticCore.Complete2
 
 noncomputable section
 namespace ArithmeticCore.Complete2
-open NumberField Module ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open NumberField Module ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 namespace Variety2
 variable {k : Type} [Field k] [NumberField k] (V : Variety2 k)
@@ -32,7 +32,7 @@ structure Atlas2 (q s : ℕ) where
   covers : ∀ x, ∃ i, x ∈ (U i).1
   embedCoordVars : ∀ i, AffineCoordinates (U i) (t i)
   ne_zero : ∀ i j, t i j ≠ 0
-  isUnit_ratio : gen (t 0) = ⊤
+  adjoinTop : gen (t 0) = ⊤
   independent : AlgebraicIndependent ℚ (t 0 ∘ base)
 
 variable {V} {q s : ℕ}

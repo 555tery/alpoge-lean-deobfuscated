@@ -10,7 +10,7 @@ import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Algebra.Order.Ring.IsNonarchimedean
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
-namespace ArithmeticCore.UniformExplicitBoundsForm.HeightEstimates
+namespace ArithmeticCore.UniformExplicitBoundsForm.Reduction19
 open MvPolynomial
 
 private lemma factor_le_prod_of_one_le {ι : Type} [Fintype ι] [DecidableEq ι] (f : ι → ℝ) (hf : ∀ i, 1 ≤ f i) (j : ι) :
@@ -123,4 +123,4 @@ theorem max_abv_root_le_prod_of_nonarch {K : Type} [Field K] {v : AbsoluteValue 
   exact hxa.trans ((le_max_left _ _).trans
     (factor_le_prod_of_one_le (fun l => max (v (a l)) 1) (fun _ => le_max_right _ _) l))
 
-end ArithmeticCore.UniformExplicitBoundsForm.HeightEstimates
+end ArithmeticCore.UniformExplicitBoundsForm.Reduction19

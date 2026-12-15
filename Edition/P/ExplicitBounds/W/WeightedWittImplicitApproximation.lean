@@ -297,7 +297,8 @@ end Newton
 section Step
 variable [Fact p.Prime] {Ω : Type} [Field Ω] [CharP Ω p]
 
-private lemma exists_initial_series_approximation (hPrime11 : weightedPerturbationChainRule) {ι κ : Type} [Fintype ι] [Fintype κ] (T : Finset ι)
+private lemma exists_initial_series_approximation (hPrime11 : weightedPerturbationChainRule) {ι κ : Type}
+    [Fintype ι] [Fintype κ] (T : Finset ι)
     (ρ : ι → MvPolynomial ι (WittVector p Ω)) (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω)
     (hz : ∀ i ∉ T, Construction6.coeffsAgreeBelow (m + 1) (eval x (ρ i)) 0)
     (hIndexJ : ∀ i ∉ T, ∀ k, ∑ l, (eval x (pderiv l (ρ i))).coeff 0 * J l k = 0) :
@@ -402,7 +403,8 @@ private lemma exists_lift_with_bounds (hPrime11 : weightedPerturbationChainRule)
       have h : RationalPairAbove p m (perturbationWeight p m j + 1)
           ((x' l - WittVector.map C (x l)).coeff j - ratio_scalar_descends p m J (X ⟨(l, j), hj2⟩)) :=
         hx' ⟨(l, j), hj2⟩
-      have h' : RationalPairAbove p m (perturbationWeight p m j) (ratio_scalar_descends p m J (X ⟨(l, j), hj2⟩)) := linear_substitution_X_weight J _
+      have h' : RationalPairAbove p m (perturbationWeight p m j) (ratio_scalar_descends p m J (X ⟨(l, j), hj2⟩)) :=
+          linear_substitution_X_weight J _
       simpa using rationalPairAbove_add (rationalPairAbove_mono (by omega) h) h'
     have hsum := witt_add_error_weight_bound hPrime11 0 (x' l - WittVector.map C (x l))
       (WittVector.map σ (nestedWittFamily l) - x' l) ha (fun j hj => rationalPairAbove_mono (by omega) (hδ l j hj)) j hj
@@ -495,7 +497,8 @@ private lemma exists_lift_with_bounds (hPrime11 : weightedPerturbationChainRule)
         ((WittVector.map σ Y - E i).coeff j) := fun j hj => by
       have := weight_at_least_sub (rationalPairAbove_mono (by omega) (hd j (by omega))) (hECoeffBound i hi j hj)
       simpa using this
-    have hAddCoeffEstimate := witt_add_error_weight_bound hPrime11 s (E i) (WittVector.map σ Y - E i) (hECoeffBound i hi) hDiffCoeffBound j hj
+    have hAddCoeffEstimate := witt_add_error_weight_bound hPrime11 s (E i) (WittVector.map σ Y - E i)
+        (hECoeffBound i hi) hDiffCoeffBound j hj
     rw [hEvalMappedEq]
     have hMapYDecomp : WittVector.map σ Y = E i + (WittVector.map σ Y - E i) := by ring
     rw [hMapYDecomp]

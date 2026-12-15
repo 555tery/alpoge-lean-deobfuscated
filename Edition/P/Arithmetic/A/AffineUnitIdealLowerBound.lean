@@ -13,7 +13,7 @@ open Variety2 ArithmeticCore.V.SchemeSetting2
 theorem exists_large_generator_of_unit_ideal (hL : ProductFormulaProperties) (hB : AdjoinBoundedValues) {k : Type} [Field k] [NumberField k]
     {V : Variety2 k} {U : V.X.affineOpens} {s : ℕ} {t : Fin s → V.K} (ht : AffineCoordinates U t) {n : ℕ}
     (g c : Fin n → V.K) (hg : ∀ a, ∀ y ∈ U.1, IsRegularAt2 y (g a)) (hc : ∀ a, ∀ y ∈ U.1, IsRegularAt2 y (c a))
-    (hSign5 : ∑ a, c a * g a = 1) (N : ℕ+) :
+    (hPartitionOne : ∑ a, c a * g a = 1) (N : ℕ+) :
     ∃ M : ℕ+, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F) (w : IndexSet F), P.pt ∈ U.1 →
       (∀ j, w.norm (P.value2 (t j)) ≤ w.bound N) → ∃ a, 1 ≤ w.bound M * w.norm (P.value2 (g a)) := by
   classical
@@ -25,7 +25,7 @@ theorem exists_large_generator_of_unit_ideal (hL : ProductFormulaProperties) (hB
   have hcg : ∀ a, IsRegularAt2 P.pt (c a * g a) := fun a => (localRing2 P.pt).mul_mem (hc a _ hP) (hg a _ hP)
   have hsum : ∑ a, P.value2 (c a) * P.value2 (g a) = 1 := by
     have h1 : P.value2 (∑ a, c a * g a) = 1 := by
-      rw [hSign5, ← map_one (algebraMap k V.K), P.value_algebraMap, map_one]
+      rw [hPartitionOne, ← map_one (algebraMap k V.K), P.value_algebraMap, map_one]
     rw [value_sum3 P _ hcg] at h1
     simpa only [P.value_mul7 (hc _ _ hP) (hg _ _ hP)] using h1
   obtain ⟨a, ha⟩ := exists_large_term_of_sum_eq_one hL w _ hsum

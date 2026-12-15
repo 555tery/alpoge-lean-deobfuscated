@@ -15,5 +15,6 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 def importedPrimitiveElementConstant (d : ℕ) : ℕ := 16 * (d + 1) ^ 3
 def importedNormFormConstant (d : ℕ) : ℕ := 16 * (d + 2) ^ 5
 def importedCRel (d k : ℕ) : ℕ := 128 * (k + 2) ^ 2 * (d + 2) ^ 5
-def importedBlockSize (k : ℕ) : ℕ := 32 * (k + 1) ^ 2 * (importedCRel k k + importedNormFormConstant k + importedPrimitiveElementConstant k)
+def importedBlockSize (k : ℕ) : ℕ := 32 * (k + 1) ^ 2 * (importedCRel k k + importedNormFormConstant k +
+    importedPrimitiveElementConstant k)
 end ArithmeticCore

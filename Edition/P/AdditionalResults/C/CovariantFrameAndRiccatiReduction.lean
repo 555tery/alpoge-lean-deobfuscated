@@ -17,7 +17,7 @@ noncomputable section
 
 def NoRiccatiSolution : Prop :=
   ∀ (ackermannBound2 K : Type) [Field ackermannBound2] [CharZero ackermannBound2] [Field K] [Algebra ackermannBound2 K]
-    (s : K) (hInvol : Derivation ackermannBound2 K K) (l : K), ProductCompatibility s hInvol l →
+    (s : K) (hInvol : Derivation ackermannBound2 K K) (l : K), AdmissibleSetup s hInvol l →
     ∀ r : K, 2 * l * (l - 1) * hInvol r + hInvol l * (l ^ 2 - l + r ^ 2) ≠ 0
 
 section Field
@@ -60,7 +60,7 @@ theorem delta_bracket (hInvol : Derivation ackermannBound2 K K) (l : K) (n m : F
 theorem cross_self2 (n : Fin 3 → K) : monoElt n n = 0 := by
   funext i; fin_cases i <;> simp [monoElt, mul_comm]
 
-theorem ad_bracket_mulVec_eq_zero (n m p : Fin 3 → K) : monoElt (monoElt n m) (monoElt n p) = (-4 * det_bounded n m p) • n := by
+theorem cross_cross_eq_triple_smul (n m p : Fin 3 → K) : monoElt (monoElt n m) (monoElt n p) = (-4 * det_bounded n m p) • n := by
   funext i; fin_cases i <;> simp [monoElt, det_bounded] <;> ring
 
 theorem exists_smul_of_bracket_eq_zero [CharZero K] {n m : Fin 3 → K} (hn : n ≠ 0) (h : monoElt n m = 0) : ∃ β : K, m = β • n := by
@@ -91,7 +91,7 @@ theorem exists_invariant_line_of_det_eq_zero [CharZero K] (hInvol : Derivation a
     exact ⟨n, hn, β, hβ⟩
   · refine ⟨_, hc, ?_⟩
     apply exists_smul_of_bracket_eq_zero hc
-    rw [delta_bracket, cross_self2, zero_add, ad_bracket_mulVec_eq_zero, hd]; simp
+    rw [delta_bracket, cross_self2, zero_add, cross_cross_eq_triple_smul, hd]; simp
 
 end Field
 
@@ -121,18 +121,18 @@ theorem invariant_line_derivatives (hInvol : Derivation ackermannBound2 K K) (l 
   · linear_combination h1 - e1
   · linear_combination h2 - e2
 
-theorem a_ne_zero2 {l : K} (hLowerBound : l ≠ 0) (hLamBound2 : l ≠ 1) : CyclicIsogenyBounds.a l ≠ 0 := by
-  have : l - 1 ≠ 0 := sub_ne_zero.mpr hLamBound2
-  simp [CyclicIsogenyBounds.a, hLowerBound, this]
+theorem a_ne_zero2 {l : K} (hNe19 : l ≠ 0) (hNeZero33 : l ≠ 1) : CyclicIsogenyBounds.a l ≠ 0 := by
+  have : l - 1 ≠ 0 := sub_ne_zero.mpr hNeZero33
+  simp [CyclicIsogenyBounds.a, hNe19, this]
 
-theorem two_mul_lambda_mul_sub_one_mul_a {l : K} (hLowerBound : l ≠ 0) (hLamBound2 : l ≠ 1) : 2 * l * (l - 1) * CyclicIsogenyBounds.a l = 1 := by
-  have : l - 1 ≠ 0 := sub_ne_zero.mpr hLamBound2
+theorem two_mul_lambda_mul_sub_one_mul_a {l : K} (hNe19 : l ≠ 0) (hNeZero33 : l ≠ 1) : 2 * l * (l - 1) * CyclicIsogenyBounds.a l = 1 := by
+  have : l - 1 ≠ 0 := sub_ne_zero.mpr hNeZero33
   simp only [CyclicIsogenyBounds.a]; field_simp
 
 theorem invariant_line_first_coord_ne_zero (hInvol : Derivation ackermannBound2 K K) (l β : K) (v : Fin 3 → K) (hdl : hInvol l ≠ 0)
-    (hLowerBound : l ≠ 0) (hLamBound2 : l ≠ 1) (hNz2 : v ≠ 0) (hWitness : delta5 hInvol l v = β • v) : v 0 ≠ 0 := by
+    (hNe19 : l ≠ 0) (hNeZero33 : l ≠ 1) (hVNeZero3 : v ≠ 0) (hWitness : delta5 hInvol l v = β • v) : v 0 ≠ 0 := by
   obtain ⟨h0, h1, _⟩ := invariant_line_derivatives hInvol l β v hWitness
-  have ha := a_ne_zero2 hLowerBound hLamBound2
+  have ha := a_ne_zero2 hNe19 hNeZero33
   intro e0
   rw [e0] at h0 h1
   simp only [map_zero, mul_zero, zero_add] at h0
@@ -146,7 +146,7 @@ theorem invariant_line_first_coord_ne_zero (hInvol : Derivation ackermannBound2 
     rcases mul_eq_zero.mp h1.symm with h | h
     · exact absurd h hdl
     · simpa [ha] using h
-  apply hNz2; funext i; fin_cases i <;> simp [e0, e1, e2]
+  apply hVNeZero3; funext i; fin_cases i <;> simp [e0, e1, e2]
 
 theorem derivation_invariant_line_quadratic (hInvol : Derivation ackermannBound2 K K) (l β : K) (v : Fin 3 → K) (hWitness : delta5 hInvol l v = β • v) :
     hInvol (v 1 * v 1 - v 0 * v 2) = 2 * β * (v 1 * v 1 - v 0 * v 2) := by
@@ -154,12 +154,12 @@ theorem derivation_invariant_line_quadratic (hInvol : Derivation ackermannBound2
   simp only [map_sub, Derivation.leibniz, smul_eq_mul, h0, h1, h2]; ring
 
 theorem no_nonisotropic_invariant_line (hM2 : ConjugationEstimates) (ackermannBound2 K : Type) [Field ackermannBound2] [CharZero ackermannBound2] [Field K]
-    [Algebra ackermannBound2 K] (s : K) (hInvol : Derivation ackermannBound2 K K) (l : K) (hS : ProductCompatibility s hInvol l) (β : K)
-    (v : Fin 3 → K) (hNz2 : v ≠ 0) (hWitness : delta5 hInvol l v = β • v)
+    [Algebra ackermannBound2 K] (s : K) (hInvol : Derivation ackermannBound2 K K) (l : K) (hS : AdmissibleSetup s hInvol l) (β : K)
+    (v : Fin 3 → K) (hVNeZero3 : v ≠ 0) (hWitness : delta5 hInvol l v = β • v)
     (hq : v 1 * v 1 - v 0 * v 2 ≠ 0) : False := by
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap ackermannBound2 K).injective
-  obtain ⟨hStepError, hfin, hdl, hLowerBound, hLamBound2⟩ := hS
-  have he := invariant_line_first_coord_ne_zero hInvol l β v hdl hLowerBound hLamBound2 hNz2 hWitness
+  obtain ⟨hTrdeg2, hfin, hdl, hNe19, hNeZero33⟩ := hS
+  have he := invariant_line_first_coord_ne_zero hInvol l β v hdl hNe19 hNeZero33 hVNeZero3 hWitness
   obtain ⟨h0, h1, h2⟩ := invariant_line_derivatives hInvol l β v hWitness
   set detInv := (v 1 * v 1 - v 0 * v 2)⁻¹ with hq5
   have hDerivativeEq2 : hInvol detInv = -2 * β * detInv := by
@@ -178,19 +178,19 @@ theorem no_nonisotropic_invariant_line (hM2 : ConjugationEstimates) (ackermannBo
       smul_eq_mul, derivation_triple_product]
     fin_cases i <;> fin_cases j <;>
       simp [legendreConnectionMatrix, connectionMatrix, hw0, hw1, hW2Eq, Derivation.leibniz, derivation_inv_two_eq_zero, h0, h1, h2, hDerivativeEq2] <;> ring
-  have := hM2 ackermannBound2 K s hInvol l l ⟨hStepError, hfin, hdl, hLowerBound, hLamBound2⟩ hLowerBound hLamBound2 Ψ hΨ
+  have := hM2 ackermannBound2 K s hInvol l l ⟨hTrdeg2, hfin, hdl, hNe19, hNeZero33⟩ hNe19 hNeZero33 Ψ hΨ
   have e : Ψ 0 2 = v 0 * (-(v 0) * 2⁻¹) * detInv := rfl
   rw [e] at this
   have hDetInvNe : detInv ≠ 0 := inv_ne_zero hq
   simp [he, hDetInvNe] at this
 
 theorem riccati_of_isotropic_invariant_line (hInvol : Derivation ackermannBound2 K K) (l β : K) (v : Fin 3 → K)
-    (hdl : hInvol l ≠ 0) (hLowerBound : l ≠ 0) (hLamBound2 : l ≠ 1) (hNz2 : v ≠ 0) (hWitness : delta5 hInvol l v = β • v)
+    (hdl : hInvol l ≠ 0) (hNe19 : l ≠ 0) (hNeZero33 : l ≠ 1) (hVNeZero3 : v ≠ 0) (hWitness : delta5 hInvol l v = β • v)
     (hq : v 1 * v 1 - v 0 * v 2 = 0) :
     2 * l * (l - 1) * hInvol (v 1 / v 0) + hInvol l * (l ^ 2 - l + (v 1 / v 0) ^ 2) = 0 := by
-  have he := invariant_line_first_coord_ne_zero hInvol l β v hdl hLowerBound hLamBound2 hNz2 hWitness
+  have he := invariant_line_first_coord_ne_zero hInvol l β v hdl hNe19 hNeZero33 hVNeZero3 hWitness
   obtain ⟨h0, h1, _⟩ := invariant_line_derivatives hInvol l β v hWitness
-  have hLamResult := two_mul_lambda_mul_sub_one_mul_a (K := K) hLowerBound hLamBound2
+  have hLamResult := two_mul_lambda_mul_sub_one_mul_a (K := K) hNe19 hNeZero33
   set r := v 1 / v 0 with hr0
   have hRMul : r * v 0 = v 1 := by rw [hr0]; field_simp
   have hr : hInvol r * v 0 ^ 2 = v 0 * hInvol (v 1) - v 1 * hInvol (v 0) := by
@@ -207,12 +207,12 @@ theorem frame_det_ne_zero_of_no_riccati (hM2 : ConjugationEstimates) (hR : NoRic
   intro ackermannBound2 K _ _ _ _ s hInvol l hS n hn hDeriv
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap ackermannBound2 K).injective
   rw [covariant_frame_det_eq_triple_product] at hDeriv
-  obtain ⟨v, hNz2, β, hWitness⟩ := exists_invariant_line_of_det_eq_zero hInvol l n hn hDeriv
+  obtain ⟨v, hVNeZero3, β, hWitness⟩ := exists_invariant_line_of_det_eq_zero hInvol l n hn hDeriv
   by_cases hq : v 1 * v 1 - v 0 * v 2 = 0
-  · obtain ⟨hStepError, hfin, hdl, hLowerBound, hLamBound2⟩ := hS
-    exact hR ackermannBound2 K s hInvol l ⟨hStepError, hfin, hdl, hLowerBound, hLamBound2⟩ (v 1 / v 0)
-      (riccati_of_isotropic_invariant_line hInvol l β v hdl hLowerBound hLamBound2 hNz2 hWitness hq)
-  · exact no_nonisotropic_invariant_line hM2 ackermannBound2 K s hInvol l hS β v hNz2 hWitness hq
+  · obtain ⟨hTrdeg2, hfin, hdl, hNe19, hNeZero33⟩ := hS
+    exact hR ackermannBound2 K s hInvol l ⟨hTrdeg2, hfin, hdl, hNe19, hNeZero33⟩ (v 1 / v 0)
+      (riccati_of_isotropic_invariant_line hInvol l β v hdl hNe19 hNeZero33 hVNeZero3 hWitness hq)
+  · exact no_nonisotropic_invariant_line hM2 ackermannBound2 K s hInvol l hS β v hVNeZero3 hWitness hq
 
 end Main
 

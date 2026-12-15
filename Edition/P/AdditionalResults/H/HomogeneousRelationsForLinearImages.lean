@@ -5,7 +5,7 @@ homogeneous polynomial vanishing on each prescribed linear image of the system c
 
 import P.AdditionalResults.F.FourierTruncationOnSystemCones
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open Complex MvPolynomial
 
@@ -58,10 +58,10 @@ theorem homogeneous_linear_image_relation : HomogeneousLinearImageRelation := by
     LinearMap.pi fun r => MvPowerSeries.coeff (Finsupp.equivFunOnFinite.symm fun j => (r.2 j : ℕ)) ∘ₗ
       (aeval (Y.expansion2 r.1)).toLinearMap ∘ₗ (aeval l).toLinearMap
   obtain ⟨P, P0, hP, hT⟩ := exists_homogeneous_mem_ker (e := B * (B ^ 2 * (B + 1) + 1) ^ B + 1) (D := algebraic_dependence_degree B)
-    (Nat.mul_le_mul_right _ (by simpa using Y.card_sym2_le))
+    (Nat.mul_le_mul_right _ (by simpa using Y.hCard19))
     (by
       rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_option]
-      exact large_prime_curve_bound Y.card_sym2_le Y.hCardFinite (Nat.lt_succ_self _)) T
+      exact large_prime_curve_bound Y.hCard19 Y.cardBound3 (Nat.lt_succ_self _)) T
   refine ⟨P, P0, hP, fun p hp => ?_⟩
   have h := Y.hEvalZero7 (P := aeval l P) (k := algebraic_dependence_degree B) (by simpa using hP.aeval l hl)
     (fun s d hd => by
@@ -70,4 +70,4 @@ theorem homogeneous_linear_image_relation : HomogeneousLinearImageRelation := by
   rwa [← coe_aeval_eq_eval, RingHom.coe_coe, ← AlgHom.comp_apply, comp_aeval, ← RingHom.coe_coe, coe_aeval_eq_eval,
     show (fun o => aeval p (l o)) = L p from hL p] at h
 
-end BoundedFourierSystems
+end HeightConstants

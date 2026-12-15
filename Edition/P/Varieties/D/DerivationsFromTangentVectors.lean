@@ -11,9 +11,9 @@ noncomputable section
 
 open MvPolynomial TrivSqZeroExt
 
-namespace ProjectiveVarieties2.hBetaLe5
+namespace ProjectiveVarieties2.AuxInequalities
 
-theorem reduction_main {ι k E : Type} [Fintype ι] [Field k] [Field E] [Algebra k E] (x w : ι → E)
+theorem exists_derivation_of_compatible {ι k E : Type} [Fintype ι] [Field k] [Field E] [Algebra k E] (x w : ι → E)
     (top : IntermediateField.adjoin k (Set.range x) = ⊤)
     (h : ∀ f : MvPolynomial ι k, aeval x f = 0 → ∑ i, aeval x (pderiv i f) * w i = 0) :
     ∃ D : Derivation k E E, ∀ i, D (x i) = w i := by
@@ -57,4 +57,4 @@ theorem reduction_main {ι k E : Type} [Fintype ι] [Field k] [Field E] [Algebra
     rw [← p2, ← hg, ← hσ]
     exact congrArg (fun y => (σ y).snd) (aeval_X x i).symm
 
-end ProjectiveVarieties2.hBetaLe5
+end ProjectiveVarieties2.AuxInequalities

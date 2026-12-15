@@ -65,7 +65,8 @@ private def augmentedCandidates [Fintype M] (r : M → ℕ) (exceptionalSets : M
 open Classical in
 private theorem base_union_image_subset_stage [Fintype M] (r : M → ℕ) (exceptionalSets : M → Finset P.L) (candidates : Finset K)
     (R : M → Finset P.L) (i : M) :
-    exceptionalSets i ∪ candidates.map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩ ⊆ augmentedCandidates P r exceptionalSets candidates R i :=
+    exceptionalSets i ∪ candidates.map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩ ⊆ augmentedCandidates P r
+        exceptionalSets candidates R i :=
   fun _ hx => Finset.mem_union_left _ (Finset.mem_union_left _ hx)
 
 open Classical in
@@ -190,7 +191,8 @@ theorem assemble_ordered_derivative_families : OrderedDerivativeFamilies := by
     have h2 := (hReverseOrder y x).not.mp (by omega)
     omega
   let R : M → Finset P.L := fun i => if i ∈ insert o (Set.range j) then ∅ else {ratio_const_of_sq_eq P j o a₀ a₁ i}
-  refine ⟨augmentedCandidates P r exceptionalSets (candidates ∪ auxSet) R, augmentedCandidates P r' exceptionalSets (candidates ∪ auxSet) fun _ => ∅, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨augmentedCandidates P r exceptionalSets (candidates ∪ auxSet) R, augmentedCandidates P r' exceptionalSets
+      (candidates ∪ auxSet) fun _ => ∅, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine stage_family_derivative_conditions P r hr exceptionalSets _ R hc h₀₁ fun i u hu => ?_
     by_cases hi : i ∈ insert o (Set.range j)
     · simp only [R, hi, ↓reduceIte] at hu
@@ -203,7 +205,8 @@ theorem assemble_ordered_derivative_families : OrderedDerivativeFamilies := by
         lt_asymm hi' (priority_rank_lt_of_mem_not_mem _ h hi)
       exact (hgen i hi).2 i' hiNotMem3 (by rintro rfl; exact lt_irrefl _ hi')
   · exact stage_family_derivative_conditions P r' hr' exceptionalSets _ _ hc h₀₁ fun i u hu => by simp at hu
-  · exact fun i => Finset.subset_inter (base_union_image_subset_stage P r exceptionalSets _ R i) (base_union_image_subset_stage P r' exceptionalSets _ _ i)
+  · exact fun i => Finset.subset_inter (base_union_image_subset_stage P r exceptionalSets _ R i)
+      (base_union_image_subset_stage P r' exceptionalSets _ _ i)
   · intro i l hli
     rcases lt_or_gt_of_ne (hr.ne hli) with h | h
     · exact Finset.mem_union_left _ (earlier_parameter_diff_mem_stage P r exceptionalSets _ R h)

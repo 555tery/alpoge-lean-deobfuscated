@@ -153,8 +153,10 @@ def NonarchimedeanRootLogDerivativeBound : Prop := ∀ (L : Type) [Field L] [Cha
   IsNonarchimedean w → w (d.factorial : L) = 1 →
   (∀ s ∈ recursiveCoeffs n g, (PowerSeries.coeff 0 s = 0 → s = 0) ∧ w (logDerivativeAtZero s) ≤ 1) → w (logDerivativeAtZero x) ≤ 1
 
-def SplittingFromRootLiftAndCompanion : Prop := PowerSeriesSimpleRootLifting → SplitCompanionAevalCharpoly → PowerSeriesSplittingWithSeparatedRoots
-def RootBoundsFromSplittingAndCoeffBounds : Prop := SplitCompanionAevalCharpoly → PowerSeriesSplittingWithSeparatedRoots → CoeffBoundOfCriticalPointsAwayFromOne → RootValuationLogDerivativeTransfer ∧
+def SplittingFromRootLiftAndCompanion : Prop := PowerSeriesSimpleRootLifting → SplitCompanionAevalCharpoly →
+    PowerSeriesSplittingWithSeparatedRoots
+def RootBoundsFromSplittingAndCoeffBounds : Prop := SplitCompanionAevalCharpoly → PowerSeriesSplittingWithSeparatedRoots →
+    CoeffBoundOfCriticalPointsAwayFromOne → RootValuationLogDerivativeTransfer ∧
     NonarchimedeanRootLogDerivativeBound
 
 end ArithmeticCore.One

@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open IntermediateField Polynomial Module
 
 section IsVanishingSet
@@ -163,4 +163,4 @@ theorem bounded_primitive_element_of_bound (G : ℕ → ℕ) (hG : ∀ b, primit
 theorem eventually_bounded_primitive_element : HoldsEventually BoundedPrimitiveElement :=
   ⟨primitiveElementSizeBound, fun G _ hG => bounded_primitive_element_of_bound G hG⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

@@ -11,7 +11,7 @@ public import P.Vojta.I.IntegerPolynomialBoundProperties
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.Nullstellensatz2
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth
 open MvPolynomial StatementData ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -65,18 +65,18 @@ theorem coordinate_alternative_of_certificate : CoordinateAlternativeAssembly :=
     have hr0 := (hR r hr).2
     rw [aeval_eq_eval_as_univariate] at hr0
     exact eq_zero_of_eval_ratfunc_X_eq_zero _ hr0
-  have hDegBound : UnivariateCoefficientBound (ArithmeticCore.Nullstellensatz2.certificateBound M g - 1) (asUnivariateInLastVar μ) :=
+  have hDegBound : UnivariateCoefficientBound (ArithmeticCore.HeightGrowth.certificateBound M g - 1) (asUnivariateInLastVar μ) :=
     PolynomialBoundProperties.univariate_bound_option_equiv_left (PolynomialBoundProperties.bounded_rename25 hμ _)
-  by_cases hS : ArithmeticCore.Nullstellensatz2.HasCommonZeroAt (fun i => rename promoteOptionVar (Y i))
+  by_cases hS : ArithmeticCore.HeightGrowth.HasCommonZeroAt (fun i => rename promoteOptionVar (Y i))
     (Sum.elim (algebraMap F (AlgebraicClosure (RatFunc F)) ∘ c)
       fun _ => algebraMap (RatFunc F) (AlgebraicClosure (RatFunc F)) RatFunc.X)
   · left
-    obtain ⟨t, ht⟩ : ∃ t : Fin (ArithmeticCore.Nullstellensatz2.certificateBound M g + 1),
+    obtain ⟨t, ht⟩ : ∃ t : Fin (ArithmeticCore.HeightGrowth.certificateBound M g + 1),
         ((asUnivariateInLastVar μ).map (aeval c).toRingHom).eval ((t : ℕ) : F) ≠ 0 := by
       by_contra hno
       simp only [not_exists, not_not] at hno
       refine hMuMapNeZero (Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero _
-        (f := fun t : Fin (ArithmeticCore.Nullstellensatz2.certificateBound M g + 1) => ((t : ℕ) : F))
+        (f := fun t : Fin (ArithmeticCore.HeightGrowth.certificateBound M g + 1) => ((t : ℕ) : F))
         (fun a b hab => Fin.ext (Nat.cast_injective hab)) hno ?_)
       rw [Fintype.card_fin]
       have := (Polynomial.natDegree_map_le (f := (aeval c).toRingHom) (p := asUnivariateInLastVar μ)).trans hDegBound.1
@@ -117,4 +117,4 @@ theorem coordinate_alternative_of_certificate : CoordinateAlternativeAssembly :=
       simp only [aeval_def, algebraMap_int_eq] at hyi ⊢
       exact hyi
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.Nullstellensatz2
+end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth

@@ -12,7 +12,7 @@ open CategoryTheory AlgebraicGeometry MonObj NumberField MvPolynomial Arithmetic
 namespace AbelianFiniteCosetTransfer
 
 theorem mem_coset_iff_sub_mem {M N : Type} [Group M] [AddCommGroup N] (f : Additive M ≃+ N) (a : N × AddSubgroup N)
-    (P : M) : (f.symm a.1).toMul⁻¹ * P ∈ renameWittVariables f a.2 ↔ f (.ofMul P) - a.1 ∈ a.2 := by
+    (P : M) : (f.symm a.1).toMul⁻¹ * P ∈ comapAdditiveEquiv f a.2 ↔ f (.ofMul P) - a.1 ∈ a.2 := by
   rw [mem_pulled_back_subgroup_iff, ofMul_mul, ofMul_inv, ofMul_toMul, map_add, map_neg, f.apply_symm_apply, neg_add_eq_sub]
 
 theorem fg_map_to_add_subgroup {M N : Type} [Group M] [AddCommGroup N] (f : Additive M ≃+ N) {Γ : Subgroup M} (hΓ : Γ.FG) :
@@ -29,15 +29,15 @@ theorem abelian_finite_coset_transfer : AbelianFiniteCosetTransfer := by
   obtain ⟨m, ⟨c⟩⟩ := toImportedCharts K A
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (ne_zero_of_ne_zero c)
   obtain ⟨n', σ, hSigmaHalf, hσ⟩ := cut K A r c X hX
-  obtain ⟨n, ρ, ω, G, f, hρ, span, closed, hΛ, hf⟩ := exists_group_law_of_expansion hProjModel presentation c
+  obtain ⟨n, ρ, ω, G, f, hρ, span, closed, hΛ, hf⟩ := exists_projective_group_model hProjModel presentation c
   haveI : IsAlgClosure K Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) K⟩
   obtain ⟨s, hs⟩ := projective K r (Fin n) (Fin n') ρ hρ ω G span closed hΛ Algebraic2
     (fun i => map (algebraMap K Algebraic2) (σ i)) (fun i => (hSigmaHalf i).imp fun _ h => h.map _)
     (Γ.toAddSubgroup.map f.toAddMonoidHom) (fg_map_to_add_subgroup f hΓ)
   classical
-  refine ⟨s.image fun a => ((f.symm a.1).toMul, renameWittVariables f a.2), fun P => ?_⟩
+  refine ⟨s.image fun a => ((f.symm a.1).toMul, comapAdditiveEquiv f a.2), fun P => ?_⟩
   have on : (f (.ofMul P)).On2 (fun i => map (algebraMap K Algebraic2) (σ i)) ↔ Set.range P.left ⊆ X := by
-    rw [← on_iff_fixed_by_preserving_maps hf hσ P]
+    rw [← isOn_iff_of_chart_coordinates hf hσ P]
     simp only [importedLogForms.RationalPoint2.On2, aeval_map_algebraMap]
   have mem : f (.ofMul P) ∈ Γ.toAddSubgroup.map f.toAddMonoidHom ↔ P ∈ Γ := by
     rw [AddSubgroup.mem_map_equiv, AddEquiv.symm_apply_apply]

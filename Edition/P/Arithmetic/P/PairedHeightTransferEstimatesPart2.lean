@@ -16,19 +16,19 @@ theorem paired_estimate_of_height_transfer (hT : HeightTransfer2) : PairedHeight
   obtain ⟨B, hB, hw⟩ := h
   obtain ⟨B', hB', hw'⟩ := h'
   obtain ⟨C, hC, hc⟩ := hT S y y' hy hy'
-  refine ⟨B ∪ B' ∪ C, ?_, fun P hP hBControl E hE => ?_⟩
+  refine ⟨B ∪ B' ∪ C, ?_, fun P hP hNotMem31 E hE => ?_⟩
   · have h1 := Finset.card_union_le (B ∪ B') C
     have h2 := Finset.card_union_le B B'
     have h3 : ((B ∪ B' ∪ C).card : ℝ) ≤ (B.card : ℝ) + B'.card + C.card := by
       exact_mod_cast (h1.trans (by omega))
     linarith
-  · simp only [Finset.mem_union, not_or] at hBControl
-    obtain ⟨⟨hP1, hP2⟩, hPowLe3⟩ := hBControl
-    have t := (hc P hP hPowLe3).2.1
+  · simp only [Finset.mem_union, not_or] at hNotMem31
+    obtain ⟨⟨hP1, hP2⟩, hPrime25⟩ := hNotMem31
+    have t := (hc P hP hPrime25).2.1
     have d1 := hw P hP hP1 E hE
     have d2 := hw' P hP hP2 E hE
-    have boxFinset := AuxiliaryTheory.MetricCone.dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') (w P E) (w' P E)
-    have degree_blockSum_ge := dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (w P E ⊞₂ w' P E)
+    have hDistAdd := AuxiliaryTheory.MetricCone.dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') (w P E) (w' P E)
+    have hTriangle := dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (w P E ⊞₂ w' P E)
     linarith
 
 theorem paired_estimate_with_prime_condition (hT : HeightTransfer2) : ApproximationDistanceWitness := by
@@ -44,26 +44,26 @@ theorem paired_estimate_with_prime_condition (hT : HeightTransfer2) : Approximat
     have h4 : ((B ∪ B' ∪ F ∪ C).card : ℝ) ≤ (B.card : ℝ) + B'.card + F.card + C.card := by
       exact_mod_cast (h1.trans (by omega))
     linarith
-  obtain ⟨P, hP, hBControl⟩ : ∃ P ∈ S.W, P ∉ B ∪ B' ∪ F ∪ C := by
+  obtain ⟨P, hP, hNotMem31⟩ : ∃ P ∈ S.W, P ∉ B ∪ B' ∪ F ∪ C := by
     by_contra hNonzero
     push_neg at hNonzero
     have hsub : S.W ⊆ B ∪ B' ∪ F ∪ C := fun P hP => hNonzero P hP
     have h5 : (S.W.card : ℝ) ≤ (B ∪ B' ∪ F ∪ C).card := by exact_mod_cast Finset.card_le_card hsub
     linarith
-  simp only [Finset.mem_union, not_or] at hBControl
-  obtain ⟨⟨⟨hP1, hP2⟩, hPowLe3⟩, hPLower⟩ := hBControl
-  obtain ⟨E, hE⟩ := hf P hP hPowLe3
+  simp only [Finset.mem_union, not_or] at hNotMem31
+  obtain ⟨⟨⟨hP1, hP2⟩, hPrime25⟩, hRest⟩ := hNotMem31
+  obtain ⟨E, hE⟩ := hf P hP hPrime25
   refine ⟨P, hP, E, hE.1, ?_⟩
   have d1 := hw P hP hP1 E hE
   have d2 := hw' P hP hP2 E hE
-  have t := (hc P hP hPLower).2.2.1
+  have t := (hc P hP hRest).2.2.1
   have hReductionDistLe : dist (A.restrictValue P y) (A.restrictValue P y') ≤ dist y y' := by
     simpa using (AuxiliaryTheory.ArithmeticModel.lipschitz_reduce (A := A) P).dist_le_mul y y'
-  have translate_zero_self : 0 ≤ S.translateWitt := Real.sqrt_nonneg _
-  have hTriangleMeet := dist_triangle4 (w P E) (A.restrictValue P y) (A.restrictValue P y') (w' P E)
-  have hTriangleLeft := dist_triangle4 (A.restrictValue P y) (w P E) (w' P E) (A.restrictValue P y')
-  rw [dist_comm (w P E) (A.restrictValue P y)] at hTriangleMeet
-  rw [dist_comm (w' P E) (A.restrictValue P y')] at hTriangleLeft
+  have hSqrtNonneg : 0 ≤ S.translateWitt := Real.sqrt_nonneg _
+  have hTriangleFour := dist_triangle4 (w P E) (A.restrictValue P y) (A.restrictValue P y') (w' P E)
+  have hTriangleFourAlt := dist_triangle4 (A.restrictValue P y) (w P E) (w' P E) (A.restrictValue P y')
+  rw [dist_comm (w P E) (A.restrictValue P y)] at hTriangleFour
+  rw [dist_comm (w' P E) (A.restrictValue P y')] at hTriangleFourAlt
   rw [abs_le]
   constructor <;> linarith
 

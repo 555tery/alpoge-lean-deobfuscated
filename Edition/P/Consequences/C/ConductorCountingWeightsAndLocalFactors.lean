@@ -77,7 +77,8 @@ open Classical in
 noncomputable def localSignedWeight (p e : ℕ) (A B : ℤ) : ℤ :=
   if e = 0 then 1
   else if e = 1 then if IsLocalCorrectionPrime p A B then -1 else 0
-  else if discriminantForm A B ≠ 0 ∧ IsLocalCorrectionPrime p A B ∧ IsLocallyFourthSixthPrimitive p A B ∧ excessDiscriminantExponent p A B + 2 = e
+  else if discriminantForm A B ≠ 0 ∧ IsLocalCorrectionPrime p A B ∧ IsLocallyFourthSixthPrimitive p A B ∧
+      excessDiscriminantExponent p A B + 2 = e
     then 1 else 0
 
 noncomputable def localDiscriminantScale (f : ℕ → ℤ → ℤ → ℕ) (p e : ℕ) (A B : ℤ) : ℝ :=

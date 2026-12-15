@@ -21,7 +21,8 @@ theorem map_ev (φ : S →+* S') (f : A →+* S) (t : S) (P : MvPolynomial (Opti
   DFunLike.congr_fun (ringHom_ext (f := (map φ).comp (ev f t)) (fun a => by simp [ev]) fun o => by cases o <;> simp [ev]) P
 theorem ev_map2 (g : A →+* S) (f : S →+* S') (t : S') (P : MvPolynomial (Option τ) A) : ev f t (map g P) = ev (f.comp g) t P :=
   DFunLike.congr_fun (ringHom_ext (f := (ev f t).comp (map g)) (fun a => by simp [ev]) fun o => by cases o <;> simp [ev]) P
-theorem aeval_option_elim_eq_ev (c : A) (P : MvPolynomial (Option τ) A) : aeval (fun o : Option τ => o.elim (C c) X) P = ev (RingHom.id A) c P :=
+theorem aeval_option_elim_eq_ev (c : A) (P : MvPolynomial (Option τ) A) : aeval (fun o : Option τ =>
+    o.elim (C c) X) P = ev (RingHom.id A) c P :=
   DFunLike.congr_fun (ringHom_ext (f := (aeval (R := A) fun o : Option τ => o.elim (C c : MvPolynomial τ A) X).toRingHom)
     (fun a => by simp [ev]) fun o => by cases o <;> simp [ev]) P
 
@@ -33,11 +34,13 @@ theorem ev_eq_map_eval (f : A →+* S) (t : S) (P : MvPolynomial (Option τ) A) 
   · ext a
     simp
   · simp
-theorem coeff_ev_eq_eval (t : A) (P : MvPolynomial (Option τ) A) (α : τ →₀ ℕ) : (ev (RingHom.id A) t P).coeff α = ((e P).coeff α).eval t := by
+theorem coeff_ev_eq_eval (t : A) (P : MvPolynomial (Option τ) A) (α : τ →₀ ℕ) : (ev (RingHom.id A) t P).coeff α =
+    ((e P).coeff α).eval t := by
   rw [ev_eq_map_eval, coeff_map]
   rfl
 theorem toPolyCoeffs_surjective : Surjective (e : MvPolynomial (Option τ) A → _) := fun b =>
-  ((optionEquivRight A τ).surjective b).imp fun P h => (DFunLike.congr_fun (ringHom_ext (f := e) (g := (optionEquivRight A τ).toAlgHom.toRingHom)
+  ((optionEquivRight A τ).surjective b).imp fun P h => (DFunLike.congr_fun (ringHom_ext (f := e) (g :=
+      (optionEquivRight A τ).toAlgHom.toRingHom)
     (fun a => (ev_C3 _ _ a).trans (optionEquivRight_C A τ a).symm) fun o => by
       cases o <;> simp [e, ev, optionEquivRight_X_none, optionEquivRight_X_some]) P).trans h
 theorem co (P : MvPolynomial (Option τ) A) (α : τ →₀ ℕ) (j : ℕ) : ((e P).coeff α).coeff j = P.coeff (α.optionElim j) := by
@@ -65,7 +68,8 @@ theorem val {Γ : Type} [LinearOrderedCommMonoidWithZero Γ] (v : Valuation A Γ
   exact (mul_le_mul' (h _) (pow_le_one' ht j)).trans_eq (mul_one _)
 
 attribute [local instance] Polynomial.algebra in
-theorem exists_nonzero_constant_mem_of_no_common_root {L : Type} [Field L] [IsAlgClosed L] [IsDomain A] {f : A →+* L} (hf : Injective f) (I : Ideal A[X])
+theorem exists_nonzero_constant_mem_of_no_common_root {L : Type} [Field L] [IsAlgClosed L] [IsDomain A] {f :
+    A →+* L} (hf : Injective f) (I : Ideal A[X])
     (h : ∀ t, ∃ p ∈ I, p.eval₂ f t ≠ 0) : ∃ d ≠ (0 : A), Polynomial.C d ∈ I := by
   have := Polynomial.isLocalization (nonZeroDivisors A) (FractionRing A)
   obtain ⟨g, hg⟩ := (IsPrincipalIdealRing.principal (I.map (algebraMap A[X] (FractionRing A)[X]))).principal
@@ -84,7 +88,8 @@ theorem exists_nonzero_constant_mem_of_no_common_root {L : Type} [Field L] [IsAl
   obtain ⟨⟨p, _, d, d0, rfl⟩, q⟩ := (IsLocalization.mem_map_algebraMap_iff ((nonZeroDivisors A).map Polynomial.C) (FractionRing A)[X]).1
     (hg.ge (Ideal.mem_span_singleton.2 (u.dvd (a := 1))))
   rw [one_mul] at q
-  exact ⟨d, nonZeroDivisors.ne_zero d0, Set.mem_of_eq_of_mem (Polynomial.map_injective _ (IsFractionRing.injective A (FractionRing A)) q) p.2⟩
+  exact ⟨d, nonZeroDivisors.ne_zero d0, Set.mem_of_eq_of_mem (Polynomial.map_injective _ (IsFractionRing.injective A
+      (FractionRing A)) q) p.2⟩
 
 variable {k : Type} [Field k]
 
@@ -103,7 +108,8 @@ theorem fin [Algebra k A] [Algebra k S] [IsDomain S] (l : A →ₗ[k] S) (P : Mv
   rw [Polynomial.eval_monomial, ← map_pow, ← map_pow, mul_comm, mul_comm (p.coeff i), ← Algebra.smul_def, ← Algebra.smul_def, map_smul]
 
 open UniqueFactorizationMonoid in
-theorem eventually_primitive_ev {L : Type} [Field L] [IsAlgClosed L] [Algebra k A] [IsDomain A] [UniqueFactorizationMonoid A] {f : A →+* L} (hf : Injective f)
+theorem eventually_primitive_ev {L : Type} [Field L] [IsAlgClosed L] [Algebra k A] [IsDomain A]
+    [UniqueFactorizationMonoid A] {f : A →+* L} (hf : Injective f)
     {P : MvPolynomial (Option τ) A} (h1 : ∀ q, (∀ α, q ∣ P.coeff α) → IsUnit q) (h2 : ∀ t, ev f t P ≠ 0) :
     ∀ᶠ c in cofinite, ∀ q, (∀ α, q ∣ (ev (RingHom.id A) (algebraMap k A c) P).coeff α) → IsUnit q := by
   obtain ⟨d, d0, hd⟩ := exists_nonzero_constant_mem_of_no_common_root hf (Ideal.span (Set.range fun α => (e P).coeff α)) fun t => by
@@ -127,7 +133,8 @@ theorem eventually_primitive_ev {L : Type} [Field L] [IsAlgClosed L] [Algebra k 
   obtain ⟨α, z⟩ := a p' m
   exact z (as.symm.dvd.trans (hpq2.trans (hq α)))
 
-theorem eventually_sup_coeff_total_degree_ev_eq {ι : Type} {P : MvPolynomial (Option τ) (MvPolynomial ι k)} (h : P ≠ 0) : ∀ᶠ c in cofinite,
+theorem eventually_sup_coeff_total_degree_ev_eq {ι : Type} {P : MvPolynomial (Option τ) (MvPolynomial ι k)} (h :
+    P ≠ 0) : ∀ᶠ c in cofinite,
     ((ev (RingHom.id _) (algebraMap k _ c) P).support.sup fun α => ((ev (RingHom.id _) (algebraMap k _ c) P).coeff α).totalDegree) =
       P.support.sup fun α => (P.coeff α).totalDegree := by
   obtain ⟨β, hβ, e1⟩ := P.support.exists_mem_eq_sup (support_nonempty.2 h) fun α => (P.coeff α).totalDegree
@@ -144,7 +151,8 @@ theorem eventually_sup_coeff_total_degree_ev_eq {ι : Type} {P : MvPolynomial (O
     exact Finset.le_sup (f := fun α => ((ev (RingHom.id _) (algebraMap k _ c) P).coeff α).totalDegree)
       (mem_support_iff.2 fun u => z (by rw [u, map_zero]))
 
-theorem exists_factor_with_nonvanishing_ev {R : MvPolynomial (Option τ) k} {t₀ : k} (h : ev (RingHom.id k) t₀ R ≠ 0) : ∃ (g : k[X]) (B : MvPolynomial (Option τ) k),
+theorem exists_factor_with_nonvanishing_ev {R : MvPolynomial (Option τ) k} {t₀ : k} (h : ev (RingHom.id k) t₀ R ≠ 0) :
+    ∃ (g : k[X]) (B : MvPolynomial (Option τ) k),
     (∀ t, ev (RingHom.id k) t R = C (g.eval t) * ev (RingHom.id k) t B) ∧ ∀ (L : Type) [Field L] (f : k →+* L) t, ev f t B ≠ 0 := by
   obtain ⟨g, hg⟩ := (IsPrincipalIdealRing.principal (Ideal.span (Set.range fun α => (e R).coeff α))).principal
   obtain ⟨b, hb⟩ := (C_dvd_iff_dvd_coeff g (e R)).2 fun α => Ideal.mem_span_singleton.1 (hg.le (Ideal.subset_span ⟨α, rfl⟩))

@@ -64,12 +64,12 @@ theorem wittDeriv_embedZero (p : ℕ) (h : MvPolynomial (Fin 3) K) : twistedDeri
   rw [wittDeriv_apply, pderiv_zero_embedZero, pderiv_one_embedZero, mul_zero, sub_zero]
 
 theorem wittDeriv_first_witt_coord (p : ℕ) [CharP K p] (f C0 : MvPolynomial (Fin 3) K)
-    (hNeZero2 : ∀ j, MvPolynomial.pderiv j C0 = MvPolynomial.pderiv j f ^ p * MvPolynomial.X j ^ (p - 1) -
+    (hPderiv3 : ∀ j, MvPolynomial.pderiv j C0 = MvPolynomial.pderiv j f ^ p * MvPolynomial.X j ^ (p - 1) -
       f ^ (p - 1) * MvPolynomial.pderiv j f) :
     twistedDerivation p K (∑ j, renameToZerothCoordinates K (MvPolynomial.pderiv j f ^ p) * MvPolynomial.X (j, 1) + renameToZerothCoordinates K C0) =
       -(renameToZerothCoordinates K f ^ (p - 1) * twistedDerivation p K (renameToZerothCoordinates K f)) := by
   rw [wittDeriv_embedZero, wittDeriv_apply]
-  simp only [map_add, Derivation.leibniz, pderiv_zero_embedZero, pderiv_one_embedZero, hNeZero2, map_pow,
+  simp only [map_add, Derivation.leibniz, pderiv_zero_embedZero, pderiv_one_embedZero, hPderiv3, map_pow,
     MvPolynomial.pderiv_X, Fin.sum_univ_three, smul_eq_mul, map_sub, map_mul, pderiv_pow_prime]
   simp [renameToZerothCoordinates]
   ring
@@ -186,7 +186,7 @@ theorem polynomial_identities : PolynomialIdentities := by
   have h1 : (hMul7 a 1 : ℤ) = a := by simp [hMul7]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [← hMapConstCoeff, hPderivSum]
-    exact wittDeriv_first_witt_coord p _ C0 hLift.hBSize
+    exact wittDeriv_first_witt_coord p _ C0 hLift.hPderivC
   · rw [← hMapConstCoeff, wittDeriv_embedZero, ← weighted_homogeneous_intCast_iff]
     have h := isWeightedHomogeneous_embedZero (p := p) (pderiv_is_weighted_homogeneous hf 1)
     convert h using 1

@@ -6,9 +6,9 @@ the identity with a scalar e-th power, e a unit, is scalar.
 import Mathlib
 
 set_option autoImplicit false
-namespace ProjectiveVarieties2.D.SubalgebraGradientModels
+namespace ProjectiveVarieties2.D.MainReduction7
 
-theorem centeredExponent {O R : Type} [CommRing O] [Ring R] [Algebra O R] (a μ : O) (B : R) (n : ℕ) :
+theorem binomial_expansion_first_order {O R : Type} [CommRing O] [Ring R] [Algebra O R] (a μ : O) (B : R) (n : ℕ) :
     ∃ r : R, (a • 1 + μ • B) ^ (n + 1) = a ^ (n + 1) • 1 + ((n + 1 : ℕ) * a ^ n * μ) • B + μ ^ 2 • r := by
   induction n with
   | zero => exact ⟨0, by simp⟩
@@ -19,7 +19,7 @@ theorem centeredExponent {O R : Type} [CommRing O] [Ring R] [Algebra O R] (a μ 
     simp only [add_mul, mul_add, smul_mul_smul_comm, one_mul, mul_one]
     module
 
-theorem reduction_main (N e : ℕ) (L : Type) [Field L] (O : ValuationSubring L) (A : Matrix (Fin N) (Fin N) L) (c : L) (he : O.valuation (e : L) = 1)
+theorem exists_scalar_of_pow_eq_smul_one (N e : ℕ) (L : Type) [Field L] (O : ValuationSubring L) (A : Matrix (Fin N) (Fin N) L) (c : L) (he : O.valuation (e : L) = 1)
     (h : A ^ e = c • (1 : Matrix _ _ L)) (lt : ∀ i j, O.valuation ((A - 1) i j) < 1) : ∃ ζ : L, A = ζ • (1 : Matrix _ _ L) := by
   rcases N with _ | N
   · exact ⟨0, Subsingleton.elim _ _⟩
@@ -39,7 +39,7 @@ theorem reduction_main (N e : ℕ) (L : Type) [Field L] (O : ValuationSubring L)
     ⟨fun r s => ⟨_, O.mem_of_valuation_le_one _ ((map_div₀ _ _ _).trans_le (div_le_one_of_le₀ (hMax2 r s) zero_le))⟩, fun _ _ => rfl⟩
   obtain ⟨a, ha⟩ : ∃ a : O, a = A 0 0 := ⟨⟨_, O.mem_of_valuation_le_one _ a1.le⟩, rfl⟩
   obtain ⟨μ, hμ⟩ : ∃ μ : O, μ = M i j := ⟨⟨_, O.mem_of_valuation_le_one _ m1.le⟩, rfl⟩
-  obtain ⟨r, q⟩ := centeredExponent a μ B e
+  obtain ⟨r, q⟩ := binomial_expansion_first_order a μ B e
   have o : ∀ r s, (((1 : Matrix _ _ O) r s : O) : L) = (1 : Matrix (Fin (N + 1)) _ L) r s := fun r s => by rw [Matrix.one_apply, Matrix.one_apply]; split_ifs <;> rfl
   have eA : O.subtype.mapMatrix (a • 1 + μ • B) = A := Matrix.ext fun r s => by
     show (a : L) * ((1 : Matrix _ _ O) r s : O) + μ * B r s = _
@@ -61,4 +61,4 @@ theorem reduction_main (N e : ℕ) (L : Type) [Field L] (O : ValuationSubring L)
   rw [map_mul, map_mul, map_pow, he, ha, a1, one_pow, one_mul, hμ] at this
   exact (this.le.trans (mul_le_of_le_one_right' (O.valuation.map_sub_le ((map_mul _ _ _).trans_le (mul_le_one' one (O.valuation_le_one _))) (O.valuation_le_one _)))).not_gt m1 |>.elim
 
-end ProjectiveVarieties2.D.SubalgebraGradientModels
+end ProjectiveVarieties2.D.MainReduction7

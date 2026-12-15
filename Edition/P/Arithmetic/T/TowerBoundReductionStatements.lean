@@ -23,14 +23,17 @@ def IsUniformBound (C : ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype
 
 def lengthToSelectionReduction : Prop := ∀ F, lengthBoundHolds F → IsUniformBound coordinateVanishingCriterion (amplifiedGrowth F)
 
-def PrimeSelectionOfCoordinateVanishing : Prop := ∀ F, IsUniformBound coordinateVanishingCriterion F → IsUniformBound PrimeSelectionBound (squareEnvelope F)
+def PrimeSelectionOfCoordinateVanishing : Prop := ∀ F, IsUniformBound coordinateVanishingCriterion F →
+    IsUniformBound PrimeSelectionBound (squareEnvelope F)
 
-def PrimeSelectionToHeightReduction : Prop := ∀ B, IsUniformBound PrimeSelectionBound B → ∀ d t : ℕ, StatementData.FieldInequalityAt d (1 / (t + 1)) (stageHeightThreshold B d t)
+def PrimeSelectionToHeightReduction : Prop := ∀ B, IsUniformBound PrimeSelectionBound B → ∀ d t : ℕ,
+    StatementData.FieldInequalityAt d (1 / (t + 1)) (stageHeightThreshold B d t)
 
 def CutoffBound : Prop :=
   ∀ d t : ℕ, abcVariantConstant d t < StatementData.expTower 3 (10 ^ 5 * 2 ^ d * (t + 2) - 1)
 
-def HeightToNaturalInequalityReduction : Prop := ∀ n A x : ℕ, A < StatementData.expTower 3 x → StatementData.FieldInequalityAt 1 (1 / (n + 1)) A →
+def HeightToNaturalInequalityReduction : Prop := ∀ n A x : ℕ, A < StatementData.expTower 3 x →
+    StatementData.FieldInequalityAt 1 (1 / (n + 1)) A →
   StatementData.AbcInequalityAt (1 / (n + 1)) (StatementData.expTower 4 (x + 1) : ℕ)
 
 end ArithmeticCore.TowerConstants2

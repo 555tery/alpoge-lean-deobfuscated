@@ -13,25 +13,25 @@ variable {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {K : Type} [Field K] (P :
 private theorem not_dvd_absNorm_of_coprime {J : Ideal (𝓞 𝔽)} (hJNonneg : J ≠ ⊥)
     (hIndexJ : J ⊔ Ideal.span {(P : 𝓞 𝔽)} = ⊤) : ¬ P ∣ Ideal.absNorm J := by
   intro hdvd
-  have hNonzero : Nat.card (𝓞 𝔽 ⧸ J) ≠ 0 := by
+  have hCardNe : Nat.card (𝓞 𝔽 ⧸ J) ≠ 0 := by
     rw [← Submodule.cardQuot_apply, ← Ideal.absNorm_apply]
     exact fun h => hJNonneg (Ideal.absNorm_eq_zero_iff.mp h)
-  have : Finite (𝓞 𝔽 ⧸ J) := Nat.finite_of_card_ne_zero hNonzero
+  have : Finite (𝓞 𝔽 ⧸ J) := Nat.finite_of_card_ne_zero hCardNe
   let : Fintype (𝓞 𝔽 ⧸ J) := Fintype.ofFinite _
   rw [Ideal.absNorm_apply, Submodule.cardQuot_apply, Nat.card_eq_fintype_card] at hdvd
   obtain ⟨x, hx⟩ := exists_prime_addOrderOf_dvd_card P hdvd
   obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
-  have hPy : (P : 𝓞 𝔽) * y ∈ J := by
+  have hPyMem : (P : 𝓞 𝔽) * y ∈ J := by
     rw [← Ideal.Quotient.eq_zero_iff_mem, map_mul, map_natCast, ← nsmul_eq_mul, ← hx, addOrderOf_nsmul_eq_zero]
   have h1 : (1 : 𝓞 𝔽) ∈ J ⊔ Ideal.span {(P : 𝓞 𝔽)} := hIndexJ ▸ Submodule.mem_top
-  obtain ⟨j, hj, z, hz, hzAux3⟩ := Submodule.mem_sup.mp h1
+  obtain ⟨j, hj, z, hz, hSumEq⟩ := Submodule.mem_sup.mp h1
   obtain ⟨w, rfl⟩ := Ideal.mem_span_singleton'.mp hz
   have hy : y ∈ J := by
     have : y = y * j + (P * y) * w := by
-      calc y = y * (j + w * P) := by rw [hzAux3, mul_one]
+      calc y = y * (j + w * P) := by rw [hSumEq, mul_one]
         _ = y * j + (P * y) * w := by ring
     rw [this]
-    exact J.add_mem (J.mul_mem_left y hj) (J.mul_mem_right w hPy)
+    exact J.add_mem (J.mul_mem_left y hj) (J.mul_mem_right w hPyMem)
   have h0 : Ideal.Quotient.mk J y = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hy
   rw [h0, addOrderOf_zero] at hx
   exact (Fact.out : P.Prime).one_lt.ne hx
@@ -58,7 +58,7 @@ private theorem span_prime_ne_bot_ne_top :
 private theorem exists_elem_same_padicVal_norm {I : Ideal (𝓞 𝔽)} (hI : I ≠ ⊥) :
     ∃ x ∈ I, x ≠ 0 ∧
       padicValNat P (Ideal.absNorm (Ideal.span {x})) = padicValNat P (Ideal.absNorm I) := by
-  obtain ⟨hPb, hPAux⟩ := span_prime_ne_bot_ne_top (𝔽 := 𝔽) P
+  obtain ⟨hPb, hPSpec⟩ := span_prime_ne_bot_ne_top (𝔽 := 𝔽) P
   have hIP : I * Ideal.span {(P : 𝓞 𝔽)} ≠ 0 := mul_ne_zero hI hPb
   obtain ⟨x, hx⟩ := IsDedekindDomain.exists_sup_span_eq Ideal.mul_le_left hIP
   have hxI : Ideal.span {x} ≤ I := hx ▸ le_sup_right
@@ -68,21 +68,21 @@ private theorem exists_elem_same_padicVal_norm {I : Ideal (𝓞 𝔽)} (hI : I �
     rw [Ideal.mul_sup, ← hL, hx, Ideal.mul_top]
   have hx0 : x ≠ 0 := by
     rintro rfl
-    have hLBound : L = ⊥ := by
+    have hLBot : L = ⊥ := by
       rw [Set.singleton_zero, Ideal.span_zero] at hL
       exact (mul_eq_zero.mp hL.symm).resolve_left hI
-    rw [hLBound, sup_bot_eq] at hcop
-    exact hPAux hcop
-  have hLBound : L ≠ ⊥ := by
+    rw [hLBot, sup_bot_eq] at hcop
+    exact hPSpec hcop
+  have hLBot : L ≠ ⊥ := by
     rintro rfl
     rw [Ideal.mul_bot, Ideal.span_singleton_eq_bot] at hL
     exact hx0 hL
   refine ⟨x, hxI (Ideal.mem_span_singleton_self x), hx0, ?_⟩
   have hnI : Ideal.absNorm I ≠ 0 := fun h => hI (Ideal.absNorm_eq_zero_iff.mp h)
-  have hnBound : Ideal.absNorm L ≠ 0 := fun h => hLBound (Ideal.absNorm_eq_zero_iff.mp h)
+  have hNormNe : Ideal.absNorm L ≠ 0 := fun h => hLBot (Ideal.absNorm_eq_zero_iff.mp h)
   have hnd : ¬ P ∣ Ideal.absNorm L :=
-    not_dvd_absNorm_of_coprime P hLBound (by rw [sup_comm]; exact hcop)
-  rw [hL, map_mul, padicValNat.mul hnI hnBound, padicValNat.eq_zero_of_not_dvd hnd, add_zero]
+    not_dvd_absNorm_of_coprime P hLBot (by rw [sup_comm]; exact hcop)
+  rw [hL, map_mul, padicValNat.mul hnI hNormNe, padicValNat.eq_zero_of_not_dvd hnd, add_zero]
 
 theorem exists_uniformizer_and_annihilator (τ : 𝓞 𝔽 →+* K) {f : ℕ} (hf : Nat.card (𝓞 𝔽 ⧸ RingHom.ker τ) = P ^ f)
     (hP : (P : 𝓞 𝔽) ∉ RingHom.ker τ ^ 2) :
@@ -90,30 +90,30 @@ theorem exists_uniformizer_and_annihilator (τ : 𝓞 𝔽 →+* K) {f : ℕ} (h
       padicValInt P (Algebra.norm ℤ b) + f ≤ finrank ℚ 𝔽 ∧
       ∀ c ∈ RingHom.ker τ, b * c ∈ Ideal.span {(P : 𝓞 𝔽)} := by
   obtain ⟨hPb, -⟩ := span_prime_ne_bot_ne_top (𝔽 := 𝔽) P
-  have hPMem : (P : 𝓞 𝔽) ∈ RingHom.ker τ := by
+  have hPKer : (P : 𝓞 𝔽) ∈ RingHom.ker τ := by
     rw [RingHom.mem_ker, map_natCast, CharP.cast_eq_zero]
-  have hle : Ideal.span {(P : 𝓞 𝔽)} ≤ RingHom.ker τ := (Ideal.span_singleton_le_iff_mem _).mpr hPMem
-  have hKerAux : RingHom.ker τ ≠ ⊥ := fun h => hPb (le_bot_iff.mp (h ▸ hle))
+  have hle : Ideal.span {(P : 𝓞 𝔽)} ≤ RingHom.ker τ := (Ideal.span_singleton_le_iff_mem _).mpr hPKer
+  have hKerNe : RingHom.ker τ ≠ ⊥ := fun h => hPb (le_bot_iff.mp (h ▸ hle))
   have hnorm : Ideal.absNorm (RingHom.ker τ) = P ^ f := by
     rw [Ideal.absNorm_apply, Submodule.cardQuot_apply, hf]
-  have hWitness : ∀ x : 𝓞 𝔽, padicValInt P (Algebra.norm ℤ x) = padicValNat P (Ideal.absNorm (Ideal.span {x})) := by
+  have hValNorm : ∀ x : 𝓞 𝔽, padicValInt P (Algebra.norm ℤ x) = padicValNat P (Ideal.absNorm (Ideal.span {x})) := by
     intro x
     rw [Ideal.absNorm_span_singleton]
     rfl
-  obtain ⟨a, ha, ha0, hav⟩ := exists_elem_same_padicVal_norm P hKerAux
+  obtain ⟨a, ha, ha0, hav⟩ := exists_elem_same_padicVal_norm P hKerNe
   obtain ⟨J, hIndexJ⟩ := Ideal.dvd_iff_le.mpr hle
   have hJNonneg : J ≠ ⊥ := by
     rintro rfl
     rw [Ideal.mul_bot] at hIndexJ
     exact hPb hIndexJ
-  obtain ⟨b, hb, hNonneg6, hbv⟩ := exists_elem_same_padicVal_norm P hJNonneg
-  refine ⟨a, b, ha0, hNonneg6, (RingHom.mem_ker).mp ha, ?_, ?_, ?_⟩
-  · rw [hWitness, hav, hnorm, padicValNat.prime_pow]
-  · have hCtl : Ideal.absNorm J ≠ 0 := fun h => hJNonneg (Ideal.absNorm_eq_zero_iff.mp h)
-    have hDegree := congrArg (padicValNat P) (absNorm_span_prime_eq (𝔽 := 𝔽) P)
-    rw [hIndexJ, map_mul, hnorm, padicValNat.mul (pow_ne_zero _ (Fact.out : P.Prime).ne_zero) hCtl,
-      padicValNat.prime_pow, padicValNat.prime_pow] at hDegree
-    rw [hWitness, hbv]
+  obtain ⟨b, hb, hbNonzero, hbv⟩ := exists_elem_same_padicVal_norm P hJNonneg
+  refine ⟨a, b, ha0, hbNonzero, (RingHom.mem_ker).mp ha, ?_, ?_, ?_⟩
+  · rw [hValNorm, hav, hnorm, padicValNat.prime_pow]
+  · have hJNormNe : Ideal.absNorm J ≠ 0 := fun h => hJNonneg (Ideal.absNorm_eq_zero_iff.mp h)
+    have hValEq := congrArg (padicValNat P) (absNorm_span_prime_eq (𝔽 := 𝔽) P)
+    rw [hIndexJ, map_mul, hnorm, padicValNat.mul (pow_ne_zero _ (Fact.out : P.Prime).ne_zero) hJNormNe,
+      padicValNat.prime_pow, padicValNat.prime_pow] at hValEq
+    rw [hValNorm, hbv]
     omega
   · intro c hc
     rw [hIndexJ, mul_comm b c]

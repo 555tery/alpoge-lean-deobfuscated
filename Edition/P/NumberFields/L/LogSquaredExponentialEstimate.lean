@@ -27,8 +27,8 @@ theorem clog_product_le_exp_log_sq (d : ℕ) (hd : 2 ≤ d) :
     congr 1
     push_cast
     ring
-  have htLower := Real.log_two_gt_d9
-  have hSq := Real.log_two_lt_d9
+  have hLogTwoGt := Real.log_two_gt_d9
+  have hLogTwoLt := Real.log_two_lt_d9
   have hl : t ≤ l := Real.log_le_log (by norm_num) (by exact_mod_cast hd)
   have hc : (c : ℝ) * t ≤ t + L := by
     have h1 : 1 < d + d := by omega
@@ -38,16 +38,16 @@ theorem clog_product_le_exp_log_sq (d : ℕ) (hd : 2 ≤ d) :
     have h3 : (c : ℝ) ≤ (c.pred : ℝ) + 1 := by
       exact_mod_cast (by rw [Nat.pred_eq_sub_one]; omega : c ≤ c.pred + 1)
     nlinarith
-  have hPowMono3 : Real.log 36 ≤ 6 * t := by
+  have hLog36Le : Real.log 36 ≤ 6 * t := by
     rw [← Real.log_rpow (by norm_num)]
     exact Real.log_le_log (by norm_num) (by norm_num)
-  have hPowBound8 : ∀ k : ℕ, ((d + d : ℕ) : ℝ) ^ k = Real.exp (k * L) := fun k => by
+  have hPowExp : ∀ k : ℕ, ((d + d : ℕ) : ℝ) ^ k = Real.exp (k * L) := fun k => by
     rw [Real.exp_nat_mul, Real.exp_log hN]
-  rw [hPowBound8, hPowBound8, ← Real.exp_log (by norm_num : (0 : ℝ) < 36), ← Real.exp_add, ← Real.exp_add, ← Real.exp_add,
+  rw [hPowExp, hPowExp, ← Real.exp_log (by norm_num : (0 : ℝ) < 36), ← Real.exp_add, ← Real.exp_add, ← Real.exp_add,
     Real.exp_le_exp]
   push_cast
-  have hLBound : 0 ≤ L := by rw [hL]; linarith
-  have key : t * (2 * c * L) ≤ 2 * L * (t + L) := by nlinarith [mul_le_mul_of_nonneg_right hc hLBound]
+  have hLNonneg : 0 ≤ L := by rw [hL]; linarith
+  have key : t * (2 * c * L) ≤ 2 * L * (t + L) := by nlinarith [mul_le_mul_of_nonneg_right hc hLNonneg]
   rw [hL] at key ⊢
   nlinarith [mul_le_mul_of_nonneg_left hl (by linarith : (0 : ℝ) ≤ t), sq_nonneg (l - t), mul_pos (by linarith : (0 : ℝ) < t) (by linarith : (0 : ℝ) < l)]
 

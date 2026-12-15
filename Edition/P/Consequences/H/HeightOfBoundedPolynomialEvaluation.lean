@@ -18,7 +18,7 @@ open NumberField Height Real Module MvPolynomial ArithmeticCore.V.Vojta Admissib
 variable {K : Type} [Field K]
 
 private lemma abv_intCast_le_natAbs (v : AbsoluteValue K ℝ) (k : ℤ) : v (k : K) ≤ k.natAbs := by
-  have hEstimate20 : ∀ m : ℕ, v (m : K) ≤ m := by
+  have hNatLe : ∀ m : ℕ, v (m : K) ≤ m := by
     intro m
     induction m with
     | zero => simp
@@ -27,14 +27,14 @@ private lemma abv_intCast_le_natAbs (v : AbsoluteValue K ℝ) (k : ℤ) : v (k :
       calc v ((m : K) + 1) ≤ v (m : K) + v 1 := v.add_le _ _
         _ ≤ m + 1 := by rw [map_one]; linarith
   obtain ⟨m, rfl | rfl⟩ := Int.eq_nat_or_neg k
-  · simpa using hEstimate20 m
-  · simpa [map_neg_eq_map] using hEstimate20 m
+  · simpa using hNatLe m
+  · simpa [map_neg_eq_map] using hNatLe m
 
 private lemma abv_monomial_le_prod_max_pow {κ : Type} [Fintype κ] (v : AbsoluteValue K ℝ) {b : ℕ}
     {Q : MvPolynomial κ ℤ} (hQ : Q.totalDegree ≤ b) {s : κ →₀ ℕ} (hs : s ∈ Q.support)
     (z : κ → K) : v (∏ i ∈ s.support, z i ^ s i) ≤ ∏ c, max (v (z c)) 1 ^ b := by
   classical
-  have hdeg : ∀ i, s i ≤ b := by
+  have hBound : ∀ i, s i ≤ b := by
     intro i
     refine le_trans ?_ ((le_totalDegree hs).trans hQ)
     by_cases hi : i ∈ s.support
@@ -46,7 +46,7 @@ private lemma abv_monomial_le_prod_max_pow {κ : Type} [Fintype κ] (v : Absolut
         rw [map_pow]
         calc v (z i) ^ s i ≤ max (v (z i)) 1 ^ s i :=
               pow_le_pow_left₀ (v.nonneg _) (le_max_left _ _) _
-          _ ≤ max (v (z i)) 1 ^ b := pow_le_pow_right₀ (le_max_right _ _) (hdeg i)
+          _ ≤ max (v (z i)) 1 ^ b := pow_le_pow_right₀ (le_max_right _ _) (hBound i)
     _ ≤ ∏ c, max (v (z c)) 1 ^ b := by
         rw [← Finset.prod_sdiff (Finset.subset_univ s.support)]
         exact le_mul_of_one_le_left (Finset.prod_nonneg fun _ _ => by positivity)
@@ -101,7 +101,7 @@ private lemma finite_mulSupport_max_one_pow (x : K) (D : ℕ) :
 
 private lemma finite_mulSupport_of_ne_zero {ι : Type} [Finite ι] {y : ι → K} (hy : y ≠ 0) :
     (fun v : nonarchAbsVal (K := K) => ⨆ j, v.val (y j)).HasFiniteMulSupport := by
-  obtain ⟨j₀, hjZero⟩ := Function.ne_iff.mp hy
+  obtain ⟨j₀, hyNe⟩ := Function.ne_iff.mp hy
   have hfin : (⋃ j : {j // y j ≠ 0},
       Function.mulSupport fun v : nonarchAbsVal (K := K) => v.val (y j)).Finite :=
     Set.finite_iUnion fun j => AdmissibleAbsValues.hasFiniteMulSupport j.prop
@@ -116,7 +116,7 @@ private lemma finite_mulSupport_of_ne_zero {ι : Type} [Finite ι] {y : ι → K
   · rcases eq_or_ne (y j) 0 with h | h
     · simp [h]
     · exact (h1 j h).le
-  · exact le_ciSup_of_le (Finite.bddAbove_range _) j₀ (h1 j₀ hjZero).ge
+  · exact le_ciSup_of_le (Finite.bddAbove_range _) j₀ (h1 j₀ hyNe).ge
 
 private lemma mulHeight_le_of_abv_bound {ι κ : Type} [Finite ι] [Fintype κ] (y : ι → K)
     (z : κ → K) {C : ℝ} (hC : 1 ≤ C) (D : ℕ)
@@ -130,9 +130,9 @@ private lemma mulHeight_le_of_abv_bound {ι κ : Type} [Finite ι] [Fintype κ] 
   rcases eq_or_ne y 0 with rfl | hy
   · simpa using hR
   have : Nonempty ι := (Function.ne_iff.mp hy).nonempty
-  have hStep13 : ∀ c, (fun v : nonarchAbsVal (K := K) => max (v.val (z c)) 1).HasFiniteMulSupport :=
+  have hFiniteSupport : ∀ c, (fun v : nonarchAbsVal (K := K) => max (v.val (z c)) 1).HasFiniteMulSupport :=
     fun c => by simpa using finite_mulSupport_max_one_pow (z c) 1
-  have hFinite24 : (fun v : nonarchAbsVal (K := K) =>
+  have hProdFiniteSupport : (fun v : nonarchAbsVal (K := K) =>
       ∏ c, max (v.val (z c)) 1 ^ D).HasFiniteMulSupport :=
     Function.HasFiniteMulSupport.prod (fun c => finite_mulSupport_max_one_pow (z c) D) _
   have e1 : (archAbsVal.map fun v => C * ∏ c, max (v (z c)) 1 ^ D).prod =
@@ -142,7 +142,7 @@ private lemma mulHeight_le_of_abv_bound {ι κ : Type} [Finite ι] [Fintype κ] 
   have e2 : ∏ᶠ v : nonarchAbsVal (K := K), ∏ c, max (v.val (z c)) 1 ^ D =
       ∏ c, (∏ᶠ v : nonarchAbsVal (K := K), max (v.val (z c)) 1) ^ D := by
     rw [finprod_prod_comm _ _ fun c _ => finite_mulSupport_max_one_pow (z c) D]
-    exact Finset.prod_congr rfl fun c _ => (finprod_pow (hStep13 c) D).symm
+    exact Finset.prod_congr rfl fun c _ => (finprod_pow (hFiniteSupport c) D).symm
   rw [mulHeight_eq hy]
   calc (archAbsVal.map fun v => ⨆ j, v (y j)).prod * ∏ᶠ v : nonarchAbsVal, ⨆ j, v.val (y j)
       ≤ (archAbsVal.map fun v => C * ∏ c, max (v (z c)) 1 ^ D).prod *
@@ -152,7 +152,7 @@ private lemma mulHeight_le_of_abv_bound {ι κ : Type} [Finite ι] [Fintype κ] 
             (fun v _ => Real.iSup_nonneg_of_nonnegHomClass v _)
             fun v _ => ciSup_le (hSup4 v)
         · exact finprod_le_finprod₀ (finite_mulSupport_of_ne_zero hy)
-            (fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _) hFinite24
+            (fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _) hProdFiniteSupport
             fun v => ciSup_le (hnon v.val (isNonarchimedean _ v.prop))
         · exact finprod_nonneg fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _
         · exact Multiset.prod_map_nonneg fun v _ => by positivity

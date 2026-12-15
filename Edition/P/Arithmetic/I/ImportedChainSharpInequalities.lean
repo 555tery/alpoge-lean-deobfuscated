@@ -18,11 +18,11 @@ import P.Arithmetic.Q.QuantitativeTangentDescentStep
 import P.Arithmetic.C.CoefficientParametrizedTowerBound
 
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.ImportedChain
-open ArithmeticCore.One ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.HeightDescent
+open ArithmeticCore.One ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.PolyNorms
 
 theorem tangent_ingredients : ArithmeticStepInputs where
   integer := translation_bound_of_small_aux_polynomial
-  torusElement := tower_exponent_reduction
+  lim_mem := tower_exponent_reduction
   simple := sum_product_state_bounds
   polynomial_action := power_series_simple_root_lifting
   relation := exists_bounded_monic_relation4

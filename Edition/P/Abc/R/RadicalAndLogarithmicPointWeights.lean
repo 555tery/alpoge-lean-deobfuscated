@@ -78,7 +78,8 @@ theorem point_and_weights_of_coprime_powers : PointAndWeightsOfCoprimePowers := 
         (Nat.le_of_dvd (hxpos v) (hWDvdX v)).trans (hxc v)⟩
     · exact ⟨Nat.pos_of_dvd_of_pos (hUDvdX v e) (hxpos v),
         (Nat.le_of_dvd (hxpos v) (hUDvdX v e)).trans (hxc v)⟩
-  have hPointLogEq : ∀ l, ArithmeticCore.integerLogHeight (point l : ℤ) = Real.log (point l) := fun l => integerLogHeight_of_pos (hPointBounds l).1
+  have hPointLogEq : ∀ l, ArithmeticCore.integerLogHeight (point l : ℤ) = Real.log (point l) := fun l =>
+      integerLogHeight_of_pos (hPointBounds l).1
   have hLogPointBounds : ∀ l, 0 ≤ Real.log (point l) ∧ Real.log (point l) ≤ Real.log c :=
     fun l => log_bounds (hPointBounds l).1 (hPointBounds l).2
   have hUPos : ∀ v e, 0 < U v e := fun v e => (hPointBounds (.inr (.inr (v, e)))).1

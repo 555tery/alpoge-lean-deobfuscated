@@ -14,7 +14,7 @@ public import P.Arithmetic.Q.QuantitativeWittRelationInputs
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open Fintype (card)
 
@@ -72,16 +72,16 @@ end Defs
 
 def ChartRowLowerTailBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (s l : ℕ) (x : ENNReal), 2 * 2 ^ l ≤ p → 0 < x → x < 1 →
   x ^ p ^ 2 ^ l = 2⁻¹ → ∀ (i : Fin s) (y : ℕ),
-    2 ^ 2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
+    2 ^ 2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
       16 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)
 
 def WeightedChartCountBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (s l y H : ℕ), 0 < s → 2 * 2 ^ l ≤ p → 64 * s * H ≤ 2 ^ 2 ^ y →
   ∃ w₀ : ℕ, (∑ᶠ (e : Fin s → ℤ) (i₀ : Fin s), {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
-      (l + 10 * s + 10 + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i₀) b}.ncard) +
+      (l + 10 * s + 10 + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b}.ncard) +
     H * {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
-      ∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l}.ncard <
+      ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l}.ncard <
     {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
-      ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 10 * s + 10) * p ^ 2 ^ l}.ncard
+      ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 10 * s + 10) * p ^ 2 ^ l}.ncard
 
 def NewtonLiftPolynomialsExist : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (s m g : ℕ)
   (f : Fin s → MvPolynomial (Fin s) (WittVector p K)), (∀ i, (f i).totalDegree ≤ g) →

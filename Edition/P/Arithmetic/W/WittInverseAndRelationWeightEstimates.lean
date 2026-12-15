@@ -115,11 +115,11 @@ theorem inverse_numerator_weight_bounds : HasInverseNumeratorWeightBounds := by
     rw [hpn, pow_succ, mul_div_mul_right _ _ hp.ne']
     push_cast
     ring
-  have hDFamily : WittAuxiliary.HasWittDegreeBound (inverseWeightFiltration p K n ω (γ / (p : ℝ) ^ (n - 1))) 1 (n - 1) D := fun i hi => by
+  have hRescaled : WittAuxiliary.HasWittDegreeBound (inverseWeightFiltration p K n ω (γ / (p : ℝ) ^ (n - 1))) 1 (n - 1) D := fun i hi => by
     show D.coeff i ∈ weightAtMost p _ K ω (((1 * (p : ℤ) ^ i : ℤ) : ℝ) * (γ / (p : ℝ) ^ (n - 1)))
     rw [key 1 i, Int.cast_one, one_mul]
     exact hD i (by omega)
-  have hI := inverse_numerator_degree_bound2 n hDFamily
+  have hI := inverse_numerator_degree_bound2 n hRescaled
   have hc : ((((n : ℤ) - 1) * (p : ℤ) ^ j : ℤ) : ℝ) * (γ / (p : ℝ) ^ (n - 1)) =
       ((n : ℝ) - 1) * γ * ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
     rw [key _ j, Int.cast_sub, Int.cast_natCast, Int.cast_one]
@@ -223,7 +223,7 @@ theorem eval_witt_polynomial_degree_bound {σ S : Type} [CommRing S] [Algebra K 
     WittAuxiliary.HasWittDegreeBound Φ (e * γ) m (eval₂Hom (WittVector.map (algebraMap K S)) x P) := by
   rw [coe_eval₂Hom, eval₂_eq]
   refine WittAuxiliary.HasWittDegreeBound.sum2 fun a ha => ?_
-  have hProdBound : ∀ s : Finset σ, WittAuxiliary.HasWittDegreeBound Φ (((∑ i ∈ s, a i : ℕ) : ℤ) * γ) m (∏ i ∈ s, x i ^ a i) := by
+  have hSumProp : ∀ s : Finset σ, WittAuxiliary.HasWittDegreeBound Φ (((∑ i ∈ s, a i : ℕ) : ℤ) * γ) m (∏ i ∈ s, x i ^ a i) := by
     classical
     intro s
     induction s using Finset.induction_on with
@@ -231,7 +231,7 @@ theorem eval_witt_polynomial_degree_bound {σ S : Type} [CommRing S] [Algebra K 
     | insert i s hi ih =>
       rw [Finset.sum_insert hi, Finset.prod_insert hi]
       exact (((hx i).pow (a i)).mul ih).of_eq2 (by push_cast; ring)
-  refine ((WittAuxiliary.HasWittDegreeBound.constantLift hK (P.coeff a)).mul (hProdBound a.support)).mono hm ?_
+  refine ((WittAuxiliary.HasWittDegreeBound.constantLift hK (P.coeff a)).mul (hSumProp a.support)).mono hm ?_
   rw [zero_add]
   have h : ∑ i ∈ a.support, a i ≤ e := (le_totalDegree ha).trans hP
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast h) hγ

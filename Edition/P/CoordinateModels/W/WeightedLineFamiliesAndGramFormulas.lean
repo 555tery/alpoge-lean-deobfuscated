@@ -145,7 +145,7 @@ private theorem isAdmissibleWeight_low (hγ : isWindowWeight p γ) (j i : ℕ) :
 
 include S in
 private theorem gram_weightedDigitSum_low (hγ : isWindowWeight p γ) (hE : Uniform2 E) {j j' : ℕ} (hj : j ≤ n) :
-    pairing2 (weighted_digit_sum_mem D n (low γ j) E) (weighted_digit_sum_mem D n (low γ j') E) = (min j j' : ℕ) * logInner p γ γ := by
+    pairing2 (weightedDigitConeSum D n (low γ j) E) (weightedDigitConeSum D n (low γ j') E) = (min j j' : ℕ) * logInner p γ γ := by
   rw [(weighted_digit_sum_linear_and_gram (isAdmissibleWeight_low hγ j) (isAdmissibleWeight_low hγ j') 1 hE).2.2, D.measure_eq_canonical (le_trans (by norm_num) S.hScaledBound8),
     ← Finset.sum_subset (Finset.range_mono ((min_le_left j j').trans hj)) fun i _ hi => by
       rcases min_le_iff.1 (not_lt.1 (Finset.mem_range.not.1 hi)) with h | h <;> simp [low, h.not_gt],
@@ -155,12 +155,12 @@ private theorem gram_weightedDigitSum_low (hγ : isWindowWeight p γ) (hE : Unif
   simp
 
 theorem exists_digit_sum_control_line_family (hγ : isWindowWeight p γ) (hE : Uniform2 E) (a : Fin n → ℝ≥0) :
-    ∃ δ : ℕ → ℝ → ℝ≥0, (∀ i, isAdmissibleWeight p (δ i)) ∧ ControlledApprox (prefixPartitionSum W n E) (S.joinedRays γ n a E) (weighted_digit_sum_mem D n δ E) := by
+    ∃ δ : ℕ → ℝ → ℝ≥0, (∀ i, isAdmissibleWeight p (δ i)) ∧ ControlledApprox (prefixPartitionSum W n E) (S.joinedRays γ n a E) (weightedDigitConeSum D n δ E) := by
   obtain ⟨E', -, ind⟩ := exists_nondegenerate_indep Unit hE.1
   obtain ⟨B, hB, -⟩ := hE.exists_representative_of_blocks ind.symm
   obtain ⟨hDigitSumsOpposite, -, -, hEvalPairingCancels, -⟩ := digit_sums_opposite_and_cancel (D := D) hE hB
   have G : ControlledSpanData (prefixPartitionSum W n E) (oppositeDigitSum W n B E) (DigitCombination.digitSumSet D E)
-      fun x y => ∃ j ≤ n, x = S.G γ n j E ∧ y = weighted_digit_sum_mem D n (low γ j) E := by
+      fun x y => ∃ j ≤ n, x = S.G γ n j E ∧ y = weightedDigitConeSum D n (low γ j) E := by
     refine ⟨hDigitSumsOpposite, DigitCombination.digitSumSet_flat hE, ?_, ?_, ?_, ?_⟩
     · rintro _ ⟨δ, hδ, rfl⟩
       exact hEvalPairingCancels δ hδ
@@ -172,7 +172,7 @@ theorem exists_digit_sum_control_line_family (hγ : isWindowWeight p γ) (hE : U
       rw [S.gram_weightedDigitSum_low hγ hE hj, S.gram γ γ n j j' E hγ hγ hj hj' hE]
   have span : Span _ (S.joinedRays γ n a E) _ :=
     Span.coneSum fun (j : Fin n) _ => .smul (a j) (.gen (S := fun x y =>
-      ∃ j ≤ n, x = S.G γ n j E ∧ y = weighted_digit_sum_mem D n (low γ j) E) ⟨j + 1, j.2, rfl, rfl⟩)
+      ∃ j ≤ n, x = S.G γ n j E ∧ y = weightedDigitConeSum D n (low γ j) E) ⟨j + 1, j.2, rfl, rfl⟩)
   obtain ⟨δ, hδ, e⟩ := G.combine_mem span
   exact ⟨δ, hδ, e ▸ G.controlledApprox span⟩
 

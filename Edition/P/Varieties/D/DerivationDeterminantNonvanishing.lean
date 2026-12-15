@@ -7,7 +7,7 @@ that separate derivations.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.B.hSizeBound8
+namespace ProjectiveVarieties2.B.hDisc8
 open MvPolynomial Set Matrix
 variable {k A L σ T : Type} [Field k] [CommRing A] [Field L] [Algebra k L]
 
@@ -15,12 +15,12 @@ theorem hZero6 (δ : Derivation k L L) {W : Set L} (t : IntermediateField.adjoin
   obtain ⟨r, a, s, b, rfl⟩ := IntermediateField.mem_adjoin_iff_div.1 (t.ge (IntermediateField.mem_top (x := z)))
   rw [δ.leibniz_div, show δ r = 0 from Derivation.eqOn_adjoin (D2 := 0) h a, show δ s = 0 from Derivation.eqOn_adjoin (D2 := 0) h b]
   simp
-theorem scaleParameter {O : ValuationSubring L} {w : L} (h : O.valuation w = 1) : w ≠ 0 ∧ w⁻¹ ∈ O :=
+theorem ne_zero_and_inv_mem_of_unit {O : ValuationSubring L} {w : L} (h : O.valuation w = 1) : w ≠ 0 ∧ w⁻¹ ∈ O :=
   ⟨(map_ne_zero O.valuation).1 (h.trans_ne one_ne_zero), (O.valuation_le_one_iff _).1 (by rw [map_inv₀, h, inv_one])⟩
 theorem fin {O : ValuationSubring L} {g w : L} {m : ℕ} (n : w ≠ 0) (h : g / w ^ m ∈ O) : O.valuation g ≤ O.valuation w ^ m := by
   rwa [← O.valuation_le_one_iff, map_div₀, map_pow, div_le_one₀ (pow_pos (zero_lt_iff.2 ((map_ne_zero _).2 n)) m)] at h
 variable [Fintype σ] [DecidableEq σ]
-theorem weight_cubic_on_ker_E (δ : Derivation k L L) (φ : A →+* L) {x : σ → L} (hφ : ∀ c, δ (φ c) = 0) {c : ℕ} (F : Fin c → MvPolynomial σ A) (κ : Fin c → σ) (hF : ∀ i, eval₂ φ x (F i) = 0)
+theorem derivation_eq_zero_of_jacobian_ne_zero2 (δ : Derivation k L L) (φ : A →+* L) {x : σ → L} (hφ : ∀ c, δ (φ c) = 0) {c : ℕ} (F : Fin c → MvPolynomial σ A) (κ : Fin c → σ) (hF : ∀ i, eval₂ φ x (F i) = 0)
     (n : eval₂ φ x (Matrix.of fun i j => pderiv (κ j) (F i)).det ≠ 0) (off : ∀ j, j ∉ range κ → δ (x j) = 0) (j : σ) : δ (x j) = 0 := by
   have ch : ∀ f, δ (eval₂ φ x f) = ∑ j, eval₂ φ x (pderiv j f) * δ (x j) := fun f => by
     induction f using MvPolynomial.induction_on with
@@ -47,4 +47,4 @@ theorem det_eq_prod_of_identity_and_blocks [Fintype T] [DecidableEq T] (M : Matr
     · simp [h]
     · rfl
   exact (congrArg det e).trans (by rw [det_fromBlocks_zero₂₁, det_one, one_mul])
-end ProjectiveVarieties2.B.hSizeBound8
+end ProjectiveVarieties2.B.hDisc8

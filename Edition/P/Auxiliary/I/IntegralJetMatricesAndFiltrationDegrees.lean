@@ -56,10 +56,12 @@ theorem intMatrixCast_co (hg : ∀ v, D.g v = intMatrixCast K (mappedLift v)) (o
 theorem sections_eq_iInf_branchSpace (hg : ∀ v, D.g v = intMatrixCast K (mappedLift v)) (one : ∀ v, (mappedLift v).det = 1) (e : ℕ) :
     D.product_le_sections e = (lam D.z D.R).comap2 (intMatrixCast K (co mappedLift D.R e)) := by
   refine ext2 fun x => ?_
-  simp only [D.sections_eq_iInf_jet_comap, intMatrixCast_co D hg one, FiniteRankModel.mem_iInf_of_finite, mem_comap2, jetStepSpace, lam, mem_sigmaTensor_iff, Sigma.forall]
+  simp only [D.sections_eq_iInf_jet_comap, intMatrixCast_co D hg one, FiniteRankModel.mem_iInf_of_finite,
+      mem_comap2, jetStepSpace, lam, mem_sigmaTensor_iff, Sigma.forall]
   rfl
 
-theorem map_co_top_eq_top (hg : ∀ v, D.g v = intMatrixCast K (mappedLift v)) (one : ∀ v, (mappedLift v).det = 1) {e : ℕ} (he : 2 * D.degree2 ≤ e) :
+theorem map_co_top_eq_top (hg : ∀ v, D.g v = intMatrixCast K (mappedLift v)) (one : ∀ v, (mappedLift v).det =
+    1) {e : ℕ} (he : 2 * D.degree2 ≤ e) :
     (⊤ : M.Sub (Fin e)).map (intMatrixCast K (co mappedLift D.R e)) = ⊤ := by
   obtain ⟨e, rfl⟩ : ∃ e', e = e' + ∑ v, 2 * D.R v :=
     ⟨e - 2 * D.degree2, by rw [← Finset.mul_sum]; exact (Nat.sub_add_cancel he).symm⟩
@@ -142,7 +144,8 @@ theorem sum_Ioc_eq_sum_fin (R : ℕ) (f : ℝ → ℝ) :
   · rw [← Int.cast_natCast (R - i : ℤ).toNat, Int.toNat_of_nonneg (by omega)]
     simp
 
-theorem adjustedDegree_lam (d : DegreeTheory A) (ν : LocalPointData A) : d.adjustedDegree2 ν (lam E.z E.R) = ∑ v, -d.adjustedD ν (E.z v) := by
+theorem adjustedDegree_lam (d : DegreeTheory A) (ν : LocalPointData A) : d.adjustedDegree2 ν (lam E.z E.R) =
+    ∑ v, -d.adjustedD ν (E.z v) := by
   rw [lam, d.adjustedDegree_sigmaTensor ν fun i : JetIndex E.R => (E.fin i.1).2 _, Fintype.sum_sigma]
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [d.adjustedD_eq_neg_sum ν (E.fin v) (E.int v), neg_neg, sum_Ioc_eq_sum_fin _ fun a => d.adjustedDegree2 ν ((E.z v).step a),

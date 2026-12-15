@@ -182,10 +182,10 @@ theorem normalized_tangent_transfer : TangentAndSpanTransfer := by
   · exact TangentAndSpanTransfer.normalized_tangent_equation_transfer h hI id (by simp) (𝓛.ρ i) (h.size.2.2 i) (fun l => .inr (.inl (l, a))) (V (𝒩.ε a))
       (h.point.tangent _ i) fun _ => rfl
   · exact TangentAndSpanTransfer.normalized_tangent_equation_transfer h hI id (by simp) (𝓛.ρ i) (h.size.2.2 i) (fun l => .inr (.inr (.inl (l, a)))) (A a)
-      ((h.point.hTangent a).1 i) fun _ => rfl
+      ((h.point.hSolutions2 a).1 i) fun _ => rfl
   · exact TangentAndSpanTransfer.normalized_tangent_equation_transfer h hI id (by simp) (𝓛.ρ i) (h.size.2.2 i) (fun l => .inr (.inr (.inr (l, a)))) (ν a)
       (h.normal a i) fun _ => rfl
   · exact TangentAndSpanTransfer.normalized_tangent_equation_transfer h hI Sum.inl (Nat.le_add_right _ r) (𝓛.R i) (h.size.2.1 i)
-      (fun l => .inr (.inr (.inl (.inl l, a)))) (fun l => A a (.inl l)) ((h.point.hTangent a).2 i hi) fun _ => rfl
+      (fun l => .inr (.inr (.inl (.inl l, a)))) (fun l => A a (.inl l)) ((h.point.hSolutions2 a).2 i hi) fun _ => rfl
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate

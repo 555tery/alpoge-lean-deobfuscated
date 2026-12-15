@@ -19,9 +19,11 @@ variable {L : Type*} [Lattice L] [ShiftValuedLattice L]
 
 theorem shiftOverlap_nonneg (F G : ImportedChain L) (r : ℝ) : 0 ≤ shiftOverlap F G r := rel_nonneg ..
 
-theorem shiftOverlap_antitone (F G : ImportedChain L) : Antitone (shiftOverlap F G) := fun _ _ h => rel_anti_right _ (G.monotone_shift_pt h)
+theorem shiftOverlap_antitone (F G : ImportedChain L) : Antitone (shiftOverlap F G) := fun _ _ h =>
+    rel_anti_right _ (G.monotone_shift_pt h)
 
-theorem dist_sq_eq_integral_shiftOverlap (F G : ImportedChain L) : dist F G ^ 2 = 2 * ∫ r in Ioi (0:ℝ), (shiftOverlap F G r + shiftOverlap G F r) := by
+theorem dist_sq_eq_integral_shiftOverlap (F G : ImportedChain L) : dist F G ^ 2 = 2 * ∫ r in Ioi (0:ℝ),
+    (shiftOverlap F G r + shiftOverlap G F r) := by
   rw [dist_eq_sqrt_shiftOverlap, Real.sq_sqrt]
   exact mul_nonneg two_pos.le (integral_nonneg fun r => add_nonneg (shiftOverlap_nonneg ..) (shiftOverlap_nonneg ..))
 
@@ -94,7 +96,8 @@ theorem continuous_shift_inf (F G : ImportedChain L) : Continuous fun s => (F.sh
 
 theorem tendsto_shift_inf_atTop (F G : ImportedChain L) : Tendsto (fun s => (F.shift s).inf2 G) atTop (𝓝 G) := by
   have sq : ∀ s, dist ((F.shift s).inf2 G) G ^ 2 = 2 * ∫ r in Ioi s, shiftOverlap G F r := fun s => by
-    have e : EqOn (fun r => shiftOverlap ((F.shift s).inf2 G) G r + shiftOverlap G ((F.shift s).inf2 G) r) (fun r => shiftOverlap G F (r + s))
+    have e : EqOn (fun r => shiftOverlap ((F.shift s).inf2 G) G r + shiftOverlap G ((F.shift s).inf2 G) r) (fun r =>
+        shiftOverlap G F (r + s))
         (Ioi 0) := fun r hr => by
       have le := G.chain r (le_of_lt hr)
       simp only [shiftOverlap, inf_pt, shift_pt, OrderIso.map_inf, ← shift_add]

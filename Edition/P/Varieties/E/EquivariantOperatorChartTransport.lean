@@ -12,10 +12,10 @@ open Filter Topology
 open scoped ContDiff
 namespace ProjectiveVarieties2.OperatorModel.EuclideanPlane
 
-theorem exists_aux_bound_of_ack_estimates {X V : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
-    (D : (X →L[ℝ] V) →ₗ[ℂ] V) (e : (X →L[ℝ] ℂ) → V →L[ℂ] V) (Γ : (X →L[ℝ] X) → V →L[ℂ] V) (inner_monomial_of_degree : V)
-    (cyc : ∀ W : Submodule ℂ V, inner_monomial_of_degree ∈ W → (∀ ξ, ∀ u ∈ W, e ξ u ∈ W) → W = ⊤) (h1 : ∀ A, Γ A inner_monomial_of_degree = inner_monomial_of_degree) (h2 : ∀ A ξ, Γ A * e ξ = e (ξ ∘L A) * Γ A)
-    (scaleChain : ContDiff ℝ ∞ Γ) (law : ∀ (f : X → V) y, ContDiffAt ℝ ∞ f y → ∀ φ : X → ℂ, ContDiffAt ℝ ∞ φ y →
+theorem dbar_equivariant_under_pullback {X V : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
+    (D : (X →L[ℝ] V) →ₗ[ℂ] V) (e : (X →L[ℝ] ℂ) → V →L[ℂ] V) (Γ : (X →L[ℝ] X) → V →L[ℂ] V) (pairing_gamma_eq_det_mul : V)
+    (cyc : ∀ W : Submodule ℂ V, pairing_gamma_eq_det_mul ∈ W → (∀ ξ, ∀ u ∈ W, e ξ u ∈ W) → W = ⊤) (h1 : ∀ A, Γ A pairing_gamma_eq_det_mul = pairing_gamma_eq_det_mul) (h2 : ∀ A ξ, Γ A * e ξ = e (ξ ∘L A) * Γ A)
+    (hSmooth20 : ContDiff ℝ ∞ Γ) (law : ∀ (f : X → V) y, ContDiffAt ℝ ∞ f y → ∀ φ : X → ℂ, ContDiffAt ℝ ∞ φ y →
       D (fderiv ℝ (fun z => φ z • f z) y) = φ y • D (fderiv ℝ f y) + e (fderiv ℝ φ y) (f y) ∧
         D (fderiv ℝ (fun z => e (fderiv ℝ φ z) (f z)) y) = -e (fderiv ℝ φ y) (D (fderiv ℝ f y)))
     {f : X → V} {τ : X → X} {y : X} (hτ : ContDiffAt ℝ ∞ τ y) (hf : ContDiffAt ℝ ∞ f (τ y)) :
@@ -23,7 +23,7 @@ theorem exists_aux_bound_of_ack_estimates {X V : Type} [NormedAddCommGroup X] [N
       D (fderiv ℝ (fun z => Γ (fderiv ℝ τ z) (f (τ z))) y) = Γ (fderiv ℝ τ y) (D (fderiv ℝ f (τ y))) := by
   have n0 : (∞ : WithTop ℕ∞) ≠ 0 := by simp
   have g2 : ∀ A ξ u, Γ A (e ξ u) = e (ξ ∘L A) (Γ A u) := fun A ξ u => DFunLike.congr_fun (h2 A ξ) u
-  have s1 : ContDiffAt ℝ ∞ (fun z => Γ (fderiv ℝ τ z)) y := scaleChain.contDiffAt.comp y (hτ.fderiv_right (le_of_eq rfl))
+  have s1 : ContDiffAt ℝ ∞ (fun z => Γ (fderiv ℝ τ z)) y := hSmooth20.contDiffAt.comp y (hτ.fderiv_right (le_of_eq rfl))
   have s2 : ∀ g : X → V, ContDiffAt ℝ ∞ g y → ContDiffAt ℝ ∞ (fun z => Γ (fderiv ℝ τ z) (g z)) y := fun g hg =>
     ((isBoundedBilinearMap_apply (𝕜 := ℂ) (E := V) (F := V)).contDiff.restrict_scalars ℝ).contDiffAt.comp y (s1.prodMk hg)
   have hSumEstimate3 : ∀ u, ContDiffAt ℝ ∞ (fun z => Γ (fderiv ℝ τ z) u) y := fun u => s2 _ contDiffAt_const
@@ -34,7 +34,7 @@ theorem exists_aux_bound_of_ack_estimates {X V : Type} [NormedAddCommGroup X] [N
       simp only [Set.mem_ofPred_eq, map_smul] at p ⊢
       rw [fderiv_fun_const_smul ((hSumEstimate3 a).differentiableAt n0), map_smul, p, smul_zero]⟩
     refine (cyc W ?_ fun ξ u hu => ?_).ge (Submodule.mem_top (x := u))
-    · change D (fderiv ℝ (fun z => Γ (fderiv ℝ τ z) inner_monomial_of_degree) y) = 0
+    · change D (fderiv ℝ (fun z => Γ (fderiv ℝ τ z) pairing_gamma_eq_det_mul) y) = 0
       simp [h1]
     · change D (fderiv ℝ (fun z => Γ (fderiv ℝ τ z) (e ξ u)) y) = 0
       have k := (law _ y (hSumEstimate3 u) (ξ ∘ τ) (ξ.contDiff.contDiffAt.comp y hτ)).2

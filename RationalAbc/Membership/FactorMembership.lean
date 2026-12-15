@@ -24,7 +24,7 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Com
 
 -- Project 11 · P.M28137 · lines 122–125
 omit [Fact p.Prime] in
-private theorem weight_of_one {a : WittMultiIndex dep} (ha : a ∈ (1 : WittCoordinatePolynomial K dep).support) : indexWeight p ω a = 0 := by
+theorem weight_of_one {a : WittMultiIndex dep} (ha : a ∈ (1 : WittCoordinatePolynomial K dep).support) : indexWeight p ω a = 0 := by
   rw [← C_1] at ha
   rw [Monomial.index_of_mem_C ha, Auxiliary.indexWeight_zero]
 

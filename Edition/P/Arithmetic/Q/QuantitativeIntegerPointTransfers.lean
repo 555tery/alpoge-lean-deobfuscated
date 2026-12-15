@@ -11,8 +11,8 @@ public import P.Arithmetic.I.IntegralCoefficientHeightAssembly
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.UniformSelection.IsSplitGadget ArithmeticCore.UniformSelection.HasSmallRelation3 ArithmeticCore.UniformSelection.HasSmallRelation3.SmallDeterminantLatticeExists
+namespace ArithmeticCore.UniformSelection.Height4
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.UniformSelection.IsSplitGadget ArithmeticCore.UniformSelection.HasSmallRelation3 ArithmeticCore.UniformSelection.HasSmallRelation3.SmallDeterminantLatticeExists
 
 def quadraticDegreeParameter (g : ℕ) : ℕ := 2 * g * g + 1
 def towerDegreeParameter (g : ℕ) : ℕ := g * (g * ((2 * g + g * g + 1) * quadraticDegreeParameter g) + 1)
@@ -28,8 +28,8 @@ def integerTransferSize (hOfFixed : ℕ → ℕ → ℕ) (g m : ℕ) : ℕ := 4 
 theorem of_le5 {ι : Type} {k Q Q' : ℕ} {J : ℝ} {F : MvPolynomial ι ℤ} (hQ : Q ≤ Q') (h : SmallHeight k Q' J F) : SmallHeight k Q J F :=
   ⟨h.1, fun a => (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hQ) (ExtendedRelationSystem.integerLogHeight_nonneg _)).trans (h.2 a)⟩
 
-theorem integer_transfer_of_frobenius_lifts (hRE : RelationWittPolynomialDegreeBound) (hSumHeight : TaylorSpanWeightBounds) (hSL : LocalDivisibilityByLift) (hSC : PulledDerivativesInSpan)
-    (hESpec : HomogeneousAnnihilatorExists) (hCSpec : TaylorSpanEstimate) (hT : QuantitativeInputs) (hSM : IntegerBoxStatement) (h3 : WittFamilyDegreeEstimate) (hLiftAux22 : FrobeniusLiftProperties)
+theorem integer_transfer_of_frobenius_lifts (hRE : RelationWittPolynomialDegreeBound) (hTaylorSpan : TaylorSpanWeightBounds) (hLocalDiv : LocalDivisibilityByLift) (hSC : PulledDerivativesInSpan)
+    (hAnnihilator2 : HomogeneousAnnihilatorExists) (hWittDescent : TaylorSpanEstimate) (hT : QuantitativeInputs) (hSM : IntegerBoxStatement) (h3 : WittFamilyDegreeEstimate) (hLiftAux22 : FrobeniusLiftProperties)
     (hGrowth3 : PowerShiftStatement) (hSelect : HeightEvalBound) {hOfFixed : ℕ → ℕ → ℕ}
     (hE : ∀ S N S' N', S ≤ S' → N ≤ N' → BoundedFrobeniusLiftInDerivativeIdeal S N (hOfFixed S' N')) : VanishingImpliesUniformBound (frobeniusLiftExponent hOfFixed) (integerTransferSize hOfFixed) := by
   classical
@@ -45,7 +45,7 @@ theorem integer_transfer_of_frobenius_lifts (hRE : RelationWittPolynomialDegreeB
   have algebraic_coord : k * (k * ((2 * k + n * k + 1) * θ) + 1) ≤ towerDegreeParameter g := by
     unfold towerDegreeParameter
     gcongr
-  have hA := quantitative_bound_of_inputs hRE hSumHeight hSL hSC hESpec hCSpec hT (Fintype.card σ) n k (k * (k * ((2 * k + n * k + 1) * θ) + 1))
+  have hA := quantitative_bound_of_inputs hRE hTaylorSpan hLocalDiv hSC hAnnihilator2 hWittDescent hT (Fintype.card σ) n k (k * (k * ((2 * k + n * k + 1) * θ) + 1))
     (frobeniusLiftExponent hOfFixed g) hn (hE _ _ _ _ (Nat.mul_le_mul sg (by omega)) (by rw [hθ]; gcongr))
   rw [hθ] at hA
   simp only [integerTransferSize]
@@ -126,4 +126,4 @@ theorem integer_to_rational_transfer (hT : QuantitativeInputs) (hBdd : GadgetRed
     (fun f w => of_le5 hQ (h4 f w)) h5 h6 h7 fun w =>
       (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hQ) (Real.log_nonneg (le_max_left _ _))).trans (hMulLe33 w)
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4

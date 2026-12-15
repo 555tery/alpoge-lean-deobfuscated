@@ -38,7 +38,8 @@ theorem fourth_root_bound_or_aux_prime (hG3 : SmallSplitPrimeOutsideSet) {K : Ty
     calc (p : ℝ) ^ (1 / 4 : ℝ) ≤ (p : ℝ) ^ (1 : ℝ) :=
           Real.rpow_le_rpow_of_exponent_le hp1 (by norm_num)
       _ = p := Real.rpow_one _
-  rcases le_bound_or_exists_prime_of_zero_orders hG3 x hx h hh hsum p with hMonic | ⟨l, q, hl, hLogBound10, hLogHeight2, hMuAux2, hBranchBound, hunit⟩
+  rcases le_bound_or_exists_prime_of_zero_orders hG3 x hx h hh hsum p with hMonic | ⟨l, q, hl, hLogBound10,
+      hLogHeight2, hMuAux2, hBranchBound, hunit⟩
   · rw [← hcast] at hMonic
     left
     apply quarter_power_bound_of_factor_bound _ _ h p hd hD hh hp2

@@ -28,12 +28,14 @@ theorem imported_below_smul {Y : IntegerProcess} {N N' : ℕ → ℝ} (h : R.Imp
   rw [Set.mem_ofPred_eq, smul_process_apply, Int.cast_mul, abs_mul] at hω
   exact lt_of_mul_lt_mul_left (hi.trans_lt hω) (abs_nonneg _)
 
-def shearMatrix [DecidableEq σ] (α γ : σ) (u : IntegerSequence) (Z : σ → IntegerProcess) : σ → IntegerProcess := update Z α (Z α + u • Z γ)
+def shearMatrix [DecidableEq σ] (α γ : σ) (u : IntegerSequence) (Z : σ → IntegerProcess) : σ → IntegerProcess :=
+    update Z α (Z α + u • Z γ)
 
 section PointDifferenceCriterion
 variable [DecidableEq σ] {α β γ : σ}
 
-theorem transvect_neg_cancel (hNonzero : α ≠ γ) (u : IntegerSequence) (Z : σ → IntegerProcess) : shearMatrix α γ u (shearMatrix α γ (-u) Z) = Z := by
+theorem transvect_neg_cancel (hNonzero : α ≠ γ) (u : IntegerSequence) (Z : σ → IntegerProcess) :
+    shearMatrix α γ u (shearMatrix α γ (-u) Z) = Z := by
   simp [shearMatrix, hNonzero.symm]
 
 theorem transvect_commutator (hαβ : α ≠ β) (hBetaNeGamma : β ≠ γ) (hαγ : α ≠ γ) (u v : IntegerSequence) (Z : σ → IntegerProcess) :
@@ -66,7 +68,8 @@ def CancelsOnSteps (α γ : σ) (u : IntegerSequence) : Prop := ∀ Z : σ → I
 
 variable {W 𝔭 s a}
 
-theorem CancelsOnSteps.dual_cover_package (hαβ : α ≠ β) (hBetaNeGamma : β ≠ γ) (hαγ : α ≠ γ) {u v : IntegerSequence} (hu : CancelsOnSteps W 𝔭 s a α β u)
+theorem CancelsOnSteps.dual_cover_package (hαβ : α ≠ β) (hBetaNeGamma : β ≠ γ) (hαγ : α ≠ γ) {u v :
+    IntegerSequence} (hu : CancelsOnSteps W 𝔭 s a α β u)
     (hu' : CancelsOnSteps W 𝔭 s a α β (-u)) (hWitness : CancelsOnSteps W 𝔭 s a β γ v) (hv' : CancelsOnSteps W 𝔭 s a β γ (-v)) :
     CancelsOnSteps W 𝔭 s a α γ (u * v) := fun Z h => by
   obtain ⟨c₁, e₁⟩ := hWitness Z h
@@ -80,7 +83,8 @@ theorem cancels_on_steps_of_step_data {𝔖} (hs : ∀ δ, s δ ∈ 𝔖) (hNonz
     (hu : ∀ᶠ i in (R.U : Filter ℕ), R.J i * 𝔭.convolveMatrix i * Real.exp (s γ i) ≤ Real.exp (s α i))
     (ha : InterlacingTails (fun j => a (α, j)) fun j => a (γ, j)) :
     CancelsOnSteps W 𝔭 s a α γ 𝔭.convolveMatrix ∧ CancelsOnSteps W 𝔭 s a α γ (-𝔭.convolveMatrix) := by
-  have habs : ∀ i, |(𝔭.convolveMatrix i : ℝ)| = 𝔭.convolveMatrix i := fun i => abs_of_nonneg (by exact_mod_cast rank_multiplier_nonneg 𝔭 i)
+  have habs : ∀ i, |(𝔭.convolveMatrix i : ℝ)| = 𝔭.convolveMatrix i := fun i =>
+      abs_of_nonneg (by exact_mod_cast rank_multiplier_nonneg 𝔭 i)
   have step : ∀ Z, R.JointBoxLaw Z s → W.ν 𝔭 (W.K (shearMatrix α γ 𝔭.convolveMatrix Z) a) = W.ν 𝔭 (W.K Z a) :=
     fun Z h => hE Z s α γ a hNonzero h rfl rfl (fun δ _ _ => hs δ) ha
   refine ⟨fun Z h => ⟨nondeg_transvect h hNonzero (by simpa only [habs] using hu), step Z h⟩, fun Z h => ?_⟩
@@ -91,8 +95,10 @@ theorem cancels_on_steps_of_step_data {𝔖} (hs : ∀ δ, s δ ∈ 𝔖) (hNonz
 theorem cancels_on_steps_chain_pow_and_neg {𝔖 r z} (hl : W.ForwardChain 𝔭 𝔖 r z) (hs : ∀ δ, s δ ∈ 𝔖) (e : ℕ → σ)
     (he : ∀ k k', k < k' → k' ≤ r → e k ≠ e k') (hz : ∀ k ≤ r, s (e k) = z k)
     (ha : ∀ k ≤ r, (fun j => a (e k, j)) = wt R.n (r - k)) (k : ℕ) (hk : k < r) :
-    CancelsOnSteps W 𝔭 s a (e 0) (e (k + 1)) (𝔭.convolveMatrix ^ (k + 1)) ∧ CancelsOnSteps W 𝔭 s a (e 0) (e (k + 1)) (-𝔭.convolveMatrix ^ (k + 1)) := by
-  have step : ∀ k < r, CancelsOnSteps W 𝔭 s a (e k) (e (k + 1)) 𝔭.convolveMatrix ∧ CancelsOnSteps W 𝔭 s a (e k) (e (k + 1)) (-𝔭.convolveMatrix) := by
+    CancelsOnSteps W 𝔭 s a (e 0) (e (k + 1)) (𝔭.convolveMatrix ^ (k + 1)) ∧ CancelsOnSteps W 𝔭 s a (e 0)
+        (e (k + 1)) (-𝔭.convolveMatrix ^ (k + 1)) := by
+  have step : ∀ k < r, CancelsOnSteps W 𝔭 s a (e k) (e (k + 1)) 𝔭.convolveMatrix ∧ CancelsOnSteps W 𝔭 s a (e k)
+      (e (k + 1)) (-𝔭.convolveMatrix) := by
     intro k hk
     refine cancels_on_steps_of_step_data hs (he _ _ k.lt_succ_self hk) ?_ ?_ ?_
     · rw [hz k hk.le, hz _ hk]

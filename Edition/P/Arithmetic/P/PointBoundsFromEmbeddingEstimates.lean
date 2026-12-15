@@ -11,11 +11,11 @@ noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions
 open ArithmeticCore.V.FourPointHypotheses.GenericSpecialization ArithmeticCore.V.FourPointHypotheses.PolynomialTransfer
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2)
 open Fintype (card)
 
-namespace HeightEstimates2
+namespace LocalNotation
 
 theorem eval_split_rename_inl {γ δ ι S : Type} [CommRing S] (c : γ ⊕ δ → S) (t : ι → S)
     (q : MvPolynomial (γ ⊕ ι) ℤ) :
@@ -68,9 +68,9 @@ theorem mul_affine_le_of_mul_le {p q U h k : ℝ} (hp : 0 ≤ p) (hq : 1 ≤ q) 
   have e2 : p * q * (h + k) ≤ U * (h + k) := mul_le_mul_of_nonneg_right hpq (by linarith)
   nlinarith
 
-end HeightEstimates2
+end LocalNotation
 
-open HeightEstimates2
+open LocalNotation
 
 theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
   intro hMapMem hES hRatio hV hBound hS exists_embedding_data hGrowthInput hEmbeddingStep hSizeAux a G G' hOcticSplit hGrowth2 _ hRepr hInv hFH F _ _ σ _ _ r 𝓛 c₀ g x V A ρ ha
@@ -111,7 +111,7 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
   obtain ⟨hGenFst, hGenSnd, hB0, hAx⟩ := hgen
   set evalMap := evaluationHom2 (algebraMap F K' ∘ c') x' θ with hThetaAux9
   have hHeightPos : 1 ≤ height2 c₀ := by
-    have := Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => HeightBounds3.RationalExtensions.RegularPointHeightFromSmallSolutions.ht_nonneg (c₀ k)
+    have := Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => Main7.SubstMap.RegularPointHeightFromSmallSolutions.ht_nonneg (c₀ k)
     simp only [height2]
     linarith
   have hc' : ∀ k, ht (c' k) ≤ G g * height2 c₀ := hParamData.2.2
@@ -220,15 +220,15 @@ theorem point_bounds_from_hypotheses : PointBoundsFromHypotheses := by
   have : CharZero K' := charZero_of_injective_algebraMap (algebraMap F K').injective
   have hBCoeffBound : UnivariateCoefficientBound (G g) B₁ := univariate_bound_map_rename _ hBb
   have hACoeffBound : ∀ l, UnivariateCoefficientBound (G g) (A₁ l) := fun l => univariate_bound_map_rename _ (hAStep l)
-  by_cases hBAux5 : evalCoeffPoly c'' t ϑ B₁ = 0
-  · exact Or.inl (hrel B₁ (univariate_coefficient_bound_mono hBCoeffBound (by omega)) hDenEvalNeZero hBAux5)
-  by_cases hNormLe12 : evalCoeffPoly c'' t ϑ (Polynomial.derivative W₁) = 0
-  · exact Or.inl (hrel _ (univariate_coefficient_bound_derivative2 hDeltaSpec8) (eval_coeff_poly_derivative_ne_zero _ _ _ embeddingData hWOneRelation hWOneRel) hNormLe12)
+  by_cases hAuxBase2 : evalCoeffPoly c'' t ϑ B₁ = 0
+  · exact Or.inl (hrel B₁ (univariate_coefficient_bound_mono hBCoeffBound (by omega)) hDenEvalNeZero hAuxBase2)
+  by_cases hEvalNeZero28 : evalCoeffPoly c'' t ϑ (Polynomial.derivative W₁) = 0
+  · exact Or.inl (hrel _ (univariate_coefficient_bound_derivative2 hDeltaSpec8) (eval_coeff_poly_derivative_ne_zero _ _ _ embeddingData hWOneRelation hWOneRel) hEvalNeZero28)
   right
   have hReconstruct : ScaledEmbedding.coord2 ⟨W₁, B₁, A₁, embeddingData⟩ c'' t ϑ = x :=
-    funext fun l => by rw [ScaledEmbedding.coord2, ← hRelation l, mul_div_cancel_left₀ _ hBAux5]
+    funext fun l => by rw [ScaledEmbedding.coord2, ← hRelation l, mul_div_cancel_left₀ _ hAuxBase2]
   have hRhoDeg : ∀ i, Bounded2 g (ρ i) := fun i => bounded_of_rename_injective Sum.inr_injective (hρ i ▸ hsize.2.2 i)
-  have hreg : ScaledEmbedding.Regular2 ⟨W₁, B₁, A₁, embeddingData⟩ c'' t ϑ := ⟨hWOneZero, hNormLe12, fun l => by rw [hReconstruct]; exact hBound27.ne_zero l⟩
+  have hreg : ScaledEmbedding.Regular2 ⟨W₁, B₁, A₁, embeddingData⟩ c'' t ϑ := ⟨hWOneZero, hEvalNeZero28, fun l => by rw [hReconstruct]; exact hBound27.ne_zero l⟩
   have hRhoZero : ∀ i, aeval x' (ρ i) = 0 := fun i => by
     have := hzSpec (.inr i) (by simp [hT, linear_combination_not_torsion])
     simpa [jacobianMatrix, hρ i, aeval_rename] using this

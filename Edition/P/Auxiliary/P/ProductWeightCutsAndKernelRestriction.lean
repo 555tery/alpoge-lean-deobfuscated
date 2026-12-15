@@ -18,7 +18,8 @@ open Comp (DependsOnOneCoord)
 open Fintype (card)
 noncomputable section
 
-lemma cut_out_in_weight_constrained_prod {PortIndex Λ A IsPlaneNorm : Type} [Fintype PortIndex] [Fintype A] [Fintype IsPlaneNorm] {sd : Λ → Bool} (G : (Λ → F) → A → LaurentPoly)
+lemma cut_out_in_weight_constrained_prod {PortIndex Λ A IsPlaneNorm : Type} [Fintype PortIndex] [Fintype A]
+    [Fintype IsPlaneNorm] {sd : Λ → Bool} (G : (Λ → F) → A → LaurentPoly)
     (nm : (Λ → F) → A → IsPlaneNorm → F) (b : (IsPlaneNorm → F) → ℝ)
     (hb : ∀ ν, CutOutInWeight2 sd (b ν) fun z => ∑ a, indicator2 (nm z a = ν) * G z a) (P : (PortIndex → Λ → F) → (PortIndex → A) → Prop)
     (hP : ∀ z a z' a', (∀ t, nm (z t) (a t) = nm (z' t) (a' t)) → P z a → P z' a') {B : ℝ}
@@ -49,9 +50,11 @@ lemma cut_out_in_weight_constrained_prod {PortIndex Λ A IsPlaneNorm : Type} [Fi
 variable {T : ℕ} {Q Λ S : Type}
 
 def copyIndex (q : Q) : Λ ⊕ Bool × S → Q × Λ ⊕ Bool × Q × S := Sum.map (q, ·) fun p => (p.1, q, p.2)
-def copyInput (x : BinaryVector T → Q × Λ ⊕ Bool × Q × S → F) (t : BinaryVector T × Q) : Λ ⊕ Bool × S → F := fun v => x t.1 (copyIndex t.2 v)
+def copyInput (x : BinaryVector T → Q × Λ ⊕ Bool × Q × S → F) (t : BinaryVector T × Q) : Λ ⊕ Bool × S → F :=
+    fun v => x t.1 (copyIndex t.2 v)
 
-lemma copy_cut_bound_of_weight_gap [Fintype Q] [Fintype S] {Δ : ℕ} {B : ℝ} {Φ : ((BinaryVector T × Q) × (Λ ⊕ Bool × S) → F) → LaurentPoly} (c : Bool)
+lemma copy_cut_bound_of_weight_gap [Fintype Q] [Fintype S] {Δ : ℕ} {B : ℝ} {Φ : ((BinaryVector T × Q) × (Λ ⊕ Bool × S) →
+    F) → LaurentPoly} (c : Bool)
     (H : CutOutInWeight2 (fun p => Sum.elim (fun _ => false) (fun q : Bool × S => q.1 == c) p.2) B Φ)
     (hB : B ≤ (card (Q × S) * 2 ^ T : ℕ) - Δ) :
     HasRankAtMost (card (BinaryVector T → Q × S → F) / 2 ^ Δ) (fun (q : (BinaryVector T → Q × Λ → F) × (BinaryVector T → Q × S → F)) b =>
@@ -63,7 +66,8 @@ lemma copy_cut_bound_of_weight_gap [Fintype Q] [Fintype S] {Δ : ℕ} {B : ℝ} 
     simp [pow_mul]
   · rcases p with ⟨t, l | ⟨_ | _, s⟩⟩ <;> cases c <;> rfl
 
-lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A IsPlaneNorm : Type} [Fintype A] [Fintype IsPlaneNorm] {Frame2 : Frame}
+lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A IsPlaneNorm : Type} [Fintype A]
+    [Fintype IsPlaneNorm] {Frame2 : Frame}
     {h i c m m' : ℕ} (hF : Frame2.Flat i (i + 1) h) (G : (Λ ⊕ Bool × S → F) → A → LaurentPoly)
     (nm : (Λ ⊕ Bool × S → F) → A → IsPlaneNorm → F) (b : (IsPlaneNorm → F) → Bool → ℝ)
     (hG : ∀ z a, VarsInRange 0 i (G z a) ∧ norm2 Frame2.D (G z a) ≤ 2 ^ m) (hA : card A ≤ 2 ^ m')
@@ -91,7 +95,8 @@ lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A
       rw [sum_add_distrib] at this
       cases c <;> simp only [sd, decide_eq_true_eq, decide_eq_false_iff_not, not_le] at e <;> linarith)
     (by linarith)
-  have f670928 : ∀ (R : (BinaryVector T × Q → A) → Prop) (z : BinaryVector T × Q → _), VarsInRange 0 i (∑ y, indicator2 (R y) * ∏ t, G (z t) (y t)) :=
+  have f670928 : ∀ (R : (BinaryVector T × Q → A) → Prop) (z : BinaryVector T × Q → _), VarsInRange 0 i (∑ y,
+      indicator2 (R y) * ∏ t, G (z t) (y t)) :=
     fun R z => VarsInRange.sum2 fun _ _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun _ _ => (hG _ _).1)
   have hEval : ∀ (R : (BinaryVector T × Q → A) → Prop) (z : BinaryVector T × Q → _),
       norm2 Frame2.D (∑ y, indicator2 (R y) * ∏ t, G (z t) (y t)) ≤ 2 ^ (card (BinaryVector T × Q) * (m' + m)) := fun R z => by
@@ -102,7 +107,8 @@ lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A
     · rw [card_univ, card_function_eq_pow, nsmul_eq_mul, mul_comm _ (m' + m), pow_mul, pow_add, mul_pow]
       gcongr
       exact_mod_cast Nat.pow_le_pow_left hA _
-  refine kernelApprox.drop (dropPoly := fun z a a' => ∑ y, indicator2 (P false (copyInput (join2 z a a')) y) * ∏ t, G (copyInput (join2 z a a') t) (y t))
+  refine kernelApprox.drop (dropPoly := fun z a a' => ∑ y, indicator2 (P false (copyInput (join2 z a a')) y) * ∏ t,
+      G (copyInput (join2 z a a') t) (y t))
     (right2 := fun z a a' => ∑ y, indicator2 (P true (copyInput (join2 z a a')) y) * ∏ t, G (copyInput (join2 z a a') t) (y t)) hF
     (fun z a a' => ?_) (fun _ _ _ => ⟨f670928 _ _, f670928 _ _, f670928 _ _⟩) (fun _ _ _ => ⟨hEval _ _, hEval _ _⟩) hc (cut false).swap
     (cut true)

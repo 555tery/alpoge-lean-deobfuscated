@@ -25,7 +25,7 @@ def restrict2 (ω : importedLogForms ρ) (σ : ι' → MvPolynomial (Fin (r + 1)
   Λ := ω.Λ
   homogeneous := ω.homogeneous
   unit L _ _ x hx := ω.unit L x fun i => hx (Sum.inl i)
-  radial2 L _ _ x hx := ω.radial2 L x fun i => hx (Sum.inl i)
+  linearRelation2 L _ _ x hx := ω.linearRelation2 L x fun i => hx (Sum.inl i)
   glue L _ _ x y hxy := ω.glue L x y ⟨hxy.1, fun i => hxy.2 (Sum.inl i)⟩
 
 theorem in_chart_of_restrict {ω : importedLogForms ρ} {σ : ι' → MvPolynomial (Fin (r + 1)) k} {o : Fin (r + 1)}

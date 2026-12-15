@@ -22,7 +22,8 @@ open ArithmeticModel
 variable {A : ArithmeticModel} (d : DegreeTheory A) {ι ι' κ κ' : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ']
   {S : A.M.Sub ι} {S' : A.M.Sub ι'}
 
-theorem degree_le_of_bounded_shear (hS : A.Generated S) (hS' : A.Generated S') {t : Matrix κ ι ℚ} {t' : Matrix κ ι' ℚ} {g : Matrix ι ι' ℚ} {N : ℝ}
+theorem degree_le_of_bounded_shear (hS : A.Generated S) (hS' : A.Generated S') {t : Matrix κ ι ℚ} {t' :
+    Matrix κ ι' ℚ} {g : Matrix ι ι' ℚ} {N : ℝ}
     (hN : 0 < N) (hg : entriesBoundedBy g N) (h₁ : (S'.map g : A.M.Sub ι) ≤ S) (h₂ : S' ≤ SubmoduleModel.Sub.comap2 (t' - t * g) ⊥)
     (h₃ : (S'.map t' : A.M.Sub κ) = S.map t) :
     d.rationalVolume S' t' ≤ d.rationalVolume S t + FiniteRankModel.size2 (M := A.M) (S.map t) * Real.log N +
@@ -50,25 +51,33 @@ theorem height_fst_le [DecidableEq ι] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Genera
 
 variable {S₀ : A.M.Sub ι} {t : Matrix Unit ι ℚ} {U U' : A.M.Sub Unit}
 theorem restrictedHeight_bot (h₀ : A.Generated S₀) : d.restrictedVolume S₀ t ⊥ = 0 :=
-  d.rationalVolume_eq_zero_of_map_bot (DegreeEstimates2.generated_inf_kernel h₀ t) (le_bot_iff.1 (SubmoduleModel.Sub.map_le_iff_le_comap3.2 inf_le_right))
+  d.rationalVolume_eq_zero_of_map_bot (DegreeEstimates2.generated_inf_kernel h₀ t) (le_bot_iff.1
+      (SubmoduleModel.Sub.map_le_iff_le_comap3.2 inf_le_right))
 theorem restrictedHeight_top : d.restrictedVolume S₀ t ⊤ = d.rationalVolume S₀ t := by
   rw [restrictedVolume, SubmoduleModel.Sub.comap_top2, inf_top_eq]
-theorem restrictedHeight_block_error_le (h₀ : A.Generated S₀) (ht : (S₀.map t : A.M.Sub Unit) = ⊤) (hU : A.Generated U) {q : ℚ} (hq : 0 < q)
-    (hn : entriesBoundedBy t q) : |d.restrictedVolume S₀ t U - (d.rationalVolume S₀ t - d.rationalVolume (blockSum2 S₀ U) (Matrix.fromCols t (q • 1)) +
+theorem restrictedHeight_block_error_le (h₀ : A.Generated S₀) (ht : (S₀.map t : A.M.Sub Unit) = ⊤) (hU :
+    A.Generated U) {q : ℚ} (hq : 0 < q)
+    (hn : entriesBoundedBy t q) : |d.restrictedVolume S₀ t U - (d.rationalVolume S₀ t - d.rationalVolume (blockSum2 S₀ U)
+        (Matrix.fromCols t (q • 1)) +
       FiniteRankModel.size2 U * Real.log q)| ≤ 3 * sizeLogCost (2 * Fintype.card ι + 1) :=
   DegreeEstimates2.restrictedHeight_block_error_le d h₀ ht hU hq hn
-theorem height_le_restrictedHeight_of_factor (h₀ : A.Generated S₀) (hS' : A.Generated S') {t' : Matrix Unit ι' ℚ} {g : Matrix ι ι' ℚ} {q : ℚ} (hq : q ≠ 0)
+theorem height_le_restrictedHeight_of_factor (h₀ : A.Generated S₀) (hS' : A.Generated S') {t' : Matrix Unit ι' ℚ}
+    {g : Matrix ι ι' ℚ} {q : ℚ} (hq : q ≠ 0)
     (hg : entriesBoundedBy g 1) (h₁ : (S'.map g : A.M.Sub ι) ≤ S₀) (h₂ : S' ≤ SubmoduleModel.Sub.comap2 (t' - q • (t * g)) ⊥) :
     d.rationalVolume S' t' ≤ d.restrictedVolume S₀ t (S'.map t') + FiniteRankModel.size2 (M := A.M) (S'.map t') * Real.log |(q : ℝ)| +
       3 * sizeLogCost (Fintype.card ι + Fintype.card ι') :=
   DegreeEstimates2.height_le_restrictedHeight_of_factor d h₀ hS' hq hg h₁ h₂
-theorem restrictedHeight_deg_sup_inf_bound (h₀ : A.Generated S₀) (ht : (S₀.map t : A.M.Sub Unit) = ⊤) (hU : A.Generated U) (hU' : A.Generated U') :
-    (d.restrictedVolume S₀ t U + d.deg U) + (d.restrictedVolume S₀ t U' + d.deg U') + ∑' ℓ : Nat.Primes, Real.log ℓ * A.localJoinDefect ℓ U U' -
+theorem restrictedHeight_deg_sup_inf_bound (h₀ : A.Generated S₀) (ht : (S₀.map t : A.M.Sub Unit) = ⊤) (hU :
+    A.Generated U) (hU' : A.Generated U') :
+    (d.restrictedVolume S₀ t U + d.deg U) + (d.restrictedVolume S₀ t U' + d.deg U') + ∑' ℓ : Nat.Primes,
+        Real.log ℓ * A.localJoinDefect ℓ U U' -
       4 * Fintype.card ι ≤ (d.restrictedVolume S₀ t (U ⊔ U') + d.deg (U ⊔ U')) + (d.restrictedVolume S₀ t (U ⊓ U') + d.deg (U ⊓ U')) :=
   DegreeEstimates2.restrictedHeight_deg_sup_inf_bound d h₀ ht hU hU'
-theorem _root_.AuxiliaryTheory.ArithmeticModel.generated_of_integral_steps {z : A.M.F} (hz : A.isFiniteBasic z) (R : ℕ) : A.Generated (stepTensor z R) :=
+theorem _root_.AuxiliaryTheory.ArithmeticModel.generated_of_integral_steps {z : A.M.F} (hz : A.isFiniteBasic z)
+    (R : ℕ) : A.Generated (stepTensor z R) :=
   generated_sigma_tensor fun _ => hz.2 _
-theorem _root_.AuxiliaryTheory.ArithmeticModel.map_tower_eq_top {z : A.M.F} {R : ℕ} (hz : LocalModels.IsIntegerStep z R) {x : ℚ} (hx : x ≠ 0) :
+theorem _root_.AuxiliaryTheory.ArithmeticModel.map_tower_eq_top {z : A.M.F} {R : ℕ} (hz : LocalModels.IsIntegerStep z R)
+    {x : ℚ} (hx : x ≠ 0) :
     ((stepTensor z R).map (laurentEvaluation x R) : A.M.Sub Unit) = ⊤ :=
   DegreeEstimates2.map_tower_eq_top hz hx
 theorem degree_tower_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ (z : A.M.F) (R : ℕ) (x : ℚ), A.isFiniteBasic z → LocalModels.IsIntegerStep z R → 1 ≤ |x| →

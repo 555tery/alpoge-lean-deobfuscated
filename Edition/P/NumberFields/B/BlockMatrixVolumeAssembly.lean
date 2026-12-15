@@ -8,7 +8,7 @@ import P.NumberFields.M.MatrixVolumeAndLocalDefectAxioms
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates Matrix
 
 namespace MatrixMapDegreeBound
@@ -53,10 +53,10 @@ theorem inf_ker_le_ker_augmented_sub_incl (A : LocalExpansionData) [DecidableEq 
 end MatrixMapDegreeBound
 
 open MatrixMapDegreeBound in
-theorem volume_degree_bound_of_matrix_bounds (mul : VolumeAxioms.VolumeMul) (commutant_bound_of_pow_sub : VolumeAxioms.VolumeBoundOfLeftInv) (proj : VolumeAxioms.VolumeProjBound)
-    (smul : VolumeAxioms.VolumeSmulIncl) (congr : VolumeAxioms.VolumeCongr) : MatrixMapDegreeBound := by
+theorem volume_degree_bound_of_matrix_bounds (mul : ClosureAxioms.VolumeMul) (commutant_bound_of_pow_sub : ClosureAxioms.VolumeBoundOfLeftInv) (proj : ClosureAxioms.VolumeProjBound)
+    (smul : ClosureAxioms.VolumeSmulIncl) (congr : ClosureAxioms.VolumeCongr) : MatrixMapDegreeBound := by
   intro A ι κ _ _ _ _ t S q hS hq ht
-  change VolumeAxioms.mapDegreeDefect2 A S t ≤ _
+  change ClosureAxioms.mapDegreeDefect2 A S t ≤ _
   have hq' : (q : ℤ) ≠ 0 := Int.natCast_ne_zero.2 hq
   set g : Matrix (κ ⊕ ι) ι ℤ := fromRows t ((q : ℤ) • 1) with hg
   have hInfProperty : A.B.toEquivariantModel.Generated (S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F t) (⊥ : A.M.Sub κ)) :=
@@ -74,4 +74,4 @@ theorem volume_degree_bound_of_matrix_bounds (mul : VolumeAxioms.VolumeMul) (com
   rw [add_comm (Fintype.card ι), ← Fintype.card_sum]
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

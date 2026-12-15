@@ -9,10 +9,10 @@ namespace ArithmeticCore.FixedDegree2
 
 theorem single_place_index_bound_of_reduction (hA : SinglePlaceIntegralApproximation) (hP : ScalarLocalIndexFormula)
     (hU : LocalIndexUnimodularInvariance) (hB : LocalIndexBlockProduct) (hE : EliminationStatement)
-    (hL4 : LocalIndexFormulaFromBlockReduction) (hSBound2 : GlobalIndexBoundFromApproximation) (hIM : InjectiveMatrixHasNonzeroMinor)
-    (hEval6 : MaximalMinorRowExpansion) (hLocV : SinglePlaceReductionFromMaximalMinor) (hLogLeS : SinglePlaceBoundFromSquareMatrix) :
+    (hBaseStep9 : LocalIndexFormulaFromBlockReduction) (hAStep3 : GlobalIndexBoundFromApproximation) (hIM : InjectiveMatrixHasNonzeroMinor)
+    (hInput51 : MaximalMinorRowExpansion) (hIMStep : SinglePlaceReductionFromMaximalMinor) (hFinal40 : SinglePlaceBoundFromSquareMatrix) :
     SinglePlaceIndexLowerBound :=
-  hLogLeS (hLocV hIM hEval6) (hSBound2 hA (hL4 hP hU hB hE))
+  hFinal40 (hIMStep hIM hInput51) (hAStep3 hA (hBaseStep9 hP hU hB hE))
 
 theorem minima_product_of_strong_embedding (hF : NonsingularMixedEmbeddingBound) (hB : MinimaProductFromNonsingularEmbedding) :
     MinimaProductFromMixedEmbedding :=

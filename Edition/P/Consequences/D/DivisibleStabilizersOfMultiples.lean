@@ -13,7 +13,8 @@ namespace ArithmeticResults.LogCotangent2.UniformArithmeticBoundsReduction
 open Pointwise
 
 theorem le_stabilizer_nsmul_of_divisible (S : ProductCompatibility) {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K]
-    [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K} {H : AddSubgroup (S.G.RationalPoint2 S.E)} (hH : H ≤ S.specialisationStabilizer P)
+    [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K} {H : AddSubgroup (S.G.RationalPoint2 S.E)} (hH :
+        H ≤ S.specialisationStabilizer P)
     (hDivEq2 : isDivisibleSubgroup H) {R : ℕ} (hR : R ≠ 0) : H ≤ S.specialisationStabilizer (R • P) := by
   obtain ⟨K₀, P₀, hgen, rfl⟩ := S.exists_generating_model P
   intro s hs

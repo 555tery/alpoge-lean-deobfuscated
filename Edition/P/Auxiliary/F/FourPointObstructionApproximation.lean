@@ -20,13 +20,15 @@ open Finset Filter Topology
 namespace AuxiliaryTheory
 
 open FourPointObstruction.FourCycleApproximation in
-theorem exists_approx_of_not_violation {O : GrowthClass} (h : ¬ FourPointViolation O) {η : ℝ} (hη : 0 < η) : ∃ n₀ ∈ O.mem, ∀ C : ℝ, 1 ≤ C → ∀ n : ℕ,
+theorem exists_approx_of_not_violation {O : GrowthClass} (h : ¬ FourPointViolation O) {η : ℝ} (hη : 0 < η) :
+    ∃ n₀ ∈ O.mem, ∀ C : ℝ, 1 ≤ C → ∀ n : ℕ,
     n₀ C ≤ n → ∀ θ : ℝ, ∃ J : ℕ, (J : ℝ) ≤ Real.exp (η * n) ∧ approxBySignTables n J θ (Real.exp (-C * n)) := by
   have hEtaThirdPos : 0 < η / 3 := by positivity
   obtain ⟨L, hLOne, hL⟩ : ∃ L : ℕ, 1 ≤ L ∧ Real.log 2 ≤ η / 3 * L :=
     ⟨⌈Real.log 2 / (η / 3)⌉₊ + 1, by omega, (div_le_iff₀' hEtaThirdPos).1 ((Nat.le_ceil _).trans (by simp))⟩
   have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hLOne
-  refine ((GrowthClass.HoldsAbove.scale_transfer_props (cross_pairing_asymp_restricts (Q := Fin (2 ^ L)) h _ hEtaThirdPos) (K := 2 * L) (by linarith)).conj2
+  refine ((GrowthClass.HoldsAbove.scale_transfer_props (cross_pairing_asymp_restricts (Q :=
+      Fin (2 ^ L)) h _ hEtaThirdPos) (K := 2 * L) (by linarith)).conj2
     (O.holdsAbove_const_le (4 ^ L / (η / 3)))).mono ?_
   rintro C hC n ⟨⟨hCOne, H⟩, hn⟩ θ
   obtain ⟨l, r, hr, rfl⟩ : ∃ l r, r < L ∧ n = L * l + r := ⟨n / L, n % L, Nat.mod_lt _ hLOne, (Nat.div_add_mod n L).symm⟩
@@ -40,7 +42,8 @@ theorem exists_approx_of_not_violation {O : GrowthClass} (h : ¬ FourPointViolat
   obtain ⟨J, hIndexJ, hA⟩ := H l hn2 θ
   have e : Fin (2 ^ n) ≃ (Fin l → Fin (2 ^ L)) × Fin (2 ^ r) :=
     Fintype.equivOfCardEq (by simp [hnl, pow_add, pow_mul])
-  obtain ⟨J', hJ', hI⟩ := ((cycle_approx_of_signed_dyadic_approx (Fintype.card_fin _) hA).of_equiv_prod e).to_sign_table_approximation (Nat.le_add_right _ r)
+  obtain ⟨J', hJ', hI⟩ := ((cycle_approx_of_signed_dyadic_approx (Fintype.card_fin _) hA).of_equiv_prod
+      e).to_sign_table_approximation (Nat.le_add_right _ r)
   refine ⟨J', hJ'.trans ?_, hI.mono (Real.exp_le_exp.2 (by nlinarith))⟩
   have h1 : (J : ℝ) ≤ Real.exp (η / 3 * n) := hIndexJ.trans (by gcongr Real.exp (_ * ?_); linarith)
   have h2 : (2 : ℝ) ^ l ≤ Real.exp (η / 3 * n) := by
@@ -80,7 +83,8 @@ abbrev cubicGrowth : GrowthClass := GrowthClass.polynomialGrowth 3 (by norm_num)
 open FourCycleApproximation in
 private theorem diagonal_approx_step {n J J' lo hi acc z : ℕ} (hhi : 0 < hi) (hIndexJ : J ≤ J') (hJ' : J' ≤ 2 ^ n)
     (hlo : acc + 3 * n + 1 ≤ lo) (hz : 3 * n + 2 ≤ z) (h : approxBySignTables n J (1 / 2 ^ hi) (1 / 2 ^ (hi + acc + 1))) :
-    HasDyadicApproximation (diagonalIndicator2 n) (fun t => ∃ p ≤ n, IsSignNetwork (CellSide := fun _ => Fin (2 ^ n)) homogeneous_vanish_of_generic ![p, p, n - p, n - p] t)
+    HasDyadicApproximation (diagonalIndicator2 n) (fun t => ∃ p ≤ n, IsSignNetwork (CellSide := fun _ =>
+        Fin (2 ^ n)) homogeneous_vanish_of_generic ![p, p, n - p, n - p] t)
       J' lo hi acc z := by
   obtain ⟨t, Z, h⟩ := h
   refine has_dyadic_approx_of_scaled_error ⟨0, n.zero_le, fun _ _ _ => 0, fun _ _ _ _ _ => rfl, fun x => by simp⟩ hhi

@@ -69,16 +69,16 @@ variable {s : WeightedBasisSetup} {d : ℕ} {la : s.σ.Γ → ExtendedGridPoint 
   {e : Fin (gridDimension s.σ.g d) → X.K} (C : ChartFrameData la X e) (A B : s.σ.Γ)
 
 private theorem is_plane_model (c : s.σ.Γ) : IsPlaneModel (C.chartX3 c) (C.chartY3 c) (C.G c) :=
-  (C.isChart_ev_range c).is_plane_model
+  (C.localCharts c).is_plane_model
 
 private theorem chart_polynomial_natDegree (c : s.σ.Γ) : (C.G c).natDegree = s.σ.chartDegree2 :=
-  (C.isChart_ev_range c).natDegree_eq3 s.σ.two_le
+  (C.localCharts c).natDegree_eq3 s.σ.two_le
 
 theorem exists_chart_coordinate_numerator (j : Fin 3) :
     ∃ N, C.IsLowDegreeRep A N (C.coordinateRatio4 A B j * C.chartDerivative2 A) ∧ TotalDegreeLE s.σ.chartDegree2 N := by
-  have hB : IsSeparatingPlaneChart _ _ _ := C.isChart_ev_range B
+  have hB : IsSeparatingPlaneChart _ _ _ := C.localCharts B
   have hs : evalLinearTriple e (la B) j ∈ X.indexedComponent 4 := hB.mem j
-  obtain ⟨N, hN, hT, he⟩ := (C.isChart_ev_range A).exists_bounded_numerator_for_section s.σ.two_le hs
+  obtain ⟨N, hN, hT, he⟩ := (C.localCharts A).exists_bounded_numerator_for_section s.σ.two_le hs
   exact ⟨N, ⟨hN, he.symm⟩, hT⟩
 
 theorem IsLowDegreeRep.unique2 {N N' : X.F[X][Y]} {u : X.K} (h : C.IsLowDegreeRep A N u)
@@ -108,8 +108,8 @@ theorem algebraMap_transition_factor : algebraMap X.K X.L (C.scaledPolarValue A 
 
 theorem transition_factor_bounded : (C.eventual_base_mem (.inl A)).HasPoleBound2 s.σ.chartDegree2 (C.scaledPolarValue A B) := by
   refine Frame.bounded_of_ord_lower_bound X.closure2 X.L fun P => ?_
-  have hA : IsSeparatingPlaneChart _ _ _ := C.isChart_ev_range A
-  have hB : IsSeparatingPlaneChart _ _ _ := C.isChart_ev_range B
+  have hA : IsSeparatingPlaneChart _ _ _ := C.localCharts A
+  have hB : IsSeparatingPlaneChart _ _ _ := C.localCharts B
   have hmem := hB.derivative_section_mem_riemann_roch
   rw [natDegree_map_eq_of_injective (map_injective _ (algebraMap X.F X.closure2).injective),
     C.chart_polynomial_natDegree B] at hmem
@@ -157,7 +157,7 @@ theorem discriminant_ne_zero4 : C.additional_joint_input_proof A ≠ 0 := by
   rw [C.chart_polynomial_natDegree A] at hdisc
   change aeval _ (C.additional_joint_input_proof A) = _ at hdisc
   rw [h0, map_zero] at hdisc
-  exact Algebra.norm_ne_zero_iff.2 (C.isChart_ev_range A).ne_zero_of_ne_zero.2.1 hdisc.symm
+  exact Algebra.norm_ne_zero_iff.2 (C.localCharts A).ne_zero_of_ne_zero.2.1 hdisc.symm
 
 end ChartFrameData
 

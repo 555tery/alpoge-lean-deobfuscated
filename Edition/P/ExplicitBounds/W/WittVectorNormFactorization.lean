@@ -132,7 +132,8 @@ theorem exists_witt_homs_prod_eq_norm {F : Type} [Field F] [NumberField F] {d : 
       C (Δ : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)⁻¹ * B.map (algebraMap ℤ _), ?_⟩
     linear_combination C (Δ : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)⁻¹ * h +
       (by rw [← C_eq_intCast, ← C_mul, inv_mul_cancel₀ hΔ, C_1] :
-        C (Δ : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)⁻¹ * (Δ : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]) = 1)
+        C (Δ : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)⁻¹ * (Δ :
+            (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]) = 1)
   have hMappedNatDegree : (f.map (algebraMap ℤ (WittVector p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)))).natDegree = d := by
     rw [hT.monic.natDegree_map, hT.natDegree_eq]
   obtain ⟨Θ, hΘ, -⟩ := ArithBounds.WittRootLifting.splits_with_distinct_residues _ (hT.monic.map _) hsep

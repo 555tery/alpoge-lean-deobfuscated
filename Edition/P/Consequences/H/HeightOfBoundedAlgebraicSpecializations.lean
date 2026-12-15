@@ -119,7 +119,8 @@ private theorem val_zero2 {K F : Type} [Field K] [Field F] (z : RationalPoint2 K
   rw [RationalPoint2.val, dite_eq_left z.A.zero_mem]
   exact map_zero z.φ
 
-theorem logHeight_val_le_of_algOfSize {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) {K : Type} [Field K] [CharZero K] {τ : Type}
+theorem logHeight_val_le_of_algOfSize {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) {K : Type}
+    [Field K] [CharZero K] {τ : Type}
     [Fintype τ] {v : τ → K} (hWitness : AlgebraicIndependent ℚ v) {m m' : ℕ} (hm : m + 1 ≤ m') {x : K}
     (hx : AlgOfSize2 m v x) {F : Type} [Field F] [NumberField F] (z : RationalPoint2 K F) (hz : HasFiniteFieldModel m' v z) :
     logHeight₁ (z.val x) ≤ G m * (finrank ℚ F + ∑ a, logHeight₁ (z.val (v a))) := by

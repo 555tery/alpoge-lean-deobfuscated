@@ -21,9 +21,11 @@ variable {g k : ℕ} {Q : Type} [Fintype Q] [DecidableEq Q]
 theorem gridContraction_sum {ι : Type} [Fintype ι] [DecidableEq ι] (B : ImportedHeightTransferSite g → ι → (CellSide → Q) → ℚ) :
     gridContraction2 (fun s => ∑ i, B s i) = ∑ i : ImportedHeightTransferSite g → ι, gridContraction2 fun s => B s (i s) :=
   MonicPolynomialData.gridContraction_sum B
-theorem abs_gridContraction_le (B : ImportedHeightTransferSite g → (CellSide → Q) → ℚ) (x) : |(gridContraction2 B x : ℝ)| ≤ ∏ s, ∑ z, |(B s z : ℝ)| :=
+theorem abs_gridContraction_le (B : ImportedHeightTransferSite g → (CellSide → Q) → ℚ) (x) : |(gridContraction2 B x :
+    ℝ)| ≤ ∏ s, ∑ z, |(B s z : ℝ)| :=
   MonicPolynomialData.abs_gridContraction_le B x
-theorem val_gridContraction_le {P : Type} (F : TensorValuation P) (B : ImportedHeightTransferSite g → (CellSide → Q) → ℚ) (Φ : GridEdge g → P) :
+theorem val_gridContraction_le {P : Type} (F : TensorValuation P) (B : ImportedHeightTransferSite g → (CellSide →
+    Q) → ℚ) (Φ : GridEdge g → P) :
     F.val (mkLabeled (gridContraction2 B) (Φ ∘ boundaryEdge)) ≤ ∑ s, F.val (mkLabeled (B s) (Φ ∘ cellEdge s)) :=
   MonicPolynomialData.val_gridContraction_le F B Φ
 
@@ -39,7 +41,8 @@ theorem remaining_factor_congr (τ : Fin 3 → ℕ) (M : Finset (Fin k)) {z z' :
 theorem exists_common_frame_coordinates {e b : ℝ} (h : Split2 L e b) (g k j A A' : ℕ) (θ : ℝ) :
     ∃ (θ₁ : ℝ) (Z : (Compatibility g → Fin j → Fin k → Q) → ℤ), ∀ x,
       |θ * scale2 j (line_estimates g (Fin k → Q)) x -
-        θ₁ * ∑ τ ∈ admissibleMultiplicityFamilies g k j A A', (bigTensor (X := fun _ _ => Fin k → Q) (fun i => glue2 L (τ i)) x : ℝ) - Z x| ≤
+        θ₁ * ∑ τ ∈ admissibleMultiplicityFamilies g k j A A', (bigTensor (X := fun _ _ => Fin k → Q) (fun i =>
+            glue2 L (τ i)) x : ℝ) - Z x| ≤
       1 / 2 ^ A + 3 ^ (j * k * g ^ 2) * e ^ A' * b ^ (j * k * g ^ 2 - A') :=
   MonicPolynomialData.exists_common_frame_coordinates h g k j A A' θ
 

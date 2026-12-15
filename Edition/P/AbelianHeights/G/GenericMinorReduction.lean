@@ -8,7 +8,7 @@ public import P.AbelianHeights.P.PDerivationChartStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open DifferentialReductionData
 
@@ -51,4 +51,4 @@ theorem generic_minor_reduction : GenericMinorReduction := by
   obtain ⟨γ, hγ⟩ := hDet3 A (Fin g ⊕ Fin r) L _ hli
   exact ⟨γ, by rwa [FormData.eval_polynomial]⟩
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

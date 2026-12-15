@@ -15,8 +15,8 @@ import P.ExplicitBounds.E.EightfoldPeriodAndHeightTransfer
 
 section
 
-open ArithBounds.IsArithmeticSubgroup ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+open ArithBounds.IsArithmeticSubgroup ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
+namespace Reduction24
 
 variable {g k r : ℕ} {Γ : Subgroup (RingAut ℂ)}
 
@@ -34,7 +34,7 @@ theorem exists_base_norm_of_inertia_fixed {p : ℕ} [Fact p.Prime] (ι : Algebra
   obtain ⟨σ, hσ⟩ := exists_complex_aut_of_countable_field e (e.comp s.1.toRingHom)
   exact (hσ y).symm.trans (hy ▸ h σ s hσ hs)
 
-theorem ArithmeticThetaSystem.theta_ratio_fixed_of_torsion_fixed (X : ArithmeticThetaSystem g k Γ) {σ : Γ} {m : ℕ} (m₀ : m ≠ 0)
+theorem GaloisThetaSystem.theta_ratio_fixed_of_torsion_fixed (X : GaloisThetaSystem g k Γ) {σ : Γ} {m : ℕ} (m₀ : m ≠ 0)
     (fix : ∀ y, (2 * (2 ^ 2 * k ^ 2 * m) ^ 2) • y = 0 → X.action σ y = y) {a b : RationalCoordinatePair (Fin g)}
       (ha : m • a ∈ integerLattice2 _)
     (hb : m • b ∈ integerLattice2 _) :
@@ -42,7 +42,7 @@ theorem ArithmeticThetaSystem.theta_ratio_fixed_of_torsion_fixed (X : Arithmetic
       (rationalToRealPair a) / theta7 X.Ω (rationalToRealPair b) := by
   have k₀ := X.ne_zero
   have n₀ : 2 ^ 2 * k ^ 2 * m ≠ 0 := by positivity
-  have dual : IsScaledDualVector X.lattice 2 0 := fun _ _ => ⟨0, by simp [rationalSymplecticPairing]⟩
+  have dual : IsIntegralDualVector X.lattice 2 0 := fun _ _ => ⟨0, by simp [rationalSymplecticPairing]⟩
   obtain ⟨d, d₀, hd⟩ :=
     exists_eigenvalue_of_fixing_torsion (X := X) (σ := σ) two_ne_zero even_two fun y hy => fix y (by
     rw [mul_pow _ m, ← mul_assoc, mul_comm, mul_smul, hy, smul_zero])
@@ -51,8 +51,8 @@ theorem ArithmeticThetaSystem.theta_ratio_fixed_of_torsion_fixed (X : Arithmetic
     obtain ⟨c, rfl⟩ := exists_nsmul_eq_rational_pair two_ne_zero a
     have mem : (2 ^ 2 * k ^ 2 * m) • c ∈ X.lattice := nsmul_mem_of_dvd2 (m := k * (m * 2))
       (by simpa only [mul_smul] using X.exponent _ ha) ⟨2 * k, by ring⟩
-    simpa [uniformCoordIndex, twisted_translate, symplecticPairing3, rat_to_real_zero, exp_pi_i_zero, rat_to_real_nsmul,
-      -nsmul_eq_mul] using conj_eval_of_section (a' := c)
+    simpa [coordinate10, twisted_translate, symplecticPairing3, rat_to_real_zero, exp_pi_i_zero, rat_to_real_nsmul,
+      -nsmul_eq_mul] using galois_apply_eval (a' := c)
       ((latticeSectionSpace _ _ _).smul_mem d (scaled_theta_is_lattice_section even_two dual)) (hd 0 dual) n₀ mem
         (fix _ (by
         rwa [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff, sq, mul_left_comm, mul_smul,
@@ -71,13 +71,13 @@ private theorem fixed_of_fixed_and_prime_powers {C : Type} [AddCommGroup C] {u :
       rw [pow_add]; linear_combination r ^ j * hd, mul_smul, h, smul_zero]), h₁ _ (by
     rw [smul_smul, show A * r ^ (i + j) = r ^ i * (A * r ^ j) by ring, mul_smul, h, smul_zero])]
 
-theorem theta_ratio_norm_control (hr : 2 ≤ r) : ExistsIntegralThetaScale r := fun K _ e g k X p _ ι nd exists_poly_derivation_extends cont => by
+theorem theta_ratio_norm_control (hr : 2 ≤ r) : IntegralThetaNormalizationExists r := fun K _ e g k X p _ ι nd hPointwise27 cont => by
   have k₀ := X.ne_zero
   have r₀ : r ≠ 0 := by omega
   obtain ⟨a₀, c₀⟩ :=
-    not_forall.1 (mt (eq_zero_of_vanish_on_rational_points X.siegelProof X.siegelProof.theta_is_theta_form) fun z =>
-    scaled_theta_translate_ne_zero X.siegelProof one_ne_zero 0 (funext fun a => by
-      simp [uniformCoordIndex, twisted_translate, z]))
+    not_forall.1 (mt (eq_zero_of_vanishing_rational X.isPeriodMatrix X.isPeriodMatrix.theta_is_theta_form) fun z =>
+    uniformCoordIndex_ne_zero X.isPeriodMatrix one_ne_zero 0 (funext fun a => by
+      simp [coordinate10, twisted_translate, z]))
   obtain ⟨m, m₀, hm⟩ := exists_nsmul_mem_integral_lattice a₀
   have key (N : ℕ) (N₀ : N ≠ 0) :
     ∃ (L : AlgebraicIntermediateField2) (_ : NumberField L), ∀ a j, (N * r ^ j) • a ∈ integerLattice2 _ →
@@ -93,7 +93,7 @@ theorem theta_ratio_norm_control (hr : 2 ≤ r) : ExistsIntegralThetaScale r := 
       X.theta_ratio_fixed_of_torsion_fixed (m := m * (N * r ^ j))
       (σ := ⟨σ, Set.forall_mem_image.2 fun z hz => by rw [h, s.2 z (le_sup_left (a := K) hz)]⟩) (by
         positivity)
-      (fun y hy => fixed_of_fixed_and_prime_powers A₀ (fix _ fun z hz => ?_) (exists_poly_derivation_extends _ _ h f) (2 * j) y
+      (fun y hy => fixed_of_fixed_and_prime_powers A₀ (fix _ fun z hz => ?_) (hPointwise27 _ _ h f) (2 * j) y
         ((congrArg (· • y) (by ring)).trans hy))
       (nsmul_mem_of_dvd2 ha (dvd_mul_left _ _)) (nsmul_mem_of_dvd2 hm (dvd_mul_right _ _))⟩
     rw [h, s.2 z (le_sup_right (a := K) (IntermediateField.subset_adjoin _ _ hz))]
@@ -104,13 +104,13 @@ theorem theta_ratio_norm_control (hr : 2 ≤ r) : ExistsIntegralThetaScale r := 
     exact (h a 0 (by rwa [pow_zero, mul_one])).imp fun _ => And.left
   have value (a) : theta7 X.Ω (rationalToRealPair a) = theta7 X.Ω (rationalToRealPair a₀) * e (θ a) := by
     rw [hθ, mul_div_cancel₀ _ c₀]
-  obtain ⟨E, hE⟩ := HasJacobianPowerIdentity.exists_algebraic_exp_pi_i_lift e
+  obtain ⟨E, hE⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
   have twistMatrix : RationalThetaLaws r (fun t => ι (E t)) fun a => ι (θ a) :=
     RationalThetaLaws.map_of_injective_and_smul e.injective ι c₀ (by
-      simpa only [hE, ← value] using theta_satisfies_addition_law X.siegelProof r₀)
+      simpa only [hE, ← value] using theta_satisfies_addition_law X.isPeriodMatrix r₀)
   obtain ⟨a₁, z₁, top⟩ :=
     twistMatrix.exists_global_theta_norm_maximum hr (padic_norm_nat_eq_one_of_not_dvd2 nd)
-    (theta_translate_norm_bound_of_model X.siegelProof hr e value ι) fun N N₀ => by
+    (theta_translate_norm_bound_of_model X.isPeriodMatrix hr e value ι) fun N N₀ => by
     obtain ⟨L, _, h⟩ := key N N₀
     refine (exists_padic_norm_base ι L).imp fun ρ hρ => ⟨hρ.1, fun a j ha =>
       or_iff_not_imp_left.2 fun z => ?_⟩
@@ -121,32 +121,32 @@ theorem theta_ratio_norm_control (hr : 2 ≤ r) : ExistsIntegralThetaScale r := 
   have ratio (a) :
     (theta7 X.Ω (rationalToRealPair a₁))⁻¹ * theta7 X.Ω (rationalToRealPair a) = e (θ a / θ a₁) := by
     rw [value a, value a₁, inv_mul_eq_div, mul_div_mul_left _ _ c₀, map_div₀]
-  refine ⟨(theta7 X.Ω (rationalToRealPair a₁))⁻¹, ⟨(r : AlgebraicClosureRat)⁻¹, mem_orderRing_iff.2 (by
+  refine ⟨(theta7 X.Ω (rationalToRealPair a₁))⁻¹, ⟨(r : AlgebraicClosureRat)⁻¹, mem_padicValuationSubring_iff2.2 (by
     simp [padic_norm_nat_eq_one_of_not_dvd2 nd]), by simp⟩,
-    fun t => ⟨E t, mem_orderRing_iff.2 (norm_theta_phase_eq_one2 twistMatrix t).le, hE t⟩, fun a =>
-      ⟨one_ne_zero, fun b => ⟨_, mem_orderRing_iff.2 ?_,
+    fun t => ⟨E t, mem_padicValuationSubring_iff2.2 (norm_theta_phase_eq_one2 twistMatrix t).le, hE t⟩, fun a =>
+      ⟨one_ne_zero, fun b => ⟨_, mem_padicValuationSubring_iff2.2 ?_,
       ((div_one _).trans (ratio _)).symm⟩, ?_⟩⟩
   · rw [map_div₀, norm_div]
     exact div_le_one_of_le₀ (top _).1 pos.le
   obtain ⟨b, hb, eq⟩ := (top a).2
   obtain ⟨c, hc⟩ := exists_bounded_lattice_representative r₀ hb
-  have := congrArg norm (twistMatrix.remaining_condition (a + boundedToRationalPair c) _ hc)
+  have := congrArg norm (twistMatrix.hPeriodic18 (a + boundedToRationalPair c) _ hc)
   rw [add_add_sub_cancel, norm_mul, norm_theta_phase_eq_one2 twistMatrix, one_mul, eq] at this
   have one : ‖ι (θ (a + boundedToRationalPair c) / θ a₁)‖ = 1 := by
     rw [map_div₀, norm_div, ← this, div_self pos.ne']
-  refine ⟨c, fun z => ?_, (θ (a + boundedToRationalPair c) / θ a₁)⁻¹, mem_orderRing_iff.2 ?_, by
+  refine ⟨c, fun z => ?_, (θ (a + boundedToRationalPair c) / θ a₁)⁻¹, mem_padicValuationSubring_iff2.2 ?_, by
     simp only [ratio, map_inv₀, one_div]⟩
   · simp [(map_eq_zero e).1 ((ratio _).symm.trans z)] at one
   · rw [map_inv₀, norm_inv, one, inv_one]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.AbelianVariety2 ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -154,15 +154,15 @@ variable {g h k r : ℕ} {Γ : Subgroup (RingAut ℂ)} {Ω : Matrix (Fin g) (Fin
     {W : Matrix (Fin h) (Fin h) ℂ}
   {ι : Type} [Fintype ι]
 
-theorem exists_real_map_of_integral_sum (hOmegaPos : IsPeriodMatrix Ω) (hW : IsPeriodMatrix W) {φ : ι →
+theorem exists_real_map_of_integral_sum (hPeriod12 : IsPeriodMatrix Ω) (hW : IsPeriodMatrix W) {φ : ι →
     RationalCoordinatePair (Fin g) →ₗ[ℚ] RationalCoordinatePair (Fin h)}
     (linear : ∀ i, IsPeriodCompatible Ω W (φ i)) (d : ι → ℤ) :
       ∃ T : RealCoordinatePair (Fin g) →L[ℝ] RealCoordinatePair (Fin h),
-      IsRationalPeriodMap Ω W T.toLinearMap ∧ ∀ a, T (rationalToRealPair a) = rationalToRealPair (∑ i,
+      IsRationalComplexMap Ω W T.toLinearMap ∧ ∀ a, T (rationalToRealPair a) = rationalToRealPair (∑ i,
         d i • φ i a) := by
   obtain ⟨T, hT⟩ := exists_continuous_real_extension2 (∑ i, d i • φ i)
   obtain ⟨⟨_, _, _, s⟩, _, _, _, t⟩ :=
-    And.intro (exists_period_complex_structure2 hOmegaPos) (exists_period_complex_structure2 hW)
+    And.intro (exists_period_complex_structure2 hPeriod12) (exists_period_complex_structure2 hW)
   obtain ⟨M, hM⟩ := (s.period_compatible_iff_commutes t (φ := ∑ i, d i • φ i)).2 fun z a => by
     simp only [LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_zsmul,
       (s.period_compatible_iff_commutes t).1 (linear _) z a]
@@ -172,29 +172,29 @@ theorem exists_real_map_of_integral_sum (hOmegaPos : IsPeriodMatrix Ω) (hW : Is
       unfold periodMap complexifyVector; fun_prop)) fun a => by rw [hT, hM]⟩,
       fun a => ⟨_, hT a⟩⟩, fun a => by simp only [hT, LinearMap.sum_apply, LinearMap.smul_apply]⟩
 
-theorem ArithmeticThetaSystem.exists_scaled_disjoint_copy_family (X : ArithmeticThetaSystem g k Γ) (hW : IsPeriodMatrix W) {φ : ι →
+theorem GaloisThetaSystem.exists_restricted_system_of_isometry (X : GaloisThetaSystem g k Γ) (hW : IsPeriodMatrix W) {φ : ι →
     RationalCoordinatePair (Fin h) →ₗ[ℚ] RationalCoordinatePair (Fin g)}
     (linear : ∀ i, IsPeriodCompatible W X.Ω (φ i)) (isometry : ∀ a b, ∑ i,
       rationalSymplecticPairing (φ i a) (φ i b) = rationalSymplecticPairing a b)
-    (jet_block_map_eq_top : ∀ x : ι → RationalCoordinatePair (Fin g), ∃ a, ∀ i, φ i a = x i) (low : ∀ a,
+    (hSurj28 : ∀ x : ι → RationalCoordinatePair (Fin g), ∃ a, ∀ i, φ i a = x i) (low : ∀ a,
       (∀ i, φ i a ∈ X.lattice) → a ∈ integerLattice2 _) {l : ℕ}
     (l₀ : l ≠ 0) (up : ∀ a ∈ integerLattice2 _, ∀ i, l • φ i a ∈ X.lattice) :
-      ∃ Y : ArithmeticThetaSystem h l Γ, Y.Ω = W ∧ ∀ σ (n : ℕ),
+      ∃ Y : GaloisThetaSystem h l Γ, Y.Ω = W ∧ ∀ σ (n : ℕ),
       (∀ y, n • y = 0 → X.action σ y = y) → ∀ y, n • y = 0 → Y.action σ y = y := by
   let L := ⨅ i, X.lattice.comap (φ i).toAddMonoidHom
   have mem {a} : a ∈ L ↔ ∀ i, φ i a ∈ X.lattice := AddSubgroup.mem_iInf
   have move (σ a) : ∃ a', ∀ i, X.action σ (φ i a) = φ i a' := by
     choose x hx using fun i => QuotientAddGroup.mk_surjective (X.action σ (φ i a))
-    exact (jet_block_map_eq_top x).imp fun _ o i => (hx i).symm.trans (congrArg _ (o i).symm)
+    exact (hSurj28 x).imp fun _ o i => (hx i).symm.trans (congrArg _ (o i).symm)
   obtain ⟨Φ, hΦ⟩ :=
-    LevelBounds.exists_quotient_action X.action (fun i =>
+    Abelian2.exists_quotient_action X.action (fun i =>
     (QuotientAddGroup.mk' _).comp (φ i).toAddMonoidHom) L
     (fun a o => mem.2 fun i => (QuotientAddGroup.eq_zero_iff _).1 (o i)) move fun σ a o =>
       ⟨0, zero_mem _, fun i =>
       (congrArg _ ((QuotientAddGroup.eq_zero_iff _).2 (mem.1 o i))).trans
         ((map_zero _).trans (map_zero _).symm)⟩
   have pull (σ) :=
-    X.renameWittVariables hW linear isometry one_ne_zero (fun a o i => nsmul_mem (mem.1 o i) 1) σ (u := Φ σ)
+    X.exists_galois_section_pair hW linear isometry one_ne_zero (fun a o i => nsmul_mem (mem.1 o i) 1) σ (u := Φ σ)
     fun a a' e i => by
       obtain ⟨c, hc⟩ := move σ a
       rw [one_smul, one_smul, hc, QuotientAddGroup.eq_iff_sub_mem, ← map_sub]
@@ -206,11 +206,11 @@ theorem ArithmeticThetaSystem.exists_scaled_disjoint_copy_family (X : Arithmetic
   exact hΦ σ a a fun i => fix _ ((QuotientAddGroup.eq_zero_iff (n • φ i a)).2
     (map_nsmul (φ i) n a ▸ mem.1 ((QuotientAddGroup.eq_zero_iff (n • a)).1 hy) i))
 
-theorem theta_norm_control_via_retract (hr : 2 ≤ r) : ExistsIntegralThetaEmbedding r := fun K _ e g k X p _ ι nd exists_poly_derivation_extends cont => by
+theorem theta_norm_control_via_retract (hr : 2 ≤ r) : IntegralThetaModelExists r := fun K _ e g k X p _ ι nd hPointwise27 cont => by
   obtain ⟨T, l, z, i₀, d, d₁, retract⟩ :=
-    LevelBounds.exists_eightfold_change_with_relation X.le X.ne_zero X.exponent
-  let q : Fin (8 * g) ≃ LevelBounds.EightfoldIndex (Fin g) := Fintype.equivOfCardEq (by simp)
-  have block := siegel_block_diagonal fun _ : Fin 8 => X.siegelProof
+    Abelian2.exists_eightfold_change_with_relation X.le X.ne_zero X.exponent
+  let q : Fin (8 * g) ≃ Abelian2.EightfoldIndex (Fin g) := Fintype.equivOfCardEq (by simp)
+  have block := siegel_block_diagonal fun _ : Fin 8 => X.isPeriodMatrix
   obtain ⟨W, w, lin⟩ : ∃ W, IsPeriodMatrix W ∧ IsPeriodCompatible W (blockDiagonal' fun _ : Fin 8 =>
     X.Ω) T := by
     obtain ⟨T', e₁, e₂⟩ := exists_real_symplectic_extension2 z.sp
@@ -236,23 +236,23 @@ theorem theta_norm_control_via_retract (hr : 2 ≤ r) : ExistsIntegralThetaEmbed
     ((symplectic_eq_sum_blocks _ _).symm.trans (z.sp _ _)).trans
       (symplectic_reindex_rat_pair q.symm a b)
   have reindex : IsPeriodCompatible (W.submatrix q q) W (reindexRatPair q.symm) := by
-    simpa using LevelBounds.period_linear_reindex q.symm (W.submatrix q q)
+    simpa using Abelian2.period_linear_reindex q.symm (W.submatrix q q)
   have down (i) : IsPeriodCompatible _ _ (φ i) :=
     period_compatible_comp2 reindex (period_compatible_comp2 lin (period_compatible_block_projection i))
   have up (i) : IsPeriodCompatible _ _ (ψ i) :=
     period_compatible_comp2 (period_compatible_comp2 (period_compatible_block_inclusion (W := fun _ : Fin 8 =>
-    X.Ω) i) back) (LevelBounds.period_linear_reindex q W)
+    X.Ω) i) back) (Abelian2.period_linear_reindex q W)
   obtain ⟨Y, hY, fix⟩ :=
-    X.exists_scaled_disjoint_copy_family (siegel_reindex2 q w) down isometry (fun x =>
+    X.exists_restricted_system_of_isometry (siegel_reindex2 q w) down isometry (fun x =>
     ⟨_, fun i => pi i (assembleRationalBlocks x)⟩) low z.ne
     fun a o i => z.up _ (reindex_rat_pair_mem_lattice q.symm o) i
   obtain ⟨κ, bal⟩ :=
-    theta_ratio_norm_control hr K e _ l Y p ι nd (fun σ s h f j => fix σ _ (exists_poly_derivation_extends σ s h f j)) fun n n₀ =>
+    theta_ratio_norm_control hr K e _ l Y p ι nd (fun σ s h f j => fix σ _ (hPointwise27 σ s h f j)) fun n n₀ =>
     (cont n n₀).imp fun S h σ o => fix σ n (h σ o)
   obtain ⟨N, exponentR, hN⟩ :=
-    exists_real_map_of_integral_sum X.siegelProof (siegel_reindex2 q w) up (Pi.single i₀ 1)
-  obtain ⟨Q', hQPrimeNeZero, hQ'⟩ := exists_real_map_of_integral_sum X.siegelProof (siegel_reindex2 q w) up d
-  obtain ⟨Q, reduction_Q_sq_eq, hQ⟩ := exists_real_map_of_integral_sum (siegel_reindex2 q w) X.siegelProof down d
+    exists_real_map_of_integral_sum X.isPeriodMatrix (siegel_reindex2 q w) up (Pi.single i₀ 1)
+  obtain ⟨Q', hQPrimeNeZero, hQ'⟩ := exists_real_map_of_integral_sum X.isPeriodMatrix (siegel_reindex2 q w) up d
+  obtain ⟨Q, reduction_Q_sq_eq, hQ⟩ := exists_real_map_of_integral_sum (siegel_reindex2 q w) X.isPeriodMatrix down d
   have part (c : Fin 8 → ℤ) (i a) : φ i (∑ j, c j • ψ j a) = c i • a := by
     simp [boxCoord, -zsmul_eq_mul]
   refine ⟨_, N, Q', Q, 1, ∑ i, (d i).natAbs * (d i).natAbs, κ, ⟨siegel_reindex2 q w,
@@ -282,32 +282,32 @@ theorem theta_norm_control_via_retract (hr : 2 ≤ r) : ExistsIntegralThetaEmbed
     rw [← natCast_zsmul]
     simp
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
-open ArithBounds ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+open ArithBounds ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
+namespace Reduction24
 
 open NumberField Matrix
 
 variable {g k q n r s : ℕ} {F F' : RealCoordinatePair (Fin g) → ℂ}
 
 section
-variable {Γ : Subgroup (RingAut ℂ)} {X : ArithmeticThetaSystem g k Γ} {σ : Γ} {a a' : RationalCoordinatePair (Fin g)}
+variable {Γ : Subgroup (RingAut ℂ)} {X : GaloisThetaSystem g k Γ} {σ : Γ} {a a' : RationalCoordinatePair (Fin g)}
 
-private theorem conjugate_section_eval_of_label (hq : Even q) (h' : IsLatticeSection X.Ω X.lattice q F')
-    (c : ConjugateOnRationalClasses σ.1 (X.action σ) F F') (n₀ : n ≠ 0) (ha : n • a ∈ X.lattice)
-      (h : HasLabelSymmetry (X.action σ) n a a') :
+private theorem conjugate_section_eval_of_label (hq : Even q) (h' : IsPeriodicThetaForm X.Ω X.lattice q F')
+    (c : GaloisCompatible σ.1 (X.action σ) F F') (n₀ : n ≠ 0) (ha : n • a ∈ X.lattice)
+      (h : MapsDivided (X.action σ) n a a') :
     σ.1 (F (rationalToRealPair a)) = F' (rationalToRealPair a') := by
   have n₁ : 2 * n ≠ 0 := by positivity
-  obtain ⟨x, hx⟩ := X.exists_action_realizing_frame σ n₁ a
-  obtain ⟨l, hl, rfl⟩ := h.sub_mem_lattice (hx.mono n₁ (dvd_mul_left _ _)) n₀
+  obtain ⟨x, hx⟩ := X.exists_galois_label_image σ n₁ a
+  obtain ⟨l, hl, rfl⟩ := h.exists_eq_add_nsmul (hx.mono n₁ (dvd_mul_left _ _)) n₀
   obtain ⟨z, hz⟩ := X.rat_symp_integral_of_mem_lattice hl (h.smul_mem_of_mem_integral_lattice n₀ ha)
   obtain ⟨q, rfl⟩ := hq
-  rw [X.conj_eval_of_section h' c n₀ ha hx, ← congrFun (h'.2 _ (nsmul_mem hl n)) (rationalToRealPair a'),
+  rw [X.galois_apply_eval h' c n₀ ha hx, ← congrFun (h'.2 _ (nsmul_mem hl n)) (rationalToRealPair a'),
     twisted_translate, rat_to_real_add, symp_rat_to_real, rat_symp_nsmul_left,
     ← rat_symp_nsmul_right, hz, exp_pi_i_eq_of_add_two_int (t := 0) (q * z) (by push_cast; ring), exp_pi_i_zero, one_mul]
 
@@ -334,33 +334,33 @@ private theorem eq_zero_of_vanish_on_power_torsion (hr : 2 ≤ r) (h : Continuou
 end
 
 variable {K : AlgebraicIntermediateField2} [NumberField K] {e : AlgebraicClosureRat →+* ℂ}
-    {X : ArithmeticThetaSystem g k (pointwiseFixingSubgroup2 (e '' K))} {p : ℕ} [Fact p.Prime]
+    {X : GaloisThetaSystem g k (pointwiseFixingSubgroup2 (e '' K))} {p : ℕ} [Fact p.Prime]
   {ι : AlgebraicClosureRat →+* PadicAlgCl p}
 
-private theorem exists_integral_invariant_spanning (s₀ : s ≠ 0) (hs : Even s) (cont : X.TorsionFixedByFiniteSet e) {κ : ℂ}
-    (kappa : κ ≠ 0)
-    (hκ : ∀ a, κ * theta7 X.Ω (rationalToRealPair a) ∈ (abc_and_gap ι).toSubring.map e) :
+private theorem exists_integral_invariant_spanning (s₀ : s ≠ 0) (hs : Even s) (cont : X.TorsionFieldsFinite e) {κ : ℂ}
+    (hNonzero55 : κ ≠ 0)
+    (hκ : ∀ a, κ * theta7 X.Ω (rationalToRealPair a) ∈ (padicValuationSubring2 ι).toSubring.map e) :
       ∃ (n : ℕ) (Φ : Fin n → RealCoordinatePair (Fin g) → ℂ),
-      (∀ i, IsLatticeSection X.Ω X.lattice (s ^ 2) (Φ i) ∧
-        (∀ σ, ConjugateOnRationalClasses σ.1 (X.action σ) (Φ i) (Φ i)) ∧
-        ∀ a, Φ i (rationalToRealPair a) ∈ (abc_and_gap ι).toSubring.map e) ∧
+      (∀ i, IsPeriodicThetaForm X.Ω X.lattice (s ^ 2) (Φ i) ∧
+        (∀ σ, GaloisCompatible σ.1 (X.action σ) (Φ i) (Φ i)) ∧
+        ∀ a, Φ i (rationalToRealPair a) ∈ (padicValuationSubring2 ι).toSubring.map e) ∧
       latticeSectionSpace X.Ω X.lattice (s ^ 2) ≤ Submodule.span ℂ (Set.range Φ) := by
   classical
   obtain ⟨ρ, conj, hNormZero⟩ := X.exists_galois_rep_on_sections s₀ hs
-  obtain ⟨ε, hε⟩ := HasJacobianPowerIdentity.exists_algebraic_exp_pi_i_lift e
-  let G (b : {b : BoundedCoordinatePair (Fin g) (s * k) // IsScaledDualVector X.lattice s (boundedToRationalPair b)}) :
+  obtain ⟨ε, hε⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
+  let G (b : {b : BoundedCoordinatePair (Fin g) (s * k) // IsIntegralDualVector X.lattice s (boundedToRationalPair b)}) :
     latticeSectionSpace X.Ω X.lattice (s ^ 2) :=
     κ • ⟨_, X.scaled_theta_is_lattice_section hs b.2⟩
   have span : latticeSectionSpace X.Ω X.lattice (s ^ 2) ≤ Submodule.span ℂ (Set.range fun b => (G b).1) :=
     fun F h => by
-    obtain ⟨c, c₀, rfl, -⟩ := X.exists_coeffs_of_fibrewise_span s₀ hs h
+    obtain ⟨c, c₀, rfl, -⟩ := X.exists_translate_decomposition s₀ hs h
     refine sum_mem fun b _ => ?_
-    by_cases d : IsScaledDualVector X.lattice s (boundedToRationalPair b)
-    · exact Submodule.smul_mem _ _ ((Submodule.smul_mem_iff _ kappa).1 (Submodule.subset_span ⟨⟨b, d⟩,
+    by_cases d : IsIntegralDualVector X.lattice s (boundedToRationalPair b)
+    · exact Submodule.smul_mem _ _ ((Submodule.smul_mem_iff _ hNonzero55).1 (Submodule.subset_span ⟨⟨b, d⟩,
         rfl⟩))
     · rw [c₀ b d, zero_smul]
       exact zero_mem _
-  have root (t : ℚ) : ε t ∈ abc_and_gap ι :=
+  have root (t : ℚ) : ε t ∈ padicValuationSubring2 ι :=
     ((pow_eq_one_iff_of_nonneg (norm_nonneg _) (n := 2 * t.den) (by
     positivity)).1 (by
       rw [← norm_pow, ← map_pow, show ε t ^ _ = 1 from e.injective (by
@@ -369,18 +369,18 @@ private theorem exists_integral_invariant_spanning (s₀ : s ≠ 0) (hs : Even s
           rw [Rat.cast_def]
           field_simp
           ring), exp_pi_i_zero]), map_one, norm_one])).le
-  choose y y₁ y₂ using fun b a => show (G b).1 (rationalToRealPair a) ∈ (abc_and_gap ι).toSubring.map e by
+  choose y y₁ y₂ using fun b a => show (G b).1 (rationalToRealPair a) ∈ (padicValuationSubring2 ι).toSubring.map e by
     convert mul_mem (show _ ∈ Subring.map e _ from ⟨_,
       root (rationalSymplecticPairing (boundedToRationalPair b.1) (s • a)),
       rfl⟩) (hκ (s • a + boundedToRationalPair b.1)) using 1
     rw [hε, mul_left_comm, rat_to_real_add, ← Complex.ofReal_ratCast, ← symp_rat_to_real,
       rat_to_real_nsmul]
-    simp [G, uniformCoordIndex, twisted_translate]
+    simp [G, coordinate10, twisted_translate]
   have N₀ : s ^ 2 * k ^ 2 ≠ 0 := by have := X.ne_zero; positivity
   choose a a₁ a₂ using fun b => show ∃ a, (s ^ 2 * k ^ 2) • a ∈ X.lattice ∧
     (G b).1 (rationalToRealPair a) ≠ 0 by
     by_contra! h
-    exact smul_ne_zero kappa (scaled_theta_translate_ne_zero X.siegelProof s₀ _) (X.section_eq_zero_of_torsion_vanishing s₀ hs (G b).2 h)
+    exact smul_ne_zero hNonzero55 (uniformCoordIndex_ne_zero X.isPeriodMatrix s₀ _) (X.eq_zero_of_vanishes_on_torsion s₀ hs (G b).2 h)
   obtain ⟨S, hS⟩ := cont (2 * (s ^ 2 * k ^ 2) ^ 2) (by positivity)
   let L := IntermediateField.adjoin ℚ (S ∪ Set.range fun b => y b (a b) : Set AlgebraicClosureRat)
   have : FiniteDimensional ℚ L := IntermediateField.finiteDimensional_adjoin fun x _ =>
@@ -395,8 +395,8 @@ private theorem exists_integral_invariant_spanning (s₀ : s ≠ 0) (hs : Even s
     have activeTorusProduct := hS σ fun z m => fix _ h ⟨z, IntermediateField.subset_adjoin _ _ (.inl m)⟩
     obtain ⟨d, -, hd⟩ := X.exists_eigenvalue_of_fixing_torsion s₀ hs activeTorusProduct
     have q : ρ σ (G b) = (σ.1 κ * d / κ) • G b := Subtype.ext (X.conjugate_unique_of_section (ρ σ (G b)).2
-      ((σ.1 κ * d / κ) • G b).2 (conj σ _) (by simpa [G, smul_smul, kappa] using (hd _ b.2).smul κ))
-    have v := X.conj_eval_of_section (ρ σ (G b)).2 (conj σ _) N₀ (a₁ b) (activeTorusProduct _ (by
+      ((σ.1 κ * d / κ) • G b).2 (conj σ _) (by simpa [G, smul_smul, hNonzero55] using (hd _ b.2).smul κ))
+    have v := X.galois_apply_eval (ρ σ (G b)).2 (conj σ _) N₀ (a₁ b) (activeTorusProduct _ (by
       rw [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff, sq (_ * _), ← mul_assoc,
         mul_nsmul,
         nsmul_inv_nat_cast_smul (by positivity)]
@@ -408,8 +408,8 @@ private theorem exists_integral_invariant_spanning (s₀ : s ≠ 0) (hs : Even s
     exact q.trans (by rw [(mul_eq_right₀ (a₂ b)).1 v.symm, one_smul])
   have scale (Ψ : latticeSectionSpace X.Ω X.lattice (s ^ 2)) (h : ∀ a,
     IsAlgebraic ℚ (Ψ.1 (rationalToRealPair a))) :
-      ∃ N : ℕ, N ≠ 0 ∧ ∀ a, N * Ψ.1 (rationalToRealPair a) ∈ (abc_and_gap ι).toSubring.map e := by
-    choose z hz using fun a => importedTwoVarietyStatement.exists_preimage_of_is_algebraic e (h a)
+      ∃ N : ℕ, N ≠ 0 ∧ ∀ a, N * Ψ.1 (rationalToRealPair a) ∈ (padicValuationSubring2 ι).toSubring.map e := by
+    choose z hz using fun a => Embedding6.exists_preimage_of_is_algebraic e (h a)
     have : z ∈ Submodule.span AlgebraicClosureRat (Set.range y) := by
       refine mem_span_of_embedding_mem_span e ?_
       rw [show e ∘ z = LinearMap.funLeft ℂ ℂ rationalToRealPair Ψ.1 from funext hz]
@@ -418,27 +418,27 @@ private theorem exists_integral_invariant_spanning (s₀ : s ≠ 0) (hs : Even s
       exact Submodule.mem_comap.2 (Submodule.subset_span ⟨_, ⟨b, rfl⟩, funext (y₂ b)⟩)
     obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 this
     obtain ⟨j, hj⟩ :=
-      pow_unbounded_of_one_lt (∑ b, ‖ι (c b)‖) (ImportedEmbedding.one_lt_prime_real (p := p))
+      pow_unbounded_of_one_lt (∑ b, ‖ι (c b)‖) (torsionInput.one_lt_prime_real (p := p))
     refine ⟨p ^ j, pow_ne_zero _ (Fact.out : p.Prime).ne_zero, fun a =>
       ⟨(p ^ j : ℕ) * (∑ b, c b • y b) a, ?_, by
       rw [map_mul, map_natCast, hz]⟩⟩
-    change _ ∈ abc_and_gap ι
+    change _ ∈ padicValuationSubring2 ι
     rw [Finset.sum_apply, Finset.mul_sum]
     refine sum_mem fun b _ => ?_
     rw [Pi.smul_apply, smul_eq_mul, ← mul_assoc]
-    refine mul_mem (mem_orderRing_iff.2 ?_) (y₁ b a)
-    rw [map_mul, map_natCast, norm_mul, Nat.cast_pow, norm_pow, ImportedEmbedding.norm_prime_eq_inv3,
+    refine mul_mem (mem_padicValuationSubring_iff2.2 ?_) (y₁ b a)
+    rw [map_mul, map_natCast, norm_mul, Nat.cast_pow, norm_pow, torsionInput.norm_prime_eq_inv3,
       inv_pow,
-      inv_mul_le_one₀ (pow_pos (one_pos.trans ImportedEmbedding.one_lt_prime_real) _)]
+      inv_mul_le_one₀ (pow_pos (one_pos.trans torsionInput.one_lt_prime_real) _)]
     exact (Finset.single_le_sum (fun b _ => norm_nonneg (ι (c b))) (Finset.mem_univ b)).trans hj.le
   choose N N₁ N₂ using fun x : _ × Fin m =>
     scale (∑ j, (t j).1 ω ^ (x.2 : ℕ) • ρ (t j) (G x.1)) fun a' => by
     rw [Submodule.coe_sum, Finset.sum_apply]
     refine Finset.sum_induction _ _ (fun _ _ => IsAlgebraic.add) isAlgebraic_zero fun j _ =>
-      ((low.map _).algebraic_over_x_of_curve_generators.pow _).mul ?_
-    obtain ⟨n, n₀, h⟩ := X.exists_smul_mem_of_finiteIndex a'
+      ((low.map _).isAlgebraic2.pow _).mul ?_
+    obtain ⟨n, n₀, h⟩ := X.exists_nsmul_mem_lattice3 a'
     obtain ⟨u, u₁, secondVolume⟩ := X.exists_label_preimage_preserving_order (t j) (n := 2 * n) (by positivity) a'
-    rw [← X.conj_eval_of_section (ρ _ (G x.1)).2 (conj _ _) n₀ (secondVolume n h) u₁, ← y₂]
+    rw [← X.galois_apply_eval (ρ _ (G x.1)).2 (conj _ _) n₀ (secondVolume n h) u₁, ← y₂]
     exact ((AlgebraicClosure.isAlgebraic ℚ).1 _).algHom ((t j).1.toRingHom.comp e).toRatAlgHom
   refine ⟨_, (fun x => ((N x : ℂ) • ∑ j, (t j).1 ω ^ (x.2 : ℕ) • ρ (t j) (G x.1)).1) ∘
     (Fintype.equivFin _).symm,
@@ -455,28 +455,28 @@ private theorem exists_integral_invariant_spanning (s₀ : s ≠ 0) (hs : Even s
   exact (Submodule.smul_mem_iff _ (Nat.cast_ne_zero (R := ℂ).2 (N₁ (b, i)))).1
     (Submodule.mem_comap.2 (Submodule.subset_span ⟨(b, i), rfl⟩))
 
-theorem integral_section_divisibility : ThetaDivisibilityCriterion := by
-  rintro K _ e g k X w E r s π hr s₀ hs exists_torsion_mul_eval_ne_zero exists_poly_derivation_extends cont ⟨κ, kappa, hκ⟩
+theorem integral_section_divisibility : TorsionThetaDivisibility := by
+  rintro K _ e g k X w E r s π hr s₀ hs exists_torsion_mul_eval_ne_zero hPointwise27 cont ⟨κ, hNonzero55, hκ⟩
   have r₀ (j) : r ^ j ≠ 0 := by positivity
   have lift (γ : absoluteFixingGroup2 K) : ∃ σ : pointwiseFixingSubgroup2 (e '' K), ∀ z, σ.1 (e z) = e (γ.1 z) :=
     (exists_complex_aut_lifting_aut e γ.1).elim fun σ h => ⟨⟨σ, by
       rintro _ ⟨x, m, rfl⟩; rw [h, γ.2 x m]⟩, h⟩
-  have fix {d F} (hd : Even d) (h : IsLatticeSection X.Ω X.lattice d F) (c : ∀ σ,
-    ConjugateOnRationalClasses σ.1 (X.action σ) F F) {j a}
+  have fix {d F} (hd : Even d) (h : IsPeriodicThetaForm X.Ω X.lattice d F) (c : ∀ σ,
+    GaloisCompatible σ.1 (X.action σ) F F) {j a}
       (ha : r ^ j • a ∈ X.lattice) {z} (hz : F (rationalToRealPair a) = e z) (γ : absoluteFixingGroup2 K)
         (f : IsResiduePowerAction2 E.e 1 γ.1) : γ.1 z = z := by
     obtain ⟨σ, hσ⟩ := lift γ
     refine e.injective ((hσ z).symm.trans (hz ▸ conjugate_section_eval_of_label hd h (c σ) (r₀ j) ha
-      (exists_poly_derivation_extends σ _ hσ f (j + j) _ ?_)))
+      (hPointwise27 σ _ hσ f (j + j) _ ?_)))
     rwa [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff, pow_add, mul_nsmul,
       nsmul_inv_nat_cast_smul (r₀ j)]
   refine ⟨?_, fun d F hd h c j a ha z hz lt => ?_⟩
-  · obtain ⟨n, Φ, hΦ, span⟩ := exists_integral_invariant_spanning s₀ hs cont kappa hκ
+  · obtain ⟨n, Φ, hΦ, span⟩ := exists_integral_invariant_spanning s₀ hs cont hNonzero55 hκ
     have ev := hs.pow_of_ne_zero two_ne_zero
     choose v v₁ v₂ using fun (t : {a // ∃ j, r ^ j • a ∈ X.lattice}) i => (hΦ i).2.2 t
     obtain ⟨m, A, B, rat, back, dual⟩ := exists_integrality_detecting_matrices E e v₁ (fun γ ⟨a, j, ha⟩ => by
       obtain ⟨σ, hσ⟩ := lift γ
-      obtain ⟨a', h⟩ := X.exists_action_realizing_frame σ (r₀ j) a
+      obtain ⟨a', h⟩ := X.exists_galois_label_image σ (r₀ j) a
       exact ⟨⟨a', j, h.smul_mem_of_mem_integral_lattice (r₀ j) ha⟩, funext fun i => e.injective (by
         rw [Function.comp_apply, ← hσ, v₂, v₂,
           conjugate_section_eval_of_label ev (hΦ i).1 ((hΦ i).2.1 σ) (r₀ j) ha h])⟩)
@@ -487,7 +487,7 @@ theorem integral_section_divisibility : ThetaDivisibilityCriterion := by
       simp [mulVec, dotProduct, v₂]
     refine ⟨m, _, ⟨form, fun l j a ha => ⟨_, (back ⟨a, j, ha⟩).2 l, val _ _⟩, fun F h => ?_⟩,
       fun σ l =>
-      Finset.sum_induction _ (fun F => ConjugateOnRationalClasses σ.1 (X.action σ) F F) (fun _ _ => .add)
+      Finset.sum_induction _ (fun F => GaloisCompatible σ.1 (X.action σ) F F) (fun _ _ => .add)
         (fun _ => ⟨1, one_ne_zero, fun _ _ => map_zero _⟩) fun i _ => ?_⟩
     · generalize hψ : (fun l => ∑ i, e (A l i) • Φ i) = ψ
       simp only [congrFun hψ] at form val ⊢
@@ -505,32 +505,32 @@ theorem integral_section_divisibility : ThetaDivisibilityCriterion := by
           smul_eq_mul] using q j _ ha⟩
     · simpa only [σ.2 _ ⟨_, rat l i, rfl⟩] using ((hΦ i).2.1 σ).smul (e (A l i))
   obtain ⟨u, hu⟩ := IndexSet.inertia_fixed_norm_descent K E.p E.e z (fix hd h c ha hz)
-  have val {a : K} : a ∈ localRing2 w ↔ ‖E.e a‖ ≤ 1 :=
+  have val {a : K} : a ∈ valuationSubringAt w ↔ ‖E.e a‖ ≤ 1 :=
     valuation_le_one_iff_norm_le_one2 ⟨E.p, E.e, E.above⟩
-  obtain ⟨b, hb⟩ : (show localRing2 w from π) ∣ ⟨u, val.2 (hu ▸ lt.le)⟩ := by
-    rw [← Ideal.mem_span_singleton, ← Irreducible.maximalIdeal_eq (R := localRing2 w) exists_torsion_mul_eval_ne_zero]
+  obtain ⟨b, hb⟩ : (show valuationSubringAt w from π) ∣ ⟨u, val.2 (hu ▸ lt.le)⟩ := by
+    rw [← Ideal.mem_span_singleton, ← Irreducible.maximalIdeal_eq (R := valuationSubringAt w) exists_torsion_mul_eval_ne_zero]
     refine fun q => q.exists_right_inv.elim fun b hb =>
       (mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) lt
       (val.1 b.2)).ne ?_
-    rw [hu, ← norm_mul, ← map_mul, show (u : AlgebraicClosureRat) * _ = 1 from congrArg (fun x : localRing2 w =>
+    rw [hu, ← norm_mul, ← map_mul, show (u : AlgebraicClosureRat) * _ = 1 from congrArg (fun x : valuationSubringAt w =>
       ((x : K) : AlgebraicClosureRat)) hb,
       map_one, norm_one]
-  refine ⟨z / (π : K), mem_orderRing_iff.2 ?_, by rw [map_div₀, hz]⟩
+  refine ⟨z / (π : K), mem_padicValuationSubring_iff2.2 ?_, by rw [map_div₀, hz]⟩
   rw [map_div₀, norm_div, hu, show (u : AlgebraicClosureRat) = (π : K) * (b : K) from congrArg
-    (fun x : localRing2 w => ((x : K) : AlgebraicClosureRat)) hb,
+    (fun x : valuationSubringAt w => ((x : K) : AlgebraicClosureRat)) hb,
     map_mul, norm_mul]
   exact div_le_one_of_le₀ (mul_le_of_le_one_right (norm_nonneg _) (val.1 b.2)) (norm_nonneg _)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
-theorem good_reduction_iff_model_condition : GoodReductionIffSmoothModel := by
+theorem good_reduction_iff_model_condition : GoodReductionCriterion3 := by
   refine fun K _ A w => ⟨fun good => ?_, fun ⟨G, p, _, _, φ⟩ => good_reduction_of_proper_model K A w ⟨G, p, φ⟩⟩
   have model {r : ℕ} (hr : r.Prime) :=
     assemble_reduction_away_from_prime hr good_reduction_of_local_group_law local_group_law_of_complex_estimates good_reduction_of_isomorphic2
@@ -539,8 +539,8 @@ theorem good_reduction_iff_model_condition : GoodReductionIffSmoothModel := by
   obtain ⟨E⟩ : Nonempty (PadicEmbeddingAtPlace w) := (nonempty_padic_embedding_above w).map fun E => ⟨E.p, E.e, E.above⟩
   obtain ⟨G, _, _, ⟨φ⟩⟩ := (Ne.ne_or_ne E.p (show 2 ≠ 3 by decide)).elim
     (fun h => model Nat.prime_two E h.symm good) fun h => model Nat.prime_three E h.symm good
-  exact ⟨G, ‹_›, ‹_›, geometrically_connected_of_iso_pullback φ, ⟨φ⟩⟩
+  exact ⟨G, ‹_›, ‹_›, geometricallyConnected_of_proper_flat φ, ⟨φ⟩⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

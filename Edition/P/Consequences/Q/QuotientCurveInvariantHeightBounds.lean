@@ -202,7 +202,7 @@ private lemma infinite_place_invariant_bounds (v : InfinitePlace L) (p : ℕ) (�
     rw [Nat.card_Ico]; exact_mod_cast Nat.sub_le p 1
   have hNz2 : ∀ x : L, 0 ≤ v x := fun x => by positivity
   constructor
-  · have hPointwise : ∀ k ∈ Ico 1 p, v (6 * ξ k ^ 2 - c₄ / 24) ≤ 7 * M ^ 2 := fun k hk => by
+  · have hTermLe13 : ∀ k ∈ Ico 1 p, v (6 * ξ k ^ 2 - c₄ / 24) ≤ 7 * M ^ 2 := fun k hk => by
       refine (abs_sub_le_add v.1 _ _).trans ?_
       have hSix2 : v (6 : L) = 6 := by exact_mod_cast hn 6
       have hPowAux10 : v (24 : L) = 24 := by exact_mod_cast hn 24
@@ -215,7 +215,7 @@ private lemma infinite_place_invariant_bounds (v : InfinitePlace L) (p : ℕ) (�
       nlinarith
     have hsum : v (∑ k ∈ Ico 1 p, (6 * ξ k ^ 2 - c₄ / 24)) ≤ p * (7 * M ^ 2) := by
       refine (v.1.sum_le _ _).trans ?_
-      refine (sum_le_card_nsmul _ _ _ hPointwise).trans ?_
+      refine (sum_le_card_nsmul _ _ _ hTermLe13).trans ?_
       rw [nsmul_eq_mul]
       gcongr
     have hV120 : v (120 : L) = 120 := by exact_mod_cast hn 120
@@ -225,7 +225,7 @@ private lemma infinite_place_invariant_bounds (v : InfinitePlace L) (p : ℕ) (�
       _ ≤ M ^ 2 + 120 * (p * (7 * M ^ 2)) := by rw [hV120]; gcongr
       _ = (1 + 840 * p) * M ^ 2 := by ring
       _ ≤ (1 + 841 * p) * M ^ 2 := by gcongr; linarith [(Nat.cast_nonneg p : (0 : ℝ) ≤ p)]
-  · have hPointwise : ∀ k ∈ Ico 1 p, v (30240 * ξ k ^ 3 - 378 * c₄ * ξ k - 14 * c₆) ≤ 30632 * M ^ 3 :=
+  · have hTermLe13 : ∀ k ∈ Ico 1 p, v (30240 * ξ k ^ 3 - 378 * c₄ * ξ k - 14 * c₆) ≤ 30632 * M ^ 3 :=
       fun k hk => by
       have e1 : v (30240 : L) = 30240 := by exact_mod_cast hn 30240
       have e2 : v (378 : L) = 378 := by exact_mod_cast hn 378
@@ -249,7 +249,7 @@ private lemma infinite_place_invariant_bounds (v : InfinitePlace L) (p : ℕ) (�
     have hsum : v (∑ k ∈ Ico 1 p, (30240 * ξ k ^ 3 - 378 * c₄ * ξ k - 14 * c₆)) ≤
         p * (30632 * M ^ 3) := by
       refine (v.1.sum_le _ _).trans ?_
-      refine (sum_le_card_nsmul _ _ _ hPointwise).trans ?_
+      refine (sum_le_card_nsmul _ _ _ hTermLe13).trans ?_
       rw [nsmul_eq_mul]
       gcongr
     calc v (c₆ + ∑ k ∈ Ico 1 p, (30240 * ξ k ^ 3 - 378 * c₄ * ξ k - 14 * c₆))
@@ -259,7 +259,7 @@ private lemma infinite_place_invariant_bounds (v : InfinitePlace L) (p : ℕ) (�
       _ = (1 + 30632 * p) * M ^ 3 := by ring
 
 private lemma mulHeight_le_of_place_bounds [NumberField L] {y x : Fin 2 → L} (hx : x ≠ 0) {D : ℝ}
-    (hD : 1 ≤ D) (hSup4 : ∀ v : InfinitePlace L, ∀ i, v (y i) ≤ D * ⨆ k, v (x k))
+    (hD : 1 ≤ D) (hAbsBound12 : ∀ v : InfinitePlace L, ∀ i, v (y i) ≤ D * ⨆ k, v (x k))
     (hnon : ∀ v : FinitePlace L, ∀ i, v (y i) ≤ ⨆ k, v (x k)) :
     mulHeight y ≤ D ^ finrank ℚ L * mulHeight x := by
   rcases eq_or_ne y 0 with rfl | hy
@@ -276,7 +276,7 @@ private lemma mulHeight_le_of_place_bounds [NumberField L] {y x : Fin 2 → L} (
   · rw [← InfinitePlace.sum_mult_eq, ← prod_pow_eq_pow_sum, ← prod_mul_distrib]
     refine Finset.prod_le_prod₀ (fun v _ => pow_nonneg (hInvLe v y) _) fun v _ => ?_
     rw [← mul_pow]
-    exact pow_le_pow_left₀ (hInvLe v y) (Real.iSup_le (hSup4 v) (mul_nonneg hD0 (hInvLe v x))) _
+    exact pow_le_pow_left₀ (hInvLe v y) (Real.iSup_le (hAbsBound12 v) (mul_nonneg hD0 (hInvLe v x))) _
   · exact finprod_le_finprod₀ (ArithmeticCore.HeightUnderFieldExtension.nonarch_mulSupport_finite hy)
       (fun v => hFinite5 v y) (ArithmeticCore.HeightUnderFieldExtension.nonarch_mulSupport_finite hx)
       fun v => Real.iSup_le (hnon v) (hFinite5 v x)

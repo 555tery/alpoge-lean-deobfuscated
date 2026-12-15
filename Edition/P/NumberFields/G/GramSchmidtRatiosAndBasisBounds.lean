@@ -168,7 +168,7 @@ private lemma unitriangular_reduction_of_le_pow_two (k : ℕ) : ∀ d : ℕ, d �
   induction k with
   | zero =>
     intro d hd N hN
-    rcases Nat.eq_zero_or_pos d with rfl | hdNonneg
+    rcases Nat.eq_zero_or_pos d with rfl | hFinrankNonneg
     · exact ⟨1, lower_unitriangular_one, fun i => i.elim0⟩
     obtain rfl : d = 1 := by simp at hd; omega
     have hN1 : N = 1 := by
@@ -180,7 +180,7 @@ private lemma unitriangular_reduction_of_le_pow_two (k : ℕ) : ∀ d : ℕ, d �
     simp
   | succ k ih =>
     intro d hd N hN
-    rcases Nat.eq_zero_or_pos d with rfl | hdNonneg
+    rcases Nat.eq_zero_or_pos d with rfl | hFinrankNonneg
     · exact ⟨1, lower_unitriangular_one, fun i => i.elim0⟩
     obtain ⟨a, b, rfl, ha, hb⟩ : ∃ a b, d = a + b ∧ a ≤ 2 ^ k ∧ b ≤ 2 ^ k := by
       rw [pow_succ] at hd
@@ -259,7 +259,7 @@ private lemma unitriangular_reduction_of_le_pow_two (k : ℕ) : ∀ d : ℕ, d �
           Matrix.neg_mul,
         Matrix.mul_assoc]
       simp
-    have hOneLeSum : (1 : ℝ) ≤ ((a + b : ℕ) : ℝ) := by exact_mod_cast hdNonneg
+    have hOneLeSum : (1 : ℝ) ≤ ((a + b : ℕ) : ℝ) := by exact_mod_cast hFinrankNonneg
     have hle : ∀ c : ℕ, c ≤ a + b → ((c : ℝ) ^ k ≤ ((a + b : ℕ) : ℝ) ^ (k + 1) ∧
         (Fintype.card (Fin c) : ℝ) * ((c : ℝ) ^ k * 1) ≤ ((a + b : ℕ) : ℝ) ^ (k + 1) ∧
         (Fintype.card (Fin c) : ℝ) * (1 * (c : ℝ) ^ k) ≤ ((a + b : ℕ) : ℝ) ^ (k + 1)) := by

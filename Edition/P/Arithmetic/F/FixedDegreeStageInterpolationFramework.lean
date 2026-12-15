@@ -9,7 +9,7 @@ import P.Arithmetic.S.StageChainsAndWittSegmentTransfer
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 def StageCriterionFromGenerators : Prop := ∀ (K S φ : Type) [Field K] [CommRing S] [Algebra K S] (𝒪 𝓡 : Submodule K S)
@@ -40,18 +40,18 @@ structure Wiring.StageHypotheses {s r : ℕ} {φ : Type} (P : Wiring s r φ) (p 
     (K S η : Type) [Field K] [CharP K p] [Field S] [Algebra K S]
     (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (Fin s ⊕ Fin r))
     (z : SystemData2 s r φ (WittVector p S)) (w : η → WittVector p S) : Prop where
-  DegreeEstimates3 : P.CutParameters W T θ g
+  shapeSpec : P.CutParameters W T θ g
   degree_lt : D + 1 ≤ T
   exists_bounded_coeffs_det_ne_zero : 2 * (s + r) ^ 2 * (D + 1) < B
   size : m + s + r + W + T + B + t ≤ g
-  degree_lt2 : g < p
+  hgLtP : g < p
   equations : ∀ i, (ρ i).totalDegree ≤ g
-  auxiliary_polynomial_existence : IsWeightedWittAuxiliary p m K ρ D W θ Q
-  mem_maxIdeal_iff2 : JacobianMultipleInThickening p m ρ θ g Q
-  directionalDerivative2 : Preliminaries6 p m B (T - 1) Q
+  modelData4 : IsWeightedWittAuxiliary p m K ρ D W θ Q
+  thetaCompat : JacobianMultipleInThickening p m ρ θ g Q
+  slotBound : Preliminaries6 p m B (T - 1) Q
   admissibleScale_weightTarget : P.AdmissibleScale z D W T e t
   units : P.HoldsOnWiringData z (isBoundedUnit p m K w g)
-  pointCondition : isBoundedUnit p m K w g (evalWittPolynomial p K z.x (jacobian5 ρ))
+  terminalReduction : isBoundedUnit p m K w g (evalWittPolynomial p K z.x (jacobian5 ρ))
   elements : P.allEntriesSatisfy z (WittWeightBound p K (m + 1) w g)
 
 namespace Wiring

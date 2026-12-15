@@ -87,7 +87,7 @@ private lemma thue_fixed_first_encard_le {n : ℕ} (hn : 2 ≤ n) {φ : ℤ[X]} 
   have hNatDegLe : (reflect n phiRat).natDegree ≤ n := natDegree_reflect_le.trans (max_le le_rfl hIndexWeightEq)
   set R := reflect n phiRat - C ((m : ℚ) / (a : ℚ) ^ n) with hR
   have hDegR : R.natDegree ≤ n := (natDegree_sub_le _ _).trans (max_le hNatDegLe (by simp))
-  have hRBound : R ≠ 0 := by
+  have hRNeZero : R ≠ 0 := by
     intro h0
     obtain ⟨j, hj, hc⟩ := exists_nonzero_coeff_below_degree hn hφ
     have h1 : (reflect n phiRat).coeff (n - j) = phiRat.coeff j := by
@@ -110,7 +110,7 @@ private lemma thue_fixed_first_encard_le {n : ℕ} (hn : 2 ≤ n) {φ : ℤ[X]} 
     rw [hR, eval_sub, eval_C, sub_eq_zero, eq_div_iff (pow_ne_zero _ haq)]
     linear_combination h2
   calc U.encard = ((fun p : ℤ × ℤ => (p.2 : ℚ) / a) '' U).encard := hinj.encard_image.symm
-    _ ≤ R.natDegree := encard_le_degree_of_eval_eq_zero hRBound hRoot5
+    _ ≤ R.natDegree := encard_le_degree_of_eval_eq_zero hRNeZero hRoot5
     _ ≤ n := by exact_mod_cast hDegR
 
 theorem many_distinct_regular_thue_firsts {n : ℕ} (hn : 3 ≤ n) {φ : ℤ[X]}

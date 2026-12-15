@@ -12,17 +12,17 @@ open Transcendence.K Matrix Complex
 
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ}
 
-private theorem exists_restricted_right_inverse {U : Matrix ν ν ℤ} (hU : IsUnit U.det) : ∃ U', U * U' = 1 ∧ U' * U = 1 :=
+private theorem exists_inverse_of_isUnit_det {U : Matrix ν ν ℤ} (hU : IsUnit U.det) : ∃ U', U * U' = 1 ∧ U' * U = 1 :=
   ⟨U⁻¹, mul_nonsing_inv U hU, nonsing_inv_mul U hU⟩
 
-private theorem map_mul_algebraMap {R : Type} [CommRing R] {U U' : Matrix ν ν ℤ} (h : U * U' = 1) :
+private theorem map_intCast_mul_eq_one {R : Type} [CommRing R] {U U' : Matrix ν ν ℤ} (h : U * U' = 1) :
     U.map ((↑) : ℤ → R) * U'.map (↑) = 1 := by
   have h1 := map_mul (Int.castRingHom R).mapMatrix U U'
   rw [h, map_one] at h1
   exact h1.symm
 
 omit [DecidableEq ν] in
-private theorem int_cast_matrix_mul_vec {R : Type} [CommRing R] (U : Matrix ν ν ℤ) (l : ν → ℤ) :
+private theorem intCast_mulVec3 {R : Type} [CommRing R] (U : Matrix ν ν ℤ) (l : ν → ℤ) :
     (fun i => ((U *ᵥ l) i : R)) = U.map (↑) *ᵥ fun i => (l i : R) := by
   funext i
   simp [mulVec, dotProduct]
@@ -55,37 +55,37 @@ private theorem even_quadratic_sub_diag {S : Matrix ν ν ℤ} (hS : S.IsSymm) (
   simp [f, dotProduct, mulVec, Finset.mul_sum]
 
 omit [Fintype ν] [DecidableEq ν] in
-theorem siegel_add_symmetric_int (h : CellAssignment Ω) {S : Matrix ν ν ℤ} (hS : S.IsSymm) : CellAssignment (Ω + S.map (↑)) := by
+theorem siegel_add_intSymm (h : CellAssignment Ω) {S : Matrix ν ν ℤ} (hS : S.IsSymm) : CellAssignment (Ω + S.map (↑)) := by
   refine ⟨h.1.add (hS.map _), ?_⟩
   convert h.2 using 1
   ext i j
   simp
 
-theorem siegel_unimodular_congruence (h : CellAssignment Ω) {U : Matrix ν ν ℤ} (hU : IsUnit U.det) : CellAssignment ((U.map (↑))ᵀ * Ω * U.map (↑)) := by
-  obtain ⟨U', h1, h2⟩ := exists_restricted_right_inverse hU
+theorem siegel_congr (h : CellAssignment Ω) {U : Matrix ν ν ℤ} (hU : IsUnit U.det) : CellAssignment ((U.map (↑))ᵀ * Ω * U.map (↑)) := by
+  obtain ⟨U', h1, h2⟩ := exists_inverse_of_isUnit_det hU
   refine ⟨?_, ?_⟩
   · rw [IsSymm, transpose_mul, transpose_mul, transpose_transpose, h.1.eq, Matrix.mul_assoc]
   · have h3 : Function.Injective (U.map ((↑) : ℤ → ℝ)).mulVec := fun x y e => by
-      simpa [mulVec_mulVec, map_mul_algebraMap h2] using congrArg (U'.map ((↑) : ℤ → ℝ)).mulVec e
+      simpa [mulVec_mulVec, map_intCast_mul_eq_one h2] using congrArg (U'.map ((↑) : ℤ → ℝ)).mulVec e
     convert h.2.conjTranspose_mul_mul_same h3 using 1
     ext i j
     simp [mul_apply, Finset.sum_mul]
 
 omit [Fintype ν] [DecidableEq ν] in
-theorem exists_siegel_add_symmetric_int_eq (h : CellAssignment Ω) {S : Matrix ν ν ℤ} (hS : S.IsSymm) :
+theorem exists_siegel_add_intSymm_eq (h : CellAssignment Ω) {S : Matrix ν ν ℤ} (hS : S.IsSymm) :
     ∃ W : Matrix ν ν ℂ, CellAssignment W ∧ W + S.map (↑) = Ω := by
-  refine ⟨_, siegel_add_symmetric_int h hS.neg, ?_⟩
+  refine ⟨_, siegel_add_intSymm h hS.neg, ?_⟩
   ext i j
   simp
 
-theorem exists_siegel_unimodular_congr_eq (h : CellAssignment Ω) {U : Matrix ν ν ℤ} (hU : IsUnit U.det) :
+theorem exists_siegel_congr_eq (h : CellAssignment Ω) {U : Matrix ν ν ℤ} (hU : IsUnit U.det) :
     ∃ W : Matrix ν ν ℂ, CellAssignment W ∧ (U.map (↑))ᵀ * W * U.map (↑) = Ω := by
-  obtain ⟨U', h1, h2⟩ := exists_restricted_right_inverse hU
-  refine ⟨_, siegel_unimodular_congruence h (isUnit_det_of_left_inverse h1), ?_⟩
-  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, Matrix.mul_assoc, map_mul_algebraMap h2, transpose_one,
+  obtain ⟨U', h1, h2⟩ := exists_inverse_of_isUnit_det hU
+  refine ⟨_, siegel_congr h (isUnit_det_of_left_inverse h1), ?_⟩
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, Matrix.mul_assoc, map_intCast_mul_eq_one h2, transpose_one,
     Matrix.one_mul, Matrix.mul_one]
 
-theorem exists_theta_transform_translation {S : Matrix ν ν ℤ} (hS : S.IsSymm) :
+theorem exists_thetaTransformation_translate {S : Matrix ν ν ℤ} (hS : S.IsSymm) :
     ∃ T : ShiftCompatibleCorrespondence ν, ∀ Ω : Matrix ν ν ℂ, CellAssignment Ω → T.IsThetaTransformation Ω (Ω + S.map (↑)) 1 := by
   let R : Matrix ν ν ℝ := S.map (↑)
   let T : ShiftCompatibleCorrespondence ν :=
@@ -97,10 +97,10 @@ theorem exists_theta_transform_translation {S : Matrix ν ν ℤ} (hS : S.IsSymm
           left_inv := fun a => by simp
           right_inv := fun a => by simp }
       cellsFromWires := (0, -S.diag)
-      mapLattice2 := fun l => ⟨(l.1, l.2 - S *ᵥ l.1), Prod.ext rfl (by
+      inverseMap := fun l => ⟨(l.1, l.2 - S *ᵥ l.1), Prod.ext rfl (by
         funext i
         simp [localShiftPoint, R, mulVec, dotProduct])⟩
-      symmMapLattice := fun l => ⟨(l.1, l.2 + S *ᵥ l.1), Prod.ext rfl (by
+      forwardMap := fun l => ⟨(l.1, l.2 + S *ᵥ l.1), Prod.ext rfl (by
         funext i
         change (localShiftPoint l).2 i + (R *ᵥ (localShiftPoint l).1) i = _
         simp [localShiftPoint, R, mulVec, dotProduct])⟩
@@ -137,13 +137,13 @@ theorem exists_theta_transform_translation {S : Matrix ν ν ℤ} (hS : S.IsSymm
   congr 2
   simp
 
-theorem exists_theta_transform_unimodular {U : Matrix ν ν ℤ} (hU : IsUnit U.det) :
+theorem exists_thetaTransformation_congr {U : Matrix ν ν ℤ} (hU : IsUnit U.det) :
     ∃ T : ShiftCompatibleCorrespondence ν, ∀ Ω : Matrix ν ν ℂ, CellAssignment Ω → T.IsThetaTransformation Ω ((U.map (↑))ᵀ * Ω * U.map (↑)) 1 := by
-  obtain ⟨U', h1, h2⟩ := exists_restricted_right_inverse hU
+  obtain ⟨U', h1, h2⟩ := exists_inverse_of_isUnit_det hU
   let R : Matrix ν ν ℝ := U.map (↑)
   let R' : Matrix ν ν ℝ := U'.map (↑)
-  have h3 : R * R' = 1 := map_mul_algebraMap h1
-  have h4 : R' * R = 1 := map_mul_algebraMap h2
+  have h3 : R * R' = 1 := map_intCast_mul_eq_one h1
+  have h4 : R' * R = 1 := map_intCast_mul_eq_one h2
   let T : ShiftCompatibleCorrespondence ν :=
     { map :=
         { toFun := fun a => (R' *ᵥ a.1, Rᵀ *ᵥ a.2)
@@ -153,8 +153,8 @@ theorem exists_theta_transform_unimodular {U : Matrix ν ν ℤ} (hU : IsUnit U.
           left_inv := fun a => by simp only [mulVec_mulVec, ← transpose_mul, h3, transpose_one, one_mulVec]
           right_inv := fun a => by simp only [mulVec_mulVec, ← transpose_mul, h4, transpose_one, one_mulVec] }
       cellsFromWires := 0
-      mapLattice2 := fun l => ⟨(U' *ᵥ l.1, Uᵀ *ᵥ l.2), Prod.ext (int_cast_matrix_mul_vec U' l.1).symm (int_cast_matrix_mul_vec Uᵀ l.2).symm⟩
-      symmMapLattice := fun l => ⟨(U *ᵥ l.1, U'ᵀ *ᵥ l.2), Prod.ext (int_cast_matrix_mul_vec U l.1).symm (int_cast_matrix_mul_vec U'ᵀ l.2).symm⟩
+      inverseMap := fun l => ⟨(U' *ᵥ l.1, Uᵀ *ᵥ l.2), Prod.ext (intCast_mulVec3 U' l.1).symm (intCast_mulVec3 Uᵀ l.2).symm⟩
+      forwardMap := fun l => ⟨(U *ᵥ l.1, U'ᵀ *ᵥ l.2), Prod.ext (intCast_mulVec3 U l.1).symm (intCast_mulVec3 U'ᵀ l.2).symm⟩
       sym_map := fun a b => by
         have h : ∀ x y : ν → ℝ, (R' *ᵥ x) ⬝ᵥ (Rᵀ *ᵥ y) = x ⬝ᵥ y := fun x y => by
           rw [dotProduct_mulVec, vecMul_transpose, mulVec_mulVec, h3, one_mulVec]
@@ -163,7 +163,7 @@ theorem exists_theta_transform_unimodular {U : Matrix ν ν ℤ} (hU : IsUnit U.
   refine ⟨T, fun Ω _ => ?_⟩
   have hper : ∀ a, remaining_condition ((U.map (↑))ᵀ * Ω * U.map (↑)) (T.map a) = (U.map (↑))ᵀ *ᵥ remaining_condition Ω a := fun a => by
     change _ *ᵥ hcLe2 (R' *ᵥ a.1) + hcLe2 (Uᵀ.map (↑) *ᵥ a.2) = _
-    rw [complexify_int_matrix_mulVec, complexify_int_matrix_mulVec, mulVec_mulVec, Matrix.mul_assoc, map_mul_algebraMap h1, Matrix.mul_one, remaining_condition, mulVec_add,
+    rw [complexify_int_matrix_mulVec, complexify_int_matrix_mulVec, mulVec_mulVec, Matrix.mul_assoc, map_intCast_mul_eq_one h1, Matrix.mul_one, remaining_condition, mulVec_add,
       mulVec_mulVec, transpose_map]
   refine ⟨one_ne_zero, ⟨(U.map (↑))ᵀ, ?_, hper⟩, fun a => ?_⟩
   · rw [det_transpose, ← Int.cast_det]
@@ -172,14 +172,14 @@ theorem exists_theta_transform_unimodular {U : Matrix ν ν ℤ} (hU : IsUnit U.
       ext i <;> simp [torsion_of_smooth_case, T, localShiftPoint]
     have h6 : hcLe2 (T.map a).1 ⬝ᵥ (U.map (↑))ᵀ *ᵥ remaining_condition Ω a = hcLe2 a.1 ⬝ᵥ remaining_condition Ω a := by
       change hcLe2 (R' *ᵥ a.1) ⬝ᵥ _ = _
-      rw [complexify_int_matrix_mulVec, dotProduct_mulVec, vecMul_transpose, mulVec_mulVec, map_mul_algebraMap h1, one_mulVec]
+      rw [complexify_int_matrix_mulVec, dotProduct_mulVec, vecMul_transpose, mulVec_mulVec, map_intCast_mul_eq_one h1, one_mulVec]
     let e : (ν → ℤ) ≃ (ν → ℤ) :=
       ⟨U.mulVec, U'.mulVec, fun l => by rw [mulVec_mulVec, h2, one_mulVec],
         fun l => by rw [mulVec_mulVec, h1, one_mulVec]⟩
     have h7 : doubleLowerThreshold ((U.map (↑))ᵀ * Ω * U.map (↑)) ((U.map (↑))ᵀ *ᵥ remaining_condition Ω a) = doubleLowerThreshold Ω (remaining_condition Ω a) := by
       refine Eq.trans (tsum_congr fun l => ?_) (e.tsum_eq _)
       change _ = ex ((fun i => ((U *ᵥ l) i : ℂ)) ⬝ᵥ (Ω *ᵥ (fun i => ((U *ᵥ l) i : ℂ)) + _))
-      rw [int_cast_matrix_mul_vec, Matrix.mul_assoc, ← mulVec_mulVec, ← mulVec_smul, ← mulVec_add, dotProduct_mulVec,
+      rw [intCast_mulVec3, Matrix.mul_assoc, ← mulVec_mulVec, ← mulVec_smul, ← mulVec_add, dotProduct_mulVec,
         vecMul_transpose, mulVec_mulVec]
     rw [one_mul, translateWitt, h5, add_zero, thetaChar, thetaChar, hper, h6, h7]
     simp [sym, ex_zero2]

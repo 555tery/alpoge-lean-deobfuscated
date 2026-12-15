@@ -25,7 +25,8 @@ def chosenScale (a b : 𝓞 F) (v : HeightOneSpectrum (𝓞 F)) : ℕ :=
   (hcc r (orderExcess a b v) (differentOrder v) (top a b v) hr).choose_spec.choose
 
 theorem chosen_scale_spec (a b : 𝓞 F) (v : HeightOneSpectrum (𝓞 F)) :
-    (weightLevelSet hcc hr a b v).eventual_base_mem = top a b v ∧ AdmissibleScale (weightLevelSet hcc hr a b v) (orderExcess a b v) (differentOrder v) (chosenScale hcc hr a b v) ∧
+    (weightLevelSet hcc hr a b v).eventual_base_mem = top a b v ∧ AdmissibleScale (weightLevelSet hcc hr a b v)
+        (orderExcess a b v) (differentOrder v) (chosenScale hcc hr a b v) ∧
       r * transferCost (weightLevelSet hcc hr a b v) (orderExcess a b v) (differentOrder v) (chosenScale hcc hr a b v) ≤
         r * min (orderExcess a b v) 1 + (r + 2) * differentOrder v + orderExcess a b v :=
   (hcc r (orderExcess a b v) (differentOrder v) (top a b v) hr).choose_spec.choose_spec
@@ -43,11 +44,13 @@ def Good (θ : ℝ) (a b : 𝓞 F) (S : Finset (HeightOneSpectrum (𝓞 F))) (f 
       (infiniteOrders f θ a b t v 0 + infiniteOrders f θ a b t v 1 - (infiniteOrders f θ a b t v 0 / r + 6 * r)) ∧
     ∑ s, infiniteOrders f θ a b t v s ≤ 3 * infiniteOrders f θ a b t v 0 + 20 * r
 
-theorem exists_growth_function2 (hfin : FinitePlaceTripleExistence) (hinf : InfinitePlaceTripleExistence) {x : F} {θ : ℝ} {a b : 𝓞 F} (hb : BoundedIntegralRepresentation x θ a b)
+theorem exists_growth_function2 (hfin : FinitePlaceTripleExistence) (hinf : InfinitePlaceTripleExistence) {x :
+    F} {θ : ℝ} {a b : 𝓞 F} (hb : BoundedIntegralRepresentation x θ a b)
     (hθ : 4 * r ≤ θ) (S : Finset (HeightOneSpectrum (𝓞 F))) (hS : ∀ v, v ∈ S ↔ a * b * (a + b) ∈ v.asIdeal)
     (f : RelationIndex3 r) : ∃ t, Good hcc hr θ a b S f t := by
   rcases f with hAtZero3 | j
-  · obtain ⟨t, hF, ht⟩ := hfin F x θ a b r (.inl hAtZero3) (S.filter fun v => weightLevelSet hcc hr a b v = .inl hAtZero3) (orderExcess a b)
+  · obtain ⟨t, hF, ht⟩ := hfin F x θ a b r (.inl hAtZero3) (S.filter fun v => weightLevelSet hcc hr a b v =
+      .inl hAtZero3) (orderExcess a b)
       (chosenScale hcc hr a b) hb (by simp) (by
         intro v hWitness
         obtain ⟨hWitness, hc⟩ := Finset.mem_filter.1 hWitness
@@ -77,13 +80,15 @@ variable {r : ℕ} (hcc : AuxiliaryPlaceSumBound) (hr : 2 ≤ r) (θ : ℝ) (a b
 
 def trivialAbelianVariety : Constraint r → 𝓞 F := Sum.elim ![a, b] fun x => t x.1 x.2
 
-theorem aeval_eq_local_of_rename_fixed (f : RelationIndex3 r) {g : MvPolynomial (Constraint r) ℤ} (hg : rename (jet_block_map_eq_top f) g = g) :
+theorem aeval_eq_local_of_rename_fixed (f : RelationIndex3 r) {g : MvPolynomial (Constraint r) ℤ} (hg :
+    rename (jet_block_map_eq_top f) g = g) :
     aeval (trivialAbelianVariety a b t) g = aeval (localAssignment a b (t f)) g := by
   have : localAssignment a b (t f) = trivialAbelianVariety a b t ∘ jet_block_map_eq_top f := by
     funext l; rcases l with i | ⟨g, i⟩ <;> rfl
   rw [this, ← aeval_rename, hg]
 
-theorem aeval_shift_factor_ne_zero {f : RelationIndex3 r} (hF : AdmissibleTriple f θ a b (t f)) : aeval (localAssignment a b (t f)) f.scaleParameter ≠ 0 := by
+theorem aeval_shift_factor_ne_zero {f : RelationIndex3 r} (hF : AdmissibleTriple f θ a b (t f)) :
+    aeval (localAssignment a b (t f)) f.scaleParameter ≠ 0 := by
   unfold RelationIndex3.scaleParameter
   split_ifs with hs
   · intro h0
@@ -95,7 +100,8 @@ theorem aeval_shift_factor_ne_zero {f : RelationIndex3 r} (hF : AdmissibleTriple
     exact pow_ne_zero _ (mul_ne_zero hn hL) this
   · simp
 
-theorem aeval_lead_ne_zero {f : RelationIndex3 r} (hF : AdmissibleTriple f θ a b (t f)) : aeval (trivialAbelianVariety a b t) f.lead ≠ 0 := by
+theorem aeval_lead_ne_zero {f : RelationIndex3 r} (hF : AdmissibleTriple f θ a b (t f)) :
+    aeval (trivialAbelianVariety a b t) f.lead ≠ 0 := by
   rw [aeval_eq_local_of_rename_fixed a b t f (rename_lead f)]
   simp only [RelationIndex3.lead, map_mul, map_pow]
   exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (aeval_shift_factor_ne_zero θ a b t hF)) (pow_ne_zero _ (hF.form 5).1))
@@ -114,9 +120,11 @@ theorem log_house_aeval_lead_le {f : RelationIndex3 r} (hF : AdmissibleTriple f 
     · simp [log_house_one2]
   have hn := (hF.form 5).2
   have hL := (hF.form 2).2
-  have h1 := log_house_mul_le3 (aeval (localAssignment a b (t f)) f.scaleParameter ^ 2 * aeval (localAssignment a b (t f)) (f.constraintVariable 2) ^ f.e)
+  have h1 := log_house_mul_le3 (aeval (localAssignment a b (t f)) f.scaleParameter ^ 2 * aeval (localAssignment a b (t f))
+      (f.constraintVariable 2) ^ f.e)
     (aeval (localAssignment a b (t f)) f.top ^ (f.e - 1))
-  have h2 := log_house_mul_le3 (aeval (localAssignment a b (t f)) f.scaleParameter ^ 2) (aeval (localAssignment a b (t f)) (f.constraintVariable 2) ^ f.e)
+  have h2 := log_house_mul_le3 (aeval (localAssignment a b (t f)) f.scaleParameter ^ 2) (aeval (localAssignment a b (t f))
+      (f.constraintVariable 2) ^ f.e)
   have h3 := log_house_pow_le10 (aeval (localAssignment a b (t f)) f.scaleParameter) 2
   have h4 := log_house_pow_le10 (aeval (localAssignment a b (t f)) (f.constraintVariable 2)) f.e
   have h5 := log_house_pow_le10 (aeval (localAssignment a b (t f)) f.top) (f.e - 1)
@@ -154,7 +162,8 @@ def placeThreshold (f : RelationIndex3 r) (w : IndexSet F) : ℝ :=
     (1 / 2 - 1 / (2 * power2 r)) * placeOrders θ a b t f w 1) - ∑ s, placeOrders θ a b t f w s
 
 def use (f : RelationIndex3 r) : Finset (Fin 6 → Fin (power2 r * degreeBound14 r + 1)) :=
-  Finset.univ.filter fun ψ => ∀ w, IsSelectedPlace hcc hr a b S f w → placeThreshold hcc hr θ a b t f w ≤ ∑ s, (ψ s : ℕ) * placeOrders θ a b t f w s
+  Finset.univ.filter fun ψ => ∀ w, IsSelectedPlace hcc hr a b S f w → placeThreshold hcc hr θ a b t f w ≤ ∑ s,
+      (ψ s : ℕ) * placeOrders θ a b t f w s
 
 def up (v : HeightOneSpectrum (𝓞 F)) : ℕ := ⌈placeThreshold hcc hr θ a b t (weightLevelSet hcc hr a b v) (.inl v)⌉₊
 
@@ -162,21 +171,26 @@ def infinitePlaceDefect (v : InfinitePlace F) : ℝ :=
   placeThreshold hcc hr θ a b t (.inr (low a b v)) (.inr v) -
     power2 r * RelationIndex3.leadOrder (Sum.inr (low a b v) : RelationIndex3 r) (placeOrders θ a b t (.inr (low a b v)) (.inr v))
 
-theorem aeval_first_eq_triple_entry (f : RelationIndex3 r) : aeval (localAssignment a b (t f)) f.selectedLinearForm = ![a, b, a + b] f.eventual_base_mem := by
+theorem aeval_first_eq_triple_entry (f : RelationIndex3 r) : aeval (localAssignment a b (t f)) f.selectedLinearForm =
+    ![a, b, a + b] f.eventual_base_mem := by
   unfold RelationIndex3.selectedLinearForm; generalize f.eventual_base_mem = j; fin_cases j <;> simp [localAssignment]
 
-theorem aeval_snd_eq_companion_entry (f : RelationIndex3 r) : aeval (localAssignment a b (t f)) f.snd = ![b, a, a] f.eventual_base_mem := by
+theorem aeval_snd_eq_companion_entry (f : RelationIndex3 r) : aeval (localAssignment a b (t f)) f.snd = ![b,
+    a, a] f.eventual_base_mem := by
   unfold RelationIndex3.snd; generalize f.eventual_base_mem = j; fin_cases j <;> simp [localAssignment]
 
-theorem order_aeval_shift_factor_eq_zero {f : RelationIndex3 r} (hF : AdmissibleTriple f θ a b (t f)) (v : HeightOneSpectrum (𝓞 F)) {G : ℝ}
-    (hG : f.OrderConditions (finiteOrders f a b (t f) v) G) : primeMultiplicity2 v (aeval (localAssignment a b (t f)) f.scaleParameter) = 0 := by
+theorem order_aeval_shift_factor_eq_zero {f : RelationIndex3 r} (hF : AdmissibleTriple f θ a b (t f)) (v :
+    HeightOneSpectrum (𝓞 F)) {G : ℝ}
+    (hG : f.OrderConditions (finiteOrders f a b (t f) v) G) : primeMultiplicity2 v (aeval (localAssignment a b
+        (t f)) f.scaleParameter) = 0 := by
   have hu := aeval_shift_factor_ne_zero θ a b t hF
   unfold RelationIndex3.scaleParameter at hu ⊢
   split_ifs with hs
   · rw [if_pos hs] at hu
     have hNonzero : ∀ s, aeval (localAssignment a b (t f)) (f.tripleForm s) ≠ 0 := fun s => (hF.form s).1
     have hrel := hF.rel
-    simp only [RelationIndex3.constraintPolynomial, RelationIndex3.scaleParameter, if_pos hs, map_sub, map_mul, map_pow, sub_eq_zero] at hrel
+    simp only [RelationIndex3.constraintPolynomial, RelationIndex3.scaleParameter, if_pos hs, map_sub, map_mul,
+        map_pow, sub_eq_zero] at hrel
     have h5 : aeval (localAssignment a b (t f)) (f.constraintVariable 2) ≠ 0 := hNonzero 5
     have h2 : aeval (localAssignment a b (t f)) f.top ≠ 0 := hNonzero 2
     have h3 : aeval (localAssignment a b (t f)) (f.constraintVariable 0) ≠ 0 := hNonzero 3
@@ -204,7 +218,8 @@ theorem order_aeval_shift_factor_eq_zero {f : RelationIndex3 r} (hF : Admissible
 
 theorem order_aeval_lead_pow {f : RelationIndex3 r} (hF : AdmissibleTriple f θ a b (t f)) (v : HeightOneSpectrum (𝓞 F)) {G : ℝ}
     (hG : f.OrderConditions (finiteOrders f a b (t f) v) G) :
-    (primeMultiplicity2 v (aeval (trivialAbelianVariety a b t) (f.lead ^ power2 r)) : ℝ) = power2 r * f.leadOrder (finiteOrders f a b (t f) v) := by
+    (primeMultiplicity2 v (aeval (trivialAbelianVariety a b t) (f.lead ^ power2 r)) : ℝ) =
+        power2 r * f.leadOrder (finiteOrders f a b (t f) v) := by
   have hu := aeval_shift_factor_ne_zero θ a b t hF
   have h5 : aeval (localAssignment a b (t f)) (f.constraintVariable 2) ≠ 0 := (hF.form 5).1
   have h2 : aeval (localAssignment a b (t f)) f.top ≠ 0 := (hF.form 2).1
@@ -224,7 +239,8 @@ theorem order_aeval_lead_pow {f : RelationIndex3 r} (hF : AdmissibleTriple f θ 
 theorem finite_threshold_excess_lower_bound (ht : ∀ f, Good hcc hr θ a b S f (t f)) (v : HeightOneSpectrum (𝓞 F)) (hWitness : v ∈ S) :
     power2 r * orderExcess a b v + (5 * power2 r / 2 - 1 / 2) * primeMultiplicity2 v (![b, a, a] (top a b v)) -
       (power2 r + 3) * chosenTransferCost hcc hr a b v - 6 * primeMultiplicity2 v (a * b * (a + b)) ≤
-    (up hcc hr θ a b t v : ℝ) - primeMultiplicity2 v (aeval (trivialAbelianVariety a b t) ((weightLevelSet hcc hr a b v).lead ^ power2 r)) := by
+    (up hcc hr θ a b t v : ℝ) - primeMultiplicity2 v (aeval (trivialAbelianVariety a b t)
+        ((weightLevelSet hcc hr a b v).lead ^ power2 r)) := by
   have hfr := (chosen_scale_spec hcc hr a b v).1
   have hInd2 : placeThreshold hcc hr θ a b t (weightLevelSet hcc hr a b v) (.inl v) ≤ up hcc hr θ a b t v := Nat.le_ceil _
   generalize hf : weightLevelSet hcc hr a b v = f at hfr hInd2 ⊢
@@ -251,7 +267,8 @@ theorem exponent_le_sq_of_one_le (hr1 : 1 ≤ r) (f : RelationIndex3 r) : f.e �
   · simp only [RelationIndex3.e, Sum.elim_inl]; exact i.isLt
   · simp only [RelationIndex3.e, Sum.elim_inr]; exact Nat.one_le_pow _ _ (by omega)
 
-theorem one_le_order_of_mem_prime (v : HeightOneSpectrum (𝓞 F)) {x : 𝓞 F} (hx : x ≠ 0) (hWitness : x ∈ v.asIdeal) : 1 ≤ primeMultiplicity2 v x := by
+theorem one_le_order_of_mem_prime (v : HeightOneSpectrum (𝓞 F)) {x : 𝓞 F} (hx : x ≠ 0) (hWitness : x ∈ v.asIdeal) :
+    1 ≤ primeMultiplicity2 v x := by
   unfold primeMultiplicity2
   refine (FiniteMultiplicity.of_not_isUnit ?_ ?_).le_multiplicity_of_pow_dvd ?_
   · rw [Ideal.isUnit_iff]; exact v.isPrime.ne_top
@@ -264,7 +281,8 @@ theorem up_le_mul_order_add_weight (ht : ∀ f, Good hcc hr θ a b S f (t f)) (v
   have hN1 : (1 : ℝ) ≤ primeMultiplicity2 v (a * b * (a + b)) := by exact_mod_cast hN
   have hr' : (2 : ℝ) ≤ r := by exact_mod_cast hr
   have hLr : (chosenTransferCost hcc hr a b v : ℝ) ≤ 3 * primeMultiplicity2 v (a * b * (a + b)) + 2 * differentOrder v := by
-    have h1 : (r : ℝ) * chosenTransferCost hcc hr a b v ≤ r * ((min (orderExcess a b v) 1 : ℕ) : ℝ) + (r + 2) * differentOrder v + orderExcess a b v := by
+    have h1 : (r : ℝ) * chosenTransferCost hcc hr a b v ≤ r * ((min (orderExcess a b v) 1 : ℕ) : ℝ) + (r +
+        2) * differentOrder v + orderExcess a b v := by
       exact_mod_cast (chosen_scale_spec hcc hr a b v).2.2
     have hMin2 : ((min (orderExcess a b v) 1 : ℕ) : ℝ) ≤ 1 := by exact_mod_cast min_le_right _ _
     have hM : (orderExcess a b v : ℝ) ≤ primeMultiplicity2 v (a * b * (a + b)) := by exact_mod_cast hex
@@ -331,7 +349,8 @@ theorem up_le_mul_order_add_weight (ht : ∀ f, Good hcc hr θ a b S f (t f)) (v
       (1 / 2 - 1 / (2 * power2 r)) * finiteOrders f a b (t f) v 1) - ∑ s, finiteOrders f a b (t f) v s) 0 ≤
       power2 r * (r ^ 2 + 2) * (15 * primeMultiplicity2 v (a * b * (a + b)) + 6 * differentOrder v) :=
     max_le (by linarith) (by positivity)
-  have hfin : (up hcc hr θ a b t v : ℝ) ≤ power2 r * (r ^ 2 + 2) * (15 * primeMultiplicity2 v (a * b * (a + b)) + 6 * differentOrder v) + 1 := by
+  have hfin : (up hcc hr θ a b t v : ℝ) ≤ power2 r * (r ^ 2 + 2) * (15 * primeMultiplicity2 v (a * b * (a +
+      b)) + 6 * differentOrder v) + 1 := by
     linarith
   linarith
 
@@ -346,9 +365,11 @@ theorem infinite_threshold_excess_lower_bound (ht : ∀ f, Good hcc hr θ a b S 
   have hr0 : (2 : ℝ) ≤ r := by exact_mod_cast hr
   have h0 : infiniteOrders (Sum.inr j : RelationIndex3 r) θ a b (t (.inr j)) v 0 =
       θ - Real.log (v ((![a, b, a + b] j : 𝓞 F) : F)) := by
-    show (1 : ℕ) * θ - Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.selectedLinearForm (Sum.inr j : RelationIndex3 r)) : 𝓞 F) : F)) = _
+    show (1 : ℕ) * θ - Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.selectedLinearForm
+        (Sum.inr j : RelationIndex3 r)) : 𝓞 F) : F)) = _
     rw [aeval_first_eq_triple_entry]; simp [RelationIndex3.eventual_base_mem]
-  have hlo : RelationIndex3.leadOrder (Sum.inr j : RelationIndex3 r) (placeOrders θ a b t (.inr j) (.inr v)) = placeOrders θ a b t (.inr j) (.inr v) 5 := by
+  have hlo : RelationIndex3.leadOrder (Sum.inr j : RelationIndex3 r) (placeOrders θ a b t (.inr j) (.inr v)) =
+      placeOrders θ a b t (.inr j) (.inr v) 5 := by
     simp [RelationIndex3.leadOrder, RelationIndex3.e]
   unfold placeThreshold
   rw [hlo]
@@ -375,7 +396,8 @@ theorem low_log_deficit_nonneg (ht : ∀ f, Good hcc hr θ a b S f (t f)) (v : I
   have hG := ((ht (.inr j)).2.2 v (by rw [hj])).1.nonneg 0
   have h0 : infiniteOrders (Sum.inr j : RelationIndex3 r) θ a b (t (.inr j)) v 0 =
       θ - Real.log (v ((![a, b, a + b] j : 𝓞 F) : F)) := by
-    show (1 : ℕ) * θ - Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.selectedLinearForm (Sum.inr j : RelationIndex3 r)) : 𝓞 F) : F)) = _
+    show (1 : ℕ) * θ - Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.selectedLinearForm
+        (Sum.inr j : RelationIndex3 r)) : 𝓞 F) : F)) = _
     rw [aeval_first_eq_triple_entry]; simp [RelationIndex3.eventual_base_mem]
   rw [h0] at hG; exact hG
 
@@ -387,9 +409,11 @@ theorem abs_infinite_threshold_excess_le (ht : ∀ f, Good hcc hr θ a b S f (t 
   obtain ⟨hG, hsum⟩ := (ht (.inr j)).2.2 v (by rw [hj])
   have h0 : infiniteOrders (Sum.inr j : RelationIndex3 r) θ a b (t (.inr j)) v 0 =
       θ - Real.log (v ((![a, b, a + b] j : 𝓞 F) : F)) := by
-    show (1 : ℕ) * θ - Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.selectedLinearForm (Sum.inr j : RelationIndex3 r)) : 𝓞 F) : F)) = _
+    show (1 : ℕ) * θ - Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.selectedLinearForm
+        (Sum.inr j : RelationIndex3 r)) : 𝓞 F) : F)) = _
     rw [aeval_first_eq_triple_entry]; simp [RelationIndex3.eventual_base_mem]
-  have hlo : RelationIndex3.leadOrder (Sum.inr j : RelationIndex3 r) (placeOrders θ a b t (.inr j) (.inr v)) = placeOrders θ a b t (.inr j) (.inr v) 5 := by
+  have hlo : RelationIndex3.leadOrder (Sum.inr j : RelationIndex3 r) (placeOrders θ a b t (.inr j) (.inr v)) =
+      placeOrders θ a b t (.inr j) (.inr v) 5 := by
     simp [RelationIndex3.leadOrder, RelationIndex3.e]
   unfold placeThreshold
   rw [hlo]
@@ -420,7 +444,8 @@ theorem abs_infinite_threshold_excess_le (ht : ∀ f, Good hcc hr θ a b S f (t 
   rw [abs_le]
   constructor <;> nlinarith [e2, p1, p2, hStep16, hSucc, hAux12, hScaledG, hsum, hSumNonneg23, ho 0, ho 1]
 
-theorem order_conditions_at_selected_place (ht : ∀ f, Good hcc hr θ a b S f (t f)) (f : RelationIndex3 r) (w : IndexSet F) (hw : IsSelectedPlace hcc hr a b S f w) :
+theorem order_conditions_at_selected_place (ht : ∀ f, Good hcc hr θ a b S f (t f)) (f : RelationIndex3 r) (w :
+    IndexSet F) (hw : IsSelectedPlace hcc hr a b S f w) :
     f.OrderConditions (placeOrders θ a b t f w) (auxiliary_structure_of_components hcc hr θ a b t f w) := by
   rcases w with v | v
   · exact ((ht f).2.1 v hw.1 hw.2).1

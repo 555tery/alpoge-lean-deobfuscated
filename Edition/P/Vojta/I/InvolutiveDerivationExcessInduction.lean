@@ -10,8 +10,8 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.stages2
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria.Assumptions2
 
 theorem etaNonneg (𝒮 : ProductCompatibility) : 0 ≤ 𝒮.η := by
   obtain ⟨i, hIndexJ, hm⟩ := ((𝒮.tendsto.eventually_gt_atTop 0).and 𝒮.mass).exists
@@ -68,4 +68,4 @@ theorem row_transform_bound_of_involutive : CoordinateRowBoundStep := by
   · have h : 𝒮.η + ε / 2 + ε / 2 = 𝒮.η + ε := by ring
     rwa [h] at hbasis
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

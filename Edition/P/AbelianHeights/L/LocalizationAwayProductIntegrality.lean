@@ -10,7 +10,7 @@ public import P.AbelianHeights.A.AssociatedPrimesRegularPairs
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 private lemma mem_nonZeroDivisors_of_isSMulRegular {A : Type} [CommRing A] {x : A}
     (hx : IsSMulRegular A x) : x ∈ nonZeroDivisors A :=
@@ -18,12 +18,12 @@ private lemma mem_nonZeroDivisors_of_isSMulRegular {A : Type} [CommRing A] {x : 
     hx.right_eq_zero_of_smul (by rw [smul_eq_mul, mul_comm, hy])
 
 theorem localization_away_mul_integral : LocalizationIntersectionOfDivisibility := by
-  intro A _ a b ha hb hdvd z ⟨u, m, hu⟩ ⟨v, n, hWitness⟩
+  intro A _ a b ha hb hdvd z ⟨u, m, hu⟩ ⟨v, n, hVRepresentation⟩
   have hinj : Function.Injective (algebraMap A (Localization.Away (a * b))) :=
     IsLocalization.injective _
       (Submonoid.powers_le.mpr (mem_nonZeroDivisors_of_isSMulRegular (ha.mul hb)))
   obtain ⟨t, rfl, -⟩ := hdvd m n u v <| hinj <| by
-    rw [map_mul, map_mul, ← hu, ← hWitness]
+    rw [map_mul, map_mul, ← hu, ← hVRepresentation]
     ring
   have hunit : IsUnit (algebraMap A (Localization.Away (a * b)) (a ^ m)) :=
     map_pow (algebraMap A (Localization.Away (a * b))) a m ▸
@@ -32,4 +32,4 @@ theorem localization_away_mul_integral : LocalizationIntersectionOfDivisibility 
   rw [hu, map_mul]
   exact mul_comm _ _
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LocalRatioDeterminantHeightAssembly
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
-open NumberField ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open NumberField ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 namespace ArchimedeanDetAssembly
 

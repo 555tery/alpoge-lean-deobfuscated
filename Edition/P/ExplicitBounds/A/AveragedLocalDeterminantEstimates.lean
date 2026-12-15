@@ -84,7 +84,8 @@ variable {L F : Type} [Field L] [NumberField L] [Field F] [NumberField F] {d s :
 def finiteDeterminantContribution (σ : Fin d ≃ (F →ₐ[ℚ] L)) (x₀ : F) (inducedMap : Fin d → Fin s → L) (A : Fin s → Fin d)
     (W : Construction6.FinitePlace3 L) (q : ℕ)
     (P : Fin d → Construction6.FinitePlace3 F) : ℝ :=
-  ∑ a, (Construction6.localValuationContribution (Construction6.normalizedOrder W q) (σ (A a) x₀) - unitRamificationCorrection W (σ (A a) x₀)
+  ∑ a, (Construction6.localValuationContribution (Construction6.normalizedOrder W q) (σ (A a) x₀) -
+      unitRamificationCorrection W (σ (A a) x₀)
       (Construction6.negLogValuation (P (A a)) (q : F)).toNat) -
     (if q ≤ Nat.card (L ≃ₐ[ℚ] L) then s * (Real.log 2 + Construction6.normalizedOrder W q (d.factorial :
         L)) + 1 else 0) -
@@ -240,7 +241,8 @@ theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
     rw [hP, valuation_comap_place]
     rfl
   choose H hWeightedBounds hErrorBound using fun (q : Nat.Primes) (h : L ≃ₐ[ℚ] L) =>
-    exists_finite_orbit_det_bound hRestriction hFI hIP hRpowLe hL σ x₀ ζ inducedMap A hgen hAux hDLeAutCard (lies_over_comap_place h (hw₀ q)) (P q h)
+    exists_finite_orbit_det_bound hRestriction hFI hIP hRpowLe hL σ x₀ ζ inducedMap A hgen hAux hDLeAutCard
+        (lies_over_comap_place h (hw₀ q)) (P q h)
         (hPc q h)
   choose hWeightRelation2 _ hCoprimeBound using fun q : Nat.Primes => Finset.exists_max_image Finset.univ
     (fun h => finiteDeterminantContribution σ x₀ inducedMap A (comapPlace h (w₀ q)) q (P q h)) Finset.univ_nonempty
@@ -346,7 +348,8 @@ theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
             (τ₀.comp (maxIndex : L →+* L)) := by
             rw [Finset.sum_const, nsmul_eq_mul, hcard]
         _ ≤ _ := mul_le_mul_of_nonneg_left (hTermLe maxIndex) hAutCardPos.le
-  have hLayoutDiffBound : total_layout_size_le S ((∑ a, (positiveConjugateOrder w₀ (σ (A a) x₀) + conjugateNormalizedOrder w₀ (1 - σ (A a) x₀))) -
+  have hLayoutDiffBound : total_layout_size_le S ((∑ a, (positiveConjugateOrder w₀ (σ (A a) x₀) +
+      conjugateNormalizedOrder w₀ (1 - σ (A a) x₀))) -
       (∑ a, fun (q : Nat.Primes) (h : L ≃ₐ[ℚ] L) =>
         unitRamificationCorrection (comapPlace h (w₀ q)) (σ (A a) x₀) (Construction6.negLogValuation (P q h (A a)) ((q : ℕ) :
             F)).toNat) -
@@ -365,7 +368,8 @@ theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
     · simp only [Finset.sum_apply, Pi.add_apply, Pi.sub_apply, positiveConjugateNegLogNorm, conjugateNegLogNorm,
         Finset.sum_const_zero, sub_zero]
       exact arch_sum_le_det_contribution (fun i => σ i x₀) inducedMap A τ₀ h
-  rw [weighted_place_sum_sub, weighted_place_sum_sub, weighted_place_sum_sub, weighted_place_sum_sum, weighted_place_sum_sum] at hLayoutDiffBound
+  rw [weighted_place_sum_sub, weighted_place_sum_sub, weighted_place_sum_sub, weighted_place_sum_sum,
+      weighted_place_sum_sum] at hLayoutDiffBound
   simp only [weighted_place_sum_add] at hLayoutDiffBound
   have hHeightLe : ∀ a, Nat.card (L ≃ₐ[ℚ] L) * StatementData.ht x₀ ≤
       total_layout_size_le S (positiveConjugateOrder w₀ (σ (A a) x₀)) (positiveConjugateNegLogNorm τ₀ (σ (A a) x₀)) := by

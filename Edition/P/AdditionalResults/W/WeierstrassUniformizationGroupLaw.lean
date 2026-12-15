@@ -26,18 +26,18 @@ theorem countable_compl_preconnected {S : Set ℂ} (hS : S.Countable) : IsPrecon
   (hS.isConnected_compl_of_one_lt_rank (by simp)).isPreconnected
 
 theorem eventually_ne_zero_of_analytic {O : Set ℂ} (hc : IsPreconnected O) {F : ℂ → ℂ}
-    (hF : AnalyticOnNhd ℂ F O) {p : ℂ} (hp : p ∈ O) (hEvalAux3 : F p ≠ 0) {x : ℂ} (hx : x ∈ O) :
+    (hF : AnalyticOnNhd ℂ F O) {p : ℂ} (hp : p ∈ O) (hFNonvanish : F p ≠ 0) {x : ℂ} (hx : x ∈ O) :
     ∀ᶠ z in 𝓝[≠] x, F z ≠ 0 := by
   rcases (hF x hx).eventually_eq_zero_or_eventually_ne_zero with h | h
-  · exact absurd (hF.eqOn_zero_of_preconnected_of_eventuallyEq_zero hc hx h hp) hEvalAux3
+  · exact absurd (hF.eqOn_zero_of_preconnected_of_eventuallyEq_zero hc hx h hp) hFNonvanish
   · exact h
 
 theorem analytic_zero_set_countable {O : Set ℂ} (hc : IsPreconnected O) {F : ℂ → ℂ}
-    (hF : AnalyticOnNhd ℂ F O) {p : ℂ} (hp : p ∈ O) (hEvalAux3 : F p ≠ 0) :
+    (hF : AnalyticOnNhd ℂ F O) {p : ℂ} (hp : p ∈ O) (hFNonvanish : F p ≠ 0) :
     {z | z ∈ O ∧ F z = 0}.Countable := by
   apply (HereditarilyLindelofSpace.isLindelof _).countable_of_isDiscrete
   refine IsDiscrete.of_nhdsWithin fun x hx => ?_
-  have h := eventually_ne_zero_of_analytic hc hF hp hEvalAux3 hx.1
+  have h := eventually_ne_zero_of_analytic hc hF hp hFNonvanish hx.1
   rw [le_pure_iff, mem_nhdsWithin_iff_eventually]
   rw [eventually_nhdsWithin_iff] at h
   filter_upwards [h] with z hz hPointSupport
@@ -78,16 +78,16 @@ theorem exists_weierstrass_p_preimage (L : PeriodPair) (x0 : ℂ) :
         simp
       refine (hA.congr ?_).differentiableAt
       filter_upwards [L.compl_lattice_sdiff_singleton_mem_nhds z] with u hu
-      by_cases huZ : u = z
-      · subst huZ; simp [hgDef, hz]
-      · have hLogLeL : u ∉ L.lattice := fun h => hu ⟨h, huZ⟩
-        have hsub : u - z ≠ 0 := sub_ne_zero.mpr huZ
+      by_cases hUEqZ : u = z
+      · subst hUEqZ; simp [hgDef, hz]
+      · have huNotMem : u ∉ L.lattice := fun h => hu ⟨h, hUEqZ⟩
+        have hsub : u - z ≠ 0 := sub_ne_zero.mpr hUEqZ
         have hrel : PeriodPair.weierstrassP L u - x0 =
             (1 + (u - z) ^ 2 * (L.weierstrassPExcept z u - 1 / z ^ 2 - x0)) / (u - z) ^ 2 := by
           rw [weierstrass_p_split_lattice_term L hz u]
           field_simp
           ring
-        simp only [hgDef, hLogLeL, if_false]
+        simp only [hgDef, huNotMem, if_false]
         rw [hrel, inv_div]
     · have hA : AnalyticAt ℂ (fun u => (PeriodPair.weierstrassP L u - x0)⁻¹) z :=
         ((L.analyticOnNhd_weierstrassP z hz).sub analyticAt_const).inv
@@ -144,7 +144,7 @@ theorem exists_deriv_weierstrass_p_ne_zero (L : PeriodPair) :
   obtain ⟨p, hp, hNonzero⟩ := exists_weierstrass_p_ne L (PeriodPair.weierstrassP L (L.ω₁ / 2))
   exact hNonzero (hO.is_const_of_deriv_eq_zero hc hd hd' hp L.ω₁_div_two_notMem_lattice)
 
-theorem has_deriv_at_weierstrass_p2 (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
+theorem hasDerivAt_weierstrassP2 (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
     HasDerivAt (PeriodPair.weierstrassP L) (PeriodPair.derivWeierstrassP L z) z := by
   have := (L.analyticOnNhd_weierstrassP z hz).differentiableAt.hasDerivAt
   rwa [PeriodPair.deriv_weierstrassP] at this
@@ -174,7 +174,7 @@ theorem has_deriv_at_deriv_weierstrass_p2 (L : PeriodPair) {u : ℂ} (hu : u ∉
     have h2 : HasDerivAt (fun z => 4 * PeriodPair.weierstrassP L z ^ 3 -
           L.g₂ * PeriodPair.weierstrassP L z - L.g₃)
         ((12 * PeriodPair.weierstrassP L v ^ 2 - L.g₂) * PeriodPair.derivWeierstrassP L v) v := by
-      have hP := has_deriv_at_weierstrass_p2 L hWitness
+      have hP := hasDerivAt_weierstrassP2 L hWitness
       exact ((((hP.fun_pow 3).const_mul 4).sub (hP.const_mul L.g₂)).sub_const L.g₃).congr_deriv
         (by norm_num; ring)
     have h3 := h1.unique (h2.congr_of_eventuallyEq (eventually_deriv_weierstrass_p_sq L hWitness))
@@ -189,13 +189,13 @@ theorem has_deriv_at_deriv_weierstrass_p2 (L : PeriodPair) {u : ℂ} (hu : u ∉
     have h2 : ContinuousAt (PeriodPair.weierstrassP L) u :=
       (L.analyticOnNhd_weierstrassP u hu).continuousAt
     exact h1.sub (((h2.pow 2).const_mul 6).sub continuousAt_const)
-  have hRealization : ∀ᶠ v in 𝓝[≠] u, deriv (PeriodPair.derivWeierstrassP L) v -
+  have hEventually25 : ∀ᶠ v in 𝓝[≠] u, deriv (PeriodPair.derivWeierstrassP L) v -
       (6 * PeriodPair.weierstrassP L v ^ 2 - L.g₂ / 2) = 0 := by
     filter_upwards [hiso, mem_nhdsWithin_of_mem_nhds
       (L.isClosed_lattice.isOpen_compl.mem_nhds hu)] with v hWitness hValuation7
     rw [key v hValuation7 hWitness, sub_self]
   have hlim := hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := {u}ᶜ))
-  have := tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (hRealization.mono fun v hWitness => hWitness.symm))
+  have := tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (hEventually25.mono fun v hWitness => hWitness.symm))
   exact sub_eq_zero.mp this
 
 theorem is_open_ne_of_continuous_on {O : Set ℂ} (hO : IsOpen O) {F : ℂ → ℂ} (hF : ContinuousOn F O) (b : ℂ) :
@@ -231,9 +231,9 @@ theorem critical_weierstrass_value_simple (L : PeriodPair) {z₁ : ℂ} (hz₁ :
   intro hg
   obtain ⟨a, ha⟩ : ∃ a, PeriodPair.weierstrassP L z₁ = a := ⟨_, rfl⟩
   rw [ha] at hg
-  have hOrdAux := L.derivWeierstrassP_sq z₁ hz₁
-  rw [hd, ha] at hOrdAux
-  have hg3 : L.g₃ = -8 * a ^ 3 := by linear_combination hOrdAux + a * hg
+  have hDerivSq2 := L.derivWeierstrassP_sq z₁ hz₁
+  rw [hd, ha] at hDerivSq2
+  have hg3 : L.g₃ = -8 * a ^ 3 := by linear_combination hDerivSq2 + a * hg
   have fac : ∀ z, z ∉ L.lattice → PeriodPair.derivWeierstrassP L z ^ 2 =
       4 * (PeriodPair.weierstrassP L z - a) ^ 2 * (PeriodPair.weierstrassP L z + 2 * a) := by
     intro z hz
@@ -243,30 +243,30 @@ theorem critical_weierstrass_value_simple (L : PeriodPair) {z₁ : ℂ} (hz₁ :
   have hO : IsOpen (L.lattice : Set ℂ)ᶜ := L.isClosed_lattice.isOpen_compl
   have hc : IsPreconnected (L.lattice : Set ℂ)ᶜ := countable_compl_preconnected (period_lattice_countable2 L)
   have hVopen : IsOpen V := by
-    have hOpenAux4 := is_open_ne_of_continuous_on hO L.differentiableOn_derivWeierstrassP.continuousOn 0
-    have := is_open_ne_of_continuous_on hOpenAux4 (L.differentiableOn_weierstrassP.continuousOn.mono
+    have hDerivCont := is_open_ne_of_continuous_on hO L.differentiableOn_derivWeierstrassP.continuousOn 0
+    have := is_open_ne_of_continuous_on hDerivCont (L.differentiableOn_weierstrassP.continuousOn.mono
       (fun z hz => hz.1)) a
     convert this using 1
     ext z
     simp [hV, and_assoc]
   have hVc : Vᶜ.Countable := by
-    obtain ⟨p1, hp1, hpReal⟩ := exists_deriv_weierstrass_p_ne_zero L
-    obtain ⟨p2, hp2, hPSecond⟩ := exists_weierstrass_p_ne L a
+    obtain ⟨p1, hp1, hP1Spec⟩ := exists_deriv_weierstrass_p_ne_zero L
+    obtain ⟨p2, hp2, hP2Spec⟩ := exists_weierstrass_p_ne L a
     have hA2 : AnalyticOnNhd ℂ (fun z => PeriodPair.weierstrassP L z - a)
         (L.lattice : Set ℂ)ᶜ := fun z hz => (L.analyticOnNhd_weierstrassP z hz).sub analyticAt_const
-    have c1 := analytic_zero_set_countable hc L.analyticOnNhd_derivWeierstrassP hp1 hpReal
-    have c2 := analytic_zero_set_countable hc hA2 hp2 (sub_ne_zero.mpr hPSecond)
+    have c1 := analytic_zero_set_countable hc L.analyticOnNhd_derivWeierstrassP hp1 hP1Spec
+    have c2 := analytic_zero_set_countable hc hA2 hp2 (sub_ne_zero.mpr hP2Spec)
     refine ((period_lattice_countable2 L).union (c1.union c2)).mono ?_
     intro z hz
-    by_cases hLevel : z ∈ L.lattice
-    · exact Or.inl hLevel
+    by_cases hZNotMemL : z ∈ L.lattice
+    · exact Or.inl hZNotMemL
     · right
       by_cases hD0 : PeriodPair.derivWeierstrassP L z = 0
-      · exact Or.inl ⟨hLevel, hD0⟩
+      · exact Or.inl ⟨hZNotMemL, hD0⟩
       · right
-        refine ⟨hLevel, ?_⟩
+        refine ⟨hZNotMemL, ?_⟩
         by_contra hPa
-        exact hz ⟨hLevel, hD0, fun e => hPa (sub_eq_zero.mpr e)⟩
+        exact hz ⟨hZNotMemL, hD0, fun e => hPa (sub_eq_zero.mpr e)⟩
   have hVPreconnected : IsPreconnected V := preconnected_of_countable_compl hVc
   obtain ⟨p, hp⟩ := nonempty_of_countable_compl hVc
   have hVAddLattice : ∀ z ∈ V, ∀ l ∈ L.lattice, z + l ∈ V := by
@@ -286,11 +286,11 @@ theorem critical_weierstrass_value_simple (L : PeriodPair) {z₁ : ℂ} (hz₁ :
     rw [hh, div_pow, fac z hz.1]
     field_simp
     ring
-  have hDerivative : ∀ z ∈ V, HasDerivAt h (PeriodPair.weierstrassP L z - a) z := by
+  have hDerivH : ∀ z ∈ V, HasDerivAt h (PeriodPair.weierstrassP L z - a) z := by
     intro z hz
     have hNonzero : PeriodPair.weierstrassP L z - a ≠ 0 := sub_ne_zero.mpr hz.2.2
     have hne2 : 2 * (PeriodPair.weierstrassP L z - a) ≠ 0 := mul_ne_zero two_ne_zero hNonzero
-    have h1 := (has_deriv_at_deriv_weierstrass_p2 L hz.1).div (((has_deriv_at_weierstrass_p2 L hz.1).sub_const a).const_mul 2) hne2
+    have h1 := (has_deriv_at_deriv_weierstrass_p2 L hz.1).div (((hasDerivAt_weierstrassP2 L hz.1).sub_const a).const_mul 2) hne2
     rw [hh]
     refine h1.congr_deriv ?_
     rw [div_eq_iff (pow_ne_zero 2 hne2)]
@@ -299,19 +299,19 @@ theorem critical_weierstrass_value_simple (L : PeriodPair) {z₁ : ℂ} (hz₁ :
   · have hG : ∀ z ∈ V, HasDerivAt (fun z => (h z)⁻¹ + z) 0 z := by
       intro z hz
       have hNonzero : PeriodPair.weierstrassP L z - a ≠ 0 := sub_ne_zero.mpr hz.2.2
-      have hH3 : h z ≠ 0 := by
+      have hHzNe : h z ≠ 0 := by
         rw [hh]; exact div_ne_zero hz.2.1 (mul_ne_zero two_ne_zero hNonzero)
       have hP0 : PeriodPair.weierstrassP L z ≠ 0 := by
         have := hz.2.2; rwa [ha0] at this
-      have h1 := ((hDerivative z hz).inv hH3).add (hasDerivAt_id' z)
+      have h1 := ((hDerivH z hz).inv hHzNe).add (hasDerivAt_id' z)
       refine h1.congr_deriv ?_
       rw [hsq z hz, ha0, sub_zero, mul_zero, add_zero, neg_div, div_self hP0]
       ring
     have hInvAddDiff : DifferentiableOn ℂ (fun z => (h z)⁻¹ + z) V :=
       fun z hz => (hG z hz).differentiableAt.differentiableWithinAt
-    have hZeroTerm : Set.EqOn (deriv (fun z => (h z)⁻¹ + z)) 0 V := fun z hz => (hG z hz).deriv
+    have hDerivZero7 : Set.EqOn (deriv (fun z => (h z)⁻¹ + z)) 0 V := fun z hz => (hG z hz).deriv
     have hp1 : p + L.ω₁ ∈ V := hVAddLattice p hp L.ω₁ L.ω₁_mem_lattice
-    have e := hVopen.is_const_of_deriv_eq_zero hVPreconnected hInvAddDiff hZeroTerm hp1 hp
+    have e := hVopen.is_const_of_deriv_eq_zero hVPreconnected hInvAddDiff hDerivZero7 hp1 hp
     simp only [hPeriodic4 p L.ω₁ L.ω₁_mem_lattice] at e
     exact first_period_ne_zero3 L (by linear_combination e)
   · obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (3 * a) two_pos
@@ -324,9 +324,9 @@ theorem critical_weierstrass_value_simple (L : PeriodPair) {z₁ : ℂ} (hz₁ :
       have e2 := hsq z hz
       rw [e, ht] at e2
       exact hz.2.2 (by linear_combination -e2 + hs)
-    have hDeriv11 : ∀ z ∈ V, HasDerivAt h (h z ^ 2 - s ^ 2) z := by
+    have hRiccati : ∀ z ∈ V, HasDerivAt h (h z ^ 2 - s ^ 2) z := by
       intro z hz
-      refine (hDerivative z hz).congr_deriv ?_
+      refine (hDerivH z hz).congr_deriv ?_
       rw [hsq z hz, hs]
       ring
     have hq : ∀ z ∈ V, HasDerivAt
@@ -334,7 +334,7 @@ theorem critical_weierstrass_value_simple (L : PeriodPair) {z₁ : ℂ} (hz₁ :
       intro z hz
       have hNonzero : h z + s ≠ 0 := fun e =>
         hwit z hz (-s) (by ring) (by linear_combination e)
-      have h1 := (((hDeriv11 z hz).sub_const s).div ((hDeriv11 z hz).add_const s) hNonzero).mul
+      have h1 := (((hRiccati z hz).sub_const s).div ((hRiccati z hz).add_const s) hNonzero).mul
         (((hasDerivAt_id' z).const_mul (-(2 * s))).cexp)
       refine h1.congr_deriv ?_
       simp only [Pi.div_apply]
@@ -343,44 +343,44 @@ theorem critical_weierstrass_value_simple (L : PeriodPair) {z₁ : ℂ} (hz₁ :
     have hInvAddDiff : DifferentiableOn ℂ
         (fun z => (h z - s) / (h z + s) * Complex.exp (-(2 * s) * z)) V :=
       fun z hz => (hq z hz).differentiableAt.differentiableWithinAt
-    have hZeroTerm : Set.EqOn
+    have hDerivZero7 : Set.EqOn
         (deriv (fun z => (h z - s) / (h z + s) * Complex.exp (-(2 * s) * z))) 0 V :=
       fun z hz => (hq z hz).deriv
     have key : ∀ l ∈ L.lattice, Complex.exp (-(2 * s) * l) = 1 := by
       intro l hl
-      have hLabelBound : p + l ∈ V := hVAddLattice p hp l hl
-      have e := hVopen.is_const_of_deriv_eq_zero hVPreconnected hInvAddDiff hZeroTerm hLabelBound hp
+      have hPlusMem : p + l ∈ V := hVAddLattice p hp l hl
+      have e := hVopen.is_const_of_deriv_eq_zero hVPreconnected hInvAddDiff hDerivZero7 hPlusMem hp
       simp only [hPeriodic4 p l hl] at e
-      have hqPos2 : (h p - s) / (h p + s) ≠ 0 :=
+      have hRatioNe : (h p - s) / (h p + s) ≠ 0 :=
         div_ne_zero (fun e' => hwit p hp s rfl (by linear_combination e'))
           (fun e' => hwit p hp (-s) (by ring) (by linear_combination e'))
       rw [mul_add, Complex.exp_add] at e
-      have e3 : (h p - s) / (h p + s) * Complex.exp (-(2 * s) * p) *
+      have hRatioExp : (h p - s) / (h p + s) * Complex.exp (-(2 * s) * p) *
           (Complex.exp (-(2 * s) * l) - 1) = 0 := by linear_combination e
-      rcases mul_eq_zero.mp e3 with hEstimate12 | hEstimate12
-      · exact absurd hEstimate12 (mul_ne_zero hqPos2 (Complex.exp_ne_zero _))
-      · exact sub_eq_zero.mp hEstimate12
+      rcases mul_eq_zero.mp hRatioExp with hFactorZero | hFactorZero
+      · exact absurd hFactorZero (mul_ne_zero hRatioNe (Complex.exp_ne_zero _))
+      · exact sub_eq_zero.mp hFactorZero
     obtain ⟨n1, hn1⟩ := Complex.exp_eq_one_iff.mp (key _ L.ω₁_mem_lattice)
-    obtain ⟨hFirstBound4, hn2⟩ := Complex.exp_eq_one_iff.mp (key _ L.ω₂_mem_lattice)
+    obtain ⟨periodIndex, hn2⟩ := Complex.exp_eq_one_iff.mp (key _ L.ω₂_mem_lattice)
     have h2s : -(2 * s) ≠ 0 := neg_ne_zero.mpr (mul_ne_zero two_ne_zero hs0)
-    have hrel : (hFirstBound4 : ℂ) * L.ω₁ = n1 * L.ω₂ := by
-      have hRelBound : -(2 * s) * ((hFirstBound4 : ℂ) * L.ω₁ - n1 * L.ω₂) = 0 := by
-        linear_combination (hFirstBound4 : ℂ) * hn1 - (n1 : ℂ) * hn2
-      linear_combination (mul_eq_zero.mp hRelBound).resolve_left h2s
-    obtain ⟨_, hN1_3⟩ := period_int_multiples_eq_imp_zero L hrel
-    have hSix2 : -(2 * s) * L.ω₁ = 0 := by rw [hn1, hN1_3]; simp
-    rcases mul_eq_zero.mp hSix2 with hSeven | hSeven
-    · exact h2s hSeven
-    · exact first_period_ne_zero3 L hSeven
+    have hrel : (periodIndex : ℂ) * L.ω₁ = n1 * L.ω₂ := by
+      have hCombZero : -(2 * s) * ((periodIndex : ℂ) * L.ω₁ - n1 * L.ω₂) = 0 := by
+        linear_combination (periodIndex : ℂ) * hn1 - (n1 : ℂ) * hn2
+      linear_combination (mul_eq_zero.mp hCombZero).resolve_left h2s
+    obtain ⟨_, hRelEq⟩ := period_int_multiples_eq_imp_zero L hrel
+    have hOmegaZero : -(2 * s) * L.ω₁ = 0 := by rw [hn1, hRelEq]; simp
+    rcases mul_eq_zero.mp hOmegaZero with hTwoSZero | hTwoSZero
+    · exact h2s hTwoSZero
+    · exact first_period_ne_zero3 L hTwoSZero
 
 theorem uniformization_nonsingular (L : PeriodPair) (c : ℂ) {z : ℂ} (hz : z ∉ L.lattice) :
     (CyclicIsogenyBounds.PeriodMethod.U.shiftedWeierstrassCurve L c).toAffine.Nonsingular (CyclicIsogenyBounds.PeriodMethod.U.hxPowPos L c z) (CyclicIsogenyBounds.PeriodMethod.U.weierstrassY2 L z) := by
   rw [WeierstrassCurve.Affine.nonsingular_iff']
-  have hOrdAux := L.derivWeierstrassP_sq z hz
+  have hDerivSq2 := L.derivWeierstrassP_sq z hz
   refine ⟨?_, ?_⟩
   · rw [WeierstrassCurve.Affine.equation_iff']
     simp only [CyclicIsogenyBounds.PeriodMethod.U.shiftedWeierstrassCurve, CyclicIsogenyBounds.PeriodMethod.U.hxPowPos, CyclicIsogenyBounds.PeriodMethod.U.weierstrassY2]
-    linear_combination (1 / 4) * hOrdAux
+    linear_combination (1 / 4) * hDerivSq2
   · by_cases hd : PeriodPair.derivWeierstrassP L z = 0
     · left
       have hns := critical_weierstrass_value_simple L hz hd
@@ -419,7 +419,7 @@ theorem deriv_weierstrass_p_split_zero (L : PeriodPair) (z : ℂ) :
 theorem has_deriv_at_weierstrass_p_sub (L : PeriodPair) {w z : ℂ} (h : w - z ∉ L.lattice) :
     HasDerivAt (fun t => PeriodPair.weierstrassP L (w - t))
       (-PeriodPair.derivWeierstrassP L (w - z)) z := by
-  have h1 := (has_deriv_at_weierstrass_p2 L h).comp z ((hasDerivAt_id' z).const_sub w)
+  have h1 := (hasDerivAt_weierstrassP2 L h).comp z ((hasDerivAt_id' z).const_sub w)
   exact h1.congr_deriv (by ring)
 
 theorem has_deriv_at_deriv_weierstrass_p_sub (L : PeriodPair) {w z : ℂ} (h : w - z ∉ L.lattice) :
@@ -493,11 +493,11 @@ theorem secant_domain_compl_countable (L : PeriodPair) {w : ℂ} (hw : w ∉ L.l
     by_contra hcon
     push Not at hcon
     apply weierstrass_p_no_analytic_extension L (analytic_at_weierstrass_p_sub L hw0)
-    have hRealization : ∀ᶠ t in 𝓝 (0:ℂ), w - t ∉ L.lattice :=
+    have hEventually25 : ∀ᶠ t in 𝓝 (0:ℂ), w - t ∉ L.lattice :=
       (continuous_const.sub continuous_id).continuousAt.preimage_mem_nhds
         (L.isClosed_lattice.isOpen_compl.mem_nhds hw0)
-    filter_upwards [eventually_off_lattice_near_zero L, mem_nhdsWithin_of_mem_nhds hRealization] with t htLower hSq
-    exact sub_eq_zero.mp (hcon t ⟨htLower, hSq⟩)
+    filter_upwards [eventually_off_lattice_near_zero L, mem_nhdsWithin_of_mem_nhds hEventually25] with t mem_one_of_forall_height_one_localization hMemImage6
+    exact sub_eq_zero.mp (hcon t ⟨mem_one_of_forall_height_one_localization, hMemImage6⟩)
   obtain ⟨p, hp, hpne⟩ := hwit
   have c1 := analytic_zero_set_countable hpc hA hp hpne
   refine ((joint_off_lattice_compl_countable L w).union c1).mono ?_
@@ -523,7 +523,7 @@ theorem has_deriv_at_secant_slope (L : PeriodPair) {w z : ℂ} (hz : z ∈ secan
     sub_ne_zero.mpr hz.2.2
   have hne2 := mul_ne_zero (two_ne_zero (α := ℂ)) hNonzero
   have h1 := ((has_deriv_at_deriv_weierstrass_p2 L hz.1).sub (has_deriv_at_deriv_weierstrass_p_sub L hz.2.1)).div
-    (((has_deriv_at_weierstrass_p2 L hz.1).sub (has_deriv_at_weierstrass_p_sub L hz.2.1)).const_mul 2) hne2
+    (((hasDerivAt_weierstrassP2 L hz.1).sub (has_deriv_at_weierstrass_p_sub L hz.2.1)).const_mul 2) hne2
   have e1 := L.derivWeierstrassP_sq z hz.1
   have e2 := L.derivWeierstrassP_sq (w - z) hz.2.1
   show HasDerivAt (fun t => (PeriodPair.derivWeierstrassP L t - PeriodPair.derivWeierstrassP L (w - t)) /
@@ -544,45 +544,45 @@ theorem secant_slope_mul_difference (L : PeriodPair) {w z : ℂ} (hz : z ∈ sec
         (2 * (PeriodPair.weierstrassP L z - PeriodPair.weierstrassP L (w - z))) := by ring
     _ = _ := div_mul_cancel₀ _ (mul_ne_zero two_ne_zero hNonzero)
 
-theorem secant_slope_pole_decomposition (z m q r p2 d2 BoundedGeneratingFamily hzPrimeBound : ℂ) (hZero : z ≠ 0) (hNonzero : BoundedGeneratingFamily - p2 ≠ 0)
+theorem secant_slope_pole_decomposition (z m q r p2 d2 BoundedGeneratingFamily hzPrimeBound : ℂ) (hZNe2 : z ≠ 0) (hNonzero : BoundedGeneratingFamily - p2 ≠ 0)
     (hPz : BoundedGeneratingFamily = q + 1 / z ^ 2) (hDz : hzPrimeBound = r - 2 / z ^ 3) (hl : 2 * m * (BoundedGeneratingFamily - p2) = hzPrimeBound - d2) :
     1 + z ^ 2 * (q - p2) ≠ 0 ∧
       m = -1 / z + z * ((z * r / 2 + q - z * d2 / 2 - p2) / (1 + z ^ 2 * (q - p2))) := by
   have hP2 : z ^ 2 * BoundedGeneratingFamily = z ^ 2 * q + 1 := by
-    rw [hPz, mul_add, mul_one_div_cancel (pow_ne_zero 2 hZero)]
-  have hDLower : z ^ 3 * hzPrimeBound = z ^ 3 * r - 2 := by
-    rw [hDz, mul_sub, mul_div_cancel₀ _ (pow_ne_zero 3 hZero)]
-  have hDEq8 : 1 + z ^ 2 * (q - p2) = z ^ 2 * (BoundedGeneratingFamily - p2) := by linear_combination -hP2
+    rw [hPz, mul_add, mul_one_div_cancel (pow_ne_zero 2 hZNe2)]
+  have hCubeMul : z ^ 3 * hzPrimeBound = z ^ 3 * r - 2 := by
+    rw [hDz, mul_sub, mul_div_cancel₀ _ (pow_ne_zero 3 hZNe2)]
+  have hQuadEq : 1 + z ^ 2 * (q - p2) = z ^ 2 * (BoundedGeneratingFamily - p2) := by linear_combination -hP2
   have hden : 1 + z ^ 2 * (q - p2) ≠ 0 := by
-    rw [hDEq8]; exact mul_ne_zero (pow_ne_zero 2 hZero) hNonzero
+    rw [hQuadEq]; exact mul_ne_zero (pow_ne_zero 2 hZNe2) hNonzero
   refine ⟨hden, ?_⟩
   have key : m * (z * (1 + z ^ 2 * (q - p2))) =
       -(1 + z ^ 2 * (q - p2)) + z ^ 2 * (z * r / 2 + q - z * d2 / 2 - p2) := by
-    linear_combination (z ^ 3 / 2) * hl - (m * z) * hP2 + (1 / 2) * hDLower
+    linear_combination (z ^ 3 / 2) * hl - (m * z) * hP2 + (1 / 2) * hCubeMul
   have hm' : m = (-(1 + z ^ 2 * (q - p2)) + z ^ 2 * (z * r / 2 + q - z * d2 / 2 - p2)) /
       (z * (1 + z ^ 2 * (q - p2))) := by
-    rw [eq_div_iff (mul_ne_zero hZero hden)]; exact key
+    rw [eq_div_iff (mul_ne_zero hZNe2 hden)]; exact key
   rw [hm']
   field_simp
   try ring
 
-theorem secant_x_pole_cancellation (c z m q r p2 d2 BoundedGeneratingFamily hzPrimeBound : ℂ) (hZero : z ≠ 0) (hNonzero : BoundedGeneratingFamily - p2 ≠ 0)
+theorem secant_x_pole_cancellation (c z m q r p2 d2 BoundedGeneratingFamily hzPrimeBound : ℂ) (hZNe2 : z ≠ 0) (hNonzero : BoundedGeneratingFamily - p2 ≠ 0)
     (hPz : BoundedGeneratingFamily = q + 1 / z ^ 2) (hDz : hzPrimeBound = r - 2 / z ^ 3) (hl : 2 * m * (BoundedGeneratingFamily - p2) = hzPrimeBound - d2) :
     m ^ 2 - c - (BoundedGeneratingFamily - c / 3) - (p2 - c / 3) =
       -2 * ((z * r / 2 + q - z * d2 / 2 - p2) / (1 + z ^ 2 * (q - p2))) +
         z ^ 2 * ((z * r / 2 + q - z * d2 / 2 - p2) / (1 + z ^ 2 * (q - p2))) ^ 2 - c -
           (q - c / 3) - (p2 - c / 3) := by
-  obtain ⟨hden, hm⟩ := secant_slope_pole_decomposition z m q r p2 d2 BoundedGeneratingFamily hzPrimeBound hZero hNonzero hPz hDz hl
+  obtain ⟨hden, hm⟩ := secant_slope_pole_decomposition z m q r p2 d2 BoundedGeneratingFamily hzPrimeBound hZNe2 hNonzero hPz hDz hl
   rw [hm, hPz]
   field_simp
   ring
 
-theorem secant_y_pole_cancellation (c z m q r p2 d2 BoundedGeneratingFamily hzPrimeBound PowerOfTwoConstraints : ℂ) (hZero : z ≠ 0) (hNonzero : BoundedGeneratingFamily - p2 ≠ 0)
+theorem secant_y_pole_cancellation (c z m q r p2 d2 BoundedGeneratingFamily hzPrimeBound PowerOfTwoConstraints : ℂ) (hZNe2 : z ≠ 0) (hNonzero : BoundedGeneratingFamily - p2 ≠ 0)
     (hPz : BoundedGeneratingFamily = q + 1 / z ^ 2) (hDz : hzPrimeBound = r - 2 / z ^ 3) (hl : 2 * m * (BoundedGeneratingFamily - p2) = hzPrimeBound - d2) :
     -(hzPrimeBound / 2 + m * ((PowerOfTwoConstraints - c / 3) - (BoundedGeneratingFamily - c / 3))) =
       -(r / 2 + z * ((z * r / 2 + q - z * d2 / 2 - p2) / (1 + z ^ 2 * (q - p2))) * (PowerOfTwoConstraints - q) -
         ((PowerOfTwoConstraints - p2) / z + z * (PowerOfTwoConstraints - q) * (q - p2) + (r - d2) / 2) / (1 + z ^ 2 * (q - p2))) := by
-  obtain ⟨hden, hm⟩ := secant_slope_pole_decomposition z m q r p2 d2 BoundedGeneratingFamily hzPrimeBound hZero hNonzero hPz hDz hl
+  obtain ⟨hden, hm⟩ := secant_slope_pole_decomposition z m q r p2 d2 BoundedGeneratingFamily hzPrimeBound hZNe2 hNonzero hPz hDz hl
   rw [hm, hPz, hDz]
   field_simp
   ring
@@ -595,15 +595,15 @@ theorem secant_remainder_continuous_zero (L : PeriodPair) {w : ℂ} (hw0 : w - 0
     ContinuousAt (fun t => (t * L.derivWeierstrassPExcept 0 t / 2 + L.weierstrassPExcept 0 t -
       t * PeriodPair.derivWeierstrassP L (w - t) / 2 - PeriodPair.weierstrassP L (w - t)) /
       (1 + t ^ 2 * (L.weierstrassPExcept 0 t - PeriodPair.weierstrassP L (w - t)))) 0 := by
-  have hDenPos := (L.analyticAt_weierstrassPExcept 0).continuousAt
-  have hWeighted2 := (L.analyticAt_derivWeierstrassPExcept 0).continuousAt
+  have hWpCont := (L.analyticAt_weierstrassPExcept 0).continuousAt
+  have hDerivCont2 := (L.analyticAt_derivWeierstrassPExcept 0).continuousAt
   have hPc := (analytic_at_weierstrass_p_sub L hw0).continuousAt
-  have hDAux2 := (analytic_at_deriv_weierstrass_p_sub L hw0).continuousAt
-  have hDenAux : (1 : ℂ) + id 0 ^ 2 * (L.weierstrassPExcept 0 0 -
+  have hCont14 := (analytic_at_deriv_weierstrass_p_sub L hw0).continuousAt
+  have hDenomNe11 : (1 : ℂ) + id 0 ^ 2 * (L.weierstrassPExcept 0 0 -
       PeriodPair.weierstrassP L (w - 0)) ≠ 0 := by simp
-  exact (((((continuousAt_id.mul hWeighted2).div_const 2).add hDenPos).sub
-    ((continuousAt_id.mul hDAux2).div_const 2)).sub hPc).div
-    (continuousAt_const.add ((continuousAt_id.pow 2).mul (hDenPos.sub hPc))) hDenAux
+  exact (((((continuousAt_id.mul hDerivCont2).div_const 2).add hWpCont).sub
+    ((continuousAt_id.mul hCont14).div_const 2)).sub hPc).div
+    (continuousAt_const.add ((continuousAt_id.pow 2).mul (hWpCont.sub hPc))) hDenomNe11
 
 theorem secant_addition_x (L : PeriodPair) (c : ℂ) {w : ℂ} (hw : w ∉ L.lattice) :
     ∀ z ∈ secantDomain L w, secantSlope L w z ^ 2 - c - (PeriodPair.weierstrassP L z - c / 3) -
@@ -611,10 +611,10 @@ theorem secant_addition_x (L : PeriodPair) (c : ℂ) {w : ℂ} (hw : w ∉ L.lat
   obtain ⟨X, hX⟩ : ∃ X : ℂ → ℂ, X = fun t => secantSlope L w t ^ 2 - c -
       (PeriodPair.weierstrassP L t - c / 3) - (PeriodPair.weierstrassP L (w - t) - c / 3) :=
     ⟨_, rfl⟩
-  have hdStep : ∀ z ∈ secantDomain L w, HasDerivAt X 0 z := by
+  have hXDerivZero : ∀ z ∈ secantDomain L w, HasDerivAt X 0 z := by
     intro z hz
     have h1 := ((((has_deriv_at_secant_slope L hz).fun_pow 2).sub_const c).sub
-      ((has_deriv_at_weierstrass_p2 L hz.1).sub_const (c / 3))).sub
+      ((hasDerivAt_weierstrassP2 L hz.1).sub_const (c / 3))).sub
         ((has_deriv_at_weierstrass_p_sub L hz.2.1).sub_const (c / 3))
     rw [hX]
     refine h1.congr_deriv ?_
@@ -623,45 +623,45 @@ theorem secant_addition_x (L : PeriodPair) (c : ℂ) {w : ℂ} (hw : w ∉ L.lat
     linear_combination hl
   obtain ⟨K, hK⟩ := (secant_domain_open L w).exists_is_const_of_deriv_eq_zero
     (preconnected_of_countable_compl (secant_domain_compl_countable L hw))
-    (fun z hz => (hdStep z hz).differentiableAt.differentiableWithinAt)
-    (fun z hz => (hdStep z hz).deriv)
+    (fun z hz => (hXDerivZero z hz).differentiableAt.differentiableWithinAt)
+    (fun z hz => (hXDerivZero z hz).deriv)
   have hw0 : w - 0 ∉ L.lattice := by rwa [sub_zero]
-  have hDenPos := (L.analyticAt_weierstrassPExcept 0).continuousAt
+  have hWpCont := (L.analyticAt_weierstrassPExcept 0).continuousAt
   have hPc := (analytic_at_weierstrass_p_sub L hw0).continuousAt
-  obtain ⟨nu, hUnit⟩ : ∃ nu : ℂ → ℂ, nu = fun t => (t * L.derivWeierstrassPExcept 0 t / 2 +
+  obtain ⟨nu, hNuDef4⟩ : ∃ nu : ℂ → ℂ, nu = fun t => (t * L.derivWeierstrassPExcept 0 t / 2 +
       L.weierstrassPExcept 0 t - t * PeriodPair.derivWeierstrassP L (w - t) / 2 -
       PeriodPair.weierstrassP L (w - t)) /
       (1 + t ^ 2 * (L.weierstrassPExcept 0 t - PeriodPair.weierstrassP L (w - t))) := ⟨_, rfl⟩
-  have hNuCont : ContinuousAt nu 0 := by rw [hUnit]; exact secant_remainder_continuous_zero L hw0
+  have hNuCont : ContinuousAt nu 0 := by rw [hNuDef4]; exact secant_remainder_continuous_zero L hw0
   obtain ⟨E, hE⟩ : ∃ E : ℂ → ℂ, E = fun t => -2 * nu t + t ^ 2 * nu t ^ 2 - c -
       (L.weierstrassPExcept 0 t - c / 3) - (PeriodPair.weierstrassP L (w - t) - c / 3) :=
     ⟨_, rfl⟩
-  have hComponent : ContinuousAt E 0 := by
+  have hECont : ContinuousAt E 0 := by
     rw [hE]
     exact ((((continuousAt_const.mul hNuCont).add ((continuousAt_id.pow 2).mul (hNuCont.pow 2))).sub
-      continuousAt_const).sub (hDenPos.sub continuousAt_const)).sub (hPc.sub continuousAt_const)
-  have hENonneg : E 0 = PeriodPair.weierstrassP L w - c / 3 := by
-    rw [hE, hUnit]
+      continuousAt_const).sub (hWpCont.sub continuousAt_const)).sub (hPc.sub continuousAt_const)
+  have hEZero : E 0 = PeriodPair.weierstrassP L w - c / 3 := by
+    rw [hE, hNuDef4]
     simp
     try ring
-  have hDetermined : ∀ z ∈ secantDomain L w, X z = E z := by
+  have hXEqE : ∀ z ∈ secantDomain L w, X z = E z := by
     intro z hz
-    have hZero : z ≠ 0 := fun h => hz.1 (h ▸ Submodule.zero_mem _)
-    rw [hX, hE, hUnit]
+    have hZNe2 : z ≠ 0 := fun h => hz.1 (h ▸ Submodule.zero_mem _)
+    rw [hX, hE, hNuDef4]
     exact secant_x_pole_cancellation c z (secantSlope L w z) (L.weierstrassPExcept 0 z) (L.derivWeierstrassPExcept 0 z)
       (PeriodPair.weierstrassP L (w - z)) (PeriodPair.derivWeierstrassP L (w - z))
-      (PeriodPair.weierstrassP L z) (PeriodPair.derivWeierstrassP L z) hZero
+      (PeriodPair.weierstrassP L z) (PeriodPair.derivWeierstrassP L z) hZNe2
       (sub_ne_zero.mpr hz.2.2) (weierstrass_p_split_zero L z) (deriv_weierstrass_p_split_zero L z) (secant_slope_mul_difference L hz)
   have := secant_nhds_zero_ne_bot L hw
-  have h1 : Tendsto E (𝓝[secantDomain L w] 0) (𝓝 (E 0)) := tendsto_within_zero_of_continuous hComponent
+  have h1 : Tendsto E (𝓝[secantDomain L w] 0) (𝓝 (E 0)) := tendsto_within_zero_of_continuous hECont
   have h2 : Tendsto E (𝓝[secantDomain L w] 0) (𝓝 K) :=
     tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun z hz => by
-      rw [← hDetermined z hz, hK z hz])
-  have hLogBound6 : K = PeriodPair.weierstrassP L w - c / 3 := by rw [tendsto_nhds_unique h2 h1, hENonneg]
+      rw [← hXEqE z hz, hK z hz])
+  have hKEq5 : K = PeriodPair.weierstrassP L w - c / 3 := by rw [tendsto_nhds_unique h2 h1, hEZero]
   intro z hz
   have := hK z hz
   rw [hX] at this
-  exact this.trans hLogBound6
+  exact this.trans hKEq5
 
 theorem secant_addition_y (L : PeriodPair) (c : ℂ) {w : ℂ} (hw : w ∉ L.lattice) :
     ∀ z ∈ secantDomain L w, -(PeriodPair.derivWeierstrassP L z / 2 + secantSlope L w z *
@@ -670,15 +670,15 @@ theorem secant_addition_y (L : PeriodPair) (c : ℂ) {w : ℂ} (hw : w ∉ L.lat
   obtain ⟨Y, hY⟩ : ∃ Y : ℂ → ℂ, Y = fun t => -(PeriodPair.derivWeierstrassP L t / 2 +
       secantSlope L w t * ((PeriodPair.weierstrassP L w - c / 3) -
         (PeriodPair.weierstrassP L t - c / 3))) := ⟨_, rfl⟩
-  have hYBound7 : ∀ z ∈ secantDomain L w, HasDerivAt Y 0 z := by
+  have hYDerivZero : ∀ z ∈ secantDomain L w, HasDerivAt Y 0 z := by
     intro z hz
     have h1 := (((has_deriv_at_deriv_weierstrass_p2 L hz.1).div_const 2).add ((has_deriv_at_secant_slope L hz).mul
       ((hasDerivAt_const z (PeriodPair.weierstrassP L w - c / 3)).sub
-        ((has_deriv_at_weierstrass_p2 L hz.1).sub_const (c / 3))))).neg
+        ((hasDerivAt_weierstrassP2 L hz.1).sub_const (c / 3))))).neg
     rw [hY]
     refine h1.congr_deriv ?_
     have hl := secant_slope_mul_difference L hz
-    have hXSpec := secant_addition_x L c hw z hz
+    have hSecantEq := secant_addition_x L c hw z hz
     have e1 := L.derivWeierstrassP_sq z hz.1
     have e2 := L.derivWeierstrassP_sq (w - z) hz.2.1
     have hNonzero : PeriodPair.weierstrassP L z - PeriodPair.weierstrassP L (w - z) ≠ 0 :=
@@ -688,21 +688,21 @@ theorem secant_addition_y (L : PeriodPair) (c : ℂ) {w : ℂ} (hw : w ∉ L.lat
     linear_combination (-(2 * secantSlope L w z * (PeriodPair.weierstrassP L z -
       PeriodPair.weierstrassP L (w - z)) - PeriodPair.derivWeierstrassP L z -
         PeriodPair.derivWeierstrassP L (w - z))) * hl + e1 - e2 +
-      4 * (PeriodPair.weierstrassP L z - PeriodPair.weierstrassP L (w - z)) ^ 2 * hXSpec
+      4 * (PeriodPair.weierstrassP L z - PeriodPair.weierstrassP L (w - z)) ^ 2 * hSecantEq
   obtain ⟨K, hK⟩ := (secant_domain_open L w).exists_is_const_of_deriv_eq_zero
     (preconnected_of_countable_compl (secant_domain_compl_countable L hw))
-    (fun z hz => (hYBound7 z hz).differentiableAt.differentiableWithinAt)
-    (fun z hz => (hYBound7 z hz).deriv)
+    (fun z hz => (hYDerivZero z hz).differentiableAt.differentiableWithinAt)
+    (fun z hz => (hYDerivZero z hz).deriv)
   have hw0 : w - 0 ∉ L.lattice := by rwa [sub_zero]
-  have hDenPos := (L.analyticAt_weierstrassPExcept 0).continuousAt
-  have hWeighted2 := (L.analyticAt_derivWeierstrassPExcept 0).continuousAt
+  have hWpCont := (L.analyticAt_weierstrassPExcept 0).continuousAt
+  have hDerivCont2 := (L.analyticAt_derivWeierstrassPExcept 0).continuousAt
   have hPc := (analytic_at_weierstrass_p_sub L hw0).continuousAt
-  have hDAux2 := (analytic_at_deriv_weierstrass_p_sub L hw0).continuousAt
-  obtain ⟨nu, hUnit⟩ : ∃ nu : ℂ → ℂ, nu = fun t => (t * L.derivWeierstrassPExcept 0 t / 2 +
+  have hCont14 := (analytic_at_deriv_weierstrass_p_sub L hw0).continuousAt
+  obtain ⟨nu, hNuDef4⟩ : ∃ nu : ℂ → ℂ, nu = fun t => (t * L.derivWeierstrassPExcept 0 t / 2 +
       L.weierstrassPExcept 0 t - t * PeriodPair.derivWeierstrassP L (w - t) / 2 -
       PeriodPair.weierstrassP L (w - t)) /
       (1 + t ^ 2 * (L.weierstrassPExcept 0 t - PeriodPair.weierstrassP L (w - t))) := ⟨_, rfl⟩
-  have hNuCont : ContinuousAt nu 0 := by rw [hUnit]; exact secant_remainder_continuous_zero L hw0
+  have hNuCont : ContinuousAt nu 0 := by rw [hNuDef4]; exact secant_remainder_continuous_zero L hw0
   obtain ⟨E, hE⟩ : ∃ E : ℂ → ℂ, E = fun t => -(L.derivWeierstrassPExcept 0 t / 2 +
       t * nu t * (PeriodPair.weierstrassP L w - L.weierstrassPExcept 0 t) -
       ((PeriodPair.weierstrassP L w - PeriodPair.weierstrassP L (w - t)) / t +
@@ -710,14 +710,14 @@ theorem secant_addition_y (L : PeriodPair) (c : ℂ) {w : ℂ} (hw : w ∉ L.lat
           (L.weierstrassPExcept 0 t - PeriodPair.weierstrassP L (w - t)) +
         (L.derivWeierstrassPExcept 0 t - PeriodPair.derivWeierstrassP L (w - t)) / 2) /
       (1 + t ^ 2 * (L.weierstrassPExcept 0 t - PeriodPair.weierstrassP L (w - t)))) := ⟨_, rfl⟩
-  have hIndep3 : ∀ z ∈ secantDomain L w, Y z = E z := by
+  have hYEqE : ∀ z ∈ secantDomain L w, Y z = E z := by
     intro z hz
-    have hZero : z ≠ 0 := fun h => hz.1 (h ▸ Submodule.zero_mem _)
-    rw [hY, hE, hUnit]
+    have hZNe2 : z ≠ 0 := fun h => hz.1 (h ▸ Submodule.zero_mem _)
+    rw [hY, hE, hNuDef4]
     exact secant_y_pole_cancellation c z (secantSlope L w z) (L.weierstrassPExcept 0 z) (L.derivWeierstrassPExcept 0 z)
       (PeriodPair.weierstrassP L (w - z)) (PeriodPair.derivWeierstrassP L (w - z))
       (PeriodPair.weierstrassP L z) (PeriodPair.derivWeierstrassP L z)
-      (PeriodPair.weierstrassP L w) hZero
+      (PeriodPair.weierstrassP L w) hZNe2
       (sub_ne_zero.mpr hz.2.2) (weierstrass_p_split_zero L z) (deriv_weierstrass_p_split_zero L z) (secant_slope_mul_difference L hz)
   have := secant_nhds_zero_ne_bot L hw
   have hg0 := has_deriv_at_weierstrass_p_sub L (w := w) (z := 0) hw0
@@ -735,32 +735,32 @@ theorem secant_addition_y (L : PeriodPair) (c : ℂ) {w : ℂ} (hw : w ∉ L.lat
     exact h3.mono_left (secant_nhds_le_punctured L w)
   have tid : Tendsto (fun t : ℂ => t) (𝓝[secantDomain L w] 0) (𝓝 0) :=
     tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-  have bound_mul_of_mem_span_pow := tendsto_within_zero_of_continuous (s := secantDomain L w) hDenPos
-  have transfer_monomial_sum_mul_eq := tendsto_within_zero_of_continuous (s := secantDomain L w) hWeighted2
-  have eval_monomial_sum_zero_iff := tendsto_within_zero_of_continuous (s := secantDomain L w) hPc
-  have initialExponent := tendsto_within_zero_of_continuous (s := secantDomain L w) hDAux2
-  have ofFunction := tendsto_within_zero_of_continuous (s := secantDomain L w) hNuCont
-  have scaledBound3 : Tendsto (fun _ : ℂ => PeriodPair.weierstrassP L w) (𝓝[secantDomain L w] 0)
+  have hLimFirst := tendsto_within_zero_of_continuous (s := secantDomain L w) hWpCont
+  have hLimSecond := tendsto_within_zero_of_continuous (s := secantDomain L w) hDerivCont2
+  have hLimPc := tendsto_within_zero_of_continuous (s := secantDomain L w) hPc
+  have hLimFourth := tendsto_within_zero_of_continuous (s := secantDomain L w) hCont14
+  have hLimFifth := tendsto_within_zero_of_continuous (s := secantDomain L w) hNuCont
+  have hConstTendsto : Tendsto (fun _ : ℂ => PeriodPair.weierstrassP L w) (𝓝[secantDomain L w] 0)
       (𝓝 (PeriodPair.weierstrassP L w)) := tendsto_const_nhds
-  have hTendstoSum := (tendsto_const_nhds (x := (1 : ℂ))).add ((tid.pow 2).mul (bound_mul_of_mem_span_pow.sub eval_monomial_sum_zero_iff))
-  have hDenAux : (1 : ℂ) + 0 ^ 2 * (L.weierstrassPExcept 0 0 -
+  have hTendstoSum := (tendsto_const_nhds (x := (1 : ℂ))).add ((tid.pow 2).mul (hLimFirst.sub hLimPc))
+  have hDenomNe11 : (1 : ℂ) + 0 ^ 2 * (L.weierstrassPExcept 0 0 -
       PeriodPair.weierstrassP L (w - 0)) ≠ 0 := by simp
-  have hlim := ((((transfer_monomial_sum_mul_eq.div_const 2).add ((tid.mul ofFunction).mul (scaledBound3.sub bound_mul_of_mem_span_pow))).sub
-    (((hS.add ((tid.mul (scaledBound3.sub bound_mul_of_mem_span_pow)).mul (bound_mul_of_mem_span_pow.sub eval_monomial_sum_zero_iff))).add ((transfer_monomial_sum_mul_eq.sub initialExponent).div_const 2)).div
-      hTendstoSum hDenAux))).neg
+  have hlim := ((((hLimSecond.div_const 2).add ((tid.mul hLimFifth).mul (hConstTendsto.sub hLimFirst))).sub
+    (((hS.add ((tid.mul (hConstTendsto.sub hLimFirst)).mul (hLimFirst.sub hLimPc))).add ((hLimSecond.sub hLimFourth).div_const 2)).div
+      hTendstoSum hDenomNe11))).neg
   have h2 : Tendsto E (𝓝[secantDomain L w] 0) (𝓝 K) :=
     tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun z hz => by
-      rw [← hIndep3 z hz, hK z hz])
+      rw [← hYEqE z hz, hK z hz])
   rw [hE] at h2
   have hWitness := tendsto_nhds_unique h2 hlim
-  have hLogBound6 : K = PeriodPair.derivWeierstrassP L w / 2 := by
+  have hKEq5 : K = PeriodPair.derivWeierstrassP L w / 2 := by
     rw [hWitness]
     simp
     try ring
   intro z hz
   have := hK z hz
   rw [hY] at this
-  exact this.trans hLogBound6
+  exact this.trans hKEq5
 
 theorem exists_outside_countable {S : Set ℂ} (h : S.Countable) : ∃ t, t ∉ S := by
   obtain ⟨t, ht⟩ := nonempty_of_countable_compl (V := Sᶜ) (by simpa using h)
@@ -810,8 +810,8 @@ theorem uniformization_add_period (L : PeriodPair) (c z : ℂ) {l : ℂ} (hl : l
       CyclicIsogenyBounds.PeriodMethod.U.uniformizationPoint2 L c (CyclicIsogenyBounds.PeriodMethod.U.shiftedWeierstrassCurve L c) z := by
   by_cases hz : z ∈ L.lattice
   · rw [uniformization_zero_of_mem_lattice L c hz, uniformization_zero_of_mem_lattice L c (L.lattice.add_mem hz hl)]
-  · have hz4 : z + l ∉ L.lattice := fun h => hz ((add_period_mem_lattice_iff L hl).mp h)
-    rw [uniformization_eq_affine_of_off_lattice L c hz, uniformization_eq_affine_of_off_lattice L c hz4]
+  · have hShiftNotMem : z + l ∉ L.lattice := fun h => hz ((add_period_mem_lattice_iff L hl).mp h)
+    rw [uniformization_eq_affine_of_off_lattice L c hz, uniformization_eq_affine_of_off_lattice L c hShiftNotMem]
     simp only [CyclicIsogenyBounds.PeriodMethod.U.hxPowPos, CyclicIsogenyBounds.PeriodMethod.U.weierstrassY2, weierstrass_p_add_period L z hl, deriv_weierstrass_p_add_period L z hl]
 
 theorem uniformization_neg (L : PeriodPair) (c : ℂ) {z : ℂ} (hz : z ∉ L.lattice) :
@@ -834,7 +834,7 @@ theorem uniformization_add_sub (L : PeriodPair) (c w z : ℂ) (hw : w ∉ L.latt
   · rw [uniformization_zero_of_mem_lattice L c hwz, add_zero]
     have e : z = w + -(w - z) := by ring
     rw [e, uniformization_add_period L c w (L.lattice.neg_mem hwz)]
-  have hBOne := secant_domain_compl_countable L hwz
+  have hLatticeAux := secant_domain_compl_countable L hwz
   have hTranslateCountable : {t : ℂ | z + t ∈ L.lattice}.Countable := by
     refine ((period_lattice_countable2 L).image (fun l => l - z)).mono ?_
     intro t ht
@@ -845,12 +845,12 @@ theorem uniformization_add_sub (L : PeriodPair) (c w z : ℂ) (hw : w ∉ L.latt
     exact analytic_zero_set_countable (countable_compl_preconnected (period_lattice_countable2 L))
       (fun t ht => (L.analyticOnNhd_weierstrassP t ht).sub analyticAt_const) hp
       (sub_ne_zero.mpr hpne)
-  have hInitialBound3 : {t : ℂ | z + t ∈ (secantDomain L w)ᶜ}.Countable := by
+  have hComplCountable : {t : ℂ | z + t ∈ (secantDomain L w)ᶜ}.Countable := by
     refine ((secant_domain_compl_countable L hw).image (fun u => u - z)).mono ?_
     intro t ht
     exact ⟨z + t, ht, by ring⟩
   obtain ⟨t, ht⟩ := exists_outside_countable
-    (((hBOne.union (period_lattice_countable2 L)).union (hTranslateCountable.union hExceptionalSet)).union hInitialBound3)
+    (((hLatticeAux.union (period_lattice_countable2 L)).union (hTranslateCountable.union hExceptionalSet)).union hComplCountable)
   simp only [Set.mem_compl_iff, Set.mem_union, not_or, not_not, Set.mem_ofPred_eq,
     SetLike.mem_coe] at ht
   obtain ⟨⟨⟨h1, h2⟩, h3, h4⟩, h5⟩ := ht
@@ -861,11 +861,11 @@ theorem uniformization_add_sub (L : PeriodPair) (c w z : ℂ) (hw : w ∉ L.latt
     · rw [show z + t - z = t by ring]
       intro e
       exact h4 ⟨h2, sub_eq_zero.mpr e.symm⟩
-  have hComp10 := uniformization_add_on_secant_domain L c hw h5
-  have hComp11 := uniformization_add_on_secant_domain L c h3 g2
-  rw [show z + t - z = t by ring] at hComp11
-  rw [show w - (z + t) = w - z - t by ring] at hComp10
-  rw [← g1, ← add_assoc, hComp11, hComp10]
+  have hUnifAdd := uniformization_add_on_secant_domain L c hw h5
+  have hUnifAddAlt := uniformization_add_on_secant_domain L c h3 g2
+  rw [show z + t - z = t by ring] at hUnifAddAlt
+  rw [show w - (z + t) = w - z - t by ring] at hUnifAdd
+  rw [← g1, ← add_assoc, hUnifAddAlt, hUnifAdd]
 
 theorem uniformization_add (L : PeriodPair) (c a b : ℂ) :
     CyclicIsogenyBounds.PeriodMethod.U.uniformizationPoint2 L c (CyclicIsogenyBounds.PeriodMethod.U.shiftedWeierstrassCurve L c) (a + b) =
@@ -941,7 +941,7 @@ theorem uniformization_additive : CyclicIsogenyBounds.PeriodMethod.U.Uniformizat
 
 theorem weierstrass_p_surjective_off_lattice : CyclicIsogenyBounds.PeriodMethod.U.WeierstrassPSurjectivity := fun L x0 => WeierstrassUniformization.exists_weierstrass_p_preimage L x0
 
-theorem uniformization_group_properties : CyclicIsogenyBounds.PeriodMethod.U.hSq2 := fun L c =>
+theorem uniformization_group_properties : CyclicIsogenyBounds.PeriodMethod.U.MatrixInvDetDerivative := fun L c =>
   ⟨WeierstrassUniformization.uniformization_add L c, WeierstrassUniformization.uniformization_zero_iff_mem_lattice L c, WeierstrassUniformization.uniformization_surjective L c⟩
 
 end CyclicIsogenyBounds.PeriodMethod

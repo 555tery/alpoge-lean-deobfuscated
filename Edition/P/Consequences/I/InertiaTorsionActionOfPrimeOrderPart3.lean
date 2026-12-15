@@ -27,7 +27,8 @@ private theorem projective_vanishing_order_mul4 {x y : L} (hx : x ≠ 0) (hy : y
   rw [map_mul, WithZero.log_mul ((Valuation.ne_zero_iff _).2 hx) ((Valuation.ne_zero_iff _).2 hy)]
   ring
 
-private theorem projective_vanishing_order_zpow (x : L) (k : ℤ) : projectiveVanishingOrder w (x ^ k) = k * projectiveVanishingOrder w x := by
+private theorem projective_vanishing_order_zpow (x : L) (k : ℤ) : projectiveVanishingOrder w (x ^ k) =
+    k * projectiveVanishingOrder w x := by
   unfold projectiveVanishingOrder
   rw [map_zpow₀, WithZero.log_zpow, smul_eq_mul]
   ring
@@ -35,7 +36,8 @@ private theorem projective_vanishing_order_zpow (x : L) (k : ℤ) : projectiveVa
 private theorem projective_vanishing_order_inv3 (x : L) : projectiveVanishingOrder w x⁻¹ = -projectiveVanishingOrder w x := by
   simpa using projective_vanishing_order_zpow w x (-1)
 
-private theorem vanishing_order_nonneg_iff_valuation_le_one {x : L} (hx : x ≠ 0) : 0 ≤ projectiveVanishingOrder w x ↔ w.valuation L x ≤ 1 := by
+private theorem vanishing_order_nonneg_iff_valuation_le_one {x : L} (hx : x ≠ 0) : 0 ≤ projectiveVanishingOrder w x ↔
+    w.valuation L x ≤ 1 := by
   unfold projectiveVanishingOrder
   rw [neg_nonneg, ← WithZero.exp_le_exp, WithZero.exp_log ((Valuation.ne_zero_iff _).2 hx),
     WithZero.exp_zero]
@@ -99,7 +101,8 @@ private def inertiaSubgroupAt [FiniteDimensional F L] (w : HeightOneSpectrum (�
 
 private theorem order_map_eq_mul_order_uniformizer {w : HeightOneSpectrum (𝓞 L)} {τ : L ≃ₐ[F] L}
     (hτ : ∀ x : L, w.valuation L x ≤ 1 → w.valuation L (τ x) ≤ 1) {ϖ : L}
-    (hϖ : projectiveVanishingOrder w ϖ = 1) {x : L} (hx : x ≠ 0) : projectiveVanishingOrder w (τ x) = projectiveVanishingOrder w x * projectiveVanishingOrder w (τ ϖ) := by
+    (hϖ : projectiveVanishingOrder w ϖ = 1) {x : L} (hx : x ≠ 0) : projectiveVanishingOrder w (τ x) =
+        projectiveVanishingOrder w x * projectiveVanishingOrder w (τ ϖ) := by
   have hVarpiPos : ϖ ≠ 0 := by
     rintro rfl
     simp [projectiveVanishingOrder] at hϖ

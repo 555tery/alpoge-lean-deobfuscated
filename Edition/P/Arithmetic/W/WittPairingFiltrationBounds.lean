@@ -98,7 +98,7 @@ theorem RationalEquationData.Valid2.exists_bounded_witt_pairing_element (h : P.V
     exact weighted_level_mono subset_rfl (by nlinarith) (firstWittCoeff_mem_evaluatedFiltration ha)
   set D := P.wittRemainderData u c e g with hDDef
   have hGAux2 : D.G.Monic := (RectangleRepresentation.equation_monic u.core c).map _
-  have hm' : D.m.Monic := (h.resultantDet.monic3.pow e).map _
+  have hm' : D.m.Monic := (h.chartCoeff2.monic3.pow e).map _
   have hD : D.isBoundedBivariate Φ d := by
     refine ⟨bounded_bivariate_map_of_coeff_mem hZAux8 (hZ2 ?_) (by omega), bounded_bivariate_map_of_coeff_mem hZAux8 (hZ2 ?_) (by omega),
       bounded_bivariate_map_of_coeff_mem hZAux8 (hZ2 ?_) (by omega), bounded_bivariate_const_of_coeff_mem hZc (hOneLeZ ?_) (by omega),
@@ -132,11 +132,11 @@ theorem RationalEquationData.Valid2.exists_bounded_witt_pairing_element (h : P.V
   have hz : ev.comp (firstCoeff.comp g) = firstCoeff.comp x.truncatedRealization := by
     rw [x.firstCoeff_comp_truncatedRealization]
     refine RingHom.ext fun a => ?_
-    simp [homogeneousEvaluation, hg0, WittPoint.localBallFamily, WittVector.constantCoeff_apply]
+    simp [homogeneousEvaluation, hg0, WittPoint.residueMap8, WittVector.constantCoeff_apply]
   have hgx : (mapLattice ev).comp g = x.truncatedRealization := hgt x
   have hCoeff2 : D.mapLattice ev = P.wittRemainderData u c e x.truncatedRealization := by
     simp only [hDDef, WittRemainderData.mapLattice, RationalEquationData.wittRemainderData, mapWittCoeffs, Polynomial.map_map, mapRingHom_comp, hgx, hz]
-  have hBEstimate : B.map (mapRingHom ev) = (P.basisPairingPolynomial u c j j' m (p + 1)).map (mapRingHom x.localBallFamily) := by
+  have hBEstimate : B.map (mapRingHom ev) = (P.basisPairingPolynomial u c j j' m (p + 1)).map (mapRingHom x.residueMap8) := by
     rw [hBDef, Polynomial.map_map, mapRingHom_comp]
     rfl
   change _ = ev (D.value2 B (p + 1))

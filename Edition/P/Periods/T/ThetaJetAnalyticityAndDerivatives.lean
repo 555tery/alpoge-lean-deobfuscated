@@ -29,7 +29,7 @@ theorem analyticOnNhd_theta_jets {E : Type} [NormedAddCommGroup E] [NormedSpace 
         with x hx using ((dist_eq_norm _ _).symm.trans_lt hx).le
     refine ⟨fun l => |K'| * (K * Real.exp (-∑ i, |(l i : ℝ)|)), (summable_exp_neg_abs.mul_left _).mul_left _, ?_⟩
     filter_upwards [h1] with x hx l
-    have h2 : ‖j.elim 1 (parameterTimesShear a l)‖ ≤ |K'| * Real.exp (j.toList.length * ∑ i, |(l i : ℝ)|) :=
+    have h2 : ‖j.elim 1 (characteristicShift a l)‖ ≤ |K'| * Real.exp (j.toList.length * ∑ i, |(l i : ℝ)|) :=
       (le_of_eq (by cases j <;> simp)).trans ((hK' l).trans (by gcongr; exact le_abs_self _))
     rw [norm_mul]
     exact (mul_le_mul_of_nonneg_right h2 (norm_nonneg _)).trans
@@ -52,9 +52,9 @@ theorem hasDerivAt_dominated_ex_tsum {ι : Type} {c t : ι → ℂ} {u : ι → 
 
 theorem hasDerivAt_theta_period_direction (h : (Ω.map im).PosDef) (D : Matrix ν ν ℂ) (a : V ν) :
     HasDerivAt (fun s : ℂ => jets (Ω + s • D) a none)
-      (Real.pi * I * ∑' l, (parameterTimesShear a l ⬝ᵥ D *ᵥ parameterTimesShear a l) * term Ω a l) 0 := by
+      (Real.pi * I * ∑' l, (characteristicShift a l ⬝ᵥ D *ᵥ characteristicShift a l) * term Ω a l) 0 := by
   obtain ⟨ε, hε, K, hK⟩ := term_bound_near_period h a 0
-  have e : ∀ (s : ℂ) l, term (Ω + s • D) a l = ex (s * (parameterTimesShear a l ⬝ᵥ D *ᵥ parameterTimesShear a l)) * term Ω a l := fun s l => by
+  have e : ∀ (s : ℂ) l, term (Ω + s • D) a l = ex (s * (characteristicShift a l ⬝ᵥ D *ᵥ characteristicShift a l)) * term Ω a l := fun s l => by
     rw [term, term, ← ex_add2, add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul, smul_eq_mul]
     congr 1
     ring
@@ -68,30 +68,30 @@ theorem hasDerivAt_theta_period_direction (h : (Ω.map im).PosDef) (D : Matrix �
     exact (mul_le_mul_of_nonneg_left (by linarith) (norm_nonneg s)).trans hs.le) l
 
 theorem translate_theta_char_eq_tsum (h : Ω.IsSymm) (c a : V ν) : translateWitt 1 c (thetaChar Ω) a =
-    ex (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a) * ∑' l, ex (2 * (parameterTimesShear c l ⬝ᵥ remaining_condition Ω a)) * term Ω c l := by
+    ex (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a) * ∑' l, ex (2 * (characteristicShift c l ⬝ᵥ remaining_condition Ω a)) * term Ω c l := by
   rw [translateWitt, ← jets_none_eq_theta h, jet_eq_truncatedFamily_split, ← tsum_mul_left, ← tsum_mul_left]
   refine tsum_congr fun l => ?_
-  have e₁ : parameterTimesShear (a + c) l = hcLe2 a.1 + parameterTimesShear c l := funext fun i => by simp [parameterTimesShear, hcLe2]; ring
-  have e₂ : ∀ b : V ν, (fun i => 2 * (l i : ℂ) + b.1 i) = 2 • parameterTimesShear b l - hcLe2 b.1 := fun b =>
-    funext fun i => by simp [parameterTimesShear, hcLe2]; ring
+  have e₁ : characteristicShift (a + c) l = hcLe2 a.1 + characteristicShift c l := funext fun i => by simp [characteristicShift, hcLe2]; ring
+  have e₂ : ∀ b : V ν, (fun i => 2 * (l i : ℂ) + b.1 i) = 2 • characteristicShift b l - hcLe2 b.1 := fun b =>
+    funext fun i => by simp [characteristicShift, hcLe2]; ring
   rw [term, term, e₂, e₂, e₁]
   simp only [Option.elim, one_mul, ← ex_add2, sym, remaining_condition, ofReal_sub, ← complexify_dotProduct, ofReal_one,
     Prod.fst_add, Prod.snd_add, complexify_add, mulVec_add, add_dotProduct, dotProduct_add, two_smul, sub_dotProduct,
-    dotProduct_mulVec_symm h (hcLe2 a.1) (parameterTimesShear c l), dotProduct_comm (hcLe2 c.2)]
+    dotProduct_mulVec_symm h (hcLe2 a.1) (characteristicShift c l), dotProduct_comm (hcLe2 c.2)]
   congr 1
   ring
 
 theorem hasDerivAt_theta_linear_twist (h : (Ω.map im).PosDef) (c : V ν) (z : ν → ℂ) :
-    HasDerivAt (fun s : ℂ => ∑' l, ex (s * (2 * (parameterTimesShear c l ⬝ᵥ z))) * term Ω c l)
+    HasDerivAt (fun s : ℂ => ∑' l, ex (s * (2 * (characteristicShift c l ⬝ᵥ z))) * term Ω c l)
       (2 * Real.pi * I * ((fun i => jets Ω c (some i)) ⬝ᵥ z)) 0 := by
   obtain ⟨ε, hε, K, hK⟩ := term_bound_near_period h c (Real.pi * (2 * ‖z‖))
-  have h1 := hasDerivAt_dominated_ex_tsum (c := fun l => 2 * (parameterTimesShear c l ⬝ᵥ z)) (t := term Ω c) one_pos
+  have h1 := hasDerivAt_dominated_ex_tsum (c := fun l => 2 * (characteristicShift c l ⬝ᵥ z)) (t := term Ω c) one_pos
     ((summable_exp_neg_abs.mul_left K).mul_left (Real.exp (Real.pi * (2 * ‖z‖) * ∑ i, |c.1 i|))) fun l s hs => by
       refine le_trans ?_ (mul_le_mul_of_nonneg_left (hK Ω (fun _ _ => by simpa using hε.le) l) (Real.exp_pos _).le)
       rw [norm_mul, ← mul_assoc (Real.exp _), ← Real.exp_add, norm_ex, ← mul_add, ← Finset.sum_add_distrib,
         mul_assoc, ← mul_neg]
       gcongr
-      have h2 : ‖parameterTimesShear c l ⬝ᵥ z‖ ≤ ‖z‖ * ∑ i, (|c.1 i| + |(l i : ℝ)|) := by
+      have h2 : ‖characteristicShift c l ⬝ᵥ z‖ ≤ ‖z‖ * ∑ i, (|c.1 i| + |(l i : ℝ)|) := by
         rw [Finset.mul_sum]
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
         rw [norm_mul, mul_comm, add_comm]
@@ -100,7 +100,7 @@ theorem hasDerivAt_theta_linear_twist (h : (Ω.map im).PosDef) (c : V ν) (z : �
       rw [norm_mul, norm_mul, mul_assoc, Complex.norm_two]
       exact (mul_le_of_le_one_left (by positivity) (mem_ball_zero_iff.1 hs).le).trans (by gcongr)
   convert h1 using 1
-  have h3 : HasSum (fun l => ∑ i, parameterTimesShear c l i * term Ω c l * z i) ((fun i => jets Ω c (some i)) ⬝ᵥ z) :=
+  have h3 : HasSum (fun l => ∑ i, characteristicShift c l i * term Ω c l * z i) ((fun i => jets Ω c (some i)) ⬝ᵥ z) :=
     hasSum_sum fun i _ => (summable_jet_term h c (some i)).of_norm.hasSum.mul_right _
   rw [← h3.tsum_eq, mul_comm 2, mul_right_comm _ 2, mul_assoc _ 2, ← tsum_mul_left (a := 2)]
   congr 2

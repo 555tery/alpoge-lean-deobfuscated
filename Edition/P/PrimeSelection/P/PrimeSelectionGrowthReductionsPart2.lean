@@ -15,7 +15,8 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open E AuxiliaryTheory PrimeLifting
 
-def ExistsFrobeniusDataWithSizes2 : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A), d.DegreeEstimates 2000 → ∀ (n : ℕ) (J t : ℝ) (𝔖 : Finset ℝ), 0 < n →
+def ExistsFrobeniusDataWithSizes2 : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A), d.DegreeEstimates 2000 →
+    ∀ (n : ℕ) (J t : ℝ) (𝔖 : Finset ℝ), 0 < n →
   10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t → t ^ (levelParameter2 n * 530) ≤ J → 5 * (2 * Real.log J + 4) ^ n ≤ √t →
   (∀ z ∈ 𝔖, t ^ 2 ≤ z ∧ z ≤ 2 * J) → 100 * (n : ℝ) * 𝔖.card ≤ t ^ 3 → ∃ S : FrobeniusData d n, ParameterSet S (levelParameter2 n) J t ∧
     ContainsSpecialLinear2 n (levelParameter2 n) (levelParameter2 n * 530) S.c₀ J t ∧ S.sizes = 𝔖
@@ -27,16 +28,20 @@ def PrimeFrameOfLifts : Prop := PrimeCombinationFrameLifts → ExistsFrobeniusDa
 def RuleLiftOfScaleAndFrame : Prop := IntermediateScaleBound → ExistsFrobeniusDataWithSizes2 → UniformRuleLiftBound explicitGrowth
 def SizeBoundToCutoff : Prop := AbcCriteria.SizeBound → HeightBound → CutoffBound
 
-theorem assemble_uniform_bound (span : PolynomialElimination.GridExtension PolynomialElimination.gridBound) (hBaseProperty : AuxiliaryEstimate auxiliaryHeight)
-    (hRule : scaleToLengthReduction) (loc : lengthToSelectionReduction) (of_le_const_level : AbcCriteria.PrimeSelectionOfCoordinateVanishing) {L : ℕ → ℕ → ℕ} (rule : UniformRuleLiftBound L) :
+theorem assemble_uniform_bound (span : PolynomialElimination.GridExtension PolynomialElimination.gridBound)
+    (hBaseProperty : AuxiliaryEstimate auxiliaryHeight)
+    (hRule : scaleToLengthReduction) (loc : lengthToSelectionReduction) (of_le_const_level :
+        AbcCriteria.PrimeSelectionOfCoordinateVanishing) {L : ℕ → ℕ → ℕ} (rule : UniformRuleLiftBound L) :
     AbcCriteria.IsUniformBound PrimeSelectionBound (enlargeGrowth L) :=
   of_le_const_level _ (loc span _ (hRule hBaseProperty L rule))
 
 section
-variable (hAboveCutoff : ∀ j, 2 ≤ j → AbcCriteria.LogRadicalLowerBoundAboveCutoff j (AbcCriteria.cutoffAt (enlargeGrowth explicitGrowth) j)) (hCutoffBound : CutoffBound)
+variable (hAboveCutoff : ∀ j, 2 ≤ j → AbcCriteria.LogRadicalLowerBoundAboveCutoff j (AbcCriteria.cutoffAt
+    (enlargeGrowth explicitGrowth) j)) (hCutoffBound : CutoffBound)
 include hAboveCutoff hCutoffBound
 
-theorem naturalInequality_tower2 (nat : AbcCriteria.NaturalInequalityReduction) (n : ℕ) : StatementData.AbcInequalityAt (1 / (n + 1)) (StatementData.expTower 3 (12 * n + 90) : ℕ) :=
+theorem naturalInequality_tower2 (nat : AbcCriteria.NaturalInequalityReduction) (n : ℕ) :
+    StatementData.AbcInequalityAt (1 / (n + 1)) (StatementData.expTower 3 (12 * n + 90) : ℕ) :=
   nat n _ (12 * (n + 2) + 65) (hCutoffBound _ (by omega)) (hAboveCutoff _ (by omega))
 
 theorem log_gap_12_78 (h : AbcCriteria.LogGapReduction) : AbcCriteria.LogGap (12 : ℕ) (78 : ℕ) :=

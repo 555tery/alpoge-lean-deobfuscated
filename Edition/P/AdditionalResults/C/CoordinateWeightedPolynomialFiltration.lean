@@ -11,11 +11,11 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.PeriodMethod.WeightedInterpolation
 
-open MvPowerSeries CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMethod.Z CyclicIsogenyBounds.PeriodMethod.LatticeCounting CyclicIsogenyBounds.PeriodMethod.MultiplicityGeometry
+open MvPowerSeries CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMethod.Z CyclicIsogenyBounds.PeriodMethod.TaylorSeries2 CyclicIsogenyBounds.PeriodMethod.MultiplicityGeometry
 
 noncomputable section
 
-def degree_le_of_bounded_shear (a b : Fin 4 → ℕ) : ArithmeticCompatibleForms := ∏ i, outsidePoint i ^ a i * conicParam i ^ b i
+def degree_le_of_bounded_shear (a b : Fin 4 → ℕ) : ArithmeticCompatibleForms := ∏ i, periodVariable i ^ a i * conicParam i ^ b i
 
 def exponentsWithinWeightBound (J : Finset (Fin 4)) (K : ℕ) (a b : Fin 4 → ℕ) : Prop :=
   (∀ i, i ∉ J → a i = 0 ∧ b i = 0) ∧ ∀ i, 2 * a i + 3 * b i ≤ K
@@ -23,17 +23,17 @@ def exponentsWithinWeightBound (J : Finset (Fin 4)) (K : ℕ) (a b : Fin 4 → �
 def SampleDomain (J : Finset (Fin 4)) (K : ℕ) : Submodule ℂ ArithmeticCompatibleForms :=
   Submodule.span ℂ {q | ∃ a b, exponentsWithinWeightBound J K a b ∧ q = degree_le_of_bounded_shear a b}
 
-theorem monomial_mul2 (a b a' b' : Fin 4 → ℕ) : degree_le_of_bounded_shear (a + a') (b + b') = degree_le_of_bounded_shear a b * degree_le_of_bounded_shear a' b' := by
+theorem shear_add2 (a b a' b' : Fin 4 → ℕ) : degree_le_of_bounded_shear (a + a') (b + b') = degree_le_of_bounded_shear a b * degree_le_of_bounded_shear a' b' := by
   rw [degree_le_of_bounded_shear, degree_le_of_bounded_shear, degree_le_of_bounded_shear, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
   simp only [Pi.add_apply, pow_add]
   ring
 
-theorem monomial_zero2 : degree_le_of_bounded_shear 0 0 = 1 := by
+theorem shear_zero4 : degree_le_of_bounded_shear 0 0 = 1 := by
   simp [degree_le_of_bounded_shear]
 
 theorem coordinate_monomial_single (i : Fin 4) (a b : ℕ) :
-    degree_le_of_bounded_shear (Pi.single i a) (Pi.single i b) = outsidePoint i ^ a * conicParam i ^ b := by
+    degree_le_of_bounded_shear (Pi.single i a) (Pi.single i b) = periodVariable i ^ a * conicParam i ^ b := by
   rw [degree_le_of_bounded_shear, Finset.prod_eq_single i]
   · simp
   · intro j _ hj
@@ -57,7 +57,7 @@ theorem mul_mem_weighted_span (J : Finset (Fin 4)) (K K' : ℕ) (x y : Arithmeti
   rw [SampleDomain, SampleDomain, Submodule.span_mul_span] at h
   refine Submodule.span_mono ?_ h
   rintro z ⟨x', ⟨a, b, ⟨hAMem, hBMem⟩, rfl⟩, y', ⟨a', b', ⟨hb1, hb2⟩, rfl⟩, rfl⟩
-  refine ⟨a + a', b + b', ⟨fun i hi => ?_, fun i => ?_⟩, (monomial_mul2 a b a' b').symm⟩
+  refine ⟨a + a', b + b', ⟨fun i hi => ?_, fun i => ?_⟩, (shear_add2 a b a' b').symm⟩
   · simp [(hAMem i hi).1, (hAMem i hi).2, (hb1 i hi).1, (hb1 i hi).2]
   · have := hBMem i
     have := hb2 i
@@ -65,7 +65,7 @@ theorem mul_mem_weighted_span (J : Finset (Fin 4)) (K K' : ℕ) (x y : Arithmeti
     omega
 
 theorem one_mem_weighted_span_zero (J : Finset (Fin 4)) : (1 : ArithmeticCompatibleForms) ∈ SampleDomain J 0 := by
-  rw [← monomial_zero2]
+  rw [← shear_zero4]
   exact monomial_mem2 ⟨fun _ _ => ⟨rfl, rfl⟩, fun _ => by simp⟩
 
 theorem constant_mem_weighted_span (J : Finset (Fin 4)) (K : ℕ) (c : ℂ) : MvPolynomial.C c ∈ SampleDomain J K := by
@@ -74,7 +74,7 @@ theorem constant_mem_weighted_span (J : Finset (Fin 4)) (K : ℕ) (c : ℂ) : Mv
   rw [this]
   exact Submodule.smul_mem _ _ (weighted_span_mono J (Nat.zero_le K) (one_mem_weighted_span_zero J))
 
-theorem x_mem_weighted_span_two (J : Finset (Fin 4)) (i : Fin 4) (hi : i ∈ J) : outsidePoint i ∈ SampleDomain J 2 := by
+theorem x_mem_weighted_span_two (J : Finset (Fin 4)) (i : Fin 4) (hi : i ∈ J) : periodVariable i ∈ SampleDomain J 2 := by
   have := coordinate_monomial_single i 1 0
   rw [pow_one, pow_zero, mul_one] at this
   rw [← this]
@@ -113,7 +113,7 @@ theorem prod_mem_weighted_span {α : Type} [DecidableEq α] (J : Finset (Fin 4))
     exact mul_mem_weighted_span J _ _ _ _ (hf x (Finset.mem_insert_self x s))
       (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
 
-theorem left_index_mem_selected_coords (J : Finset (Fin 4)) (i : Fin 4) (h : Fin.castAdd 4 i ∈ terms J) : i ∈ J := by
+theorem mem_of_castAdd_mem (J : Finset (Fin 4)) (i : Fin 4) (h : Fin.castAdd 4 i ∈ terms J) : i ∈ J := by
   obtain ⟨i', hi', h1 | h1⟩ := h
   · have : i = i' := by
       have := congrArg Fin.val h1
@@ -124,7 +124,7 @@ theorem left_index_mem_selected_coords (J : Finset (Fin 4)) (i : Fin 4) (h : Fin
     simp at this
     omega
 
-theorem right_index_mem_selected_coords (J : Finset (Fin 4)) (i : Fin 4) (h : Fin.natAdd 4 i ∈ terms J) : i ∈ J := by
+theorem mem_of_natAdd_mem (J : Finset (Fin 4)) (i : Fin 4) (h : Fin.natAdd 4 i ∈ terms J) : i ∈ J := by
   obtain ⟨i', hi', h1 | h1⟩ := h
   · have := congrArg Fin.val h1
     simp at this
@@ -170,9 +170,9 @@ theorem mem_weighted_span_of_total_degree (J : Finset (Fin 4)) (d : ℕ) (b : Ar
     omega
   refine monomial_mem2 ⟨fun i hi => ⟨?_, ?_⟩, fun i => ?_⟩
   · by_contra h
-    exact hi (left_index_mem_selected_coords J i (hSupportSubset _ h))
+    exact hi (mem_of_castAdd_mem J i (hSupportSubset _ h))
   · by_contra h
-    exact hi (right_index_mem_selected_coords J i (hSupportSubset _ h))
+    exact hi (mem_of_natAdd_mem J i (hSupportSubset _ h))
   · have := hsum i
     simp only
     omega

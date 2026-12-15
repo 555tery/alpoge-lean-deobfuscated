@@ -37,12 +37,15 @@ private theorem mul_mul_le_forward_of_le_growth {a : ℕ} {G G' : ℕ → ℕ} (
 section Shift
 variable {p : ℕ} [Fact p.Prime] {s n t : ℕ} {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S]
 
-private theorem ev_translation_mod_ideal (T : CoordinateFamily p (Fin s) S) (N : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n) :
+private theorem ev_translation_mod_ideal (T : CoordinateFamily p (Fin s) S) (N : CoordPolynomial
+    (PrimeFieldClosure p) fun _ : Fin s => n) :
     ev (PrimeFieldClosure p) _
-        ((fun i => WittConstructions.WittExtension.truncatedWittMap p S s n t (T i)) + WittConstructions.WittExtension.truncatedWittVariables p S
+        ((fun i => WittConstructions.WittExtension.truncatedWittMap p S s n t (T i)) +
+            WittConstructions.WittExtension.truncatedWittVariables p S
             s n t) N =
       Ideal.Quotient.mk _ (ev (PrimeFieldClosure p) _ (CoordinateFamily.map C T + wittVariables p _ S) N) := by
-  have e : (fun i => WittConstructions.WittExtension.truncatedWittMap p S s n t (T i)) + WittConstructions.WittExtension.truncatedWittVariables p
+  have e : (fun i => WittConstructions.WittExtension.truncatedWittMap p S s n t (T i)) +
+      WittConstructions.WittExtension.truncatedWittVariables p
       S s n t =
       CoordinateFamily.map (Ideal.Quotient.mkₐ (PrimeFieldClosure p) (WittConstructions.WittExtension.truncationIdeal p S s n t) :
         (CoordPolynomial S fun _ : Fin s => n) →+* WittConstructions.WittExtension.TruncatedRing p S s n t)
@@ -51,11 +54,14 @@ private theorem ev_translation_mod_ideal (T : CoordinateFamily p (Fin s) S) (N :
     congr 1
   rw [e, ← ev_map_eq, Ideal.Quotient.mkₐ_eq_mk]
 
-private theorem coeff_translation_eq_ev_derivative (T : CoordinateFamily p (Fin s) S) (N : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n)
+private theorem coeff_translation_eq_ev_derivative (T : CoordinateFamily p (Fin s) S) (N : CoordPolynomial
+    (PrimeFieldClosure p) fun _ : Fin s => n)
     (J : WittMultiIndex fun _ : Fin s => n) :
-    (ev (PrimeFieldClosure p) _ (CoordinateFamily.map C T + wittVariables p _ S) N).coeff J = ev (PrimeFieldClosure p) _ T (D p _ J N) := by
+    (ev (PrimeFieldClosure p) _ (CoordinateFamily.map C T + wittVariables p _ S) N).coeff J =
+        ev (PrimeFieldClosure p) _ T (D p _ J N) := by
   classical
-  rw [ev_add_taylor (CoordinateFamily.map C T) (wittVariables p _ S) N (s := insert J (wittAdditionPullback p _ (PrimeFieldClosure p) N).support)
+  rw [ev_add_taylor (CoordinateFamily.map C T) (wittVariables p _ S) N (s := insert J (wittAdditionPullback p _
+      (PrimeFieldClosure p) N).support)
     (Finset.subset_insert _ _), coeff_sum, Finset.sum_eq_single J]
   · rw [WittConstructions.WittExtension.ev_wittVariables, map_monomial, map_one, WittConstructions.WittExtension.ev_map_C,
       coeff_C_mul, coeff_monomial]
@@ -74,15 +80,18 @@ theorem translated_witt_forward_bound : operatorsFromWittPerturbations := by
   obtain ⟨N, hNG, hN⟩ := hUniversal2 γ Φ Unit s 𝓜 I g fiberSumTensor hcomp hBounded
   refine ⟨n * N * t, mul_mul_le_forward_of_le_growth hClearProp hNG, fun p _ c hc => ?_⟩
   obtain ⟨ρ, hρ, hRhoProp⟩ := hN p (PrimeFieldClosure p) n (t + 1) c hn hc
-  have hRhoCoeffMem : ∀ f, ∀ j < n, ∀ J, ((ρ f).coeff j).coeff J ∈ weightAtMost p _ (PrimeFieldClosure p) 1 ((N : ℝ) * indexWeight p 1 J) :=
+  have hRhoCoeffMem : ∀ f, ∀ j < n, ∀ J, ((ρ f).coeff j).coeff J ∈ weightAtMost p _ (PrimeFieldClosure p) 1 ((N :
+      ℝ) * indexWeight p 1 J) :=
     fun f j hj J => (hρ f j hj).2 J
   have hWittFamilySpec : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] (T : CoordinateFamily p (Fin s) S)
       (Θ : WittVector p S)
-      (v : CoordinateFamily p Φ S), isWittFrameRealization 𝓜 p c T Θ v → ∃ (theta3 : WittVector p (WittConstructions.WittExtension.TruncatedRing p S
+      (v : CoordinateFamily p Φ S), isWittFrameRealization 𝓜 p c T Θ v →
+          ∃ (theta3 : WittVector p (WittConstructions.WittExtension.TruncatedRing p S
           s n t))
         (v' : CoordinateFamily p Φ (WittConstructions.WittExtension.TruncatedRing p S s n t)),
         isWittFrameRealization 𝓜 p c
-            ((fun i => WittConstructions.WittExtension.truncatedWittMap p S s n t (T i)) + WittConstructions.WittExtension.truncatedWittVariables
+            ((fun i => WittConstructions.WittExtension.truncatedWittMap p S s n t (T i)) +
+                WittConstructions.WittExtension.truncatedWittVariables
                 p S s n t) theta3 v' ∧
         ∀ g, Construction6.coeffsAgreeBelow n (v' g) (WittConstructions.WittExtension.truncatedWittMap p S s n t (v g) *
           WittConstructions.WittExtension.perturbedFamily ρ

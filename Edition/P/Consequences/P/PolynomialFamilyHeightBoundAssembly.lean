@@ -122,7 +122,7 @@ theorem polynomial_family_height_bound {G G' : ℕ → ℕ} (hIndexJ : IteratedL
   have hH3 := logHeight_nonneg z
   have hHeightNonneg14 := logHeight_nonneg fun i => aeval z (σ i)
   by_cases hqz : aeval z q = 0
-  · have hon : P.On2 fun _ : Unit => q := (importedLogForms.RationalPoint2.Has2.on_iff_fixed_by_preserving_maps (fun _ => ⟨_, hqhom⟩) hP).2 fun _ =>
+  · have hon : P.On2 fun _ : Unit => q := (importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates (fun _ => ⟨_, hqhom⟩) hP).2 fun _ =>
       (aeval_algebraMap_eq_zero_iff_of_injective (B := E) (h := (algebraMap F E).injective)).2 hqz
     rcases hcos F E z P hP hon with h' | h'
     · exact Or.inl h'

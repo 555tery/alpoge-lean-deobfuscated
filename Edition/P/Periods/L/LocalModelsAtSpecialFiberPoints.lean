@@ -14,7 +14,7 @@ import P.ExplicitBounds.A.AffineChartsAndArithmeticPoints
 import P.ExplicitBounds.C.ComputabilityRulesAndIntegerEnumeration
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory Limits AlgebraicGeometry MvPolynomial MonoidalCategory CartesianMonoidalCategory
   TensorProduct
@@ -33,17 +33,17 @@ private theorem fraction_field_localization_at_prime {π : O} (hπ : Irreducible
     IsDiscreteValuationRing.eq_unit_mul_pow_irreducible (nonZeroDivisors.ne_zero hn) hπ
   exact ⟨π ^ k, ⟨k, rfl⟩, by simp⟩
 
-private theorem isOpenImmersion_valuation_spec : IsOpenImmersion (specMap4 O.subtype) := by
+private theorem isOpenImmersion_specMap_subtype : IsOpenImmersion (specMap4 O.subtype) := by
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible O
   have := fraction_field_localization_at_prime hπ
   exact IsOpenImmersion.of_isLocalization (S := K) π
 
-theorem isOpenImmersion_generic_fiber (h : IsPullback t X.hom T.hom (specMap4 O.subtype)) :
+theorem isOpenImmersion_of_isPullback (h : IsPullback t X.hom T.hom (specMap4 O.subtype)) :
     IsOpenImmersion t :=
-  MorphismProperty.of_isPullback (P := @IsOpenImmersion) h.flip isOpenImmersion_valuation_spec
+  MorphismProperty.of_isPullback (P := @IsOpenImmersion) h.flip isOpenImmersion_specMap_subtype
 
 omit [IsDiscreteValuationRing O] in
-theorem generator_is_integral [Flat T.hom] [IsIntegral X.left] (h : IsPullback t X.hom T.hom
+theorem isIntegral_and_isDominant [Flat T.hom] [IsIntegral X.left] (h : IsPullback t X.hom T.hom
     (specMap4 O.subtype)) :
     IsIntegral T.left ∧ IsDominant t := by
   have : IsDominant (specMap4 O.subtype) :=
@@ -73,7 +73,7 @@ private theorem countable_fraction_field_finite_type (B F : Type) [CommRing B] [
     algebraMap _ F q.1 / algebraMap _ _ q.2) fun z =>
     let ⟨a, b, _, c⟩ := IsFractionRing.div_surjective (A := B) z; ⟨(a, b), c⟩
 
-private theorem domain_fraction_field_base_change (B F : Type) [CommRing B] [Field F] [Algebra K B]
+private theorem isDomain_tensor_fractionField (B F : Type) [CommRing B] [Field F] [Algebra K B]
     [Algebra B F]
     [Algebra K F] [IsScalarTower K B F] [IsFractionRing B F] [IsDomain (B ⊗[K] AlgebraicClosureRat)] :
       IsDomain (F ⊗[K] AlgebraicClosureRat) := by
@@ -93,7 +93,7 @@ private theorem domain_fraction_field_base_change (B F : Type) [CommRing B] [Fie
     (algebraMap K AlgebraicClosureRat).injective
     (h.trans (map_zero _).symm)
 
-private theorem exists_function_field_algebra [LocallyOfFiniteType X.hom] [GeometricallyIntegral X.hom]
+private theorem functionField_properties [LocallyOfFiniteType X.hom] [GeometricallyIntegral X.hom]
     [IsIntegral X.left] :
     ∃ _ : Algebra K X.left.functionField, Countable X.left.functionField ∧
       IsDomain (X.left.functionField ⊗[K] AlgebraicClosureRat) ∧
@@ -124,7 +124,7 @@ private theorem exists_function_field_algebra [LocallyOfFiniteType X.hom] [Geome
         U) AlgebraicClosureRat).inv ≫
         pullback.map _ _ _ _ hU.fromSpec (𝟙 _) (𝟙 _) ((Category.comp_id _).trans hb) (by simp)))
   refine ⟨inferInstance, countable_fraction_field_finite_type (K := K) Γ(X.left, U) _,
-    domain_fraction_field_base_change Γ(X.left, U) _, ?_⟩
+    isDomain_tensor_fractionField Γ(X.left, U) _, ?_⟩
   rw [← hU.fromSpecStalk_eq_fromSpecStalk x]
   exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hb.symm).trans (Spec.map_comp _ _).symm)
 
@@ -134,7 +134,7 @@ private theorem dominant_from_generic_stalk (W : Scheme.{0}) [IsIntegral W] :
   rintro _ rfl
   exact ⟨_, Scheme.fromSpecStalk_closedPoint⟩
 
-theorem exists_special_point_local_model [Flat T.hom] [LocallyOfFiniteType T.hom] [GeometricallyIntegral X.hom]
+theorem exists_dominant_point_outside [Flat T.hom] [LocallyOfFiniteType T.hom] [GeometricallyIntegral X.hom]
     (h : IsPullback t X.hom T.hom (specMap4 O.subtype)) {y : T.left} (hy : y ∉ Set.range t) :
     ∃ (F : Type) (_ : Field F) (_ : Algebra K F) (_ : Countable F) (_ : IsDomain (F ⊗[K] AlgebraicClosureRat))
       (R : Subring F)
@@ -145,8 +145,8 @@ theorem exists_special_point_local_model [Flat T.hom] [LocallyOfFiniteType T.hom
   have : IsIntegral X.left := GeometricallyIntegral.isIntegral_of_subsingleton X.hom
   have : LocallyOfFiniteType X.hom :=
     MorphismProperty.of_isPullback (P := @LocallyOfFiniteType) h ‹_›
-  obtain ⟨_, _⟩ := generator_is_integral h
-  obtain ⟨_, left_independent_input_proof, dom, ha⟩ := exists_function_field_algebra (X := X)
+  obtain ⟨_, _⟩ := isIntegral_and_isDominant h
+  obtain ⟨_, hXSpec, dom, ha⟩ := functionField_properties (X := X)
   have := dominant_from_generic_stalk X.left
   have sp : t (genericPoint X.left) ⤳ y := by
     have := ((genericPoint_spec X.left).image t.continuous)
@@ -175,7 +175,7 @@ theorem exists_special_point_local_model [Flat T.hom] [LocallyOfFiniteType T.hom
       rw [Spec.map_comp, Spec.map_comp, hb, reassoc_of% hφ, h.w]
       exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) ha)
     exact congr($(Spec.map_injective this) z)
-  refine ⟨X.left.functionField, inferInstance, ‹_›, left_independent_input_proof, dom, φ.hom.range, e.isLocalRing,
+  refine ⟨X.left.functionField, inferInstance, ‹_›, hXSpec, dom, φ.hom.range, e.isLocalRing,
     e.toCommRingCatIso,
     Over.homMk (V := X) (X.left.fromSpecStalk _) (by exact ha), ?_, ‹_›, ?_⟩
   · refine le_antisymm ?_ fun z hz => ⟨_, comm ⟨z, hz⟩⟩
@@ -190,10 +190,10 @@ theorem exists_special_point_local_model [Flat T.hom] [LocallyOfFiniteType T.hom
       exact (congrArg (· * _) (comm ⟨_, hw⟩)).trans (by simp [z0])))
     have d : π ∣ ⟨_, hw⟩ := by
       rw [← Ideal.mem_span_singleton, ← hπ.maximalIdeal_eq]
-      rintro ⟨v, hWitness⟩
+      rintro ⟨v, hvEq⟩
       have : z = (v⁻¹ : Oˣ).1 := by
         have := congrArg O.subtype v.mul_inv
-        rw [map_mul, hWitness, map_one] at this
+        rw [map_mul, hvEq, map_one] at this
         exact (inv_mul_eq_one₀ z0).1 this
       exact hz (this ▸ (v⁻¹ : Oˣ).1.2)
     have u' : IsUnit (b.hom π) := isUnit_of_dvd_unit (map_dvd b.hom d) u
@@ -207,4 +207,4 @@ theorem exists_special_point_local_model [Flat T.hom] [LocallyOfFiniteType T.hom
   · rw [← Category.assoc, ← Spec.map_comp]
     exact hφ
 
-end PeriodLatticeRealization
+end Reduction24

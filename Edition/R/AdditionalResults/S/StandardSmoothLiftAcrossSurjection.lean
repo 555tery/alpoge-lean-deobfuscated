@@ -34,7 +34,7 @@ private theorem aeval_quotient_vars_surjective :
       ⇑(MvPolynomial.aeval (fun i : ι =>
           Ideal.Quotient.mk (Ideal.span (Set.range (liftedRelation hsurj P))) (MvPolynomial.X i)) :
         MvPolynomial ι S →ₐ[S] LiftedQuotient hsurj P) := by
-  have hExpandEq : (MvPolynomial.aeval (fun i : ι =>
+  have hAevalEq : (MvPolynomial.aeval (fun i : ι =>
       Ideal.Quotient.mk (Ideal.span (Set.range (liftedRelation hsurj P))) (MvPolynomial.X i)) :
         MvPolynomial ι S →ₐ[S] LiftedQuotient hsurj P) =
       Ideal.Quotient.mkₐ S (Ideal.span (Set.range (liftedRelation hsurj P))) :=
@@ -45,7 +45,7 @@ private theorem aeval_quotient_vars_surjective :
         MvPolynomial ι S →ₐ[S] LiftedQuotient hsurj P) q =
       Ideal.Quotient.mk (Ideal.span (Set.range (liftedRelation hsurj P))) q := by
     intro q
-    rw [hExpandEq]
+    rw [hAevalEq]
     rfl
   intro x
   obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective x
@@ -58,14 +58,14 @@ noncomputable def liftedGenerators : Algebra.Generators S (LiftedQuotient hsurj 
 
 private theorem span_lifted_relations_eq_ker :
     Ideal.span (Set.range (liftedRelation hsurj P)) = (liftedGenerators hsurj P).ker := by
-  have hVal2 : (liftedGenerators hsurj P).val =
+  have hValEq43 : (liftedGenerators hsurj P).val =
       fun i : ι => Ideal.Quotient.mk (Ideal.span (Set.range (liftedRelation hsurj P)))
         (MvPolynomial.X i) := rfl
   have h : (MvPolynomial.aeval (liftedGenerators hsurj P).val :
         MvPolynomial ι S →ₐ[S] LiftedQuotient hsurj P) =
       Ideal.Quotient.mkₐ S (Ideal.span (Set.range (liftedRelation hsurj P))) :=
     MvPolynomial.algHom_ext fun i => by
-      simp [hVal2]
+      simp [hValEq43]
   have hq : ∀ q : MvPolynomial ι S,
       (MvPolynomial.aeval (liftedGenerators hsurj P).val) q =
         Ideal.Quotient.mk (Ideal.span (Set.range (liftedRelation hsurj P))) q :=
@@ -197,10 +197,10 @@ private theorem base_change_eval_section_one :
 private theorem base_change_eval_section_mul (x y : B) :
     baseChangeEval hsurj P (P.σ' (x * y)) =
       baseChangeEval hsurj P (P.σ' x) * baseChangeEval hsurj P (P.σ' y) := by
-  have hKer : (MvPolynomial.aeval P.val : MvPolynomial ι R →ₐ[R] B)
+  have hAevalZero22 : (MvPolynomial.aeval P.val : MvPolynomial ι R →ₐ[R] B)
       (P.σ' (x * y) - P.σ' x * P.σ' y) = 0 := by
     simp [P.aeval_val_σ']
-  have h := base_change_eval_eq_zero_of_aeval hsurj P _ hKer
+  have h := base_change_eval_eq_zero_of_aeval hsurj P _ hAevalZero22
   rw [map_sub, map_mul] at h
   linear_combination h
 
@@ -262,8 +262,8 @@ private theorem base_change_eval_section_algebra_map (r : R) :
     RingHom.mem_ker.mp (hsub hA)
   have hC : baseChangeEval hsurj P (MvPolynomial.C r) =
       algebraMap R (R ⊗[S] JacobianLocalization2 hsurj P) r := by
-    have hComm3 := (baseChangeEval hsurj P).commutes r
-    rwa [MvPolynomial.algebraMap_eq] at hComm3
+    have hCommutes := (baseChangeEval hsurj P).commutes r
+    rwa [MvPolynomial.algebraMap_eq] at hCommutes
   rw [map_sub, hC] at h0
   linear_combination h0
 
@@ -277,10 +277,10 @@ noncomputable def toBaseChange5 : B →ₐ[R] R ⊗[S] JacobianLocalization2 hsu
 
 theorem to_base_change_aeval (q : MvPolynomial ι R) :
     toBaseChange5 hsurj P (MvPolynomial.aeval P.val q) = baseChangeEval hsurj P q := by
-  have hKer : (MvPolynomial.aeval P.val : MvPolynomial ι R →ₐ[R] B)
+  have hAevalZero22 : (MvPolynomial.aeval P.val : MvPolynomial ι R →ₐ[R] B)
       (P.σ' ((MvPolynomial.aeval P.val : MvPolynomial ι R →ₐ[R] B) q) - q) = 0 := by
     rw [map_sub, P.aeval_val_σ', sub_self]
-  have h := base_change_eval_eq_zero_of_aeval hsurj P _ hKer
+  have h := base_change_eval_eq_zero_of_aeval hsurj P _ hAevalZero22
   rw [map_sub] at h
   have hf : toBaseChange5 hsurj P ((MvPolynomial.aeval P.val : MvPolynomial ι R →ₐ[R] B) q)
       = baseChangeEval hsurj P
@@ -331,18 +331,18 @@ private theorem quotient_to_original_jacobian_is_unit :
     IsUnit ((quotientToOriginal hsurj P).toRingHom (liftedPreSubmersivePresentation hsurj P).jacobian) := by
   classical
   let _ : Fintype σ := Fintype.ofFinite σ
-  have hVal2 : (liftedPreSubmersivePresentation hsurj P).val =
+  have hValEq43 : (liftedPreSubmersivePresentation hsurj P).val =
       fun i : ι => Ideal.Quotient.mk (Ideal.span (Set.range (liftedRelation hsurj P)))
         (MvPolynomial.X i) := rfl
-  have hAuxBound6 : ∀ q : MvPolynomial ι S,
+  have hAevalAll : ∀ q : MvPolynomial ι S,
       (MvPolynomial.aeval (liftedPreSubmersivePresentation hsurj P).val) q =
         Ideal.Quotient.mk (Ideal.span (Set.range (liftedRelation hsurj P))) q := by
     have h : (MvPolynomial.aeval (liftedPreSubmersivePresentation hsurj P).val :
           MvPolynomial ι S →ₐ[S] LiftedQuotient hsurj P) =
         Ideal.Quotient.mkₐ S (Ideal.span (Set.range (liftedRelation hsurj P))) :=
-      MvPolynomial.algHom_ext fun i => by simp [hVal2]
+      MvPolynomial.algHom_ext fun i => by simp [hValEq43]
     exact fun q => DFunLike.congr_fun h q
-  have hMapEq2 : ∀ a b : σ,
+  have hJacMap : ∀ a b : σ,
       MvPolynomial.map (algebraMap S R) ((liftedPreSubmersivePresentation hsurj P).jacobiMatrix a b)
         = P.jacobiMatrix a b := by
     intro a b
@@ -353,28 +353,28 @@ private theorem quotient_to_original_jacobian_is_unit :
       (MvPolynomial.map (algebraMap S R)) = P.jacobiMatrix := by
     refine Matrix.ext fun a b => ?_
     rw [Matrix.map_apply]
-    exact hMapEq2 a b
-  have hDetAux4 : MvPolynomial.map (algebraMap S R)
+    exact hJacMap a b
+  have hDetMap : MvPolynomial.map (algebraMap S R)
       ((liftedPreSubmersivePresentation hsurj P).jacobiMatrix.det) = P.jacobiMatrix.det := by
     calc MvPolynomial.map (algebraMap S R) ((liftedPreSubmersivePresentation hsurj P).jacobiMatrix.det)
         = ((liftedPreSubmersivePresentation hsurj P).jacobiMatrix.map
             (MvPolynomial.map (algebraMap S R))).det := RingHom.map_det ..
       _ = P.jacobiMatrix.det := by rw [h1]
-  have hjS : (liftedPreSubmersivePresentation hsurj P).jacobian =
+  have hJacEq : (liftedPreSubmersivePresentation hsurj P).jacobian =
       Ideal.Quotient.mk (Ideal.span (Set.range (liftedRelation hsurj P)))
         ((liftedPreSubmersivePresentation hsurj P).jacobiMatrix.det) := by
     rw [Algebra.PreSubmersivePresentation.jacobian_eq_jacobiMatrix_det]
-    exact hAuxBound6 _
-  have hjSuccLe : P.jacobian =
+    exact hAevalAll _
+  have hJacP : P.jacobian =
       (MvPolynomial.aeval P.val : MvPolynomial ι R →ₐ[R] B) P.jacobiMatrix.det := by
     rw [Algebra.PreSubmersivePresentation.jacobian_eq_jacobiMatrix_det,
       Algebra.Generators.algebraMap_apply]
   have h2 : IsUnit (quotientToOriginal hsurj P ((liftedPreSubmersivePresentation hsurj P).jacobian)) := by
-    have hAux : quotientToOriginal hsurj P ((liftedPreSubmersivePresentation hsurj P).jacobian) = P.jacobian := by
-      rw [hjS, quotient_to_original_mk, hjSuccLe, ← hDetAux4]
+    have hJacImage : quotientToOriginal hsurj P ((liftedPreSubmersivePresentation hsurj P).jacobian) = P.jacobian := by
+      rw [hJacEq, quotient_to_original_mk, hJacP, ← hDetMap]
       simp only [MvPolynomial.aeval_def, MvPolynomial.eval₂_map]
       rw [← IsScalarTower.algebraMap_eq S R B]
-    rw [hAux]
+    rw [hJacImage]
     exact P.jacobian_isUnit
   simpa only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe] using h2
 

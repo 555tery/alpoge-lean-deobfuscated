@@ -30,8 +30,10 @@ private theorem two_ne_zero_mod_odd_prime (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 :=
   rw [ZMod.natCast_eq_zero_iff] at h'
   exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
 
-theorem IsAnisotropicTraceless.trace_partner_det_trace_nonscalar (hIndexJ : IsAnisotropicTraceless J) (hp : p ≠ 2) {t : ZMod p} (ht : t ≠ 0) :
-    ((-J.det) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + t • J).det ≠ 0 ∧ ((-J.det) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + t • J).trace ≠ 0 ∧
+theorem IsAnisotropicTraceless.trace_partner_det_trace_nonscalar (hIndexJ : IsAnisotropicTraceless J) (hp :
+    p ≠ 2) {t : ZMod p} (ht : t ≠ 0) :
+    ((-J.det) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + t • J).det ≠ 0 ∧ ((-J.det) • (1 : Matrix (Fin 2) (Fin 2)
+        (ZMod p)) + t • J).trace ≠ 0 ∧
       ¬ IsScalarMatrix ((-J.det) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + t • J) := by
   have hStepError : J 0 0 + J 1 1 = 0 := by simpa [Matrix.trace_fin_two] using hIndexJ.1
   have hd : -J.det ≠ 0 := neg_ne_zero.mpr (IsAnisotropicTraceless.det_ne_zero3 hIndexJ)
@@ -57,7 +59,8 @@ theorem IsAnisotropicTraceless.trace_partner_det_trace_nonscalar (hIndexJ : IsAn
     abel_nf
 
 theorem IsAnisotropicTraceless.trace_adjugate_mul_partner_eq_zero (hIndexJ : IsAnisotropicTraceless J) {x y : ZMod p} (hy : y ≠ 0) :
-    ((x • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + y • J).adjugate * ((-J.det) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + (x / y) • J)).trace = 0 := by
+    ((x • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + y • J).adjugate * ((-J.det) • (1 : Matrix (Fin 2) (Fin 2)
+        (ZMod p)) + (x / y) • J)).trace = 0 := by
   have ht : J 0 0 + J 1 1 = 0 := by simpa [Matrix.trace_fin_two] using hIndexJ.1
   have hu : y * (x / y) = x := by field_simp
   simp only [Matrix.adjugate_fin_two, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two,
@@ -70,7 +73,8 @@ theorem IsAnisotropicTraceless.trace_adjugate_mul_partner_eq_zero (hIndexJ : IsA
     - 2 * (J 0 1 * J 1 0 - J 0 0 * J 1 1) * hu
 
 theorem IsAnisotropicTraceless.is_scalar_pow_iff_normalized {x y : ZMod p} (hy : y ≠ 0) (k : ℕ) :
-    IsScalarMatrix ((x • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + y • J) ^ k) ↔ IsScalarMatrix (((x / y) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + J) ^ k) := by
+    IsScalarMatrix ((x • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + y • J) ^ k) ↔ IsScalarMatrix (((x / y) • (1 :
+        Matrix (Fin 2) (Fin 2) (ZMod p)) + J) ^ k) := by
   have e : x • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + y • J = y • ((x / y) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + J) := by
     rw [smul_add, smul_smul, mul_div_cancel₀ x hy]
   rw [e, smul_pow]

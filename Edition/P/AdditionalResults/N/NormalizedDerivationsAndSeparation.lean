@@ -17,23 +17,23 @@ namespace FunctionFields
 
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
-theorem deriv_self_of_separating {x : F} (hx : isSeparatingParameter k x) : derivWithRespectTo k x x = 1 := by
+theorem derivative_self {x : F} (hx : IsSeparatingElement k x) : derivativeWrt k x x = 1 := by
   have := hx.2
   have h : ∃ d : Derivation k F F, d x = 1 := exists_derivation_apply_eq_one2 hx.1
-  unfold derivWithRespectTo
+  unfold derivativeWrt
   split_ifs
   exact h.choose_spec
 
 
-theorem derivation_eq_smul_normalized {x : F} (hx : isSeparatingParameter k x) (d : Derivation k F F) :
-    d = d x • derivWithRespectTo k x :=
-  sub_eq_zero.1 (derivation_eq_zero_of_parameter_zero hx.2 _ (by simp [deriv_self_of_separating hx]))
+theorem derivation_eq_smul_derivative {x : F} (hx : IsSeparatingElement k x) (d : Derivation k F F) :
+    d = d x • derivativeWrt k x :=
+  sub_eq_zero.1 (derivation_eq_zero_of_parameter_zero hx.2 _ (by simp [derivative_self hx]))
 
 
-theorem normalized_deriv_chain_rule {x t : F} (hx : isSeparatingParameter k x) (ht : isSeparatingParameter k t) (f : F) :
-    derivWithRespectTo k x f = derivWithRespectTo k x t * derivWithRespectTo k t f := by
+theorem derivative_chain_rule2 {x t : F} (hx : IsSeparatingElement k x) (ht : IsSeparatingElement k t) (f : F) :
+    derivativeWrt k x f = derivativeWrt k x t * derivativeWrt k t f := by
   simpa using
-    congrArg (fun d : Derivation k F F => d f) (derivation_eq_smul_normalized ht (derivWithRespectTo k x))
+    congrArg (fun d : Derivation k F F => d f) (derivation_eq_smul_derivative ht (derivativeWrt k x))
 
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
@@ -41,7 +41,7 @@ private theorem pow_mem_frobenius_range {p : ℕ} [ExpChar F p] (y : F) :
     y ^ p ∈ (frobenius F p).fieldRange :=
   ⟨y, rfl⟩
 
-private theorem separable_of_not_pth_power {p : ℕ} [hp : Fact p.Prime] [CharP k p] {t : F}
+private theorem isSeparable_of_not_pth_power {p : ℕ} [hp : Fact p.Prime] [CharP k p] {t : F}
     (ht : Transcendental k t) (h : ∀ y : F, y ^ p ≠ t) : Algebra.IsSeparable k⟮t⟯ F := by
   open Polynomial in
   have := finite_dimensional_over_parameter ht
@@ -101,27 +101,27 @@ private theorem separable_of_not_pth_power {p : ℕ} [hp : Fact p.Prime] [CharP 
   obtain ⟨w, hw⟩ := IsPurelyInseparable.exponent_def' K p z
   exact hw ▸ w.2
 
-theorem separating_iff_deriv_ne_zero {x t : F} (hx : isSeparatingParameter k x) :
-    isSeparatingParameter k t ↔ derivWithRespectTo k x t ≠ 0 := by
+theorem isSeparating_iff_derivative_ne_zero {x t : F} (hx : IsSeparatingElement k x) :
+    IsSeparatingElement k t ↔ derivativeWrt k x t ≠ 0 := by
   refine ⟨fun ht e => ?_, fun h => ?_⟩
-  · have := normalized_deriv_chain_rule hx ht x
-    rw [deriv_self_of_separating hx, e, zero_mul] at this
+  · have := derivative_chain_rule2 hx ht x
+    rw [derivative_self hx, e, zero_mul] at this
     exact one_ne_zero this
-  have tr : Transcendental k t := transcendental_iff_not_constant.2 fun ⟨a, e⟩ => h (e ▸ (derivWithRespectTo k x).map_algebraMap a)
+  have tr : Transcendental k t := transcendental_iff_not_constant.2 fun ⟨a, e⟩ => h (e ▸ (derivativeWrt k x).map_algebraMap a)
   refine ⟨tr, ?_⟩
   have := finite_dimensional_over_parameter tr
   obtain _ | ⟨p, hp, _⟩ := CharP.exists' k
   · infer_instance
   have : CharP F p := .of_ringHom_of_ne_zero (algebraMap k F) p hp.out.ne_zero
-  refine separable_of_not_pth_power tr fun y e => h ?_
+  refine isSeparable_of_not_pth_power tr fun y e => h ?_
   rw [← e, Derivation.leibniz_pow, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
 
 
-theorem uniformizer_is_separating (P : Place2 k F) : isSeparatingParameter k P.u :=
+theorem uniformizer_isSeparating (P : Place2 k F) : IsSeparatingElement k P.u :=
   ⟨transcendental_of_order_one P P.uniformizer_spec.2.1, separable_of_order_eq_one P P.uniformizer_spec.2.1⟩
 
 
-theorem exists_separating_element : ∃ x : F, isSeparatingParameter k x :=
+theorem exists_separating_element : ∃ x : F, IsSeparatingElement k x :=
   exists_separating_function
 
 end FunctionFields

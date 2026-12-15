@@ -23,27 +23,27 @@ def finiteExponentExcessSum {N : ℕ} (T : Finset (FinitePlace F)) (a : FinitePl
 def finiteExponentSum {N : ℕ} (T : Finset (FinitePlace F)) (a : FinitePlace F → Fin N → ℕ) : ℝ :=
   ∑ v ∈ T, ((∑ i, a v i : ℕ) : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal)
 
-def IntegralNormalHeightBound (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
+def IntegralNormalHeightBound (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
-  ∀ (T : Finset (FinitePlace F)) (fI2 : InfinitePlace F → Fin q) (fF2 : FinitePlace F → Fin q)
+  ∀ (T : Finset (FinitePlace F)) (archIndex : InfinitePlace F → Fin q) (finiteIndex3 : FinitePlace F → Fin q)
     (y : Fin (N - 1) → Fin N → 𝓞 F), LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ (c : InfinitePlace F → Fin N → ℝ) (a : FinitePlace F → Fin N → ℕ) (J : ℝ),
     (∀ w i, c w i ≤ 1) →
-    (∀ w i b, w (blockMatrixRow B (fI2 w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
-    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (fF2 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
+    (∀ w i b, w (blockMatrixRow B (archIndex w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
+    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finiteIndex3 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a v i)⁻¹) →
     (∑ w : InfinitePlace F, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J - finiteExponentExcessSum T a ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
-    (boundFn N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
+    (boundFun N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
     ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → absoluteLogProjectiveHeight ξ ≤ J / ((u : ℝ) + 1)
 
-def BoundedWeightNormalHeightBound (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
+def BoundedWeightNormalHeightBound (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
-  ∀ (T : Finset (FinitePlace F)) (fI2 : InfinitePlace F → Fin q) (fF2 : FinitePlace F → Fin q)
+  ∀ (T : Finset (FinitePlace F)) (archIndex : InfinitePlace F → Fin q) (finiteIndex3 : FinitePlace F → Fin q)
     (y : Fin (N - 1) → Fin N → 𝓞 F), LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ (c : InfinitePlace F → Fin N → ℝ) (a : FinitePlace F → Fin N → ℕ) (J : ℝ),
     (∀ w i, c w i ≤ 1) → (∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) →
@@ -51,18 +51,18 @@ def BoundedWeightNormalHeightBound (boundFn : ℕ → ℕ → ℕ → ℕ → �
     (∀ v ∈ T, 2 ≤ ∑ i, a v i) →
     (∀ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤ ((d : ℝ) + 1) * J) →
     finiteExponentSum T a ≤ 6 * (d : ℝ) * N * J →
-    (∀ w i b, w (blockMatrixRow B (fI2 w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
-    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (fF2 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
+    (∀ w i b, w (blockMatrixRow B (archIndex w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
+    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finiteIndex3 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a v i)⁻¹) →
     (∑ w : InfinitePlace F, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J - finiteExponentExcessSum T a ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
-    (boundFn N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
+    (boundFun N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
     ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → absoluteLogProjectiveHeight ξ ≤ J / ((u : ℝ) + 1)
 
-def kappa30_2 (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
-  boundFn N q d t u + (u + 1) + 6 * d ^ 2 * N ^ 2
+def kappa30_2 (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
+  boundFun N q d t u + (u + 1) + 6 * d ^ 2 * N ^ 2
 
-def NormalHeightFromBoundedWeights : Prop := ∀ boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, BoundedWeightNormalHeightBound boundFn → IntegralNormalHeightBound (kappa30_2 boundFn)
+def NormalHeightFromBoundedWeights : Prop := ∀ boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, BoundedWeightNormalHeightBound boundFun → IntegralNormalHeightBound (kappa30_2 boundFun)
 
 def exponentDivisor {N : ℕ} (r : ℕ) (a : Fin N → ℕ) : ℕ :=
   if Finset.univ.sup a ≤ r ^ 2 then 1 else Finset.univ.sup a / r
@@ -76,10 +76,10 @@ def ExponentRescalingBounds : Prop :=
       (exponentDivisor r a : ℝ) * (((∑ i, reducedExponent r a i : ℕ) : ℝ) - 1) ∧
     1 ≤ exponentDivisor r a ∧ (1 ≤ ∑ i, a i → exponentDivisor r a ≤ ∑ i, a i)
 
-def normalHeightTransferConstant (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
-  boundFn N q d (2 * t + 1) u + 2 * (t + 1)
+def normalHeightTransferConstant (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
+  boundFun N q d (2 * t + 1) u + 2 * (t + 1)
 
-def IntegralNormalHeightTransfer : Prop := ∀ boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, IntegralNormalHeightBound boundFn → OrthogonalHeightBoundWith (normalHeightTransferConstant boundFn)
+def IntegralNormalHeightTransfer : Prop := ∀ boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, IntegralNormalHeightBound boundFun → OrthogonalHeightBoundWith (normalHeightTransferConstant boundFun)
 
 def WeightedExponentRescalingBound : Prop :=
   ∀ (N d r : ℕ) (l s₃ Δ J : ℝ) (ι : Type) [Fintype ι] (a : ι → Fin N → ℕ) (size2 : ι → ℝ), 2 ≤ r →

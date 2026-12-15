@@ -18,7 +18,8 @@ open MetricCone CompleteCATZeroSpace
 namespace ArithmeticModel
 variable {A : ArithmeticModel}
 
-structure SubmoduleIterationData (A : ArithmeticModel) (ι κ₁ κ₂ μ θ : Type) [Fintype ι] [Fintype κ₁] [Fintype κ₂] [Fintype μ] [Fintype θ] where
+structure SubmoduleIterationData (A : ArithmeticModel) (ι κ₁ κ₂ μ θ : Type) [Fintype ι] [Fintype κ₁] [Fintype κ₂]
+    [Fintype μ] [Fintype θ] where
   S : A.M.Sub ι
   word : A.Generated S
   g : Matrix (κ₁ ⊕ κ₂) ι ℤ
@@ -29,24 +30,30 @@ structure SubmoduleIterationData (A : ArithmeticModel) (ι κ₁ κ₂ μ θ : T
   steps : ∀ j, U j ∈ A.basicSubs
   T : A.M.Sub θ
   e : (κ₁ ⊕ κ₂) ⊕ μ ≃ ι ⊕ θ
-  reindex_block_sum : perm_matrix e (blockSum2 (blockSum2 (sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub g S)) (flat (commutant_bound_of_pow_sub g S))) (LocalModels.productSub U)) = blockSum2 S T
+  reindex_block_sum : perm_matrix e (blockSum2 (blockSum2 (sharp_inequalities_and_all_degrees
+      (commutant_bound_of_pow_sub g S)) (flat (commutant_bound_of_pow_sub g S)))
+      (LocalModels.productSub U)) = blockSum2 S T
 
 namespace SubmoduleIterationData
 variable {ι κ₁ κ₂ μ θ : Type} [Fintype ι] [Fintype κ₁] [Fintype κ₂] [Fintype μ] [Fintype θ]
   (c : SubmoduleIterationData A ι κ₁ κ₂ μ θ)
-def auxiliary_structure_of_components : ℝ := A.tau2 c.g c.S + A.tau2 (projLeft κ₁ κ₂) (commutant_bound_of_pow_sub c.g c.S) - FiniteRankModel.size2 c.S * c.r - logRowSupport c.g -
+def auxiliary_structure_of_components : ℝ := A.tau2 c.g c.S + A.tau2 (projLeft κ₁ κ₂)
+    (commutant_bound_of_pow_sub c.g c.S) - FiniteRankModel.size2 c.S * c.r - logRowSupport c.g -
   ∑ j, Real.binEntropy (FiniteRankModel.size2 (c.U j))
 theorem discretize (q N : ℕ) {α s : ℝ} (h : A.HasConeLowerBound (replicate2 N c.S) (α - c.r) s) :
     A.HasConeLowerBound (replicate2 (N * (q + 1)) c.S) α
       ((α - c.r) * (N * FiniteRankModel.size2 c.S) + q * (s - N * ∑ j, Real.binEntropy (FiniteRankModel.size2 (c.U j))) +
         (q + 1) * N * (A.tau2 c.g c.S + A.tau2 (projLeft κ₁ κ₂) (commutant_bound_of_pow_sub c.g c.S) - logRowSupport c.g)) := by
   have hw : A.Generated (commutant_bound_of_pow_sub c.g c.S) := generated_map _ c.word
-  have hl := (MassReindexing.mass_flat_add_mass_complement (commutant_bound_of_pow_sub c.g c.S)).trans (MassReindexing.mass_intMap_of_injective c.inj c.S)
+  have hl := (MassReindexing.mass_flat_add_mass_complement (commutant_bound_of_pow_sub c.g c.S)).trans
+      (MassReindexing.mass_intMap_of_injective c.inj c.S)
   have hmid := MassReindexing.hasBound_sub_binEntropy c.steps ⟨c.e, c.reindex_block_sum⟩ hl N h
   rw [← MassReindexing.flat_replicateSum, ← MassReindexing.projection_replicateSum] at hmid
   have hMidStep := MassReindexing.hasBound_replicate_succ (MassReindexing.generated_replicateSum N hw) hmid q
-  rw [MassReindexing.tau_projection_replicateSum N hw, ← (MassReindexing.equivBasis_replicate_replicateSum N _).mass_eq, MassReindexing.mass_copies, MassReindexing.mass_intMap_of_injective c.inj] at hMidStep
-  have e := ((MassReindexing.equivBasis_replicate_replicateSum N (commutant_bound_of_pow_sub c.g c.S)).symm.replicate2 (q + 1)).trans (MassReindexing.copies_copies_reindex _ _ _)
+  rw [MassReindexing.tau_projection_replicateSum N hw, ← (MassReindexing.equivBasis_replicate_replicateSum N _).mass_eq,
+      MassReindexing.mass_copies, MassReindexing.mass_intMap_of_injective c.inj] at hMidStep
+  have e := ((MassReindexing.equivBasis_replicate_replicateSum N (commutant_bound_of_pow_sub c.g c.S)).symm.replicate2
+      (q + 1)).trans (MassReindexing.copies_copies_reindex _ _ _)
   refine (MassReindexing.hasBound_replicate_of_map c.inj c.word c.bound _ (e.has_bound hMidStep)).mono (le_of_eq ?_)
   push_cast
   ring
@@ -76,8 +83,10 @@ private theorem geometric_weight_sum_lower_bound {k : ℕ} (hk : 0 < k) {L : ℝ
     _ ≤ _ := Finset.sum_le_sum h
 
 set_option linter.unusedVariables false in
-theorem iterate_bound_of_nonneg_gain (hc : 0 ≤ c.auxiliary_structure_of_components) (L : ℕ) (hL : 1 ≤ L) (k : ℕ) (α : ℝ) : A.HasConeLowerBound (replicate2 (L ^ k) c.S) α
-    (α * (L ^ k * FiniteRankModel.size2 c.S) + c.auxiliary_structure_of_components * ∑ j ∈ Finset.range k, ((L : ℝ) - 1) ^ j * L ^ (k - j)) := by
+theorem iterate_bound_of_nonneg_gain (hc : 0 ≤ c.auxiliary_structure_of_components) (L : ℕ) (hL : 1 ≤ L) (k :
+    ℕ) (α : ℝ) : A.HasConeLowerBound (replicate2 (L ^ k) c.S) α
+    (α * (L ^ k * FiniteRankModel.size2 c.S) + c.auxiliary_structure_of_components * ∑ j ∈ Finset.range k,
+        ((L : ℝ) - 1) ^ j * L ^ (k - j)) := by
   obtain ⟨q, rfl⟩ : ∃ q, L = q + 1 := ⟨L - 1, by omega⟩
   induction k generalizing α with
   | zero => exact (HasConeLowerBound.self2 _ α).mono (by rw [MassReindexing.mass_copies]; simp)

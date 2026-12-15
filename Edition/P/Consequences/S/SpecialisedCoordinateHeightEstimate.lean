@@ -53,8 +53,8 @@ private theorem pair_bounded_mono {g g' : ℕ} {P : Pair} {T : Fin P.n → Fin (
     (hP : PairBounded2 g P T) : PairBounded2 g' P T := by
   obtain ⟨h1, h2, h3, h4⟩ := hP
   refine ⟨h1.trans h, h2, fun b => ?_, fun j => (polynomial_bound_properties2 _ ℤ _ _ _ (P.g j)).1 h (h4 j)⟩
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := h3 b
-  exact ⟨H, hHNonneg, (polynomial_bound_properties2 _ ℤ _ _ H H).1 h hErrorBound, hHeightBound2⟩
+  obtain ⟨H, hPolyNeZero8, hPolyBound18, hHeightBound2⟩ := h3 b
+  exact ⟨H, hPolyNeZero8, (polynomial_bound_properties2 _ ℤ _ _ H H).1 h hPolyBound18, hHeightBound2⟩
 
 open Classical in
 private def coordinateSubstitution {C ι : Type} [Field C] [Fintype ι] (W : ι → C) (b : Fin (Fintype.card ι + 1)) :
@@ -111,8 +111,8 @@ private theorem quot_of_size_mono {τ K : Type} [CommRing K] {g g' : ℕ} {w : �
 
 private theorem alg_of_size_mono5 {τ K : Type} [CommRing K] {g g' : ℕ} {w : τ → K} {x : K} (h : g ≤ g')
     (hx : AlgOfSize2 g w x) : AlgOfSize2 g' w x := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := hx
-  exact ⟨H, hHNonneg, (polynomial_bound_properties2 _ ℤ _ _ H H).1 h hErrorBound, hHeightBound2⟩
+  obtain ⟨H, hPolyNeZero8, hPolyBound18, hHeightBound2⟩ := hx
+  exact ⟨H, hPolyNeZero8, (polynomial_bound_properties2 _ ℤ _ _ H H).1 h hPolyBound18, hHeightBound2⟩
 
 theorem specialised_coordinate_height_bound {G : ℕ → ℕ} (hGrowth9 : Good G) (hT : QuantitativeInputs G) (S : ProductCompatibility) (g : ℕ)
     (θ : S.k) (hS : S.DataAndLawsOfSize g θ) (C : Type) [Field C] [CharZero C] [Algebra S.k C] [Algebra S.E C]
@@ -121,7 +121,7 @@ theorem specialised_coordinate_height_bound {G : ℕ → ℕ} (hGrowth9 : Good G
     (hN : 0 < N) (hLamLowerBound : ∀ i, Exceptional2 g fun _ : Unit => lam i)
     (hy : ∀ j, 0 < n j ∧ n j ≤ g ∧ S.ω.InChart2 (o j) (fun l => y (j, l)) ∧ ∀ (D : Derivation S.E C C) i,
       ∑ b, lam (i, b) • S.ω.value2 b (o j) (fun l => y (j, l)) D = n j • w D i)
-    (hRestrict10 : ∀ D, PreservesFormImage w D → D = 0) (m : ℕ) (hgm : g ≤ m)
+    (hPreserves3 : ∀ D, PreservesFormImage w D → D = 0) (m : ℕ) (hgm : g ≤ m)
     (hcard : Fintype.card (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))) ≤ m)
     (T₀ : Finset (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))))) (hT₀ : T₀.Nonempty)
     (hind : AlgebraicIndependent ℚ fun t : T₀ => coordinateGenerators θ lam y t)
@@ -147,15 +147,15 @@ theorem specialised_coordinate_height_bound {G : ℕ → ℕ} (hGrowth9 : Good G
   have hCardBound6 : Fintype.card (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))) + 2 ≤ m₁ := by omega
   have hgLeMOne : g ≤ m₁ := by omega
   have hsz₁ : ∀ i, AlgOfSize2 m₁ (fun t : T₀ => W t) (W i) := fun i => by
-    obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := hAtomCount2 i
-    exact ⟨H, hHNonneg, (polynomial_bound_properties2 _ ℤ _ _ H H).1 (by omega) hErrorBound, hHeightBound2⟩
+    obtain ⟨H, hPolyNeZero8, hPolyBound18, hHeightBound2⟩ := hAtomCount2 i
+    exact ⟨H, hPolyNeZero8, (polynomial_bound_properties2 _ ℤ _ _ H H).1 (by omega) hPolyBound18, hHeightBound2⟩
   have halg : ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range fun t : T₀ => W t)) (W i) :=
     fun i => is_algebraic_of_alg_of_size2 hind (hAtomCount2 i)
   obtain ⟨shiftDerivation, hDual⟩ := exists_dual_derivations W T₀ hind halg
   set P := pairOfGenerators W shiftDerivation with hPEq
   have hBControl : PairBounded2 (G m₁) P (pairCoordIndex T₀) := pair_bounded_of_coordinate_relations hL hGrowth9 W T₀ shiftDerivation m₁ hCardBound6 hind hsz₁
   set j₀ : Fin N := ⟨0, hN⟩
-  obtain ⟨J, hJNonneg, hIndep44⟩ := exists_independent_eval_det_ratios S g θ hθ C N p n o y lam w hy hRestrict10 T₀ hT₀ hind halg shiftDerivation j₀
+  obtain ⟨J, hJNonneg, hIndep44⟩ := exists_independent_eval_det_ratios S g θ hθ C N p n o y lam w hy hPreserves3 T₀ hT₀ hind halg shiftDerivation j₀
   set f : Fin (T₀.card + 1) → P.K := fun s => selectedRowDet S θ lam y hθ n o j₀ shiftDerivation (J s) with hF4
   obtain ⟨hQf, hAAux5⟩ := bounded_eval_dets_and_ratios hL hGrowth9 S g θ hS hθ C N p n o y lam hLamLowerBound
     (fun j => ⟨(hy j).1, (hy j).2.1, (hy j).2.2.1⟩) m₁ hgLeMOne hCardBound6 T₀ hind hsz₁ shiftDerivation hDual j₀ (J 0) hJNonneg
@@ -226,7 +226,7 @@ theorem specialised_coordinate_height_bound {G : ℕ → ℕ} (hGrowth9 : Good G
     · show Fintype.card (Fin (Fintype.card (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))) + 1)) ≤ g₃
       rw [Fintype.card_fin]
       exact (by omega : Fintype.card (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))) + 1 ≤ m₁).trans hMOneLeGThree
-  obtain ⟨h₁, hb₁, hFamilyBound10, hPoint4⟩ := hPBound2 E g₃ (Fin (P.M + 1)) P.x 𝒢 hFrameCond P.adjoin_eq_top hFew
+  obtain ⟨h₁, hb₁, hFamilyBound10, hPoint4⟩ := hPBound2 E g₃ (Fin (P.M + 1)) P.x 𝒢 hFrameCond P.auxProof hFew
   obtain ⟨evalQ, hQb, hQSpec23, hIndep17⟩ := exists_exceptional_test_polynomial hGrowth9 (G g') (Fin T₀.card)
   set h' : MvPolynomial (Fin (P.M + 1)) ℤ :=
     h₁ * (if q = 0 then 1 else pp 0) * rename (τ := Fin (P.M + 1)) (pairCoordIndex T₀) evalQ
@@ -306,8 +306,8 @@ theorem specialised_coordinate_height_bound {G : ℕ → ℕ} (hGrowth9 : Good G
     have hzVal : (fun i => z.val (P.x i)) = x' := funext fun l => (hzx l).2
     have hNotExceptional3 : ¬ Exceptional2 (G g') (x' ∘ pairCoordIndex T₀) :=
       hQSpec23 (x' ∘ pairCoordIndex T₀) fun h0 => hhAux2 ((aeval_rename _ _ _).trans h0)
-    have hErrorBound3 : ∀ e ≤ G g', ¬ Exceptional2 e (x' ∘ pairCoordIndex T₀) := fun e he ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ =>
-      hNotExceptional3 ⟨H, hHNonneg, (polynomial_bound_properties2 _ ℤ _ _ H H).1 he hErrorBound, hHeightBound2⟩
+    have hErrorBound3 : ∀ e ≤ G g', ¬ Exceptional2 e (x' ∘ pairCoordIndex T₀) := fun e he ⟨H, hPolyNeZero8, hPolyBound18, hHeightBound2⟩ =>
+      hNotExceptional3 ⟨H, hPolyNeZero8, (polynomial_bound_properties2 _ ℤ _ _ H H).1 he hPolyBound18, hHeightBound2⟩
     have hzBound3 : (fun i => z.val (P.x (pairCoordIndex T₀ i))) = x' ∘ pairCoordIndex T₀ := funext fun i => (hzx _).2
     have hValNotExceptional : ¬ Exceptional2 (G g') (fun i => z.val (P.x (pairCoordIndex T₀ i))) := by
       have e : (fun i => z.val (P.x (pairCoordIndex T₀ i))) = x' ∘ pairCoordIndex T₀ := funext fun i => (hzx _).2
@@ -413,7 +413,7 @@ theorem specialised_coordinate_height_bound {G : ℕ → ℕ} (hGrowth9 : Good G
         rw [aeval_X] at hx0
         rw [hx0, logHeight₁_zero]
         exact hHxNonneg
-      · have h := PairHeightApplications.logHeight_coord_le_cons_one (fun b => if W ((Fintype.equivFin _).symm b) = 0 then 1
+      · have h := Northcott3.logHeight_coord_le_cons_one (fun b => if W ((Fintype.equivFin _).symm b) = 0 then 1
           else x ((Fintype.equivFin _).symm b)) (Fintype.equivFin _ i)
         simp only [Equiv.symm_apply_apply, hWNeZero, if_false] at h
         exact h

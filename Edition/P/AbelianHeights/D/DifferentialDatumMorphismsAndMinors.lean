@@ -9,37 +9,37 @@ public import P.AbelianHeights.T.TwistedPDerivations
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 structure DifferentialReductionData (g n n' : ℕ) (ι B S R K : Type) [CommRing B] [CommRing S] [CommRing R]
     [CommRing K] [Algebra B S] [Algebra R K] where
   base : B →+* R
   red : S →+* K
-  reduction_algebraMap : ∀ b, red (algebraMap B S b) = algebraMap R K (base b)
+  hCompat37 : ∀ b, red (algebraMap B S b) = algebraMap R K (base b)
   injective : Function.Injective (algebraMap R K)
   adjoinEqTop : Algebra.adjoin R (Set.range red) = ⊤
   lt : n < n'
-  chartLift2 : ι → Subalgebra B S
+  baseAlg : ι → Subalgebra B S
   chart2 : ι → Subalgebra R K
   overlap : ι → ι → Subalgebra R K
   pole : ι → K
   origin : ι
-  kernel_difference_coeff_mem : ∀ c, pole c ∈ chart2 c
+  hPoleMem : ∀ c, pole c ∈ chart2 c
   origin_eq : pole origin = 1
-  good_of_mem : ∀ c, ∀ v ∈ chartLift2 c, red v ∈ chart2 c
+  good_of_mem : ∀ c, ∀ v ∈ baseAlg c, red v ∈ chart2 c
   chart_le_overlap_left : ∀ c c', chart2 c ≤ overlap c c'
   chart_le_overlap_right : ∀ c c', chart2 c' ≤ overlap c c'
-  exists_unit : ∀ c v, ∃ τ ∈ chartLift2 c, IsUnit τ ∧ τ * v ∈ chartLift2 c
-  exists_overlap_multiplier : ∀ c c', ∀ v ∈ chartLift2 c, ∃ τ ∈ chartLift2 c', τ * v ∈ chartLift2 c' ∧
+  exists_unit : ∀ c v, ∃ τ ∈ baseAlg c, IsUnit τ ∧ τ * v ∈ baseAlg c
+  exists_overlap_multiplier : ∀ c c', ∀ v ∈ baseAlg c, ∃ τ ∈ baseAlg c', τ * v ∈ baseAlg c' ∧
     ∃ θ ∈ overlap c c', θ * red τ = 1
-  smooth : ∀ c, Algebra.FormallySmooth B (chartLift2 c)
+  smooth : ∀ c, Algebra.FormallySmooth B (baseAlg c)
   baseDeriv : Fin g → Derivation B S S
   field : Fin g → Derivation R K K
   field_red : ∀ a v, field a (red v) = red (baseDeriv a v)
   field_mem_chart : ∀ a c, ∀ z ∈ chart2 c, field a z ∈ chart2 c
   coframe : Fin g → Ω[S⁄B]
   expand : ∀ v, KaehlerDifferential.D B S v = ∑ a, baseDeriv a v • coframe a
-  dual : ∀ c a, ∃ (m : ℕ) (u v : Fin m → S), (∀ i, u i ∈ chartLift2 c ∧ v i ∈ chartLift2 c) ∧
+  dual : ∀ c a, ∃ (m : ℕ) (u v : Fin m → S), (∀ i, u i ∈ baseAlg c ∧ v i ∈ baseAlg c) ∧
     ∀ b, ∑ i, u i * baseDeriv b (v i) = if a = b then 1 else 0
   cech : ∀ h : ι → K, (∀ c c', h c - h c' ∈ overlap c c') →
     ∃ z : K, ∀ c, pole c ^ n * (h c - z) ∈ chart2 c
@@ -67,9 +67,9 @@ theorem pole_mul_field_mem (𝒟 : DifferentialReductionData g n n' ι B S R K) 
     subst hj
     rcases n with _ | n <;> simp [Derivation.leibniz_pow] <;> ring
   rw [key]
-  exact mul_mem (pow_mem (𝒟.kernel_difference_coeff_mem c) j) (sub_mem
-    (mul_mem (𝒟.kernel_difference_coeff_mem c) (𝒟.field_mem_chart a c _ hz))
-    (mul_mem (mul_mem (natCast_mem _ n) hz) (𝒟.field_mem_chart a c _ (𝒟.kernel_difference_coeff_mem c))))
+  exact mul_mem (pow_mem (𝒟.hPoleMem c) j) (sub_mem
+    (mul_mem (𝒟.hPoleMem c) (𝒟.field_mem_chart a c _ hz))
+    (mul_mem (mul_mem (natCast_mem _ n) hz) (𝒟.field_mem_chart a c _ (𝒟.hPoleMem c))))
 
 def derivVector (𝒟 : DifferentialReductionData g n n' ι B S R K) : 𝒟.poleBoundedSubmodule2 n →ₗ[R] 𝒟.forms2 where
   toFun z := ⟨fun a => 𝒟.field a z, fun a _ c => 𝒟.pole_mul_field_mem a c (z.2 c)⟩
@@ -80,7 +80,7 @@ structure IsCompatiblePDerivationLift (p : ℕ) (𝒟 : DifferentialReductionDat
     Prop where
   isLift : IsPDerivation p 𝒟.red (algebraMap R K ε) δ'
   map_algebraMap : ∀ b, δ' (algebraMap B S b) = algebraMap R K (δ b)
-  poleBound : ∀ c, ∀ v ∈ 𝒟.chartLift2 c, 𝒟.pole c ^ n * δ' v ∈ 𝒟.chart2 c
+  poleBound : ∀ c, ∀ v ∈ 𝒟.baseAlg c, 𝒟.pole c ^ n * δ' v ∈ 𝒟.chart2 c
 
 def FrobeniusFrameCondition (p : ℕ) (𝒟 : DifferentialReductionData g n n' ι B S R K) (ε : R) (δ : B → R) (ϖ : Fin g → 𝒟.forms2) :
     Prop :=
@@ -88,25 +88,25 @@ def FrobeniusFrameCondition (p : ℕ) (𝒟 : DifferentialReductionData g n n' �
     algebraMap R K ε * 𝒟.red v ^ (p - 1) * 𝒟.field b (𝒟.red v) + 𝒟.field b (δ' v) =
       ∑ a, 𝒟.field a (𝒟.red v) ^ p * (ϖ a : Fin g → K) b
 
-structure Morphism2 (𝒟 : DifferentialReductionData g n n' ι B S R K) (otherDatum : DifferentialReductionData g n n' ι B' S' R' K') where
-  mapCoefficients5 : R →+* R'
+structure Morphism2 (𝒟 : DifferentialReductionData g n n' ι B S R K) (TargetDatum : DifferentialReductionData g n n' ι B' S' R' K') where
+  onBase2 : R →+* R'
   onFun : K →+* K'
   matrix : Matrix (Fin g) (Fin g) R'
-  mapAlgebraMap : ∀ r, onFun (algebraMap R K r) = algebraMap R' K' (mapCoefficients5 r)
-  mapMem2 : ∀ c, ∀ z ∈ 𝒟.chart2 c, onFun z ∈ otherDatum.chart2 c
-  mapInv : ∀ c, onFun (𝒟.pole c) = otherDatum.pole c
-  mapScalar : ∀ b z, otherDatum.field b (onFun z) = ∑ a, matrix b a • onFun (𝒟.field a z)
+  mapAlgebraMap : ∀ r, onFun (algebraMap R K r) = algebraMap R' K' (onBase2 r)
+  mapMem2 : ∀ c, ∀ z ∈ 𝒟.chart2 c, onFun z ∈ TargetDatum.chart2 c
+  mapInv : ∀ c, onFun (𝒟.pole c) = TargetDatum.pole c
+  mapScalar : ∀ b z, TargetDatum.field b (onFun z) = ∑ a, matrix b a • onFun (𝒟.field a z)
 
-structure LiftedMorphism (𝒟 : DifferentialReductionData g n n' ι B S R K) (otherDatum : DifferentialReductionData g n n' ι B' S' R' K')
-    extends 𝒟.Morphism2 otherDatum where
+structure LiftedMorphism (𝒟 : DifferentialReductionData g n n' ι B S R K) (TargetDatum : DifferentialReductionData g n n' ι B' S' R' K')
+    extends 𝒟.Morphism2 TargetDatum where
   onBase : B →+* B'
   onRing : S →+* S'
   onRingAlgebraMap : ∀ b, onRing (algebraMap B S b) = algebraMap B' S' (onBase b)
-  redOnRing : ∀ v, otherDatum.red (onRing v) = onFun (𝒟.red v)
-  onRingMem : ∀ c, ∀ v ∈ 𝒟.chartLift2 c, onRing v ∈ otherDatum.chartLift2 c
+  redOnRing : ∀ v, TargetDatum.red (onRing v) = onFun (𝒟.red v)
+  onRingMem : ∀ c, ∀ v ∈ 𝒟.baseAlg c, onRing v ∈ TargetDatum.baseAlg c
 
 def Morphism2.refl2 (𝒟 : DifferentialReductionData g n n' ι B S R K) : 𝒟.Morphism2 𝒟 where
-  mapCoefficients5 := .id _
+  onBase2 := .id _
   onFun := .id _
   matrix := 1
   mapAlgebraMap _ := rfl
@@ -120,56 +120,56 @@ structure Grading3 (𝒟 : DifferentialReductionData g n n' ι B S R K) where
   algebraMap_mem : ∀ d, ∀ b ∈ baseDegree d, algebraMap B S b ∈ degree d
   closure_eq_top : AddSubgroup.closure (⋃ d, baseDegree d) = ⊤
   span_eq_top2 : AddSubgroup.closure (⋃ d, degree d) = ⊤
-  chartGenerated : ∀ c, ∀ v ∈ 𝒟.chartLift2 c,
-    v ∈ AddSubgroup.closure ((⋃ d, degree d) ∩ 𝒟.chartLift2 c)
+  chartGenerated : ∀ c, ∀ v ∈ 𝒟.baseAlg c,
+    v ∈ AddSubgroup.closure ((⋃ d, degree d) ∩ 𝒟.baseAlg c)
   twist : ∀ (V : Type) [CommRing V] (ξ : S →+* V) (τ : Vˣ),
     ∃ compositeMap : S →+* V, ∀ d, ∀ v ∈ degree d, compositeMap v = (τ ^ d : Vˣ) * ξ v
 
-variable {𝒟 : DifferentialReductionData g n n' ι B S R K} {otherDatum : DifferentialReductionData g n n' ι B' S' R' K'}
+variable {𝒟 : DifferentialReductionData g n n' ι B S R K} {TargetDatum : DifferentialReductionData g n n' ι B' S' R' K'}
 
-theorem Morphism2.onFun_mem_regularFunctions (φ : 𝒟.Morphism2 otherDatum) {m : ℕ} {z : K}
-    (hz : z ∈ 𝒟.poleBoundedSubmodule2 m) : φ.onFun z ∈ otherDatum.poleBoundedSubmodule2 m := fun c => by
+theorem Morphism2.onFun_mem_regularFunctions (φ : 𝒟.Morphism2 TargetDatum) {m : ℕ} {z : K}
+    (hz : z ∈ 𝒟.poleBoundedSubmodule2 m) : φ.onFun z ∈ TargetDatum.poleBoundedSubmodule2 m := fun c => by
   rw [← φ.mapInv, ← map_pow, ← map_mul]; exact φ.mapMem2 c _ (hz c)
 
-def Morphism2.push (φ : 𝒟.Morphism2 otherDatum) (ω : 𝒟.forms2) : otherDatum.forms2 :=
+def Morphism2.push (φ : 𝒟.Morphism2 TargetDatum) (ω : 𝒟.forms2) : TargetDatum.forms2 :=
   ⟨fun b => ∑ a, φ.matrix b a • φ.onFun ((ω : Fin g → K) a), fun _ _ =>
     Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (φ.onFun_mem_regularFunctions (ω.2 a trivial))⟩
 
 @[simp] theorem Morphism2.push_refl (ω : 𝒟.forms2) : (Morphism2.refl2 𝒟).push ω = ω := by
   ext b; simp [Morphism2.push, Morphism2.refl2, Matrix.one_apply]
 
-theorem Morphism2.push_derivVector (φ : 𝒟.Morphism2 otherDatum) (z : 𝒟.poleBoundedSubmodule2 n) :
-    φ.push (𝒟.derivVector z) = otherDatum.derivVector ⟨φ.onFun z, φ.onFun_mem_regularFunctions z.2⟩ := by
+theorem Morphism2.push_derivVector (φ : 𝒟.Morphism2 TargetDatum) (z : 𝒟.poleBoundedSubmodule2 n) :
+    φ.push (𝒟.derivVector z) = TargetDatum.derivVector ⟨φ.onFun z, φ.onFun_mem_regularFunctions z.2⟩ := by
   ext b; exact (φ.mapScalar b z).symm
 
-def Morphism2.FrobeniusFrameCondition (p : ℕ) (φ : 𝒟.Morphism2 otherDatum) (ε' : R') (δ' : B → R')
-    (uniformizer : Fin g → otherDatum.forms2) : Prop :=
+def Morphism2.FrobeniusFrameCondition (p : ℕ) (φ : 𝒟.Morphism2 TargetDatum) (ε' : R') (δ' : B → R')
+    (basePoint10 : Fin g → TargetDatum.forms2) : Prop :=
   ∃ η : S → K', IsPDerivation p (φ.onFun.comp 𝒟.red) (algebraMap R' K' ε') η ∧
     (∀ b, η (algebraMap B S b) = algebraMap R' K' (δ' b)) ∧
-    (∀ c, ∀ v ∈ 𝒟.chartLift2 c, otherDatum.pole c ^ n * η v ∈ otherDatum.chart2 c) ∧
-    ∀ v b, algebraMap R' K' ε' * φ.onFun (𝒟.red v) ^ (p - 1) * otherDatum.field b (φ.onFun (𝒟.red v)) +
-      otherDatum.field b (η v) = ∑ a, otherDatum.field a (φ.onFun (𝒟.red v)) ^ p * (uniformizer a : Fin g → K') b
+    (∀ c, ∀ v ∈ 𝒟.baseAlg c, TargetDatum.pole c ^ n * η v ∈ TargetDatum.chart2 c) ∧
+    ∀ v b, algebraMap R' K' ε' * φ.onFun (𝒟.red v) ^ (p - 1) * TargetDatum.field b (φ.onFun (𝒟.red v)) +
+      TargetDatum.field b (η v) = ∑ a, TargetDatum.field a (φ.onFun (𝒟.red v)) ^ p * (basePoint10 a : Fin g → K') b
 
 theorem FrobeniusFrameCondition.refl2 {p : ℕ} {ε : R} {δ : B → R} {ϖ : Fin g → 𝒟.forms2}
     (h : 𝒟.FrobeniusFrameCondition p ε δ ϖ) : (Morphism2.refl2 𝒟).FrobeniusFrameCondition p ε δ ϖ :=
   let ⟨η, hη, e⟩ := h
   ⟨η, hη.isLift, hη.map_algebraMap, hη.poleBound, e⟩
 
-theorem FrobeniusFrameCondition.comap2 {p : ℕ} {ε' : R'} {δ' : B' → R'} {uniformizer : Fin g → otherDatum.forms2}
-    (h : otherDatum.FrobeniusFrameCondition p ε' δ' uniformizer) (φ : 𝒟.LiftedMorphism otherDatum) :
-    φ.toMorphism2.FrobeniusFrameCondition p ε' (fun b => δ' (φ.onBase b)) uniformizer := by
+theorem FrobeniusFrameCondition.comap2 {p : ℕ} {ε' : R'} {δ' : B' → R'} {basePoint10 : Fin g → TargetDatum.forms2}
+    (h : TargetDatum.FrobeniusFrameCondition p ε' δ' basePoint10) (φ : 𝒟.LiftedMorphism TargetDatum) :
+    φ.toMorphism2.FrobeniusFrameCondition p ε' (fun b => δ' (φ.onBase b)) basePoint10 := by
   obtain ⟨η, hη, e⟩ := h
   refine ⟨fun v => η (φ.onRing v), ?_, fun b => ?_,
     fun c v hVMem => hη.poleBound c _ (φ.onRingMem c v hVMem), fun v b => ?_⟩
   · have := hη.isLift.comp φ.onRing
-    rwa [show otherDatum.red.comp φ.onRing = φ.onFun.comp 𝒟.red from RingHom.ext φ.redOnRing] at this
+    rwa [show TargetDatum.red.comp φ.onRing = φ.onFun.comp 𝒟.red from RingHom.ext φ.redOnRing] at this
   · simp only [φ.onRingAlgebraMap, hη.map_algebraMap]
   · simpa only [φ.redOnRing] using e (φ.onRing v) b
 
-theorem LiftedMorphism.base_onBase (φ : 𝒟.LiftedMorphism otherDatum) (b : B) :
-    otherDatum.base (φ.onBase b) = φ.mapCoefficients5 (𝒟.base b) :=
-  otherDatum.injective <| by
-    rw [← otherDatum.reduction_algebraMap, ← φ.onRingAlgebraMap, φ.redOnRing, 𝒟.reduction_algebraMap,
+theorem LiftedMorphism.base_onBase (φ : 𝒟.LiftedMorphism TargetDatum) (b : B) :
+    TargetDatum.base (φ.onBase b) = φ.onBase2 (𝒟.base b) :=
+  TargetDatum.injective <| by
+    rw [← TargetDatum.hCompat37, ← φ.onRingAlgebraMap, φ.redOnRing, 𝒟.hCompat37,
       φ.mapAlgebraMap]
 
 structure FormData (𝒟 : DifferentialReductionData g n n' ι B S R K) (J L : Type) where
@@ -187,15 +187,15 @@ def formDeterminant (y : R →+* A) (β : Fin r → J) (γ : Fin g ⊕ Fin r →
     Sum.elim u (fun b => μ.evalForm2 y (𝒟.derivVector (μ.func (β b)))) j (γ i)).det
 
 noncomputable def polynomial [Fintype σ] (β : Fin r → J) (γ : Fin g ⊕ Fin r → L)
-    (hDeltaMem2 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) : MvPolynomial σ R :=
-  μ.formDeterminant MvPolynomial.C β γ fun a => μ.evalForm2 MvPolynomial.C (hDeltaMem2 a) +
+    (basePoint9 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) : MvPolynomial σ R :=
+  μ.formDeterminant MvPolynomial.C β γ fun a => μ.evalForm2 MvPolynomial.C (basePoint9 a) +
     ∑ s, (MvPolynomial.X s : MvPolynomial σ R) • μ.evalForm2 MvPolynomial.C (ϖ s a)
 
 def HasDualBasis [Fintype L] : Prop := ∃ ω : L → 𝒟.forms2, ∀ η, η = ∑ l, μ.form l η • ω l
 
-def FormsCompatible (μ' : otherDatum.FormData J L) (φ : 𝒟.Morphism2 otherDatum) (u v : R') : Prop :=
+def FormsCompatible (μ' : TargetDatum.FormData J L) (φ : 𝒟.Morphism2 TargetDatum) (u v : R') : Prop :=
   (∀ j, φ.onFun (μ.func j) = u • (μ'.func j : K')) ∧
-    ∀ l ω, φ.mapCoefficients5 (μ.form l ω) = v * μ'.form l (φ.push ω)
+    ∀ l ω, φ.onBase2 (μ.form l ω) = v * μ'.form l (φ.push ω)
 
 theorem map_coefficientMinor {A' : Type} [CommRing A'] (ψ : A →+* A') (y : R →+* A) (β : Fin r → J)
     (γ : Fin g ⊕ Fin r → L) (u : Fin g → L → A) :
@@ -206,9 +206,9 @@ theorem map_coefficientMinor {A' : Type} [CommRing A'] (ψ : A →+* A') (y : R 
   cases j <;> rfl
 
 theorem eval_polynomial [Fintype σ] (y : R →+* A) (t : σ → A) (β : Fin r → J)
-    (γ : Fin g ⊕ Fin r → L) (hDeltaMem2 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) :
-    MvPolynomial.eval₂ y t (μ.polynomial β γ hDeltaMem2 ϖ) =
-      μ.formDeterminant y β γ fun a => μ.evalForm2 y (hDeltaMem2 a) + ∑ s, t s • μ.evalForm2 y (ϖ s a) := by
+    (γ : Fin g ⊕ Fin r → L) (basePoint9 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) :
+    MvPolynomial.eval₂ y t (μ.polynomial β γ basePoint9 ϖ) =
+      μ.formDeterminant y β γ fun a => μ.evalForm2 y (basePoint9 a) + ∑ s, t s • μ.evalForm2 y (ϖ s a) := by
   rw [← MvPolynomial.coe_eval₂Hom, polynomial, map_coefficientMinor, MvPolynomial.eval₂Hom_comp_C]
   congr 1
   ext a l
@@ -239,8 +239,8 @@ end JacobianCoordinates
 def DifferentialReductionData.hasWittPair (p : ℕ) {g n n' : ℕ} {ι B S R K σ : Type} [CommRing B] [CommRing S]
     [CommRing R] [CommRing K] [Algebra B S] [Algebra R K] [Fintype σ] [DecidableEq σ]
     (𝒟 : DifferentialReductionData g n n' ι B S R K) {f : σ → B} {W : B} (F : JacobianCoordinates ℤ f W) (δ : B → R)
-    (hDeltaMem2 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) : Prop :=
-  𝒟.FrobeniusFrameCondition p (𝒟.base W ^ p) (F.correctedDelta p 𝒟.base δ) hDeltaMem2 ∧
+    (basePoint9 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) : Prop :=
+  𝒟.FrobeniusFrameCondition p (𝒟.base W ^ p) (F.correctedDelta p 𝒟.base δ) basePoint9 ∧
     ∀ i, 𝒟.FrobeniusFrameCondition p 0 (F.partialFrobenius p 𝒟.base i) (ϖ i)
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

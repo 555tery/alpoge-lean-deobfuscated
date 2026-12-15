@@ -12,10 +12,10 @@ public import P.Vojta.D.DerivationBasisVolumeTransfer
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.Main7.stages2
+open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (stageFactor)
+open ArithmeticCore.V.AbcCriteria.stages2 (stageFactor)
 open Fintype (card)
 
 private theorem bounded_mono51 {σ : Type} {P : MvPolynomial σ ℤ} {g g' : ℕ} (h : Bounded2 g P)
@@ -491,8 +491,8 @@ theorem derivation_extension_bounds : ExtensionMonotoneStep := by
         simpa [GaussianRayAgreement.row, hCombined3] using h1
       · rw [if_neg (mt (imported_bound_spec f).1 hf), if_neg hf]
         rfl
-  obtain ⟨hfa2, hsa⟩ := ArithmeticCore.V.AbcCriteria.RationalPlaces.CuspCoefficientGrowthBudget.finite_support_and_log_sum_mul (fun w => (hLimit6 w).1) (fun w => (hLimitShift w).1) hLimitAux3 hLogFinite
-  obtain ⟨hfa', hSLeA⟩ := ArithmeticCore.V.AbcCriteria.RationalPlaces.CuspCoefficientGrowthBudget.finite_support_and_log_sum_mul (fun w => (hLimitLift w).1) (fun w => (hProdAux14 w).1) hSupportBound9 hInvSize3
+  obtain ⟨hfa2, hsa⟩ := ArithmeticCore.V.AbcCriteria.stages2.CuspCoefficientGrowthBudget.finite_support_and_log_sum_mul (fun w => (hLimit6 w).1) (fun w => (hLimitShift w).1) hLimitAux3 hLogFinite
+  obtain ⟨hfa', hSLeA⟩ := ArithmeticCore.V.AbcCriteria.stages2.CuspCoefficientGrowthBudget.finite_support_and_log_sum_mul (fun w => (hLimitLift w).1) (fun w => (hProdAux14 w).1) hSupportBound9 hInvSize3
   have hsum := productFormula
     (fun w => X.localVolume E Φ (Sum.elim v (X.D ∘ ι)) w * X'.localVolume E Φ' (liftedDerivations ε v) w)
     (fun w => X'.localVolume E Φ' (completedLiftedDerivations ε v ι) w * X.localVolume E Φ v w) 0 (G sizeCeiling) 0 1 one_ne_zero hfa2 hfa'
@@ -523,4 +523,4 @@ theorem derivation_extension_bounds : ExtensionMonotoneStep := by
   rw [hVolume2, hVolumeLift, hVolumeShift]
   linarith
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

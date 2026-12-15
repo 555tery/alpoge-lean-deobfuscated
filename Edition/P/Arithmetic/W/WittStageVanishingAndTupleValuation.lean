@@ -60,7 +60,7 @@ theorem vanishing_of_membership_and_lengths : VanishingFromStageBounds := by
       hp hN hNCubeLe
     hDeg5 hGapLe hRuleCount hMemAll F hF
   by_contra hNonzero
-  obtain ⟨i, hi, G, hG, hGNonneg⟩ := exists_stage_eval_ne_zero_of_mem_null p _ τ γ _ z s F hF hNonzero
+  obtain ⟨i, hi, G, hG, hGSpec⟩ := exists_stage_eval_ne_zero_of_mem_null p _ τ γ _ z s F hF hNonzero
   have hs : 0 < s := by omega
   have hk : 1 ≤ k := by omega
   have hsk := hLocalBound.le
@@ -73,7 +73,7 @@ theorem vanishing_of_membership_and_lengths : VanishingFromStageBounds := by
   have hNPos : 0 < N := lt_of_lt_of_le (size_cast_pos k) hN
   let i' : Fin s := ⟨i, hi⟩
   let L : Fin s := ⟨s - 1, by omega⟩
-  have hiBound : i' ≤ L := Fin.le_iff_val_le_val.2 (by simp only [i', L]; omega)
+  have hiLeL : i' ≤ L := Fin.le_iff_val_le_val.2 (by simp only [i', L]; omega)
   set yVal := vertexWittFamily (s := s) (k := k) n z ρ pl with hyv
   have hGrowthApp := hGrowth ι κ n s k hι hκ hnNonneg hnk hLocalBound p z ρ pl g τ γ x N hMemAll (fun c => (hρ c).1) hp hN hNCubeLe
     i' (fun _ => G) (fun _ => hG)
@@ -82,7 +82,7 @@ theorem vanishing_of_membership_and_lengths : VanishingFromStageBounds := by
     rw [map_prod]
     simp only [hyv, eval_copyIndex_at_stage z ρ pl L G]
     rw [Finset.prod_const]
-    exact pow_ne_zero _ hGNonneg
+    exact pow_ne_zero _ hGSpec
   have hE := hOneAux3 p (coordinateDepth ι κ Unit n s) N yVal (.inr (.inl L)) (errorThreshold2 k s) (LeadIndex κ n x i')
     (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := Unit) (s := s) p n G) homogeneousEvaluation hθ
     (fun R hR => hGrowthApp R
@@ -101,18 +101,18 @@ theorem vanishing_of_membership_and_lengths : VanishingFromStageBounds := by
           Finset.subset_univ _
     have hc := hloc p (coordinateDepth ι κ Unit n s) (yVal (.inr (.inl i'))) (yVal (.inr (.inl L)))
       (stageSlots2 (ι := ι) (φ := Unit) κ i') (stageSlots2 (ι := ι) (φ := Unit) κ L) (errorThreshold2 k s * N)
-      (fun l hl j _ => by rw [hyv, stage_points_agree_on_earlier_set z ρ pl i' L hiBound l hl]) hsub
+      (fun l hl j _ => by rw [hyv, stage_points_agree_on_earlier_set z ρ pl i' L hiLeL l hl]) hsub
     exact Submodule.comap_mono hc
-  have hOneLe2 := h1 p (coordinateDepth ι κ Unit n s) N yVal (stageConstraint κ n L) (stageConstraint κ n i') (LeadIndex κ n x i')
-  have hZeroTerm := hOneLe2.2.2.2.2.1 hUpper4
-  have hTriangle := hOneLe2.2.2.2.2.2.1
+  have hMonotone := h1 p (coordinateDepth ι κ Unit n s) N yVal (stageConstraint κ n L) (stageConstraint κ n i') (LeadIndex κ n x i')
+  have hAppliedBound := hMonotone.2.2.2.2.1 hUpper4
+  have hTriangle := hMonotone.2.2.2.2.2.1
   have hcard := card_coordIndex_le (ι := ι) (κ := κ) (φ := Unit) hι hκ
       (by simp only [Fintype.card_unit]; omega) hnk hsk
   have hb : (Fintype.card (CoordIndex (coordinateDepth ι κ Unit n s)) : ℝ) ≤ N :=
     (Nat.cast_le.2 (hcard.trans hSizeLower)).trans hN
   have hR := scaled_dual_finrank_le_weight_lt (p := p) (dep := coordinateDepth ι κ Unit n s) (K := PrimeCoordinates.PrimeFieldClosure p) hθ hNPos hb
   have hD := finrank_truncatedDual_pos p (coordinateDepth ι κ Unit n s) hNPos
-  have hLow4 : (errorThreshold2 k s / 2) ^ Fintype.card (CoordIndex (coordinateDepth ι κ Unit n s)) ≤
+  have hCardPowLe : (errorThreshold2 k s / 2) ^ Fintype.card (CoordIndex (coordinateDepth ι κ Unit n s)) ≤
       (Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (weightBelow p (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) 1
           (errorThreshold2 k s * N)) : ℝ) /
         Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) N) :=

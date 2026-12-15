@@ -101,21 +101,21 @@ private def renameBaseEquation (k : Type) [Field k] {r t : ℕ} (b : Fin (r + 1)
     MvPolynomial (Fin (ambientDimension r t + 1)) k :=
   rename (fun l => (index r t).symm (b, l, none)) q
 
-private theorem exists_transition_units (hT : ∀ j, T.IsChart2 j) (D : E.ChartData) {R : Type} [CommRing R]
+private theorem exists_transition_units (hT : ∀ j, T.degreeBound30 j) (D : E.ChartData) {R : Type} [CommRing R]
     [Algebra k R] {b b' : Fin (r + 1)} {x : Fin (r + 1) → R} {v : R} (hb : x b = 1)
     (hx : ∀ i, aeval x (ρ i) = 0) (hWitness : v * x b' = 1) :
     ∃ s : Fin t → Rˣ, (∀ b'' ε, aeval x (D.H b b'' ε) = x b' ^ D.N * aeval (v • x) (D.H b' b'' ε) * torusFactor s ε) ∧
       ∀ ε, aeval (v • x) (D.H b' b' ε) = 1 := by
   obtain ⟨Q, hQ⟩ := T.exists_point_of_chart_solution (hT b) hb hx
   have hQ' := T.smul (hT b') hQ hWitness
-  have h1 : E.proj (D.sec b R ⟨x, T.eq_of_heightBound hQ⟩) = Q := T.ext (D.sectionBound b R _) hQ
-  have h2 : E.proj (D.sec b' R ⟨v • x, T.eq_of_heightBound hQ'⟩) = Q := T.ext (D.sectionBound b' R _) hQ'
-  obtain ⟨w, hw⟩ := (E.exact (D.sec b R ⟨x, T.eq_of_heightBound hQ⟩ - D.sec b' R ⟨v • x, T.eq_of_heightBound hQ'⟩)).1
+  have h1 : E.proj (D.sec b R ⟨x, T.pointLift hQ⟩) = Q := T.ext (D.sectionBound b R _) hQ
+  have h2 : E.proj (D.sec b' R ⟨v • x, T.pointLift hQ'⟩) = Q := T.ext (D.sectionBound b' R _) hQ'
+  obtain ⟨w, hw⟩ := (E.exact (D.sec b R ⟨x, T.pointLift hQ⟩ - D.sec b' R ⟨v • x, T.pointLift hQ'⟩)).1
     (by rw [map_sub, h1, h2, sub_self])
   exact ⟨w.toMul, fun b'' ε => D.chartCompatibility b b' R Q x (v • x) hQ hQ' w.toMul hw.symm b'' ε,
     fun ε => D.chartRestriction b' R Q _ hQ' ε⟩
 
-private theorem aeval_inverse_relation_eq_zero (hT : ∀ j, T.IsChart2 j) (D : E.ChartData) {R : Type} [CommRing R] [Algebra k R]
+private theorem aeval_inverse_relation_eq_zero (hT : ∀ j, T.degreeBound30 j) (D : E.ChartData) {R : Type} [CommRing R] [Algebra k R]
     {b b' : Fin (r + 1)} {x : Fin (r + 1) → R} (u : Fin t → Rˣ) {v : R} (j : Fin t) (hb : x b = 1)
     (hx : ∀ i, aeval x (ρ i) = 0) (hWitness : v * x b' = 1) : aeval (D.liftedCoords3 b x u) (inverseRelation k b' j) = 0 := by
   obtain ⟨s, hs, hGrowthLe3⟩ := exists_transition_units hT D hb hx hWitness
@@ -126,7 +126,7 @@ private theorem aeval_inverse_relation_eq_zero (hT : ∀ j, T.IsChart2 j) (D : E
   linear_combination ((x b' * x b' ^ D.N) ^ 2 * torusFactor s (some (j, true)) * torusFactor s (some (j, false))) * hu +
     (x b' * x b' ^ D.N) ^ 2 * hs1
 
-private theorem aeval_transition_relation_eq_zero (hT : ∀ j, T.IsChart2 j) (D : E.ChartData) {R : Type} [CommRing R]
+private theorem aeval_transition_relation_eq_zero (hT : ∀ j, T.degreeBound30 j) (D : E.ChartData) {R : Type} [CommRing R]
     [Algebra k R] {b b' : Fin (r + 1)} {x : Fin (r + 1) → R} (u : Fin t → Rˣ) {v : R} (b'' l : Fin (r + 1))
     (ε : Option (Fin t × Bool)) (hb : x b = 1) (hx : ∀ i, aeval x (ρ i) = 0) (hWitness : v * x b' = 1) :
     aeval (D.liftedCoords3 b x u) (transitionRelation D b' b'' l ε) = 0 := by
@@ -249,7 +249,7 @@ def ChartData.LiftSurjective (D : E.ChartData) {n : ℕ} (ρ' : Fin n → MvPoly
     y ((index r t).symm (b, b, none)) = 1 → (∀ i, aeval y (ρ' i) = 0) →
     ∃ (x : Fin (r + 1) → R) (u : Fin t → Rˣ), x b = 1 ∧ (∀ i, aeval x (ρ i) = 0) ∧ y = D.liftedCoords3 b x u
 
-theorem ChartData.exists_homogeneous_lift_equations (hρ : Homogeneous2 ρ) (hT : ∀ j, T.IsChart2 j) (D : E.ChartData) :
+theorem ChartData.exists_homogeneous_lift_equations (hρ : Homogeneous2 ρ) (hT : ∀ j, T.degreeBound30 j) (D : E.ChartData) :
     ∃ (n : ℕ) (ρ' : Fin n → MvPolynomial (Fin (ambientDimension r t + 1)) k), Homogeneous2 ρ' ∧ D.LiftSatisfies ρ' ∧ D.LiftSurjective ρ' := by
   classical
   obtain ⟨S, hSAux12, hS⟩ := exists_finite_defining_equations ρ

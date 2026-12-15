@@ -10,7 +10,7 @@ public import P.CoordinateModels.P.PerturbedEvaluationDivisibility
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 def MovingCoordinatesActionFormula : Prop :=
@@ -36,4 +36,4 @@ def IndexWeightSlotWeightFormula : Prop :=
 
 def MatrixToRootAuxiliaryExistence : Prop := ∀ q c m l : ℕ, MatrixAuxiliaryExistence 2 q c m l → NonzeroRootConstraintExists q (c + 2) m l
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

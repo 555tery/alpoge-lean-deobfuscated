@@ -57,6 +57,7 @@ theorem tangent_equations_of_projection (π : E →ₗ[F] F) (ρ : Fin r → MvP
 end LinearProjectionCompatibility
 
 theorem linear_projection_compatibility : LinearProjectionCompatibility := fun _ _ _ _ _ _ _ _ _ _ _ _ _ 𝒮 ρ π c t ϑ =>
-  ⟨fun w l => LinearProjectionCompatibility.linear_map_log_deriv_direction 𝒮 π c t ϑ w l, fun w h => LinearProjectionCompatibility.tangent_equations_of_projection 𝒮 π ρ w h⟩
+  ⟨fun w l => LinearProjectionCompatibility.linear_map_log_deriv_direction 𝒮 π c t ϑ w l, fun w h =>
+      LinearProjectionCompatibility.tangent_equations_of_projection 𝒮 π ρ w h⟩
 
 end ArithmeticCore.ExtendedVars.PointBounds2.LinearPeriodBounds

@@ -29,14 +29,17 @@ structure EquationTraceTable.RepresentsEquationsAndTraces {F K κ : Type} [Field
   eqn : ∀ c, t.χ c = η.charPoly (u c)
   trace : ∀ γ, t.τ γ = η.tracePoly (∏ c, u c ^ (γ c : ℕ))
 
-theorem ReducedBasisFamily.exists_canonical_scaled_chart_tables {Ω φ : Type} (V : ReducedBasisFamily hT s d Ω) {b : ChartBranchData s V.coefficientRing}
-    (hb : ∀ o, (V.C o).CompatibleBranchData (V.f o) (b.filtrationRingMap (V.value2 o))) (sc : φ → ExtendedBasisIndex s.σ.g → V.coefficientRing) :
+theorem ReducedBasisFamily.exists_canonical_scaled_chart_tables {Ω φ : Type} (V : ReducedBasisFamily hT s d Ω)
+    {b : ChartBranchData s V.coefficientRing}
+    (hb : ∀ o, (V.C o).CompatibleBranchData (V.f o) (b.filtrationRingMap (V.value2 o))) (sc : φ →
+        ExtendedBasisIndex s.σ.g → V.coefficientRing) :
     ∃ t : ScaledChartTables s φ V.coefficientRing, t.scale = sc ∧
       (∀ o (c : LineSelection s φ), (t.filtrationRingMap (V.value2 o)).Valid2 c (b.filtrationRingMap (V.value2 o))) ∧
       ∀ o f η, ((t.filtrationRingMap (V.value2 o)).table f η).RepresentsEquationsAndTraces ((V.C o).eventual_base_mem η)
         fun c => V.value2 o (sc f c) • (V.C o).extendedFrameValues (V.f o) η c := by
   have hBAux6 : b.Valid2 :=
-    ChartBranchData.Valid2.of_jointly_injective_maps heightControlledRing.values_jointly_detect_zero fun o => (hb o).valid_of_compatible_branch_data
+    ChartBranchData.Valid2.of_jointly_injective_maps heightControlledRing.values_jointly_detect_zero fun o =>
+        (hb o).valid_of_compatible_branch_data
   have hn : 0 < s.σ.chartDegree2 := by have := s.σ.eight_le_chartDegree; omega
   have key := fun (f : φ) (η : s.LineIndex) =>
     exists_compatible_equation_trace_table (F := fun o => (V.X o).F) (K := fun o => (V.X o).K) (J := V.J)
@@ -64,7 +67,8 @@ theorem ReducedBasisFamily.exists_canonical_scaled_chart_tables {Ω φ : Type} (
 variable {F K κ : Type} [Field F] [NumberField F] [Field K] [Algebra F K] [Fintype κ] {N : ℕ} {t : EquationTraceTable κ N F}
   {η : Frame F K} {u : κ → K}
 
-theorem EquationTraceTable.RepresentsEquationsAndTraces.finite_place_le_one (h : t.RepresentsEquationsAndTraces η u) {l : HeightOneSpectrum (𝓞 F)}
+theorem EquationTraceTable.RepresentsEquationsAndTraces.finite_place_le_one (h : t.RepresentsEquationsAndTraces η u)
+    {l : HeightOneSpectrum (𝓞 F)}
     (hu : ∀ c, u c ∈ η.localIntegralClosure l) : ∀ z ∈ t.constraintCoeffs, FinitePlace.mk l z ≤ 1 := by
   rintro z (hz | hz)
   · obtain ⟨c, ij, rfl⟩ := Set.mem_iUnion.1 hz
@@ -75,7 +79,8 @@ theorem EquationTraceTable.RepresentsEquationsAndTraces.finite_place_le_one (h :
     exact (mk_le_one_iff_valuation_le_one l _).2
       (Frame.trace_integral_coeffs (prod_mem fun c _ => pow_mem (hu c) _) i)
 
-theorem EquationTraceTable.RepresentsEquationsAndTraces.infinite_place_constraint_coeff_bound (h : t.RepresentsEquationsAndTraces η u) {v : InfinitePlace F} {B D n : ℕ}
+theorem EquationTraceTable.RepresentsEquationsAndTraces.infinite_place_constraint_coeff_bound (h :
+    t.RepresentsEquationsAndTraces η u) {v : InfinitePlace F} {B D n : ℕ}
     (hD : ∀ c, η.HasPoleBound2 D (u c)) (hn : η.degree3 ≤ n) (hB : n * D ≤ B) (hB' : Fintype.card κ * N * D ≤ B) {M : ℝ}
     (hM : 1 ≤ M) (hu : ∀ c, η.matrixHeight v B (u c) ≤ M) :
     ∀ z ∈ t.constraintCoeffs, v z ≤ lagrangeCoeffConstant B * 2 ^ n * M ^ (n + Fintype.card κ * N) := by

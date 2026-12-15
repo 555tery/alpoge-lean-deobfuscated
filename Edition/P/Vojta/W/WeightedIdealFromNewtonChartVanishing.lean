@@ -30,9 +30,9 @@ theorem witt_reduction_statement : WittReductionStatement := by
       X (e v.1.1, ⟨v.1.2 - 1, by have h' : v.1.2 < m + 1 := v.2; omega⟩)
   have hsum : ∀ b' : Fin n × Fin m →₀ ℕ,
       Φ (rename (fun i => zeroCoordIdx5 m (e.symm i)) (q.coeff b') *
-        (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b')) *
+        (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b')) *
         ∏ v ∈ b'.support, X (succCoordIdx m (e.symm v.1, v.2)) ^ b' v) =
-      C (q.coeff b' * ∏ i, X i ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b')) * monomial b' 1 := by
+      C (q.coeff b' * ∏ i, X i ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b')) * monomial b' 1 := by
     intro b'
     have h1 : Φ (rename (fun i => zeroCoordIdx5 m (e.symm i)) (q.coeff b')) = C (q.coeff b') := by
       simp only [Φ, aeval_rename]
@@ -41,8 +41,8 @@ theorem witt_reduction_statement : WittReductionStatement := by
       funext i
       change C (X (e (e.symm i))) = C (X i)
       rw [e.apply_symm_apply]
-    have h2 : Φ (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b')) =
-        C (∏ i, X i ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b')) := by
+    have h2 : Φ (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b')) =
+        C (∏ i, X i ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b')) := by
       rw [map_prod, map_prod]
       refine Finset.prod_congr rfl fun i _ => ?_
       rw [map_pow, map_pow]
@@ -59,7 +59,7 @@ theorem witt_reduction_statement : WittReductionStatement := by
     rw [map_mul, map_mul, h1, h2, h3, map_mul]
   intro h0
   have key : (Φ (homogenizedWittLift p K e m D q)).coeff b =
-      q.coeff b * ∏ i, X i ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b) := by
+      q.coeff b * ∏ i, X i ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) := by
     unfold homogenizedWittLift
     rw [map_sum, coeff_sum, Finset.sum_eq_single b]
     · rw [hsum, coeff_C_mul, coeff_monomial, ite_eq_left_iff.mpr (fun h => absurd rfl h), mul_one]
@@ -135,7 +135,7 @@ private lemma eval_chart_substitution_eq_weighted_sum {p : ℕ} {K A : Type} [Fi
     (hw : WittAuxiliary.WeightedDegeneration (chartVariableWeight p) w q) :
     eval₂ (aeval x₀).toRingHom g (reducedCoeffs p K D w Δ η q) = aeval x₀ Δ ^ (2 * w) *
       ∑ b ∈ q.support, aeval x₀ (q.coeff b) *
-        (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (hHeightLe8 p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
+        (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (rowPrimePowerWeight p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
   unfold reducedCoeffs
   rw [eval₂_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b hb => ?_
@@ -143,7 +143,7 @@ private lemma eval_chart_substitution_eq_weighted_sum {p : ℕ} {K A : Type} [Fi
       aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v := fun v => (hη v).symm
   simp only [eval₂_mul, eval₂_C, eval₂_prod, eval₂_pow, AlgHom.toRingHom_eq_coe,
     RingHom.coe_coe, map_mul, map_prod, map_pow, aeval_X, hEvalEta]
-  have hProdBound : ∏ v ∈ b.support, (aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v) ^ b v =
+  have hScaledProdEq : ∏ v ∈ b.support, (aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v) ^ b v =
       aeval x₀ Δ ^ (2 * Finsupp.weight (chartVariableWeight p) b) * ∏ v ∈ b.support, y v ^ b v := by
     rw [Finset.prod_congr rfl fun v _ => by rw [mul_pow, ← pow_mul], Finset.prod_mul_distrib,
       Finset.prod_pow_eq_pow_sum, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum]
@@ -151,10 +151,10 @@ private lemma eval_chart_substitution_eq_weighted_sum {p : ℕ} {K A : Type} [Fi
     refine Finset.sum_congr rfl fun v _ => ?_
     rw [smul_eq_mul]
     ring
-  have hPowBound8 : aeval x₀ Δ ^ (2 * w - 2 * Finsupp.weight (chartVariableWeight p) b) *
+  have hWeightFactorEq : aeval x₀ Δ ^ (2 * w - 2 * Finsupp.weight (chartVariableWeight p) b) *
       aeval x₀ Δ ^ (2 * Finsupp.weight (chartVariableWeight p) b) = aeval x₀ Δ ^ (2 * w) := by
     rw [← pow_add, Nat.sub_add_cancel (by have := hw b hb; omega)]
-  rw [hProdBound, ← hPowBound8]
+  rw [hScaledProdEq, ← hWeightFactorEq]
   ring
 
 section Degree
@@ -195,17 +195,17 @@ private lemma X_pow_mem_weight_at_least (v : CoordIndex dep) (c : ℕ) :
 end Degree
 
 private lemma chart_row_weight_eq_sum {p : ℕ} {n M : ℕ} (b : Fin n × Fin M →₀ ℕ) (i : Fin n) :
-    Finsupp.weight (hHeightLe8 p i) b = ∑ j : Fin M, b (i, j) * p ^ ((j : ℕ) + 1) := by
+    Finsupp.weight (rowPrimePowerWeight p i) b = ∑ j : Fin M, b (i, j) * p ^ ((j : ℕ) + 1) := by
   classical
   rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp), Fintype.sum_prod_type,
-    Fintype.sum_eq_single i fun i' hi' => by simp [hHeightLe8, hi']]
-  simp [hHeightLe8]
+    Fintype.sum_eq_single i fun i' hi' => by simp [rowPrimePowerWeight, hi']]
+  simp [rowPrimePowerWeight]
 
 private lemma eval_monomial_mem_weighted_witt_ideal {p : ℕ} [Fact p.Prime] {K σ ν A : Type} [Field K] [CommRing A]
     [Algebra K A] [Fintype ν] {n M : ℕ} (e : σ ⊕ ν ≃ Fin n) (R : CoordinateFamily p ν A)
     (f : MvPolynomial (Fin n) K →+* A) (g : Fin n × Fin M → A)
     (hg : ∀ k (j : Fin M), g (e (.inr k), j) = (R k).coeff ((j : ℕ) + 1)) (L : ℕ)
-    (b : Fin n × Fin M →₀ ℕ) (hb : ∀ i, L * p ^ M ≤ Finsupp.weight (hHeightLe8 p i) b) :
+    (b : Fin n × Fin M →₀ ℕ) (hb : ∀ i, L * p ^ M ≤ Finsupp.weight (rowPrimePowerWeight p i) b) :
     eval₂ f g (monomial b 1) ∈ Ideal.span (ev K (fun _ : ν => M + 1) R ''
       {P | P ∈ weightAtLeast p (fun _ : ν => M + 1) K 1 (card ν * L : ℕ)}) := by
   classical
@@ -243,7 +243,7 @@ private lemma eval_mem_weighted_witt_ideal {p : ℕ} [Fact p.Prime] {K σ ν A :
     (f : MvPolynomial (Fin n) K →+* A) (g : Fin n × Fin M → A)
     (hg : ∀ k (j : Fin M), g (e (.inr k), j) = (R k).coeff ((j : ℕ) + 1)) (L : ℕ)
     (T : ChartPolynomial (MvPolynomial (Fin n) K) n M)
-    (hT : ∀ b ∈ T.support, ∀ i, L * p ^ M ≤ Finsupp.weight (hHeightLe8 p i) b) :
+    (hT : ∀ b ∈ T.support, ∀ i, L * p ^ M ≤ Finsupp.weight (rowPrimePowerWeight p i) b) :
     eval₂ f g T ∈ Ideal.span (ev K (fun _ : ν => M + 1) R ''
       {P | P ∈ weightAtLeast p (fun _ : ν => M + 1) K 1 (card ν * L : ℕ)}) := by
   rw [T.as_sum, eval₂_sum]
@@ -272,9 +272,9 @@ theorem witt_specialization_statement_holds : WittSpecializationStatement := by
     refine congrArg (_ * ·) ?_
     unfold homogenizedWittLift
     refine Finset.sum_congr rfl fun b _ => ?_
-    have hRename : (aeval fun i => (X (zeroCoordIdx5 (2 ^ l) (e.symm i)) : JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν))) =
+    have hAevalReindex : (aeval fun i => (X (zeroCoordIdx5 (2 ^ l) (e.symm i)) : JetCoeffIndex K (2 ^ l + 1) (σ ⊕ ν))) =
         rename fun i => zeroCoordIdx5 (2 ^ l) (e.symm i) := algHom_ext fun i => by simp
-    simp only [hx, hU, witt_variables_coeff_zero7, witt_variables_coeff_succ, hRename]
+    simp only [hx, hU, witt_variables_coeff_zero7, witt_variables_coeff_succ, hAevalReindex]
   unfold MemJacobianSaturatedWittIdeal
   refine ⟨2 * w, ?_⟩
   rw [hlift]
@@ -283,11 +283,11 @@ theorem witt_specialization_statement_holds : WittSpecializationStatement := by
   · simp only [hx]
     rw [show reindexPolynomials e ρ (e (.inr k)) = rename e (ρ k) by simp [reindexPolynomials],
       eval_witt_polynomial_rename, hxe]
-  · have imported_bound_spec : ¬ ∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l :=
+  · have hNoSmallWeight : ¬ ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l :=
       fun h => (mem_support_iff.1 hb) (hEvalZero b h)
-    simp only [not_exists, not_lt] at imported_bound_spec
+    simp only [not_exists, not_lt] at hNoSmallWeight
     rw [Nat.sub_sub, Nat.sub_mul]
-    exact Nat.sub_le_iff_le_add.2 (imported_bound_spec i)
+    exact Nat.sub_le_iff_le_add.2 (hNoSmallWeight i)
 
 end ArithmeticCore.V.FourPointHypotheses
 
@@ -315,7 +315,7 @@ theorem auxiliary_counting_reduction : auxiliaryCountingReduction := by
   obtain ⟨η, hEtaAux, hEtaSpec⟩ := hinv p K (card (σ ⊕ ν)) (2 ^ l) (2 ^ δ) (reindexPolynomials e ρ) hf
   obtain ⟨q, hq2, hc, ht, hw, hQAux, hk⟩ :=
     hU p K σ ν ρ g δ l y e (hch p K).1 hCount η hEtaAux hν hg hρ hp hy
-  have ht' : ∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 10 * g + 10) * p ^ 2 ^ l :=
+  have ht' : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 10 * g + 10) * p ^ 2 ^ l :=
     fun b hb i => (ht b hb i).trans (Nat.mul_le_mul_right _ (by omega))
   refine ⟨homogenizedWittLift p K e (2 ^ l) (l + 10 * g + 10) q, hNonzero p K _ _ e _ _ q ht' hq2,
     hSlotAdd p K _ _ e _ _ q hc ht', hEvalZero p K σ ν ρ l y _ _ e η hEtaSpec q ht' hw hk, ?_⟩

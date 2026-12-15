@@ -17,23 +17,23 @@ theorem mono {A B : Type} [Field A] [Field B] (f : A →+* B) {S : Set A} {T : S
   a.ringHom_of_comp_eq (f.restrict _ T fun _ m => (Subring.closure_le (t := T.comap f)).2 h m) f
     (fun _ _ e => Subtype.ext (f.injective (congrArg Subtype.val e))) rfl
 
-def flagWeightsSatisfy {L κ : Type} [Field L] (y : κ → L) (x : L) : Prop := ∃ (d : ℕ) (c : ℕ → MvPolynomial κ ℤ), aeval y (c d) ≠ 0 ∧
+def IsAlgebraicOverValues {L κ : Type} [Field L] (y : κ → L) (x : L) : Prop := ∃ (d : ℕ) (c : ℕ → MvPolynomial κ ℤ), aeval y (c d) ≠ 0 ∧
   ∑ k ∈ Finset.range (d + 1), aeval y (c k) * x ^ k = 0
 
-theorem algebraic_iff_mem_matroid_closure {L α β : Type} [Field L] (a : α → L) (b : β → L) (x : L) :
-    IsAlgebraic (Subring.closure (Set.range a ∪ Set.range b)) x ↔ flagWeightsSatisfy (Sum.elim a b) x := by
+theorem isAlgebraic_closure_iff {L α β : Type} [Field L] (a : α → L) (b : β → L) (x : L) :
+    IsAlgebraic (Subring.closure (Set.range a ∪ Set.range b)) x ↔ IsAlgebraicOverValues (Sum.elim a b) x := by
   rw [← Set.Sum.elim_range]
   generalize Sum.elim a b = y
   constructor
-  · rintro ⟨q, q0, hFirstProduct⟩
+  · rintro ⟨q, q0, hqEval⟩
     have : ∀ k, ∃ c : MvPolynomial _ ℤ, aeval y c = (q.coeff k : L) := fun k =>
       (Subring.closure_le (t := (aeval y : MvPolynomial _ ℤ →ₐ[ℤ] L).toRingHom.range)).2
         (Set.range_subset_iff.2 fun i => ⟨X i, aeval_X y i⟩) (q.coeff k).2
     choose c hc using this
-    rw [Polynomial.aeval_eq_sum_range] at hFirstProduct
+    rw [Polynomial.aeval_eq_sum_range] at hqEval
     refine ⟨q.natDegree, c, fun z => Polynomial.leadingCoeff_ne_zero.2 q0 (Subtype.ext ((hc _).symm.trans z)), ?_⟩
     simp only [hc]
-    exact hFirstProduct
+    exact hqEval
   · rintro ⟨d, c, n, h⟩
     have m : ∀ k, aeval y (c k) ∈ Subring.closure (Set.range y) := fun k =>
       eval₂_mem (fun _ _ => intCast_mem _ _) fun i => Subring.subset_closure ⟨i, rfl⟩
@@ -45,7 +45,7 @@ theorem algebraic_iff_mem_matroid_closure {L α β : Type} [Field L] (a : α →
     · simp only [map_sum, Polynomial.aeval_monomial]
       exact h
 
-theorem mollify {A B κ : Type} [CommRing A] [CommRing B] (f : A →+* B) (y : κ → A) (c : MvPolynomial κ ℤ) :
+theorem map_aeval_intPoly {A B κ : Type} [CommRing A] [CommRing B] (f : A →+* B) (y : κ → A) (c : MvPolynomial κ ℤ) :
     f (aeval y c) = aeval (f ∘ y) c := comp_aeval_apply y f.toIntAlgHom c
 
 theorem point2 {E B : Type} [Field E] [IsAlgClosed E] [CommRing B] [Algebra E B] [Algebra.FiniteType E B] {I : Ideal B}

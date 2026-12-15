@@ -30,7 +30,7 @@ variable (hs : SecondWittCoordinateFormulas) (hp : p ≠ 2)
 include hs hp
 
 theorem add_coeff_one (x y : WittVector p S) :
-    (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + aeval ![x.coeff 0, y.coeff 0] (floorMismatchSet p) :=
+    (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + aeval ![x.coeff 0, y.coeff 0] (teichmullerSumCoeffOne p) :=
   ((hs p hp).2 S x y).1
 
 theorem mul_coeff_one2 (x y : WittVector p S) :
@@ -38,7 +38,7 @@ theorem mul_coeff_one2 (x y : WittVector p S) :
   ((hs p hp).2 S x y).2.1
 
 theorem sub_coeff_one (x y : WittVector p S) :
-    (x - y).coeff 1 = x.coeff 1 - y.coeff 1 + aeval ![x.coeff 0, -y.coeff 0] (floorMismatchSet p) := by
+    (x - y).coeff 1 = x.coeff 1 - y.coeff 1 + aeval ![x.coeff 0, -y.coeff 0] (teichmullerSumCoeffOne p) := by
   rw [sub_eq_add_neg, add_coeff_one hs hp, ((hs p hp).2 S y y).2.2, neg_coeff_zero, ← sub_eq_add_neg]
 
 theorem pow_succ_coeff_one (x : WittVector p S) (e : ℕ) :
@@ -54,7 +54,7 @@ theorem mul_witt_determinant_eq_sub_expansion [CharP S p] (u v L m : WittVector 
       ((e + 1 : ℕ) : S) * (u * L ^ (e + 1) - v * m ^ (e + 1)).coeff 0 ^ p * m.coeff 1 -
         m.coeff 0 ^ p * (u * L ^ (e + 1) - v * m ^ (e + 1)).coeff 1 +
         m.coeff 0 ^ p * (L.coeff 0 ^ p) ^ (e + 1) * u.coeff 1 - (m.coeff 0 ^ p) ^ (e + 2) * v.coeff 1 +
-        m.coeff 0 ^ p * aeval ![u.coeff 0 * L.coeff 0 ^ (e + 1), -(v.coeff 0 * m.coeff 0 ^ (e + 1))] (floorMismatchSet p) := by
+        m.coeff 0 ^ p * aeval ![u.coeff 0 * L.coeff 0 ^ (e + 1), -(v.coeff 0 * m.coeff 0 ^ (e + 1))] (teichmullerSumCoeffOne p) := by
   have hPowBound8 : ∀ (z : S) (k : ℕ), (z ^ k) ^ p = (z ^ p) ^ k := fun z k => by rw [← pow_mul, ← pow_mul, mul_comm]
   rw [sub_coeff_one hs hp, mul_coeff_one2 hs hp, mul_coeff_one2 hs hp, pow_succ_coeff_one hs hp, pow_succ_coeff_one hs hp]
   simp only [sub_coeff_zero, mul_coeff_zero2, pow_coeff_zero]

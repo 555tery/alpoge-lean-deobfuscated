@@ -139,7 +139,8 @@ public import P.Vojta.C.CriticalPointAtNearestRootDistance
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 theorem quantitative_bounds_of_pipeline : QuantitativeIntegralAndThueBounds := by
   have hArithmetic4 : GrowthClosureProperties := ArithmeticCore.V.Vojta.growth_closure_properties_hold
@@ -153,7 +154,9 @@ theorem quantitative_bounds_of_pipeline : QuantitativeIntegralAndThueBounds := b
   have hModelDichotomy : CurveModelSpecializationDichotomy := model_dichotomy_of_base_change hCurveBaseChange
   have hPeriod4 : PeriodRepresentation := embedInterval
   have hEnergy : ForwardStep := ArithmeticCore.forAllCurveFunctionFields.exists_power_series_correction
-  have hPeriodEnergy : GenusPreservedBySpecialization := ArithmeticCore.forAllCurveFunctionFields.genus_specialization_reduction hRegularDualBasis hDifferentialBasis hPeriod4 hEnergy
+  have hPeriodEnergy : GenusPreservedBySpecialization :=
+      ArithmeticCore.forAllCurveFunctionFields.genus_specialization_reduction hRegularDualBasis hDifferentialBasis
+      hPeriod4 hEnergy
   have hEnergyBound5 : BirationalModelSpecialization := birational_specialization_reduction hEnergy
   have hIndependentCopies : IndependentCurveCopiesExistence := independent_copies_of_base_change hCurveBaseChange
   have hCopiesEmbedding : CurveCopiesEmbedding := curve_copies_embedding
@@ -163,12 +166,18 @@ theorem quantitative_bounds_of_pipeline : QuantitativeIntegralAndThueBounds := b
   have hDifferentialSeries : DifferentialSeriesIdentities := twisted_exp_properties_of_det_deriv deriv_det_eq_trace_mul_det
   have hWeightedDerivative : WeightedDerivativeProperties := coeff_derivation_extension_properties
   have hKernelPrincipalPart : KernelPrincipalPartExpansion := corrected_kernel_properties hDifferentialBasis hEvalDetNeZero
-  have hKernelLocalSeries : KernelSeriesLocalProperties := twisted_exp_local_properties hDifferentialSeries hWeightedDerivative hKernelPrincipalPart
-  have hKernelExpansion : CompatibleKernelExpansionExistence := principal_part_decomposition_reduction hKernelPrincipalPart hKernelLocalSeries
-  have hKernelDetCongruence : KernelDeterminantCongruence := matrix_series_of_derivation_hypotheses hDifferentialSeries hWeightedDerivative
+  have hKernelLocalSeries : KernelSeriesLocalProperties :=
+      twisted_exp_local_properties hDifferentialSeries hWeightedDerivative hKernelPrincipalPart
+  have hKernelExpansion : CompatibleKernelExpansionExistence :=
+      principal_part_decomposition_reduction hKernelPrincipalPart hKernelLocalSeries
+  have hKernelDetCongruence : KernelDeterminantCongruence :=
+      matrix_series_of_derivation_hypotheses hDifferentialSeries hWeightedDerivative
   have hTaylorHankel : TaylorHomAndHankelProperties := taylor_hom_and_hankel_properties
   have hTensorValuation3 : TensorValuationExtension.AlgebraicLogDerivativeControl :=
-    ArithmeticCore.V.TensorValuationExtension.algebraic_control_from_root_bounds ArithmeticCore.V.TensorValuationExtension.simple_root_log_derivative_bound ArithmeticCore.V.TensorValuationExtension.separated_root_coeff_bound ArithmeticCore.V.TensorValuationExtension.nearest_root_critical_point
+    ArithmeticCore.V.TensorValuationExtension.algebraic_control_from_root_bounds
+        ArithmeticCore.V.TensorValuationExtension.simple_root_log_derivative_bound
+        ArithmeticCore.V.TensorValuationExtension.separated_root_coeff_bound
+        ArithmeticCore.V.TensorValuationExtension.nearest_root_critical_point
   have hFrame22 := ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.log_product_formula3
   have hHeightBase := ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.weighted_mixed_difference_bound
   have hHeightStep4 := ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.weighted_positive_difference_bound
@@ -234,7 +243,8 @@ theorem quantitative_bounds_of_pipeline : QuantitativeIntegralAndThueBounds := b
   have hOmegaPrime : BoundedPolynomialEvalHeight := height_aeval_le_of_bounded
   have hFinalAux9 : CoordinateHeightBoundsReduction := local_auxiliary_triangular_system
   have hPointTupleAvoid : PointTupleAvoidanceReduction := simultaneous_nonvanishing_selection
-  have hFinitePlaceLogSum : ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum := finite_place_log_inv_sum_natCast
+  have hFinitePlaceLogSum : ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum :=
+      finite_place_log_inv_sum_natCast
   have hOrderedDerivFamilies : OrderedDerivativeFamilies := assemble_ordered_derivative_families
   have hAbsValueRestriction : AbsoluteValueRestrictionExistence := exists_absolute_value_restriction
   have hEvalRatioSeparation : EvaluationRatioSeparationReduction := ratio_specialization_bounds_of_lift
@@ -250,7 +260,8 @@ theorem quantitative_bounds_of_pipeline : QuantitativeIntegralAndThueBounds := b
   have hIterDerivBounds : IteratedDerivativeBoundsReduction := iterated_derivative_bounds_of_inverse
   have hSpecNonvanishing : SpecializedNonvanishingReduction := specialize_common_zero_relations
   have hModel12 : Constructions3 modelDegreeBound := hAlpha7 hRegularDualBasis hDifferentialBasis
-  have hModelProp2 : HasGaussianFiltrationModel modelDegreeBound := bounded_model_of_differential_model hRegularDualBasis hDifferentialBasis _ hModel12
+  have hModelProp2 : HasGaussianFiltrationModel modelDegreeBound :=
+      bounded_model_of_differential_model hRegularDualBasis hDifferentialBasis _ hModel12
   have hStepBase : DenominatorBoundsFromGrowth := by
     have h := bounded_coordinates_on_both_charts
     unfold BasisPropertiesAssembly at h

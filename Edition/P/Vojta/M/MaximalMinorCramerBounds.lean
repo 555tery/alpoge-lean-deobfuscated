@@ -10,7 +10,7 @@ public import P.Vojta.B.BlockDeterminantBoundInterfaces
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AtlasAssembly.CutOutInWeight2.RelativeTangentHeightAdditivityBound
+namespace ArithmeticCore.V.AtlasAssembly.MatrixMinors.RelativeTangentHeightAdditivityBound
 open Matrix Module
 
 namespace MaximalMinorFactorization
@@ -66,4 +66,4 @@ theorem exists_bounded_minor_factorization : MaximalMinorFactorization := by
   change A = A * (A.submatrix f id)⁻¹ * A.submatrix f id
   rw [Matrix.mul_assoc, nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hNonzero), Matrix.mul_one]
 
-end ArithmeticCore.V.AtlasAssembly.CutOutInWeight2.RelativeTangentHeightAdditivityBound
+end ArithmeticCore.V.AtlasAssembly.MatrixMinors.RelativeTangentHeightAdditivityBound

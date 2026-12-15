@@ -12,8 +12,8 @@ import P.Arithmetic.T.TriangularMonomialBoundReduction
 namespace ArithmeticCore.FixedDegree2
 
 theorem combined_bound_of_components (diagonal : TriangularDiagonalExponentBound) (quotient : ClearedWittQuotientCoeffBound)
-    (monomial : ClearedMonomialBoundReduction) (combine4 : TriangularMonomialBoundReduction) : TriangularPivotFiltration :=
-  combine4 diagonal (monomial quotient)
+    (monomial : ClearedMonomialBoundReduction) (diagonalStep : TriangularMonomialBoundReduction) : TriangularPivotFiltration :=
+  diagonalStep diagonal (monomial quotient)
 
 theorem combined_bound : TriangularPivotFiltration :=
   combined_bound_of_components diagonal_weight_bound cleared_witt_quotient_coeff_bound cleared_monomial_bound_reduction triangular_monomial_bound_reduction

@@ -38,7 +38,7 @@ open GlobalSumFromComplementaryHeight in
 theorem global_minor_sum_bound : GlobalSumFromComplementaryHeight := by
   intro hSetup hCS hTransferInput k F L _ _ _ _ _ _ _ _ s x₀ ψ transferCost S B below m h0 h1 hS hB _ hNormConst3
   have hF : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  set g : FinitePlace F → ℝ := fun P => transferCost P + Real.log (min (P x₀) (P (1 - x₀))) with hgDef2
+  set g : FinitePlace F → ℝ := fun P => transferCost P + Real.log (min (P x₀) (P (1 - x₀))) with hDecompSum
   set h : InfinitePlace F → ℝ := fun v => Real.log (min (v x₀) (v (1 - x₀))) with hHDef2
   have hCostSupportFinite : (Function.support transferCost).Finite :=
     S.finite_toSet.subset fun P hP => by_contra fun hn => hP (hS P hn)
@@ -47,7 +47,7 @@ theorem global_minor_sum_bound : GlobalSumFromComplementaryHeight := by
   have hCostFinsumEq : ∑ᶠ P, transferCost P = ∑ P ∈ S, transferCost P :=
     finsum_eq_sum_of_support_subset _ fun P hP => by_contra fun hn => hP (hS P hn)
   have hGFinsumLe : ∑ᶠ P, g P ≤ B + ∑ᶠ P : FinitePlace F, Real.log (min (P x₀) (P (1 - x₀))) := by
-    rw [hgDef2, finsum_add_distrib hCostSupportFinite (log_min_support_finite h0 h1), hCostFinsumEq]
+    rw [hDecompSum, finsum_add_distrib hCostSupportFinite (log_min_support_finite h0 h1), hCostFinsumEq]
     linarith
   have hcusp := hTransferInput F x₀ h0 h1
   have hcol : ∀ a, (finrank ℚ F : ℝ) * (∑ᶠ W, (m a W : ℝ) * g (below a W) +

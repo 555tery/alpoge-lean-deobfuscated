@@ -37,7 +37,7 @@ theorem abs_norm_inv_span_pair (a b : 𝓞 F) :
   push_cast
   rfl
 
-theorem prod_exp_height_eq_inv_absNorm (hP : ArithmeticCore.SquarefreeHomogeneousForm.ProjectiveHeightFormula) {a b : 𝓞 F} (hb : b ≠ 0) :
+theorem prod_exp_height_eq_inv_absNorm (hP : ArithmeticCore.Gadget.ProjectiveHeightFormula) {a b : 𝓞 F} (hb : b ≠ 0) :
     ∏ w : InfinitePlace F, Real.exp (StatementData.ht ((a : F) / b) - Real.log (max (w (a : F)) (w (b : F)))) ^ w.mult =
       ((Ideal.absNorm (Ideal.span {a, b}) : ℕ) : ℝ)⁻¹ := by
   have key := hP F a b hb
@@ -68,7 +68,7 @@ theorem integral_pair_of_mem_inv_span {a b : 𝓞 F} (hb : b ≠ 0) {u : F}
 end BalancedIntegralPairExists
 
 open BalancedIntegralPairExists in
-theorem balanced_pair_of_place_bounds (hB : fractionalIdealPlaceBounds) (hP : ArithmeticCore.SquarefreeHomogeneousForm.ProjectiveHeightFormula) (hC : NumberFieldConstantBounds) :
+theorem balanced_pair_of_place_bounds (hB : fractionalIdealPlaceBounds) (hP : ArithmeticCore.Gadget.ProjectiveHeightFormula) (hC : NumberFieldConstantBounds) :
     BalancedIntegralPairExists := by
   intro F _ _ a b hb
   have hμ : 0 < idealApproximationConstant F := by linarith [(hC F).2.1]
@@ -84,7 +84,7 @@ theorem balanced_pair_of_place_bounds (hB : fractionalIdealPlaceBounds) (hP : Ar
     have := (hw w₀).1
     rw [h0, map_zero] at this
     exact absurd this (not_le.2 (mul_pos hμ (Real.exp_pos _)))
-  have hbOneNeZero : b₁ ≠ 0 := by
+  have hb1NeZero : b₁ ≠ 0 := by
     intro h0
     have : (b₁ : F) = 0 := by rw [h0]; rfl
     rw [hb₁] at this
@@ -92,7 +92,7 @@ theorem balanced_pair_of_place_bounds (hB : fractionalIdealPlaceBounds) (hP : Ar
   have hmax : ∀ w : InfinitePlace F, max (w (a₁ : F)) (w (b₁ : F)) = w u * max (w (a : F)) (w (b : F)) := by
     intro w
     rw [ha₁, hb₁, map_mul, map_mul, mul_max_of_nonneg _ _ (apply_nonneg w u)]
-  have hScale9 : ∀ w : InfinitePlace F, Real.exp (StatementData.ht ((a : F) / b) - Real.log (max (w (a : F)) (w (b : F)))) *
+  have hHeightProd : ∀ w : InfinitePlace F, Real.exp (StatementData.ht ((a : F) / b) - Real.log (max (w (a : F)) (w (b : F)))) *
       max (w (a : F)) (w (b : F)) = Real.exp (StatementData.ht ((a : F) / b)) := by
     intro w
     rw [Real.exp_sub, Real.exp_log (hM w), div_mul_cancel₀ _ (hM w).ne']
@@ -100,14 +100,14 @@ theorem balanced_pair_of_place_bounds (hB : fractionalIdealPlaceBounds) (hP : Ar
       idealApproximationConstant F * Real.exp (StatementData.ht ((a : F) / b)) ≤ max (w (a₁ : F)) (w (b₁ : F)) ∧
       max (w (a₁ : F)) (w (b₁ : F)) ≤ 3 * idealApproximationConstant F * Real.exp (StatementData.ht ((a : F) / b)) := by
     intro w
-    rw [hmax w, ← hScale9 w, ← mul_assoc, ← mul_assoc]
+    rw [hmax w, ← hHeightProd w, ← mul_assoc, ← mul_assoc]
     exact ⟨mul_le_mul_of_nonneg_right (hw w).1 (hM w).le, mul_le_mul_of_nonneg_right (hw w).2 (hM w).le⟩
-  have hDivEq2 : (a₁ : F) / b₁ = (a : F) / b := by
+  have hDivEq : (a₁ : F) / b₁ = (a : F) / b := by
     rw [ha₁, hb₁, mul_div_mul_left _ _ hu0]
-  refine ⟨a₁, b₁, hbOneNeZero, ?_, hbounds, ?_⟩
+  refine ⟨a₁, b₁, hb1NeZero, ?_, hbounds, ?_⟩
   · exact_mod_cast (show (a₁ : F) * b = b₁ * a by rw [ha₁, hb₁]; ring)
-  · have key := hP F a₁ b₁ hbOneNeZero
-    rw [hDivEq2] at key
+  · have key := hP F a₁ b₁ hb1NeZero
+    rw [hDivEq] at key
     have hm : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by exact_mod_cast InfinitePlace.sum_mult_eq
     have hle : ∀ w : InfinitePlace F, Real.log (max (w (a₁ : F)) (w (b₁ : F))) ≤
         logApproximationFactor F + StatementData.ht ((a : F) / b) := by

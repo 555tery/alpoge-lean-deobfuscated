@@ -24,7 +24,8 @@ theorem derivative_eval_eq_prod_sub {M : Type} [Field M] (x : M) (R : Multiset M
     (derivative ((X - C x) * (R.map fun y => X - C y).prod)).eval x = (R.map fun y => x - y).prod := by
   simp [derivative_mul, eval_multiset_prod, Multiset.map_map]
 
-theorem log_derivative_bound_separated_root (simple : valuationSubringPrinciple) (pairwise_first_rows_independent : valuationRootStatement) {M : Type} [Field M] [CharZero M]
+theorem log_derivative_bound_separated_root (simple : valuationSubringPrinciple) (pairwise_first_rows_independent :
+    valuationRootStatement) {M : Type} [Field M] [CharZero M]
     (O : ValuationSubring M) (strict : Prop) (D : Derivation ℚ M M) (x : M) (R : Multiset M) (hx : x ≠ 0)
     (hR : x ∉ R) (hWitness : ∀ y ∈ R, O.valuation x ≤ O.valuation (x - y))
     (hc : ∀ i j, LogDerivBounded O strict D (((X - C x) * (R.map fun y => X - C y).prod).coeff i /
@@ -172,7 +173,8 @@ theorem algebraic_control_from_root_bounds : AlgebraicControlFromRootBounds := b
   intro strict D hD
   have hGrowth23 := hMapXiA strict D fun g hg => hD g (Finset.mem_union_left _ hg)
   refine log_derivative_bound_of_close O strict D x a hx0 (hva.trans_lt hlt) ?_ hGrowth23
-  refine log_derivative_bound_separated_root simple pairwise_first_rows_independent O strict D (x - a) (R.map fun y => y - a) hValueNe ?_ ?_ fun i j => ?_
+  refine log_derivative_bound_separated_root simple pairwise_first_rows_independent O strict D (x - a) (R.map fun y =>
+      y - a) hValueNe ?_ ?_ fun i j => ?_
   · intro h
     obtain ⟨y, hy, hya⟩ := Multiset.mem_map.1 h
     exact hxR (by rwa [sub_left_inj.1 hya] at hy)

@@ -16,18 +16,21 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
 variable {Γ Δ Θ : Type}
 
-theorem conj {Z Z' : SampleDomain → Γ} {I : Finset CoordSlot} (h : DependsOn Z (I : Set CoordSlot)) (h' : DependsOn Z' (I : Set CoordSlot))
+theorem conj {Z Z' : SampleDomain → Γ} {I : Finset CoordSlot} (h : DependsOn Z (I : Set CoordSlot)) (h' :
+    DependsOn Z' (I : Set CoordSlot))
     (hl : ApproxEqualJointLaws Z Z') : ∃ g : RenamingGroup, Renaming g.1 I ∧ rename2 g Z = Z' := by
   obtain ⟨g, hg, e⟩ := exists_renaming_of_fiberCount_eq I Z Z' (dependsOn_iff_kerOn.1 h) (dependsOn_iff_kerOn.1 h') fun a => by
     have l := hl a
     rw [prob_eq_local (Locality.dependsOn_of_determined h (Locality.determined_comp Z (· = a))),
-      prob_eq_local (Locality.dependsOn_of_determined h' (Locality.determined_comp Z' (· = a))), finiteProb, finiteProb, FiniteEntropy.prob, FiniteEntropy.prob,
+      prob_eq_local (Locality.dependsOn_of_determined h' (Locality.determined_comp Z' (· = a))), finiteProb,
+          finiteProb, FiniteEntropy.prob, FiniteEntropy.prob,
       div_left_inj' (Nat.cast_ne_zero.2 Fintype.card_ne_zero), Nat.cast_inj] at l
     unfold fiberCount
     convert l
   exact ⟨⟨g, I, hg⟩, hg, funext fun ω => by simpa using (e (g.symm ω)).symm⟩
 
-theorem conj' {Z Z' : SampleDomain → Γ} (h : Loc Z) (h' : Loc Z') (hl : ApproxEqualJointLaws Z Z') : ∃ g : RenamingGroup, rename2 g Z = Z' :=
+theorem conj' {Z Z' : SampleDomain → Γ} (h : Loc Z) (h' : Loc Z') (hl : ApproxEqualJointLaws Z Z') : ∃ g :
+    RenamingGroup, rename2 g Z = Z' :=
   let ⟨_, hI, hI'⟩ := Locality.exists_common_dependence h h'
   (conj hI hI' hl).imp fun _ => And.right
 
@@ -83,40 +86,49 @@ theorem exists_renaming_mismatch_le {Z Z' : SampleDomain → Γ} {I : Finset Coo
     congrArg₂ (· ≠ ·) (h eq) (h' (PartitionPathRenaming.agree_on_iff.1 (hg.2 _ _ (PartitionPathRenaming.agree_on_iff.2 eq))))
   have move : (fun ω => rename2 g' Z ω ≠ Z' ω) = rename2 g' fun ω => Z ω ≠ Z' (g ω) := funext fun ω => by simp [g']
   refine ⟨g', hg, le_trans (le_of_eq ?_) (hl A)⟩
-  rw [move, prob_rename g' ⟨I, dep⟩, prob_eq_local dep, prob_eq_local (Locality.dependsOn_of_determined h (Locality.determined_comp Z (· ∈ A))),
+  rw [move, prob_rename g' ⟨I, dep⟩, prob_eq_local dep, prob_eq_local (Locality.dependsOn_of_determined h
+      (Locality.determined_comp Z (· ∈ A))),
     prob_eq_local (Locality.dependsOn_of_determined h' (Locality.determined_comp Z' (· ∈ A))), finiteProb, finiteProb, finiteProb, ← he]
   refine congrArg FiniteEntropy.prob (funext fun x => ?_)
   have : restrictTo I (g (extend2 I x)) = e x := (funext (act _)).trans (congrArg e (Locality.restrict_extend I x))
   rw [← Locality.apply_extend_restrict h' (g _), this]
 
-theorem exists_renaming_conditional_perm [Fintype Γ] {E : SampleDomain → Γ} {Z : SampleDomain → Δ} (hE : Uniform2 E) (h : Indep E Z) (e : Δ → Γ ≃ Γ) :
+theorem exists_renaming_conditional_perm [Fintype Γ] {E : SampleDomain → Γ} {Z : SampleDomain →
+    Δ} (hE : Uniform2 E) (h : Indep E Z) (e : Δ → Γ ≃ Γ) :
     ∃ g : RenamingGroup, rename2 g E = (fun ω => e (Z ω) (E ω)) ∧ rename2 g Z = Z :=
   let ⟨hu, hi⟩ := h.shearMatrix hE e
-  Locality.conj_pair (h.1.pair2 h.2.1) (hi.1.pair2 hi.2.1) (Locality.same_law_pair_of_indep h hi (Locality.same_law_of_nondegenerate hE hu) fun _ => rfl)
+  Locality.conj_pair (h.1.pair2 h.2.1) (hi.1.pair2 hi.2.1) (Locality.same_law_pair_of_indep h hi
+      (Locality.same_law_of_nondegenerate hE hu) fun _ => rfl)
 
-theorem Renaming.rename_eq_of_disjoint {g : RenamingGroup} {I J : Finset CoordSlot} (h : Renaming g.1 I) (hd : Disjoint I J) {Z : SampleDomain → Γ}
+theorem Renaming.rename_eq_of_disjoint {g : RenamingGroup} {I J : Finset CoordSlot} (h : Renaming g.1 I) (hd :
+    Disjoint I J) {Z : SampleDomain → Γ}
     (hDataZ : DependsOn Z (J : Set CoordSlot)) : rename2 g Z = Z :=
   funext fun ω => hDataZ fun n hn => PartitionPathRenaming.agree_off_iff.1 (h.inv2.1 ω) n (Finset.disjoint_right.1 hd hn)
 
 namespace Locality
-theorem permute_sample_symm_apply (τ : ℕ → Equiv.Perm ℕ) (ω : SampleDomain) (n : CoordSlot) : (permuteSample τ).symm ω n = ω (permuteIndex τ n) := rfl
+theorem permute_sample_symm_apply (τ : ℕ → Equiv.Perm ℕ) (ω : SampleDomain) (n : CoordSlot) : (permuteSample τ).symm ω n =
+    ω (permuteIndex τ n) := rfl
 
-theorem permute_sample_symm_eq_of_involutive {τ : ℕ → Equiv.Perm ℕ} (inv : ∀ n, permuteIndex τ (permuteIndex τ n) = n) : (permuteSample τ).symm = permuteSample τ := by
+theorem permute_sample_symm_eq_of_involutive {τ : ℕ → Equiv.Perm ℕ} (inv : ∀ n, permuteIndex τ (permuteIndex τ n) =
+    n) : (permuteSample τ).symm = permuteSample τ := by
   have : ∀ k m, (τ k).symm m = τ k m := fun k m =>
     (τ k).symm_apply_eq.2 (congrArg Prod.snd (inv (k, m))).symm
   exact Equiv.ext fun ω => funext fun n =>
     congrArg (fun m : ℕ => (show Fin (n.1 + 2) from ω (n.1, m))) (this n.1 n.2).symm
 
-theorem renaming_of_involutive_permutation {τ : ℕ → Equiv.Perm ℕ} (inv : ∀ n, permuteIndex τ (permuteIndex τ n) = n) {S : Finset CoordSlot}
+theorem renaming_of_involutive_permutation {τ : ℕ → Equiv.Perm ℕ} (inv : ∀ n, permuteIndex τ (permuteIndex τ n) =
+    n) {S : Finset CoordSlot}
     (fix : ∀ n ∉ S, permuteIndex τ n = n) : Renaming (permuteSample τ) S := by
   rw [← permute_sample_symm_eq_of_involutive inv]
-  refine ⟨fun ω => PartitionPathRenaming.agree_off_iff.2 fun n hn => ?_, fun ω ω' e => PartitionPathRenaming.agree_on_iff.2 fun n hn => ?_⟩
+  refine ⟨fun ω => PartitionPathRenaming.agree_off_iff.2 fun n hn => ?_, fun ω ω' e =>
+      PartitionPathRenaming.agree_on_iff.2 fun n hn => ?_⟩
   · exact congrArg (fun m : ℕ => (show Fin (n.1 + 2) from ω (n.1, m))) (congrArg Prod.snd (fix n hn))
   · refine PartitionPathRenaming.agree_on_iff.1 e (permuteIndex τ n) (by_contra fun hn' => hn' ?_)
     rwa [← fix _ hn', inv]
 end Locality
 
-theorem isInvolutiveSwap.renaming {g : RenamingGroup} {I I' : Finset CoordSlot} (h : isInvolutiveSwap g I I') : Renaming g.1 (I ∪ I') ∧ g * g = 1 := by
+theorem isInvolutiveSwap.renaming {g : RenamingGroup} {I I' : Finset CoordSlot} (h : isInvolutiveSwap g I I') :
+    Renaming g.1 (I ∪ I') ∧ g * g = 1 := by
   obtain ⟨τ, hg, inv, -, fix⟩ := h
   refine ⟨hg ▸ Locality.renaming_of_involutive_permutation inv fun n hn => ?_, Subtype.ext (Equiv.ext fun ω => ?_)⟩
   · rw [Finset.mem_union, not_or] at hn
@@ -126,7 +138,8 @@ theorem isInvolutiveSwap.renaming {g : RenamingGroup} {I I' : Finset CoordSlot} 
     nth_rw 1 [← Locality.permute_sample_symm_eq_of_involutive inv]
     exact (permuteSample τ).symm_apply_apply ω
 
-theorem exists_involutive_swap_disjoint (I J : Finset CoordSlot) : ∃ (g : RenamingGroup) (I' : Finset CoordSlot), Disjoint I' (I ∪ J) ∧ isInvolutiveSwap g I I' := by
+theorem exists_involutive_swap_disjoint (I J : Finset CoordSlot) : ∃ (g : RenamingGroup) (I' : Finset CoordSlot),
+    Disjoint I' (I ∪ J) ∧ isInvolutiveSwap g I I' := by
   obtain ⟨σ, size, sq, hDisjoint7, fix⟩ := exists_disjoint_copy_involution I J
   have inv : ∀ n, σ (σ n) = n := fun n => congrArg (fun p : Equiv.Perm CoordSlot => p n) sq
   have pair : ∀ n : CoordSlot, ((n.1, (σ n).2) : CoordSlot) = σ n := fun n => Prod.ext (size n).symm rfl
@@ -134,12 +147,14 @@ theorem exists_involutive_swap_disjoint (I J : Finset CoordSlot) : ∃ (g : Rena
     (congrArg (fun n => (σ n).2) (pair (k, m))).trans (congrArg Prod.snd (inv (k, m)))
   have hτ : permuteIndex τ = σ := funext pair
   have inv' : ∀ n, permuteIndex τ (permuteIndex τ n) = n := hτ ▸ inv
-  refine ⟨⟨permuteSample τ, _, Locality.renaming_of_involutive_permutation inv' (hτ ▸ fix)⟩, I.image σ, Finset.union_comm J I ▸ hDisjoint7,
+  refine ⟨⟨permuteSample τ, _, Locality.renaming_of_involutive_permutation inv' (hτ ▸ fix)⟩, I.image σ,
+      Finset.union_comm J I ▸ hDisjoint7,
     τ, rfl, inv', by rw [hτ], fun n hn hn' => ?_⟩
   rw [hτ]
   exact fix n fun h => (Finset.mem_union.1 h).elim hn hn'
 
-theorem isInvolutiveSwap.depends_on_rename {g : RenamingGroup} {I I' J : Finset CoordSlot} (h : isInvolutiveSwap g I I') (hIndexJ : Disjoint J (I ∪ I')) {Z : SampleDomain → Γ}
+theorem isInvolutiveSwap.depends_on_rename {g : RenamingGroup} {I I' J : Finset CoordSlot} (h :
+    isInvolutiveSwap g I I') (hIndexJ : Disjoint J (I ∪ I')) {Z : SampleDomain → Γ}
     (hDataZ : DependsOn Z ((J ∪ I : Finset CoordSlot) : Set CoordSlot)) :
     DependsOn (rename2 g Z) ((J ∪ I' : Finset CoordSlot) : Set CoordSlot) := by
   obtain ⟨τ, hg, -, image, fix⟩ := h
@@ -161,14 +176,16 @@ theorem exists_renaming_disjoint_support {Z : SampleDomain → Γ} (h : Loc Z) (
   simpa using hg.depends_on_rename (J := ∅) (Finset.disjoint_empty_left _) (Z := Z) (by simpa using hI)
 end Locality
 
-theorem mutuallyIndep.exists_injective_variable_code {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain → Γ α} (h : mutuallyIndep Z) :
+theorem mutuallyIndep.exists_injective_variable_code {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain →
+    Γ α} (h : mutuallyIndep Z) :
     ∃ (g : RenamingGroup) (I : σ → Finset CoordSlot), Pairwise (fun α β => Disjoint (I α) (I β)) ∧
       ∀ α, DependsOn (rename2 g (Z α)) (I α : Set CoordSlot) := by
   obtain ⟨I, hI⟩ := Loc.stack h.1
   let c : σ → ℕ := fun α => Fintype.equivFin σ α
   have inj : Function.Injective c := Fin.val_injective.comp (Fintype.equivFin σ).injective
   choose k agreeOn _ _ using fun α => exists_renaming_realizing_copy (c α) I
-  have hDisjoint7 : Pairwise fun α β => Disjoint (I.image (CoordSlot.copyIndex (c α))) (I.image (CoordSlot.copyIndex (c β))) := fun α β ne =>
+  have hDisjoint7 : Pairwise fun α β => Disjoint (I.image (CoordSlot.copyIndex (c α))) (I.image (CoordSlot.copyIndex
+      (c β))) := fun α β ne =>
     Finset.disjoint_left.2 fun n hn hn' => by
       obtain ⟨m, -, rfl⟩ := Finset.mem_image.1 hn
       obtain ⟨m', -, e⟩ := Finset.mem_image.1 hn'

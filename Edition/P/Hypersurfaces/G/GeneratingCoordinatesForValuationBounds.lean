@@ -46,7 +46,7 @@ theorem exists_generators_with_valuation_bounds (k E J I : Type) [Field k] [Alge
   obtain ⟨G, hG⟩ := hA
   choose hb β₀ h₀ using h
   obtain ⟨j₀⟩ := ‹Nonempty J›
-  obtain ⟨Λ, _, y, l₀, one_le_y, hTauCovered, hyLift⟩ : ∃ (Λ : Type) (_ : Fintype Λ) (y : Λ → A) (l₀ : Λ), y l₀ = 1 ∧ (∀ i, ∃ l, y l = τ i) ∧ ∀ g ∈ G, ∃ l, (y l : E) = g :=
+  obtain ⟨Λ, _, y, l₀, hyLZeroEqOne, hTauCovered, hMemGExists⟩ : ∃ (Λ : Type) (_ : Fintype Λ) (y : Λ → A) (l₀ : Λ), y l₀ = 1 ∧ (∀ i, ∃ l, y l = τ i) ∧ ∀ g ∈ G, ∃ l, (y l : E) = g :=
     ⟨Option (I ⊕ G), inferInstance, fun o => o.elim 1 (Sum.elim τ fun g => ⟨g, hG.le (Algebra.subset_adjoin g.2)⟩), none, rfl,
       fun i => ⟨some (.inl i), rfl⟩, fun g hg => ⟨some (.inr ⟨g, hg⟩), rfl⟩⟩
   obtain ⟨P, hP⟩ : ∃ P : J → (∀ j, κ j) → A, ∀ j β, P j β = ∏ j' ∈ univ.erase j, a j' (β j') := ⟨_, fun _ _ => rfl⟩
@@ -58,28 +58,28 @@ theorem exists_generators_with_valuation_bounds (k E J I : Type) [Field k] [Alge
     rw [hP, hP]
     exact prod_congr rfl fun j' hj => by rw [Function.update_of_ne (ne_of_mem_erase hj)]
   have P0 : ∀ j, P j β₀ ≠ 0 := fun j => by rw [hP]; exact prod_ne_zero_iff.2 fun j _ => h₀ j
-  have hNonneg7 : ∀ l, y l ≠ 0 → X (j₀, l, β₀) ≠ 0 := fun l hl => by rw [hX]; exact mul_ne_zero (hb _) (mul_ne_zero hl (P0 _))
+  have hXNeZeroOfY : ∀ l, y l ≠ 0 → X (j₀, l, β₀) ≠ 0 := fun l hl => by rw [hX]; exact mul_ne_zero (hb _) (mul_ne_zero hl (P0 _))
   have ne : ∀ x : A, x ≠ 0 → (x : E) ≠ 0 := fun x hx => by simpa using hx
-  obtain ⟨q, e, e0, hNegS⟩ := exists_surjective_fin_succ_zero (l₀, β₀)
-  obtain ⟨M, f, hAtZero3, fs⟩ := exists_surjective_fin_succ_zero (⟨_, hNonneg7 l₀ (one_le_y ▸ one_ne_zero)⟩ : {t // X t ≠ 0})
+  obtain ⟨q, e, e0, heSpec⟩ := exists_surjective_fin_succ_zero (l₀, β₀)
+  obtain ⟨M, f, hfProp, fs⟩ := exists_surjective_fin_succ_zero (⟨_, hXNeZeroOfY l₀ (hyLZeroEqOne ▸ one_ne_zero)⟩ : {t // X t ≠ 0})
   refine ⟨q, fun i => Z (e i), M, fun i => X (f i), fun i => (f i).2, top A hG fun g hg => ?_, ?_, top A hG fun g hg => ?_, fun W hB => ?_, fun O m s H i j => ?_⟩
-  · obtain ⟨l, rfl⟩ := hyLift g hg
+  · obtain ⟨l, rfl⟩ := hMemGExists g hg
     by_cases hl : y l = 0
     · rw [hl]; exact zero_mem _
-    obtain ⟨i, hi⟩ := fs ⟨_, hNonneg7 l hl⟩
+    obtain ⟨i, hi⟩ := fs ⟨_, hXNeZeroOfY l hl⟩
     refine IntermediateField.subset_adjoin _ _ ⟨i, ?_⟩
     have := ne _ (hb j₀)
     have := ne _ (P0 j₀)
-    simp only [hi, hAtZero3, hX, one_le_y, MulMemClass.coe_mul, one_mul]
+    simp only [hi, hfProp, hX, hyLZeroEqOne, MulMemClass.coe_mul, one_mul]
     field_simp
-  · simp only [e0, sp j₀, one_le_y, one_mul]
+  · simp only [e0, sp j₀, hyLZeroEqOne, one_mul]
     exact mul_ne_zero (h₀ _) (P0 _)
-  · obtain ⟨l, rfl⟩ := hyLift g hg
-    obtain ⟨i, hi⟩ := hNegS (l, β₀)
+  · obtain ⟨l, rfl⟩ := hMemGExists g hg
+    obtain ⟨i, hi⟩ := heSpec (l, β₀)
     refine IntermediateField.subset_adjoin _ _ ⟨i, ?_⟩
     have := ne _ (h₀ j₀)
     have := ne _ (P0 j₀)
-    simp only [hi, e0, sp j₀, one_le_y, MulMemClass.coe_mul, one_mul]
+    simp only [hi, e0, sp j₀, hyLZeroEqOne, MulMemClass.coe_mul, one_mul]
     field_simp
   · choose B hB using hB
     refine ⟨∑ i, |B (f i).1.1| * Fintype.card (κ (f i).1.1), fun φ => ?_⟩
@@ -89,7 +89,7 @@ theorem exists_generators_with_valuation_bounds (k E J I : Type) [Field k] [Alge
     generalize (f i).1 = t
     obtain ⟨j, l, β⟩ := t
     have s : ∀ γ, ‖φ (a j γ)‖ ^ 2 * ‖φ (y l * P j β)‖ ^ 2 ≤ ∑ i, ‖φ (Z (e i))‖ ^ 2 := fun γ => by
-      obtain ⟨i, hi⟩ := hNegS (l, Function.update β j γ)
+      obtain ⟨i, hi⟩ := heSpec (l, Function.update β j γ)
       refine le_trans (le_of_eq ?_) (single_le_sum (f := fun i => ‖φ (Z (e i))‖ ^ 2) (fun _ _ => sq_nonneg _) (mem_univ i))
       rw [hi, sp j, up, Function.update_self, map_mul φ (a j γ), norm_mul, mul_pow]
     calc W φ * ‖φ (X (j, l, β))‖ ^ 2 = (W φ * ‖φ (b j)‖ ^ 2) * ‖φ (y l * P j β)‖ ^ 2 := by rw [hX, map_mul φ (b j), norm_mul]; ring
@@ -99,8 +99,8 @@ theorem exists_generators_with_valuation_bounds (k E J I : Type) [Field k] [Alge
       _ ≤ |B j| * (Fintype.card (κ j) * ∑ i, ‖φ (Z (e i))‖ ^ 2) :=
         mul_le_mul_of_nonneg_left ((sum_le_card_nsmul _ _ _ fun γ _ => s γ).trans_eq (by rw [nsmul_eq_mul, card_univ])) (abs_nonneg _)
       _ = _ := (mul_assoc _ _ _).symm
-  · obtain ⟨v, hWitness⟩ : ∃ v : Valuation A O.ValueGroup, ∀ x : A, O.valuation (x : E) = v x := ⟨O.valuation.comap (algebraMap A E), fun _ => rfl⟩
-    have v0 : ∀ x : A, x ≠ 0 → 0 < v x := fun x hx => hWitness x ▸ zero_lt_iff.2 ((Valuation.ne_zero_iff O.valuation).2 (ne x hx))
+  · obtain ⟨v, hvEq⟩ : ∃ v : Valuation A O.ValueGroup, ∀ x : A, O.valuation (x : E) = v x := ⟨O.valuation.comap (algebraMap A E), fun _ => rfl⟩
+    have v0 : ∀ x : A, x ≠ 0 → 0 < v x := fun x hx => hvEq x ▸ zero_lt_iff.2 ((Valuation.ne_zero_iff O.valuation).2 (ne x hx))
     have : ∀ j, Nonempty (κ j) := fun j => ⟨β₀ j⟩
     have : Nonempty Λ := ⟨l₀⟩
     choose β hβ using fun j => Finite.exists_max fun γ => v (a j γ)
@@ -108,20 +108,20 @@ theorem exists_generators_with_valuation_bounds (k E J I : Type) [Field k] [Alge
     have pr : ∀ l' γ, v (y l' * P j γ) ≤ v (y l * P j β) := fun l' γ => by
       simp only [hP, map_mul, map_prod]
       exact mul_le_mul' (hl _) (prod_le_prod fun j' _ => hβ j' _)
-    have pow_mono_exponent : ∀ t, v (Z t) ≤ v (a j (β j)) * v (y l * P j β) := fun ⟨l', γ⟩ => by
+    have hvZLe : ∀ t, v (Z t) ≤ v (a j (β j)) * v (y l * P j β) := fun ⟨l', γ⟩ => by
       rw [sp j, map_mul]
       exact mul_le_mul' (hβ _ _) (pr _ _)
-    have u0 : 0 < v (y l * P j β) := (v0 _ (mul_ne_zero (one_le_y ▸ one_ne_zero) (P0 j))).trans_le (pr l₀ β₀)
+    have u0 : 0 < v (y l * P j β) := (v0 _ (mul_ne_zero (hyLZeroEqOne ▸ one_ne_zero) (P0 j))).trans_le (pr l₀ β₀)
     obtain ⟨i₁, hi⟩ := fs ⟨(j, l, β), by
       rw [hX]
       exact mul_ne_zero (hb j) fun e => by rw [e, map_zero] at u0; exact lt_irrefl _ u0⟩
     obtain ⟨i', H⟩ := H i₁
     obtain ⟨l', hl'⟩ := hTauCovered i
     refine ⟨β j, ?_⟩
-    simp only [map_mul, map_pow, hWitness, hi] at H ⊢
+    simp only [map_mul, map_pow, hvEq, hi] at H ⊢
     rw [hX, map_mul] at H
-    refine mul_pow_succ_le_of_mul_pow_le u0 (H.trans (pow_le_pow_left' (pow_mono_exponent _) m)) (le_trans (le_of_eq ?_) (pow_mono_exponent (l', β₀)))
-    rw [← map_mul, e0, sp j, sp j, one_le_y, hl']
+    refine mul_pow_succ_le_of_mul_pow_le u0 (H.trans (pow_le_pow_left' (hvZLe _) m)) (le_trans (le_of_eq ?_) (hvZLe (l', β₀)))
+    rw [← map_mul, e0, sp j, sp j, hyLZeroEqOne, hl']
     congr 1
     ring
 

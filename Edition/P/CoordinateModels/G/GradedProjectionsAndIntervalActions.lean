@@ -60,9 +60,11 @@ theorem setProj_union_of_disjoint {s s' : Set ι} (h : Disjoint s s') : G.prob (
   by_cases hi : i ∈ s
   · simp [hi, Set.disjoint_left.1 h hi]
   · by_cases hi' : i ∈ s' <;> simp [hi, hi']
-private theorem setProj_apply_setProj (s s' : Set ι) (w : M.toSubmoduleModel.W) : (G.prob s).1 ((G.prob s').1 w) = (G.prob (s ∩ s')).1 w :=
+private theorem setProj_apply_setProj (s s' : Set ι) (w : M.toSubmoduleModel.W) : (G.prob s).1 ((G.prob s').1 w) =
+    (G.prob (s ∩ s')).1 w :=
   LinearMap.congr_fun (congrArg Subtype.val (G.setProj_mul_setProj s s')) w
-private theorem mem_iff_projection_eq_self {s : Set ι} {x : Unit → M.toSubmoduleModel.W} : x ∈ (G.sub2 s).1 ↔ (G.prob s).1 (x ()) = x () := by
+private theorem mem_iff_projection_eq_self {s : Set ι} {x : Unit → M.toSubmoduleModel.W} : x ∈ (G.sub2 s).1 ↔
+    (G.prob s).1 (x ()) = x () := by
   refine ⟨?_, fun h => ⟨x, trivial, funext fun _ => h⟩⟩
   rintro ⟨y, -, rfl⟩
   exact (G.setProj_apply_setProj s s _).trans (by rw [Set.inter_self]; rfl)
@@ -93,10 +95,12 @@ theorem sub_inter (s s' : Set ι) : G.sub2 (s ∩ s') = G.sub2 s ⊓ G.sub2 s' :
   rw [mem_iff_projection_eq_self, ← setProj_apply_setProj, G.mem_iff_projection_eq_self.1 hx.2, G.mem_iff_projection_eq_self.1 hx.1]
 theorem scheme_sub_le_sum_pair {s : Set ι} {S : M.Sub Unit} (h : ∀ i ∈ s, G.sub2 {i} ≤ S) : G.sub2 s ≤ S :=
   G.map_setProj_le_of_proj_le fun i hi => G.sub_singleton_eq_map_top i ▸ h i hi
-theorem endoMap_sub_le_sup {s : Set ι} {S : M.Sub Unit} {f : M.toSubmoduleModel.endomorphismAlgebra} (h : ∀ i ∈ s, (G.sub2 {i}).mapEnd f ≤ S) :
+theorem endoMap_sub_le_sup {s : Set ι} {S : M.Sub Unit} {f : M.toSubmoduleModel.endomorphismAlgebra} (h : ∀ i ∈ s,
+    (G.sub2 {i}).mapEnd f ≤ S) :
     (G.sub2 s).mapEnd f ≤ S :=
   (Sub.gc_mapEnd_comapEnd f _ _).2 (G.scheme_sub_le_sum_pair fun i hi => (Sub.gc_mapEnd_comapEnd f _ _).1 (h i hi))
-theorem map_sub_le_image_of_proj_shift {f : M.toSubmoduleModel.endomorphismAlgebra} {φ : ι → ι} (h : ∀ i, f * G.π i = G.π (φ i) * f * G.π i)
+theorem map_sub_le_image_of_proj_shift {f : M.toSubmoduleModel.endomorphismAlgebra} {φ : ι → ι} (h : ∀ i,
+    f * G.π i = G.π (φ i) * f * G.π i)
     (s : Set ι) : (G.sub2 s).mapEnd f ≤ G.sub2 (φ '' s) := by
   refine G.endoMap_sub_le_sup fun i hi => ?_
   rw [sub_singleton_eq_map_top, ← Sub.mapEnd_mul, h i, mul_assoc, ← G.setProj_singleton (φ i)]
@@ -105,7 +109,8 @@ theorem kernel_graded_of_intertwining {f : M.toSubmoduleModel.endomorphismAlgebr
     G.weightedCoeffBound (Sub.comapEnd f ⊥) := fun i => by
   rw [← Sub.gc_mapEnd_comapEnd f, ← Sub.mapEnd_mul, h i, Sub.mapEnd_mul]
   exact ((Sub.gc_mapEnd_comapEnd _).monotone_l ((Sub.gc_mapEnd_comapEnd f).l_u_le ⊥)).trans (Sub.gc_mapEnd_comapEnd _).l_bot.le
-private theorem weightedCoeffBound.inf_sub_disjoint_union {G : respectsWeights M ι} {S : M.Sub Unit} (h : G.weightedCoeffBound S) {s s' : Set ι}
+private theorem weightedCoeffBound.inf_sub_disjoint_union {G : respectsWeights M ι} {S : M.Sub Unit} (h :
+    G.weightedCoeffBound S) {s s' : Set ι}
     (hs : Disjoint s s') : S ⊓ G.sub2 (s ∪ s') = S ⊓ G.sub2 s ⊔ S ⊓ G.sub2 s' := by
   refine le_antisymm (fun x hx => ?_) (sup_le (inf_le_inf_left _ (G.sub_mono_on_support fun _ hi _ => .inl hi))
     (inf_le_inf_left _ (G.sub_mono_on_support fun _ hi _ => .inr hi)))
@@ -114,11 +119,13 @@ private theorem weightedCoeffBound.inf_sub_disjoint_union {G : respectsWeights M
   have e := G.mem_iff_projection_eq_self.1 hx.2
   rw [G.setProj_union_of_disjoint hs] at e
   exact Submodule.mem_sup.2 ⟨_, part s, _, part s', funext fun _ => e⟩
-private theorem weightedCoeffBound.dim_inf_sub_disjoint_union {G : respectsWeights M ι} {S : M.Sub Unit} (h : G.weightedCoeffBound S) {s s' : Set ι}
+private theorem weightedCoeffBound.dim_inf_sub_disjoint_union {G : respectsWeights M ι} {S : M.Sub Unit} (h :
+    G.weightedCoeffBound S) {s s' : Set ι}
     (hs : Disjoint s s') : size2 (S ⊓ G.sub2 (s ∪ s')) = size2 (S ⊓ G.sub2 s) + size2 (S ⊓ G.sub2 s') := by
   rw [← dim_sup_add_dim_inf, ← h.inf_sub_disjoint_union hs, ← inf_inf_distrib_left, ← sub_inter, hs.inter_eq, sub_empty, inf_bot_eq,
     dim_bot, add_zero]
-theorem weightedCoeffBound.dim_inf_sub_finset_iUnion {G : respectsWeights M ι} {S : M.Sub Unit} (h : G.weightedCoeffBound S) {κ : Type} (t : Finset κ) (s : κ → Set ι)
+theorem weightedCoeffBound.dim_inf_sub_finset_iUnion {G : respectsWeights M ι} {S : M.Sub Unit} (h :
+    G.weightedCoeffBound S) {κ : Type} (t : Finset κ) (s : κ → Set ι)
     (hs : (t : Set κ).PairwiseDisjoint s) : size2 (S ⊓ G.sub2 (⋃ k ∈ t, s k)) = ∑ k ∈ t, size2 (S ⊓ G.sub2 (s k)) := by
   classical
   induction t using Finset.induction_on with
@@ -141,8 +148,10 @@ private theorem vectorTimesRow_val (b : Submodule K (ι → K)) (U : M.Sub Unit)
 theorem vectorTimesRow_le_iff {b : Submodule K (ι → K)} {U : M.Sub Unit} {S : M.Sub ι} :
     tensorSpan2 b U ≤ S ↔ ∀ v ∈ b, U.mapVector v ≤ S := by
   rw [Sub.le_iff_pointwise, vectorTimesRow_val, Submodule.span_le]
-  exact ⟨fun h v hWitness x hx => h ⟨v, hWitness, Sub.mem_vectorImage.1 hx⟩, fun h x ⟨v, hWitness, hx⟩ => h v hWitness (Sub.mem_vectorImage.2 hx)⟩
-theorem vectorTimesRow_sup (b b' : Submodule K (ι → K)) (U : M.Sub Unit) : tensorSpan2 (b ⊔ b') U = tensorSpan2 b U ⊔ tensorSpan2 b' U := by
+  exact ⟨fun h v hWitness x hx => h ⟨v, hWitness, Sub.mem_vectorImage.1 hx⟩, fun h x ⟨v, hWitness, hx⟩ =>
+      h v hWitness (Sub.mem_vectorImage.2 hx)⟩
+theorem vectorTimesRow_sup (b b' : Submodule K (ι → K)) (U : M.Sub Unit) : tensorSpan2 (b ⊔ b') U =
+    tensorSpan2 b U ⊔ tensorSpan2 b' U := by
   refine le_antisymm (vectorTimesRow_le_iff.2 fun v hWitness x hx => ?_) (sup_le
     (vectorTimesRow_le_iff.2 fun v hWitness => vectorTimesRow_le_iff.1 le_rfl v (Submodule.mem_sup_left hWitness))
     (vectorTimesRow_le_iff.2 fun v hWitness => vectorTimesRow_le_iff.1 le_rfl v (Submodule.mem_sup_right hWitness)))
@@ -162,8 +171,10 @@ end FiniteIndices
 
 section SubmoduleSequence
 variable {κ : Type} [Fintype κ] {A B : M.Sub κ}
-theorem exists_induced_quotient_matrix_map (hBA : B ≤ A) (t : Matrix κ κ M.toSubmoduleModel.endomorphismAlgebra) (hA : A.mapEndMatrix t ≤ A) (hB : B.mapEndMatrix t ≤ B) :
-    ∃ g : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA (rel_ne_top _ _)).toSubmoduleModel.endomorphismAlgebra, ∀ x : A.1,
+theorem exists_induced_quotient_matrix_map (hBA : B ≤ A) (t : Matrix κ κ M.toSubmoduleModel.endomorphismAlgebra)
+    (hA : A.mapEndMatrix t ≤ A) (hB : B.mapEndMatrix t ≤ B) :
+    ∃ g : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA
+        (rel_ne_top _ _)).toSubmoduleModel.endomorphismAlgebra, ∀ x : A.1,
       g.1 (Submodule.Quotient.mk x) = Submodule.Quotient.mk ⟨endMatrixAction t x.1, hA ⟨x.1, x.2, rfl⟩⟩ :=
   QuotientDescent.exists_induced_quotient_matrix_map hBA t hA hB
 def intervalStabilizer (b a : M.Sub Unit) : Subalgebra K M.toSubmoduleModel.endomorphismAlgebra where
@@ -174,7 +185,8 @@ def intervalStabilizer (b a : M.Sub Unit) : Subalgebra K M.toSubmoduleModel.endo
     (Sub.mapEnd_add_le f g b).trans (sup_le hf.2 hg.2)⟩
   algebraMap_mem' r := by
     constructor <;> rintro _ ⟨x, hx, rfl⟩ <;> exact Submodule.smul_mem _ r hx
-theorem exists_interval_action_hom {b a : M.Sub Unit} (h : b ≤ a) : ∃ ψ : intervalStabilizer b a →ₐ[K] (M.interval b a h).toSubmoduleModel.endomorphismAlgebra,
+theorem exists_interval_action_hom {b a : M.Sub Unit} (h : b ≤ a) : ∃ ψ : intervalStabilizer b a →ₐ[K]
+    (M.interval b a h).toSubmoduleModel.endomorphismAlgebra,
     (∀ f (S : M.Sub Unit), S ≤ a → (intervalMap h Unit S).mapEnd (ψ f) = intervalMap h Unit (S.mapEnd f.1)) ∧
     ∀ f, ψ f = 0 ↔ a.mapEnd f.1 ≤ b := by
   choose g hg using fun f : intervalStabilizer b a => QuotientDescent.exists_descends h f.1 f.2.1 f.2.2

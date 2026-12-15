@@ -24,7 +24,8 @@ theorem univariateCoefficientBound_mono10 {σ : Type} {g g' : ℕ} {q : Polynomi
     (hg : g ≤ g') : UnivariateCoefficientBound g' q :=
   ⟨h.1.trans hg, fun k => bounded_mono101 (h.2 k) hg⟩
 
-theorem periodRepresentationBound_mono4 {γ ι ζ φ : Type} {g g' : ℕ} {𝒜 : PeriodRepresentation γ ι ζ φ} (h : periodRepresentationBound g 𝒜) (hg : g ≤ g') :
+theorem periodRepresentationBound_mono4 {γ ι ζ φ : Type} {g g' : ℕ} {𝒜 : PeriodRepresentation γ ι ζ φ} (h :
+    periodRepresentationBound g 𝒜) (hg : g ≤ g') :
     periodRepresentationBound g' 𝒜 :=
   ⟨bounded_mono101 h.1 hg, univariateCoefficientBound_mono10 h.2.1 hg, fun f i => univariateCoefficientBound_mono10 (h.2.2.1 f i) hg,
     fun f => univariateCoefficientBound_mono10 (h.2.2.2 f) hg⟩

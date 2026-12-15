@@ -25,7 +25,8 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 theorem width_replicate (S T : M.Sub ι) :
     ValuedLattice.dist2 (SubmoduleModel.Sub.stack fun _ : J => S : M.Sub (ι × J)) (SubmoduleModel.Sub.stack fun _ : J => T) =
       Fintype.card J * ValuedLattice.dist2 S T := by
-  simp only [ValuedLattice.dist2, FiniteRankModel.val_eq_dim, ← pi_sup, ← pi_inf, FiniteRankModel.dim_prod, Finset.sum_const, Finset.card_univ,
+  simp only [ValuedLattice.dist2, FiniteRankModel.val_eq_dim, ← pi_sup, ← pi_inf, FiniteRankModel.dim_prod,
+      Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul, mul_sub]
 
 theorem width_top_sum (S T : M.Sub κ) :
@@ -108,11 +109,13 @@ theorem commutant_bound_of_pow_sub (h : DefectWitness d S X ε β) (hN : 1 ≤ N
     simp only [add_mul, Finset.sum_add_distrib]
     linarith [h.weight_test_cost_bound s, deg_split_lower_bound d h.word t hN ht s, d.nonpos _ (generated_inf_ker t h.word)]
   controlled_approx_of_same_point P i := by
-    linarith [red_image_kernel_dist_le P t S (X P i) (extendedLocalDefect_ne_top P (d.summable t S h.word)), h.controlled_approx_of_same_point P i,
+    linarith [red_image_kernel_dist_le P t S (X P i) (extendedLocalDefect_ne_top P (d.summable t S h.word)),
+        h.controlled_approx_of_same_point P i,
       ValuedLattice.valDist_nonneg (A.red P (nsmul_eq_zero_of_mem_kernel t S)) (X P i ⊓ comap2 (intMatrixCast _ t) ⊥)]
 
 theorem nsmul_eq_zero_of_mem_kernel (h : DefectWitness d S X ε β) (hN : 1 ≤ N) (ht : entriesBoundedBy (intMatrixCast ℚ t) N) :
-    DefectWitness d (nsmul_eq_zero_of_mem_kernel t S) (fun P i => X P i ⊓ comap2 (intMatrixCast _ t) ⊥) (fun P => ε P + A.localDefect P t S)
+    DefectWitness d (nsmul_eq_zero_of_mem_kernel t S) (fun P i => X P i ⊓ comap2 (intMatrixCast _ t) ⊥) (fun P =>
+        ε P + A.localDefect P t S)
       (β + transferCost (Fintype.card ι) (Fintype.card κ) N) where
   word := generated_inf_ker t h.word
   nonneg P := add_nonneg (h.nonneg P) ENNReal.toReal_nonneg
@@ -120,8 +123,10 @@ theorem nsmul_eq_zero_of_mem_kernel (h : DefectWitness d S X ε β) (hN : 1 ≤ 
     simp only [add_mul, Finset.sum_add_distrib]
     linarith [h.weight_test_cost_bound s, deg_split_lower_bound d h.word t hN ht s, d.nonpos _ (generated_map (intMatrixCast ℚ t) h.word)]
   controlled_approx_of_same_point P i := by
-    linarith [red_image_kernel_dist_le P t S (X P i) (extendedLocalDefect_ne_top P (d.summable t S h.word)), h.controlled_approx_of_same_point P i,
-      ValuedLattice.valDist_nonneg (A.red P (ArithmeticModel.commutant_bound_of_pow_sub t S)) ((X P i).map (intMatrixCast _ t) : (A.res P).M.Sub κ)]
+    linarith [red_image_kernel_dist_le P t S (X P i) (extendedLocalDefect_ne_top P (d.summable t S h.word)),
+        h.controlled_approx_of_same_point P i,
+      ValuedLattice.valDist_nonneg (A.red P (ArithmeticModel.commutant_bound_of_pow_sub t S)) ((X P i).map
+          (intMatrixCast _ t) : (A.res P).M.Sub κ)]
 
 theorem comap2 (t : Matrix ι κ ℤ) (h : DefectWitness d S X ε β) (hN : 1 ≤ N) (ht : entriesBoundedBy (intMatrixCast ℚ t) N) :
     ∃ ε', DefectWitness d (S.comap2 (intMatrixCast ℚ t) : A.M.Sub κ) (fun P i => (X P i).comap2 (intMatrixCast _ t)) ε'
@@ -141,8 +146,10 @@ theorem comap2 (t : Matrix ι κ ℤ) (h : DefectWitness d S X ε β) (hN : 1 �
     rintro k (i | j)
     · by_cases h : k = i <;> simp [h]
     · simp
-  have hProjectionBound := ((h.top_sum κ).nsmul_eq_zero_of_mem_kernel (SupportReduction.binomialRowFactor t) hN gate).commutant_bound_of_pow_sub _ le_rfl proj
-  simp only [ArithmeticModel.commutant_bound_of_pow_sub, SupportReduction.ker_graph_matrix_eq_graph, cast, SupportReduction.cast_graph_matrix, SupportReduction.map_fst_graph, Fintype.card_sum] at hProjectionBound
+  have hProjectionBound := ((h.top_sum κ).nsmul_eq_zero_of_mem_kernel (SupportReduction.binomialRowFactor t)
+      hN gate).commutant_bound_of_pow_sub _ le_rfl proj
+  simp only [ArithmeticModel.commutant_bound_of_pow_sub, SupportReduction.ker_graph_matrix_eq_graph, cast,
+      SupportReduction.cast_graph_matrix, SupportReduction.map_fst_graph, Fintype.card_sum] at hProjectionBound
   exact ⟨_, hProjectionBound⟩
 
 end DefectWitness

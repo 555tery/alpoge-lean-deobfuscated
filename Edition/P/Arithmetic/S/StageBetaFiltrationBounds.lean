@@ -10,7 +10,7 @@ import P.Arithmetic.S.SegmentBlockCoefficientTransfer
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound weightedSpanLawsStatement)
 open ArithmeticCore.FixedDegree2.WittSpanCalculus
 
@@ -89,10 +89,10 @@ theorem segmentPoint_coeff_mem_of_index_lt (hL : weightedSpanLawsStatement) (lin
   exact Submodule.smul_mem _ _ (Submodule.mul_mem_mul (affine_height_le_projection_add_const I' (by omega))
     (monomial_mem_filtration_of_index_lt hL hΓ w ν hν b I hcol hI))
 
-theorem exists_decomp_mul_of_unit_identities {A : Type} [CommRing A] [Algebra K A] {E₁ E₂ EThree : Submodule K A} {U V U' V' X Y β C N : A}
+theorem exists_decomp_mul_of_unit_identities {A : Type} [CommRing A] [Algebra K A] {E₁ E₂ thirdSpace : Submodule K A} {U V U' V' X Y β C N : A}
     (hU : U * U' = 1) (hV : V * V' = 1) (hXY : X * Y = β * U * V)
-    (hC : U * C ∈ Submodule.span K {X} * E₁ ⊔ EThree) (hN : V * N ∈ Submodule.span K {Y} * E₂) :
-    ∃ e₁ ∈ E₁, ∃ e₂ ∈ E₂, ∃ b ∈ EThree, C * N = β * (e₁ * e₂) + b * (U' * N) := by
+    (hC : U * C ∈ Submodule.span K {X} * E₁ ⊔ thirdSpace) (hN : V * N ∈ Submodule.span K {Y} * E₂) :
+    ∃ e₁ ∈ E₁, ∃ e₂ ∈ E₂, ∃ b ∈ thirdSpace, C * N = β * (e₁ * e₂) + b * (U' * N) := by
   obtain ⟨y, hy, b, hb, hyb⟩ := Submodule.mem_sup.1 hC
   obtain ⟨e₁, he₁, rfl⟩ := Submodule.mem_span_singleton_mul.1 hy
   obtain ⟨e₂, he₂, he⟩ := Submodule.mem_span_singleton_mul.1 hN
@@ -129,8 +129,8 @@ end StageBetaBoundReduction
 open StageBetaBoundReduction in
 theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
   intro hL lin wittVariables degree_blockSum_ge hDomainAux hCReal hCD p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔅 j f I hC hΓ hk hSetAux hB
-    hI hRestriction hIdealMem
-  obtain ⟨-, -, -, hShapeDegree, hσ, -⟩ := hC.DegreeEstimates3
+    hI hCoeffBound49 hDegCond
+  obtain ⟨-, -, -, hShapeDegree, hσ, -⟩ := hC.shapeSpec
   obtain ⟨-, huv, hU⟩ := hC.units
   obtain ⟨hxE, -, hE⟩ := hC.elements
   obtain ⟨-, hMemAll⟩ := hC.admissibleScale_weightTarget
@@ -213,7 +213,7 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
   · obtain ⟨i, hi⟩ := hUc
     have hQ : Q ∈ weightAtMost p _ K 1 (((s + r) * (D + 1) : ℕ) : ℝ) := hDomainAux p m K (Fin s ⊕ Fin r) Q _ fun b hb => by
       calc ∑ l, slotDegree p b l ≤ ∑ _l : Fin s ⊕ Fin r, (D + 1) * p ^ m :=
-            Finset.sum_le_sum fun l _ => hC.auxiliary_polynomial_existence.2.1 b hb l
+            Finset.sum_le_sum fun l _ => hC.modelData4.2.1 b hb l
         _ = (s + r) * (D + 1) * p ^ m := by
             simp [Finset.sum_const, Finset.card_univ, Fintype.card_sum, mul_assoc]
     have hInitialBound : 2 * Fintype.card (Fin s ⊕ Fin r) * ((s + r) * (D + 1)) < B := by
@@ -222,7 +222,7 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
       calc 2 * (s + r) * ((s + r) * (D + 1)) = 2 * (s + r) ^ 2 * (D + 1) := by ring
         _ < B := this
     have h := wittVariables p m Γ θ' B (T - 1) ((s + r) * (D + 1)) (g + (g + g)) K S (Fin s ⊕ Fin r) (Fin (s + r)) η Q z.x
-      (P.chart2 z j f) w 𝔅 I' i (by omega) (by have := hC.degree_lt2; omega) hInitialBound hQ hC.directionalDerivative2 hch hSetAux hI'
+      (P.chart2 z j f) w 𝔅 I' i (by omega) (by have := hC.hgLtP; omega) hInitialBound hQ hC.slotBound hch hSetAux hI'
       (by rwa [Nat.sub_add_cancel hT])
     refine hright _ ?_ h
     calc (g + (g + g)) * ((s + r) * (D + 1)) ≤ (3 * (g + k + 2)) * ((g + k + 2) * (g + k + 2)) :=
@@ -230,8 +230,8 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
       _ = 3 * (g + k + 2) ^ 3 := by ring
       _ ≤ 4 * (g + k + 2) ^ 3 := by omega
       _ ≤ (g + k + 2) ^ 5 := hK.1
-  by_cases hDAux2 : ∑ i : Fin (s + r) with j.val ≤ i.val, slotDegree p I' i + P.y j * p ^ m < (s + r - j) * T * p ^ m
-  · exact hright _ le_rfl (hCD p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w 𝔅 j f hC hΓ hk hSetAux hB I' hI' hDAux2)
+  by_cases hSumLt3 : ∑ i : Fin (s + r) with j.val ≤ i.val, slotDegree p I' i + P.y j * p ^ m < (s + r - j) * T * p ^ m
+  · exact hright _ le_rfl (hCD p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w 𝔅 j f hC hΓ hk hSetAux hB I' hI' hSumLt3)
   simp only [not_exists, not_le] at hUc
   have hNz2 : (z.v (P.shape f).real).coeff 0 ≠ 0 := (isUnit_coeff_zero_of_isBoundedUnit ⟨hWitness, v', hvv', hv'⟩).ne_zero
   have hWeightAux4 : 2 * Finsupp.weight (fun q : CoordIndex (fun _ : Fin (s + r) × Fin (s + r) => m + 1) => q.1.2 * p ^ q.1.2) b <
@@ -241,7 +241,7 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
   have hTriangle := degree_blockSum_ge p m (s + r) j T (P.y j) (P.G j) (Finset.univ.sup (P.σ j)) K S (fun q => a q.1 q.2) (z.b j f)
     (z.v (P.shape f).real) (P.σ j) b hNz2 (fun q => by rw [ha]; linear_combination z.b j f q * hEvalCompat5 (P.σ j q.2))
     (fun q hq => hZeroTerm q hq) (fun k => Finset.le_sup (Finset.mem_univ k)) hWeightAux4 (fun i => by rw [hAction4 i]; exact (hUc i).le)
-    (fun k => by rw [hSqLeNum k]; exact hRestriction k) (by simp only [hAction4]; exact not_lt.1 hDAux2) (by simp only [hSqLeNum]; exact hIdealMem)
+    (fun k => by rw [hSqLeNum k]; exact hCoeffBound49 k) (by simp only [hAction4]; exact not_lt.1 hSumLt3) (by simp only [hSqLeNum]; exact hDegCond)
   have hcc := hCReal p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w 𝔅 j f I' hC hΓ hk hSetAux hI'
   have hXY : (∏ l, (z.x l).coeff 0) ^ (D * p ^ m) *
       (∏ i : Fin (s + r) with (j : ℕ) ≤ i.val, (z.b j f (i, i)).coeff 0) ^ ((T - 2 * P.y j - 1) * p ^ m) =

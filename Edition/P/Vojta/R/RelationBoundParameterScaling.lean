@@ -62,13 +62,13 @@ theorem scaled_bound_of_relation : weightedWittVanishingReduction := by
         nlinarith [(Nat.cast_nonneg J₀ : (0 : ℝ) ≤ J₀)]
       exact h2.trans hJLe)
     (fun j hj => by
-      obtain ⟨hg1, hGamma, hγ⟩ := hg j hj
+      obtain ⟨hg1, hNormBound, hγ⟩ := hg j hj
       have hn1 : integerLogHeight (Algebra.norm ℤ (z (u j))) ≤ d * logHouse (z (u j)) := by
         have := (hDistEq (z (u j)) 1).2.2.2.2.2.2.1
         rwa [hd] at this
       have hHtLe : logHouse (z (u j)) ≤ k * J := by
         nlinarith [(hz (u j)).1, (hz (u j)).2]
-      refine ⟨hg1.trans hKLe, ?_, div_nonneg hGamma hcpos.le, ?_⟩
+      refine ⟨hg1.trans hKLe, ?_, div_nonneg hNormBound hcpos.le, ?_⟩
       · rw [hcR]
         nlinarith [mul_le_mul_of_nonneg_left hHtLe hDNonneg]
       · have e₁ : γ j / c + 1 / ((c * k : ℕ) : ℝ) = (γ j + 1 / k) / c := by

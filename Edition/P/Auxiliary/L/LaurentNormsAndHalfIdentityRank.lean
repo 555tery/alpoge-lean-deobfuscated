@@ -58,18 +58,22 @@ lemma norm_zero_monomial_le {D : ℕ} (hD : 0 < D) (h : ℕ) : norm2 D (zeroVarM
 
 section line
 variable {Γ CellAssignment O T Row Col : Type} [Fintype Γ] [Fintype CellAssignment] {B : ℕ} (e : Fin B → (CellAssignment ≃ O × T))
-  {Ll : Γ → Row → CellAssignment → LaurentPoly} {Lr : Γ → Col → CellAssignment → LaurentPoly} {squareSlot : Fin B → Γ × O × O → T → T → LaurentPoly}
+  {Ll : Γ → Row → CellAssignment → LaurentPoly} {Lr : Γ → Col → CellAssignment → LaurentPoly} {squareSlot : Fin B →
+      Γ × O × O → T → T → LaurentPoly}
 
 lemma mul_line_family (w : LaurentPoly) (xl : Row) (rightPoint : Col) :
     w * joinedRays e Ll Lr squareSlot xl rightPoint = joinedRays e (fun γ x s => w * Ll γ x s) Lr squareSlot xl rightPoint := by
   simp only [joinedRays, mul_sum, mul_assoc]
 
 lemma vars_in_range_line_family {i : ℕ} (e1 : ∀ γ x s, VarsInRange 0 i (Ll γ x s)) (e2 : ∀ γ x s, VarsInRange 0 i (Lr γ x s))
-    (hExpEqPow2 : ∀ j z a b, VarsInRange 0 i (squareSlot j z a b)) (xl : Row) (rightPoint : Col) : VarsInRange 0 i (joinedRays e Ll Lr squareSlot xl rightPoint) :=
-  VarsInRange.sum2 fun _ _ => VarsInRange.sum2 fun _ _ => ((e1 _ _ _).mul (e2 _ _ _)).mul (VarsInRange.abelianProd fun _ _ => hExpEqPow2 _ _ _ _)
+    (hExpEqPow2 : ∀ j z a b, VarsInRange 0 i (squareSlot j z a b)) (xl : Row) (rightPoint : Col) :
+        VarsInRange 0 i (joinedRays e Ll Lr squareSlot xl rightPoint) :=
+  VarsInRange.sum2 fun _ _ => VarsInRange.sum2 fun _ _ => ((e1 _ _ _).mul (e2 _ _ _)).mul (VarsInRange.abelianProd fun _ _ =>
+      hExpEqPow2 _ _ _ _)
 
 lemma norm_line_family_le {D m g : ℕ} (n1 : ∀ γ x s, norm2 D (Ll γ x s) ≤ 2 ^ m) (degreeBound4 : ∀ γ x s, norm2 D (Lr γ x s) ≤ 2 ^ m)
-    (sampleDegrees : ∀ j z a b, norm2 D (squareSlot j z a b) ≤ 2 ^ m) (hΓ : card Γ ≤ 2 ^ g) (hS : card CellAssignment ≤ 2 ^ g) (xl : Row) (rightPoint : Col) :
+    (sampleDegrees : ∀ j z a b, norm2 D (squareSlot j z a b) ≤ 2 ^ m) (hΓ : card Γ ≤ 2 ^ g) (hS :
+        card CellAssignment ≤ 2 ^ g) (xl : Row) (rightPoint : Col) :
     norm2 D (joinedRays e Ll Lr squareSlot xl rightPoint) ≤ 2 ^ ((B + 2) * (g + m)) := by
   have hs : card (Fin (B + 1) → CellAssignment) ≤ 2 ^ (g * (B + 1)) := by
     rw [pow_mul]

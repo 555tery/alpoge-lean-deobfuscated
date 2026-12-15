@@ -86,11 +86,11 @@ def SpecializationHeightBound4 : Prop := ∀ (k K : Type) [Field k] [CharZero k]
 def IsFieldPlace {F E : Type} [Field F] [Field E] (π : RationalPoint2 F E) : Prop := ∀ a, a ∈ π.A ∨ (a⁻¹ ∈ π.A ∧ π.val a⁻¹ = 0)
 
 def SimpleRootSpecializationLift : Prop := ∀ (F E : Type) [Field F] [CharZero F] [Field E] [CharZero E] (r : ℕ) (t : Fin r → F)
-  (θ : F) (P : Polynomial (MvPolynomial (Fin r) ℚ)) (t₀ : Fin r → ℚ) (thetaZero : E), AlgebraicIndependent ℚ t →
+  (θ : F) (P : Polynomial (MvPolynomial (Fin r) ℚ)) (t₀ : Fin r → ℚ) (alpha6 : E), AlgebraicIndependent ℚ t →
   IntermediateField.adjoin ℚ (insert θ (Set.range t)) = ⊤ → P.Monic → Irreducible P →
   P.eval₂ (aeval t : MvPolynomial (Fin r) ℚ →ₐ[ℚ] F).toRingHom θ = 0 →
-  Polynomial.aeval thetaZero (P.map (eval t₀)) = 0 → Polynomial.aeval thetaZero (P.map (eval t₀)).derivative ≠ 0 →
-    ∃ π : RationalPoint2 F E, IsFieldPlace π ∧ θ ∈ π.A ∧ π.val θ = thetaZero ∧ ∀ i, t i ∈ π.A ∧ π.val (t i) = t₀ i
+  Polynomial.aeval alpha6 (P.map (eval t₀)) = 0 → Polynomial.aeval alpha6 (P.map (eval t₀)).derivative ≠ 0 →
+    ∃ π : RationalPoint2 F E, IsFieldPlace π ∧ θ ∈ π.A ∧ π.val θ = alpha6 ∧ ∀ i, t i ∈ π.A ∧ π.val (t i) = t₀ i
 
 def BoundedRationalFunctionFiniteness : Prop := ∀ (r : ℕ) (ι : Type) [Finite ι] (h : MvPolynomial (Fin r) ℚ) (C : ℝ), h ≠ 0 →
   {c : ι → FractionRing (MvPolynomial (Fin r) ℚ) | ∀ (a : ι → MvPolynomial (Fin r) ℚ) (b : MvPolynomial (Fin r) ℚ)

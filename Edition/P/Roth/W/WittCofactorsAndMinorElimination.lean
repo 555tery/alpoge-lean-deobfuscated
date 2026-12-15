@@ -51,13 +51,15 @@ def signedMaximalMinor4 {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (j : Fin N)
 end Bin
 
 def importedKappa2 (m ThetaConjugation : ℕ) : ℕ := (2 * ThetaConjugation + 2) ^ 4 ^ m + (m + 1) * ThetaConjugation
-def minorRelationWeightBound (N m ThetaConjugation : ℕ) : ℕ := 4 * N * (m + 1) * (importedKappa2 m ThetaConjugation + ThetaConjugation + 1)
+def minorRelationWeightBound (N m ThetaConjugation : ℕ) : ℕ := 4 * N * (m + 1) * (importedKappa2 m ThetaConjugation +
+    ThetaConjugation + 1)
 
 def SignedMinorEliminationSpec : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] [Infinite K] (ι : Type) [Fintype ι] [DecidableEq ι]
     (N m ThetaConjugation : ℕ) (y : Fin (N - 1) → Fin N → ι), 2 ≤ N →
     Function.Injective (fun x : Fin (N - 1) × Fin N => y x.1 x.2) → importedKappa2 m ThetaConjugation < p →
-  ∀ (P₀ : CoordPolynomial K fun _ : Fin N => m + 1) (γ : ℝ), P₀ ≠ 0 → P₀ ∈ exactWeight p (fun _ : Fin N => m + 1) K 1 γ → γ ≤ ThetaConjugation →
+  ∀ (P₀ : CoordPolynomial K fun _ : Fin N => m + 1) (γ : ℝ), P₀ ≠ 0 → P₀ ∈ exactWeight p (fun _ : Fin N =>
+      m + 1) K 1 γ → γ ≤ ThetaConjugation →
   ∀ (hNLeMul3 : Submodule K (CoordPolynomial K fun _ : ι => m + 1)),
     (∀ (a : Fin (N - 1) → WittVector p K) (I : WittMultiIndex fun _ : Fin N => m + 1), indexWeight p 1 I ≤ 4 * m →
       ev K (fun _ : Fin N => m + 1) (wittLinearCombinationFamily p K m N y a) (D p K I P₀) ∈ hNLeMul3) →

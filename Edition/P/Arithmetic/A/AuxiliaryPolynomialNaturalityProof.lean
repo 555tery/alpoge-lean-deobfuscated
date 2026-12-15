@@ -9,7 +9,7 @@ public import P.Arithmetic.A.AuxiliaryArithmeticPrerequisites
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+namespace ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates
 open MvPolynomial ArithmeticCore.V.QuotientClosure
 
 private theorem specialize_comp_eq_map_specialize {γ α R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (c : γ → R)
@@ -27,4 +27,4 @@ theorem auxiliary_polynomial_naturality_holds : AuxiliaryPolynomialNaturality :=
   rcases q with l | (_ | _) | ⟨b, i⟩ <;>
     simp [clearedSubstitution, map_rename, map_monomial]
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates

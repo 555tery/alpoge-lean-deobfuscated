@@ -31,16 +31,19 @@ theorem simple_binary_parameters_exist : RothParametersExistWith polynomialRothI
     binary_witt_factorization_at_depth separated_factors_product_ideal_bound derivative_loss_holds binary_witt_homogeneous_elimination
     monomial_power_combination_holds binary_relation_product_membership eval_product_frobenius_power_ne_zero
 
-theorem roth_seq_of_uniform_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) : RothTypeApproximationWithConstant (rothConstantFromChernoff (polynomialRothConstantFromSelection
+theorem roth_seq_of_uniform_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) :
+    RothTypeApproximationWithConstant (rothConstantFromChernoff (polynomialRothConstantFromSelection
     B)) :=
   roth_bound_seq_of_vanishing hB simple_binary_parameters_exist prime_selection_to_binary_growth balanced_to_general_growth
     binary_growth_to_approximation
 
-theorem roth_computable_of_uniform_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (modelInst : Computable B) : ComputableRothTypeApproximation :=
+theorem roth_computable_of_uniform_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (modelInst :
+    Computable B) : ComputableRothTypeApproximation :=
   computable_roth_bound_of_vanishing hB modelInst final_bounds_computable simple_binary_parameters_exist prime_selection_to_binary_growth
     balanced_to_general_growth binary_growth_to_approximation
 
-theorem roth_seq_exponential_bound : RothTypeApproximationWithConstant (rothConstantFromChernoff (polynomialRothConstantFromSelection selectionBound)) :=
+theorem roth_seq_exponential_bound : RothTypeApproximationWithConstant (rothConstantFromChernoff
+    (polynomialRothConstantFromSelection selectionBound)) :=
   roth_seq_of_uniform_vanishing uniformIntegerVanishing_selectionBound
 
 theorem roth_computable_bound : ComputableRothTypeApproximation :=

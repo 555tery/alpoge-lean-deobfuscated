@@ -11,7 +11,7 @@ public import P.Vojta.N.NormalizedChartsAndShiftedRatios
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.MatrixHeightBoundExists
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs System
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs System
 open Fintype (card)
 
 namespace SystemHeightBound
@@ -49,7 +49,7 @@ theorem coordinate_estimate_of_lift : LiftedBoundFromTangentSystems := by
     nlinarith
   have hSliceIff : ∀ i, Bounded2 (4 * (n + 1) ^ 2 + d) (normalizedRelations2 lead i) := fun i => by
     have h0 := bounded_of_small_of_card_le (hρ i) hn
-    have h1 := (ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure _ 2 ((n + 1) ^ 2) 1 (S.ρ i) 0 le_rfl).2.2.2.2.2 _ (normalizedVariable lead) h0
+    have h1 := (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure _ 2 ((n + 1) ^ 2) 1 (S.ρ i) 0 le_rfl).2.2.2.2.2 _ (normalizedVariable lead) h0
       (bounded_dehomogenized_variable lead)
     exact bounded_mono116 h1 (by nlinarith)
   have hentry : ∀ k, Bounded2 (4 * (n + 1) ^ 2 + d) (shiftedRatioNumerator lead x k) ∧
@@ -60,8 +60,8 @@ theorem coordinate_estimate_of_lift : LiftedBoundFromTangentSystems := by
     · simp only [shiftedRatioNumerator, shiftedRatioDenominator2, h, ↓reduceIte]
       exact ⟨bounded_mono116 hc (by omega), bounded_mono116 (bounded_const_of_nat_abs_le_two (c := 1) (by norm_num)) (by omega)⟩
     · simp only [shiftedRatioNumerator, shiftedRatioDenominator2, h, ↓reduceIte]
-      have hm := (ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure _ 2 1 1 _ _ le_rfl).2.2.2.1 hc (bounded_dehomogenized_variable lead k.2.1)
-      have ha := (ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure _ 2 1 (1 + 1) _ _ le_rfl).2.2.1 (bounded_dehomogenized_variable lead k.1) hm
+      have hm := (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure _ 2 1 1 _ _ le_rfl).2.2.2.1 hc (bounded_dehomogenized_variable lead k.2.1)
+      have ha := (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure _ 2 1 (1 + 1) _ _ le_rfl).2.2.1 (bounded_dehomogenized_variable lead k.1) hm
       exact ⟨bounded_mono116 ha (by omega), bounded_mono116 (bounded_dehomogenized_variable lead k.2.1) (by omega)⟩
   have hdeg : finrank ℚ F ≤ 4 * (n + 1) ^ 2 + d := by omega
   obtain ⟨a, b, ha, hb, hab⟩ := slot_optional_label_card_le S lead hl F x v hyp hnx

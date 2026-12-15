@@ -16,13 +16,15 @@ namespace AuxiliaryTheory.CoordinateModels
 open PrimeCoordinates MetricCone
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense]
 
-private theorem matchedGenerated_of_gaussian {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} {c : ℝ≥0} (h : y.extendedGroupLaw = gaussianReal 0 c) :
+private theorem matchedGenerated_of_gaussian {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} {c :
+    ℝ≥0} (h : y.extendedGroupLaw = gaussianReal 0 c) :
     MatchedGenerated y := by
   have var : ∫ a, a ^ 2 ∂gaussianReal 0 c = c := by
     simpa [variance_eq_integral measurable_id.aemeasurable] using variance_id_gaussianReal (μ := 0) (v := c)
   rw [MatchedGenerated, Filtration2.norm_sq_eq_integral_sq, h, var, Real.toNNReal_coe]
 
-theorem matchedGenerated_weightedSupportSum (D : WeightedSupportSystem W) (hp : 3 ≤ p) {σ : Type} [Fintype σ] [DecidableEq σ] {E : σ → SampleDomain → ZMod p}
+theorem matchedGenerated_weightedSupportSum (D : WeightedSupportSystem W) (hp : 3 ≤ p) {σ : Type} [Fintype σ]
+    [DecidableEq σ] {E : σ → SampleDomain → ZMod p}
     (hE : Uniform2 fun ω α => E α ω) (γ : σ → ℝ → ℝ≥0) (hγ : ∀ α, isAdmissibleWeight p (γ α)) :
     MatchedGenerated (coneSum Finset.univ fun α => D.fibre_interp_indicator_eq_box_add (γ α) (E α)) := by
   have hProb : IsProbabilityMeasure (D.weightedSupportSum γ E).extendedGroupLaw :=

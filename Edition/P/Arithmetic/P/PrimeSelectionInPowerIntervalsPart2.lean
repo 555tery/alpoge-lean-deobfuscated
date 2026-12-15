@@ -33,7 +33,8 @@ theorem card_primeInterval_eq_primeCount (J : ℝ) : (primeInterval J).card = pr
 end ArithmeticCore.E.Setup2
 
 namespace ArithmeticCore.E.Setup2.isWindowWeight
-open ArithmeticCore.E AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+open ArithmeticCore.E AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
 
 theorem prime_count_lower_bound : primeCountLowerBound := by
   intro J hIndexJ

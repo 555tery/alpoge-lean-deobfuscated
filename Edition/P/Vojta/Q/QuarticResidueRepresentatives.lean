@@ -12,7 +12,8 @@ import P.Vojta.A.ArithmeticConsequencesOfHouseBounds
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open NumberField Module ArithmeticCore.V.QuotientClosure ArithmeticCore.V.QuotientClosure.FiniteSIntegralMatrixCosets ArithmeticCore.V.Vojta.TransferCertificate
+open NumberField Module ArithmeticCore.V.QuotientClosure ArithmeticCore.V.QuotientClosure.FiniteSIntegralMatrixCosets
+    ArithmeticCore.V.Vojta.TransferCertificate
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open Fintype (card)
 
@@ -128,7 +129,8 @@ theorem ArithmeticBoundInputs.unit_adjustment_bound_after_forward_step : holdsAf
     nlinarith [pow_nonneg hgNonneg 2, pow_nonneg hgNonneg 3, pow_nonneg hgNonneg 4]
   have hle : ∀ x : ℕ, x ≤ g → (x : ℝ) ≤ 81 * ((g : ℝ) + 1) ^ 4 := fun x hx =>
     (Nat.cast_le.mpr hx).trans hgLe
-  refine exists_bounded_norm_linear_combination period_height_bounds (hIndependent2 period_height_bounds exists_ideal_element_place_upper_bound)
+  refine exists_bounded_norm_linear_combination period_height_bounds (hIndependent2 period_height_bounds
+      exists_ideal_element_place_upper_bound)
     (small_height_existence_of_house_bounds period_height_bounds) d A _ C (81 * ((d : ℝ) + 1) ^ 4) (81 * ((g : ℝ) + 1) ^ 4)
     (exists_congruent_log_house_le_quartic d) ?_ (hle d (by omega)) (hle _ (by omega)) (hle _ (by omega))
     (hle A (by omega)) (hLast.trans hgLe) ?_ ?_

@@ -161,10 +161,12 @@ structure ExactPolynomialComap (a : StructuralData M) (p : K[X]) (d : ℕ) : Pro
 theorem ExactPolynomialComap.one2 : ExactPolynomialComap a 1 0 :=
   ⟨by simp, fun e e' h => by rw [h.trans (add_zero e), mulMatrix_one, SubmoduleModel.Sub.comap_one]⟩
 
-theorem ExactPolynomialComap.ratio_scalar_descends (h : a.IsSaturated2) {α β : K} (h₀ : (α, β) ≠ 0) : ExactPolynomialComap a (C α * X + C β) 1 :=
+theorem ExactPolynomialComap.ratio_scalar_descends (h : a.IsSaturated2) {α β : K} (h₀ : (α, β) ≠ 0) :
+    ExactPolynomialComap a (C α * X + C β) 1 :=
   ⟨natDegree_linear_le_one α β, by rintro e _ rfl; rw [← shiftMatrix_eq_multMatrix]; exact h α β e h₀⟩
 
-theorem ExactPolynomialComap.mul {p p' : K[X]} {d d' : ℕ} (h : ExactPolynomialComap a p d) (h' : ExactPolynomialComap a p' d') : ExactPolynomialComap a (p * p') (d + d') where
+theorem ExactPolynomialComap.mul {p p' : K[X]} {d d' : ℕ} (h : ExactPolynomialComap a p d) (h' :
+    ExactPolynomialComap a p' d') : ExactPolynomialComap a (p * p') (d + d') where
   deg := natDegree_mul_le.trans (add_le_add h.deg h'.deg)
   comap_eq e e' he := by
     rw [← mulMatrix_mul_mulMatrix p (e' := e + d') (by have := h'.deg; omega), ← comap_comap2,
@@ -175,7 +177,8 @@ theorem ExactPolynomialComap.pow {p : K[X]} (h : ExactPolynomialComap a p 1) (n 
   | zero => simpa using ExactPolynomialComap.one2
   | succ n ih => exact pow_succ p n ▸ ih.mul h
 
-theorem ExactPolynomialComap.abelianProd {J : Type} (s : Finset J) {p : J → K[X]} {d : J → ℕ} (h : ∀ j, ExactPolynomialComap a (p j) (d j)) :
+theorem ExactPolynomialComap.abelianProd {J : Type} (s : Finset J) {p : J → K[X]} {d : J → ℕ} (h : ∀ j,
+    ExactPolynomialComap a (p j) (d j)) :
     ExactPolynomialComap a (∏ j ∈ s, p j) (∑ j ∈ s, d j) := by
   classical
   induction s using Finset.induction_on with

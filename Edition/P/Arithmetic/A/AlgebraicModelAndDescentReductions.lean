@@ -10,7 +10,7 @@ public import P.Arithmetic.I.IntegralSizeAndDerivationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core MvPolynomial IntermediateField
 
 structure IntegralSpecializationData (X b s d : ℕ) (t : Fin s → ℚ) (c : Fin d → ℂ) where
@@ -149,4 +149,4 @@ def specializationFromInputs : Prop :=
   SmallPolynomialProperties → ComplexGrowthBoundProperties → ComplexSpecializationExists → MonicRootGrowthBound → MonicFactorizationLifting → PolynomialRootLifting → PolynomialBoundsOfComplexGrowth → MinpolyAndComplementaryFactorBounds →
     HoldsEventually BoundedRelationDescent
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

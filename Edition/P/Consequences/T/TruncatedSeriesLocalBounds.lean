@@ -347,13 +347,13 @@ theorem hankel_coeff_local_bound : HankelCoeffLocalBound := by
   obtain ⟨⟨permutedZeroSet, hT, -⟩, -⟩ := hDerivLemma k K 𝓑 M P
   have hmul : ∀ x₁ x₂ : P.L,
       restrictedTaylorSeries P p (x₁ * x₂) = restrictedTaylorSeries P p x₁ * restrictedTaylorSeries P p x₂ := by
-    have hT4 : ∀ x, restrictedTaylorSeries P p x = PowerSeries.map (MvPolynomial.aeval fun a =>
+    have hMapEq : ∀ x, restrictedTaylorSeries P p x = PowerSeries.map (MvPolynomial.aeval fun a =>
         ∑ j, MvPolynomial.C (mul_vec_eq_of_cm_fixed_torsion P (.inr (p j)) a) * MvPolynomial.X j).toRingHom (permutedZeroSet x) := by
       intro x
       ext m
       simp [restrictedTaylorSeries, segmentPoint, PowerSeries.coeff_map, hT]
     intro x₁ x₂
-    rw [hT4, hT4, hT4, map_mul, map_mul]
+    rw [hMapEq, hMapEq, hMapEq, map_mul, map_mul]
   have ht : 𝓑.t ≠ 0 := fun h => 𝓑.transcendental (h ▸ isAlgebraic_zero)
   have hN₀ : shiftedParameterProduct P 0 ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => by
     rw [Nat.cast_zero, zero_sub, neg_ne_zero, map_ne_zero]

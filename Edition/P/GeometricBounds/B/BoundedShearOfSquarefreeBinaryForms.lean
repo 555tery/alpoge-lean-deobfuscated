@@ -92,6 +92,7 @@ theorem exists_bounded_binary_form_shear : BinaryFormShearReduction := by
       rw [hk, Nat.cast_natAbs, Int.cast_abs]
       exact binary_form_reduction_of_discr_root_formula.abs_coeff_shift_poly_le p d t htd L hLp k
   · intro x y
-    rw [binary_form_reduction_of_discr_root_formula.homogenize_shiftPoly, binary_form_reduction_of_discr_root_formula.eval_shiftForm hpd, hProj5]
+    rw [binary_form_reduction_of_discr_root_formula.homogenize_shiftPoly,
+        binary_form_reduction_of_discr_root_formula.eval_shiftForm hpd, hProj5]
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

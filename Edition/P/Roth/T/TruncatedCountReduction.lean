@@ -12,8 +12,8 @@ public import P.Roth.T.TruncatedCountingAuxiliaryFramework
 namespace ArithmeticCore.Roth2
 
 theorem truncCount_le_outside_add_logSum (r : ℕ) (S : Finset ℕ) (m : ℤ) :
-    truncatedLogCounting r m ≤ logPartOutside S m + (r : ℝ) * logSum2 S := by
-  unfold truncatedLogCounting logPartOutside logSum2
+    truncatedLogCounting r m ≤ logPartOutside S m + (r : ℝ) * sumOfPrimeLogs S := by
+  unfold truncatedLogCounting logPartOutside sumOfPrimeLogs
   rw [← Finset.sum_filter_add_sum_filter_not m.natAbs.primeFactors (· ∈ S), Finset.sdiff_eq_filter,
     Finset.mul_sum, add_comm (∑ l ∈ m.natAbs.primeFactors.filter (· ∉ S), _)]
   gcongr ?_ + ?_

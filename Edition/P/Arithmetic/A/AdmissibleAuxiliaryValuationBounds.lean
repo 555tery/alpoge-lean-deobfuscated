@@ -85,7 +85,8 @@ theorem admissibility_comp_perm {K F : Type} [Field K] [Field F] [Algebra K F]
     refine ⟨σ, _, h0, Or.inr ⟨hFine σ h0, Or.inr ⟨?_, ?_, ?_, rfl⟩⟩⟩ <;>
       simp [coord_max_comp_perm6, h0, h2, h3, ha, hb, hlt]
 
-theorem reduction_of_admissible_value_bound (h : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q => ∀ E, IsAdmissibleAuxiliaryValue D w δ q u E →
+theorem reduction_of_admissible_value_bound (h : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q =>
+    ∀ E, IsAdmissibleAuxiliaryValue D w δ q u E →
     nu2 w u E ≤ pairingGrowth D w δ u ∧ ∀ (σ : Equiv.Perm (Fin 4)) E', σ 0 = 0 → IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E' →
       nu2 w u (E - E') ≤ w 2 ^ 49 * pairingGrowth D w δ u) : AdmissibleEstimatesReduction := by
   intro hA hS K F _ _ _ _ _ D u hu w δ q h2 hap hfr
@@ -602,7 +603,8 @@ theorem max_scale_product_bound {a c N b e first_offset_add_width_le_q_one s Z :
           abel
 
 theorem scaled_fourth_seventh_bound {a c N b e first_offset_add_width_le_q_one s Z M t : Γ} (ha : a ≠ 0) (hc : c ≠ 0) (hN : N = max a c)
-    (hs : s * N = min a c) (hba : b ≤ a) (hbc : b ≤ c) (ValuationDenominatorClearing : a * c * first_offset_add_width_le_q_one ^ 7 ≤ e * N ^ 2)
+    (hs : s * N = min a c) (hba : b ≤ a) (hbc : b ≤ c) (ValuationDenominatorClearing : a * c *
+        first_offset_add_width_le_q_one ^ 7 ≤ e * N ^ 2)
     (hDataZ : Z * s ^ 5 * N ^ 7 = b ^ 7 * e ^ 2) (hMBound4 : Z ≤ M) (ht : c ^ 2 * t ≤ b ^ 2 * first_offset_add_width_le_q_one ^ 2) :
     c ^ 4 * t ^ 7 ≤ M * a ^ 4 := by
   apply le_of_mul_le_mul_right_ne_zero (k := a ^ 2 * c ^ 12) (mul_ne_zero (pow_ne_zero _ ha) (pow_ne_zero _ hc))
@@ -618,10 +620,12 @@ theorem scaled_fourth_seventh_bound {a c N b e first_offset_add_width_le_q_one s
     _ ≤ Z * a ^ 4 * (a ^ 2 * c ^ 12) := max_scale_product_bound hN hs hba hbc ValuationDenominatorClearing hDataZ
     _ ≤ M * a ^ 4 * (a ^ 2 * c ^ 12) := mul_le_mul_left (mul_le_mul_left hMBound4 _) _
 
-theorem paired_scaled_product_bound {a c N b e n hBlock01Val first_offset_add_width_le_q_one hBlock23Val s Z M t : Γ} (ha : a ≠ 0) (hc : c ≠ 0)
+theorem paired_scaled_product_bound {a c N b e n hBlock01Val first_offset_add_width_le_q_one hBlock23Val s Z M t :
+    Γ} (ha : a ≠ 0) (hc : c ≠ 0)
     (hN : N = max a c) (hs : s * N = min a c) (hba : b ≤ a) (hbc : b ≤ c) (hNonzero : n ≤ e)
     (hFirstBound11 : a ^ 2 * hBlock01Val ^ 7 ≤ n * N ^ 2) (H23 : c ^ 2 * hBlock23Val ^ 7 ≤ n * N ^ 2)
-    (ValuationDenominatorClearing : a * c * first_offset_add_width_le_q_one ^ 7 ≤ e * N ^ 2) (two_mul_I_ne_zero : c * hBlock23Val ≤ max (b * first_offset_add_width_le_q_one) (a * hBlock01Val))
+    (ValuationDenominatorClearing : a * c * first_offset_add_width_le_q_one ^ 7 ≤ e * N ^ 2) (two_mul_I_ne_zero :
+        c * hBlock23Val ≤ max (b * first_offset_add_width_le_q_one) (a * hBlock01Val))
     (hDataZ : Z * s ^ 5 * N ^ 7 = b ^ 7 * e ^ 2) (hM1 : e * n ≤ M) (hMBound4 : Z ≤ M)
     (ht : t ≤ hBlock23Val ^ 2) : c ^ 4 * t ^ 7 ≤ M * a ^ 4 := by
   refine fourth_mul_seventh_mono ht ?_
@@ -680,7 +684,8 @@ theorem paired_scaled_product_bound {a c N b e n hBlock01Val first_offset_add_wi
 
 theorem paired_normalized_product_bound {a c N b e n first_offset_add_width_le_q_one hBlock23Val M t : Γ} (ha : a ≠ 0) (hc : c ≠ 0)
     (hN : N = max a c) (hba : b ≤ a) (hbc : b ≤ c)
-    (H23 : c ^ 2 * hBlock23Val ^ 7 ≤ n * N ^ 2) (ValuationDenominatorClearing : a * c * first_offset_add_width_le_q_one ^ 7 ≤ e * N ^ 2) (hM1 : e * n ≤ M)
+    (H23 : c ^ 2 * hBlock23Val ^ 7 ≤ n * N ^ 2) (ValuationDenominatorClearing : a * c *
+        first_offset_add_width_le_q_one ^ 7 ≤ e * N ^ 2) (hM1 : e * n ≤ M)
     (ht : c * t ≤ b * first_offset_add_width_le_q_one * hBlock23Val) : c ^ 4 * t ^ 7 ≤ M * a ^ 4 := by
   apply le_of_mul_le_mul_right_ne_zero (k := a * c ^ 10) (mul_ne_zero ha (pow_ne_zero _ hc))
   have key : c ^ 4 * t ^ 7 * (a * c ^ 10) ≤ a * c * first_offset_add_width_le_q_one ^ 7 * (c ^ 2 * hBlock23Val ^ 7) * (b ^ 7 * c ^ 4) :=
@@ -719,10 +724,12 @@ theorem paired_normalized_product_bound {a c N b e n first_offset_add_width_le_q
           norm_num
           abel
 
-theorem scaled_pair_seventh_bound {a c N b e n hBlock01Val first_offset_add_width_le_q_one hBlock23Val s Z M t : Γ} (ha : a ≠ 0) (hc : c ≠ 0)
+theorem scaled_pair_seventh_bound {a c N b e n hBlock01Val first_offset_add_width_le_q_one hBlock23Val s Z M t :
+    Γ} (ha : a ≠ 0) (hc : c ≠ 0)
     (hN : N = max a c) (hs : s * N = min a c) (hFirstBound11 : a ^ 2 * hBlock01Val ^ 7 ≤ n * N ^ 2)
     (H23 : c ^ 2 * hBlock23Val ^ 7 ≤ n * N ^ 2) (ValuationDenominatorClearing : a * c * first_offset_add_width_le_q_one ^ 7 ≤ e * N ^ 2)
-    (degreeAndJoinDefectBounds : a * hBlock01Val ≤ max (b * first_offset_add_width_le_q_one) (c * hBlock23Val)) (hDataZ : Z * s ^ 5 * N ^ 7 = b ^ 7 * e ^ 2)
+    (degreeAndJoinDefectBounds : a * hBlock01Val ≤ max (b * first_offset_add_width_le_q_one) (c * hBlock23Val))
+        (hDataZ : Z * s ^ 5 * N ^ 7 = b ^ 7 * e ^ 2)
     (hM1 : e * n ≤ M) (hMBound4 : Z ≤ M) (ht : c * t ≤ a * first_offset_add_width_le_q_one * hBlock01Val) :
     c ^ 4 * t ^ 7 ≤ M * a ^ 4 := by
   rcases le_total c a with hca | hac
@@ -741,7 +748,8 @@ theorem scaled_pair_seventh_bound {a c N b e n hBlock01Val first_offset_add_widt
               apply Additive.ofMul.injective
               simp only [ofMul_mul, ofMul_pow]
               abel
-        _ ≤ (b * first_offset_add_width_le_q_one) ^ 7 * (first_offset_add_width_le_q_one ^ 7 * a ^ 2 * c ^ 6) := mul_le_mul_left (pow_le_pow_left' h 7) _
+        _ ≤ (b * first_offset_add_width_le_q_one) ^ 7 * (first_offset_add_width_le_q_one ^ 7 * a ^ 2 * c ^ 6) :=
+            mul_le_mul_left (pow_le_pow_left' h 7) _
         _ = (a * c * first_offset_add_width_le_q_one ^ 7) ^ 2 * (b ^ 7 * c ^ 4) := by
               apply Additive.ofMul.injective
               simp only [ofMul_mul, ofMul_pow]
@@ -804,10 +812,12 @@ theorem scaled_pair_seventh_bound {a c N b e n hBlock01Val first_offset_add_widt
               abel
       _ ≤ M * a ^ 4 * c ^ 7 := mul_le_mul_left (mul_le_mul_left hM1 _) _
 
-theorem scaled_pair_auxiliary_bound {a c N b e n hBlock01Val first_offset_add_width_le_q_one hBlock23Val s Z M t j symbolOrMinorSize : Γ} (ha : a ≠ 0) (hc : c ≠ 0)
+theorem scaled_pair_auxiliary_bound {a c N b e n hBlock01Val first_offset_add_width_le_q_one hBlock23Val s Z
+    M t j symbolOrMinorSize : Γ} (ha : a ≠ 0) (hc : c ≠ 0)
     (hN : N = max a c) (hs : s * N = min a c) (hba : b ≤ a) (hbc : b ≤ c) (hNonzero : n ≤ e)
     (hFirstBound11 : a ^ 2 * hBlock01Val ^ 7 ≤ n * N ^ 2) (H23 : c ^ 2 * hBlock23Val ^ 7 ≤ n * N ^ 2)
-    (ValuationDenominatorClearing : a * c * first_offset_add_width_le_q_one ^ 7 ≤ e * N ^ 2) (two_mul_I_ne_zero : c * hBlock23Val ≤ max (b * first_offset_add_width_le_q_one) (a * hBlock01Val))
+    (ValuationDenominatorClearing : a * c * first_offset_add_width_le_q_one ^ 7 ≤ e * N ^ 2) (two_mul_I_ne_zero :
+        c * hBlock23Val ≤ max (b * first_offset_add_width_le_q_one) (a * hBlock01Val))
     (hDataZ : Z * s ^ 5 * N ^ 7 = b ^ 7 * e ^ 2) (hjs : symbolOrMinorSize = a ^ 2 * c ^ 2 * j ^ 7 * N ^ 3)
     (hM1 : e * n ≤ M) (hMBound4 : Z ≤ M) (hMAux13 : symbolOrMinorSize ^ 2 ≤ M)
     (ht : t ≤ max (j * a) hBlock23Val ^ 2) : c ^ 4 * t ^ 7 ≤ M * a ^ 4 := by
@@ -825,7 +835,8 @@ theorem scaled_pair_auxiliary_bound {a c N b e n hBlock01Val first_offset_add_wi
           simp only [ofMul_mul, ofMul_pow]
           abel
       _ ≤ M * a ^ 4 := mul_le_mul_left hMAux13 _
-  · exact paired_scaled_product_bound ha hc hN hs hba hbc hNonzero hFirstBound11 H23 ValuationDenominatorClearing two_mul_I_ne_zero hDataZ hM1 hMBound4 ht
+  · exact paired_scaled_product_bound ha hc hN hs hba hbc hNonzero hFirstBound11 H23 ValuationDenominatorClearing
+      two_mul_I_ne_zero hDataZ hM1 hMBound4 ht
 
 theorem div_fourth_mul_seventh_le {a c t M : Γ} (ha : a ≠ 0) (h : c ^ 4 * t ^ 7 ≤ M * a ^ 4) :
     (a * a * c * c) ^ 2 * (t / a) ^ 7 / a ≤ M := by
@@ -926,7 +937,8 @@ theorem controlled_approx_initial_estimate : LocalSymbolBounds → RadiusPropert
   have hDefectCompare : ArithmeticCore.DiophantineExamples.o153732 D w u ≤ ArithmeticCore.DiophantineExamples.f670928 D w u := by
     unfold ArithmeticCore.DiophantineExamples.o153732
     exact max_le (hep 0 1) (hep 2 3)
-  have hFirstBound11 : w (u 0) ^ 2 * w (logDeriv2 D (u 0 / u 1)) ^ 7 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u * n746359 w u ^ 2 := by
+  have hFirstBound11 : w (u 0) ^ 2 * w (logDeriv2 D (u 0 / u 1)) ^ 7 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u *
+      n746359 w u ^ 2 := by
     have h := hpp 0 1
     rw [map_mul, map_mul, map_pow, hw1] at h
     rw [pow_two, h]
@@ -936,7 +948,8 @@ theorem controlled_approx_initial_estimate : LocalSymbolBounds → RadiusPropert
     rw [map_mul, map_mul, map_pow, hWeightAux4] at h
     rw [pow_two, h]
     exact mul_le_mul_left (by unfold ArithmeticCore.DiophantineExamples.o153732; exact le_max_right _ _) _
-  have ValuationDenominatorClearing : w (u 0) * w (u 3) * w (logDeriv2 D (u 1 / u 3)) ^ 7 ≤ ArithmeticCore.DiophantineExamples.f670928 D w u * n746359 w u ^ 2 := by
+  have ValuationDenominatorClearing : w (u 0) * w (u 3) * w (logDeriv2 D (u 1 / u 3)) ^ 7 ≤
+      ArithmeticCore.DiophantineExamples.f670928 D w u * n746359 w u ^ 2 := by
     have h := hpp 1 3
     rw [map_mul, map_mul, map_pow, hw1] at h
     rw [h]
@@ -959,7 +972,8 @@ theorem controlled_approx_initial_estimate : LocalSymbolBounds → RadiusPropert
     have h1 := hNonzero 1
     have h2' := hNonzero 2
     have h3 := hNonzero 3
-    rw [controlled_coordinate_product_bound D h1 h3, controlled_coordinate_product_bound D h0 h1, controlled_coordinate_product_bound D h2' h3]
+    rw [controlled_coordinate_product_bound D h1 h3, controlled_coordinate_product_bound D h0 h1,
+        controlled_coordinate_product_bound D h2' h3]
     calc (u 0 + u 1) * (D (u 1) / u 1 - D (u 3) / u 3) + u 0 * (D (u 0) / u 0 - D (u 1) / u 1) +
           u 2 * (D (u 2) / u 2 - D (u 3) / u 3)
         = D (u 0) + D (u 1) + D (u 2) - (u 0 + u 1 + u 2) * (D (u 3) / u 3) := by
@@ -989,7 +1003,8 @@ theorem controlled_approx_initial_estimate : LocalSymbolBounds → RadiusPropert
     apply Additive.ofMul.injective
     simp only [ofMul_mul, ofMul_pow]
     abel
-  have hDataZ : (w (u 0 + u 1) / n746359 w u) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 / pairMaxRatio w u ^ 5 * pairMaxRatio w u ^ 5 *
+  have hDataZ : (w (u 0 + u 1) / n746359 w u) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 /
+      pairMaxRatio w u ^ 5 * pairMaxRatio w u ^ 5 *
       n746359 w u ^ 7 = w (u 0 + u 1) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 := by
     rw [div_mul_cancel₀ _ (pow_ne_zero 5 hDegScaleNe), div_pow, mul_right_comm,
       div_mul_cancel₀ _ (pow_ne_zero 7 hNBound)]
@@ -1042,13 +1057,15 @@ theorem controlled_approx_initial_estimate : LocalSymbolBounds → RadiusPropert
         ((w (u 0 + u 1) / n746359 w u) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 / pairMaxRatio w u ^ 5))
         (ArithmeticCore.DiophantineExamples.symbolOrMinorSize D w δ u ^ 2) * w (u 0) ^ 4 := by
     rw [map_pow]
-    exact scaled_pair_auxiliary_bound ha0 hc0 hControl hFourK (le_of_lt (hw1 ▸ hb1)) (le_of_lt hBBound) hDefectCompare hFirstBound11 H23 ValuationDenominatorClearing two_mul_I_ne_zero
+    exact scaled_pair_auxiliary_bound ha0 hc0 hControl hFourK (le_of_lt (hw1 ▸ hb1))
+        (le_of_lt hBBound) hDefectCompare hFirstBound11 H23 ValuationDenominatorClearing two_mul_I_ne_zero
       hDataZ hjs (le_max_of_le_left (le_max_left _ _)) (le_max_of_le_left (le_max_right _ _))
       (le_max_right _ _) (pow_le_pow_left' htLower 2)
   set M := max (max (ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u)
         ((w (u 0 + u 1) / n746359 w u) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 / pairMaxRatio w u ^ 5))
         (ArithmeticCore.DiophantineExamples.symbolOrMinorSize D w δ u ^ 2) with hM
-  have hM1 : ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u ≤ M := le_max_of_le_left (le_max_left _ _)
+  have hM1 : ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u ≤ M :=
+      le_max_of_le_left (le_max_left _ _)
   have hMBound4 : (w (u 0 + u 1) / n746359 w u) ^ 7 * ArithmeticCore.DiophantineExamples.f670928 D w u ^ 2 / pairMaxRatio w u ^ 5 ≤ M :=
     le_max_of_le_left (le_max_right _ _)
   have hba : w (u 0 + u 1) ≤ w (u 0) := le_of_lt (hw1 ▸ hb1)
@@ -1060,7 +1077,8 @@ theorem controlled_approx_initial_estimate : LocalSymbolBounds → RadiusPropert
       rw [map_div₀, map_pow, div_le_one₀ (zero_lt_iff.2 (pow_ne_zero 2
         ((Valuation.ne_zero_iff w).2 hU3)))]
       exact hfr.bound _
-    refine paired_scaled_product_bound ha0 hc0 hControl hFourK hba hbc hDefectCompare hFirstBound11 H23 ValuationDenominatorClearing two_mul_I_ne_zero hDataZ hM1 hMBound4 ?_
+    refine paired_scaled_product_bound ha0 hc0 hControl hFourK hba hbc hDefectCompare hFirstBound11 H23
+        ValuationDenominatorClearing two_mul_I_ne_zero hDataZ hM1 hMBound4 ?_
     rw [map_mul, map_pow, hDerivVal3]
     exact (mul_le_mul_left hq _).trans (one_mul _).le
   have h3 : w (u 3) ^ 4 * w (q ((u 0 + u 1) / u 3) * logDeriv2 D (-u 1 / u 3) ^ 2) ^ 7 ≤
@@ -1077,10 +1095,12 @@ theorem controlled_approx_initial_estimate : LocalSymbolBounds → RadiusPropert
     rw [map_mul, map_mul, hom, hDerivVal3, hwb, ← mul_assoc, ← mul_assoc, mul_div_cancel₀ _ hc0]
   have h5 : w (u 3) ^ 4 * w (u 0 / u 3 * logDeriv2 D (-u 1 / u 3) * logDeriv2 D (u 0 / u 1)) ^ 7 ≤
       M * w (u 0) ^ 4 := by
-    refine scaled_pair_seventh_bound ha0 hc0 hControl hFourK hFirstBound11 H23 ValuationDenominatorClearing degreeAndJoinDefectBounds hDataZ hM1 hMBound4 (le_of_eq ?_)
+    refine scaled_pair_seventh_bound ha0 hc0 hControl hFourK hFirstBound11 H23 ValuationDenominatorClearing
+        degreeAndJoinDefectBounds hDataZ hM1 hMBound4 (le_of_eq ?_)
     rw [map_mul, map_mul, hom, map_div₀, ← mul_assoc, ← mul_assoc, mul_div_cancel₀ _ hc0]
   have hX :=
-    valuation_ratio_seventh_bound w (valuation_ratio_seventh_bound w (valuation_ratio_seventh_bound w (valuation_ratio_seventh_bound w h1 h2') h3) h4) h5
+    valuation_ratio_seventh_bound w (valuation_ratio_seventh_bound w (valuation_ratio_seventh_bound w
+        (valuation_ratio_seventh_bound w h1 h2') h3) h4) h5
   have hReduction30 : M ^ 7 ≤ ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := by
     unfold ArithmeticCore.DiophantineExamples.localValuationBound
     rcases max_choice (max (ArithmeticCore.DiophantineExamples.f670928 D w u * ArithmeticCore.DiophantineExamples.o153732 D w u)
@@ -1325,7 +1345,8 @@ theorem seventh_le_max_of_max_sq_bound (X A B C J : Γ) (h : X ≤ max (max A B)
     exact pow_le_pow_left₀ zero_le h 7
 
 
-theorem fine_coordinate_initial_estimate : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q => ∀ i, o153732 D w (permutePairing i u) < f670928 D w u →
+theorem fine_coordinate_initial_estimate : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q =>
+    ∀ i, o153732 D w (permutePairing i u) < f670928 D w u →
     (∀ j, ¬ LocalConfiguration D w (permutePairing j u)) → w (u 0) = n746359 w u →
     nu2 w u (auxiliaryExpression D δ q u / u 0) ≤ localValuationBound D w δ (permutePairing i u) := by
   intro _ _ K F _ _ _ _ _ D u hu w δ q _ hap hfr i hi hnn h0
@@ -1402,7 +1423,8 @@ theorem fine_coordinate_initial_estimate : LocalSymbolBounds → RadiusPropertie
     rw [hNz2]
     exact le_max_of_le_left ((valuation_le_coord_max2 w u c).trans h0.symm.le)
   have hjk : normalizedRankWeight D w δ (permutePairing i u) ^ 2 = w ((∏ k, u k) ^ 2 *
-      (halfSymbol D δ (permutePairing i u 1 / permutePairing i u 3) (permutePairing i u 2 / permutePairing i u 3) ^ 2 / u 0) ^ 7 / u 0) := by
+      (halfSymbol D δ (permutePairing i u 1 / permutePairing i u 3) (permutePairing i u 2 / permutePairing i u 3) ^ 2 /
+          u 0) ^ 7 / u 0) := by
     unfold ArithmeticCore.DiophantineExamples.normalizedRankWeight
     rw [hProdEq13, hMinEq, ← h0, ← map_pow, ← map_div₀, ← map_pow]
     congr 1
@@ -1855,7 +1877,8 @@ theorem pairing_scaled_error_bound {K F : Type} [Field K] [Field F] [Algebra K F
     rw [map_div₀, div_lt_one₀ hThreePLeOne, h3]
     exact lt_of_le_of_ne (valuation_le_coord_max2 w u 1) hb
   have hPos10 : 0 < f670928 D w u := lt_of_le_of_lt zero_le hi
-  obtain ⟨hInvBounds, hPP02Le, error_zero_three_decomposition, kernel_inf_preserves_components, hPP13, hPP23Le⟩ := pairing_block_product_bound D w u hNonzero h2 h3
+  obtain ⟨hInvBounds, hPP02Le, error_zero_three_decomposition, kernel_inf_preserves_components, hPP13, hPP23Le⟩ :=
+      pairing_block_product_bound D w u hNonzero h2 h3
   have hep := block_vector_div_estimate D w u
   rw [pairing_normalized_error_bound] at hi
   have hNondeg9 : pp D w u 0 2 < f670928 D w u := lt_of_le_of_lt (le_max_left _ _) hi
@@ -2069,7 +2092,8 @@ theorem scaled_block_error_bound {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem seventh_mul_sq_div_fifth {s e : Γ} (hs : s ≠ 0) : s ^ 7 * e ^ 2 / s ^ 5 = (s * e) ^ 2 := by
   rw [div_eq_iff (pow_ne_zero 5 hs), mul_pow, mul_right_comm (s ^ 2), ← pow_add]
 
-theorem valuation_scaled_pair_square_bound {F : Type} [Field F] (w : Valuation F Γ) (c a z hOneLeZ2 topGram three_term_ratio_bound : F) (M : Γ)
+theorem valuation_scaled_pair_square_bound {F : Type} [Field F] (w : Valuation F Γ)
+    (c a z hOneLeZ2 topGram three_term_ratio_bound : F) (M : Γ)
     (h : w z ≤ max (w hOneLeZ2) (max (w topGram) (w three_term_ratio_bound))) (h1 : w (c * (a * hOneLeZ2 ^ 2) ^ 7) ≤ M)
     (h2 : w (c * (a * topGram ^ 2) ^ 7) ≤ M) (h3 : w (c * (a * three_term_ratio_bound ^ 2) ^ 7) ≤ M) :
     w (c * (a * z ^ 2) ^ 7) ≤ M := by
@@ -2154,7 +2178,8 @@ theorem block_error_square_bound {K F : Type} [Field K] [Field F] [Algebra K F]
   have hPair01Le : pp D w u 0 1 ≤ o153732 D w u := by unfold ArithmeticCore.DiophantineExamples.o153732; exact le_max_left _ _
   have hPair23Le2 : pp D w u 2 3 ≤ o153732 D w u := by unfold ArithmeticCore.DiophantineExamples.o153732; exact le_max_right _ _
   have hY : w (u 2 / u 3) = 1 := by rw [map_div₀, h2, h3, div_self hN]
-  obtain ⟨hPair03Estimate, frobenius_bounded, -, -⟩ := pairing_combined_error_bound D w u hNonzero h2 h3 (pairMaxRatio w u) M (hs 0 (Or.inl rfl))
+  obtain ⟨hPair03Estimate, frobenius_bounded, -, -⟩ := pairing_combined_error_bound D w u hNonzero h2 h3
+      (pairMaxRatio w u) M (hs 0 (Or.inl rfl))
     (hs 1 (Or.inr rfl)) hM
   have gj := coordinate_pair_valuation_bound w u hNonzero (halfSymbol D δ (u 3 / u 1) (u 0 / u 1)) (symbolOrMinorSize D w δ u) M (hle 0)
     hjk.symm.le (le_max_right _ _)
@@ -2213,7 +2238,8 @@ theorem fine_coordinate_square_bound {K F : Type} [Field K] [Field F] [Algebra K
     unfold ArithmeticCore.ValuationComplexes.pairMaxRatio
     rw [hMinEq, hNz2, hv1, hVSpec3, hVal, h3, h2, max_eq_right h0.le, max_eq_left (valuation_le_coord_max2 w u 1),
       min_self, div_self hN]
-  have hFourK : w (permutePairing 2 u 0 + permutePairing 2 u 1) / n746359 w (permutePairing 2 u) = pairMaxRatio w (permutePairing 2 u) := by
+  have hFourK : w (permutePairing 2 u 0 + permutePairing 2 u 1) / n746359 w (permutePairing 2 u) =
+      pairMaxRatio w (permutePairing 2 u) := by
     rw [hscv, hsum, hMinEq, div_self hN]
   have hDegScaleNe : pairMaxRatio w (permutePairing 2 u) ≠ 0 := by rw [hscv]; exact one_ne_zero
   have hjs : symbolOrMinorSize D w δ (permutePairing 2 u) = w (u 0 / u 3 * (u 1 / u 3) * (u 2 / u 3) *
@@ -2237,7 +2263,8 @@ theorem fine_coordinate_square_bound {K F : Type} [Field K] [Field F] [Algebra K
     rw [one_mul, sq]
     exact mul_le_mul' (hep i j) (hep k l)
   obtain ⟨hPair03Estimate, frobenius_bounded, -, -⟩ := pairing_combined_error_bound D w u hNonzero h2 h3 1 M (hle 0) (hle 1) hM
-  have gj := coordinate_pair_valuation_bound w u hNonzero (halfSymbol D δ (u 1 / u 3) (u 0 / u 3)) (symbolOrMinorSize D w δ (permutePairing 2 u)) M
+  have gj := coordinate_pair_valuation_bound w u hNonzero (halfSymbol D δ (u 1 / u 3) (u 0 / u 3))
+      (symbolOrMinorSize D w δ (permutePairing 2 u)) M
     (hle 0) hjs.symm.le (le_max_right _ _)
   have hAdjacentPair := valuation_scaled_pair_square_bound w _ _ _ _ _ _ M (block_pair_square_bound D w δ hap hTwoNe2 u hNonzero)
     gj frobenius_bounded hPair03Estimate
@@ -2247,7 +2274,8 @@ theorem fine_coordinate_square_bound {K F : Type} [Field K] [Field F] [Algebra K
 theorem fine_coordinate_seventh_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (hap : IsApproximateDerivation2 2 w δ) (hfr : QuadraticCorrectionBounds w δ q) (hTwoNe2 : (2 : F) ≠ 0)
-    (hi : o153732 D w (permutePairing 1 u) < f670928 D w u) (hnn : ¬ LocalConfiguration D w (permutePairing 1 u)) (h0 : w (u 0) < n746359 w u)
+    (hi : o153732 D w (permutePairing 1 u) < f670928 D w u) (hnn : ¬ LocalConfiguration D w (permutePairing 1 u))
+        (h0 : w (u 0) < n746359 w u)
     (h2 : w (u 2) = n746359 w u) (h3 : w (u 3) = n746359 w u)
     (hK : w (u 1 * halfSymbol D δ (u 1 / u 3) (u 0 / u 3) + u 2 * halfSymbol D δ (u 2 / u 3) (u 0 / u 3)) ≤
       w (u 3 * logDeriv2 D (u 0 / u 3))) :
@@ -2278,7 +2306,8 @@ theorem fine_coordinate_seventh_bound {K F : Type} [Field K] [Field F] [Algebra 
     unfold ArithmeticCore.ValuationComplexes.pairMaxRatio
     rw [hMinEq, hNz2, hv1, hVSpec3, hVal, h3, h2, hb, max_eq_right h0.le, max_self, min_self,
       div_self hN]
-  have hFourK : w (permutePairing 1 u 0 + permutePairing 1 u 1) / n746359 w (permutePairing 1 u) = pairMaxRatio w (permutePairing 1 u) := by
+  have hFourK : w (permutePairing 1 u 0 + permutePairing 1 u 1) / n746359 w (permutePairing 1 u) =
+      pairMaxRatio w (permutePairing 1 u) := by
     rw [hscv, hsum, hMinEq, div_self hN]
   have hDegScaleNe : pairMaxRatio w (permutePairing 1 u) ≠ 0 := by rw [hscv]; exact one_ne_zero
   have hjs : symbolOrMinorSize D w δ (permutePairing 1 u) = w (u 0 / u 3 * (u 1 / u 3) * (u 2 / u 3) *
@@ -2302,8 +2331,10 @@ theorem fine_coordinate_seventh_bound {K F : Type} [Field K] [Field F] [Algebra 
     refine le_trans ?_ hM
     rw [one_mul, sq]
     exact mul_le_mul' (hep i j) (hep k l)
-  obtain ⟨hPair03Estimate, frobenius_bounded, hFirstEst3, hPair23Estimate⟩ := pairing_combined_error_bound D w u hNonzero h2 h3 1 M (hle 0) (hle 1) hM
-  have gj := coordinate_pair_valuation_bound w u hNonzero (halfSymbol D δ (u 3 / u 2) (u 0 / u 2)) (symbolOrMinorSize D w δ (permutePairing 1 u)) M
+  obtain ⟨hPair03Estimate, frobenius_bounded, hFirstEst3, hPair23Estimate⟩ :=
+      pairing_combined_error_bound D w u hNonzero h2 h3 1 M (hle 0) (hle 1) hM
+  have gj := coordinate_pair_valuation_bound w u hNonzero (halfSymbol D δ (u 3 / u 2) (u 0 / u 2))
+      (symbolOrMinorSize D w δ (permutePairing 1 u)) M
     (hle 0) hjs.symm.le (le_max_right _ _)
   have hinv := block_vector_sub_estimate D w δ hap hTwoNe2 (hX 2) (hX 0)
   rw [inv_div, div_div_div_cancel_right₀ sampleDegrees] at hinv
@@ -2335,9 +2366,11 @@ theorem fine_coordinate_seventh_bound {K F : Type} [Field K] [Field F] [Algebra 
   exact (pairing_block_sum_bound D u hu w δ q hfr h2 h3 1 M (hle 0) (hle 1) hM (hpM _ _ _ _) (hpM _ _ _ _)
     hAdjacentPair).trans (scaled_block_error_bound D w δ (permutePairing 1 u) M le_rfl)
 
-theorem fine_coordinate_refined_estimate : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q => ∀ i, o153732 D w (permutePairing i u) < f670928 D w u →
+theorem fine_coordinate_refined_estimate : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q =>
+    ∀ i, o153732 D w (permutePairing i u) < f670928 D w u →
     (∀ j, ¬ LocalConfiguration D w (permutePairing j u)) → w (u 0) < n746359 w u → w (u 2) = n746359 w u → w (u 3) = n746359 w u →
-    nu2 w u (u 0 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) / u 2 ^ 2 + logDeriv2 D (u 1 / u 3) * sumLogDerivRatios D u / u 2) ≤ localValuationBound D w δ (permutePairing i u) := by
+    nu2 w u (u 0 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) / u 2 ^ 2 + logDeriv2 D (u 1 / u 3) *
+        sumLogDerivRatios D u / u 2) ≤ localValuationBound D w δ (permutePairing i u) := by
   intro hA hS K F _ _ _ _ _ D u hu w δ q h2 hap hfr i hi hnn h0 h2' hTLe
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   have hTwoNe2 : (2 : F) ≠ 0 := two_ne_zero
@@ -2724,23 +2757,32 @@ theorem controlled_sum_ratio_scale_bound {K F : Type} [Field K] [Field F] [Algeb
 theorem controlled_sum_div_three_bound : Val fun D u w δ _ => LocalConfiguration D w u →
     w ((u 0 + u 1) / u 3) < 1 ∧ w (1 + ((u 0 + u 1) / u 3)) = 1 ∧
     w (((u 0 + u 1) / u 3) * logDeriv2 D (-u 1 / u 3)) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * logDeriv2 D ((u 0 + u 1) / u 3)) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * logDeriv2 D (1 + ((u 0 + u 1) / u 3))) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ (-u 1 / u 3) ((u 0 + u 1) / u 3)) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ ((u 0 + u 1) / u 3) (-u 1 / u 3)) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ (1 + ((u 0 + u 1) / u 3)) (-u 1 / u 3)) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ (-u 1 / u 3) (1 + ((u 0 + u 1) / u 3))) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ (1 + ((u 0 + u 1) / u 3)) ((u 0 + u 1) / u 3)) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ ((u 0 + u 1) / u 3) (1 + ((u 0 + u 1) / u 3))) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) := by
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) := by
   intro K F _ _ _ _ _ D u hu w δ q h2 hap hfr hN
   have hNormSq : (2 : F) ≠ 0 := by
     have : (2 : F) = algebraMap K F 2 := by rw [map_ofNat]
@@ -2759,7 +2801,8 @@ theorem controlled_sum_div_three_bound : Val fun D u w δ _ => LocalConfiguratio
     rw [map_div₀]
     exact (div_lt_one₀ (w.pos_iff.mpr hu3)).mpr hN.2.2
   have h1b : w (1 + (u 0 + u 1) / u 3) = 1 := w.map_one_add_of_lt hb
-  obtain ⟨e1, e2, e3, hEstimate12, hRelBound, hSix2, hSeven, hProduct4, hScaleEstimate2⟩ := controlled_sum_ratio_scale_bound D w δ hap hNormSq
+  obtain ⟨e1, e2, e3, hEstimate12, hRelBound, hSix2, hSeven, hProduct4, hScaleEstimate2⟩ :=
+      controlled_sum_ratio_scale_bound D w δ hap hNormSq
     ((u 0 + u 1) / u 3) (u 1 / u 3) (u 2 / u 3)
     (max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3)))
       (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))))) hNonneg6 hV hX hb (le_max_left _ _)
@@ -2787,19 +2830,26 @@ theorem controlled_ratio_product_bound {K F : Type} [Field K] [Field F] [Algebra
 
 theorem controlled_sum_ratio_power_bound : Val fun D u w δ _ => LocalConfiguration D w u →
     w (((u 0 + u 1) / u 3) * logDeriv2 D (u 3 / u 2)) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * logDeriv2 D (((u 0 + u 1) / u 3) * (u 3 / u 2))) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ (u 3 / u 2) (-u 1 / u 3)) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ (u 3 / u 2) ((u 0 + u 1) / u 3)) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ ((u 0 + u 1) / u 3) (u 3 / u 2)) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ (-u 1 / u 3) (((u 0 + u 1) / u 3) * (u 3 / u 2))) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ∧
     w (((u 0 + u 1) / u 3) * halfSymbol D δ (u 3 / u 2) (((u 0 + u 1) / u 3) * (u 3 / u 2))) ≤
-      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) := by
+      max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 *
+          logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) := by
   intro K F _ _ _ _ _ D u hu w δ q h2 hap hfr hN
   obtain ⟨hb1, hbNe2, hU, hbSq, -, -, hBoundC3, hBoundD5, -, hjLt2, -⟩ :=
     controlled_sum_div_three_bound K F D u hu w δ q h2 hap hfr hN
@@ -2892,19 +2942,35 @@ theorem controlled_auxiliary_estimate {K F : Type} [Field K] [Field F] [Algebra 
   ring
 
 theorem approximable_family_of_ratio_bounds : ForallNondegenerateSolutions fun {_ F} _ _ _ D u => ∀ δ q : F → F,
-    hAConditions D δ q u - hAConditions D δ q (u ∘ Equiv.swap 2 3) = -(((u 0 + u 1) / u 3) ^ 2 * ((quadraticSymbol D δ q ((-u 1 / u 3) * (u 3 / u 2)) (((u 0 + u 1) / u 3) * (u 3 / u 2)) - quadraticSymbol D δ q (-u 1 / u 3) (((u 0 + u 1) / u 3) * (u 3 / u 2)) - quadraticSymbol D δ q (u 3 / u 2) (((u 0 + u 1) / u 3) * (u 3 / u 2))) +
-      (quadraticSymbol D δ q (((u 0 + u 1) / u 3) * (u 3 / u 2)) (-u 1 / u 3) - quadraticSymbol D δ q ((u 0 + u 1) / u 3) (-u 1 / u 3) - quadraticSymbol D δ q (u 3 / u 2) (-u 1 / u 3)) +
-      (quadraticSymbol D δ q (((u 0 + u 1) / u 3) * (u 3 / u 2)) (u 3 / u 2) - quadraticSymbol D δ q ((u 0 + u 1) / u 3) (u 3 / u 2) - quadraticSymbol D δ q (u 3 / u 2) (u 3 / u 2)) +
+    hAConditions D δ q u - hAConditions D δ q (u ∘ Equiv.swap 2 3) = -(((u 0 + u 1) / u 3) ^ 2 *
+        ((quadraticSymbol D δ q ((-u 1 / u 3) * (u 3 / u 2)) (((u 0 + u 1) / u 3) * (u 3 / u 2)) -
+        quadraticSymbol D δ q (-u 1 / u 3) (((u 0 + u 1) / u 3) * (u 3 / u 2)) - quadraticSymbol D δ q (u 3 /
+        u 2) (((u 0 + u 1) / u 3) * (u 3 / u 2))) +
+      (quadraticSymbol D δ q (((u 0 + u 1) / u 3) * (u 3 / u 2)) (-u 1 / u 3) - quadraticSymbol D δ q ((u 0 +
+          u 1) / u 3) (-u 1 / u 3) - quadraticSymbol D δ q (u 3 / u 2) (-u 1 / u 3)) +
+      (quadraticSymbol D δ q (((u 0 + u 1) / u 3) * (u 3 / u 2)) (u 3 / u 2) - quadraticSymbol D δ q ((u 0 +
+          u 1) / u 3) (u 3 / u 2) - quadraticSymbol D δ q (u 3 / u 2) (u 3 / u 2)) +
       (quadraticSymbol D δ q (u 3 / u 2) (u 3 / u 2) - logDeriv2 D (u 3 / u 2) ^ 2) -
-      (quadraticSymbol D δ q ((1 + ((u 0 + u 1) / u 3)) * (u 3 / u 2)) (-u 1 / u 3) - quadraticSymbol D δ q (1 + ((u 0 + u 1) / u 3)) (-u 1 / u 3) - quadraticSymbol D δ q (u 3 / u 2) (-u 1 / u 3)) +
+      (quadraticSymbol D δ q ((1 + ((u 0 + u 1) / u 3)) * (u 3 / u 2)) (-u 1 / u 3) - quadraticSymbol D δ q (1 +
+          ((u 0 + u 1) / u 3)) (-u 1 / u 3) - quadraticSymbol D δ q (u 3 / u 2) (-u 1 / u 3)) +
       (quadraticSymbol D δ q (-1) (-u 1 / u 3) - logDeriv2 D (-u 1 / u 3) ^ 2) -
-      (quadraticSymbol D δ q ((1 + ((u 0 + u 1) / u 3)) * (u 3 / u 2)) ((u 0 + u 1) / u 3) - quadraticSymbol D δ q (1 + ((u 0 + u 1) / u 3)) ((u 0 + u 1) / u 3) - quadraticSymbol D δ q (u 3 / u 2) ((u 0 + u 1) / u 3)) +
+      (quadraticSymbol D δ q ((1 + ((u 0 + u 1) / u 3)) * (u 3 / u 2)) ((u 0 + u 1) / u 3) - quadraticSymbol D δ q (1 +
+          ((u 0 + u 1) / u 3)) ((u 0 + u 1) / u 3) - quadraticSymbol D δ q (u 3 / u 2) ((u 0 + u 1) / u 3)) +
       (quadraticSymbol D δ q (-1) ((u 0 + u 1) / u 3) - logDeriv2 D ((u 0 + u 1) / u 3) ^ 2))) +
-      ((((u 0 + u 1) / u 3) ^ 2 * ((1 + ((u 0 + u 1) / u 3)) ^ 2 * quadraticSymbol D δ q (-u 1 / u 3) (1 + ((u 0 + u 1) / u 3)) - ((u 0 + u 1) / u 3) ^ 2 * quadraticSymbol D δ q (-u 1 / u 3) ((u 0 + u 1) / u 3) - ((u 0 + u 1) / u 3) * logDeriv2 D (-u 1 / u 3) * (logDeriv2 D ((u 0 + u 1) / u 3) - logDeriv2 D (-u 1 / u 3))) +
-      ((u 0 + u 1) / u 3) ^ 2 * ((1 + ((u 0 + u 1) / u 3)) ^ 2 * quadraticSymbol D δ q ((u 0 + u 1) / u 3) (1 + ((u 0 + u 1) / u 3)) - ((u 0 + u 1) / u 3) ^ 2 * quadraticSymbol D δ q ((u 0 + u 1) / u 3) ((u 0 + u 1) / u 3) - ((u 0 + u 1) / u 3) * logDeriv2 D ((u 0 + u 1) / u 3) * (logDeriv2 D ((u 0 + u 1) / u 3) - logDeriv2 D ((u 0 + u 1) / u 3))) +
-      ((u 0 + u 1) / u 3) ^ 4 * (quadraticSymbol D δ q ((u 0 + u 1) / u 3) ((u 0 + u 1) / u 3) - logDeriv2 D ((u 0 + u 1) / u 3) ^ 2)) / (1 + ((u 0 + u 1) / u 3)) ^ 2) +
-      (-2 * (((u 0 + u 1) / u 3) * (1 + 2 * ((u 0 + u 1) / u 3) + 3 * ((u 0 + u 1) / u 3) ^ 2 + ((u 0 + u 1) / u 3) ^ 3) * logDeriv2 D (-u 1 / u 3) * (logDeriv2 D (-u 1 / u 3) - logDeriv2 D ((u 0 + u 1) / u 3)) +
-      ((u 0 + u 1) / u 3) ^ 2 * (1 + ((u 0 + u 1) / u 3)) ^ 2 * logDeriv2 D ((u 0 + u 1) / u 3) ^ 2 + ((u 0 + u 1) / u 3) ^ 3 * quadraticSymbol D δ q (-u 1 / u 3) ((u 0 + u 1) / u 3)) / (1 + ((u 0 + u 1) / u 3)) ^ 2) := by
+      ((((u 0 + u 1) / u 3) ^ 2 * ((1 + ((u 0 + u 1) / u 3)) ^ 2 * quadraticSymbol D δ q (-u 1 / u 3) (1 +
+          ((u 0 + u 1) / u 3)) - ((u 0 + u 1) / u 3) ^ 2 * quadraticSymbol D δ q (-u 1 / u 3) ((u 0 + u 1) /
+          u 3) - ((u 0 + u 1) / u 3) * logDeriv2 D (-u 1 / u 3) * (logDeriv2 D ((u 0 + u 1) / u 3) -
+          logDeriv2 D (-u 1 / u 3))) +
+      ((u 0 + u 1) / u 3) ^ 2 * ((1 + ((u 0 + u 1) / u 3)) ^ 2 * quadraticSymbol D δ q ((u 0 + u 1) / u 3)
+          (1 + ((u 0 + u 1) / u 3)) - ((u 0 + u 1) / u 3) ^ 2 * quadraticSymbol D δ q ((u 0 + u 1) / u 3)
+          ((u 0 + u 1) / u 3) - ((u 0 + u 1) / u 3) * logDeriv2 D ((u 0 + u 1) / u 3) * (logDeriv2 D ((u 0 +
+          u 1) / u 3) - logDeriv2 D ((u 0 + u 1) / u 3))) +
+      ((u 0 + u 1) / u 3) ^ 4 * (quadraticSymbol D δ q ((u 0 + u 1) / u 3) ((u 0 + u 1) / u 3) - logDeriv2 D ((u 0 +
+          u 1) / u 3) ^ 2)) / (1 + ((u 0 + u 1) / u 3)) ^ 2) +
+      (-2 * (((u 0 + u 1) / u 3) * (1 + 2 * ((u 0 + u 1) / u 3) + 3 * ((u 0 + u 1) / u 3) ^ 2 + ((u 0 + u 1) /
+          u 3) ^ 3) * logDeriv2 D (-u 1 / u 3) * (logDeriv2 D (-u 1 / u 3) - logDeriv2 D ((u 0 + u 1) / u 3)) +
+      ((u 0 + u 1) / u 3) ^ 2 * (1 + ((u 0 + u 1) / u 3)) ^ 2 * logDeriv2 D ((u 0 + u 1) / u 3) ^ 2 + ((u 0 +
+          u 1) / u 3) ^ 3 * quadraticSymbol D δ q (-u 1 / u 3) ((u 0 + u 1) / u 3)) / (1 + ((u 0 + u 1) / u 3)) ^ 2) := by
   intro K F _ _ _ _ _ D u hu δ q
   have h0 := hu.ne 0
   have h1 := hu.ne 1
@@ -3012,15 +3078,22 @@ theorem valuation_two_error_terms_bound {F : Type} [Field F] (w : Valuation F Γ
     (w.map_add_le (w.map_add_le h1 h2) h3) h4) h5) h6) h7) hMulLe33
 
 theorem sum_ratio_bound_of_annihilator : LocalSymbolBounds → Val fun D u w δ q => LocalConfiguration D w u →
-    w (((u 0 + u 1) / u 3) ^ 2 * ((quadraticSymbol D δ q ((-u 1 / u 3) * (u 3 / u 2)) (((u 0 + u 1) / u 3) * (u 3 / u 2)) - quadraticSymbol D δ q (-u 1 / u 3) (((u 0 + u 1) / u 3) * (u 3 / u 2)) - quadraticSymbol D δ q (u 3 / u 2) (((u 0 + u 1) / u 3) * (u 3 / u 2))) +
-      (quadraticSymbol D δ q (((u 0 + u 1) / u 3) * (u 3 / u 2)) (-u 1 / u 3) - quadraticSymbol D δ q ((u 0 + u 1) / u 3) (-u 1 / u 3) - quadraticSymbol D δ q (u 3 / u 2) (-u 1 / u 3)) +
-      (quadraticSymbol D δ q (((u 0 + u 1) / u 3) * (u 3 / u 2)) (u 3 / u 2) - quadraticSymbol D δ q ((u 0 + u 1) / u 3) (u 3 / u 2) - quadraticSymbol D δ q (u 3 / u 2) (u 3 / u 2)) +
+    w (((u 0 + u 1) / u 3) ^ 2 * ((quadraticSymbol D δ q ((-u 1 / u 3) * (u 3 / u 2)) (((u 0 + u 1) / u 3) *
+        (u 3 / u 2)) - quadraticSymbol D δ q (-u 1 / u 3) (((u 0 + u 1) / u 3) * (u 3 / u 2)) -
+        quadraticSymbol D δ q (u 3 / u 2) (((u 0 + u 1) / u 3) * (u 3 / u 2))) +
+      (quadraticSymbol D δ q (((u 0 + u 1) / u 3) * (u 3 / u 2)) (-u 1 / u 3) - quadraticSymbol D δ q ((u 0 +
+          u 1) / u 3) (-u 1 / u 3) - quadraticSymbol D δ q (u 3 / u 2) (-u 1 / u 3)) +
+      (quadraticSymbol D δ q (((u 0 + u 1) / u 3) * (u 3 / u 2)) (u 3 / u 2) - quadraticSymbol D δ q ((u 0 +
+          u 1) / u 3) (u 3 / u 2) - quadraticSymbol D δ q (u 3 / u 2) (u 3 / u 2)) +
       (quadraticSymbol D δ q (u 3 / u 2) (u 3 / u 2) - logDeriv2 D (u 3 / u 2) ^ 2) -
-      (quadraticSymbol D δ q ((1 + ((u 0 + u 1) / u 3)) * (u 3 / u 2)) (-u 1 / u 3) - quadraticSymbol D δ q (1 + ((u 0 + u 1) / u 3)) (-u 1 / u 3) - quadraticSymbol D δ q (u 3 / u 2) (-u 1 / u 3)) +
+      (quadraticSymbol D δ q ((1 + ((u 0 + u 1) / u 3)) * (u 3 / u 2)) (-u 1 / u 3) - quadraticSymbol D δ q (1 +
+          ((u 0 + u 1) / u 3)) (-u 1 / u 3) - quadraticSymbol D δ q (u 3 / u 2) (-u 1 / u 3)) +
       (quadraticSymbol D δ q (-1) (-u 1 / u 3) - logDeriv2 D (-u 1 / u 3) ^ 2) -
-      (quadraticSymbol D δ q ((1 + ((u 0 + u 1) / u 3)) * (u 3 / u 2)) ((u 0 + u 1) / u 3) - quadraticSymbol D δ q (1 + ((u 0 + u 1) / u 3)) ((u 0 + u 1) / u 3) - quadraticSymbol D δ q (u 3 / u 2) ((u 0 + u 1) / u 3)) +
+      (quadraticSymbol D δ q ((1 + ((u 0 + u 1) / u 3)) * (u 3 / u 2)) ((u 0 + u 1) / u 3) - quadraticSymbol D δ q (1 +
+          ((u 0 + u 1) / u 3)) ((u 0 + u 1) / u 3) - quadraticSymbol D δ q (u 3 / u 2) ((u 0 + u 1) / u 3)) +
       (quadraticSymbol D δ q (-1) ((u 0 + u 1) / u 3) - logDeriv2 D ((u 0 + u 1) / u 3) ^ 2))) ≤
-      w 2 * (max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))))) ^ 2 := by
+      w 2 * (max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 +
+          u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))))) ^ 2 := by
   intro hAlg K F _ _ _ _ _ D u hSolution w δ q hWeightAux4 hap hFrob2 hApproxDist
   obtain ⟨-, hTwoLe, hProbBound, hBSq, hBBound7, -, hTupleAux, hRatioPowEight, -, hFactorNeZero, -⟩ :=
     controlled_sum_div_three_bound K F D u hSolution w δ q hWeightAux4 hap hFrob2 hApproxDist
@@ -3081,10 +3154,18 @@ theorem valuation_error_remainder_bound {F : Type} [Field F] (w : Valuation F Γ
     _ = w 2 * M ^ 2 := one_mul _
 
 theorem ratio_error_bound_of_annihilator : LocalSymbolBounds → Val fun D u w δ q => LocalConfiguration D w u →
-    w ((((u 0 + u 1) / u 3) ^ 2 * ((1 + ((u 0 + u 1) / u 3)) ^ 2 * quadraticSymbol D δ q (-u 1 / u 3) (1 + ((u 0 + u 1) / u 3)) - ((u 0 + u 1) / u 3) ^ 2 * quadraticSymbol D δ q (-u 1 / u 3) ((u 0 + u 1) / u 3) - ((u 0 + u 1) / u 3) * logDeriv2 D (-u 1 / u 3) * (logDeriv2 D ((u 0 + u 1) / u 3) - logDeriv2 D (-u 1 / u 3))) +
-      ((u 0 + u 1) / u 3) ^ 2 * ((1 + ((u 0 + u 1) / u 3)) ^ 2 * quadraticSymbol D δ q ((u 0 + u 1) / u 3) (1 + ((u 0 + u 1) / u 3)) - ((u 0 + u 1) / u 3) ^ 2 * quadraticSymbol D δ q ((u 0 + u 1) / u 3) ((u 0 + u 1) / u 3) - ((u 0 + u 1) / u 3) * logDeriv2 D ((u 0 + u 1) / u 3) * (logDeriv2 D ((u 0 + u 1) / u 3) - logDeriv2 D ((u 0 + u 1) / u 3))) +
-      ((u 0 + u 1) / u 3) ^ 4 * (quadraticSymbol D δ q ((u 0 + u 1) / u 3) ((u 0 + u 1) / u 3) - logDeriv2 D ((u 0 + u 1) / u 3) ^ 2)) / (1 + ((u 0 + u 1) / u 3)) ^ 2) ≤
-      w 2 * (max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))))) ^ 2 := by
+    w ((((u 0 + u 1) / u 3) ^ 2 * ((1 + ((u 0 + u 1) / u 3)) ^ 2 * quadraticSymbol D δ q (-u 1 / u 3) (1 +
+        ((u 0 + u 1) / u 3)) - ((u 0 + u 1) / u 3) ^ 2 * quadraticSymbol D δ q (-u 1 / u 3) ((u 0 + u 1) /
+        u 3) - ((u 0 + u 1) / u 3) * logDeriv2 D (-u 1 / u 3) * (logDeriv2 D ((u 0 + u 1) / u 3) - logDeriv2 D
+        (-u 1 / u 3))) +
+      ((u 0 + u 1) / u 3) ^ 2 * ((1 + ((u 0 + u 1) / u 3)) ^ 2 * quadraticSymbol D δ q ((u 0 + u 1) / u 3)
+          (1 + ((u 0 + u 1) / u 3)) - ((u 0 + u 1) / u 3) ^ 2 * quadraticSymbol D δ q ((u 0 + u 1) / u 3)
+          ((u 0 + u 1) / u 3) - ((u 0 + u 1) / u 3) * logDeriv2 D ((u 0 + u 1) / u 3) * (logDeriv2 D ((u 0 +
+          u 1) / u 3) - logDeriv2 D ((u 0 + u 1) / u 3))) +
+      ((u 0 + u 1) / u 3) ^ 4 * (quadraticSymbol D δ q ((u 0 + u 1) / u 3) ((u 0 + u 1) / u 3) - logDeriv2 D ((u 0 +
+          u 1) / u 3) ^ 2)) / (1 + ((u 0 + u 1) / u 3)) ^ 2) ≤
+      w 2 * (max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 +
+          u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))))) ^ 2 := by
   intro hA K F _ _ _ _ _ D u hu w δ q h2 hap hfr hN
   obtain ⟨-, hL, -, -⟩ := hA
   have hEstimates := hL K F D u hu w δ q h2 hap hfr
@@ -3168,10 +3249,13 @@ theorem valuation_quadratic_error_bound {F : Type} [Field F] (w : Valuation F Γ
   exact mul_le_mul' le_rfl hX
 
 theorem controlled_neg_two_term_bound : Val fun D u w δ q => LocalConfiguration D w u →
-    w (-2 * (((u 0 + u 1) / u 3) * (1 + 2 * ((u 0 + u 1) / u 3) + 3 * ((u 0 + u 1) / u 3) ^ 2 + ((u 0 + u 1) / u 3) ^ 3) * logDeriv2 D (-u 1 / u 3) * (logDeriv2 D (-u 1 / u 3) - logDeriv2 D ((u 0 + u 1) / u 3)) +
-      ((u 0 + u 1) / u 3) ^ 2 * (1 + ((u 0 + u 1) / u 3)) ^ 2 * logDeriv2 D ((u 0 + u 1) / u 3) ^ 2 + ((u 0 + u 1) / u 3) ^ 3 * quadraticSymbol D δ q (-u 1 / u 3) ((u 0 + u 1) / u 3)) / (1 + ((u 0 + u 1) / u 3)) ^ 2) ≤
+    w (-2 * (((u 0 + u 1) / u 3) * (1 + 2 * ((u 0 + u 1) / u 3) + 3 * ((u 0 + u 1) / u 3) ^ 2 + ((u 0 + u 1) /
+        u 3) ^ 3) * logDeriv2 D (-u 1 / u 3) * (logDeriv2 D (-u 1 / u 3) - logDeriv2 D ((u 0 + u 1) / u 3)) +
+      ((u 0 + u 1) / u 3) ^ 2 * (1 + ((u 0 + u 1) / u 3)) ^ 2 * logDeriv2 D ((u 0 + u 1) / u 3) ^ 2 + ((u 0 +
+          u 1) / u 3) ^ 3 * quadraticSymbol D δ q (-u 1 / u 3) ((u 0 + u 1) / u 3)) / (1 + ((u 0 + u 1) / u 3)) ^ 2) ≤
       w 2 * max (w (u 0 / u 3 * logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 0 / u 1)))
-        ((max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))))) ^ 2) := by
+        ((max (w ((u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3))) (max (w ((u 0 + u 1) /
+            u 3 * logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3))))) ^ 2) := by
   intro K F _ _ _ _ _ D u hu w δ q h2 hap hfr hN
   obtain ⟨hb1, hbNe2, hBasicOpenLe, hbSq, -, hValBound4, -⟩ := controlled_sum_div_three_bound K F D u hu w δ q h2 hap hfr hN
   have h0 := hu.ne 0
@@ -3331,7 +3415,8 @@ theorem controlled_nu_zero_ratio_bound : Val fun D u w δ _ => LocalConfiguratio
         _ ≤ w (u 1 * u 3 * logDeriv2 D (u 1 / u 3) ^ 7 / u 1 ^ 2 *
             (u 2 * u 3 * logDeriv2 D (u 2 / u 3) ^ 7 / u 1 ^ 2)) := mul_le_of_le_one_right' hUpper
         _ = pp D w u 1 3 * pp D w u 2      3 := by
-            rw [controlled_coordinate_ratio_bound D w                u 1 3 1 hk, controlled_coordinate_ratio_bound D w u 2 3 1 hk, ← map_mul]
+            rw [controlled_coordinate_ratio_bound D w                u 1 3 1 hk,
+                controlled_coordinate_ratio_bound D w u 2 3 1 hk, ← map_mul]
         _ ≤ f670928 D w u * o153732 D w u := mul_le_mul' (hep 1 3) (le_max_right _ _)
     · have hValIff : w ((u 0 + u 1) * logDeriv2 D (u 1 / u 3)) = w (u 0 * logDeriv2 D (u 0 / u 1)) := by
         rw [auxiliaryBlockCompatibility, Valuation.map_neg, Valuation.map_add_eq_of_lt_left w hlt]
@@ -3449,7 +3534,8 @@ theorem controlled_nu_scaled_ratio_bound : Val fun D u w δ _ => LocalConfigurat
       fin_cases i <;> simp [hEntry01, hPP23Eq]
     · exact max_le (Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 1))
         (Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 3))
-  have hFourK : ArithmeticCore.ValuationComplexes.pairMaxRatio w u = min (w (u 1)) (w (u 3)) / ArithmeticCore.ValuationComplexes.n746359 w u := by
+  have hFourK : ArithmeticCore.ValuationComplexes.pairMaxRatio w u = min (w (u 1)) (w (u 3)) /
+      ArithmeticCore.ValuationComplexes.n746359 w u := by
     unfold ArithmeticCore.ValuationComplexes.pairMaxRatio
     rw [hEntry01, hPP23Eq, max_self, max_self]
   have hep : ArithmeticCore.DiophantineExamples.pp D w u 1 3 ≤ ArithmeticCore.DiophantineExamples.f670928 D w u :=
@@ -3543,7 +3629,8 @@ theorem controlled_nu_block_vector_bound : Val fun D u w δ _ => LocalConfigurat
     by_cases ho : logDeriv2 D (u 2 / u 3) = 0
     · rw [ho]
       simp
-    have auxiliaryBlockCompatibility := controlled_block_vector_estimate D u hs          (hNonzero 0) (hNonzero 1) (hNonzero 2) (hNonzero 3)
+    have auxiliaryBlockCompatibility := controlled_block_vector_estimate D u hs          (hNonzero 0) (hNonzero 1)
+        (hNonzero 2) (hNonzero 3)
     have hBounded3 : w (u 2 * logDeriv2 D (u 2 / u 3)) ≤
         max (w ((u 0 + u 1) * logDeriv2 D (u 1 / u 3))) (w (u 0 * logDeriv2 D (u 0 / u 1))) := by
       rw [← Valuation.map_neg, ← neg_mul,   auxiliaryBlockCompatibility]
@@ -3736,7 +3823,8 @@ theorem pairing_div_product_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (hc : D c = 0) (hwc : w c = 1) (hδ : w (δ c) ≤ w 2) :
     w (halfSymbol D δ c h) ≤ w (logDeriv2 D h) := by
   have e : halfSymbol D δ c h = δ c * logDeriv2 D h / c / 2 := by
-    unfold ArithmeticCore.DiophantineExamples.halfSymbol ArithmeticCore.ValuationComplexes.symbol ArithmeticCore.DiophantineExamples.logDeriv2
+    unfold ArithmeticCore.DiophantineExamples.halfSymbol ArithmeticCore.ValuationComplexes.symbol
+        ArithmeticCore.DiophantineExamples.logDeriv2
     simp only [hc, mul_zero, sub_zero]
     ring
   rw [e, map_div₀, map_div₀, map_mul, hwc]
@@ -3748,7 +3836,8 @@ theorem pairing_normalization_bound {K F : Type} [Field K] [Field F] [Algebra K 
     w (halfSymbol D δ (g * g') h - halfSymbol D δ g h - halfSymbol D δ g' h) ≤ w (logDeriv2 D h) := by
   have e : halfSymbol D δ (g * g') h - halfSymbol D δ g h - halfSymbol D δ g' h =
       (δ (g * g') - g * δ g' - g' * δ g) * logDeriv2 D h / (g * g') / 2 := by
-    unfold ArithmeticCore.DiophantineExamples.halfSymbol ArithmeticCore.ValuationComplexes.symbol ArithmeticCore.DiophantineExamples.logDeriv2
+    unfold ArithmeticCore.DiophantineExamples.halfSymbol ArithmeticCore.ValuationComplexes.symbol
+        ArithmeticCore.DiophantineExamples.logDeriv2
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
     field_simp
     ring
@@ -3796,7 +3885,8 @@ theorem pairing_permuted_difference_bound {K F : Type} [Field K] [Field F] [Alge
 
 theorem pairing_bound_over_alg_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ)
-    (δ q : F → F) (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hfr : QuadraticCorrectionBounds w δ q) (hL : QuadraticSymbolBounds)
+    (δ q : F → F) (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hfr : QuadraticCorrectionBounds w δ q)
+        (hL : QuadraticSymbolBounds)
     (a b : F) (ha : a ≠ 0) (hb : b ≠ 0) :
     w (quadraticSymbol D δ q (-a / b) (-1 / b) - quadraticSymbol D δ q (-a) (-b)) ≤
       w 2 * max (w (halfSymbol D δ a b)) (max (w (logDeriv2 D a)) (w (logDeriv2 D b))) ^ 2 := by
@@ -3867,7 +3957,8 @@ theorem pairing_bound_over_alg_closed {K F : Type} [Field K] [IsAlgClosed K] [Ch
   have hFrame6 := pairing_permuted_difference_bound D w δ hInvBInvB hBlockInvB hBlockInvB
   have hFrame7 := pairing_permuted_difference_bound D w δ hNegBNegA hBlockBVal hOpen
   have hFrame8 := pairing_permuted_difference_bound D w δ hInvBNegA hBlockInvB hOpen
-  have inv_seven_mem_valuation_subring := pairing_permuted_difference_bound D w δ (le_trans (exists_unit_tuple_of_gradient_det _) hOpen) (hz _ one_le_I_one) hOpen
+  have inv_seven_mem_valuation_subring := pairing_permuted_difference_bound D w δ (le_trans
+      (exists_unit_tuple_of_gradient_det _) hOpen) (hz _ one_le_I_one) hOpen
   have hYNonneg4 := pairing_permuted_difference_bound D w δ hNegANegB hOpen hBlockBVal
   have hR : ∀ {x y : Γ}, x ≤ T → y ≤ T → w 2 * max x y ^ 2 ≤ w 2 * T ^ 2 := fun hx hy =>
     mul_le_mul_right (pow_le_pow_left' (max_le hx hy) 2) _
@@ -3916,7 +4007,8 @@ theorem perm_fix_zero_cases : ∀ σ : Equiv.Perm (Fin 4), σ 0 = 0 → σ = 1 �
 
 theorem permuted_pairing_bound_over_alg_closed {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ)
-    (δ q : F → F) (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hfr : QuadraticCorrectionBounds w δ q) (hL : QuadraticSymbolBounds)
+    (δ q : F → F) (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hfr : QuadraticCorrectionBounds w δ q)
+        (hL : QuadraticSymbolBounds)
     (σ : Equiv.Perm (Fin 4)) (hσ : σ 0 = 0) :
     w (auxiliaryExpression D δ q u - auxiliaryExpression D δ q (u ∘ σ)) ≤ w 2 * max (w (halfSymbol D δ (u 1 / u 3) (u 2 / u 3)))
       (max (w (logDeriv2 D (u 1 / u 3))) (w (logDeriv2 D (u 2 / u 3)))) ^ 2 := by
@@ -4075,9 +4167,11 @@ theorem scaled_seventh_bound_of_sq_bound {P N d T M t : Γ} (hN : N ≠ 0) (hd :
       have e : (N ^ 4) ^ 2 = N * N ^ 7 := by rw [← pow_mul, ← pow_succ']
       rw [mul_pow, e, ← mul_assoc, ← mul_assoc]
 
-theorem initial_bound_of_no_submaximal_pair : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q => ¬ HasSubmaximalPairing D w u → w (u 0) = n746359 w u →
+theorem initial_bound_of_no_submaximal_pair : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q =>
+    ¬ HasSubmaximalPairing D w u → w (u 0) = n746359 w u →
     ∀ (σ : Equiv.Perm (Fin 4)) E E', σ 0 = 0 → IsAdmissibleAuxiliaryValue D w δ q u E → IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E' →
-      nu2 w u (E - E') ≤ w 2 ^ 49 * max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14 := by
+      nu2 w u (E - E') ≤ w 2 ^ 49 * max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘
+          Equiv.swap 0 k)) ^ 14 := by
   intro hA hS K F _ _ _ _ _ D u hu w δ q h2 hap hfr hz h0 σ E E' hσ hE hEPrime
   have hENonneg : E = auxiliaryExpression D δ q u / u 0 := by
     rcases hE with ⟨hN, -⟩ | ⟨-, ⟨-, h⟩ | ⟨hlt, -⟩⟩
@@ -4145,7 +4239,8 @@ theorem pairing_swap_three_estimate {K F : Type} [Field K] [Field F] [Algebra K 
   refine ⟨i, ?_⟩
   have hl := hN.1
   rw [pair_max_comp_perm4, pairing_swap_two_estimate] at hl
-  have e : ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing i u) = ArithmeticCore.DiophantineExamples.o153732 D w (u ∘ σ) := by
+  have e : ArithmeticCore.DiophantineExamples.o153732 D w (permutePairing i u) =
+      ArithmeticCore.DiophantineExamples.o153732 D w (u ∘ σ) := by
     unfold permutePairing
     rw [pairing_swap_two_estimate, pairing_swap_two_estimate]
     have s0 : Equiv.swap (1 : Fin 4) i.succ 0 = 0 :=
@@ -4337,7 +4432,8 @@ theorem pair_bound_of_box_estimates : QuadraticSymbolBounds → Val fun {_ F} _ 
     mul_le_mul_right (sq_le_sq_of_le (max_le ha hb)) _
   have hfg := block_pair_expression_bound D w δ q hfr g k B hg hk hNotMem3 hBlockInv hValid
   refine ⟨?_, hfg, ?_, ?_⟩
-  · unfold ArithmeticCore.DiophantineExamples.quadraticSymbol ArithmeticCore.DiophantineExamples.halfSymbol ArithmeticCore.ValuationComplexes.symbol
+  · unfold ArithmeticCore.DiophantineExamples.quadraticSymbol ArithmeticCore.DiophantineExamples.halfSymbol
+      ArithmeticCore.ValuationComplexes.symbol
     ring
   · have e1 := (hMulLe24 g k g⁻¹ hg hk (inv_ne_zero hg)).1
     rw [mul_inv_cancel₀ hg] at e1
@@ -4570,17 +4666,24 @@ theorem triple_bound_of_box_estimates : QuadraticSymbolBounds → Val fun {_ F} 
   have syzygy_matrix_inr_row_sum : ∀ a b : Γ, a ≤ B → b ≤ B → w 2 * max a b ^ 2 ≤ w 2 * B ^ 2 := fun a b ha hb =>
     mul_le_mul' le_rfl (pow_le_pow_left' (max_le ha hb) 2)
   have e1 := ((hLocal34 (-x) (-y / z) z⁻¹ hX hNegQuotNe hzi).1).trans (syzygy_matrix_inr_row_sum _ _
-    (sz _ _ (analyticDeriv _ _ _ _ measurableSpace2 hMulSub hBase5 hUnitQuot) hSubsetX hComapQuot) (sz _ _ (analyticDeriv _ _ _ _ hInvSub hMulSub hUnitInv hUnitQuot) hComapInv2 hComapQuot))
+    (sz _ _ (analyticDeriv _ _ _ _ measurableSpace2 hMulSub hBase5 hUnitQuot) hSubsetX hComapQuot)
+        (sz _ _ (analyticDeriv _ _ _ _ hInvSub hMulSub hUnitInv hUnitQuot) hComapInv2 hComapQuot))
   have e2 := ((hLocal34 (-y) (-x) z⁻¹ hY hX hzi).1).trans (syzygy_matrix_inr_row_sum _ _
-    (sz _ _ (analyticDeriv _ _ _ _ hDigitSumMem measurableSpace2 hFixedCone hBase5) hYOrder hSubsetX) (sz _ _ (analyticDeriv _ _ _ _ hInvSub measurableSpace2 hUnitInv hBase5) hComapInv2 hSubsetX))
+    (sz _ _ (analyticDeriv _ _ _ _ hDigitSumMem measurableSpace2 hFixedCone hBase5) hYOrder hSubsetX)
+        (sz _ _ (analyticDeriv _ _ _ _ hInvSub measurableSpace2 hUnitInv hBase5) hComapInv2 hSubsetX))
   have e3 := ((hLocal34 (-y) z⁻¹ z⁻¹ hY hzi hzi).1).trans (syzygy_matrix_inr_row_sum _ _
-    (sz _ _ (analyticDeriv _ _ _ _ hDigitSumMem hInvSub hFixedCone hUnitInv) hYOrder hComapInv2) (sz _ _ (analyticDeriv _ _ _ _ hInvSub hInvSub hUnitInv hUnitInv) hComapInv2 hComapInv2))
+    (sz _ _ (analyticDeriv _ _ _ _ hDigitSumMem hInvSub hFixedCone hUnitInv) hYOrder hComapInv2)
+        (sz _ _ (analyticDeriv _ _ _ _ hInvSub hInvSub hUnitInv hUnitInv) hComapInv2 hComapInv2))
   have hEstimate12 := ((hLocal34 z⁻¹ z⁻¹ z⁻¹ hzi hzi hzi).2.2.1).trans
     (mul_le_mul' le_rfl (pow_le_pow_left' hComapInv2 2))
-  have bounded_X7 := hB z (-x) B hz hX hOrderAux7 hSubsetX (analyticDeriv _ _ _ _ hMemSet measurableSpace2 matrixCentralizer hBase5) (analyticDeriv _ _ _ _ hInvSub measurableSpace2 hUnitInv hBase5)
-    (analyticDeriv _ _ _ _ normExponent measurableSpace2 c1 hBase5) (analyticDeriv _ _ _ _ m1 measurableSpace2 complexInvariant_minPrime hBase5)
-  have sideLength3 := hB z (-y) B hz hY hOrderAux7 hYOrder (analyticDeriv _ _ _ _ hMemSet hDigitSumMem matrixCentralizer hFixedCone) (analyticDeriv _ _ _ _ hInvSub hDigitSumMem hUnitInv hFixedCone)
-    (analyticDeriv _ _ _ _ normExponent hDigitSumMem c1 hFixedCone) (analyticDeriv _ _ _ _ m1 hDigitSumMem complexInvariant_minPrime hFixedCone)
+  have bounded_X7 := hB z (-x) B hz hX hOrderAux7 hSubsetX (analyticDeriv _ _ _ _ hMemSet measurableSpace2
+      matrixCentralizer hBase5) (analyticDeriv _ _ _ _ hInvSub measurableSpace2 hUnitInv hBase5)
+    (analyticDeriv _ _ _ _ normExponent measurableSpace2 c1 hBase5) (analyticDeriv _ _ _ _ m1 measurableSpace2
+        complexInvariant_minPrime hBase5)
+  have sideLength3 := hB z (-y) B hz hY hOrderAux7 hYOrder (analyticDeriv _ _ _ _ hMemSet hDigitSumMem
+      matrixCentralizer hFixedCone) (analyticDeriv _ _ _ _ hInvSub hDigitSumMem hUnitInv hFixedCone)
+    (analyticDeriv _ _ _ _ normExponent hDigitSumMem c1 hFixedCone) (analyticDeriv _ _ _ _ m1 hDigitSumMem
+        complexInvariant_minPrime hFixedCone)
   have hRelBound := bounded_X7.2.2.1
   have hSix2 := bounded_X7.2.2.2
   have hSeven := sideLength3.2.2.1
@@ -4596,7 +4699,8 @@ theorem triple_bound_of_box_estimates : QuadraticSymbolBounds → Val fun {_ F} 
   have pr : ∀ g k : F, w g ≤ B → w k ≤ B → w (g * k) ≤ B ^ 2 := fun g k hg hk => by
     rw [Valuation.map_mul, sq]
     exact mul_le_mul' hg hk
-  have inverseStageScale : w (2 * (-(logDeriv2 D x * logDeriv2 D x) - logDeriv2 D y * logDeriv2 D y + logDeriv2 D x * logDeriv2 D z + logDeriv2 D y * logDeriv2 D z -
+  have inverseStageScale : w (2 * (-(logDeriv2 D x * logDeriv2 D x) - logDeriv2 D y * logDeriv2 D y +
+      logDeriv2 D x * logDeriv2 D z + logDeriv2 D y * logDeriv2 D z -
       logDeriv2 D z * logDeriv2 D z)) ≤ w 2 * B ^ 2 := by
     rw [Valuation.map_mul]
     refine mul_le_mul' le_rfl ?_
@@ -4615,7 +4719,8 @@ theorem triple_bound_of_box_estimates : QuadraticSymbolBounds → Val fun {_ F} 
 theorem block_vector_pair_identity {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (δ q : F → F) (g k : F) :
     quadraticSymbol D δ q g k = quadraticSymbol D δ q k g := by
-  unfold ArithmeticCore.DiophantineExamples.quadraticSymbol ArithmeticCore.DiophantineExamples.halfSymbol ArithmeticCore.ValuationComplexes.symbol
+  unfold ArithmeticCore.DiophantineExamples.quadraticSymbol ArithmeticCore.DiophantineExamples.halfSymbol
+      ArithmeticCore.ValuationComplexes.symbol
   ring
 
 theorem block_vector_triple_identity {K F : Type} [Field K] [Field F] [Algebra K F]
@@ -4674,7 +4779,8 @@ theorem block_vector_uniform_estimate {K F : Type} [Field K] [Field F] [Algebra 
   obtain ⟨-, h2, h3, -⟩ := block_triple_expression_identity D w δ hap 1 1 (-k) one_ne_zero one_ne_zero hExistsDirection
   exact ⟨mem_family, ok, hMulLeftLe, hMulRightLe, h3.trans ok, h2.trans ok⟩
 
-theorem block_vector_bound_of_box_estimates : QuadraticSymbolBounds → Val fun D u w δ q => ∀ B : Γ, (∀ i j, w (logDeriv2 D (u i / u j)) ≤ B) →
+theorem block_vector_bound_of_box_estimates : QuadraticSymbolBounds → Val fun D u w δ q => ∀ B : Γ, (∀ i j,
+    w (logDeriv2 D (u i / u j)) ≤ B) →
     w (halfSymbol D δ (u 1 / u 3) (u 2 / u 3)) ≤ B → w (halfSymbol D δ (u 0 / u 3) (u 2 / u 3)) ≤ B →
     w (halfSymbol D δ (u 1 / u 3) (u 0 / u 3)) ≤ B →
     w (auxiliaryExpression D δ q u + auxiliaryExpression D δ q (u ∘ Equiv.swap 0 1) + auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) +
@@ -4704,7 +4810,8 @@ theorem block_vector_bound_of_box_estimates : QuadraticSymbolBounds → Val fun 
     rw [e, block_vector_triple_identity D _ _ (div_ne_zero (hNonzero 0) (hNonzero 1))
       (div_ne_zero (hNonzero 1) (hNonzero 2))]
     ring
-  have key : auxiliaryExpression D δ q u + auxiliaryExpression D δ q (u ∘ Equiv.swap 0 1) + auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) +
+  have key : auxiliaryExpression D δ q u + auxiliaryExpression D δ q (u ∘ Equiv.swap 0 1) + auxiliaryExpression D δ q (u ∘
+      Equiv.swap 0 2) +
       auxiliaryExpression D δ q ((u ∘ Equiv.swap 2 3) ∘ Equiv.swap 0 2) - sumLogDerivRatios D u ^ 2 =
       (quadraticSymbol D δ q (-u 1 / u 2) (-u 0 / u 2) - quadraticSymbol D δ q (-u 1 / u 3) (-u 0 / u 3) -
         quadraticSymbol D δ q (-u 1 / u 3) (-u 2 / u 3) - quadraticSymbol D δ q (-u 0 / u 3) (-u 2 / u 3) -
@@ -4735,7 +4842,8 @@ theorem block_vector_bound_of_box_estimates : QuadraticSymbolBounds → Val fun 
       quadraticSymbol D δ q (-u 1 / u 3) (-u 0 / u 3) + logDeriv2 D (u 1 / u 2) * logDeriv2 D (u 0 / u 2) -
       logDeriv2 D (u 0 / u 2) * logDeriv2 D (u 2 / u 3) + logDeriv2 D (u 1 / u 2) * logDeriv2 D (u 2 / u 3)) ≤ B ^ 2 := by
     refine Valuation.map_add_le _ (Valuation.map_sub_le _ (Valuation.map_add_le _
-      (Valuation.map_add_le _ (Valuation.map_add_le _ pairedRowProduct BinaryField) IntegralScalingHeightBound) (hTwoLe 1 2 0 2)) (hTwoLe 0 2 2 3)) (hTwoLe 1 2 2 3)
+      (Valuation.map_add_le _ (Valuation.map_add_le _ pairedRowProduct BinaryField) IntegralScalingHeightBound)
+          (hTwoLe 1 2 0 2)) (hTwoLe 0 2 2 3)) (hTwoLe 1 2 2 3)
   refine Valuation.map_add_le _ hC ?_
   rw [map_mul]
   exact mul_le_mul' le_rfl hX
@@ -4808,7 +4916,8 @@ theorem hom_bound_of_three_eq_sup : WeightedSymbolSumBounds → Val fun D u w δ
   constructor
   · have k := (hK K F D (u ∘ Equiv.swap 1 2) (matched_basic_comp_perm7 D u hu _) w δ q h2 hap hfr
       (by rw [coord_max_comp_perm6]; simpa [a3] using h3)).2
-    simp only [Function.comp_apply, ArithmeticCore.DiophantineExamples.auxiliaryExpression, ArithmeticCore.DiophantineExamples.sumLogDerivRatios, a0, a1, a2, a3, valuation_second_log_deriv_diff_eq_one, b2,
+    simp only [Function.comp_apply, ArithmeticCore.DiophantineExamples.auxiliaryExpression,
+        ArithmeticCore.DiophantineExamples.sumLogDerivRatios, a0, a1, a2, a3, valuation_second_log_deriv_diff_eq_one, b2,
       first_index_card_le_two_pow_T] at k
     have e : (u 2 / u 3) ^ 2 * auxiliaryExpression D δ q u + (u 0 / u 3) ^ 2 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) -
         u 0 / u 3 * (u 2 / u 3) * logDeriv2 D (u 1 / u 3) * (logDeriv2 D (u 0 / u 2) + logDeriv2 D (u 1 / u 3)) =
@@ -4825,7 +4934,9 @@ theorem hom_bound_of_three_eq_sup : WeightedSymbolSumBounds → Val fun D u w δ
     · exact normalized_block_bound D w δ _ _ B (hom 0 3) (hom 1 3) hBoundZ2
   · have k := (hK K F D (u ∘ c) (matched_basic_comp_perm7 D u hu _) w δ q h2 hap
       hfr (by rw [coord_max_comp_perm6]; simpa [finiteness_branch_of_auxiliary_results] using h3)).2
-    simp only [Function.comp_apply, ArithmeticCore.DiophantineExamples.auxiliaryExpression, ArithmeticCore.DiophantineExamples.sumLogDerivRatios, c0, c1, c2, finiteness_branch_of_auxiliary_results, valuation_second_log_deriv_diff_eq_one, b2,
+    simp only [Function.comp_apply, ArithmeticCore.DiophantineExamples.auxiliaryExpression,
+        ArithmeticCore.DiophantineExamples.sumLogDerivRatios, c0, c1, c2, finiteness_branch_of_auxiliary_results,
+        valuation_second_log_deriv_diff_eq_one, b2,
       first_index_card_le_two_pow_T] at k
     have e : (u 2 / u 3) ^ 2 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 1) +
         (u 1 / u 3) ^ 2 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) -
@@ -4833,7 +4944,8 @@ theorem hom_bound_of_three_eq_sup : WeightedSymbolSumBounds → Val fun D u w δ
         (u 2 ^ 2 * quadraticSymbol D δ q (-u 2 / u 3) (-u 0 / u 3) + u 1 ^ 2 * quadraticSymbol D δ q (-u 1 / u 3)
           (-u 0 / u 3) - u 1 * u 2 * logDeriv2 D (u 0 / u 3) * (logDeriv2 D (u 1 / u 2) + logDeriv2 D (u 0 / u 3))) /
           u 3 ^ 2 := by
-      simp only [ArithmeticCore.DiophantineExamples.auxiliaryExpression, Function.comp_apply, valuation_second_log_deriv_diff_eq_one, b2, first_index_card_le_two_pow_T, d1, d2, d3]
+      simp only [ArithmeticCore.DiophantineExamples.auxiliaryExpression, Function.comp_apply,
+          valuation_second_log_deriv_diff_eq_one, b2, first_index_card_le_two_pow_T, d1, d2, d3]
       rw [normalized_block_triple_identity D δ q (-u 0 / u 3) (-u 2 / u 3)]
       ring
     rw [e]
@@ -4859,23 +4971,53 @@ theorem hom_triple_expansion {K F : Type} [Field K] [Field F] [Algebra K F] (D :
   rw [Fin.sum_univ_four] at hsum
   rw [hsum, map_zero]
 
-theorem hom_composition_field_identity {F : Type} [Field F] (prodB valuation_second_log_deriv_diff_eq_one b2 projectedUnitValuation hWidthBound two_mul_dist_le_of_geodesics hMul7 H0 H1 H2 hFinalCond : F)
-    (hs : prodB + valuation_second_log_deriv_diff_eq_one + b2 + 1 = 0) (ht : prodB * projectedUnitValuation + valuation_second_log_deriv_diff_eq_one * hWidthBound + b2 * two_mul_dist_le_of_geodesics + hMul7 = 0) :
-    H2 - b2 ^ 2 * hFinalCond + b2 * (projectedUnitValuation - hWidthBound) * ((projectedUnitValuation - hWidthBound) + (two_mul_dist_le_of_geodesics - hMul7)) =
+theorem hom_composition_field_identity {F : Type} [Field F] (prodB valuation_second_log_deriv_diff_eq_one b2
+    projectedUnitValuation hWidthBound two_mul_dist_le_of_geodesics hMul7 H0 H1 H2 hFinalCond : F)
+    (hs : prodB + valuation_second_log_deriv_diff_eq_one + b2 + 1 = 0) (ht : prodB * projectedUnitValuation +
+        valuation_second_log_deriv_diff_eq_one * hWidthBound + b2 * two_mul_dist_le_of_geodesics + hMul7 = 0) :
+    H2 - b2 ^ 2 * hFinalCond + b2 * (projectedUnitValuation - hWidthBound) * ((projectedUnitValuation -
+        hWidthBound) + (two_mul_dist_le_of_geodesics - hMul7)) =
       -b2 ^ 2 * (H0 + H1 + H2 + hFinalCond - ((projectedUnitValuation - hWidthBound) + (two_mul_dist_le_of_geodesics - hMul7)) ^ 2) +
-        (b2 ^ 2 * H0 + prodB ^ 2 * H2 - prodB * b2 * (hWidthBound - hMul7) * ((projectedUnitValuation - two_mul_dist_le_of_geodesics) + (hWidthBound - hMul7))) +
-        (b2 ^ 2 * H1 + valuation_second_log_deriv_diff_eq_one ^ 2 * H2 - valuation_second_log_deriv_diff_eq_one * b2 * (projectedUnitValuation - hMul7) * ((hWidthBound - two_mul_dist_le_of_geodesics) + (projectedUnitValuation - hMul7))) +
+        (b2 ^ 2 * H0 + prodB ^ 2 * H2 - prodB * b2 * (hWidthBound - hMul7) * ((projectedUnitValuation -
+            two_mul_dist_le_of_geodesics) + (hWidthBound - hMul7))) +
+        (b2 ^ 2 * H1 + valuation_second_log_deriv_diff_eq_one ^ 2 * H2 - valuation_second_log_deriv_diff_eq_one *
+            b2 * (projectedUnitValuation - hMul7) * ((hWidthBound - two_mul_dist_le_of_geodesics) +
+            (projectedUnitValuation - hMul7))) +
         2 * (prodB * valuation_second_log_deriv_diff_eq_one - b2) * H2 +
-        2 * (b2 * ((hWidthBound - two_mul_dist_le_of_geodesics) * (prodB * (hWidthBound - hMul7) + valuation_second_log_deriv_diff_eq_one * (projectedUnitValuation - hMul7)) -
-          ((projectedUnitValuation - hWidthBound) + (two_mul_dist_le_of_geodesics - hMul7)) * (prodB * (projectedUnitValuation - hWidthBound) + b2 * ((projectedUnitValuation - hWidthBound) + (two_mul_dist_le_of_geodesics - hMul7))))) := by
+        2 * (b2 * ((hWidthBound - two_mul_dist_le_of_geodesics) * (prodB * (hWidthBound - hMul7) +
+            valuation_second_log_deriv_diff_eq_one * (projectedUnitValuation - hMul7)) -
+          ((projectedUnitValuation - hWidthBound) + (two_mul_dist_le_of_geodesics - hMul7)) * (prodB *
+              (projectedUnitValuation - hWidthBound) + b2 * ((projectedUnitValuation - hWidthBound) +
+              (two_mul_dist_le_of_geodesics - hMul7))))) := by
   linear_combination
-    (-H2*prodB - H2*valuation_second_log_deriv_diff_eq_one + H2*b2 + H2 + prodB^2*b2*projectedUnitValuation^2 + 2*prodB*valuation_second_log_deriv_diff_eq_one*b2*projectedUnitValuation*hWidthBound + 2*prodB*b2^2*projectedUnitValuation*two_mul_dist_le_of_geodesics
-      + 2*prodB*b2*projectedUnitValuation^2 - 2*prodB*b2*projectedUnitValuation*hWidthBound + prodB*b2*projectedUnitValuation*two_mul_dist_le_of_geodesics + valuation_second_log_deriv_diff_eq_one^2*b2*hWidthBound^2 + 2*valuation_second_log_deriv_diff_eq_one*b2^2*hWidthBound*two_mul_dist_le_of_geodesics
-      + 2*valuation_second_log_deriv_diff_eq_one*b2*projectedUnitValuation*hWidthBound - 2*valuation_second_log_deriv_diff_eq_one*b2*hWidthBound^2 + valuation_second_log_deriv_diff_eq_one*b2*hWidthBound*two_mul_dist_le_of_geodesics + b2^3*two_mul_dist_le_of_geodesics^2 + 2*b2^2*projectedUnitValuation*two_mul_dist_le_of_geodesics - 2*b2^2*hWidthBound*two_mul_dist_le_of_geodesics
-      + b2^2*two_mul_dist_le_of_geodesics^2 + b2*projectedUnitValuation^2 - 2*b2*projectedUnitValuation*hWidthBound + b2*projectedUnitValuation*two_mul_dist_le_of_geodesics + b2*hWidthBound^2 - b2*hWidthBound*two_mul_dist_le_of_geodesics) * hs +
-    (-b2*(prodB^2*projectedUnitValuation + prodB*valuation_second_log_deriv_diff_eq_one*projectedUnitValuation + prodB*valuation_second_log_deriv_diff_eq_one*hWidthBound + prodB*b2*projectedUnitValuation + prodB*b2*two_mul_dist_le_of_geodesics + 3*prodB*projectedUnitValuation - 2*prodB*hWidthBound + prodB*two_mul_dist_le_of_geodesics
-      - prodB*hMul7 + valuation_second_log_deriv_diff_eq_one^2*hWidthBound + valuation_second_log_deriv_diff_eq_one*b2*hWidthBound + valuation_second_log_deriv_diff_eq_one*b2*two_mul_dist_le_of_geodesics + 2*valuation_second_log_deriv_diff_eq_one*projectedUnitValuation - valuation_second_log_deriv_diff_eq_one*hWidthBound + valuation_second_log_deriv_diff_eq_one*two_mul_dist_le_of_geodesics - valuation_second_log_deriv_diff_eq_one*hMul7 + b2^2*two_mul_dist_le_of_geodesics
-      + 2*b2*projectedUnitValuation - 2*b2*hWidthBound + 2*b2*two_mul_dist_le_of_geodesics - b2*hMul7 + projectedUnitValuation - hWidthBound)) * ht
+    (-H2*prodB - H2*valuation_second_log_deriv_diff_eq_one + H2*b2 + H2 + prodB^2*b2*projectedUnitValuation^2 +
+        2*prodB*valuation_second_log_deriv_diff_eq_one*b2*projectedUnitValuation*hWidthBound +
+        2*prodB*b2^2*projectedUnitValuation*two_mul_dist_le_of_geodesics
+      + 2*prodB*b2*projectedUnitValuation^2 - 2*prodB*b2*projectedUnitValuation*hWidthBound +
+          prodB*b2*projectedUnitValuation*two_mul_dist_le_of_geodesics +
+          valuation_second_log_deriv_diff_eq_one^2*b2*hWidthBound^2 +
+          2*valuation_second_log_deriv_diff_eq_one*b2^2*hWidthBound*two_mul_dist_le_of_geodesics
+      + 2*valuation_second_log_deriv_diff_eq_one*b2*projectedUnitValuation*hWidthBound -
+          2*valuation_second_log_deriv_diff_eq_one*b2*hWidthBound^2 +
+          valuation_second_log_deriv_diff_eq_one*b2*hWidthBound*two_mul_dist_le_of_geodesics +
+          b2^3*two_mul_dist_le_of_geodesics^2 + 2*b2^2*projectedUnitValuation*two_mul_dist_le_of_geodesics -
+          2*b2^2*hWidthBound*two_mul_dist_le_of_geodesics
+      + b2^2*two_mul_dist_le_of_geodesics^2 + b2*projectedUnitValuation^2 - 2*b2*projectedUnitValuation*hWidthBound +
+          b2*projectedUnitValuation*two_mul_dist_le_of_geodesics + b2*hWidthBound^2 -
+          b2*hWidthBound*two_mul_dist_le_of_geodesics) * hs +
+    (-b2*(prodB^2*projectedUnitValuation + prodB*valuation_second_log_deriv_diff_eq_one*projectedUnitValuation +
+        prodB*valuation_second_log_deriv_diff_eq_one*hWidthBound + prodB*b2*projectedUnitValuation +
+        prodB*b2*two_mul_dist_le_of_geodesics + 3*prodB*projectedUnitValuation - 2*prodB*hWidthBound +
+        prodB*two_mul_dist_le_of_geodesics
+      - prodB*hMul7 + valuation_second_log_deriv_diff_eq_one^2*hWidthBound +
+          valuation_second_log_deriv_diff_eq_one*b2*hWidthBound +
+          valuation_second_log_deriv_diff_eq_one*b2*two_mul_dist_le_of_geodesics +
+          2*valuation_second_log_deriv_diff_eq_one*projectedUnitValuation -
+          valuation_second_log_deriv_diff_eq_one*hWidthBound +
+          valuation_second_log_deriv_diff_eq_one*two_mul_dist_le_of_geodesics -
+          valuation_second_log_deriv_diff_eq_one*hMul7 + b2^2*two_mul_dist_le_of_geodesics
+      + 2*b2*projectedUnitValuation - 2*b2*hWidthBound + 2*b2*two_mul_dist_le_of_geodesics - b2*hMul7 +
+          projectedUnitValuation - hWidthBound)) * ht
 
 theorem hom_composition_pair_identity {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (u : Fin 4 → F) (H0 H1 H2 hFinalCond : F) (B : Γ) (hsum : ∑ i, u i = 0)
@@ -5056,7 +5198,8 @@ theorem hom_composition_error_bound {K F : Type} [Field K] [Field F] [Algebra K 
     (B : Γ) (hOrderEq8 : w (logDeriv2 D a) ≤ B) (hLogDeriv : w (logDeriv2 D b) ≤ B) (hba : w (halfSymbol D δ b a) ≤ B) :
     w (halfSymbol D δ a b) ≤ B ∧ w (halfSymbol D δ (-a) (-b)) ≤ B := by
   have hab := (estimate_of_no_submaximal_pairing.block_triple_expression_identity D w δ hap a 1 b ha one_ne_zero hb).2.2.2
-  have hnb := (estimate_of_no_submaximal_pairing.block_triple_expression_identity D w δ hap a 1 (-b) ha one_ne_zero (neg_ne_zero.2 hb)).2.2.2
+  have hnb := (estimate_of_no_submaximal_pairing.block_triple_expression_identity D w δ hap a 1 (-b) ha one_ne_zero
+      (neg_ne_zero.2 hb)).2.2.2
   obtain ⟨h1, h2, -, -⟩ :=
     estimate_of_no_submaximal_pairing.block_triple_expression_identity D w δ hap (-1) a (-b) (by norm_num) ha (neg_ne_zero.2 hb)
   obtain ⟨h3, h4, -, -⟩ :=
@@ -5530,12 +5673,15 @@ theorem hom_pair_bound_of_annihilator (hA : LocalSymbolBounds) {K F : Type} [Fie
   have hTripleBound3 : w (halfSymbol D δ ((u ∘ τ) 1 / (u ∘ τ) 3) ((u ∘ τ) 0 / (u ∘ τ) 3)) ≤ blockTripleExpression D w δ u :=
     (hIndexJ (τ 1) (τ 0) (τ 3)).1
   have hVal : w ((u ∘ τ) 3) = n746359 w (u ∘ τ) := by rw [hNormV]; exact hCube2
-  have hC := estimate_of_no_submaximal_pairing.block_vector_bound_of_box_estimates hA.2.1 K F D (u ∘ τ) hWitness w δ q h2 hap hfr _ hom hj1 hj2 hTripleBound3
-  obtain ⟨hSymA, hSymB⟩ := estimate_of_no_submaximal_pairing.hom_bound_of_three_eq_sup hA.2.2.1 K F D (u ∘ τ) hWitness w δ q h2 hap hfr hVal
+  have hC := estimate_of_no_submaximal_pairing.block_vector_bound_of_box_estimates hA.2.1 K F D (u ∘
+      τ) hWitness w δ q h2 hap hfr _ hom hj1 hj2 hTripleBound3
+  obtain ⟨hSymA, hSymB⟩ := estimate_of_no_submaximal_pairing.hom_bound_of_three_eq_sup hA.2.2.1 K F D (u ∘
+      τ) hWitness w δ q h2 hap hfr hVal
     _ hom hj1 hj2 hTripleBound3
   have hEntropyLe : w (auxiliaryExpression D δ q ((u ∘ τ) ∘ Equiv.swap 0 2)) ≤ blockTripleExpression D w δ u ^ 2 :=
     (hIndexJ (τ 1) (τ 0) (τ 3)).2 q hfr
-  have hKx := estimate_of_no_submaximal_pairing.hom_composition_pair_identity D w (u ∘ τ) _ _ _ _ _ hWitness.eq hWitness.ne hVal hom hEntropyLe hC hSymA hSymB
+  have hKx := estimate_of_no_submaximal_pairing.hom_composition_pair_identity D w (u ∘
+      τ) _ _ _ _ _ hWitness.eq hWitness.ne hVal hom hEntropyLe hC hSymA hSymB
   rw [estimate_of_no_submaximal_pairing.hom_composition_difference_identity D δ q (u ∘ τ) hWitness.eq hWitness.ne]
   have hnNonneg : n746359 w u ≠ 0 := by rw [← hu2]; exact (Valuation.ne_zero_iff w).2 (hu.ne 2)
   refine (nu_bound_of_ratio_valuation w u _ _).trans (max_le ?_ ?_)
@@ -5605,7 +5751,8 @@ theorem hom_perm_bound_of_annihilator (hA : LocalSymbolBounds) {K F : Type} [Fie
     (δ q : F → F) (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hfr : QuadraticCorrectionBounds w δ q)
     (hu1 : w (u 1) = n746359 w u) (hu2 : w (u 2) = n746359 w u) (hu3 : w (u 3) = n746359 w u)
     (σ : Equiv.Perm (Fin 4)) (hσ : σ 0 = 0) :
-    nu2 w u (blockPairExpression D δ q u - blockPairExpression D δ q (u ∘ σ)) ≤ w 2 ^ 49 * max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14 := by
+    nu2 w u (blockPairExpression D δ q u - blockPairExpression D δ q (u ∘ σ)) ≤ w 2 ^ 49 * max (f670928 D w u)
+        (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14 := by
   have hPowLe : ∀ τ : Equiv.Perm (Fin 4), τ 0 = 0 → ∀ i : Fin 4, i ≠ 0 → w (u (τ i)) = n746359 w u := by
     intro τ hτ i hi
     have h0 : τ i ≠ 0 := fun h => hi (τ.injective (h.trans hτ.symm))
@@ -5614,8 +5761,10 @@ theorem hom_perm_bound_of_annihilator (hA : LocalSymbolBounds) {K F : Type} [Fie
     · exact hu2
     · exact hu3
   have ext : ∀ τ s : Equiv.Perm (Fin 4), τ 0 = 0 → (s = Equiv.swap 2 3 ∨ s = Equiv.swap 1 2) →
-      nu2 w u (blockPairExpression D δ q u - blockPairExpression D δ q (u ∘ τ)) ≤ w 2 ^ 49 * max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14 →
-      nu2 w u (blockPairExpression D δ q u - blockPairExpression D δ q (u ∘ ⇑(τ * s))) ≤ w 2 ^ 49 * max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14 := by
+      nu2 w u (blockPairExpression D δ q u - blockPairExpression D δ q (u ∘ τ)) ≤ w 2 ^ 49 * max (f670928 D w u)
+          (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14 →
+      nu2 w u (blockPairExpression D δ q u - blockPairExpression D δ q (u ∘ ⇑(τ * s))) ≤ w 2 ^ 49 * max (f670928 D w u)
+          (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14 := by
     intro τ s hτ hs hP
     have e : blockPairExpression D δ q u - blockPairExpression D δ q (u ∘ ⇑(τ * s)) =
         (blockPairExpression D δ q u - blockPairExpression D δ q (u ∘ τ)) +
@@ -5647,9 +5796,11 @@ theorem hom_perm_bound_of_annihilator (hA : LocalSymbolBounds) {K F : Type} [Fie
   · exact hFamily7
   · exact hFamilyBound2
 
-theorem estimate_of_no_submaximal_pairing : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q => ¬ HasSubmaximalPairing D w u → w (u 0) < n746359 w u →
+theorem estimate_of_no_submaximal_pairing : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q =>
+    ¬ HasSubmaximalPairing D w u → w (u 0) < n746359 w u →
     ∀ (σ : Equiv.Perm (Fin 4)) E E', σ 0 = 0 → IsAdmissibleAuxiliaryValue D w δ q u E → IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E' →
-      nu2 w u (E - E') ≤ w 2 ^ 49 * max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14 := by
+      nu2 w u (E - E') ≤ w 2 ^ 49 * max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘
+          Equiv.swap 0 k)) ^ 14 := by
   refine reduction_by_submaximal_pairing ?_ ?_
   · intro hA _ K F _ _ _ _ _ D u hu w δ q h2 hap hfr _ _ h2u huBound6
     exact hom_pair_bound_of_annihilator hA D u hu w δ q h2 hap hfr h2u huBound6 1 rfl (Or.inl rfl) h2u huBound6
@@ -5861,7 +6012,8 @@ theorem fine_auxiliary_bound_of_annihilator (hA : LocalSymbolBounds) {K F : Type
     have h := fine_auxiliary_quadratic_bound D w δ hap ht hy0 hm0 hx0
     rw [hYM2] at h
     rw [fine_auxiliary_product_identity, Valuation.map_neg]
-    have e : halfSymbol D δ m x = halfSymbol D δ 1 x - halfSymbol D δ y x - (halfSymbol D δ 1 x - halfSymbol D δ y x - halfSymbol D δ m x) := by
+    have e : halfSymbol D δ m x = halfSymbol D δ 1 x - halfSymbol D δ y x - (halfSymbol D δ 1 x - halfSymbol D δ y x -
+        halfSymbol D δ m x) := by
       ring
     rw [e]
     refine (Valuation.map_sub w _ _).trans (max_le ((Valuation.map_sub w _ _).trans
@@ -6128,7 +6280,8 @@ theorem fine_scaled_product_eighth_bound {K F : Type} [Field K] [Field F] [Algeb
     (hNonzero : ∀ k, v k ≠ 0) (h2 : w (v 2) ≤ pairMaxRatio w v * n746359 w v) (h3 : w (v 3) ≤ pairMaxRatio w v * n746359 w v) :
     w (∏ i, v i) ^ 2 * max (w (halfSymbol D δ (v 1 / v 3) (v 2 / v 3))) (max (w (logDeriv2 D (v 1 / v 2)))
       (max (w (logDeriv2 D (v 1 / v 3))) (w (logDeriv2 D (v 2 / v 3))))) ^ 14 ≤
-      max (f670928 D w v * o153732 D w v) (max ((pairMaxRatio w v * f670928 D w v) ^ 2) (normalizedRankWeight D w δ v ^ 2)) * n746359 w v ^ 8 := by
+      max (f670928 D w v * o153732 D w v) (max ((pairMaxRatio w v * f670928 D w v) ^ 2)
+          (normalizedRankWeight D w δ v ^ 2)) * n746359 w v ^ 8 := by
   set N := n746359 w v with hNBound2
   set T := max (f670928 D w v * o153732 D w v) (max ((pairMaxRatio w v * f670928 D w v) ^ 2) (normalizedRankWeight D w δ v ^ 2))
   have hNBound : N ≠ 0 := by
@@ -6215,7 +6368,8 @@ theorem fine_coordinate_product_estimate {K F : Type} [Field K] [Field F] [Algeb
   exact max_le (fine_block_pair_estimate D w δ hap ht (div_ne_zero ha hc) (div_ne_zero hb hc))
     (max_le_max (le_refl _) (le_refl _) |>.trans (le_max_right _ _))
 
-theorem fine_coordinate_auxiliary_estimate : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q => ∀ i, o153732 D w (permutePairing i u) < f670928 D w u →
+theorem fine_coordinate_auxiliary_estimate : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q =>
+    ∀ i, o153732 D w (permutePairing i u) < f670928 D w u →
     (∀ j, ¬ LocalConfiguration D w (permutePairing j u)) → w (u 0) = n746359 w u →
     ∀ (σ : Equiv.Perm (Fin 4)) E E', σ 0 = 0 → IsAdmissibleAuxiliaryValue D w δ q u E → IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E' →
       nu2 w u (E - E') ≤ w 2 ^ 49 * localValuationBound D w δ (permutePairing i u) := by
@@ -6372,7 +6526,8 @@ theorem submaximal_pairing_product_bound {K F : Type} [Field K] [Field F] [Algeb
     (D : Derivation K F F) {a b c d : F} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0)
     (hs : a + b + c + d = 0) (hD : D a + D b + D c + D d = 0) :
     (a + b) * logDeriv2 D (a / c) = b * logDeriv2 D (a / b) - d * logDeriv2 D (d / c) := by
-  rw [submaximal_pairing_coordinate_bound D ha hc, submaximal_pairing_coordinate_bound D ha hb, submaximal_pairing_coordinate_bound D hd hc]
+  rw [submaximal_pairing_coordinate_bound D ha hc, submaximal_pairing_coordinate_bound D ha hb,
+      submaximal_pairing_coordinate_bound D hd hc]
   field_simp
   linear_combination (a * c) * hD - (a * D c) * hs
 
@@ -6860,15 +7015,18 @@ theorem nonzero_pair_bound_of_box_estimates : QuadraticSymbolBounds → Val fun 
   have e2 := (hL' (-1) (-x) y hm1 hnx hy).2.1
   have e3 := (hL' (-1) y x hm1 hy hx).1
   have hEstimate12 := (hL' (-1) y x hm1 hy hx).2.1
-  have valuation_second_log_deriv_diff_eq_one : w (quadraticSymbol D δ q ((-1) * y) (-x) - quadraticSymbol D δ q (-1) (-x) - quadraticSymbol D δ q y (-x)) ≤
+  have valuation_second_log_deriv_diff_eq_one : w (quadraticSymbol D δ q ((-1) * y) (-x) - quadraticSymbol D δ q (-1)
+      (-x) - quadraticSymbol D δ q y (-x)) ≤
       w 2 * M ^ 2 := e1.trans (by gcongr; exact max_le s1 s2)
   have b2 : w (quadraticSymbol D δ q (-1) (-x) - logDeriv2 D (-x) ^ 2) ≤ w 2 * M ^ 2 := by
     refine e2.trans ?_
     rw [hom]
     gcongr
-  have first_index_card_le_two_pow_T : w (quadraticSymbol D δ q ((-1) * x) y - quadraticSymbol D δ q (-1) y - quadraticSymbol D δ q x y) ≤ w 2 * M ^ 2 :=
+  have first_index_card_le_two_pow_T : w (quadraticSymbol D δ q ((-1) * x) y - quadraticSymbol D δ q (-1) y -
+      quadraticSymbol D δ q x y) ≤ w 2 * M ^ 2 :=
     e3.trans (by gcongr; exact max_le hSumEstimate3 hFrame6)
-  have first_construction_cost_le_size : w (quadraticSymbol D δ q (-1) y - logDeriv2 D y ^ 2) ≤ w 2 * M ^ 2 := hEstimate12.trans (by gcongr)
+  have first_construction_cost_le_size : w (quadraticSymbol D δ q (-1) y - logDeriv2 D y ^ 2) ≤ w 2 * M ^ 2 :=
+      hEstimate12.trans (by gcongr)
   have key : quadraticSymbol D δ q (-y) (-x) - (quadraticSymbol D δ q x y + logDeriv2 D x ^ 2 + logDeriv2 D y ^ 2) =
       ((quadraticSymbol D δ q ((-1) * y) (-x) - quadraticSymbol D δ q (-1) (-x) - quadraticSymbol D δ q y (-x)) +
         (quadraticSymbol D δ q (-1) (-x) - logDeriv2 D (-x) ^ 2)) +
@@ -6877,7 +7035,8 @@ theorem nonzero_pair_bound_of_box_estimates : QuadraticSymbolBounds → Val fun 
     rw [neg_one_mul, neg_one_mul, hom, hsym y (-x)]
     ring
   rw [key]
-  exact Valuation.map_add_le _ (Valuation.map_add_le _ valuation_second_log_deriv_diff_eq_one b2) (Valuation.map_add_le _ first_index_card_le_two_pow_T first_construction_cost_le_size)
+  exact Valuation.map_add_le _ (Valuation.map_add_le _ valuation_second_log_deriv_diff_eq_one b2)
+      (Valuation.map_add_le _ first_index_card_le_two_pow_T first_construction_cost_le_size)
 
 theorem box_pair_difference_identity {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (g : F) (hg : g ≠ 0) : logDeriv2 D g⁻¹ = -logDeriv2 D g := by
@@ -6986,7 +7145,8 @@ theorem pair_ratio_bound_of_box_estimates : QuadraticSymbolBounds → Val fun {_
       hsym P x + outSlot
   rw [key]
   exact Valuation.map_add_le _ (Valuation.map_add_le _ (Valuation.map_add_le _
-    (Valuation.map_add_le _ (Valuation.map_add_le _ valuation_second_log_deriv_diff_eq_one b2) first_index_card_le_two_pow_T) first_construction_cost_le_size) first_size_le_two_pow_T) hFirstBound
+    (Valuation.map_add_le _ (Valuation.map_add_le _ valuation_second_log_deriv_diff_eq_one b2)
+        first_index_card_le_two_pow_T) first_construction_cost_le_size) first_size_le_two_pow_T) hFirstBound
 
 theorem box_scaled_pair_identity {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (δ q : F → F) (hap : IsApproximateDerivation2 2 w δ)
@@ -7170,9 +7330,11 @@ theorem scaled_pair_bound_of_box_estimates : QuadraticSymbolBounds → Val fun {
   have LocalUniformization := fun a b (ha : a ≠ 0) (hb : b ≠ 0) => (L a b a ha hb ha).2.2.2
   rcases le_total (w y) (w x) with hyx | hxy'
   · rw [hb, max_eq_left hyx]
-    exact box_scaled_pair_identity D w δ q hap h2 L1 LocalUniformization hLocalAux19 hLocalConclusion2 SplitNormalizerDescription g x y hg hx hy hxy hyx
+    exact box_scaled_pair_identity D w δ q hap h2 L1 LocalUniformization hLocalAux19 hLocalConclusion2
+        SplitNormalizerDescription g x y hg hx hy hxy hyx
       (hb.trans (max_eq_left hyx))
-  · have h := box_scaled_pair_identity D w δ q hap h2 L1 LocalUniformization hLocalAux19 hLocalConclusion2 SplitNormalizerDescription g y x hg hy hx
+  · have h := box_scaled_pair_identity D w δ q hap h2 L1 LocalUniformization hLocalAux19 hLocalConclusion2
+      SplitNormalizerDescription g y x hg hy hx
       (by rwa [add_comm]) hxy' (by rw [add_comm, hb, max_eq_right hxy'])
     rw [add_comm y x] at h
     rw [hb, max_eq_right hxy', max_comm (w (halfSymbol D δ g x)), max_comm (w (logDeriv2 D x))]
@@ -7256,7 +7418,8 @@ theorem box_ratio_error_identity {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem ratio_error_field_identity {F : Type} [Field F]
     (x y hMembership hySpec hLocalFormula hRegular N pairedRowProduct BinaryField hFixed13 ySecond sumFirst sumSecond xSecond2 : F)
     (hP : 1 + (x + y) ≠ 0) (hs : x + y ≠ 0)
-    (hSumRel2 : (1 + (x + y)) * hLocalFormula = x * hMembership + y * hySpec) (toHeightOne : (x + y) * hRegular = x * hMembership + y * hySpec)
+    (hSumRel2 : (1 + (x + y)) * hLocalFormula = x * hMembership + y * hySpec) (toHeightOne : (x + y) * hRegular =
+        x * hMembership + y * hySpec)
     (hyx : xSecond2 = N) :
     x * pairedRowProduct / (-(1 + (x + y))) ^ 2 + hySpec * (hMembership - hySpec + hLocalFormula) / -(1 + (x + y)) -
       (x * BinaryField + (hySpec - hLocalFormula) * (hMembership - hySpec + -hLocalFormula)) =
@@ -7291,7 +7454,8 @@ theorem ratio_error_bound_of_box_estimates : QuadraticSymbolBounds → Val fun {
     w x < 1 → w y < 1 → w (x + y) = max (w x) (w y) → 1 + x + y + r = 0 →
     w ((x * quadraticSymbol D δ q (-y) (-x) / r ^ 2 + logDeriv2 D y * (logDeriv2 D (x / y) + logDeriv2 D r) / r) -
       (x * quadraticSymbol D δ q (-y / r) (-x / r) + logDeriv2 D (y / r) * (logDeriv2 D (x / y) + logDeriv2 D (1 / r)))) ≤
-      w 2 * max (w (logDeriv2 D y) * w (logDeriv2 D x - logDeriv2 D y)) (w x * max (w (halfSymbol D δ x y)) (max (w (logDeriv2 D x)) (w (logDeriv2 D y))) ^ 2) := by
+      w 2 * max (w (logDeriv2 D y) * w (logDeriv2 D x - logDeriv2 D y)) (w x * max (w (halfSymbol D δ x y))
+          (max (w (logDeriv2 D x)) (w (logDeriv2 D y))) ^ 2) := by
   intro hL K F _ _ _ _ _ D u hu w δ q h2 hap hfr x y r hx hy hx1 hy1 hb hr
   obtain ⟨hsym, hN, -, -⟩ := pair_relation_of_box_estimates hL K F D u hu w δ q h2 hap hfr
   have hD := nonzero_pair_bound_of_box_estimates hL K F D u hu w δ q h2 hap hfr x y hx hy
@@ -7411,9 +7575,11 @@ theorem submaximal_uncontrolled_reduction : Val fun D u w _ _ => o153732 D w u <
   · field_simp
     linear_combination hsum
 
-theorem swapped_auxiliary_field_identity {F : Type} [Field F] (a0 a2 a3 f1 f2 one_le_I_one three_le_two_pow_I_one one_le_Co K_mul_Co_le_first_aux_constant first_cubic_bound_le_no : F)
+theorem swapped_auxiliary_field_identity {F : Type} [Field F] (a0 a2 a3 f1 f2 one_le_I_one three_le_two_pow_I_one
+    one_le_Co K_mul_Co_le_first_aux_constant first_cubic_bound_le_no : F)
     (h2 : a2 ≠ 0) (h3 : a3 ≠ 0) :
-    (a0 * f1 / a2 ^ 2 + one_le_I_one * (three_le_two_pow_I_one + one_le_Co) / a2) - (a0 * f2 / a3 ^ 2 + K_mul_Co_le_first_aux_constant * (three_le_two_pow_I_one + first_cubic_bound_le_no) / a3) =
+    (a0 * f1 / a2 ^ 2 + one_le_I_one * (three_le_two_pow_I_one + one_le_Co) / a2) - (a0 * f2 / a3 ^ 2 +
+        K_mul_Co_le_first_aux_constant * (three_le_two_pow_I_one + first_cubic_bound_le_no) / a3) =
       ((a0 / a3 * f1 / (a2 / a3) ^ 2 + one_le_I_one * (three_le_two_pow_I_one + one_le_Co) / (a2 / a3)) -
         (a0 / a3 * f2 + K_mul_Co_le_first_aux_constant * (three_le_two_pow_I_one + first_cubic_bound_le_no))) / a3 := by
   field_simp
@@ -7482,7 +7648,8 @@ theorem auxiliary_bound_of_two_three_eq_sup : Val fun D u w δ q => w (u 2) = n7
         rw [mul_pow (w 2) W 7, mul_left_comm _ (w 2 ^ 7),
           mul_pow (w 2 ^ 7), ← pow_mul]
 
-theorem auxiliary_value_group_estimate (X Y UpperIndex yValue factor3 J pairValue2 f670928 nn s symbolOrMinorSize : Γ) (hX : X ≤ 1) (hYAux6 : Y ≤ s)
+theorem auxiliary_value_group_estimate (X Y UpperIndex yValue factor3 J pairValue2 f670928 nn s symbolOrMinorSize :
+    Γ) (hX : X ≤ 1) (hYAux6 : Y ≤ s)
     (hXs : X ≤ s) (h13 : Y * yValue ^ 7 ≤ f670928) (hLt03 : X * UpperIndex ^ 7 ≤ f670928)
     (hPair2 : X * Y * factor3 ^ 7 ≤ nn)
     (hjs : X * Y * J ^ 7 ≤ symbolOrMinorSize) (hIndexJ : pairValue2 ≤ max J (max UpperIndex yValue)) :
@@ -7521,7 +7688,8 @@ theorem submaximal_uncontrolled_estimate : Val fun D u w δ _ => o153732 D w u <
     w (u 0) < n746359 w u → w (u 1) < n746359 w u → w (u 2) = n746359 w u → w (u 3) = n746359 w u →
     (w (u 0 / u 3) * w (u 1 / u 3) ^ 2 *
       max (w (logDeriv2 D (u 1 / u 3)) * w (logDeriv2 D (u 0 / u 3) - logDeriv2 D (u 1 / u 3)))
-        (w (u 0 / u 3) * max (w (halfSymbol D δ (u 0 / u 3) (u 1 / u 3))) (max (w (logDeriv2 D (u 0 / u 3))) (w (logDeriv2 D (u 1 / u 3)))) ^ 2) ^ 7) ^ 7 ≤
+        (w (u 0 / u 3) * max (w (halfSymbol D δ (u 0 / u 3) (u 1 / u 3))) (max (w (logDeriv2 D (u 0 / u 3)))
+            (w (logDeriv2 D (u 1 / u 3)))) ^ 2) ^ 7) ^ 7 ≤
       localValuationBound D w δ u := by
   intro K F _ _ _ _ _ D u hu w δ q h2 hap hfr hnn hN h0 h1 h2' hTLe
   obtain ⟨hx, hy, hx1, hy1, hb, -⟩ :=
@@ -7651,7 +7819,8 @@ theorem estimate_of_submaximal_pair : LocalSymbolBounds → RadiusProperties →
   exact mul_le_mul' le_rfl
     (fine_coordinate_estimate.submaximal_uncontrolled_estimate K F D u hu w δ q h2 hap hfr hnn hN h0 h1 h2' hTLe)
 
-theorem fine_coordinate_estimate : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q => ∀ i, o153732 D w (permutePairing i u) < f670928 D w u →
+theorem fine_coordinate_estimate : LocalSymbolBounds → RadiusProperties → Val fun D u w δ q =>
+    ∀ i, o153732 D w (permutePairing i u) < f670928 D w u →
     (∀ j, ¬ LocalConfiguration D w (permutePairing j u)) → w (u 0) < n746359 w u →
     ∀ (σ : Equiv.Perm (Fin 4)) E E', σ 0 = 0 → IsAdmissibleAuxiliaryValue D w δ q u E → IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E' →
       nu2 w u (E - E') ≤ w 2 ^ 49 * localValuationBound D w δ (permutePairing i u) := by
@@ -7780,13 +7949,16 @@ theorem admissible_estimates_reduction : AdmissibleEstimatesReduction := by
         · obtain ⟨i, hi⟩ := hz
           rw [admissible_estimates_reduction.symmetric_value_ne_zero hS D u hu w δ q h2 hap hfr i hi]
           rcases eq_or_lt_of_le (admissible_estimates_reduction.valuation_le_coord_max2 w u 0) with h0 | h0
-          · exact admissible_estimates_reduction.fine_coordinate_auxiliary_estimate hA hS K F D u hu w δ q h2 hap hfr i hi hnn h0 σ E E' hσ
+          · exact admissible_estimates_reduction.fine_coordinate_auxiliary_estimate hA hS K F D u hu w δ q h2
+              hap hfr i hi hnn h0 σ E E' hσ
               (Or.inr ⟨hnn, hENonneg⟩) hEPrime
           · exact admissible_estimates_reduction.fine_coordinate_estimate hA hS K F D u hu w δ q h2 hap hfr i hi hnn h0 σ E E' hσ
               (Or.inr ⟨hnn, hENonneg⟩) hEPrime
     · rw [ArithmeticCore.DiophantineExamples.pairingGrowth, dif_neg hz]
       rcases eq_or_lt_of_le (admissible_estimates_reduction.valuation_le_coord_max2 w u 0) with h0 | h0
-      · exact admissible_estimates_reduction.initial_bound_of_no_submaximal_pair hA hS K F D u hu w δ q h2 hap hfr hz h0 σ E E' hσ hE hEPrime
-      · exact admissible_estimates_reduction.estimate_of_no_submaximal_pairing hA hS K F D u hu w δ q h2 hap hfr hz h0 σ E E' hσ hE hEPrime
+      · exact admissible_estimates_reduction.initial_bound_of_no_submaximal_pair hA hS K F D u hu w δ q h2 hap
+          hfr hz h0 σ E E' hσ hE hEPrime
+      · exact admissible_estimates_reduction.estimate_of_no_submaximal_pairing hA hS K F D u hu w δ q h2 hap
+          hfr hz h0 σ E E' hσ hE hEPrime
 
 end ArithmeticCore.DiophantineExamples

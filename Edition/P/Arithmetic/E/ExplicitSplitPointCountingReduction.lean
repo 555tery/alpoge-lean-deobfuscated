@@ -60,7 +60,7 @@ def ExceptionalReciprocalHeightBound (G : ℕ → ℕ) : Prop :=
         1 / ((J : ℝ) + 1) * (∑ i, logHeight₁ (x i) + rootHeightSum2 ρ) + log |(discr L : ℝ)| +
           heightEstimateError G k n s e J
 
-def ReciprocalHeightFromDegreeBound : Prop := ∀ G : ℕ → ℕ, ArithmeticCore.V.HeightBounds3.DegreeBoundStatement G G → ExceptionalReciprocalHeightBound G
+def ReciprocalHeightFromDegreeBound : Prop := ∀ G : ℕ → ℕ, ArithmeticCore.V.Main7.DegreeBoundStatement G G → ExceptionalReciprocalHeightBound G
 
 def UpperPointBoundFromHeightEstimates : Prop :=
   ∀ (G : ℕ → ℕ) (B : ℕ → ℕ → ℕ), ExceptionalReciprocalHeightBound G → RegularSystemExtraction → BoundedPolynomialGridAvoidance → FirstPointHeightFromReciprocalBound →

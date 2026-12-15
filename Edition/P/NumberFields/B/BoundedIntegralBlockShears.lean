@@ -108,15 +108,15 @@ private theorem block_shear_intertwines_rows [Fintype 𝒜] {R σ σ' B : Type} 
 
 private theorem N_le_exp_and_bound {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n} (hL : L.ParameterConditions) :
     (L.N : ℝ) ≤ Real.exp L.x ∧ 2 * L.N * Real.exp (-L.x) ≤ L.π := by
-  obtain ⟨-, hProbLower, hProbUpper, hProbBound, -, -⟩ := hL.hProb2
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.hundred_le_scale.1
+  obtain ⟨-, hProbLower, hProbUpper, hProbBound, -, -⟩ := hL.piBound2
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.sizes2.1
   have hTwoLeUPow : (2 : ℝ) ≤ (L.U : ℝ) ^ 20 :=
     calc (2 : ℝ) ≤ L.U := by linarith
       _ ≤ (L.U : ℝ) ^ 20 := le_self_pow₀ (by linarith) (by norm_num)
-  have hex : Real.exp (-L.x) ≤ Real.exp (n * L.S.linearTerm - L.x) :=
+  have hex : Real.exp (-L.x) ≤ Real.exp (n * L.S.logP2 - L.x) :=
     Real.exp_le_exp.2 (by nlinarith [mul_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n) hProbBound])
   have h2 : 2 * L.N * Real.exp (-L.x) ≤ L.π :=
-    calc 2 * L.N * Real.exp (-L.x) ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.linearTerm - L.x) := by
+    calc 2 * L.N * Real.exp (-L.x) ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.logP2 - L.x) := by
           gcongr
       _ ≤ L.π := hProbUpper
   refine ⟨?_, h2⟩
@@ -143,10 +143,10 @@ theorem bounded_block_shear_of_base : shearDisplacementLiftStep := by
         (addRowsWithCoefficients (Sum.inl ∘ top) (Sum.inr ∘ bot) (fun _ => (N : A.CoordPolynomial)) (blockDiagWeights w w')) := by
     intro N
     by_cases hN : |(N : ℝ)| ≤ Real.exp Y
-    · choose F hFAux5 hComm using hF N hN
+    · choose F hFAux5 hBound40 using hF N hN
       obtain ⟨g, hg⟩ := (hB Z (Sum.elim z z') L.x hZ).2 (Set.range Sum.inl) (shift F)
         (shift_depends_on_right F) (shift_zero_off_left F) (abs_shift_le_exp_sub F hFAux5 hc)
-      exact ⟨g, fun _ => ⟨_, le_trans hg hoff, block_shear_intertwines_rows w w' top bot _ F hComm⟩⟩
+      exact ⟨g, fun _ => ⟨_, le_trans hg hoff, block_shear_intertwines_rows w w' top bot _ F hBound40⟩⟩
     · exact ⟨1, fun h => absurd h hN⟩
   choose g hg using key
   exact ⟨g, hg⟩

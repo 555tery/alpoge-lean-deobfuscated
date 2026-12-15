@@ -13,7 +13,8 @@ namespace AuxiliaryTheory.SignedSumProduct.ReductionCalculus
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -26,7 +27,8 @@ def SortingAvailable (N v h s a : ℕ) {X : Type} (P : (X → F) → LaurentPoly
       (∀ x, HasLocalProductExpansion (fun p => binaryEncode fun b => x (p, keySeq b)) (σ x)) ∧ GraphReduces s a (permuteRows σ) P
 
 lemma sortingAvailable_of_le {N τ : ℕ} (v h : ℕ) (hN : N ≤ 2 ^ τ) :
-    SortingAvailable N v h (N * (5 * (h + τ) + 3)) (N * τ) (pairConsistencyIndicator (J := Fin (2 * N)) (CodeBit := Fin τ) (Kv := Fin v)) :=
+    SortingAvailable N v h (N * (5 * (h + τ) + 3)) (N * τ) (pairConsistencyIndicator (J := Fin (2 * N)) (CodeBit :=
+        Fin τ) (Kv := Fin v)) :=
   fun _ _ _ _ _ _ _ keySeq hI hWitness => exists_sorting_permutation keySeq hI hN hWitness
 
 variable {G B β L h n b s₁ a₁ s₂ a₂ : ℕ} {Kv X₁ X₂ : Type} {P₁ : (X₁ → F) → LaurentPoly} {P₂ : (X₂ → F) → LaurentPoly}
@@ -69,7 +71,8 @@ lemma card_layeredInput_le (hb : L * h + card Kv + 1 ≤ b) (hB : B + 1 ≤ n) :
   gcongr
   omega
 
-lemma exists_consistency_reduction_rounds (H₁ : SortingAvailable (n * (β + 1)) b h s₁ a₁ P₁) (H₂ : SortingAvailable ((G + 1) * n) ((β + 1) * b) h s₂ a₂ P₂)
+lemma exists_consistency_reduction_rounds (H₁ : SortingAvailable (n * (β + 1)) b h s₁ a₁ P₁) (H₂ :
+    SortingAvailable ((G + 1) * n) ((β + 1) * b) h s₂ a₂ P₂)
     (hb : L * h + card Kv + 1 ≤ b) (r : ℕ) : r ≤ L → ∀ B, B + 1 + r * 2 ^ h ≤ n →
     ∃ Φ : (LayeredIndex G B β × KeyPayloadIndex L h Kv → F) → LaurentPoly,
       Reduces (10 ^ 7 * ((G + 1) * n * (β + 1) * b) + r * ((G + 1) * s₁ + s₂))
@@ -93,7 +96,8 @@ lemma exists_consistency_reduction_rounds (H₁ : SortingAvailable (n * (β + 1)
     obtain ⟨π, p1, p2⟩ := H₂ (Control G (2 ^ h + B)) (Fin (β + 1) × KeyPayloadIndex L h Kv) (fun b => (.last β, .inl (⟨r, l⟩, b)))
       (by simp; omega) (by simp; omega)
     have c := card_layeredInput_le (G := G) (β := β) hb (show 2 ^ h + B + 1 ≤ n by omega)
-    refine ⟨_, ((graphReduces_blockSorted s2).use ((graphReduces_globalPermuted p2).use one_le_I_two)).pair_assoc_left.product_copies_succ.mono (by linarith) (by linarith),
+    refine ⟨_, ((graphReduces_blockSorted s2).use ((graphReduces_globalPermuted p2).use
+        one_le_I_two)).pair_assoc_left.product_copies_succ.mono (by linarith) (by linarith),
       fun x hx => ?_⟩
     have P : SlotIndex2 ⟨r, l⟩ x (fun g => σ (ext x g)) (fun u i t => blockSortedInput σ x (toLex (u, i), t))
         (π (uncurryLayered (blockSortedInput σ x))) :=
@@ -107,7 +111,8 @@ def layeredKeyPayload (f : LayeredIndex G B β → Option J) (f' : Fin L × Fin 
   (f y.1).elim 0 fun j => y.2.elim (fun t => (f' t).elim 0 fun t => x (.inl (j, .inl t)))
     fun k => k.elim 1 fun k => x (.inl (j, .inr k))
 
-lemma dependsOnOneCoord_embedTable (f : LayeredIndex G B β → Option J) (f' : Fin L × Fin h → Option CodeBit) (y : LayeredIndex G B β × KeyPayloadIndex L h Kv) :
+lemma dependsOnOneCoord_embedTable (f : LayeredIndex G B β → Option J) (f' : Fin L × Fin h →
+    Option CodeBit) (y : LayeredIndex G B β × KeyPayloadIndex L h Kv) :
     DependsOnOneCoord (layeredKeyPayload f f' · y) := by
   obtain ⟨p, t⟩ := y
   unfold layeredKeyPayload
@@ -120,8 +125,10 @@ lemma dependsOnOneCoord_embedTable (f : LayeredIndex G B β → Option J) (f' : 
     exacts [.const _, .coord3 _]
   exacts [.const _, .coord3 _]
 
-lemma keyConsistent_embed_eq_deduction {f : LayeredIndex G B β → Option J} {f' : Fin L × Fin h → Option CodeBit} (hf : ∀ j, ∃ p, f p = some j)
-    (hf' : f'.Surjective) (x : J × (CodeBit ⊕ Kv) → F) : indicator2 (IsKeyConsistent (layeredKeyPayload f f' (Sum.elim x 0)).curry) = Deduction2 x := by
+lemma keyConsistent_embed_eq_deduction {f : LayeredIndex G B β → Option J} {f' : Fin L × Fin h →
+    Option CodeBit} (hf : ∀ j, ∃ p, f p = some j)
+    (hf' : f'.Surjective) (x : J × (CodeBit ⊕ Kv) → F) : indicator2 (IsKeyConsistent (layeredKeyPayload f f'
+        (Sum.elim x 0)).curry) = Deduction2 x := by
   have tag : ∀ i j, (∀ t, ((f' t).elim 0 fun t => x (i, .inl t)) = (f' t).elim 0 fun t => x (j, .inl t)) ↔
       ∀ t, x (i, .inl t) = x (j, .inl t) := fun i j => by
     rw [← hf'.forall (p := fun t => (t.elim 0 fun t => x (i, .inl t)) = t.elim 0 fun t => x (j, .inl t))]
@@ -141,7 +148,8 @@ lemma keyConsistent_embed_eq_deduction {f : LayeredIndex G B β → Option J} {f
     simp only [Option.elim_some, Option.elim_none, Sum.elim_inl, Sum.elim_inr, tag, Option.forall, true_and]
     exact fun _ _ => H i j
 
-lemma deduction_reduction (H₁ : SortingAvailable (n * (β + 1)) b h s₁ a₁ P₁) (H₂ : SortingAvailable ((G + 1) * n) ((β + 1) * b) h s₂ a₂ P₂)
+lemma deduction_reduction (H₁ : SortingAvailable (n * (β + 1)) b h s₁ a₁ P₁) (H₂ : SortingAvailable ((G + 1) *
+    n) ((β + 1) * b) h s₂ a₂ P₂)
     (hIndexJ : card J ≤ (G + 1) * (B + 1) * (β + 1)) (hWitness : card CodeBit + 1 ≤ L * h) (hb : L * h + card Kv + 1 ≤ b)
     (hn : B + 1 + L * 2 ^ h ≤ n) :
     Reduces (1 + (10 ^ 7 * ((G + 1) * n * (β + 1) * b) + L * ((G + 1) * s₁ + s₂)))

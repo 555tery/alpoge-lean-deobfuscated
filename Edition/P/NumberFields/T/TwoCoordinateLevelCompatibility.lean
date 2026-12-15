@@ -75,10 +75,10 @@ def IntegralRowLevelCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ 
         ξ Z w (Pi.single ((), ⟨o, ho⟩) 1)
 
 def CrossLevelTorusApproximation : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
-  ∀ (o : ℕ), o < m + 1 → ∀ (ι : ℕ ↪ ℕ) (c : ℕ) (t : (PrimeFieldClosure p)ˣ) (pointwiseTest : SampleDomain → ZMod (p ^ (m + 1)))
+  ∀ (o : ℕ), o < m + 1 → ∀ (ι : ℕ ↪ ℕ) (c : ℕ) (t : (PrimeFieldClosure p)ˣ) (family10 : SampleDomain → ZMod (p ^ (m + 1)))
       (N N' : GradingRep W.M), c ≤ o →
-    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
-    Uniform2 (fun ω b => shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
+    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
+    Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
     N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 1 : LevelVector p m)) → N.down2 =
         S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1) →
     N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) → N'.down2 =
@@ -86,11 +86,11 @@ def CrossLevelTorusApproximation : Prop := ForAllAdmissibleSchemes fun {p} _ _ {
     ∃ C : ℝ, ∀ᶠ D in atTop,
       ControlledApprox (unitAction2 (N'.tor p D (inverseFrobeniusUnit D t⁻¹)) •
           S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω =>
-              PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c *
+              PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
             coordForm ι (basisVector 1 : LevelVector p m) ω)))
         (unitAction2 (N.tor p D (inverseFrobeniusUnit D t)) •
           S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω =>
-              PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c *
+              PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
             coordForm ι (basisVector 1 : LevelVector p m) ω)))
         (C / (p : ℝ) ^ D)
 
@@ -159,16 +159,16 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup
 
 def CrossLevelColumnGradings : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
   ∀ (o : ℕ), o < m + 1 → ∀ (ξ : WittFrameCombination W (m + 1)) (compositeMap : WittFrameCombination W (o + 1)) (ι : ℕ ↪ ℕ)
-    (pointwiseTest : SampleDomain → ZMod (p ^ (m + 1))), IsAdmissibleFrameCombination S U lam m ξ → IsAdmissibleFrameCombination S U lam o compositeMap →
-    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
-    (∃ I : Finset CoordSlot, pairIndex p m ι 1 ∉ I ∧ DependsOn pointwiseTest (I : Set CoordSlot)) →
-    Uniform2 (fun ω b => shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
+    (family10 : SampleDomain → ZMod (p ^ (m + 1))), IsAdmissibleFrameCombination S U lam m ξ → IsAdmissibleFrameCombination S U lam o compositeMap →
+    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
+    (∃ I : Finset CoordSlot, pairIndex p m ι 1 ∉ I ∧ DependsOn family10 (I : Set CoordSlot)) →
+    Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
     (∃ N : GradingRep W.M, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ
-        (shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0) true N ∧
+        (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0) true N ∧
       N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 1 : LevelVector p m)) ∧ N.down2 =
           S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1)) ∧
     ∃ N' : GradingRep W.M, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1)) compositeMap
-        (fun b ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω)) false N' ∧
+        (fun b ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω)) false N' ∧
       N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) ∧ N'.down2 =
           S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0)
 
@@ -176,14 +176,14 @@ def CrossLevelGradingReduction : Prop := ColumnTorusRenaming → CoordinateFiltr
 
 def StandardPairLevelCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
   ∀ (o : ℕ) (ho : o < m + 1) (ξ : WittFrameCombination W (m + 1)) (compositeMap : WittFrameCombination W (o + 1)) (ι : ℕ ↪ ℕ)
-    (pointwiseTest : SampleDomain → ZMod (p ^ (m + 1))) (c : ℕ) (t : PrimeFieldClosure p), IsAdmissibleFrameCombination S U lam m ξ →
+    (family10 : SampleDomain → ZMod (p ^ (m + 1))) (c : ℕ) (t : PrimeFieldClosure p), IsAdmissibleFrameCombination S U lam m ξ →
              IsAdmissibleFrameCombination S U lam o compositeMap →
-    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
-    (∃ I : Finset CoordSlot, pairIndex p m ι 1 ∉ I ∧ DependsOn pointwiseTest (I : Set CoordSlot)) →
-    Uniform2 (fun ω b => shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
-    compositeMap (fun b ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω))
+    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
+    (∃ I : Finset CoordSlot, pairIndex p m ι 1 ∉ I ∧ DependsOn family10 (I : Set CoordSlot)) →
+    Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
+    compositeMap (fun b ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω))
              (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t)) (Pi.single ((), Fin.last o) 1) =
-      ξ (shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0)
+      ξ (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0)
           (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t))
         (Pi.single ((), ⟨o, ho⟩) 1)
 
@@ -217,29 +217,29 @@ def CrossLevelOppositeCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ 
     Filtration2.CompatibleOppositePairs (fun b : Bool => if b then N.up else N'.up) (fun b => if b then N.down2 else N'.down2)
 
 def CrossLevelSumCancellation : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
-  ∀ (o : ℕ), o < m + 1 → ∀ (ι : ℕ ↪ ℕ) (c : ℕ) (pointwiseTest : SampleDomain → ZMod (p ^ (m + 1)))
+  ∀ (o : ℕ), o < m + 1 → ∀ (ι : ℕ ↪ ℕ) (c : ℕ) (family10 : SampleDomain → ZMod (p ^ (m + 1)))
       (N N' : GradingRep W.M), c ≤ o →
-    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
-    Uniform2 (fun ω b => shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
+    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
+    Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
     N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 1 : LevelVector p m)) → N.down2 =
         S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1) →
     N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) → N'.down2 =
         S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
     Filtration2.CancelsOnSteps (N'.up ⊞₂ N.up) (N'.down2 ⊞₂ N.down2)
       (S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω =>
-          PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c *
+          PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
         coordForm ι (basisVector 1 : LevelVector p m) ω)))
 
 def LowerGradingFiltrationBound : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
-  ∀ (o : ℕ), o < m + 1 → ∀ (ι : ℕ ↪ ℕ) (c : ℕ) (pointwiseTest : SampleDomain → ZMod (p ^ (m + 1)))
+  ∀ (o : ℕ), o < m + 1 → ∀ (ι : ℕ ↪ ℕ) (c : ℕ) (family10 : SampleDomain → ZMod (p ^ (m + 1)))
       (N' : GradingRep W.M), c ≤ o →
-    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
-    Uniform2 (fun ω b => shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
+    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
+    Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
     N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) → N'.down2 =
         S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
     ∃ c' : ℝ, ∀ᶠ D in atTop, N'.PrimeFiltrationFamily p D c'
       (S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω =>
-          PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c *
+          PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
         coordForm ι (basisVector 1 : LevelVector p m) ω)))
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates
@@ -307,9 +307,9 @@ theorem inverse_torus_approx_of_cancellation {p D : ℕ} (hp : p ≠ 0) {N₁ N�
     simp
   have fix : unitAction2 ((ofL2Function (H₁.add H₂)).tor p D t) • y = y :=
     smul_eq_self_of_stab fun a => by rw [GradingRep.tor_val]; exact GradingRep.stab_diagonal (eval_pairing_cancels a) _
-  have controlled_approx_of_same_point := tor_add_approx H₁ H₂ hp F₁ F₂ t
-  rw [fix, e₁, e₂, map_mul, mul_smul] at controlled_approx_of_same_point
-  have := controlled_approx_of_same_point.symm.smul (unitAction2 (N₁.tor p D t))⁻¹
+  have hMulEq := tor_add_approx H₁ H₂ hp F₁ F₂ t
+  rw [fix, e₁, e₂, map_mul, mul_smul] at hMulEq
+  have := hMulEq.symm.smul (unitAction2 (N₁.tor p D t))⁻¹
   rw [inv_smul_smul, ← map_inv, ← map_inv] at this
   exact this.symm
 
@@ -329,10 +329,10 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone A
 
 theorem cross_level_torus_approx_of_bounds (comm : CrossLevelOppositeCompatibility) (eval_pairing_cancels : CrossLevelSumCancellation) (agreeOn : LowerGradingFiltrationBound) :
     CrossLevelTorusApproximation := by
-  intro p _ _ W _ Dg S U lam m hU hI ok o ho ι c t pointwiseTest N N' hc hReductionBound hunif hNSpec hNBound hDivMulLe hNPrimeAux
-  obtain ⟨c', hc'⟩ := agreeOn p W Dg S U lam m hU hI ok o ho ι c pointwiseTest N' hc hReductionBound hunif hDivMulLe hNPrimeAux
+  intro p _ _ W _ Dg S U lam m hU hI ok o ho ι c t family10 N N' hc hReductionBound hunif hNSpec hNBound hDivMulLe hNPrimeAux
+  obtain ⟨c', hc'⟩ := agreeOn p W Dg S U lam m hU hI ok o ho ι c family10 N' hc hReductionBound hunif hDivMulLe hNPrimeAux
   have hC := comm p W Dg S U lam m hU hI ok o ho ι N N' hNSpec hNBound hDivMulLe hNPrimeAux
-  have hk := eval_pairing_cancels p W Dg S U lam m hU hI ok o ho ι c pointwiseTest N N' hc hReductionBound hunif hNSpec hNBound hDivMulLe hNPrimeAux
+  have hk := eval_pairing_cancels p W Dg S U lam m hU hI ok o ho ι c family10 N N' hc hReductionBound hunif hNSpec hNBound hDivMulLe hNPrimeAux
   refine ⟨c' + c', hc'.mono fun D hD => ?_⟩
   have e : inverseFrobeniusUnit D t⁻¹ = (inverseFrobeniusUnit D t)⁻¹ := by simp [inverseFrobeniusUnit]
   rw [e]

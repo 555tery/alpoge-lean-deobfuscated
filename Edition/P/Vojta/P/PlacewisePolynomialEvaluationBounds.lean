@@ -90,11 +90,11 @@ theorem exists_infinite_place_aeval_bound {σ : Type} (p : MvPolynomial σ ℤ) 
 theorem exists_uniform_nat_aeval_bound {σ ι : Type} [Fintype ι] (p : ι → MvPolynomial σ ℤ) :
     ∃ L : ℕ, ∀ i (F : Type) [Field F] [NumberField F] (w : InfinitePlace F) (ξ : σ → F),
       (∀ j, w (ξ j) ≤ 1) → w (aeval ξ (p i)) ≤ L := by
-  choose L hLogEstimate hL using fun i => exists_infinite_place_aeval_bound (p i)
+  choose L hLNonneg15 hL using fun i => exists_infinite_place_aeval_bound (p i)
   refine ⟨⌈∑ i, L i⌉₊, ?_⟩
   intro i F _ _ w ξ hξ
   exact (hL i F w ξ hξ).trans
-    ((Finset.single_le_sum (fun j _ => hLogEstimate j) (Finset.mem_univ i)).trans (Nat.le_ceil _))
+    ((Finset.single_le_sum (fun j _ => hLNonneg15 j) (Finset.mem_univ i)).trans (Nat.le_ceil _))
 
 theorem exists_nonzero_row_maximizing_prod {F T L : Type} [Field F] [Fintype T] [Fintype L] (v : F → ℝ) (hv₀ : v 0 = 0)
     (hWitness : ∀ x, x ≠ 0 → 0 < v x) (J : T → L → F) (h : ∃ a, ∏ l, J a l ≠ 0) :

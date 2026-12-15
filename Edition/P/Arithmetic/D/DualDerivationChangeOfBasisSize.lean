@@ -28,9 +28,9 @@ private theorem alg_of_size_of_le3 {τ K : Type} [CommRing K] {y : τ → K} {x 
 
 private theorem derivation_apply_eq_sum_basis {n : ℕ} {K : Type} [Field K] [CharZero K] {τ : Fin n → K}
     {shiftDerivation : Module.Basis (Fin n) K (Derivation ℚ K K)}
-    (hDerivative : ∀ a b, shiftDerivation b (τ a) = if a = b then 1 else 0)
+    (hShiftDelta : ∀ a b, shiftDerivation b (τ a) = if a = b then 1 else 0)
     (D : Derivation ℚ K K) (x : K) : D x = ∑ j, shiftDerivation j x * D (τ j) := by
-  conv_lhs => rw [derivation_eq_sum_basis2 hDerivative D]
+  conv_lhs => rw [derivation_eq_sum_basis2 hShiftDelta D]
   rw [← Derivation.coeFn_coe, Derivation.coe_sum_linearMap, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Derivation.coeFn_coe, Derivation.smul_apply, smul_eq_mul, mul_comm]
@@ -38,7 +38,7 @@ private theorem derivation_apply_eq_sum_basis {n : ℕ} {K : Type} [Field K] [Ch
 theorem dual_deriv_coord_alg_of_size {G : ℕ → ℕ} (hG : Good G) (hL : Size2.BoxEstimates G) {K : Type} [Field K]
     [CharZero K] {n g : ℕ} {τ : Fin n → K} (hτ : AlgebraicIndependent ℚ τ) (hn : n ≤ g)
     {shiftDerivation : Module.Basis (Fin n) K (Derivation ℚ K K)}
-    (hDerivative : ∀ a b, shiftDerivation b (τ a) = if a = b then 1 else 0)
+    (hShiftDelta : ∀ a b, shiftDerivation b (τ a) = if a = b then 1 else 0)
     {y : Fin n → K} (hy : ∀ i, AlgOfSize2 g τ (y i)) (d : Fin n → Derivation ℚ K K)
     (hd : ∀ i l, d l (y i) = if i = l then 1 else 0) (l j : Fin n) :
     AlgOfSize2 (G^[6] g) τ (d l (τ j)) := by
@@ -60,14 +60,14 @@ theorem dual_deriv_coord_alg_of_size {G : ℕ → ℕ} (hG : Good G) (hL : Size2
         rw [Fintype.card_fin]; exact hng 1
       · rw [Fintype.card_fin]; exact hng 1
       · change AlgOfSize2 (G g) τ (shiftDerivation k (τ a))
-        rw [hDerivative a k]
+        rw [hShiftDelta a k]
         split_ifs
         exacts [h1, h0]
     exact hL.2.2.2.2.2.2.2.1 E (G g) (shiftDerivation k) (y i) hFrameCond (alg_of_size_of_le3 (hGOne g) (hy i))
   set M : Matrix (Fin n) (Fin n) K := Matrix.of fun i k => shiftDerivation k (y i)
   have hMN : M * Matrix.of (fun k l => d l (τ k)) = 1 := by
     ext i l'
-    rw [Matrix.mul_apply, Matrix.one_apply, ← hd i l', derivation_apply_eq_sum_basis hDerivative (d l') (y i)]
+    rw [Matrix.mul_apply, Matrix.one_apply, ← hd i l', derivation_apply_eq_sum_basis hShiftDelta (d l') (y i)]
     rfl
   have hVal2 : d l (τ j) = (M.det)⁻¹ * (M.updateRow l (Pi.single j 1)).det := by
     have h := congrFun (congrFun (Matrix.inv_eq_right_inv hMN) j) l

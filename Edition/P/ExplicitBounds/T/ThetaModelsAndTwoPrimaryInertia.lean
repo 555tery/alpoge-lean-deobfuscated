@@ -14,8 +14,8 @@ import P.ExplicitBounds.E.EffectiveThetaConeRecognition
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.ThetaAlgebraization
-namespace ArithBounds.AbelianVariety2.LevelBounds
+open ArithBounds.Embedding6 ArithBounds.ThetaAlgebraization
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 open MvPolynomial
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
@@ -33,7 +33,7 @@ theorem exists_theta_conjugation2 (h : ProjectiveLatticeUniformization e Λ f) {
     fun z => h.exists_smul_of_theta_equations (fun n =>
     conjugate_scalar_ne_zero h (σ := σ) (z := z) (c := 0)
     (y := 0) (n.trans (zero_smul _ _).symm) rfl) fun p d hp k => by
-      have powAct : ∀ y : ι → ℂ, eval₂ e (fun s => σ (y s)) p =
+      have hEvalConj : ∀ y : ι → ℂ, eval₂ e (fun s => σ (y s)) p =
           σ (eval₂ (e.comp g.symm.toRingHom) y p) := fun y => by
         refine Eq.trans ?_ (eval₂_comp_left σ.toRingHom _ y p).symm
         congr 1
@@ -44,8 +44,8 @@ theorem exists_theta_conjugation2 (h : ProjectiveLatticeUniformization e Λ f) {
           rintro z ⟨n, n0, hn⟩
           obtain ⟨w, c, hc⟩ := h₁ z n n0 hn
           refine σ.injective ?_
-          rw [← powAct, hc, eval_smul_of_homogeneous12 e hp, k, mul_zero, map_zero])
-      rw [powAct, congrFun this z, map_zero]
+          rw [← hEvalConj, hc, eval_smul_of_homogeneous12 e hp, k, mul_zero, map_zero])
+      rw [hEvalConj, congrFun this z, map_zero]
   have two : ∀ {z w : Fin 2 → E}, thetaConjugate f σ (z 0) (w 0) →
     thetaConjugate f σ (z 1) (w 1) →
       thetaConjugate (fun (z : Fin 2 → E) (x : Fin 2 → ι) => ∏ j, f (z j) (x j)) σ z w := by
@@ -54,31 +54,31 @@ theorem exists_theta_conjugation2 (h : ProjectiveLatticeUniformization e Λ f) {
     simp only [Fin.prod_univ_two, map_mul, congrFun a, congrFun b, Pi.smul_apply, smul_eq_mul]
     ring
   refine exists_quotient_conjugation h ex (fun z w z' w' a b => ?_) fun _ _ => id
-  obtain ⟨v, hWitness⟩ := ex (z + z')
+  obtain ⟨v, hVSum⟩ := ex (z + z')
   let T : (Fin 2 → E) →L[ℂ] Fin 2 → E := .pi ![.proj 0 + .proj 1, .proj 1]
   have k := thetaConjugate_map_of_torsion (h.pow 2) (T := T) (fun z m => Fin.forall_fin_two.2
     ⟨fun _ => Λ.add_mem (m 0 trivial) (m 1 trivial), fun _ => m 1 trivial⟩) hσ (fun w n n0 m => by
       obtain ⟨z, z', a, b, c⟩ := h₂ (w 0) (w 1) n n0 (m 0 trivial) (m 1 trivial)
       exact ⟨![z, z'], two a b, two c b⟩) (two (z := ![z, z']) (w := ![w, w']) a b)
-  exact (thetaConjugate_iff_sub_mem_lattice h hWitness).2
-    ((thetaConjugate_iff_sub_mem_lattice (h.pow 2) (two (z := T ![z, z']) (w := ![v, w']) hWitness b)).1 k 0
+  exact (thetaConjugate_iff_sub_mem_lattice h hVSum).2
+    ((thetaConjugate_iff_sub_mem_lattice (h.pow 2) (two (z := T ![z, z']) (w := ![v, w']) hVSum b)).1 k 0
       trivial)
 
 theorem exists_equivariant_theta_model (h : ProjectiveLatticeUniformization e Λ f) {Q : Type} [AddCommGroup Q]
     {L : AddSubgroup Q} (r : Q →+ E)
-    (ker : ∀ a, r a ∈ Λ ↔ a ∈ L) (jet_block_map_eq_top : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ a, r a = z)
+    (ker : ∀ a, r a ∈ Λ ↔ a ∈ L) (hSurj28 : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ a, r a = z)
     (den : ∀ a, ∃ n : ℕ, n ≠ 0 ∧ n • a ∈ L) (Φ : absoluteFixingGroup K →* AddMonoid.End (Q ⧸ L))
     (co : ∀ (g : absoluteFixingGroup K) (σ : RingAut ℂ), (∀ x, σ (e x) = e (g.1 x)) → ∀ a a' : Q, Φ g a = a' →
       thetaConjugate f σ (r a) (r a')) :
     ∃ (A : AbelianVariety4 K) (c u : _) (π : Q ⧸ L →+ AlgebraicPoints2 A), ThetaUniformization2 e A c Λ f u ∧
       (∀ a : Q, Points2.mapPoints A e rfl (π a) = u (r a)) ∧ Function.Injective π ∧
       (∀ P, IsOfFinAddOrder P → P ∈ π.range) ∧ ∀ g y, π (Φ g y) = g • π y := by
-  obtain ⟨A, c, u, k⟩ := h.exists_charts_of_invariant_system K fun σ s => by
+  obtain ⟨A, c, u, k⟩ := h.exists_abelianVariety_realization K fun σ s => by
     obtain ⟨g₀, h₀⟩ := exists_aut_relating_embeddings e (σ.toRingHom.comp e)
     obtain ⟨g, hg⟩ : ∃ g : absoluteFixingGroup K, ∀ x, σ (e x) = e (g.1 x) :=
       ⟨⟨g₀, fun x hx => e.injective ((h₀ x).trans (s x hx))⟩, fun x => (h₀ x).symm⟩
     refine exists_theta_conjugation2 h hg (fun z n n0 m => ?_) fun w w' n n0 m m' => ?_
-    · obtain ⟨a, rfl⟩ := jet_block_map_eq_top z n n0 m
+    · obtain ⟨a, rfl⟩ := hSurj28 z n n0 m
       obtain ⟨a', q⟩ := QuotientAddGroup.mk_surjective (Φ g a)
       exact ⟨_, co g σ hg a a' q.symm⟩
     · have : ∀ a' : Q, ∃ a : Q, Φ g a = a' := fun a' => by
@@ -88,8 +88,8 @@ theorem exists_equivariant_theta_model (h : ProjectiveLatticeUniformization e Λ
         change (Φ g * Φ g⁻¹) _ = _
         rw [← map_mul, mul_inv_cancel, map_one]
         rfl
-      obtain ⟨a', rfl⟩ := jet_block_map_eq_top w n n0 m
-      obtain ⟨b', rfl⟩ := jet_block_map_eq_top w' n n0 m'
+      obtain ⟨a', rfl⟩ := hSurj28 w n n0 m
+      obtain ⟨b', rfl⟩ := hSurj28 w' n n0 m'
       obtain ⟨a, p⟩ := this a'
       obtain ⟨b, q⟩ := this b'
       refine ⟨_, _, co g σ hg a a' p, co g σ hg b b' q, ?_⟩
@@ -112,7 +112,7 @@ theorem exists_equivariant_theta_model (h : ProjectiveLatticeUniformization e Λ
     exact (QuotientAddGroup.eq_zero_iff a).2 ((hInvJNonneg a).1 q)
   · obtain ⟨n, n0, hn⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 t
     obtain ⟨z, q⟩ := k.surj (Points2.mapPoints A e rfl P)
-    obtain ⟨a, rfl⟩ := jet_block_map_eq_top z n n0.ne' (by
+    obtain ⟨a, rfl⟩ := hSurj28 z n n0.ne' (by
       rw [← k.ker, AddMonoidHom.mem_ker, map_nsmul, q, ← map_nsmul, hn, map_zero])
     exact ⟨a, geometric_point_embedding_injective A e ((hj a).trans q)⟩
   · obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
@@ -121,18 +121,18 @@ theorem exists_equivariant_theta_model (h : ProjectiveLatticeUniformization e Λ
     rw [← q]
     exact (hj a').trans ((k.galois_point_iff_theta_conjugate s (hj a) _).2 (co g σ s a a' q.symm)).symm
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
 section
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
-namespace ArithBounds.AbelianVariety2.LevelBounds
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.ThetaAlgebraization ArithBounds.CoordinateBoundParameters
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 open Matrix
 variable {g : ℕ} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ → RationalAlgebraicClosure} {L : AlgebraicIntermediateField}
     {Ω : Matrix (Fin g) (Fin g) ℂ} {c : ℂ}
-  {θ : RationalCoordinatePair (Fin g) → RationalAlgebraicClosure} {Φ : HasJacobianPowerIdentity.TorsionGaloisAction L (Fin g)}
+  {θ : RationalCoordinatePair (Fin g) → RationalAlgebraicClosure} {Φ : oddChar.TorsionGaloisAction L (Fin g)}
 
 noncomputable def periodLattice2 (Ω : Matrix (Fin g) (Fin g) ℂ) : AddSubgroup (Fin g → ℂ) :=
   (AddMonoidHom.mk' (fun l => periodMap Ω (integerToRealPair l)) fun l l' => by
@@ -141,7 +141,7 @@ noncomputable def periodLattice2 (Ω : Matrix (Fin g) (Fin g) ℂ) : AddSubgroup
 theorem theta_coordinates_four_eq_scaled (h : ComplexThetaRealization e Ω c ε θ) (a : RationalCoordinatePair (Fin g))
     (b : BoundedCoordinatePair (Fin g) 4) :
     thetaCoordinates 4 Ω (rationalToRealPair a) b = c * e (rationalThetaCoordinates 4 ε θ a b) := by
-  rw [← rational_theta_coordinates_eq, rationalThetaCoordinates, rationalThetaCoordinates, map_mul, h.ex, h.exceptionRateNNReal, mul_left_comm]
+  rw [← rational_theta_coordinates_eq, rationalThetaCoordinates, rationalThetaCoordinates, map_mul, h.ex, h.hFourier, mul_left_comm]
 
 theorem holomorphic_theta_four_proportional (h : ComplexThetaRealization e Ω c ε θ)
     (a : RationalCoordinatePair (Fin g)) : ∃ t : ℂ, t ≠ 0 ∧
@@ -182,13 +182,13 @@ theorem theta_parametrization_of_theta_data (h : ComplexThetaRealization e Ω c 
       exact ⟨l, (congrFun hP _).symm⟩
     · rintro ⟨l, t⟩
       exact AddSubgroup.subset_closure ⟨l, P.injective (hP ▸ t)⟩
-  refine ⟨k.diff, k.ne, k.inj, k.theta_tangent_eq_zero_of_proportional, k.hCompact2, fun z n n0 m => ?_⟩
+  refine ⟨k.diff, k.ne, k.inj, k.vanishing4, k.exists_compact, fun z n n0 m => ?_⟩
   obtain ⟨a, rfl⟩ := exists_rational_period_preimage h.sg z n n0 m
   obtain ⟨t, -, ht⟩ := holomorphic_theta_four_proportional h a
   exact ⟨t, _, ht⟩
 
 theorem exists_level_four_theta_model (h : ComplexThetaRealization e Ω c ε θ)
-    (co : HasJacobianPowerIdentity.ProjectiveThetaFourEquivariance ε θ Φ) :
+    (co : oddChar.ProjectiveThetaFourEquivariance ε θ Φ) :
     ∃ (A : AbelianVariety4 L) (d u : _) (π : RationalCoordinatePair (Fin g) ⧸ integerLattice2
       (Fin g) →+ AlgebraicPoints2 A),
       ThetaUniformization2 e A d (periodLattice2 Ω) (holomorphicThetaCoordinates 4 Ω) u ∧
@@ -216,7 +216,7 @@ theorem exists_level_four_theta_model (h : ComplexThetaRealization e Ω c ε θ)
     simp only [ht, ht', Pi.smul_apply, smul_eq_mul, map_mul, s, congrFun hx b]
     field_simp
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
@@ -225,10 +225,10 @@ end
 section
 
 section
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Module
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K M L : AlgebraicIntermediateField} [NumberField K] [NumberField M] [NumberField L] {A : AbelianVariety4 K}
     {e : RationalAlgebraicClosure →+* ℂ}
@@ -276,8 +276,8 @@ theorem exists_model_of_period_uniformization {Ω : Matrix (Fin g) (Fin g) ℂ}
     rw [← Category.assoc, ← Category.assoc, specMap_comp4, specMap_comp4]
     congr 2
     exact RingHom.ext q)
-  obtain ⟨c, E, θ, M, _, Φ, le, c0, hFinMod, lc, hΦ⟩ :=
-    QuadraticPackingNormalForm.ThetaAction.exists_algebraic_theta_action (φ := φ) ⟨t.sg, ⟨k₁, m, m0, k₂⟩,
+  obtain ⟨c, E, θ, M, _, Φ, le, c0, thetaRelation, lc, hΦ⟩ :=
+    Torsion7.ThetaAction.exists_algebraic_theta_action (φ := φ) ⟨t.sg, ⟨k₁, m, m0, k₂⟩,
     fun σ a => t.surjective _, fun n y z q => by
       obtain ⟨P, rfl⟩ := alg z q
       obtain ⟨S, hS⟩ := exists_finite_fixer_of_point P
@@ -285,7 +285,7 @@ theorem exists_model_of_period_uniformization {Ω : Matrix (Fin g) (Fin g) ℂ}
       obtain ⟨ν, hν⟩ := exists_fixing_group_elem_of_complex_aut e (fx σ)
       rw [exists_gl_conj_of_reindex σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
     fun σ => t.local_theta_compatibility (fx σ)⟩
-  obtain rfl : E = ε := funext fun r => e.injective ((hFinMod.ex r).trans (hε r).symm)
+  obtain rfl : E = ε := funext fun r => e.injective ((thetaRelation.ex r).trans (hε r).symm)
   have is_galois_of_algebraic_alg_closed (γ : absoluteFixingGroup M) (σ : absoluteFixingGroup K) (q : σ.1 = γ.1) (a a' : RationalCoordinatePair (Fin g))
     (k : σ • π a = π a') :
       Φ γ a = a' := by
@@ -295,13 +295,13 @@ theorem exists_model_of_period_uniformization {Ω : Matrix (Fin g) (Fin g) ℂ}
       rw [hτ, γ.2 z (le w)]
     · rw [← hπ, ← hπ, exists_gl_conj_of_reindex _ σ (fun z => by rw [q]; exact hτ z), k]
   obtain ⟨m', hm⟩ := Affine.eventual_prime_to_p_torsion_invariance K A
-  refine ⟨M, inferInstance, ⟨θ, Φ, Ω, c, QuadraticPackingNormalForm.theta_action_of_inertia_fixed hFinMod c0 lc
-    ⟨max m' (max m 2), ?_⟩, hFinMod⟩, π, ⟨le,
+  refine ⟨M, inferInstance, ⟨θ, Φ, Ω, c, Torsion7.theta_action_of_inertia_fixed thetaRelation c0 lc
+    ⟨max m' (max m 2), ?_⟩, thetaRelation⟩, π, ⟨le,
     ⟨fun a ha => ?_, m, m0, fun l hl => inj ?_⟩, fun y hy => ?_, is_galois_of_algebraic_alg_closed, j, t, hπ⟩, rfl, hπ⟩
   · rintro γ ⟨l, _, ι, l1, routing_lower_bound⟩ i y hy
     simp only [max_lt_iff] at l1
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
-    refine is_galois_of_algebraic_alg_closed γ (restrict2 le γ) rfl a a (Points2.ext (hm l ι l1.1 (m * 2 ^ i) (Nat.Coprime.symm
+    refine is_galois_of_algebraic_alg_closed γ (transfer15 le γ) rfl a a (Points2.ext (hm l ι l1.1 (m * 2 ^ i) (Nat.Coprime.symm
       ((Fact.out : l.Prime).coprime_iff_not_dvd.2 fun q => ?_)) γ.1 ?_ routing_lower_bound (π a).toOverHom ?_))
     · rcases (Fact.out : l.Prime).dvd_mul.1 q with q | q
       exacts [l1.2.1.not_ge (Nat.le_of_dvd (Nat.pos_of_ne_zero m0) q),
@@ -313,9 +313,9 @@ theorem exists_model_of_period_uniformization {Ω : Matrix (Fin g) (Fin g) ℂ}
   · exact rat_pair_mem_lattice_iff.1
       (k₁ ((hπ a).symm.trans ((congrArg io ha).trans (map_zero io))))
   · rw [map_nsmul, map_nsmul, hπ, ← mul_one m, tor ((one_smul ℕ l).symm ▸ hl), map_zero]
-  · obtain ⟨N, hPos13, hy⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 hy
+  · obtain ⟨N, hNNe6, hy⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 hy
     obtain ⟨x, e₁⟩ := t.surjective (io y)
-    obtain ⟨a, rfl⟩ := exists_rat_pair_of_nsmul_mem hPos13.ne' (x := x) (k₁ (by
+    obtain ⟨a, rfl⟩ := exists_rat_pair_of_nsmul_mem hNNe6.ne' (x := x) (k₁ (by
       rw [AddMonoidHom.mem_ker, map_nsmul, e₁, ← map_nsmul, hy, map_zero]))
     exact ⟨a, inj ((hπ a).trans e₁)⟩
 
@@ -328,7 +328,7 @@ theorem period_map_integer_eq_from_cols (Ω : Matrix (Fin g) (Fin g) ℂ) (a : F
 theorem period_uniformization_of_kernel_data {σ : K →+* ℂ} {U} {t : Fin g →
     _} {u : _ →+ Points2 A σ} {Ω N : Matrix (Fin g) (Fin g) ℂ}
     {m : ℕ} (d : dimension2 A = g) (x : IsNormalizedComplexUniformization (U := U) t u) (s : IsPeriodMatrix Ω)
-      (hPos13 : N.det ≠ 0) (m0 : m ≠ 0)
+      (hNNe6 : N.det ≠ 0) (m0 : m ≠ 0)
     (k : ∀ z, u (N *ᵥ z) = 0 → ∃ a : _ ⊕ Fin g → ℤ, z = fromCols Ω 1 *ᵥ fun j => (a j : ℂ))
     (k' : ∀ a : _ ⊕ Fin g → ℤ, m • u (N *ᵥ fromCols Ω 1 *ᵥ fun j => (a j : ℂ)) = 0) :
     ∃ (e ε : _) (M : AlgebraicIntermediateField) (_ : NumberField M) (X : AlgebraicThetaModel M e ε (Fin g)) (π : _),
@@ -353,21 +353,21 @@ theorem period_uniformization_of_kernel_data {σ : K →+* ℂ} {U} {t : Fin g �
   obtain ⟨M, i, X, π, b, c, h⟩ := exists_model_of_period_uniformization (j := j) ⟨d, s, ⟨fun a z => by
     obtain ⟨l, q⟩ := k _ ((hj a).symm.trans z)
     rw [← period_map_integer_eq_from_cols, ← hP] at q
-    exact P.injective q ▸ AddSubgroup.subset_closure ⟨_, rfl⟩, m, m0, k₂⟩, U, t, u, N, x, hPos13, hj⟩ hε
+    exact P.injective q ▸ AddSubgroup.subset_closure ⟨_, rfl⟩, m, m0, k₂⟩, U, t, u, N, x, hNNe6, hj⟩ hε
   refine ⟨e, ε, M, i, X, π, b, c, rfl, fun a z => map_points_injective_of_fields A e rfl ?_⟩
   rw [map_zero, map_nsmul, map_nsmul, h, ← map_nsmul, k₂ _ (rat_pair_mem_lattice_iff.2 z)]
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Module
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K M : AlgebraicIntermediateField} {A B C : AbelianVariety4 K} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g : ℕ} {X : AlgebraicThetaModel M e ε (Fin g)}
@@ -389,20 +389,20 @@ theorem eventually_inertia_fixes_finset [NumberField K] (Y : Finset RationalAlge
 theorem IsCompatibleTorsionModel.exists_preimage_of_galois_smul (h : IsCompatibleTorsionModel A X π) (σ : absoluteFixingGroup K) (a) :
     ∃ a', σ • π a = π a' := by
   obtain ⟨n, n0, k⟩ := exists_nsmul_image_eq_zero h a
-  obtain ⟨a', e⟩ := h.jet_block_map_eq_top (σ • π a) (isOfFinAddOrder_iff_nsmul_eq_zero.2
+  obtain ⟨a', e⟩ := h.hSurj28 (σ • π a) (isOfFinAddOrder_iff_nsmul_eq_zero.2
     ⟨n, Nat.pos_of_ne_zero n0, by rw [← smul_comm, k, smul_zero]⟩)
   exact ⟨a', e.symm⟩
 
 theorem IsCompatibleTorsionModel.exists_preimage_of_two_power_torsion (h : IsCompatibleTorsionModel A X π) {j : ℕ}
     {P : AlgebraicPoints2 A} (p : 2 ^ j • P = 0) : ∃ a, π a = P :=
-  h.jet_block_map_eq_top P (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨_, by positivity, p⟩)
+  h.hSurj28 P (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨_, by positivity, p⟩)
 
 theorem IsCompatibleTorsionModel.eventually_inertia_fixes_two_primary [NumberField K] [NumberField M]
     (h : IsCompatibleTorsionModel A X π) : ∃ m, ∀ σ : absoluteFixingGroup K, IsInertiaAboveBound m σ.1 →
     ∀ (j : ℕ) (P : AlgebraicPoints2 A), 2 ^ j • P = 0 → σ • P = P := by
   obtain ⟨S, hS⟩ := exists_finset_fixed_implies_mem_fixing_group M
   obtain ⟨m₁, h₁⟩ := eventually_inertia_fixes_finset (K := K) S
-  obtain ⟨m₂, h₂⟩ := X.mollify.exists_poly_derivation_extends
+  obtain ⟨m₂, h₂⟩ := X.thetaData2.hPointwise27
   obtain ⟨n, n0, hn⟩ := h.ker.2
   obtain ⟨k, c, hc, d⟩ := exists_coprime_mul_pow_dvd (r := 2) n n0
   refine ⟨max m₁ m₂, fun σ i j P p => ?_⟩
@@ -414,25 +414,25 @@ theorem IsCompatibleTorsionModel.eventually_inertia_fixes_two_primary [NumberFie
     positivity)) (fun j a p => ?_) j a p
   obtain ⟨a', e⟩ := h.exists_preimage_of_galois_smul σ a
   obtain ⟨γ, hγ⟩ : ∃ γ : absoluteFixingGroup M, σ.1 = γ.1 :=
-    ⟨⟨σ.1, hS _ (h₁ σ (importedTwoVarietyStatement.antitone_of_le i (le_max_left ..)))⟩, rfl⟩
+    ⟨⟨σ.1, hS _ (h₁ σ (Embedding6.antitone_of_le i (le_max_left ..)))⟩, rfl⟩
   have u := h.is_galois_of_algebraic_alg_closed γ σ hγ a a' e
-  rw [h₂ γ (hγ ▸ importedTwoVarietyStatement.antitone_of_le i (le_max_right ..)) j _ (by
+  rw [h₂ γ (hγ ▸ Embedding6.antitone_of_le i (le_max_right ..)) j _ (by
     rw [← QuotientAddGroup.mk_nsmul, QuotientAddGroup.eq_zero_iff]
     exact h.ker.1 ((map_nsmul π _ _).trans p))] at u
   rw [hD, e, ← map_sub, ← map_nsmul]
   exact hn _ (QuotientAddGroup.eq_iff_sub_mem.1 u.symm)
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
 end
 
 section
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Filter Topology CategoryTheory AlgebraicGeometry
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K F M M' : AlgebraicIntermediateField} {A : AbelianVariety4 K} {B : AbelianVariety4 F} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g g' : ℕ}
@@ -480,8 +480,8 @@ theorem exists_compatible_torsion_model [NumberField K] (A : AbelianVariety4 K) 
     rw [← Category.assoc, ← Category.assoc, specMap_comp4, specMap_comp4]
     congr 2
     exact RingHom.ext q)
-  obtain ⟨c, E, θ, M, _, Φ, le, c0, hFinMod, lc, hΦ⟩ :=
-    QuadraticPackingNormalForm.ThetaAction.exists_algebraic_theta_action (φ := φ) ⟨t.sg, ⟨k₁, m, m0, k₂⟩,
+  obtain ⟨c, E, θ, M, _, Φ, le, c0, thetaRelation, lc, hΦ⟩ :=
+    Torsion7.ThetaAction.exists_algebraic_theta_action (φ := φ) ⟨t.sg, ⟨k₁, m, m0, k₂⟩,
     fun σ a => t.surjective _, fun n y z q => by
       obtain ⟨P, rfl⟩ := alg z q
       obtain ⟨S, hS⟩ := exists_finite_fixer_of_point P
@@ -489,7 +489,7 @@ theorem exists_compatible_torsion_model [NumberField K] (A : AbelianVariety4 K) 
       obtain ⟨ν, hν⟩ := exists_fixing_group_elem_of_complex_aut e (fx σ)
       rw [exists_gl_conj_of_reindex σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
     fun σ => t.local_theta_compatibility (fx σ)⟩
-  obtain rfl : E = ε := funext fun r => e.injective ((hFinMod.ex r).trans (hε r).symm)
+  obtain rfl : E = ε := funext fun r => e.injective ((thetaRelation.ex r).trans (hε r).symm)
   have is_galois_of_algebraic_alg_closed (γ : absoluteFixingGroup M) (σ : absoluteFixingGroup K) (q : σ.1 = γ.1) (a a' : RationalCoordinatePair (Fin g))
     (k : σ • π a = π a') :
       Φ γ a = a' := by
@@ -499,13 +499,13 @@ theorem exists_compatible_torsion_model [NumberField K] (A : AbelianVariety4 K) 
       rw [hτ, γ.2 z (le w)]
     · rw [← hπ, ← hπ, exists_gl_conj_of_reindex _ σ (fun z => by rw [q]; exact hτ z), k]
   obtain ⟨m', hm⟩ := Affine.eventual_prime_to_p_torsion_invariance K A
-  refine ⟨M, inferInstance, ⟨θ, Φ, Ω, c, QuadraticPackingNormalForm.theta_action_of_inertia_fixed hFinMod c0 lc
-    ⟨max m' (max m 2), ?_⟩, hFinMod⟩, π, le,
+  refine ⟨M, inferInstance, ⟨θ, Φ, Ω, c, Torsion7.theta_action_of_inertia_fixed thetaRelation c0 lc
+    ⟨max m' (max m 2), ?_⟩, thetaRelation⟩, π, le,
     ⟨fun a ha => ?_, m, m0, fun l hl => inj ?_⟩, fun y hy => ?_, is_galois_of_algebraic_alg_closed, j, t, hπ⟩
   · rintro γ ⟨l, _, ι, l1, routing_lower_bound⟩ i y hy
     simp only [max_lt_iff] at l1
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
-    refine is_galois_of_algebraic_alg_closed γ (restrict2 le γ) rfl a a (Points2.ext (hm l ι l1.1 (m * 2 ^ i) (Nat.Coprime.symm
+    refine is_galois_of_algebraic_alg_closed γ (transfer15 le γ) rfl a a (Points2.ext (hm l ι l1.1 (m * 2 ^ i) (Nat.Coprime.symm
       ((Fact.out : l.Prime).coprime_iff_not_dvd.2 fun q => ?_)) γ.1 ?_ routing_lower_bound (π a).toOverHom ?_))
     · rcases (Fact.out : l.Prime).dvd_mul.1 q with q | q
       exacts [l1.2.1.not_ge (Nat.le_of_dvd (Nat.pos_of_ne_zero m0) q),
@@ -517,13 +517,13 @@ theorem exists_compatible_torsion_model [NumberField K] (A : AbelianVariety4 K) 
   · exact rat_pair_mem_lattice_iff.1
       (k₁ ((hπ a).symm.trans ((congrArg io ha).trans (map_zero io))))
   · rw [map_nsmul, map_nsmul, hπ, ← mul_one m, tor ((one_smul ℕ l).symm ▸ hl), map_zero]
-  · obtain ⟨N, hPos13, hy⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 hy
+  · obtain ⟨N, hNNe6, hy⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 hy
     obtain ⟨x, e₁⟩ := t.surjective (io y)
-    obtain ⟨a, rfl⟩ := exists_rat_pair_of_nsmul_mem hPos13.ne' (x := x) (k₁ (by
+    obtain ⟨a, rfl⟩ := exists_rat_pair_of_nsmul_mem hNNe6.ne' (x := x) (k₁ (by
       rw [AddMonoidHom.mem_ker, map_nsmul, e₁, ← map_nsmul, hy, map_zero]))
     exact ⟨a, inj ((hπ a).trans e₁)⟩
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 

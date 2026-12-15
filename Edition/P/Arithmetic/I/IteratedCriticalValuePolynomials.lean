@@ -76,7 +76,8 @@ theorem iteratedCriticalValues_map [Nontrivial R] [Nontrivial S] {r : ℕ} {B : 
     induction i using Fin.cases with
     | zero =>
       simp only [iteratedCriticalValues, Fin.cons_zero]
-      rw [criticalValueCharPoly_map hB hr, iteratedCriticalPolynomial_map (criticalValueCharPoly_monic r B) (criticalValueCharPoly_natDegree r B),
+      rw [criticalValueCharPoly_map hB hr, iteratedCriticalPolynomial_map (criticalValueCharPoly_monic r B)
+          (criticalValueCharPoly_natDegree r B),
         eval_zero_map]
     | succ i =>
       simp only [iteratedCriticalValues, Fin.cons_succ]

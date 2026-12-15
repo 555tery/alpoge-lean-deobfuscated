@@ -5,14 +5,14 @@ integral centralizer automorphisms preserving traces and adjoints.
 
 import P.Periods.P.PeriodMatricesAndGaloisDescent
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {j : Matrix κ κ ℝ} {E E' a b c : Matrix κ κ ℤ}
     {k n : ℕ}
 
-theorem Constructions2.of_dvd2 {x y : ℤ} (h : (x : Constructions2) ∣ y) : x ∣ y := by
+theorem ProfiniteIntegers2.int_dvd_of_coe_dvd {x y : ℤ} (h : (x : ProfiniteIntegers2) ∣ y) : x ∣ y := by
   have key : ∀ N : ℕ+, (N : ℤ) ∣ x → (N : ℤ) ∣ y := fun N hN => by
     obtain ⟨z, hz⟩ := h
     have e : ((y : ℤ) : ZMod N) = ((x : ℤ) : ZMod N) * z N := by simpa using congrFun hz N
@@ -25,10 +25,10 @@ theorem Constructions2.of_dvd2 {x y : ℤ} (h : (x : Constructions2) ∣ y) : x 
   · exact Int.natAbs_dvd.1 (key ⟨x.natAbs, Int.natAbs_pos.2 x₀⟩ (Int.natAbs_dvd.2 dvd_rfl))
 
 omit [Fintype κ] [DecidableEq κ] in
-theorem Constructions2.mapFiltration_injective (h : a.map ((↑) : ℤ → Constructions2) = b.map (↑)) : a = b := by
+theorem ProfiniteIntegers2.map_intCast_injective (h : a.map ((↑) : ℤ → ProfiniteIntegers2) = b.map (↑)) : a = b := by
   ext i l
-  have e : ((a i l : ℤ) : Constructions2) = ((b i l : ℤ) : Constructions2) := congrFun (congrFun h i) l
-  refine sub_eq_zero.1 (zero_dvd_iff.1 (Constructions2.of_dvd2 ?_))
+  have e : ((a i l : ℤ) : ProfiniteIntegers2) = ((b i l : ℤ) : ProfiniteIntegers2) := congrFun (congrFun h i) l
+  refine sub_eq_zero.1 (zero_dvd_iff.1 (ProfiniteIntegers2.int_dvd_of_coe_dvd ?_))
   rw [Int.cast_sub, e, sub_self]
   exact dvd_zero _
 
@@ -103,7 +103,7 @@ theorem isometry_eq_id_of_congruent {M : Type} [AddCommGroup M] (B : M →+ M �
     rcases eq_or_ne y 0 with rfl | y₀
     · simpa using hy
     have hn' : (3 : ℤ) ≤ n := by exact_mod_cast hn
-    have projectiveDenominator := pos y y₀
+    have hPos := pos y y₀
     have e₁ := isometry x x
     have e₂ := nonneg (x + x + n • y)
     rw [hy] at e₁
@@ -174,7 +174,7 @@ theorem IsPolarizationForm.rosati_trace_pos (h : IsPolarizationForm j E k) (k₀
   exact_mod_cast e ▸ mul_pos (Nat.cast_pos.2 (Nat.pos_of_ne_zero k₀))
     (trace_pos_of_posDef hpos.inv hpos a₁)
 
-theorem IsPolarizationForm.projector_eq_one_of_le_neg_radius (h : IsPolarizationForm j E k) (k₀ : k ≠ 0) (hc : c ∈ endomorphismRing j)
+theorem IsPolarizationForm.eq_one_of_map_zmod_eq_one (h : IsPolarizationForm j E k) (k₀ : k ≠ 0) (hc : c ∈ endomorphismRing j)
     (keep : cᵀ * E * c = E)
     (hn : 3 ≤ n) (trivial : c.map ((↑) : ℤ → ZMod n) = 1) : c = 1 := by
   obtain ⟨E', hE⟩ := h.exponent
@@ -195,12 +195,12 @@ theorem IsPolarizationForm.projector_eq_one_of_le_neg_radius (h : IsPolarization
   have hd' : c - 1 = n • of d := by
     ext i l
     rw [hd, Matrix.smul_apply, of_apply, nsmul_eq_mul]
-  have complexDimension2 : of d ∈ endomorphismRing j :=
+  have hOfMem : of d ∈ endomorphismRing j :=
     mem_of_nsmul_mem2 (n := n) (by omega) (hd' ▸ sub_mem hc (one_mem _))
   have := isometry_eq_id_of_congruent B (fun x y => h.trace_adjoint_symm k₀ hE _ _)
     (fun x x₀ => h.rosati_trace_pos k₀ hE x.2 fun e => x₀ (Subtype.ext e)) (AddMonoidHom.mulLeft ⟨c,
       hc⟩) (fun x y => ?_) hn
-    (fun x => ⟨⟨_, complexDimension2⟩ * x, Subtype.ext ?_⟩) 1
+    (fun x => ⟨⟨_, hOfMem⟩ * x, Subtype.ext ?_⟩) 1
   · simpa using congrArg Subtype.val this
   · rw [hB, hB]
     conv_rhs => rw [← keep]
@@ -208,34 +208,34 @@ theorem IsPolarizationForm.projector_eq_one_of_le_neg_radius (h : IsPolarization
   · change c * x = x + n • (of d * x)
     rw [← smul_mul_assoc, ← hd', sub_mul, one_mul, add_sub_cancel]
 
-end PeriodLatticeRealization
+end Reduction24
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
 variable {κ G : Type} [Fintype κ] [DecidableEq κ] [Group G] {j : Matrix κ κ ℝ} {E E' : Matrix κ κ ℤ}
     {k n : ℕ}
-  (ρ : G →* Matrix κ κ Constructions2) (χ : G →* Constructions2)
+  (ρ : G →* Matrix κ κ ProfiniteIntegers2) (χ : G →* ProfiniteIntegers2)
 
-def twistedFormAction (s : G) : Matrix κ κ Constructions2 →+ Matrix κ κ Constructions2 :=
+def twistedFormAction (s : G) : Matrix κ κ ProfiniteIntegers2 →+ Matrix κ κ ProfiniteIntegers2 :=
   .mk' (fun X => χ s • ((ρ s⁻¹)ᵀ * X * ρ s⁻¹)) fun X Y => by rw [mul_add, add_mul, smul_add]
 
-private theorem twisted_form_action_apply (s : G) (X : Matrix κ κ Constructions2) :
+private theorem twisted_form_action_apply (s : G) (X : Matrix κ κ ProfiniteIntegers2) :
     twistedFormAction ρ χ s X = χ s • ((ρ s⁻¹)ᵀ * X * ρ s⁻¹) := rfl
 
-theorem twisted_form_action_mul (s u : G) (X : Matrix κ κ Constructions2) :
+theorem twisted_form_action_mul (s u : G) (X : Matrix κ κ ProfiniteIntegers2) :
     twistedFormAction ρ χ (s * u) X = twistedFormAction ρ χ s (twistedFormAction ρ χ u X) := by
   simp only [twisted_form_action_apply, _root_.mul_inv_rev, map_mul, transpose_mul, mul_smul, Matrix.mul_smul,
     Matrix.smul_mul,
     mul_assoc]
 
-theorem twisted_form_action_mul_right (s : G) (X Y : Matrix κ κ Constructions2) :
+theorem twisted_form_action_mul_right (s : G) (X Y : Matrix κ κ ProfiniteIntegers2) :
     twistedFormAction ρ χ s (X * Y) = twistedFormAction ρ χ s X * (ρ s * Y * ρ s⁻¹) := by
   simp only [twisted_form_action_apply, Matrix.smul_mul, mul_assoc]
   rw [← mul_assoc (ρ s⁻¹), ← map_mul, inv_mul_cancel, map_one, one_mul]
 
-theorem twisted_form_action_transpose_mul (s : G) (X Y : Matrix κ κ Constructions2) :
+theorem twisted_form_action_transpose_mul (s : G) (X Y : Matrix κ κ ProfiniteIntegers2) :
     twistedFormAction ρ χ s (Yᵀ * X) = (ρ s * Y * ρ s⁻¹)ᵀ * twistedFormAction ρ χ s X := by
   simp only [twisted_form_action_apply, Matrix.mul_smul, transpose_mul, mul_assoc]
   rw [← mul_assoc (ρ s)ᵀ, ← transpose_mul, ← map_mul, inv_mul_cancel, map_one, transpose_one,
@@ -254,16 +254,16 @@ theorem similitude_iff_twisted_form_action {s : G} :
 
 omit [DecidableEq κ] in
 theorem map_int_matrix_mul (X Y : Matrix κ κ ℤ) :
-    (X * Y).map ((↑) : ℤ → Constructions2) = X.map ((↑) : ℤ → Constructions2) * Y.map ((↑) : ℤ → Constructions2) :=
-  Matrix.map_mul (f := Int.castRingHom Constructions2)
+    (X * Y).map ((↑) : ℤ → ProfiniteIntegers2) = X.map ((↑) : ℤ → ProfiniteIntegers2) * Y.map ((↑) : ℤ → ProfiniteIntegers2) :=
+  Matrix.map_mul (f := Int.castRingHom ProfiniteIntegers2)
 
 theorem exists_centralizer_conjugation_action (h : ∀ s a, IntertwinesComplex j j a → ∃ a', IntertwinesComplex j j a' ∧
-    IntertwinesGalois (ρ s) (ρ s) a a') :
+    Intertwines2 (ρ s) (ρ s) a a') :
     ∃ α : G →* RingAut (endomorphismRing j), ∀ s a, (α s a : Matrix κ κ ℤ).map (↑) =
       ρ s * (a : Matrix κ κ ℤ).map (↑) * ρ s⁻¹ := by
-  let c : endomorphismRing j →+* Matrix κ κ Constructions2 :=
-    (Int.castRingHom Constructions2).mapMatrix.comp (endomorphismRing j).subtype
-  have inj : Function.Injective c := fun a b e => Subtype.ext (Constructions2.mapFiltration_injective e)
+  let c : endomorphismRing j →+* Matrix κ κ ProfiniteIntegers2 :=
+    (Int.castRingHom ProfiniteIntegers2).mapMatrix.comp (endomorphismRing j).subtype
+  have inj : Function.Injective c := fun a b e => Subtype.ext (ProfiniteIntegers2.map_intCast_injective e)
   have : ∀ s a, ∃ a', c a' = ρ s * c a * ρ s⁻¹ := fun s a => by
     obtain ⟨a', l, e⟩ := h s a (intertwines_self_iff_mem.2 a.2)
     refine ⟨⟨a', intertwines_self_iff_mem.1 l⟩, ?_⟩
@@ -291,7 +291,7 @@ theorem IsPolarizationForm.quadratic_packing_normal_form (h : IsPolarizationForm
     (pos : (jᵀ * E'.map ((↑) : ℤ → ℝ)).PosDef) (e : ScalesPolarization (ρ s) (χ s) E E') :
       IsPolarizationForm j E' k := by
   obtain ⟨D, hD⟩ := h.exponent
-  let c := (Int.castRingHom Constructions2).mapMatrix (m := κ)
+  let c := (Int.castRingHom ProfiniteIntegers2).mapMatrix (m := κ)
   have inv : χ s⁻¹ • (ρ s * c D * (ρ s)ᵀ) * c E' = k • 1 := by
     rw [← mul_one (c E'), ← map_one ρ, ← mul_inv_cancel s, map_mul, Matrix.smul_mul, mul_assoc,
       ← mul_assoc (c E'),
@@ -305,7 +305,7 @@ theorem IsPolarizationForm.quadratic_packing_normal_form (h : IsPolarizationForm
     rw [map_nsmul, ← one_mul (c _), ← smul_mul_assoc, ← inv, mul_assoc, ← map_mul, mul_adjugate,
       map_zsmul, map_one,
       mul_smul_comm, mul_one]
-  choose Y hY using fun a b => Constructions2.of_dvd2 (x := E'.det) (y := (k • E'.adjugate) a b)
+  choose Y hY using fun a b => ProfiniteIntegers2.int_dvd_of_coe_dvd (x := E'.det) (y := (k • E'.adjugate) a b)
     ⟨X a b, (congrFun₂ adj a b).trans (zsmul_eq_mul _ _)⟩
   refine ⟨alt, pos, of Y, smul_right_injective _ (det_ne_zero_of_pos_def_product pos) ?_⟩
   dsimp only
@@ -368,22 +368,22 @@ theorem reduction_via_congruence_rigidity (h : AveragedPolarizationBound) : Inva
   choose F alt pos conj using conj
   have hF s := similitude_iff_twisted_form_action.1 (conj s)
   have trace (s a) : (α s a : Matrix κ κ ℤ).trace = (a : Matrix κ κ ℤ).trace := by
-    refine sub_eq_zero.1 (zero_dvd_iff.1 (Constructions2.of_dvd2 (Dvd.intro 0 ?_)))
-    have t (X : Matrix κ κ ℤ) : ((X.trace : ℤ) : Constructions2) = (X.map (↑)).trace := by
+    refine sub_eq_zero.1 (zero_dvd_iff.1 (ProfiniteIntegers2.int_dvd_of_coe_dvd (Dvd.intro 0 ?_)))
+    have t (X : Matrix κ κ ℤ) : ((X.trace : ℤ) : ProfiniteIntegers2) = (X.map (↑)).trace := by
       simp [Matrix.trace]
     rw [Int.cast_sub, t, t, hα, trace_mul_cycle, ← map_mul, inv_mul_cancel, map_one, one_mul,
       sub_self, mul_zero]
   have adjoint (γ s u) (a b : endomorphismRing j) (e : F u * b = (a : Matrix κ κ ℤ)ᵀ * F s) :
-      F (γ * u) * α γ b = (α γ a : Matrix κ κ ℤ)ᵀ * F (γ * s) := Constructions2.mapFiltration_injective (by
+      F (γ * u) * α γ b = (α γ a : Matrix κ κ ℤ)ᵀ * F (γ * s) := ProfiniteIntegers2.map_intCast_injective (by
     rw [map_int_matrix_mul, map_int_matrix_mul, transpose_map, hα, hα, hF, hF, twisted_form_action_mul,
       twisted_form_action_mul, ← hF, ← hF,
       ← twisted_form_action_mul_right, ← twisted_form_action_transpose_mul, ← transpose_map, ← map_int_matrix_mul,
         ← map_int_matrix_mul, e])
-  let π : Constructions2 →+* ZMod 16 := Pi.evalRingHom (fun N : ℕ+ => ZMod N) 16
+  let π : ProfiniteIntegers2 →+* ZMod 16 := Pi.evalRingHom (fun N : ℕ+ => ZMod N) 16
   let φ := ((π.mapMatrix.toMonoidHom.comp ρ).prod (π.toMonoidHom.comp χ)).toHomUnits
   have ker {s} (hs : s ∈ φ.ker) : π.mapMatrix (ρ s) = 1 ∧ π (χ s) = 1 :=
     Prod.ext_iff.1 (congrArg Units.val hs)
-  have fix (s) {u} (hu : u ∈ φ.ker) : F (s * u) = F s := Constructions2.mapFiltration_injective (by
+  have fix (s) {u} (hu : u ∈ φ.ker) : F (s * u) = F s := ProfiniteIntegers2.map_intCast_injective (by
     rw [hF, hF, twisted_form_action_mul, ← similitude_iff_twisted_form_action.1 (keep u (ker hu).1 (ker hu).2)])
   have one (u) (hu : u ∈ φ.ker) : α u = 1 :=
     (right_base_of_compatible_forms.quadratic_packing_normal_form (alt 1) (pos 1) (conj 1)).aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u)
@@ -407,12 +407,12 @@ theorem reduction_via_congruence_rigidity (h : AveragedPolarizationBound) : Inva
       rintro ⟨s⟩; exact trace s)
     (by rintro ⟨γ⟩ ⟨s⟩ ⟨u⟩; exact adjoint γ s u)
   refine ⟨_, k, fun γ => similitude_iff_twisted_form_action.2 ?_⟩
-  change (Int.castRingHom Constructions2).mapMatrix _ = twistedFormAction ρ χ γ
-    ((Int.castRingHom Constructions2).mapMatrix _)
+  change (Int.castRingHom ProfiniteIntegers2).mapMatrix _ = twistedFormAction ρ χ γ
+    ((Int.castRingHom ProfiniteIntegers2).mapMatrix _)
   simp only [map_sum]
   refine Finset.sum_congr rfl fun i _ =>
     (Fintype.sum_equiv (Equiv.mulLeft (γ : G ⧸ φ.ker)) _ _ ?_).symm
-  have term (s) : ((α s (y i) : Matrix κ κ ℤ)ᵀ * F s * α s (y i)).map ((↑) : ℤ → Constructions2) =
+  have term (s) : ((α s (y i) : Matrix κ κ ℤ)ᵀ * F s * α s (y i)).map ((↑) : ℤ → ProfiniteIntegers2) =
       twistedFormAction ρ χ s (((y i : Matrix κ κ ℤ).map (↑))ᵀ * E.map (↑) * (y i : Matrix κ κ ℤ).map
         (↑)) := by
     rw [map_int_matrix_mul, map_int_matrix_mul, transpose_map, hα, hF, twisted_form_action_mul_right,
@@ -420,4 +420,4 @@ theorem reduction_via_congruence_rigidity (h : AveragedPolarizationBound) : Inva
   rintro ⟨s⟩
   exact ((congrArg _ (term s)).trans (twisted_form_action_mul ρ χ γ s _).symm).trans (term (γ * s)).symm
 
-end PeriodLatticeRealization
+end Reduction24

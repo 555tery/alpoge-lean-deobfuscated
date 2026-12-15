@@ -71,66 +71,66 @@ private theorem sum_subtype_le_sum {ι : Type} [Fintype ι] (p : ι → Prop) [D
 
 set_option maxHeartbeats 1000000 in
 theorem lift_merge_step : liftMergeStep := by
-  intro treeBound hTate hMain6 A n L hL H T G c₀ hF j hj
-  have hHundredLeU : 100 ≤ L.U := hL.hundred_le_scale.1
-  have hn : 0 < n := hL.hundred_le_scale.2.1
+  intro hBase hStep hMain A n L hL H T G c₀ hF j hj
+  have hHundredLeU : 100 ≤ L.U := hL.sizes2.1
+  have hn : 0 < n := hL.sizes2.2.1
   have hxU : (L.U : ℝ) ≤ L.x := hL.size.2.2.2
-  have hDepK : (1 : ℝ) ≤ L.H := hL.size.2.2.1
-  have hJAux : (L.U : ℝ) ^ 36 * (L.H + L.x) ≤ L.J := hL.size.1
-  have hHAux5 : 4 * H ≤ L.J := hF.size.1
+  have hOneLeH : (1 : ℝ) ≤ L.H := hL.size.2.2.1
+  have hUPowLeJ : (L.U : ℝ) ^ 36 * (L.H + L.x) ≤ L.J := hL.size.1
+  have hFourHLe : 4 * H ≤ L.J := hF.size.1
   have hEllNonneg : 0 ≤ G.ℓ := G.weight.1
-  have hRLe9 : G.ℓ * G.r ≤ H := G.weight.2
-  have hCount2 : 100 * n ^ 2 * (c₀ + 1) * (G.r + 1) ^ n ≤ L.U := hF.count.2
+  have hEllRLe : G.ℓ * G.r ≤ H := G.weight.2
+  have hCountLe : 100 * n ^ 2 * (c₀ + 1) * (G.r + 1) ^ n ≤ L.U := hF.count.2
   have hN : 2 * 2 ^ G.r + 2 ≤ L.N := hF.count.1
   have hj1 : j + 1 ≤ n := hj
   have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hHundredLeU
-  have hStepLe2 : (1 : ℝ) ≤ L.U := by linarith
+  have hOneLeU : (1 : ℝ) ≤ L.U := by linarith
   have hx0 : 0 ≤ L.x := by linarith
-  have hHNonneg : 0 ≤ H := le_trans (mul_nonneg hEllNonneg (Nat.cast_nonneg _)) hRLe9
+  have hHNonneg : 0 ≤ H := le_trans (mul_nonneg hEllNonneg (Nat.cast_nonneg _)) hEllRLe
   have hP1 : 1 ≤ (G.r + 1) ^ n := Nat.one_le_pow _ _ (by omega)
-  have hrAux2 : G.r + 1 ≤ (G.r + 1) ^ n := Nat.le_self_pow hn.ne' _
+  have hSelfLePow : G.r + 1 ≤ (G.r + 1) ^ n := Nat.le_self_pow hn.ne' _
   have hPowLeRight : (G.r + 1) ^ (j + 1) ≤ (G.r + 1) ^ n := Nat.pow_le_pow_right (by omega) hj1
   have hK : Fintype.card (NonemptySmallSubsets (j + 1) G.r) ≤ (G.r + 1) ^ n :=
     (card_nonempty_small_subsets_le (j + 1) G.r).trans hPowLeRight
-  have hRangeBound5 : G.r + 1 ≤ L.U :=
-    calc G.r + 1 ≤ (G.r + 1) ^ n := hrAux2
+  have hRLeU : G.r + 1 ≤ L.U :=
+    calc G.r + 1 ≤ (G.r + 1) ^ n := hSelfLePow
       _ ≤ 100 * n ^ 2 * (c₀ + 1) * (G.r + 1) ^ n := Nat.le_mul_of_pos_left _ (by positivity)
-      _ ≤ L.U := hCount2
-  have hRangeEq : (G.r : ℝ) + 1 ≤ L.U := by exact_mod_cast hRangeBound5
-  have hLogBound : 24 * n * (G.r + 1) ^ n ≤ L.U := by
-    refine le_trans ?_ hCount2
+      _ ≤ L.U := hCountLe
+  have hRLeUReal : (G.r : ℝ) + 1 ≤ L.U := by exact_mod_cast hRLeU
+  have hCountLeU : 24 * n * (G.r + 1) ^ n ≤ L.U := by
+    refine le_trans ?_ hCountLe
     have h1 : n ≤ n ^ 2 * (c₀ + 1) := by nlinarith
     nlinarith
-  have hNLe16 : 24 * (n * (G.r + 1) ^ n) ≤ L.U := by rw [← mul_assoc]; exact hLogBound
+  have hNLe16 : 24 * (n * (G.r + 1) ^ n) ≤ L.U := by rw [← mul_assoc]; exact hCountLeU
   have hnn : n ≤ n * (G.r + 1) ^ n := Nat.le_mul_of_pos_right _ (by positivity)
-  have hU15 : 100 * (L.U : ℝ) ≤ (L.U : ℝ) ^ 15 := by
+  have hHundredUPow15 : 100 * (L.U : ℝ) ≤ (L.U : ℝ) ^ 15 := by
     calc 100 * (L.U : ℝ) ≤ L.U * L.U := by nlinarith
       _ = (L.U : ℝ) ^ 2 := by ring
-      _ ≤ (L.U : ℝ) ^ 15 := pow_le_pow_right₀ hStepLe2 (by norm_num)
-  have hU30 : 100 * (L.U : ℝ) ^ 15 ≤ (L.U : ℝ) ^ 30 := by
+      _ ≤ (L.U : ℝ) ^ 15 := pow_le_pow_right₀ hOneLeU (by norm_num)
+  have hHundredPow30 : 100 * (L.U : ℝ) ^ 15 ≤ (L.U : ℝ) ^ 30 := by
     calc 100 * (L.U : ℝ) ^ 15 ≤ L.U * (L.U : ℝ) ^ 15 := by gcongr
       _ = (L.U : ℝ) ^ 16 := by ring
-      _ ≤ (L.U : ℝ) ^ 30 := pow_le_pow_right₀ hStepLe2 (by norm_num)
-  have hU36 : 100 * (L.U : ℝ) ^ 30 ≤ (L.U : ℝ) ^ 36 := by
+      _ ≤ (L.U : ℝ) ^ 30 := pow_le_pow_right₀ hOneLeU (by norm_num)
+  have hHundredPow36 : 100 * (L.U : ℝ) ^ 30 ≤ (L.U : ℝ) ^ 36 := by
     calc 100 * (L.U : ℝ) ^ 30 ≤ L.U * (L.U : ℝ) ^ 30 := by gcongr
       _ = (L.U : ℝ) ^ 31 := by ring
-      _ ≤ (L.U : ℝ) ^ 36 := pow_le_pow_right₀ hStepLe2 (by norm_num)
+      _ ≤ (L.U : ℝ) ^ 36 := pow_le_pow_right₀ hOneLeU (by norm_num)
   have hJx : (L.U : ℝ) ^ 36 * L.x ≤ L.J := by
     have h1 : 0 ≤ (L.U : ℝ) ^ 36 * L.H := by positivity
     have h2 : (L.U : ℝ) ^ 36 * (L.H + L.x) = (L.U : ℝ) ^ 36 * L.H + (L.U : ℝ) ^ 36 * L.x := by
       ring
     linarith
   have hXLe5 : L.x ≤ L.U * L.x := by nlinarith
-  have hXLe4 : 100 * (L.U * L.x) ≤ (L.U : ℝ) ^ 15 * L.x := by
-    have := mul_le_mul_of_nonneg_right hU15 hx0; linarith
-  have hU30x : 100 * ((L.U : ℝ) ^ 15 * L.x) ≤ (L.U : ℝ) ^ 30 * L.x := by
-    have := mul_le_mul_of_nonneg_right hU30 hx0; linarith
-  have hU36x : 100 * ((L.U : ℝ) ^ 30 * L.x) ≤ (L.U : ℝ) ^ 36 * L.x := by
-    have := mul_le_mul_of_nonneg_right hU36 hx0; linarith
+  have hHundredUx15 : 100 * (L.U * L.x) ≤ (L.U : ℝ) ^ 15 * L.x := by
+    have := mul_le_mul_of_nonneg_right hHundredUPow15 hx0; linarith
+  have hHundredUx30 : 100 * ((L.U : ℝ) ^ 15 * L.x) ≤ (L.U : ℝ) ^ 30 * L.x := by
+    have := mul_le_mul_of_nonneg_right hHundredPow30 hx0; linarith
+  have hHundredUx36 : 100 * ((L.U : ℝ) ^ 30 * L.x) ≤ (L.U : ℝ) ^ 36 * L.x := by
+    have := mul_le_mul_of_nonneg_right hHundredPow36 hx0; linarith
   have hJNonneg : 0 ≤ L.J := by nlinarith
-  have hCountBound : (Finset.univ : Finset (Fin G.r)).card = G.r := by simp
-  have tree := treeBound L hL G c₀ hF Finset.univ 0 (j + 1) (by rw [hCountBound]; omega) hj1
-  rw [hCountBound] at tree
+  have hCardUniv : (Finset.univ : Finset (Fin G.r)).card = G.r := by simp
+  have tree := hBase L hL G c₀ hF Finset.univ 0 (j + 1) (by rw [hCardUniv]; omega) hj1
+  rw [hCardUniv] at tree
   simp only [Nat.cast_zero, mul_zero, sub_zero] at tree
 
   let importedIteratedJumpAckermannBound : Unit ⊕ NonemptySmallSubsets (j + 1) G.r → {I : Finset (Fin G.r) // I ⊆ Finset.univ} :=
@@ -149,7 +149,7 @@ theorem lift_merge_step : liftMergeStep := by
     · have h' : B.1 = B'.1 :=
         congrArg (fun I : {I : Finset (Fin G.r) // I ⊆ Finset.univ} => I.1) h
       exact congrArg Sum.inr (Subtype.ext h')
-  have hZeroTerm : ∀ I : {I : Finset (Fin G.r) // I ⊆ Finset.univ}, I ∉ Set.range importedIteratedJumpAckermannBound →
+  have hNotRange : ∀ I : {I : Finset (Fin G.r) // I ⊆ Finset.univ}, I ∉ Set.range importedIteratedJumpAckermannBound →
       j + 1 - I.1.card = 0 := by
     intro I hI
     by_contra h
@@ -158,7 +158,7 @@ theorem lift_merge_step : liftMergeStep := by
     · refine ⟨Sum.inl (), Subtype.ext ?_⟩
       simp [importedIteratedJumpAckermannBound, Finset.card_eq_zero.1 h0]
     · exact ⟨Sum.inr ⟨I.1, by omega, by omega⟩, rfl⟩
-  have hAction4 := ((hMain6 L hL _ _ _ _ _).2 tree).2.2.2.1 importedIteratedJumpAckermannBound hrows hZeroTerm
+  have hTree := ((hMain L hL _ _ _ _ _).2 tree).2.2.2.1 importedIteratedJumpAckermannBound hrows hNotRange
   let vars : Finset (Fin G.r) → {I : Finset (Fin G.r) // I ⊆ Finset.univ} :=
     fun I => ⟨I, Finset.subset_univ I⟩
   let two_mul_dist_le_of_geodesics : Unit ⊕ NonemptySmallSubsets (j + 1) G.r → Finset (Fin G.r) → A.CoordPolynomial :=
@@ -183,7 +183,7 @@ theorem lift_merge_step : liftMergeStep := by
       have := Finset.card_le_univ I
       rw [Fintype.card_fin] at this
       exact_mod_cast this
-    have h1 : G.ℓ * I.card ≤ H := le_trans (mul_le_mul_of_nonneg_left hI hEllNonneg) hRLe9
+    have h1 : G.ℓ * I.card ≤ H := le_trans (mul_le_mul_of_nonneg_left hI hEllNonneg) hEllRLe
     have h2 : L.x * I.card ≤ L.U * L.x := by nlinarith
     unfold blockOfSubmodules
     nlinarith
@@ -196,7 +196,7 @@ theorem lift_merge_step : liftMergeStep := by
     intro I
     have := hBlockLower I
     linarith
-  have hMap := ((hMain6 L hL _ _ _ _ _).2 hAction4).2.2.2.2.1 vars two_mul_dist_le_of_geodesics
+  have hVars := ((hMain L hL _ _ _ _ _).2 hTree).2.2.2.2.1 vars two_mul_dist_le_of_geodesics
     (fun I I' h => congrArg Subtype.val h)
     (fun β v => by
       unfold tripleForm
@@ -208,11 +208,11 @@ theorem lift_merge_step : liftMergeStep := by
   let fl := G.flag j hj
   let ControlAssignment : Matrix (Unit ⊕ NonemptySmallSubsets (j + 1) G.r) (Unit ⊕ NonemptySmallSubsets (j + 1) G.r) A.CoordPolynomial :=
     Matrix.fromBlocks 1 0 0 fl.g
-  have hDetAux4 : ControlAssignment.det = fl.g.det := by
+  have hDetEq : ControlAssignment.det = fl.g.det := by
     simp [ControlAssignment, Matrix.det_fromBlocks_zero₂₁]
-  have hDetAux : ControlAssignment.det ≠ 0 := by rw [hDetAux4]; exact fl.unit.ne_zero
-  have hDetNe18 : logNorm2 ControlAssignment.det ≤ L.J := by
-    rw [hDetAux4]
+  have hDetNeZero : ControlAssignment.det ≠ 0 := by rw [hDetEq]; exact fl.unit.ne_zero
+  have hDetHeightLe : logNorm2 ControlAssignment.det ≤ L.J := by
+    rw [hDetEq]
     have hu : IsUnit (Algebra.norm ℤ fl.g.det) := fl.unit.map _
     have h1 : integerLogHeight (Algebra.norm ℤ fl.g.det) = 0 := by
       rcases Int.isUnit_iff.1 hu with h | h <;> simp [integerLogHeight, h]
@@ -228,17 +228,17 @@ theorem lift_merge_step : liftMergeStep := by
     · have := fl.adapted I I' (by simpa [ControlAssignment] using h)
       simp only [Function.comp, importedIteratedJumpAckermannBound, Sum.elim_inr]
       omega
-  have hPart := ((hMain6 L hL _ _ _ _ _).2 hMap).2.2.1 ControlAssignment (fun β => (Nat.sub_le _ _).trans hj1)
-    hDetAux hDetNe18 hControl11 hXLeBlock (by rw [Fintype.card_finset, Fintype.card_fin]; omega)
+  have hPart := ((hMain L hL _ _ _ _ _).2 hVars).2.2.1 ControlAssignment (fun β => (Nat.sub_le _ _).trans hj1)
+    hDetNeZero hDetHeightLe hControl11 hXLeBlock (by rw [Fintype.card_finset, Fintype.card_fin]; omega)
 
   let W := ControlAssignment * Matrix.of two_mul_dist_le_of_geodesics
-  let traceOrthogonalCenter : Finset (Fin G.r) → ℝ := blockOfSubmodules L.J (G.ℓ + 4 * L.x)
-  have hWNeZero : ∀ J, W (Sum.inl ()) J = squarefreeMonomialDerivative G.s ∅ J := by
+  let weightFn : Finset (Fin G.r) → ℝ := blockOfSubmodules L.J (G.ℓ + 4 * L.x)
+  have hWInl : ∀ J, W (Sum.inl ()) J = squarefreeMonomialDerivative G.s ∅ J := by
     intro J
     simp [W, ControlAssignment, two_mul_dist_le_of_geodesics, importedIteratedJumpAckermannBound, Matrix.mul_apply, Fintype.sum_sum_type]
   have hWl : ∀ v, tripleForm W (Sum.inl ()) v = value2 G.s v := by
     intro v
-    simp only [tripleForm, value2, hWNeZero]
+    simp only [tripleForm, value2, hWInl]
     exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
   have hWr : ∀ I v, tripleForm W (Sum.inr I) v = transformedTaylorCoeff G.s fl.g I v := by
     intro I v
@@ -255,17 +255,17 @@ theorem lift_merge_step : liftMergeStep := by
   let rk : Unit ⊕ NonemptySmallSubsets (j + 1) G.r → ℕ := Sum.elim (fun _ => fl.cut) fl.rank
   let ord : (NonemptySmallSubsets (j + 1) G.r → ℕ) → Unit ⊕ NonemptySmallSubsets (j + 1) G.r → ℕ :=
     fun o => Sum.elim (fun _ => j + 1) o
-  let weightFun2 : (NonemptySmallSubsets (j + 1) G.r → ℕ) → ℝ := fun o => (j + 1) * L.J + ∑ I, (o I : ℝ) * traceOrthogonalCenter I.1
+  let weightFun2 : (NonemptySmallSubsets (j + 1) G.r → ℕ) → ℝ := fun o => (j + 1) * L.J + ∑ I, (o I : ℝ) * weightFn I.1
   let c₁ : ℕ := (c₀ + 3) * (G.r + 1) ^ (j + 1) - 3 + 1 + 1
   let ratioScale : (NonemptySmallSubsets (j + 1) G.r → ℕ) → ℕ := fun o => c₁ + 8 * (S₀ - ∑ I, o I)
   have hULower5 : 24 * ((n * (G.r + 1) ^ n : ℕ) : ℝ) ≤ L.U := by exact_mod_cast hNLe16
   have hJLe11 : (j : ℝ) + 1 ≤ ((n * (G.r + 1) ^ n : ℕ) : ℝ) := by exact_mod_cast hj1.trans hnn
   have hWeightBound18 : ∀ o : NonemptySmallSubsets (j + 1) G.r → ℕ, ∑ I, o I ≤ S₀ → 4 * |weightFun2 o| ≤ L.U * L.J := by
     intro o ho
-    have hQNonneg : 0 ≤ ∑ I, (o I : ℝ) * traceOrthogonalCenter I.1 := Finset.sum_nonneg fun I _ =>
+    have hQNonneg : 0 ≤ ∑ I, (o I : ℝ) * weightFn I.1 := Finset.sum_nonneg fun I _ =>
       mul_nonneg (Nat.cast_nonneg _) (hx0.trans (hXLeBlock _))
-    have hQLower : ∑ I, (o I : ℝ) * traceOrthogonalCenter I.1 ≤ ((n * (G.r + 1) ^ n : ℕ) : ℝ) * L.J := by
-      calc ∑ I, (o I : ℝ) * traceOrthogonalCenter I.1 ≤ ∑ I, (o I : ℝ) * L.J :=
+    have hQLower : ∑ I, (o I : ℝ) * weightFn I.1 ≤ ((n * (G.r + 1) ^ n : ℕ) : ℝ) * L.J := by
+      calc ∑ I, (o I : ℝ) * weightFn I.1 ≤ ∑ I, (o I : ℝ) * L.J :=
             Finset.sum_le_sum fun I _ => mul_le_mul_of_nonneg_left (hBlockUpper _) (Nat.cast_nonneg _)
         _ = ((∑ I, o I : ℕ) : ℝ) * L.J := by push_cast; rw [Finset.sum_mul]
         _ ≤ ((n * (G.r + 1) ^ n : ℕ) : ℝ) * L.J := by
@@ -277,7 +277,7 @@ theorem lift_merge_step : liftMergeStep := by
       linarith
     have hkBound5 : ((j : ℝ) + 1) * L.J ≤ ((n * (G.r + 1) ^ n : ℕ) : ℝ) * L.J :=
       mul_le_mul_of_nonneg_right hJLe11 hJNonneg
-    have hKCube : 24 * ((n * (G.r + 1) ^ n : ℕ) : ℝ) * L.J ≤ L.U * L.J :=
+    have hScaledLeUJ : 24 * ((n * (G.r + 1) ^ n : ℕ) : ℝ) * L.J ≤ L.U * L.J :=
       mul_le_mul_of_nonneg_right hULower5 hJNonneg
     have hInd2 : weightFun2 o ≤ 2 * (((n * (G.r + 1) ^ n : ℕ) : ℝ) * L.J) := by simp only [weightFun2]; linarith
     rw [abs_of_nonneg hD0]
@@ -299,13 +299,13 @@ theorem lift_merge_step : liftMergeStep := by
     Nat.le_mul_of_pos_left _ hn
   have hPowBound9 : 1 ≤ (c₀ + 1) * (G.r + 1) ^ n := Nat.one_le_iff_ne_zero.2 (by positivity)
   have hSixth4 : 100 * (n * (n * ((c₀ + 1) * (G.r + 1) ^ n))) ≤ L.U := by
-    refine le_trans (le_of_eq ?_) hCount2; ring
-  have hInvBound5 : n * ((c₀ + 1) * (G.r + 1) ^ n) ≤ n * (n * ((c₀ + 1) * (G.r + 1) ^ n)) :=
+    refine le_trans (le_of_eq ?_) hCountLe; ring
+  have hNMulLe : n * ((c₀ + 1) * (G.r + 1) ^ n) ≤ n * (n * ((c₀ + 1) * (G.r + 1) ^ n)) :=
     Nat.le_mul_of_pos_left _ hn
   have hc₁ : c₁ ≤ 3 * ((c₀ + 1) * (G.r + 1) ^ n) := by simp only [c₁]; omega
   have hULarge : c₁ + 8 * S₀ + 10 ≤ L.U := by omega
   have hApply : ∀ (a : ℕ) (o : NonemptySmallSubsets (j + 1) G.r → ℕ), (∀ I, o I ≤ j + 1) → ∑ I, o I ≤ S₀ →
-      L.HarmonicBalance traceOrthogonalCenter (fun β : {β // a ≤ rk β} => ord o β.1) (weightFun2 o) (ratioScale o) := by
+      L.HarmonicBalance weightFn (fun β : {β // a ≤ rk β} => ord o β.1) (weightFun2 o) (ratioScale o) := by
     intro a o hle ho
     refine ⟨?_, hXLeBlock, ?_, ?_, hWeightBound18 o ho, ?_⟩
     · rw [Fintype.card_finset, Fintype.card_fin]; omega
@@ -326,22 +326,22 @@ theorem lift_merge_step : liftMergeStep := by
   have hStep17 : ∀ (a : ℕ) (I : NonemptySmallSubsets (j + 1) G.r) (o : NonemptySmallSubsets (j + 1) G.r → ℕ), a < fl.cut →
       fl.rank I = a → o I ≠ 0 →
       (∀ I', fl.rank I' < a → o I' = 0) → (∀ I', o I' ≤ j + 1) → ∑ I', o I' ≤ S₀ →
-      L.AbcCriteria traceOrthogonalCenter (fun β : {β // a ≤ rk β} => W β.1) (fun β => ord o β.1) (weightFun2 o) (ratioScale o) →
-      L.AbcCriteria traceOrthogonalCenter (fun β : {β // a ≤ rk β} => W β.1)
+      L.AbcCriteria weightFn (fun β : {β // a ≤ rk β} => W β.1) (fun β => ord o β.1) (weightFun2 o) (ratioScale o) →
+      L.AbcCriteria weightFn (fun β : {β // a ≤ rk β} => W β.1)
         (fun β => ord (Function.update o I (o I - 1)) β.1)
         (weightFun2 (Function.update o I (o I - 1))) (ratioScale (Function.update o I (o I - 1))) := by
     intro a I o hCut4 hEnergy2 hI0 affine_height_le_projection_add_const hle hsum hS
     let α : {β // a ≤ rk β} := ⟨Sum.inr I, show a ≤ fl.rank I by omega⟩
-    have hYBound : (L.U : ℝ) ^ 15 * L.x ≤ traceOrthogonalCenter I.1 - 5 * L.x := by
+    have hYBound : (L.U : ℝ) ^ 15 * L.x ≤ weightFn I.1 - 5 * L.x := by
       have := hBlockLower I.1
-      simp only [traceOrthogonalCenter]
+      simp only [weightFn]
       linarith
-    have hYAux : traceOrthogonalCenter I.1 - 5 * L.x ≤ 2 * L.J := by
+    have hYAux : weightFn I.1 - 5 * L.x ≤ 2 * L.J := by
       have := hBlockUpper I.1
-      simp only [traceOrthogonalCenter]
+      simp only [weightFn]
       linarith
-    have hTest : ∀ N : ℤ, |(N : ℝ)| ≤ Real.exp (traceOrthogonalCenter I.1 - 5 * L.x) →
-        ∃ F : Finset (Fin G.r) → ℤ, (∀ l, |(F l : ℝ)| * Real.exp (5 * L.x) ≤ Real.exp (traceOrthogonalCenter l)) ∧
+    have hTest : ∀ N : ℤ, |(N : ℝ)| ≤ Real.exp (weightFn I.1 - 5 * L.x) →
+        ∃ F : Finset (Fin G.r) → ℤ, (∀ l, |(F l : ℝ)| * Real.exp (5 * L.x) ≤ Real.exp (weightFn l)) ∧
           ∀ β : {β // a ≤ rk β}, tripleForm (fun β : {β // a ≤ rk β} => W β.1) β F =
             if α = β then (N : A.CoordPolynomial) * 1 else 0 := by
       intro N hN
@@ -352,15 +352,15 @@ theorem lift_merge_step : liftMergeStep := by
         simp only [tripleForm, Int.cast_mul, Finset.mul_sum]
         exact Finset.sum_congr rfl fun _ _ => by ring
       refine ⟨fun l => N * c l, fun l => ?_, fun β => ?_⟩
-      · show |((N * c l : ℤ) : ℝ)| * Real.exp (5 * L.x) ≤ Real.exp (traceOrthogonalCenter l)
+      · show |((N * c l : ℤ) : ℝ)| * Real.exp (5 * L.x) ≤ Real.exp (weightFn l)
         by_cases hl : l.card = I.1.card
         · have hClosed4 : |c l| ≤ 1 := by simpa [hl] using hc l
           have hClosure : |(c l : ℝ)| ≤ 1  := by exact_mod_cast hClosed4
-          have hz4 : traceOrthogonalCenter l = traceOrthogonalCenter I.1 := by simp only [traceOrthogonalCenter, blockOfSubmodules, hl]
+          have hz4 : weightFn l = weightFn I.1 := by simp only [weightFn, blockOfSubmodules, hl]
           calc |((N * c l : ℤ) : ℝ)| *    Real.exp (5 * L.x)
               = |(N : ℝ)| * |(c l : ℝ)|   * Real.exp (5 * L.x) := by push_cast; rw [abs_mul]
-            _ ≤ Real.exp (traceOrthogonalCenter I.1 - 5 * L.x) * 1 * Real.exp (5 * L.x) := by gcongr
-            _ = Real.exp (traceOrthogonalCenter l) := by rw [hz4, mul_one, ← Real.exp_add, sub_add_cancel]
+            _ ≤ Real.exp (weightFn I.1 - 5 * L.x) * 1 * Real.exp (5 * L.x) := by gcongr
+            _ = Real.exp (weightFn l) := by rw [hz4, mul_one, ← Real.exp_add, sub_add_cancel]
         · have hClosed4 : c l = 0 := by simpa [hl] using hc l
           simp only [hClosed4, mul_zero, Int.cast_zero, abs_zero, zero_mul]
           positivity
@@ -385,11 +385,11 @@ theorem lift_merge_step : liftMergeStep := by
             rw [hHigh I' (lt_of_le_of_ne ?_ fun h => hConeMeasurable (fl.rank_inj h).symm), mul_zero]
             have : a ≤ fl.rank I' := hβ
             omega
-    have hPowerEstimate3 := hTate L hL hF.base.1 traceOrthogonalCenter (fun β : {β // a ≤ rk β} => W β.1)
-      (fun β => ord o β.1) α 1 (traceOrthogonalCenter I.1 - 5 * L.x) (weightFun2 o) (ratioScale o)
+    have hApplied := hStep L hL hF.base.1 weightFn (fun β : {β // a ≤ rk β} => W β.1)
+      (fun β => ord o β.1) α 1 (weightFn I.1 - 5 * L.x) (weightFun2 o) (ratioScale o)
       (hApply a o hle hsum) (by rw [Fintype.card_finset, Fintype.card_fin]; omega)
       (by have := hSumRewrite2 a o hsum; omega) hI0 one_ne_zero hlh hYBound hYAux hTest hS
-    have hFormula := ((hMain6 L hL _ _ _ _ _).2 hPowerEstimate3).2.1
+    have hComponent := ((hMain L hL _ _ _ _ _).2 hApplied).2.1
     have hValEq : Function.update (fun β : {β // a ≤ rk β} => ord o β.1) α
         ((fun β : {β // a ≤ rk β} => ord o β.1) α - 1) =
         fun β => ord (Function.update o I (o I - 1)) β.1 := by
@@ -409,21 +409,21 @@ theorem lift_merge_step : liftMergeStep := by
             exact hConeMeasurable this
           rw [Function.update_of_ne hNonzero]
           simp [ord, Function.update_of_ne hConeMeasurable]
-    rw [hValEq] at hFormula
+    rw [hValEq] at hComponent
     have hs1 := sum_update_add_eq_add o I (o I - 1) (fun k _ => k)
-    have hSqrtLe4 := sum_update_add_eq_add o I (o I - 1) (fun k I' => (k : ℝ) * traceOrthogonalCenter I'.1)
+    have hSqrtLe4 := sum_update_add_eq_add o I (o I - 1) (fun k I' => (k : ℝ) * weightFn I'.1)
     have hcast : ((o I - 1 : ℕ) : ℝ) = (o I : ℝ) - 1 := by
       rw [Nat.cast_sub (by omega)]
       simp
     rw [hcast] at hSqrtLe4
-    refine ((hMain6 L hL _ _ _ _ _).2 hFormula).1 _ _ ?_ ?_
+    refine ((hMain L hL _ _ _ _ _).2 hComponent).1 _ _ ?_ ?_
     · simp only [weightFun2]
       linarith
     · simp only [ratioScale]
       omega
   let Inv : ℕ → (NonemptySmallSubsets (j + 1) G.r → ℕ) → Prop := fun a o =>
     (∀ I', fl.rank I' < a → o I' = 0) ∧ (∀ I', o I' ≤ j + 1) ∧ ∑ I', o I' ≤ S₀ ∧
-      L.AbcCriteria traceOrthogonalCenter (fun β : {β // a ≤ rk β} => W β.1) (fun β => ord o β.1) (weightFun2 o) (ratioScale o)
+      L.AbcCriteria weightFn (fun β : {β // a ≤ rk β} => W β.1) (fun β => ord o β.1) (weightFun2 o) (ratioScale o)
   have hInv14 : ∀ a I o, a < fl.cut → fl.rank I = a → o I ≠ 0 → Inv a o →
       Inv a (Function.update o I (o I - 1)) := by
     rintro a I o hCut4 hEnergy2 hI0 ⟨affine_height_le_projection_add_const, hle, hsum, hS⟩
@@ -459,7 +459,7 @@ theorem lift_merge_step : liftMergeStep := by
       ((j + 1 - x.1.card : ℕ) : ℝ) * blockOfSubmodules L.J (G.ℓ + 4 * L.x) x.1 ≤ weightFun2 corank := by
     rw [← Fintype.sum_of_injective importedIteratedJumpAckermannBound hrows
       (fun β => ((j + 1 - (importedIteratedJumpAckermannBound β).1.card : ℕ) : ℝ) * blockOfSubmodules L.J (G.ℓ + 4 * L.x) (importedIteratedJumpAckermannBound β).1) _
-      (fun x hx => by simp [hZeroTerm x hx]) (fun _ => rfl)]
+      (fun x hx => by simp [hNotRange x hx]) (fun _ => rfl)]
     have hinl : ∑ u : Unit, ((j + 1 - (importedIteratedJumpAckermannBound (Sum.inl u)).1.card : ℕ) : ℝ) *
         blockOfSubmodules L.J (G.ℓ + 4 * L.x) (importedIteratedJumpAckermannBound (Sum.inl u)).1 = (j + 1) * L.J := by
       simp [importedIteratedJumpAckermannBound, blockOfSubmodules]
@@ -467,14 +467,14 @@ theorem lift_merge_step : liftMergeStep := by
     exact le_rfl
   have init : Inv 0 corank := by
     refine ⟨fun I h => absurd h (Nat.not_lt_zero _), fun I => Nat.sub_le _ _, le_rfl, ?_⟩
-    have h0 := ((hMain6 L hL _ _ _ _ _).2 hPart).2.2.2.1 (Subtype.val : {β // 0 ≤ rk β} → _)
+    have h0 := ((hMain L hL _ _ _ _ _).2 hPart).2.2.2.1 (Subtype.val : {β // 0 ≤ rk β} → _)
       Subtype.val_injective (fun β hβ => absurd ⟨⟨β, Nat.zero_le _⟩, rfl⟩ hβ)
     have hValEq : ((fun I : {I : Finset (Fin G.r) // I ⊆ Finset.univ} => j + 1 - I.1.card) ∘ importedIteratedJumpAckermannBound) ∘
         (Subtype.val : {β // 0 ≤ rk β} → _) = fun β => ord corank β.1 := by
       funext ⟨β, _⟩
       rcases β with ⟨⟩ | I <;> simp [importedIteratedJumpAckermannBound, ord, corank]
     rw [hValEq] at h0
-    refine ((hMain6 L hL _ _ _ _ _).2 h0).1 _ _ hD0 ?_
+    refine ((hMain L hL _ _ _ _ _).2 h0).1 _ _ hD0 ?_
     change _ ≤ c₁ + 8 * (S₀ - S₀)
     rw [Nat.sub_self, Nat.mul_zero, Nat.add_zero]
   have hout : ∀ a, a ≤ fl.cut → ∃ o, Inv a o ∧ ∀ I', a ≤ fl.rank I' → o I' = corank I' := by
@@ -503,7 +503,7 @@ theorem lift_merge_step : liftMergeStep := by
         · exact hzero' I h
       · let f : {β // a + 1 ≤ rk β} → {β // a ≤ rk β} := fun β => ⟨β.1, by have := β.2; omega⟩
         have hf : Function.Injective f := fun β β' h => Subtype.ext (congrArg Subtype.val h :)
-        refine ((hMain6 L hL _ _ _ _ _).2 hS).2.2.2.1 f hf ?_
+        refine ((hMain L hL _ _ _ _ _).2 hS).2.2.2.1 f hf ?_
         rintro ⟨⟨⟩ | I, hβ⟩ hn
         · exact absurd ⟨⟨Sum.inl (), show a + 1 ≤ fl.cut by omega⟩, rfl⟩ hn
         · by_cases h : a + 1 ≤ fl.rank I
@@ -524,7 +524,7 @@ theorem lift_merge_step : liftMergeStep := by
         have := congrArg Subtype.val h
         simpa [e] using this
       exact congrArg Sum.inr (Subtype.ext h')
-  have hfin := ((hMain6 L hL _ _ _ _ _).2 hS).2.2.2.1 e he (by
+  have hfin := ((hMain L hL _ _ _ _ _).2 hS).2.2.2.1 e he (by
     rintro ⟨⟨⟩ | I, hβ⟩ hn
     · exact absurd ⟨Sum.inl (), rfl⟩ hn
     · exact absurd ⟨Sum.inr ⟨I, hβ⟩, rfl⟩ hn)
@@ -532,7 +532,7 @@ theorem lift_merge_step : liftMergeStep := by
       Sum.elim (fun _ : Unit => squarefreeMonomialDerivative G.s ∅) (flagCoefficient fl) := by
     funext β J
     rcases β with ⟨⟩ | I
-    · exact hWNeZero J
+    · exact hWInl J
     · exact hWNondeg I J
   have hOpenEmbedding : (fun β : {β // fl.cut ≤ rk β} => ord o β.1) ∘ e =
       Sum.elim (fun _ => j + 1) (flagRowOrder fl) := by
@@ -541,19 +541,19 @@ theorem lift_merge_step : liftMergeStep := by
     · rfl
     · exact hInd2 I.1 I.2
   rw [hwe, hOpenEmbedding] at hfin
-  have hH : ∑ I, (o I : ℝ) * traceOrthogonalCenter I.1 = flagRowWeightedCost fl traceOrthogonalCenter := by
-    calc ∑ I, (o I : ℝ) * traceOrthogonalCenter I.1
+  have hH : ∑ I, (o I : ℝ) * weightFn I.1 = flagRowWeightedCost fl weightFn := by
+    calc ∑ I, (o I : ℝ) * weightFn I.1
         = ∑ I ∈ Finset.univ.filter (fun I => fl.cut ≤ fl.rank I),
-            ((j + 1 - I.1.card : ℕ) : ℝ) * traceOrthogonalCenter I.1 := by
+            ((j + 1 - I.1.card : ℕ) : ℝ) * weightFn I.1 := by
           rw [Finset.sum_filter]
           refine Finset.sum_congr rfl fun I _ => ?_
           split_ifs with h
           · rw [hInd2 I h]
           · rw [affine_height_le_projection_add_const I (by omega)]
             simp
-      _ = flagRowWeightedCost fl traceOrthogonalCenter := Finset.sum_subtype _ (fun I => by simp) _
-  refine ((hMain6 L hL _ _ _ _ _).2 hfin).1 _ _ ?_ ?_
-  · show (j + 1) * L.J + ∑ I, (o I : ℝ) * traceOrthogonalCenter I.1 ≤ _
+      _ = flagRowWeightedCost fl weightFn := Finset.sum_subtype _ (fun I => by simp) _
+  refine ((hMain L hL _ _ _ _ _).2 hfin).1 _ _ ?_ ?_
+  · show (j + 1) * L.J + ∑ I, (o I : ℝ) * weightFn I.1 ≤ _
     rw [hH]
   · have h1 : ratioScale o ≤ c₁ + 8 * S₀ := by simp only [ratioScale]; omega
     have h2 : 12 * n * (c₀ + 1) * (G.r +     1) ^ n = 12 * (n * ((c₀ + 1) * (G.r + 1) ^ n)) := by

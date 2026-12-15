@@ -9,9 +9,9 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria.Assumptions2
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.VolumeAxioms
+namespace ArithmeticCore.V.AbcCriteria.stages2.ProductFormula4
 
 def logDerivDet {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {r : ℕ} (v : Fin r → Derivation ℚ X.K X.K) (f : Fin r → X.K) : X.K :=
   (Matrix.of fun a k => v a (f k) / f k).det
@@ -56,11 +56,11 @@ theorem exists_coord_jacobian_det_ne_zero (expansion : DerivationBasisExpansion)
     exact Fintype.linearIndependent_iff.1 hWitness.2 g hE
   have hr : V.rank = r := by
     rw [Matrix.rank_eq_finrank_span_row, finrank_span_eq_card hAction4, Fintype.card_fin]
-  obtain ⟨ι', p, hp, hSpan, hli⟩ := exists_linearIndependent' X.K V.col
+  obtain ⟨ι', p, hp, hSpanEq44, hli⟩ := exists_linearIndependent' X.K V.col
   have : Finite ι' := Finite.of_injective p hp
   let _ : Fintype ι' := Fintype.ofFinite ι'
   have hcard : Fintype.card ι' = r := by
-    rw [← finrank_span_eq_card hli, hSpan, ← Matrix.rank_eq_finrank_span_cols, hr]
+    rw [← finrank_span_eq_card hli, hSpanEq44, ← Matrix.rank_eq_finrank_span_cols, hr]
   let eq : Fin r ≃ ι' := (Fintype.equivFinOfCardEq hcard).symm
   refine ⟨p ∘ eq, ?_⟩
   have hunit := (Matrix.linearIndependent_cols_iff_isUnit
@@ -70,16 +70,16 @@ theorem exists_coord_jacobian_det_ne_zero (expansion : DerivationBasisExpansion)
 theorem log_deriv_det_change_of_basis {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {κ : Type} [Fintype κ] [DecidableEq κ]
     {u : κ → Derivation ℚ X.K X.K} {r : ℕ} {v : Fin r → Derivation ℚ X.K X.K} (hu : LinearIndependent X.K u)
     (hWitness : LinearIndependent X.K v)
-    (hSpan : Submodule.span X.K (Set.range u) = Submodule.span X.K (Set.range v)) :
+    (hSpanEq44 : Submodule.span X.K (Set.range u) = Submodule.span X.K (Set.range v)) :
     ∃ (e : κ ≃ Fin r) (G : Matrix κ κ X.K), G.det ≠ 0 ∧
       ∀ f : κ → X.K, (Matrix.of fun b a => u a (f b) / f b).det = G.det * logDerivDet X v fun k => f (e.symm k) := by
   have hcard : Fintype.card κ = r := by
-    have h := congrArg (fun W : Submodule X.K (Derivation ℚ X.K X.K) => finrank X.K W) hSpan
+    have h := congrArg (fun W : Submodule X.K (Derivation ℚ X.K X.K) => finrank X.K W) hSpanEq44
     simp only [finrank_span_eq_card hu, finrank_span_eq_card hWitness, Fintype.card_fin] at h
     exact h
   let e : κ ≃ Fin r := Fintype.equivFinOfCardEq hcard
   have hmem : ∀ a, ∃ c : Fin r → X.K, ∑ k, c k • v k = u a := fun a =>
-    (Submodule.mem_span_range_iff_exists_fun X.K).1 (hSpan ▸ Submodule.subset_span ⟨a, rfl⟩)
+    (Submodule.mem_span_range_iff_exists_fun X.K).1 (hSpanEq44 ▸ Submodule.subset_span ⟨a, rfl⟩)
   choose g hg using hmem
   let G : Matrix κ κ X.K := Matrix.of fun a b => g a (e b)
   refine ⟨e, G, ?_, ?_⟩
@@ -306,15 +306,15 @@ theorem exists_limit_of_eventually_bounded {U : Ultrafilter ℕ} {φ : ℕ → �
     exact abs_le.1 hi)
   exact ⟨x, by rwa [Ultrafilter.coe_map] at hx⟩
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.VolumeAxioms
+end ArithmeticCore.V.AbcCriteria.stages2.ProductFormula4
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
-open VolumeAxioms
+namespace ArithmeticCore.V.AbcCriteria.stages2
+open ProductFormula4
 
 theorem volume_limit_of_derivation_expansion : VolumeLimitStep := by
-  intro values slot_optional_label_card_le expansion 𝒮 X Φ κ _ _ u r v hΦ hu hWitness hSpan
+  intro values slot_optional_label_card_le expansion 𝒮 X Φ κ _ _ u r v hΦ hu hWitness hSpanEq44
   classical
-  obtain ⟨e, G, hG, hPEq2⟩ := log_deriv_det_change_of_basis X hu.2 hWitness.2 hSpan
+  obtain ⟨e, G, hG, hPEq2⟩ := log_deriv_det_change_of_basis X hu.2 hWitness.2 hSpanEq44
   obtain ⟨σ, hσ⟩ := exists_coord_jacobian_det_ne_zero expansion X hWitness
   obtain ⟨-, -, hinv, hNonzero, -, -, -, hDetValNe⟩ := values _ _ _ 𝒮.𝔸
   have hKPow : ∀ᶠ i in 𝒮.U, ∀ f : κ → Φ, (Matrix.of fun b a => 𝒮.𝔸.val i (X.ι (u a (f b) / f b))).det =
@@ -388,4 +388,4 @@ theorem volume_limit_of_derivation_expansion : VolumeLimitStep := by
   filter_upwards [key] with i hi
   rw [hi.2.1]
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

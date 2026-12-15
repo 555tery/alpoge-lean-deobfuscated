@@ -70,14 +70,14 @@ theorem det_order_bound : DetValuationLowerBoundWithLosses := by
   have hentry : ∀ i, N (σ i) i ≠ 0 := by
     have hPermProdNeZero : ∏ i, N (σ i) i ≠ 0 := fun h => ht (by simp [htDef, h])
     exact fun i => Finset.prod_ne_zero_iff.1 hPermProdNeZero i (Finset.mem_univ i)
-  have hValEq : ord2 w (t σ) = ∑ i, ord2 w (N (σ i) i) := by
+  have hSumDecomp : ord2 w (t σ) = ∑ i, ord2 w (N (σ i) i) := by
     rw [htDef, ord_int_unit_smul, ord_prod _ _ fun i _ => hentry i]
   have h1 : normalizedValue2 w q (t σ) ≤ normalizedValue2 w q N.det := by
     have := ord_le_of_valuation_le hBeta ht hle
     unfold normalizedValue2
     gcongr
   have h2 : normalizedValue2 w q (t σ) = ∑ i, normalizedValue2 w q (N (σ i) i) := by
-    simp only [normalizedValue2, hValEq, Int.cast_sum, Finset.sum_div]
+    simp only [normalizedValue2, hSumDecomp, Int.cast_sum, Finset.sum_div]
   have h3 : ∑ i, (β i - ℓ (σ i) i) ≤ ∑ i, normalizedValue2 w q (N (σ i) i) :=
     Finset.sum_le_sum fun i _ => hN _ _ (hentry i)
   have h4 : ∑ i, ℓ (σ i) i ≤ ∑ a, ∑ a', ℓ a a' := by

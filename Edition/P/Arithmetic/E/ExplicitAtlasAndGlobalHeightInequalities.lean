@@ -42,12 +42,12 @@ def DegreeUniformAtlasHeightBound : Prop := ParameterizedAtlasPlaceBound (fun g 
 def GlobalHeightInequality3 : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (K A : V.Divisor2) (p : ℕ) (Y W : Fin p → V.X.IdealSheafData)
     (c : Fin p → ℚ≥0), K.IsCanonical2 → A.IsBig2 → (∀ i, IsLogCanonicalWithIdeal (Y i) (c i) (W i)) → ∀ ε : ℝ, 0 < ε →
-  ∃ (B : ℕ) (Z : Closeds V.X), Z ≠ ⊤ ∧ ∀ (lK2 lA2 : V.LocalHeight2) (hYAux2 hLocW : Fin p → V.LocalHeight2),
-    K.IsWeilFunction2 lK2 → A.IsWeilFunction2 lA2 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) →
+  ∃ (B : ℕ) (Z : Closeds V.X), Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (hYAux2 hLocW : Fin p → V.LocalHeight2),
+    K.IsWeilFunction2 lK2 → A.IsWeilFunction2 hLocPair8 → (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) →
     (∀ i, IsWeilFunction2 (W i) (hLocW i)) →
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F), P.pt ∉ Z →
     ∀ (T : Finset (IndexSet F)) (j : T → Fin p),
       lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * hYAux2 (j w) F P w - hLocW (j w) F P w - w.1.logNorm2)) / finrank k F ≤
-        ε * lA2.height2 P + C * ((1 + Real.log (finrank ℚ F)) ^ B + Real.log |(discr F : ℝ)| / finrank ℚ F)
+        ε * hLocPair8.height2 P + C * ((1 + Real.log (finrank ℚ F)) ^ B + Real.log |(discr F : ℝ)| / finrank ℚ F)
 
 end ArithmeticCore.ExplicitTowerBounds

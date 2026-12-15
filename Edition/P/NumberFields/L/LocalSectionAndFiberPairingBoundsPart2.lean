@@ -7,7 +7,7 @@ import P.NumberFields.Z.ZeroEvaluationDegreeAndDefectBoundsPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def SectionEvalLocalHeightLowerBound : Prop :=
@@ -23,4 +23,4 @@ def FiberLocalPairingLowerBound : Prop :=
     padicValInt ℓ u * ((E.h A.mass2).truncatedLocalPairing 1 z R - z.mean2 * ∑ v, (E.z v).mean2) - 2 * R * totalZeroEvalDefect A E ℓ ≤
       (A.bracket2 ℓ).b (E.eval2 ((u : A.F), 1)) ((A.bracket2 ℓ).nu2 ((padicValInt ℓ u : ℝ≥0) • z))
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

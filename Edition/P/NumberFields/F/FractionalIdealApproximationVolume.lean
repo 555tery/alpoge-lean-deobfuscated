@@ -50,120 +50,120 @@ theorem approximation_volume_lt_half {I : FractionalIdeal (𝓞 F)⁰ F} (hI : I
   have hK : 0 < K := mul_pos (Real.sqrt_pos.mpr hdisc) hN
   set ρ : ℝ := K ^ ((d : ℝ)⁻¹) / 6 with hRhoDef2
   have hρ : 0 < ρ := by positivity
-  have hCompactSupport : (6 * ρ) ^ d = K := by
+  have hSixRhoPow : (6 * ρ) ^ d = K := by
     rw [hRhoDef2, mul_div_cancel₀ _ (by norm_num : (6 : ℝ) ≠ 0), ← Real.rpow_natCast,
       ← Real.rpow_mul hK.le, inv_mul_cancel₀ (by exact_mod_cast hd.ne'), Real.rpow_one]
   obtain ⟨R₀, hR₀⟩ := eventually_ideal_point_count_le hI
   have hM : (0 : ℝ) < max R₀ 1 := lt_max_of_lt_right one_pos
-  refine ⟨ρ / max R₀ 1, div_pos hρ hM, fun ε hε hUpperBound12 => ?_⟩
+  refine ⟨ρ / max R₀ 1, div_pos hρ hM, fun ε hε hEpsSmall => ?_⟩
   set R : ℝ := ρ / ε with hRDef2
-  have hPos2 : 0 < R := div_pos hρ hε
+  have hRPos : 0 < R := div_pos hρ hε
   have hR : R ≥ R₀ := by
-    have h1 : ε * max R₀ 1 ≤ ρ := (le_div_iff₀ hM).mp hUpperBound12
+    have h1 : ε * max R₀ 1 ≤ ρ := (le_div_iff₀ hM).mp hEpsSmall
     have h2 : max R₀ 1 ≤ R := (le_div_iff₀ hε).mpr (by linarith [mul_comm ε (max R₀ 1)])
     exact (le_max_left _ _).trans h2
-  obtain ⟨hfin, hCount⟩ := hR₀ R hR
+  obtain ⟨hfin, hCard⟩ := hR₀ R hR
   set A := {a : F | a ∈ I ∧ ∀ w : InfinitePlace F, w a < R} with hADef2
-  have hEpsRho : 0 < ε * ρ := mul_pos hε hρ
+  have hEpsRhoPos : 0 < ε * ρ := mul_pos hε hρ
   set B := Metric.ball (0 : mixedSpace F) (ε * ρ) with hBDef4
-  set Polynomial5 := fundamentalDomain (latticeBasis F) with hVolumeEq3
+  set fundDomain := fundamentalDomain (latticeBasis F) with hDomainDef
   set T := hfin.toFinset.erase 0 with hTDef2
-  have hsub : fractionalIdealApproximationSet I ε ∩ Polynomial5 ⊆
-      ⋃ a ∈ T, ({x | ∃ b ∈ I, mixedEmbedding F b + x * mixedEmbedding F a ∈ B} ∩ Polynomial5) := by
-    rintro x ⟨⟨a, haI, ha0, b, hB7, hx⟩, hxF⟩
+  have hsub : fractionalIdealApproximationSet I ε ∩ fundDomain ⊆
+      ⋃ a ∈ T, ({x | ∃ b ∈ I, mixedEmbedding F b + x * mixedEmbedding F a ∈ B} ∩ fundDomain) := by
+    rintro x ⟨⟨a, haI, ha0, b, hbMem, hx⟩, hxF⟩
     have hlt : ∀ w : InfinitePlace F, ε * w a < ρ ∧
         normAtPlace w (mixedEmbedding F b + x * mixedEmbedding F a) / ε < ρ := by
       intro w
       have h := hx w
-      rw [← hKDef7, ← hCompactSupport] at h
-      have h6 := lt_of_pow_lt_pow_left₀ d (by positivity) h
+      rw [← hKDef7, ← hSixRhoPow] at h
+      have hLt := lt_of_pow_lt_pow_left₀ d (by positivity) h
       exact max_lt_iff.mp (by linarith)
     simp only [Set.mem_iUnion]
     refine ⟨a, Finset.mem_erase.mpr ⟨ha0, hfin.mem_toFinset.mpr ⟨haI, fun w => ?_⟩⟩,
-      ⟨b, hB7, ?_⟩, hxF⟩
+      ⟨b, hbMem, ?_⟩, hxF⟩
     · rw [hRDef2, lt_div_iff₀ hε, mul_comm]
       exact (hlt w).1
     · rw [mem_ball_iff_norm_at_place_lt]
       intro w
       have := (hlt w).2
       rwa [div_lt_iff₀ hε, mul_comm ρ] at this
-  set m := volume (fractionalIdealApproximationSet I ε ∩ Polynomial5) with hValMul
-  have hStep17 : m * ENNReal.ofReal N ≤ (A.ncard : ℝ≥0∞) * volume B := by
+  set m := volume (fractionalIdealApproximationSet I ε ∩ fundDomain) with hValMul
+  have hVolBound : m * ENNReal.ofReal N ≤ (A.ncard : ℝ≥0∞) * volume B := by
     calc m * ENNReal.ofReal N
-        ≤ (∑ a ∈ T, volume ({x | ∃ b ∈ I, mixedEmbedding F b + x * mixedEmbedding F a ∈ B} ∩ Polynomial5)) *
+        ≤ (∑ a ∈ T, volume ({x | ∃ b ∈ I, mixedEmbedding F b + x * mixedEmbedding F a ∈ B} ∩ fundDomain)) *
             ENNReal.ofReal N := by
           gcongr
           exact (measure_mono hsub).trans (measure_biUnion_finset_le _ _)
-      _ = ∑ a ∈ T, volume ({x | ∃ b ∈ I, mixedEmbedding F b + x * mixedEmbedding F a ∈ B} ∩ Polynomial5) *
+      _ = ∑ a ∈ T, volume ({x | ∃ b ∈ I, mixedEmbedding F b + x * mixedEmbedding F a ∈ B} ∩ fundDomain) *
             ENNReal.ofReal N := Finset.sum_mul _ _ _
       _ ≤ ∑ _a ∈ T, volume B := by
           refine Finset.sum_le_sum fun a ha => ?_
-          obtain ⟨ha0, hAbsLe⟩ := Finset.mem_erase.mp ha
-          exact ideal_translate_volume_mul_norm_le hI (hfin.mem_toFinset.mp hAbsLe).1 ha0
+          obtain ⟨ha0, haMem⟩ := Finset.mem_erase.mp ha
+          exact ideal_translate_volume_mul_norm_le hI (hfin.mem_toFinset.mp haMem).1 ha0
       _ = T.card * volume B := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ (A.ncard : ℝ≥0∞) * volume B := by
           gcongr
           rw [Set.ncard_eq_toFinset_card _ hfin]
           exact_mod_cast Finset.card_erase_le
   set c : ℝ≥0 := convexBodyLTFactor F with hcDef
-  have hMainBound : m * ENNReal.ofReal N * (ENNReal.ofReal N * volume Polynomial5) ≤
+  have hVolMulBound : m * ENNReal.ofReal N * (ENNReal.ofReal N * volume fundDomain) ≤
       (c : ℝ≥0∞) * ENNReal.ofReal (ε * ρ) ^ d * (2 * (c : ℝ≥0∞) * ENNReal.ofReal R ^ d) := by
-    calc m * ENNReal.ofReal N * (ENNReal.ofReal N * volume Polynomial5)
-        ≤ (A.ncard : ℝ≥0∞) * volume B * (ENNReal.ofReal N * volume Polynomial5) := by gcongr
-      _ = volume B * ((A.ncard : ℝ≥0∞) * (ENNReal.ofReal N * volume Polynomial5)) := by ring
+    calc m * ENNReal.ofReal N * (ENNReal.ofReal N * volume fundDomain)
+        ≤ (A.ncard : ℝ≥0∞) * volume B * (ENNReal.ofReal N * volume fundDomain) := by gcongr
+      _ = volume B * ((A.ncard : ℝ≥0∞) * (ENNReal.ofReal N * volume fundDomain)) := by ring
       _ ≤ volume B * (2 * (c : ℝ≥0∞) * ENNReal.ofReal R ^ d) := by gcongr
-      _ = _ := by rw [hBDef4, volume_mixed_space_ball hEpsRho]
-  have hFundamentalVolume := volume_fundamentalDomain_latticeBasis F
-  have hVolumeFinite : volume Polynomial5 ≠ ⊤ := by rw [hVolumeEq3, hFundamentalVolume]; finiteness
-  have hmNeTop : m ≠ ⊤ := ne_top_of_le_ne_top hVolumeFinite (measure_mono Set.inter_subset_right)
-  set vol := (volume Polynomial5).toReal with hNormProdEq
-  have hLocal26 : vol = (2 : ℝ)⁻¹ ^ nrComplexPlaces F * √|(discr F : ℝ)| := by
-    rw [hNormProdEq, hVolumeEq3, hFundamentalVolume]
+      _ = _ := by rw [hBDef4, volume_mixed_space_ball hEpsRhoPos]
+  have hVolFundDom := volume_fundamentalDomain_latticeBasis F
+  have hVolNeTop : volume fundDomain ≠ ⊤ := by rw [hDomainDef, hVolFundDom]; finiteness
+  have hmNeTop : m ≠ ⊤ := ne_top_of_le_ne_top hVolNeTop (measure_mono Set.inter_subset_right)
+  set vol := (volume fundDomain).toReal with hNormProdEq
+  have hVolEq : vol = (2 : ℝ)⁻¹ ^ nrComplexPlaces F * √|(discr F : ℝ)| := by
+    rw [hNormProdEq, hDomainDef, hVolFundDom]
     simp only [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_inv, ENNReal.toReal_ofNat,
       ENNReal.coe_toReal, Real.coe_sqrt, coe_nnnorm, Int.norm_eq_abs]
-  have hVolPos : 0 < vol := by rw [hLocal26]; exact mul_pos (by positivity) (Real.sqrt_pos.mpr hdisc)
-  have hVolSqDiscr : vol ^ 2 * 4 ^ nrComplexPlaces F = |(discr F : ℝ)| := by
+  have hVolPos : 0 < vol := by rw [hVolEq]; exact mul_pos (by positivity) (Real.sqrt_pos.mpr hdisc)
+  have hVolSq : vol ^ 2 * 4 ^ nrComplexPlaces F = |(discr F : ℝ)| := by
     have h4 : ((2 : ℝ)⁻¹ ^ nrComplexPlaces F) ^ 2 * 4 ^ nrComplexPlaces F = 1 := by
       rw [← pow_mul, mul_comm (nrComplexPlaces F) 2, pow_mul, ← mul_pow]
       norm_num
-    rw [hLocal26, mul_pow, Real.sq_sqrt (abs_nonneg _)]
+    rw [hVolEq, mul_pow, Real.sq_sqrt (abs_nonneg _)]
     linear_combination |(discr F : ℝ)| * h4
-  have hNormProd := ENNReal.toReal_mono (by finiteness) hMainBound
+  have hReal := ENNReal.toReal_mono (by finiteness) hVolMulBound
   simp only [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_ofReal hN.le,
-    ENNReal.toReal_ofReal hEpsRho.le, ENNReal.toReal_ofReal hPos2.le, ENNReal.coe_toReal,
-    ENNReal.toReal_ofNat] at hNormProd
-  rw [← hNormProdEq] at hNormProd
-  set rightMulAction2 := m.toReal with hmReal
-  have hMBound2 : 0 ≤ rightMulAction2 := ENNReal.toReal_nonneg
-  have hEpsR : ε * ρ * R = ρ ^ 2 := by rw [hRDef2]; field_simp
+    ENNReal.toReal_ofReal hEpsRhoPos.le, ENNReal.toReal_ofReal hRPos.le, ENNReal.coe_toReal,
+    ENNReal.toReal_ofNat] at hReal
+  rw [← hNormProdEq] at hReal
+  set mReal := m.toReal with hmReal
+  have hmRealNonneg : 0 ≤ mReal := ENNReal.toReal_nonneg
+  have hEpsRhoR : ε * ρ * R = ρ ^ 2 := by rw [hRDef2]; field_simp
   have hP : (36 : ℝ) ^ d * (ρ ^ d) ^ 2 = |(discr F : ℝ)| * N ^ 2 := by
-    have : (6 * ρ) ^ d = K := hCompactSupport
+    have : (6 * ρ) ^ d = K := hSixRhoPow
     rw [hKDef7, mul_pow] at this
-    have hPowMono3 : (36 : ℝ) ^ d = (6 ^ d) ^ 2 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-    rw [hPowMono3, ← mul_pow, this, mul_pow, Real.sq_sqrt (abs_nonneg _)]
+    have hThirtySix : (36 : ℝ) ^ d = (6 ^ d) ^ 2 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
+    rw [hThirtySix, ← mul_pow, this, mul_pow, Real.sq_sqrt (abs_nonneg _)]
   have hrhs : (c : ℝ) * (ε * ρ) ^ d * (2 * c * R ^ d) = 2 * (c : ℝ) ^ 2 * (ρ ^ d) ^ 2 := by
     have : (ε * ρ) ^ d * R ^ d = (ρ ^ d) ^ 2 := by
-      rw [← mul_pow, hEpsR, ← pow_mul, ← pow_mul, mul_comm]
+      rw [← mul_pow, hEpsRhoR, ← pow_mul, ← pow_mul, mul_comm]
     linear_combination 2 * (c : ℝ) ^ 2 * this
-  rw [hrhs] at hNormProd
+  rw [hrhs] at hReal
   have hnum := convex_body_factor_sq_lt_pow F
   rw [← hcDef, ← hdDef] at hnum
-  have hAux : rightMulAction2 * vol * 36 ^ d * N ^ 2 ≤ 2 * (c : ℝ) ^ 2 * |(discr F : ℝ)| * N ^ 2 := by
+  have hBoundN : mReal * vol * 36 ^ d * N ^ 2 ≤ 2 * (c : ℝ) ^ 2 * |(discr F : ℝ)| * N ^ 2 := by
     have hPowPos6 : (0 : ℝ) < 36 ^ d := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left hNormProd hPowPos6.le]
-  have hMulAux11 : rightMulAction2 * vol * 36 ^ d ≤ 2 * (c : ℝ) ^ 2 * |(discr F : ℝ)| :=
-    le_of_mul_le_mul_right hAux (by positivity)
-  have hIneq : 2 * rightMulAction2 < vol := by
+    nlinarith [mul_le_mul_of_nonneg_left hReal hPowPos6.le]
+  have hMainBound2 : mReal * vol * 36 ^ d ≤ 2 * (c : ℝ) ^ 2 * |(discr F : ℝ)| :=
+    le_of_mul_le_mul_right hBoundN (by positivity)
+  have hTwoMLtVol : 2 * mReal < vol := by
     have hPowPos6 : (0 : ℝ) < 36 ^ d := by positivity
-    have : 2 * rightMulAction2 * vol * 36 ^ d < vol * vol * 36 ^ d := by
-      rw [← hVolSqDiscr] at hMulAux11
+    have : 2 * mReal * vol * 36 ^ d < vol * vol * 36 ^ d := by
+      rw [← hVolSq] at hMainBound2
       have hV2 : 0 < vol ^ 2 := by positivity
       nlinarith [mul_lt_mul_of_pos_left hnum hV2]
-    have h' : (2 * rightMulAction2) * (vol * 36 ^ d) < vol * (vol * 36 ^ d) := by linarith [this]
+    have h' : (2 * mReal) * (vol * 36 ^ d) < vol * (vol * 36 ^ d) := by linarith [this]
     exact lt_of_mul_lt_mul_right h' (by positivity)
-  have hTwoM : 2 * m ≠ ⊤ := ENNReal.mul_ne_top (by simp) hmNeTop
-  rw [← ENNReal.toReal_lt_toReal hTwoM hVolumeFinite, ENNReal.toReal_mul, ENNReal.toReal_ofNat]
-  exact hIneq
+  have hTwoMNeTop : 2 * m ≠ ⊤ := ENNReal.mul_ne_top (by simp) hmNeTop
+  rw [← ENNReal.toReal_lt_toReal hTwoMNeTop hVolNeTop, ENNReal.toReal_mul, ENNReal.toReal_ofNat]
+  exact hTwoMLtVol
 
 end ArithmeticCore.NumberFields
 

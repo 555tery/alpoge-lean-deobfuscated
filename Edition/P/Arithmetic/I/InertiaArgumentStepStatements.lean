@@ -29,8 +29,8 @@ def RelationMonomialMembership : Prop := TranslatedWeightCongruenceMonotonicity 
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime] (N : ℝ)
     (y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ), (∀ c, (ρ c).totalDegree ≤ k) →
     IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u) →
-    ∀ (i : Fin s) (B : WittMultiIndex (fun _ : κ => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) (weightBound : ℝ),
-      3 * errorThreshold2 k s * N < indexWeight p 1 B → A ∈ weightAtMost p _ _ 1 weightBound → k * indexWeight p 1 B + weightBound < N →
+    ∀ (i : Fin s) (B : WittMultiIndex (fun _ : κ => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) (radius15 : ℝ),
+      3 * errorThreshold2 k s * N < indexWeight p 1 B → A ∈ weightAtMost p _ _ 1 radius15 → k * indexWeight p 1 B + radius15 < N →
       supportBelow p N y' (product_le_sections κ n i ⊓ baseConstraint κ n) (copyIndex (κ := κ) (φ := φ) (s := s) p n
         (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) (fun c => aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ c))
           (monomial B 1)) * A)
@@ -40,8 +40,8 @@ def FrobeniusPowerMembership : Prop := TranslatedWeightCongruenceMonotonicity �
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime] (N : ℝ)
     (y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ), (∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) →
     IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u) →
-    ∀ (i : Fin s) (f : φ) (gg : ℝ) (E : ℕ) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) (weightBound : ℝ),
-      0 ≤ gg → (gg + 3 * errorThreshold2 k s) * N < E → A ∈ weightAtMost p _ _ 1 weightBound → k * (E : ℝ) + weightBound < N →
+    ∀ (i : Fin s) (f : φ) (gg : ℝ) (E : ℕ) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) (radius15 : ℝ),
+      0 ≤ gg → (gg + 3 * errorThreshold2 k s) * N < E → A ∈ weightAtMost p _ _ 1 radius15 → k * (E : ℝ) + radius15 < N →
       supportBelow p N y' (product_le_sections κ n i ⊓ .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (gg + errorThreshold2 k s)))
         (copyIndex (κ := κ) (φ := φ) (s := s) p n (wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u i f))) ^ E * A)
 
@@ -50,11 +50,11 @@ def WittExpansionRemainderMembership : Prop := TranslatedWeightCongruenceMonoton
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime] (N : ℝ)
     (y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ),
     IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u) →
-    ∀ (i : Fin s) (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) (coeffBound2 weightBound : ℝ),
-      0 < (i : ℕ) → C ∈ weightAtMost p _ _ 1 coeffBound2 → A ∈ weightAtMost p _ _ 1 weightBound → coeffBound2 + weightBound < N →
+    ∀ (i : Fin s) (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) (scale23 radius15 : ℝ),
+      0 < (i : ℕ) → C ∈ weightAtMost p _ _ 1 scale23 → A ∈ weightAtMost p _ _ 1 radius15 → scale23 + radius15 < N →
       ∃ S : Finset (WittMultiIndex (fun _ : ι => n)), (∀ J ∈ S, indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N ∧
           copyRename (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
-            ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (coordDifferenceWitt (κ := κ) (φ := φ) (n := n) p i) (monomial J 1) ∈ weightAtMost p _ _ 1 coeffBound2 ∧
+            ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (coordDifferenceWitt (κ := κ) (φ := φ) (n := n) p i) (monomial J 1) ∈ weightAtMost p _ _ 1 scale23 ∧
           ∀ i' : Fin s, i' < i → copyRename (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (coordDifferenceWitt (κ := κ) (φ := φ) (n := n) p i) (monomial J 1) ∈
               weightAtMost p _ _ (indicatorWeight2 (stageSlots2 κ i')) (2 * errorThreshold2 k s * N)) ∧

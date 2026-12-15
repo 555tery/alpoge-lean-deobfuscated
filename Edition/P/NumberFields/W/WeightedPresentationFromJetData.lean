@@ -9,7 +9,7 @@ namespace ArithmeticCore.NumberFields
 
 structure WeightedPresentationTheory : Prop where
   code : boundedTraceFrameStatement
-  auxiliaryNumerator2 : traceDualMultiplierStatement
+  numerator7 : traceDualMultiplierStatement
   denominator : SimultaneousIntegralApproximation
   finite : boundedResidueLiftStatement
   infinite : boundedFrameDecompositionStatement
@@ -19,21 +19,21 @@ structure WeightedPresentationTheory : Prop where
   extend : translatedPresentationExtension
   value : weightedValueLiftStatement
   generators : boundedKernelGeneratorsReduction
-  not_dvd_different_of_not_mem : differentLinearLiftReduction
+  hPowerJet : differentLinearLiftReduction
   maximal : maximalIdealGeneratorsStatement
-  localGenerators : localKernelGeneratorsReduction
+  base17 : localKernelGeneratorsReduction
   power : taylorVanishingReduction
   symbol : leadingJetLiftReduction
-  base4 : approximateJetLiftReduction
+  germs : approximateJetLiftReduction
   jets : exactJetLiftReduction
   construct_replicated_shift_flag : WeightedPresentationOfTaylorLifts
   presentation : shiftedPresentationReduction
   data : weightedPresentationReduction
 
 theorem weighted_presentation_of_inputs (h : WeightedPresentationTheory) : weightedPresentationStatement :=
-  h.data (h.presentation (h.jacobianMatrix h.code h.auxiliaryNumerator2 h.denominator h.finite h.infinite h.kernel) h.code h.extend) h.dual_final_assembly
-    (h.jets h.dual_final_assembly (h.symbol h.dual_final_assembly h.value (h.generators h.dual_final_assembly h.value) (h.not_dvd_different_of_not_mem h.dual_final_assembly h.value)
-      (h.power (h.localGenerators h.maximal))) (h.base4 h.dual_final_assembly))
+  h.data (h.presentation (h.jacobianMatrix h.code h.numerator7 h.denominator h.finite h.infinite h.kernel) h.code h.extend) h.dual_final_assembly
+    (h.jets h.dual_final_assembly (h.symbol h.dual_final_assembly h.value (h.generators h.dual_final_assembly h.value) (h.hPowerJet h.dual_final_assembly h.value)
+      (h.power (h.base17 h.maximal))) (h.germs h.dual_final_assembly))
     h.construct_replicated_shift_flag
 
 end ArithmeticCore.NumberFields

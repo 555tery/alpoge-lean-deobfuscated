@@ -41,7 +41,8 @@ private theorem form_height_div_le (hH : HeightProperties) (a : K) {b : K} (hb :
 
 private theorem zpow_ratio_height_le (hH : HeightProperties) {ci powAct bi hBij : K} (k : ℤ) (hci : ci ≠ 0)
     (hcj : powAct ≠ 0) (hbIntegrable : bi ≠ 0) (hbj : hBij ≠ 0) :
-    |(k : ℝ)| * formHeight2 ![bi / hBij] ≤ formHeight2 ![ci * bi ^ k / (powAct * hBij ^ k)] + formHeight2 ![ci] + formHeight2 ![powAct] := by
+    |(k : ℝ)| * formHeight2 ![bi / hBij] ≤ formHeight2 ![ci * bi ^ k / (powAct * hBij ^ k)] + formHeight2 ![ci] +
+        formHeight2 ![powAct] := by
   have h1 : hBij ^ k ≠ 0 := zpow_ne_zero k hbj
   have h2 : powAct * hBij ^ k * ci ≠ 0 := mul_ne_zero (mul_ne_zero hcj h1) hci
   have hq : (bi / hBij) ^ k = ci * bi ^ k / (powAct * hBij ^ k) * (powAct / ci) := by

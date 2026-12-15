@@ -20,7 +20,8 @@ namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
 theorem Place2.withinBounds.tendsto_log_div_J {R : GrowthScale} {𝔭 : Place2} (h : 𝔭.withinBounds R) :
     Tendsto (fun i => Real.log (𝔭.u i) / R.J i) (R.U : Filter ℕ) (𝓝 (𝔭.depth R)) := h.2.1.tendsto_log_div.1
 
-theorem Place2.withinBounds.eventually_log_pos {R : GrowthScale} {𝔭 : Place2} (h : 𝔭.withinBounds R) : ∀ᶠ i in (R.U : Filter ℕ), 0 < Real.log (𝔭.u i) :=
+theorem Place2.withinBounds.eventually_log_pos {R : GrowthScale} {𝔭 : Place2} (h : 𝔭.withinBounds R) :
+    ∀ᶠ i in (R.U : Filter ℕ), 0 < Real.log (𝔭.u i) :=
   h.1.mono fun _ hi => Real.log_pos (by exact_mod_cast hi)
 
 namespace FinitePlace2

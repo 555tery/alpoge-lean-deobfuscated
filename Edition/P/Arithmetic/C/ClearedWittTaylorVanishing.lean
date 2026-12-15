@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
 
-section IdealBounds
+section Weights3
 variable {p : ℕ} [Fact p.Prime] {K : Type} [CommRing K] {ι : Type} {dep : ι → ℕ}
 
 theorem one_mem_weightAtMost_zero (ω : ι → ℝ) : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K ω 0 :=
@@ -93,7 +93,7 @@ def exactWeightFiltration (R : Type) [CommRing R] (dep : ι → ℕ) (c : ℝ) :
 theorem mem_exact_weight_filtration {R : Type} [CommRing R] {c : ℝ} {k : ℤ} {P : CoordPolynomial R dep} :
     P ∈ (exactWeightFiltration p R dep c).F k ↔ P ∈ exactWeight p dep R 1 (c * k) := Submodule.mem_toAddSubgroup _
 
-end IdealBounds
+end Weights3
 
 section Universal
 variable {p : ℕ} [Fact p.Prime] {K : Type} [CommRing K] {ι κ : Type} {dep : ι → ℕ}
@@ -219,9 +219,9 @@ theorem witt_product_coeff_bound : HasWittProductCoeffBound := by
       (p : ℝ) ^ (j + 1) / (p : ℝ) ^ (m + 1) := by
     push_cast; ring
   rw [mem_exact_weight_filtration, e2] at h2
-  have hFirst := mem_coeffwise_weight_at_most.1 h1
-  rw [e1] at hFirst
-  exact eval_mem_exact_image_mul_weight r ω _ _ _ hFirst h2
+  have hApplied := mem_coeffwise_weight_at_most.1 h1
+  rw [e1] at hApplied
+  exact eval_mem_exact_image_mul_weight r ω _ _ _ hApplied h2
 
 end ArithmeticCore.UniformSelection.IsSplitGadget
 
@@ -328,11 +328,11 @@ private theorem quotient_correction_under_map (hE : HasTruncatedInverseIdentity)
     rw [← hy]
     simp only [evaluatedDenominator]
     ring
-  have hEPrime := hE p S n (WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den))
+  have hEval := hE p S n (WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den))
   have hc : φ ((graphSubstitution2 p K n den num (.inr l)).coeff j) =
       (WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (graphSubstitution2 p K n den num (.inr l))).coeff j :=
     (WittVector.map_coeff _ _ _).symm
-  rw [hc, key, mul_coeff_eq_of_truncated_eq hEPrime _ hj, ← map_pow, mul_comm, WittAuxiliary.teichmuller_mul_coeff2,
+  rw [hc, key, mul_coeff_eq_of_truncated_eq hEval _ hj, ← map_pow, mul_comm, WittAuxiliary.teichmuller_mul_coeff2,
       WittVector.map_coeff]
   all_goals rfl
 
@@ -374,38 +374,38 @@ private theorem cleared_taylor_vanishing_under_map (hE : HasTruncatedInverseIden
     apply hden
     show (evaluatedDenominator p K n (β := β) den).coeff 0 ^ p ^ (n - 1) = 0
     rw [h, zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)]
-  obtain ⟨d0, hdNonneg⟩ : ∃ d0, φ ((evaluatedDenominator p K n (β := β) den).coeff 0) = d0 := ⟨_, rfl⟩
-  have hD0Ne : d0 ≠ 0 := fun h => hc0 (hφ (by rw [hdNonneg, h, map_zero]))
+  obtain ⟨d0, hD0Eq⟩ : ∃ d0, φ ((evaluatedDenominator p K n (β := β) den).coeff 0) = d0 := ⟨_, rfl⟩
+  have hD0NeZero : d0 ≠ 0 := fun h => hc0 (hφ (by rw [hD0Eq, h, map_zero]))
   let X : CoordinateFamily p (α ⊕ β) S := CoordinateFamily.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (wittVariables p _ K)
-  let Db : WittVector p S := WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den)
-  have hD0Coeff : Db.coeff 0 = d0 := by
+  let mappedDen : WittVector p S := WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (evaluatedDenominator p K n (β := β) den)
+  have hCoeffZero : mappedDen.coeff 0 = d0 := by
     rw [WittVector.map_coeff]
-    exact hdNonneg
-  have hU : IsUnit Db := WittVector.isUnit_of_coeff_zero_ne_zero Db (by rw [hD0Coeff]; exact hD0Ne)
+    exact hD0Eq
+  have hU : IsUnit mappedDen := WittVector.isUnit_of_coeff_zero_ne_zero mappedDen (by rw [hCoeffZero]; exact hD0NeZero)
   let y : β → WittVector p S := fun l =>
     WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S)
         (evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) (num l)) * ↑hU.unit⁻¹
-  have hy : ∀ l, Db * y l =
+  have hy : ∀ l, mappedDen * y l =
       WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S)
           (evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) (num l)) := fun l => by
-    show Db * (_ * ↑hU.unit⁻¹) = _
+    show mappedDen * (_ * ↑hU.unit⁻¹) = _
     rw [mul_left_comm, hU.mul_val_inv, mul_one]
   let η : CoordinateFamily p (α ⊕ β) S := Sum.elim 0 fun l => y l - X (.inr l)
   have hxl : (X + η) ∘ Sum.inl = fun a =>
       WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (wittVariables p _ K (.inl a)) := by
     funext a
     simp [η, X, CoordinateFamily.map]
-  have hDenom : evalWittPolynomial p K ((X + η) ∘ Sum.inl) den = Db := by
+  have hDenEq : evalWittPolynomial p K ((X + η) ∘ Sum.inl) den = mappedDen := by
     rw [hxl, map_witt_eval4]
     all_goals rfl
-  have hNumAux : ∀ l, evalWittPolynomial p K ((X + η) ∘ Sum.inl) (num l) =
+  have hNumEq : ∀ l, evalWittPolynomial p K ((X + η) ∘ Sum.inl) (num l) =
       WittVector.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S)
           (evalWittPolynomial p K (fun a => wittVariables p _ K (.inl a)) (num l)) := fun l => by
     rw [hxl, map_witt_eval4]
-  have hEvalZero : ev K _ (X + η) A = 0 := hV S (X + η) (by rw [hDenom, hD0Coeff]; exact hD0Ne) fun l => by
-    rw [hDenom, hNumAux, ← hy l]
+  have hEvZero : ev K _ (X + η) A = 0 := hV S (X + η) (by rw [hDenEq, hCoeffZero]; exact hD0NeZero) fun l => by
+    rw [hDenEq, hNumEq, ← hy l]
     simp [η]
-  have hPhiEval4 : ∀ Q, φ Q = ev K _ X Q := fun Q => by
+  have hPhiEv : ∀ Q, φ Q = ev K _ X Q := fun Q => by
     have h := ev_map_eq (p := p) φ (wittVariables p (fun _ : α ⊕ β => n) K) Q
     rwa [ev_witt_variables] at h
   have hEvalMonomial : ∀ I : WittMultiIndex fun _ : α ⊕ β => n, φ (ev K _ (graphSubstitution2 p K n den num) (monomial I 1)) =
@@ -420,7 +420,7 @@ private theorem cleared_taylor_vanishing_under_map (hE : HasTruncatedInverseIden
     · rw [show (CoordinateFamily.map (φ : JetCoeffIndex K n (α ⊕ β) →+* S) (graphSubstitution2 p K n den num) (.inr l)).coeff
           (i : ℕ) =
           φ ((graphSubstitution2 p K n den num (.inr l)).coeff (i : ℕ)) from WittVector.map_coeff _ _ _,
-        quotient_correction_under_map den num hE φ l (y l) (hy l) i.2, WittAuxiliary.teichmuller_mul_coeff2, hdNonneg]
+        quotient_correction_under_map den num hE φ l (y l) (hy l) i.2, WittAuxiliary.teichmuller_mul_coeff2, hD0Eq]
       all_goals rfl
   have hP : ∀ I ∈ indicesWeightAtMost p (fun _ : α ⊕ β => n) b, wittWeightedDegree p I ≤ p ^ (n - 1) * b :=
       fun I hI => by
@@ -435,7 +435,7 @@ private theorem cleared_taylor_vanishing_under_map (hE : HasTruncatedInverseIden
       = ∑ I ∈ indicesWeightAtMost p (fun _ : α ⊕ β => n) b,
           d0 ^ (n * (p ^ (n - 1) * b)) * (ev K _ X (D p K I A) * ev K _ η (monomial I 1)) := by
         refine Finset.sum_congr rfl fun I hI => ?_
-        rw [map_mul, map_mul, map_pow, hEvalMonomial I, hPhiEval4 (D p K I A), hdNonneg]
+        rw [map_mul, map_mul, map_pow, hEvalMonomial I, hPhiEv (D p K I A), hD0Eq]
         have e : n * (p ^ (n - 1) * b - wittWeightedDegree p I) + n * wittWeightedDegree p I =
             n * (p ^ (n - 1) * b) := by
           rw [← mul_add, Nat.sub_add_cancel (hP I hI)]
@@ -443,7 +443,7 @@ private theorem cleared_taylor_vanishing_under_map (hE : HasTruncatedInverseIden
         ring
     _ = d0 ^ (n * (p ^ (n - 1) * b)) * ev K _ (X + η) A := by
         rw [← Finset.mul_sum, ev_add_taylor X η A (addition_pullback_support_subset hA)]
-    _ = 0 := by rw [hEvalZero, mul_zero]
+    _ = 0 := by rw [hEvZero, mul_zero]
 
 end
 

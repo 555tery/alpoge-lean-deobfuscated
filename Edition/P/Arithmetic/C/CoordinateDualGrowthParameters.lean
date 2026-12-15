@@ -10,7 +10,7 @@ import P.Arithmetic.N.NumberFieldCoordinateReductionData
 import P.Arithmetic.E.ExplicitTowerBoundsForAbcConstants
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm
+open ArithmeticCore.Gadget
 
 def auxiliaryLength2 (q t : ℕ) : ℕ := auxiliaryLength (LocalCertificateExistence.rootAuxiliaryOffset q) q t
 

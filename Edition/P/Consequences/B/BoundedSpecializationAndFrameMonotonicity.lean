@@ -32,11 +32,11 @@ theorem general_case_of_bounded_nonvanishing [CharZero E] {W : ι → Ω} {T : F
     (hind : AlgebraicIndependent E fun t : T => W t)
     (h : ∀ H : MvPolynomial ι ℤ, Bounded2 e H → aeval W H ≠ 0 → aeval w H ≠ 0) : ImportedGeneralCase e W T w := by
   refine ⟨hs, ?_⟩
-  rintro ⟨H, hHNonneg, hErrorBound, hEstimate11⟩
-  refine h (rename Subtype.val H) (hErrorBound.rename _) ?_ ?_
+  rintro ⟨H, hHNeZero7, hHSpec18, hEstimate11⟩
+  refine h (rename Subtype.val H) (hHSpec18.rename _) ?_ ?_
   · rw [aeval_rename]
     intro h0
-    apply hHNonneg
+    apply hHNeZero7
     have h1 : aeval (fun t : T => W t) (MvPolynomial.map (algebraMap ℤ E) H) = 0 := by
       rw [aeval_map_algebraMap]; exact h0
     have h2 := algebraicIndependent_iff.1 hind _ h1
@@ -71,9 +71,9 @@ theorem aeval_ne_zero_of_bounded_algebraicity [CharZero E] {W : ι → Ω} {w : 
     (hA : AlgOfSize2 e (W ∘ j) (aeval W A)) (h0 : aeval W A ≠ 0) : aeval w A ≠ 0 := by
   classical
   intro hUpper4
-  obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ := hA
+  obtain ⟨H, hHNeZero7, hHSpec18, hEstimate11⟩ := hA
   obtain ⟨p, hp⟩ : ∃ p, p = optionEquivLeft ℤ τ H := ⟨_, rfl⟩
-  have hp0 : p ≠ 0 := fun h => hHNonneg ((optionEquivLeft ℤ τ).injective (by rw [← hp, h, map_zero]))
+  have hp0 : p ≠ 0 := fun h => hHNeZero7 ((optionEquivLeft ℤ τ).injective (by rw [← hp, h, map_zero]))
   obtain ⟨m, hm⟩ : ∃ m, m = p.natTrailingDegree := ⟨_, rfl⟩
   obtain ⟨q, hq⟩ : Polynomial.X ^ m ∣ p :=
     Polynomial.X_pow_dvd_iff.2 fun _ hd => Polynomial.coeff_eq_zero_of_lt_natTrailingDegree (hm ▸ hd)
@@ -94,7 +94,7 @@ theorem aeval_ne_zero_of_bounded_algebraicity [CharZero E] {W : ι → Ω} {w : 
   rw [key, hUpper4, Polynomial.eval₂_at_zero, hqPos2] at h1
   refine hw ⟨p.trailingCoeff, mt Polynomial.trailingCoeff_eq_zero.1 hp0, ?_, h1⟩
   rw [Polynomial.trailingCoeff, hp]
-  exact hErrorBound.coeff_option_equiv_left _
+  exact hHSpec18.coeff_option_equiv_left _
 
 theorem ImportedGeneralCase.aeval_numerator_ne_zero [CharZero E] {W : ι → Ω} {T : Finset ι} {w : ι → E} (h : ImportedGeneralCase e W T w)
     (hind : AlgebraicIndependent E fun t : T => W t) {a : Ω} (A B : MvPolynomial ι E) (hB : aeval w B ≠ 0)

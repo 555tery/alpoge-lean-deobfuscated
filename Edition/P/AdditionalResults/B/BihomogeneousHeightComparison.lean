@@ -19,19 +19,19 @@ structure BihomogeneousSystem (σ α β δ S : Type) [Fintype σ] (k m : ℕ) wh
   size : (σ → ℂ) → ℝ
   isOpen : IsOpen domain
   isPreconnected : IsPreconnected domain
-  siegel : reduced ⊆ domain
-  floor_scaled_dim_mem_Icc : ∀ ξ ∈ domain, ∀ t : ℂ, 0 ≤ t.im → (fun j => ξ j + t) ∈ domain
+  hSiegel4 : reduced ⊆ domain
+  stageCompat : ∀ ξ ∈ domain, ∀ t : ℂ, 0 ≤ t.im → (fun j => ξ j + t) ∈ domain
   baseBound4 : ∀ s a, ∃ B, HasBoundedFourierExpansion domain B fun ξ => base s ξ a
   unitBound2 :
     ∀ s b, ∃ B, HasBoundedFourierExpansion domain B fun ξ => fourierMonomial denominator ξ * fibre s ξ b
   bounded_fourier_scaled_frame_form :
     ∀ s j, ∃ B, HasBoundedFourierExpansion domain B fun ξ => fourierMonomial denominator ξ ^ m * form s ξ j
-  conjugate : ∀ s s', ∀ ξ ∈ domain, ∃ combined ∈ domain, ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧
-    base s ξ = c • base s' combined ∧
-    fibre s ξ = d • fibre s' combined ∧ form s ξ = (c ^ k * d ^ m) • form s' combined
-  reduce : ∀ s, ∀ ξ ∈ domain, ∃ s', ∃ combined ∈ reduced, ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧
-    base s ξ = c • base s' combined ∧
-    fibre s ξ = d • fibre s' combined ∧ form s ξ = (c ^ k * d ^ m) • form s' combined
+  conjugate : ∀ s s', ∀ ξ ∈ domain, ∃ hsMem20 ∈ domain, ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧
+    base s ξ = c • base s' hsMem20 ∧
+    fibre s ξ = d • fibre s' hsMem20 ∧ form s ξ = (c ^ k * d ^ m) • form s' hsMem20
+  reduce : ∀ s, ∀ ξ ∈ domain, ∃ s', ∃ hsMem20 ∈ reduced, ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧
+    base s ξ = c • base s' hsMem20 ∧
+    fibre s ξ = d • fibre s' hsMem20 ∧ form s ξ = (c ^ k * d ^ m) • form s' hsMem20
   upper : ∃ (R : ℕ) (C : ℝ) (U : Set (σ → ℂ)), reduced ⊆ U ∧ U ⊆ domain ∧
     (∀ ξ ∈ reduced, ∀ B : ℕ, R ≤ B → ∀ t : ℂ, t.im = -1 / B → (fun j => ξ j + t) ∈ U) ∧
     ∀ s, ∀ ξ ∈ U, (∀ a, ‖base s ξ a‖ ≤ C) ∧ (∀ b, ‖fibre s ξ b‖ ≤ C) ∧ ∀ j, ‖form s ξ j‖ ≤ C
@@ -157,7 +157,7 @@ theorem BihomogeneousSystem.form_block_is_adapted_generator (hl : X.HasExponenti
   obtain ⟨c₀, hc₀, exists_cubic_dominant⟩ := hl
   obtain ⟨j, hj⟩ := exists_cubic_dominant s ξ hξ
   obtain ⟨⟨a₀, ha⟩, b₀, hb⟩ := X.lower s ξ hξ
-  have mem := X.siegel hξ
+  have mem := X.hSiegel4 hξ
   have a0 : X.base s ξ a₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le ha)
   have prodB : X.fibre s ξ b₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le hb)
   have hInvJNonneg : X.form s ξ j ≠ 0 := norm_pos_iff.1 (lt_of_lt_of_le (by positivity) hj)
@@ -200,9 +200,9 @@ theorem BihomogeneousSystem.form_block_dominates_selected_product (hχ : X.HasBa
   have pos (ξ) : 0 < ‖fourierMonomial X.denominator ξ‖ ^ (m * e + 1) :=
     pow_pos (norm_pos_iff.2 (fourier_monomial_ne_zero2 _ _)) _
   refine ⟨K, hK, hd ▸ sub, fun ξ hξ h0 => ?_, fun ξ hξ h => ?_⟩
-  · obtain ⟨s', combined, hXi, a, ha, h⟩ := Y.reduce s ξ (hd ▸ sub hξ)
-    have h1 := low s' combined (hr ▸ hXi)
-    have h2 : Y.value s' combined ∘ Prod.map Sum.inr id = 0 := by
+  · obtain ⟨s', hsMem20, hXi, a, ha, h⟩ := Y.reduce s ξ (hd ▸ sub hξ)
+    have h1 := low s' hsMem20 (hr ▸ hXi)
+    have h2 : Y.value s' hsMem20 ∘ Prod.map Sum.inr id = 0 := by
       rw [h] at h0
       exact (smul_eq_zero_iff_right ha).1 h0
     rw [← hWitness, h2, norm_zero] at h1
@@ -290,15 +290,15 @@ private theorem BihomogeneousSystem.combined_has_bounded_fourier_expansion {A : 
 
 omit [Fintype α] [Fintype β] [Fintype δ] [Fintype S] in
 private theorem BihomogeneousSystem.combined_eq_smul_of_rescaling (hn : Fintype.card γ + n = k * e) {s s' : S}
-    {ξ combined : σ → ℂ}
-    (h : ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧ X.base s ξ = c • X.base s' combined ∧
-      X.fibre s ξ = d • X.fibre s' combined ∧
-      X.form s ξ = (c ^ k * d ^ m) • X.form s' combined) :
-    ∃ c : ℂ, c ≠ 0 ∧ X.abelian_unit_and_product_data χ e n s ξ = c • X.abelian_unit_and_product_data χ e n s' combined := by
+    {ξ hsMem20 : σ → ℂ}
+    (h : ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧ X.base s ξ = c • X.base s' hsMem20 ∧
+      X.fibre s ξ = d • X.fibre s' hsMem20 ∧
+      X.form s ξ = (c ^ k * d ^ m) • X.form s' hsMem20) :
+    ∃ c : ℂ, c ≠ 0 ∧ X.abelian_unit_and_product_data χ e n s ξ = c • X.abelian_unit_and_product_data χ e n s' hsMem20 := by
   obtain ⟨c, d, hc, hd, h₁, h₂, h₃⟩ := h
   have n₁ := fourier_monomial_ne_zero X.denominator ξ
-  have n₂ := fourier_monomial_ne_zero X.denominator combined
-  refine ⟨(fourierMonomial X.denominator ξ / fourierMonomial X.denominator combined) ^ (m * e + 1) *
+  have n₂ := fourier_monomial_ne_zero X.denominator hsMem20
+  refine ⟨(fourierMonomial X.denominator ξ / fourierMonomial X.denominator hsMem20) ^ (m * e + 1) *
     (c * c ^ (k * e)) * (d * d ^ (m * e)), by positivity, funext fun ⟨t, a, b⟩ => ?_⟩
   have hk : c ^ (k * e) = c ^ Fintype.card γ * c ^ n := by rw [← hn, pow_add]
   rcases t with (_ | _) | j <;>
@@ -362,13 +362,13 @@ theorem BihomogeneousSystem.exists_system_of_product_data {A : ℕ} (hA : X.Size
       reduced := X.reduced
       value := X.abelian_unit_and_product_data χ e n
       pos := by omega
-      card_sym2_le := by omega
-      hCardFinite := by omega
+      hCard19 := by omega
+      cardBound3 := by omega
       isOpen := X.isOpen
       isPreconnected := X.isPreconnected
-      siegel := X.siegel
-      floor_scaled_dim_mem_Icc := X.floor_scaled_dim_mem_Icc
-      boundedPeriodicAlgebra := X.combined_has_bounded_fourier_expansion hA hn
+      hSiegel4 := X.hSiegel4
+      stageCompat := X.stageCompat
+      boundedFourier := X.combined_has_bounded_fourier_expansion hA hn
       conjugate := fun s s' ξ hξ => (X.conjugate s s' ξ hξ).imp fun _ h =>
         ⟨h.1, X.combined_eq_smul_of_rescaling hn h.2⟩
       reduce := fun s ξ hξ => (X.reduce s ξ hξ).imp fun _ h => h.imp fun _ h =>
@@ -442,8 +442,8 @@ theorem BihomogeneousSystem.base_fibre_log_height_le_form {A : ℕ} (hA : X.Size
     rw [Fintype.card_prod]
     exact Nat.mul_le_mul (by omega) c₂
   obtain ⟨y₀, x₀⟩ : X.base s ξ ≠ 0 ∧ X.fibre s ξ ≠ 0 := by
-    obtain ⟨s', combined, hXi, c', d', c₀, d₀, e₁, e₂, -⟩ := X.reduce s ξ hξ
-    obtain ⟨⟨a', h₁⟩, b', h₂⟩ := X.lower s' combined hXi
+    obtain ⟨s', hsMem20, hXi, c', d', c₀, d₀, e₁, e₂, -⟩ := X.reduce s ξ hξ
+    obtain ⟨⟨a', h₁⟩, b', h₂⟩ := X.lower s' hsMem20 hXi
     rw [e₁, e₂]
     refine ⟨smul_ne_zero c₀ fun z => ?_, smul_ne_zero d₀ fun z => ?_⟩
     · norm_num [z] at h₁

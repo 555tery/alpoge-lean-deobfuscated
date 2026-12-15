@@ -16,7 +16,8 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p]
 def adjacentLevelWeights2 {n : ℕ} (j : Fin n) : Bool × Fin n → ℝ≥0 := fun x =>
   (if x.2 = j then 1 else 0) + if (x.2 : ℕ) + 1 = j then 1 else 0
 
-def twoRowShear {A : Type} (t : ResidueClosureWittVectors p) (w : Matrix Bool A (ResidueClosureWittVectors p)) : Matrix Bool A (ResidueClosureWittVectors p) :=
+def twoRowShear {A : Type} (t : ResidueClosureWittVectors p) (w : Matrix Bool A (ResidueClosureWittVectors p)) :
+    Matrix Bool A (ResidueClosureWittVectors p) :=
   inverseBasisMatrix (fun _ : Unit => false) (fun _ => true) t w
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration

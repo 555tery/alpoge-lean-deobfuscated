@@ -17,7 +17,7 @@ import P.NumberFields.P.PrincipalIdealRemainderBound
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.ExplicitAbc
-open NumberField Module MvPolynomial SquarefreeHomogeneousForm SquarefreeHomogeneousForm.LocalCertificateExistence
+open NumberField Module MvPolynomial Gadget Gadget.LocalCertificateExistence
 
 private lemma cubic_eq_sub_monomials (R : Type) [CommRing R] :
     (X 0 * X 1 * (X 0 - X 1) : MvPolynomial (Fin 2) R) =
@@ -58,17 +58,17 @@ theorem abc_of_cubic_projective_bound {e₀ n B : ℕ} (hScaledEq2 : binaryFormR
     ((isHomogeneous_X _ 0).mul (isHomogeneous_X _ 1)).mul ((isHomogeneous_X _ 0).sub (isHomogeneous_X _ 1))
   have hsq : Squarefree (map (algebraMap (𝓞 F) F) (X 0 * X 1 * (X 0 - X 1) : MvPolynomial (Fin 2) (𝓞 F))) := by
     simpa only [map_mul, map_sub, map_X] using squarefree_binary_cubic F
-  have hRealization : eval ![a, b] (X 0 * X 1 * (X 0 - X 1) : MvPolynomial (Fin 2) (𝓞 F)) ≠ 0 := by
+  have hEvalProductNeZero : eval ![a, b] (X 0 * X 1 * (X 0 - X 1) : MvPolynomial (Fin 2) (𝓞 F)) ≠ 0 := by
     simp [ha0, hbNeZero, sub_eq_zero, hab]
-  have key := hScaledEq2 F _ 0 hhom hsq le_rfl cubic_coeff_house_le_one a b hbNeZero hRealization (by simpa using hlt)
-  have hMemRadical := cubic_radical_le_log_radical a b ha0 hbNeZero hab
+  have key := hScaledEq2 F _ 0 hhom hsq le_rfl cubic_coeff_house_le_one a b hbNeZero hEvalProductNeZero (by simpa using hlt)
+  have hEvalAux := cubic_radical_le_log_radical a b ha0 hbNeZero hab
   push_cast at key
   have e : (1 + 1 / ((n : ℝ) + 1)) * ((3 : ℝ) - 2 - 1 / ((n : ℝ) + 1 + 1)) = 1 := by
     field_simp; ring
-  have hMainBound : StatementData.ht ((a : F) / b) ≤ (1 + 1 / ((n : ℝ) + 1)) * StatementData.logarithmicRadical2 ((a : F) / b) := calc
+  have hRatioHeightBound : StatementData.ht ((a : F) / b) ≤ (1 + 1 / ((n : ℝ) + 1)) * StatementData.logarithmicRadical2 ((a : F) / b) := calc
     StatementData.ht ((a : F) / b) = (1 + 1 / ((n : ℝ) + 1)) * (((3 : ℝ) - 2 - 1 / ((n : ℝ) + 1 + 1)) *
         StatementData.ht ((a : F) / b)) := by rw [← mul_assoc, e, one_mul]
-    _ ≤ _ := mul_le_mul_of_nonneg_left (key.trans hMemRadical) (by positivity)
+    _ ≤ _ := mul_le_mul_of_nonneg_left (key.trans hEvalAux) (by positivity)
   linarith
 
 private lemma log_pow_le_factorial_mul_exp (B : ℕ) {d : ℝ} (hd : 1 ≤ d) :
@@ -82,7 +82,7 @@ theorem projective_bound_le_discr_factor (e₀ B : ℕ) (F : Type) [Field F] [Nu
     importedProjectiveLevelBound e₀ B F ≤ (9 * B * e₀.factorial : ℕ) * (1 + Real.log |(discr F : ℝ)|) := by
   set d : ℝ := (finrank ℚ F : ℝ) with hdDef
   set L : ℝ := Real.log |(discr F : ℝ)| with hLDef3
-  have hBasicBound : (1 : ℝ) ≤ d := by
+  have hOneLeD : (1 : ℝ) ≤ d := by
     rw [hdDef]; exact_mod_cast Module.finrank_pos
   have hL : 0 ≤ L := by
     apply Real.log_nonneg
@@ -90,8 +90,8 @@ theorem projective_bound_le_discr_factor (e₀ B : ℕ) (F : Type) [Field F] [Nu
     have : (1 : ℝ) ≤ |((discr F : ℤ) : ℝ)| := by
       rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs (by exact_mod_cast h0)
     exact this
-  have hDegreeBound : d ≤ 2 * (1 + L) := degree_le_twice_one_add_log_discr F
-  have hPowBound8 := log_pow_le_factorial_mul_exp e₀ hBasicBound
+  have hDLeTwiceOneAddL : d ≤ 2 * (1 + L) := degree_le_twice_one_add_log_discr F
+  have hExpAux := log_pow_le_factorial_mul_exp e₀ hOneLeD
   have he := Real.exp_one_lt_d9
   have hB : (0 : ℝ) ≤ B := Nat.cast_nonneg B
   have hf : (0 : ℝ) ≤ e₀.factorial := Nat.cast_nonneg _
@@ -100,7 +100,7 @@ theorem projective_bound_le_discr_factor (e₀ B : ℕ) (F : Type) [Field F] [Nu
   unfold importedProjectiveLevelBound logRootDiscriminant
   rw [← hdDef, ← hLDef3]
   push_cast
-  have one : 1 ≤ (1 + Real.log d) ^ e₀ := one_le_pow₀ (by linarith [Real.log_nonneg hBasicBound])
+  have one : 1 ≤ (1 + Real.log d) ^ e₀ := one_le_pow₀ (by linarith [Real.log_nonneg hOneLeD])
   have hq : 0 ≤ L / d := by positivity
   calc (B : ℝ) * ((1 + Real.log d) ^ e₀ + L / d) ≤ B * (1 + Real.log d) ^ e₀ * (1 + L / d) := by
         rw [mul_assoc]

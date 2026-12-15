@@ -12,7 +12,8 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 private def zeroWittCoord (m : ℕ) : CoordIndex (constantDepth 1 (m + 1)) := ⟨(0, 0), Nat.succ_pos m⟩
 
-private theorem eq_lowest_coord_of_level_zero {m : ℕ} {v : CoordIndex (constantDepth 1 (m + 1))} (h : v.1.2 = 0) : v = zeroWittCoord m := by
+private theorem eq_lowest_coord_of_level_zero {m : ℕ} {v : CoordIndex (constantDepth 1 (m + 1))} (h : v.1.2 =
+    0) : v = zeroWittCoord m := by
   obtain ⟨⟨l, j⟩, hPairMem⟩ := v
   simp only at h
   subst h
@@ -20,7 +21,8 @@ private theorem eq_lowest_coord_of_level_zero {m : ℕ} {v : CoordIndex (constan
   rfl
 
 private theorem coeff_aeval_lowest_coord {K : Type} [Field K] (m : ℕ) (g : Polynomial K) (k : ℕ) :
-    (Polynomial.aeval (X (zeroWittCoord m) : CoordPolynomial K (constantDepth 1 (m + 1))) g).coeff (single (zeroWittCoord m) k) = g.coeff k := by
+    (Polynomial.aeval (X (zeroWittCoord m) : CoordPolynomial K (constantDepth 1 (m + 1))) g).coeff (single
+        (zeroWittCoord m) k) = g.coeff k := by
   induction g using Polynomial.induction_on' with
   | add f g hf hg =>
     simp only [map_add, AddMonoidAlgebra.coeff_add, Pi.add_apply, Finsupp.coe_add, hf, hg, Polynomial.coeff_add]
@@ -42,7 +44,8 @@ theorem oneSlotGridVanishing : BaseUnivariateGridVanishing := by
   set f : Polynomial K := MvPolynomial.aeval (fun _ => Polynomial.X) R with hfDef
   have hAevalEqR : Polynomial.aeval (X v0 : CoordPolynomial K (constantDepth 1 (m + 1))) f = R := by
     have := hom_congr_vars (f₁ := ((Polynomial.aeval (X v0 : CoordPolynomial K (constantDepth 1 (m + 1)))).comp
-      (MvPolynomial.aeval fun _ => Polynomial.X) : CoordPolynomial K (constantDepth 1 (m + 1)) →ₐ[K] CoordPolynomial K (constantDepth 1 (m + 1))).toRingHom)
+      (MvPolynomial.aeval fun _ => Polynomial.X) : CoordPolynomial K (constantDepth 1 (m + 1)) →ₐ[K] CoordPolynomial K
+          (constantDepth 1 (m + 1))).toRingHom)
       (f₂ := RingHom.id _) (p₁ := R) (p₂ := R) (by ext; simp) (fun i hi _ => ?_) rfl
     · simpa [hfDef] using this
     · have hi' : i.1.2 = 0 := (mem_supported.1 hR) hi
@@ -73,8 +76,10 @@ theorem oneSlotGridVanishing : BaseUnivariateGridVanishing := by
         rw [integerWittPoint]
         exact (map_intCast (WittVector.constantCoeff (p := p) (R := K)) _).trans (by push_cast; rfl)
       rw [translateWitt, ev, aeval_X]
-      change ((CoordinateFamily.map (C : K →+* CoordPolynomial K (constantDepth 1 (m + 1))) (integerWittPoint p K fun _ => ((i : ℕ) : ℤ)) +
-        wittVariables p (constantDepth 1 (m + 1)) K : CoordinateFamily p (Fin 1) (CoordPolynomial K (constantDepth 1 (m + 1)))) 0).coeff 0 = _
+      change ((CoordinateFamily.map (C : K →+* CoordPolynomial K (constantDepth 1 (m + 1))) (integerWittPoint p K fun _ =>
+          ((i : ℕ) : ℤ)) +
+        wittVariables p (constantDepth 1 (m + 1)) K : CoordinateFamily p (Fin 1) (CoordPolynomial K (constantDepth 1 (m +
+            1)))) 0).coeff 0 = _
       rw [Pi.add_apply, WittVector.add_coeff_zero, CoordinateFamily.map, WittVector.map_coeff, hc, Polynomial.aeval_add,
         Polynomial.aeval_X, Polynomial.aeval_C, algebraMap_eq,
         add_comm (C ((i : ℕ) : K))]

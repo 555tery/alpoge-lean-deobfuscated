@@ -303,7 +303,8 @@ theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k
     (hO : ∀ q : ℚ, (q : K) ∈ O) :
     ∃ I : Fin n → (Fin J × Fin n × Bool) ⊕ (Fin n × Fin 3), jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ I) ≠ 0 ∧
       (∀ l, O.valuation (eventual_base_mem A t (I l)) = 1) ∧
-      ∀ i, f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ I) / ∏ l, eventual_base_mem A t (I l)) ^ m ∈ O := by
+      ∀ i, f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ I) / ∏ l,
+          eventual_base_mem A t (I l)) ^ m ∈ O := by
   classical
   have hk := algebra_map_mem_valuation_subring (k := k) O hO
   have hgy : ∀ c ∈ gen y, c ∈ O := by
@@ -347,19 +348,22 @@ theorem exists_partition_chain_coordinates {k K : Type} [Field k] [NumberField k
     have hframe : eventual_base_mem A t ∘ (fun l => .inl (j, l, c l)) = fun l => if c l then 1 + u l else u l := by
       funext l; simp [eventual_base_mem, hu]
     obtain ⟨h0, -, he0⟩ := exists_integral_chart_rescaling hS hR hF hn y (A j) t f hf O hk hj 0
-    have hUnitAux : jacobianDet3 shiftDerivation u ≠ 0 := jacobian_ne_zero_of_form_ne_zero hE hm shiftDerivation (by rw [← he0]; exact hOmega2)
+    have hUnitAux : jacobianDet3 shiftDerivation u ≠ 0 := jacobian_ne_zero_of_form_ne_zero hE hm shiftDerivation
+        (by rw [← he0]; exact hOmega2)
     refine ⟨fun l => .inl (j, l, c l), ?_, fun l => ?_, fun i => ?_⟩
     · rw [hframe, jacobian_shift_one_invariant]; exact hUnitAux
     · have := congrFun hframe l
       simp only [Function.comp_apply] at this
       rw [this]; exact hcu l
     · obtain ⟨h, hValuesMem, he⟩ := exists_integral_chart_rescaling hS hR hF hn y (A j) t f hf O hk hj i
-      have key : f i * jacobianDet3 shiftDerivation t ^ m = h * jacobianDet3 shiftDerivation u ^ m := jacobian_pow_eq_of_form_eq hE shiftDerivation he
+      have key : f i * jacobianDet3 shiftDerivation t ^ m = h * jacobianDet3 shiftDerivation u ^ m :=
+          jacobian_pow_eq_of_form_eq hE shiftDerivation he
       have hz : ∀ l, eventual_base_mem A t (.inl (j, l, c l)) = if c l then 1 + u l else u l := fun l =>
         congrFun hframe l
       have hProdBound : ∏ l, eventual_base_mem A t (.inl (j, l, c l)) ≠ 0 :=
         Finset.prod_ne_zero_iff.2 fun l _ => by rw [hz]; exact hNonzero _ (hcu l)
-      have heq : f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (eventual_base_mem A t ∘ fun l => .inl (j, l, c l)) /
+      have heq : f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation (eventual_base_mem A t ∘
+          fun l => .inl (j, l, c l)) /
           ∏ l, eventual_base_mem A t (.inl (j, l, c l))) ^ m = h * (∏ l, eventual_base_mem A t (.inl (j, l, c l))) ^ m := by
         rw [hframe, jacobian_shift_one_invariant, key, div_pow, div_div_eq_mul_div, mul_right_comm,
           mul_div_cancel_right₀ _ (pow_ne_zero _ hUnitAux)]
@@ -414,7 +418,8 @@ theorem exists_unit_coords_integral_ratio {k K : Type} [Field k] [NumberField k]
       (∀ l, O.valuation (candidateCoords A t (I l)) = 1) ∧
       ∀ i, f i * jacobianDet3 shiftDerivation t ^ m /
         (jacobianDet3 shiftDerivation (fun l => candidateCoords A t (I l)) / ∏ l, candidateCoords A t (I l)) ^ m ∈ O := by
-  obtain ⟨I, hLeJacobson, hIndicator, hIm⟩ := exists_partition_chain_coordinates hE hS hR hF hn shiftDerivation t htBound5 f hf y A hA O hO
+  obtain ⟨I, hLeJacobson, hIndicator, hIm⟩ := exists_partition_chain_coordinates hE hS hR hF hn shiftDerivation
+      t htBound5 f hf y A hA O hO
   have hc : (fun l => candidateCoords A t (Fintype.equivFin _ (I l))) = fun l => eventual_base_mem A t (I l) := by
     funext l; simp [candidateCoords]
   have hNonzero : ∀ l, eventual_base_mem A t (I l) ≠ 0 := fun l => ne_zero_of_valuation_eq_one2 O (hIndicator l)

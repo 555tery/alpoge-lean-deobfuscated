@@ -71,7 +71,8 @@ theorem projective_coords_ne_zero (s : OnePoint k) : projectiveNumerator s ≠ 0
 variable [DecidableEq k]
 
 theorem smul_eq_ratio_coords (s : OnePoint k) :
-    γ • s = ratio_const_of_sq_eq (γ 1 0 * projectiveNumerator s + γ 1 1 * projectiveDenominator s) (γ 0 0 * projectiveNumerator s + γ 0 1 * projectiveDenominator s) := by
+    γ • s = ratio_const_of_sq_eq (γ 1 0 * projectiveNumerator s + γ 1 1 * projectiveDenominator s) (γ 0 0 *
+        projectiveNumerator s + γ 0 1 * projectiveDenominator s) := by
   cases s with
   | infty => rw [OnePoint.smul_infty_eq_ite]; simp [ratio_const_of_sq_eq, projectiveNumerator, projectiveDenominator]
   | coe v => rw [OnePoint.smul_some_eq_ite]; simp [ratio_const_of_sq_eq, projectiveNumerator, projectiveDenominator]
@@ -92,9 +93,11 @@ theorem exists_scale_val_sub (s : OnePoint k) :
   rw [val, triple_form_substitution, val, ← triple_form_scale, ← hx, ← hy]
   rfl
 
-theorem sub_point_linear_smul (b : OnePoint k) : ∃ c : k, c ≠ 0 ∧ sub2 γ 1 (ratio_scalar_descends (γ • b)) = C c * ratio_scalar_descends b := by
+theorem sub_point_linear_smul (b : OnePoint k) : ∃ c : k, c ≠ 0 ∧ sub2 γ 1 (ratio_scalar_descends (γ • b)) =
+    C c * ratio_scalar_descends b := by
   obtain ⟨c, -, hc⟩ := exists_scale_val_sub γ b
-  obtain ⟨e, he⟩ := eq_const_mul_point_linear_of_val_zero (nat_degree_sub_le γ 1 (ratio_scalar_descends (γ • b))) (by rw [hc, val_point_linear_self, mul_zero])
+  obtain ⟨e, he⟩ := eq_const_mul_point_linear_of_val_zero (nat_degree_sub_le γ 1 (ratio_scalar_descends (γ •
+      b))) (by rw [hc, val_point_linear_self, mul_zero])
   refine ⟨e, ?_, he⟩
   rintro rfl
   rw [C_0, zero_mul, sub_eq_zero_iff γ (natDegree_linear_le_one _)] at he
@@ -163,12 +166,14 @@ theorem local_pair_score_sub (a : ℕ) (b l : OnePoint k) {f g : k[X]} (h : IsCo
   rw [localPairScore, localPairScore, pair_degree_sub γ h, target_polynomial_sub]
   by_cases h₀ : targetPolynomial l f g = 0
   · simp [sub_zero2, h₀]
-  · simp [sub_eq_zero_iff γ (nat_degree_target_polynomial_le l f g), h₀, vanishing_order_sub γ b (nat_degree_target_polynomial_le l f g) h₀]
+  · simp [sub_eq_zero_iff γ (nat_degree_target_polynomial_le l f g), h₀, vanishing_order_sub γ b
+      (nat_degree_target_polynomial_le l f g) h₀]
 
 theorem projective_pair_eval_sub {f g : k[X]} (h : IsCoprime f g) (s : OnePoint k) :
     projectivePairEval (sub2 γ (pairDegree f g) f) (sub2 γ (pairDegree f g) g) s = projectivePairEval f g (γ • s) := by
   obtain ⟨c, hc, hValEq14⟩ := exists_scale_val_sub γ s
-  rw [projective_pair_eval_eq_ratio, projective_pair_eval_eq_ratio, pair_degree_sub γ h, hValEq14, hValEq14, ratio_mul_left_cancel (pow_ne_zero _ hc)]
+  rw [projective_pair_eval_eq_ratio, projective_pair_eval_eq_ratio, pair_degree_sub γ h, hValEq14, hValEq14,
+      ratio_mul_left_cancel (pow_ne_zero _ hc)]
 
 omit [DecidableEq k] in
 theorem val_linear_combination (D : ℕ) (a b : k) (f g : k[X]) (s : OnePoint k) :
@@ -210,10 +215,12 @@ theorem target_polynomial_change_eq_const_mul (l : OnePoint k) (f g : k[X]) : �
 theorem local_pair_score_target_change (a : ℕ) (b l : OnePoint k) {f g : k[X]} (h : IsCoprime f g) :
     localPairScore a b (γ • l) (C (γ 1 0) * g + C (γ 1 1) * f) (C (γ 0 0) * g + C (γ 0 1) * f) = localPairScore a b l f g := by
   obtain ⟨c, hc, hl⟩ := target_polynomial_change_eq_const_mul γ l f g
-  by_cases h₀ : targetPolynomial l f g = 0 <;> simp [localPairScore, pair_degree_target_change γ h, hl, vanishing_order_const_mul b _ hc, hc, h₀]
+  by_cases h₀ : targetPolynomial l f g = 0 <;> simp [localPairScore, pair_degree_target_change γ h, hl,
+      vanishing_order_const_mul b _ hc, hc, h₀]
 
 theorem projective_pair_eval_target_change {f g : k[X]} (h : IsCoprime f g) (s : OnePoint k) :
     projectivePairEval (C (γ 1 0) * g + C (γ 1 1) * f) (C (γ 0 0) * g + C (γ 0 1) * f) s = γ • projectivePairEval f g s := by
-  rw [projective_pair_eval_eq_ratio, projective_pair_eval_eq_ratio, pair_degree_target_change γ h, val_linear_combination, val_linear_combination, smul_ratio γ (val_ne_zero_or_of_coprime h s)]
+  rw [projective_pair_eval_eq_ratio, projective_pair_eval_eq_ratio, pair_degree_target_change γ h,
+      val_linear_combination, val_linear_combination, smul_ratio γ (val_ne_zero_or_of_coprime h s)]
 
 end AuxiliaryTheory.PrimeCoordinates.ProjectivePolynomialPairs

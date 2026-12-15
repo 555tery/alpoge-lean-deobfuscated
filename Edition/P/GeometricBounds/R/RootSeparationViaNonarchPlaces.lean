@@ -99,7 +99,8 @@ lemma is_coprime_prime_factor_complement {a : ℤ} (ha : a ≠ 0) (b : ℤ) : Is
   rw [Int.isCoprime_iff_gcd_eq_one, Int.gcd_eq_natAbs, Int.natAbs_natCast]
   exact hcop
 
-lemma radius_mul_eq_mul_prime_factor_complement {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) : radical3 (a * b) = radical3 a * primeFactorComplement a b := by
+lemma radius_mul_eq_mul_prime_factor_complement {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) : radical3 (a * b) =
+    radical3 a * primeFactorComplement a b := by
   unfold radical3 primeFactorComplement
   rw [Int.natAbs_mul, Nat.primeFactors_mul (Int.natAbs_ne_zero.mpr ha)
     (Int.natAbs_ne_zero.mpr hb), ← Finset.union_sdiff_self_eq_union,
@@ -310,7 +311,8 @@ lemma le_mul_min_mul {x B a b r : ℝ} (ha : x ≤ B * a * r) (hb : x ≤ B * b 
     x ≤ B * min a b * r := by
   rcases min_cases a b with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h] <;> assumption
 
-lemma le_mul_of_cancel_positive_factor {x Reduction4 R scaleFactor8 substitutionPower P Y hInvol : ℝ} (hBc : 0 ≤ Reduction4) (hRpowBound : 0 ≤ scaleFactor8) (hrSpec : 0 ≤ substitutionPower)
+lemma le_mul_of_cancel_positive_factor {x Reduction4 R scaleFactor8 substitutionPower P Y hInvol : ℝ} (hBc :
+    0 ≤ Reduction4) (hRpowBound : 0 ≤ scaleFactor8) (hrSpec : 0 ≤ substitutionPower)
     (hY : 0 ≤ Y) (hP : 0 < P) (hd : 1 ≤ hInvol) (hR : R = substitutionPower * P)
     (h : x ≤ Reduction4 * (R * scaleFactor8) * (Y / P)) : x ≤ Reduction4 * hInvol * (substitutionPower * Y) * scaleFactor8 := by
   have e : Reduction4 * (substitutionPower * P * scaleFactor8) * (Y / P) = Reduction4 * (substitutionPower * Y) * scaleFactor8 := by
@@ -319,9 +321,11 @@ lemma le_mul_of_cancel_positive_factor {x Reduction4 R scaleFactor8 substitution
   have : 0 ≤ Reduction4 * (substitutionPower * Y) * scaleFactor8 := by positivity
   nlinarith
 
-lemma scaled_bound_of_product {x Reduction4 R scaleFactor8 levelA substitutionPower Y a hInvol : ℝ} (hBc : 0 ≤ Reduction4) (hRpowBound : 0 ≤ scaleFactor8) (hY : 0 ≤ Y)
+lemma scaled_bound_of_product {x Reduction4 R scaleFactor8 levelA substitutionPower Y a hInvol : ℝ} (hBc :
+    0 ≤ Reduction4) (hRpowBound : 0 ≤ scaleFactor8) (hY : 0 ≤ Y)
     (ha : 0 < a) (hd : 1 ≤ hInvol) (hR : R ≤ levelA * substitutionPower) (hRBound : 0 ≤ R)
-    (h : x ≤ Reduction4 * (R * scaleFactor8) * (Y / a)) : a * x ≤ Reduction4 * hInvol * levelA * (substitutionPower * Y) * scaleFactor8 := by
+    (h : x ≤ Reduction4 * (R * scaleFactor8) * (Y / a)) : a * x ≤ Reduction4 * hInvol * levelA * (substitutionPower *
+        Y) * scaleFactor8 := by
   have e : a * (Reduction4 * (R * scaleFactor8) * (Y / a)) = Reduction4 * R * Y * scaleFactor8 := by
     field_simp
   have h1 : a * x ≤ Reduction4 * R * Y * scaleFactor8 := by
@@ -334,7 +338,8 @@ lemma scaled_bound_of_product {x Reduction4 R scaleFactor8 levelA substitutionPo
     positivity
   nlinarith
 
-lemma scaled_bound_pair {x Reduction4 R scaleFactor8 levelA P Y a hInvol : ℝ} (hBc : 0 ≤ Reduction4) (hRpowBound : 0 ≤ scaleFactor8) (hY : 0 ≤ Y)
+lemma scaled_bound_pair {x Reduction4 R scaleFactor8 levelA P Y a hInvol : ℝ} (hBc : 0 ≤ Reduction4) (hRpowBound :
+    0 ≤ scaleFactor8) (hY : 0 ≤ Y)
     (ha : 0 < a) (hP : 0 < P) (hd : 0 ≤ hInvol) (hrAux3 : levelA ≤ a) (hR : R = levelA * P)
     (h : x ≤ Reduction4 * (R * scaleFactor8) * (hInvol * Y / (a * P))) :
     a * x ≤ Reduction4 * hInvol * levelA * Y * scaleFactor8 ∧ x ≤ Reduction4 * hInvol * Y * scaleFactor8 := by
@@ -465,13 +470,17 @@ theorem root_separation_upper_bound : RootSeparationReduction := by
       rw [Real.sqrt_eq_rpow]
       norm_num
     rw [← hsq] at r2
-    have b1 := root_separation_upper_bound.le_mul_of_cancel_positive_factor hReductionPos2 hRpowBound (by linarith) (by positivity) hP1 hBasicBound hConstBound3 r1
-    have b2 := root_separation_upper_bound.scaled_bound_of_product hReductionPos2 hRpowBound (Real.sqrt_nonneg _) hAbsA hBasicBound hRBound3
+    have b1 := root_separation_upper_bound.le_mul_of_cancel_positive_factor hReductionPos2 hRpowBound (by linarith)
+        (by positivity) hP1 hBasicBound hConstBound3 r1
+    have b2 := root_separation_upper_bound.scaled_bound_of_product hReductionPos2 hRpowBound
+        (Real.sqrt_nonneg _) hAbsA hBasicBound hRBound3
       (by linarith) r2
-    obtain ⟨first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := root_separation_upper_bound.scaled_bound_pair hReductionPos2 hRpowBound (abs_nonneg _) hAbsA hPowLe3
+    obtain ⟨first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ :=
+        root_separation_upper_bound.scaled_bound_pair hReductionPos2 hRpowBound (abs_nonneg _) hAbsA hPowLe3
       (by linarith) hLeadingCoeffRadiusLe hRA hImageEq2
     unfold reducedDiscriminantSize
     rw [hfd]
-    exact ⟨root_separation_upper_bound.le_mul_min_mul first_construction_cost_le_size b1, root_separation_upper_bound.le_mul_min_mul first_index_card_le_two_pow_T b2⟩
+    exact ⟨root_separation_upper_bound.le_mul_min_mul first_construction_cost_le_size b1,
+        root_separation_upper_bound.le_mul_min_mul first_index_card_le_two_pow_T b2⟩
 
 end ArithmeticCore.MilnorWood2.ArithmeticModel

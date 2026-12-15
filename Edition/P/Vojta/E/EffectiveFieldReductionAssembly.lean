@@ -20,7 +20,9 @@ namespace ArithmeticCore.V.Vojta.Field
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.ForwardStep
 
 theorem place_specialization_step : FieldReductionOfFrameEstimates :=
-  forward_step_of_components tangent_uniqueness jacobian_ne_zero_of_specialization exceptional_of_algebraic_dependence exists_specialisation_of_finset tangent_frame_size_bounds tangent_specialization_of_uniqueness tangent_minors_over_generated_field
+  forward_step_of_components tangent_uniqueness jacobian_ne_zero_of_specialization exceptional_of_algebraic_dependence
+      exists_specialisation_of_finset tangent_frame_size_bounds tangent_specialization_of_uniqueness
+      tangent_minors_over_generated_field
     bounded_relation_of_small_constants
 
 end ArithmeticCore.V.Vojta.Field

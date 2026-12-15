@@ -72,7 +72,8 @@ def FourPointHeightOffHypersurface : Prop :=
         MvPolynomial.eval ![z, τ z] G ≠ 0 → ht z ≤ B
 
 def SquarePairCountToFourPointHeight : Prop :=
-  SquarePairTruncatedCountBound → ArithmeticResults.HeightAutomorphismInvariant → ArithmeticResults.HeightSubBound → FourPointHeightOffHypersurface
+  SquarePairTruncatedCountBound → ArithmeticResults.HeightAutomorphismInvariant → ArithmeticResults.HeightSubBound →
+      FourPointHeightOffHypersurface
 
 def FourPointConjugateRelation : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], HeightInequalityStatement F → ∀ (τ : F ≃ₐ[ℚ] F) (p : Fin 4 → F),

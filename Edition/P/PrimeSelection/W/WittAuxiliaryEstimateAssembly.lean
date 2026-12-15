@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 Orthogonal2 GaussianFiltrationData coordLevel four_point_height_bound ratIndicator atomCount atomCount_map)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 Orthogonal2 GaussianFiltrationData coordLevel coordinatesOverSlots ratIndicator atomCount atomCount_map)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex CoordPolynomial truncatedSpace integerWittPoint weightAtMost weightBelow translatedWeightAbove indicatorWeight2 ev mem_weightAtMost_iff mem_weight_lt_iff mem_weight_gt_iff)
 
 section Spaces

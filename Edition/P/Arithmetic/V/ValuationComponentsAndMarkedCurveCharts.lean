@@ -9,7 +9,7 @@ import P.AdditionalResults.F.FunctionFieldNormOrdersAndResidues
 import P.AdditionalResults.D.DegreeOneMorphismsAndFunctionFieldTowers
 
 noncomputable section
-namespace ArithmeticCore.BoundedTensorSublattice
+namespace ArithmeticCore.Pipeline
 open coordinateData.V IsLocalRing Polynomial IntermediateField Module
 open scoped Classical Polynomial.Bivariate
 
@@ -78,19 +78,19 @@ variable {W}
 
 def GoodReductionData.ring (b : GoodReductionData L W) : ValuationSubring L := valuationSubringOfSet {x | x ∈ b.1.V ∧ b.2.1 (b.1.reduce2 x) ≤ 1}
 
-def GoodReductionData.compare_of_coordinate_dependence (b : GoodReductionData L W) (f : L) : Subring L := BoundedTensorSublattice.compare_of_coordinate_dependence W f b.ring
+def GoodReductionData.compare_of_coordinate_dependence (b : GoodReductionData L W) (f : L) : Subring L := Pipeline.compare_of_coordinate_dependence W f b.ring
 
 variable (W) in
 structure MarkedReductionData (f : L) {m : ℕ} (Q : Fin m → Place2 K L) : Type where
   N : Finset (GoodReductionData L W)
-  sum_abs_log_le_twice_height : Fin m → GoodReductionData L W
+  points9 : Fin m → GoodReductionData L W
   tr : Transcendental K f
   on : ∀ b ∈ N, b.1 ∈ residualTranscendenceLocus W f
-  memCover : ∀ j, (sum_abs_log_le_twice_height j).1 ∈ residualTranscendenceLocus W f
+  memCover : ∀ j, (points9 j).1 ∈ residualTranscendenceLocus W f
   pair : ∀ b ∈ N, ∃ b' ∈ N, b' ≠ b ∧ b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f
-  off : ∀ j, sum_abs_log_le_twice_height j ∉ N
-  inj : Function.Injective sum_abs_log_le_twice_height
-  centre : ∀ j, (sum_abs_log_le_twice_height j).compare_of_coordinate_dependence f = compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j))
+  off : ∀ j, points9 j ∉ N
+  inj : Function.Injective points9
+  centre : ∀ j, (points9 j).compare_of_coordinate_dependence f = compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j))
   count : 2 * (genus2 K L : ℤ) - 2 ≤ ∑ᶠ V ∈ residualTranscendenceLocus W f, (2 * V.g - 2) + N.card
 
 namespace MarkedReductionData
@@ -98,11 +98,11 @@ variable {f : L} {m : ℕ} {Q : Fin m → Place2 K L} (ν : MarkedReductionData 
 
 def componentBranchCount (V : ResidualTranscendentalValuation L W) : ℤ := (ν.N.filter fun b => b.1 = V).card
 
-def formally_smooth_special_fiber (V : ResidualTranscendentalValuation L W) : ℤ := ν.componentBranchCount V + (Finset.univ.filter fun j => (ν.sum_abs_log_le_twice_height j).1 = V).card
+def formally_smooth_special_fiber (V : ResidualTranscendentalValuation L W) : ℤ := ν.componentBranchCount V + (Finset.univ.filter fun j => (ν.points9 j).1 = V).card
 
 def IsStable2 : Prop := ∀ V ∈ residualTranscendenceLocus W f, 0 < 2 * V.g - 2 + ν.formally_smooth_special_fiber V
 
-def HasSimpleMarkedFibersAndDivisor : Prop := (∀ b, b ∈ ν.N ∨ b ∈ Set.range ν.sum_abs_log_le_twice_height → ∃ a : K, W.valuation a = 1 ∧
+def HasSimpleMarkedFibersAndDivisor : Prop := (∀ b, b ∈ ν.N ∨ b ∈ Set.range ν.points9 → ∃ a : K, W.valuation a = 1 ∧
   b.2.ord2 (b.1.reduce2 (f - algebraMap K L a)) = 1) ∧ ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → |b.2.ord2 (b.1.reduce2 f)| ≤ 1
 
 end MarkedReductionData
@@ -130,7 +130,7 @@ structure GaussianRayAgreement (m : ℕ) : Type where
   z : L
   G : K[X][Y]
   h : K[X][Y]
-  sum_abs_log_le_twice_height : Option (Fin m)
+  points9 : Option (Fin m)
 
 namespace GaussianRayAgreement
 variable {m : ℕ} (c : GaussianRayAgreement K L m) (R : Subring K) (Q : Fin m → Place2 K L)
@@ -139,7 +139,7 @@ def val (p : K[X][Y]) : L := aevalAeval c.φ c.z p
 
 abbrev ring : Subring L := gen R {c.φ, c.z, (c.val c.h)⁻¹}
 
-def residualTerm : L := c.sum_abs_log_le_twice_height.elim 1 fun j => c.φ - algebraMap K L ((Q j).ev c.φ)
+def residualTerm : L := c.points9.elim 1 fun j => c.φ - algebraMap K L ((Q j).ev c.φ)
 
 def chartRatio (d : Derivation K L L) : L := d c.φ / (c.val (derivative c.G) * c.residualTerm Q)
 
@@ -152,8 +152,8 @@ structure Good : Prop where
   coeff : ∀ i j, (c.G.coeff i).coeff j ∈ R ∧ (c.h.coeff i).coeff j ∈ R
   ne : c.val c.h ≠ 0
   nodal : ∃ p ∈ ({coeffDerivative5 c.G, derivative c.G, hessianDet c.G} : Set K[X][Y]), IsSubringUnit (c.ring R) (c.val p)
-  off : ∀ j, c.sum_abs_log_le_twice_height ≠ some j → 1 < (Q j).1 c.φ ∨ (Q j).1 (c.val c.h) < 1
-  point : ∀ j, c.sum_abs_log_le_twice_height = some j → IsSubringUnit (c.ring R) (c.val (derivative c.G)) ∧
+  off : ∀ j, c.points9 ≠ some j → 1 < (Q j).1 c.φ ∨ (Q j).1 (c.val c.h) < 1
+  point : ∀ j, c.points9 = some j → IsSubringUnit (c.ring R) (c.val (derivative c.G)) ∧
     (∀ y ∈ ({c.φ, c.z, (c.val c.h)⁻¹} : Set L), (Q j).1 y ≤ 1 ∧ (Q j).ev y ∈ R) ∧
     (c.z - algebraMap K L ((Q j).ev c.z)) / c.residualTerm Q ∈ c.ring R
 
@@ -215,4 +215,4 @@ structure FiniteChartCover {m : ℕ} (Q : Fin m → Place2 K L) (d : Derivation 
     (∀ i, InSubringSpan (wittForm ρ j) (Δ j).e ((r j' / r j) • (Δ j').e i)) ∧
       ∀ b, InSubringSpan (wittForm ρ j) (Δ j).e ((r j' / r j) • (Δ j').u b)
 
-end ArithmeticCore.BoundedTensorSublattice
+end ArithmeticCore.Pipeline

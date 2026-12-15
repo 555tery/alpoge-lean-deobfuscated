@@ -6,7 +6,7 @@ integers divided by positive natural numbers.
 import P.NumberFields.P.PeriodHeightReductionCriteria
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Height Module
 open StatementData (ht)
 open scoped nonZeroDivisors
@@ -60,7 +60,7 @@ theorem archimedean_bound_holds : archimedeanBoundOfPlacement := by
   intro hB F _ _ n hn
   set d : ℝ := (finrank ℚ F : ℝ) with hdDef
   set M : ℝ := (∑ w : InfinitePlace F, w.mult * n w) / d with hMDef4
-  set μ : ℝ := idealApproximationConstant F with hMuDef2
+  set μ : ℝ := idealApproximationConstant F with hMu4
   have hOneLeD : 1 ≤ d := by
     have : 1 ≤ finrank ℚ F := Module.finrank_pos
     rw [hdDef]
@@ -75,11 +75,11 @@ theorem archimedean_bound_holds : archimedeanBoundOfPlacement := by
       exact_mod_cast h
     exact div_nonneg (Real.log_nonneg h1) (by positivity)
   have hLogMu : Real.log μ = Real.log 2 + 2 * Real.log d + logRootDiscriminant F := by
-    rw [hMuDef2, idealApproximationConstant, Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_mul (by norm_num)
+    rw [hMu4, idealApproximationConstant, Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_mul (by norm_num)
       (by positivity), Real.log_pow, Real.log_exp]
     push_cast
     ring
-  have hμ0 : 0 < μ := by rw [hMuDef2, idealApproximationConstant]; positivity
+  have hμ0 : 0 < μ := by rw [hMu4, idealApproximationConstant]; positivity
   have hμ1 : 1 ≤ μ := by
     have : 0 ≤ Real.log μ := by rw [hLogMu]; have := Real.log_pos (by norm_num : (1 : ℝ) < 2); linarith
     rwa [Real.log_nonneg_iff hμ0] at this
@@ -144,4 +144,4 @@ theorem archimedean_bound_holds : archimedeanBoundOfPlacement := by
     rw [map_div₀, InfinitePlace.map_natCast, Real.log_div hPlacePos.ne' hm0.ne']
     constructor <;> linarith
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2

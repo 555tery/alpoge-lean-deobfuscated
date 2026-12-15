@@ -29,13 +29,16 @@ private lemma potential_replicate_le {x d r c t : ℕ} {Ψ Φ realBound : ℝ} (
     _ ≤ 2 * Φ + t * realBound ^ 2 := by gcongr
 
 lemma replicate_state (D : Type) [Fintype D] {r : ℕ} (hr : 0 < r) (c : ℕ) : ∃ c', ∀ (𝒜 : ExpansionContext) (X : Type) [Fintype X]
-    (π : D → Equiv.Perm X) (nR N K B : ℕ) (Ψ : ℝ), HasBoundedEqualityExpansion 𝒜 c nR N (normalize_permutation_endpoints π) K Ψ → c' * (K + 1) < 𝒜.z →
-    card X * card D * Ψ ≤ B ^ 2 → HasBoundedEqualityExpansion 𝒜 c' nR (N + 6 * B) (normalize_permutation_endpoints fun k : Σ _ : D, Fin r => π k.1) (c' * (K + 1))
+    (π : D → Equiv.Perm X) (nR N K B : ℕ) (Ψ : ℝ), HasBoundedEqualityExpansion 𝒜 c nR N
+        (normalize_permutation_endpoints π) K Ψ → c' * (K + 1) < 𝒜.z →
+    card X * card D * Ψ ≤ B ^ 2 → HasBoundedEqualityExpansion 𝒜 c' nR (N + 6 * B) (normalize_permutation_endpoints fun k :
+        Σ _ : D, Fin r => π k.1) (c' * (K + 1))
       ((1 + 1) * (Ψ / r) + c' * card X) := by
   obtain ⟨c', hn⟩ := norm D Unit (fun _ => r) (fun _ => hr) c one_pos
   refine ⟨c', fun 𝒜 X _ π nR N K B Ψ h hK hB => ?_⟩
   obtain ⟨R, Λ, _, _, cl, n, hN, V, hV, ref, state, of_power_of_two_bounds, load, sq⟩ := h
-  refine (hn 𝒜 X X R Λ (normalize_permutation_endpoints π) (fun k _ o ω => (n k o ω, (false, true), cl k)) K N B (Ψ / r) hN V ref (conditional_perm_injective _)
+  refine (hn 𝒜 X X R Λ (normalize_permutation_endpoints π) (fun k _ o ω => (n k o ω, (false, true),
+      cl k)) K N B (Ψ / r) hN V ref (conditional_perm_injective _)
     (fun k _ o => (of_power_of_two_bounds k o).map (·, (false, true), cl k)) (state.congr (by simp)) (fun k _ => load k) hK
     (fun ω hω => ?_) fun ω hω => ?_).mono le_rfl hV le_rfl le_rfl le_rfl
   · simpa using coeffAbsSum2 (sq ω hω) hB

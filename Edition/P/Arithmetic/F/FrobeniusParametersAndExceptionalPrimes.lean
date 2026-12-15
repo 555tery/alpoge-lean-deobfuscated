@@ -21,13 +21,13 @@ structure FrobeniusData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) whe
   hA : d.DegreeEstimates c₀
   W : Finset Nat.Primes
   pmin : ℕ
-  linearTerm : ℝ
-  hP : ∀ P ∈ W, pmin ≤ (P : ℕ) ∧ Real.log (P : ℕ) ≤ linearTerm
+  logP2 : ℝ
+  hP : ∀ P ∈ W, pmin ≤ (P : ℕ) ∧ Real.log (P : ℕ) ≤ logP2
   lam : ℝ≥0
   κ : ℝ
   κ₁ : ℝ
   κ' : ℝ
-  hKappaNonneg : 0 ≤ κ
+  kappa_nonneg3 : 0 ≤ κ
   firstStandardForm : ℝ
   ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
@@ -48,19 +48,19 @@ structure FrobeniusData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) whe
   sqLe : ∀ z ∈ sizes, 0 ≤ z
   rhoLeft : ℕ
   hL : ℝ
-  errorRate : ℝ
+  bounds_spec : ℝ
   eL : ℝ
-  piImage : ℝ
+  scale25 : ℝ
   lift : ℝ → Fin n → A.M.F
-  hSizesSpec : ∀ z ∈ sizes, ∀ j : Fin n, A.isFiniteBasic (lift z j) ∧ LocalModels.IsIntegerStep (lift z j) rhoLeft ∧
-    d.D (lift z j) ≤ (1 + hL) * ((j : ℕ) + 1) * κ * z + errorRate ∧
-    ∀ P ∈ W, ∃ E, ModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E piImage ∧
+  lift_spec3 : ∀ z ∈ sizes, ∀ j : Fin n, A.isFiniteBasic (lift z j) ∧ LocalModels.IsIntegerStep (lift z j) rhoLeft ∧
+    d.D (lift z j) ≤ (1 + hL) * ((j : ℕ) + 1) * κ * z + bounds_spec ∧
+    ∀ P ∈ W, ∃ E, ModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E scale25 ∧
       dist (A.restrictValue P (lift z j)) (ζ P E (Pi.single ((), j) 1)) ≤ eL
   depth5 : ℕ
   Db : ℝ
   η : ℝ
   one_le : 1 ≤ depth5
-  etaPos : 0 < η
+  inv_sq_pos : 0 < η
 
 namespace FrobeniusData
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
@@ -68,7 +68,7 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData
 def ActiveKeysBounded (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y S.depth5 ∧ d.D y ≤ S.Db
 def levelBounds3 : ℝ := 4 * (S.Db + S.c₀ * (S.depth5 : ℝ) ^ 2) / S.η
 def translateWitt : ℝ := √(8 * S.depth5 * S.η)
-def conditionalEntropy_le_error_bound (p : ℝ) : ℝ := 4 * S.lam * √(Real.binEntropy p + p * (n * S.linearTerm))
+def conditionalEntropy_le_error_bound (p : ℝ) : ℝ := 4 * S.lam * √(Real.binEntropy p + p * (n * S.logP2))
 def ForMostGoodPrimes (m : ℝ) (q : Nat.Primes → Prop) : Prop :=
   ∃ B : Finset Nat.Primes, (B.card : ℝ) ≤ m ∧ ∀ P ∈ S.W, P ∉ B → q P
 end FrobeniusData
@@ -78,7 +78,7 @@ structure ParameterSet (S : FrobeniusData d n) (b : ℕ) (J t : ℝ) : Prop wher
   card : J ^ 9 / 2 ≤ S.W.card
   joinShiftedUnit : ∀ P ∈ S.W, J ^ 10 ≤ (P : ℕ) ∧ ((P : ℕ) : ℝ) ≤ 2 * J ^ 10
   pmin : J ^ 10 ≤ S.pmin
-  linearTerm : S.linearTerm = 11 * t
+  logP2 : S.logP2 = 11 * t
   c₀ : S.c₀ ≤ t ^ 2
   lam : (S.lam : ℝ) = (⌈t ^ b⌉₊ : ℕ)
   ackermannBound2 : (S.lam : ℝ) ^ 2 / 3 ≤ S.κ ∧ S.κ ≤ S.κ' ∧ S.κ' ≤ (1 + 3 / t ^ 2) * S.κ ∧ S.κ' ≤
@@ -88,9 +88,9 @@ structure ParameterSet (S : FrobeniusData d n) (b : ℕ) (J t : ℝ) : Prop wher
           n * (S.lam : ℝ) ^ 2 / (2 * t ^ 2)
   rhoLeft : (S.rhoLeft : ℝ) ≤ t ^ (b + 5)
   hL : S.hL = 3 / √(t)
-  errorRate : 0 ≤ S.errorRate ∧ S.errorRate ≤ (S.lam : ℝ) ^ 2 * J / t ^ 17
+  bounds_spec : 0 ≤ S.bounds_spec ∧ S.bounds_spec ≤ (S.lam : ℝ) ^ 2 * J / t ^ 17
   eL : S.eL ≤ S.lam * (4 / t ^ 3 + 1 / t ^ 5)
-  piImage : 0 ≤ S.piImage ∧ S.piImage ≤ J⁻¹ ^ 4
+  scale25 : 0 ≤ S.scale25 ∧ S.scale25 ≤ J⁻¹ ^ 4
   sizes : ∀ z ∈ S.sizes, t ^ 2 ≤ z ∧ z ≤ 2 * J
   depth5 : S.depth5 = ⌊J ^ (1 / 4 : ℝ)⌋₊
   Db : S.Db = J ^ 3

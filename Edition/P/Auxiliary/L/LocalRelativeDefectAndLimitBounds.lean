@@ -49,25 +49,33 @@ theorem localRelSum_le_log_mul_rel (hφ : 0 ≤ φ) : S.weightedShiftedRelation 
   rw [log_mul_eq_sum_primeFactors]
   exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_le_mul_rel ℓ (mul_factorization_nonneg hφ ℓ) U U'
 
-theorem localRelSum_triangle (hφ : 0 ≤ φ) : S.weightedShiftedRelation m φ U targetSteps ≤ S.weightedShiftedRelation m φ U U' + S.weightedShiftedRelation m φ U' targetSteps := by
+theorem localRelSum_triangle (hφ : 0 ≤ φ) : S.weightedShiftedRelation m φ U targetSteps ≤
+    S.weightedShiftedRelation m φ U U' + S.weightedShiftedRelation m φ U' targetSteps := by
   simp only [weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
   exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_triangle ℓ (mul_factorization_nonneg hφ ℓ) U U' targetSteps
 
-theorem localRelSum_sup_left_le (hφ : 0 ≤ φ) (h : S.A.Generated U) (h' : S.A.Generated U') : S.weightedShiftedRelation m φ (U ⊔ U') targetSteps ≤
-    S.weightedShiftedRelation m φ U targetSteps + S.weightedShiftedRelation m φ U' targetSteps + ∑ ℓ ∈ supportFunction m, Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
+theorem localRelSum_sup_left_le (hφ : 0 ≤ φ) (h : S.A.Generated U) (h' : S.A.Generated U') :
+    S.weightedShiftedRelation m φ (U ⊔ U') targetSteps ≤
+    S.weightedShiftedRelation m φ U targetSteps + S.weightedShiftedRelation m φ U' targetSteps + ∑ ℓ ∈ supportFunction m,
+        Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
   simp only [weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
   exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_sup_le ℓ S.d (mul_factorization_nonneg hφ ℓ) h h' targetSteps
 
-theorem localRelSum_inf_right_le (hφ : 0 ≤ φ) (h : S.A.Generated U) (h' : S.A.Generated U') : S.weightedShiftedRelation m φ targetSteps (U ⊓ U') ≤
-    S.weightedShiftedRelation m φ targetSteps U + S.weightedShiftedRelation m φ targetSteps U' + ∑ ℓ ∈ supportFunction m, Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
+theorem localRelSum_inf_right_le (hφ : 0 ≤ φ) (h : S.A.Generated U) (h' : S.A.Generated U') :
+    S.weightedShiftedRelation m φ targetSteps (U ⊓ U') ≤
+    S.weightedShiftedRelation m φ targetSteps U + S.weightedShiftedRelation m φ targetSteps U' + ∑ ℓ ∈ supportFunction m,
+        Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
   simp only [weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
-  exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_inf_right_le ℓ S.d (mul_factorization_nonneg hφ ℓ) h h' targetSteps
+  exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_inf_right_le ℓ S.d
+      (mul_factorization_nonneg hφ ℓ) h h' targetSteps
 
 theorem log_mul_rel_sub_localRelSum_le (hφ : 0 ≤ φ) (h : S.A.Generated U) (h' : S.A.Generated U') :
-    Real.log m * φ * rel U U' - S.weightedShiftedRelation m φ U U' ≤ ∑ ℓ ∈ supportFunction m, Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
+    Real.log m * φ * rel U U' - S.weightedShiftedRelation m φ U U' ≤ ∑ ℓ ∈ supportFunction m,
+        Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
   rw [sub_le_iff_le_add', log_mul_eq_sum_primeFactors]
   simp only [weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
-  exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.mul_rel_le_localShiftedRel_add_defect ℓ S.d (mul_factorization_nonneg hφ ℓ) h h'
+  exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.mul_rel_le_localShiftedRel_add_defect ℓ S.d
+      (mul_factorization_nonneg hφ ℓ) h h'
 
 private theorem log_mul_defect_nonneg (ℓ : Nat.Primes) : 0 ≤ Real.log ℓ * S.A.localJoinDefect ℓ U U' :=
   mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
@@ -76,7 +84,8 @@ theorem sum_log_mul_defect_le_tsum (h : S.A.Generated U) (h' : S.A.Generated U')
     ∑ ℓ ∈ s, Real.log ℓ * S.A.localJoinDefect ℓ U U' ≤ ∑' ℓ : Nat.Primes, Real.log ℓ * S.A.localJoinDefect ℓ U U' :=
   (LocalRelations.summable_log_mul_join_defect S.d h h').sum_le_tsum s fun ℓ _ => log_mul_defect_nonneg ℓ
 
-private theorem sum_coprime_gap_le_tsum_defect (h : S.A.Generated U) (h' : S.A.Generated U') {ι : Type} [Fintype ι] {m : ι → ℕ} {φ : ι → ℝ}
+private theorem sum_coprime_gap_le_tsum_defect (h : S.A.Generated U) (h' : S.A.Generated U') {ι : Type}
+    [Fintype ι] {m : ι → ℕ} {φ : ι → ℝ}
     (hφ : ∀ f, 0 ≤ φ f) (hm : Pairwise fun f f' => Nat.Coprime (m f) (m f')) :
     ∑ f, (Real.log (m f) * φ f * rel U U' - S.weightedShiftedRelation (m f) (φ f) U U') ≤
       ∑' ℓ : Nat.Primes, Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
@@ -111,7 +120,8 @@ private theorem tendsto_log_mul_rel_div (hu : (Place2.fin u).withinBounds R) (g 
   field_simp
 
 theorem tendsto_localRelSum_div (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g) (T T' : S.SubmoduleSequence) : Tendsto
-    (fun i => S.weightedShiftedRelation (u i) (g * S.lam i) (T i) (T' i) / (S.lam i * R.J i)) (R.U : Filter ℕ) (𝓝 (S.residueCount u g T T')) := by
+    (fun i => S.weightedShiftedRelation (u i) (g * S.lam i) (T i) (T' i) / (S.lam i * R.J i)) (R.U : Filter ℕ)
+        (𝓝 (S.residueCount u g T T')) := by
   refine tendsto_ultrafilterLimit_of_bounded R.U (C := (Place2.fin u).depth R * g * rel (S.weightLevelSet T) (S.weightLevelSet T') + 1) ?_
   filter_upwards [(tendsto_log_mul_rel_div hu g T T').eventually_le_const (lt_add_one _), S.eventually_lam_mul_J_pos] with i hi pos
   rw [abs_of_nonneg (div_nonneg localRelSum_nonneg pos.le)]
@@ -119,7 +129,8 @@ theorem tendsto_localRelSum_div (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤
 
 theorem stage_sequence_length_le (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g) (T T' : S.SubmoduleSequence) :
     S.residueCount u g T T' ≤ (Place2.fin u).depth R * g * rel (S.weightLevelSet T) (S.weightLevelSet T') :=
-  le_of_tendsto_div_lam_J (tendsto_localRelSum_div hu hg T T') (tendsto_log_mul_rel_div hu g T T') (.of_forall fun i => localRelSum_le_log_mul_rel (mul_lam_nonneg hg i))
+  le_of_tendsto_div_lam_J (tendsto_localRelSum_div hu hg T T') (tendsto_log_mul_rel_div hu g T T') (.of_forall fun i =>
+      localRelSum_le_log_mul_rel (mul_lam_nonneg hg i))
 
 theorem limLocalRel_triangle (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g) (T T' T'' : S.SubmoduleSequence) :
     S.residueCount u g T T'' ≤ S.residueCount u g T T' + S.residueCount u g T' T'' :=
@@ -127,9 +138,11 @@ theorem limLocalRel_triangle (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g)
     (((tendsto_localRelSum_div hu hg T T').add (tendsto_localRelSum_div hu hg T' T'')).congr fun _ => (add_div _ _ _).symm)
     (.of_forall fun i => localRelSum_triangle (mul_lam_nonneg hg i))
 
-theorem limLocalRel_congr (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g) {V V' : S.SubmoduleSequence} (e : S.weightLevelSet T = S.weightLevelSet V) (e' : S.weightLevelSet T' = S.weightLevelSet V') :
+theorem limLocalRel_congr (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g) {V V' : S.SubmoduleSequence} (e :
+    S.weightLevelSet T = S.weightLevelSet V) (e' : S.weightLevelSet T' = S.weightLevelSet V') :
     S.residueCount u g T T' = S.residueCount u g V V' := by
-  have key : ∀ {T T' V V' : S.SubmoduleSequence}, S.weightLevelSet T = S.weightLevelSet V → S.weightLevelSet T' = S.weightLevelSet V' → S.residueCount u g T T' ≤ S.residueCount u g V V' :=
+  have key : ∀ {T T' V V' : S.SubmoduleSequence}, S.weightLevelSet T = S.weightLevelSet V → S.weightLevelSet T' =
+      S.weightLevelSet V' → S.residueCount u g T T' ≤ S.residueCount u g V V' :=
     fun {T T' V V'} e e' => by
       have h₁ := stage_sequence_length_le hu hg T V
       have h₂ := stage_sequence_length_le hu hg V' T'
@@ -138,25 +151,31 @@ theorem limLocalRel_congr (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g) {V
       linarith [limLocalRel_triangle hu hg T V T', limLocalRel_triangle hu hg V V' T']
   exact (key e e').antisymm (key e.symm e'.symm)
 
-theorem AdmissibleSubspaceSequence.limLocalRel_sup_left_le (h : S.AdmissibleSubspaceSequence T) (h' : S.AdmissibleSubspaceSequence T') (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g) (V : S.SubmoduleSequence) :
+theorem AdmissibleSubspaceSequence.limLocalRel_sup_left_le (h : S.AdmissibleSubspaceSequence T) (h' :
+    S.AdmissibleSubspaceSequence T') (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g) (V : S.SubmoduleSequence) :
     S.residueCount u g (T ⊔ T') V ≤ S.residueCount u g T V + S.residueCount u g T' V + S.joinDefect T T' :=
   le_of_tendsto_div_lam_J (tendsto_localRelSum_div hu hg (T ⊔ T') V)
-    ((((tendsto_localRelSum_div hu hg T V).add (tendsto_localRelSum_div hu hg T' V)).add (h.tendsto_normalized_join_defect h')).congr fun _ => by
+    ((((tendsto_localRelSum_div hu hg T V).add (tendsto_localRelSum_div hu hg T' V)).add
+        (h.tendsto_normalized_join_defect h')).congr fun _ => by
       rw [← add_div, ← add_div])
     (.of_forall fun i => (localRelSum_sup_left_le (mul_lam_nonneg hg i) (h.word i) (h'.word i)).trans
       (add_le_add le_rfl (sum_log_mul_defect_le_tsum (h.word i) (h'.word i) _)))
 
-theorem AdmissibleSubspaceSequence.limLocalRel_inf_right_le (h : S.AdmissibleSubspaceSequence T) (h' : S.AdmissibleSubspaceSequence T') (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g) (V : S.SubmoduleSequence) :
+theorem AdmissibleSubspaceSequence.limLocalRel_inf_right_le (h : S.AdmissibleSubspaceSequence T) (h' :
+    S.AdmissibleSubspaceSequence T') (hu : (Place2.fin u).withinBounds R) (hg : 0 ≤ g) (V : S.SubmoduleSequence) :
     S.residueCount u g V (T ⊓ T') ≤ S.residueCount u g V T + S.residueCount u g V T' + S.joinDefect T T' :=
   le_of_tendsto_div_lam_J (tendsto_localRelSum_div hu hg V (T ⊓ T'))
-    ((((tendsto_localRelSum_div hu hg V T).add (tendsto_localRelSum_div hu hg V T')).add (h.tendsto_normalized_join_defect h')).congr fun _ => by
+    ((((tendsto_localRelSum_div hu hg V T).add (tendsto_localRelSum_div hu hg V T')).add
+        (h.tendsto_normalized_join_defect h')).congr fun _ => by
       rw [← add_div, ← add_div])
     (.of_forall fun i => (localRelSum_inf_right_le (mul_lam_nonneg hg i) (h.word i) (h'.word i)).trans
       (add_le_add le_rfl (sum_log_mul_defect_le_tsum (h.word i) (h'.word i) _)))
 
-theorem AdmissibleSubspaceSequence.sum_disjoint_limLocalRel_gap_le (h : S.AdmissibleSubspaceSequence T) (h' : S.AdmissibleSubspaceSequence T') {ι : Type} [Fintype ι] {u : ι → ℕ → ℕ} {g : ι → ℝ}
+theorem AdmissibleSubspaceSequence.sum_disjoint_limLocalRel_gap_le (h : S.AdmissibleSubspaceSequence T) (h' :
+    S.AdmissibleSubspaceSequence T') {ι : Type} [Fintype ι] {u : ι → ℕ → ℕ} {g : ι → ℝ}
     (hu : ∀ f, (Place2.fin (u f)).withinBounds R ∧ 0 ≤ g f) (hd : Pairwise fun f f' => (Place2.fin (u f)).IsCoprime2 R (.fin (u f'))) :
-    ∑ f, ((Place2.fin (u f)).depth R * g f * rel (S.weightLevelSet T) (S.weightLevelSet T') - S.residueCount (u f) (g f) T T') ≤ S.joinDefect T T' := by
+    ∑ f, ((Place2.fin (u f)).depth R * g f * rel (S.weightLevelSet T) (S.weightLevelSet T') - S.residueCount (u f)
+        (g f) T T') ≤ S.joinDefect T T' := by
   have coprime : ∀ᶠ i in (R.U : Filter ℕ), Pairwise fun f f' => Nat.Coprime (u f i) (u f' i) :=
     eventually_all.2 fun f => eventually_all.2 fun f' => eventually_all.2 fun ne => hd ne
   have lim := tendsto_finsetSum Finset.univ fun f _ =>

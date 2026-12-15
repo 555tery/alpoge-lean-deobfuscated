@@ -30,11 +30,13 @@ theorem valuation_size_mono {K : Type} [Field K] [CharZero K] {n s s' : ℕ} {τ
   obtain ⟨z, hz, hs', hP⟩ := h
   exact ⟨z, hz, fun i => alg_of_size_mono2 (hs' i) hs, hP⟩
 
-theorem graded_family_mono15 {d s s' N : ℕ} {X : DifferentialFieldPresentation d} {e : Fin N → X.K} (h : X.StructuralData s e) (hs : s ≤ s') :
+theorem graded_family_mono15 {d s s' N : ℕ} {X : DifferentialFieldPresentation d} {e : Fin N →
+    X.K} (h : X.StructuralData s e) (hs : s ≤ s') :
     X.StructuralData s' e :=
   ⟨h.1.trans hs, fun i => alg_of_size_mono2 (h.2 i) hs⟩
 
-theorem has_divisorial_bound_of_is_form {d m : ℕ} {X : DifferentialFieldPresentation d} {f : X.K} (h : X.IsForm2 m f) : X.HasDivisorialBound m f :=
+theorem has_divisorial_bound_of_is_form {d m : ℕ} {X : DifferentialFieldPresentation d} {f : X.K} (h :
+    X.IsForm2 m f) : X.HasDivisorialBound m f :=
   fun O hO => (h O hO).imp fun _ hu => hu.2
 
 theorem mul_mem_rational_span_mul {K : Type} [Field K] [CharZero K] {N : ℕ} (e : Fin N → K) (c f : K)

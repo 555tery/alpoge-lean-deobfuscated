@@ -47,18 +47,24 @@ variable {T : ℕ → ℕ → ℕ}
 theorem sieveErrorConstant_computable (hT : squarefreeFormHeightFamily T) : HomogeneousRadicalWithDenominator (polyRadicalConstant T) :=
   homogenized_radical_bound_of_estimates exp_radical_bound_of_form_height low_degree_radical_bound exp_height_factor_le_three_pow T hT
 
-theorem uniform_binary_form_radical_bound (hT : squarefreeFormHeightFamily T) : UniformBinaryFormRadicalBound (uniformRadicalExponent T) :=
+theorem uniform_binary_form_radical_bound (hT : squarefreeFormHeightFamily T) : UniformBinaryFormRadicalBound
+    (uniformRadicalExponent T) :=
   degree_radical_bound_of_estimates exp_radical_bound_of_form_height low_degree_radical_bound exp_height_le_height_pow T hT
 
-theorem power_free_count_error_bound (hT : squarefreeFormHeightFamily T) : UniformPowerFreeCountError (powerFreeErrorConstant T) (powerFreeHeightParameter T) :=
+theorem power_free_count_error_bound (hT : squarefreeFormHeightFamily T) : UniformPowerFreeCountError
+    (powerFreeErrorConstant T) (powerFreeHeightParameter T) :=
   effective_bound_of_count_and_sieve power_free_error_of_count_and_sieve
-    (count_bound_of_triple_exclusion (translate_separable_of_root_bound complex_root_norm_le_height_add_one) (separated_triple_exclusion translate_product_log_coeff_bound window_threshold_log_bounds)
+    (count_bound_of_triple_exclusion (translate_separable_of_root_bound complex_root_norm_le_height_add_one)
+        (separated_triple_exclusion translate_product_log_coeff_bound window_threshold_log_bounds)
       count_le_of_no_short_triples)
-    (explicit_power_free_sieve_error (power_free_count_truncation_bound power_free_moebius_identity squarefree_power_divisor_count_bound) (large_power_divisor_count_bound intermediate_smooth_divisor)
+    (explicit_power_free_sieve_error (power_free_count_truncation_bound power_free_moebius_identity
+        squarefree_power_divisor_count_bound) (large_power_divisor_count_bound intermediate_smooth_divisor)
       (periodic_rectangle_sum periodic_divisibility_count_bound) periodic_divisibility_count_bound
-      (root_count_le_of_prime_factor_bound (squarefree_root_count_of_local_bounds root_count_multiplicative (bounded_derivative_bezout2 derivative_resultant_bezout resultant_abs_bound)
+      (root_count_le_of_prime_factor_bound (squarefree_root_count_of_local_bounds root_count_multiplicative
+          (bounded_derivative_bezout2 derivative_resultant_bezout resultant_abs_bound)
         prime_root_count_degree_bound prime_power_root_count_bound2) pow_card_primeFactors_le)
-      (value_divisor_bound_of_omega_bound pow_card_primeFactors_le) (euler_tail_of_power_sum_bound negative_power_sum_bound) negative_power_sum_bound) hT
+      (value_divisor_bound_of_omega_bound pow_card_primeFactors_le)
+          (euler_tail_of_power_sum_bound negative_power_sum_bound) negative_power_sum_bound) hT
 
 theorem density_pos_iff_no_fixed_prime_power : PowerFreeDensityPositivity := power_free_density_pos_iff
 

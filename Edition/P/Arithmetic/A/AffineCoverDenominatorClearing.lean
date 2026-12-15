@@ -50,22 +50,22 @@ theorem exists_finite_cover_clearing_powers (U : V.X.affineOpens) (W : V.X → V
   have : Nonempty U.1 := ⟨⟨x₀, hx₀⟩⟩
   have hex : ∀ x : U.1, ∃ s : Γ(V.X, U.1), V.X.basicOpen s ≤ W x ∧ (x : V.X) ∈ V.X.basicOpen s :=
     fun x => hU.exists_basicOpen_le (V := W x) ⟨x, hW x x.2⟩ x.2
-  choose σ hWStable hSigmaEq2 using hex
+  choose σ hCover56 hMemBasic2 using hex
   have hSpan : Ideal.span (Set.range σ) = ⊤ := by
     rw [← hU.self_le_iSup_basicOpen_iff]
     intro y hy
-    exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨σ ⟨y, hy⟩, ⟨y, hy⟩, rfl⟩, hSigmaEq2 ⟨y, hy⟩⟩
+    exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨σ ⟨y, hy⟩, ⟨y, hy⟩, rfl⟩, hMemBasic2 ⟨y, hy⟩⟩
   obtain ⟨n, c, s, hcs⟩ := Submodule.mem_span_set'.1
     (hSpan ▸ Submodule.mem_top : (1 : Γ(V.X, U.1)) ∈ Ideal.span (Set.range σ))
   choose p hp using fun a => (s a).2
   refine ⟨n, fun a => (p a : V.X), fun a => V.X.germToFunctionField U.1 (σ (p a)),
     fun a => V.X.germToFunctionField U.1 (c a), fun a => (p a).2,
     fun a y hy => ⟨isRegularAt_germToFunctionField hy _, isRegularAt_germToFunctionField hy _,
-      fun hu => hWStable _ (mem_basicOpen_of_isUnitAt hy _ hu)⟩, ?_, fun a f hf => ?_⟩
+      fun hu => hCover56 _ (mem_basicOpen_of_isUnitAt hy _ hu)⟩, ?_, fun a f hf => ?_⟩
   · have h := congrArg (V.X.germToFunctionField U.1) hcs
     simpa [map_sum, hp, smul_eq_mul] using h
-  · have : Nonempty (V.X.basicOpen (σ (p a))) := ⟨⟨_, hSigmaEq2 (p a)⟩⟩
-    exact exists_pow_mul_isRegularAt_of_basicOpen hU _ f fun y hy => hf y (V.X.basicOpen_le _ hy) (hWStable _ hy)
+  · have : Nonempty (V.X.basicOpen (σ (p a))) := ⟨⟨_, hMemBasic2 (p a)⟩⟩
+    exact exists_pow_mul_isRegularAt_of_basicOpen hU _ f fun y hy => hf y (V.X.basicOpen_le _ hy) (hCover56 _ hy)
 
 theorem exists_open_isRegularAt_of_finite {ι : Type} [Finite ι] {x : V.X} (f : ι → V.K)
     (hf : ∀ i, IsRegularAt2 x (f i)) : ∃ O : V.X.Opens, x ∈ O ∧ ∀ y ∈ O, ∀ i, IsRegularAt2 y (f i) := by

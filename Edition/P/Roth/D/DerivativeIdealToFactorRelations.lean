@@ -94,13 +94,13 @@ theorem deriv_ideal_to_factor_relations (hB : BinaryHomogeneousBezout) {p : ℕ}
       obtain ⟨I, hI, A, hA, rfl⟩ := hx
       obtain ⟨P, hP, hR⟩ := h0 I hI
       set C := renameBinaryToFactorSystem p n R (wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1 ^ (H - δ - K) * a) * A) with hC
-      have hPowBound8 : (X 1 : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) ^ (H - δ) = X 1 ^ K * X 1 ^ (H - δ - K) := by
+      have hPowSplit : (X 1 : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) ^ (H - δ) = X 1 ^ K * X 1 ^ (H - δ - K) := by
         rw [← pow_add]
         congr 1
         omega
       have hsplit : renameBinaryToFactorSystem p n R (c₀ * (D p (PrimeCoordinates.PrimeFieldClosure p) I Q * A)) =
           renameBinaryToFactorSystem p n R (wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q) * C := by
-        rw [hC, ← map_mul (renameBinaryToFactorSystem p n R), hc₀, hPowBound8]
+        rw [hC, ← map_mul (renameBinaryToFactorSystem p n R), hc₀, hPowSplit]
         congr 1
         simp only [map_mul, map_pow]
         ring

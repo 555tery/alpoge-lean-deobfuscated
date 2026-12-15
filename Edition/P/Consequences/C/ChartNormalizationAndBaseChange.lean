@@ -36,9 +36,9 @@ theorem value_normalize_eq (hρ : Homogeneous2 ρ) (ω : importedLogForms ρ) {L
 end importedLogForms.baseChangeChartProperty
 
 open importedLogForms.baseChangeChartProperty in
-theorem importedLogForms.baseChangeChartProperty (hFP : PolynomialDerivativeExpansion) {k : Type} [Field k] [NumberField k] {r : ℕ}
+theorem importedLogForms.baseChangeChartProperty (derivExpansion : PolynomialDerivativeExpansion) {k : Type} [Field k] [NumberField k] {r : ℕ}
     {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k} (hρ : Homogeneous2 ρ) (ω : importedLogForms ρ) (G : ω.importedGroupLaw)
-    (homogeneous_eq_span_variable_pow : ω.Spanning2) (hClosed4 : ω.Closed2) (K : Type) [Field K] [Algebra k K] (o₁ : Fin (r + 1))
+    (hSpanning5 : ω.Spanning2) (hClosed4 : ω.Closed2) (K : Type) [Field K] [Algebra k K] (o₁ : Fin (r + 1))
     (ζ : Fin (r + 1) → K) (hgen : ω.IsGenericPoint2 o₁ ζ) (hΛ : ∀ b, ω.Λ b = ∅) {k' : Type} [Field k'] (f : k →+* k')
     {K' : Type} [Field K'] [Algebra k' K'] (o : Fin (r + 1)) (ξ : Fin (r + 1) → K')
     (hξ : (ω.baseChange2 f).InChart2 o ξ) : (ω.baseChange2 f).HasRegularRatioDerivatives o ξ := by
@@ -48,7 +48,7 @@ theorem importedLogForms.baseChangeChartProperty (hFP : PolynomialDerivativeExpa
   have hRhoBound2 : Homogeneous2 fun i => map f (ρ i) := fun i => ⟨_, ((hρ i).choose_spec).map f⟩
   set x : Fin (r + 1) → K' := fun j => ξ j / ξ b
   have hx' : (ω.baseChange2 f).InChart2 b x := in_chart_div_coord hRhoBound2 _ hξ (hΛ b) h0
-  obtain ⟨d, hd⟩ := hFP k r ι ρ hρ ω G homogeneous_eq_span_variable_pow hClosed4 K o₁ ζ hgen b (hΛ b)
+  obtain ⟨d, hd⟩ := derivExpansion k r ι ρ hρ ω G hSpanning5 hClosed4 K o₁ ζ hgen b (hΛ b)
   letI : Algebra k k' := f.toAlgebra
   letI : Algebra k K' := ((algebraMap k' K').comp f).toAlgebra
   haveI : IsScalarTower k k' K' := IsScalarTower.of_algebraMap_eq fun _ => rfl

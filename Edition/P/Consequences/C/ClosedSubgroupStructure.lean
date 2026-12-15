@@ -23,7 +23,8 @@ theorem closed_subgroup_structure : ClosedSubgroupFiniteIndexModel := by
   have hNonzero : (S.specialisations W).Nonempty := by
     by_contra hem
     rw [Set.not_nonempty_iff_eq_empty] at hem
-    have h1 : S.zariskiDominated (S.specialisations W) W := (ProductCompatibility.SpecialisationLemmas.locus_vanishing_iff_specialises S W W).2 fun _ _ _ h => h
+    have h1 : S.zariskiDominated (S.specialisations W) W :=
+        (ProductCompatibility.SpecialisationLemmas.locus_vanishing_iff_specialises S W W).2 fun _ _ _ h => h
     rw [hem] at h1
     have h2 := h1 (X b) 1 (isHomogeneous_X S.E b) (by simp)
     obtain ⟨u, hu, hrep⟩ := hy.exists_finite_approx_smul (RationalPoint2.has_rep W)
@@ -32,7 +33,8 @@ theorem closed_subgroup_structure : ClosedSubgroupFiniteIndexModel := by
   obtain ⟨p₀, hp₀⟩ := hNonzero
   have hpMemH : p₀ ∈ H := ClosedSubgroupFiniteIndexModel.mem_of_specialisation_of_closed S hH hW hp₀
   set Z := W + S.const L (-p₀) with hZDef
-  have hDataZ : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) Z := ClosedSubgroupFiniteIndexModel.zariski_dominated_add_const S H hW (H.neg_mem hpMemH)
+  have hDataZ : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) Z :=
+      ClosedSubgroupFiniteIndexModel.zariski_dominated_add_const S H hW (H.neg_mem hpMemH)
   have h0 : (0 : S.G.RationalPoint2 S.E) ∈ S.specialisations Z := by
     have h := ProductCompatibility.SpecialisationLemmas.specialises_add_const S hp₀ (-p₀)
     rwa [show S.const S.E (-p₀) = -p₀ from S.G.map_toAlgHom_self S.homogeneous (-p₀), add_neg_cancel] at h
@@ -48,8 +50,10 @@ theorem closed_subgroup_structure : ClosedSubgroupFiniteIndexModel := by
         abel
       rw [this]
       exact hWitness
-    exact hdSpec.trans (e1.trans (GenericPointTranslateCover.trdeg_sub_le_of_normalized (E := S.E) S.G S.homogeneous hy' (-p₀) hv' hZeroEq.2.1))
-  have hsub : ∀ z ∈ S.specialisations Z, ∀ w ∈ S.specialisations Z, ∀ c ∈ S.specialisations Z, z + w - c ∈ S.specialisations Z := fun z hz w hw c hc =>
+    exact hdSpec.trans (e1.trans (GenericPointTranslateCover.trdeg_sub_le_of_normalized (E :=
+        S.E) S.G S.homogeneous hy' (-p₀) hv' hZeroEq.2.1))
+  have hsub : ∀ z ∈ S.specialisations Z, ∀ w ∈ S.specialisations Z, ∀ c ∈ S.specialisations Z,
+      z + w - c ∈ S.specialisations Z := fun z hz w hw c hc =>
     ClosedSubgroupFiniteIndexModel.add_sub_mem_of_maximal_trdeg S H hH hd hDataZ hy' hb' hDisjAux hDataZ hz hw hc
   let H₀ : AddSubgroup (S.G.RationalPoint2 S.E) :=
     { carrier := S.specialisations Z
@@ -59,7 +63,8 @@ theorem closed_subgroup_structure : ClosedSubgroupFiniteIndexModel := by
   have hHeightEq : S.specialisations Z = H₀ := rfl
   obtain ⟨K₀, P₀, hgen, hMapEq12⟩ := ProductCompatibility.SpecialisationLemmas.exists_generating_model S Z
   refine ⟨H₀, fun p hp => ClosedSubgroupFiniteIndexModel.mem_of_specialisation_of_closed S hH hDataZ hp, ?_,
-    ClosedSubgroupFiniteIndexModel.divisible_of_maximal_trdeg S H hH hd hDataZ hy' hb' hDisjAux H₀ hHeightEq, K₀, inferInstance, inferInstance,
+    ClosedSubgroupFiniteIndexModel.divisible_of_maximal_trdeg S H hH hd hDataZ hy' hb' hDisjAux H₀ hHeightEq,
+        K₀, inferInstance, inferInstance,
     inferInstance, inferInstance, P₀, hgen, ?_⟩
   · obtain ⟨n, C, hcov, hC⟩ := ClosedSubgroupFiniteIndexModel.exists_embedInterval_eq S (H : Set (S.G.RationalPoint2 S.E))
     have hCAux4 : ∀ j, ∀ c ∈ C j, c ∈ H := fun j c hc => by

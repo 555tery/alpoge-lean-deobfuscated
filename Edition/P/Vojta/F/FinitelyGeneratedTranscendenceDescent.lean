@@ -10,7 +10,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 
 private lemma adjoin_preimage_val_eq_top {K : Type} [Field K] [CharZero K] (G : Set K) :
     IntermediateField.adjoin ℚ (Subtype.val ⁻¹' G : Set (IntermediateField.adjoin ℚ G)) = ⊤ := by
@@ -140,4 +140,4 @@ theorem exists_fg_transcendence_descent : FiniteConstantFieldDescent := by
         exact hAlgebraic20 i
     exact ⟨fun x => hle (htop ▸ IntermediateField.mem_top)⟩
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

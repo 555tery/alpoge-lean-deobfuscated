@@ -56,7 +56,7 @@ theorem mul {n m : ℤ} {u v : K[X][X]} (hu : LaurentPoly a n u) (hWitness : Lau
     · rw [hy0, natDegree_zero]; exact Nat.zero_le _
     · have g1 := hu y.1 (left_ne_zero_of_mul hy0)
       have g2 := hWitness y.2 (right_ne_zero_of_mul hy0)
-      have hDvd4 : (a : ℤ) * k = a * y.1 + a * y.2 := by rw [← hyk]; push_cast; ring
+      have hMulSplit : (a : ℤ) * k = a * y.1 + a * y.2 := by rw [← hyk]; push_cast; ring
       have hm := natDegree_mul_le (p := u.coeff y.1) (q := v.coeff y.2)
       have hm' : (((u.coeff y.1) * (v.coeff y.2)).natDegree : ℤ) ≤
           (u.coeff y.1).natDegree + (v.coeff y.2).natDegree := by exact_mod_cast hm

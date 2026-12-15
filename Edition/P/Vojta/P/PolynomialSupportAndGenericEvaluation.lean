@@ -10,7 +10,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open NumberField Module StatementData Filter MvPolynomial
 
 private lemma support_subset_Iic_of_totalDegree_le {R : Type*} [CommSemiring R] {s e : ℕ} (H : MvPolynomial (Fin s) R)
@@ -142,4 +142,4 @@ theorem ultraproduct_poly_transfer_of_eval : RelationExclusionOfValues := by
       _ = 0 := h3.2.2.1
   exact hP (hind.eq_zero_of_aeval_eq_zero P hZeroTerm)
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

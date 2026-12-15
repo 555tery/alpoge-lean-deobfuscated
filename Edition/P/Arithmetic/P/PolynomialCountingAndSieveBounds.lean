@@ -19,6 +19,7 @@ def PolynomialCountBound (Cb : ℕ → ℕ → ℕ → ℕ) : Prop :=
 def PowerFreeSieveErrorBound (S : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (f : ℤ[X]) (H k N Cb : ℕ), (f.map (Int.castRingHom ℚ)).Separable → 1 ≤ f.natDegree → (∀ i, |f.coeff i| ≤ (H : ℤ)) →
     2 ≤ k → 8 ≤ N → (∀ X : ℕ, (squarefreeValueCount2 f X : ℝ) ≤ (Cb : ℝ) * (X : ℝ) ^ (1 - 1 / (N : ℝ))) → ∀ X : ℕ,
-      |(powerFreeValueCount f k X : ℝ) - powerFreeDensitySeries f k * X| ≤ (S f.natDegree H k N Cb : ℝ) * (X : ℝ) ^ (1 - 1 / ((2 * N : ℕ) : ℝ))
+      |(powerFreeValueCount f k X : ℝ) - powerFreeDensitySeries f k * X| ≤ (S f.natDegree H k N Cb : ℝ) * (X :
+          ℝ) ^ (1 - 1 / ((2 * N : ℕ) : ℝ))
 
 end ArithmeticCore.PolynomialValues2.ExplicitInequalities2

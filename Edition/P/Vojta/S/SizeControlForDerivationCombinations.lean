@@ -11,9 +11,9 @@ import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open StatementData Module MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
-open ArithmeticCore.V.AbcCriteria.RationalPlaces.System
+namespace ArithmeticCore.V.Main7.stages2
+open StatementData Module MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2
+open ArithmeticCore.V.AbcCriteria.stages2.System
 open Fintype (card)
 
 private theorem coeffNorm_add_le4 {σ : Type} (P Q : MvPolynomial σ ℤ) :
@@ -472,4 +472,4 @@ theorem derivation_combination_bounds : BracketBasisStatement := by
       ((mem_bilinearRadical.1 (hJointMem2 a)).2 _ (hCombinedMem2 x))
   · exact chartMatrix_det_ne_zero hBAux4 hCAux4 hDisjointH hHLeSup hLinearIndependent4 rfl
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

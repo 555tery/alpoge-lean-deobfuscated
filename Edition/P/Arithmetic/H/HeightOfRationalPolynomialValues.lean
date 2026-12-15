@@ -53,21 +53,21 @@ theorem logHeight_ratio_eval_le {τ : Type} [Fintype τ] (w : τ → F) {g : ℕ
   have hu' : u = aeval w a / aeval w b := eq_div_of_mul_eq hbw (by rw [mul_comm]; exact hu)
   rw [hu', logHeight₁_div_eq_logHeight]
   set h : Fin 2 → MvPolynomial (Option τ) ℤ := ![homogenizeToDegree5 g a, homogenizeToDegree5 g b]
-  have hdeg : ∀ P : MvPolynomial τ ℤ, Bounded2 g P → ∀ s ∈ P.support, s.degree ≤ g :=
+  have hDegLe : ∀ P : MvPolynomial τ ℤ, Bounded2 g P → ∀ s ∈ P.support, s.degree ≤ g :=
     fun P hP s hs => (le_totalDegree hs).trans hP.1
   have hp : ∀ j, (map (Int.castRingHom F) (h j)).IsHomogeneous g := by
     intro j
     fin_cases j
-    · exact (is_homogeneous_homogenize_to_degree2 (hdeg a ha)).map _
-    · exact (is_homogeneous_homogenize_to_degree2 (hdeg b hb)).map _
+    · exact (is_homogeneous_homogenize_to_degree2 (hDegLe a ha)).map _
+    · exact (is_homogeneous_homogenize_to_degree2 (hDegLe b hb)).map _
   have key := logHeight_eval_le hp (fun o : Option τ => o.elim 1 w)
-  have hVal2 : (fun j => eval (fun o : Option τ => o.elim 1 w) (map (Int.castRingHom F) (h j))) =
+  have hEvalEq : (fun j => eval (fun o : Option τ => o.elim 1 w) (map (Int.castRingHom F) (h j))) =
       ![aeval w a, aeval w b] := by
     funext j
     fin_cases j
     · simp [h, eval_map, eval_homogenize_at_one, aeval_def, algebraMap_int_eq]
     · simp [h, eval_map, eval_homogenize_at_one, aeval_def, algebraMap_int_eq]
-  rw [hVal2] at key
+  rw [hEvalEq] at key
   have hsum : ∀ j, ∑ s ∈ (h j).support, |((h j).coeff s : ℝ)| ≤ 2 ^ g := by
     intro j
     fin_cases j

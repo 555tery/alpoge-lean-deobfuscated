@@ -6,9 +6,9 @@ becomes integral after multiplying by a power of it, over an integrally closed d
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.B.hTotalLe
+namespace ProjectiveVarieties2.B.valData
 
-theorem compare_of_coordinate_dependence {B L : Type} [CommRing B] [IsDomain B] [IsIntegrallyClosed B] [Field L] [Algebra B L] [IsFractionRing B L] {M : B} (M0 : M ≠ 0) {t : L}
+theorem exists_pow_mul_mem_of_valuations {B L : Type} [CommRing B] [IsDomain B] [IsIntegrallyClosed B] [Field L] [Algebra B L] [IsFractionRing B L] {M : B} (M0 : M ≠ 0) {t : L}
     (h : ∀ O : ValuationSubring L, (∀ s, algebraMap B L s ∈ O) → O.valuation (algebraMap B L M) = 1 → t ∈ O) : ∃ (k : ℕ) (s : B), algebraMap B L s = t * algebraMap B L M ^ k := by
   let C := Localization.subalgebra.ofField L (Submonoid.powers M) (powers_le_nonZeroDivisors_of_noZeroDivisors M0)
   have i : IsIntegral C t := by
@@ -28,4 +28,4 @@ theorem top {L : Type} [Field L] {t : L} (h : t ≠ 0) : (⊤ : ValuationSubring
   have b := ((⊤ : ValuationSubring L).valuation_le_one_iff t⁻¹).2 (ValuationSubring.mem_top _)
   rw [map_inv₀, inv_le_one₀ ((Valuation.pos_iff _).2 h)] at b
   exact ((ValuationSubring.valuation_le_one_iff _ t).2 (ValuationSubring.mem_top _)).antisymm b
-end ProjectiveVarieties2.B.hTotalLe
+end ProjectiveVarieties2.B.valData

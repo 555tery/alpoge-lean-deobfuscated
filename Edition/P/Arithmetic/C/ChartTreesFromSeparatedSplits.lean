@@ -8,7 +8,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 variable {ι L : Type} [Field L] {v : AbsoluteValue L ℝ} {a : ι → L}
 
@@ -19,10 +19,10 @@ private theorem mem_bounded_ratios_of_le_mul (ha : Function.Injective a) {κ : �
   rw [differenceRatio, map_div₀, div_le_iff₀ hpos]
   exact h
 
-private theorem chart_tree_of_external_separation [DecidableEq ι] (ha : Function.Injective a) {kappa κ : ℝ} (hκ : kappa ≤ κ)
-    (homogeneous_eq_span_variable_pow : HasSeparatedSplits v a kappa) (hTriangle : ∀ x y : L, v y ≤ kappa * v x → v (x + y) ≤ κ * v x)
+private theorem chart_tree_of_external_separation [DecidableEq ι] (ha : Function.Injective a) {scaleLow κ : ℝ} (hκ : scaleLow ≤ κ)
+    (homogeneous_eq_span_variable_pow : HasSeparatedSplits v a scaleLow) (hTriangle : ∀ x y : L, v y ≤ scaleLow * v x → v (x + y) ≤ κ * v x)
     (T : Finset ι) :
-    (∀ l₁ ∈ T, ∀ l₂ ∈ T, ∀ l₃ ∈ T, ∀ l ∉ T, v (a l₁ - a l₂) ≤ kappa * v (a l - a l₃)) →
+    (∀ l₁ ∈ T, ∀ l₂ ∈ T, ∀ l₃ ∈ T, ∀ l ∉ T, v (a l₁ - a l₂) ≤ scaleLow * v (a l - a l₃)) →
       ∀ i ∈ T, ShiftChainCondition (boundedRatios v a κ) T i := by
   induction T using Finset.strongInduction with
   | H T ih =>
@@ -33,7 +33,7 @@ private theorem chart_tree_of_external_separation [DecidableEq ι] (ha : Functio
     exact ShiftChainCondition.leaf i
   obtain ⟨A, hLeT, hA, hT4, hsplit⟩ := homogeneous_eq_span_variable_pow T hc
   obtain ⟨A', hLogOf, hIA, ⟨j, hIndexOutside⟩, hIdem⟩ : ∃ A' ⊆ T, i ∉ A' ∧ A'.Nonempty ∧
-      ∀ l ∈ A', ∀ l' ∈ T \ A', ∀ m ∈ T, ∀ m' ∈ T, v (a m - a m') ≤ kappa * v (a l - a l') := by
+      ∀ l ∈ A', ∀ l' ∈ T \ A', ∀ m ∈ T, ∀ m' ∈ T, v (a m - a m') ≤ scaleLow * v (a l - a l') := by
     by_cases hiAux : i ∈ A
     · refine ⟨T \ A, Finset.sdiff_subset, fun h => (Finset.mem_sdiff.1 h).2 hiAux, hT4, ?_⟩
       rw [Finset.sdiff_sdiff_eq_self hLeT]
@@ -43,7 +43,7 @@ private theorem chart_tree_of_external_separation [DecidableEq ι] (ha : Functio
     · exact ⟨A, hLeT, hiAux, hA, hsplit⟩
   have hjT := hLogOf hIndexOutside
   have hIMem4 : i ∈ T \ A' := Finset.mem_sdiff.2 ⟨hi, hIA⟩
-  have mem {x y z w : ι} (hzw : z ≠ w) (h : v (a x - a y) ≤ kappa * v (a z - a w)) :
+  have mem {x y z w : ι} (hzw : z ≠ w) (h : v (a x - a y) ≤ scaleLow * v (a z - a w)) :
       (x, y, z, w) ∈ boundedRatios v a κ :=
     mem_bounded_ratios_of_le_mul ha hzw (h.trans (mul_le_mul_of_nonneg_right hκ (v.nonneg _)))
   refine ShiftChainCondition.node hLogOf hIA hIndexOutside
@@ -73,8 +73,8 @@ private theorem chart_tree_of_external_separation [DecidableEq ι] (ha : Functio
     · exact hT l₁ (hLogOf h₁) l₂ (hLogOf h₂) l₃ (hLogOf h₃) l hLogT
 
 theorem chart_tree_of_split_and_sum_bounds : chartTreeFromSeparatedSplits := by
-  intro ι _ _ L _ v a kappa κ ha hκ homogeneous_eq_span_variable_pow hTriangle i
+  intro ι _ _ L _ v a scaleLow κ ha hκ homogeneous_eq_span_variable_pow hTriangle i
   exact chart_tree_of_external_separation ha hκ homogeneous_eq_span_variable_pow hTriangle Finset.univ
     (fun _ _ _ _ _ _ l hl => absurd (Finset.mem_univ l) hl) i (Finset.mem_univ i)
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

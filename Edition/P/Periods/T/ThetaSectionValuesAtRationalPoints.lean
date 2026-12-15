@@ -6,14 +6,14 @@ from grids of power-of-three denominators to all rational points under unit hypo
 import P.Periods.T.ThetaSectionsAndTorsionNonvanishing
 
 open ArithBounds ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
 section
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ} {m : ℕ} {F : RealCoordinatePair ν → ℂ}
 
-theorem projection_eq_smul_theta_translate [NeZero m] (h : IsPeriodMatrix Ω) (hF : IsThetaForm Ω 1 F)
+theorem exists_eq_smul_translate [NeZero m] (h : IsPeriodMatrix Ω) (hF : IsThetaForm Ω 1 F)
     (hl : ∀ l, signedLatticeTranslate ((m : ℤ) • l) F = F) (b : BoundedCoordinatePair ν m) :
     ∃ c : ℂ, torsionFourierSum b F = c • twisted_translate 1 (boundedToRealPair b) (theta7 Ω) := by
   have h₀ (l l') : signedLatticeTranslate (l + (m : ℤ) • l') F = signedLatticeTranslate l F := by
@@ -72,7 +72,7 @@ theorem exists_rat_eq_sym_of_rational {a b : RealCoordinatePair ν} (ha : isTors
   field_simp
 
 omit [Fintype ν] [DecidableEq ν] in
-theorem isRat_inv_nat_smul {a : RealCoordinatePair ν} (ha : isTorsionPair a) {n : ℕ} (n₀ : n ≠ 0) :
+theorem isTorsionPair_inv_smul {a : RealCoordinatePair ν} (ha : isTorsionPair a) {n : ℕ} (n₀ : n ≠ 0) :
     isTorsionPair ((n : ℝ)⁻¹ • a) :=
   have ⟨k, l, k₀, e⟩ := ha
   ⟨k * n, l, mul_ne_zero k₀ n₀, by
@@ -83,12 +83,12 @@ theorem ex_pow_nat_eq_ex_mul (t : ℂ) (r : ℕ) : expPiI t ^ r = expPiI (r * t)
 
 variable {R : Subring ℂ} {Q : Submodule R ℂ} {κ : ℂ}
 
-theorem mem_of_three_torsion_values (h : IsPeriodMatrix Ω) {j : ℕ} (hF : IsThetaForm Ω 1 F) (hl : ∀ l,
+theorem theta_form_torsion_value_mem (h : IsPeriodMatrix Ω) {j : ℕ} (hF : IsThetaForm Ω 1 F) (hl : ∀ l,
     signedLatticeTranslate (((3 ^ j : ℕ) : ℤ) • l) F = F)
     (root : ∀ q : ℚ, expPiI q ∈ R) (three : (3 : ℂ)⁻¹ ∈ R) (int : ∀ a, isTorsionPair a →
       κ * theta7 Ω a ∈ R)
-    (unit : ∀ a, isTorsionPair a → ∃ l, ∃ z ∈ R, z * (κ * theta7 Ω (a + torsion_of_smooth_case 3 l)) = 1)
-    (small : ∀ l, F (torsion_of_smooth_case 3 l) ∈ Q) {a : RealCoordinatePair ν} (ha : isTorsionPair a) : F a ∈ Q := by
+    (unit : ∀ a, isTorsionPair a → ∃ l, ∃ z ∈ R, z * (κ * theta7 Ω (a + scaledLatticePoint 3 l)) = 1)
+    (small : ∀ l, F (scaledLatticePoint 3 l) ∈ Q) {a : RealCoordinatePair ν} (ha : isTorsionPair a) : F a ∈ Q := by
   have mul {r x} (hr : r ∈ R) (hx : x ∈ Q) : r * x ∈ Q := Q.smul_mem ⟨r, hr⟩ hx
   have phase (k : ℤ) {a b : RealCoordinatePair ν} (ha : isTorsionPair a) (hb : isTorsionPair b) :
     expPiI (k * symplecticPairing3 a b) ∈ R := by
@@ -100,11 +100,11 @@ theorem mem_of_three_torsion_values (h : IsPeriodMatrix Ω) {j : ℕ} (hF : IsTh
     simpa [← inv_pow] using R.mul_mem (R.pow_mem (R.pow_mem three j) _)
       (R.pow_mem (R.pow_mem three j) _))
     (Q.sum_mem fun b _ => ?_)
-  obtain ⟨c, hc⟩ := projection_eq_smul_theta_translate h hF hl b
+  obtain ⟨c, hc⟩ := exists_eq_smul_translate h hF hl b
   obtain ⟨l, z, hz, one⟩ := unit _ (torsion_point_is_torsion b)
-  have u : isTorsionPair (torsion_of_smooth_case 3 l) :=
-    isRat_inv_nat_smul (lattice_cast_is_torsion l) three_ne_zero
-  have h₁ : torsionFourierSum b F (torsion_of_smooth_case 3 l) ∈ Q := by
+  have u : isTorsionPair (scaledLatticePoint 3 l) :=
+    isTorsionPair_inv_smul (lattice_cast_is_torsion l) three_ne_zero
+  have h₁ : torsionFourierSum b F (scaledLatticePoint 3 l) ∈ Q := by
     rw [torsionFourierSum, Finset.sum_apply]
     refine Q.sum_mem fun c _ => mul (by
       simpa using phase (-2) (torsion_point_is_torsion b)
@@ -112,30 +112,30 @@ theorem mem_of_three_torsion_values (h : IsPeriodMatrix Ω) {j : ℕ} (hF : IsTh
       (mul (by simpa using root ((integerRepresentatives c).1 ⬝ᵥ (integerRepresentatives c).2 : ℤ)) (mul (by
         simpa using phase 1 (lattice_cast_is_torsion _) u) ?_))
     convert small (l + (3 : ℤ) • integerRepresentatives c) using 2
-    rw [torsion_of_smooth_case, torsion_of_smooth_case, lattice_cast_add, lattice_cast_zsmul, smul_add, smul_smul]
+    rw [scaledLatticePoint, scaledLatticePoint, lattice_cast_add, lattice_cast_zsmul, smul_add, smul_smul]
     norm_num
   convert mul (R.mul_mem (R.mul_mem (R.mul_mem (phase 1 (torsion_point_is_torsion b) ha)
     (int _ (torsion_add ha (torsion_point_is_torsion b)))) hz)
     (phase (-1) (torsion_point_is_torsion b) u)) h₁ using 1
-  have h₂ : expPiI ((-1 : ℤ) * symplecticPairing3 (boundedToRealPair b) (torsion_of_smooth_case 3 l)) * expPiI
-    ((1 : ℝ) * symplecticPairing3 (boundedToRealPair b) (torsion_of_smooth_case 3 l)) = 1 := by
+  have h₂ : expPiI ((-1 : ℤ) * symplecticPairing3 (boundedToRealPair b) (scaledLatticePoint 3 l)) * expPiI
+    ((1 : ℝ) * symplecticPairing3 (boundedToRealPair b) (scaledLatticePoint 3 l)) = 1 := by
     simp [← exp_pi_i_add, exp_pi_i_zero]
   simp only [hc, Pi.smul_apply, smul_eq_mul, twisted_translate, add_comm _ (boundedToRealPair b),
     Int.cast_one, Complex.ofReal_one] at h₂ ⊢
   linear_combination (-c * expPiI (1 * symplecticPairing3 (boundedToRealPair b) a) * theta7 Ω
-    (boundedToRealPair b + a)) * (one + z * κ * theta7 Ω (boundedToRealPair b + torsion_of_smooth_case 3 l) *
+    (boundedToRealPair b + a)) * (one + z * κ * theta7 Ω (boundedToRealPair b + scaledLatticePoint 3 l) *
     h₂)
 
 end
 
-theorem IsSection2.mem_of_three_power_torsion_values {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ} {N : ℕ}
+theorem PeriodicThetaForm.mem_of_torsion {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ} {N : ℕ}
     {G : RealCoordinatePair ν → ℂ}
-    (hG : IsSection2 N Ω 1 G) (h : IsPeriodMatrix Ω) (hN : Even N) (N₀ : N ≠ 0) {R : Subring ℂ}
+    (hG : PeriodicThetaForm N Ω 1 G) (h : IsPeriodMatrix Ω) (hN : Even N) (N₀ : N ≠ 0) {R : Subring ℂ}
       {P : Submodule R ℂ} {κ : ℂ}
     (root : ∀ q : ℚ, expPiI q ∈ R) (three : (3 : ℂ)⁻¹ ∈ R) (int : ∀ a, isTorsionPair a →
       κ * theta7 Ω a ∈ R)
-    (unit : ∀ a, isTorsionPair a → ∃ l, ∃ z ∈ R, z * (κ * theta7 Ω (a + torsion_of_smooth_case 3 l)) = 1)
-    (small : ∀ i l, G ((N : ℝ) • torsion_of_smooth_case (3 ^ i) l) ∈ P) {a : RealCoordinatePair ν}
+    (unit : ∀ a, isTorsionPair a → ∃ l, ∃ z ∈ R, z * (κ * theta7 Ω (a + scaledLatticePoint 3 l)) = 1)
+    (small : ∀ i l, G ((N : ℝ) • scaledLatticePoint (3 ^ i) l) ∈ P) {a : RealCoordinatePair ν}
       (ha : isTorsionPair a) : G a ∈ P := by
   have mul {r x} (hr : r ∈ R) (hx : x ∈ P) : r * x ∈ P := P.smul_mem ⟨r, hr⟩ hx
   obtain ⟨n, hn⟩ : ∃ n, n = 3 ^ N := ⟨_, rfl⟩
@@ -145,17 +145,17 @@ theorem IsSection2.mem_of_three_power_torsion_values {ν : Type} [Fintype ν] [D
     Nat.exists_eq_add_of_le (Nat.pow_le_pow_left (hn ▸ (Nat.lt_pow_self (by decide)).le : N ≤ n) 2)
   have hr' : (r : ℂ) = n ^ 2 - N ^ 2 := eq_sub_of_add_eq' (by exact_mod_cast hr.symm)
   obtain ⟨k, rfl⟩ := hN
-  have a' := isRat_inv_nat_smul ha N₀
+  have a' := isTorsionPair_inv_smul ha N₀
   obtain ⟨l₀, z, hz, one⟩ := unit _ a'
-  have c : isTorsionPair (torsion_of_smooth_case 3 l₀) :=
-    isRat_inv_nat_smul (lattice_cast_is_torsion l₀) three_ne_zero
+  have c : isTorsionPair (scaledLatticePoint 3 l₀) :=
+    isTorsionPair_inv_smul (lattice_cast_is_torsion l₀) three_ne_zero
   have val {x} (hx : isTorsionPair x) :
-    κ * twisted_translate 1 (torsion_of_smooth_case 3 l₀) (theta7 Ω) x ∈ R := by
+    κ * twisted_translate 1 (scaledLatticePoint 3 l₀) (theta7 Ω) x ∈ R := by
     obtain ⟨q, e⟩ := exists_rat_eq_sym_of_rational c hx
     rw [twisted_translate, mul_left_comm, Complex.ofReal_one, one_mul, e]
     exact R.mul_mem (root q) (int _ (torsion_add hx c))
-  have key := mem_of_three_torsion_values (j := k + k + 1) (Q := P) (F := fun x =>
-    (κ * twisted_translate 1 (torsion_of_smooth_case 3 l₀) (theta7 Ω) ((n : ℝ)⁻¹ • x)) ^ r *
+  have key := theta_form_torsion_value_mem (j := k + k + 1) (Q := P) (F := fun x =>
+    (κ * twisted_translate 1 (scaledLatticePoint 3 l₀) (theta7 Ω) ((n : ℝ)⁻¹ • x)) ^ r *
     G (((k + k : ℕ) : ℝ) • (n : ℝ)⁻¹ • x)) h ?_ (fun l => funext fun x =>
       ?_) root three int unit (fun l => ?_)
     (torsion_int_smul a' n)
@@ -166,8 +166,8 @@ theorem IsSection2.mem_of_three_power_torsion_values {ν : Type} [Fintype ν] [D
       ← mul_pow, twisted_translate, e, mul_left_comm κ, mul_comm z, mul_mul_mul_comm, one,
         ← exp_pi_i_add]
     simp [exp_pi_i_zero]
-  · obtain ⟨f, f₁, f₂⟩ := h.theta_is_theta_form.twisted_translate h (torsion_of_smooth_case 3 l₀)
-    obtain ⟨g, g₁, g₂⟩ := hG.holomorphic
+  · obtain ⟨f, f₁, f₂⟩ := h.theta_is_theta_form.twisted_translate h (scaledLatticePoint 3 l₀)
+    obtain ⟨g, g₁, g₂⟩ := hG.hTranslate6
     refine ⟨fun w => (κ * f ((n : ℂ)⁻¹ • w)) ^ r * g (((k + k : ℕ) : ℂ) • (n : ℂ)⁻¹ • w), by
       fun_prop, fun x => ?_⟩
     simp only [f₂, g₂, period_map_smul, Prod.smul_fst, complexify_vector_smul, smul_dotProduct,
@@ -192,7 +192,7 @@ theorem IsSection2.mem_of_three_power_torsion_values {ν : Type} [Fintype ν] [D
         ← exp_pi_i_add, ← exp_pi_i_add, pow_succ, ← hn]
     congr 1
     refine exp_pi_i_eq_of_add_two_int ((9 * r + 18 * k ^ 2) * (l.1 ⬝ᵥ l.2) + r * (l₀.1 ⬝ᵥ l.2 - l₀.2 ⬝ᵥ l.1)) ?_
-    simp only [torsion_of_smooth_case, lattice_cast_zsmul, symplectic_smul_left, symplectic_smul_right,
+    simp only [scaledLatticePoint, lattice_cast_zsmul, symplectic_smul_left, symplectic_smul_right,
       symplectic_lattice_pair, Prod.smul_fst, Prod.smul_snd, smul_dotProduct,
       dotProduct_smul, smul_eq_mul]
     push_cast at hr' ⊢
@@ -200,9 +200,9 @@ theorem IsSection2.mem_of_three_power_torsion_values {ν : Type} [Fintype ν] [D
     field_simp
     ring
   · refine mul (R.pow_mem
-      (val (isRat_inv_nat_smul (isRat_inv_nat_smul (lattice_cast_is_torsion l) three_ne_zero) n₀)) r)
+      (val (isTorsionPair_inv_smul (isTorsionPair_inv_smul (lattice_cast_is_torsion l) three_ne_zero) n₀)) r)
       ?_
     convert small (k + k + 1) l using 3
-    rw [torsion_of_smooth_case, torsion_of_smooth_case, smul_smul, pow_succ, ← hn, Nat.cast_mul, mul_inv]
+    rw [scaledLatticePoint, scaledLatticePoint, smul_smul, pow_succ, ← hn, Nat.cast_mul, mul_inv]
 
-end PeriodLatticeRealization
+end Reduction24

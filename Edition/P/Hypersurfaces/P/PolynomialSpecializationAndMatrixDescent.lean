@@ -15,8 +15,8 @@ theorem size2 {Ω n : Type} [CommRing Ω] [Fintype n] [DecidableEq n] (A : Subri
   exact ⟨⟨fun i j => ⟨_, h i j⟩, fun i j => ⟨_, h' i j⟩, i ((map_mul _ _ _).trans (g.mul_inv.trans (map_one _).symm)), i ((map_mul _ _ _).trans (g.inv_mul.trans (map_one _).symm))⟩, rfl⟩
 theorem exists_specialized_polynomial_relation {K Ω F L ι κ : Type} [Field K] [CharZero K] [Field Ω] [Field F] [CharZero F] [Field L] [CharZero L] (j : K →+* Ω) (f : F →+* L) {x : ι → K} {y : ι → F} {τ : κ → K}
     {u₀ : MvPolynomial ι ℚ} {w : κ → MvPolynomial ι ℚ} {A : Subring Ω} (ψ : A →+* L) (hw : ∀ a, aeval x (w a) = aeval x u₀ * τ a) (u0 : aeval y u₀ ≠ 0) (hTauMem5 : ∀ a, j (τ a) ∈ A)
-    (h : ∀ P : MvPolynomial ι ℚ, ∃ h : j (aeval x P) ∈ A, ψ ⟨_, h⟩ = f (aeval y P)) {Q : Polynomial (MvPolynomial κ ℚ)} (z : A) (relativeMass : aeval τ Q.leadingCoeff ≠ 0)
-    (zero_add_shift_eq_mixed_add_zero : j (aeval τ Q.leadingCoeff)⁻¹ ∈ A) (e : Q.eval₂ (j.comp (aeval τ : MvPolynomial κ ℚ →ₐ[ℚ] K).toRingHom) z = 0) :
+    (h : ∀ P : MvPolynomial ι ℚ, ∃ h : j (aeval x P) ∈ A, ψ ⟨_, h⟩ = f (aeval y P)) {Q : Polynomial (MvPolynomial κ ℚ)} (z : A) (hLeadNe10 : aeval τ Q.leadingCoeff ≠ 0)
+    (hInvMem46 : j (aeval τ Q.leadingCoeff)⁻¹ ∈ A) (e : Q.eval₂ (j.comp (aeval τ : MvPolynomial κ ℚ →ₐ[ℚ] K).toRingHom) z = 0) :
     aeval (fun a => f (aeval y (w a) / aeval y u₀)) Q.leadingCoeff ≠ 0 ∧ Q.eval₂ (aeval (fun a => f (aeval y (w a) / aeval y u₀)) : MvPolynomial κ ℚ →ₐ[ℚ] L).toRingHom (ψ z) = 0 := by
   choose m hm using h
   let φ : MvPolynomial κ ℚ →+* A := eval₂Hom (((j.comp (aeval x : MvPolynomial ι ℚ →ₐ[ℚ] K).toRingHom).codRestrict A m).comp C) fun a => ⟨_, hTauMem5 a⟩
@@ -28,7 +28,7 @@ theorem exists_specialized_polynomial_relation {K Ω F L ι κ : Type} [Field K]
     refine (congrArg ψ (eval₂Hom_X' _ _ a)).trans (Eq.trans ?_ (aeval_X _ a).symm)
     rw [map_div₀, this, mul_div_cancel_right₀ _ ((_root_.map_ne_zero f).2 u0)]
   refine ⟨fun o => ?_, ?_⟩
-  · have : φ Q.leadingCoeff * ⟨_, zero_add_shift_eq_mixed_add_zero⟩ = 1 := Subtype.ext ((congrArg (· * _) (RingHom.congr_fun e1 _)).trans ((map_mul j _ _).symm.trans ((congrArg j (mul_inv_cancel₀ relativeMass)).trans (map_one j))))
+  · have : φ Q.leadingCoeff * ⟨_, hInvMem46⟩ = 1 := Subtype.ext ((congrArg (· * _) (RingHom.congr_fun e1 _)).trans ((map_mul j _ _).symm.trans ((congrArg j (mul_inv_cancel₀ hLeadNe10)).trans (map_one j))))
     have := congrArg ψ this
     rw [map_mul, map_one, show ψ (φ Q.leadingCoeff) = 0 from (RingHom.congr_fun e2 _).trans o, zero_mul] at this
     exact zero_ne_one this

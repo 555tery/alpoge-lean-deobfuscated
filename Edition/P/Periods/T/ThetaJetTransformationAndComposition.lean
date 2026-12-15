@@ -6,7 +6,7 @@ construct compatible changes of theta coordinates along sequences of forward ste
 import P.Periods.Q.QuadraticThetaJetsAndFrameFactorization
 import P.Periods.T.ThetaCorrespondencesAndReductionChains
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open ArithmeticCore.AbelianHeights2 Matrix
 
@@ -30,7 +30,7 @@ private theorem symmetricCoord_symmetricDirection (p q : SymmetricIndex g) :
     Prod.mk.injEq]
   split_ifs <;> first | omega | norm_num
 
-private theorem sum_symmetricCoord_smul_direction {Z : Matrix (Fin g) (Fin g) ℂ} (h : Z.IsSymm) :
+private theorem sum_symmetricCoord_smul {Z : Matrix (Fin g) (Fin g) ℂ} (h : Z.IsSymm) :
     ∑ p, symmetricCoord Z p • symmetricDirection p = Z := by
   have key : ∀ q : SymmetricIndex g,
     (∑ p, symmetricCoord Z p • symmetricDirection p) q.1.1 q.1.2 = Z q.1.1 q.1.2 :=
@@ -48,16 +48,16 @@ private theorem sum_symmetricCoord_smul_direction {Z : Matrix (Fin g) (Fin g) �
     exact Finset.sum_congr rfl fun p _ =>
       congrArg (symmetricCoord Z p * ·) ((symmetricDirection_isSymm p).apply j i)
 
-private theorem sum_symmetricSquare_smul_direction (A : Matrix (Fin g) (Fin g) ℂ) (p : SymmetricIndex g) :
+private theorem symmetricSquare_conj (A : Matrix (Fin g) (Fin g) ℂ) (p : SymmetricIndex g) :
     ∑ q, symmetricSquare A q p • symmetricDirection q = A * symmetricDirection p * Aᵀ :=
-  sum_symmetricCoord_smul_direction (by simp [Matrix.IsSymm, (symmetricDirection_isSymm p).eq, Matrix.mul_assoc])
+  sum_symmetricCoord_smul (by simp [Matrix.IsSymm, (symmetricDirection_isSymm p).eq, Matrix.mul_assoc])
 
 private theorem symmetricSquare_mul (A B : Matrix (Fin g) (Fin g) ℂ) :
     symmetricSquare (A * B) = symmetricSquare A * symmetricSquare B := by
   ext q p
   have : A * B * symmetricDirection p * (A * B)ᵀ = A * (B * symmetricDirection p * Bᵀ) * Aᵀ := by
     simp [Matrix.mul_assoc]
-  rw [symmetricSquare, of_apply, this, ← sum_symmetricSquare_smul_direction, Matrix.mul_sum, Matrix.sum_mul,
+  rw [symmetricSquare, of_apply, this, ← symmetricSquare_conj, Matrix.mul_sum, Matrix.sum_mul,
     symmetricCoord,
     Matrix.sum_apply, Finset.sum_div, mul_apply]
   refine Finset.sum_congr rfl fun r _ => ?_
@@ -74,7 +74,7 @@ private theorem symmetricSquare_diagonal (d : Fin g → ℂ) :
     ring
   simp [this, symmetricCoord_symmetricDirection, diagonal_apply, eq_comm]
 
-private theorem prod_pairs_eq_pow (d : Fin g → ℂ) :
+private theorem prod_symmetricIndex_eq_pow (d : Fin g → ℂ) :
     ∏ p : SymmetricIndex g, d p.1.1 * d p.1.2 = (∏ i, d i) ^ (g + 1) := by
   have h (f : Fin g × Fin g → ℂ) :
     ∏ p : SymmetricIndex g, f p.1 = ∏ i, ∏ j, if i ≤ j then f (i, j) else 1 := by
@@ -93,7 +93,7 @@ private theorem prod_pairs_eq_pow (d : Fin g → ℂ) :
 theorem det_symmetricSquare (A : Matrix (Fin g) (Fin g) ℂ) :
     (symmetricSquare A).det = A.det ^ (g + 1) := by
   have hd (d : Fin g → ℂ) : (symmetricSquare (diagonal d)).det = (diagonal d).det ^ (g + 1) := by
-    rw [symmetricSquare_diagonal, det_diagonal, det_diagonal, prod_pairs_eq_pow]
+    rw [symmetricSquare_diagonal, det_diagonal, det_diagonal, prod_symmetricIndex_eq_pow]
   have hm (A B : Matrix (Fin g) (Fin g) ℂ) :
       (symmetricSquare (A * B)).det = (symmetricSquare A).det * (symmetricSquare B).det := by
     rw [symmetricSquare_mul, det_mul]
@@ -124,13 +124,13 @@ theorem det_symmetricSquare (A : Matrix (Fin g) (Fin g) ℂ) :
   rw [TransvectionStruct.toMatrix_mk, h₄, det_transvection_of_ne _ _ h, one_pow]
 
 theorem card_symmetricIndex (g : ℕ) : Fintype.card (SymmetricIndex g) = g * (g + 1) / 2 := by
-  have h := prod_pairs_eq_pow (g := g) fun _ => 2
+  have h := prod_symmetricIndex_eq_pow (g := g) fun _ => 2
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← sq, ← pow_mul] at h
   have h' : 2 * Fintype.card (SymmetricIndex g) = g * (g + 1) :=
     Nat.pow_right_injective le_rfl (by exact_mod_cast h)
   omega
 
-private theorem dot_symDir_mulVec (u : Fin g → ℂ) (p : SymmetricIndex g) :
+private theorem quadratic_symmetricDirection (u : Fin g → ℂ) (p : SymmetricIndex g) :
     u ⬝ᵥ symmetricDirection p *ᵥ u = 2 * (u p.1.1 * u p.1.2) := by
   simp only [symmetricDirection, add_mulVec, single_mulVec, dotProduct_add, one_mul]
   change u ⬝ᵥ Pi.single _ _ + u ⬝ᵥ Pi.single _ _ = _
@@ -142,57 +142,57 @@ theorem exists_quadratic_monomial_transform (A : Matrix (Fin g) (Fin g) ℂ) :
     B.det = A.det ^ (g + 1) ∧ ∀ (u : Fin g → ℂ) (p : SymmetricIndex g),
       (u ᵥ* A) p.1.1 * (u ᵥ* A) p.1.2 = ∑ q : SymmetricIndex g, u q.1.1 * u q.1.2 * B q p := by
   refine ⟨_, det_symmetricSquare A, fun u p => mul_left_cancel₀ two_ne_zero ?_⟩
-  rw [← dot_symDir_mulVec, ← dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec,
+  rw [← quadratic_symmetricDirection, ← dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec,
     mulVec_mulVec,
-    ← sum_symmetricSquare_smul_direction, sum_mulVec, dotProduct_sum, Finset.mul_sum]
+    ← symmetricSquare_conj, sum_mulVec, dotProduct_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
-  rw [smul_mulVec, dotProduct_smul, dot_symDir_mulVec, smul_eq_mul]
+  rw [smul_mulVec, dotProduct_smul, quadratic_symmetricDirection, smul_eq_mul]
   ring
 
-end PeriodLatticeRealization
+end Reduction24
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex ArithmeticCore.AbelianHeights2
 
 section
-variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω W : Matrix ν ν ℂ} {T : ShiftCompatibleCorrespondence ν} {κ : ℂ}
+variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω W : Matrix ν ν ℂ} {T : SymplecticAutomorphism ν} {κ : ℂ}
     {A : Matrix ν ν ℂ}
 
 omit [DecidableEq ν] in
-theorem term_translate_by_torsion (h : Ω.IsSymm) (c a : RealCoordinatePair ν) (l : ν → ℤ) :
+theorem exp_pairing_mul_term_eq (h : Ω.IsSymm) (c a : RealCoordinatePair ν) (l : ν → ℤ) :
     expPiI (symplecticPairing3 c a) * term Ω (a + c) l =
     expPiI (complexifyVector a.1 ⬝ᵥ periodMap Ω a) *
-      (expPiI (2 * (parameterTimesShear c l ⬝ᵥ periodMap Ω a)) * term Ω c l) := by
-  have e₁ : parameterTimesShear (a + c) l = complexifyVector a.1 + parameterTimesShear c l :=
-    funext fun i => by simp [parameterTimesShear, complexifyVector]; ring
+      (expPiI (2 * (shiftedIndex3 c l ⬝ᵥ periodMap Ω a)) * term Ω c l) := by
+  have e₁ : shiftedIndex3 (a + c) l = complexifyVector a.1 + shiftedIndex3 c l :=
+    funext fun i => by simp [shiftedIndex3, complexifyVector]; ring
   have e₂ : ∀ b : RealCoordinatePair ν,
-    (fun i => 2 * (l i : ℂ) + b.1 i) = 2 • parameterTimesShear b l - complexifyVector b.1 := fun b =>
-    funext fun i => by simp [parameterTimesShear, complexifyVector]; ring
+    (fun i => 2 * (l i : ℂ) + b.1 i) = 2 • shiftedIndex3 b l - complexifyVector b.1 := fun b =>
+    funext fun i => by simp [shiftedIndex3, complexifyVector]; ring
   rw [term, term, e₂, e₂, e₁]
   simp only [← exp_pi_i_add, symplecticPairing3, periodMap, ofReal_sub, ← dot_product_complexify,
     Prod.fst_add, Prod.snd_add, complexify_vector_add, mulVec_add,
     add_dotProduct, dotProduct_add, two_smul, sub_dotProduct,
-      dot_product_mul_vec_comm_of_symm h (complexifyVector a.1) (parameterTimesShear c l),
+      dot_product_mul_vec_comm_of_symm h (complexifyVector a.1) (shiftedIndex3 c l),
     dotProduct_comm (complexifyVector c.2)]
   congr 1
   ring
 
 theorem hasDerivAt_weighted_theta_sum (h : (Ω.map im).PosDef) (c : RealCoordinatePair ν) (z : ν → ℂ) (j : ν) :
     HasDerivAt (fun s : ℂ => ∑' l,
-      expPiI (s * (2 * (parameterTimesShear c l ⬝ᵥ z))) * (parameterTimesShear c l j * term Ω c l))
-      (Real.pi * I * ∑' l, 2 * (parameterTimesShear c l ⬝ᵥ z) * (parameterTimesShear c l j * term Ω c l)) 0 := by
-  obtain ⟨ε, hε, K, hK⟩ := term_bound_near_period h c (Real.pi * (2 * ‖z‖) + 1)
+      expPiI (s * (2 * (shiftedIndex3 c l ⬝ᵥ z))) * (shiftedIndex3 c l j * term Ω c l))
+      (Real.pi * I * ∑' l, 2 * (shiftedIndex3 c l ⬝ᵥ z) * (shiftedIndex3 c l j * term Ω c l)) 0 := by
+  obtain ⟨ε, hε, K, hK⟩ := exists_term_exp_bound h c (Real.pi * (2 * ‖z‖) + 1)
   refine hasDerivAt_tsum_linear_twist one_pos ((summable_exp_neg_lattice_l1.mul_left K).mul_left
     (Real.exp ((Real.pi * (2 * ‖z‖) + 1) * ∑ i, |c.1 i|))) fun l s hs => ?_
   refine le_trans ?_ (mul_le_mul_of_nonneg_left (hK Ω (fun _ _ => by
     simpa using hε.le) l) (Real.exp_pos _).le)
-  have h1 (i) : ‖parameterTimesShear c l i‖ ≤ |c.1 i| + |(l i : ℝ)| :=
+  have h1 (i) : ‖shiftedIndex3 c l i‖ ≤ |c.1 i| + |(l i : ℝ)| :=
     (norm_add_le _ _).trans (by simp [add_comm])
-  have h2 : ‖parameterTimesShear c l ⬝ᵥ z‖ ≤ ‖z‖ * ∑ i, (|c.1 i| + |(l i : ℝ)|) := by
+  have h2 : ‖shiftedIndex3 c l ⬝ᵥ z‖ ≤ ‖z‖ * ∑ i, (|c.1 i| + |(l i : ℝ)|) := by
     rw [Finset.mul_sum]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
     rw [norm_mul, mul_comm]
@@ -211,7 +211,7 @@ theorem hasDerivAt_weighted_theta_sum (h : (Ω.map im).PosDef) (c : RealCoordina
 theorem hasDerivAt_translated_first_jet (h : IsPeriodMatrix Ω) (c a : RealCoordinatePair ν) (j : ν) :
     HasDerivAt (fun t : ℝ => expPiI (symplecticPairing3 c (t • a)) * jets2 Ω (t • a + c) (some j))
       (a.1 j * theta7 Ω c + Real.pi * I * ∑' l,
-        2 * (parameterTimesShear c l ⬝ᵥ periodMap Ω a) * (parameterTimesShear c l j * term Ω c l)) 0 := by
+        2 * (shiftedIndex3 c l ⬝ᵥ periodMap Ω a) * (shiftedIndex3 c l j * term Ω c l)) 0 := by
   have h1 : HasDerivAt (fun s : ℂ => expPiI (s * s * (complexifyVector a.1 ⬝ᵥ periodMap Ω a))) 0
     0 := by
     simpa [expPiI] using ((((hasDerivAt_id' (0 : ℂ)).mul (hasDerivAt_id' 0)).mul_const
@@ -231,62 +231,62 @@ theorem hasDerivAt_translated_first_jet (h : IsPeriodMatrix Ω) (c a : RealCoord
       mul_left_comm, ← sub_eq_iff_eq_add',
       ← mul_sub, ← h3.tsum_eq, ← tsum_mul_left]
     refine tsum_congr fun l => ?_
-    have h4 := term_translate_by_torsion h.1 c (t • a) l
+    have h4 := exp_pairing_mul_term_eq h.1 c (t • a) l
     simp only [period_map_smul, Prod.smul_fst, complexify_vector_smul, smul_dotProduct, dotProduct_smul,
       smul_eq_mul,
       mul_left_comm 2 (t : ℂ), ← mul_assoc (t : ℂ) t] at h4
-    simp only [Option.elim, parameterTimesShear, Prod.fst_add, Prod.smul_fst, Pi.add_apply, Pi.smul_apply,
+    simp only [Option.elim, shiftedIndex3, Prod.fst_add, Prod.smul_fst, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul, ofReal_add]
     linear_combination ((l j : ℂ) + c.1 j) * h4
   · simp [expPiI, twisted_translate, symplecticPairing3]
 
-theorem ShiftCompatibleCorrespondence.IsThetaTransformation.first_jet_transform (h : T.IsThetaTransformation Ω W κ) (hOmegaPos : IsPeriodMatrix Ω)
+theorem SymplecticAutomorphism.ThetaTransforms.first_jet_transform (h : T.ThetaTransforms Ω W κ) (hPeriod12 : IsPeriodMatrix Ω)
     (hW : IsPeriodMatrix W)
     (hA : ∀ a, periodMap W (T.map a) = A *ᵥ periodMap Ω a) (c : RealCoordinatePair ν) (j : ν) :
       jets2 Ω c (some j) =
-      κ * expPiI (symplecticPairing3 (torsion_of_smooth_case 2 T.cellsFromWires) (T.map c)) * ∑ i,
-        jets2 W (T.map c + torsion_of_smooth_case 2 T.cellsFromWires) (some i) * A i j := by
-  obtain ⟨P, hP⟩ := hOmegaPos.exists_period_map_equiv
+      κ * expPiI (symplecticPairing3 (scaledLatticePoint 2 T.unitCharacteristic) (T.map c)) * ∑ i,
+        jets2 W (T.map c + scaledLatticePoint 2 T.unitCharacteristic) (some i) * A i j := by
+  obtain ⟨P, hP⟩ := hPeriod12.exists_period_map_equiv
   obtain ⟨a, ha⟩ := P.surjective (Pi.single j 1)
-  have h1 := hasDerivAt_translate_theta_char2 hOmegaPos c a
+  have h1 := hasDerivAt_translate_theta_char2 hPeriod12 c a
   simp only [h.translate_theta_transform c, map_smul] at h1
-  have h2 := h1.unique ((hasDerivAt_translate_theta_char2 hW (T.map c + torsion_of_smooth_case 2 T.cellsFromWires)
+  have h2 := h1.unique ((hasDerivAt_translate_theta_char2 hW (T.map c + scaledLatticePoint 2 T.unitCharacteristic)
     (T.map a)).const_mul _)
   rw [hA, ← hP, ha, dotProduct_single_one, mul_left_comm, mul_right_inj' two_pi_I_ne_zero] at h2
   simp [h2, dotProduct]
 
-theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_second_moment_correction (h : T.IsThetaTransformation Ω W κ) (hOmegaPos : IsPeriodMatrix Ω)
+theorem SymplecticAutomorphism.ThetaTransforms.exists_second_moment_correction (h : T.ThetaTransforms Ω W κ) (hPeriod12 : IsPeriodMatrix Ω)
     (hW : IsPeriodMatrix W)
     (hA : ∀ a, periodMap W (T.map a) = A *ᵥ periodMap Ω a) (j k : ν) :
-      ∃ δ, ∀ c d, d = T.map c + torsion_of_smooth_case 2 T.cellsFromWires →
-      ∑' l, parameterTimesShear c l j * parameterTimesShear c l k * term Ω c l = κ * expPiI
-        (symplecticPairing3 (torsion_of_smooth_case 2 T.cellsFromWires) (T.map c)) *
-        (theta7 W d * δ + ∑' l, (parameterTimesShear d l ᵥ* A) j * (parameterTimesShear d l ᵥ* A) k * term W d l) := by
-  obtain ⟨P, hP⟩ := hOmegaPos.exists_period_map_equiv
+      ∃ δ, ∀ c d, d = T.map c + scaledLatticePoint 2 T.unitCharacteristic →
+      ∑' l, shiftedIndex3 c l j * shiftedIndex3 c l k * term Ω c l = κ * expPiI
+        (symplecticPairing3 (scaledLatticePoint 2 T.unitCharacteristic) (T.map c)) *
+        (theta7 W d * δ + ∑' l, (shiftedIndex3 d l ᵥ* A) j * (shiftedIndex3 d l ᵥ* A) k * term W d l) := by
+  obtain ⟨P, hP⟩ := hPeriod12.exists_period_map_equiv
   obtain ⟨a, ha⟩ := P.surjective (Pi.single k 1)
   refine ⟨(∑ i, (T.map a).1 i * A i j - a.1 j) / (2 * Real.pi * I), fun c d hd => ?_⟩
   have h1 := (HasDerivAt.fun_sum (u := Finset.univ) fun i _ =>
     (hasDerivAt_translated_first_jet hW d (T.map a) i).mul_const (A i j)).const_mul
-      (κ * expPiI (symplecticPairing3 (torsion_of_smooth_case 2 T.cellsFromWires) (T.map c)))
-  have h2 := (hasDerivAt_translated_first_jet hOmegaPos c a j).unique (h1.congr_of_eventuallyEq (.of_forall fun t => by
-    simp only [h.first_jet_transform hOmegaPos hW hA, hd, map_add, map_smul, ← T.sym_map c,
+      (κ * expPiI (symplecticPairing3 (scaledLatticePoint 2 T.unitCharacteristic) (T.map c)))
+  have h2 := (hasDerivAt_translated_first_jet hPeriod12 c a j).unique (h1.congr_of_eventuallyEq (.of_forall fun t => by
+    simp only [h.first_jet_transform hPeriod12 hW hA, hd, map_add, map_smul, ← T.sym_map c,
       symplectic_add_left, symplectic_add_right,
       ofReal_add, exp_pi_i_add, add_assoc, mul_assoc, ← Finset.mul_sum]
     ring))
-  have h3 (i) : Summable fun l => (parameterTimesShear d l ᵥ* A) k * (parameterTimesShear d l i * term W d l) * A i j := by
+  have h3 (i) : Summable fun l => (shiftedIndex3 d l ᵥ* A) k * (shiftedIndex3 d l i * term W d l) * A i j := by
     simp only [vecMul, dotProduct, Finset.sum_mul]
     exact summable_sum fun m _ =>
-      (((summable_monomial_mul_term hW.2 d [m, i]).of_norm.mul_left (A m k)).mul_right
+      (((summable_norm_prod_mul_term hW.2 d [m, i]).of_norm.mul_left (A m k)).mul_right
       (A i j)).congr fun l => by simp only [List.map, List.prod_cons, List.prod_nil]; ring
-  have h4 : ∑' l, (parameterTimesShear d l ᵥ* A) j * (parameterTimesShear d l ᵥ* A) k * term W d l =
-      ∑ i, (∑' l, (parameterTimesShear d l ᵥ* A) k * (parameterTimesShear d l i * term W d l)) * A i j := by
+  have h4 : ∑' l, (shiftedIndex3 d l ᵥ* A) j * (shiftedIndex3 d l ᵥ* A) k * term W d l =
+      ∑ i, (∑' l, (shiftedIndex3 d l ᵥ* A) k * (shiftedIndex3 d l i * term W d l)) * A i j := by
     simp only [← tsum_mul_right]
     rw [← Summable.tsum_finsetSum fun i _ => h3 i]
     refine tsum_congr fun l => ?_
     rw [vecMul, dotProduct, Finset.sum_mul, Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ => by ring
-  have h5 : ∑' l, parameterTimesShear c l j * parameterTimesShear c l k * term Ω c l = ∑' l,
-    parameterTimesShear c l k * (parameterTimesShear c l j * term Ω c l) :=
+  have h5 : ∑' l, shiftedIndex3 c l j * shiftedIndex3 c l k * term Ω c l = ∑' l,
+    shiftedIndex3 c l k * (shiftedIndex3 c l j * term Ω c l) :=
     tsum_congr fun l => by ring
   have h6 : ∑ i, (T.map a).1 i * (theta7 W d * A i j) = theta7 W d * ∑ i,
     (T.map a).1 i * A i j := by
@@ -301,17 +301,17 @@ theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_second_moment
 
 end
 
-variable {g : ℕ} {Ω W : Matrix (Fin g) (Fin g) ℂ} {T : ShiftCompatibleCorrespondence (Fin g)} {κ : ℂ}
+variable {g : ℕ} {Ω W : Matrix (Fin g) (Fin g) ℂ} {T : SymplecticAutomorphism (Fin g)} {κ : ℂ}
 
-theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_theta_jet_transform_matrix (h : T.IsThetaTransformation Ω W κ) (hOmegaPos : IsPeriodMatrix Ω)
+theorem SymplecticAutomorphism.ThetaTransforms.exists_theta_jet_transform_matrix (h : T.ThetaTransforms Ω W κ) (hPeriod12 : IsPeriodMatrix Ω)
     (hW : IsPeriodMatrix W) :
     ∃ B : Matrix (Option (SymmetricIndex g)) (Option (SymmetricIndex g)) ℂ,
       B.det ^ 4 = κ ^ (8 * (g + 1)) ∧ ∀ c,
-      quadraticThetaJet Ω c = (κ * expPiI (symplecticPairing3 (torsion_of_smooth_case 2 T.cellsFromWires) (T.map c))) • quadraticThetaJet W
-        (T.map c + torsion_of_smooth_case 2 T.cellsFromWires) ᵥ* B := by
+      secondOrderJets Ω c = (κ * expPiI (symplecticPairing3 (scaledLatticePoint 2 T.unitCharacteristic) (T.map c))) • secondOrderJets W
+        (T.map c + scaledLatticePoint 2 T.unitCharacteristic) ᵥ* B := by
   obtain ⟨A, hA, hper⟩ := h.2.1
   obtain ⟨B, hB, hq⟩ := exists_quadratic_monomial_transform A
-  choose δ hδ using h.exists_second_moment_correction hOmegaPos hW hper
+  choose δ hδ using h.exists_second_moment_correction hPeriod12 hW hper
   refine ⟨of fun q p => q.elim (p.elim 1 fun p => δ p.1.1 p.1.2) fun q => p.elim 0 (B q), ?_,
     fun c => funext fun p => ?_⟩
   · rw [pow_mul, ← hA, pow_right_comm, ← hB, ← det_reindex_self (Equiv.optionEquivSumPUnit.{0} _)]
@@ -321,57 +321,57 @@ theorem ShiftCompatibleCorrespondence.IsThetaTransformation.exists_theta_jet_tra
     · simp
   cases p with
   | none =>
-    simp [vecMul, dotProduct, Fintype.sum_option, quadratic_jet_none_eq_theta_char hOmegaPos.1, quadratic_jet_none_eq_theta_char hW.1, h.2.2 c,
+    simp [vecMul, dotProduct, Fintype.sum_option, secondOrderJets_none_eq_theta hPeriod12.1, secondOrderJets_none_eq_theta hW.1, h.2.2 c,
       twisted_translate, mul_assoc]
   | some p =>
-    rw [quadratic_jet_eq_tsum, Pi.smul_apply, vecMul, dotProduct, Fintype.sum_option, quadratic_jet_none_eq_theta_char hW.1]
+    rw [secondOrderJets_eq_tsum, Pi.smul_apply, vecMul, dotProduct, Fintype.sum_option, secondOrderJets_none_eq_theta hW.1]
     refine (hδ _ _ c _ rfl).trans (congrArg₂ (· * ·) rfl (congrArg₂ (· + ·) rfl ?_))
-    simp only [quadratic_jet_eq_tsum, hq, Option.elim, of_apply, ← tsum_mul_right, Finset.sum_mul]
+    simp only [secondOrderJets_eq_tsum, hq, Option.elim, of_apply, ← tsum_mul_right, Finset.sum_mul]
     rw [← Summable.tsum_finsetSum fun q _ => ?_]
     · exact tsum_congr fun l => Finset.sum_congr rfl fun q _ => mul_right_comm _ _ _
-    · simpa using (summable_monomial_mul_term hW.2 _ [q.1.1, q.1.2]).of_norm.mul_right (B q p)
+    · simpa using (summable_norm_prod_mul_term hW.2 _ [q.1.1, q.1.2]).of_norm.mul_right (B q p)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex ArithmeticCore.AbelianHeights2
 
 variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
-theorem ShiftCompatibleCorrespondence.exists_shifted_phase_change (T : ShiftCompatibleCorrespondence (Fin g)) : ∃ γ : Reduction5 (Fin g),
-    (∀ a, γ.map a = T.map a + torsion_of_smooth_case 2 T.cellsFromWires) ∧ ∀ a,
-      γ.phase a = expPiI (symplecticPairing3 (torsion_of_smooth_case 2 T.cellsFromWires) (T.map a)) := by
-  have key : ∀ (n : ℕ) l, ∃ l', T.map (torsion_of_smooth_case n l) = torsion_of_smooth_case n l' := fun n l =>
-    (T.mapLattice2 l).imp fun l' e => by rw [torsion_of_smooth_case, torsion_of_smooth_case, map_smul, e]
-  refine ⟨⟨T.map.toEquiv.trans (Equiv.addRight (torsion_of_smooth_case 2 T.cellsFromWires)),
-    fun a => expPiI (symplecticPairing3 (torsion_of_smooth_case 2 T.cellsFromWires) (T.map a)), fun n a a' => ?_, ⟨T.cellsFromWires, by
+theorem SymplecticAutomorphism.exists_shifted_phase_change (T : SymplecticAutomorphism (Fin g)) : ∃ γ : ThetaTransformation3 (Fin g),
+    (∀ a, γ.map a = T.map a + scaledLatticePoint 2 T.unitCharacteristic) ∧ ∀ a,
+      γ.phase a = expPiI (symplecticPairing3 (scaledLatticePoint 2 T.unitCharacteristic) (T.map a)) := by
+  have key : ∀ (n : ℕ) l, ∃ l', T.map (scaledLatticePoint n l) = scaledLatticePoint n l' := fun n l =>
+    (T.inverseMap l).imp fun l' e => by rw [scaledLatticePoint, scaledLatticePoint, map_smul, e]
+  refine ⟨⟨T.map.toEquiv.trans (Equiv.addRight (scaledLatticePoint 2 T.unitCharacteristic)),
+    fun a => expPiI (symplecticPairing3 (scaledLatticePoint 2 T.unitCharacteristic) (T.map a)), fun n a a' => ?_, ⟨T.unitCharacteristic, by
       simp⟩,
     fun a => norm_ex_ofReal _, fun M l _ => ?_⟩, fun _ => rfl, fun _ => rfl⟩
-  · simp only [reducesTo2, Equiv.trans_apply, LinearEquiv.coe_toEquiv, Equiv.coe_addRight,
+  · simp only [TorsionCongruent, Equiv.trans_apply, LinearEquiv.coe_toEquiv, Equiv.coe_addRight,
       add_sub_add_right_eq_sub, ← map_sub]
-    refine ⟨fun ⟨l, e⟩ => (T.symmMapLattice l).imp fun l' e' => ?_, fun ⟨l, e⟩ => e ▸ key n l⟩
-    rw [← T.map.symm_apply_apply (a - a'), e, torsion_of_smooth_case, torsion_of_smooth_case, map_smul, e']
+    refine ⟨fun ⟨l, e⟩ => (T.forwardMap l).imp fun l' e' => ?_, fun ⟨l, e⟩ => e ▸ key n l⟩
+    rw [← T.map.symm_apply_apply (a - a'), e, scaledLatticePoint, scaledLatticePoint, map_smul, e']
   · rcases eq_or_ne M 0 with rfl | hM
     · simp
     obtain ⟨l', e⟩ := key M l
     have M0 : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hM
-    rw [e, torsion_of_smooth_case, torsion_of_smooth_case, symplectic_smul_left, symplectic_smul_right,
+    rw [e, scaledLatticePoint, scaledLatticePoint, symplectic_smul_left, symplectic_smul_right,
       symplectic_lattice_pair, expPiI, ← exp_nat_mul,
-      ← exp_int_mul_two_pi_mul_I (T.cellsFromWires.1 ⬝ᵥ l'.2 - T.cellsFromWires.2 ⬝ᵥ l'.1)]
-    generalize T.cellsFromWires.1 ⬝ᵥ l'.2 - T.cellsFromWires.2 ⬝ᵥ l'.1 = k
+      ← exp_int_mul_two_pi_mul_I (T.unitCharacteristic.1 ⬝ᵥ l'.2 - T.unitCharacteristic.2 ⬝ᵥ l'.1)]
+    generalize T.unitCharacteristic.1 ⬝ᵥ l'.2 - T.unitCharacteristic.2 ⬝ᵥ l'.1 = k
     congr 1
     push_cast
     field_simp
     ring
 
 theorem eq_of_characteristics_reduce_mod_one {b b' : BoundedCoordinatePair (Fin g) M}
-    (h : reducesTo2 1 (boundedToRealPair b) (boundedToRealPair b')) : b = b' := by
+    (h : TorsionCongruent 1 (boundedToRealPair b) (boundedToRealPair b')) : b = b' := by
   obtain ⟨l, hl⟩ := h
   have key (u v : Fin M) (k : ℤ) (e : (u : ℝ) / M - (v : ℝ) / M = k) : u = v := by
     have M0 : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 u.pos.ne'
@@ -380,9 +380,9 @@ theorem eq_of_characteristics_reduce_mod_one {b b' : BoundedCoordinatePair (Fin 
     have := Int.eq_zero_of_abs_lt_dvd (Dvd.intro_left k e'.symm) (abs_lt.2 (by omega))
     omega
   exact Prod.ext (funext fun i => key _ _ (l.1 i) (by
-    simpa [boundedToRealPair, torsion_of_smooth_case, integerToRealPair] using congrFun (congrArg Prod.fst hl) i))
+    simpa [boundedToRealPair, scaledLatticePoint, integerToRealPair] using congrFun (congrArg Prod.fst hl) i))
     (funext fun i => key _ _ (l.2 i) (by
-      simpa [boundedToRealPair, torsion_of_smooth_case, integerToRealPair] using congrFun (congrArg Prod.snd hl) i))
+      simpa [boundedToRealPair, scaledLatticePoint, integerToRealPair] using congrFun (congrArg Prod.snd hl) i))
 
 theorem lattice_phase_pow_two_mul_level (hM : M ≠ 0) (b : BoundedCoordinatePair (Fin g) M) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
     expPiI ((l.1 ⬝ᵥ l.2 : ℤ) + symplecticPairing3 (boundedToRealPair b) (integerToRealPair l)) ^ (2 * M) =
@@ -397,99 +397,99 @@ theorem lattice_phase_pow_two_mul_level (hM : M ≠ 0) (b : BoundedCoordinatePai
   push_cast
   field_simp
 
-theorem ShiftCompatibleCorrespondence.exists_affine_compatible_change (T : ShiftCompatibleCorrespondence (Fin g)) (hM : M ≠ 0) (h₂ : Even M) :
-    ∃ s : WittFiltrationCriterion g M, ∀ Ω W κ, IsPeriodMatrix Ω → IsPeriodMatrix W → T.IsThetaTransformation Ω W κ →
+theorem SymplecticAutomorphism.exists_affine_compatible_change (T : SymplecticAutomorphism (Fin g)) (hM : M ≠ 0) (h₂ : Even M) :
+    ∃ s : FiniteThetaTransformation g M, ∀ Ω W κ, IsPeriodMatrix Ω → IsPeriodMatrix W → T.ThetaTransforms Ω W κ →
       s.AffineCompatible Ω W := by
   obtain ⟨γ, hγ, hφ⟩ := T.exists_shifted_phase_change
   have h₁ (b : BoundedCoordinatePair (Fin g) M) :
     ∃ (b' : BoundedCoordinatePair (Fin g) M) (l : _),
     γ.map (boundedToRealPair b) = boundedToRealPair b' + integerToRealPair l := by
     obtain ⟨b', l, e⟩ :=
-      (((γ.reducesTo_map_iff M _ _).2 (torsion_reduces_to_zero_of_dvd hM dvd_rfl b)).trans
-      (γ.map_zero.of_level_two_of_even h₂ hM)).exists_torsion_translate_mod_lattice hM
-    exact ⟨b', l, by simpa [torsion_of_smooth_case, sub_eq_iff_eq_add'] using e⟩
+      (((γ.reducesIff M _ _).2 (torsion_reduces_to_zero_of_dvd hM dvd_rfl b)).trans
+      (γ.map_zero.of_two_of_even h₂ hM)).exists_torsion_translate_mod_lattice hM
+    exact ⟨b', l, by simpa [scaledLatticePoint, sub_eq_iff_eq_add'] using e⟩
   choose σ l hσ using h₁
-  have h₃ (b) : reducesTo2 1 (γ.map (boundedToRealPair b)) (boundedToRealPair (σ b)) :=
-    ⟨l b, by simp [hσ, torsion_of_smooth_case]⟩
-  have h₄ (b : BoundedCoordinatePair (Fin g) M) : thetaCharacteristicPhase b ≠ 0 := exp_pi_i_ne_zero _
-  refine ⟨⟨σ, fun b => thetaCharacteristicPhase b * γ.phase (boundedToRealPair b) * expPiI
+  have h₃ (b) : TorsionCongruent 1 (γ.map (boundedToRealPair b)) (boundedToRealPair (σ b)) :=
+    ⟨l b, by simp [hσ, scaledLatticePoint]⟩
+  have h₄ (b : BoundedCoordinatePair (Fin g) M) : characteristicPhase4 b ≠ 0 := exp_pi_i_ne_zero _
+  refine ⟨⟨σ, fun b => characteristicPhase4 b * γ.phase (boundedToRealPair b) * expPiI
     (((l b).1 ⬝ᵥ (l b).2 : ℤ) + symplecticPairing3 (boundedToRealPair (σ b)) (integerToRealPair (l b))) /
-    thetaCharacteristicPhase (σ b), fun b => ?_, fun b => ?_, fun χ hχ q hq => ?_⟩, fun Ω W κ hOmegaPos hW h => ?_⟩
+    characteristicPhase4 (σ b), fun b => ?_, fun b => ?_, fun χ hχ q hq => ?_⟩, fun Ω W κ hPeriod12 hW h => ?_⟩
   · obtain ⟨b', e⟩ :=
       γ.exists_torsion_preimage_mod_lattice2 hM h₂ (torsion_reduces_to_zero_of_dvd hM dvd_rfl b)
     exact ⟨b', eq_of_characteristics_reduce_mod_one ((h₃ b').symm.trans e)⟩
-  · have k (b : BoundedCoordinatePair (Fin g) M) : thetaCharacteristicPhase b ^ (4 * M ^ 2) = 1 := by
-      rw [show 4 * M ^ 2 = 2 * M ^ 2 * 2 by ring, pow_mul, theta_phase_pow_eq_one2, one_pow]
+  · have k (b : BoundedCoordinatePair (Fin g) M) : characteristicPhase4 b ^ (4 * M ^ 2) = 1 := by
+      rw [show 4 * M ^ 2 = 2 * M ^ 2 * 2 by ring, pow_mul, characteristicPhase_pow_eq_one, one_pow]
     have k' : γ.phase (boundedToRealPair b) ^ (4 * M ^ 2) = 1 := by
       rw [show 4 * M ^ 2 = 4 * M * M by
-        ring, pow_mul, torsion_point_eq_inv_smul_lattice, ← torsion_of_smooth_case, γ.theta_phase_pow_eq_one M _ h₂,
+        ring, pow_mul, torsion_point_eq_inv_smul_lattice, ← scaledLatticePoint, γ.phasePow M _ h₂,
           one_pow]
     rw [div_pow, mul_pow, mul_pow, k, k, k', show 4 * M ^ 2 = 2 * M * (2 * M) by
       ring, pow_mul, lattice_phase_pow_two_mul_level hM]
     simp
   · obtain ⟨q, rfl⟩ := γ.map.surjective q
     obtain ⟨c, hc⟩ :=
-      hχ q ((γ.reducesTo_map_iff 4 _ _).1 (hq.trans (γ.map_zero.of_level_two_of_even (by decide) four_ne_zero).symm))
-    exact ⟨c, ((h₃ _).symm.of_dvd3 two_ne_zero (one_dvd 2)).trans ((γ.reducesTo_map_iff 2 _ _).2 hc)⟩
-  obtain ⟨B, hB, hj⟩ := h.exists_theta_jet_transform_matrix hOmegaPos hW
+      hχ q ((γ.reducesIff 4 _ _).1 (hq.trans (γ.map_zero.of_two_of_even (by decide) four_ne_zero).symm))
+    exact ⟨c, ((h₃ _).symm.of_dvd3 two_ne_zero (one_dvd 2)).trans ((γ.reducesIff 2 _ _).2 hc)⟩
+  obtain ⟨B, hB, hj⟩ := h.exists_theta_jet_transform_matrix hPeriod12 hW
   refine ⟨κ, h.1, funext fun b => ?_, funext fun f => ?_⟩
   · have := h₄ (σ b)
-    rw [Pi.smul_apply, WittFiltrationCriterion.null, theta_constant_eq_phase_mul_char hOmegaPos.1,
-      theta_constant_eq_phase_mul_char hW.1,
-      h.2.2, twisted_translate, ofReal_one, one_mul, ← hφ, ← hγ, hσ, ← quadratic_jet_none_eq_theta_char hW.1,
-        quadratic_jet_add_lattice_point, quadratic_jet_none_eq_theta_char hW.1,
+    rw [Pi.smul_apply, FiniteThetaTransformation.null, thetaValue_eq_phase_mul_theta hPeriod12.1,
+      thetaValue_eq_phase_mul_theta hW.1,
+      h.2.2, twisted_translate, ofReal_one, one_mul, ← hφ, ← hγ, hσ, ← secondOrderJets_none_eq_theta hW.1,
+        quadratic_jet_add_lattice_point, secondOrderJets_none_eq_theta hW.1,
       smul_eq_mul]
     field_simp
-  · have e : (of fun i j => quadraticThetaJet Ω (boundedToRealPair (f i)) j) = of (fun i j =>
+  · have e : (of fun i j => secondOrderJets Ω (boundedToRealPair (f i)) j) = of (fun i j =>
       (κ * (γ.phase (boundedToRealPair (f i)) *
         expPiI (((l (f i)).1 ⬝ᵥ (l (f i)).2 : ℤ) + symplecticPairing3 (boundedToRealPair (σ (f i)))
           (integerToRealPair (l (f i)))))) *
-          ((of fun i j => quadraticThetaJet W (boundedToRealPair (σ (f i))) j) * B) i j) := by
+          ((of fun i j => secondOrderJets W (boundedToRealPair (σ (f i))) j) * B) i j) := by
       ext i j
       simp only [of_apply, hj, ← hφ, ← hγ, hσ, Pi.smul_apply, vecMul, dotProduct, mul_apply,
         quadratic_jet_add_lattice_point,
         smul_eq_mul, mul_assoc, ← Finset.mul_sum]
-    have k : ∏ i, thetaCharacteristicPhase (σ (f i)) ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => h₄ _
-    rw [Pi.smul_apply, WittFiltrationCriterion.tripleForm, frame_det_eq_phase_prod_mul_jet_det hOmegaPos, frame_det_eq_phase_prod_mul_jet_det hW, quadraticThetaJetDeterminant, e,
+    have k : ∏ i, characteristicPhase4 (σ (f i)) ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => h₄ _
+    rw [Pi.smul_apply, FiniteThetaTransformation.thetaProduct2, frameValue_eq_prod_mul_det hPeriod12, frameValue_eq_prod_mul_det hW, secondOrderJetDeterminant, e,
       det_mul_column,
-      det_mul, quadraticThetaJetDeterminant, smul_eq_mul]
+      det_mul, secondOrderJetDeterminant, smul_eq_mul]
     simp only [Finset.prod_mul_distrib, Finset.prod_div_distrib, Finset.prod_const,
       Finset.card_univ,
       Fintype.card_option, card_symmetricIndex, Function.comp_apply, thetaFrameExponent]
     rw [← mul_assoc (_ / _), div_mul_cancel₀ _ k, ← mul_assoc, ← mul_assoc, mul_pow _ B.det, hB]
     ring
 
-theorem WittFiltrationCriterion.exists_identity_change :
-    ∃ s : WittFiltrationCriterion g M, s.IsBiTotal ∧ ∀ Ω, s.null Ω = thetaConstant M Ω ∧
-    s.tripleForm Ω = fun f => thetaFrameDeterminant M Ω f ^ 4 := by
-  let s : WittFiltrationCriterion g M :=
+theorem FiniteThetaTransformation.exists_identity_change :
+    ∃ s : FiniteThetaTransformation g M, s.IsBijectiveOnPeriods ∧ ∀ Ω, s.null Ω = thetaConstant M Ω ∧
+    s.thetaProduct2 Ω = fun f => thetaFrameDeterminant M Ω f ^ 4 := by
+  let s : FiniteThetaTransformation g M :=
     ⟨id, fun _ => 1, Function.surjective_id, fun _ => one_pow _, fun _ h => h⟩
-  have h (Ω) : s.null Ω = thetaConstant M Ω ∧ s.tripleForm Ω = fun f => thetaFrameDeterminant M Ω f ^ 4 :=
-    ⟨funext fun b => one_mul _, funext fun f => by simp [WittFiltrationCriterion.tripleForm, s]⟩
+  have h (Ω) : s.null Ω = thetaConstant M Ω ∧ s.thetaProduct2 Ω = fun f => thetaFrameDeterminant M Ω f ^ 4 :=
+    ⟨funext fun b => one_mul _, funext fun f => by simp [FiniteThetaTransformation.thetaProduct2, s]⟩
   have k (Ω) : s.AffineCompatible Ω Ω := ⟨1, one_ne_zero, by simp [h], by simp [h]⟩
-  exact ⟨s, ⟨fun Ω hOmegaPos => ⟨Ω, hOmegaPos, k Ω⟩, fun Ω hOmegaPos => ⟨Ω, hOmegaPos, k Ω⟩⟩, h⟩
+  exact ⟨s, ⟨fun Ω hPeriod12 => ⟨Ω, hPeriod12, k Ω⟩, fun Ω hPeriod12 => ⟨Ω, hPeriod12, k Ω⟩⟩, h⟩
 
-theorem WittFiltrationCriterion.exists_composite_change (r s : WittFiltrationCriterion g M) :
-    ∃ u : WittFiltrationCriterion g M, ∀ Ω W Z, r.AffineCompatible Ω W → s.AffineCompatible W Z → u.AffineCompatible Ω Z := by
+theorem FiniteThetaTransformation.exists_composite_change (r s : FiniteThetaTransformation g M) :
+    ∃ u : FiniteThetaTransformation g M, ∀ Ω W Z, r.AffineCompatible Ω W → s.AffineCompatible W Z → u.AffineCompatible Ω Z := by
   refine ⟨⟨s.map ∘ r.map, fun b => r.phase b * s.phase (r.map b), s.surjective.comp r.surjective,
-    fun b => by rw [mul_pow, r.theta_phase_pow_eq_one, s.theta_phase_pow_eq_one,
-      one_mul], fun χ h => s.rowSupportSize _ (r.rowSupportSize χ h)⟩, ?_⟩
+    fun b => by rw [mul_pow, r.phasePow, s.phasePow,
+      one_mul], fun χ h => s.map_covers _ (r.map_covers χ h)⟩, ?_⟩
   rintro Ω W Z ⟨c, c0, h₁, h₂⟩ ⟨d, d0, k₁, k₂⟩
   refine ⟨c * d, mul_ne_zero c0 d0, funext fun b => ?_, funext fun f => ?_⟩
-  · simp only [h₁, Pi.smul_apply, WittFiltrationCriterion.null, k₁, smul_eq_mul, Function.comp_apply]
+  · simp only [h₁, Pi.smul_apply, FiniteThetaTransformation.null, k₁, smul_eq_mul, Function.comp_apply]
     ring
   · have k := congrFun k₂ (r.map ∘ f)
     rw [congrFun h₂ f]
-    simp only [Pi.smul_apply, WittFiltrationCriterion.tripleForm, smul_eq_mul, Function.comp_apply, mul_pow,
+    simp only [Pi.smul_apply, FiniteThetaTransformation.thetaProduct2, smul_eq_mul, Function.comp_apply, mul_pow,
       Finset.prod_mul_distrib,
       Function.comp_assoc] at k ⊢
     rw [k]
     ring
 
 theorem ForwardStep.exists_surjective_theta_transform {W : Matrix (Fin g) (Fin g) ℂ} (s : ForwardStep Ω W) :
-    ∃ (T : ShiftCompatibleCorrespondence (Fin g)) (f : Matrix (Fin g) (Fin g) ℂ → Matrix (Fin g) (Fin g) ℂ), f Ω = W ∧
+    ∃ (T : SymplecticAutomorphism (Fin g)) (f : Matrix (Fin g) (Fin g) ℂ → Matrix (Fin g) (Fin g) ℂ), f Ω = W ∧
       ∀ Z, IsPeriodMatrix Z → IsPeriodMatrix (f Z) ∧ (∃ Y, IsPeriodMatrix Y ∧ f Y = Z) ∧ ∃ κ,
-        T.IsThetaTransformation Z (f Z) κ := by
+        T.ThetaTransforms Z (f Z) κ := by
   cases s with
   | translate S hS =>
     obtain ⟨T, hT⟩ := exists_theta_transform_translation hS
@@ -500,15 +500,15 @@ theorem ForwardStep.exists_surjective_theta_transform {W : Matrix (Fin g) (Fin g
     exact ⟨T, fun Z => (U.map (Int.cast : ℤ → ℂ))ᵀ * Z * U.map (Int.cast : ℤ → ℂ), rfl, fun Z k =>
       ⟨siegel_unimodular_congruence k hU, exists_siegel_unimodular_congr_eq k hU, _, hT Z k⟩⟩
   | invert i =>
-    exact ⟨_, partialInversionMatrix i, rfl, fun Z k =>
-      ⟨partialInversion_mem k i, exists_partial_inversion_preimage k i, _, partial_inversion_theta_compatible k i⟩⟩
+    exact ⟨_, partialInversion i, rfl, fun Z k =>
+      ⟨isPeriodMatrix_partialInversionMatrix k i, exists_partial_inversion_preimage k i, _, partial_inversion_theta_compatible k i⟩⟩
 
 theorem exists_affine_compatible_change (hM : M ≠ 0) (h₂ : Even M) (h : IsPeriodMatrix Ω)
     {W : Matrix (Fin g) (Fin g) ℂ}
-    (c : Relation.ReflTransGen ForwardStep Ω W) : ∃ s : WittFiltrationCriterion g M, s.IsBiTotal ∧ s.AffineCompatible Ω W := by
+    (c : Relation.ReflTransGen ForwardStep Ω W) : ∃ s : FiniteThetaTransformation g M, s.IsBijectiveOnPeriods ∧ s.AffineCompatible Ω W := by
   induction c with
   | refl =>
-    obtain ⟨s, hs, k⟩ := WittFiltrationCriterion.exists_identity_change (g := g) (M := M)
+    obtain ⟨s, hs, k⟩ := FiniteThetaTransformation.exists_identity_change (g := g) (M := M)
     exact ⟨s, hs, 1, one_ne_zero, by simp [k], by simp [k]⟩
   | tail c st ih =>
     obtain ⟨r, r₁, r₂⟩ := ih
@@ -524,6 +524,6 @@ theorem exists_affine_compatible_change (hM : M ≠ 0) (h₂ : Even M) (h : IsPe
       obtain ⟨X, hX, e⟩ := r₁.2 Y hY
       exact ⟨X, hX, hu _ _ _ e (k Y hY)⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

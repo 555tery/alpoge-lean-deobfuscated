@@ -15,7 +15,7 @@ namespace ArithmeticCore.TangentBounds
 open StatementData NumberField Height Module Matrix ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria.Compatibility
 open Fintype (card)
 
-namespace OrthonormalTensorBasis
+namespace Gluing
 
 theorem padic_norm_le_one_or_eq_prime {p : ℕ} [Fact p.Prime] {r : ℚ} (h : padicNorm p r ≤ p) :
     padicNorm p r ≤ 1 ∨ padicNorm p r = p := by
@@ -47,9 +47,9 @@ theorem log_ceil_exp_le_add_one {Λ : ℝ} (hΛ : 0 ≤ Λ) : Real.log (⌈Real.
   calc Real.log (⌈Real.exp Λ⌉₊ : ℝ) ≤ Real.log (Real.exp (Λ + 1)) := Real.log_le_log hpos hle
     _ = Λ + 1 := Real.log_exp _
 
-end OrthonormalTensorBasis
+end Gluing
 
-open OrthonormalTensorBasis in
+open Gluing in
 theorem local_bound_of_discriminant_and_uniformizer : LocalBoundFromDiscriminantAndUniformizer := by
   intro hP hU G hD g σ ν _ _ _ _ ρ hcard hρ F _ _ hdeg x v hT hx
   obtain ⟨s, -, u, hu, hSpan, -, hUpper⟩ := hD g (σ ⊕ ν) F x hcard hdeg hx

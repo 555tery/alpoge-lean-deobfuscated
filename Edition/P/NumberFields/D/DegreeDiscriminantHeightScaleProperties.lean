@@ -5,7 +5,7 @@ exponent, and recovers the field constant and height recursion.
 
 import P.NumberFields.P.PeriodHeightReductionCriteria
 
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Module
 
 private theorem log_root_discriminant_nonneg (F : Type) [Field F] [NumberField F] : 0 ≤ logRootDiscriminant F := by
@@ -32,4 +32,4 @@ theorem heightScale_properties_hold : heightScaleProperties := by
   · unfold logDegreeDiscScale
     exact add_le_add (pow_le_pow_right₀ hd hB) le_rfl
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2

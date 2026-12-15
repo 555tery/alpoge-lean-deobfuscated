@@ -48,7 +48,8 @@ private theorem prime_not_mem_sq_of_unramified (P : Nat.Primes) {q : Ideal (𝓞
 private theorem exists_witt_lifts_card_inertiaDeg (lift : WittLiftOfUnramifiedResidue) (P : Nat.Primes) {q : Ideal (𝓞 𝔽)}
     (hq : q ∈ IsDedekindDomain.primesOverFinset (Ideal.span {((P : ℕ) : ℤ)}) (𝓞 𝔽))
     (he : q.ramificationIdx ℤ = 1) :
-    ∃ s : Finset (𝓞 𝔽 →+* ResidueClosureWittVectors P), s.card = q.inertiaDeg ℤ ∧ ∀ τ ∈ s, RingHom.ker (Pair.upper_companion ⟨P, τ⟩) = q := by
+    ∃ s : Finset (𝓞 𝔽 →+* ResidueClosureWittVectors P), s.card = q.inertiaDeg ℤ ∧ ∀ τ ∈ s,
+        RingHom.ker (Pair.upper_companion ⟨P, τ⟩) = q := by
   classical
   have : Fact (P : ℕ).Prime := ⟨P.2⟩
   have hsq := prime_not_mem_sq_of_unramified P hq he

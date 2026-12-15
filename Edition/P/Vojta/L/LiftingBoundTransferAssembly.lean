@@ -12,7 +12,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open Fintype (card)
 
@@ -43,7 +43,7 @@ theorem integralRootLifting_mono2 {γ α β F : Type} [Field F] [NumberField F] 
   discr := h.discr
   small := h.small
   size l := ⟨(h.size l).1, (h.size l).2.trans (Nat.cast_le.2 hk)⟩
-  hDenNeZero2 := h.hDenNeZero2
+  hDenom6 := h.hDenom6
   rel := h.rel
   modulus := ⟨h.modulus.1, h.modulus.2.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hk) hIndexJ)⟩
 

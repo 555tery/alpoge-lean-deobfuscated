@@ -41,7 +41,8 @@ end HomogeneousMap2
 
 def UniformDegreeBound2 : Prop := ∀ δ, 2 ≤ δ → ∀ d, ∃ B, ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
   ∀ f : HomogeneousMap2 F δ, f.PreperiodicCardBound B
-def FixedFieldPreperiodicBound : Prop := ∀ δ, 2 ≤ δ → ∀ (F : Type) [Field F] [NumberField F], ∃ B, ∀ f : HomogeneousMap2 F δ, f.PreperiodicCardBound B
+def FixedFieldPreperiodicBound : Prop := ∀ δ, 2 ≤ δ → ∀ (F : Type) [Field F] [NumberField F], ∃ B,
+    ∀ f : HomogeneousMap2 F δ, f.PreperiodicCardBound B
 def EllipticTorsionBoundPerField : Prop := ∀ (F : Type) [Field F] [NumberField F] [DecidableEq F], ∃ B : ℕ,
   ∀ (E : WeierstrassCurve F) [E.IsElliptic], {P : E.toAffine.Point | IsOfFinAddOrder P}.encard ≤ B
 def EllipticTorsionDegreeUniform : Prop := ∀ d, ∃ B : ℕ, ∀ (F : Type) [Field F] [NumberField F] [DecidableEq F], finrank ℚ F = d →
@@ -54,16 +55,19 @@ def crossRatioHeightSum (x : Fin k → Fin 2 → F) : ℝ := ∑ q, logHeight₁
 def IsNonzeroMultihomogeneous (G : MvPolynomial (Fin k × Fin 2) ℤ) (e : ℕ) : Prop :=
   G ≠ 0 ∧ ∀ i, G.IsWeightedHomogeneous (fun p => if p.1 = i then 1 else 0) e
 
-def SharpDiscriminantCyclicHeightBound : Prop := ∀ k, 4 ≤ k → ∀ d, ∀ ε > (0 : ℝ), ∃ (G : MvPolynomial (Fin k × Fin 2) ℤ) (e : ℕ) (C : ℝ), IsNonzeroMultihomogeneous G e ∧
+def SharpDiscriminantCyclicHeightBound : Prop := ∀ k, 4 ≤ k → ∀ d, ∀ ε > (0 : ℝ), ∃ (G : MvPolynomial (Fin k × Fin 2) ℤ)
+    (e : ℕ) (C : ℝ), IsNonzeroMultihomogeneous G e ∧
   ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ x : Fin k → Fin 2 → F, PairwiseProjectivelyDistinct x →
     aeval (fun p => x p.1 p.2) G ≠ 0 →
     logHeight (inverseCyclicBracketProduct x) ≤ crossRatioRadical x + ε * crossRatioHeightSum x + log |(discr F : ℝ)| + C
-def CyclicHeightBound : Prop := ∀ k, 4 ≤ k → ∀ d, ∀ ε > (0 : ℝ), ∃ (G : MvPolynomial (Fin k × Fin 2) ℤ) (e : ℕ) (C : ℝ), IsNonzeroMultihomogeneous G e ∧
+def CyclicHeightBound : Prop := ∀ k, 4 ≤ k → ∀ d, ∀ ε > (0 : ℝ), ∃ (G : MvPolynomial (Fin k × Fin 2) ℤ) (e :
+    ℕ) (C : ℝ), IsNonzeroMultihomogeneous G e ∧
   ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ x : Fin k → Fin 2 → F, PairwiseProjectivelyDistinct x →
     aeval (fun p => x p.1 p.2) G ≠ 0 →
     logHeight (inverseCyclicBracketProduct x) ≤ crossRatioRadical x + ε * crossRatioHeightSum x + C * (1 + log |(discr F : ℝ)|)
 def CrossRatioHeightSumBound : Prop := ∀ k, 13 ≤ k → ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] (x : Fin k → Fin 2 → F),
-  PairwiseProjectivelyDistinct x → crossRatioHeightSum x ≤ 3 * k * (k - 1) ^ 2 * (logHeight (inverseCyclicBracketProduct x) - crossRatioRadical x) +
+  PairwiseProjectivelyDistinct x → crossRatioHeightSum x ≤ 3 * k * (k - 1) ^ 2 * (logHeight
+      (inverseCyclicBracketProduct x) - crossRatioRadical x) +
     10 * k ^ 2 * crossRatioRadical x + C * finrank ℚ F
 def MatchedGeneratedToUniformBound : Prop := (∀ δ, 2 ≤ δ → ∀ d, ∃ B, ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
   ∀ f : HomogeneousMap2 F δ, f.MatchedGenerated → f.PreperiodicCardBound B) → UniformDegreeBound2
@@ -73,23 +77,31 @@ def PreperiodicHeightBound : Prop := ∀ δ, 2 ≤ δ → ∃ C : ℝ, ∀ (F : 
   f.isPreperiodic x → logHeight x ≤ C * f.size
 def DiscriminantBoundOfGeneratorHeights : Prop := ∀ d, ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
   ∀ (S : Set F) (J : ℝ), 1 ≤ J → (∀ t ∈ S, logHeight₁ t ≤ J) → IntermediateField.adjoin ℚ S = ⊤ → log |(discr F : ℝ)| ≤ C * J
-def PreperiodicRadicalBound2 : Prop := ∀ δ, 2 ≤ δ → ∃ C : ℝ, ∀ j : ℕ, 1 ≤ j → ∀ (F : Type) [Field F] [NumberField F] (f : HomogeneousMap2 F δ)
-  (x : Fin (δ ^ j) → Fin 2 → F), PairwiseProjectivelyDistinct x → (∀ i, f.isPreperiodic (x i)) → crossRatioRadical x ≤ C * δ ^ j * j * f.size
+def PreperiodicRadicalBound2 : Prop := ∀ δ, 2 ≤ δ → ∃ C : ℝ, ∀ j : ℕ, 1 ≤ j → ∀ (F : Type) [Field F] [NumberField F]
+    (f : HomogeneousMap2 F δ)
+  (x : Fin (δ ^ j) → Fin 2 → F), PairwiseProjectivelyDistinct x → (∀ i, f.isPreperiodic (x i)) →
+      crossRatioRadical x ≤ C * δ ^ j * j * f.size
 def choice {δ : ℕ} (f : HomogeneousMap2 F δ) (u : Fin k → Fin 2 → F) (s : Fin k → Bool) : Fin k → Fin 2 → F :=
   fun i => if s i then f.lift (u i) else u i
-def UniformSeparationLowerBound : Prop := ∀ δ, 2 ≤ δ → ∃ c > (0 : ℝ), ∀ k, 8 * δ ≤ k → ∀ (F : Type) [Field F] [NumberField F] (f : HomogeneousMap2 F δ),
+def UniformSeparationLowerBound : Prop := ∀ δ, 2 ≤ δ → ∃ c > (0 : ℝ), ∀ k, 8 * δ ≤ k → ∀ (F : Type) [Field F]
+    [NumberField F] (f : HomogeneousMap2 F δ),
   f.IsMinimalNormalized → (finrank ℚ F : ℝ) ≤ c * f.size → ∀ u : Fin k → Fin 2 → F, (∀ i, f.isPreperiodic (u i)) →
     (∀ s, PairwiseProjectivelyDistinct (choice f u s)) → ∃ s, c * k ^ 4 * f.size ≤ crossRatioHeightSum (choice f u s)
-def PreperiodicPolynomialAvoidance : Prop := ∀ δ, 1 ≤ δ → ∀ k e, ∃ B, ∀ G : MvPolynomial (Fin k × Fin 2) ℤ, IsNonzeroMultihomogeneous G e →
+def PreperiodicPolynomialAvoidance : Prop := ∀ δ, 1 ≤ δ → ∀ k e, ∃ B, ∀ G : MvPolynomial (Fin k × Fin 2) ℤ,
+    IsNonzeroMultihomogeneous G e →
   ∀ (F : Type) [Field F] [NumberField F] (f : HomogeneousMap2 F δ), ¬ f.PreperiodicCardBound B → ∃ u : Fin k → Fin 2 → F,
     (∀ i, f.isPreperiodic (u i)) ∧ ∀ s, PairwiseProjectivelyDistinct (choice f u s) ∧ aeval (fun p => choice f u s p.1 p.2) G ≠ 0
 def BoundedHeightFiniteness2 : Prop := ∀ (d : ℕ) (J : ℝ), ∃ B : ℕ, ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
   {t : F | logHeight₁ t ≤ J}.encard ≤ B
-def ConditionalUniformBoundReduction : Prop := SharpDiscriminantCyclicHeightBound → CrossRatioHeightSumBound → MatchedGeneratedToUniformBound → PreperiodicHeightBound → DiscriminantBoundOfGeneratorHeights → PreperiodicRadicalBound2 → UniformSeparationLowerBound → PreperiodicPolynomialAvoidance →
+def ConditionalUniformBoundReduction : Prop := SharpDiscriminantCyclicHeightBound → CrossRatioHeightSumBound →
+    MatchedGeneratedToUniformBound → PreperiodicHeightBound → DiscriminantBoundOfGeneratorHeights →
+    PreperiodicRadicalBound2 → UniformSeparationLowerBound → PreperiodicPolynomialAvoidance →
   BoundedHeightFiniteness2 → UniformDegreeBound2
-def FixedFieldMainAssembly : Prop := CyclicHeightBound → CrossRatioHeightSumBound → MinimalMapReduction → PreperiodicHeightBound → PreperiodicRadicalBound2 → UniformSeparationLowerBound → PreperiodicPolynomialAvoidance →
+def FixedFieldMainAssembly : Prop := CyclicHeightBound → CrossRatioHeightSumBound → MinimalMapReduction →
+    PreperiodicHeightBound → PreperiodicRadicalBound2 → UniformSeparationLowerBound → PreperiodicPolynomialAvoidance →
   BoundedHeightFiniteness2 → FixedFieldPreperiodicBound
-def PairHeightToCyclicHeightReduction : Prop := (StatementData.SharpDiscriminantPairHeightBound → SharpDiscriminantCyclicHeightBound) ∧ (StatementData.PairHeightConjecture → CyclicHeightBound)
+def PairHeightToCyclicHeightReduction : Prop := (StatementData.SharpDiscriminantPairHeightBound →
+    SharpDiscriminantCyclicHeightBound) ∧ (StatementData.PairHeightConjecture → CyclicHeightBound)
 def TorsionFromDegreeFourBound : Prop := ∀ (F : Type) [Field F] [NumberField F] [DecidableEq F] (B : ℕ),
   (∀ f : HomogeneousMap2 F 4, f.PreperiodicCardBound B) → ∀ (E : WeierstrassCurve F) [E.IsElliptic],
     {P : E.toAffine.Point | IsOfFinAddOrder P}.encard ≤ (2 * B : ℕ)

@@ -467,7 +467,8 @@ lemma degree_compatible_derivation (hG : Good G) {P : F[X][X]} {t y : K} {g : �
   have hFinrankBound3 := size_bound_iterate_mono hG hH (by norm_num : 9 + 2 ≤ 12) hFinrank
   have hTwelfthBound : DegreeHeightBound2 (C R) (G^[12] g) (G^[12] g * (1 + H)) :=
     size_bound_iterate_mono hG hH (by norm_num) hRSpec13
-  refine ⟨_, R, hR, hFinrankBound3.1, by simpa using hTwelfthBound.1.2 0, hFinrankBound3.2, fun j => by simpa using hTwelfthBound.2 0 j, ?_⟩
+  refine ⟨_, R, hR, hFinrankBound3.1, by simpa using hTwelfthBound.1.2 0, hFinrankBound3.2,
+      fun j => by simpa using hTwelfthBound.2 0 j, ?_⟩
   change aeval t B * a = evalBivariate5 t y A at he
   have h2 := congrArg D he
   rw [Derivation.leibniz, Derivation.map_aeval, hD, derivation_chart_pair_eval hD] at h2

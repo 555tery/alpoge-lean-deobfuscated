@@ -28,6 +28,9 @@ run_cmd do
       ``Elimination.generators_le_filtration, ``Elimination.map_mem_filtration,
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
+      ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Elimination.extract_irreducible_factor,
+      ``Elimination.one_slot_grid_vanishing,
       ``Elimination.coeff_restrictToCoordinate, ``Elimination.prime_nsmul_singleCoordinateFamily,
       ``Elimination.eval_singleCoordinate_expand, ``Elimination.multiplicative_eval_nsmul,
       ``Elimination.coeff_prime_shift, ``Elimination.eval_above_depth,
@@ -36,6 +39,20 @@ run_cmd do
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
       ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
       ``LocalEstimate.box_measure_bounds, ``LocalEstimate.uniform_shift_cost,
+      ``LocalEstimate.support_translate, ``LocalEstimate.translatedWeightAbove_eq,
+      ``LocalEstimate.local_division, ``LocalEstimate.congruent_point_mono,
+      ``LocalEstimate.transfer_congruent_points,
+      ``LocalEstimate.finite_truncatedSpace, ``LocalEstimate.finrank_le_gain,
+      ``LocalEstimate.point_in_translated_span, ``LocalEstimate.cancel_mem_dualWeightAtLeast,
+      ``LocalEstimate.point_pairing_eq_zero, ``LocalEstimate.weight_pairing_eq_zero,
+      ``LocalEstimate.cutoffConstraints_le, ``LocalEstimate.lift_length_bounds,
+      ``LocalEstimate.action_sub_mem, ``LocalEstimate.pair_action,
+      ``LocalEstimate.coefficientPolynomial_support, ``LocalEstimate.pair_grid_eq_zero,
+      ``LocalEstimate.pair_constraints_eq_zero, ``LocalEstimate.projection_cutoffs,
+      ``LocalEstimate.low_weight_projection_vanishes,
+      ``LocalEstimate.GridAction.supported_monomial,
+      ``LocalEstimate.GridAction.nilpotent_of_constant_zero,
+      ``LocalEstimate.monomial_shift_and_units,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
@@ -178,8 +195,7 @@ def original(directory, module, *ranges):
 def coordinate_definitions(directory):
     """Shared definitions of the variables, derivatives and three test points."""
     return "\n".join([
-        original(directory, "P.M36453", (7, 41), (43, 43), (45, 45), (47, 47),
-                 (55, 78), (88, 89), (93, 95), (106, 106)),
+        original(directory, "P.M36453", (7, 41), (43, 89), (93, 95), (106, 106)),
         original(directory, "P.M41727", (11, 11), (106, 106), (172, 172)),
         original(directory, "P.M57832", (12, 12), (20, 21), (138, 138)),
         original(directory, "P.M01690", (8, 31), (277, 277)),
@@ -212,8 +228,8 @@ def abc_certificate(directory):
 def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
-        original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (78, 81), (89, 90), (92, 95), (99, 99), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (43, 46), (70, 73), (86, 86), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
@@ -237,6 +253,8 @@ example : w212733 = DivisorPreservesSupport := rfl
 example : w864461 = EliminateVariableFromPair := rfl
 example : v760493 = IdealPowerGeneratorBound := rfl
 example : w708268 = IdealPowerReduction := rfl
+example : w805746 = IdealPowerDescent := rfl
+example : w917975 = IdealPowerDescentFromReduction := rfl
 example : @w379328 = @DerivativesInIdeal := rfl
 example : w247159 = IdealPowerDerivativeBound := rfl
 example : w144530 = ProductWeightExtremes := rfl
@@ -248,8 +266,15 @@ example : w708594 := weighted_remainder_bound
 example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
 example : w708268 := reduce_ideal_powers
+example : w917975 := descend_from_ideal_power
+example : w805746 := ideal_power_descent
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
+example : w457580 = IrreducibleFactorCriterion := rfl
+example : w451583 = IrreducibleFactorFromExtremes := rfl
+example : w451583 := extract_irreducible_factor
+example : w401401 = OneSlotGridVanishing := rfl
+example : w401401 := one_slot_grid_vanishing
 end
 """,
     ])
@@ -361,6 +386,44 @@ end
     ])
 
 
+def local_arithmetic_comparisons(directory):
+    """Check the original lattice expressions on both sides of congruence transfer."""
+    return "\n".join([
+        original(directory, "P.M31764", (11, 11), (14, 14), (167, 167)),
+        original(directory, "P.M41727", (11, 19), (26, 30), (104, 104), (172, 172)),
+        original(directory, "P.M56484", (7, 9), (15, 17), (121, 121)),
+        original(directory, "P.M35199", (3, 6)),
+        "open w357961.w560388 (w689164)",
+        original(directory, "P.M35199", (33, 46)),
+        original(directory, "P.M38138", (8, 8)),
+        "variable {ι : Type}",
+        original(directory, "P.M38138", (48, 50)),
+        "end w439130.G",
+        original(directory, "P.M67108", (18, 18), (25, 26), (29, 31), (52, 52)),
+        "end w439130.w873140",
+        original(directory, "P.M31216", (13, 13), (15, 15)),
+        "open w357961.w560388.w779380 (w646443)",
+        "open w357961.w560388.w846893",
+        "variable {ι : Type} [Fintype ι] [DecidableEq ι]",
+        original(directory, "P.M31216", (114, 122), (154, 154)),
+        original(directory, "P.M57609", (6, 6), (8, 8)),
+        "open w357961.w560388.w779380 (w646443)",
+        "open w357961.w560388.w846893",
+        original(directory, "P.M57609", (91, 97), (130, 130)),
+        # The representative of a point is compared modulo the kernel of π N.
+        # Keep both duality records distinct and transfer all five fields.
+        original(directory, "P.M62496", (7, 10), (14, 14), (18, 25), (34, 34), (44, 53)),
+        "end w357961.w560388.w846893",
+        original(directory, "P.M57609", (6, 6)),
+        "open w357961",
+        "open w357961.w560388.w779380 (w646443)",
+        "open w357961.w560388.w846893",
+        original(directory, "P.M57609", (76, 81), (130, 130)),
+        integration_proof("TranslatedSpan"),
+        integration_proof("LocalArithmetic"),
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -374,7 +437,7 @@ def comparisons(directory):
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
                       elimination_comparisons(directory), uniform_comparisons(directory),
-                      local_estimate_comparisons(directory)])
+                      local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
 
 
 # The imports and module headers are replaced by the reading edition's
@@ -386,6 +449,7 @@ WEIGHT_MODULES = (
     "P.M55483", "P.M29792", "P.M58921",
     "P.M63695", "P.M94397", "P.M53227", "P.M03901",
     "P.M50915", "P.M84465", "P.M32309", "P.M13835", "P.M38660",
+    "P.M48219", "P.M13441", "P.M30284",
     "P.M42316", "P.M65465", "P.M41035", "P.M77618", "P.M12917", "P.M10113", "P.M34862",
 )
 
@@ -511,8 +575,8 @@ def all_weights(directory):
         coordinate_definitions(directory),
         local_estimate_comparisons(directory),
         excerpt("P.M01690", (8, 9), (13, 13), (33, 50), (277, 277)),
-        excerpt("P.M28137", (8, 26), (34, 47), (51, 72), (88, 88),
-                (90, 90), (92, 92), (94, 104), (117, 120), (436, 436)),
+        excerpt("P.M28137", (8, 26), (34, 47), (51, 85), (88, 88),
+                (90, 104), (109, 120), (436, 436)),
         excerpt("P.M90144", (8, 8), (76, 76), (113, 113)),
         excerpt("Q.M32042", (7, 9)),
         "abbrev w560912 (S : Type*) [CommRing S] := RationalAbcReading.WeightedCount.Support.Filtration S",
@@ -523,6 +587,10 @@ def all_weights(directory):
     for module in WEIGHT_MODULES:
         parts.append(re.sub(r"^(?:module|(?:public )?import [\w.]+|@\[expose\] public section)\n",
                             "", original(directory, module), flags=re.M))
+        if module == "P.M35664":
+            # Confine its `open Real` to the original file. The π notation
+            # would otherwise mask the linear map named π in P.M62496.
+            parts[-1] = "section\n" + parts[-1] + "\nend"
         if module == "P.M82031":
             parts.append(certificate_definitions(directory))
         if module == "P.M53904":
@@ -532,10 +600,10 @@ def all_weights(directory):
             parts.extend([
                 excerpt("Q.M43683", (7, 27), (38, 38), (184, 184)),
                 excerpt("Q.M97701", (7, 12), (24, 34), (38, 46), (61, 67)),
-                excerpt("P.M44118", (8, 35), (41, 53), (75, 76), (78, 84), (91, 106), (108, 166),
-                        (171, 197), (213, 226), (358, 358)),
-                excerpt("P.M28137", (8, 11), (87, 88), (122, 125), (143, 159), (181, 188),
-                        (244, 265), (274, 294), (329, 352), (436, 436)),
+                excerpt("P.M44118", (8, 35), (41, 53), (63, 106), (108, 166),
+                        (171, 197), (213, 226), (242, 270), (277, 292), (358, 358)),
+                excerpt("P.M28137", (8, 11), (87, 88), (122, 125), (135, 201), (216, 235),
+                        (244, 265), (274, 294), (329, 363), (434, 436)),
                 excerpt("P.M01690", (8, 9), (13, 13), (33, 33), (94, 105), (277, 277)),
                 excerpt("P.M81211", (7, 63), (90, 94), (99, 108), (118, 126), (137, 161), (174, 174)),
                 excerpt("P.M04901", (6, 34), (87, 87), (188, 188)),
@@ -544,6 +612,11 @@ def all_weights(directory):
             ])
         if module == "P.M29515":
             parts.extend([
+                local_arithmetic_comparisons(directory),
+                excerpt("P.M87160", (6, 8), (11, 15)),
+                "end w403962.v823908",
+                excerpt("P.M81580", (10, 33)),
+                "end w403962.v823908",
                 excerpt("P.M08473", (8, 11), (34, 45), (69, 72), (132, 132)),
                 excerpt("P.M58801", (9, 12), (34, 38), (56, 61), (156, 162)),
                 # P.M41697 is present in full, so use the original export list.
@@ -588,7 +661,8 @@ def main():
                        encoding="utf-8", cwd=ROOT, check=True)
     if args.directory:
         print("Matched project 11 weighted counts, polynomial support, auxiliary polynomial, "
-              "local scale, height and Gaussian bounds, elimination inputs, certificates, "
+              "local scale, height, Gaussian bounds, division, congruence and translated span, "
+              "elimination inputs, certificates, "
               "weighted point, both membership stages, radical bound and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")

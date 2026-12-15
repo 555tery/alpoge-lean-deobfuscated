@@ -28,7 +28,8 @@ private theorem aeval_int_mem_intermediate_field {σ K : Type} [Field K] [CharZe
   | add p q hp hq => rw [map_add]; exact add_mem hp hq
   | mul_X p i hp => rw [map_mul, aeval_X]; exact mul_mem hp (hw i)
 
-private theorem exists_independent_subset_with_size_bounds {G : ℕ → ℕ} (hG : Size2.HasTranscendenceBound G) (hG' : Good G) {κ τ Ω₁ : Type} [Fintype κ]
+private theorem exists_independent_subset_with_size_bounds {G : ℕ → ℕ} (hG : Size2.HasTranscendenceBound G)
+    (hG' : Good G) {κ τ Ω₁ : Type} [Fintype κ]
     [Fintype τ] [Field Ω₁] [CharZero Ω₁] (u : κ → Ω₁) {y : τ → Ω₁} (hy : AlgebraicIndependent ℚ y) {m : ℕ}
     (hcard : Fintype.card κ + Fintype.card τ ≤ m) (hsize : ∀ j, AlgOfSize2 m y (u j)) :
     ∃ T₀ : Finset κ, AlgebraicIndependent ℚ (fun t : T₀ => u t) ∧
@@ -69,7 +70,8 @@ private theorem exists_independent_subset_with_size_bounds {G : ℕ → ℕ} (hG
         · exact hsize t
       · exact (AlgebraicIndependent.option_iff.1 hind).2 (halg j hj)
 
-private theorem exists_dual_derivation_preserving_gen (S : ProductCompatibility) {κ Ω₁ : Type} [DecidableEq κ] [Field Ω₁] [CharZero Ω₁] [Algebra S.E Ω₁] (u : κ → Ω₁)
+private theorem exists_dual_derivation_preserving_gen (S : ProductCompatibility) {κ Ω₁ : Type} [DecidableEq κ]
+    [Field Ω₁] [CharZero Ω₁] [Algebra S.E Ω₁] (u : κ → Ω₁)
     {T₀ : Finset κ} (hind : AlgebraicIndependent ℚ (fun t : T₀ => u t)) (t : T₀) :
     ∃ D : Derivation S.E Ω₁ Ω₁, (∀ t' : T₀, D (u t') = if t = t' then 1 else 0) ∧ ∀ x ∈ gen u, D x ∈ gen u := by
   classical
@@ -105,7 +107,8 @@ private theorem finset_sum_smul_derivation_apply2 {R A : Type} [CommRing R] [Com
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, Derivation.add_apply, ih, Derivation.smul_apply, smul_eq_mul]
 
-private theorem derivation_eq_sum_mul_dual_derivation (S : ProductCompatibility) {κ Ω₁ : Type} [DecidableEq κ] [Field Ω₁] [CharZero Ω₁] [Algebra S.E Ω₁] (u : κ → Ω₁)
+private theorem derivation_eq_sum_mul_dual_derivation (S : ProductCompatibility) {κ Ω₁ : Type} [DecidableEq κ]
+    [Field Ω₁] [CharZero Ω₁] [Algebra S.E Ω₁] (u : κ → Ω₁)
     {T₀ : Finset κ} (halg : ∀ j, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range fun t : T₀ => u t)) (u j))
     (Datum2 : T₀ → Derivation S.E Ω₁ Ω₁) (hDNe : ∀ t t' : T₀, Datum2 t (u t') = if t = t' then 1 else 0)
     (D : Derivation S.E Ω₁ Ω₁) (j : κ) : D (u j) = ∑ t : T₀, D (u t) * Datum2 t (u j) := by
@@ -147,7 +150,8 @@ private theorem exists_bounded_log_form_polynomial (S : ProductCompatibility) {g
     rw [← hqBound2 a o l, GeneratedCotangent2.aeval_eq_aeval_specialise θ (q a o l) (Sum.elim u d ∘ f) (by simp [f, hjTheta])]
     rfl
 
-theorem exists_bounded_log_deriv_image_basis {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (S : ProductCompatibility) {g : ℕ} {θ : S.k}
+theorem exists_bounded_log_deriv_image_basis {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (S :
+    ProductCompatibility) {g : ℕ} {θ : S.k}
     (hS : S.DataAndLawsOfSize g θ) {Ω₁ : Type} [Field Ω₁] [CharZero Ω₁] [Algebra S.k Ω₁] [Algebra S.E Ω₁]
     [IsScalarTower S.k S.E Ω₁] {κ τ : Type} [Fintype κ] [Fintype τ] (u : κ → Ω₁) (y : τ → Ω₁)
     (hy : AlgebraicIndependent ℚ y) (m : ℕ) (hgm : g ≤ m) (hcard : Fintype.card κ + Fintype.card τ ≤ m)
@@ -180,7 +184,8 @@ theorem exists_bounded_log_deriv_image_basis {G : ℕ → ℕ} (hG : Good G) (hT
       ∑ l, aeval (fun l => u (boxCoord ib.1 l)) (S.ω.c a o l) * D (u (boxCoord ib.1 l)) := by
     intro D ib
     refine Finset.sum_congr rfl fun a _ => ?_
-    rw [DifferentialBasisReduction.FiltrationGeometry2.log_derivative_eq_chart_value S (hPAux ib.1) (ho ib.1) D a, Algebra.smul_def, hLambdaLift2]
+    rw [DifferentialBasisReduction.FiltrationGeometry2.log_derivative_eq_chart_value S (hPAux ib.1) (ho ib.1) D a,
+        Algebra.smul_def, hLambdaLift2]
     rfl
   have hComposite : ∀ D, vec D = ∑ t : T₀, D (u t) • vec (Datum2 t) := by
     intro D
@@ -206,7 +211,8 @@ theorem exists_bounded_log_deriv_image_basis {G : ℕ → ℕ} (hG : Good G) (hT
   have huBound : ∀ j, AlgOfSize2 (G (G m)) B.y (u j) := fun j => (hAtomCount2 j).mono (hG.lowerTail _).le
   have hTranslateAlgSize : ∀ (t : T₀) j, AlgOfSize2 (G (G m)) B.y (Datum2 t (u j)) := by
     intro t j
-    refine hDerivationAux B (G m) ((Datum2 t).restrictScalars ℚ) (u j) ⟨hT₀.trans (hG.le_growth_iterate 1 m), hT₀.trans (hG.le_growth_iterate 1 m),
+    refine hDerivationAux B (G m) ((Datum2 t).restrictScalars ℚ) (u j) ⟨hT₀.trans (hG.le_growth_iterate 1 m),
+        hT₀.trans (hG.le_growth_iterate 1 m),
       fun s => ?_⟩ (hAtomCount2 j)
     have h2 : 2 ≤ G m := (hG.add_two_le_growth m).trans' (by omega)
     change AlgOfSize2 (G m) B.y (Datum2 t (u s))
@@ -216,9 +222,11 @@ theorem exists_bounded_log_deriv_image_basis {G : ℕ → ℕ} (hG : Good G) (hT
     · exact (by simpa using alg_of_size_int_cast_of_nat_abs_le_two B.y 0 (by norm_num) : AlgOfSize2 2 B.y (0 : Ω₁)).mono h2
   have hW : ∀ (t : T₀) ib, vec (Datum2 t) ib ∈ gen u ∧ AlgOfSize2 (G^[3] m) B.y (vec (Datum2 t) ib) := by
     intro t ib
-    obtain ⟨P, hP, hPe⟩ := exists_bounded_log_form_polynomial S hD.2.2.2.2.2.2.2 hD.2.2.2.1 hD.2.2.2.2.2.1 u baseCoord2 hjTheta lambdaLift o
+    obtain ⟨P, hP, hPe⟩ := exists_bounded_log_form_polynomial S hD.2.2.2.2.2.2.2 hD.2.2.2.1 hD.2.2.2.2.2.1 u
+        baseCoord2 hjTheta lambdaLift o
       (boxCoord ib.1) ib.2
-    have hx : vec (Datum2 t) ib = aeval (Sum.elim u fun j => Datum2 t (u j)) P := (hEntryBound (Datum2 t) ib).trans (hPe fun j => Datum2 t (u j))
+    have hx : vec (Datum2 t) ib = aeval (Sum.elim u fun j => Datum2 t (u j)) P :=
+        (hEntryBound (Datum2 t) ib).trans (hPe fun j => Datum2 t (u j))
     have hmem : ∀ j, u j ∈ gen u := fun j => IntermediateField.subset_adjoin ℚ _ ⟨j, rfl⟩
     refine ⟨hx ▸ aeval_int_mem_intermediate_field _ _ (fun i => ?_) P, ?_⟩
     · rcases i with j | j
@@ -230,14 +238,16 @@ theorem exists_bounded_log_deriv_image_basis {G : ℕ → ℕ} (hG : Good G) (hT
         have h3 : G m ≤ G (G m) := (hG.lowerTail _).le
         nlinarith)
       rw [hx, Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_one]
-      refine (hResult2 B (G (G m)) (κ ⊕ κ)).1 (Sum.elim u fun j => Datum2 t (u j)) _ (fun i => ?_) ⟨P, 1, hPb, bounded_one _, by simp, by simp⟩
+      refine (hResult2 B (G (G m)) (κ ⊕ κ)).1 (Sum.elim u fun j => Datum2 t (u j)) _ (fun i => ?_) ⟨P, 1, hPb,
+          bounded_one _, by simp, by simp⟩
       rcases i with j | j
       · exact huBound j
       · exact hTranslateAlgSize t j
   let e' : Fin (Fintype.card (Fin n × Fin p)) ≃ Fin n × Fin p := (Fintype.equivFin _).symm
   let W : T₀ → Fin (Fintype.card (Fin n × Fin p)) → Ω₁ := fun t k => vec (Datum2 t) (e' k)
   obtain ⟨q, e, σ, he, hδ, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis (Submodule.span Ω₁ (Set.range W))
-  obtain ⟨-, exists_integer_log_deriv_relation⟩ := DifferentialBasisReduction.pivot_basis_mem_and_alg_of_size hT.1 hG hind (m := G^[3] m) (gen u) W
+  obtain ⟨-, exists_integer_log_deriv_relation⟩ := DifferentialBasisReduction.pivot_basis_mem_and_alg_of_size hT.1 hG hind
+      (m := G^[3] m) (gen u) W
     (hT₀.trans (hG.le_growth_iterate 3 m)) (fun t k => hW t (e' k)) e σ he hδ homogeneous_eq_span_variable_pow
   let IsFormula : (Fin (Fintype.card (Fin n × Fin p)) → Ω₁) →ₗ[Ω₁] (Fin n × Fin p → Ω₁) := LinearMap.funLeft Ω₁ Ω₁ e'.symm
   let ClosedSubgroupAndTorsionBounds : (Fin n × Fin p → Ω₁) →ₗ[Ω₁] (Fin (Fintype.card (Fin n × Fin p)) → Ω₁) := LinearMap.funLeft Ω₁ Ω₁ e'

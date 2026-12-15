@@ -12,7 +12,7 @@ import P.Vojta.J.JacobianUnitCoordinateCover
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps Real
 
 section Value
@@ -75,7 +75,7 @@ private theorem alg_of_size_inv_unit_triple_and_inv {a : ℕ} {G : ℕ → ℕ} 
       AlgOfSize2 (G^[3] g) (P.x ∘ T) (ChartHeightSupport.unitTriple2 (P.x (T l)) c)⁻¹ := by
   let E : IndependentParameterField := ⟨P.K, Fin P.n, P.x ∘ T, hF.1.1⟩
   have hτ : AlgOfSize2 g E.y (P.x (T l)) := hP.2.2.1 (T l)
-  have hA := hT.arithmetic E g _ _ hτ hτ
+  have hA := hT.independence3 E g _ _ hτ hτ
   have hinv : AlgOfSize2 (G g) E.y (P.x (T l))⁻¹ := hA.2.2.2.1
   have h1 : AlgOfSize2 (G g) E.y (1 : P.K) := by
     have h := hA.2.2.2.2.2 1 (by simp [Nat.one_le_two_pow])
@@ -83,8 +83,8 @@ private theorem alg_of_size_inv_unit_triple_and_inv {a : ℕ} {G : ℕ → ℕ} 
     exact h
   have hgLe : g ≤ G g := hT.le_growth_iterate 1 g
   have hu : AlgOfSize2 (G^[2] g) E.y (ChartHeightSupport.unitTriple2 (P.x (T l)) c) := by
-    have ha := (hT.arithmetic E (G g) _ _ h1 (LiftedPairHeightBounds.alg_of_size_mono2 hgLe hτ)).1
-    have hb := (hT.arithmetic E (G g) _ _ h1 hinv).1
+    have ha := (hT.independence3 E (G g) _ _ h1 (LiftedPairHeightBounds.alg_of_size_mono2 hgLe hτ)).1
+    have hb := (hT.independence3 E (G g) _ _ h1 hinv).1
     have hc := LiftedPairHeightBounds.alg_of_size_mono2 (hT.le_growth_iterate 2 g) hτ
     change AlgOfSize2 (G (G g)) E.y _
     fin_cases c
@@ -93,7 +93,7 @@ private theorem alg_of_size_inv_unit_triple_and_inv {a : ℕ} {G : ℕ → ℕ} 
     · exact hb
   refine ⟨hinv, hu, ?_⟩
   change AlgOfSize2 (G (G (G g))) E.y _
-  exact (hT.arithmetic E (G^[2] g) _ _ hu hu).2.2.2.1
+  exact (hT.independence3 E (G^[2] g) _ _ hu hu).2.2.2.1
 
 private theorem exists_unit_triple_with_log_deriv_bound {K F : Type} [Field K] [Field F] [NumberField F] (z : RationalPoint2 K F)
     (v : FinitePlace F) {x : K} (hx : x ∈ z.A) (hxi : x⁻¹ ∈ z.A) (hx0 : x ≠ 0) :
@@ -197,11 +197,11 @@ private theorem neg_log_le_of_one_le_mul_pow {β j B Q : ℝ} (e : ℕ) (hB : 0 
   have h1 : 0 ≤ ((e : ℝ) + 1) * log B := mul_nonneg (by positivity) hB
   linarith
 
-private theorem neg_log_le_of_exp_growth {β j j₀ B Λ S Q : ℝ} (e L : ℕ) (hB : 0 ≤ log B) (hQ : 0 ≤ Q) (hjZero : 0 < j₀)
-    (h₀ : -log j₀ ≤ 2 * S) (h : exp (L * Λ) * j₀ ≤ j) (hPowLe : log⁺ β⁻¹ + 2 * e * S ≤ e * L * Λ) :
+private theorem neg_log_le_of_exp_growth {β j j₀ B Λ S Q : ℝ} (e L : ℕ) (hB : 0 ≤ log B) (hQ : 0 ≤ Q) (hjPos5 : 0 < j₀)
+    (h₀ : -log j₀ ≤ 2 * S) (h : exp (L * Λ) * j₀ ≤ j) (hLogLe65 : log⁺ β⁻¹ + 2 * e * S ≤ e * L * Λ) :
     -log β ≤ e * (log j - 0) + (e + 1) * log B + Q := by
-  have hl := log_le_log (mul_pos (exp_pos _) hjZero) h
-  rw [log_mul (exp_pos _).ne' hjZero.ne', log_exp] at hl
+  have hl := log_le_log (mul_pos (exp_pos _) hjPos5) h
+  rw [log_mul (exp_pos _).ne' hjPos5.ne', log_exp] at hl
   have he : (0 : ℝ) ≤ e := Nat.cast_nonneg e
   have h1 : (e : ℝ) * (L * Λ + log j₀) ≤ e * log j := mul_le_mul_of_nonneg_left hl he
   have h2 : (e : ℝ) * (-log j₀) ≤ e * (2 * S) := mul_le_mul_of_nonneg_left h₀ he
@@ -261,17 +261,17 @@ theorem local_log_jacobian_bound : LocalUnitHeightStep := by
         exact hi (hU' i)
       rcases hOrderCond with h1 | h1
       · exact ⟨u', hF', by rw [hc']; exact neg_log_le_of_one_le_mul_pow e hLogBoundNonneg2 hQ h1⟩
-      · by_cases hPowLe : log⁺ (IndexSet.norm (.inr v) (z.val b))⁻¹ +
+      · by_cases hLogLe65 : log⁺ (IndexSet.norm (.inr v) (z.val b))⁻¹ +
             2 * e * ∑ l, log⁺ (IndexSet.norm (.inr v) (z.val (P.x (T l)))) ≤
               e * ((j + 1 : ℕ) : ℝ) * IndexSet.logNorm2 (.inr v)
-        · exact ⟨u', hF', by rw [hc']; exact neg_log_le_of_exp_growth e (j + 1) hLogBoundNonneg2 hQ hJ₀ hDetNe9 h1 hPowLe⟩
+        · exact ⟨u', hF', by rw [hc']; exact neg_log_le_of_exp_growth e (j + 1) hLogBoundNonneg2 hQ hJ₀ hDetNe9 h1 hLogLe65⟩
         ·
           apply hfin
           have heAux : (e : ℝ) * IndexSet.logNorm2 (.inr v) ≤
               (log⁺ (IndexSet.norm (.inr v) (z.val b))⁻¹ +
                 2 * e * ∑ l, log⁺ (IndexSet.norm (.inr v) (z.val (P.x (T l))))) / (j + 1) := by
             rw [le_div_iff₀ hj0]
-            push_cast at hPowLe
+            push_cast at hLogLe65
             nlinarith
           have hScaledUpper := mul_le_mul_of_nonneg_left hΛ.2 he0
           rw [hN, log_one, mul_zero]

@@ -59,7 +59,7 @@ theorem chain_index_ne_inr_true (β β' : SignedDigitExpansion dep) : ∀ i, cha
   | 0 => by simp [chainIndex]
   | _ + 1 => by simp [chainIndex]
 
-theorem budget_chain_index (β : SignedDigitExpansion dep) : ∀ i, i ≤ K.Q ^ 13 + 1 → budget K dep (chainIndex K dep β i) = K.zInW + i * K.L
+theorem budget_chain_index (β : SignedDigitExpansion dep) : ∀ i, i ≤ K.Q ^ 13 + 1 → budget K dep (chainIndex K dep β i) = K.kernelMap + i * K.L
   | 0, _ => by simp [chainIndex, budget]
   | i + 1, hi => by
     rw [chain_index_succ β (Nat.le_of_succ_le_succ hi)]
@@ -90,7 +90,7 @@ theorem scaled_coord_weight_eq_prefix_weight {o : ℕ} (ho : o < n) (i : ℕ) : 
 
 theorem interlacing_tails_scaled_coord_weight_succ (hS : RectangleRepresentation K dep τ) (β : SignedDigitExpansion dep) (i : ℕ) :
     InterlacingTails (scaledCoordWeight (n := n) (G.SignedDigitExpansion.depth3 β) (i + 1)) (scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i) := by
-  have ho : G.SignedDigitExpansion.depth3 β < n := lt_of_lt_of_le β.2 (hS.depBounds2 (G.SignedDigitExpansion.slot β)).2
+  have ho : G.SignedDigitExpansion.depth3 β < n := lt_of_lt_of_le β.2 (hS.dep_bounds (G.SignedDigitExpansion.slot β)).2
   rw [scaled_coord_weight_eq_prefix_weight ho, scaled_coord_weight_eq_prefix_weight ho]
   exact staircase_succ_dominated _ i
 
@@ -204,16 +204,16 @@ theorem mul_three_q_pow_thirteen_le_q_pow (hN : K.Admissible6) {c : ℕ} (hc : c
     _ = (K.Q : ℝ) ^ 28 := by ring
 
 theorem of_rectangle_representation (hN : K.Admissible6) (hS : RectangleRepresentation K dep τ) : ChainLayout K dep τ where
-  mem_ker_of_span _ := tagged_consistency_rows_bounds (hS.tau _)
-  chainIndex_injective_on_le _ _ _ _ hi hi' h := chain_index_injective_on_le hi hi' h
-  chainIndexNeTrue β β' i := chain_index_ne_inr_true β β' i
-  chainIndexInl x := chain_index_succ x.1 (Nat.le_of_lt_succ x.2.2)
-  budgetChainIndex β i hi := budget_chain_index β i hi
-  actionChainIndex β i j hi := action_chain_index_of_le hS.tau β i j hi
-  prodABaseFalse β j := prod_a_base_map_false hS.tau β j
-  compat7 β i := interlacing_tails_scaled_coord_weight_succ hS β i
-  three_injective := base_map_injective hS.tau
-  extendSpec ω := extended_weight_eq_on_range_zero_off_range ω
+  hRowBounds _ := tagged_consistency_rows_bounds (hS.tau _)
+  hChainInj _ _ _ _ hi hi' h := chain_index_injective_on_le hi hi' h
+  hChainNeInr β β' i := chain_index_ne_inr_true β β' i
+  hChainSucc x := chain_index_succ x.1 (Nat.le_of_lt_succ x.2.2)
+  hChainLevel β i hi := budget_chain_index β i hi
+  hChainCoord β i j hi := action_chain_index_of_le hS.tau β i j hi
+  hTauSlot β j := prod_a_base_map_false hS.tau β j
+  hStepRel2 β i := interlacing_tails_scaled_coord_weight_succ hS β i
+  injective8 := base_map_injective hS.tau
+  hRestrict17 ω := extended_weight_eq_on_range_zero_off_range ω
   card := by
     obtain ⟨h1, h2, h3⟩ := index_card_bounds hN hS
     have hPowLe : 2 * K.Q ^ 14 ≤ K.Q ^ 15 := by
@@ -223,16 +223,16 @@ theorem of_rectangle_representation (hN : K.Admissible6) (hS : RectangleRepresen
   size x := by
     have hzs := hN.xs2
     have hRatioNonneg : 0 ≤ K.J / (K.Q : ℝ) ^ 12 := div_nonneg hN.j_pos.le (hN.prime_pow_real_pos 12).le
-    have hW : K.hXAux ≤ K.zInW := by linarith [hzs.1, hzs.2.2.2.1]
+    have hW : K.hXAux ≤ K.kernelMap := by linarith [hzs.1, hzs.2.2.2.1]
     match x with
     | .inl y =>
       have hy : (y.2 : ℕ) + 1 ≤ K.Q ^ 13 + 1 := Nat.succ_le_of_lt y.2.2
       refine ⟨hN.sizes.2 _ hy, ?_⟩
-      show K.hXAux ≤ K.zInW + (((y.2 : ℕ) + 1 : ℕ) : ℝ) * K.L
+      show K.hXAux ≤ K.kernelMap + (((y.2 : ℕ) + 1 : ℕ) : ℝ) * K.L
       have : 0 ≤ (((y.2 : ℕ) + 1 : ℕ) : ℝ) * K.L := mul_nonneg (Nat.cast_nonneg _) hN.l_pos.le
       linarith
     | .inr (_, false) =>
-      exact ⟨(by simpa using hN.sizes.2 0 (Nat.zero_le _) : K.zInW ∈ K.S.sizes), hW⟩
+      exact ⟨(by simpa using hN.sizes.2 0 (Nat.zero_le _) : K.kernelMap ∈ K.S.sizes), hW⟩
     | .inr (_, true) => exact ⟨hN.sizes.1, le_refl _⟩
   sum := by
     obtain ⟨hI, hY, hOmega⟩ := index_card_bounds hN hS

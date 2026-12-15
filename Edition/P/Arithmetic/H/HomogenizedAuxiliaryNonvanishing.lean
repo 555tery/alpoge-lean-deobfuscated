@@ -61,7 +61,7 @@ theorem homogenized_auxiliary_nonvanishing : homogenizedAuxiliaryNonvanishing :=
   have hmonic := hA.monic
   have hdeg := hA.deg
   have hwG := hA.ternaryWittCoeff
-  have hwc := hA.weight_const_eq_mul_sum
+  have hwc := hA.laurentBound
   have hp1 : 1 ≤ p := (Fact.out : p.Prime).one_lt.le
   obtain ⟨n, rfl⟩ : ∃ n, N = n + 2 := ⟨N - 2, by have := hA.N2; omega⟩
   set δ := Δ.natDegree with hδ

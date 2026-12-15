@@ -41,7 +41,8 @@ private theorem integral_step_remove_interval {A : ArithmeticModel} {y : A.M.F} 
   have hNegAbsLe := neg_abs_le a
   have hau := le_abs_self a
   rw [(hy.of_le2 (by omega : R ≤ N)).integral_eq_sum χ h₀ h₁,
-    ((EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hy).of_le2 (by omega : R + L ≤ N)).integral_eq_sum χ h₀ h₁, hN]
+    ((EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hy).of_le2 (by omega :
+        R + L ≤ N)).integral_eq_sum χ h₀ h₁, hN]
   set M : ℤ := R + L + |a|
   have high : ∑ j ∈ Finset.Ioc M (M + L), χ (y.step (j : ℝ)) = 0 :=
     Finset.sum_eq_zero fun j hj => by
@@ -64,7 +65,8 @@ private theorem integral_step_remove_interval {A : ArithmeticModel} {y : A.M.F} 
   linarith
 
 private theorem remove_interval_const {A : ArithmeticModel} (a c : ℝ) (k : ℝ≥0) :
-    EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses a k (Filtration2.const c : A.M.F) = Filtration2.const (max (min c a) (c - k)) := by
+    EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses a k (Filtration2.const c : A.M.F) =
+        Filtration2.const (max (min c a) (c - k)) := by
   ext1
   funext t
   simp only [EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer, Filtration2.step_const]
@@ -91,13 +93,15 @@ theorem interval_removal_bounds : IntervalRemovalBounds := by
     calc norm2 z.center2
         ≤ dist z (Filtration2.const (max (min (Filtration2.mean2 y) (a : ℝ)) (Filtration2.mean2 y - (L : ℝ≥0)))) :=
           Filtration2.normOf_truncation_le_dist_const hm _ _
-      _ = dist z (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) (Filtration2.const (Filtration2.mean2 y) : A.M.F)) := by
+      _ = dist z (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0)
+          (Filtration2.const (Filtration2.mean2 y) : A.M.F)) := by
           rw [remove_interval_const]
       _ ≤ dist y (Filtration2.const (Filtration2.mean2 y)) := EffectiveMixedShimuraModelForm.UnitIntervalModel.dist_outer_le _ _
       _ = norm2 y.center2 := center
   · ext1
     funext c
-    rw [ArithmeticModel.step_reduce, EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer, EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer]
+    rw [ArithmeticModel.step_reduce, EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer,
+        EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer]
     split_ifs <;> rfl
   · obtain ⟨c, hc, hCMax⟩ := (Finset.Ioc a (a + L)).exists_max_image
       (fun j : ℤ => adjustedDegree3 d q n (y.step (j : ℝ))) ⟨a + L, by simp [hL]⟩

@@ -10,7 +10,7 @@ public import P.Arithmetic.T.TaylorSpanAndHomogeneousAnnihilator
 
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget.PowerOperatorWeights
-open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 theorem index_weight_const2 (p : ℕ) {ι : Type} {dep : ι → ℕ} (t : ℝ) (c : WittMultiIndex dep) :
     indexWeight p (fun _ => t) c = t * indexWeight p 1 c := by
@@ -19,7 +19,7 @@ theorem index_weight_const2 (p : ℕ) {ι : Type} {dep : ι → ℕ} (t : ℝ) (
 
 end ArithmeticCore.UniformSelection.IsSplitGadget.PowerOperatorWeights
 
-open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.UniformSelection.IsSplitGadget in
+open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.UniformSelection.IsSplitGadget in
 theorem ArithmeticCore.UniformSelection.IsSplitGadget.power_operator_weight_bound : ArithmeticCore.UniformSelection.IsSplitGadget.TaylorSpanWeightBounds := by
   intro p _ K _ _ n α β _ _ den num T k θ a P hT hP
   classical

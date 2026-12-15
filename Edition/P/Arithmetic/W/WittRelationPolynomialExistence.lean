@@ -9,7 +9,7 @@ public import P.Arithmetic.T.TaylorSpanAndHomogeneousAnnihilator
 @[expose] public section
 
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
-open MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 theorem relation_witt_polynomial_degree_bound : RelationWittPolynomialDegreeBound := by
   intro p _ K _ _ n α β _ _ den num c hden hnum

@@ -37,7 +37,7 @@ theorem exists_nonzero_int_mul_entries_le_one (V : Matrix ι (Fin s) F) (Φ : Fi
 theorem exists_admissible_outside_submodule (V : Matrix ι (Fin s) F) (Φ : FinitePlace F → Matrix ι ι F)
     (S : Finset (FinitePlace F)) (hΦ : ∀ w ∉ S, Φ w = 1) {W : Submodule F (Fin s → F)}
     (hW : W ≠ ⊤) : ∃ z ∈ integralLattice2 V Φ, z ∉ W := by
-  obtain ⟨c, hc, hClosed4⟩ := exists_nonzero_int_mul_entries_le_one V Φ S hΦ
+  obtain ⟨c, hc, hCSpec⟩ := exists_nonzero_int_mul_entries_le_one V Φ S hΦ
   have hc' : (c : F) ≠ 0 := Int.cast_ne_zero.mpr hc
   obtain ⟨j, hj⟩ : ∃ j : Fin s, (Pi.single j (1 : F) : Fin s → F) ∉ W := by
     by_contra h
@@ -50,7 +50,7 @@ theorem exists_admissible_outside_submodule (V : Matrix ι (Fin s) F) (Φ : Fini
   · have h1 : ((Φ w * V) *ᵥ Pi.single j (c : F)) l = (c : F) * (Φ w * V) l j := by
       simp [Matrix.mulVec, dotProduct_single, mul_comm]
     rw [h1]
-    exact hClosed4 w l j
+    exact hCSpec w l j
   · have h' : (c : F) • (Pi.single j (1 : F) : Fin s → F) ∈ W := by
       rwa [← Pi.single_smul, smul_eq_mul, mul_one]
     exact (Submodule.smul_mem_iff W hc').mp h'
@@ -61,15 +61,15 @@ theorem exists_minimal_admissible_outside (V : Matrix ι (Fin s) F) (Φ : Finite
     {W : Submodule F (Fin s → F)} (hW : W ≠ ⊤) :
     ∃ y ∈ integralLattice2 V Φ, y ∉ W ∧
       ∀ z ∈ integralLattice2 V Φ, z ∉ W → archimedeanSize V y ≤ archimedeanSize V z := by
-  obtain ⟨z₀, hz₀, hZNotMem⟩ := exists_admissible_outside_submodule V Φ S hΦ hW
+  obtain ⟨z₀, hz₀, hZ0Spec⟩ := exists_admissible_outside_submodule V Φ S hΦ hW
   have hf : {z | (z ∈ integralLattice2 V Φ ∧ z ∉ W) ∧ archimedeanSize V z ≤ archimedeanSize V z₀}.Finite :=
     (hfin (archimedeanSize V z₀)).subset fun z hz => ⟨hz.1.1, hz.2⟩
-  obtain ⟨y, ⟨⟨hy, hyAux8⟩, hYMin⟩, hMin2⟩ :=
-    Set.exists_min_image _ (archimedeanSize V) hf ⟨z₀, ⟨hz₀, hZNotMem⟩, le_rfl⟩
-  refine ⟨y, hy, hyAux8, fun z hz hzMem3 => ?_⟩
+  obtain ⟨y, ⟨⟨hy, hyNotMemW⟩, hySizeLe⟩, hyMin⟩ :=
+    Set.exists_min_image _ (archimedeanSize V) hf ⟨z₀, ⟨hz₀, hZ0Spec⟩, le_rfl⟩
+  refine ⟨y, hy, hyNotMemW, fun z hz hzNotMemW => ?_⟩
   by_cases h : archimedeanSize V z ≤ archimedeanSize V z₀
-  · exact hMin2 z ⟨⟨hz, hzMem3⟩, h⟩
-  · exact hYMin.trans (not_le.mp h).le
+  · exact hyMin z ⟨⟨hz, hzNotMemW⟩, h⟩
+  · exact hySizeLe.trans (not_le.mp h).le
 
 end finitenessImpliesMinimaBasis
 
@@ -80,11 +80,11 @@ theorem exists_minima_basis_of_finiteness : finitenessImpliesMinimaBasis := by
   have hex : ∀ U : Submodule F (Fin s → F), U ≠ ⊤ → ∃ y ∈ integralLattice2 V Φ, y ∉ U ∧
       ∀ z ∈ integralLattice2 V Φ, z ∉ U → archimedeanSize V y ≤ archimedeanSize V z :=
     fun U hU => exists_minimal_admissible_outside V Φ S hΦ (hfin F ι s V Φ S hst) hU
-  choose! g hgl hgU hRoot4 using hex
+  choose! g hgl hgU hgSpec13 using hex
   set x : Fin s → Fin s → F := fun i => g (successiveSpan g i.val)
   have hrank := finrank_chain_ge g hgU
-  have hEvalAux2 := initial_span_eq_successive_span g
-  have hNonzero : ∀ k < s, successiveSpan g k ≠ ⊤ := by
+  have hGAux := initial_span_eq_successive_span g
+  have hFinite : ∀ k < s, successiveSpan g k ≠ ⊤ := by
     intro k hk h
     have := hrank k hk.le
     rw [h, finrank_top, Module.finrank_fin_fun] at this
@@ -98,15 +98,15 @@ theorem exists_minima_basis_of_finiteness : finitenessImpliesMinimaBasis := by
         congr 1
         ext j
         simp
-      rw [hr, ← htop, ← hEvalAux2 s le_rfl]
+      rw [hr, ← htop, ← hGAux s le_rfl]
       rfl
     · simp
   refine ⟨(Matrix.of x)ᵀ, ?_, fun k => ?_⟩
   · rw [det_transpose]
     exact ((Matrix.linearIndependent_rows_iff_isUnit.mp hli).map detMonoidHom).ne_zero
-  · have hk := hNonzero k.val k.isLt
-    refine ⟨hgl _ hk, fun z hz hzf => hRoot4 _ hk z hz ?_⟩
-    rw [← hEvalAux2 k.val k.isLt.le]
+  · have hk := hFinite k.val k.isLt
+    refine ⟨hgl _ hk, fun z hz hzf => hgSpec13 _ hk z hz ?_⟩
+    rw [← hGAux k.val k.isLt.le]
     exact hzf
 
 end ArithmeticCore.FixedDegree2

@@ -9,8 +9,8 @@ import P.NumberFields.W.WeightAfterRemovingLiftedPowersPart2
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (rootConstraintSpace initialNumeratorDegree betaWeightDiscount initialVanishingOrder numeratorPower auxiliaryDegreeAllowance annihilatingPolynomialDegreeBound depthScaledWeightBound stageVanishingOrder movingDerivativeSupportSpace HomogeneousFactorDecomposition)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound frobeniusWeight2 stageDegreeBound lowWeightTaylorSum frobeniusRootMatrix)
+open ArithmeticCore.Gadget (rootConstraintSpace initialNumeratorDegree betaWeightDiscount initialVanishingOrder numeratorPower auxiliaryDegreeAllowance annihilatingPolynomialDegreeBound depthScaledWeightBound stageVanishingOrder movingDerivativeSupportSpace HomogeneousFactorDecomposition)
+open ArithmeticCore.Gadget.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound frobeniusWeight2 stageDegreeBound lowWeightTaylorSum frobeniusRootMatrix)
 
 namespace DiscountedWeightBound
 open RootTaylorWeightBounds
@@ -149,7 +149,7 @@ theorem stageDegreeBound_ge_components {q r s l m κ : ℕ} (hq : 1 ≤ q) (hr :
     ring
   push_cast at hcap
   rw [hC] at hcap
-  have hqLower : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hqGe : (1 : ℝ) ≤ q := by exact_mod_cast hq
   have hD0 : (0 : ℝ) ≤ auxiliaryDegreeAllowance s l m := Nat.cast_nonneg _
   have hK0 : (0 : ℝ) ≤ initialNumeratorDegree q s l m := Nat.cast_nonneg _
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
@@ -229,7 +229,7 @@ theorem beta_discounted_approximation : DiscountedWeightBound := by
       rw [← map_pow, ← map_mul, hc', map_one]
     rw [eval_split_graph_relation_zero, hY]
     linear_combination (-evalAuxiliaryBinaryForm p K r m (C g₀ * ∏ u, (X 1 - C (θ u) * X 0))) * h1
-  choose w hw1 hWeightAux4 hPowBound using fun v => exists_stage_representative_of_log (r := r) (m := m) hInv (rootCofactor p K r m g₀ θ v)
+  choose w hw1 hwBound5 hwSpec9 using fun v => exists_stage_representative_of_log (r := r) (m := m) hInv (rootCofactor p K r m g₀ θ v)
   have hVectorMem : ∀ v, rootCofactor p K r m g₀ θ v ∈ wittVectorsAvoidingBetaZero p K r m := fun v =>
     Subring.mul_mem _ (map_const_mem_avoiding_beta_zero g₀) (Subring.prod_mem _ fun u _ => Subring.sub_mem _
       (witt_var_mem_avoiding_beta_zero (by simp)) (Subring.mul_mem _ (map_const_mem_avoiding_beta_zero _) (witt_var_mem_avoiding_beta_zero (by simp))))
@@ -251,11 +251,11 @@ theorem beta_discounted_approximation : DiscountedWeightBound := by
     have hL := Subring.mul_mem _ (teichmuller_mem_avoiding_beta_zero hc) (witt_var_mem_avoiding_beta_zero (p := p) (K := K) (r := r) (m := m)
       (l := Constraint.denominatorVar) (by simp))
     have hU := Subring.mul_mem _ (Subring.mul_mem _ (map_const_mem_avoiding_beta_zero c') (witt_var_mem_avoiding_beta_zero (p := p) (K := K)
-      (r := r) (m := m) (l := Constraint.normalize_with_positions) (by simp))) (hPowBound v (hVectorMem v))
+      (r := r) (m := m) (l := Constraint.normalize_with_positions) (by simp))) (hwSpec9 v (hVectorMem v))
     exact hRootAux p K r m (θ v) r _ P Constraint.beta _ _ _ (betaWeightDiscount r s l m) (hframe v) (beta_discount_le_vanishing_bound hr hl)
       fun j _ => ⟨beta_zero_not_mem_coeff_vars hL j, beta_zero_not_mem_coeff_vars hU j⟩
   choose R hR using hExistsR
-  have hqLower : (0 : ℝ) ≤ (q : ℝ) - 1 := by
+  have hqGe : (0 : ℝ) ≤ (q : ℝ) - 1 := by
     have : (1 : ℝ) ≤ q := by exact_mod_cast hq
     linarith
   have hNonnegTauAtVertex : ∀ τ : Constraint r → ℝ, (∀ x, 0 ≤ τ x) → ∀ v,
@@ -265,7 +265,7 @@ theorem beta_discounted_approximation : DiscountedWeightBound := by
     intro τ hτ v
     have hy := root_cofactor_coeff_height_bound (m := m) hW hτ hq g₀ θ v
     have hIndexWeightEq := scaled_root_taylor_sum_weight_bound hW hWeightInput hτ hq (θ v) hy
-      (hWeightAux4 v τ _ (mul_nonneg hqLower (binary_weight_bound_nonneg hτ)) hτ hy)
+      (hwBound5 v τ _ (mul_nonneg hqGe (binary_weight_bound_nonneg hτ)) hτ hy)
       (hNonnegWeightEstimate τ hτ) (scaled_relation_zero_height_bound hW hτ hq (numeratorPower q m) c' g₀ θ s₀ n₀ M)
       P N₀ (auxiliaryDegreeAllowance s l m) hHomogeneousAux hN
     refine hDegreeInput p K r m Constraint.beta (betaWeightDiscount r s l m) _ _ τ _ ?_ hIndexWeightEq
@@ -306,13 +306,13 @@ theorem beta_discounted_approximation : DiscountedWeightBound := by
     refine Submodule.sum_mem _ fun v _ => ?_
     have hτ1 : ∀ l : Constraint r, (0 : ℝ) ≤ (1 : Constraint r → ℝ) l := fun _ => zero_le_one
     have hy := root_cofactor_coeff_height_bound (m := m) hW hτ1 hq g₀ θ v
-    have hw := hWeightAux4 v 1 _ (mul_nonneg hqLower (binary_weight_bound_nonneg hτ1)) hτ1 hy
+    have hw := hwBound5 v 1 _ (mul_nonneg hqGe (binary_weight_bound_nonneg hτ1)) hτ1 hy
     obtain ⟨-, hL, hx1, -⟩ := root_taylor_input_weight_bounds hW hτ1 hq (θ v) hy hw (hNonnegWeightEstimate 1 hτ1)
       (scaled_relation_zero_height_bound hW hτ1 hq (numeratorPower q m) c' g₀ θ s₀ n₀ M)
     have h1 := hRoot p K r m k q g₀ θ v (wittRelationPolys p K r (numeratorPower q m) g₀ θ s₀ n₀ M) 0 c' Y (w v) P N₀
       (auxiliaryDegreeAllowance s l m) _ _ (hw1 v) hsplit hhom hN (by exact_mod_cast model_degree_le_relation_bound hq hr hk)
       (mul_nonneg (by nlinarith) (binary_weight_bound_nonneg hτ1)) (mul_nonneg (Nat.cast_nonneg _)
-        (mul_nonneg hqLower (binary_weight_bound_nonneg hτ1))) hL hx1 hw
+        (mul_nonneg hqGe (binary_weight_bound_nonneg hτ1))) hL hx1 hw
     have h2 := mul_mem_submodule_weight_sum h1 (binary_lift_mem_weightAtMost (q := q) (τ := 1) (hSummandBound v))
     have h3 : wittFrobeniusSubstitution p (auxVarDepth r m) K (aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] (hh v)) *
         (rootCofactor p K r m g₀ θ v).coeff 0 ^ (p ^ m * ((m + 1) * auxiliaryDegreeAllowance s l m)) *

@@ -28,12 +28,14 @@ variable {O}
 
 theorem quotientMap_eq_zero_iff {w : M.W} : weightLevelSet O w = 0 ↔ (fun _ => w) ∈ O.1 := Submodule.Quotient.mk_eq_zero _
 
-theorem stab_preserves_quotientMap_kernel {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : Stab f O) {w : M.W} (hw : weightLevelSet O w = 0) : weightLevelSet O (f.1 w) = 0 :=
+theorem stab_preserves_quotientMap_kernel {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : Stab f O) {w :
+    M.W} (hw : weightLevelSet O w = 0) : weightLevelSet O (f.1 w) = 0 :=
   quotientMap_eq_zero_iff.2 (hf ⟨_, quotientMap_eq_zero_iff.1 hw, rfl⟩)
 
 theorem mem_quotient_image_iff {ι : Type} [Fintype ι] {S : M.Sub ι} {y} :
     y ∈ (upper_companion ⊤ O le_top ι S).1 ↔ ∃ x ∈ S.1, (fun i => weightLevelSet O (x i)) = y := by
-  have spec (x : ι → M.W) : (fun i => weightLevelSet O (x i)) ∈ (upper_companion ⊤ O le_top ι S).1 ↔ x ∈ (S ⊔ productSub fun _ => O).1 := by
+  have spec (x : ι → M.W) : (fun i => weightLevelSet O (x i)) ∈ (upper_companion ⊤ O le_top ι S).1 ↔
+      x ∈ (S ⊔ productSub fun _ => O).1 := by
     have h := (exists_subquotient_orderHom ⊤ O le_top).choose_spec ι S fun p => x p.1
     rw [sigmaTensor_top, inf_top_eq] at h
     exact Iff.trans ⟨fun h => ⟨fun _ => trivial, h⟩, fun ⟨_, h⟩ => h⟩ h
@@ -75,14 +77,16 @@ theorem dim_quotient_image_le (S : M.Sub Unit) : FiniteRankModel.size2 (upper_co
   exact sub_le_self _ (FiniteRankModel.dim_nonneg _)
 
 theorem exists_lift_endomorphism {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : Stab f O) :
-    ∃ g : (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top).toSubmoduleModel.endomorphismAlgebra, ∀ w, g.1 (weightLevelSet O w) = weightLevelSet O (f.1 w) := by
+    ∃ g : (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top).toSubmoduleModel.endomorphismAlgebra,
+        ∀ w, g.1 (weightLevelSet O w) = weightLevelSet O (f.1 w) := by
   obtain ⟨s, hs⟩ := (weightLevelSet O).exists_rightInverse_of_surjective (LinearMap.range_eq_top.2 (quotient_map_surjective O))
   have key : ∀ w, (weightLevelSet O ∘ₗ f.1 ∘ₗ s) (weightLevelSet O w) = weightLevelSet O (f.1 w) := fun w => by
     have h : weightLevelSet O (s (weightLevelSet O w) - w) = 0 := by
       rw [map_sub, sub_eq_zero]
       exact LinearMap.congr_fun hs _
     simpa only [map_sub, sub_eq_zero, LinearMap.comp_apply] using stab_preserves_quotientMap_kernel hf h
-  refine ⟨⟨weightLevelSet O ∘ₗ f.1 ∘ₗ s, (upper_companion ⊤ O le_top _ (evalGraphClosure f)).1, (upper_companion ⊤ O le_top _ (evalGraphClosure f)).2, fun y => ?_⟩, key⟩
+  refine ⟨⟨weightLevelSet O ∘ₗ f.1 ∘ₗ s, (upper_companion ⊤ O le_top _ (evalGraphClosure f)).1,
+      (upper_companion ⊤ O le_top _ (evalGraphClosure f)).2, fun y => ?_⟩, key⟩
   rw [mem_quotient_image_iff]
   constructor
   · rintro ⟨x, hx, rfl⟩
@@ -93,11 +97,14 @@ theorem exists_lift_endomorphism {f : M.toSubmoduleModel.endomorphismAlgebra} (h
     rw [hy, ← hw, key]
     rfl
 
-private theorem ext_on_levels {g g' : (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top).toSubmoduleModel.endomorphismAlgebra} (h : ∀ w, g.1 (weightLevelSet O w) = g'.1 (weightLevelSet O w)) : g = g' :=
+private theorem ext_on_levels {g g' : (LocalModels.exists_lattice_matrix_factorization ⊤ O
+    le_top).toSubmoduleModel.endomorphismAlgebra} (h : ∀ w, g.1 (weightLevelSet O w) =
+    g'.1 (weightLevelSet O w)) : g = g' :=
   Subtype.ext (LinearMap.ext ((quotient_map_surjective O).forall.2 h))
 
 variable (O) in
-theorem exists_quotient_action_hom : ∃ Φ : stabilizerAlgebra O →ₐ[K] (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top).toSubmoduleModel.endomorphismAlgebra,
+theorem exists_quotient_action_hom : ∃ Φ : stabilizerAlgebra O →ₐ[K]
+    (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top).toSubmoduleModel.endomorphismAlgebra,
     ∀ f w, (Φ f).1 (weightLevelSet O w) = weightLevelSet O (f.1.1 w) := by
   choose φ h using fun f : stabilizerAlgebra O => exists_lift_endomorphism f.2
   refine ⟨AlgHom.mk' ⟨⟨⟨φ, ext_on_levels fun w => h 1 w⟩, fun f g => ext_on_levels fun w => ?_⟩, ext_on_levels fun w => ?_,
@@ -108,9 +115,11 @@ theorem exists_quotient_action_hom : ∃ Φ : stabilizerAlgebra O →ₐ[K] (Loc
   · exact (h _ w).trans ((map_smul _ _ _).trans (congrArg (c • ·) (h f w).symm))
 
 variable (O) in
-def quotientAction2 : stabilizerAlgebra O →ₐ[K] (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top).toSubmoduleModel.endomorphismAlgebra := (exists_quotient_action_hom O).choose
+def quotientAction2 : stabilizerAlgebra O →ₐ[K] (LocalModels.exists_lattice_matrix_factorization ⊤ O
+    le_top).toSubmoduleModel.endomorphismAlgebra := (exists_quotient_action_hom O).choose
 
-theorem quotientAction_apply (f : stabilizerAlgebra O) (w : M.W) : (quotientAction2 O f).1 (weightLevelSet O w) = weightLevelSet O (f.1.1 w) :=
+theorem quotientAction_apply (f : stabilizerAlgebra O) (w : M.W) : (quotientAction2 O f).1 (weightLevelSet O w) =
+    weightLevelSet O (f.1.1 w) :=
   (exists_quotient_action_hom O).choose_spec f w
 
 theorem quotient_image_map (f : stabilizerAlgebra O) (S : M.Sub Unit) :
@@ -128,6 +137,7 @@ theorem endoRange_lift (f : stabilizerAlgebra O) : endoRange (quotientAction2 O 
 theorem quotientAction_eq_zero_of_range_le {f : stabilizerAlgebra O} (h : endoRange f.1 ≤ O) : quotientAction2 O f = 0 :=
   ext_on_levels fun w => (quotientAction_apply f w).trans (quotientMap_eq_zero_iff.2 (h ⟨fun _ => w, trivial, rfl⟩))
 
-theorem Stab.stabilizesTransportedSubmodule {f : stabilizerAlgebra O} {T : M.Sub Unit} (h : Stab f.1 T) : Stab (quotientAction2 O f) (upper_companion ⊤ O le_top Unit T) :=
+theorem Stab.stabilizesTransportedSubmodule {f : stabilizerAlgebra O} {T : M.Sub Unit} (h : Stab f.1 T) :
+    Stab (quotientAction2 O f) (upper_companion ⊤ O le_top Unit T) :=
   (quotient_image_map f T).trans_le ((upper_companion ⊤ O le_top Unit).mono h)
 end AuxiliaryTheory.PrimeCoordinates

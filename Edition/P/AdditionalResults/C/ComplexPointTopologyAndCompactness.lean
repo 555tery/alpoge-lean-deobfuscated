@@ -59,8 +59,8 @@ theorem exists_local_chart_transition (θ : affineSpecOver F R ⟶ X) [IsOpenImm
   · obtain ⟨w, h4, h5⟩ := h3 Ω z₀ h0
     rwa [ringHom_eq_of_chart_comp_eq _ (e.symm.trans h4)]
   · obtain ⟨w, h4, h5⟩ := h3 ℂ z.toRingHom hz
-    obtain ⟨u, h6, h7⟩ := exists_algHom_of_factorization θ (P := translateWitt z ≫ h) h4
-    exact ⟨u, h6, fun a => by rw [h7, eq_div_iff (pow_ne_zero _ hz)]; exact h5 a⟩
+    obtain ⟨u, hAnalytic48, h7⟩ := exists_algHom_of_factorization θ (P := translateWitt z ≫ h) h4
+    exact ⟨u, hAnalytic48, fun a => by rw [h7, eq_div_iff (pow_ne_zero _ hz)]; exact h5 a⟩
 
 scoped instance : TopologicalSpace (affineSpecOver F ℂ ⟶ X) where
   IsOpen U := ∀ (R : Type) [CommRing R] [Algebra F R] (h : affineSpecOver F R ⟶ X),
@@ -97,8 +97,8 @@ theorem openEmbedding_affine_chart (θ : affineSpecOver F R ⟶ X) [IsOpenImmers
     rw [inj (e.trans (h2 z₀ h0)), h3 z₀ h0]
     exact (((continuous_eval2 (g a)).tendsto z₀).div (((continuous_eval2 f).tendsto z₀).pow _)
       (pow_ne_zero _ h0)).congr' (h4.mono fun z hz => (h3 z hz a).symm)
-  filter_upwards [h4, h5.eventually (hV.mem_nhds hw)] with z h6 h7
-  exact ⟨W z, h7, (h2 z h6).symm⟩
+  filter_upwards [h4, h5.eventually (hV.mem_nhds hw)] with z hAnalytic48 h7
+  exact ⟨W z, h7, (h2 z hAnalytic48).symm⟩
 
 theorem mul_affine_points [MonObj X] (θ : affineSpecOver F R ⟶ X) (κ : affineSpecOver F S ⟶ X) (u : R →ₐ[F] ℂ) (w : S →ₐ[F] ℂ) :
     (translateWitt u ≫ θ) * (translateWitt w ≫ κ) =
@@ -169,7 +169,7 @@ theorem compact_space_of_proper [IsProper X.hom] : CompactSpace (affineSpecOver 
   refine ⟨isCompact_iff_ultrafilter_le_nhds.2 fun 𝒰 _ => ?_⟩
   obtain ⟨J, _, C, hC⟩ := exists_finite_affine_chart_cover X.hom
   let θ : ∀ j, affineSpecOver F (C j).R ⟶ X := fun j => Over.homMk (C j).«ι» (C j).comp
-  have im : ∀ j, IsOpenImmersion (hasCompatibleGaloisLift (θ j)) := fun j => (C j).theta_tangent_eq_zero_of_proportional
+  have im : ∀ j, IsOpenImmersion (hasCompatibleGaloisLift (θ j)) := fun j => (C j).hFderivInj
   obtain ⟨j, hj⟩ := (Ultrafilter.eventually_exists_iff (f := 𝒰)
     (P := fun j P => ∃ w, P = translateWitt w ≫ θ j)).1 (.of_forall fun P => by
       obtain ⟨j, hj⟩ := hC (hasCompatibleGaloisLift P (IsLocalRing.closedPoint ℂ))

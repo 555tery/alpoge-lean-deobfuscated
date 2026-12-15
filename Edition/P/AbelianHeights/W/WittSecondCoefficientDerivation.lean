@@ -10,14 +10,14 @@ public import P.AbelianHeights.A.AlgebraicInputStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open MvPolynomial
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
 private theorem wittAdd_one :
-    WittVector.wittAdd p 1 = X (0, 1) + X (1, 1) - floorMismatchSet p (X (0, 0)) (X (1, 0)) := by
+    WittVector.wittAdd p 1 = X (0, 1) + X (1, 1) - wittCarrySubtrahend p (X (0, 0)) (X (1, 0)) := by
   have key := wittStructureInt_prop p (X 0 + X 1 : MvPolynomial (Fin 2) ℤ) 1
   simp only [wittPolynomial_one, map_add, map_mul, map_pow, bind₁_X_right,
     rename_X, map_natCast] at key
@@ -46,4 +46,4 @@ theorem witt_coeff_one_isTwistedDerivation : WittSecondCoeffPDerivation := by
   · rw [WittVector.mul_coeff, wittMul_one]
     simp [WittVector.peval, Function.uncurry]
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

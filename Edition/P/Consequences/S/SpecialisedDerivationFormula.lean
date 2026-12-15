@@ -31,7 +31,7 @@ theorem derivation_coord_eq_sum_of_specialisation (hgen : S.ω.IsGenericPoint2 o
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   let N := Finset.univ.sup fun p : Fin S.ω.g × Fin (S.r + 1) => (d p.1 p.2).totalDegree
-  choose dehomogenize11 hDerivAux using fun a m => exists_homogeneous_chart_extension (d a m) b N
+  choose homog hHomogSpec2 using fun a m => exists_homogeneous_chart_extension (d a m) b N
     (Finset.le_sup (f := fun p : Fin S.ω.g × Fin (S.r + 1) => (d p.1 p.2).totalDegree) (Finset.mem_univ (a, m)))
   obtain ⟨poly_X2, hxP⟩ : ∃ P : S.G.RationalPoint2 L, P.Has2 x :=
     RationalPoint2.exists_point_of_equations S.homogeneous hx.2.2 ⟨b, hx.1, by rw [hx.2.1]; exact one_ne_zero⟩
@@ -144,7 +144,7 @@ theorem derivation_coord_eq_sum_of_specialisation (hgen : S.ω.IsGenericPoint2 o
     ∑ t, C (D (x t)) * aeval (Sum.elim (fun t => C (x t)) X) (pderiv (Sum.inl t) (S.G.law j m))
   let v : Fin S.ω.g → L := fun a => S.ω.value2 a b x D
   let Q : MvPolynomial (Fin (S.r + 1)) L :=
-    (J l * Λ b - Λ l * J b) * Λ b ^ N - Λ b ^ 2 * ∑ a, C (v a) * aeval Λ (dehomogenize11 a l)
+    (J l * Λ b - Λ l * J b) * Λ b ^ N - Λ b ^ 2 * ∑ a, C (v a) * aeval Λ (homog a l)
   have hFun : ∀ (A : Type) [CommRing A] (φ : MvPolynomial (Fin (S.r + 1)) L →+* A),
       (fun s => φ (Sum.elim (fun t => C (x t)) X s)) = Sum.elim (fun t => φ (C (x t))) fun s => φ (X s) :=
     fun A _ φ => funext fun s => by cases s <;> rfl
@@ -164,8 +164,8 @@ theorem derivation_coord_eq_sum_of_specialisation (hgen : S.ω.IsGenericPoint2 o
       rw [show Λ m = aeval (Sum.elim (fun t => C (x t)) X) (S.G.law j m) from rfl,
         derivation_aeval_chain_rule4 φ hφ Δ D hComplexDiscNe hDerivX3 x]
       simp only [J, map_sum, map_mul]
-    have hq := deriv_quotient_homogenized_identity Δ (fun m => φ (Λ m)) hNonneg6 N (fun a => d a l) (fun a => dehomogenize11 a l)
-      (fun a => hDerivAux a l) (fun a => φ (C (v a))) l
+    have hq := deriv_quotient_homogenized_identity Δ (fun m => φ (Λ m)) hNonneg6 N (fun a => d a l) (fun a => homog a l)
+      (fun a => hHomogSpec2 a l) (fun a => φ (C (v a))) l
     beta_reduce at hq
     rw [← hq]
     simp only [Q, map_sub, map_mul, map_pow, map_sum, hIndexJ, map_aeval_of_map_algebra_map φ hφ]

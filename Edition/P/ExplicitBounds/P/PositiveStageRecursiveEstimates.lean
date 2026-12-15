@@ -13,7 +13,8 @@ theorem stage_multiplier_succ (N q d t u j : ℕ) :
         t) + 2 + importedKappa17 N q d t u := rfl
 
 theorem kappa18_succ_succ (N q d t u j : ℕ) :
-    importedKappa18 N q d t u (j + 2) = importedKappa18 N q d t u (j + 1) + importedKappa16 N q d t + (d - 1) * multiIndexExponentSequence N q d t u (j
+    importedKappa18 N q d t u (j + 2) = importedKappa18 N q d t u (j + 1) + importedKappa16 N q d t + (d -
+        1) * multiIndexExponentSequence N q d t u (j
         + 1) := rfl
 
 theorem kappa17_cast_eq (N q d t u : ℕ) (hd : 1 ≤ d) :
@@ -24,7 +25,8 @@ theorem kappa17_cast_eq (N q d t u : ℕ) (hd : 1 ≤ d) :
   simp only [importedKappa17]; push_cast; field_simp; ring
 
 theorem stage_estimate_succ (N q d t u j : ℕ) (h' : ℝ) :
-    multiIndexStageWeightBound N q d t u h' (j + 1) = (d : ℝ) * (importedKappa12 N q d t * ((2 * importedKappa11 N q d t + 1 / (2 * importedKappa13 N q d
+    multiIndexStageWeightBound N q d t u h' (j + 1) = (d : ℝ) * (importedKappa12 N q d t * ((2 *
+        importedKappa11 N q d t + 1 / (2 * importedKappa13 N q d
         t)) *
       importedKappa13 N q d t + 2 * importedKappa11 N q d t) + importedKappa16 N q d t * N) + (1 + 1 / (4 *
               d)) * h' * importedKappa18 N q d t u (j + 2) :=

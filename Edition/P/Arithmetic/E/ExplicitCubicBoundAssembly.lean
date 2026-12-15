@@ -13,7 +13,7 @@ public import Mathlib.Computability.Partrec
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2
+namespace ArithmeticCore.Heights6.ExplicitInequalities2
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height
 
@@ -35,4 +35,4 @@ def CubicParametersComputable : Prop :=
       Computable (cubicDiscriminantWeightBound E) ∧ Computable (cubicDiscriminantConstant C) ∧
         Computable (cubicCoefficientWeightBound E) ∧ Computable (cubicCoefficientConstant C)
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2
+end ArithmeticCore.Heights6.ExplicitInequalities2

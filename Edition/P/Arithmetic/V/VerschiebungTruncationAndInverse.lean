@@ -10,7 +10,7 @@ import Q.AdditionalResults.T.TeichmullerScalingAndFilteredWitt
 noncomputable section
 namespace ArithmeticCore.E.PositivelyHomogeneous
 
-section Estimates7
+section WittCoefficients
 variable {p : ℕ} [Fact p.Prime] {R : Type*} [CommRing R]
 
 theorem coeff_iterate_verschiebung_eq_zero_of_lt (x : WittVector p R) :
@@ -55,7 +55,7 @@ theorem truncate_int_cast_eq_of_mod_eq [CharP R p] (n : ℕ) {a b : ℤ} (h : a 
     ring
   rw [hb, map_add, map_mul, hp, zero_mul, add_zero]
 
-end Estimates7
+end WittCoefficients
 
 section binomial
 variable {A : Type*} [CommRing A]
@@ -63,12 +63,12 @@ variable {A : Type*} [CommRing A]
 theorem one_add_pow_mul_neg_binomial_sum {m : A} {n : ℕ} (hm : m ^ n = 0) (k : ℕ) :
     (1 + m) ^ k * ∑ i ∈ Finset.range n, (((-1 : ℤ) ^ i * ((k + i - 1).choose i : ℤ) : ℤ) : A) * m ^ i = 1 := by
   obtain _ | n := n
-  · have hAux2 : (1 : A) = 0 := by simpa using hm
-    haveI := subsingleton_of_zero_eq_one hAux2.symm
+  · have hOneEqZero : (1 : A) = 0 := by simpa using hm
+    haveI := subsingleton_of_zero_eq_one hOneEqZero.symm
     exact Subsingleton.elim _ _
   let a : ℕ → ℕ → A := fun k i => (((-1 : ℤ) ^ i * ((k + i - 1).choose i : ℤ) : ℤ) : A)
   have ha0 : ∀ k, a k 0 = 1 := fun k => by simp [a]
-  have hRecurrence3 : ∀ k i, a (k + 1) (i + 1) + a (k + 1) i = a k (i + 1) := by
+  have hPascal : ∀ k i, a (k + 1) (i + 1) + a (k + 1) i = a k (i + 1) := by
     intro k i
     simp only [a]
     rw [show k + 1 + (i + 1) - 1 = (k + i) + 1 by omega, show k + 1 + i - 1 = k + i by omega,
@@ -84,7 +84,7 @@ theorem one_add_pow_mul_neg_binomial_sum {m : A} {n : ℕ} (hm : m ^ n = 0) (k :
       ∑ i ∈ Finset.range n, a k (i + 1) * m ^ (i + 1) + 1 := by
     intro k
     rw [Finset.sum_range_succ', ha0, pow_zero, mul_one]
-  have hStep17 : ∀ k, (1 + m) * ∑ i ∈ Finset.range (n + 1), a (k + 1) i * m ^ i =
+  have hSumRec : ∀ k, (1 + m) * ∑ i ∈ Finset.range (n + 1), a (k + 1) i * m ^ i =
       ∑ i ∈ Finset.range (n + 1), a k i * m ^ i := by
     intro k
     have hshift : m * ∑ i ∈ Finset.range (n + 1), a (k + 1) i * m ^ i =
@@ -97,7 +97,7 @@ theorem one_add_pow_mul_neg_binomial_sum {m : A} {n : ℕ} (hm : m ^ n = 0) (k :
     rw [add_mul, one_mul, hshift, hsplit, hsplit, add_right_comm, ← Finset.sum_add_distrib]
     congr 1
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← hRecurrence3 k i]
+    rw [← hPascal k i]
     ring
   change (1 + m) ^ k * ∑ i ∈ Finset.range (n + 1), a k i * m ^ i = 1
   induction k with
@@ -105,7 +105,7 @@ theorem one_add_pow_mul_neg_binomial_sum {m : A} {n : ℕ} (hm : m ^ n = 0) (k :
     rw [hsplit, pow_zero, one_mul]
     simp [hz]
   | succ k ih =>
-    rw [pow_succ, mul_assoc, hStep17, ih]
+    rw [pow_succ, mul_assoc, hSumRec, ih]
 
 end binomial
 

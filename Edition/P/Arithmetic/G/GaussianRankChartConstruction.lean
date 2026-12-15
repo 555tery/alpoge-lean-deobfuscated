@@ -13,7 +13,7 @@ public import P.Arithmetic.F.FinitePlaceChartBound
 
 noncomputable section
 namespace ArithmeticCore.EffectiveHeights
-open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.AbcCriteria
+open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.AbcCriteria
   GaussianChartsFromTransfer
 
 private theorem bounded_mono153 {σ : Type} {g g' : ℕ} {p : MvPolynomial σ ℤ} (h : Bounded2 g p)
@@ -32,14 +32,14 @@ private theorem val_eq_phi_of_mem20 {K F : Type} [Field K] [Field F] (z : Ration
 private theorem val_aeval_of_mem3 {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F) {σ : Type} (ξ : σ → K)
     (hξ : ∀ i, ξ i ∈ z.A) (p : MvPolynomial σ ℤ) :
     z.val (aeval ξ p) = aeval (fun i => z.val (ξ i)) p := by
-  let xiSubalgebra : σ → z.A := fun i => ⟨ξ i, hξ i⟩
-  have h1 : aeval ξ p = z.A.subtype (aeval xiSubalgebra p) := by
+  let xiSub : σ → z.A := fun i => ⟨ξ i, hξ i⟩
+  have h1 : aeval ξ p = z.A.subtype (aeval xiSub p) := by
     simp only [aeval_def]
     rw [eval₂_comp_left, RingHom.ext_int (z.A.subtype.comp (algebraMap ℤ z.A)) (algebraMap ℤ K)]
     rfl
-  have hmem : aeval ξ p ∈ z.A := by rw [h1]; exact (aeval xiSubalgebra p).2
-  have h2 : (⟨aeval ξ p, hmem⟩ : z.A) = aeval xiSubalgebra p := Subtype.ext h1
-  have h3 : (⇑z.φ ∘ xiSubalgebra) = fun i => z.val (ξ i) := funext fun i => (val_eq_phi_of_mem20 z (hξ i)).symm
+  have hmem : aeval ξ p ∈ z.A := by rw [h1]; exact (aeval xiSub p).2
+  have h2 : (⟨aeval ξ p, hmem⟩ : z.A) = aeval xiSub p := Subtype.ext h1
+  have h3 : (⇑z.φ ∘ xiSub) = fun i => z.val (ξ i) := funext fun i => (val_eq_phi_of_mem20 z (hξ i)).symm
   rw [val_eq_phi_of_mem20 z hmem, h2]
   simp only [aeval_def]
   rw [eval₂_comp_left, RingHom.ext_int (z.φ.comp (algebraMap ℤ z.A)) (algebraMap ℤ F), h3]

@@ -28,7 +28,7 @@ theorem frobenius_lift_differential_property (φ : M.Lift) :
       hDeg5, hDeg5, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
     rw [mul_pow, ← hPowBound8 (M.red u), ← hPowBound8 (M.red v)]
     ring
-  · rw [φ.second_coord_algebraMap, M.reduction_algebraMap, Derivation.map_algebraMap, Derivation.map_algebraMap]
+  · rw [φ.second_coord_algebraMap, M.red_algebraMap, Derivation.map_algebraMap, Derivation.map_algebraMap]
     simp
 
 theorem red_pow_mul_d_add_d_lift (hd : d M.base_proof = 1) (φ : M.Lift) (u : A) :

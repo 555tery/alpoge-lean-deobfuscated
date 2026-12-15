@@ -10,7 +10,8 @@ public import P.AdditionalResults.M.MatrixSubspacesAndModularProducts
 @[expose] public section
 
 namespace LargeGaloisImages.E
-open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail exponentSum2 normalizedProduct partialProduct
+open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail
+    exponentSum2 normalizedProduct partialProduct
   jExponent modularRatio firstCuspOrder secondCuspOrder truncatedSeries fourierTransformRow latticeCoeff summedCoeff AuxiliaryData
 
 open UpperHalfPlane Matrix Real Function.Periodic

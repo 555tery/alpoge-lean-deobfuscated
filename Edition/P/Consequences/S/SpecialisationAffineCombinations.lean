@@ -173,8 +173,10 @@ theorem specialisation_affine_closed : SpecialisationsClosedUnderSubAdd := by
       have thetaLevel : (fun a => algebraMap L K₂ (W D a)) =
           (fun a => ω.value2 a o (fun l => i (ξ l)) D₂) - fun a => ω.value2 a o (fun l => i' (ξ l)) D₂ := by
         funext a
-        refine Eq.trans ?_ (G.invariant K₂ _ _ _ _ δ o o b hQLower hQBound hDeltaBound5 (hc i) (hc i') hDeltaAux7 a (D₂.restrictScalars k))
-        simp only [W, SpecialisationsClosedUnderSubAdd.logFormValueMap, LinearMap.coe_mk, AddHom.coe_mk, importedLogForms.value2, map_sum, map_mul]
+        refine Eq.trans ?_ (G.invariant K₂ _ _ _ _ δ o o b hQLower hQBound hDeltaBound5 (hc i)
+            (hc i') hDeltaAux7 a (D₂.restrictScalars k))
+        simp only [W, SpecialisationsClosedUnderSubAdd.logFormValueMap, LinearMap.coe_mk, AddHom.coe_mk,
+            importedLogForms.value2, map_sum, map_mul]
         refine Finset.sum_congr rfl fun l _ => ?_
         congr 1
         · exact (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (L.val.restrictScalars k) deltaBase _).symm
@@ -183,7 +185,8 @@ theorem specialisation_affine_closed : SpecialisationsClosedUnderSubAdd := by
       exact hSpan15 (Submodule.sub_mem _ (SpecialisationsClosedUnderSubAdd.logForm_mem_span_basis ω o ξ hgen e heBound i D₂)
         (SpecialisationsClosedUnderSubAdd.logForm_mem_span_basis ω o ξ hgen e heBound i' D₂))
     have h1 := SpecialisationsClosedUnderSubAdd.trdeg_le_of_derivation_embedding (M := K₂) hProductAux13 W hW u hMembership6
-    have h2 := SpecialisationsClosedUnderSubAdd.le_trdeg_of_independent_in_range hgen (SpecialisationsClosedUnderSubAdd.logFormValueMap (E := E) ω o ξ) u hu
+    have h2 := SpecialisationsClosedUnderSubAdd.le_trdeg_of_independent_in_range hgen
+        (SpecialisationsClosedUnderSubAdd.logFormValueMap (E := E) ω o ξ) u hu
       fun j => by
         obtain ⟨D, -, hD⟩ := (he _).2 (SpecialisationsClosedUnderSubAdd.algebraMap_mem_span (M := K) e (hTrBasis j).2)
         exact ⟨D, hD⟩

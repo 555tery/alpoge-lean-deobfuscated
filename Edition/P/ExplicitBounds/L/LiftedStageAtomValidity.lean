@@ -27,7 +27,8 @@ private theorem abs_le_twice_cube (h : StandingAssumptions T s m) {x : ℝ} (h�
 private theorem one_le_m_cube (h : StandingAssumptions T s m) : 1 ≤ (m : ℝ) ^ 3 :=
   one_le_pow₀ (one_le_m h)
 
-private theorem exists_digit_of_slot (h : T.WellFormed) (l : T.ι) : ∃ β : G.SignedDigitExpansion T.dep, G.SignedDigitExpansion.slot β = l :=
+private theorem exists_digit_of_slot (h : T.WellFormed) (l : T.ι) : ∃ β : G.SignedDigitExpansion T.dep,
+    G.SignedDigitExpansion.slot β = l :=
   ⟨⟨(l, 0), (h.dep l).1⟩, rfl⟩
 
 private theorem digit_subset_card_le_k_sq (h : T.WellFormed) (U : Finset T.ι) : G.o097893 T.dep U ≤ T.k ^ 2 := by
@@ -52,7 +53,8 @@ private theorem single_one_apply_le_one (β β' : G.SignedDigitExpansion T.dep) 
 
 private theorem volume_atom_valid (h : StandingAssumptions T s m) (β : G.SignedDigitExpansion T.dep) {α : ℝ}
     (hα : |α| ≤ 2 * (m : ℝ) ^ 3) :
-    StageAtom.IsBounded2 T m (G.InfiniteDepthScaling.volume3 T.dep β α) ∧ StageAtom.GenericFiberDistBound T (G.InfiniteDepthScaling.volume3 T.dep β α) :=
+    StageAtom.IsBounded2 T m (G.InfiniteDepthScaling.volume3 T.dep β α) ∧ StageAtom.GenericFiberDistBound T
+        (G.InfiniteDepthScaling.volume3 T.dep β α) :=
   ⟨prelimValid_of_y_zero h rfl (fun β' => ⟨single_one_apply_le_one β β', single_one_apply_le_one β β'⟩)
     ⟨β, .inl (by simp [G.InfiniteDepthScaling.volume3])⟩ hα, rfl, le_rfl⟩
 

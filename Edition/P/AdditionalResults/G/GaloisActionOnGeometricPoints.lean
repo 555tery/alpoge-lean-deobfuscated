@@ -19,12 +19,12 @@ noncomputable def is_galois_of_algebraic_alg_closed (ψ : Invariant2 (Set.range 
     congr 2
     exact RingHom.ext fun z => ψ.2 _ ⟨z, rfl⟩)
 
-noncomputable def act2 (A : AbelianVariety3 F) (ψ : Invariant2 (Set.range i)) : A.AffineChartFieldMaps i →* A.AffineChartFieldMaps i where
+noncomputable def act2 (A : AbelianVariety3 F) (ψ : Invariant2 (Set.range i)) : A.PointsOverEmbedding i →* A.PointsOverEmbedding i where
   toFun P := is_galois_of_algebraic_alg_closed ψ ≫ P
   map_one' := MonObj.comp_one _
   map_mul' := MonObj.comp_mul _
 
-theorem point_relation_iff_action_eq (ψ : Invariant2 (Set.range i)) {P Q : A.AffineChartFieldMaps i} : HasLabelSymmetry ψ.1 P Q ↔ act2 A ψ P = Q :=
+theorem point_relation_iff_action_eq (ψ : Invariant2 (Set.range i)) {P Q : A.PointsOverEmbedding i} : HasLabelSymmetry ψ.1 P Q ↔ act2 A ψ P = Q :=
   ⟨fun h => Over.OverMorphism.ext h, fun h => by subst h; rfl⟩
 
 variable (l : ℕ) [hl : Fact l.Prime] {d : ℕ}

@@ -81,7 +81,7 @@ private theorem exists_derivation_of_transcendence_basis {K F : Type} [Field K] 
   let π : TrivSqZeroExt K K →ₐ[L] K :=
     { (fstHom F K K).toRingHom with commutes' := fun l => hfst l }
   have hπ : Function.Surjective π := fun y => ⟨inl y, rfl⟩
-  have hKer : IsNilpotent (RingHom.ker π) := by
+  have hKerNilpotent : IsNilpotent (RingHom.ker π) := by
     refine ⟨2, ?_⟩
     rw [pow_two, Ideal.zero_eq_bot, eq_bot_iff, Ideal.mul_le]
     intro a ha b hb
@@ -91,9 +91,9 @@ private theorem exists_derivation_of_transcendence_basis {K F : Type} [Field K] 
     rw [Ideal.mem_bot]
     ext <;> simp [ha, hb]
   let σ : K →ₐ[L] TrivSqZeroExt K K :=
-    Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKer
+    Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKerNilpotent
   have hσ : ∀ y, (σ y).fst = y := fun y =>
-    Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ hKer y
+    Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ hKerNilpotent y
   let f : K →+ K :=
     { toFun := fun y => (σ y).snd
       map_zero' := by simp
@@ -118,11 +118,11 @@ theorem isAlgebraic_of_derivations_vanish {K : Type} [Field K] [CharZero K]
   classical
   by_contra h
   have hi : AlgebraicIndepOn K' id ({x} : Set K) := algebraicIndependent_unique_type_iff.mpr h
-  obtain ⟨T, hxScale, hT⟩ := exists_isTranscendenceBasis_superset hi
+  obtain ⟨T, hTSuperset, hT⟩ := exists_isTranscendenceBasis_superset hi
   obtain ⟨D, hDAux4, hDT⟩ := exists_derivation_of_transcendence_basis hT
     fun t : T => if (t : K) = x then (1 : K) else 0
   have h1 : D x = 1 := by
-    simpa using hDT ⟨x, hxScale rfl⟩
+    simpa using hDT ⟨x, hTSuperset rfl⟩
   have h0 : D x = 0 := hx D fun y hy => hDAux4 ⟨y, hy⟩
   exact one_ne_zero (h1.symm.trans h0)
 

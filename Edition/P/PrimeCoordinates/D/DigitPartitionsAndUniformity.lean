@@ -58,7 +58,9 @@ variable {K : Type} [Field K] {W : EquivariantModel K} [W.IsDense]
 theorem partitionElement_eq_boxSum (he : Uniform2 fun ω a => e a ω) (s : Finset τ) {Z : SampleDomain → Δ}
     (hDataZ : ∀ ω ω', Z ω = Z ω' ↔ ∀ a ∈ s, e a ω = e a ω') : partitionValue W Z = coneSum s fun a => partitionValue W (e a) := by
   obtain ⟨exists_uniform_multiplier_of_lifts, ind⟩ := nondegenerate_family_iff.1 he
-  obtain ⟨𝒦, flat, mem, -⟩ := exists_flatSubcone_of_indep (W := W) ind fun a => ⟨polar_partitionElement (exists_uniform_multiplier_of_lifts a).1, partitionElement_fixedByStabilizer (exists_uniform_multiplier_of_lifts a).1⟩
+  obtain ⟨𝒦, flat, mem, -⟩ := exists_flatSubcone_of_indep (W := W) ind fun a =>
+      ⟨polar_partitionElement (exists_uniform_multiplier_of_lifts a).1, partitionElement_fixedByStabilizer
+      (exists_uniform_multiplier_of_lifts a).1⟩
   have key : partitionValue W (fun ω (a : s) => e a ω) = coneSum s fun a => partitionValue W (e a) := by
     clear hDataZ
     induction s using Finset.induction_on with
@@ -66,7 +68,8 @@ theorem partitionElement_eq_boxSum (he : Uniform2 fun ω a => e a ω) (s : Finse
       rw [finsetBoxSum_empty, ← partitionElement_const (W := W) ()]
       exact partitionElement_eq_of_refines (fun _ _ _ => Subsingleton.elim _ _) fun _ _ _ => rfl
     | insert a s ha ih =>
-      rw [finset_box_sum_insert_of_flat flat ha fun b _ => mem b, ← ih, ← (partitionElement_pair_of_indep (indep_of_complementary_coordinates he (· = a) (fun _ _ h => h a rfl)
+      rw [finset_box_sum_insert_of_flat flat ha fun b _ => mem b, ← ih, ← (partitionElement_pair_of_indep
+          (indep_of_complementary_coordinates he (· = a) (fun _ _ h => h a rfl)
         fun _ _ h => funext fun b : s => h b fun hb => ha (hb ▸ b.2))).1]
       refine partitionElement_eq_of_refines (fun ω ω' h => funext fun b => ?_) fun ω ω' h => Prod.ext
         (congrFun h ⟨a, Finset.mem_insert_self a s⟩) (funext fun b => congrFun h ⟨b, Finset.mem_insert_of_mem b.2⟩)
@@ -81,9 +84,11 @@ omit [Fintype τ] [DecidableEq τ] [Fintype Γ] in
 theorem gram_pair_of_indep_fixed {Z : SampleDomain → Δ} {Z' : SampleDomain → Θ} (h : Indep Z Z') {y : W.M.F} (hy : Invariant2 Z y) :
     pairing2 y (partitionValue W (pair2 Z Z')) = pairing2 y (partitionValue W Z) ∧ pairing2 y (partitionValue W Z') = 0 := by
   have zero : InFixedPolar (0 : W.M.F) := fun u _ => (inner_zero_left2 u).le
-  have prod := (indep_product_formulas h.symm (polar_partitionElement h.2.1) zero (by simpa using polar_partitionElement h.2.1) (partitionElement_fixedByStabilizer h.2.1)
+  have prod := (indep_product_formulas h.symm (polar_partitionElement h.2.1) zero
+      (by simpa using polar_partitionElement h.2.1) (partitionElement_fixedByStabilizer h.2.1)
     (stabilizer_fixed_closed_subcone Z').1.zero (partitionElement_fixedByStabilizer h.1) hy).2.1
-  refine ⟨?_, by rw [inner_comm, gram_eq_zero_of_indep h.symm (polar_partitionElement h.2.1) (partitionElement_fixedByStabilizer h.2.1) hy]⟩
+  refine ⟨?_, by rw [inner_comm, gram_eq_zero_of_indep h.symm (polar_partitionElement h.2.1)
+      (partitionElement_fixedByStabilizer h.2.1) hy]⟩
   rw [(partitionElement_pair_of_indep h).1, box_comm, inner_comm, inner_comm y]
   simpa using prod
 end ExtendedIndex
@@ -111,7 +116,8 @@ omit [Fintype σ] [DecidableEq σ] in
 theorem SameResiduePartitions.nsmul_eq_zero_of_mem_kernel (h : SameResiduePartitions E L) (ω ω' : SampleDomain) :
     (fun α => E α ω) = (fun α => E α ω') ↔ (fun α => L α ω) = fun α => L α ω' := by
   simpa only [reduce_self, funext_iff] using h n le_rfl ω ω'
-theorem SameResiduePartitions.exists_uniform_multiplier_of_lifts (h : SameResiduePartitions E L) (hE : Uniform2 fun ω α => E α ω) : Uniform2 fun ω α => L α ω := hE.of_same_fibers h.nsmul_eq_zero_of_mem_kernel
+theorem SameResiduePartitions.exists_uniform_multiplier_of_lifts (h : SameResiduePartitions E L) (hE : Uniform2 fun ω α =>
+    E α ω) : Uniform2 fun ω α => L α ω := hE.of_same_fibers h.nsmul_eq_zero_of_mem_kernel
 
 private theorem eq_iff_unit_matrix_sums_eq {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) {g : Matrix σ σ R} (hg : IsUnit g)
     (x y : σ → S) : (∀ α, x α = y α) ↔ ∀ α, ∑ β, φ (g α β) * x β = ∑ β, φ (g α β) * y β :=
@@ -120,13 +126,15 @@ private theorem eq_iff_unit_matrix_sums_eq {R S : Type} [CommRing R] [CommRing S
 
 theorem same_residue_partitions_linear (E : σ → SampleDomain → ZMod (p ^ n)) {g : Matrix σ σ (ZMod (p ^ n))} (hg : IsUnit g) :
     SameResiduePartitions E fun α => ratio_scalar_descends (g α) E := fun i hi ω ω' => by
-  simpa only [reduce_eq_castHom hi, ratio_scalar_descends, map_sum, map_mul] using eq_iff_unit_matrix_sums_eq (ZMod.castHom (pow_dvd_pow p hi) _) hg _ _
+  simpa only [reduce_eq_castHom hi, ratio_scalar_descends, map_sum, map_mul] using eq_iff_unit_matrix_sums_eq
+      (ZMod.castHom (pow_dvd_pow p hi) _) hg _ _
 
 theorem digit_zero_eq_castHom (x : ZMod (p ^ (n + 1))) :
     slotCompression p 0 x = ZMod.castHom (dvd_pow_self p n.succ_ne_zero) (ZMod p) x := by
   simp [slotCompression]
 
-theorem same_residue_partitions_digitwise (E : σ → SampleDomain → ZMod (p ^ (n + 1))) {g : Matrix σ σ (ZMod (p ^ (n + 1)))} (hg : IsUnit g) :
+theorem same_residue_partitions_digitwise (E : σ → SampleDomain → ZMod (p ^ (n + 1))) {g : Matrix σ σ (ZMod (p ^ (n +
+    1)))} (hg : IsUnit g) :
     SameResiduePartitions E fun α => digitwiseLinearCombination (g α) E := fun i hi ω ω' => by
   simp only [residue_eq_iff_digits_eq hi]
   rw [forall_comm, forall_comm (α := σ)]
@@ -135,7 +143,8 @@ theorem same_residue_partitions_digitwise (E : σ → SampleDomain → ZMod (p ^
   refine forall_congr' fun hk => ?_
   have dg := fun α ω => congrFun (digit_digitwiseLinearCombination (g α) E (hk.trans_le hi)) ω
   simp only [Function.comp_apply] at dg
-  simpa only [dg, digitLinearCombination, ratio_scalar_descends, digit_zero_eq_castHom, Function.comp_apply] using eq_iff_unit_matrix_sums_eq _ hg _ _
+  simpa only [dg, digitLinearCombination, ratio_scalar_descends, digit_zero_eq_castHom,
+      Function.comp_apply] using eq_iff_unit_matrix_sums_eq _ hg _ _
 
 theorem nondegenerate_digit_family (hE : Uniform2 fun ω α => E α ω) :
     Uniform2 fun ω (a : σ × Fin n) => (slotCompression p a.2 ∘ E a.1) ω :=

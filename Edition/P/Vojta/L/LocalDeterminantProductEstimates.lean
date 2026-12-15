@@ -37,9 +37,9 @@ theorem sum_log_places_eq_zero2 (ψ : F) (hψ : ψ ≠ 0) (S : Finset (FinitePla
     intro w hw'
     by_contra h
     exact hw' (hS w h)
-  have hProdBound := NumberField.prod_abs_eq_one hψ
-  rw [hfin] at hProdBound
-  have h := congrArg Real.log hProdBound
+  have hProductFormula := NumberField.prod_abs_eq_one hψ
+  rw [hfin] at hProductFormula
+  have h := congrArg Real.log hProductFormula
   rw [Real.log_one, Real.log_mul (Finset.prod_pos fun v _ => pow_pos (hWitness v) _).ne'
     (Finset.prod_pos fun w _ => hw w).ne', Real.log_prod, Real.log_prod] at h
   · simpa only [Real.log_pow] using h
@@ -112,13 +112,13 @@ theorem finite_place_log_det_bound_by_cases {Φ : Type} [Fintype Φ] (rankOne : 
     (q ∉ E → Real.log (w ℓ.det) - scaledPairConfig ≤ -(n * Real.log (w (N : F))) +
       (e * Real.log (q : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal))) := by
   have := Fact.mk q.2
-  have hAbsNormGeOne : (1 : ℝ) ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by
+  have hOneLeNorm : (1 : ℝ) ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by
     have h0 : Ideal.absNorm w.maximalIdeal.asIdeal ≠ 0 := by
       rw [Ne, Ideal.absNorm_eq_zero_iff]
       exact w.maximalIdeal.ne_bot
     exact_mod_cast Nat.one_le_iff_ne_zero.mpr h0
   have hAbsNormLe3 : (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ≤ ((q : ℕ) : ℝ) ^ e := by exact_mod_cast hnorm
-  have hqLower : (1 : ℝ) ≤ ((q : ℕ) : ℝ) := by exact_mod_cast q.2.one_lt.le
+  have hqGeOne : (1 : ℝ) ≤ ((q : ℕ) : ℝ) := by exact_mod_cast q.2.one_lt.le
   have hnn : ∀ x : ℚ, (0 : ℝ) ≤ ((padicNorm q x : ℚ) : ℝ) := fun x => by exact_mod_cast padicNorm.nonneg x
   have hint : ∀ z : ℤ, w ((z : ℚ) : F) ≤ 1 := fun z => by
     rw [hValEq14]
@@ -156,7 +156,7 @@ theorem finite_place_log_det_bound_by_cases {Φ : Type} [Fintype Φ] (rankOne : 
     rw [map_mul]
     calc _ ≤ 1 * 1 := mul_le_mul (hQ k φ).1 (hm' φ a) (apply_nonneg w _) zero_le_one
       _ = 1 := one_mul 1
-  have hLogPos6 : 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := Real.log_nonneg hAbsNormGeOne
+  have hLogPos6 : 0 ≤ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := Real.log_nonneg hOneLeNorm
   constructor
   · intro hqAux6
     have hRhoPos := hRhoAux3 hqAux6
@@ -171,7 +171,7 @@ theorem finite_place_log_det_bound_by_cases {Φ : Type} [Fintype Φ] (rankOne : 
           rw [map_mul]
           calc _ ≤ 1 * 1 := mul_le_mul (hQ k φ).1 (hint _) (apply_nonneg w _) zero_le_one
             _ = 1 := one_mul 1
-      have h1 := log_det_le_of_scaled_rank_one_update rankOne w n N hN ℓ _ _ _ (((q : ℕ) : ℝ) ^ e) (one_le_pow₀ hqLower) hA
+      have h1 := log_det_le_of_scaled_rank_one_update rankOne w n N hN ℓ _ _ _ (((q : ℕ) : ℝ) ^ e) (one_le_pow₀ hqGeOne) hA
         (fun a k => by
           rw [map_mul]
           calc _ ≤ ((q : ℕ) : ℝ) ^ e * 1 := mul_le_mul (hRho2 a) (hg k) (apply_nonneg w _) (by positivity)
@@ -286,17 +286,17 @@ theorem determinant_height_bound_reduction : TangentMinorPlaceSumAssembly := by
   · set S := hfin.toFinset
     have hpc := sum_log_places_eq_zero2 c hc S fun w hw => (hout w hw).1
     have hNotDvd := sum_log_places_eq_zero2 (N : F) hNBound S fun w hw => (hout w hw).2.1
-    have hMult : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
+    have hMultSum : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
       exact_mod_cast InfinitePlace.sum_mult_eq
     simp only [InfinitePlace.map_natCast] at hNotDvd
-    rw [← Finset.sum_mul, hMult] at hNotDvd
+    rw [← Finset.sum_mul, hMultSum] at hNotDvd
     have hD' := hD (S.filter fun w => hMapPow w ∉ E)
     rw [Finset.sum_filter] at hD'
     have h1 : ∑ v : InfinitePlace F, (v.mult : ℝ) *
         (Real.log n.factorial + n * Real.log ((M + 1) * N : ℕ) + n * Λ - Real.log (v c)) =
         finrank ℚ F * (Real.log n.factorial + n * Real.log ((M + 1) * N : ℕ) + n * Λ) -
           ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v c) := by
-      simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMult]
+      simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMultSum]
     have h2 : ∑ w ∈ S, (-Real.log (w c) - n * Real.log (w (N : F)) +
         (if hMapPow w ∉ E then hEvalSingle w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)) =
         -∑ w ∈ S, Real.log (w c) - n * ∑ w ∈ S, Real.log (w (N : F)) +

@@ -8,7 +8,7 @@ import P.NumberFields.F.FirstStageAndNumeratorConditions
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm (initialNumeratorDegree annihilatingPolynomialDegreeBound stageThreshold)
+open ArithmeticCore.Gadget (initialNumeratorDegree annihilatingPolynomialDegreeBound stageThreshold)
 
 namespace NumeratorPowerWeightBounds
 
@@ -42,8 +42,8 @@ private theorem initial_degree_add_kappa_le_size {q s l m κ r : ℕ} (hq : 1 �
     initialNumeratorDegree q s l m + κ ≤ annihilatingPolynomialDegreeBound 1 q r s l m κ := by
   unfold annihilatingPolynomialDegreeBound
   have hRPowFourPos : 0 < r ^ 4 := by positivity
-  have hst : initialNumeratorDegree q s l m + κ ≤ ArithmeticCore.SquarefreeHomogeneousForm.stageVanishingOrder 1 q s l m κ (1 + 1) := by
-    simp only [ArithmeticCore.SquarefreeHomogeneousForm.stageVanishingOrder, ArithmeticCore.SquarefreeHomogeneousForm.successorOrderBase]
+  have hst : initialNumeratorDegree q s l m + κ ≤ ArithmeticCore.Gadget.stageVanishingOrder 1 q s l m κ (1 + 1) := by
+    simp only [ArithmeticCore.Gadget.stageVanishingOrder, ArithmeticCore.Gadget.successorOrderBase]
     exact (Nat.le_succ _).trans (Nat.le_mul_of_pos_left _ (by positivity))
   have hc : 0 < 100 * 1 * q * r ^ 4 := Nat.mul_pos (Nat.mul_pos (by norm_num) hq) hRPowFourPos
   exact le_trans (by omega) (Nat.le_mul_of_pos_left _ hc)
@@ -58,7 +58,7 @@ theorem numerator_power_weight_bounds : NumeratorPowerWeightBounds := by
   refine ⟨frobenius_lift_var_pow_mem_weight _ _ ?_, frobenius_lift_var_pow_mem_weight _ _ ?_⟩
   · simp only [Pi.one_apply, mul_one]
     exact_mod_cast hN.trans hS
-  · have hw : τ Constraint.denominatorVar ≤ ArithmeticCore.SquarefreeHomogeneousForm.binaryWeightBound q r (τ ∘ embedSquarefreeConstraint r) := le_max_left _ _
+  · have hw : τ Constraint.denominatorVar ≤ ArithmeticCore.Gadget.binaryWeightBound q r (τ ∘ embedSquarefreeConstraint r) := le_max_left _ _
     have h0 : 0 ≤ τ Constraint.denominatorVar := hτ _
     have hN' : ((initialNumeratorDegree q s l m + δ : ℕ) : ℝ) ≤ (initialNumeratorDegree q s l m : ℝ) + κ := by exact_mod_cast hN
     simp only [stageThreshold, Nat.cast_one, one_mul, sub_self, zero_mul, add_zero]

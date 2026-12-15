@@ -53,7 +53,8 @@ noncomputable def ν (O : GrowthClass) (B : (∀ v, Y v) → ℚ) (U : FiniteTen
 variable [Inhabited V] {B : (∀ v, Y v) → ℚ}
 
 omit [Inhabited V] in
-theorem nu_le_of_asympRestricts {U : FiniteTensor ℚ V} {J : ℕ} (h : AsympRestricts O U.f (tensor2 (diagonalIndicator (A := Fin J) univ) B)) : ν O B U ≤ J :=
+theorem nu_le_of_asympRestricts {U : FiniteTensor ℚ V} {J : ℕ} (h : AsympRestricts O U.f (tensor2 (diagonalIndicator (A :=
+    Fin J) univ) B)) : ν O B U ≤ J :=
   Nat.cast_le.2 (Nat.sInf_le h)
 
 theorem exists_nu_eq_nat (hB : Integral B) (h0 : B ≠ 0) (U : FiniteTensor ℚ V) :
@@ -71,17 +72,21 @@ theorem nu_subadditive_mono (hB : Integral B) (h0 : B ≠ 0) : AsympRestriction 
     rw [e, e', ← Nat.cast_add]
     exact nu_le_of_asympRestricts (asymp_restricts_add hB h0 hF hG)
   zero A _ := le_antisymm
-    ((nu_le_of_asympRestricts (J := 0) (AsympRestricts.of_ratRestricts ((integral_diagonal _).tensor2 hB) (intRestricts_zero _).upper_companion)).trans_eq Nat.cast_zero)
+    ((nu_le_of_asympRestricts (J := 0) (AsympRestricts.of_ratRestricts ((integral_diagonal _).tensor2 hB)
+        (intRestricts_zero _).upper_companion)).trans_eq Nat.cast_zero)
     (Nat.cast_nonneg _)
 
 theorem asympRestricts_tensor_left_trans {X' : V → Type} [∀ v, Fintype (X' v)] {S : (∀ v, X v) → ℚ} {T : (∀ v, X' v) → ℚ}
-    {U : (∀ v, Z v) → ℚ} (hB : Integral B) (h : AsympRestricts O S T) (h' : AsympRestricts O (tensor2 T U) B) : AsympRestricts O (tensor2 S U) B := by
+    {U : (∀ v, Z v) → ℚ} (hB : Integral B) (h : AsympRestricts O S T) (h' : AsympRestricts O (tensor2 T U) B) :
+        AsympRestricts O (tensor2 S U) B := by
   obtain ⟨q, hq, hU⟩ := exists_integral_scaling U
   have back := RatRestricts.smul (q : ℚ)⁻¹ ((q : ℚ) • U)
   rw [inv_smul_smul₀ (by positivity)] at back
-  exact ((h.tensor2 _ hU).trans hB (h'.ratRestricts_trans hB ((RatRestricts.refl2 T).tensor2 (RatRestricts.smul _ U)))).ratRestricts_trans hB ((RatRestricts.refl2 S).tensor2 back)
+  exact ((h.tensor2 _ hU).trans hB (h'.ratRestricts_trans hB ((RatRestricts.refl2 T).tensor2
+      (RatRestricts.smul _ U)))).ratRestricts_trans hB ((RatRestricts.refl2 S).tensor2 back)
 
-def asympRestrictsRelations (O : GrowthClass) (V : Type) [Fintype V] [DecidableEq V] : Set (ℝ × FiniteTensor ℚ V × ℝ × FiniteTensor ℚ V) :=
+def asympRestrictsRelations (O : GrowthClass) (V : Type) [Fintype V] [DecidableEq V] :
+    Set (ℝ × FiniteTensor ℚ V × ℝ × FiniteTensor ℚ V) :=
   {r | ∃ S T : FiniteTensor ℚ V, AsympRestricts O S.f T.f ∧ r = (1, S, 1, T)}
 
 theorem nu_respects_relations (hB : Integral B) (h0 : B ≠ 0) :
@@ -93,7 +98,8 @@ theorem nu_respects_relations (hB : Integral B) (h0 : B ≠ 0) :
 
 theorem nu_tensorPow_step_le {A A' : Type} [Fintype A] [Fintype A'] (S : (V → A) → ℚ) {T : (V → A') → ℚ} (hT : Integral T)
     (h0 : T ≠ 0) (m : ℕ) (W : FiniteTensor ℚ V) :
-    ν O (scale2 (m + 1) T) (ofFunction (scale2 (m + 1) S) * (ofFunction T * W)) ≤ ν O (scale2 m T) (ofFunction (scale2 m S) * (ofFunction S * W)) := by
+    ν O (scale2 (m + 1) T) (ofFunction (scale2 (m + 1) S) * (ofFunction T * W)) ≤ ν O (scale2 m T)
+        (ofFunction (scale2 m S) * (ofFunction S * W)) := by
   obtain ⟨J, e, h⟩ := exists_nu_eq_nat (O := O) (hT.scale2 m) (tensorPow_ne_zero h0 m) (ofFunction (scale2 m S) * (ofFunction S * W))
   have hint := (integral_diagonal (A := Fin J) univ).tensor2 (hT.scale2 (m + 1))
   rw [e]
@@ -107,7 +113,8 @@ theorem nu_tensorPow_step_le {A A' : Type} [Fintype A] [Fintype A'] (S : (V → 
 
 theorem exists_separating_functional {A A' : Type} [Fintype A] [Fintype A'] {S : (V → A) → ℚ} {T : (V → A') → ℚ} (hT : Integral T)
     (h0 : T ≠ 0) (h : ¬AsympRestricts O S T) :
-    ∃ φ : FiniteTensor ℚ V → ℝ, SubFamily φ ∧ φ (ofFunction T) < φ (ofFunction S) ∧ ∀ S' T' : FiniteTensor ℚ V, AsympRestricts O S'.f T'.f → φ S' ≤ φ T' := by
+    ∃ φ : FiniteTensor ℚ V → ℝ, SubFamily φ ∧ φ (ofFunction T) < φ (ofFunction S) ∧ ∀ S' T' : FiniteTensor ℚ V,
+        AsympRestricts O S'.f T'.f → φ S' ≤ φ T' := by
   obtain ⟨η, hη, hEtaProp⟩ : ∃ η : ℝ, 0 < η ∧ ∀ m J : ℕ, 0 < m → (J : ℝ) ≤ Real.exp (η * m) →
       ¬AsympRestricts O (scale2 m S) (tensor2 (diagonalIndicator (A := Fin J) univ) (scale2 m T)) := by
     by_contra! hcon
@@ -127,7 +134,8 @@ theorem exists_separating_functional {A A' : Type} [Fintype A] [Fintype A'] {S :
       simp only [Pi.smul_apply, smul_eq_mul]
       rw [← mul_assoc, show Real.exp η * (Real.exp η ^ (m + 1))⁻¹ = (Real.exp η ^ m)⁻¹ by rw [pow_succ]; field_simp]
       exact mul_le_mul_of_nonneg_left (nu_tensorPow_step_le S hT h0 m W) (by positivity)
-  obtain ⟨φ, hφ, H⟩ := AsympRestriction.toFamily2 hf.1 f1 (insert (Real.exp η, ofFunction T, 1, ofFunction S) (asympRestrictsRelations O V)) (by
+  obtain ⟨φ, hφ, H⟩ := AsympRestriction.toFamily2 hf.1 f1 (insert (Real.exp η, ofFunction T, 1, ofFunction S)
+      (asympRestrictsRelations O V)) (by
     rintro r (rfl | hr) W
     exacts [by simpa using hR W, hf.2 r hr W])
   refine ⟨φ, hφ, ?_, fun S' T' h' => by simpa using H _ (.inr ⟨S', T', h', rfl⟩)⟩
@@ -136,7 +144,8 @@ theorem exists_separating_functional {A A' : Type} [Fintype A] [Fintype A'] {S :
   have h2 : Real.exp η * φ (ofFunction T) ≤ 1 * φ (ofFunction S) := H _ (.inl rfl)
   nlinarith
 
-theorem exists_tensorValuation_of_point {φ : FiniteTensor ℚ V → ℝ} (hφ : SubFamily φ) (hMod3 : ∀ S T : FiniteTensor ℚ V, AsympRestricts O S.f T.f → φ S ≤ φ T) :
+theorem exists_tensorValuation_of_point {φ : FiniteTensor ℚ V → ℝ} (hφ : SubFamily φ) (hMod3 : ∀ S T : FiniteTensor ℚ V,
+    AsympRestricts O S.f T.f → φ S ≤ φ T) :
     ∃ F : TensorValuation V, F.AsympMonotone O ∧ ∀ x : LabeledTensor V, F.val x = Real.log (φ (ofFunction (push x.y x.T))) := by
   obtain ⟨F, hF⟩ := TensorValuation.exists_of_log_valuation hφ
   refine ⟨F, fun {V'} _ _ _ _ _ _ S T y _ _ hS _ h => ?_, hF⟩
@@ -151,7 +160,8 @@ theorem asympRestricts_of_forall_val_le {S : (∀ v, X v) → ℚ} {T : (∀ v, 
   by_contra hcon
   have hIdBound := push_ne_zero h0 (id : V → V)
   obtain ⟨φ, hφ, hlt, hMod3⟩ := exists_separating_functional (O := O) (S := push id S) (hT.push id) hIdBound fun H =>
-    hcon ((H.trans_ratRestricts hT (TensorValuationExtension.push_id_restricts T)).ratRestricts_trans hT (TensorValuationExtension.restricts_push_id S))
+    hcon ((H.trans_ratRestricts hT (TensorValuationExtension.push_id_restricts T)).ratRestricts_trans hT
+        (TensorValuationExtension.restricts_push_id S))
   obtain ⟨F, hF, hFProp⟩ := exists_tensorValuation_of_point hφ hMod3
   obtain ⟨t, ht⟩ := Function.ne_iff.1 hIdBound
   have hle := h F hF

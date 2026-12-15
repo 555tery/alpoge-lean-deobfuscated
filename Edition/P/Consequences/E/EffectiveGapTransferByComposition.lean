@@ -152,9 +152,11 @@ private lemma exists_bounded_quotient_denominator {P G : ℚ[X]} {e M e' H' N : 
 
 theorem gap_principle_of_composition {p g G : ℚ[X]} {e H : ℕ} (hp1 : 1 ≤ p.natDegree)
     (hgLe : g.comp p = derivative p * G) (hGNonneg : G ≠ 0) (hN : ∃ N : ℕ, g.comp p ∣ G ^ N) (hp : IntegralPolynomialSize p e H)
-    (hg : IntegralPolynomialSize g e H) (hGProperty : IntegralPolynomialSize G e H) {ε sameValueAt : ℝ} (hε0 : 0 < ε) (hC4 : 0 ≤ sameValueAt)
+    (hg : IntegralPolynomialSize g e H) (hGProperty : IntegralPolynomialSize G e H) {ε sameValueAt : ℝ} (hε0 :
+        0 < ε) (hC4 : 0 ≤ sameValueAt)
     (F : Type) [Field F] [NumberField F] (B : ℝ) (hB : -log 2 ≤ B)
-    (hSAux : PolynomialHeightBound2 F g (ε / p.natDegree) (B + sameValueAt)) : PolynomialHeightBound2 F G ε (B + (sameValueAt + gapTransferErrorBound e H)) := by
+    (hSAux : PolynomialHeightBound2 F g (ε / p.natDegree) (B + sameValueAt)) : PolynomialHeightBound2 F G ε (B +
+        (sameValueAt + gapTransferErrorBound e H)) := by
   have hp0 : p ≠ 0 := fun h => by simp [h] at hp1
   have hp' : derivative p ≠ 0 := fun h => by have := derivative_eq_zero.mp h; omega
   have hOneLeH : 1 ≤ H := by
@@ -168,7 +170,8 @@ theorem gap_principle_of_composition {p g G : ℚ[X]} {e H : ℕ} (hp1 : 1 ≤ p
   obtain ⟨M, hM⟩ : ∃ M : ℕ, M = (e + 1) * H * ((e + 1) * H + 1) ^ e := ⟨_, rfl⟩
   obtain ⟨n, Q, hnNonneg, hMBound7, hQ, hnLeQ2⟩ := exists_bounded_quotient_denominator hCompNeZero (hg.comp hp) hGProperty hN
   rw [← hM] at hMBound7
-  have hOneBounded2 : RationalPolynomialSize (1 : ℚ[X]) e H := IntegralPolynomialSize.to_rational_polynomial_size ⟨by simp, fun i => ⟨if i = 0 then 1 else 0,
+  have hOneBounded2 : RationalPolynomialSize (1 : ℚ[X]) e H := IntegralPolynomialSize.to_rational_polynomial_size
+      ⟨by simp, fun i => ⟨if i = 0 then 1 else 0,
     by split_ifs <;> simp; omega, by simp only [coeff_one]; split_ifs <;> simp_all⟩⟩ hOneLeH
   have hc := fun x : F => rational_function_height_error isCoprime_one_right (hp.to_rational_polynomial_size hOneLeH) hOneBounded2 F x
   have hErrorBound := height_root_le_rational_size_bound hp'

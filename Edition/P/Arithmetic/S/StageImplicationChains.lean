@@ -9,8 +9,8 @@ public import P.Arithmetic.F.FirstStageStatementsAndDegreeBound
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 def AuxiliaryPolynomialReduction2 : Prop := BoundedWittInverseNumerator → WittArithmeticWeightBounds → TaylorStepMembership → LowWeightTaylorDivisibility → LowWeightTaylorWeightBound → WeightBoundAfterFactorRemoval →
   DistinctPowerProductDivisibility → HomogeneousFactorDecomposition → SecondStageMembership2
@@ -18,4 +18,4 @@ def AuxiliaryPolynomialReduction2 : Prop := BoundedWittInverseNumerator → Witt
 def AnnihilationReduction : Prop := BoundedWittInverseNumerator → WittArithmeticWeightBounds → TaylorStepMembership → LowWeightTaylorDivisibility → LowWeightTaylorWeightBound → WeightBoundAfterFactorRemoval →
   DistinctPowerProductDivisibility → HomogeneousFactorDecomposition → MainMembershipStatement
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

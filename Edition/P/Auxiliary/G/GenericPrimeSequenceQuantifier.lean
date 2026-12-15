@@ -48,7 +48,8 @@ theorem all {ι : Type*} [Countable ι] {Q : ι → (ℕ → ℕ) → Prop} (h :
   refine hQ _ P ?_
   filter_upwards [hP, sub m] with i hi hm using hm _ hi
 
-theorem forall_mem_countable {ι : Type*} {s : Set ι} (hs : s.Countable) {Q : ι → (ℕ → ℕ) → Prop} (h : ∀ t ∈ s, R.ForGenericSequence (Q t)) :
+theorem forall_mem_countable {ι : Type*} {s : Set ι} (hs : s.Countable) {Q : ι → (ℕ → ℕ) → Prop} (h : ∀ t ∈ s,
+    R.ForGenericSequence (Q t)) :
     R.ForGenericSequence fun P => ∀ t ∈ s, Q t P :=
   have := hs.to_subtype
   (all fun t : s => h t t.2).mono fun _ hP t ht => hP ⟨t, ht⟩
@@ -61,7 +62,8 @@ theorem exists_finset_witness (h : R.ForGenericSequence Q) : ∃ 𝒢 : ℕ → 
   filter_upwards [hP, sub 0] with i hi hm using hm _ hi
 end ForGenericSequence
 
-theorem exists_prime_sequence_of_eventually {q : ℕ × Nat.Primes → Prop} (h : ∀ᶠ p in R.indexedPrimeFilter, q p) : R.ForGenericSequence fun P =>
+theorem exists_prime_sequence_of_eventually {q : ℕ × Nat.Primes → Prop} (h : ∀ᶠ p in R.indexedPrimeFilter,
+    q p) : R.ForGenericSequence fun P =>
     ∃ ℓ : ℕ → Nat.Primes, ∀ᶠ i in (R.U : Filter ℕ), P i = ℓ i ∧ q (i, ℓ i) := by
   refine ⟨_, (R.eventually_primesFilter_iff.1 h).and R.eventually_mem_primeWindow, fun P hP => ?_⟩
   have pick : ∀ i, ∃ ℓ : Nat.Primes, (P i).Prime → P i = ℓ := fun i =>
@@ -72,9 +74,11 @@ theorem exists_prime_sequence_of_eventually {q : ℕ × Nat.Primes → Prop} (h 
   have prime : (P i).Prime := (R.mem_coefficient_window_iff hi.2 hIndexJ).1
   exact ⟨hℓ i prime, (Subtype.ext (hℓ i prime) : ⟨P i, prime⟩ = ℓ i) ▸ hi.1 prime⟩
 
-theorem eventually_mem_prime_range : R.ForGenericSequence fun P => ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i := ⟨_, R.eventually_mem_primeWindow, fun _ h => h⟩
+theorem eventually_mem_prime_range : R.ForGenericSequence fun P => ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i :=
+    ⟨_, R.eventually_mem_primeWindow, fun _ h => h⟩
 
-theorem withinBounds_of_mem_prime_range {P : ℕ → ℕ} (h : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) : (Place2.fin P).withinBounds R := by
+theorem withinBounds_of_mem_prime_range {P : ℕ → ℕ} (h : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) :
+    (Place2.fin P).withinBounds R := by
   have hIndexJ := tendsto_scale_atTop (R := R).eventually_ge_atTop 1
   refine ⟨?_, ⟨11, ?_⟩, fun _ e => by cases e⟩
   · filter_upwards [h, hIndexJ] with i hi hIndexJ using (R.mem_coefficient_window_iff hi hIndexJ).1.two_le
@@ -87,7 +91,8 @@ theorem withinBounds_of_mem_prime_range {P : ℕ → ℕ} (h : ∀ᶠ i in (R.U 
         rw [← pow_succ', ← Real.exp_nat_mul]
         norm_num
 
-theorem generic_finite_withinBounds : R.ForGenericSequence fun P => (Place2.fin P).withinBounds R := eventually_mem_prime_range.mono fun _ => withinBounds_of_mem_prime_range
+theorem generic_finite_withinBounds : R.ForGenericSequence fun P => (Place2.fin P).withinBounds R :=
+    eventually_mem_prime_range.mono fun _ => withinBounds_of_mem_prime_range
 
 end GrowthScale
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm

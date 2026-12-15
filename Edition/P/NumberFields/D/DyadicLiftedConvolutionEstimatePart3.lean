@@ -8,7 +8,8 @@ import P.NumberFields.L.LiftedConvolutionEstimateConditionsPart3
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 variable {A : LocalExpansionData}
 
@@ -23,7 +24,8 @@ private theorem canonical_lift_index_eq_zero (S : A.M.Sub Unit) (ℓ : Nat.Prime
 
 private theorem bounded_filtration_canonical_lift {r : ℕ} {Y : ℤ → A.M.Sub Unit} (hY : LatticeConvolution.BoundedFiltration r Y) :
     LatticeConvolution.BoundedFiltration r fun j => canonicalLift (Y j) :=
-  ⟨canonical_lift_monotone.comp_antitone hY.anti, fun j => canonical_lift_monotone (hY.top j), fun j hj => by rw [hY.bot j hj, canonical_lift_bot]⟩
+  ⟨canonical_lift_monotone.comp_antitone hY.anti, fun j => canonical_lift_monotone (hY.top j),
+      fun j hj => by rw [hY.bot j hj, canonical_lift_bot]⟩
 
 private theorem lifted_convolution_fst {r : ℕ} {Y Z : ℤ → A.M.Sub Unit} (i : ℤ) :
     (liftedConvolution r Y Z i).1 = LatticeConvolution.conv r Y Z i :=
@@ -32,7 +34,8 @@ private theorem lifted_convolution_fst {r : ℕ} {Y Z : ℤ → A.M.Sub Unit} (i
 theorem dyadic_bound_of_growth_laws (good : GrowthFunctionLatticeLaws) : DyadicLiftedConvolutionBound := by
   intro A r Y Z hY hZ q hq h0 h χ h₀ w c hw e hχ
   obtain ⟨hGood, hcmp⟩ := good A
-  have key := LatticeConvolution.sum_conv_dyadic_bound (bounded_filtration_canonical_lift hY) (bounded_filtration_canonical_lift hZ) hq (congrArg canonicalLift h0) LocalLiftPair.Good
+  have key := LatticeConvolution.sum_conv_dyadic_bound (bounded_filtration_canonical_lift hY)
+      (bounded_filtration_canonical_lift hZ) hq (congrArg canonicalLift h0) LocalLiftPair.Good
     (fun j => ⟨hGood _ (h j).1, hGood _ (h j).2⟩) (fun a b ha hb => (hcmp a b ha hb).1)
     (fun a b ha hb => (hcmp a b ha hb).2.1) (fun a => χ a.1 - ∑' ℓ, w ℓ * (LocalLiftPair.index a ℓ).toReal)
     (by rw [← canonical_lift_bot]; simp only [canonical_lift_index_eq_zero]; simpa [canonicalLift] using h₀) e fun a b ha hb => by

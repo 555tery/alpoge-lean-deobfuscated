@@ -243,7 +243,7 @@ theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaw
     (orbit : OrbitPointsOfWordEstimates)
     (line : OrbitLinesOfOrbitPoints) (reindex2 : OrbitLineRenamingCompatibility) (rule : FrameGradingsOfOrbitLines) (transport : FrameTransportOfGenerationAndCompletion)
     (additionLawsExistIff : FrameCombinationLawsOfTransport)
-    (modulus : FrameContinuityOfCombinationLaws) (leaf : TwoCoordinateLevelCompatibility) (exists_sum_bound : RowCompatibilityOfTwoCoordinate) (action : BlockTorusOfLevelCompatibility)
+    (modulus : FrameContinuityOfCombinationLaws) (leaf : TwoCoordinateLevelCompatibility) (hLeafStep : RowCompatibilityOfTwoCoordinate) (action : BlockTorusOfLevelCompatibility)
     (saturated_of_lift_base : RowGramBoundOfBlockTorus)
     (fibre : TwoRowBoundOfRowGramBound) (inc : CorePushforwardPreservation) : CoreAuxiliaryEstimatesExist := by
   intro p _ _ W c D S U lam m hU hI ok
@@ -259,7 +259,7 @@ theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaw
   obtain ⟨ξ, hξ⟩ := full m
   have act : blockTorusApproximation (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U)) :=
     action p c.W' D S U lam m hU hI ok full
-      (exists_sum_bound p c.W' D S U lam m hU hI ok (leaf lim p c.W' D S U lam m hU hI ok)) ξ hξ
+      (hLeafStep p c.W' D S U lam m hU hI ok (leaf lim p c.W' D S U lam m hU hI ok)) ξ hξ
   have ex := (S.exact hU hI ok (m + 1)).shiftIncrement c
   have rule' := (inc p W c _ _ ξ (logInner p (indicatorWeight U) (indicatorWeight U))).1 hξ.1.1
   have act' : blockTorusApproximation _ (fun Z w a => c.shiftIncrement (ξ Z w a)) _ := (inc p W c _ _ ξ _).2 act

@@ -11,7 +11,7 @@ namespace ProjectiveVarieties2.B.WeightedSlTwoNormEstimate
 variable {E Ω R R' : Type} [Field E] [Field Ω] [Field R] [Field R'] [Algebra E Ω] [Algebra E R] [Algebra Ω R'] [Algebra E R']
   [IsScalarTower E Ω R'] (j : R →ₐ[E] R')
 
-def inducedMap {A : Type} [CommRing A] (μ : A →+* R') (s : A →+* R) : Subring (R' × R) where
+def fractionPairSubring {A : Type} [CommRing A] (μ : A →+* R') (s : A →+* R) : Subring (R' × R) where
   carrier := {p | ∃ a b, s b ≠ 0 ∧ p.1 * μ b = μ a ∧ p.2 * s b = s a}
   mul_mem' := fun ⟨a, b, n, p, q⟩ ⟨a', b', n', p', q'⟩ => ⟨a * a', b * b', by simp [n, n'], by
     simp only [map_mul, ← p, ← p', Prod.fst_mul]; ring, by simp only [map_mul, ← q, ← q', Prod.snd_mul]; ring⟩
@@ -21,12 +21,12 @@ def inducedMap {A : Type} [CommRing A] (μ : A →+* R') (s : A →+* R) : Subri
   one_mem' := ⟨1, 1, by simp⟩
   zero_mem' := ⟨0, 1, by simp⟩
 
-theorem evalGraphClosure (li : LinearIndependent Ω (j ∘ Module.Basis.ofVectorSpace E R)) (top : adjoin Ω (range j) = ⊤) :
+theorem exists_specialization_graph (li : LinearIndependent Ω (j ∘ Module.Basis.ofVectorSpace E R)) (top : adjoin Ω (range j) = ⊤) :
     ∃ Γ : ∀ B : Subalgebra E Ω, (B →ₐ[E] E) → Subring (R' × R), (∀ B σ, (∀ r, (0, r) ∈ Γ B σ → r = 0) ∧ (∀ r, (j r, r) ∈ Γ B σ) ∧
       ∀ b : B, (algebraMap Ω R' b, algebraMap E R (σ b)) ∈ Γ B σ) ∧
       ∀ y, ∃ T : Set Ω, T.Finite ∧ ∀ (B : Subalgebra E Ω) σ, T ⊆ B → ∃ r, (y, r) ∈ Γ B σ := by
   set β := Module.Basis.ofVectorSpace E R
-  refine ⟨fun B σ => inducedMap (productMap ((IsScalarTower.toAlgHom E Ω R').comp B.val) j).toRingHom
+  refine ⟨fun B σ => fractionPairSubring (productMap ((IsScalarTower.toAlgHom E Ω R').comp B.val) j).toRingHom
     (productMap ((Algebra.ofId E R).comp σ) (AlgHom.id E R)).toRingHom, fun B σ => ⟨fun r ⟨a, b, n, p, q⟩ => ?_,
       fun r => ⟨1 ⊗ₜ r, 1, by simp⟩, fun b => ⟨b ⊗ₜ 1, 1, by simp⟩⟩, fun y => ?_⟩
   · obtain ⟨c, rfl⟩ := eq_repr_basis_right β a
@@ -59,12 +59,12 @@ theorem evalGraphClosure (li : LinearIndependent Ω (j ∘ Module.Basis.ofVector
   refine ⟨_, ∑ l ∈ a.support, (⟨a l, h (.inr (.inl ⟨l, rfl⟩))⟩ : B) ⊗ₜ β l, _, n', ?_, div_mul_cancel₀ _ n'⟩
   simpa [Finsupp.sum, Algebra.smul_def] using div_mul_cancel₀ (a.sum fun i a => a • j (β i)) z
 
-theorem reduction_main (li : LinearIndependent Ω (j ∘ Module.Basis.ofVectorSpace E R)) (top : adjoin Ω (range j) = ⊤)
+theorem exists_specialization_preserving_relations3 (li : LinearIndependent Ω (j ∘ Module.Basis.ofVectorSpace E R)) (top : adjoin Ω (range j) = ⊤)
     (fg : (⊤ : IntermediateField E R).FG) (ι κ : Type) [Finite ι] [Finite κ] (x : ι → R') (U : κ → Set ι) (hU : ∀ u, adjoin Ω (x '' U u) = ⊤) :
     ∃ T : Set Ω, T.Finite ∧ ∀ (B : Subalgebra E Ω) (σ : B →ₐ[E] E), T ⊆ B → ∃ x' : ι → R, (∀ u, adjoin E (x' '' U u) = ⊤) ∧
       ∀ P : MvPolynomial ι B, eval₂ ((algebraMap Ω R').comp (B.val : B →+* Ω)) x P = 0 →
         eval₂ ((algebraMap E R).comp (σ : B →+* E)) x' P = 0 := by
-  obtain ⟨Γ, g, t⟩ := evalGraphClosure j li top
+  obtain ⟨Γ, g, t⟩ := exists_specialization_graph j li top
   have un : ∀ B σ y r r', (y, r) ∈ Γ B σ → (y, r') ∈ Γ B σ → r = r' := fun B σ y r r' p q =>
     sub_eq_zero.1 ((g B σ).1 _ (by simpa using sub_mem p q))
   have key : ∀ u y, ∃ T : Set Ω, T.Finite ∧ ∀ (B : Subalgebra E Ω) σ (x' : ι → R), T ⊆ B → (∀ i, (x i, x' i) ∈ Γ B σ) →

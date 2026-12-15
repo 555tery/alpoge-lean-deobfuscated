@@ -23,9 +23,9 @@ theorem exists_adjoin_combination_eq_one {B : Type} [Fintype B] (h : B → K) (h
   let y : B → A := fun β => ⟨h β, hA β⟩
   have hI : Ideal.span (Set.range y) = ⊤ := by
     by_contra hI
-    obtain ⟨V, hAV, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
+    obtain ⟨V, hRangeLe, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
     obtain ⟨β, hβ⟩ := hdom V fun a =>
-      hAV (Subalgebra.mem_toSubring.mpr ((Algebra.adjoin k (Set.range h)).algebraMap_mem a))
+      hRangeLe (Subalgebra.mem_toSubring.mpr ((Algebra.adjoin k (Set.range h)).algebraMap_mem a))
     have hn : h β ∈ V.nonunits := hV ⟨y β, Ideal.subset_span ⟨β, rfl⟩, rfl⟩
     exact (V.mem_nonunits_iff_or.mp hn).elim (hh β) (· hβ)
   obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.mp (hI ▸ Submodule.mem_top : (1 : A) ∈ Ideal.span _)
@@ -71,7 +71,7 @@ theorem exists_bound_of_mem_int_adjoin {B : Type} (h : B → K) {x : K} (hx : x 
     obtain ⟨S₂, M₂, e₂, h₂⟩ := hy
     refine ⟨S₁ ∪ S₂, M₁ + M₂, max e₁ e₂, fun F _ z w hA hS hw => ?_⟩
     obtain ⟨hxA, hxw, hxn⟩ := h₁ F z w hA (fun a ha => hS a (Finset.mem_union_left _ ha)) hw
-    obtain ⟨hyA, hyw, hyAux3⟩ := h₂ F z w hA (fun a ha => hS a (Finset.mem_union_right _ ha)) hw
+    obtain ⟨hyA, hyw, hyBound13⟩ := h₂ F z w hA (fun a ha => hS a (Finset.mem_union_right _ ha)) hw
     have hP₁ := coefficient_size_pow_mono z w (Finset.subset_union_left : S₁ ⊆ S₁ ∪ S₂) (le_max_left e₁ e₂)
     have hP₂ := coefficient_size_pow_mono z w (Finset.subset_union_right : S₂ ⊆ S₁ ∪ S₂) (le_max_right e₁ e₂)
     refine ⟨add_mem hxA hyA, ?_, fun hn => ?_⟩
@@ -79,13 +79,13 @@ theorem exists_bound_of_mem_int_adjoin {B : Type} (h : B → K) {x : K} (hx : x 
       exact (w.add_le _ _).trans (add_le_add (hxw.trans (mul_le_mul_of_nonneg_left hP₁ (Nat.cast_nonneg _)))
         (hyw.trans (mul_le_mul_of_nonneg_left hP₂ (Nat.cast_nonneg _))))
     · rw [ValuativeDomination.mem_and_val_add z hxA hyA]
-      exact (hn _ _).trans (max_le ((hxn hn).trans hP₁) ((hyAux3 hn).trans hP₂))
+      exact (hn _ _).trans (max_le ((hxn hn).trans hP₁) ((hyBound13 hn).trans hP₂))
   | mul x y _ _ hx hy =>
     obtain ⟨S₁, M₁, e₁, h₁⟩ := hx
     obtain ⟨S₂, M₂, e₂, h₂⟩ := hy
     refine ⟨S₁ ∪ S₂, M₁ * M₂, e₁ + e₂, fun F _ z w hA hS hw => ?_⟩
     obtain ⟨hxA, hxw, hxn⟩ := h₁ F z w hA (fun a ha => hS a (Finset.mem_union_left _ ha)) hw
-    obtain ⟨hyA, hyw, hyAux3⟩ := h₂ F z w hA (fun a ha => hS a (Finset.mem_union_right _ ha)) hw
+    obtain ⟨hyA, hyw, hyBound13⟩ := h₂ F z w hA (fun a ha => hS a (Finset.mem_union_right _ ha)) hw
     have hP₁ := coefficient_size_pow_mono z w (Finset.subset_union_left : S₁ ⊆ S₁ ∪ S₂) (le_refl e₁)
     have hP₂ := coefficient_size_pow_mono z w (Finset.subset_union_right : S₂ ⊆ S₁ ∪ S₂) (le_refl e₂)
     have hP := zero_le_one.trans (one_le_prod_max_one_val z w (S₁ ∪ S₂))
@@ -96,7 +96,7 @@ theorem exists_bound_of_mem_int_adjoin {B : Type} (h : B → K) {x : K} (hx : x 
         (hyw.trans (mul_le_mul_of_nonneg_left hP₂ (Nat.cast_nonneg _))) (w.nonneg _)
         (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hP _))
     · rw [ValuativeDomination.mem_and_val_mul z hxA hyA, map_mul, pow_add]
-      exact mul_le_mul ((hxn hn).trans hP₁) ((hyAux3 hn).trans hP₂) (w.nonneg _) (pow_nonneg hP _)
+      exact mul_le_mul ((hxn hn).trans hP₁) ((hyBound13 hn).trans hP₂) (w.nonneg _) (pow_nonneg hP _)
 
 theorem specialization_bound_with_coeffs {k K : Type} [Field k] [Field K] [Algebra k K] {B : Type} [Finite B] (g : B → K) (f : K)
     (hg : ∀ β, g β ≠ 0) (hdom : ∀ O : ValuationSubring K, (∀ a : k, algebraMap k K a ∈ O) → ∃ β, f / g β ∈ O) :

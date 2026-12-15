@@ -88,13 +88,13 @@ structure FiniteTypeAffineChart {M : Type} [CommRing M] (s : X ⟶ Spec (.of M))
   [ring : CommRing R]
   [alg : Algebra M R]
   ι : Spec (.of R) ⟶ X
-  [theta_tangent_eq_zero_of_proportional : IsOpenImmersion ι]
+  [vanishing4 : IsOpenImmersion ι]
   comp : ι ≫ s = specMap5 (algebraMap M R)
   n : ℕ
   x : Fin n → R
   gen : Algebra.adjoin M (Set.range x) = ⊤
 
-attribute [instance] FiniteTypeAffineChart.ring FiniteTypeAffineChart.alg FiniteTypeAffineChart.theta_tangent_eq_zero_of_proportional
+attribute [instance] FiniteTypeAffineChart.ring FiniteTypeAffineChart.alg FiniteTypeAffineChart.vanishing4
 
 theorem exists_finite_affine_chart_cover2 {M : Type} [CommRing M] (s : X ⟶ Spec (.of M)) [IsProper s] :
     ∃ (J : Type) (_ : Finite J) (C : J → FiniteTypeAffineChart s), ∀ y, ∃ j, y ∈ Set.range (C j).ι := by
@@ -170,7 +170,7 @@ structure AbelianVariety5 (F : Type) [Field F] where
 
 attribute [instance] AbelianVariety5.grp AbelianVariety5.proper AbelianVariety5.integral
 
-section Construction4
+section RingMaps
 variable {F R R' : Type} [CommRing F] [CommRing R] [CommRing R']
 
 noncomputable abbrev specMap4 (i : F →+* R) : Spec (.of R) ⟶ Spec (.of F) :=
@@ -183,7 +183,7 @@ noncomputable def specOverMap3 {i : F →+* R} {i' : F →+* R'} (ψ : R →+* R
   Over.homMk (specMap4 ψ) (by
     simp only [Over.mk_hom, specMap4, ← Spec.map_comp, ← CommRingCat.ofHom_comp, h])
 
-end Construction4
+end RingMaps
 
 section Points
 variable {F R R' : Type} [Field F] [CommRing R] [CommRing R']
@@ -273,7 +273,7 @@ structure IsNormalizedUniformization2 {F : AlgebraicIntermediateField2} {X : Abe
     [Fintype I] {U : X.X.left.Opens}
     (t : I → Γ(X.X.left, U)) (u : (I → ℂ) →+ Points4 X σ) : Prop where
   surj : Function.Surjective u
-  holomorphic : ∀ (V : X.X.left.Opens) (s : Γ(X.X.left, V)), IsOpen {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V} ∧
+  hTranslate6 : ∀ (V : X.X.left.Opens) (s : Γ(X.X.left, V)), IsOpen {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V} ∧
     DifferentiableOn ℂ (fun z => evalSection (u z).toSchemeHom V s) {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V}
   mem : ⊤ ≤ (u 0).toSchemeHom ⁻¹ᵁ U
   deriv : HasFDerivAt (fun z i => evalSection (u z).toSchemeHom U (t i)) (ContinuousLinearMap.id ℂ (I →

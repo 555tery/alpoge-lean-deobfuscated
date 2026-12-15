@@ -141,7 +141,7 @@ private theorem modular_data_card_lt_pow (n : ℕ) :
     _ = 2 ^ ((n * n + 2) * ((n + 1) * (n * n))) := (pow_mul _ _ _).symm
     _ < 2 ^ (n + 1) ^ 6 := Nat.pow_lt_pow_right (by norm_num) hK
 
-private theorem exists_modulus_separating_products (hHeightEstimates : SubsetProductCongruenceWitness) {R : Type} [CommRing R] [IsDomain R]
+private theorem exists_modulus_separating_products (hFactorization10 : SubsetProductCongruenceWitness) {R : Type} [CommRing R] [IsDomain R]
     {n : ℕ} (M : Finset (Fin n)) (y z : Fin n → R) (hy : ∀ m ∈ M, y m ≠ 0)
     (hz : ∀ m ∈ M, z m ≠ 0) (hyz : ∃ m ∈ M, y m ≠ z m) :
     ∃ (l : ℕ) (u : Fin n → ℕ), l ≤ n.factorial + 1 ∧ (∀ m, u m < l) ∧ (∃ m, 0 < u m) ∧
@@ -161,7 +161,7 @@ private theorem exists_modulus_separating_products (hHeightEstimates : SubsetPro
     intro h
     obtain ⟨m, hm, hValueNeZero4⟩ := hyz
     exact hValueNeZero4 (by simpa [hm] using congrFun h m)
-  obtain ⟨l, u, hl, hu, hu0, hT⟩ := hHeightEstimates R (Fin n) _ _ hy' hz' hNonzero
+  obtain ⟨l, u, hl, hu, hu0, hT⟩ := hFactorization10 R (Fin n) _ _ hy' hz' hNonzero
   refine ⟨l, u, by simpa using hl, hu, ?_, fun T hTLower => hT T ?_⟩
   · by_contra h0
     exact hu0 (funext fun m => Nat.eq_zero_of_not_pos fun hm => h0 ⟨m, hm⟩)
@@ -169,7 +169,7 @@ private theorem exists_modulus_separating_products (hHeightEstimates : SubsetPro
     exact hTLower
 
 theorem subset_product_separation_of_cover : SubsetProductSeparationAssembly := by
-  intro hHeightEstimates exists_cover n M
+  intro hFactorization10 exists_cover n M
   classical
   obtain ⟨family5, hcard, hcov⟩ := exists_cover (Fin (2 * Nat.log 2 n + 3) → Finset (Fin n))
     (Fin n × Fin n → Fin (n.factorial + 2) × (Fin n → Fin (n.factorial + 2))) ((n + 1) ^ 6) univ
@@ -188,15 +188,15 @@ theorem subset_product_separation_of_cover : SubsetProductSeparationAssembly := 
       intro p
       by_cases hp : p.1 ∈ S ∧ p.2 ∈ S ∧ ∃ m ∈ M, x p.1 m ≠ x p.2 m
       · obtain ⟨l, u, hl, hu, ⟨m, hm⟩, hT⟩ :=
-          exists_modulus_separating_products hHeightEstimates M (x p.1) (x p.2) (hx _ hp.1) (hx _ hp.2.1) hp.2.2
+          exists_modulus_separating_products hFactorization10 M (x p.1) (x p.2) (hx _ hp.1) (hx _ hp.2.1) hp.2.2
         exact ⟨(⟨l, by omega⟩, fun i => ⟨u i, by have := hu i; omega⟩),
           fun _ => ⟨⟨m, hm, hu m⟩, hT⟩⟩
       · exact ⟨(⟨0, by omega⟩, fun _ => ⟨0, by omega⟩), fun h => absurd h hp⟩
     choose d hd using hrel
     obtain ⟨T, hTMem5, hTSpec6⟩ := hcov d (mem_univ d)
     refine ⟨fun j => T j ∩ M, mem_image_of_mem _ hTMem5, fun i hi k hk hProdBound m hm => ?_⟩
-    by_contra hAuxBound6
-    obtain ⟨hWitness, hdvd⟩ := hd (i, k) ⟨hi, hk, m, hm, hAuxBound6⟩
+    by_contra hContra8
+    obtain ⟨hWitness, hdvd⟩ := hd (i, k) ⟨hi, hk, m, hm, hContra8⟩
     obtain ⟨j, hj⟩ := (mem_filter.mp hTSpec6).2 (i, k) hWitness
     exact hj (hdvd (T j) (hProdBound j))
 

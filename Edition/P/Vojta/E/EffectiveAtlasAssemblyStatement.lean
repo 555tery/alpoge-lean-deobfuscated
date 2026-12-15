@@ -16,7 +16,7 @@ def EffectiveAtlasAssemblyStatement : Prop :=
   SignedPolynomialCorrectness → CertificateCheckPrimrec → CertificateBoundComputability → AtlasExistenceReduction → AtlasSearchReduction → CertificateBoundReduction →
     EncodingBoundReduction → BoundedAtlasReduction → ChartDifferentialExpansion → ChartHeightReduction → ValuationCoverByAlgebras →
     V.DualDerivationsExist → TrdegOverRational → RationalDerivationBasis → PluriFormEvaluation → DivisorialRegularity →
-    LocalFormGenerator → GrowthClosureProperties → GrowthAmplificationComputable → HeightBounds3.WeakExplicitBoundStatement → Field.BoundedMonicRelationStatement →
+    LocalFormGenerator → GrowthClosureProperties → GrowthAmplificationComputable → Main7.WeakExplicitBoundStatement → Field.BoundedMonicRelationStatement →
     EffectiveHeights.ComputableHeightAndCountBounds → CertificateSearchTotal ∧ ∀ h, EffectiveAtlasAndHeightBounds h
 
 end ArithmeticCore.V.SchemeSetting2

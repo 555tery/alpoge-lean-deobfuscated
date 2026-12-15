@@ -52,7 +52,7 @@ def sum_product_of_injective_placement (r : ℕ) : ℕ → AuxVar2 r
 
 def baseMultiplicity (m : ℕ) : ℕ := 8 * (m + 1) ^ 2
 def degreeStepFactor (d κ j : ℕ) : ℕ := (8 * d) ^ j * (κ + 1)
-def vanishingOrders (d s l m κ : ℕ) : ℕ → ℕ
+def dyadicPairEntry (d s l m κ : ℕ) : ℕ → ℕ
   | 0 => baseMultiplicity m * (l - (2 * s + 1))
   | j + 1 => degreeStepFactor d κ (j + 1)
 def indicatorWeight (d r s l m κ : ℕ) (τ : AuxVar2 r → ℝ) : ℕ → ℝ
@@ -76,7 +76,7 @@ def nullMembershipStatement : Prop :=
   ∀ s l m κ d r k : ℕ, LocalCertificate s l m κ → 1 ≤ d → 2 ≤ r → 2 * s + 1 ≤ l → requiredDegree d r s l m κ ≤ k →
     ∀ (p : ℕ) [Fact p.Prime], k < p → ∀ τ : AuxVar2 r → ℝ, (∀ x, 0 ≤ τ x) → ∃ e e' : Fin d → ℕ,
       wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i, X (AuxVar2.c, i) ^ e i * X (AuxVar2.m, i) ^ e' i) ∈
-        relationNullSubmodule p (PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ) (vanishingOrders d s l m κ) (d + 1)
+        relationNullSubmodule p (PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ) (dyadicPairEntry d s l m κ) (d + 1)
 
 section Field
 variable {F : Type} [Field F] [NumberField F]

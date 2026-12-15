@@ -55,12 +55,12 @@ theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (
   have hQ : ∀ y, 0 < Q y ∧ Q y < 1 := by
     intro y; by_cases h : y.1 <;> simp [Q, h, hPos12, htLower, hqPos2, hqLower]
   have hdet' : μ.IsDeterminedBy W Y := by
-    intro ω hω ω' hOmega h
-    have := hDetAux4 ω hω ω' hOmega h
+    intro ω hω ω' hOmegaMem h
+    have := hDetAux4 ω hω ω' hOmegaMem h
     simp only [Prod.mk.injEq] at this
     simp only [Y, this.1, this.2]
-  have pathRayCut : μ.condEntropy x W ≤ μ.condEntropy x Y := (additionLawsExistIff μ x Y W hμ).2.2.2.1 hdet'
-  have hEstimate21 := BinaryLogLoss.condEntropy_le_sum_binary_log_loss μ hμ x Y Q hQ
+  have hCondEntLe : μ.condEntropy x W ≤ μ.condEntropy x Y := (additionLawsExistIff μ x Y W hμ).2.2.2.1 hdet'
+  have hEntropyBound := BinaryLogLoss.condEntropy_le_sum_binary_log_loss μ hμ x Y Q hQ
   have hnl : ∀ y, 0 ≤ -Real.log (Q y) ∧ 0 ≤ -Real.log (1 - Q y) := by
     intro y
     have h1 := hQ y
@@ -106,9 +106,9 @@ theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (
       rcases hm0.eq_or_lt with h0 | h0
       · rw [← h0]; simp only [zero_mul]; exact le_antisymm (h0 ▸ hBetaPos2) (prob_nonneg2 μ hμ _)
       · rw [hPDef4]; field_simp
-    have hLogQ : Q (True, l) = q l := by simp [Q]
+    have hQTrue : Q (True, l) = q l := by simp [Q]
     have hQF : Q (False, l) = t l := by simp [Q]
-    rw [hLogQ, hQF]
+    rw [hQTrue, hQF]
     have e1 : (μ.hProb2 fun ω => x ω ∧ Y ω = (True, l)) ≤ A := prob_mono2 μ hμ fun ω h => by
       simp only [x, Y, Prod.mk.injEq, eq_iff_iff, iff_true] at h
       exact ⟨h.2.2, (hHalf2 _).mp h.1⟩
@@ -134,21 +134,21 @@ theorem exists_noisy_sign_entropy_bound (additionLawsExistIff : EntropyBasics) (
       simp only [Y, Prod.mk.injEq] at h
       exact h.2.2
     have n1 := hnl (True, l)
-    have hFirstBound4 := hnl (False, l)
-    rw [hLogQ] at n1
-    rw [hQF] at hFirstBound4
+    have hNlFalse := hnl (False, l)
+    rw [hQTrue] at n1
+    rw [hQF] at hNlFalse
     have f1 := mul_le_mul_of_nonneg_right e1 n1.1
     have f2 := mul_le_mul_of_nonneg_right e2 n1.2
-    have hCombined3 := mul_le_mul_of_nonneg_right e3 hFirstBound4.1
-    have hConstraint := mul_le_mul_of_nonneg_right hEstimate12 hFirstBound4.2
+    have hScaledFirst := mul_le_mul_of_nonneg_right e3 hNlFalse.1
+    have hConstraint := mul_le_mul_of_nonneg_right hEstimate12 hNlFalse.2
     have hb := mul_le_mul_of_nonneg_left (hbound l) hm0
     rw [← hADef2, ← hm, ← hPDef4] at hb
     have hP0 : 0 ≤ P := div_nonneg (prob_nonneg2 μ hμ _) hm0
-    have g1 : 0 ≤ m * (θ * P * -Real.log (t l)) := by have := hFirstBound4.1; positivity
+    have g1 : 0 ≤ m * (θ * P * -Real.log (t l)) := by have := hNlFalse.1; positivity
     have g2 : 0 ≤ m * (2 * θ * P * -Real.log (1 - q l)) := by have := n1.2; positivity
-    rw [hA] at f1 hCombined3
+    rw [hA] at f1 hScaledFirst
     nlinarith
-  calc μ.condEntropy x W ≤ _ := pathRayCut.trans hEstimate21
+  calc μ.condEntropy x W ≤ _ := hCondEntLe.trans hEntropyBound
     _ ≤ _ := by convert step3 using 3
     _ ≤ ∑ l ∈ μ.supp.image c, μ.hProb2 (fun ω => c ω = l) * (3 * ε / 256 * (tailWeight
         (μ.hProb2 (fun ω => c ω = l ∧ 0 < Z ω) / μ.hProb2 (fun ω => c ω = l)) + w) + η) := Finset.sum_le_sum remaining_condition

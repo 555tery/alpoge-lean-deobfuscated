@@ -20,7 +20,9 @@ theorem all_counts_of_projective_input (hProjectiveInput2 : ProjectiveEstimates.
     CountingFieldsBounds2.UniformFieldAndTorsionBounds sixfoldTowerBound :=
   all_counts_with_towerConst EffectiveChain.polynomial_bound_properties_hold2 hProjectiveInput2
 
-theorem five_counts_of_projective_input (hProjectiveInput2 : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) : FiveLevelFieldAndTorsionBounds :=
-  five_exp_counts_of_ingredients (bounds_of_polynomial_bound_properties EffectiveChain.polynomial_bound_properties_hold2) auxiliary_parameter_estimates hProjectiveInput2
+theorem five_counts_of_projective_input (hProjectiveInput2 : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
+    FiveLevelFieldAndTorsionBounds :=
+  five_exp_counts_of_ingredients (bounds_of_polynomial_bound_properties EffectiveChain.polynomial_bound_properties_hold2)
+      auxiliary_parameter_estimates hProjectiveInput2
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2

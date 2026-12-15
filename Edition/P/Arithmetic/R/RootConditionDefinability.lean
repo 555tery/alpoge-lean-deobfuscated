@@ -80,11 +80,11 @@ theorem root_condition_definable : rootCriterionGivesDefinable := by
     simp [evalCoeffPoly, eval₂_mul]
   rw [hmul]
   constructor
-  · intro h hWNeZero
+  · intro h hNe30
     by_cases hD : evalCoeffPoly (Sum.elim (algebraMap S S' ∘ c) (algebraMap S S' ∘ u)) t θ D = 0
     · rw [hD, zero_mul]
-    · rw [h hWNeZero hD, mul_zero]
-  · intro h hWNeZero hD
-    exact (mul_eq_zero.mp (h hWNeZero)).resolve_left hD
+    · rw [h hNe30 hD, mul_zero]
+  · intro h hNe30 hD
+    exact (mul_eq_zero.mp (h hNe30)).resolve_left hD
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian

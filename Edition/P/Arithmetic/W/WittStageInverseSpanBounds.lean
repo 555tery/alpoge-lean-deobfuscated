@@ -69,11 +69,11 @@ end
 
 theorem stage_inverse_reduction : StageInverseReduction := by
   intro h p _ m D W T θ B e t g K S η _ _ _ _ s r φ P ρ Q z w j hc
-  obtain ⟨hx, -, hDetAux4⟩ := hc.units
-  obtain ⟨heAux, -, -⟩ := hc.elements
+  obtain ⟨hx, -, hUnitSpec⟩ := hc.units
+  obtain ⟨hElements, -, -⟩ := hc.elements
   set F : Matrix (Fin (s + r)) (Fin (s + r)) (WittVector p S) :=
     (P.eventual_base_mem z j).submatrix finSumFinEquiv.symm id with hF
-  obtain ⟨-, δ, hδ, hDeltaS⟩ := (hDetAux4 j).1
+  obtain ⟨-, δ, hδ, hDeltaSpec⟩ := (hUnitSpec j).1
   choose x' hx' hFamilyAt using fun l => (hx l).2
   have hC : P.auxiliary z j = Matrix.diagonal z.x * F.submatrix finSumFinEquiv id := by
     ext l k
@@ -88,11 +88,11 @@ theorem stage_inverse_reduction : StageInverseReduction := by
     congr 1
     funext l
     rw [hx' l]
-  have hFEq : ∀ a b, WittWeightBound p K (m + 1) w (g : ℝ) (F a b) := by
+  have hFormBound : ∀ a b, WittWeightBound p K (m + 1) w (g : ℝ) (F a b) := by
     intro a b
     simp only [F, Matrix.submatrix_apply, id, Wiring.eventual_base_mem]
     split_ifs
-    · exact (heAux _).2 _
+    · exact (hElements _).2 _
     · simpa using weightedSpanBound_intCast (K := K) (w := w) (n := m + 1) h g 1
     · simpa using weightedSpanBound_intCast (K := K) (w := w) (n := m + 1) h g 0
   have hsr : s + r ≤ g := by have := hc.size; omega
@@ -106,10 +106,10 @@ theorem stage_inverse_reduction : StageInverseReduction := by
       Matrix.diagonal_mul_diagonal, hxx']
   · intro i l
     rw [Matrix.mul_diagonal, Matrix.submatrix_apply, id, Matrix.smul_apply, smul_eq_mul]
-    have hadj := witt_span_bound_adjugate_entry (n := m + 1) h F g hFEq i (finSumFinEquiv l)
+    have hadj := witt_span_bound_adjugate_entry (n := m + 1) h F g hFormBound i (finSumFinEquiv l)
     rw [Fintype.card_fin] at hadj
     have := (h p K (m + 1) η S w).2.2.2.2.2.2.1 _ g _ _
-      ((h p K (m + 1) η S w).2.2.2.2.2.2.1 g _ _ _ hDeltaS hadj) (hFamilyAt l)
+      ((h p K (m + 1) η S w).2.2.2.2.2.2.1 g _ _ _ hDeltaSpec hadj) (hFamilyAt l)
     refine weightedSpanBound_mono4 h ?_ this
     have : (s + r) * g ≤ g * g := Nat.mul_le_mul_right g hsr
     exact_mod_cast (by nlinarith : g + (s + r) * g + g ≤ (g + 2) ^ 3)

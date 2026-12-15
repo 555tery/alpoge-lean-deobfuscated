@@ -40,31 +40,31 @@ private lemma exists_lattice_approx_prefix {d : ℕ} (b : Fin d → E) (k : ℕ)
   | succ k ih =>
     by_cases hk : k < d
     · obtain ⟨i, hi⟩ : ∃ i : Fin d, (i : ℕ) = k := ⟨⟨k, hk⟩, rfl⟩
-      have hLevelSet : {j : Fin d | (j : ℕ) < k + 1} = insert i {j : Fin d | (j : ℕ) < k} := by
+      have hSetSucc : {j : Fin d | (j : ℕ) < k + 1} = insert i {j : Fin d | (j : ℕ) < k} := by
         ext j; simp [Fin.ext_iff, hi]; omega
-      have hIioEq : {j : Fin d | (j : ℕ) < k} = Set.Iio i := by
+      have hFinSetEqIio : {j : Fin d | (j : ℕ) < k} = Set.Iio i := by
         ext j; simp [Fin.lt_def, hi]
       have hfin : Finset.univ.filter (fun j : Fin d => (j : ℕ) < k + 1) =
           insert i (Finset.univ.filter (fun j : Fin d => (j : ℕ) < k)) := by
         ext j; simp [Fin.ext_iff, hi]; omega
       have hnot : i ∉ Finset.univ.filter (fun j : Fin d => (j : ℕ) < k) := by simp [hi]
       intro y hy
-      rw [hLevelSet, Set.image_insert_eq, Submodule.mem_span_insert] at hy
+      rw [hSetSucc, Set.image_insert_eq, Submodule.mem_span_insert] at hy
       obtain ⟨a, w, hw, rfl⟩ := hy
       set v := gramSchmidt ℝ b i with hWitness
       set m := round a with hm
-      have hbv : b i - v ∈ span ℝ (b '' {j : Fin d | (j : ℕ) < k}) := hIioEq ▸ sub_gramSchmidt_mem_previous_span b i
+      have hbv : b i - v ∈ span ℝ (b '' {j : Fin d | (j : ℕ) < k}) := hFinSetEqIio ▸ sub_gramSchmidt_mem_previous_span b i
       have hu : w + (a - m) • (b i - v) ∈ span ℝ (b '' {j : Fin d | (j : ℕ) < k}) :=
         add_mem hw (smul_mem _ _ hbv)
       obtain ⟨x, hx, hle⟩ := ih _ hu
       refine ⟨m • b i + x, ?_, ?_⟩
-      · rw [hLevelSet, Set.image_insert_eq, Submodule.mem_span_insert]
+      · rw [hSetSucc, Set.image_insert_eq, Submodule.mem_span_insert]
         exact ⟨m, x, hx, rfl⟩
       · have hxR : x ∈ span ℝ (b '' {j : Fin d | (j : ℕ) < k}) :=
           Submodule.span_le_restrictScalars ℤ ℝ _ hx
-        have hPairing : ⟪w + (a - m) • (b i - v) - x, (a - m) • v⟫_ℝ = 0 := by
+        have hInnerShiftEqZero : ⟪w + (a - m) • (b i - v) - x, (a - m) • v⟫_ℝ = 0 := by
           rw [real_inner_comm, real_inner_smul_left, hWitness,
-            gramSchmidt_orthogonal_previous_span b i (hIioEq ▸ sub_mem hu hxR), mul_zero]
+            gramSchmidt_orthogonal_previous_span b i (hFinSetEqIio ▸ sub_mem hu hxR), mul_zero]
         have heq : a • b i + w - (m • b i + x) = (w + (a - m) • (b i - v) - x) + (a - m) • v := by
           rw [← Int.cast_smul_eq_zsmul ℝ m (b i)]
           module
@@ -74,15 +74,15 @@ private lemma exists_lattice_approx_prefix {d : ℕ} (b : Fin d → E) (k : ℕ)
           nlinarith [abs_nonneg (a - m), sq_abs (a - m)]
         have hsq : |a - m| * ‖v‖ * (|a - m| * ‖v‖) = (a - m) ^ 2 * ‖v‖ ^ 2 := by
           rw [← sq_abs (a - m)]; ring
-        rw [heq, sq, norm_add_sq_eq_norm_sq_add_norm_sq_real hPairing, hfin, Finset.sum_insert hnot,
+        rw [heq, sq, norm_add_sq_eq_norm_sq_add_norm_sq_real hInnerShiftEqZero, hfin, Finset.sum_insert hnot,
           norm_smul, Real.norm_eq_abs, hsq]
         nlinarith [mul_le_mul_of_nonneg_right ha (sq_nonneg ‖v‖)]
-    · have hLevelSet : {j : Fin d | (j : ℕ) < k + 1} = {j : Fin d | (j : ℕ) < k} := by
+    · have hSetSucc : {j : Fin d | (j : ℕ) < k + 1} = {j : Fin d | (j : ℕ) < k} := by
         ext j; have := j.isLt; simp; omega
       have hfin : Finset.univ.filter (fun j : Fin d => (j : ℕ) < k + 1) =
           Finset.univ.filter (fun j : Fin d => (j : ℕ) < k) := by
         ext j; have := j.isLt; simp; omega
-      rw [hLevelSet, hfin]
+      rw [hSetSucc, hfin]
       exact ih
 
 end

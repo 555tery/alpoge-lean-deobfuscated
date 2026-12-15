@@ -52,11 +52,13 @@ def boundedWeightOrthogonalHeightBound (growthFn : ℕ → ℕ → ℕ → ℕ �
     ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → absoluteLogProjectiveHeight ξ ≤
         J / ((u : ℝ) + 1)
 
-def weightLowerBoundReduction : Prop := ∀ growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, boundedWeightOrthogonalHeightBound growthFn → orthogonalVectorHeightBound (importedKappa30 growthFn)
+def weightLowerBoundReduction : Prop := ∀ growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, boundedWeightOrthogonalHeightBound growthFn →
+    orthogonalVectorHeightBound (importedKappa30 growthFn)
 
 def adjustedHeightThreshold (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
   normalHeightTransferConstant growthFn N q d t u + substitutionScale N q (2 * t + 1)
 
-def orthogonalHeightThresholdReduction : Prop := ∀ growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, orthogonalVectorHeightBound growthFn → OrthogonalHeightBoundWith (adjustedHeightThreshold growthFn)
+def orthogonalHeightThresholdReduction : Prop := ∀ growthFn : ℕ → ℕ → ℕ → ℕ → ℕ →
+    ℕ, orthogonalVectorHeightBound growthFn → OrthogonalHeightBoundWith (adjustedHeightThreshold growthFn)
 
 end ArithBounds.SubspaceTheorem2.AuxiliaryPolynomial

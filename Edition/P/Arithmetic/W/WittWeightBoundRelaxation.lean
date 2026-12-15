@@ -8,7 +8,7 @@ import P.Arithmetic.S.StageChainsAndWittSegmentTransfer
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex squareThickening)
 
 namespace WeightBoundRelaxation
 

@@ -73,45 +73,45 @@ private theorem sum_inv_log_errors_le {A : LocalExpansionData} {n : ℕ} {K : Va
   exact h
 
 theorem stage_value_lower_bound_reduction : StageValueLowerBoundReduction := by
-  intro _ slotDegree totalVariationDistance A n ι _ _ K dep τ a hN hS V z x hz hx hCases
+  intro _ slotDegree auxParam A n ι _ _ K dep τ a hN hS V z x hz hx hExtra
   obtain ⟨hxa, hW⟩ := hx
   have hb : ∀ β, x.s β ≤ 1 ∧ x.t β ≤ 1 := hW.1
   have hL := K.S.additionLawsExistIff
   set l := V.level2 x.s x.t x.β
   set T₀ := (V.x x.s x.t).step l
-  have hLowerErr : -(K.invLogPow 4 * K.J) ≤ A.constrainedValue a.q a.Λ T₀ := V.hFlat8 _ _ _ hb
-  have hadm : ∀ w, a.IsAdmissibleExtension w → HasScaledCoefficientBound K a.q a.weights5 2 w := fun w hw l I =>
+  have hConstrLower : -(K.invLogPow 4 * K.J) ≤ A.constrainedValue a.q a.Λ T₀ := V.hFlat8 _ _ _ hb
+  have hadm : ∀ w, a.IsAdmissibleExtension w → HasScaledCoefficientBound K a.q a.SubmodulesInCoordinateSpan 2 w := fun w hw l I =>
     (hw l I).trans (by gcongr; norm_num)
-  have hZeroValid : a.IsAdmissibleExtension 0 := fun i I => by
+  have hZeroAdm : a.IsAdmissibleExtension 0 := fun i I => by
     rw [Pi.zero_apply, Pi.zero_apply, Int.cast_zero, abs_zero]
     positivity
-  obtain ⟨hv1, -⟩ := totalVariationDistance a hN hS V
-  have hBase4 : ∀ T, A.actOnSub (a.mv 0) T = T := fun T => by
+  obtain ⟨hv1, -⟩ := auxParam a hN hS V
+  have hTransferZero : ∀ T, A.actOnSub (a.mv 0) T = T := fun T => by
     rw [a.actOn_zero]
     exact A.act2.one Unit T
-  have hGenerated2 : A.Generated T₀ := by
-    have := (hv1 (a.mv 0) 0 x.s x.t l hW (a.hAdapted9 0 (hadm 0 hZeroValid))).1.1
-    rwa [hBase4] at this
+  have hT0Prop : A.Generated T₀ := by
+    have := (hv1 (a.mv 0) 0 x.s x.t l hW (a.hAdapted9 0 (hadm 0 hZeroAdm))).1.1
+    rwa [hTransferZero] at this
   have hinv : ∀ g : finiteRenamingGroup, A.constrainedValue a.q (g • a.Λ) (A.actOnSub g T₀) = A.constrainedValue a.q a.Λ T₀ :=
-    fun g => (hL.twist.inv a.q g a.Λ).1 T₀ hGenerated2
-  have hIndexWeightEq : ∀ g : finiteRenamingGroup, A.indexWeight (A.actOnSub g T₀) = A.indexWeight T₀ := fun g => A.deg_action_of_generated g hGenerated2
+    fun g => (hL.twist.inv a.q g a.Λ).1 T₀ hT0Prop
+  have hIndexWeightEq : ∀ g : finiteRenamingGroup, A.indexWeight (A.actOnSub g T₀) = A.indexWeight T₀ := fun g => A.deg_action_of_generated g hT0Prop
   have hvol : ∀ g : finiteRenamingGroup, (A.bracket2 a.q).volume3 (g • a.Λ) = 0 :=
     fun g => (A.height_smul_origin_fixed a.q g a.Λ).1.trans a.volume3
   have hsum := sum_inv_log_errors_le hN
-  have hIndexJ := hN.j_pos
+  have hNProp := hN.j_pos
   have hErrorSevenPos := hN.errorBound_pos 7
   have hErrorTenPos := hN.errorBound_pos 10
-  have hMulPos := mul_pos hErrorTenPos hIndexJ
+  have hProdPos := mul_pos hErrorTenPos hNProp
   change -(K.invLogPow 2 * K.J) ≤ A.constrainedValue a.q (a.mv z • a.Λ) (A.actOnSub (a.mv x.y) T₀)
-  rcases hCases with hy | ⟨hy, hst⟩ | ⟨hZNonneg3, hOff2⟩
+  rcases hExtra with hy | ⟨hy, hst⟩ | ⟨hZNonneg3, hOff2⟩
   · rw [hy, hinv]
     nlinarith
-  · rw [hy, hBase4]
-    have hT1 := (hv1 (a.mv z) z x.s x.t l hW (a.hAdapted9 z (hadm z hz))).2 hst
-    have hT0 := (hv1 (a.mv 0) 0 x.s x.t l hW (a.hAdapted9 0 (hadm 0 hZeroValid))).2 hst
-    rw [hBase4] at hT0
+  · rw [hy, hTransferZero]
+    have hStepZ := (hv1 (a.mv z) z x.s x.t l hW (a.hAdapted9 z (hadm z hz))).2 hst
+    have hStepZero := (hv1 (a.mv 0) 0 x.s x.t l hW (a.hAdapted9 0 (hadm 0 hZeroAdm))).2 hst
+    rw [hTransferZero] at hStepZero
     have hd : ValuedLattice.dist2 (A.actOnSub (a.mv z) T₀) T₀ ≤ 1 / (K.Q : ℝ) ^ 30 :=
-      dist_le_of_common_local_approx slotDegree a hN hS hT1 hT0
+      dist_le_of_common_local_approx slotDegree a hN hS hStepZ hStepZero
     have hc := constrained_value_sub_dist_le hL (hvol (a.mv z)) (T := A.actOnSub (a.mv z) T₀) (T' := T₀)
       (hIndexWeightEq (a.mv z)).symm
     rw [hinv] at hc
@@ -125,21 +125,21 @@ theorem stage_value_lower_bound_reduction : StageValueLowerBoundReduction := by
       exact a.distBound2
     have hm : Real.log (a.q : ℕ) * (√(ValuedLattice.dist2 (A.actOnSub (a.mv z) T₀) T₀) *
         dist (a.mv z • a.Λ) ImportedChain.o) ≤ K.invLogPow 7 * K.J := log_mul_sqrt_mul_le hN hd dist_nonneg hlip
-    clear hv1 hT1 hT0 hlip hdist hinv hIndexWeightEq hvol hBase4 hGenerated2
+    clear hv1 hStepZ hStepZero hlip hdist hinv hIndexWeightEq hvol hTransferZero hT0Prop
     linarith
   · rw [hZNonneg3, a.actOn_zero, one_smul]
     obtain ⟨h, hSmallMove, hoff⟩ := a.small x.y hOff2
-    have hTLeH := (hv1 h x.y x.s x.t l hW hoff).1
-    have hDegreeEstimate := (hv1 (a.mv x.y) x.y x.s x.t l hW (a.hAdapted9 x.y (hadm _ hxa))).1
+    have hOffFst := (hv1 h x.y x.s x.t l hW hoff).1
+    have hAdmFst := (hv1 (a.mv x.y) x.y x.s x.t l hW (a.hAdapted9 x.y (hadm _ hxa))).1
     have hd : ValuedLattice.dist2 (A.actOnSub h T₀) (A.actOnSub (a.mv x.y) T₀) ≤ 1 / (K.Q : ℝ) ^ 30 :=
-      dist_le_of_common_local_approx slotDegree a hN hS hTLeH hDegreeEstimate
+      dist_le_of_common_local_approx slotDegree a hN hS hOffFst hAdmFst
     have hc := constrained_value_sub_dist_le hL a.volume3 (T := A.actOnSub h T₀) (T' := A.actOnSub (a.mv x.y) T₀)
       ((hIndexWeightEq (a.mv x.y)).trans (hIndexWeightEq h).symm)
     have hm := log_mul_sqrt_mul_le hN hd dist_nonneg a.distBound2
-    have hDist8 := (hL.twist.distBound2 a.q a.Λ (h • a.Λ) a.volume3 (hvol h)).1 (A.actOnSub h T₀)
-    rw [hinv, dist_comm] at hDist8
-    have hTransferLower := (abs_le.1 hDist8).1
-    clear hv1 hTLeH hDegreeEstimate hoff hinv hIndexWeightEq hvol hBase4 hGenerated2 hDist8
+    have hTwistFst := (hL.twist.distBound2 a.q a.Λ (h • a.Λ) a.volume3 (hvol h)).1 (A.actOnSub h T₀)
+    rw [hinv, dist_comm] at hTwistFst
+    have hTransferLower := (abs_le.1 hTwistFst).1
+    clear hv1 hOffFst hAdmFst hoff hinv hIndexWeightEq hvol hTransferZero hT0Prop hTwistFst
     linarith
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

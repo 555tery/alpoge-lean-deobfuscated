@@ -82,7 +82,8 @@ theorem agree_on_extend_restricted_perm (hg : Renaming g I) (a : RestrictedConfi
 
 theorem replace_coords_perm_left_inv (e : Equiv.Perm (RestrictedConfig I)) (ω : Config N) :
     replaceCoords I (replaceCoords I ω (e (restrict2 I ω))) (e.symm (restrict2 I (replaceCoords I ω (e (restrict2 I ω))))) = ω := by
-  refine eq_of_agree_on_and_off (I := I) (agree_on_iff_restrict_eq.2 ?_) ((agreeOff I).trans (agree_off_replace_coords _ _) (agree_off_replace_coords _ _))
+  refine eq_of_agree_on_and_off (I := I) (agree_on_iff_restrict_eq.2 ?_) ((agreeOff I).trans
+      (agree_off_replace_coords _ _) (agree_off_replace_coords _ _))
   rw [restrict_replace_coords, restrict_replace_coords, e.symm_apply_apply]
 
 def liftRestrictedPerm (I : Finset N) (e : Equiv.Perm (RestrictedConfig I)) : Equiv.Perm (Config N) where
@@ -102,7 +103,8 @@ theorem on_iff_of_relations_eq {Y : CoordIndex N} (hY : Y.On2 I) {a a' b b' : Co
     Y a b ↔ Y a' b' :=
   ⟨fun e => Y.trans (Y.symm (hY ha)) (Y.trans e (hY hb)), fun e => Y.trans (hY ha) (Y.trans e (Y.symm (hY hb)))⟩
 
-theorem move_preserves_support_and_count (hg : Renaming g I) {Y : CoordIndex N} (hY : Y.On2 I) : partitionEntropy I (Y.move g) = partitionEntropy I Y := by
+theorem move_preserves_support_and_count (hg : Renaming g I) {Y : CoordIndex N} (hY : Y.On2 I) :
+    partitionEntropy I (Y.move g) = partitionEntropy I Y := by
   classical
   have hg' := renaming_symm hg
   unfold partitionEntropy

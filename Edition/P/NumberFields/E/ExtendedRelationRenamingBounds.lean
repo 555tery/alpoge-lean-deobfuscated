@@ -54,9 +54,9 @@ theorem factor_relation_coeff_cases {σ : Type} (c : 𝓞 F) {x y w : σ} (hy : 
       (C c * X x - X y * X w : MvPolynomial σ (𝓞 F)).coeff a = -1 ∨
       (C c * X x - X y * X w : MvPolynomial σ (𝓞 F)).coeff a = 0 := by
   classical
-  have hSqLe : (X y * X w : MvPolynomial σ (𝓞 F)) = monomial (Finsupp.single y 1 + Finsupp.single w 1) 1 := by
+  have hXMulXMonomial : (X y * X w : MvPolynomial σ (𝓞 F)) = monomial (Finsupp.single y 1 + Finsupp.single w 1) 1 := by
     simp [X, monomial_mul_monomial]
-  rw [coeff_sub, coeff_C_mul, hSqLe, coeff_X, coeff_monomial]
+  rw [coeff_sub, coeff_C_mul, hXMulXMonomial, coeff_X, coeff_monomial]
   by_cases h1 : Finsupp.single x 1 = a
   · have h2 : ¬ Finsupp.single y 1 + Finsupp.single w 1 = a := by
       subst h1

@@ -9,7 +9,7 @@ import P.ExplicitBounds.B.BlockPeriodsAndSymplecticLatticeBases
 
 section
 open ArithBounds.ThetaUniformization
-namespace ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+namespace ArithBounds.CoordinateBoundParameters.Torsion7
 
 open Matrix Filter Topology
 open scoped ComplexOrder
@@ -30,7 +30,7 @@ theorem theta_form_pos_def_and_integral (h : ThetaCorrespondence Ω σ Λ (stand
   obtain ⟨c₀, h₀⟩ := k 0 0 (zero_mem _)
   have x0 : c₀ • ϑ 0 ≠ 0 := fun e => (theta_four_addition_law h.sg).ne 0 (funext fun b => by
     simpa using congrFun (h₀.trans e) b)
-  obtain ⟨a1, a2, a3⟩ := t.posSemidef_integral_and_invariant h.localShiftPoint fun e => x0 (by simp [e])
+  obtain ⟨a1, a2, a3⟩ := t.posSemidef_integral_and_invariant h.hLatticeMem4 fun e => x0 (by simp [e])
   refine ⟨a1.posDef_iff_isUnit.2 (mulVec_injective_iff_isUnit.1
     ((injective_iff_map_eq_zero H.mulVecLin).2 fun v hWitness => ?_)), a2⟩
   obtain ⟨L, l1, routing_lower_bound⟩ := exists_theta_parametrization h.sg
@@ -49,7 +49,7 @@ theorem theta_form_pos_def_and_integral (h : ThetaCorrespondence Ω σ Λ (stand
     rw [show periodMap Ω 0 = 0 by
       ext; simp [periodMap, complexifyVector, mulVec, dotProduct], sub_zero, l1, ← h.snd] at this
     simpa [h.fst] using sub_mem ha this
-  have := h.localShiftPoint.1
+  have := h.hLatticeMem4.1
   simpa using PreconnectedSpace.constant (f := fun r : ℝ => (⟨r • v, m r⟩ : Λ)) inferInstance
     (by fun_prop) (x := 1) (y := 0)
 
@@ -135,7 +135,7 @@ theorem gaussian_pullback_holomorphic (s : IsPeriodMatrix Ω) (h : H.IsHermitian
   have e : ∀ z y, hermitianPairing (Nᴴ * H * N) z y = hermitianPairing H (N *ᵥ z) (N *ᵥ y) :=
     fun z y => by
     simp only [hermitianPairing, star_mulVec, dotProduct_mulVec, vecMul_vecMul]
-  obtain ⟨q, hFirstProduct, hSecondProduct⟩ :=
+  obtain ⟨q, hHomogeneous15, hSecondProduct⟩ :=
     exists_holomorphic_quadratic_correction s (isHermitian_conjTranspose_mul_mul N h) fun a b =>
     e _ _ ▸ k a b
   obtain ⟨P, hP⟩ := s.exists_period_map_equiv
@@ -181,12 +181,12 @@ theorem exists_theta_lifts_with_graph (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
     ∀ n, n ≠ 0 → ∃ (U : _) (d : ℂ), IsThetaTorsionLift Ω σ (d • F) n U ∧ ∀ a, n • a ∈ standardLattice g →
       (U a, a) ∈ Γ := by
   obtain ⟨Λ, G, h⟩ := exists_theta_correspondence s σ
-  obtain ⟨H, ϑ, t, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := h.exists_theta_function_and_linear_lifts
+  obtain ⟨H, ϑ, t, hHomogeneous15, hSecondProduct, hDeltaLe4⟩ := h.exists_theta_function_and_linear_lifts
   obtain ⟨pd, it⟩ := theta_form_pos_def_and_integral h t hSecondProduct
   have sc : ∀ z y, (hermitianPairing ((16⁻¹ : ℝ) • H) z y).im = 16⁻¹ * imaginaryHermitianForm H z y :=
     fun z y => by
     simp [hermitianPairing, imaginaryHermitianForm, smul_mulVec]
-  obtain ⟨Ω', N, m, x, s', n0, -, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := exists_normalized_period_matrix h.localShiftPoint
+  obtain ⟨Ω', N, m, x, s', n0, -, hBase75, hNormSub3, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := exists_normalized_period_matrix h.hLatticeMem4
     (pd.smul (show (0 : ℝ) < 16⁻¹ by norm_num)) fun l hl l' hl' => by
       obtain ⟨U, d, hU⟩ := hDeltaLe4 (16 * 1) (by omega)
       obtain ⟨u1, hLeMul3⟩ := lift_maps_lattice_surjective_mod h (by omega) fun a ha => (hU a ha).1
@@ -227,15 +227,15 @@ theorem exists_theta_lifts_with_graph (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
     fun a b => by
     rw [first_index_card_le_two_pow_T, sc]
     ring
-  have ho := gaussian_pullback_holomorphic s' t.polynomial_matrix_degree_bounds c1 (differentiable_pi.1 t.diff 0)
-  simp only [hΨ, one_smul] at ho c1 b1 b2
+  have ho := gaussian_pullback_holomorphic s' t.hermitian2 c1 (differentiable_pi.1 t.diff 0)
+  simp only [hΨ, one_smul] at ho c1 hBase75 hNormSub3
   have four : ∀ x : RealCoordinatePair (Fin g), (4⁻¹ : ℝ) • 4 • x = x := fun x => by
     rw [smul_comm]
     exact nsmul_inv_nat_smul four_ne_zero x
   refine ⟨Ω', _, G.comap (Ψ.toAddEquiv.toAddMonoidHom.prodMap (AddMonoidHom.id _)), s', ho,
-    fun l hl x => ?_, fun x hx => b1 x ((h.fst _).1 hx), fun n hn => ?_⟩
-  · rw [smul_add, four, map_add, hFirstProduct _ (b2 l hl), Pi.smul_apply, smul_eq_mul, ← mul_assoc,
-      hermitian_gaussian_translation t.polynomial_matrix_degree_bounds, c1, symplectic_smul_left, mul_assoc]
+    fun l hl x => ?_, fun x hx => hBase75 x ((h.fst _).1 hx), fun n hn => ?_⟩
+  · rw [smul_add, four, map_add, hHomogeneous15 _ (hNormSub3 l hl), Pi.smul_apply, smul_eq_mul, ← mul_assoc,
+      hermitian_gaussian_translation t.hermitian2, c1, symplectic_smul_left, mul_assoc]
     congr 2
     push_cast
     ring
@@ -243,11 +243,11 @@ theorem exists_theta_lifts_with_graph (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
   obtain ⟨u1, hLeMul3⟩ := lift_maps_lattice_surjective_mod h (by omega) fun a ha => (hU a ha).1
   have r : ∀ a, n • a ∈ standardLattice g → (4 * n) • (4⁻¹ : ℝ) • a ∈ standardLattice g := fun a ha => by
     rwa [smul_comm, mul_smul, four]
-  refine ⟨Ψ.symm.toLinearMap ∘ₗ U, d, ⟨fun l hl => b1 _ (by simpa using u1 l hl), fun x hx => ?_,
+  refine ⟨Ψ.symm.toLinearMap ∘ₗ U, d, ⟨fun l hl => hBase75 _ (by simpa using u1 l hl), fun x hx => ?_,
     fun a ha => ⟨?_, fun b hb => ?_⟩⟩, fun a ha => by
       simpa using (hU a (by rw [mul_smul]; exact nsmul_mem ha 4)).1⟩
-  · obtain ⟨l, l1, y, one_le_y, e⟩ := hLeMul3 _ (b2 x hx)
-    exact ⟨l, l1, Ψ.symm y, b1 _ (by simpa using one_le_y), Ψ.injective (by
+  · obtain ⟨l, l1, y, one_le_y, e⟩ := hLeMul3 _ (hNormSub3 x hx)
+    exact ⟨l, l1, Ψ.symm y, hBase75 _ (by simpa using one_le_y), Ψ.injective (by
       simpa [-nsmul_eq_mul] using e)⟩
   · have := congrFun (hU _ (r a ha)).2.1 0
     rw [thetaCoordinates, twisted_translate, show boundedToRealPair (0 : BoundedCoordinatePair (Fin g) 4) = 0 by
@@ -265,13 +265,13 @@ theorem exists_theta_lifts_with_graph (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
       push_cast
       ring
 
-end ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+end ArithBounds.CoordinateBoundParameters.Torsion7
 
 end
 
 section
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement
-namespace ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6
+namespace ArithBounds.CoordinateBoundParameters.Torsion7
 
 open Matrix Filter Topology
 open scoped ComplexOrder
@@ -328,8 +328,8 @@ theorem exists_common_conjugate_theta (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
     exact normExponent _ e
   refine ⟨U, v1, fun x hx => ?_, fun a ha => ⟨(v3 a (hSMulMem ha)).1, fun b hb =>
     (v3 a (hSMulMem ha)).2 b (hSMulMem hb)⟩⟩
-  obtain ⟨l, b1, y, b2, e⟩ := v2 x hx
-  exact ⟨l, b1, _, nsmul_mem b2 (m * (4 * m)), by rw [e, smul_smul, mul_assoc 4 n]⟩
+  obtain ⟨l, hBase75, y, hNormSub3, e⟩ := v2 x hx
+  exact ⟨l, hBase75, _, nsmul_mem hNormSub3 (m * (4 * m)), by rw [e, smul_smul, mul_assoc 4 n]⟩
 
 theorem lattice_translate_eq_sign_on_torsion (s : IsPeriodMatrix Ω) (p : ∀ l ∈ standardLattice g,
     ∀ x, F (x + 4 • l) = expPiI (4 * symplecticPairing3 x l) * F x)
@@ -409,7 +409,7 @@ theorem theta_action_of_inertia_fixed {c E θ} {Φ : absoluteFixingGroup M →* 
     (u : ∃ m, ∀ g : absoluteFixingGroup M, IsInertiaAboveBound m g.1 → ∀ (j : ℕ) y, 2 ^ j • y = 0 → Φ g y = y) :
     ArithmeticThetaData E θ Φ := by
   refine ⟨fun r hr => RationalThetaLaws.map_of_injective_and_smul e.injective (RingHom.id _) hc (by
-    simpa only [h.ex, ← h.exceptionRateNNReal] using theta_satisfies_addition_law h.sg (r := r) (by
+    simpa only [h.ex, ← h.hFourier] using theta_satisfies_addition_law h.sg (r := r) (by
       omega)), k.law, k.cont, u,
     fun e' => ?_⟩
   have : Countable RationalAlgebraicClosure := Cardinal.mk_le_aleph0_iff.1 (by
@@ -423,9 +423,9 @@ theorem theta_action_of_inertia_fixed {c E θ} {Φ : absoluteFixingGroup M →* 
     simp only [twisted_translate, Pi.smul_apply, smul_eq_mul] at this ⊢
     linear_combination (σ c)⁻¹ * this⟩⟩, fun N hN => (hCombined3 N hN).imp fun U q => ⟨q.1, fun a ha =>
       ⟨?_, fun b hb => by rw [← hσ, h.ex, (q.2 a ha).2 b hb]⟩⟩⟩
-  rw [Pi.smul_apply, ← (q.2 a ha).1, h.exceptionRateNNReal, map_mul, hσ, smul_eq_mul,
+  rw [Pi.smul_apply, ← (q.2 a ha).1, h.hFourier, map_mul, hσ, smul_eq_mul,
     inv_mul_cancel_left₀ ((map_ne_zero σ).2 hc)]
 
-end ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+end ArithBounds.CoordinateBoundParameters.Torsion7
 
 end

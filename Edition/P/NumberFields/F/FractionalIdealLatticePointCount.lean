@@ -33,29 +33,29 @@ theorem eventually_ideal_point_count_le {F : Type*} [Field F] [NumberField F]
     have := volume_fundamentalDomain_fractionalIdealLatticeBasis F J
     simp only [J, Units.val_mk0] at this
     exact this
-  obtain ⟨c, hc0, hDAux3⟩ := (fundamentalDomain_isBounded b).subset_ball_lt 0 0
+  obtain ⟨c, hc0, hDomainSubBall⟩ := (fundamentalDomain_isBounded b).subset_ball_lt 0 0
   have hlim : Tendsto (fun R : ℝ => (1 + c / R) ^ finrank ℚ F) atTop (𝓝 1) := by
     have : Tendsto (fun R : ℝ => c / R) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
     simpa using ((tendsto_const_nhds (x := (1 : ℝ))).add this).pow (finrank ℚ F)
-  have hRealization : ∀ᶠ R in atTop, (1 + c / R) ^ finrank ℚ F ≤ 2 ∧ 1 ≤ R :=
+  have hEventually : ∀ᶠ R in atTop, (1 + c / R) ^ finrank ℚ F ≤ 2 ∧ 1 ≤ R :=
     (hlim.eventually (ge_mem_nhds one_lt_two)).and (eventually_ge_atTop 1)
-  obtain ⟨R₀, hR₀⟩ := eventually_atTop.mp hRealization
+  obtain ⟨R₀, hR₀⟩ := eventually_atTop.mp hEventually
   refine ⟨R₀, fun R hR => ?_⟩
   obtain ⟨h2, hR1⟩ := hR₀ R hR
-  have hPos2 : 0 < R := by linarith
+  have hRPos : 0 < R := by linarith
   set S := {a : F | a ∈ I ∧ ∀ w : InfinitePlace F, w a < R}
   have hmem : ∀ a ∈ S, mixedEmbedding F a ∈
       Metric.ball 0 R ∩ (Submodule.span ℤ (Set.range b) : Set (mixedSpace F)) := by
     rintro a ⟨haI, haw⟩
     refine ⟨?_, ?_⟩
     · have := (convexBodyLT_mem F (fun _ => R.toNNReal)).mpr
-        (by simpa [Real.coe_toNNReal _ hPos2.le] using haw)
-      rwa [convexBodyLT_const_eq_ball (by simpa using hPos2), Real.coe_toNNReal _ hPos2.le] at this
+        (by simpa [Real.coe_toNNReal _ hRPos.le] using haw)
+      rwa [convexBodyLT_const_eq_ball (by simpa using hRPos), Real.coe_toNNReal _ hRPos.le] at this
     · exact (mem_span_fractionalIdealLatticeBasis F J).mpr ⟨a, by simpa [J] using haI, rfl⟩
-  have hBallInter : (Metric.ball (0 : mixedSpace F) R ∩
+  have hBallLatticeFinite : (Metric.ball (0 : mixedSpace F) R ∩
       (Submodule.span ℤ (Set.range b) : Set (mixedSpace F))).Finite :=
     setFinite_inter b Metric.isBounded_ball
-  have hS : S.Finite := (hBallInter.preimage (mixedEmbedding_injective F).injOn).subset hmem
+  have hS : S.Finite := (hBallLatticeFinite.preimage (mixedEmbedding_injective F).injOn).subset hmem
   refine ⟨hS, ?_⟩
   set P := hS.toFinset.image (mixedEmbedding F)
   have hcard : (S.ncard : ℝ≥0∞) = P.card := by
@@ -83,7 +83,7 @@ theorem eventually_ideal_point_count_le {F : Type*} [Field F] [NumberField F]
     simp only [Set.iUnion_subset_iff]
     rintro p hp _ ⟨x, hx, rfl⟩
     have h1 := (hP p hp).1
-    have h3 := hDAux3 hx
+    have h3 := hDomainSubBall hx
     rw [Metric.mem_ball, dist_zero_right] at h1 h3 ⊢
     simp only [vadd_eq_add]
     exact (norm_add_le p x).trans_lt (add_lt_add h1 h3)
@@ -91,13 +91,13 @@ theorem eventually_ideal_point_count_le {F : Type*} [Field F] [NumberField F]
   have hsum : volume (⋃ p ∈ P, p +ᵥ D) = P.card * volume D := by
     rw [measure_biUnion_finset hdisj (fun p _ => hD.const_vadd p)]
     simp [measure_vadd]
-  have hWeighted2 : 0 < R + c := by linarith
+  have hRcPos : 0 < R + c := by linarith
   have hball : volume (Metric.ball (0 : mixedSpace F) (R + c)) =
       convexBodyLTFactor F * ENNReal.ofReal (R + c) ^ finrank ℚ F := by
-    rw [← Real.coe_toNNReal _ hWeighted2.le, ← convexBodyLT_const_eq_ball (by simpa using hWeighted2),
+    rw [← Real.coe_toNNReal _ hRcPos.le, ← convexBodyLT_const_eq_ball (by simpa using hRcPos),
       convexBodyLT_volume, Finset.prod_pow_eq_pow_sum, sum_mult_eq, ENNReal.coe_pow,
       ENNReal.ofReal_coe_nnreal]
-  have hNormProd : (R + c) ^ finrank ℚ F ≤ 2 * R ^ finrank ℚ F := by
+  have hPowLeTwice : (R + c) ^ finrank ℚ F ≤ 2 * R ^ finrank ℚ F := by
     have : R + c = R * (1 + c / R) := by field_simp
     rw [this, mul_pow, mul_comm 2]
     exact mul_le_mul_of_nonneg_left h2 (by positivity)
@@ -106,10 +106,10 @@ theorem eventually_ideal_point_count_le {F : Type*} [Field F] [NumberField F]
         measure_mono hsub
     _ = convexBodyLTFactor F * ENNReal.ofReal (R + c) ^ finrank ℚ F := hball
     _ ≤ 2 * (convexBodyLTFactor F : ℝ≥0∞) * ENNReal.ofReal R ^ finrank ℚ F := by
-      rw [← ENNReal.ofReal_pow hWeighted2.le, ← ENNReal.ofReal_pow hPos2.le, mul_comm (2 : ℝ≥0∞),
+      rw [← ENNReal.ofReal_pow hRcPos.le, ← ENNReal.ofReal_pow hRPos.le, mul_comm (2 : ℝ≥0∞),
         mul_assoc]
       gcongr
       rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
-      exact ENNReal.ofReal_le_ofReal hNormProd
+      exact ENNReal.ofReal_le_ofReal hPowLeTwice
 
 end ArithmeticCore.NumberFields

@@ -37,7 +37,8 @@ theorem far_lattice_product_le (E A B l S P : ℝ) (hE : 0 ≤ E) (hB : B ≤ A)
   calc S * P ≤ E * (316 * l ^ 2 * A) := mul_le_mul hS h1 hP0 hE
     _ ≤ A * (325 * l ^ 2 * E) := by nlinarith [mul_nonneg hE hA]
 
-theorem sine_product_sq_mul_wp_norm_le (hLogLeS : WeierstrassPBounds) (p : ℕ) (hp : Odd p) (Λ : PeriodPair) (hReductionBound : IsReducedPeriodPair Λ)
+theorem sine_product_sq_mul_wp_norm_le (hLogLeS : WeierstrassPBounds) (p : ℕ) (hp : Odd p) (Λ : PeriodPair)
+    (hReductionBound : IsReducedPeriodPair Λ)
     (l Y : ℝ) (hl : 10 ≤ l) (hτ : ‖Λ.ω₂ / Λ.ω₁‖ ≤ l) (ω σ : ℂ)
     (hOmegaCases : ω = Λ.ω₁ ∧ σ = Λ.ω₂ / Λ.ω₁ ∨ ω = Λ.ω₂ ∧ σ = Λ.ω₁ / Λ.ω₂) (hσ : 1 / (2 * l) ≤ |σ.im|)
     (a : Fin 2 → ZMod p) (u : ℂ) (hu : |u.im| < Y + 1 + 1 / l)

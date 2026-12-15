@@ -15,7 +15,7 @@ public import P.CoordinateModels.W.WittAdditionPullbackVariables
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget.PowerDerivativeBounds
-open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 theorem exists_smul_of_pow_coeff_ne_zero {p : ℕ} [Fact p.Prime] {R σ : Type} [CommRing R] [CharP R p] (k : ℕ)
     (Y : MvPolynomial σ R) {J : σ →₀ ℕ} (h : (Y ^ p ^ k).coeff J ≠ 0) : ∃ m, J = p ^ k • m := by
@@ -284,7 +284,7 @@ end ArithmeticCore.UniformSelection.IsSplitGadget.PowerDerivativeBounds
 
 open ArithmeticCore.UniformSelection.IsSplitGadget.PowerDerivativeBounds AuxiliaryTheory.CoordinateModels.WittPolynomials in
 theorem ArithmeticCore.UniformSelection.IsSplitGadget.wittLift_degree : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ),
-    ArithmeticCore.UniformSelection.WittPolynomialInputs.HasPowerDerivativeBounds p K n := by
+    ArithmeticCore.UniformSelection.SplitGadget.HasPowerDerivativeBounds p K n := by
   intro p _ K _ _ n ι _ F c e A I hn hF hI g
   classical
   have hg : g ∈ weightAtMost p (fun _ : ι => n) K 1 c := eval_witt_coeff_zero_pow_mem_weight_at_most hn F hF

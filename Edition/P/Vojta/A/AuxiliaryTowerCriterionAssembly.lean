@@ -19,7 +19,8 @@ def StageSizeCondition {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ 
     ∃ Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s => n, Q ≠ 0 ∧ Q ∈ weightAtMost p _ _ 1 k ∧
       ∀ κ ∈ 𝒞, ∃ R, R ∈ weightAtMost p _ _ 1 k ∧ κ.CoordDual 𝓜 l D p n c Q R
 
-def uniformTowerWittPolynomialStatement : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintype Φ] [Fintype B] (s : ℕ) (𝓜 : ImportedModel γ s Φ B), 0 < s →
+def uniformTowerWittPolynomialStatement : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintype Φ] [Fintype B] (s :
+    ℕ) (𝓜 : ImportedModel γ s Φ B), 0 < s →
   ∃ D c : ℕ, ∀ l : ℕ, ∃ n W k : ℕ, 0 < n ∧ ∀ (A : ℕ) (I : Ideal (MvPolynomial γ ℤ)), ModelRelationsHold 𝓜 I →
     StageSizeCondition 𝓜 I {κ | κ.Admissible3 l c W A} l D n k (max k A)
 
@@ -35,20 +36,28 @@ def towerBoundedRelationCriterion : Prop :=
           (∀ f, ht (v f) ≤ C * J) → (∀ j, ht (u j : F) ≤ C' * J) → evaluationHom2 c t 𝓜.dl ≠ 0 → evalCoeffPoly c t ϑ 𝓜.W = 0 →
           (∀ f, evaluationHom2 c t 𝓜.dl * v f = evalCoeffPoly c t ϑ (𝓜.el f)) →
           (∀ w, a w ∈ 𝒞 ∧ ∀ i, w ((a w).expTower 𝓜 v u i) ≤ 1) → (∀ w, b w ∈ 𝒞 ∧ ∀ i, w ((b w).expTower 𝓜 v u i) ≤ 1) →
-          d * J ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b → HasBoundedRelation e (r * J) t
+          d * J ≤ negativeLocalLogSum (fun κ : FrameExponentData Φ B s =>
+              κ.auxiliary_structure_of_components 𝓜 l D v u) a b → HasBoundedRelation e (r * J) t
 
 def towerWittPolynomialReduction : Prop := modelRealizationStatement → frameConstructionStatement →
-  (∀ (p : ℕ) [Fact p.Prime], ArithmeticCore.UniformSelection.Approximation3.ChartTreeReductionBound p (PrimeCoordinates.PrimeFieldClosure p)) → uniformTowerWittPolynomialStatement
+  (∀ (p : ℕ) [Fact p.Prime], ArithmeticCore.UniformSelection.Approximation3.ChartTreeReductionBound p
+      (PrimeCoordinates.PrimeFieldClosure p)) → uniformTowerWittPolynomialStatement
 
 def towerBoundedRelationReduction : Prop :=
-  WittConstruction.FamilyEliminationBounds → Auxiliary11 → selectedPlaceHeightBound → (RepresentationRelationsHold fun _ => True) → towerBoundedRelationCriterion
+  WittConstruction.FamilyEliminationBounds → Auxiliary11 → selectedPlaceHeightBound →
+      (RepresentationRelationsHold fun _ => True) → towerBoundedRelationCriterion
 
-def frameHeightCriterionReduction : Prop := uniformTowerWittPolynomialStatement → towerBoundedRelationCriterion → boundedTowerDataFiniteStatement → AuxiliaryTowerChoice → SmallAuxPolynomialOfPlaceLogJacobianSum Set.univ
+def frameHeightCriterionReduction : Prop := uniformTowerWittPolynomialStatement → towerBoundedRelationCriterion →
+    boundedTowerDataFiniteStatement → AuxiliaryTowerChoice → SmallAuxPolynomialOfPlaceLogJacobianSum Set.univ
 
-theorem frame_height_of_auxiliary_inputs (witt_auxiliary_poly_exists_of_prime : ∀ (p : ℕ) [Fact p.Prime], ArithmeticCore.UniformSelection.Approximation3.ChartTreeReductionBound p (PrimeCoordinates.PrimeFieldClosure p))
-    (family : WittConstruction.FamilyEliminationBounds) (Lemmas2 : modelRealizationStatement) (homogenizeOn : frameConstructionStatement) (cover : Auxiliary11)
-    (finite : boundedTowerDataFiniteStatement) (sizes : selectedPlaceHeightBound) (values : finitePlaceNormPowerStatement) (below : finitePlacePrimeAndLogBound) (loc : localTowerNormalizationStatement)
-    (height : natCastAndInverseHeightBound) (exists_uniform_multiplier_of_lifts : ramifiedUniformizerReduction) (choice : auxiliaryPlaceSumReduction) (forms2 : towerWittPolynomialReduction)
+theorem frame_height_of_auxiliary_inputs (witt_auxiliary_poly_exists_of_prime : ∀ (p : ℕ) [Fact p.Prime],
+    ArithmeticCore.UniformSelection.Approximation3.ChartTreeReductionBound p (PrimeCoordinates.PrimeFieldClosure p))
+    (family : WittConstruction.FamilyEliminationBounds) (Lemmas2 : modelRealizationStatement) (homogenizeOn :
+        frameConstructionStatement) (cover : Auxiliary11)
+    (finite : boundedTowerDataFiniteStatement) (sizes : selectedPlaceHeightBound) (values :
+        finitePlaceNormPowerStatement) (below : finitePlacePrimeAndLogBound) (loc : localTowerNormalizationStatement)
+    (height : natCastAndInverseHeightBound) (exists_uniform_multiplier_of_lifts : ramifiedUniformizerReduction)
+        (choice : auxiliaryPlaceSumReduction) (forms2 : towerWittPolynomialReduction)
     (formula : towerBoundedRelationReduction) (gate : frameHeightCriterionReduction) : ModelReductionStep := fun product =>
   gate (forms2 Lemmas2 homogenizeOn witt_auxiliary_poly_exists_of_prime) (formula family cover sizes product) finite
     (choice sizes values (exists_uniform_multiplier_of_lifts below) loc height)

@@ -85,18 +85,22 @@ theorem power_section_lift_holds : PowerSectionLift := by
   have step : ∀ i, G (G^[i] g) ≤ G^[i + 1] g := fun i => hG.growth_le_step le_rfl
   have hundred_le_lam : g + 2 ≤ G^[4] g := hG.up two (by norm_num)
   have st : ∀ b, X.x b ≠ 0 → ∀ i, AlgOfSize2 (G^[2] g) X.independentParameterField4.y (t b i) := fun b hb i => alg_of_size_mono2 (step 1)
-    ((additionLawsExistIff.2.1 X.independentParameterField4 _ _).1 X.x _ x₁ ⟨MvPolynomial.X i, MvPolynomial.X b, bounded_mono141 (by omega) (bounded_variable2 _),
+    ((additionLawsExistIff.2.1 X.independentParameterField4 _ _).1 X.x _ x₁ ⟨MvPolynomial.X i, MvPolynomial.X b,
+        bounded_mono141 (by omega) (bounded_variable2 _),
       bounded_mono141 (by omega) (bounded_variable2 _), by simpa using hb, by simp [t, mul_div_cancel₀, hb]⟩)
   have haStep : ∀ b, X.x b ≠ 0 → ∀ i, AlgOfSize2 (G^[4] g) X.independentParameterField4.y (a b i) := fun b hb i =>
-    alg_of_size_mono2 (hG.up (step 1) (by norm_num)) ((additionLawsExistIff.2.1 X.independentParameterField4 _ _).1 X.x _ x₁ ⟨p i, MvPolynomial.X b ^ (k + 1),
+    alg_of_size_mono2 (hG.up (step 1) (by norm_num)) ((additionLawsExistIff.2.1 X.independentParameterField4
+        _ _).1 X.x _ x₁ ⟨p i, MvPolynomial.X b ^ (k + 1),
       bounded_mono141 (by omega) (hd.2.2 i), bounded_mono141 (by omega) (bounded_pow (bounded_variable2 _) _), by simpa using hb,
       by simp [a, mul_div_cancel₀, hb]⟩)
   have st' : ∀ b, X.x b ≠ 0 → ∀ l i, AlgOfSize2 (G^[4] g) X.independentParameterField4.y (t' b l i) := fun b hb l => by
-    have h := alg_of_size_mono2 (step 2) ((additionLawsExistIff.2.1 X.independentParameterField4 _ _).1 (t b) (aeval (t b) (B l)) (st b hb)
+    have h := alg_of_size_mono2 (step 2) ((additionLawsExistIff.2.1 X.independentParameterField4 _ _).1 (t b)
+        (aeval (t b) (B l)) (st b hb)
       ⟨B l, 1, bounded_mono141 (hG.le_growth_iterate 2 g) (hd.2.1 l).2, bounded_one, by simp, by simp⟩)
     exact Fin.cases (alg_of_size_mono2 (step 3) (additionLawsExistIff.1 X.independentParameterField4 _ _ _ h h).2.2.2.1)
       fun i => alg_of_size_mono2 (hG.up le_rfl (by norm_num)) (st b hb i)
-  have coeffs_eq_zero : HasBoundedFieldGenerators (G^[4] g) (X.x ∘ X.T) := ⟨X.basis.1, by omega, M + 1, by omega, X.x, hX.mono (by omega), X.top⟩
+  have coeffs_eq_zero : HasBoundedFieldGenerators (G^[4] g) (X.x ∘ X.T) := ⟨X.basis.1, by omega, M + 1, by omega,
+      X.x, hX.mono (by omega), X.top⟩
   have size : P.Size2 (G^[4] g) := by
     refine ⟨coeffs_eq_zero, ⟨show M + 1 ≤ _ by omega, hX.mono (by omega)⟩, show m ≤ _ by omega, ?_⟩
     rintro _ (⟨b, i, l, hb, -, -, rfl⟩ | ⟨b, i, hb, -, rfl⟩)
@@ -121,7 +125,8 @@ theorem power_section_lift_holds : PowerSectionLift := by
       have mem : ∀ j, t b j ∈ O := fun j => ht.2 j.succ
       have inv : (aeval (t b) (B l))⁻¹ ∈ O := ht.2 0
       exact (sec i O b hO hb mem).imp fun u hu =>
-        ⟨hu.2.2 ⟨l, (inv_mem_iff_valuation_eq_one O hl (aeval_int_mem_valuation_subring2 O mem (B l))).1 inv⟩, le c b i O u hb (mem c) hu.1 hu.2.1⟩
+        ⟨hu.2.2 ⟨l, (inv_mem_iff_valuation_eq_one O hl (aeval_int_mem_valuation_subring2 O mem (B l))).1 inv⟩,
+            le c b i O u hb (mem c) hu.1 hu.2.1⟩
   have is_unit_of_componentwise_is_unit : G (G^[4] g) ≤ G' g := hL.le (step 4) (by norm_num)
   refine ⟨L, q', L₀, L₁.trans is_unit_of_componentwise_is_unit, hq', alg_of_size_mono2 is_unit_of_componentwise_is_unit hs, fun i => ?_⟩
   by_cases hi : aeval X.x (p i) = 0
@@ -133,7 +138,8 @@ theorem power_section_lift_holds : PowerSectionLift := by
     · obtain ⟨l, hl⟩ := h
       have l₀ : aeval (t b) (B l) ≠ 0 := fun h => by simp [h] at hl
       exact (regular _ ⟨b, i, l, hb, hi, l₀, rfl⟩ O hO
-        ⟨hO.1, Fin.cases ((inv_mem_iff_valuation_eq_one O l₀ (aeval_int_mem_valuation_subring2 O (t := t b) ht (B l))).2 hl) ht⟩).imp fun u hu => ⟨fun _ => hu.1, hu.2⟩
+        ⟨hO.1, Fin.cases ((inv_mem_iff_valuation_eq_one O l₀ (aeval_int_mem_valuation_subring2 O (t :=
+            t b) ht (B l))).2 hl) ht⟩).imp fun u hu => ⟨fun _ => hu.1, hu.2⟩
     · exact (log _ (.inr ⟨b, i, hb, hi, rfl⟩) O hO ⟨hO.1, ht⟩).imp fun u hu => ⟨fun h' => absurd h' h, hu⟩
   have e : a b i ^ L * q' = aeval X.x (p i) ^ L * q' / X.x b ^ ((k + 1) * L) := by
     simp only [a]

@@ -43,8 +43,8 @@ structure AnalyticConeFamily {ι : Type} [Fintype ι] (U : Set E) (f : E → ι 
   conn : IsPreconnected U
   hAnalytic2 : AnalyticOnNhd ℂ f U
   ne : ∀ u ∈ U, f u ≠ 0
-  hCompact2 : ∃ K, IsCompact K ∧ K ⊆ U ∧ ∀ u ∈ U, ∃ k ∈ K, ∃ c : ℂ, f u = c • f k
-  theta_tangent_eq_zero_of_proportional : ∀ u ∈ U, ∀ (t : E) (c : ℂ), fderiv ℂ f u t = c • f u → t = 0
+  exists_compact : ∃ K, IsCompact K ∧ K ⊆ U ∧ ∀ u ∈ U, ∃ k ∈ K, ∃ c : ℂ, f u = c • f k
+  vanishing4 : ∀ u ∈ U, ∀ (t : E) (c : ℂ), fderiv ℂ f u t = c • f u → t = 0
 
 structure AnalyticConeFamilies {J : Type} {ι : J → Type} [∀ j, Fintype (ι j)] (U : Set E)
     (f : ∀ j, E → ι j → ℂ) : Prop where
@@ -52,8 +52,8 @@ structure AnalyticConeFamilies {J : Type} {ι : J → Type} [∀ j, Fintype (ι 
   conn : IsPreconnected U
   hAnalytic2 : ∀ j, AnalyticOnNhd ℂ (f j) U
   ne : ∀ u ∈ U, ∀ j, f j u ≠ 0
-  hCompact2 : ∃ K, IsCompact K ∧ K ⊆ U ∧ ∀ u ∈ U, ∃ k ∈ K, ∀ j, ∃ c : ℂ, f j u = c • f j k
-  theta_tangent_eq_zero_of_proportional : ∀ u ∈ U, ∀ t : E, (∀ j, ∃ c : ℂ, fderiv ℂ (f j) u t = c • f j u) → t = 0
+  exists_compact : ∃ K, IsCompact K ∧ K ⊆ U ∧ ∀ u ∈ U, ∃ k ∈ K, ∀ j, ∃ c : ℂ, f j u = c • f j k
+  vanishing4 : ∀ u ∈ U, ∀ t : E, (∀ j, ∃ c : ℂ, fderiv ℂ (f j) u t = c • f j u) → t = 0
 
 end ArithBounds.IsDecidableDiophantine
 
@@ -66,15 +66,15 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {ι κ : Type} [F
 def coneSet (U : Set E) (f : E → ι → ℂ) : Set (ι → ℂ) := {z | ∃ u ∈ U, ∃ c : ℂ, z = c • f u}
 
 theorem isClosed_coneSet (h : AnalyticConeFamily U f) : IsClosed (coneSet U f) := by
-  obtain ⟨K, hK, KU, hc⟩ := h.hCompact2
-  have height_bound_of_offdiag : ContinuousOn f K := h.hAnalytic2.continuousOn.mono KU
-  obtain ⟨m, m0, hm⟩ := hK.exists_forall_le' height_bound_of_offdiag.norm (a := 0) fun k hk =>
+  obtain ⟨K, hK, KU, hc⟩ := h.exists_compact
+  have hContOn2 : ContinuousOn f K := h.hAnalytic2.continuousOn.mono KU
+  obtain ⟨m, m0, hm⟩ := hK.exists_forall_le' hContOn2.norm (a := 0) fun k hk =>
     norm_pos_iff.2 (h.ne k (KU hk))
-  refine isClosed_of_closure_subset fun v hWitness => ?_
+  refine isClosed_of_closure_subset fun v hvClosure => ?_
   have cp : IsCompact ((fun w : ℂ × E => w.1 • f w.2) ''
       Metric.closedBall 0 ((‖v‖ + 1) / m) ×ˢ K) :=
     ((isCompact_closedBall _ _).prod hK).image_of_continuousOn
-      (continuousOn_fst.smul (height_bound_of_offdiag.comp continuousOn_snd fun _ hw => hw.2))
+      (continuousOn_fst.smul (hContOn2.comp continuousOn_snd fun _ hw => hw.2))
   obtain ⟨w, hw, rfl⟩ := closure_minimal (t := (fun w : ℂ × E => w.1 • f w.2) ''
     Metric.closedBall 0 ((‖v‖ + 1) / m) ×ˢ K) (by
       rintro _ ⟨hz, u, hu, c, rfl⟩
@@ -85,7 +85,7 @@ theorem isClosed_coneSet (h : AnalyticConeFamily U f) : IsClosed (coneSet U f) :
       rw [norm_smul] at this
       rw [mem_closedBall_zero_iff, le_div_iff₀ m0]
       exact (mul_le_mul_of_nonneg_left (hm k hk) (norm_nonneg _)).trans this) cp.isClosed
-    (Metric.isOpen_ball.inter_closure ⟨Metric.mem_ball_self one_pos, hWitness⟩)
+    (Metric.isOpen_ball.inter_closure ⟨Metric.mem_ball_self one_pos, hvClosure⟩)
   exact ⟨w.2, KU hw.2, w.1, rfl⟩
 
 theorem analyticAt_smul_family (h : AnalyticConeFamily U f) {w : ℂ × E} (hw : w.2 ∈ U) :
@@ -139,35 +139,35 @@ theorem cone_locally_fills_zero_set [FiniteDimensional ℂ E] (h : AnalyticConeF
     ∀ᶠ p in 𝓝 (Ψ (c • f u)), q p = 0 → ∃ z ∈ coneSet U f, Ψ z = p := by
   have := FiniteDimensional.complete ℂ E
   have A_le_next_scale := analyticAt_smul_family h (w := (c, u)) hu
-  have hPsiAnalytic : AnalyticAt ℂ (fun w : ℂ × E => Ψ (w.1 • f w.2)) (c, u) := hΨ.comp_of_eq A_le_next_scale rfl
-  have hPsiStrictDeriv := hPsiAnalytic.hasStrictFDerivAt
-  generalize fderiv ℂ (fun w : ℂ × E => Ψ (w.1 • f w.2)) (c, u) = Γ' at hPsiStrictDeriv
-  have hUControl : ∀ᶠ w : ℂ × E in 𝓝 (c, u), w.2 ∈ U :=
+  have hCompAnalytic : AnalyticAt ℂ (fun w : ℂ × E => Ψ (w.1 • f w.2)) (c, u) := hΨ.comp_of_eq A_le_next_scale rfl
+  have hStrictDeriv := hCompAnalytic.hasStrictFDerivAt
+  generalize fderiv ℂ (fun w : ℂ × E => Ψ (w.1 • f w.2)) (c, u) = Γ' at hStrictDeriv
+  have hEventuallyU : ∀ᶠ w : ℂ × E in 𝓝 (c, u), w.2 ∈ U :=
     continuousAt_snd.eventually (h.isOpen.mem_nhds hu)
   have sq := hq.hasStrictFDerivAt
   generalize fderiv ℂ q (Ψ (c • f u)) = q' at sq hq'
   have lin : ∀ η : ℂ, q' (0, η) = η * q' (0, 1) := fun η => by
     rw [← smul_eq_mul, ← map_smul]
     simp
-  have e1 : q'.comp Γ' = 0 := (sq.hasFDerivAt.comp (c, u) hPsiStrictDeriv.hasFDerivAt).unique
+  have e1 : q'.comp Γ' = 0 := (sq.hasFDerivAt.comp (c, u) hStrictDeriv.hasFDerivAt).unique
     ((hasFDerivAt_const (0 : ℂ) (c, u)).congr_of_eventuallyEq
-      (hUControl.mono fun w hw => h₁ _ ⟨_, hw, _, rfl⟩))
-  have hSplitBound := (hasFDerivAt_fst (𝕜 := ℂ) (p := (c, u))).smul
+      (hEventuallyU.mono fun w hw => h₁ _ ⟨_, hw, _, rfl⟩))
+  have hSmulDeriv := (hasFDerivAt_fst (𝕜 := ℂ) (p := (c, u))).smul
     ((h.hAnalytic2 u hu).differentiableAt.hasFDerivAt.comp (c, u) hasFDerivAt_snd)
-  have e2 := (hΦ.hasFDerivAt.comp (c, u) hPsiStrictDeriv.hasFDerivAt).unique (hSplitBound.congr_of_eventuallyEq (by
-    filter_upwards [hUControl, A_le_next_scale.continuousAt.eventually h₂] with w a b
+  have e2 := (hΦ.hasFDerivAt.comp (c, u) hStrictDeriv.hasFDerivAt).unique (hSmulDeriv.congr_of_eventuallyEq (by
+    filter_upwards [hEventuallyU, A_le_next_scale.continuousAt.eventually h₂] with w a b
     exact b ⟨_, a, _, rfl⟩))
   have inj : Function.Injective ((ContinuousLinearMap.fst ℂ _ _).comp Γ').toLinearMap := by
     rw [injective_iff_map_eq_zero]
     rintro ⟨a, t⟩ e
     have k : Γ' (a, t) = (0, (Γ' (a, t)).2) := Prod.ext e rfl
-    have k1_2 := DFunLike.congr_fun e1 (a, t)
-    rw [ContinuousLinearMap.comp_apply, k, lin] at k1_2
-    rw [(mul_eq_zero.1 k1_2).resolve_right hq'] at k
-    have k2 := DFunLike.congr_fun e2 (a, t)
-    rw [ContinuousLinearMap.comp_apply, k, Prod.mk_zero_zero, map_zero] at k2
-    have hLower8 : c • fderiv ℂ f u t + a • f u = 0 := by simpa using k2.symm
-    obtain rfl := h.theta_tangent_eq_zero_of_proportional u hu t (-(c⁻¹ * a)) (by
+    have hEval65 := DFunLike.congr_fun e1 (a, t)
+    rw [ContinuousLinearMap.comp_apply, k, lin] at hEval65
+    rw [(mul_eq_zero.1 hEval65).resolve_right hq'] at k
+    have hApplied8 := DFunLike.congr_fun e2 (a, t)
+    rw [ContinuousLinearMap.comp_apply, k, Prod.mk_zero_zero, map_zero] at hApplied8
+    have hLower8 : c • fderiv ℂ f u t + a • f u = 0 := by simpa using hApplied8.symm
+    obtain rfl := h.vanishing4 u hu t (-(c⁻¹ * a)) (by
       rw [neg_smul, mul_smul, ← smul_neg, eq_inv_smul_iff₀ hc]
       exact eq_neg_of_add_eq_zero_left hLower8)
     rw [map_zero, smul_zero, zero_add] at hLower8
@@ -175,20 +175,20 @@ theorem cone_locally_fills_zero_set [FiniteDimensional ℂ E] (h : AnalyticConeF
     rfl
   have sj := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (le_antisymm
     (LinearMap.finrank_le_finrank_of_injective inj) (by simpa [add_comm] using hκ))).1 inj
-  have op := ((ContinuousLinearMap.fst ℂ _ _).hasStrictFDerivAt.comp (c, u) hPsiStrictDeriv).map_nhds_eq_of_surj
+  have op := ((ContinuousLinearMap.fst ℂ _ _).hasStrictFDerivAt.comp (c, u) hStrictDeriv).map_nhds_eq_of_surj
     (LinearMap.range_eq_top.2 sj)
   have lo := sq.isLittleO.def (half_pos (norm_pos_iff.2 hq'))
   rw [nhds_prod_eq, eventually_prod_iff] at lo
   obtain ⟨pa, a, pb, b, lo⟩ := lo
   have W := image_mem_map (m := fun w : ℂ × E => (Ψ (w.1 • f w.2)).1)
-    (hUControl.and (hPsiAnalytic.continuousAt.eventually b))
-  filter_upwards [a, continuousAt_fst.eventually (op.ge W)] with p p1 ⟨w, ⟨hWidthBound, two_mul_dist_le_of_geodesics⟩, e⟩ p0
+    (hEventuallyU.and (hCompAnalytic.continuousAt.eventually b))
+  filter_upwards [a, continuousAt_fst.eventually (op.ge W)] with p p1 ⟨w, ⟨hWidthBound, hNotMemRange⟩, e⟩ p0
   refine ⟨_, ⟨_, hWidthBound, w.1, rfl⟩, ?_⟩
-  have k := lo p1 two_mul_dist_le_of_geodesics
+  have k := lo p1 hNotMemRange
   have z := h₁ _ ⟨_, hWidthBound, w.1, rfl⟩
   generalize Ψ (w.1 • f w.2) = p' at k e z
-  have k1_2 : p - p' = (0, p.2 - p'.2) := Prod.ext (sub_eq_zero.2 e.symm) rfl
-  simp only [p0, z, k1_2] at k
+  have hEval65 : p - p' = (0, p.2 - p'.2) := Prod.ext (sub_eq_zero.2 e.symm) rfl
+  simp only [p0, z, hEval65] at k
   rw [lin, sub_self, zero_sub, norm_neg, norm_mul, Prod.norm_mk, norm_zero,
     max_eq_right (norm_nonneg _)] at k
   refine Prod.ext e (sub_eq_zero.1 (norm_le_zero_iff.1 ?_)).symm
@@ -312,28 +312,28 @@ private theorem vanishing_of_high_order_at_finite_set (h : AnalyticConeFamily U 
     (∀ a ∈ A, (fun y => eval (f (a + y)) Q) =O[𝓝 0] fun y => ‖y‖ ^ (N + 1)) →
       ∀ u ∈ U, eval (f u) Q = 0 := by
   have := FiniteDimensional.proper ℂ E
-  obtain ⟨K, k1_2, k2, hLower8⟩ := h.hCompact2
+  obtain ⟨K, hEval65, hApplied8, hLower8⟩ := h.exists_compact
   rcases K.eq_empty_or_nonempty with rfl | ne
   · exact ⟨∅, 0, by simp, fun _ _ _ _ _ _ u hu => by simpa using hLower8 u hu⟩
-  obtain ⟨δ, δ0, hδ⟩ := k1_2.exists_cthickening_subset_open h.isOpen k2
-  obtain ⟨A, a1, a2, a3⟩ := k1_2.finite_cover_balls (half_pos δ0)
-  obtain ⟨M, hM⟩ := (k1_2.cthickening (r := δ)).exists_bound_of_continuousOn
+  obtain ⟨δ, δ0, hδ⟩ := hEval65.exists_cthickening_subset_open h.isOpen hApplied8
+  obtain ⟨A, a1, a2, a3⟩ := hEval65.finite_cover_balls (half_pos δ0)
+  obtain ⟨M, hM⟩ := (hEval65.cthickening (r := δ)).exists_bound_of_continuousOn
     (h.hAnalytic2.continuousOn.mono hδ)
-  obtain ⟨x₀, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := k1_2.exists_isMinOn ne (h.hAnalytic2.continuousOn.mono k2).norm
-  have m0 : 0 < ‖f x₀‖ := norm_pos_iff.2 (h.ne _ (k2 x1))
+  obtain ⟨x₀, x1, hMinOn⟩ := hEval65.exists_isMinOn ne (h.hAnalytic2.continuousOn.mono hApplied8).norm
+  have m0 : 0 < ‖f x₀‖ := norm_pos_iff.2 (h.ne _ (hApplied8 x1))
   obtain ⟨L, hL⟩ := pow_unbounded_of_one_lt (M / ‖f x₀‖) (one_lt_two (α := ℝ))
-  refine ⟨a2.toFinset, L, by simpa using a1.trans k2, fun l N Q hQ hN H => ?_⟩
-  have hAgreement2 : ContinuousOn (fun x => eval (f x) Q) U := fun u hu =>
+  refine ⟨a2.toFinset, L, by simpa using a1.trans hApplied8, fun l N Q hQ hN H => ?_⟩
+  have hContOn : ContinuousOn (fun x => eval (f x) Q) U := fun u hu =>
     (analyticAt_eval_family h Q hu).continuousAt.continuousWithinAt
-  obtain ⟨z, hOneLeZ2, topGram⟩ := k1_2.exists_isMaxOn ne (hAgreement2.mono k2).norm
-  obtain ⟨a, ha, hz⟩ := Set.mem_iUnion₂.1 (a3 hOneLeZ2)
+  obtain ⟨z, hzMem, hMaxOn⟩ := hEval65.exists_isMaxOn ne (hContOn.mono hApplied8).norm
+  obtain ⟨a, ha, hz⟩ := Set.mem_iUnion₂.1 (a3 hzMem)
   have sub : ball a δ ⊆ cthickening δ K :=
     ball_subset_closedBall.trans (closedBall_subset_cthickening (a1 ha) δ)
   have H' : (fun w => eval (f w) Q) =O[𝓝 a] fun w => ‖w - a‖ ^ (N + 1) := by
     have := (H a (a2.mem_toFinset.2 ha)).comp_tendsto
       (k := fun w => w - a) (l' := 𝓝 a) (tendsto_sub_nhds_zero_iff.2 tendsto_id)
     simpa [Function.comp_def] using this
-  have hStepAux5 : eval (f a) Q = 0 := by
+  have hEvalZero : eval (f a) Q = 0 := by
     obtain ⟨C, hC⟩ := H'.bound
     simpa using hC.self_of_nhds
   have S := Complex.dist_le_mul_div_pow_of_mapsTo_ball_of_isLittleO (f := fun w => eval (f w) Q)
@@ -344,31 +344,31 @@ private theorem vanishing_of_high_order_at_finite_set (h : AnalyticConeFamily U 
       have c1 : ‖c‖ ≤ 2 ^ L := by
         refine le_trans ?_ hL.le
         rw [le_div_iff₀ m0]
-        refine (mul_le_mul_of_nonneg_left (scaled_C_zero_add_beta_le_C_zero_aux hk) (norm_nonneg c)).trans ?_
+        refine (mul_le_mul_of_nonneg_left (hMinOn hk) (norm_nonneg c)).trans ?_
         rw [← norm_smul, ← e]
         exact hM w (sub hw)
       beta_reduce
-      rw [hStepAux5, mem_closedBall_zero_iff, e, eval_smul_of_homogeneous17 hQ, norm_mul, norm_pow]
-      refine mul_le_mul ((pow_le_pow_left₀ (norm_nonneg c) c1 l).trans ?_) (topGram hk) (norm_nonneg _)
+      rw [hEvalZero, mem_closedBall_zero_iff, e, eval_smul_of_homogeneous17 hQ, norm_mul, norm_pow]
+      refine mul_le_mul ((pow_le_pow_left₀ (norm_nonneg c) c1 l).trans ?_) (hMaxOn hk) (norm_nonneg _)
         (by positivity)
       rw [← pow_mul]
       exact pow_le_pow_right₀ one_le_two hN)
     (by
-      simp only [hStepAux5, sub_zero]
+      simp only [hEvalZero, sub_zero]
       exact H'.trans_isLittleO ((isLittleO_pow_pow N.lt_succ_self).comp_tendsto
         (tendsto_norm_sub_self a)))
     (ball_subset_ball (half_le_self δ0.le) hz)
   have d : dist z a / δ ≤ 1 / 2 := by
     rw [div_le_iff₀ δ0]
     linarith [mem_ball.1 hz]
-  rw [hStepAux5, dist_zero_right] at S
+  rw [hEvalZero, dist_zero_right] at S
   replace S := S.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) d _)
     (by positivity))
   rw [pow_succ, mul_right_comm, ← mul_assoc, ← mul_pow] at S
   norm_num at S
   intro u hu
   obtain ⟨k, hk, c, e⟩ := hLower8 u hu
-  have : ‖eval (f k) Q‖ ≤ ‖eval (f z) Q‖ := topGram hk
+  have : ‖eval (f k) Q‖ ≤ ‖eval (f z) Q‖ := hMaxOn hk
   rw [e, eval_smul_of_homogeneous17 hQ, norm_le_zero_iff.1 (by
     linarith : ‖eval (f k) Q‖ ≤ 0), mul_zero]
 

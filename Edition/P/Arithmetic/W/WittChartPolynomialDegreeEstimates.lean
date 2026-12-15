@@ -12,7 +12,7 @@ import P.Arithmetic.W.WittChartSubstitutionAndWeightBounds
 
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.AuxVar WittAuxiliary
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open Fintype (card)
 
 private lemma det_totalDegree_le {R : Type} [CommRing R] {n : ℕ}
@@ -75,7 +75,7 @@ private noncomputable def candidateSystem {p : ℕ} [Fact p.Prime] {K σ ν : Ty
   | none => reindexPolynomials e ρ
   | some a => wittChartLinearForm hn fun i => (a i : ℕ) + 1
 
-private lemma degree_count_arith {n g l y : ℕ} (hn : 0 < n) (hg : n ≤ g) (general_type_specialization_of_inputs : y + 4 ≤ l) :
+private lemma degree_count_arith {n g l y : ℕ} (hn : 0 < n) (hg : n ≤ g) (hYAddLe : y + 4 ≤ l) :
     n * (l + 10 * g + 10 + 1) ≤ (l + g * (10 * g + 15 + y)) + (n - 1) * (l - y - 4) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   rw [Nat.add_sub_cancel]
@@ -85,7 +85,7 @@ private lemma degree_count_arith {n g l y : ℕ} (hn : 0 < n) (hg : n ≤ g) (ge
   nlinarith
 
 theorem nondegenerate_system_bound : AuxiliaryPolynomialsReduction := by
-  intro hTAux3 hinv p _ K σ ν _ _ _ _ _ _ ρ g δ l y B hν hg hρ hp hB general_type_specialization_of_inputs hy
+  intro hTAux3 hinv p _ K σ ν _ _ _ _ _ _ ρ g δ l y B hν hg hρ hp hB hYAddLe hy
   set n := card (σ ⊕ ν) with hnDef
   set e := Fintype.equivFin (σ ⊕ ν)
   have hn : 0 < n := by
@@ -109,7 +109,7 @@ theorem nondegenerate_system_bound : AuxiliaryPolynomialsReduction := by
   obtain ⟨q, hqPos2, hc, ht, hw, hqSpec2, hk⟩ := exists_auxiliary_chart_polynomial2 p K hTAux3 n l y g (2 ^ δ)
     (Option (Fin n → Fin B)) (fun o => reductionDet (p := p) (sys o)) η
     (fun o v => (hη o).1 v) hΔ hn hg hp (by rw [hCardJ]; exact hApply)
-  have ht' : ∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ D * p ^ 2 ^ l :=
+  have ht' : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ 2 ^ l :=
     fun b hb i => (ht b hb i).trans (Nat.mul_le_mul_right _ (by omega))
   refine ⟨homogenizedWittLift p K e (2 ^ l) D q, ⟨witt_reduction_statement p K _ _ e _ _ q ht' hqPos2,
     positive_char_polynomial_statement p K _ _ e _ _ q hc ht',
@@ -156,7 +156,7 @@ theorem nondegenerate_system_bound : AuxiliaryPolynomialsReduction := by
         have : (l - y - 4) * p ^ 2 ^ l + (y + 4) * p ^ 2 ^ l = l * p ^ 2 ^ l := by
           rw [← add_mul]; congr 1; omega
         omega) I hI
-    have hnum := degree_count_arith hn hg general_type_specialization_of_inputs
+    have hnum := degree_count_arith hn hg hYAddLe
     have h2 := Nat.mul_le_mul_right (p ^ 2 ^ l) hnum
     calc slotDegree p I () ≤ n * ((D + 1) * p ^ 2 ^ l) - (n - 1) * ((l - y - 4) * p ^ 2 ^ l) := by omega
       _ ≤ (l + g * (10 * g + 15 + y)) * p ^ 2 ^ l := by

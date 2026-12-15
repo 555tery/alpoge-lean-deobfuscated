@@ -87,7 +87,8 @@ private theorem logHouse_le_of_forall_place_le_exp {F : Type} [Field F] [NumberF
   rw [← Real.log_exp t]
   exact Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) (max_le h1 hh)
 
-theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAndPlaceLogHouseBounds) : BoundedComplementaryProductRepresentation := by
+theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAndPlaceLogHouseBounds) :
+    BoundedComplementaryProductRepresentation := by
   intro d F _ _ hd ι _ _ V x hV hx hloc
   have hOneLeD : 1 ≤ d := hd ▸ Module.finrank_pos
   have hdm : (0 : ℝ) ≤ (d : ℝ) - 1 := by
@@ -197,13 +198,15 @@ theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAn
       exact Real.exp_le_exp.mpr (le_trans (neg_le_neg (mul_le_mul_of_nonneg_left hWHeight2 hdm)) h1)
     have hSumEq5 : Real.exp (integerLogHeight x) + (Fintype.card ι : ℝ) * Real.exp (discriminantHeightBound F d + L) ≤
         Real.exp (integerLogHeight x + discriminantHeightBound F d + L + (Fintype.card ι : ℝ)) := by
-      have e1 : Real.exp (integerLogHeight x) ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) := Real.exp_le_exp.mpr (by linarith)
+      have e1 : Real.exp (integerLogHeight x) ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) :=
+          Real.exp_le_exp.mpr (by linarith)
       have e2 : Real.exp (discriminantHeightBound F d + L) ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) :=
         Real.exp_le_exp.mpr (by linarith)
       have hOneAddCardLeExp : 1 + (Fintype.card ι : ℝ) ≤ Real.exp (Fintype.card ι : ℝ) := by
         linarith [Real.add_one_le_exp (Fintype.card ι : ℝ)]
       calc Real.exp (integerLogHeight x) + (Fintype.card ι : ℝ) * Real.exp (discriminantHeightBound F d + L)
-          ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) + (Fintype.card ι : ℝ) * Real.exp (integerLogHeight x + discriminantHeightBound F d + L) :=
+          ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) + (Fintype.card ι :
+              ℝ) * Real.exp (integerLogHeight x + discriminantHeightBound F d + L) :=
             add_le_add e1 (mul_le_mul_of_nonneg_left e2 (Nat.cast_nonneg _))
         _ = Real.exp (integerLogHeight x + discriminantHeightBound F d + L) * (1 + (Fintype.card ι : ℝ)) := by ring
         _ ≤ Real.exp (integerLogHeight x + discriminantHeightBound F d + L) * Real.exp (Fintype.card ι : ℝ) :=
@@ -230,7 +233,8 @@ theorem bezout_with_height_bounds (hR : IntegralApproximationBound) (hN : NormAn
       rw [← hLDef]
       nlinarith
     · refine (logHouse_le_of_forall_place_le_exp (A g) (by linarith [hHeightNonneg (V g)]) (hAOtherPlaceBound g hg)).trans ?_
-      have hVLoc : HeightElimination.logHouse (V g) ≤ L := hLDef ▸ Finset.single_le_sum (fun g' _ => hHeightNonneg (V g')) (Finset.mem_univ g)
+      have hVLoc : HeightElimination.logHouse (V g) ≤ L := hLDef ▸ Finset.single_le_sum (fun g' _ =>
+          hHeightNonneg (V g')) (Finset.mem_univ g)
       rw [← hLDef]
       nlinarith
 

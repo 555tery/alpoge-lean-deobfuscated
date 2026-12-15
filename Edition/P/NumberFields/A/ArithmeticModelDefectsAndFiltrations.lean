@@ -52,7 +52,7 @@ structure ArithmeticModel2 (A : ArithmeticModel) (𝔽 : Type) [Field 𝔽] [Num
       placeImage ℓ ((act.hom g).app ι S)
   op : ∀ ℓ {ι κ : Type} [Fintype ι] [Fintype κ], Matrix κ ι (𝓞 𝔽) → (pl ℓ).T.toSubmoduleModel.Sub ι →
       (pl ℓ).T.toSubmoduleModel.Sub κ
-  opIntMatrixCast : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) S, op ℓ (intMatrixCast (𝓞 𝔽) t) S = S.map t
+  op_intMatrix : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) S, op ℓ (intMatrixCast (𝓞 𝔽) t) S = S.map t
   op_mul : ∀ ℓ {ι κ μ} [Fintype ι] [Fintype κ] [Fintype μ] (t : Matrix μ κ (𝓞 𝔽))
       (s : Matrix κ ι (𝓞 𝔽)) S,
     op ℓ (t * s) S = op ℓ t (op ℓ s S)
@@ -60,9 +60,9 @@ structure ArithmeticModel2 (A : ArithmeticModel) (𝔽 : Type) [Field 𝔽] [Num
       op ℓ t S ⊔ op ℓ t S'
   op_add : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t t' : Matrix κ ι (𝓞 𝔽)) S, op ℓ (t + t') S ≤
       op ℓ t S ⊔ op ℓ t' S
-  opMatrixCompat : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι (𝓞 𝔽)) (S : M.Sub ι),
+  op_sub : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι (𝓞 𝔽)) (S : M.Sub ι),
     op ℓ t (placeImage ℓ S) ≤ placeImage ℓ (S.map (toFieldMatrix t))
-  opNonzeroScalar : ∀ (ℓ : Nat.Primes) (a : 𝓞 𝔽) (S : M.Sub Unit), a ≠ 0 →
+  rel_scalar : ∀ (ℓ : Nat.Primes) (a : 𝓞 𝔽) (S : M.Sub Unit), a ≠ 0 →
     (pl ℓ).T.rel (placeImage ℓ S) (op ℓ (Matrix.of fun _ _ : Unit => a) (pl ℓ).T.o) =
       ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ a) / finrank ℚ 𝔽 * FiniteRankModel.size2 S)
   red : ∀ (π : Pair 𝔽) {ι : Type} [Fintype ι], M.Sub ι →o (A.res π.1).M.Sub ι
@@ -71,16 +71,16 @@ structure ArithmeticModel2 (A : ArithmeticModel) (𝔽 : Type) [Field 𝔽] [Num
       ((A.res π.1).act.hom g).app ι (red π S)
   red_add : ∀ π {ι κ} [Fintype ι] [Fintype κ] (S : M.Sub ι) (S' : M.Sub κ),
     red π (S.blockSum S' : M.Sub (ι ⊕ κ)) = (red π S).blockSum (red π S')
-  pairMatrixCompat : ∀ (π : Pair 𝔽) {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι (𝓞 𝔽)) (S : M.Sub ι),
+  red_sub2 : ∀ (π : Pair 𝔽) {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι (𝓞 𝔽)) (S : M.Sub ι),
     (red π S).map (t.map π.upper_companion) ≤ red π (S.map (toFieldMatrix t))
   red_shift_bounds : ∀ (P : Nat.Primes) (s : Finset (𝓞 𝔽 →+* ResidueClosureWittVectors P)) {ι κ} [Fintype ι] [Fintype κ]
       (t : Matrix κ ι ℤ) (S : M.Sub ι),
     ∑ τ ∈ s, (A.res P).M.rel (red ⟨P, τ⟩ (S.map (intMatrixCast 𝔽 t))) ((red ⟨P, τ⟩ S).map (intMatrixCast _ t)) ≤
       finrank ℚ 𝔽 * (pl P).T.rel (placeImage P (S.map (intMatrixCast 𝔽 t))) ((placeImage P S).map t)
   ext : A.M.Sub Unit →o M.Sub Unit
-  hExtDim : ∀ U, FiniteRankModel.size2 (ext U) = FiniteRankModel.size2 U
+  dim_ext2 : ∀ U, FiniteRankModel.size2 (ext U) = FiniteRankModel.size2 U
   ext_top : ext ⊤ = ⊤
-  extGenerated : ∀ U, A.Generated U → toEquivariantModel.Generated (ext U)
+  ext_pred : ∀ U, A.Generated U → toEquivariantModel.Generated (ext U)
   dimCompat : ∀ π U, red π (ext U) = A.red π.1 U
 
 namespace ArithmeticModel2
@@ -97,7 +97,7 @@ theorem reduction_top (π : Pair F) : B.red π (⊤ : B.M.Sub Unit) = ⊤ :=
       (((B.dim_red π ⊤).trans B.mass).trans (A.res π.1).mass.symm).ge
 def restrictValue (π : Pair F) (y : B.M.F) : (A.res π.1).M.F :=
   Filtration2.map2 (L' := (A.res π.1).M.Sub Unit) (B.red π) (B.dim_red π) (B.reduction_top π) y
-def extendFiltration (y : A.M.F) : B.M.F := Filtration2.map2 (L' := B.M.Sub Unit) B.ext B.hExtDim B.ext_top y
+def extendFiltration (y : A.M.F) : B.M.F := Filtration2.map2 (L' := B.M.Sub Unit) B.ext B.dim_ext2 B.ext_top y
 def isFiniteBasic (y : B.M.F) : Prop := (Set.range y.step).Finite ∧ ∀ a, B.toEquivariantModel.Generated (y.step a)
 abbrev X (ℓ : Nat.Primes) := (B.pl ℓ).T.toMeasuredLattice.X
 instance (ℓ : Nat.Primes) : MulAction (finiteRenamingGroup CoordSlot) (B.X ℓ) := (B.localAction ℓ).toMulAction2

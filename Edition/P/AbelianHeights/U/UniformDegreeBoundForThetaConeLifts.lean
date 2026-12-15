@@ -63,7 +63,7 @@ private theorem finrank_adjoin_le_prod_degrees {K E ι : Type*} [Field K] [Field
 
 theorem exists_uniform_theta_lift_degree_bound : BoundedDegreeThetaConeLift := by
   intro 𝒞 g M hT
-  obtain ⟨-, hRewrite, hPhiEq, value, c, hc, H⟩ := hT
+  obtain ⟨-, hTProp, hTBound, value, c, hc, H⟩ := hT
   choose q hqm hQNotMem using 𝒞.integral
   refine ⟨∏ j, (q j).natDegree, ?_⟩
   rintro τ hτ ⟨f₀, hf₀⟩ L _ _ i y ⟨scale14, hKappaTower⟩
@@ -83,8 +83,8 @@ theorem exists_uniform_theta_lift_degree_bound : BoundedDegreeThetaConeLift := b
     ext
     simp
   obtain ⟨xs2, hzs⟩ : ∃ xs2 : 𝒞.θ ⊕ 𝒞.η → ℂ, xs2 = fun u =>
-      scale14⁻¹ ^ Sum.elim (fun _ => 1) 𝒞.wt u * 𝒞.thetaConePoint hRewrite (fun j => value j τ) τ u := ⟨_, rfl⟩
-  have hCompInl : xs2 ∘ Sum.inl = i ∘ (y ∘ hRewrite) := by
+      scale14⁻¹ ^ Sum.elim (fun _ => 1) 𝒞.wt u * 𝒞.thetaConePoint hTProp (fun j => value j τ) τ u := ⟨_, rfl⟩
+  have hCompInl : xs2 ∘ Sum.inl = i ∘ (y ∘ hTProp) := by
     funext a
     rw [hzs]
     simp only [Function.comp_apply, Sum.elim_inl, pow_one, Cone.thetaConePoint, hKappaTower, Pi.smul_apply,
@@ -97,16 +97,16 @@ theorem exists_uniform_theta_lift_degree_bound : BoundedDegreeThetaConeLift := b
     obtain ⟨m, hm⟩ := 𝒞.homogeneous2 α
     rw [hzs, aeval_weighted_scale_complex hm]
     exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hKappaPos)) hα
-  have hScale : ∀ f, aeval xs2 (𝒞.W f) = scale14⁻¹ ^ 𝒞.k₁ * (c * thetaFrameDeterminant M τ (hPhiEq f)) := fun f => by
+  have hScale : ∀ f, aeval xs2 (𝒞.W f) = scale14⁻¹ ^ 𝒞.k₁ * (c * thetaFrameDeterminant M τ (hTBound f)) := fun f => by
     rw [hzs, aeval_weighted_scale_complex (𝒞.weightedHomogeneous f), hW f]
   let _ : Algebra L ℂ := i.toAlgebra
   have hCoeffBound : (aeval (R := ℤ) xs2).toRingHom.comp (rename Sum.inl).toRingHom =
-      i.comp (aeval (R := ℤ) (y ∘ hRewrite)).toRingHom := by
+      i.comp (aeval (R := ℤ) (y ∘ hTProp)).toRingHom := by
     refine RingHom.ext fun P => ?_
-    change aeval xs2 (rename Sum.inl P) = i (aeval (y ∘ hRewrite) P)
+    change aeval xs2 (rename Sum.inl P) = i (aeval (y ∘ hTProp) P)
     rw [aeval_rename, map_aeval_int, hCompInl]
   have hRoot5 : ∀ j, Polynomial.aeval (xs2 (Sum.inr j))
-      ((q j).map (aeval (R := ℤ) (y ∘ hRewrite)).toRingHom) = 0 := by
+      ((q j).map (aeval (R := ℤ) (y ∘ hTProp)).toRingHom) = 0 := by
     intro j
     have h1 : (aeval (R := ℤ) xs2).toRingHom
         ((q j).eval₂ (rename Sum.inl).toRingHom (X (Sum.inr j))) = 0 := hRelation2 _ (hQNotMem j)
@@ -120,12 +120,12 @@ theorem exists_uniform_theta_lift_degree_bound : BoundedDegreeThetaConeLift := b
   have : NumberField L' := NumberField.of_module_finite L L'
   let i' : L' →+* ℂ := L'.val.toRingHom
   let y' : 𝒞.η → L' := fun j => ⟨xs2 (Sum.inr j), IntermediateField.subset_adjoin L _ ⟨j, rfl⟩⟩
-  have hPoint4 : i' ∘ 𝒞.combineConeCoordinates (y ∘ hRewrite) y' = xs2 := by
+  have hPoint4 : i' ∘ 𝒞.combineConeCoordinates (y ∘ hTProp) y' = xs2 := by
     funext u
     rcases u with a | j
     · exact (congrFun hCompInl a).symm
     · rfl
-  refine ⟨L', inferInstance, inferInstance, inferInstance, i', hRewrite, hPhiEq, y', c * scale14⁻¹ ^ 𝒞.k₁,
+  refine ⟨L', inferInstance, inferInstance, inferInstance, i', hTProp, hTBound, y', c * scale14⁻¹ ^ 𝒞.k₁,
     rfl, ?_, mul_ne_zero hc (pow_ne_zero _ (inv_ne_zero hKappaPos)), hy0, ?_, ⟨α, ?_⟩, ?_⟩
   · have := finrank_adjoin_le_prod_degrees (K := L) (fun j => xs2 (Sum.inr j)) (fun j => (q j).natDegree)
       (fun j => ⟨_, (hqm j).map _, Polynomial.natDegree_map_le, hRoot5 j⟩) Finset.univ

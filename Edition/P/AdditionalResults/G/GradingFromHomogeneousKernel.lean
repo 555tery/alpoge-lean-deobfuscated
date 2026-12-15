@@ -5,7 +5,7 @@ algebra map is closed under homogeneous components.
 
 import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses
 section
@@ -40,4 +40,4 @@ theorem graded_algebra_of_homogeneous_kernel {K A ι : Type} [Field K] [CommRing
 variable {k : ComplexSubfield} {G ι : Type} [MulAction (absoluteGaloisGroup k) G] {x : G → ι → AlgNumbers}
 end
 
-end flagWeightsSatisfy
+end Torsion5

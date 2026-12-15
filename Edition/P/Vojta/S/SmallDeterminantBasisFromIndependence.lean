@@ -238,7 +238,7 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
   have hres : ∀ k : μ, ∃ t : 𝓞 F,
       ((w : ℤ) : 𝓞 F) ∣ P k - t ∧ logHouse t ≤ integerLogHeight (w : ℤ) + CoordStepRel * D :=
     fun k => exists_congruent_log_house_le d F hd (P k) (w : ℤ) (by exact_mod_cast (by omega : w ≠ 0))
-  choose T hTSpec3 hHeightAt using hres
+  choose T hTSpec3 hTProp5 using hres
   choose Q hQ using hTSpec3
   have hentry : ∀ k i,
       T k * y i + (w : 𝓞 F) * (U k i + Q k * y i) = powerBasisSum θ (v (e k)) i := by
@@ -309,7 +309,7 @@ private theorem exists_short_relations_of_lattice_independence (indep : UniformS
     exact he
   · intro k i
     have hLogHouseT : logHouse (T k) ≤ Real.log w + CoordStepRel * D := by
-      have := hHeightAt k
+      have := hTProp5 k
       rwa [integer_log_height_nat_cast_of_pos2 hw1] at this
     have hLogHouseTY : logHouse (T k * y i) ≤ Real.log w + CoordStepRel * D + Y := by
       linarith [log_house_mul_le7 additionLawsExistIff (T k) (y i), hY i]
@@ -376,7 +376,7 @@ private theorem scaled_quartic_le_forward_growth {a : ℕ} {G G' : ℕ → ℕ} 
 theorem ArithmeticBoundInputs.short_relation_bound_after_forward_step : holdsAfterForwardStep smallIndependentRowsBound := by
   intro a G G' h d μ _ _
   obtain ⟨C, hC, hP⟩ :=
-    exists_short_relations_of_lattice_independence (UniformSelection.ScaledPeriods.box_lattice_existence UniformSelection.ScaledPeriods.lattice_point_exists) d μ
+    exists_short_relations_of_lattice_independence (UniformSelection.Assembly4.box_lattice_existence UniformSelection.Assembly4.lattice_point_exists) d μ
   exact ⟨C, hC.trans (by exact_mod_cast scaled_quartic_le_forward_growth h _), hP⟩
 
 end ArithmeticCore.V.FourPointHypotheses

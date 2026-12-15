@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.Size2
 open MvPolynomial
 
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5 coeff_l1_norm_sum_le coeff_l1_norm_monomial coeff_l1_norm_mul_le coeff_l1_norm_pow_le coeff_l1_norm_prod_le)
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5 coeff_l1_norm_sum_le coeff_l1_norm_monomial coeff_l1_norm_mul_le coeff_l1_norm_pow_le coeff_l1_norm_prod_le)
 
 namespace ExceptionalOfMonicRelations
 

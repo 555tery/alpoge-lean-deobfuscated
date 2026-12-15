@@ -38,7 +38,8 @@ private lemma mem_integralPolySubring_iff {p : F[X]} : p ∈ integralPolySubring
   rw [integralPolySubring, mem_map_range, Subring.range_subtype]
   rfl
 
-private lemma derivative_mem_integralPolySubring {p : F[X]} (hp : p ∈ integralPolySubring w hw) : derivative p ∈ integralPolySubring w hw := by
+private lemma derivative_mem_integralPolySubring {p : F[X]} (hp : p ∈ integralPolySubring w hw) : derivative p ∈
+    integralPolySubring w hw := by
   rw [mem_integralPolySubring_iff] at *
   intro n
   rw [coeff_derivative]

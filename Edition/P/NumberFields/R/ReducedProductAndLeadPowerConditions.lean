@@ -9,9 +9,9 @@ import P.Arithmetic.F.FirstStageStatementsAndDegreeBound
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (rootConstraintSpace rootAuxiliaryProductSpace initialNumeratorDegree betaWeightDiscount initialVanishingOrder numeratorPower auxiliaryDegreeAllowance annihilatingPolynomialDegreeBound)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound RootConstraintClosedUnderWeightedComponents frobeniusWeight2 stageDegreeBound)
-open ArithmeticCore.SquarefreeHomogeneousForm (HomogeneousFactorDecomposition)
+open ArithmeticCore.Gadget (rootConstraintSpace rootAuxiliaryProductSpace initialNumeratorDegree betaWeightDiscount initialVanishingOrder numeratorPower auxiliaryDegreeAllowance annihilatingPolynomialDegreeBound)
+open ArithmeticCore.Gadget.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound RootConstraintClosedUnderWeightedComponents frobeniusWeight2 stageDegreeBound)
+open ArithmeticCore.Gadget (HomogeneousFactorDecomposition)
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
 def auxMonomialProduct (K : Type) [CommRing K] (r : ℕ) : MvPolynomial (Constraint r) K := ∏ j, X (Constraint.coordinateSubmodule j) ^ (ex r j - 1)

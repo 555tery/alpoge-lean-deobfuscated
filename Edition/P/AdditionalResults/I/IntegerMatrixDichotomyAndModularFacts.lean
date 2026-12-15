@@ -15,8 +15,8 @@ variable {α κ : Type} [Fintype α] [DecidableEq α] [Fintype κ]
 theorem left_inverse_or_kernel (a : Matrix κ α ℤ) : (∃ δ : ℕ, 0 < δ ∧ ∃ a' : Matrix α κ ℤ, a' * a = δ • 1) ∨ ∃ v : α → ℤ, v ≠ 0 ∧ a *ᵥ v = 0 := by
   by_cases hd : (aᵀ * a).det = 0
   · right
-    obtain ⟨v, hWitness, h⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hd
-    refine ⟨v, hWitness, ?_⟩
+    obtain ⟨v, hvNeZero, h⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hd
+    refine ⟨v, hvNeZero, ?_⟩
     have h2 : (a *ᵥ v) ⬝ᵥ (a *ᵥ v) = 0 := calc
       (a *ᵥ v) ⬝ᵥ (a *ᵥ v) = (v ᵥ* aᵀ) ⬝ᵥ (a *ᵥ v) := by rw [vecMul_transpose]
       _ = v ⬝ᵥ (aᵀ *ᵥ (a *ᵥ v)) := (dotProduct_mulVec _ _ _).symm
@@ -39,7 +39,7 @@ theorem int_eq_of_zmod_eq (x y : ℤ) (h : ∀ n : ℕ+, (x : ZMod n) = y) : x =
     simp only [PNat.mk_coe, Nat.cast_add, Nat.cast_one, Int.natCast_natAbs]; exact lt_add_one _)
   omega
 
-theorem small_nat_cast_ne (c : ℤ) (p : ℕ) (hc : c ≠ 0) (hp : c.natAbs < p) : (c : ZMod p) ≠ 0 := by
+theorem intCast_ne_zero_of_lt2 (c : ℤ) (p : ℕ) (hc : c ≠ 0) (hp : c.natAbs < p) : (c : ZMod p) ≠ 0 := by
   rw [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
   intro h
   exact hc (Int.eq_zero_of_abs_lt_dvd h (by rw [← Int.natCast_natAbs]; exact_mod_cast hp))

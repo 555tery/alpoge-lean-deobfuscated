@@ -11,7 +11,8 @@ public import P.Vojta.P.ParameterizedAtlasPlaceBounds
 
 noncomputable section
 namespace ArithmeticCore.VarietyHeights
-open StatementData NumberField MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly ArithmeticCore.Complete2 ArithmeticCore.EffectiveTranscendence
+open StatementData NumberField MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly
+    ArithmeticCore.Complete2 ArithmeticCore.EffectiveTranscendence
 
 def HypersurfaceHeightBound2 (e : ℕ → ℕ → ℕ) (err : ℕ → ℕ → ℝ → ℝ) : Prop :=
   ∀ (g : ℕ) (k : Type) [Field k] [NumberField k] (θ : k) (n N : ℕ) (Φ : MvPolynomial (Option (Fin (n + 2))) ℤ),

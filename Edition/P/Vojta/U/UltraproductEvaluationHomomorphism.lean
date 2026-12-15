@@ -10,7 +10,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open NumberField Filter MvPolynomial
 
 variable {U : Ultrafilter ℕ} {J : ℕ → ℝ} {F : ℕ → Type} [∀ i, Field (F i)] [∀ i, NumberField (F i)]
@@ -119,4 +119,4 @@ theorem place_residue_properties : PlaceResidueProperties := fun _ _ _ _ _ 𝔸 
   ⟨eventually_val_rat_cast 𝔸, eventually_val_neg2 𝔸, eventually_val_inv2 𝔸, fun _ hx => eventually_val_ne_zero2 𝔸 hx, eq_of_eventually_val_eq 𝔸,
     fun _ t v => val_sum_and_prod 𝔸 t v, fun _ v f => eventually_val_aeval2 𝔸 v f, fun _ _ _ M => eventually_val_det 𝔸 M⟩
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

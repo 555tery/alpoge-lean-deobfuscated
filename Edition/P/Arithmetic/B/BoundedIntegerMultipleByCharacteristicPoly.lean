@@ -25,8 +25,8 @@ private theorem bounded_rename_unit_none {σ : Type} {g : ℕ} {μ : MvPolynomia
 private theorem bounded_pow {σ : Type} {e : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 e P) (k : ℕ) :
     Bounded2 (k * e) (P ^ k) := by
   refine ⟨(totalDegree_pow P k).trans (Nat.mul_le_mul_left k hP.1), ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_pow_le P k
-  unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h
+  have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_pow_le P k
+  unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h
   refine h.trans ((Nat.pow_le_pow_left hP.2 k).trans_eq ?_)
   rw [← pow_mul, mul_comm]
 

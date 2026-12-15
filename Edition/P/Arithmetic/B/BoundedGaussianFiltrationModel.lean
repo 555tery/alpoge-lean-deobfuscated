@@ -9,7 +9,8 @@ noncomputable section
 namespace ArithmeticCore.PlaneModel2
 open NumberField Polynomial IntermediateField Module D
 
-private def ImportedModel.weakenHeightBound {K : Type} [Field K] [NumberField K] {δ : ℕ} {Λ Λ' : ℝ} (M : ImportedModel K δ Λ) (h : Λ ≤ Λ') :
+private def ImportedModel.weakenHeightBound {K : Type} [Field K] [NumberField K] {δ : ℕ} {Λ Λ' : ℝ} (M :
+    ImportedModel K δ Λ) (h : Λ ≤ Λ') :
     ImportedModel K δ Λ' where
   __ := M
   sized := by
@@ -58,7 +59,8 @@ theorem bounded_plane_model_exists2 : BoundedPlaneModelExists := by
     mul_nonneg (by positivity) (by linarith)
   obtain ⟨M, Ω, _, _, C, y, g, hgen, hGenus, hg2, hGenusAux, hPeriod⟩ :=
     exists_model_with_coordinate_height_bound δ K i G H hδ hG hH G₀ (m : K) (by exact_mod_cast hm.ne') hG₀ _ hL hGZeroAux
-  exact ⟨M.weakenHeightBound (model_height_bound_le_pow_fourteen δ (finrank ℚ K) hδ1 hd H hHNonneg), Ω, inferInstance, inferInstance, C, y, g, hgen, hGenus, hg2,
+  exact ⟨M.weakenHeightBound (model_height_bound_le_pow_fourteen δ (finrank ℚ K) hδ1 hd H hHNonneg), Ω,
+      inferInstance, inferInstance, C, y, g, hgen, hGenus, hg2,
     hGenusAux, hPeriod⟩
 
 end ArithmeticCore.PlaneModel2

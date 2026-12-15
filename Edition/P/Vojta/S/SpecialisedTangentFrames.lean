@@ -85,11 +85,11 @@ theorem bounded_rename25 {σ τ : Type} {f : σ → τ} (hf : Function.Injective
 
 theorem bounded_pderiv {σ : Type} {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) (i : σ) :
     Bounded2 (2 * g) (pderiv i P) := by
-  refine ⟨(ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.total_degree_pderiv_le P i).trans (hP.1.trans (by omega)), ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_pderiv_le4 P i
-  change ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (pderiv i P) ≤ 2 ^ (2 * g)
-  have h2 : ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 P ≤ 2 ^ g := hP.2
-  calc ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (pderiv i P) ≤ P.totalDegree * ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 P := h
+  refine ⟨(ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.total_degree_pderiv_le P i).trans (hP.1.trans (by omega)), ?_⟩
+  have h := ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_pderiv_le4 P i
+  change ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (pderiv i P) ≤ 2 ^ (2 * g)
+  have h2 : ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 P ≤ 2 ^ g := hP.2
+  calc ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (pderiv i P) ≤ P.totalDegree * ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 P := h
     _ ≤ 2 ^ g * 2 ^ g := Nat.mul_le_mul (hP.1.trans (Nat.lt_two_pow_self).le) h2
     _ = 2 ^ (2 * g) := by rw [← pow_add, two_mul]
 
@@ -220,24 +220,24 @@ theorem pderiv_rename_other_right_eq_zero {n : ℕ} {ν : Type} [DecidableEq ν]
 
 theorem tangent_of_specialised_derivations {K F : Type} [Field K] [CharZero K] [Field F] {n : ℕ} {ν : Type} [Fintype ν]
     [DecidableEq ν] (shiftDerivation : Fin n → Derivation ℚ K K) (ξ : Fin n ⊕ ν → K) (ρ : ν → MvPolynomial (Fin n ⊕ ν) ℤ)
-    (hρ : ∀ i, aeval ξ (ρ i) = 0) (hDual : ∀ s t, shiftDerivation s (ξ (Sum.inl t)) = if t = s then 1 else 0)
-    (z : ArithmeticCore.V.RationalPoint2 K F) (hξ : ∀ l, ξ l ∈ z.A) (hDerivative : ∀ s l, shiftDerivation s (ξ l) ∈ z.A)
-    (hJac : (Matrix.of fun i j => aeval (fun l => z.val (ξ l)) (pderiv (Sum.inr j) (ρ i))).det ≠ 0) :
+    (hρ : ∀ i, aeval ξ (ρ i) = 0) (hShiftDelta2 : ∀ s t, shiftDerivation s (ξ (Sum.inl t)) = if t = s then 1 else 0)
+    (z : ArithmeticCore.V.RationalPoint2 K F) (hξ : ∀ l, ξ l ∈ z.A) (hShiftMem7 : ∀ s l, shiftDerivation s (ξ l) ∈ z.A)
+    (hJacobianNeZero : (Matrix.of fun i j => aeval (fun l => z.val (ξ l)) (pderiv (Sum.inr j) (ρ i))).det ≠ 0) :
     IsTangentData ρ (fun l => z.val (ξ l)) fun s l => z.val (shiftDerivation s (ξ l)) := by
-  refine ⟨fun i => ?_, hJac, fun s t => ?_, fun s i => ?_⟩
+  refine ⟨fun i => ?_, hJacobianNeZero, fun s t => ?_, fun s i => ?_⟩
   · rw [← (aeval_mem_and_val_aeval26 z ξ hξ (ρ i)).2, hρ i, val_zero2]
   · show z.val (shiftDerivation s (ξ (Sum.inl t))) = _
-    rw [hDual s t]
+    rw [hShiftDelta2 s t]
     by_cases h : s = t
     · subst h; simp [val_one2]
     · simp [Ne.symm h, h, val_zero2]
   · have hp : ∀ l, aeval ξ (pderiv l (ρ i)) ∈ z.A := fun l => (aeval_mem_and_val_aeval26 z ξ hξ _).1
-    have hm : ∀ l, aeval ξ (pderiv l (ρ i)) * shiftDerivation s (ξ l) ∈ z.A := fun l => mul_mem (hp l) (hDerivative s l)
+    have hm : ∀ l, aeval ξ (pderiv l (ρ i)) * shiftDerivation s (ξ l) ∈ z.A := fun l => mul_mem (hp l) (hShiftMem7 s l)
     have key := sum_mem_and_val_sum7 z Finset.univ _ hm
     rw [← derivation_aeval_int4, hρ i, map_zero, val_zero2] at key
     rw [key.2]
     refine Finset.sum_congr rfl fun l _ => ?_
-    rw [mem_and_val_mul z (hp l) (hDerivative s l), (aeval_mem_and_val_aeval26 z ξ hξ _).2, mul_comm]
+    rw [mem_and_val_mul z (hp l) (hShiftMem7 s l), (aeval_mem_and_val_aeval26 z ξ hξ _).2, mul_comm]
 
 theorem det_specialised_jacobian_ne_zero {K F : Type} [Field K] [Field F] {n : ℕ} {ν : Type} [Fintype ν] [DecidableEq ν]
     (ξ : Fin n ⊕ ν → K) (Q : ν → MvPolynomial (Option (Fin n)) ℤ) (z : ArithmeticCore.V.RationalPoint2 K F) (hξ : ∀ l, ξ l ∈ z.A)
@@ -264,22 +264,22 @@ theorem mul_le_growth_of_le_add_two {G : ℕ → ℕ} (hG : Good G) {b p q : ℕ
 
 theorem det_mem_and_tangent_log_minor_eq_val_det {K F ι : Type} [Field K] [CharZero K] [Field F] {n : ℕ} (shiftDerivation : Fin n → Derivation ℚ K K) (ξ : ι → K)
     (z : ArithmeticCore.V.RationalPoint2 K F) (I : Fin n → ι) (h0 : ∀ t, ξ (I t) ≠ 0) (hA : ∀ t, ξ (I t) ∈ z.A)
-    (hinv : ∀ t, (ξ (I t))⁻¹ ∈ z.A) (hDerivative : ∀ s t, shiftDerivation s (ξ (I t)) ∈ z.A) :
+    (hinv : ∀ t, (ξ (I t))⁻¹ ∈ z.A) (hShiftMem7 : ∀ s t, shiftDerivation s (ξ (I t)) ∈ z.A) :
     (Matrix.of fun i j => shiftDerivation j (ξ (I i)) / ξ (I i)).det ∈ z.A ∧
       tangentLogMinor (fun l => z.val (ξ l)) (fun s l => z.val (shiftDerivation s (ξ l))) I =
         z.val (Matrix.of fun i j => shiftDerivation j (ξ (I i)) / ξ (I i)).det := by
   have hM : ∀ i j, (Matrix.of fun i j => shiftDerivation j (ξ (I i)) / ξ (I i)) i j ∈ z.A := fun i j => by
     rw [Matrix.of_apply, div_eq_mul_inv]
-    exact mul_mem (hDerivative j i) (hinv i)
+    exact mul_mem (hShiftMem7 j i) (hinv i)
   refine ⟨(det_mem_and_val_det7 z _ hM).1, ?_⟩
   rw [(det_mem_and_val_det7 z _ hM).2, tangentLogMinor, ← Matrix.det_transpose]
   congr 1
   ext s t
   simp only [Matrix.transpose_apply, Matrix.of_apply, div_eq_mul_inv]
-  rw [mem_and_val_mul z (hDerivative t s) (hinv s), (val_inv_properties z (hA s) (hinv s) (h0 s)).2]
+  rw [mem_and_val_mul z (hShiftMem7 t s) (hinv s), (val_inv_properties z (hA s) (hinv s) (h0 s)).2]
 
 theorem weighted_height_sum_le_projective {F ι : Type} [Field F] [NumberField F] [Fintype ι] {M : ℕ} (x : ι → F)
-    (X : Fin (M + 1) → F) (hXZero : X 0 = 1) (c g g₀ : ℕ) (hx : ∀ l, ht (x l) ≤ c * (1 + ∑ m, ht (X m)))
+    (X : Fin (M + 1) → F) (hXZeroEq4 : X 0 = 1) (c g g₀ : ℕ) (hx : ∀ l, ht (x l) ≤ c * (1 + ∑ m, ht (X m)))
     (hc : (g + 1) * card ι * c * (M + 1) ≤ g₀ + 1) :
     (1 / (g₀ + 1) : ℝ) * ∑ l, logHeight₁ (x l) ≤ (1 / (g + 1) : ℝ) * logHeight X + (finrank ℚ F : ℝ) := by
   set d : ℝ := (finrank ℚ F : ℝ)
@@ -289,7 +289,7 @@ theorem weighted_height_sum_le_projective {F ι : Type} [Field F] [NumberField F
   have hX : ∑ m, ht (X m) ≤ (M + 1) * (H / d) := by
     have : ∀ m, ht (X m) ≤ H / d := fun m => by
       rw [ht]
-      exact div_le_div_of_nonneg_right (log_height_coord_le_of_first_eq_one X hXZero m) hd.le
+      exact div_le_div_of_nonneg_right (log_height_coord_le_of_first_eq_one X hXZeroEq4 m) hd.le
     calc ∑ m, ht (X m) ≤ ∑ _m : Fin (M + 1), H / d := Finset.sum_le_sum fun m _ => this m
       _ = (M + 1) * (H / d) := by simp
   have hl : ∀ l, logHeight₁ (x l) ≤ c * d + c * (M + 1) * H := fun l => by

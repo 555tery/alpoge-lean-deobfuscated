@@ -13,7 +13,7 @@ def PrimitiveSumRadicalBound : Prop := ∀ (F : Type) [Field F] [NumberField F] 
   (OctavicParametrization fun i => algebraMap F (AlgebraicClosure F) (s i)) ∨
     logHeight s ≤ ack 13 28 * smallOrderCount s + ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|)
 
-def SignedSumProduct : Prop := ∀ (F : Type) [Field F] [NumberField F] (N : ℕ), 7 ≤ N → N ≠ 8 → ∀ c x : Fin 4 → F,
+def FourNonzeroTermsHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (N : ℕ), 7 ≤ N → N ≠ 8 → ∀ c x : Fin 4 → F,
   (NondegenerateZeroSum fun i => c i * x i ^ N) → sourceHeightLe 28 N c x
 
 def ActiveKeysBounded : Prop := ∀ (k L : Type) [Field k] [CharZero k] [IsAlgClosed k] [Field L] [Algebra k L], IsCurveFunctionField k L →
@@ -40,7 +40,7 @@ def InfinitudeFromBoundAndDescent : Prop := FullTupleHeightBound → FiniteOctic
 
 def EighthPowerFinitenessFromDescent : Prop := FullTupleHeightBound → FiniteOcticPointsOutsideEllipticImage → EighthPowerSumFiniteness
 
-def DiagonalBoundFromPowerTupleBound : Prop := SignedSumProduct → sourceOffLines
+def OffLinesFromFourNonzeroTerms : Prop := FourNonzeroTermsHeightBound → sourceOffLines
 
 def CurveFunctionFieldLift : Prop := ∀ (k : Type) [Field k] [CharZero k] [IsAlgClosed k] (f : Polynomial k), Squarefree f →
   0 < f.natDegree → ∃ (L : Type) (_ : Field L) (_ : Algebra k L) (t y : L), IsCurveFunctionField k L ∧ QuadraticPolynomialModel f t y

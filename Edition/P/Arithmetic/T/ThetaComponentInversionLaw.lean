@@ -112,7 +112,8 @@ theorem exists_kernel_fourier_factor (p n : ℕ) [Fact p.Prime] (κ : (Fin 3 →
     simpa [h0] using this
   have hsplit : ∀ c : Fin 3 → ZMod (24 * p), (fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (c i)) = x →
       ZMod.stdAddChar (-(c ⬝ᵥ t)) =
-        ZMod.stdAddChar ((b : ZMod 24) * -((fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (c i)) ⬝ᵥ fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (t i))) *
+        ZMod.stdAddChar ((b : ZMod 24) * -((fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (c i)) ⬝ᵥ fun i =>
+            ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (t i))) *
           scaledAddChar (-2 * (x ⬝ᵥ fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (t i))) := by
     intro c hc
     subst hc
@@ -129,7 +130,8 @@ theorem exists_kernel_fourier_factor (p n : ℕ) [Fact p.Prime] (κ : (Fin 3 →
   congr 1
   have hbij : ∑ c ∈ Finset.univ.filter (fun c : Fin 3 → ZMod (24 * p) => (fun i => ZMod.castHom (dvd_mul_left p 24) (ZMod p) (c i)) = x),
       (κ (fun i => ((c i).val : ℤ)) : ℂ) *
-        ZMod.stdAddChar ((b : ZMod 24) * -((fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (c i)) ⬝ᵥ fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (t i))) =
+        ZMod.stdAddChar ((b : ZMod 24) * -((fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (c i)) ⬝ᵥ fun i =>
+            ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (t i))) =
       ∑ y : Fin 3 → ZMod 24, (κ (fun i => ((y i).val : ℤ)) : ℂ) *
         ZMod.stdAddChar ((b : ZMod 24) * -(y ⬝ᵥ fun i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (t i))) := by
     refine Finset.sum_nbij (fun c i => ZMod.castHom (dvd_mul_right 24 p) (ZMod 24) (c i)) (by simp) ?_ ?_ ?_

@@ -17,7 +17,7 @@ open MvPolynomial ArithmeticCore.V.Vojta
 namespace GroupLawGeneratorBounds
 variable {G : ℕ → ℕ}
 
-theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) {E : IndependentParameterField} {g : ℕ} {ι : Type} [Fintype ι] {z : Option ι → E.K}
+theorem exists_chart_denominator_identity (hBox11 : Size2.BoxEstimates G) {E : IndependentParameterField} {g : ℕ} {ι : Type} [Fintype ι] {z : Option ι → E.K}
     (hz : E.StructuralData g z) (hy : ∀ l, AlgOfSize2 (G g) E.y (E.y l)) (hτ : Fintype.card E.τ ≤ G g)
     (hρ : AlgOfSize2 g E.y (z none)⁻¹) (hu0 : z none ≠ 0) (hmem : (z none)⁻¹ ∈ Algebra.adjoin ℚ (Set.range z)) :
     ∃ P : MvPolynomial (Option ι) ℤ, (((2 ^ G (G g)).factorial : ℕ) : E.K) = z none * aeval z P := by
@@ -29,15 +29,15 @@ theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) {
     have hle : Algebra.adjoin ℚ (Set.range z) ≤ (Algebra.adjoin (gen c) (Set.range z)).restrictScalars ℚ :=
       Algebra.adjoin_le Algebra.subset_adjoin
     exact isIntegral_algebraMap (R := Algebra.adjoin (gen c) (Set.range z)) (A := E.K) (x := ⟨u⁻¹, hle hmem⟩)
-  obtain ⟨W, hMon, -, hValid3, hW⟩ := hGrowthAux3.integral2 E g Empty (Option ι) c z u⁻¹ hc hz hρ hint
+  obtain ⟨W, hMon, -, hValid3, hW⟩ := hBox11.integral2 E g Empty (Option ι) c z u⁻¹ hc hz hρ hint
   have hbot : gen c = ⊥ := by rw [gen, Set.range_eq_empty, IntermediateField.adjoin_empty]
   have hClosed4 : ∀ k a, ∃ n : ℤ, (((2 ^ G (G g)).factorial : ℕ) : E.K) * ((W.coeff k).coeff a : E.K) = n := by
     intro k a
     have hMem7 : ((W.coeff k).coeff a : E.K) ∈ (⊥ : IntermediateField ℚ E.K) := hbot ▸ ((W.coeff k).coeff a).2
-    exact ValuativeChartBound.exists_int_eq_factorial_mul_rat hGrowthAux3 hτ hy hMem7 ((hValid3 k).2 a)
-  choose isDefinedAtLevel hPBound4 using fun k => ValuativeChartBound.exists_int_poly_of_scaled_coeffs (W.coeff k) ((2 ^ G (G g)).factorial) (hClosed4 k)
+    exact ValuativeChartBound.exists_int_eq_factorial_mul_rat hBox11 hτ hy hMem7 ((hValid3 k).2 a)
+  choose coeffWitness hPBound4 using fun k => ValuativeChartBound.exists_int_poly_of_scaled_coeffs (W.coeff k) ((2 ^ G (G g)).factorial) (hClosed4 k)
   set m := W.natDegree
-  refine ⟨-(∑ k ∈ Finset.range m, isDefinedAtLevel k * X none ^ (m - 1 - k)), ?_⟩
+  refine ⟨-(∑ k ∈ Finset.range m, coeffWitness k * X none ^ (m - 1 - k)), ?_⟩
   have hsum : ∑ k ∈ Finset.range (m + 1), aeval z (W.coeff k) * u⁻¹ ^ k = 0 := by
     rw [Polynomial.eval₂_eq_sum_range] at hW
     simpa using hW
@@ -46,8 +46,8 @@ theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) {
     simp only [Finset.sum_mul, zero_mul] at this
     rw [← this]
     refine Finset.sum_congr rfl fun k hk => ?_
-    have hkm2 : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    have e : u ^ m = u ^ (m - k) * u ^ k := by rw [← pow_add, Nat.sub_add_cancel hkm2]
+    have hkLe18 : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    have e : u ^ m = u ^ (m - k) * u ^ k := by rw [← pow_add, Nat.sub_add_cancel hkLe18]
     rw [e, inv_pow]
     field_simp
   have hlast : aeval z (W.coeff m) = 1 := by
@@ -57,8 +57,8 @@ theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) {
   have hPointwise : ∀ k ∈ Finset.range m, u * ((((2 ^ G (G g)).factorial : ℕ) : E.K) * aeval z (W.coeff k) *
       z none ^ (m - 1 - k)) = (((2 ^ G (G g)).factorial : ℕ) : E.K) * (aeval z (W.coeff k) * u ^ (m - k)) := by
     intro k hk
-    have hkm2 : m - k = (m - 1 - k) + 1 := by have := Finset.mem_range.mp hk; omega
-    rw [hkm2, pow_succ]
+    have hkLe18 : m - k = (m - 1 - k) + 1 := by have := Finset.mem_range.mp hk; omega
+    rw [hkLe18, pow_succ]
     ring
   rw [mul_neg, Finset.mul_sum, Finset.sum_congr rfl hPointwise, ← Finset.mul_sum]
   have h1 : ∑ k ∈ Finset.range m, aeval z (W.coeff k) * u ^ (m - k) = -1 := by linear_combination hmul

@@ -61,14 +61,16 @@ private lemma local_correction_average (hProduct3 : CoefficientDivisibilityDensi
     · exact residue_average_zero _
 
 private lemma large_prime_sieve_coeff_average (hsplit : LargePrimeLocalWeightExpansion) (hNodal2 : UnitADiscriminantDensity)
-    (hProduct3 : CoefficientDivisibilityDensity) (hStarEq : ScaledUnitADiscriminantDensity) {p : ℕ} (hp : p.Prime) (hFifth : 5 ≤ p) (k : ℕ) :
+    (hProduct3 : CoefficientDivisibilityDensity) (hStarEq : ScaledUnitADiscriminantDensity) {p : ℕ} (hp :
+        p.Prime) (hFifth : 5 ≤ p) (k : ℕ) :
     residuePairAverage (p ^ ((k + 2) * 6)) (fun A B => (localSignedWeight p (k + 2) A B : ℝ)) =
       positiveExcessDensity p k := by
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · simp [(hsplit p hp hFifth _ _).2.1, residuePairAverage, positiveExcessDensity]
   have hSign : (fun A B => (localSignedWeight p (k + 2) A B : ℝ)) = fun A B =>
-      realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 1) A B) - realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 2) A B) +
+      realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 1) A B) - realIndicator
+          (HasUnitAAndDiscriminantDivisibility p (k + 2) A B) +
       ((if 5 ≤ k then
         realIndicator (HasScaledDiscriminantDivisibility p (k - 4) A B) - realIndicator (HasScaledDiscriminantDivisibility p (k - 3) A B)
       else 0) + exceptionalExcessWeight p A B k) := by

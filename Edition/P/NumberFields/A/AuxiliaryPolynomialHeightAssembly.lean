@@ -78,7 +78,7 @@ private lemma height_sum_le_pow_mul (x Y hg hp : ℝ) (hx : 2 ≤ x) (hY : 1 ≤
     calc (14 * x ^ 8 + x + 2) ^ 14 ≤ ((x + 2) ^ 10) ^ 14 :=
           pow_le_pow_left₀ (by positivity) (fourteen_mul_pow_eight_add_le_pow_ten x hx) 14
       _ = (x + 2) ^ 140 := by rw [← pow_mul]
-  generalize hdStep : x + 2 = X at hm hg' ⊢
+  generalize hXEq10 : x + 2 = X at hm hg' ⊢
   have hX : 4 ≤ X := by linarith
   have h12 : X ^ 12 + 1 ≤ X ^ 13 := by
     have := pow_mul_add_one_le_succ_pow_mul X 1 12 (by linarith) le_rfl
@@ -110,7 +110,7 @@ private lemma pow_mul_height_add_one_le (x H F : ℝ) (hx : 2 ≤ x) (hH : 0 ≤
 private lemma pow_mul_height_add_le_of_bound (x H F t : ℝ) (hx : 2 ≤ x) (hH : 0 ≤ H) (hF : 1 ≤ F)
     (ht : t ≤ (x + 2) ^ 16 * (H + F) + 1) :
     (x + 2) ^ 6 * (H + 1 + t) ≤ (x + 2) ^ 210 * (H + F) := by
-  generalize hdStep : x + 2 = X at ht ⊢
+  generalize hXEq10 : x + 2 = X at ht ⊢
   have hX : 4 ≤ X := by linarith
   have hY : 1 ≤ H + F := by linarith
   have hSixteenLe : 2 ≤ X ^ 16 := by

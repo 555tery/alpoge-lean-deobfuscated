@@ -41,38 +41,38 @@ end RenamedShearBound
 
 theorem layered_shear_renaming_reduction : chainShearConsequence2 := by
   intro hMost hNames hInitApp hInput2 hMainApp A n ι _ _ K dep τ hN hS R q m g hoff
-  obtain ⟨hEmbedding2, -, -, -, hComponentSpec, -, -, -, -, -, -, -, -, -, -, -, -, scaleBound3, hComponent2,
+  obtain ⟨hEmbedding, -, -, -, hComponentSpec, -, -, -, -, -, -, -, -, -, -, -, -, scaleBound, hComponent,
     -, -, -, -, offsetBound3, -, hRenameBound, -⟩ := witt_coordinate_laws
-  have hApproximation5 : HasBoundedFibers.IndependentApproximation := HasBoundedFibers.isWindowWeight.PrimePowerApproximation.exists_indep_modular_approximation witt_coordinate_laws
+  have hAux : HasBoundedFibers.IndependentApproximation := HasBoundedFibers.isWindowWeight.PrimePowerApproximation.exists_indep_modular_approximation witt_coordinate_laws
   have hInit := hInitApp K dep τ hN hS
   have sl := hInput2 K dep τ hN hS
-  have hπ : 0 < K.π := hN.hProb2.1
+  have hπ : 0 < K.π := hN.piBound2.1
   have hFiniteFieldBound := PrimeCoordinates.Locality.restrict_dependsOn
   have card : Fintype.card (IsPlaneNorm dep) ≤ K.Q ^ 60 :=
     hInit.card.2.2.trans (Nat.pow_le_pow_right (by linarith [hN.Q_lower_bound]) (by norm_num))
-  have hEmptyCase := ((hMainApp K hN).1 _ _ 1 (hEmbedding2 R.Z _ 0 R.hCoordFamily ⟨fun α : IsPlaneNorm dep => (.inr α, ∅), fun _ _ h => by simpa using h⟩)
+  have hEmptyCase := ((hMainApp K hN).1 _ _ 1 (hEmbedding R.Z _ 0 R.hCoordFamily ⟨fun α : IsPlaneNorm dep => (.inr α, ∅), fun _ _ h => by simpa using h⟩)
     (fun _ => le_max_left _ _) (card.trans (Nat.le_mul_of_pos_right _ (Nat.two_pow_pos _))) le_rfl).1
-  have hNonemptyCase := ((hMainApp K hN).1 _ _ 1 (hEmbedding2 _ _ 0 R.geodesicProfile (Function.Embedding.subtype fun l => l.2 ≠ ∅))
+  have hNonemptyCase := ((hMainApp K hN).1 _ _ 1 (hEmbedding _ _ 0 R.hFrameFixed2 (Function.Embedding.subtype fun l => l.2 ≠ ∅))
     (fun _ => le_max_left _ _) ((Fintype.card_subtype_le _).trans (by
       rw [Fintype.card_prod, Fintype.card_finset, Fintype.card_fin]
       exact Nat.mul_le_mul_right _ card)) le_rfl).1
   let u : ℤ := ((q : ℕ) : ℤ) ^ m
   let L : IsPlaneNorm dep × K.C → IntegerObservable := fun β ω => map_mem2 (mapEmptyColumn (chainPowerSum K dep τ u)) R.Z (base_proof K dep τ β.1, β.2) ω
-  have hAdaptedQuarter : IsAdapted L (renameFamily2 g R.F) (K.π / 4) :=
+  have hEst : IsAdapted L (renameFamily2 g R.F) (K.π / 4) :=
     offsetBound3 _ _ _ (hComponentSpec _ _ _ hoff fun (β : IsPlaneNorm dep × K.C) v => v (base_proof K dep τ β.1, β.2))
   have L₀ : ∀ α ω, L (α, ∅) ω = chainPowerSum K dep τ u (fun x => R.Z (x, ∅) ω) (base_proof K dep τ α) := fun _ _ => by
     simp [L, map_mem2, mapEmptyColumn]
   have L₁ : ∀ l ω, l.2 ≠ ∅ → L l ω = R.F l ω := fun _ _ h => if_neg h
   change K.S.ForMostGoodPrimes 1 _
-  refine (hMost K.S).mono ((hMost K.S).ne q) le_rfl fun P hP hPrimeBound => ?_
+  refine (hMost K.S).mono ((hMost K.S).ne q) le_rfl fun P hP hPMost => ?_
   obtain ⟨S₀, hSZero⟩ := hNonemptyCase P hP
   obtain ⟨S, J, hS₁, carryDifference, digitVectorSum⟩ := hNames _ _ (R.I \ R.I₀ ∪ R.I') R.I₀ S₀ _ (fun l => R.side.2.1 _ _ l.2)
     (Finset.disjoint_union_left.2 ⟨Finset.sdiff_disjoint, (R.hDisjoint7.mono_left R.side.1).symm⟩) hSZero
   rw [Finset.disjoint_union_left] at carryDifference
   obtain ⟨E₀, hEZero⟩ := hEmptyCase P hP
-  obtain ⟨E, hE, hind⟩ := hApproximation5 _ _ (R.I ∪ J) R.I' E₀ _ R.compat3 (Finset.disjoint_union_left.2 ⟨R.hDisjoint7, carryDifference.2.symm⟩) hEZero
-  have hq : IsUnit ((q : ℕ) : ZMod ((P.1 : ℕ) ^ n)) := RenamedShearBound.is_unit_prime_cast_zmod_prime_pow hPrimeBound n
-  choose fs hFrameEstimate using sl.existsCoordinateFunction u
+  obtain ⟨E, hE, hind⟩ := hAux _ _ (R.I ∪ J) R.I' E₀ _ R.hFinrankEq7 (Finset.disjoint_union_left.2 ⟨R.hDisjoint7, carryDifference.2.symm⟩) hEZero
+  have hq : IsUnit ((q : ℕ) : ZMod ((P.1 : ℕ) ^ n)) := RenamedShearBound.is_unit_prime_cast_zmod_prime_pow hPMost n
+  choose fs hFrameEstimate using sl.integralCoeffs u
   let e : PrimeCoordinates.Locality.localConfig (R.I ∪ J) → (IsPlaneNorm dep → ZMod ((P.1 : ℕ) ^ n)) ≃ (IsPlaneNorm dep → ZMod ((P.1 : ℕ) ^ n)) :=
     fun c => Equiv.piCongrRight fun α => if α.2 then Equiv.refl _ else
       (Units.mulLeft ((hq.unit ^ m) ^ top K τ (G.SignedDigitExpansion.slot α.1))).trans
@@ -83,7 +83,7 @@ theorem layered_shear_renaming_reduction : chainShearConsequence2 := by
     rintro ω h ⟨β, _ | _⟩
     · have hY : (fun x => R.Z (.inl x, ∅) (extend2 (R.I ∪ J) (PrimeCoordinates.restrictTo (R.I ∪ J) ω))) =
           (fun α => R.Z (α, ∅) ω) ∘ Sum.inl := funext fun x => PrimeCoordinates.Locality.apply_extend_restrict
-            ((R.split2 x ∅).mono (Finset.coe_subset.2 Finset.subset_union_left)) ω
+            ((R.hBasis16 x ∅).mono (Finset.coe_subset.2 Finset.subset_union_left)) ω
       rw [L₀, hFrameEstimate, ← hWithin, ← hY]
       simp [e, u, h]
     · rw [L₀, ← hWithin]
@@ -102,9 +102,9 @@ theorem layered_shear_renaming_reduction : chainShearConsequence2 := by
     · subst h
       exact hl (by simpa [H, RenamedShearBound.emptyNonemptySplitEquiv] using key ω (fun α => not_not.1 fun hα => h₁ ⟨α, hα⟩) α)
     · exact h₂ ⟨⟨(α, c), h⟩, fun hs => hl ((dif_neg h).trans (hs.trans (congrArg _ (L₁ (α, c) ω h).symm)))⟩
-  have hESecond := scaleBound3 _ _ _ H _ (K.π / 4) hH hAdaptedQuarter
+  have hESecond := scaleBound _ _ _ H _ (K.π / 4) hH hEst
   have hloc : ∀ β, Loc (renameFamily2 g R.F β) := fun β => (R.hCoordFamily.1 (base_proof K dep τ β.1, β.2)).rename2 g
-  have hEcThree := hComponent2 _ (renameFamily2 g R.F) H _ hESecond hloc g⁻¹
+  have hEcThree := hComponent _ (renameFamily2 g R.F) H _ hESecond hloc g⁻¹
   have hRenameInv : renameFamily2 g⁻¹ (renameFamily2 g R.F) = R.F := by
     funext β
     change rename2 (g⁻¹ * g) (R.F β) = R.F β

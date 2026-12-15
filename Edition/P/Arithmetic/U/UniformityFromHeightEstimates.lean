@@ -1,6 +1,7 @@
 /- Reading edition
-Combines height estimates with the level bound to establish a uniform degree bound for
-nonexceptional elliptic curves and deduce strong uniformity.
+Bounds orders of Galois-stable cyclic subgroups in terms of the field degree. Strong
+uniformity follows from this uniform estimate, giving the determinant-one action and the
+full action at unramified primes above the threshold.
 -/
 
 import P.Arithmetic.I.ImportedDegreeBoundTransfer
@@ -17,7 +18,7 @@ theorem height_estimate_of_degree_le {D D' : ℕ} (h : D ≤ D') : CyclicIsogeny
 theorem one_le_height_constant (D : ℕ) : (1 : ℝ) ≤ levelConstant D :=
   Nat.one_le_cast.2 (one_le_two.trans (two_le_levelConstant D))
 
-theorem degree_bound_is_uniform : stableCyclicTorsionBound levelExponentBound :=
+theorem stable_cyclic_order_bound_uniform : stableCyclicTorsionBound levelExponentBound :=
   uniform_degree_bound_of_level_estimate fun _ _ _ _ _ _ _ hm hcSpec2 hN =>
     level_bound_of_height_estimate (one_le_height_constant _) (height_estimate_of_degree_le (Nat.mul_le_mul_left 6 hm)) hcSpec2 hN
 
@@ -35,4 +36,4 @@ end ArithmeticCore.EllipticCurves.UniformityBounds
 
 theorem strong_uniformity : largePrimeTorsionGaloisImage :=
   ArithmeticCore.EllipticCurves.UniformityBounds.strong_uniformity_of_imported_bound
-    (ArithmeticCore.EllipticCurves.UniformityBounds.transfer_uniform_degree_bound _ ArithmeticCore.EllipticCurves.UniformityBounds.degree_bound_is_uniform)
+    (ArithmeticCore.EllipticCurves.UniformityBounds.transfer_uniform_degree_bound _ ArithmeticCore.EllipticCurves.UniformityBounds.stable_cyclic_order_bound_uniform)

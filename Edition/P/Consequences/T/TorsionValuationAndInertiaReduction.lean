@@ -38,7 +38,8 @@ def InertiaUniformizerPrimitiveAction : Prop :=
   ∀ (F L : Type) [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L] [IsGalois F L]
     (v : HeightOneSpectrum (𝓞 F)) (w : HeightOneSpectrum (𝓞 L)) (d : ℕ) (t : F) (ϖ : L),
     w.asIdeal.LiesOver v.asIdeal → 0 < d → w.valuation L (d : L) = 1 → t ≠ 0 →
-    (d : ℤ) ∣ projectiveVanishingOrder w (algebraMap F L t) → IsCoprime (d : ℤ) (projectiveVanishingOrder v t) → projectiveVanishingOrder w ϖ = 1 →
+    (d : ℤ) ∣ projectiveVanishingOrder w (algebraMap F L t) → IsCoprime (d : ℤ) (projectiveVanishingOrder v t) →
+        projectiveVanishingOrder w ϖ = 1 →
       ∃ (σ : L ≃ₐ[F] L) (ζ : L), IsInertiaAt3 w σ ∧ w.valuation L (ζ ^ d - 1) < 1 ∧
         (∀ i : ℕ, 0 < i → i < d → w.valuation L (ζ ^ i - 1) = 1) ∧
         w.valuation L (σ ϖ - ζ * ϖ) < w.valuation L ϖ

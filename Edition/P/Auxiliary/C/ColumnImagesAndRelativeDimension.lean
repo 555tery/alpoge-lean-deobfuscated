@@ -75,7 +75,8 @@ theorem row_constraints_one_const (K : M.Sub Unit) : importedIteratedJumpAckerma
 theorem span_one (U : M.Sub Unit) : span2 (1 : Matrix σ σ ℚ) (fun _ => U) = pow σ U := by
   refine le_antisymm (sigmaMatrices_le_pow _ fun _ => le_rfl) ?_
   rw [← row_constraints_one_const]
-  refine inf_comap_le_of_sum_eq_one _ (fun j m (_ : Unit) => (1 : Matrix σ σ ℚ) m j) ?_ fun j => map_vector_le_column_span 1 (fun _ => U) j
+  refine inf_comap_le_of_sum_eq_one _ (fun j m (_ : Unit) => (1 : Matrix σ σ ℚ) m j) ?_ fun j =>
+      map_vector_le_column_span 1 (fun _ => U) j
   ext k m
   rw [Matrix.sum_apply]
   refine (sum_congr rfl fun j _ => Matrix.mul_apply).trans ?_
@@ -109,7 +110,8 @@ theorem rel_sigmaMatrices_le_sum (q : Matrix σ ι ℚ) (U X : ι → M.toSubmod
 end rel
 
 section RationalSubmoduleSystems
-variable {M : StrictMeasuredSystem.{0} ℚ} {A B : M.toSubmoduleModel.Sub Unit} (W : IntervalDimensionModel M A B) {ι σ : Type} [Fintype ι] [Fintype σ]
+variable {M : StrictMeasuredSystem.{0} ℚ} {A B : M.toSubmoduleModel.Sub Unit} (W : IntervalDimensionModel M A B)
+    {ι σ : Type} [Fintype ι] [Fintype σ]
 
 omit [Fintype ι] in
 theorem read_sup_column_images (hBA : B ≤ A) (q : Matrix σ ι ℚ) {U : ι → M.toSubmoduleModel.Sub Unit} (hB : ∀ i, B ≤ U i)
@@ -138,7 +140,8 @@ variable {C R : Type} [Preorder C] [Preorder R] {r r' : OrderedMatrixRank C R} {
 
 theorem low_unit_eq2 (ρ : RankRealization r) (k : R) : ρ.low (fun _ : Unit => k) = ρ.K k := by simp [RankRealization.low]
 
-theorem corresponding_pow_kernel (k : R) : RankRealization.CorrespondingSubmodules ρ ρ' (fun _ : Unit => k) σ (pow σ (ρ.K k)) (pow σ (ρ'.K k)) := by
+theorem corresponding_pow_kernel (k : R) : RankRealization.CorrespondingSubmodules ρ ρ' (fun _ : Unit =>
+    k) σ (pow σ (ρ.K k)) (pow σ (ρ'.K k)) := by
   have := RankRealization.CorrespondingSubmodules.basic (ρ := ρ) (ρ' := ρ') (b₀ := fun _ : Unit => k) (μ := σ) (ν := Empty)
     (Empty.elim : Empty → C) (Empty.elim : Empty → R) 0 0 0
   rwa [eq_of_isEmpty (_ ⊓ _) ⊥, eq_of_isEmpty (_ ⊓ _) ⊥, Sub.map_bot2, Sub.map_bot2, bot_sup_eq, bot_sup_eq, low_unit_eq2,

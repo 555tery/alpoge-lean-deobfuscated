@@ -10,7 +10,8 @@ public import P.Consequences.Q.QuantitativeIntegralAndThueStatements
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
+    ArithmeticResults.Curves2
 
 private lemma dense_range_of_le {σ ν F : Type} [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Field F]
     {N N' : ℕ} {T : Set ((σ ⊕ ν → F) × (σ → σ ⊕ ν → F))} (h : HasDenseRange N' T) (hN : N ≤ N') : HasDenseRange N T :=
@@ -36,7 +37,8 @@ private lemma fibre_estimate_mono {N N' : ℕ → ℕ} {Q : ℕ → ℕ → Prop
   obtain ⟨p, hp, hs⟩ := h g Z σ ν ρ hc hρ F hQ z T hT (dense_range_of_le hD (hN g))
   exact ⟨p, hp, fibre_error_bound_mono hs (by linarith [he g F hQ])⟩
 
-theorem linear_discr_fibre_estimate_mono {G G' : ℕ → ℕ} (h : UnrestrictedDenseHeightBound G) (hG : ∀ b, G b ≤ G' b) : UnrestrictedDenseHeightBound G' := by
+theorem linear_discr_fibre_estimate_mono {G G' : ℕ → ℕ} (h : UnrestrictedDenseHeightBound G) (hG : ∀ b,
+    G b ≤ G' b) : UnrestrictedDenseHeightBound G' := by
   refine fibre_estimate_mono h hG fun g F _ _ _ => ?_
   have hL := log_abs_discr_nonneg14 F
   have hc : (G (g + finrank ℚ F) : ℝ) ≤ G' (g + finrank ℚ F) := by exact_mod_cast hG _

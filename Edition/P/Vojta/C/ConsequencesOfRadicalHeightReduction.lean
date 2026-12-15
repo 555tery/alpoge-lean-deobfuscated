@@ -40,8 +40,8 @@ theorem combined_of_radical_height_reduction : RadicalReductionFromPair := by
       (le_max_left B 0).trans (le_mul_of_one_le_right (le_max_right _ _) (by linarith))
     have t2 : 0 ≤ (1 + ε) * |C| * (1 + log |(discr F : ℝ)|) :=
       mul_nonneg (mul_nonneg hpos.le (abs_nonneg _)) (by linarith)
-    have hEstimate13 : 0 ≤ (1 + ε) * logarithmicRadical2 x := mul_nonneg hpos.le hx
-    have zilber_pink_of_orthogonal_to_both : (1 + ε) * (C * (1 + log |(discr F : ℝ)|)) ≤ (1 + ε) * (|C| * (1 + log |(discr F : ℝ)|)) :=
+    have hNonneg54 : 0 ≤ (1 + ε) * logarithmicRadical2 x := mul_nonneg hpos.le hx
+    have hAbsLe13 : (1 + ε) * (C * (1 + log |(discr F : ℝ)|)) ≤ (1 + ε) * (|C| * (1 + log |(discr F : ℝ)|)) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (le_abs_self C) (by linarith)) hpos.le
     rcases hB d _ _ hU F hd x h0 h1 with h | h
     · nlinarith
@@ -58,8 +58,8 @@ theorem combined_of_radical_height_reduction : RadicalReductionFromPair := by
     have t1 : B ≤ max B 0 := le_max_left B 0
     have t0 : 0 ≤ max B 0 := le_max_right B 0
     have t2 : 0 ≤ (1 + ε) * |C| := mul_nonneg hpos.le (abs_nonneg _)
-    have hEstimate13 : 0 ≤ (1 + ε) * (logarithmicRadical2 x + log |(discr F : ℝ)| / d) := mul_nonneg hpos.le (add_nonneg hx hLocal)
-    have zilber_pink_of_orthogonal_to_both : (1 + ε) * C ≤ (1 + ε) * |C| := mul_le_mul_of_nonneg_left (le_abs_self C) hpos.le
+    have hNonneg54 : 0 ≤ (1 + ε) * (logarithmicRadical2 x + log |(discr F : ℝ)| / d) := mul_nonneg hpos.le (add_nonneg hx hLocal)
+    have hAbsLe13 : (1 + ε) * C ≤ (1 + ε) * |C| := mul_le_mul_of_nonneg_left (le_abs_self C) hpos.le
     rcases hB d _ _ hU F hd x h0 h1 with h | h
     · linarith
     · simp only [Nat.cast_one, one_mul] at h

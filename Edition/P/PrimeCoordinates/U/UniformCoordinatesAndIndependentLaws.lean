@@ -46,7 +46,8 @@ theorem uniform_fibers_surjective_add_hom [Fintype Γ] [Fintype Δ] [AddCommGrou
     Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_comm]
 
 namespace Locality
-theorem nondegenerate_comp_equiv [Fintype Γ] [Fintype Δ] {E : SampleDomain → Γ} (h : Uniform2 E) (e : Γ ≃ Δ) : Uniform2 fun ω => e (E ω) :=
+theorem nondegenerate_comp_equiv [Fintype Γ] [Fintype Δ] {E : SampleDomain → Γ} (h : Uniform2 E) (e : Γ ≃ Δ) :
+    Uniform2 fun ω => e (E ω) :=
   h.comp (uniform_fibers_equiv e)
 
 theorem prob_and_eq_mul_of_indep {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') (P : Γ → Prop) (Q : Δ → Prop) :
@@ -61,19 +62,24 @@ theorem prob_and_eq_mul_of_indep {Z : SampleDomain → Γ} {Z' : SampleDomain �
   exact prob_congr fun ω => Prod.ext_iff
 
 theorem factors_through_self (Z : SampleDomain → Γ) : determinedBy Z Z := fun _ _ e => e
-theorem fst_factors_through_pair (Z : SampleDomain → Γ) (Z' : SampleDomain → Δ) : determinedBy Z (pair2 Z Z') := fun _ _ e => congrArg Prod.fst e
-theorem snd_factors_through_pair (Z : SampleDomain → Γ) (Z' : SampleDomain → Δ) : determinedBy Z' (pair2 Z Z') := fun _ _ e => congrArg Prod.snd e
+theorem fst_factors_through_pair (Z : SampleDomain → Γ) (Z' : SampleDomain → Δ) : determinedBy Z (pair2 Z Z') :=
+    fun _ _ e => congrArg Prod.fst e
+theorem snd_factors_through_pair (Z : SampleDomain → Γ) (Z' : SampleDomain → Δ) : determinedBy Z' (pair2 Z Z') :=
+    fun _ _ e => congrArg Prod.snd e
 
-theorem nondegenerate_fst_of_pair [Fintype Γ] [Fintype Δ] {E : SampleDomain → Γ} {E' : SampleDomain → Δ} (h : Uniform2 (pair2 E E')) : Uniform2 E := by
+theorem nondegenerate_fst_of_pair [Fintype Γ] [Fintype Δ] {E : SampleDomain → Γ} {E' : SampleDomain →
+    Δ} (h : Uniform2 (pair2 E E')) : Uniform2 E := by
   refine ⟨h.1.of_determined (fst_factors_through_pair E E'), fun c => ?_⟩
   have hΔ : (Fintype.card Δ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fintype.card_pos_iff.2 ⟨E' 0⟩).ne'
-  rw [← sum_prob_eq_and_eq_prob (h.1.of_determined (snd_factors_through_pair E E')) (A := fun ω => E ω = c) (h.1.comp (·.1 = c)) (s := Finset.univ)
+  rw [← sum_prob_eq_and_eq_prob (h.1.of_determined (snd_factors_through_pair E E')) (A := fun ω => E ω =
+      c) (h.1.comp (·.1 = c)) (s := Finset.univ)
     fun _ _ => Finset.mem_univ _,
     Finset.sum_congr rfl fun z _ => (prob_congr fun ω => and_comm.trans Prod.ext_iff.symm).trans (h.2 (c, z)),
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_prod, Nat.cast_mul, mul_one_div,
     div_mul_cancel_right₀ hΔ, one_div]
 
-theorem nondegenerate_snd_of_pair [Fintype Γ] [Fintype Δ] {E : SampleDomain → Γ} {E' : SampleDomain → Δ} (h : Uniform2 (pair2 E E')) : Uniform2 E' :=
+theorem nondegenerate_snd_of_pair [Fintype Γ] [Fintype Δ] {E : SampleDomain → Γ} {E' : SampleDomain →
+    Δ} (h : Uniform2 (pair2 E E')) : Uniform2 E' :=
   nondegenerate_fst_of_pair (nondegenerate_comp_equiv h (Equiv.prodComm Γ Δ))
 end Locality
 
@@ -98,7 +104,8 @@ theorem nondegenerate_family_iff {σ : Type} [Fintype σ] [DecidableEq σ] {Γ :
   have card : (1 : ℝ) / Fintype.card (∀ α, Γ α) = ∏ α, (1 : ℝ) / Fintype.card (Γ α) := by simp
   constructor
   · intro h
-    have h₁ : ∀ α, Uniform2 (E α) := fun α => Locality.nondegenerate_fst_of_pair (Locality.nondegenerate_comp_equiv h (Equiv.piSplitAt α Γ))
+    have h₁ : ∀ α, Uniform2 (E α) := fun α => Locality.nondegenerate_fst_of_pair (Locality.nondegenerate_comp_equiv h
+        (Equiv.piSplitAt α Γ))
     refine ⟨h₁, fun α => (h₁ α).1, fun c => ?_⟩
     rw [Finset.prod_congr rfl fun α _ => (h₁ α).2 (c α), ← card, ← h.2 c]
     exact Locality.prob_congr fun ω => funext_iff.symm
@@ -110,14 +117,16 @@ theorem nondegenerate_family_iff {σ : Type} [Fintype σ] [DecidableEq σ] {Γ :
 theorem Indep.symm {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') : Indep Z' Z :=
   ⟨h.2.1, h.1, fun z c => by rw [mul_comm, ← h.2.2]; exact Locality.prob_congr fun ω => and_comm⟩
 
-theorem Indep.rename2 {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') (g : RenamingGroup) : Indep (rename2 g Z) (rename2 g Z') := by
+theorem Indep.rename2 {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') (g : RenamingGroup) :
+    Indep (rename2 g Z) (rename2 g Z') := by
   refine ⟨h.1.rename2 g, h.2.1.rename2 g, fun c z => ?_⟩
   have e := prob_rename g ((h.1.pair2 h.2.1).comp fun x => x.1 = c ∧ x.2 = z)
   have e₁ := prob_rename g (h.1.comp (· = c))
   have e₂ := prob_rename g (h.2.1.comp (· = z))
   exact e.trans ((h.2.2 c z).trans (congrArg₂ (· * ·) e₁ e₂).symm)
 
-theorem Indep.mono {Γ' Δ' : Type} {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {Y : SampleDomain → Γ'} {Y' : SampleDomain → Δ'} (h : Indep Z Z')
+theorem Indep.mono {Γ' Δ' : Type} {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {Y : SampleDomain →
+    Γ'} {Y' : SampleDomain → Δ'} (h : Indep Z Z')
     (hY : determinedBy Y Z) (hY' : determinedBy Y' Z') : Indep Y Y' := by
   refine ⟨h.1.of_determined hY, h.2.1.of_determined hY', fun c z => ?_⟩
   obtain ⟨P, hP⟩ := Locality.exists_pred_of_determined (Z := Z) (A := fun ω => Y ω = c) fun ω ω' e => congrArg (· = c) (hY ω ω' e)
@@ -125,12 +134,14 @@ theorem Indep.mono {Γ' Δ' : Type} {Z : SampleDomain → Γ} {Z' : SampleDomain
   rw [hP, hQ, ← Locality.prob_and_eq_mul_of_indep h]
   exact Locality.prob_congr fun ω => by rw [congrFun hP ω, congrFun hQ ω]
 
-theorem indep_of_disjoint_supports {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {I I' : Finset CoordSlot} (h : DependsOn Z (I : Set CoordSlot))
+theorem indep_of_disjoint_supports {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {I I' : Finset CoordSlot} (h :
+    DependsOn Z (I : Set CoordSlot))
     (h' : DependsOn Z' (I' : Set CoordSlot)) (hd : Disjoint I I') : Indep Z Z' :=
   ⟨⟨I, h⟩, ⟨I', h'⟩, fun c z => Locality.prob_and_of_disjoint (Locality.dependsOn_of_determined h (Locality.determined_comp Z (· = c)))
     (Locality.dependsOn_of_determined h' (Locality.determined_comp Z' (· = z))) hd⟩
 
-theorem Indep.box_assoc2 {Z₁ : SampleDomain → Γ} {Z₂ : SampleDomain → Δ} {Z₃ : SampleDomain → Θ} (h : Indep Z₁ (pair2 Z₂ Z₃)) (h' : Indep Z₂ Z₃) :
+theorem Indep.box_assoc2 {Z₁ : SampleDomain → Γ} {Z₂ : SampleDomain → Δ} {Z₃ : SampleDomain →
+    Θ} (h : Indep Z₁ (pair2 Z₂ Z₃)) (h' : Indep Z₂ Z₃) :
     Indep (pair2 Z₁ Z₂) Z₃ ∧ Indep Z₂ (pair2 Z₁ Z₃) := by
   have all : ∀ a b c, prob (fun ω => Z₁ ω = a ∧ pair2 Z₂ Z₃ ω = (b, c)) =
       prob (fun ω => Z₁ ω = a) * (prob (fun ω => Z₂ ω = b) * prob fun ω => Z₃ ω = c) := fun a b c => by
@@ -179,12 +190,14 @@ theorem joint_indep_of_disjoint_supports {σ : Type} [Fintype σ] {Γ : σ → T
       exact prob_congr fun ω => Finset.forall_mem_insert ..
   simpa using key Finset.univ
 
-theorem same_law_of_action {Z : SampleDomain → Γ} (h : Loc Z) (g : RenamingGroup) : ApproxEqualJointLaws (rename2 g Z) Z := fun c => prob_rename g (h.comp (· = c))
+theorem same_law_of_action {Z : SampleDomain → Γ} (h : Loc Z) (g : RenamingGroup) : ApproxEqualJointLaws
+    (rename2 g Z) Z := fun c => prob_rename g (h.comp (· = c))
 
 theorem same_law_of_nondegenerate [Fintype Γ] {E E' : SampleDomain → Γ} (h : Uniform2 E) (h' : Uniform2 E') : ApproxEqualJointLaws E E' :=
   fun c => (h.2 c).trans (h'.2 c).symm
 
-theorem same_law_pair_of_indep {Z Y : SampleDomain → Γ} {Z' Y' : SampleDomain → Δ} (h : Indep Z Z') (h' : Indep Y Y') (l : ApproxEqualJointLaws Z Y)
+theorem same_law_pair_of_indep {Z Y : SampleDomain → Γ} {Z' Y' : SampleDomain → Δ} (h : Indep Z Z') (h' :
+    Indep Y Y') (l : ApproxEqualJointLaws Z Y)
     (l' : ApproxEqualJointLaws Z' Y') : ApproxEqualJointLaws (pair2 Z Z') (pair2 Y Y') := fun ⟨c, z⟩ => by
   simp only [Prod.mk.injEq]
   rw [h.2.2, h'.2.2, l, l']

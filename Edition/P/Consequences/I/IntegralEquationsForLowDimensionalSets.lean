@@ -42,7 +42,8 @@ private lemma not_independent_pair_of_dim_le_one {k B : Type} [Field k] [CommRin
       zero_add] at h1
     exact h1.trans hB
   have hStepError : Algebra.trdeg k B = s := by
-    rw [← trdeg_add_eq k (MvPolynomial (Fin s) k), trdeg_eq_zero (R := MvPolynomial (Fin s) k) (A := B), add_zero, MvPolynomial.trdeg_of_isDomain]
+    rw [← trdeg_add_eq k (MvPolynomial (Fin s) k), trdeg_eq_zero (R := MvPolynomial (Fin s) k) (A :=
+        B), add_zero, MvPolynomial.trdeg_of_isDomain]
     simp
   have h2 := hx.cardinalMk_le_trdeg
   rw [hStepError, Cardinal.mk_fin] at h2

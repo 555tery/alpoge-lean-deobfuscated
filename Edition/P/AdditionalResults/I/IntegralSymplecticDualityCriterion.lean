@@ -7,9 +7,9 @@ import P.AdditionalResults.R.RationalLatticeResiduesAndCharacters
 import P.AdditionalResults.A.AbelianVarietiesAndGeometricPoints
 import P.AdditionalResults.C.ComputableFunctionAndPredicateRules
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic flagWeightsSatisfy Transcendence.K Matrix
+open AbelianVarietyArithmetic Torsion5 Transcendence.K Matrix
 variable {n : Type} [Fintype n] [DecidableEq n] {M : ComplexSubfield} [NumberField M] {E : ℚ → AlgNumbers} {θ : RatCharSpace n → AlgNumbers}
   {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ intLattice n)} {e : AlgNumbers →+* ℂ} {Ω : Matrix n n ℂ} {c : ℂ} {l : ℕ}
   {L : AddSubgroup (RatCharSpace n)} {R : Finset (RatCharSpace n)} {F : V n → ℂ}
@@ -38,4 +38,4 @@ theorem mem_intLattice_of_integral_pairings {a : RatCharSpace n} (h : ∀ b ∈ 
   · obtain ⟨z, hz⟩ := h (Pi.single i 1, 0) (LatticeResidues.mem_hom_iff_intertwines.2 ⟨o i, fun _ => ⟨0, by simp⟩⟩)
     exact ⟨-z, by simpa [hyPolar, neg_eq_iff_eq_neg] using hz⟩
 
-end BoundedRepresentation
+end Jacobian2

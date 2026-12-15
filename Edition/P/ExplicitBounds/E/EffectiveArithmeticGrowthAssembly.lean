@@ -119,7 +119,8 @@ private theorem parameter_sum_le_shifted_power {a z d k b a' κ E m shortBound c
     exact le_pow_of_le_eight_mul_pow hy 7 (by omega) (by linarith)
   have hSZeroLePow : S₀ ≤ (z + 2) ^ (18 + 10 * a) := by
     rw [hSZeroEq]
-    exact up (mul_le_pow_add_of_le_pow (mul_le_pow_add_of_le_pow (mul_le_pow_add_of_le_pow hGrowthFour hGrowthD) hALePow) (pow_le_pow_mul_of_le_pow2 hV a))
+    exact up (mul_le_pow_add_of_le_pow (mul_le_pow_add_of_le_pow (mul_le_pow_add_of_le_pow hGrowthFour hGrowthD) hALePow)
+        (pow_le_pow_mul_of_le_pow2 hV a))
       _ (by omega)
   have hSZeroAddDLePow : S₀ + d + 2 ≤ (z + 2) ^ (21 + 10 * a) := by
     have h2 := up hGrowthD (18 + 10 * a) (by omega)
@@ -201,10 +202,12 @@ theorem arithmetic_bounds_of_forward_step : vanishingToExplicitIndependence := b
   set k₀ : ℕ := G (d + g + n + k + b + a' + κ + E + gammaSum) with hk₀
   set k' : ℕ := k₀ + k + 2 + T + gammaSum + N₂ + K₁ with hk'
   have hKPrimePos : 0 < k' := by omega
-  set ρ' := (wide d (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ))
+  set ρ' := (wide d (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β
+      (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ))
     (β ⊕ Bool ⊕ (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ) ×
         (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ)) n (d + 1) k' hn hKPrimePos).choose with hRhoBound2
-  have hWideSpec := (wide d (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ
+  have hWideSpec := (wide d (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β
+      (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ
       κ))
     (β ⊕ Bool ⊕ (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ) ×
         (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ)) n (d + 1) k' hn hKPrimePos).choose_spec.1
@@ -311,7 +314,8 @@ theorem arithmetic_bounds_of_forward_step : vanishingToExplicitIndependence := b
       have hGrowthEstimate5 := le_pow_of_le_pow_of_le (j := M) hB1 (show 2 ≤ (Q + 2) ^ 1 by rw [pow_one]; omega) (by omega)
       exact le_pow_of_le_eight_mul_pow hB M le_rfl (by rw [hk']; linarith only [h1, h2, h3, h4, h5, hGrowthEstimate5])
     have hRLeEThreePow : R ≤ (Q + 2) ^ (e₃ + 3) := by
-      have h1 := le_pow_of_le_pow_of_le (j := e₃) hB1 (mul_le_pow_add_of_le_pow (mul_le_pow_add_of_le_pow (self_le_pow_self2 hB 4) hQSuccLePowOne)
+      have h1 := le_pow_of_le_pow_of_le (j := e₃) hB1 (mul_le_pow_add_of_le_pow (mul_le_pow_add_of_le_pow
+          (self_le_pow_self2 hB 4) hQSuccLePowOne)
         (self_le_pow_self2 hB (shortBound + 1))) (by rw [hEThreeEq]; omega)
       have h2 := le_pow_of_le_pow_of_le (j := e₃) hB1 (self_le_pow_self2 hB (8 * E * d ^ 2 + 1))
         (by rw [hEThreeEq]; omega)

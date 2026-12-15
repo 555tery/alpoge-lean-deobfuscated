@@ -57,7 +57,8 @@ private theorem exists_iterated_derivative_valuation_ge_one {K : Type} [Field K]
   rw [h, map_one] at hlt
   exact lt_irrefl _ hlt
 
-theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField 1)) (hO : ∀ c : ℚ, algebraMap ℚ (RationalFunctionField 1) c ∈ O)
+theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField 1)) (hO : ∀ c : ℚ,
+    algebraMap ℚ (RationalFunctionField 1) c ∈ O)
     {b : Fin (1 + 1 + 1)} (hb : b = 0 ∨ b = unitIndex 0 ∨ b = inverseIndex 0) :
     ∃ n, 1 ≤ O.valuation ((List.replicate n (eulerDerivation 1 0)).foldr (fun D g => D g)
       (aeval (fun l => genericTorusCoordinates 1 l / genericTorusCoordinates 1 b) traceThreeEquation)) := by
@@ -91,7 +92,8 @@ theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField 1
     ring
   · have hf' : aeval (fun l => genericTorusCoordinates 1 l / genericTorusCoordinates 1 (inverseIndex 0)) traceThreeEquation =
         P * P + 1 - 3 * P := by
-      rw [hf, show genericTorusCoordinates 1 (inverseIndex 0) = P⁻¹ from restrict_coordinates_inverse_index _ _, div_self (inv_ne_zero hP0)]
+      rw [hf, show genericTorusCoordinates 1 (inverseIndex 0) = P⁻¹ from restrict_coordinates_inverse_index _ _,
+          div_self (inv_ne_zero hP0)]
       field_simp
     rw [hf']
     refine exists_iterated_derivative_valuation_ge_one O hO _ _ 1 (-3 / 2) (1 / 2) ?_
@@ -99,7 +101,8 @@ theorem exists_generated_preimage (O : ValuationSubring (RationalFunctionField 1
       map_zero, map_div₀, map_one, map_ofNat]
     ring
 
-theorem trace_three_valuation_condition : (forms2 ℚ 1).HasValuationDerivativeWitness 0 (genericTorusCoordinates 1) (fun _ : Unit => traceThreeEquation) := by
+theorem trace_three_valuation_condition : (forms2 ℚ 1).HasValuationDerivativeWitness 0 (genericTorusCoordinates 1)
+    (fun _ : Unit => traceThreeEquation) := by
   intro O b hO _ _
   have hb : b = 0 ∨ b = unitIndex 0 ∨ b = inverseIndex 0 := by
     rcases index_cases b with h | ⟨a, h⟩ | ⟨a, h⟩
@@ -141,7 +144,8 @@ def quadraticPoint : Fin (1 + 1 + 1) → AdjoinRoot traceThreeQuadratic := torus
 
 theorem quadratic_point_zero : quadraticPoint 0 = 1 := restrict_coordinates_zero _
 
-theorem quadratic_point_positive : quadraticPoint (unitIndex 0) = AdjoinRoot.root traceThreeQuadratic := restrict_coordinates_unit_index _ _
+theorem quadratic_point_positive : quadraticPoint (unitIndex 0) = AdjoinRoot.root traceThreeQuadratic :=
+    restrict_coordinates_unit_index _ _
 
 theorem quadratic_point_negative : quadraticPoint (inverseIndex 0) = 3 - AdjoinRoot.root traceThreeQuadratic := by
   rw [quadraticPoint, restrict_coordinates_inverse_index]
@@ -193,7 +197,8 @@ theorem quadratic_ker_le_section_ideal : RingHom.ker (aeval (R := ℚ) quadratic
     Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_sup_left (RingHom.mem_ker.2 hq))
   have hg0 : genericTorusCoordinates 1 0 = 1 := restrict_coordinates_zero _
   have hgu : genericTorusCoordinates 1 (unitIndex 0) = variableUnit 1 0 := restrict_coordinates_unit_index _ _
-  have hgEq : genericTorusCoordinates 1 (inverseIndex 0) = (variableUnit 1 0 : RationalFunctionField 1)⁻¹ := restrict_coordinates_inverse_index _ _
+  have hgEq : genericTorusCoordinates 1 (inverseIndex 0) = (variableUnit 1 0 : RationalFunctionField 1)⁻¹ :=
+      restrict_coordinates_inverse_index _ _
   have h0 : m (X 0) = 1 := by
     have := hKer (X 0 - 1) (by simp [hg0])
     rwa [map_sub, map_one, sub_eq_zero] at this
@@ -204,7 +209,8 @@ theorem quadratic_ker_le_section_ideal : RingHom.ker (aeval (R := ℚ) quadratic
     have := Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_sup_right (Ideal.subset_span rfl) : traceThreeEquation ∈ traceThreeSectionIdeal)
     rwa [traceThreeEquation, show (C 3 : MvPolynomial (Fin (1 + 1 + 1)) ℚ) = 3 from map_ofNat C 3, map_sub, map_add,
       map_mul, map_ofNat] at this
-  have hLimit4 : (Ideal.Quotient.mkₐ ℚ traceThreeSectionIdeal).comp (σ.comp (aeval quadraticCoordinatePoly)) = Ideal.Quotient.mkₐ ℚ traceThreeSectionIdeal := by
+  have hLimit4 : (Ideal.Quotient.mkₐ ℚ traceThreeSectionIdeal).comp (σ.comp (aeval quadraticCoordinatePoly)) =
+      Ideal.Quotient.mkₐ ℚ traceThreeSectionIdeal := by
     refine MvPolynomial.algHom_ext fun l => ?_
     have hvu : inverseIndex (0 : Fin 1) ≠ unitIndex 0 := by decide
     rcases index_cases l with rfl | ⟨i, rfl⟩ | ⟨i, rfl⟩
@@ -272,6 +278,7 @@ open TorusQuadraticSection in
 theorem exists_torus_curve_witness : ∃ ξ : Fin (1 + 1 + 1) → RationalFunctionField 1, (forms2 ℚ 1).IsGenericPoint2 0 ξ ∧
     traceThreeEquation.IsHomogeneous 1 ∧ (forms2 ℚ 1).KernelSpanIsRadical ξ traceThreeEquation ∧
     (forms2 ℚ 1).HasValuationDerivativeWitness 0 ξ (fun _ : Unit => traceThreeEquation) :=
-  ⟨genericTorusCoordinates 1, generic_torus_is_generic_point 1, trace_three_equation_homogeneous, trace_three_section_radical, trace_three_valuation_condition⟩
+  ⟨genericTorusCoordinates 1, generic_torus_is_generic_point 1, trace_three_equation_homogeneous,
+      trace_three_section_radical, trace_three_valuation_condition⟩
 
 end ArithmeticResults.LogCotangent2

@@ -51,11 +51,11 @@ theorem exists_strict_preserving_rel {E Ω : Type} [Field E] [Field Ω] [Algebra
     ext w; simp [F]
   have halg : ∀ s ∈ T₀, IsAlgebraic (Algebra.adjoin E (F '' S t)) (z s) := by
     intro s hs
-    by_contra hStepError
+    by_contra hNotAlg4
     by_cases hst : s ∈ t
-    · exact hStepError (isAlgebraic_algebraMap (⟨z s, Algebra.subset_adjoin ⟨Sum.inr s, Or.inr ⟨s, hst, rfl⟩, rfl⟩⟩ :
+    · exact hNotAlg4 (isAlgebraic_algebraMap (⟨z s, Algebra.subset_adjoin ⟨Sum.inr s, Or.inr ⟨s, hst, rfl⟩, rfl⟩⟩ :
         Algebra.adjoin E (F '' S t)))
-    · have hInsert := hti.insert (i := Sum.inr s) hStepError
+    · have hInsert := hti.insert (i := Sum.inr s) hNotAlg4
       have hInvLe : insert (Sum.inr s) (S t) = S (insert s t) := by
         ext w; rcases w with a | u <;> simp [S]
       rw [hInvLe] at hInsert

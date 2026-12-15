@@ -16,8 +16,8 @@ theorem normalized_logNorm_mem_Icc {F : Type} [Field F] [NumberField F] {T : Rul
     (hIndexJ : 0 < J) (hV : AdmissibleRuleCoordinates T Q J q M y e) :
     ∀ r ∈ T.rules, ∀ f ∈ r.pl, logNorm2 (y r.z f.ϖ) / J ∈ Set.Icc 0 1 := by
   intro r hr f hf
-  have hpAux4 := (hV.sum_product_of_injective_placement r hr f hf).2
-  have hRegular20 : (T.τ f.ϖ : ℝ) ≤ 1 := by exact_mod_cast hτ f.ϖ
+  have hFCondition := (hV.sum_product_of_injective_placement r hr f hf).2
+  have hTauLeOne : (T.τ f.ϖ : ℝ) ≤ 1 := by exact_mod_cast hτ f.ϖ
   have hk : (0 : ℝ) ≤ 1 / (T.k : ℝ) := by positivity
   have hle : ((T.τ f.ϖ : ℝ) - 1 / (T.k : ℝ)) * J ≤ J :=
     mul_le_of_le_one_left hIndexJ.le (by linarith)

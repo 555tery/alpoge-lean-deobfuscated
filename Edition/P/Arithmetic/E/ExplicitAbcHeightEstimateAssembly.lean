@@ -69,7 +69,8 @@ theorem height_estimate_of_local_bounds : PeriodCoverReduction := by
     refine ⟨(hForms r (power2 r) (representationSize r) f hT hk).2.2.1, ?_, ?_⟩
     · rw [map_pow]; exact pow_ne_zero _ (aeval_lead_ne_zero θ a b t (ht f).1)
     · rw [map_pow]
-      calc logHouse (aeval (trivialAbelianVariety a b t) f.lead ^ power2 r) ≤ power2 r * logHouse (aeval (trivialAbelianVariety a b t) f.lead) := log_house_pow_le10 _ _
+      calc logHouse (aeval (trivialAbelianVariety a b t) f.lead ^ power2 r) ≤ power2 r * logHouse (aeval
+          (trivialAbelianVariety a b t) f.lead) := log_house_pow_le10 _ _
         _ ≤ power2 r * (f.leadWeight * θ) := by gcongr; exact log_house_aeval_lead_le θ a b t (ht f).1 hTheta
         _ = _ := by push_cast; ring
   · intro f ψ _
@@ -91,7 +92,8 @@ theorem height_estimate_of_local_bounds : PeriodCoverReduction := by
     apply mem_ideal_pow_of_le_order
     have heq : aeval (trivialAbelianVariety a b t) (∏ s, f.tripleForm s ^ (ψ s : ℕ)) =
         ∏ s, aeval (localAssignment a b (t f)) (f.tripleForm s) ^ (ψ s : ℕ) := by
-      rw [map_prod]; exact Finset.prod_congr rfl fun s _ => by rw [map_pow, aeval_eq_local_of_rename_fixed a b t f (rename_tripleForm2 f s)]
+      rw [map_prod]; exact Finset.prod_congr rfl fun s _ => by rw [map_pow, aeval_eq_local_of_rename_fixed a b t f
+          (rename_tripleForm2 f s)]
     rw [heq, order_prod2 v _ _ (fun s => pow_ne_zero _ (hNonzero s))]
     simp only [order_pow5 v (hNonzero _)]
     rw [Nat.ceil_le]
@@ -102,9 +104,11 @@ theorem height_estimate_of_local_bounds : PeriodCoverReduction := by
     unfold infinitePlaceDefect
     have hmem := (Finset.mem_filter.1 hψ).2 (.inr v) rfl
     generalize hj : low a b v = j at hψ hmem ⊢
-    have hNonzero : ∀ s, ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.tripleForm (Sum.inr j : RelationIndex3 r) s) : 𝓞 F) : F) ≠ 0 := fun s h =>
+    have hNonzero : ∀ s, ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.tripleForm (Sum.inr j :
+        RelationIndex3 r) s) : 𝓞 F) : F) ≠ 0 := fun s h =>
       ((ht (.inr j)).1.form s).1 (by exact_mod_cast h)
-    have hpos : ∀ s, 0 < v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.tripleForm (Sum.inr j : RelationIndex3 r) s) : 𝓞 F) : F) := fun s =>
+    have hpos : ∀ s, 0 < v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.tripleForm (Sum.inr j :
+        RelationIndex3 r) s) : 𝓞 F) : F) := fun s =>
       (InfinitePlace.pos_iff).2 (hNonzero s)
     have heq : aeval (trivialAbelianVariety a b t) (∏ s, RelationIndex3.tripleForm (Sum.inr j : RelationIndex3 r) s ^ (ψ s : ℕ)) =
         ∏ s, aeval (localAssignment a b (t (.inr j))) (RelationIndex3.tripleForm (Sum.inr j : RelationIndex3 r) s) ^ (ψ s : ℕ) := by
@@ -119,24 +123,30 @@ theorem height_estimate_of_local_bounds : PeriodCoverReduction := by
     push_cast
     rw [map_prod, map_pow]
     simp only [map_pow]
-    have hA : 0 < ∏ s, v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.tripleForm (Sum.inr j : RelationIndex3 r) s) : 𝓞 F) : F) ^ (ψ s : ℕ) :=
+    have hA : 0 < ∏ s, v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.tripleForm (Sum.inr j :
+        RelationIndex3 r) s) : 𝓞 F) : F) ^ (ψ s : ℕ) :=
       Finset.prod_pos fun s _ => pow_pos (hpos s) _
     rw [← Real.exp_log hA, ← Real.exp_log (pow_pos (hpos 5) _), ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp,
       Real.log_prod fun s _ => (pow_pos (hpos s) _).ne', Real.log_pow]
     simp only [Real.log_pow]
-    have hlog : ∀ s, Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.tripleForm (Sum.inr j : RelationIndex3 r) s) : 𝓞 F) : F)) =
+    have hlog : ∀ s, Real.log (v ((aeval (localAssignment a b (t (.inr j))) (RelationIndex3.tripleForm (Sum.inr j :
+        RelationIndex3 r) s) : 𝓞 F) : F)) =
         RelationIndex3.formWeight (Sum.inr j : RelationIndex3 r) s * θ - placeOrders θ a b t (.inr j) (.inr v) s := fun s => by
       show _ = _ - (_ - _); ring
     simp only [hlog]
-    have hlo : RelationIndex3.leadOrder (Sum.inr j : RelationIndex3 r) (placeOrders θ a b t (.inr j) (.inr v)) = placeOrders θ a b t (.inr j) (.inr v) 5 := by
+    have hlo : RelationIndex3.leadOrder (Sum.inr j : RelationIndex3 r) (placeOrders θ a b t (.inr j) (.inr v)) =
+        placeOrders θ a b t (.inr j) (.inr v) 5 := by
       simp [RelationIndex3.leadOrder, RelationIndex3.e]
-    have hLogAux : (RelationIndex3.leadWeight (Sum.inr j : RelationIndex3 r) : ℝ) = RelationIndex3.formWeight (Sum.inr j : RelationIndex3 r) 5 := by
+    have hLogAux : (RelationIndex3.leadWeight (Sum.inr j : RelationIndex3 r) : ℝ) = RelationIndex3.formWeight (Sum.inr j :
+        RelationIndex3 r) 5 := by
       simp [RelationIndex3.leadWeight, RelationIndex3.shift, RelationIndex3.e, RelationIndex3.formWeight, RelationIndex3.lossWeight]
     rw [hlo]
     push_cast
     rw [hLogAux]
-    have h2 : ∑ s, (ψ s : ℝ) * (RelationIndex3.formWeight (Sum.inr j : RelationIndex3 r) s * θ - placeOrders θ a b t (.inr j) (.inr v) s) =
-        (∑ s, (ψ s : ℝ) * RelationIndex3.formWeight (Sum.inr j : RelationIndex3 r) s) * θ - ∑ s, (ψ s : ℝ) * placeOrders θ a b t (.inr j) (.inr v) s := by
+    have h2 : ∑ s, (ψ s : ℝ) * (RelationIndex3.formWeight (Sum.inr j : RelationIndex3 r) s * θ -
+        placeOrders θ a b t (.inr j) (.inr v) s) =
+        (∑ s, (ψ s : ℝ) * RelationIndex3.formWeight (Sum.inr j : RelationIndex3 r) s) * θ - ∑ s,
+            (ψ s : ℝ) * placeOrders θ a b t (.inr j) (.inr v) s := by
       rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun s _ => by ring
     rw [h2]
@@ -148,7 +158,8 @@ theorem height_estimate_of_local_bounds : PeriodCoverReduction := by
       push_cast at h
       nlinarith [sq_nonneg (1 + Real.log (finrank ℚ F))]
     exact combined_local_height_sum_le _ hMass (fun v => by positivity) (low_log_deficit_nonneg hcc hR5 θ a b _ t ht)
-      (fun v hWitness => up_le_mul_order_add_weight hcc hR5 θ a b _ t ht v hWitness (one_le_order_of_mem_prime v habc ((hS v).1 hWitness)) (hex v))
+      (fun v hWitness => up_le_mul_order_add_weight hcc hR5 θ a b _ t ht v hWitness (one_le_order_of_mem_prime v habc
+          ((hS v).1 hWitness)) (hex v))
       (abs_infinite_threshold_excess_le hcc hR5 θ a b _ t ht) (by exact_mod_cast InfinitePlace.sum_mult_eq) hHost hFamilyBound2 hR h4
       (by exact_mod_cast power_pos2 r (by omega)) (by positivity) hd.le (power_quadratic_le_cube r (by omega))
   · have hP : 0 ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) * (θ - Real.log (v ((![a, b, a + b] (low a b v) : 𝓞 F) : F))) :=
@@ -161,7 +172,8 @@ theorem height_estimate_of_local_bounds : PeriodCoverReduction := by
     have hm : (∑ v : InfinitePlace F, (v.mult : ℝ)) = finrank ℚ F := by exact_mod_cast InfinitePlace.sum_mult_eq
     have hL : (r : ℝ) * ∑ v ∈ primeDivisors a b habc, (chosenTransferCost hcc hR5 a b v : ℝ) * mass2 v ≤
         r * ∑ v ∈ primeDivisors a b habc, ((min (orderExcess a b v) 1 : ℕ) : ℝ) * mass2 v +
-        (r + 2) * ∑ v ∈ primeDivisors a b habc, (differentOrder v : ℝ) * mass2 v + ∑ v ∈ primeDivisors a b habc, (orderExcess a b v : ℝ) * mass2 v := by
+        (r + 2) * ∑ v ∈ primeDivisors a b habc, (differentOrder v : ℝ) * mass2 v + ∑ v ∈ primeDivisors a b habc,
+            (orderExcess a b v : ℝ) * mass2 v := by
       have := Finset.sum_le_sum fun v (_ : v ∈ primeDivisors a b habc) => mul_le_mul_of_nonneg_right
         (by exact_mod_cast (chosen_scale_spec hcc hR5 a b v).2.2 : (r : ℝ) * (chosenTransferCost hcc hR5 a b v : ℝ) ≤
           r * ((min (orderExcess a b v) 1 : ℕ) : ℝ) + (r + 2) * (differentOrder v : ℝ) + (orderExcess a b v : ℝ)) (hMass v)
@@ -179,7 +191,8 @@ theorem height_estimate_of_local_bounds : PeriodCoverReduction := by
     set SL := ∑ v ∈ primeDivisors a b habc, (chosenTransferCost hcc hR5 a b v : ℝ) * mass2 v with hSLDef
     set placeSet := ∑ v ∈ primeDivisors a b habc, (primeMultiplicity2 v (a * b * (a + b)) : ℝ) * mass2 v with hProdDef2
     set PP := ∑ v : InfinitePlace F, (v.mult : ℝ) * (θ - Real.log (v ((![a, b, a + b] (low a b v) : 𝓞 F) : F))) with hPPDef
-    have G := abc_height_linear_combination r (finrank ℚ F) (StatementData.ht x) θ (StatementData.logarithmicRadical2 x) (logRootDiscriminant F) _ _ _ _ _ _ _ hr' hd hθ hHeight hineq
+    have G := abc_height_linear_combination r (finrank ℚ F) (StatementData.ht x) θ (StatementData.logarithmicRadical2 x)
+        (logRootDiscriminant F) _ _ _ _ _ _ _ hr' hd hθ hHeight hineq
       hExcessNonneg hP hL hFamily7 hFamilyBound2 A1 A2 hHost
     rw [hT'] at hF
     beta_reduce
@@ -211,18 +224,23 @@ theorem height_estimate_of_local_bounds : PeriodCoverReduction := by
           omega : power2 r * 3 ≤ representationSize r)
       exact_mod_cast this
     · have hO := hStep17 p r f {w : IndexSet F // IsSelectedPlace hcc hR5 a b (primeDivisors a b habc) f w}
-        (fun w => placeOrders θ a b t f w.1) (fun w => auxiliary_structure_of_components hcc hR5 θ a b t f w.1) (B f.eventual_base_mem) (A f.eventual_base_mem) hp2
-        (by have := exponent_lt_cutoff r (by omega) f; omega) (hHalf2 _) (fun w => order_conditions_at_selected_place hcc hR5 θ a b _ t ht f w.1 w.2)
+        (fun w => placeOrders θ a b t f w.1) (fun w => auxiliary_structure_of_components hcc hR5 θ a b t f w.1)
+            (B f.eventual_base_mem) (A f.eventual_base_mem) hp2
+        (by have := exponent_lt_cutoff r (by omega) f; omega) (hHalf2 _) (fun w =>
+            order_conditions_at_selected_place hcc hR5 θ a b _ t ht f w.1 w.2)
       rw [hP f] at hO
       have hmem := Submodule.mem_inf.1 hO.2
-      refine hmono p (Constraint r) (RelationIndex3 r) {w : IndexSet F // IsSelectedPlace hcc hR5 a b (primeDivisors a b habc) f w} (lossWeight r)
-        (fun f => f.constraintPolynomial) f.tripleForm f.formWeight (fun w => placeOrders θ a b t f w.1) (degreeBound14 r) (power2 r) (representationSize r)
+      refine hmono p (Constraint r) (RelationIndex3 r) {w : IndexSet F // IsSelectedPlace hcc hR5 a b
+          (primeDivisors a b habc) f w} (lossWeight r)
+        (fun f => f.constraintPolynomial) f.tripleForm f.formWeight (fun w => placeOrders θ a b t f w.1)
+            (degreeBound14 r) (power2 r) (representationSize r)
         (250000 * r + 1 + power2 r * f.leadWeight) (f.leadWeight + 5 / 2 + 1 / (2 * p))
         (fun w => f.leadOrder (placeOrders θ a b t f w.1) + auxiliary_structure_of_components hcc hR5 θ a b t f w.1 +
           (1 / 2 - 1 / (2 * p)) * placeOrders θ a b t f w.1 1) f.lead P (use hcc hR5 θ a b (primeDivisors a b habc) t f)
         (fun w s => (order_conditions_at_selected_place hcc hR5 θ a b _ t ht f w.1 w.2).nonneg s)
         (fun s => (hForms r (power2 r) (representationSize r) f hT hk).2.2.2.1 s) hmem.1 hmem.2 ?_ hKCube ?_
-      · have hp' : (power2 r : ℝ) < p := by exact_mod_cast hTPow5.trans_le' (Nat.le_mul_of_pos_right _ (by unfold degreeBound14; positivity))
+      · have hp' : (power2 r : ℝ) < p := by exact_mod_cast hTPow5.trans_le' (Nat.le_mul_of_pos_right _
+          (by unfold degreeBound14; positivity))
         have h1 : (power2 r : ℝ) * (1 / (2 * p)) ≤ 1 := by
           rw [mul_one_div, div_le_one (by linarith [(by positivity : (0 : ℝ) ≤ power2 r)])]; linarith
         have hT' : (power2 r : ℝ) = 100000 * r := by unfold power2; push_cast; ring

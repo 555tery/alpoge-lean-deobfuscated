@@ -10,7 +10,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial
 
 def omittedFactorProduct {K : Type} [Field K] {q : ℕ} (g₀ : K) (θ : Fin q → K) (v : Fin q) : MvPolynomial (Fin 2) K :=
@@ -22,4 +22,4 @@ def HomogeneousFactorDecomposition : Prop :=
       ∃ h : Fin q → MvPolynomial (Fin 2) K, (∀ v, (h v).IsHomogeneous (N - (q - 1) * C)) ∧
         P = ∑ v, h v * omittedFactorProduct g₀ θ v ^ C
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

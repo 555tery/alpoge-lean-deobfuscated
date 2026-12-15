@@ -9,7 +9,7 @@ import P.Arithmetic.S.SlopeOneAbcInputAssembly
 import P.NumberFields.D.DoubleTowerAbcInequality
 
 namespace ArithmeticCore.Flat.One
-open E.TowerArith ArithmeticCore.NumberFields.ExplicitAbc SquarefreeHomogeneousForm SquarefreeHomogeneousForm.LocalCertificateExistence
+open E.TowerArith ArithmeticCore.NumberFields.ExplicitAbc Gadget Gadget.LocalCertificateExistence
 open HasUniformCoordinateApproximation (below_absorb_offset)
 open TowerConstants2 (imported_below_pow_of_le_two_pow)
 

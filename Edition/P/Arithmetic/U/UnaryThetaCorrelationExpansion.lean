@@ -178,7 +178,8 @@ theorem unary_theta_correlation_expansion : UnaryThetaCorrelationFormula := by
   rw [ambiguityFunction, Finset.sum_congr rfl fun x _ => twisted_theta_product_eq_tsum p c τ a b x,
     ← Summable.tsum_finsetSum fun x _ => hs x, tsum_congr (sum_twisted_pieces_eq_pair_term p c τ a b),
     ← (pair_reindex_injective c).tsum_eq (pair_term_support_subset_range p c τ a b),
-    Summable.tsum_prod (f := fun k => correlationSummand p c τ a b (congruentPairParam c k)) ((summable_correlation_summand p c τ a b).comp_injective (pair_reindex_injective c))]
+    Summable.tsum_prod (f := fun k => correlationSummand p c τ a b (congruentPairParam c k))
+        ((summable_correlation_summand p c τ a b).comp_injective (pair_reindex_injective c))]
   exact tsum_congr fun d => tsum_congr fun j => pair_term_reindex_eq_gaussian p c τ a b d j
 
 end ArithmeticCore.ExtendedVars.RationalPlaces

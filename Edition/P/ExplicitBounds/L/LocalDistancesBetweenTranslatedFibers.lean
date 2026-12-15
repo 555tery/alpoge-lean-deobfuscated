@@ -80,7 +80,8 @@ theorem local_fiber_distance_bounds : localFiberDistanceBounds := by
     rwa [e, Nat.ceil_natCast] at h
   have G := law (u : ℤ) ℓ z (ρ + 1) (by exact_mod_cast hu.ne')
     (by simpa [intPairToRat] using adapted_of_admissiblePair F _ (adm u u.cast_nonneg)) hzFin hzRhoBound
-  have height_bound_of_offdiag := LocalModels.height_bound_of_offdiag A.mass F.nodeIntegralSupportData.toData2 hk 1 (by simp) (by simpa [intPairToRat] using hDiscr2) k (by simp)
+  have height_bound_of_offdiag := LocalModels.height_bound_of_offdiag A.mass F.nodeIntegralSupportData.toData2 hk 1
+      (by simp) (by simpa [intPairToRat] using hDiscr2) k (by simp)
     (by positivity) z (ρ + 1) hzRhoBound
   simp only [Matrix.one_apply_eq, ne_eq, zero_ne_one, not_false_eq_true, Matrix.one_apply_ne,
     neg_zero, NNReal.coe_natCast] at height_bound_of_offdiag

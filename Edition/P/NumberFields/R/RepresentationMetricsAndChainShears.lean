@@ -38,7 +38,7 @@ theorem representation_metric_reduction : metricEstimatesReduction := by
     hc.trans (Nat.pow_le_pow_right (by linarith [hK.Q_lower_bound]) (by norm_num))
   have hLowY := (hYStep K hK).low c y hy.1 (le_trans (Nat.le_add_right c c') hSumLeQPow)
   have hLowYPrime := (hYStep K hK).low c' y' hy'.1 (le_trans (Nat.le_add_left c' c) hSumLeQPow)
-  have hπ := hK.hProb2.1
+  have hπ := hK.piBound2.1
   have lower : ∀ (d : σ × Fin n → ℝ≥0) (x : A.M.F) (f : ℝ) (j m : ℕ), 10 ≤ j → K.WittRepresentable Z w d x f j m →
       K.S.IsWittRepresentation Z w d x f ((10 : ℕ) * K.π) (m * K.μ) := by
     intro d x f j m hj hx
@@ -93,12 +93,12 @@ theorem single_step_contraction_reduction : singleStepContractionStatement2 := b
             rw [mul_smul]; exact dist_triangle _ _ _
         _ = dist (g' • pt) pt + dist (g • pt) pt := by rw [_root_.dist_smul]
         _ ≤ δ + δ' := by linarith
-  · rintro φ p δ newPoint ⟨g, hg, hd⟩
+  · rintro φ p δ hDelta ⟨g, hg, hd⟩
     refine ⟨g, hg, ?_⟩
-    calc dist (g • newPoint) newPoint ≤ dist (g • newPoint) (g • pt) + (dist (g • pt) pt + dist pt newPoint) :=
+    calc dist (g • hDelta) hDelta ≤ dist (g • hDelta) (g • pt) + (dist (g • pt) pt + dist pt hDelta) :=
           (dist_triangle _ _ _).trans (by gcongr; exact dist_triangle _ _ _)
-      _ = dist newPoint pt + (dist (g • pt) pt + dist pt newPoint) := by rw [_root_.dist_smul]
-      _ ≤ δ + 2 * dist pt newPoint := by rw [dist_comm newPoint pt]; linarith
+      _ = dist hDelta pt + (dist (g • pt) pt + dist pt hDelta) := by rw [_root_.dist_smul]
+      _ ≤ δ + 2 * dist pt hDelta := by rw [dist_comm hDelta pt]; linarith
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 
@@ -122,19 +122,19 @@ variable {A : LocalExpansionData} {n : ℕ} {K : ValueContext A n}
 theorem sqrt_shear_errors_le_third (hK : K.Admissible6) :
     √(4 * (K.k * K.ρ₀) * K.S.η) ≤ K.k * K.invLogPow 60 / 3 ∧
       √(2 * K.k * (n * K.S.κ)) ≤ K.k * K.invLogPow 60 / 3 := by
-  obtain ⟨hQAux4, -⟩ := hK.nodes
-  obtain ⟨hRhoAux9, hRho6, -, hKCondition⟩ := hK.hCardBound4
+  obtain ⟨hKGe2, -⟩ := hK.nodes
+  obtain ⟨hRankLe8, hRankBound9, -, hKCondition⟩ := hK.hCardBound4
   have hQ := hK.hundred_le_Q
   have hQPowerBound := hK.prime_pow_real_pos 60
-  have hQPowerLeK : (K.Q : ℝ) ^ 122 ≤ K.k := by exact_mod_cast hQAux4
-  have hkBound5 : (1 : ℝ) ≤ K.k := (hK.one_le_lam_pow 122).trans hQPowerLeK
+  have hQPowerLeK : (K.Q : ℝ) ^ 122 ≤ K.k := by exact_mod_cast hKGe2
+  have hOneLeK17 : (1 : ℝ) ≤ K.k := (hK.one_le_lam_pow 122).trans hQPowerLeK
   have he := hK.errorBound_pos 60
-  have hRhoPos : (0 : ℝ) ≤ K.ρ₀ := Nat.cast_nonneg _
+  have hRhoNonneg9 : (0 : ℝ) ≤ K.ρ₀ := Nat.cast_nonneg _
   have hsq : (36 : ℝ) * K.ρ₀ ≤ K.invLogPow 60 ^ 2 := by
-    have hSqrtSq := Real.sq_sqrt hRhoPos
+    have hSqrtSq := Real.sq_sqrt hRhoNonneg9
     nlinarith [Real.sqrt_nonneg (K.ρ₀ : ℝ)]
-  have hη := K.S.etaPos
-  have hEtaLe := hK.eta_le_one
+  have hη := K.S.inv_sq_pos
+  have hKAux14 := hK.eta_le_one
   have hThirdNonneg : 0 ≤ K.k * K.invLogPow 60 / 3 := by positivity
   refine ⟨Real.sqrt_le_iff.2 ⟨hThirdNonneg, ?_⟩, Real.sqrt_le_iff.2 ⟨hThirdNonneg, ?_⟩⟩
   · have h1 : 4 * (K.k * K.ρ₀) * K.S.η ≤ 4 * (K.k * K.ρ₀) := by
@@ -169,26 +169,26 @@ theorem sqrt_shear_errors_le_third (hK : K.Admissible6) :
 
 theorem aux_le_mu (hK : K.Admissible6) :
     4 * (K.k * K.ρ₀) * (2 * K.D₀) / K.S.η + 2 * K.k * (5 * K.J) ≤ K.μ := by
-  obtain ⟨-, hKBound, -, -, -, -, -, hRhoLe4⟩ := hK.nodes
-  have hKRhoLe : ((K.k * K.ρ₀ : ℕ) : ℝ) ≤ K.ρ := by exact_mod_cast hKBound
+  obtain ⟨-, hKRhoLeNat, -, -, -, -, -, hNodes⟩ := hK.nodes
+  have hKRhoLe : ((K.k * K.ρ₀ : ℕ) : ℝ) ≤ K.ρ := by exact_mod_cast hKRhoLeNat
   push_cast at hKRhoLe
-  have hη := K.S.etaPos
-  have hEtaLe := hK.eta_le_one
+  have hη := K.S.inv_sq_pos
+  have hKAux14 := hK.eta_le_one
   have hD := hK.D_pos2
   have hLow3 := hK.low.2.2.1
   have hKParam := hK.levelBounds3.2.2
   have hHundredLeQPow : (100 : ℝ) ≤ (K.Q : ℝ) ^ 20 := by
     simpa using hK.hundred_mul_pow_le_pow (i := 0) (j := 20) (by norm_num)
-  have hRhoPos : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
+  have hRhoNonneg9 : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
   have hμ := hK.mu_nonneg
   have hk : (K.k : ℝ) ≤ K.k * K.ρ₀ := by
     have : (1 : ℝ) ≤ K.ρ₀ := by
-      obtain ⟨hRhoAux9, hRho6, -⟩ := hK.hCardBound4
-      exact_mod_cast le_trans hRho6 (le_trans (Nat.le_mul_of_pos_left _ (hK.one_le_Q_pow 45)) hRhoAux9)
+      obtain ⟨hRankLe8, hRankBound9, -⟩ := hK.hCardBound4
+      exact_mod_cast le_trans hRankBound9 (le_trans (Nat.le_mul_of_pos_left _ (hK.one_le_Q_pow 45)) hRankLe8)
     nlinarith [(Nat.cast_nonneg K.k : (0 : ℝ) ≤ K.k)]
   have hScaledRhoDLeEtaMu : 100 * (K.ρ * K.D₀) ≤ K.S.η * K.μ :=
-    (mul_le_mul_of_nonneg_right hHundredLeQPow (mul_nonneg hRhoPos hD.le)).trans hKParam
-  have hEtaMuLeMu : K.S.η * K.μ ≤ K.μ := mul_le_of_le_one_left hμ hEtaLe
+    (mul_le_mul_of_nonneg_right hHundredLeQPow (mul_nonneg hRhoNonneg9 hD.le)).trans hKParam
+  have hEtaMuLeMu : K.S.η * K.μ ≤ K.μ := mul_le_of_le_one_left hμ hKAux14
   have h1 : 4 * (K.k * K.ρ₀) * (2 * K.D₀) / K.S.η ≤ K.μ / 2 := by
     rw [div_le_iff₀ hη]
     nlinarith
@@ -206,10 +206,10 @@ theorem arithmetic_shear_estimate_reduction : muBoundReduction := by
   intro primeFilter _ hMoveAgreeOn fibre A n K hK 𝒜 σ _ _ _ _ Z w w' α γ a y N g φ hloc hPowNeZero hDegreeCutoff hinj hNLeMul hSubseq
     hrep hframe hMapEq
   obtain ⟨hfin, hSubseqCondition, hD3⟩ := hSubseq
-  obtain ⟨hQAux4, hKBound, hFactorD, hNodeBound, -, hNodeAux, hNodeSpec, hRhoLe4⟩ := hK.nodes
-  have hkBound5 : 1 ≤ K.k := le_trans (hK.one_le_Q_pow 122) hQAux4
+  obtain ⟨hKGe2, hKRhoLeNat, hFactorD, hNodeBound, -, hNodeAux, hNodeSpec, hNodes⟩ := hK.nodes
+  have hOneLeK17 : 1 ≤ K.k := le_trans (hK.one_le_Q_pow 122) hKGe2
   have hDInvariant : ∀ v, A.D (g v • y) = A.D y := fun v => A.D_modularAction (g v) hfin
-  obtain ⟨C⟩ := K.S.additionLawsExistIff.saturated_of_lift_base.of_dense K.k K.ρ₀ K.k N (fun v => g v • y) hinj hNLeMul hkBound5
+  obtain ⟨C⟩ := K.S.additionLawsExistIff.saturated_of_lift_base.exists_of_lt_card K.k K.ρ₀ K.k N (fun v => g v • y) hinj hNLeMul hOneLeK17
     fun v => ⟨hfin.modularAction (g v), FiltrationApproximation.isIntegerStep_modularAction hSubseqCondition (g v)⟩
   have hsum : ∑ v, A.D (g v • y) = K.k * A.D y := by simp [hDInvariant]
   refine ⟨C, hsum, fun s hs hsN => ?_⟩
@@ -217,19 +217,19 @@ theorem arithmetic_shear_estimate_reduction : muBoundReduction := by
   have hKSpec := hK.D_pos2
   have hLow3 := hK.low.2.2.1
   have hOneLeRho : (1 : ℝ) ≤ K.ρ := by exact_mod_cast hK.rho_one_le_and_coe
-  have hKRhoLe : (K.k : ℝ) * K.ρ₀ ≤ K.ρ := by exact_mod_cast hKBound
+  have hKRhoLe : (K.k : ℝ) * K.ρ₀ ≤ K.ρ := by exact_mod_cast hKRhoLeNat
   have hKRhoZeroNonneg : (0 : ℝ) ≤ K.k * K.ρ₀ := by positivity
   have hKDMulLe : (K.k : ℝ) * A.D y ≤ K.D₀ :=
     (mul_le_mul_of_nonneg_left hD3 (Nat.cast_nonneg _)).trans hFactorD
   have hKLeJ : (K.k : ℝ) ≤ K.J := by
     have : (1 : ℝ) ≤ K.ρ₀ := by
-      obtain ⟨hRhoAux9, hRho6, -⟩ := hK.hCardBound4
-      exact_mod_cast le_trans hRho6 (le_trans (Nat.le_mul_of_pos_left _ (hK.one_le_Q_pow 45)) hRhoAux9)
+      obtain ⟨hRankLe8, hRankBound9, -⟩ := hK.hCardBound4
+      exact_mod_cast le_trans hRankBound9 (le_trans (Nat.le_mul_of_pos_left _ (hK.one_le_Q_pow 45)) hRankLe8)
     nlinarith [(Nat.cast_nonneg K.k : (0 : ℝ) ≤ K.k)]
   refine ⟨?_, ?_⟩
   ·
     obtain ⟨hf, hl, hd⟩ := K.S.additionLawsExistIff.saturated_of_lift_base.height C s hsN
-    refine ⟨hf, hl.mono (hKBound.trans (Nat.le_mul_of_pos_left _ two_pos)), hd.trans ?_⟩
+    refine ⟨hf, hl.mono (hKRhoLeNat.trans (Nat.le_mul_of_pos_left _ two_pos)), hd.trans ?_⟩
     rw [hsum]
     have h1 : 4 * ((K.k : ℝ) * K.ρ₀) ^ 2 * logHouse s ≤ 12 * (K.ρ : ℝ) ^ 2 * K.J := by
       have hsq : ((K.k : ℝ) * K.ρ₀) ^ 2 ≤ (K.ρ : ℝ) ^ 2 := pow_le_pow_left₀ hKRhoZeroNonneg hKRhoLe 2
@@ -261,7 +261,7 @@ theorem arithmetic_shear_estimate_reduction : muBoundReduction := by
       · rfl
     have hDiffSumLe : ∑ _β : Unit, (mass2 n K.S.κ (fun j => a (α, j)) - mass2 n K.S.κ fun j => a (γ, j)) ≤
         n * K.S.κ := by
-      simpa using (ArithmeticCore.E.WindowWeightTheory.window_weight_estimates.2.2.2.2.2.2.2.2 n K.S.κ _ _ K.S.hKappaNonneg hDegreeCutoff).2
+      simpa using (ArithmeticCore.E.WindowWeightTheory.window_weight_estimates.2.2.2.2.2.2.2.2 n K.S.κ _ _ K.S.kappa_nonneg3 hDegreeCutoff).2
     have hX : ∑ v, A.D (g v • y) + boxErrorTerm K.S.c₀ K.k K.ρ₀ K.k ≤ 2 * K.D₀ := by
       rw [hsum]
       linarith
@@ -365,17 +365,17 @@ private theorem exists_front_chain_index (hR : LayeredChainIndexLaws K dep τ) (
 
 omit [Fintype ι] in
 private theorem chain_power_sum_at_front (u : ℤ) (β : SignedDigitExpansion dep) {i : Fin (K.Q ^ 13 + 1)}
-    (hrSq : scaledCeiling K τ (G.SignedDigitExpansion.slot β) = (i : ℕ) + 1) (hb : base_proof K dep τ (β, false) = .inl (β, i))
+    (hIndex9 : scaledCeiling K τ (G.SignedDigitExpansion.slot β) = (i : ℕ) + 1) (hb : base_proof K dep τ (β, false) = .inl (β, i))
     (w : LayeredIndex K dep → ℤ) :
     chainPowerSum K dep τ u w (base_proof K dep τ (β, false)) =
       (∑ k ∈ Finset.range ((i : ℕ) + 1),
         u ^ ((i : ℕ) + 1 - (k + 1)) * w (chainIndex K dep β (k + 1))) +
         u ^ ((i : ℕ) + 1) * w (.inr (β, false)) := by
-  simp only [hb, chainPowerSum, hrSq, le_refl, ↓reduceIte]
+  simp only [hb, chainPowerSum, hIndex9, le_refl, ↓reduceIte]
   rw [show (i : ℕ) + 2 = (i : ℕ) + 1 + 1 from rfl, Finset.sum_range_succ']
   simp only [chainIndex, Nat.sub_zero]
 
-section Auxiliary28
+section DecidableSection2
 variable [DecidableEq ι]
 
 private theorem base_layer_shear_chain (y : ι → K.C → ℤ) (v : LayeredIndex K dep × K.C → ℤ) (x : ChainLayerIndex K dep)
@@ -399,7 +399,7 @@ private theorem front_shear_restrict_eq_paired (hR : LayeredChainIndexLaws K dep
     zShear K dep τ z v ∘ Prod.map (base_proof K dep τ) id =
       pairedCoordinateShear K dep z (v ∘ Prod.map (base_proof K dep τ) id) := by
   funext ⟨α, c⟩
-  simp only [Function.comp_apply, Prod.map, id, zShear, pairedCoordinateShear, addEmptyColumnMultiples, hR.three_injective.eq_iff]
+  simp only [Function.comp_apply, Prod.map, id, zShear, pairedCoordinateShear, addEmptyColumnMultiples, hR.injective8.eq_iff]
   rfl
 
 private theorem chain_power_sum_base_shear_restrict (hR : LayeredChainIndexLaws K dep τ) (u : ℤ) (y : ι → K.C → ℤ)
@@ -410,27 +410,27 @@ private theorem chain_power_sum_base_shear_restrict (hR : LayeredChainIndexLaws 
   funext ⟨⟨β, b⟩, c⟩
   cases b with
   | false =>
-    obtain ⟨i, hrSq, hb⟩ := exists_front_chain_index hR β
+    obtain ⟨i, hIndex9, hb⟩ := exists_front_chain_index hR β
     have hsum : ∀ β' : SignedDigitExpansion dep, ((β', false) : IsPlaneNorm dep) = (β, false) ↔ β' = β := fun β' => by simp
     simp only [Function.comp_apply, Prod.map, id, hSumEstimate4, pairedCoordinateShear, addEmptyColumnMultiples, hsum]
-    rw [chain_power_sum_at_front u β hrSq hb, chain_power_sum_at_front u β hrSq hb]
+    rw [chain_power_sum_at_front u β hIndex9 hb, chain_power_sum_at_front u β hIndex9 hb]
     simp only [chainIndex, base_layer_shear_chain, base_layer_shear_false, Finset.sum_ite_eq', Finset.mem_univ,
-      ite_true, hrSq]
+      ite_true, hIndex9]
     simp only [base_proof, chainPowerSum]
     ring
   | true =>
     simp only [Function.comp_apply, Prod.map, id, hSumEstimate4, pairedCoordinateShear, addEmptyColumnMultiples, base_proof, chainPowerSum, base_layer_shear_true]
     simp
 
-end Auxiliary28
+end DecidableSection2
 
 private theorem chain_power_sum_front_decomposition (hR : LayeredChainIndexLaws K dep τ) (u : ℤ) (β : SignedDigitExpansion dep) :
     ∃ f : (ChainLayerIndex K dep → ℤ) → ℤ, ∀ v, chainPowerSum K dep τ u v (base_proof K dep τ (β, false)) =
       f (v ∘ Sum.inl) + u ^ scaledCeiling K τ (G.SignedDigitExpansion.slot β) * v (.inr (β, false)) := by
-  obtain ⟨i, hrSq, hb⟩ := exists_front_chain_index hR β
+  obtain ⟨i, hIndex9, hb⟩ := exists_front_chain_index hR β
   refine ⟨fun w => ∑ k ∈ Finset.range ((i : ℕ) + 1),
     u ^ ((i : ℕ) + 1 - (k + 1)) * w (β, Fin.ofNat _ k), fun v => ?_⟩
-  rw [chain_power_sum_at_front u β hrSq hb, hrSq]
+  rw [chain_power_sum_at_front u β hIndex9 hb, hIndex9]
   rfl
 
 theorem layered_chain_shear_reduction : chainShearLawsReduction := by

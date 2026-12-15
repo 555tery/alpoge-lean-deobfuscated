@@ -25,7 +25,8 @@ theorem AsympRestricts.sum_le_sigma {ι : Type} [Fintype ι] [DecidableEq ι] {W
     (h : ∀ i, AsympRestricts O (S i) (T i)) : AsympRestricts O (∑ i, S i) (sigmaTensor T) :=
   OrderDual.sum_asymp_restricts_sigma_tensor hT h
 
-theorem TensorValuation.AsympMonotone.le' {P : Type} {F : TensorValuation P} (hF : F.AsympMonotone O) {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
+theorem TensorValuation.AsympMonotone.le' {P : Type} {F : TensorValuation P} (hF : F.AsympMonotone O) {S : (∀ v,
+    X v) → ℚ} {T : (∀ v, Y v) → ℚ}
     (hT : Integral T) (h0 : T ≠ 0) (h : AsympRestricts O S T) (y : V → P) : F.val (mkLabeled S y) ≤ F.val (mkLabeled T y) := by
   rcases eq_or_ne S 0 with rfl | hS0
   · rw [F.zero]

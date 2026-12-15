@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittRescalingTransitionReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 private lemma sum_slotDegree_eq_weight3 {p : ℕ} {n : ℕ} {κ : Type} [Fintype κ] [DecidableEq κ]
@@ -198,7 +198,7 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     refine (hS p K (m + 1) η S w).1 ?_ imported_bound_spec
     have hW := hWr I hI
     have hX : 2 ≤ c + k + 2 := by omega
-    have hEstimate20 : a * c + δ * (θ + 1) * c + c * (θ + 1) + c * (θ + 1) ≤ (c + k + 2) ^ 5 := by
+    have hPowBound40 : a * c + δ * (θ + 1) * c + c * (θ + 1) + c * (θ + 1) ≤ (c + k + 2) ^ 5 := by
       have hDeltaTheta2 : δ * (θ + 1) ≤ θ + 1 := by
         calc δ * (θ + 1) ≤ 1 * (θ + 1) := Nat.mul_le_mul_right _ hδ1
           _ = θ + 1 := one_mul _
@@ -214,9 +214,9 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
         _ = (c + k + 2) ^ 5 := by ring
     have hCoeff4 : (c : ℝ) * (((Finsupp.weight (fun z : CoordIndex fun _ : κ => m + 1 => p ^ z.1.2) I : ℕ) : ℝ) /
         (p : ℝ) ^ m) ≤ (c : ℝ) * (θ + 1) := mul_le_mul_of_nonneg_left hW (by positivity)
-    have hGrowthBound2 : ((a * c + δ * (θ + 1) * c + c * (θ + 1) + c * (θ + 1) : ℕ) : ℝ) ≤
-        (((c + k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hEstimate20
-    push_cast at hGrowthBound2 hCoeff4 ⊢
+    have hPowBoundReal : ((a * c + δ * (θ + 1) * c + c * (θ + 1) + c * (θ + 1) : ℕ) : ℝ) ≤
+        (((c + k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hPowBound40
+    push_cast at hPowBoundReal hCoeff4 ⊢
     linarith
   · intro J I hJI
     simp only
@@ -246,9 +246,9 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     rw [← mul_assoc]
     refine (hS p K (m + 1) _ S F).1 ?_ imported_bound_spec
     have hW := hWr I hI
-    have hEstimate20 : θ + 2 ≤ (k + 2) ^ 5 := le_trans (by omega) (Nat.le_self_pow (by norm_num) (k + 2))
-    have hGrowthBound2 : ((θ + 2 : ℕ) : ℝ) ≤ (((k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hEstimate20
-    push_cast at hGrowthBound2 ⊢
+    have hPowBound40 : θ + 2 ≤ (k + 2) ^ 5 := le_trans (by omega) (Nat.le_self_pow (by norm_num) (k + 2))
+    have hPowBoundReal : ((θ + 2 : ℕ) : ℝ) ≤ (((k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hPowBound40
+    push_cast at hPowBoundReal ⊢
     linarith
 
 end ArithmeticCore.FixedDegree2

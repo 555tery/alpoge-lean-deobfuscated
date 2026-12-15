@@ -137,7 +137,8 @@ private theorem auxiliary_transfer_of_power_sums (G : ℕ → ℕ) (trace : Loss
     · exact MvPolynomial.aeval_rename _ _ _
     · exact congrArg (· ^ p ^ (n - 1)) (MvPolynomial.aeval_X _ _)
   have hEvalQZero : ∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ =
-      cc (↑dUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ i)) ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (normalizedZ i) R := fun i => by
+      cc (↑dUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ i)) ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
+          (normalizedZ i) R := fun i => by
     have h3 := hDMulNormalizedBeta i
     have h2 := hDMulNormalizedZ i
     have h1 := hEvalW2 i
@@ -159,7 +160,8 @@ private theorem auxiliary_transfer_of_power_sums (G : ℕ → ℕ) (trace : Loss
     | some w =>
       exact scaled_expansion_div_unit dUnit (ε i) _ _ _
         (hExpansionSpec M ((𝒜.z f w).map χ) i (Polynomial.natDegree_map_le.trans ((hM f).2 w))) (hDeg w)
-  have key := tr p (PrimeCoordinates.PrimeFieldClosure p) (Base 𝒜.W.natDegree M ζ) (Option ζ) Ω coeffData ε Z' (fun w j => .inr (.inl (w, j)))
+  have key := tr p (PrimeCoordinates.PrimeFieldClosure p) (Base 𝒜.W.natDegree M ζ) (Option ζ) Ω coeffData ε Z' (fun w j =>
+      .inr (.inl (w, j)))
     R' _ hwt (fun j hj => ⟨.inl ⟨j, hj⟩, hProductCoeff ⟨j, hj⟩⟩) hEpsilonPowMulZ hRWeight hy
   have hTU : cc (∑ i, lossWeight ε i ^ E) * cc (coeffData (.inr (.inr ()))) = 1 := by
     rw [← map_mul, ← hτ (WittVector p Ω) ε]

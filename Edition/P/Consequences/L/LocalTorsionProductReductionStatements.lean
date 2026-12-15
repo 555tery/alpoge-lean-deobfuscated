@@ -59,7 +59,8 @@ def XRootBoundsImplySmallCase : Prop := NonarchimedeanXRootBounds → TruncatedX
 
 def XRootBoundsImplyInteriorCase : Prop := NonarchimedeanXRootBounds → TruncatedXAdditionInteriorCase
 
-def AdditionCasesImplyTruncatedXLaw : Prop := TruncatedXAdditionMixedCase → TruncatedXAdditionSmallCase → TruncatedXAdditionInteriorCase → TruncatedXAdditionLaw
+def AdditionCasesImplyTruncatedXLaw : Prop := TruncatedXAdditionMixedCase → TruncatedXAdditionSmallCase →
+    TruncatedXAdditionInteriorCase → TruncatedXAdditionLaw
 
 def AdditiveRecurrenceDichotomy : Prop :=
   ∀ (n : ℝ) (p : ℕ) (i : ℕ → ℝ), 0 < n → p.Prime → 3 ≤ p → i 0 = 0 → i p = 0 → 0 ≤ i 1 →
@@ -101,7 +102,8 @@ def ClosedFieldTorsionProductBounds : Prop :=
       (1 < v (jInv2 W) → v (jInv2 W) ^ (p - 1) ≤ v (normalizedTorsionProduct W p T) ∨
         v (normalizedTorsionProduct W p T) ^ p * v (jInv2 W) ^ (p - 1) = 1)
 
-def LocalBoundsImplyClosedFieldBounds : Prop := VariableChangeTorsionProductInvariant → LocalTorsionProductDichotomy → IntegralTorsionProductLowerBound → ClosedFieldTorsionProductBounds
+def LocalBoundsImplyClosedFieldBounds : Prop := VariableChangeTorsionProductInvariant → LocalTorsionProductDichotomy →
+    IntegralTorsionProductLowerBound → ClosedFieldTorsionProductBounds
 
 def AdicAbsoluteValueExtension : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (w : HeightOneSpectrum (𝓞 F)),
@@ -111,7 +113,8 @@ def AdicAbsoluteValueExtension : Prop :=
 def TorsionProductValuationAt {F : Type} [Field F] [NumberField F] (p : ℕ) (j ρ : F)
     (w : HeightOneSpectrum (𝓞 F)) : Prop :=
   (0 ≤ projectiveVanishingOrder w j → projectiveVanishingOrder w ρ ≤ 12 * (p - 1) * projectiveVanishingOrder w (6 : F)) ∧
-  (projectiveVanishingOrder w j < 0 → projectiveVanishingOrder w ρ ≤ (p - 1) * projectiveVanishingOrder w j ∨ p * projectiveVanishingOrder w ρ = -(p - 1) * projectiveVanishingOrder w j)
+  (projectiveVanishingOrder w j < 0 → projectiveVanishingOrder w ρ ≤ (p - 1) * projectiveVanishingOrder w j ∨
+      p * projectiveVanishingOrder w ρ = -(p - 1) * projectiveVanishingOrder w j)
 
 def GeometricTorsionValuationBounds : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) (p : ℕ) (T : GeometricPoints W)
@@ -119,7 +122,8 @@ def GeometricTorsionValuationBounds : Prop :=
     algebraMap F (AlgebraicClosure F) ρ = normalizedTorsionProduct (W.baseChange (AlgebraicClosure F)) p T →
       ρ ≠ 0 ∧ ∀ w, TorsionProductValuationAt p (jInv2 W) ρ w
 
-def ClosedFieldImpliesGeometricBounds : Prop := AdicAbsoluteValueExtension → IntegralTorsionProductLowerBound → ClosedFieldTorsionProductBounds → GeometricTorsionValuationBounds
+def ClosedFieldImpliesGeometricBounds : Prop := AdicAbsoluteValueExtension → IntegralTorsionProductLowerBound →
+    ClosedFieldTorsionProductBounds → GeometricTorsionValuationBounds
 
 def GeometricImpliesTorsionBounds : Prop := NormalizedTorsionProductMap → GeometricTorsionValuationBounds → TorsionProductValuationBounds
 

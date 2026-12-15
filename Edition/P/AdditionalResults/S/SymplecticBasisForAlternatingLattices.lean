@@ -8,7 +8,7 @@ import P.AdditionalResults.T.ThetaDataAndBihomogeneousAddition
 import P.AdditionalResults.S.SymplecticPairsAndPeriodMatrices
 import P.AdditionalResults.E.EtaleIdentityChartsAndDimension
 
-namespace BoundedRepresentation.J
+namespace Jacobian2.J
 
 open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T Transcendence.K Filter Topology
 open scoped ComplexOrder
@@ -30,46 +30,46 @@ structure PartialSymplecticBasis2 (β : W →ₗ[ℤ] W →ₗ[ℤ] ℤ) {κ : T
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {e f : κ → W} {d : κ → ℕ}
 
 theorem PartialSymplecticBasis2.exists_power_series_correction (alt : ∀ u v, β u v = -β v u) (nd : ∀ u, (∀ v, β u v = 0) → u = 0)
-    (G : PartialSymplecticBasis2 β e f d) {w : W} (w0 : w ≠ 0) (hw : ∀ j, β w (e j) = 0 ∧ β w (f j) = 0) :
+    (G : PartialSymplecticBasis2 β e f d) {w : W} (hwNe4 : w ≠ 0) (hw : ∀ j, β w (e j) = 0 ∧ β w (f j) = 0) :
     ∃ (e' f' : Option κ → W) (d' : Option κ → ℕ), PartialSymplecticBasis2 β e' f' d' := by
   classical
   let C : W → Prop := fun u => ∀ j, β u (e j) = 0 ∧ β u (f j) = 0
   have ex : ∃ n : ℕ, n ≠ 0 ∧ ∃ x y, C x ∧ C y ∧ β x y = n := by
-    obtain ⟨y, hy⟩ := not_forall.1 (mt (nd w) w0)
+    obtain ⟨y, hy⟩ := not_forall.1 (mt (nd w) hwNe4)
     obtain ⟨a, b, u, rfl, hu⟩ := G.dec y
     replace hy : β w u ≠ 0 := by simpa [hw] using hy
     refine ⟨(β w u).natAbs, by simpa using hy, ?_⟩
     rcases Int.natAbs_eq (β w u) with c | c
     · exact ⟨w, u, hw, hu, c⟩
     · exact ⟨u, w, hu, hw, by rw [alt]; omega⟩
-  obtain ⟨n0, x, y, hx, hy, hxSpec2⟩ := Nat.find_spec ex
-  have combinedGeneratorSystem : ∀ x y, C x → C y → 0 ≤ β x y → β x y < Nat.find ex → β x y = 0 := fun x y a b c l =>
+  obtain ⟨n0, x, y, hx, hy, hPairing12⟩ := Nat.find_spec ex
+  have hVanishBelowMin : ∀ x y, C x → C y → 0 ≤ β x y → β x y < Nat.find ex → β x y = 0 := fun x y a b c l =>
     by_contra fun k => Nat.find_min ex (m := (β x y).toNat) (by omega)
       ⟨by omega, x, y, a, b, by omega⟩
   generalize Nat.find ex = n at *
   have z0 : ∀ u, β u u = 0 := fun u => by have := alt u u; omega
-  have swapLabel : ∀ {v}, C v → ∀ j, β (e j) v = 0 ∧ β (f j) v = 0 := fun h j => by
+  have hPairZero : ∀ {v}, C v → ∀ j, β (e j) v = 0 ∧ β (f j) v = 0 := fun h j => by
     rw [alt (e j), alt (f j)]; simp [h j]
-  have hbStep : ∀ {u v} (q : ℤ), C u → C v → C (u - q • v) := fun q a b j => by simp [a j, b j]
+  have hClosedSub : ∀ {u v} (q : ℤ), C u → C v → C (u - q • v) := fun q a b j => by simp [a j, b j]
   have n1 : (0 : ℤ) < n := by omega
   refine ⟨(·.elim x e), (·.elim y f), (·.elim n d), ?_, ?_, ?_, ?_, fun w => ?_⟩
   · rintro (_ | i)
     exacts [n0, G.pos i]
-  · rintro (_ | i) (_ | j) <;> simp [z0, hx _, swapLabel hx, G.hIdem4]
-  · rintro (_ | i) (_ | j) <;> simp [z0, hy _, swapLabel hy, G.decodeCentered]
-  · rintro (_ | i) (_ | j) <;> simp [hxSpec2, hx _, swapLabel hy, G.decodeShift]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hx _, hPairZero hx, G.hIdem4]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hy _, hPairZero hy, G.decodeCentered]
+  · rintro (_ | i) (_ | j) <;> simp [hPairing12, hx _, hPairZero hy, G.decodeShift]
   · obtain ⟨a, b, u, rfl, hu⟩ := G.dec w
-    have e1 : β (u - (β u y / n) • x) y = β u y % n := by simp [hxSpec2, Int.emod_def, mul_comm]
-    have e2 : β x (u - (β x u / n) • y) = β x u % n := by simp [hxSpec2, Int.emod_def, mul_comm]
-    have k1_2 := combinedGeneratorSystem _ _ (hbStep _ hu hx) hy (e1 ▸ Int.emod_nonneg _ n1.ne') (e1 ▸ Int.emod_lt_of_pos _ n1)
-    have k2 := combinedGeneratorSystem _ _ hx (hbStep _ hu hy) (e2 ▸ Int.emod_nonneg _ n1.ne') (e2 ▸ Int.emod_lt_of_pos _ n1)
+    have e1 : β (u - (β u y / n) • x) y = β u y % n := by simp [hPairing12, Int.emod_def, mul_comm]
+    have e2 : β x (u - (β x u / n) • y) = β x u % n := by simp [hPairing12, Int.emod_def, mul_comm]
+    have hSubFirst := hVanishBelowMin _ _ (hClosedSub _ hu hx) hy (e1 ▸ Int.emod_nonneg _ n1.ne') (e1 ▸ Int.emod_lt_of_pos _ n1)
+    have hSubSecond := hVanishBelowMin _ _ hx (hClosedSub _ hu hy) (e2 ▸ Int.emod_nonneg _ n1.ne') (e2 ▸ Int.emod_lt_of_pos _ n1)
     refine ⟨(·.elim (β u y / n) a), (·.elim (β x u / n) b), u - (β u y / n) • x - (β x u / n) • y,
       by simp only [Fintype.sum_option, Option.elim]; abel, ?_⟩
     rintro (_ | j)
     · constructor
-      · rw [alt, neg_eq_zero]; simpa [z0] using k2
-      · simpa [z0] using k1_2
-    · exact hbStep _ (hbStep _ hu hx) hy j
+      · rw [alt, neg_eq_zero]; simpa [z0] using hSubSecond
+      · simpa [z0] using hSubFirst
+    · exact hClosedSub _ (hClosedSub _ hu hx) hy j
 
 theorem PartialSymplecticBasis2.indicator2 (alt : ∀ u v, β u v = -β v u) (G : PartialSymplecticBasis2 β e f d) :
     LinearIndependent ℤ (Sum.elim e f) := by
@@ -97,8 +97,8 @@ theorem exists_symplectic_basis_of_nondegenerate [Module.Finite ℤ W] [Module.F
             fun w => ⟨0, 0, w, by simp, fun i => i.elim⟩⟩, Nat.zero_le _⟩
       | succ n ih =>
         obtain ⟨κ, _, _, e, f, s, G, hn⟩ := ih
-        obtain ⟨w, hw, w0⟩ := h κ _ _ e f s G
-        obtain ⟨e', f', s', G'⟩ := G.exists_power_series_correction alt nd w0 hw
+        obtain ⟨w, hw, hwNe4⟩ := h κ _ _ e f s G
+        obtain ⟨e', f', s', G'⟩ := G.exists_power_series_correction alt nd hwNe4 hw
         exact ⟨_, inferInstance, inferInstance, e', f', s', G', by simpa using hn⟩
     obtain ⟨κ, _, _, e, f, s, G, hn⟩ := key (Module.finrank ℤ W + 1)
     have := (G.indicator2 alt).fintype_card_le_finrank
@@ -164,29 +164,29 @@ theorem exists_normalized_periods_of_riemann_form (k : IsFullLattice2 Λ) (h : H
   have d1 : ∀ i, (d i : ℝ) ≠ 0 := fun i => Nat.cast_ne_zero.2 (d0 i)
   let x : Fin g → Fin g → ℂ := fun i => e i
   let y : Fin g → Fin g → ℂ := fun i => (d i : ℝ)⁻¹ • (f i).1
-  have hGram : ∀ i j, E (x i) (x j) = 0 := fun i j => by simp [x, hB, hIdem4]
-  have coordFunction : ∀ i j, E (y i) (y j) = 0 := fun i j => by simp [y, hB, decodeCentered]
-  have hxSpec2 : ∀ i j, E (x i) (y j) = if i = j then 1 else 0 := fun i j => by
+  have hXIsotropic : ∀ i j, E (x i) (x j) = 0 := fun i j => by simp [x, hB, hIdem4]
+  have hYIsotropic : ∀ i j, E (y i) (y j) = 0 := fun i j => by simp [y, hB, decodeCentered]
+  have hPairing12 : ∀ i j, E (x i) (y j) = if i = j then 1 else 0 := fun i j => by
     simp only [x, y, map_smul, hB, decodeShift]
     split_ifs with c <;> simp [c, d1]
   have yx : ∀ i j, E (y i) (x j) = if j = i then -1 else 0 := fun i j => by
-    rw [alt, hxSpec2]; split_ifs <;> simp
+    rw [alt, hPairing12]; split_ifs <;> simp
   have gram : ∀ (x y : Fin g → Fin g → ℂ) i j, (((of y)ᵀᴴ * H * (of x)ᵀ) i j).im = E (x j) (y i) :=
     fun x y i j => by
       rw [← hE, Matrix.mul_assoc]
       simp [hermitianForm, mul_apply, dotProduct, mulVec]
   obtain ⟨n0, sg⟩ := det_ne_zero_and_period_matrix (N := (of y)ᵀ) (E := (of x)ᵀ) h one_pos
-    (fun i j => by rw [gram, coordFunction]) (fun i j => by rw [gram, hGram])
-    (fun i j => by rw [gram, hxSpec2]; simp only [eq_comm])
-  have IsNoetherNormal := mul_nonsing_inv_cancel_left _ (of x)ᵀ n0.isUnit
-  generalize (of y)ᵀ⁻¹ * (of x)ᵀ = Ω at sg IsNoetherNormal
+    (fun i j => by rw [gram, hYIsotropic]) (fun i j => by rw [gram, hXIsotropic])
+    (fun i j => by rw [gram, hPairing12]; simp only [eq_comm])
+  have hInvCancel := mul_nonsing_inv_cancel_left _ (of x)ᵀ n0.isUnit
+  generalize (of y)ᵀ⁻¹ * (of x)ᵀ = Ω at sg hInvCancel
   have col : ∀ (x : Fin g → Fin g → ℂ) (a : Fin g → ℝ), (of x)ᵀ *ᵥ hcLe2 a = ∑ i, a i • x i :=
     fun x a => by
       ext i
       simp [mulVec, dotProduct, hcLe2, mul_comm]
   have pl : ∀ a, (of y)ᵀ *ᵥ remaining_condition Ω a = ∑ i, a.1 i • x i + ∑ i, a.2 i • y i := fun a => by
-    rw [remaining_condition, mulVec_add, mulVec_mulVec, IsNoetherNormal, col, col]
-  have conjugationProp : Function.Injective (of y)ᵀ.mulVec := mulVec_injective_iff_isUnit.2
+    rw [remaining_condition, mulVec_add, mulVec_mulVec, hInvCancel, col, col]
+  have hMulVecInj : Function.Injective (of y)ᵀ.mulVec := mulVec_injective_iff_isUnit.2
     ((isUnit_iff_isUnit_det _).2 n0.isUnit)
   refine ⟨Ω, (of y)ᵀ, ∏ i, d i, 1, sg, n0, Finset.prod_ne_zero_iff.2 fun i _ => d0 i,
     fun a ha => ?_, fun a ha => ?_, fun a b => ?_, fun u => ⟨Finset.prod_eq_one fun i _ => ?_, rfl⟩⟩
@@ -195,7 +195,7 @@ theorem exists_normalized_periods_of_riemann_form (k : IsFullLattice2 Λ) (h : H
       refine (congrArg Subtype.val hWitness).trans ?_
       rw [pl]
       simp [localShiftPoint, x, y, smul_smul, d1, Int.cast_smul_eq_zsmul]
-    rw [period_map_injective sg (conjugationProp this)]
+    rw [period_map_injective sg (hMulVecInj this)]
     exact AddSubgroup.subset_closure ⟨_, rfl⟩
   · induction ha using AddSubgroup.closure_induction with
     | mem a ha =>
@@ -216,7 +216,7 @@ theorem exists_normalized_periods_of_riemann_form (k : IsFullLattice2 Λ) (h : H
     | add a b _ _ ha hb => rw [smul_add, periodMap_add, mulVec_add]; exact add_mem ha hb
     | neg a _ ha =>
       rw [smul_neg, periodMap_neg, mulVec_neg]; exact neg_mem ha
-  · simp [pl, sym, LinearMap.sum_apply, hGram, coordFunction, hxSpec2, yx, dotProduct, mul_comm, sub_eq_add_neg]
+  · simp [pl, sym, LinearMap.sum_apply, hXIsotropic, hYIsotropic, hPairing12, yx, dotProduct, mul_comm, sub_eq_add_neg]
   · by_contra c
     obtain ⟨p, hp, q, hq⟩ := Nat.exists_prime_and_dvd c
     obtain ⟨l, hl, k⟩ := u p hp _ (e i).2 fun l hl => by
@@ -233,4 +233,4 @@ theorem exists_normalized_periods_of_riemann_form (k : IsFullLattice2 Λ) (h : H
     exact hp.not_dvd_one (Int.natCast_dvd_natCast.1 ⟨s i, (sub_eq_zero.1 ((mul_eq_zero.1
       this).resolve_right (Nat.cast_ne_zero.2 (d0 i)))).symm⟩)
 
-end BoundedRepresentation.J
+end Jacobian2.J

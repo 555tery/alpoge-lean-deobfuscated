@@ -13,7 +13,7 @@ namespace ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
 open StatementData NumberField Height MvPolynomial Module
 open Fintype (card)
 
-section PolynomialDecomposition
+section MainLemmas2
 
 private theorem bounded_mono110 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
     (hP : Bounded2 g P) : Bounded2 g' P :=
@@ -59,7 +59,7 @@ private theorem bounded_mul_X_sub {σ : Type} {g : ℕ} {P Q : MvPolynomial σ �
     have := hQ.2
     omega
 
-end PolynomialDecomposition
+end MainLemmas2
 
 section Quotients
 
@@ -122,18 +122,18 @@ private theorem tangent_quotient_system [Fintype σ] [DecidableEq σ] [Fintype �
       exact sub_eq_zero.2 (hu k).2
   · set M : Matrix (ν ⊕ κ) (ν ⊕ κ) F :=
       Matrix.of fun i j => aeval (extendCoordinates x u) (pderiv (.inr j) (quotientSystem ρ p q i))
-    have hEleven : M.toBlocks₁₁ = Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i)) := by
+    have hTopLeftBlock : M.toBlocks₁₁ = Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i)) := by
       ext i j
       exact aeval_extend_pderiv_rename x u (.inr j) (ρ i)
     have h12 : M.toBlocks₁₂ = 0 := by
       ext i k
       simp [M, Matrix.toBlocks₁₂, quotientSystem, pderiv_new_var_rename_eq_zero]
-    have hPowTwentyTwo : M.toBlocks₂₂ = Matrix.diagonal fun k => aeval x (q k) := by
+    have hBottomRightBlock : M.toBlocks₂₂ = Matrix.diagonal fun k => aeval x (q k) := by
       ext k k'
       simp [M, Matrix.toBlocks₂₂, quotientSystem, pderiv_new_var_rename_eq_zero, Derivation.leibniz, pderiv_X,
         Pi.single_apply, Matrix.diagonal_apply, eq_comm]
       split_ifs <;> simp [aeval_extend_rename]
-    rw [← Matrix.fromBlocks_toBlocks M, hEleven, h12, hPowTwentyTwo, Matrix.det_fromBlocks_zero₁₂,
+    rw [← Matrix.fromBlocks_toBlocks M, hTopLeftBlock, h12, hBottomRightBlock, Matrix.det_fromBlocks_zero₁₂,
       Matrix.det_diagonal]
     exact mul_ne_zero hT.2.1 (Finset.prod_ne_zero_iff.2 fun k _ => (hu k).1)
   · rintro s (i | k)

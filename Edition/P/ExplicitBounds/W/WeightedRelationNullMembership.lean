@@ -47,7 +47,8 @@ theorem mem_product_weightAtMost_of_mem {ω : ι → ℝ} {M : Submodule K (Coor
   simpa using Submodule.mul_mem_mul hx (one_mem_weightAtMost2 (p := p) (ω := ω) hs)
 
 omit [Fact p.Prime] in
-theorem mem_span_one_sup_sup_mul_weight_at_most {ω : ι → ℝ} (S S' : Submodule K (CoordPolynomial K dep)) {s : ℝ} {x : CoordPolynomial K dep}
+theorem mem_span_one_sup_sup_mul_weight_at_most {ω : ι → ℝ} (S S' : Submodule K (CoordPolynomial K dep)) {s :
+    ℝ} {x : CoordPolynomial K dep}
     (hx : x ∈ weightAtMost p dep K ω s) :
     x ∈ (Submodule.span K {(1 : CoordPolynomial K dep)} ⊔ S ⊔ S') * weightAtMost p dep K ω s := by
   have h1 : (1 : CoordPolynomial K dep) ∈ Submodule.span K {(1 : CoordPolynomial K dep)} ⊔ S ⊔ S' :=
@@ -90,7 +91,8 @@ theorem null_membership_of_relations : NullMembershipOfRelations := by
   have hKCastNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hN := relationSpace_mono2 (K := K) (ι := ι) (n := n) (show k ≤ k' by omega) r
   have hJointWeight : ∀ Y, Y ∈ weightAtMost p _ K 1 k → Y ∈ weightAtMost p _ K τ (γ 0) →
-      g * Y ∈ ArithmeticCore.relationSpace p K n k r * weightAtMost p _ K 1 k → Y ∈ ArithmeticCore.null p K n k' r τ γ (alternatingNullFamily v
+      g * Y ∈ ArithmeticCore.relationSpace p K n k r * weightAtMost p _ K 1 k →
+          Y ∈ ArithmeticCore.null p K n k' r τ γ (alternatingNullFamily v
           u) 1 := by
     intro Y hY hWeightY hMul10
     refine mem_null_succ2 (j := 0) (weightAtMost_mono6 (by linarith) hY) hWeightY ?_

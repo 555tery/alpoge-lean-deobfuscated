@@ -14,8 +14,8 @@ variable {ν : Type} [Fintype ν] [DecidableEq ν]
 structure ShiftCompatibleCorrespondence (ν : Type) [Fintype ν] where
   map : V ν ≃ₗ[ℝ] V ν
   cellsFromWires : (ν → ℤ) × (ν → ℤ)
-  mapLattice2 : ∀ l, ∃ l', map (localShiftPoint l) = localShiftPoint l'
-  symmMapLattice : ∀ l, ∃ l', map.symm (localShiftPoint l) = localShiftPoint l'
+  inverseMap : ∀ l, ∃ l', map (localShiftPoint l) = localShiftPoint l'
+  forwardMap : ∀ l, ∃ l', map.symm (localShiftPoint l) = localShiftPoint l'
   sym_map : ∀ a b, sym (map a) (map b) = sym a b
 
 def ShiftCompatibleCorrespondence.IsThetaTransformation (T : ShiftCompatibleCorrespondence ν) (Ω W : Matrix ν ν ℂ) (κ : ℂ) : Prop :=

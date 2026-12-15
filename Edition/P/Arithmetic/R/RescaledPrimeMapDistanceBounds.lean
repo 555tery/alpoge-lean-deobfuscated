@@ -25,18 +25,18 @@ theorem dist_inv_smul_eq {A : ArithmeticModel} {k : ℕ} (hk : k ≠ 0) (x z : A
 
 theorem dist_inv_smul_le_of_smul {A : ArithmeticModel} {k : ℕ} (hk : 1 ≤ k) {e : ℝ} (he : 1 ≤ e) {x z : A.M.F}
     (h : dist ((k : ℝ≥0) • x) z ≤ k * e + k * (2 * e) + 1) : dist x ((k : ℝ≥0)⁻¹ • z) ≤ 4 * e := by
-  have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hOneLeK19 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   rw [dist_inv_smul_eq (by omega) x z, inv_mul_le_iff₀ (by linarith)]
-  nlinarith [mul_le_mul hkBound5 he zero_le_one (by linarith : (0 : ℝ) ≤ k)]
+  nlinarith [mul_le_mul hOneLeK19 he zero_le_one (by linarith : (0 : ℝ) ≤ k)]
 
 theorem consequencePair_holds : ConsequencePairReduction := by
-  intro infinite_depth_scaling_laws firstConsequence auxiliaryInput secondConsequence A d n K hK σ _ _ Z z α γ a y hc
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hVarSpec, exists_renaming_of_common_target⟩ := infinite_depth_scaling_laws.var
+  intro hScalingLaws hFirstConseq hAuxInput hSecondConseq A d n K hK σ _ _ Z z α γ a y hc
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hVarSpec, exists_renaming_of_common_target⟩ := hScalingLaws.var
   have hN := hK.num
-  obtain ⟨h, hRltP, hMost⟩ := hK.step Z z α γ a y hc
-  obtain ⟨B, hB, hMost⟩ := hMost
-  refine ⟨B, hB, fun q hqW hQLe m hGapLe hIndexJ => ?_⟩
-  have hStep17 := hMost q hqW hQLe m
+  obtain ⟨h, hhProp, hExists15⟩ := hK.step Z z α γ a y hc
+  obtain ⟨B, hB, hExists15⟩ := hExists15
+  refine ⟨B, hB, fun q hqW hqLe m hGapLe hBound => ?_⟩
+  have hStep := hExists15 q hqW hqLe m
   have hq : (1 : ℝ) < ((q : ℕ) : ℝ) := by exact_mod_cast q.2.one_lt
   have hPowCastEqExp : (((q : ℕ) ^ m : ℕ) : ℝ) = Real.exp (m * Real.log (q : ℕ)) := by
     rw [Real.exp_nat_mul, Real.exp_log (by linarith), Nat.cast_pow]
@@ -47,20 +47,20 @@ theorem consequencePair_holds : ConsequencePairReduction := by
       exact Real.exp_le_exp.2 (by linarith)
     have h2 : Real.exp (-K.hXAux) ≤ K.π / (K.Q : ℝ) ^ 60 := by
       rw [le_div_iff₀ (hN.prime_pow_real_pos 60), mul_comm]
-      exact hN.hProb2.2.1
-    have h3 := hN.hundred_mul_div_pow_le_of_lt hN.hProb2.1.le (show 20 < 60 by norm_num)
-    have h4 : 0 ≤ K.π / (K.Q : ℝ) ^ 60 := div_nonneg hN.hProb2.1.le (hN.prime_pow_real_pos 60).le
+      exact hN.piBound2.2.1
+    have h3 := hN.hundred_mul_div_pow_le_of_lt hN.piBound2.1.le (show 20 < 60 by norm_num)
+    have h4 : 0 ≤ K.π / (K.Q : ℝ) ^ 60 := div_nonneg hN.piBound2.1.le (hN.prime_pow_real_pos 60).le
     rw [mul_assoc]
     linarith
   have hBaseRelation := hc.hCoordFamily
-  have hComposition := hVarSpec Z z 0 hBaseRelation α γ hc.ne (u : ℤ)
-  obtain ⟨g, hg⟩ := exists_renaming_of_common_target Z (transvectionElem Z α γ 1 (u : ℤ)) z 0 _ hBaseRelation hComposition
-  have incidentLineFiber : IsAdapted (renameFamily2 g Z) (transvectionElem Z α γ 1 (u : ℤ)) (K.π / (K.Q : ℝ) ^ 20) := by
+  have hShiftSpec := hVarSpec Z z 0 hBaseRelation α γ hc.ne (u : ℤ)
+  obtain ⟨g, hg⟩ := exists_renaming_of_common_target Z (transvectionElem Z α γ 1 (u : ℤ)) z 0 _ hBaseRelation hShiftSpec
+  have hAtScaledPi : IsAdapted (renameFamily2 g Z) (transvectionElem Z α γ 1 (u : ℤ)) (K.π / (K.Q : ℝ) ^ 20) := by
     unfold IsAdapted at hg ⊢
     linarith
-  have hπ : K.π / (K.Q : ℝ) ^ 20 ≤ K.π := div_le_self hN.hProb2.1.le (hN.one_le_lam_pow 20)
-  have hAdapted4 : IsAdapted (renameFamily2 g Z) (transvectionElem Z α γ 1 (u : ℤ)) K.π := by
-    unfold IsAdapted at incidentLineFiber ⊢
+  have hπ : K.π / (K.Q : ℝ) ^ 20 ≤ K.π := div_le_self hN.piBound2.1.le (hN.one_le_lam_pow 20)
+  have hAtPi : IsAdapted (renameFamily2 g Z) (transvectionElem Z α γ 1 (u : ℤ)) K.π := by
+    unfold IsAdapted at hAtScaledPi ⊢
     linarith
   have happ : map_mem2 (fun v => Function.update v α (v α + ((q : ℕ) : ℤ) ^ m * v γ)) Z = transvectionElem Z α γ 1 (u : ℤ) := by
     funext β ω
@@ -68,40 +68,40 @@ theorem consequencePair_holds : ConsequencePairReduction := by
     · subst hβ
       simp [map_mem2, transvectionElem, hu]
     · simp [map_mem2, transvectionElem, hβ]
-  refine ⟨g, happ ▸ incidentLineFiber, ?_⟩
-  have hkBound5 : 1 ≤ K.k := le_trans (by norm_num) hN.nodes.1
+  refine ⟨g, happ ▸ hAtScaledPi, ?_⟩
+  have hOneLeK19 : 1 ≤ K.k := le_trans (by norm_num) hN.nodes.1
   have he1 : 1 ≤ K.invLogPow 60 := hN.one_le_inv_log_pow_of_le_sixty le_rfl
-  have hL := firstConsequence K hN σ
-  have product_le_saturatedFamily := auxiliaryInput K hN Z (transvectionElem Z α γ 1 (u : ℤ)) z g hBaseRelation hc.hundred_le_lam hc.card
+  have hL := hFirstConseq K hN σ
+  have hAuxResult := hAuxInput K hN Z (transvectionElem Z α γ 1 (u : ℤ)) z g hBaseRelation hc.hundred_le_lam hc.card
   have hcc : 1 + 2 ≤ K.Q ^ 59 := le_trans (by norm_num) (hN.Q_lower_bound.trans (Nat.le_self_pow (by norm_num) _))
   have hy : K.WittRepresentable Z ((K.k : ℝ≥0) • a) ((K.k : ℝ≥0) • y) (K.k * K.invLogPow 60) 100 1 :=
     hL.hCardBound4 Z a y (K.invLogPow 60) 100 hc.hCardBound4 hc.shifted_power_root_bound
-  have hShiftZero : transvectionElem Z α γ 1 ((0 : ℕ) : ℤ) = Z := by
+  have hTransvectionZero : transvectionElem Z α γ 1 ((0 : ℕ) : ℤ) = Z := by
     funext β ω
     by_cases hβ : β = α
     · subst hβ
       simp [transvectionElem]
     · simp [transvectionElem, hβ]
   have h0 : K.WittRepresentable Z ((K.k : ℝ≥0) • a) (h 0) (K.k * (2 * K.invLogPow 60)) 98 2 := by
-    have := hRltP 0 (by simpa using (Real.exp_pos K.J).le)
-    rwa [hShiftZero] at this
-  have d0 := secondConsequence K hN Z _ _ _ _ _ _ 100 98 1 2 product_le_saturatedFamily.2.1 hy h0 (by norm_num) (by norm_num) hcc
-  have hEstimate14 : dist y ((K.k : ℝ≥0)⁻¹ • h 0) ≤ 4 * K.invLogPow 60 := by
-    refine dist_inv_smul_le_of_smul hkBound5 he1 ?_
+    have := hhProp 0 (by simpa using (Real.exp_pos K.J).le)
+    rwa [hTransvectionZero] at this
+  have d0 := hSecondConseq K hN Z _ _ _ _ _ _ 100 98 1 2 hAuxResult.2.1 hy h0 (by norm_num) (by norm_num) hcc
+  have hDistYLe : dist y ((K.k : ℝ≥0)⁻¹ • h 0) ≤ 4 * K.invLogPow 60 := by
+    refine dist_inv_smul_le_of_smul hOneLeK19 he1 ?_
     have := d0.1
     rw [d0.2.2.2.2, sub_zero] at this
     exact (le_abs_self _).trans this
   have hu_le : (u : ℝ) ≤ Real.exp K.J := by
     rw [hPowCastEqExp]
-    exact Real.exp_le_exp.2 hIndexJ
-  have hU := hRltP u hu_le
+    exact Real.exp_le_exp.2 hBound
+  have hU := hhProp u hu_le
   have hgy : K.WittRepresentable (transvectionElem Z α γ 1 (u : ℤ)) ((K.k : ℝ≥0) • a) (g • ((K.k : ℝ≥0) • y)) (K.k * K.invLogPow 60) 99 1 :=
-    hL.off _ _ _ _ _ _ _ hAdapted4 (hL.mv Z _ _ _ _ _ g hBaseRelation.1 hy)
-  have d1 := secondConsequence K hN (transvectionElem Z α γ 1 (u : ℤ)) _ _ _ _ _ _ 99 98 1 2 (product_le_saturatedFamily.2.2 hAdapted4) hgy hU
+    hL.off _ _ _ _ _ _ _ hAtPi (hL.mv Z _ _ _ _ _ g hBaseRelation.1 hy)
+  have d1 := hSecondConseq K hN (transvectionElem Z α γ 1 (u : ℤ)) _ _ _ _ _ _ 99 98 1 2 (hAuxResult.2.2 hAtPi) hgy hU
     (by norm_num) (by norm_num) hcc
   have hcomm : g • ((K.k : ℝ≥0) • y) = (K.k : ℝ≥0) • (g • y) := A.actOn_smul g _ y
   have A1 : dist (g • y) ((K.k : ℝ≥0)⁻¹ • h u) ≤ 4 * K.invLogPow 60 := by
-    refine dist_inv_smul_le_of_smul hkBound5 he1 ?_
+    refine dist_inv_smul_le_of_smul hOneLeK19 he1 ?_
     have := d1.1
     rw [d1.2.2.2.2, sub_zero, hcomm] at this
     exact (le_abs_self _).trans this
@@ -110,15 +110,15 @@ theorem consequencePair_holds : ConsequencePairReduction := by
     exact congrArg _ (A.actOn_smul g _ y)
   have e1 := (dist_nu_smul_le q m (g • y) ((K.k : ℝ≥0)⁻¹ • h u)).trans
     (mul_le_mul_of_nonneg_left A1 (Nat.cast_nonneg m))
-  have e3 := (dist_nu_smul_le q m y ((K.k : ℝ≥0)⁻¹ • h 0)).trans
-    (mul_le_mul_of_nonneg_left hEstimate14 (Nat.cast_nonneg m))
-  rw [dist_comm] at e3 hStep17
-  have hPowerLe := mul_le_mul_of_nonneg_left (hN.hundred_mul_inv_log_pow_le_of_lt (show 59 < 60 by norm_num)) (Nat.cast_nonneg (α := ℝ) m)
-  have hmError : 0 ≤ (m : ℝ) * K.invLogPow 60 := mul_nonneg (Nat.cast_nonneg m) (hN.errorBound_pos 60).le
+  have hDistTrans := (dist_nu_smul_le q m y ((K.k : ℝ≥0)⁻¹ • h 0)).trans
+    (mul_le_mul_of_nonneg_left hDistYLe (Nat.cast_nonneg m))
+  rw [dist_comm] at hDistTrans hStep
+  have hMulMonoLe := mul_le_mul_of_nonneg_left (hN.hundred_mul_inv_log_pow_le_of_lt (show 59 < 60 by norm_num)) (Nat.cast_nonneg (α := ℝ) m)
+  have hMulNonneg : 0 ≤ (m : ℝ) * K.invLogPow 60 := mul_nonneg (Nat.cast_nonneg m) (hN.errorBound_pos 60).le
   rw [hSmulNu]
   calc _ ≤ _ := dist_triangle4 _ ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h u))
         ((A.pl q).nu2 ((m : ℝ≥0) • (K.k : ℝ≥0)⁻¹ • h 0)) _
-    _ ≤ m * (4 * K.invLogPow 60) + m * K.invLogPow 60 + m * (4 * K.invLogPow 60) := add_le_add (add_le_add e1 hStep17) e3
+    _ ≤ m * (4 * K.invLogPow 60) + m * K.invLogPow 60 + m * (4 * K.invLogPow 60) := add_le_add (add_le_add e1 hStep) hDistTrans
     _ ≤ m * K.invLogPow 59 := by linarith
 
 end ArithmeticCore.E.InfiniteDepthScaling

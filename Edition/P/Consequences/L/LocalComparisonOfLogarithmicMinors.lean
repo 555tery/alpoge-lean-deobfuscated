@@ -18,17 +18,17 @@ open NumberField MvPolynomial ArithmeticCore.V.Vojta GeneratedCotangent2 Generat
 variable {k : Type} [Field k] {r : ℕ} {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
 
 theorem tangent_form_eval_change_chart {F : Type} [Field F] [Algebra k F] (ω : importedLogForms ρ)
-    (z : Fin (r + 1) → F) (o b : Fin (r + 1)) (hzEq : z o = 1) (ho : ω.Λ o = ∅) (hzb : z b ≠ 0)
-    (y : Fin (r + 1) → F) (hy : ArithmeticCore.AmpleCotangent2.IsTangentData ρ z y) (a : Fin ω.g) :
+    (z : Fin (r + 1) → F) (o b : Fin (r + 1)) (hzOne2 : z o = 1) (ho : ω.Λ o = ∅) (hzb : z b ≠ 0)
+    (y : Fin (r + 1) → F) (hy : ArithmeticCore.Specialization16.IsTangentData ρ z y) (a : Fin ω.g) :
     ∑ l, aeval z (ω.c a o l) * y l =
       ∑ l, aeval (fun j => z j / z b) (ω.c a b l) * (if l ∈ ω.Λ b then z b / z l else 1) *
         ((y l - z l / z b * y b) / z b) := by
   have hz : ∀ i, aeval z (ρ i) = 0 := fun i => (hy.2 i).1
-  have hzoNe : z o ≠ 0 := by rw [hzEq]; exact one_ne_zero
+  have hzoNe : z o ≠ 0 := by rw [hzOne2]; exact one_ne_zero
   have hint : Interior2 ω.Λ z := ⟨o, ho, hzoNe⟩
   have hGlue := ω.glue F z y hy hint a o b hzoNe hzb
-  have hMemRadical := ω.radial2 F z hz hint a b hzb
-  simp only [logValue2, ho, Finset.notMem_empty, if_false, mul_one, hzEq, one_pow, div_one] at hGlue
+  have hMemRadical := ω.linearRelation2 F z hz hint a b hzb
+  simp only [logValue2, ho, Finset.notMem_empty, if_false, mul_one, hzOne2, one_pow, div_one] at hGlue
   rw [logValue2, div_eq_zero_iff, or_iff_left (pow_ne_zero _ hzb)] at hMemRadical
   have hq : (fun j => z j / z b) = fun j => (z b)⁻¹ * z j := funext fun j => div_eq_inv_mul _ _
   have hR : ∑ l, aeval (fun j => z j / z b) (ω.c a b l) * (if l ∈ ω.Λ b then z b / z l else 1) *
@@ -86,9 +86,9 @@ private lemma extended_tangent_shifted_ratio {ι F : Type} [DecidableEq ι] [Fie
 
 theorem exists_tangent_log_minor_bound {g : ℕ} [NumberField k] {θ : k} [Fintype Index3] (ω : importedLogForms ρ)
     (hD : LogCotangent2.DataOfSize2 g θ ρ ω) {F : Type} [Field F] [Algebra k F] (z : Fin (r + 1) → F)
-    (o : Fin (r + 1)) (hzEq : z o = 1) (ho : ω.Λ o = ∅) (hz : ∀ i, aeval z (ρ i) = 0)
+    (o : Fin (r + 1)) (hzOne2 : z o = 1) (ho : ω.Λ o = ∅) (hz : ∀ i, aeval z (ρ i) = 0)
     {ι : Type} [DecidableEq ι] (T : Finset ι) (x : ι → F) (indexedWittVariables : Fin (r + 1) → ι)
-    (v : T → ι → F) (hVZero : ∀ s, ArithmeticCore.AmpleCotangent2.IsTangentData ρ z (fun l => v s (indexedWittVariables l)))
+    (v : T → ι → F) (hVZero : ∀ s, ArithmeticCore.Specialization16.IsTangentData ρ z (fun l => v s (indexedWittVariables l)))
     {n : ℕ} (ν : Fin n ≃ T) (I₀ : Fin n → Fin ω.g)
     (hI₀ : evaluatedCotangentMinor ω.Interface z o v indexedWittVariables ν I₀ ≠ 0) (abv : AbsoluteValue F ℝ) :
     ∃ J : T → T ⊕ RatioExtensionIndex ι T r, tangentLogMinor (ratioExtensionPoint T x z) (ratioExtensionTangent T v indexedWittVariables z) J ≠ 0 ∧
@@ -116,9 +116,9 @@ theorem exists_tangent_log_minor_bound {g : ℕ} [NumberField k] {θ : k} [Finty
       by_contra hc
       push_neg at hc
       exact h ⟨o', ho', hc⟩
-  have hZbBound : 1 ≤ abv (z b) := by simpa [hzEq] using hb o
+  have hZbBound : 1 ≤ abv (z b) := by simpa [hzOne2] using hb o
   have hzb : z b ≠ 0 := abv.pos_iff.mp (one_pos.trans_le hZbBound)
-  have hint : Interior2 ω.Λ z := ⟨o, ho, by rw [hzEq]; exact one_ne_zero⟩
+  have hint : Interior2 ω.Λ z := ⟨o, ho, by rw [hzOne2]; exact one_ne_zero⟩
   have hq (l) : abv (z l / z b) ≤ 1 := by
     rw [map_div₀, div_le_one (one_pos.trans_le hZbBound)]
     exact hb l
@@ -159,7 +159,7 @@ theorem exists_tangent_log_minor_bound {g : ℕ} [NumberField k] {θ : k} [Finty
         Matrix.of fun i s => ∑ l, coef (I i) l * logDerivVector l s := by
       ext i s
       simp only [Matrix.of_apply]
-      rw [tangent_form_eval_change_chart ω z o b hzEq ho hzb (fun l => v (ν s) (indexedWittVariables l)) (hVZero (ν s)) (I i)]
+      rw [tangent_form_eval_change_chart ω z o b hzOne2 ho hzb (fun l => v (ν s) (indexedWittVariables l)) (hVZero (ν s)) (I i)]
       refine Finset.sum_congr rfl fun l _ => ?_
       have hNonzero := hUne l
       rw [hCoeffBound, hCardMulBound, hU l, extended_tangent_shifted_ratio, ← hU l]

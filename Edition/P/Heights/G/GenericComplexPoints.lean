@@ -14,7 +14,7 @@ variable {ι σ : Type} [Fintype ι]
 theorem eq_zero_of_eventually_zero_convex {B : Set (ι → ℂ)} (o : IsOpen B) (c : Convex ℝ B) {f : (ι → ℂ) → ℂ} (d : DifferentiableOn ℂ f B) {a b : ι → ℂ} (ha : a ∈ B) (z : ∀ᶠ x in 𝓝 a, f x = 0) (hb : b ∈ B) : f b = 0 := by
   let l : ℂ → ι → ℂ := fun t => a + t • (b - a)
   have dl : Differentiable ℂ l := (differentiable_id.smul_const _).const_add a
-  have relativeMass : l 0 = a := by simp [l]
+  have hlZero : l 0 = a := by simp [l]
   have l1 : l 1 = b := by simp [l]
   have cS : Convex ℝ (l ⁻¹' B) := fun s hs t ht α β hα hβ h => by
     have e : l (α • s + β • t) = α • l s + β • l t := by
@@ -24,12 +24,12 @@ theorem eq_zero_of_eventually_zero_convex {B : Set (ι → ℂ)} (o : IsOpen B) 
       linear_combination (-(a k)) * this
     exact mem_preimage.2 (e ▸ c hs ht hα hβ h)
   exact l1 ▸ ((d.comp dl.differentiableOn (mapsTo_preimage l B)).analyticOnNhd (o.preimage dl.continuous)).eqOn_zero_of_preconnected_of_eventuallyEq_zero cS.isPreconnected
-    (mem_preimage.2 (relativeMass ▸ ha) : (0 : ℂ) ∈ _) ((dl.continuous.tendsto' 0 a relativeMass).eventually z) (mem_preimage.2 (l1 ▸ hb) : (1 : ℂ) ∈ _)
+    (mem_preimage.2 (hlZero ▸ ha) : (0 : ℂ) ∈ _) ((dl.continuous.tendsto' 0 a hlZero).eventually z) (mem_preimage.2 (l1 ▸ hb) : (1 : ℂ) ∈ _)
 theorem dense_of_local_propagation_of_complement {S : Set (ι → ℂ)} (ne : S.Nonempty) (h : ∀ w, ∃ r > 0, ∀ a ∈ ball w r, (∀ᶠ x in 𝓝 a, x ∉ S) → ∀ b ∈ ball w r, b ∉ S) : Dense S := by
   have c : IsClopen (interior Sᶜ) := ⟨isClosed_of_closure_subset fun w hw => by
-    obtain ⟨r, hrZeroCond, hr⟩ := h w
-    obtain ⟨a, ha, hb⟩ := _root_.mem_closure_iff.1 hw _ isOpen_ball (mem_ball_self hrZeroCond)
-    exact mem_interior.2 ⟨_, hr a ha (mem_interior_iff_mem_nhds.1 hb), isOpen_ball, mem_ball_self hrZeroCond⟩, isOpen_interior⟩
+    obtain ⟨r, hrPos11, hr⟩ := h w
+    obtain ⟨a, ha, hb⟩ := _root_.mem_closure_iff.1 hw _ isOpen_ball (mem_ball_self hrPos11)
+    exact mem_interior.2 ⟨_, hr a ha (mem_interior_iff_mem_nhds.1 hb), isOpen_ball, mem_ball_self hrPos11⟩, isOpen_interior⟩
   rw [← compl_compl S, ← interior_eq_empty_iff_dense_compl]
   exact (isClopen_iff.1 c).resolve_right fun e => ne.elim fun x m => interior_subset (e.ge trivial : x ∈ interior Sᶜ) m
 
@@ -107,12 +107,12 @@ theorem gen [Countable K] [IrreducibleSpace Y] (i : K →+* ℂ) (m : (ι → �
     obtain ⟨w, rfl⟩ := sj P e
     refine residual_of_dense_open (holomorphic O 0).1 (dense_of_local_propagation_of_complement ⟨w, p⟩ fun w => ?_)
     obtain ⟨U, h, mU, -⟩ := exists_affine_open_subset_of_mem (m w (IsLocalRing.closedPoint ℂ)) (O := ⊤) trivial
-    obtain ⟨r, hrZeroCond, hr⟩ := Metric.isOpen_iff.1 (holomorphic U 0).1 w ((top_le_preimage_iff_closedPoint_mem2 _ _).2 mU)
-    refine ⟨r, hrZeroCond, fun a ha z b hb c => ?_⟩
+    obtain ⟨r, hrPos11, hr⟩ := Metric.isOpen_iff.1 (holomorphic U 0).1 w ((top_le_preimage_iff_closedPoint_mem2 _ _).2 mU)
+    refine ⟨r, hrPos11, fun a ha z b hb c => ?_⟩
     obtain ⟨s, l, ms⟩ := h.exists_basicOpen_le (V := O) ⟨_, (top_le_preimage_iff_closedPoint_mem2 _ _).1 c⟩ ((top_le_preimage_iff_closedPoint_mem2 _ _).1 (hr hb))
     refine (hWitness b U s (hr hb)).2 ((top_le_preimage_iff_closedPoint_mem2 _ _).2 ms) (eq_zero_of_eventually_zero_convex isOpen_ball (convex_ball w r) ((holomorphic U s).2.mono hr) ha ?_ hb)
-    filter_upwards [z, isOpen_ball.mem_nhds ha] with x hx hMax2
-    exact by_contra fun n => hx ((top_le_preimage_iff_closedPoint_mem2 _ _).2 (l ((top_le_preimage_iff_closedPoint_mem2 _ _).1 ((hWitness x U s (hr hMax2)).1 n))))
+    filter_upwards [z, isOpen_ball.mem_nhds ha] with x hx hxBall
+    exact by_contra fun n => hx ((top_le_preimage_iff_closedPoint_mem2 _ _).2 (l ((top_le_preimage_iff_closedPoint_mem2 _ _).1 ((hWitness x U s (hr hxBall)).1 n))))
   obtain ⟨x⟩ : Nonempty Y := inferInstance
   obtain ⟨U, h, mU, -⟩ := exists_affine_open_subset_of_mem x (O := ⊤) trivial
   obtain ⟨κ, f, -⟩ := exists_finite_type_of_affine π h
@@ -122,8 +122,8 @@ theorem gen [Countable K] [IrreducibleSpace Y] (i : K →+* ℂ) (m : (ι → �
     have : Countable (MvPolynomial (Fin n) K) := Cardinal.mk_le_aleph0_iff.1 (cardinalMk_le_max.trans (max_le (max_le Cardinal.mk_le_aleph0 Cardinal.mk_le_aleph0) le_rfl))
     exact hg.countable
   filter_upwards [eventually_countable_forall.2 fun s : {s : Γ(Y, U) // Nonempty (Y.basicOpen s)} => one _ s.2] with w hw O ⟨y, my⟩
-  obtain ⟨z, hMemOpen3, hHalf4⟩ := nonempty_preirreducible_inter O.isOpen U.isOpen ⟨y, my⟩ ⟨x, mU⟩
-  obtain ⟨s, l, ms⟩ := h.exists_basicOpen_le (V := O) ⟨z, hMemOpen3⟩ hHalf4
+  obtain ⟨z, hzO, hzU⟩ := nonempty_preirreducible_inter O.isOpen U.isOpen ⟨y, my⟩ ⟨x, mU⟩
+  obtain ⟨s, l, ms⟩ := h.exists_basicOpen_le (V := O) ⟨z, hzO⟩ hzU
   exact (top_le_preimage_iff_closedPoint_mem2 _ _).2 (l ((top_le_preimage_iff_closedPoint_mem2 _ _).1 (hw ⟨s, ⟨⟨z, ms⟩⟩⟩)))
 theorem both {κ : Type} [Fintype κ] (L : (ι → ℂ) →ₗ[ℝ] κ → ℂ) (s : Function.Surjective L) {p : (ι → ℂ) → Prop} {q : (κ → ℂ) → Prop} (h : ∀ᶠ z in residual _, p z) (h' : ∀ᶠ w in residual _, q w) :
     ∃ z, p z ∧ q (L z) :=

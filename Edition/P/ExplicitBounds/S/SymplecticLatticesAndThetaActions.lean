@@ -13,7 +13,7 @@ import P.ExplicitBounds.P.PeriodMapsAndRationalComplexStructures
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Matrix
@@ -56,7 +56,7 @@ end ArithBounds.CoordinateBoundParameters
 end
 
 section
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Matrix
@@ -70,9 +70,9 @@ variable {W κ : Type} [AddCommGroup W] [Module ℚ W] {β : W →ₗ[ℚ] W →
   [Fintype κ] [DecidableEq κ] {u v : κ → W}
 
 structure SymplecticLatticeFamily (β : W →ₗ[ℚ] W →ₗ[ℚ] ℚ) (Λ : AddSubgroup W) (u v : κ → W) : Prop where
-  upperUnit : ∀ i j, β (u i) (u j) = 0
-  lowerUnit : ∀ i j, β (v i) (v j) = 0
-  unflatten2 : ∀ i j, β (u i) (v j) = if i = j then 1 else 0
+  pairingUU : ∀ i j, β (u i) (u j) = 0
+  pairingVV : ∀ i j, β (v i) (v j) = 0
+  pairingUV : ∀ i j, β (u i) (v j) = if i = j then 1 else 0
   mem : ∀ i, u i ∈ Λ ∧ v i ∈ Λ
 
 theorem SymplecticLatticeFamily.linear_independent_sum_elim (hSkew : ∀ x y,
@@ -82,8 +82,8 @@ theorem SymplecticLatticeFamily.linear_independent_sum_elim (hSkew : ∀ x y,
   intro a ha i
   rw [Fintype.sum_sum_type] at ha
   rcases i with i | i
-  · simpa [LinearMap.sum_apply, G.lowerUnit, G.unflatten2] using congrArg (fun x => β x (v i)) ha
-  · simpa [G.upperUnit, G.unflatten2] using congrArg (β (u i)) ha
+  · simpa [LinearMap.sum_apply, G.pairingVV, G.pairingUV] using congrArg (fun x => β x (v i)) ha
+  · simpa [G.pairingUU, G.pairingUV] using congrArg (β (u i)) ha
 
 theorem SymplecticLatticeFamily.extend_of_projection_ne_zero (alt : ∀ x y, β x y = -β y x) (nd : ∀ x,
     (∀ y ∈ Λ, β x y = 0) → x = 0)
@@ -92,10 +92,10 @@ theorem SymplecticLatticeFamily.extend_of_projection_ne_zero (alt : ∀ x y, β 
     (hw : symplecticComplementProjection β u v w ≠ 0) :
       ∃ u' v' : Option κ → W, SymplecticLatticeFamily β Λ u' v' := by
   have valuation_eq_one_iff_unit : ∀ i j, β (v i) (u j) = if j = i then -1 else 0 := fun i j => by
-    rw [alt, G.unflatten2]; split_ifs <;> simp
+    rw [alt, G.pairingUV]; split_ifs <;> simp
   have trace_zero_on_real_span : ∀ w j, β (symplecticComplementProjection β u v w) (u j) = 0 ∧
     β (symplecticComplementProjection β u v w) (v j) = 0 := fun w j => by
-    constructor <;> simp [symplecticComplementProjection, LinearMap.sum_apply, G.upperUnit, G.lowerUnit, G.unflatten2, valuation_eq_one_iff_unit]
+    constructor <;> simp [symplecticComplementProjection, LinearMap.sum_apply, G.pairingUU, G.pairingVV, G.pairingUV, valuation_eq_one_iff_unit]
   have scaleChain : ∀ {a b c}, a ∈ Λ → b ∈ Λ → c ∈ Λ → β a b • c ∈ Λ := fun ha hb hc => by
     obtain ⟨z, hz⟩ := (du _).1 ha _ hb
     rw [hz, Int.cast_smul_eq_zsmul]
@@ -123,9 +123,9 @@ theorem SymplecticLatticeFamily.extend_of_projection_ne_zero (alt : ∀ x y, β 
   have swapLabel : ∀ {x}, (∀ j, β x (u j) = 0 ∧ β x (v j) = 0) → ∀ j, β (u j) x = 0 ∧ β (v j) x = 0 :=
     fun h j => by rw [alt (u j), alt (v j)]; simp [h]
   refine ⟨fun i => i.elim ((d : ℚ)⁻¹ • x) u, fun i => i.elim y v, ?_, ?_, ?_, ?_⟩
-  · rintro (_ | i) (_ | j) <;> simp [z0, hx, swapLabel hx, G.upperUnit]
-  · rintro (_ | i) (_ | j) <;> simp [z0, hy, swapLabel hy, G.lowerUnit]
-  · rintro (_ | i) (_ | j) <;> simp [a, d0, hx, swapLabel hy, G.unflatten2]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hx, swapLabel hx, G.pairingUU]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hy, swapLabel hy, G.pairingVV]
+  · rintro (_ | i) (_ | j) <;> simp [a, d0, hx, swapLabel hy, G.pairingUV]
   · rintro (_ | i)
     · refine ⟨(du _).2 fun b hb => (k b hb).imp fun z hz => ?_, hy'⟩
       simp [hz, mul_comm (z : ℚ), d0]
@@ -213,7 +213,7 @@ end ArithBounds.CoordinateBoundParameters
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Matrix
@@ -229,7 +229,7 @@ omit [DecidableEq n] in
 theorem rat_symplectic_skew (a b : RationalCoordinatePair n) :
     rationalSymplecticPairing a b = -rationalSymplecticPairing b a := by simp [rationalSymplecticPairing, dotProduct_comm]
 
-theorem mem_of_torsion_double_annihilator2 {l : ℕ} (relativeMass : l ≠ 0) {Q : AddSubgroup (RationalCoordinatePair n)}
+theorem mem_of_torsion_double_annihilator2 {l : ℕ} (hlNe6 : l ≠ 0) {Q : AddSubgroup (RationalCoordinatePair n)}
     (h : integerLattice2 n ≤ Q) {x : RationalCoordinatePair n}
     (hx : l • x ∈ integerLattice2 n) (k : ∀ b ∈ integerLattice2 n,
       (∀ y ∈ Q, l • y ∈ integerLattice2 n → ∃ z : ℤ, rationalSymplecticPairing b y = z) →
@@ -240,7 +240,7 @@ theorem mem_of_torsion_double_annihilator2 {l : ℕ} (relativeMass : l ≠ 0) {Q
   let f : RationalCoordinatePair n →+ AddCircle (1 : ℚ) := AddMonoidHom.comp χ (QuotientAddGroup.mk' Q)
   choose s hs using fun i => QuotientAddGroup.mk_surjective (f (Pi.single i (l : ℚ)⁻¹, 0))
   choose t ht using fun i => QuotientAddGroup.mk_surjective (f (0, Pi.single i (l : ℚ)⁻¹))
-  have l1 : (l : ℚ) ≠ 0 := Nat.cast_ne_zero.2 relativeMass
+  have l1 : (l : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hlNe6
   have key : ∀ y : RationalCoordinatePair n, l • y ∈ integerLattice2 n →
     (f y = 0 ↔ ∃ z : ℤ, rationalSymplecticPairing y (-(l • t), l • s) = z) := fun y hy => by
     obtain ⟨h1, h2⟩ := mem_lattice_iff_integral_coords.1 hy
@@ -277,7 +277,7 @@ end
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.NumberFieldHeights3
+open ArithBounds.Embedding6 ArithBounds.NumberFieldHeights3
 open Module Matrix
 
 open scoped InnerProductSpace
@@ -294,8 +294,8 @@ structure AlgebraicThetaModel (M : AlgebraicIntermediateField) (e : QBar →+* �
   Φ : absoluteFixingGroup M →* AddMonoid.End (RationalCoordinatePair n ⧸ integerLattice2 n)
   Ω : Matrix n n ℂ
   c : ℂ
-  mollify : ArithmeticThetaData ε θ Φ
-  hFinMod : ComplexThetaRealization e Ω c ε θ
+  thetaData2 : ArithmeticThetaData ε θ Φ
+  thetaRelation : ComplexThetaRealization e Ω c ε θ
 
 omit [Fintype n] [DecidableEq n] in
 theorem real_pair_cast_rat_smul (t : ℚ) (a : RationalCoordinatePair n) :
@@ -307,7 +307,7 @@ structure StableSelfDualLattice2 (Φ : absoluteFixingGroup M →* AddMonoid.End 
   ne : l ≠ 0
   dual : ∀ a, a ∈ L ↔ ∀ b ∈ L, ∃ z : ℤ, rationalSymplecticPairing a b = z
   le : ∀ a ∈ L, l • a ∈ integerLattice2 n
-  diagonal_equalizer_stable : ∀ g (a a' : RationalCoordinatePair n), Φ g a = a' → l • a ∈ L → l • a' ∈ L
+  mapStable : ∀ g (a a' : RationalCoordinatePair n), Φ g a = a' → l • a ∈ L → l • a' ∈ L
 
 end ArithBounds.CoordinateBoundParameters
 
@@ -316,24 +316,24 @@ end
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 theorem exists_algebraic_exp_pi_i_lift (e : RationalAlgebraicClosure →+* ℂ) :
     ∃ E : ℚ → RationalAlgebraicClosure, ∀ t, e (E t) = expPiI t := by
   choose E hE using fun t : ℚ => exists_preimage_of_is_algebraic e (isAlgebraic_exp_pi_i_rat t)
   exact ⟨E, hE⟩
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 open Module Matrix
 open scoped InnerProductSpace
 noncomputable section
@@ -397,7 +397,7 @@ end
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.NumberFieldHeights3
+open ArithBounds.Embedding6 ArithBounds.NumberFieldHeights3
 open Module Matrix
 
 open scoped InnerProductSpace
@@ -423,7 +423,7 @@ theorem StableSelfDualLattice2.exists_symplectic_equiv_lattice {Φ : absoluteFix
       (∀ a b, rationalSymplecticPairing (T a) (T b) = rationalSymplecticPairing a b) ∧ ∀ a, T a ∈ L ↔
         a ∈ integerLattice2 n := by
   have hl := h.ne
-  have relativeMass : (l : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hl
+  have hlNe6 : (l : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hl
   have m : ∀ a ∈ integerLattice2 n, l • a ∈ L := fun _ => h.smul_mem_of_mem_integral_lattice
   obtain ⟨κ, _, _, u, v, G, hG⟩ :=
     exists_symplectic_family_spanning (β := ratSymplecticForm n) (Λ := L) rat_symplectic_form_skew
@@ -435,7 +435,7 @@ theorem StableSelfDualLattice2.exists_symplectic_equiv_lattice {Φ : absoluteFix
   have sp : ⊤ ≤ Submodule.span ℚ (Set.range (Sum.elim u v)) := by
     rw [← (standardPairBasis2 n).span_eq, Submodule.span_le]
     rintro _ ⟨i, rfl⟩
-    rw [SetLike.mem_coe, ← Submodule.smul_mem_iff _ relativeMass, Nat.cast_smul_eq_nsmul,
+    rw [SetLike.mem_coe, ← Submodule.smul_mem_iff _ hlNe6, Nat.cast_smul_eq_nsmul,
       sub_eq_zero.1 (hG _ (m _ (standard_pair_basis_mem_lattice2 i)))]
     exact sub_mem (sum_mem fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨.inl i, rfl⟩))
       (sum_mem fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨.inr i, rfl⟩))
@@ -449,13 +449,13 @@ theorem StableSelfDualLattice2.exists_symplectic_equiv_lattice {Φ : absoluteFix
   have k : (ratSymplecticForm n).comp T T = ratSymplecticForm n :=
     LinearMap.BilinForm.ext_basis (standardPairBasis2 n) (by
     rintro (i | i) (j | j) <;> rw [LinearMap.BilinForm.comp_apply, LinearEquiv.coe_coe]
-    · rw [t1, t1, G.upperUnit]
+    · rw [t1, t1, G.pairingUU]
       simp [ratSymplecticForm, standardPairBasis2, rationalSymplecticPairing]
-    · rw [t1, t2, G.unflatten2]
+    · rw [t1, t2, G.pairingUV]
       simp [ratSymplecticForm, standardPairBasis2, rationalSymplecticPairing, Pi.single_apply, eq_comm]
-    · rw [t2, t1, rat_symplectic_form_skew, G.unflatten2]
+    · rw [t2, t1, rat_symplectic_form_skew, G.pairingUV]
       simp [ratSymplecticForm, standardPairBasis2, rationalSymplecticPairing, Pi.single_apply, eq_comm]
-    · rw [t2, t2, G.lowerUnit]
+    · rw [t2, t2, G.pairingVV]
       simp [ratSymplecticForm, standardPairBasis2, rationalSymplecticPairing])
   replace k : ∀ a b, rationalSymplecticPairing (T a) (T b) = rationalSymplecticPairing a b :=
     fun a b => LinearMap.congr_fun₂ k a b
@@ -481,10 +481,10 @@ end
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k] {g r : ℕ}
 
@@ -496,14 +496,14 @@ def ProjectiveThetaFourEquivariance {L : AlgebraicIntermediateField} (E : ℚ �
   ∀ τ (a a' : RationalCoordinatePair n), Φ τ a = a' → ∃ c : RationalAlgebraicClosure, c ≠ 0 ∧
     (fun b => τ.1 (rationalThetaCoordinates 4 E θ a b)) = c • rationalThetaCoordinates 4 E θ a'
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 
 end
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6
 open Matrix Module
 noncomputable section
 namespace ArithBounds.CoordinateBoundParameters
@@ -514,14 +514,14 @@ variable {K M L : AlgebraicIntermediateField} [NumberField K] [NumberField M] [N
     [Fintype n] [DecidableEq n]
   [Fintype ι] {W : Matrix n n ℂ} {φ : ι → RationalCoordinatePair n →ₗ[ℚ] RationalCoordinatePair (Fin g)}
 
-theorem torsion_finite_and_ncard_le {N g : ℕ} (hPos13 : N ≠ 0) :
+theorem torsion_finite_and_ncard_le {N g : ℕ} (hNNe6 : N ≠ 0) :
     {y : RationalCoordinatePair (Fin g) ⧸ integerLattice2 (Fin g) | N • y = 0}.Finite ∧
     {y : RationalCoordinatePair (Fin g) ⧸ integerLattice2 (Fin g) | N • y = 0}.ncard ≤ N ^ (2 * g) := by
   have s : {y : RationalCoordinatePair (Fin g) ⧸ integerLattice2 (Fin g) | N • y = 0} ⊆
       Set.range fun b : BoundedCoordinatePair (Fin g) N =>
         (boundedToRationalPair b : RationalCoordinatePair (Fin g) ⧸ integerLattice2 (Fin g)) := fun y q => by
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
-    obtain ⟨b, k⟩ := exists_bounded_lattice_representative hPos13 ((QuotientAddGroup.eq_zero_iff (N • a)).1 q)
+    obtain ⟨b, k⟩ := exists_bounded_lattice_representative hNNe6 ((QuotientAddGroup.eq_zero_iff (N • a)).1 q)
     exact ⟨b, (QuotientAddGroup.eq_iff_sub_mem.2 k).symm⟩
   refine ⟨(Set.finite_range _).subset s, (Set.ncard_le_ncard s).trans ?_⟩
   rw [← Set.image_univ]

@@ -20,7 +20,8 @@ private theorem algOfSize_mono55 {g g' : ℕ} {ι K : Type} [CommRing K] {y : ι
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x :=
   exceptional_mono h hx
 
-private theorem forGenericSequence_antitone2 {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] {z : ScaledPoint X.K E} {e e' : ℕ} (h : e ≤ e')
+private theorem forGenericSequence_antitone2 {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] {z :
+    ScaledPoint X.K E} {e e' : ℕ} (h : e ≤ e')
     (hz : X.ContainsElementsOfSize z e') : X.ContainsElementsOfSize z e :=
   fun f hf => hz f (algOfSize_mono55 h hf)
 
@@ -99,7 +100,8 @@ theorem coordinate_sum_from_generator_sum : CoordinateSumFromGeneratorSum := by
       rw [← hyT]
       simp [h, hy0]
     exact ⟨(T l).pred hT, by simp [x, ← hyT]⟩
-  have hxF : X.StructuralData s₀ x := ⟨by have := point_count_hypotheses_is_formula.1; omega, fun b => algOfSize_mono55 hss (point_count_hypotheses_is_formula.2 b.succ)⟩
+  have hxF : X.StructuralData s₀ x := ⟨by have := point_count_hypotheses_is_formula.1; omega, fun b =>
+      algOfSize_mono55 hss (point_count_hypotheses_is_formula.2 b.succ)⟩
   have hn : n ≤ G (s₀ + standardPencil) := by have := hS.2.1; have := hb (s₀ + standardPencil); omega
   have hMainBound := (hF s₀ n d X x hx0 hNonzero5 hGenProp hτ hxF E z hLt).resolve_left (hV _ n X E z hn hz2).1 ℓ hℓ
     (fun w => by

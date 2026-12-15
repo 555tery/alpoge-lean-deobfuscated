@@ -16,28 +16,28 @@ open MvPolynomial
 
 open Polynomial in
 private theorem dvd_of_irreducible_of_eval_eq_zero {F K : Type} [Field F] [Field K] {f : F[X] →+* K}
-    (hf : Function.Injective f) {y : K} {G u : F[X][X]} (hG : Irreducible G) (hGNonneg : G.eval₂ f y = 0)
+    (hf : Function.Injective f) {y : K} {G u : F[X][X]} (hG : Irreducible G) (hRoot32 : G.eval₂ f y = 0)
     (hu : u.eval₂ f y = 0) : G ∣ u := by
   let : Algebra (FractionRing F[X]) K := (IsFractionRing.lift hf).toAlgebra
-  have hRealization : ∀ p : F[X][X], aeval y (p.map (algebraMap F[X] (FractionRing F[X]))) = p.eval₂ f y := by
+  have hEvalEq63 : ∀ p : F[X][X], aeval y (p.map (algebraMap F[X] (FractionRing F[X]))) = p.eval₂ f y := by
     intro p
     rw [Polynomial.aeval_def, Polynomial.eval₂_map]
     congr 1
     exact RingHom.ext fun a => IsFractionRing.lift_algebraMap hf a
   have hNatDegreeNeZero : G.natDegree ≠ 0 := by
     intro h
-    rw [eq_C_of_natDegree_eq_zero h, Polynomial.eval₂_C] at hGNonneg
-    have h1 : G.coeff 0 = 0 := hf (by rw [hGNonneg, map_zero])
+    rw [eq_C_of_natDegree_eq_zero h, Polynomial.eval₂_C] at hRoot32
+    have h1 : G.coeff 0 = 0 := hf (by rw [hRoot32, map_zero])
     exact hG.ne_zero (by rw [eq_C_of_natDegree_eq_zero h, h1, map_zero])
   have hprim : G.IsPrimitive := hG.isPrimitive hNatDegreeNeZero
   have hirr : Irreducible (G.map (algebraMap F[X] (FractionRing F[X]))) :=
     (hprim.irreducible_iff_irreducible_map_fraction_map).mp hG
-  have hRoot5 : aeval y (G.map (algebraMap F[X] (FractionRing F[X]))) = 0 := by rw [hRealization, hGNonneg]
+  have hRoot5 : aeval y (G.map (algebraMap F[X] (FractionRing F[X]))) = 0 := by rw [hEvalEq63, hRoot32]
   have hint : IsIntegral (FractionRing F[X]) y := (show IsAlgebraic (FractionRing F[X]) y from
     ⟨_, hirr.ne_zero, hRoot5⟩).isIntegral
   have h1 := (minpoly.irreducible hint).dvd_symm hirr (minpoly.dvd _ _ hRoot5)
   have h2 := minpoly.dvd (FractionRing F[X]) y
-    (p := u.map (algebraMap F[X] (FractionRing F[X]))) (by rw [hRealization, hu])
+    (p := u.map (algebraMap F[X] (FractionRing F[X]))) (by rw [hEvalEq63, hu])
   exact hprim.dvd_of_fraction_map_dvd_fraction_map (h1.trans h2)
 
 private theorem dvd_of_transcendental_first_coord {F K : Type} [Field F] [Field K] [Algebra F K]
@@ -51,7 +51,7 @@ private theorem dvd_of_transcendental_first_coord {F K : Type} [Field F] [Field 
       simp [e]
     · simp [e]
     · simp [e]
-  have hRealization : ∀ p, aeval z (e p) =
+  have hEvalEq63 : ∀ p, aeval z (e p) =
       Polynomial.eval₂ (Polynomial.aeval (z 0) : Polynomial F →ₐ[F] K).toRingHom (z 1) p := by
     intro p
     exact congrArg (fun φ => φ p) hφ
@@ -59,8 +59,8 @@ private theorem dvd_of_transcendental_first_coord {F K : Type} [Field F] [Field 
     transcendental_iff_injective.mp hz
   have hG' : Irreducible (e.symm G) := (MulEquiv.irreducible_iff e.symm.toMulEquiv).mpr hG
   have hd := dvd_of_irreducible_of_eval_eq_zero hinj hG' (y := z 1) (u := e.symm u)
-    ((hRealization _).symm.trans (by rw [e.apply_symm_apply]; exact h0))
-    ((hRealization _).symm.trans (by rw [e.apply_symm_apply]; exact hu))
+    ((hEvalEq63 _).symm.trans (by rw [e.apply_symm_apply]; exact h0))
+    ((hEvalEq63 _).symm.trans (by rw [e.apply_symm_apply]; exact hu))
   simpa using map_dvd e hd
 
 theorem ker_aeval_eq_span_irreducible {F K : Type} [Field F] [Field K] [Algebra F K] {z : Fin 2 → K}

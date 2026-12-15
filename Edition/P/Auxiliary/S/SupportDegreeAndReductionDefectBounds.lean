@@ -17,14 +17,16 @@ namespace AuxiliaryTheory
 open MetricCone CompleteCATZeroSpace
 namespace ArithmeticModel
 variable {A : ArithmeticModel} {k : ℕ}
-theorem generated_sections_of_finite_basic (E : LocalModels.Data2 A.M k) (h : ∀ v, A.isFiniteBasic (E.z v)) (e : ℕ) : A.Generated (E.product_le_sections e) :=
+theorem generated_sections_of_finite_basic (E : LocalModels.Data2 A.M k) (h : ∀ v, A.isFiniteBasic (E.z v)) (e :
+    ℕ) : A.Generated (E.product_le_sections e) :=
   (E.word_saturatedFamily_and_sections (fun v => (h v).2) e e).2
 theorem finite_basic_h_fiber_of_ne_zero (E : LocalModels.Data2 A.M k) (h : ∀ v, A.isFiniteBasic (E.z v)) {p : ℚ × ℚ} (hp : p ≠ 0) :
     A.isFiniteBasic ((E.h A.mass).eval2 p) := by
   refine ⟨(E.generated_steps_finite_range.image (·.eval2 p)).subset (Set.range_subset_iff.2 fun a => ⟨_, ⟨a, rfl⟩, rfl⟩), fun a => ?_⟩
   rw [E.supportFiltration_eval_step, E.eval_generatedFamily_eq_diagonal _ hp]
   exact generated_map _ (E.word_saturatedFamily_and_sections (fun v => (h v).2) _ _).1
-theorem finite_basic_data_fiber (E : LocalModels.Data2 A.M k) (h : ∀ v, A.isFiniteBasic (E.z v)) (p : ℚ × ℚ) : A.isFiniteBasic (E.eval2 p) := by
+theorem finite_basic_data_fiber (E : LocalModels.Data2 A.M k) (h : ∀ v, A.isFiniteBasic (E.z v)) (p : ℚ × ℚ) :
+    A.isFiniteBasic (E.eval2 p) := by
   by_cases hp : E.IsAdapted p
   · exact E.supportFiltration_eval_of_adapted hp ▸ finite_basic_h_fiber_of_ne_zero E h hp.1
   · rw [LocalModels.Data2.eval2, dite_eq_right hp]
@@ -39,7 +41,8 @@ theorem IntegralSupportData.exists_reduction_of_distinct_rows_mod (E : IntegralS
   · rw [← CharP.intCast_eq_zero_iff (algClosureZMod P)]
     push_cast
     exact sub_eq_zero.2 e
-theorem red_sections_le (E : IntegralSupportData A k) (P : Nat.Primes) (E' : LocalModels.Data2 (A.res P).M k) (h : E.IsReduction P E') (e : ℕ) :
+theorem red_sections_le (E : IntegralSupportData A k) (P : Nat.Primes) (E' : LocalModels.Data2 (A.res P).M k)
+    (h : E.IsReduction P E') (e : ℕ) :
     A.red P (E.product_le_sections e) ≤ E'.product_le_sections e := SupportReduction.red_sections_le E h e
 end ArithmeticModel
 
@@ -54,7 +57,8 @@ def SectionDegreeAndDefectBound : Prop := ∀ {k} (E : IntegralSupportData A k) 
   ∃ δ : Nat.Primes → ℝ, (∀ P, 0 ≤ δ P) ∧
     (∀ s : Finset Nat.Primes, ∑ P ∈ s, δ P * Real.log P ≤
       ∑ v, d.D (E.z v) + C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)) ∧
-    ∀ P (E' : LocalModels.Data2 (A.res P).M k), E.IsReduction P E' → FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) ≤ δ P
+    ∀ P (E' : LocalModels.Data2 (A.res P).M k), E.IsReduction P E' → FiniteRankModel.size2 (E'.product_le_sections e) -
+        FiniteRankModel.size2 (E.product_le_sections e) ≤ δ P
 
 private theorem quadratic_log_cost_mono {C C' : ℝ} (h : C ≤ C') (H m : ℕ) :
     C * m ^ 2 * Real.log (2 * H * m) ≤ C' * m ^ 2 * Real.log (2 * H * m) := by
@@ -75,7 +79,8 @@ private theorem weighted_section_defect_sum_le {C : ℝ} (hC : 90 ≤ C) {k : �
 
 theorem eventually_section_degree_defect_bound : ∀ᶠ C in atTop, d.SectionDegreeAndDefectBound C := by
   filter_upwards [eventually_ge_atTop 90] with C hC k E e he hR
-  refine ⟨?_, fun P => A.localDefect P (SupportReduction.jointJetMatrix E e) (SupportReduction.jointJetDomain E e), fun _ => ENNReal.toReal_nonneg,
+  refine ⟨?_, fun P => A.localDefect P (SupportReduction.jointJetMatrix E e) (SupportReduction.jointJetDomain E e),
+      fun _ => ENNReal.toReal_nonneg,
     d.weighted_section_defect_sum_le hC E hR he, fun P E' h => SupportReduction.dim_sections_jump_le_localDefect E d h e⟩
   have law := SupportReduction.degree_sections_lower_with_defects E d hR he ∅
   rw [Finset.sum_empty, add_zero] at law

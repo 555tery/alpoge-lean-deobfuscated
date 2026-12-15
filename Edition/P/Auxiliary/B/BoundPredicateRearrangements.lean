@@ -61,7 +61,8 @@ theorem localDefect_le_rearrangeSum (X : A.M.Sub (ι ⊕ κ)) (Y : A.M.Sub μ) (
     all_goals simp [projLeft]
 
 theorem hasBound_sum_triple {X : A.M.Sub (ι ⊕ κ)} {Y : A.M.Sub μ} {Z : A.M.Sub ν} (hX : A.Generated X) (hY : A.Generated Y)
-    (hDataZ : A.Generated Z) (hopen : A.HasConeLowerBound (blockSum2 (flat X) Z) α s') (hConeLowerBound : A.HasConeLowerBound (blockSum2 (sharp_inequalities_and_all_degrees X) Y) α s) :
+    (hDataZ : A.Generated Z) (hopen : A.HasConeLowerBound (blockSum2 (flat X) Z) α s') (hConeLowerBound :
+        A.HasConeLowerBound (blockSum2 (sharp_inequalities_and_all_degrees X) Y) α s) :
     A.HasConeLowerBound (blockSum2 X (blockSum2 Y Z)) α (s + s' + A.tau2 (projLeft ι κ) X) := by
   rw [← flat_rearrangeSum X Y Z] at hopen
   rw [← projection_rearrangeSum X Y Z] at hConeLowerBound
@@ -72,20 +73,26 @@ theorem hasBound_sum_triple {X : A.M.Sub (ι ⊕ κ)} {Y : A.M.Sub μ} {Z : A.M.
   · exact matrix_cost_ne_top_of_generated _ hw
   · exact localDefect_le_rearrangeSum X Y Z
 
-theorem hasBound_projection_replicate {X : A.M.Sub (ι ⊕ κ)} (hX : A.Generated X) (hmid : A.HasConeLowerBound (blockSum2 (flat X) (sharp_inequalities_and_all_degrees X)) α s)
+theorem hasBound_projection_replicate {X : A.M.Sub (ι ⊕ κ)} (hX : A.Generated X) (hmid : A.HasConeLowerBound
+    (blockSum2 (flat X) (sharp_inequalities_and_all_degrees X)) α s)
     (q : ℕ) :
-    A.HasConeLowerBound (blockSum2 (sharp_inequalities_and_all_degrees X) (replicate2 q X)) α (α * FiniteRankModel.size2 (sharp_inequalities_and_all_degrees X) + q * (s + A.tau2 (projLeft ι κ) X)) := by
+    A.HasConeLowerBound (blockSum2 (sharp_inequalities_and_all_degrees X) (replicate2 q X)) α (α *
+        FiniteRankModel.size2 (sharp_inequalities_and_all_degrees X) + q * (s + A.tau2 (projLeft ι κ) X)) := by
   induction q with
-  | zero => simpa using (blockSum_empty_right_reindex _ (replicate2 0 X)).symm.has_bound (HasConeLowerBound.self2 (sharp_inequalities_and_all_degrees X) α)
+  | zero => simpa using (blockSum_empty_right_reindex _ (replicate2 0 X)).symm.has_bound (HasConeLowerBound.self2
+      (sharp_inequalities_and_all_degrees X) α)
   | succ q ih =>
     have h := hasBound_sum_triple hX (generated_replicate q hX) (generated_map _ hX) hmid ih
-    have e : EquivariantBasisChanges (blockSum2 X (blockSum2 (replicate2 q X) (sharp_inequalities_and_all_degrees X))) (blockSum2 (sharp_inequalities_and_all_degrees X) (replicate2 (q + 1) X)) :=
-      (blockSum_assoc_reindex _ _ _).symm.trans (((blockSum_copies_reindex_succ q X).blockSum2 (.refl2 _)).trans (blockSum_comm_reindex _ _))
+    have e : EquivariantBasisChanges (blockSum2 X (blockSum2 (replicate2 q X) (sharp_inequalities_and_all_degrees X)))
+        (blockSum2 (sharp_inequalities_and_all_degrees X) (replicate2 (q + 1) X)) :=
+      (blockSum_assoc_reindex _ _ _).symm.trans (((blockSum_copies_reindex_succ q X).blockSum2 (.refl2 _)).trans
+          (blockSum_comm_reindex _ _))
     refine (e.has_bound h).mono (le_of_eq ?_)
     push_cast
     ring
 
-theorem hasBound_replicate_succ {X : A.M.Sub (ι ⊕ κ)} (hX : A.Generated X) (hmid : A.HasConeLowerBound (blockSum2 (flat X) (sharp_inequalities_and_all_degrees X)) α s)
+theorem hasBound_replicate_succ {X : A.M.Sub (ι ⊕ κ)} (hX : A.Generated X) (hmid : A.HasConeLowerBound (blockSum2 (flat X)
+    (sharp_inequalities_and_all_degrees X)) α s)
     (q : ℕ) : A.HasConeLowerBound (replicate2 (q + 1) X) α (α * FiniteRankModel.size2 X + q * s + (q + 1) * A.tau2 (projLeft ι κ) X) := by
   have h := hasBound_sum_triple hX (generated_replicate q hX) (generated_bot (ι := Empty))
     ((blockSum_empty_right_reindex _ _).symm.has_bound (HasConeLowerBound.self2 (flat X) α)) (hasBound_projection_replicate hX hmid q)
@@ -96,8 +103,10 @@ theorem hasBound_replicate_succ {X : A.M.Sub (ι ⊕ κ)} (hX : A.Generated X) (
   ring
 
 theorem hasBound_sub_binEntropy {θ : Type} [Fintype θ] {I : A.M.Sub ι} {K : A.M.Sub κ} {U : μ → A.M.Sub Unit}
-    {S : A.M.Sub ν} {T : A.M.Sub θ} (hU : ∀ j, U j ∈ A.basicSubs) (hc : EquivariantBasisChanges (blockSum2 (blockSum2 I K) (LocalModels.productSub U)) (blockSum2 S T))
-    (hl : FiniteRankModel.size2 K + FiniteRankModel.size2 I = FiniteRankModel.size2 S) (n : ℕ) (h : A.HasConeLowerBound (replicate2 n S) α s) :
+    {S : A.M.Sub ν} {T : A.M.Sub θ} (hU : ∀ j, U j ∈ A.basicSubs) (hc : EquivariantBasisChanges (blockSum2
+        (blockSum2 I K) (LocalModels.productSub U)) (blockSum2 S T))
+    (hl : FiniteRankModel.size2 K + FiniteRankModel.size2 I = FiniteRankModel.size2 S) (n : ℕ) (h :
+        A.HasConeLowerBound (replicate2 n S) α s) :
     A.HasConeLowerBound (blockSum2 (replicate2 n K) (replicate2 n I)) α (s - n * ∑ j, Real.binEntropy (FiniteRankModel.size2 (U j))) := by
   have hT : FiniteRankModel.size2 T = ∑ j, FiniteRankModel.size2 (U j) := by
     have := hc.mass_eq

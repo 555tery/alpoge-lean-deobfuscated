@@ -74,9 +74,9 @@ theorem range_preservers_of_no_exact_forms [CharZero E] [IsAlgClosed E]
     obtain ⟨u, hu, rfl⟩ := (hMemW5 x).1 hx
     obtain ⟨s, hs⟩ := hD u
     exact (hMemW5 _).2 ⟨s, preserves_range_of_value_derivative w hC hD hu hs, hs.symm⟩
-  obtain ⟨m, e, σ, he, hδ, hSpan⟩ := FieldDerivations.exists_coordinate_basis W
+  obtain ⟨m, e, σ, he, hδ, hSpanExpansion⟩ := FieldDerivations.exists_coordinate_basis W
   have heC : ∀ s a, e s a ∈ C := fun s a =>
-    hCSpec9 _ fun D hD => ExactFormsToStableDerivations.pivot_basis_constant_of_stable_range he hδ hSpan D (hstab D hD) s a
+    hCSpec9 _ fun D hD => ExactFormsToStableDerivations.pivot_basis_constant_of_stable_range he hδ hSpanExpansion D (hstab D hD) s a
   have hVanish2 : ∀ (D' : Derivation E C C) (t : Fin m) (j : Fin g), D' ⟨e t j, heC t j⟩ = 0 := by
     intro D' t j
     obtain ⟨Datum2, hDNe⟩ := FieldDerivations.exists_derivation_extension (K := L) D'
@@ -90,7 +90,7 @@ theorem range_preservers_of_no_exact_forms [CharZero E] [IsAlgClosed E]
       simp only [apply_ite D', D'.map_one_eq_zero, map_zero, ite_self, zero_sub]
     have hSumZero2 : ∀ x ∈ W, ∑ a, algebraMap C L (digitSum a) * x a = 0 := by
       intro x hx
-      have hxj := congrFun (hSpan x hx) j
+      have hxj := congrFun (hSpanExpansion x hx) j
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hxj
       simp only [hScaleAux16, map_sub, map_sum, apply_ite (algebraMap C L), map_one, map_zero, sub_mul,
         Finset.sum_sub_distrib, Finset.sum_mul, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
@@ -144,7 +144,7 @@ theorem range_preservers_of_no_exact_forms [CharZero E] [IsAlgClosed E]
     rfl
   refine ⟨m, e', fun t => ⟨?_, fun ht => ?_⟩⟩
   · rintro ⟨D, hD, rfl⟩
-    have ht := hSpan _ ((hMemW5 _).2 ⟨D, hD, rfl⟩)
+    have ht := hSpanExpansion _ ((hMemW5 _).2 ⟨D, hD, rfl⟩)
     rw [ht]
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, hee s⟩)
   · have hle : Submodule.span L (Set.range fun j a => algebraMap E L (e' j a)) ≤ W := by
@@ -165,7 +165,7 @@ theorem exists_invariant_differential_decomp [CharZero E] [IsAlgClosed E]
           IsAlgebraic (IntermediateField.adjoin E (Y : Set L)) (y j)) ∧
           ∀ D, ∑ i, μ i • w D i = ∑ j, t j * D (y j) := by
   classical
-  obtain ⟨m, e, σ, he, hδ, hSpan⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range w)
+  obtain ⟨m, e, σ, he, hδ, hSpanExpansion⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range w)
   set Y : Finset L := Finset.univ.image fun p : Fin m × Fin g => e p.1 p.2
   have heAux12 : ∀ s a, e s a ∈ Y := fun s a => Finset.mem_image.2 ⟨(s, a), Finset.mem_univ _, rfl⟩
   refine ⟨Y, ?_, ?_⟩
@@ -174,7 +174,7 @@ theorem exists_invariant_differential_decomp [CharZero E] [IsAlgClosed E]
     obtain ⟨D, hD⟩ := he s
     obtain ⟨D', hD'⟩ := hτ D
     have hmem : (fun i => τ (e s i)) ∈ LinearMap.range w := ⟨D', by rw [← hD', hD]⟩
-    have h := congrFun (hSpan _ hmem) a
+    have h := congrFun (hSpanExpansion _ hmem) a
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hδ, apply_ite τ, map_one, map_zero, ite_mul,
       one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true] at h
     exact h
@@ -183,12 +183,12 @@ theorem exists_invariant_differential_decomp [CharZero E] [IsAlgClosed E]
       intro D
       constructor
       · intro hD
-        refine ExactFormsToStableDerivations.pivot_basis_constant_of_stable_range he hδ hSpan D ?_
+        refine ExactFormsToStableDerivations.pivot_basis_constant_of_stable_range he hδ hSpanExpansion D ?_
         rintro x ⟨u, rfl⟩
         obtain ⟨s, hs⟩ := hD u
         exact ⟨s, hs.symm⟩
       · intro hD u
-        obtain ⟨s, hs⟩ := ExactFormsToStableDerivations.derivative_mem_of_basis_constant he hSpan D hD (LinearMap.mem_range_self _ u)
+        obtain ⟨s, hs⟩ := ExactFormsToStableDerivations.derivative_mem_of_basis_constant he hSpanExpansion D hD (LinearMap.mem_range_self _ u)
         exact ⟨s, hs.symm⟩
     set F := IntermediateField.adjoin E (Y : Set L)
     haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap E F).injective

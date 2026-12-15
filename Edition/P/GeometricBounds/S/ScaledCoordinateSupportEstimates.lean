@@ -5,7 +5,7 @@ approximation near a positive multiple of the reference point.
 
 import Mathlib
 
-namespace ArithmeticCore.MilnorWood2.VolumeAxioms.ScaledSupportEstimates
+namespace ArithmeticCore.MilnorWood2.Normalization2.ScaledSupportEstimates
 
 private lemma norm_single_eq_abs (i : Fin 3) (t : ℝ) : ‖(Pi.single i t : Fin 3 → ℝ)‖ = |t| := by
   rw [← Real.norm_eq_abs]
@@ -197,4 +197,4 @@ theorem scaled_support_value_and_slope_bounds {n c : ℕ} {v : (Fin 3 → ℝ) �
       exact le_of_mul_le_mul_left this hu0
     · exact le_of_mul_le_mul_left (by linarith) hu0
 
-end ArithmeticCore.MilnorWood2.VolumeAxioms.ScaledSupportEstimates
+end ArithmeticCore.MilnorWood2.Normalization2.ScaledSupportEstimates

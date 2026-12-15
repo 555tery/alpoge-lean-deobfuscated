@@ -12,7 +12,8 @@ noncomputable section
 namespace ArithmeticCore.E.IsAdmissibleZeta
 open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel MetricCone
 
-theorem busemann_indicator_eq_local_height2 {A : ArithmeticModel} (q : Nat.Primes) (T : A.M.Sub Unit) {n : A.X q} (hn : (A.pl q).volume3 n = 0) :
+theorem busemann_indicator_eq_local_height2 {A : ArithmeticModel} (q : Nat.Primes) (T : A.M.Sub Unit) {n :
+    A.X q} (hn : (A.pl q).volume3 n = 0) :
     (A.pl q).b (Filtration2.indicator2 T) n = A.localHeight q T n := by
   have e : (fun a => A.localHeight q ((Filtration2.indicator2 T).step a) n) = (Set.Ioc 0 1).indicator fun _ => A.localHeight q T n := by
     funext a
@@ -53,8 +54,10 @@ theorem local_value_and_height_bounds : hMulLe17 := by
     rw [show d.D y - Real.log q * (A.pl q).b y n - (d.D y - Real.log q * (A.pl q).b y n') =
         -(Real.log q * ((A.pl q).b y n - (A.pl q).b y n')) by ring, abs_neg, abs_mul, abs_of_nonneg hLogBound28]
     exact mul_le_mul_of_nonneg_left h hLogBound28
-  · have h := ((A.pl q).center_properties (Filtration2.indicator2 S) (Filtration2.indicator2 T)).2.2.2.2 n ImportedChain.o hn (A.pl q).height_origin
-    rw [(A.pl q).busemann_origin, (A.pl q).busemann_origin, sub_zero, sub_zero, busemann_indicator_eq_local_height2 q S hn, busemann_indicator_eq_local_height2 q T hn] at h
+  · have h := ((A.pl q).center_properties (Filtration2.indicator2 S) (Filtration2.indicator2 T)).2.2.2.2 n
+      ImportedChain.o hn (A.pl q).height_origin
+    rw [(A.pl q).busemann_origin, (A.pl q).busemann_origin, sub_zero, sub_zero,
+        busemann_indicator_eq_local_height2 q S hn, busemann_indicator_eq_local_height2 q T hn] at h
     have hc : dist (Filtration2.indicator2 S).center2 (Filtration2.indicator2 T).center2 ≤ √(ValuedLattice.dist2 S T) := by
       refine (Filtration2.dist_truncation_le (A.pl q).mass_eq_one _ _).trans_eq ?_
       rw [← Filtration2.dist_indicator_sq, Real.sqrt_sq dist_nonneg]

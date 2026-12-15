@@ -37,10 +37,12 @@ structure HasEntropyCost (β : BranchSetup σ) : Prop where
   injective : Function.Injective β.branchLabel
   ne : ∀ c j l, β.branchLabel l ≠ σ.s c j
 
-theorem exists_atlas_with_branch_data (β : BranchSetup σ) (hβ : β.BranchWeightBounds) (hDisjoint4 : β.HasEntropyCost) (h : σ.FibrewiseAtlas ev ξ υ G N)
+theorem exists_atlas_with_branch_data (β : BranchSetup σ) (hβ : β.BranchWeightBounds) (hDisjoint4 :
+    β.HasEntropyCost) (h : σ.FibrewiseAtlas ev ξ υ G N)
     (hB : LinearDescent ev) (hN : ∀ s, TotalDegreeLE (σ.wt s * σ.chartDegree2 ^ 2) (N s)) {π : B[X]} (hπ : π.coeff β.d = 1)
     (hd : π.natDegree ≤ β.d) {a : Fin β.r → B} (ha : IsFibrewiseUnramifiedOffBranch ev ξ π a) :
-    ∃ (x : σ.ChartParameterIndex → B) (y : β.BranchParameterIndex → B), RectangleRepresentation.Core x ∧ BranchParameterConditions y x ∧ RectangleRepresentation.equation2 x = G ∧
+    ∃ (x : σ.ChartParameterIndex → B) (y : β.BranchParameterIndex → B), RectangleRepresentation.Core x ∧
+        BranchParameterConditions y x ∧ RectangleRepresentation.equation2 x = G ∧
       (∀ s, s ∉ Set.range β.branchLabel → RectangleRepresentation.baseNumerator x s = N s) ∧ branchPolynomial y = π ∧ branchValue y = a ∧
       σ.FibrewiseAtlas ev ξ υ (RectangleRepresentation.equation2 x) (RectangleRepresentation.baseNumerator x) := by
   classical
@@ -107,7 +109,8 @@ theorem exists_atlas_with_branch_data (β : BranchSetup σ) (hβ : β.BranchWeig
   have hCofValue : ∀ i e, N' (β.inner2 i e) = E i e := fun i e => hExtendOnRange (.inr (.inr (.inr (2, i, e))))
   have hAValue : ∀ i, N' (β.mid2 i) = A i := fun i => hExtendOnRange (.inr (.inr (.inl i)))
   refine ⟨x, y, hx, ⟨?_, fun i j hij => hinv i j hij⟩, hPairMem9, fun s hs => ?_, hPolyBound4, hValueAux4, ?_⟩
-  · change β.BranchIdentities (RectangleRepresentation.equation2 x σ.baseChart) (RectangleRepresentation.baseNumerator x) (branchPolynomial y) (branchValue y)
+  · change β.BranchIdentities (RectangleRepresentation.equation2 x σ.baseChart) (RectangleRepresentation.baseNumerator x)
+      (branchPolynomial y) (branchValue y)
     rw [hPairMem9, hxFamily, hPolyBound4, hValueAux4]
     refine ⟨?_, fun i e => ?_, fun i => ?_⟩
     · rw [hNBound3, hEtaValue]

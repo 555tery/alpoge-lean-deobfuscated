@@ -9,7 +9,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels SubmoduleModel.Sub
 
 namespace LamDegreeFormula
@@ -84,4 +84,4 @@ theorem deg_lam_eq_sum_neg_degree : LamDegreeFormula := by
   rw [D_eq_neg_sum_indexWeight_of_integerStep A (E.z v) (E.int v), neg_neg, Finset.sum_range]
   rfl
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

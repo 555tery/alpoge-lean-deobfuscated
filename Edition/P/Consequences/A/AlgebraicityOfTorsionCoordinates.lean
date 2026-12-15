@@ -111,7 +111,8 @@ theorem base_change_coeff_curve (W : WeierstrassCurve AlgebraicNumbers2) :
     (curveOverCoeffField W).baseChange ℂ = W.map (algebraMap AlgebraicNumbers2 ℂ) :=
   rfl
 
-theorem odd_prime_torsion_coords_algebraic (hU : CompatiblePeriodPairExists) (hA : ComplexUniformization3) (hB : GeometricTorsionProductIdentity)
+theorem odd_prime_torsion_coords_algebraic (hU : CompatiblePeriodPairExists) (hA : ComplexUniformization3) (hB :
+    GeometricTorsionProductIdentity)
     (W : WeierstrassCurve AlgebraicNumbers2) (p : ℕ) [Fact p.Prime] (hp : 3 ≤ p) (hΔ : W.Δ ≠ 0) (x y : ℂ)
     (h : ((curveOverCoeffField W).baseChange ℂ).toAffine.Nonsingular x y)
     (hP : p • (.some x y h : ((curveOverCoeffField W).baseChange ℂ).toAffine.Point) = 0) :

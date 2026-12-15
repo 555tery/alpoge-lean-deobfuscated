@@ -8,7 +8,7 @@ import P.AdditionalResults.F.FieldFormulaBoundPrinciples
 
 set_option autoImplicit false
 noncomputable section
-namespace FieldClosureComparison.complementDigitSum
+namespace Complexes.FirstOrder3
 open MvPolynomial
 class NatCoded (T : Type) where
   cd : T → ℕ
@@ -35,7 +35,7 @@ structure DefinabilityLogic where
   all : ∀ P (b : ℕ → ℕ), G P → Primrec b → G fun k t => ∀ u : ℕ → ℂ, (∀ n, b k ≤ n → u n = 0) → P k (interleave t u)
   search : ∀ P, G P → (∀ k t, ∃ N, P (Nat.pair k N) t) → ∃ g : ℕ → ℕ, Computable g ∧ ∀ k t, ∃ N ≤ g k, P (Nat.pair k N) t
 def JacobianOrPowerRatioBasis : Prop := Nonempty DefinabilityLogic
-def SearchImpliesLogic : Prop := FieldClosureComparison.ComputableWitnessBound → JacobianOrPowerRatioBasis
+def SearchImpliesLogic : Prop := Complexes.ComputableWitnessBound → JacobianOrPowerRatioBasis
 structure EncodedContext where
   L : DefinabilityLogic
   α : Type
@@ -104,4 +104,4 @@ structure GaloisBasis : Prop where
   bdd : BoundedSearchClosure
   right_base_of_compatible_forms : polynomialClosureProperties
 
-end FieldClosureComparison.complementDigitSum
+end Complexes.FirstOrder3

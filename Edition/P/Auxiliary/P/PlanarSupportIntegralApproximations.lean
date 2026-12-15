@@ -90,12 +90,14 @@ theorem exists_enclosing_polygon (y : V → EuclideanPlane) {ε : ℝ} (hε : 0 
     linarith
 
 private theorem exists_midpoint_realizing_width (y : V → EuclideanPlane) (θ : ℝ) : ∃ q : V × V,
-    supportFunction (Set.range y) θ + supportFunction (Set.range y) (θ + π) = 2 * directionalProjection θ (midpoint ℝ (y q.1) (-y q.2)) := by
+    supportFunction (Set.range y) θ + supportFunction (Set.range y) (θ + π) = 2 * directionalProjection θ
+        (midpoint ℝ (y q.1) (-y q.2)) := by
   obtain ⟨P, hP, -⟩ := exists_periodic_path y
   obtain ⟨u, hu⟩ := (hP θ).1
   obtain ⟨v, hVAtPiShift⟩ := (hP (θ + π)).1
   refine ⟨(u, v), ?_⟩
-  rw [(hP θ).support_eq_projection, (hP (θ + π)).support_eq_projection, ← hu, ← hVAtPiShift, directional_projection_add_pi, midpoint_eq_smul_add, directional_projection_smul,
+  rw [(hP θ).support_eq_projection, (hP (θ + π)).support_eq_projection, ← hu, ← hVAtPiShift,
+      directional_projection_add_pi, midpoint_eq_smul_add, directional_projection_smul,
     ← sub_eq_add_neg (y u), directional_projection_sub, invOf_eq_inv]
   ring
 
@@ -113,7 +115,8 @@ private theorem centered_subset_projection_le {n : ℕ} (e : Fin n → Euclidean
   · rw [directional_projection_smul, directional_projection_zero]
     linarith [neg_le_abs (directionalProjection θ (e i))]
 
-theorem exists_inscribed_subset_sums (y : V → EuclideanPlane) {ε : ℝ} (hε : 0 < ε) : ∃ (n : ℕ) (c : EuclideanPlane) (s : Fin n → EuclideanPlane),
+theorem exists_inscribed_subset_sums (y : V → EuclideanPlane) {ε : ℝ} (hε : 0 < ε) : ∃ (n : ℕ) (c :
+    EuclideanPlane) (s : Fin n → EuclideanPlane),
     (∀ b : Fin n → Bool, c + ∑ i, (if b i then s i else 0) ∈
       convexHull ℝ (Set.range fun p : V × V => midpoint ℝ (y p.1) (-y p.2))) ∧ halfSupportIntegral y - ε ≤ ∑ i, ‖s i‖ := by
   obtain ⟨n, p, hclosed, hSupport19, hApprox23⟩ := exists_closed_support_approximation y (div_pos hε pi_pos)

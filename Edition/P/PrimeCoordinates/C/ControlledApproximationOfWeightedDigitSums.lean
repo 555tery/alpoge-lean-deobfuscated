@@ -79,20 +79,20 @@ theorem controlled_dist_prefix_subfamily {E : σ → SampleDomain → ZMod (p ^ 
 
 private theorem finsetBoxSum_split {E L : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω) (hL : SameResiduePartitions E L)
     {γ : σ → ℕ → ℝ → ℝ≥0} (hγ : ∀ α i, isAdmissibleWeight p (γ α i)) (t : ℝ≥0) :
-    (coneSum Finset.univ fun α => weighted_digit_sum_mem D n (γ α) (L α)) ⊞₂ ((Fintype.card σ : ℝ≥0) * t) • familyPrefixPartitionSum W n E =
+    (coneSum Finset.univ fun α => weightedDigitConeSum D n (γ α) (L α)) ⊞₂ ((Fintype.card σ : ℝ≥0) * t) • familyPrefixPartitionSum W n E =
       coneSum Finset.univ fun α => coneSum (Finset.range n) fun i =>
         D.fibre_interp_indicator_eq_box_add (γ α i) (slotCompression p i ∘ L α) ⊞₂ t • partitionValue W (lowResidues i E) := by
   obtain ⟨𝒦, h⟩ := exists_digit_flat_subcone D (hL.exists_uniform_multiplier_of_lifts hE)
   have low : ∀ i ∈ Finset.range n, t • partitionValue W (lowResidues i E) ∈ 𝒦 := fun i hi =>
     h.flat.smul t _ (hL.low_partition_eq (W := W) (Finset.mem_range.1 hi).le ▸ h.low (Finset.mem_range.1 hi).le)
   rw [mul_smul, ← Finset.card_univ, ← cone_sum_const, family_sum_eq_low_partition_sum hE, smul_finset_box_sum2,
-    ← h.flat.finsetBoxSum_box (fun α _ => h.weighted_digit_sum_mem (hγ α) α) fun _ _ => h.flat.finsetBoxSum_mem low]
+    ← h.flat.finsetBoxSum_box (fun α _ => h.weightedDigitConeSum (hγ α) α) fun _ _ => h.flat.finsetBoxSum_mem low]
   exact finsetBoxSum_congr fun α _ => (h.flat.finsetBoxSum_box (fun i hi => h.fibre_interp_indicator_eq_box_add (hγ α i) α i (Finset.mem_range.1 hi)) low).symm
 
 theorem controlled_approx_matrix_digit_sums {E : σ → SampleDomain → ZMod (p ^ (n + 1))} (hE : Uniform2 fun ω α => E α ω)
     {g : Matrix σ σ (ZMod (p ^ (n + 1)))} (hg : IsUnit g) {γ : σ → ℕ → ℝ → ℝ≥0} (hγ : ∀ α i, isAdmissibleWeight p (γ α i)) :
-    ControlledApprox (familyPrefixPartitionSum W (n + 1) E) (coneSum Finset.univ fun α => weighted_digit_sum_mem D (n + 1) (γ α) (ratio_scalar_descends (g α) E))
-      (coneSum Finset.univ fun α => weighted_digit_sum_mem D (n + 1) (γ α) (digitwiseLinearCombination (g α) E)) := by
+    ControlledApprox (familyPrefixPartitionSum W (n + 1) E) (coneSum Finset.univ fun α => weightedDigitConeSum D (n + 1) (γ α) (ratio_scalar_descends (g α) E))
+      (coneSum Finset.univ fun α => weightedDigitConeSum D (n + 1) (γ α) (digitwiseLinearCombination (g α) E)) := by
   obtain ⟨t, ht⟩ : ∃ t : ℝ≥0, ∀ α, ∀ i < n + 1, ∀ μ ∈ Set.Ico (1 : ℝ) p, γ α i μ ≤ t := by
     choose b hb using fun a : σ × Fin (n + 1) => (hγ a.1 a.2).2
     obtain ⟨t, ht⟩ := Finite.exists_le b
@@ -112,12 +112,12 @@ theorem controlled_approx_matrix_digit_sums {E : σ → SampleDomain → ZMod (p
 theorem controlled_approx_combined_digit_sums {E : σ → SampleDomain → ZMod (p ^ (n + 1))} (hE : Uniform2 fun ω α => E α ω)
     {g : Matrix σ σ (ZMod (p ^ (n + 1)))} (hg : IsUnit g) {γ : σ → ℕ → ℝ → ℝ≥0} (hγ : ∀ α i, isAdmissibleWeight p (γ α i))
     {x : σ → W.M.F} (hx : ∀ α, Invariant2 (ratio_scalar_descends (g α) E) (x α))
-    (h : ∀ α, ControlledApprox (prefixPartitionSum W (n + 1) (ratio_scalar_descends (g α) E)) (x α) (weighted_digit_sum_mem D (n + 1) (γ α) (ratio_scalar_descends (g α) E))) (hp : 3 ≤ p) :
+    (h : ∀ α, ControlledApprox (prefixPartitionSum W (n + 1) (ratio_scalar_descends (g α) E)) (x α) (weightedDigitConeSum D (n + 1) (γ α) (ratio_scalar_descends (g α) E))) (hp : 3 ≤ p) :
     ControlledApprox (familyPrefixPartitionSum W (n + 1) E) (coneSum Finset.univ x)
-      (coneSum Finset.univ fun α => weighted_digit_sum_mem D (n + 1) (γ α) (digitwiseLinearCombination (g α) E)) := by
+      (coneSum Finset.univ fun α => weightedDigitConeSum D (n + 1) (γ α) (digitwiseLinearCombination (g α) E)) := by
   obtain ⟨exists_uniform_multiplier_of_lifts, ind⟩ := nondegenerate_family_iff.1 ((same_residue_partitions_linear E hg).exists_uniform_multiplier_of_lifts hE)
   have hPointwise := fun α => ((h α).slotCompression (exists_uniform_multiplier_of_lifts α) hp (hγ α)).1
-  have ny := fun α => ((ControlledApprox.refl2 _ (weighted_digit_sum_mem D (n + 1) (γ α) (ratio_scalar_descends (g α) E))).slotCompression (exists_uniform_multiplier_of_lifts α) hp (hγ α)).1
+  have ny := fun α => ((ControlledApprox.refl2 _ (weightedDigitConeSum D (n + 1) (γ α) (ratio_scalar_descends (g α) E))).slotCompression (exists_uniform_multiplier_of_lifts α) hp (hγ α)).1
   have := controlled_approx_box_sum ind (fun α => ⟨by simpa using hPointwise α 0, hx α⟩)
     (fun α => ⟨by simpa using ny α 0, (weighted_digit_sum_symmetric (hγ α)).eqv.perm_apply_eq_of_fixes_torsion (exists_uniform_multiplier_of_lifts α)⟩) (fun α => prefix_sum_fixed_polar_and_stabilized (exists_uniform_multiplier_of_lifts α))
     (fun α => by simpa using hPointwise α 1) (fun α => by simpa using ny α 1) h

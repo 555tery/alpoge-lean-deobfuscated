@@ -121,7 +121,7 @@ theorem mul_exp_growth_succ_le_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g : �
 theorem sum_log_norm_le_log_radical_product {m : ℕ} (a : Fin (m + 2) → ℤ) (ha : ∀ j, a j ≠ 0) (S : Set (FinitePlace ℚ))
     (hS : ∀ w ∈ S, ∃ j, w (a j : ℚ) ≠ 1) :
     ∑ᶠ w ∈ S, importedCharts.logNorm2 w ≤ Real.log (abcRadical (∏ j, a j).natAbs) := by
-  obtain ⟨e, he⟩ := ArithmeticCore.V.AbcCriteria.ArithmeticFoundations.rational_finite_place_prime_equivalence
+  obtain ⟨e, he⟩ := ArithmeticCore.V.AbcCriteria.Assumptions2.rational_finite_place_prime_equivalence
   set f : FinitePlace ℚ → ℕ := fun w => (e w : ℕ)
   have hProdBound : ∏ j, a j ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => ha j
   have hsub : f '' S ⊆ ((∏ j, a j).natAbs.primeFactors : Set ℕ) := by

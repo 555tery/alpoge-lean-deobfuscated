@@ -132,7 +132,8 @@ theorem product_power_mem_of_factor_powers {τ : Type} [Fintype τ] [DecidableEq
       refine Submodule.mem_span_singleton_mul.2
           ⟨_, weight_at_most_mono11 p ?_ (mul_mem_weightAtMost (mul_mem_weightAtMost (pow_mem_weight_le (hA g) T) hQ) hq), rfl⟩
       rw [heDef]; linarith
-    · exact mul_mem_submodule_mul_weight_of_le p J (by rw [heDef]; linarith) (mul_mem_weightAtMost (pow_mem_weight_le (hAWWeight g) T) hQ) hy
+    · exact mul_mem_submodule_mul_weight_of_le p J (by rw [heDef]; linarith) (mul_mem_weightAtMost (pow_mem_weight_le
+        (hAWWeight g) T) hQ) hy
   have hPowMulDecomp : C (c ^ n) * P = S ^ n * P - (S ^ n - C c ^ n) * P := by rw [map_pow]; ring
   have hmem : C (c ^ n) * P ∈ Submodule.span K
       {(∏ g, v g) ^ T} * weightAtMost p dep K 1 e ⊔ J * weightAtMost p dep K 1 e := by

@@ -40,8 +40,8 @@ private lemma coeff_height_discr_bound_nonneg {k F : Type} [Field k] [NumberFiel
   have h3 : 0 ≤ WeightedCopyFamily.coeffHeight2 ρ + c * WeightedCopyFamily.coeffHeight2 τ := by positivity
   positivity
 
-theorem explicit_bound_of_copy_family {unitEdge : Prop} {𝒟 : Set ℕ} {A : ℕ → ℕ} {B C : ℕ → ℕ → ℕ}
-    (h : WeightedCopyFamily.tangentFormHeightBound unitEdge 𝒟 A B C) :
+theorem explicit_bound_of_copy_family {baseProp : Prop} {𝒟 : Set ℕ} {A : ℕ → ℕ} {B C : ℕ → ℕ → ℕ}
+    (h : WeightedCopyFamily.tangentFormHeightBound baseProp 𝒟 A B C) :
     explicitHeightBound 1 (fun n => n * A n) (fun n d => n * B n d) (fun n d => n * C n d) 𝒟 := by
   intro n r k ι _ _ _ ρ g s hs hι hr hρ hmn F _ _ _ z hD hz hg
   rcases eq_or_ne z 0 with rfl | z0
@@ -63,8 +63,8 @@ theorem explicit_bound_of_copy_family {unitEdge : Prop} {𝒟 : Set ℕ} {A : �
   push_cast
   ring
 
-theorem explicit_bound_of_uniform_coords {unitEdge : Prop} {𝒟 : Set ℕ} {A : ℕ → ℕ} {B C : ℕ → ℕ → ℕ}
-    (h : LogTangentHeightBounds.UniformCoordinateBounds unitEdge 𝒟 A B C) :
+theorem explicit_bound_of_uniform_coords {baseProp : Prop} {𝒟 : Set ℕ} {A : ℕ → ℕ} {B C : ℕ → ℕ → ℕ}
+    (h : LogTangentHeightBounds.UniformCoordinateBounds baseProp 𝒟 A B C) :
     explicitHeightBound 0 (fun n => n * A n) (fun n d => n * B n d) (fun n d => n * C n d) 𝒟 := by
   intro n r k ι _ _ _ ρ g s hs hι hr hρ hmn F _ _ _ z hD hz hg
   rcases eq_or_ne z 0 with rfl | z0

@@ -10,8 +10,8 @@ public import P.Arithmetic.A.AuxiliaryIdealAndEmbeddingStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 def InterpolatedProductStep : Prop := frobeniusRelationsMembership → copyEmbeddingProperties → boundedMonomialDecomposition →
   ∀ q s l m κ d r k : ℕ, 1 ≤ d → 1 ≤ q → 2 ≤ r → annihilatingPolynomialDegreeBound d q r s l m κ ≤ k →
@@ -35,4 +35,4 @@ def InterpolatedProductWeightBound : Prop :=
         wittFrobeniusSubstitution p (constraintDepth d r m) K (stageProduct2 K d r (initialNumeratorDegree q s l m) (stageVanishingOrder d q s l m κ) h δ j) ∈
           weightAtMost p (constraintDepth d r m) K (fun x => τ x.1) (stageThreshold d q r s l m κ τ j)
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

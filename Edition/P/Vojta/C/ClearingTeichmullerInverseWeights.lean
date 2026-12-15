@@ -68,13 +68,13 @@ theorem ev_teichmuller_monomial (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n
         ring
 
 theorem clearInverseWeight_holds : TeichmullerInverseWeightClearing := by
-  intro p _ K _ _ n η S _ _ x v u c k hn hvu hWitness y hy
+  intro p _ K _ _ n η S _ _ x v u c k hn hvu hMapMem y hy
   obtain ⟨Q, hQ, rfl⟩ := Submodule.mem_map.1 hy
-  obtain ⟨P, hP, hPApply⟩ := Submodule.mem_map.1 (hWitness 0 hn)
-  rw [AlgHom.toLinearMap_apply, WittVector.teichmuller_coeff_zero] at hPApply
+  obtain ⟨P, hP, hMapPEq⟩ := Submodule.mem_map.1 (hMapMem 0 hn)
+  rw [AlgHom.toLinearMap_apply, WittVector.teichmuller_coeff_zero] at hMapPEq
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
   have hq : (0 : ℝ) < (p : ℝ) / p ^ n := div_pos hp (pow_pos hp n)
-  have hqBound3 : ((k * p ^ (n - 1) : ℕ) : ℝ) * ((p : ℝ) / p ^ n) = k := by
+  have hScaledPowCancel : ((k * p ^ (n - 1) : ℕ) : ℝ) * ((p : ℝ) / p ^ n) = k := by
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
     rw [Nat.add_sub_cancel]
     push_cast
@@ -82,7 +82,7 @@ theorem clearInverseWeight_holds : TeichmullerInverseWeightClearing := by
     field_simp
   rw [AlgHom.toLinearMap_apply, ← Q.support_sum_monomial_coeff, map_sum, Finset.mul_sum]
   refine Submodule.sum_mem _ fun a ha => ?_
-  have hdeg : indexWeight p 1 a ≤ k := (mem_weightAtMost_iff.1 hQ) a ha
+  have hWeightLeK : indexWeight p 1 a ≤ k := (mem_weightAtMost_iff.1 hQ) a ha
   rw [show monomial a (Q.coeff a) = Q.coeff a • monomial a (1 : K) by rw [smul_monomial, smul_eq_mul, mul_one],
     map_smul, mul_smul_comm]
   refine Submodule.smul_mem _ _ ?_
@@ -90,31 +90,31 @@ theorem clearInverseWeight_holds : TeichmullerInverseWeightClearing := by
   · rw [h, mul_zero]
     exact Submodule.zero_mem _
   have hb : 0 ≤ indexWeight p 1 b := indexWeight_nonneg (fun _ => zero_le_one) b
-  have hRatioBound5 : 0 ≤ (m : ℝ) * ((p : ℝ) / p ^ n) := mul_nonneg (Nat.cast_nonneg m) hq.le
+  have hScaledMNonneg : 0 ≤ (m : ℝ) * ((p : ℝ) / p ^ n) := mul_nonneg (Nat.cast_nonneg m) hq.le
   have hm : m ≤ k * p ^ (n - 1) := by
     have : (m : ℝ) * ((p : ℝ) / p ^ n) ≤ ((k * p ^ (n - 1) : ℕ) : ℝ) * ((p : ℝ) / p ^ n) := by
-      rw [hqBound3]
+      rw [hScaledPowCancel]
       linarith
     exact_mod_cast le_of_mul_le_mul_right this hq
   rw [h, show v ^ (k * p ^ (n - 1)) * (u ^ m * ev K _ x (monomial b 1)) =
       v ^ (k * p ^ (n - 1) - m) * ev K _ x (monomial b 1) by
     conv_lhs => rw [← Nat.sub_add_cancel hm, pow_add]
     rw [mul_assoc, ← mul_assoc (v ^ m), ← mul_pow, hvu, one_pow, one_mul]]
-  have hMon : monomial b (1 : K) ∈ weightAtMost p (fun _ : η => n) K 1 (indexWeight p 1 b) := mem_weightAtMost_iff.2 fun a' ha' => by
+  have hMonomialMem : monomial b (1 : K) ∈ weightAtMost p (fun _ : η => n) K 1 (indexWeight p 1 b) := mem_weightAtMost_iff.2 fun a' ha' => by
     rw [Finset.mem_singleton.1 (support_monomial_subset ha')]
   refine Submodule.mem_map.2 ⟨P ^ (k * p ^ (n - 1) - m) * monomial b 1, mem_weightAtMost_iff.2 fun a' ha' => ?_, by
-    rw [AlgHom.toLinearMap_apply, map_mul, map_pow, hPApply]⟩
-  refine (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (pow_mem_weight_le hP (k * p ^ (n - 1) - m)) hMon) a' ha').trans ?_
+    rw [AlgHom.toLinearMap_apply, map_mul, map_pow, hMapPEq]⟩
+  refine (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (pow_mem_weight_le hP (k * p ^ (n - 1) - m)) hMonomialMem) a' ha').trans ?_
   have e1 : (c : ℝ) * (p : ℝ) ^ (0 + 1) / p ^ n = c * ((p : ℝ) / p ^ n) := by
     rw [zero_add, pow_one, mul_div_assoc]
   have e2 : (((k * p ^ (n - 1) : ℕ) : ℝ) - m) * (c * ((p : ℝ) / p ^ n)) =
       c * k - c * (m * ((p : ℝ) / p ^ n)) := by
-    rw [← hqBound3]
+    rw [← hScaledPowCancel]
     ring
-  have e3 : (((c + 1) * k : ℕ) : ℝ) = c * k + k := by
+  have hCastSuccMul : (((c + 1) * k : ℕ) : ℝ) = c * k + k := by
     push_cast
     ring
-  rw [e1, Nat.cast_sub hm, e2, e3]
-  nlinarith [mul_nonneg (Nat.cast_nonneg c : (0 : ℝ) ≤ c) hRatioBound5]
+  rw [e1, Nat.cast_sub hm, e2, hCastSuccMul]
+  nlinarith [mul_nonneg (Nat.cast_nonneg c : (0 : ℝ) ≤ c) hScaledMNonneg]
 
 end ArithmeticCore.V.PeriodRepresentation

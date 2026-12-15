@@ -122,7 +122,7 @@ theorem exists_algebraic_theta_point_of_ratio (h : 0 < τ.im) (alg : IsAlgebraic
       ⟨alg, (absurd · n₁)⟩, by simpa [e₁] using isAlgebraic_zero, fun _ => trivial⟩
   have one := algebraic_even_theta_of_level_two h₁ n₀ (fun d => (all (d.1 ()) (d.2 ())).1)
     (fun b e => (show b = cellsFromWires 1 1 from (all (b.1 ()) (b.2 ())).2 e) ▸ theta_odd_char_neg h₁) M₀ hM
-  obtain ⟨c, c₀, hc⟩ := prod_eventually_eq_hecke (ν := Fin g) h
+  obtain ⟨c, c₀, hc⟩ := theta_diagonal_eq_const_mul_prod (ν := Fin g) h
   let y := fun b : LayeredIndex (Fin g) M => ∏ i, thetaNullValue M (diagonal fun _ => τ) (fun _ : Unit => b.1 i, fun _ => b.2 i) / jacobiThetaChar 0 0 τ
   let L := IntermediateField.adjoin ℚ (insert (ex (1 / M ^ 2)) (Set.range y))
   have : FiniteDimensional ℚ L := IntermediateField.finiteDimensional_adjoin (by
@@ -158,8 +158,8 @@ theorem algebraic_theta_points_abundant : AlgebraicThetaPointsAbundant := by
   obtain ⟨j, rfl⟩ := hM
   have := NeZero.mk M₀
   have j₀ : (j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul M₀)
-  obtain ⟨κ, kappa, hκ⟩ := z.hChartBounds
-  obtain ⟨c, c₀, hc⟩ := prod_eventually_eq_hecke (ν := Fin (g + 1)) h
+  obtain ⟨κ, kappa, hκ⟩ := z.hMatchesClass
+  obtain ⟨c, c₀, hc⟩ := theta_diagonal_eq_const_mul_prod (ν := Fin (g + 1)) h
   have e : ∀ s : Fin 2, κ * z.i (z.y (Fin.cons ⟨s * j, by fin_cases s <;> simp <;> omega⟩ 0, 0)) =
       c * (jacobiThetaChar s 0 τ * ∏ _ : Fin g, jacobiThetaChar 0 0 τ) := fun s => by
     refine (congrFun hκ _).symm.trans ?_

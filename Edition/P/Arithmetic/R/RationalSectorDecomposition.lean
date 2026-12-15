@@ -23,7 +23,8 @@ theorem source_sector_eq_union {s m t : ℝ} (h1 : s ≤ m) (h2 : m ≤ t) :
     · exact ⟨r, θ, hr, hs, ht.trans h2, rfl⟩
     · exact ⟨r, θ, hr, h1.trans hs, ht, rfl⟩
 
-theorem finite_piece_union_closed {A B : Set (ℚ × ℚ)} (hA : HasUnimodularSectorCover A) (hB : HasUnimodularSectorCover B) : HasUnimodularSectorCover (A ∪ B) := by
+theorem finite_piece_union_closed {A B : Set (ℚ × ℚ)} (hA : HasUnimodularSectorCover A) (hB :
+    HasUnimodularSectorCover B) : HasUnimodularSectorCover (A ∪ B) := by
   obtain ⟨P, hP, hA3⟩ := hA
   obtain ⟨Q, -, hQRelation⟩ := hB
   refine ⟨P ++ Q, by simp [hP], fun z => ?_⟩

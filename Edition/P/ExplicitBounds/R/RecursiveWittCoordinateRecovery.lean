@@ -159,16 +159,19 @@ theorem coeff_succ_eq_eval_solutionCoeff (E : Construction6.CoordinateExchange p
     intro hn k hk
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · exact ih (by omega) k hk
-    have hWittMapEq : ∀ o, EquivariantBasisChanges.translateWitt k (z o) = WittVector.map φ (solutionWittVectors p m y ξ k (solutionCoeff p m E) o) := by
+    have hWittMapEq : ∀ o, EquivariantBasisChanges.translateWitt k (z o) =
+        WittVector.map φ (solutionWittVectors p m y ξ k (solutionCoeff p m E) o) := by
       rintro (_ | i) <;> ext (_ | j)
-      · simp [z, EquivariantBasisChanges.translateWitt, WittVector.map_coeff, solutionWittVectors, wittOfHeadTail_coeff_zero, hY, hPhiConst]
+      · simp [z, EquivariantBasisChanges.translateWitt, WittVector.map_coeff, solutionWittVectors,
+          wittOfHeadTail_coeff_zero, hY, hPhiConst]
       · simp only [z, EquivariantBasisChanges.translateWitt, WittVector.coeff_mk, WittVector.map_coeff, solutionWittVectors, Option.elim,
           wittOfHeadTail_coeff_succ, truncateSeq]
         by_cases h : j < k
         · rw [ite_eq_left (by omega), ite_eq_left h, ih (by omega) j h]
           rfl
         · rw [ite_eq_right (by omega), ite_eq_right h, map_zero]
-      · simp [z, EquivariantBasisChanges.translateWitt, WittVector.map_coeff, solutionWittVectors, wittOfHeadTail_coeff_zero, hx, hPhiConst]
+      · simp [z, EquivariantBasisChanges.translateWitt, WittVector.map_coeff, solutionWittVectors,
+          wittOfHeadTail_coeff_zero, hx, hPhiConst]
       · simp only [z, EquivariantBasisChanges.translateWitt, WittVector.coeff_mk, WittVector.map_coeff, solutionWittVectors, Option.elim,
           wittOfHeadTail_coeff_succ, truncateSeq]
         by_cases h : j < k

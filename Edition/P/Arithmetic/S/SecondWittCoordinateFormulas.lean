@@ -92,14 +92,14 @@ theorem neg_coeff_one_of_ne_two (hp2 : p ≠ 2) {S : Type} [CommRing S] (x : Wit
   simp [WittVector.peval]
 
 theorem aeval_carry_eq_aeval_int_carry {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S] (a b : S) :
-    aeval ![a, b] (floorMismatchSet p) = aeval ![a, b] (wittAddCarryInt p) := by
+    aeval ![a, b] (teichmullerSumCoeffOne p) = aeval ![a, b] (wittAddCarryInt p) := by
   have h := WittVector.map_coeff (p := p) (aeval ![a, b] : MvPolynomial (Fin 2) (PrimeFieldClosure p) →ₐ[PrimeFieldClosure p] S).toRingHom
     (WittVector.teichmuller p (X 0) + WittVector.teichmuller p (X 1)) 1
   rw [map_add, WittVector.map_teichmuller, WittVector.map_teichmuller, add_coeff_one_eq_add_carry] at h
-  simp [WittVector.teichmuller_coeff_zero, WittVector.teichmuller_coeff_pos, floorMismatchSet] at h ⊢
+  simp [WittVector.teichmuller_coeff_zero, WittVector.teichmuller_coeff_pos, teichmullerSumCoeffOne] at h ⊢
   exact h.symm
 
-theorem carry_eq_map_int_carry : floorMismatchSet p = map (algebraMap ℤ (PrimeFieldClosure p)) (wittAddCarryInt p) := by
+theorem carry_eq_map_int_carry : teichmullerSumCoeffOne p = map (algebraMap ℤ (PrimeFieldClosure p)) (wittAddCarryInt p) := by
   have h := aeval_carry_eq_aeval_int_carry (p := p) (S := MvPolynomial (Fin 2) (PrimeFieldClosure p)) (X 0) (X 1)
   have hX : (![X 0, X 1] : Fin 2 → MvPolynomial (Fin 2) (PrimeFieldClosure p)) = X := by
     funext i

@@ -31,14 +31,14 @@ private theorem finSuccEquiv_natDegree_leadingCoeff_of_homogeneous {R : Type} [C
     (MvPolynomial.finSuccEquiv R n φ).natDegree ≤ d ∧
       (MvPolynomial.finSuccEquiv R n φ).coeff d =
         MvPolynomial.C (MvPolynomial.eval (Fin.cons 1 0) φ) := by
-  have hdeg : (MvPolynomial.finSuccEquiv R n φ).natDegree ≤ d := by
+  have hDegLe61 : (MvPolynomial.finSuccEquiv R n φ).natDegree ≤ d := by
     rw [MvPolynomial.natDegree_finSuccEquiv]
     exact (MvPolynomial.degreeOf_le_totalDegree φ 0).trans hφ.totalDegree_le
-  refine ⟨hdeg, ?_⟩
+  refine ⟨hDegLe61, ?_⟩
   have h0 := hφ.finSuccEquiv_coeff_isHomogeneous d 0 (add_zero d)
   have hC := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp (Nat.le_zero.mp h0.totalDegree_le)
   rw [hC, MvPolynomial.eval_eq_eval_mv_eval',
-    Polynomial.eval_eq_sum_range' (lt_of_le_of_lt Polynomial.natDegree_map_le (Nat.lt_succ_of_le hdeg)),
+    Polynomial.eval_eq_sum_range' (lt_of_le_of_lt Polynomial.natDegree_map_le (Nat.lt_succ_of_le hDegLe61)),
     Finset.sum_range_succ, Finset.sum_eq_zero]
   · simp [MvPolynomial.constantCoeff_eq]
   · intro i hi
@@ -68,7 +68,7 @@ private theorem is_integral_of_homogeneous_relation_unit {B : Type} [CommRing B]
       exact (MvPolynomial.isHomogeneous_X R _).add (MvPolynomial.isHomogeneous_C_mul_X _ _)
   have hσ : (MvPolynomial.bind₁ f Φ).IsHomogeneous d := by
     simpa using hΦ.aeval f hf
-  obtain ⟨hdeg, hcoeff⟩ := finSuccEquiv_natDegree_leadingCoeff_of_homogeneous hσ
+  obtain ⟨hDegLe61, hcoeff⟩ := finSuccEquiv_natDegree_leadingCoeff_of_homogeneous hσ
   have hRealization : MvPolynomial.eval (Fin.cons 1 0) (MvPolynomial.bind₁ f Φ) =
       MvPolynomial.eval (Fin.cons 1 a) Φ := by
     show MvPolynomial.eval₂Hom (RingHom.id _) (Fin.cons 1 0) (MvPolynomial.bind₁ f Φ) =
@@ -80,7 +80,7 @@ private theorem is_integral_of_homogeneous_relation_unit {B : Type} [CommRing B]
   obtain ⟨v, hWitness⟩ := hu
   set G := MvPolynomial.finSuccEquiv R m (MvPolynomial.bind₁ f Φ)
   set Q := G.map (MvPolynomial.eval w')
-  have hDegBound2 : Q.natDegree ≤ d := (Polynomial.natDegree_map_le).trans hdeg
+  have hDegBound2 : Q.natDegree ≤ d := (Polynomial.natDegree_map_le).trans hDegLe61
   have hCoeffEq15 : Q.coeff d = v := by
     simp [Q, Polynomial.coeff_map, hcoeff, hRealization, hWitness]
   refine ⟨Polynomial.C (↑v⁻¹ : R) * Q, ?_, ?_⟩
@@ -131,8 +131,8 @@ private theorem isIntegral_trans_adjoin {B : Type} [CommRing B] (R : Subalgebra 
 
 private theorem exists_scaled_polynomial_unit_coeff {L : Type} [Field L] (V : ValuationSubring L) {σ : Type}
     (F : MvPolynomial σ L) (hF : F ≠ 0) :
-    ∃ (c : L) (FiniteHeightLogJacobianCondition : MvPolynomial σ V), c ≠ 0 ∧
-      MvPolynomial.map (algebraMap V L) FiniteHeightLogJacobianCondition = MvPolynomial.C c * F ∧ ∃ e, IsUnit (FiniteHeightLogJacobianCondition.coeff e) := by
+    ∃ (c : L) (scaledPoly2 : MvPolynomial σ V), c ≠ 0 ∧
+      MvPolynomial.map (algebraMap V L) scaledPoly2 = MvPolynomial.C c * F ∧ ∃ e, IsUnit (scaledPoly2.coeff e) := by
   classical
   obtain ⟨e₀, he₀, hmax⟩ := Finset.exists_max_image F.support
     (fun e => V.valuation (F.coeff e)) (MvPolynomial.support_nonempty.mpr hF)
@@ -151,28 +151,28 @@ private theorem exists_scaled_polynomial_unit_coeff {L : Type} [Field L] (V : Va
     obtain ⟨e, -, rfl⟩ := MvPolynomial.mem_coeffs_iff.mp hx
     rw [MvPolynomial.coeff_C_mul]
     exact ⟨⟨_, hmem e⟩, rfl⟩
-  obtain ⟨FiniteHeightLogJacobianCondition, hPartition4⟩ := hrange
-  refine ⟨(F.coeff e₀)⁻¹, FiniteHeightLogJacobianCondition, inv_ne_zero hγ, hPartition4, e₀, ?_⟩
-  have h1 : algebraMap V L (FiniteHeightLogJacobianCondition.coeff e₀) = 1 := by
+  obtain ⟨scaledPoly2, hPartition4⟩ := hrange
+  refine ⟨(F.coeff e₀)⁻¹, scaledPoly2, inv_ne_zero hγ, hPartition4, e₀, ?_⟩
+  have h1 : algebraMap V L (scaledPoly2.coeff e₀) = 1 := by
     rw [← MvPolynomial.coeff_map, hPartition4, MvPolynomial.coeff_C_mul, inv_mul_cancel₀ hγ]
-  have h2 : FiniteHeightLogJacobianCondition.coeff e₀ = 1 := Subtype.val_injective (by simpa using h1)
+  have h2 : scaledPoly2.coeff e₀ = 1 := Subtype.val_injective (by simpa using h1)
   rw [h2]
   exact isUnit_one
 
 private theorem exists_shift_integral_first_coord {L K : Type} [Field L] [Field K] [Algebra L K]
     (V : ValuationSubring L) [Infinite (IsLocalRing.ResidueField V)] {m d : ℕ}
     (y : Fin (m + 1) → K) (F : MvPolynomial (Fin (m + 1)) L) (hF : F ≠ 0)
-    (hCard : F.IsHomogeneous d) (hAevalY : MvPolynomial.aeval y F = 0) :
+    (hHomog18 : F.IsHomogeneous d) (hRoot28 : MvPolynomial.aeval y F = 0) :
     ∃ a : Fin m → L, (∀ i, a i ∈ V) ∧
       IsIntegral (Algebra.adjoin ℤ ((fun e : L => C (algebraMap L K e)) '' (V : Set L) ∪
           Set.range (fun i => C (y i.succ - algebraMap L K (a i) * y 0) * X))) (C (y 0) * X) := by
   classical
-  obtain ⟨c, FiniteHeightLogJacobianCondition, hc, hMapEq12, e, he⟩ := exists_scaled_polynomial_unit_coeff V F hF
-  have hHomog5 : FiniteHeightLogJacobianCondition.IsHomogeneous d := by
+  obtain ⟨c, scaledPoly2, hc, hMapEq12, e, he⟩ := exists_scaled_polynomial_unit_coeff V F hF
+  have hHomog5 : scaledPoly2.IsHomogeneous d := by
     refine MvPolynomial.IsHomogeneous.of_map (f := algebraMap V L) Subtype.val_injective ?_
     rw [hMapEq12]
-    simpa using (MvPolynomial.isHomogeneous_C _ c).mul hCard
-  set stepFiber := MvPolynomial.map (IsLocalRing.residue V) FiniteHeightLogJacobianCondition with hEvalComp4
+    simpa using (MvPolynomial.isHomogeneous_C _ c).mul hHomog18
+  set stepFiber := MvPolynomial.map (IsLocalRing.residue V) scaledPoly2 with hEvalComp4
   have hF2 : stepFiber ≠ 0 := by
     intro h0
     have := congrArg (fun p : MvPolynomial (Fin (m + 1)) (IsLocalRing.ResidueField V) => p.coeff e) h0
@@ -188,10 +188,10 @@ private theorem exists_shift_integral_first_coord {L K : Type} [Field L] [Field 
   have hNonneg6 : b 0 ≠ 0 := right_ne_zero_of_mul hb
   have hbF : MvPolynomial.eval b stepFiber ≠ 0 := left_ne_zero_of_mul hb
   choose a ha using fun i : Fin m => IsLocalRing.residue_surjective (b i.succ * (b 0)⁻¹)
-  have hres : IsLocalRing.residue V (MvPolynomial.eval (Fin.cons 1 a) FiniteHeightLogJacobianCondition) =
+  have hres : IsLocalRing.residue V (MvPolynomial.eval (Fin.cons 1 a) scaledPoly2) =
       MvPolynomial.eval₂ (RingHom.id _) b stepFiber * (b 0)⁻¹ ^ d := by
     rw [← eval_mul_right_of_is_homogeneous _ _ _ hHomogMap]
-    show IsLocalRing.residue V (MvPolynomial.eval₂ (RingHom.id _) (Fin.cons 1 a) FiniteHeightLogJacobianCondition) = _
+    show IsLocalRing.residue V (MvPolynomial.eval₂ (RingHom.id _) (Fin.cons 1 a) scaledPoly2) = _
     rw [MvPolynomial.eval₂_comp_left, hEvalComp4, MvPolynomial.eval₂_map]
     simp only [RingHom.comp_id, RingHom.id_comp]
     congr 1
@@ -199,7 +199,7 @@ private theorem exists_shift_integral_first_coord {L K : Type} [Field L] [Field 
     cases i using Fin.cases with
     | zero => simp [hNonneg6]
     | succ i => simp [ha]
-  have hu : IsUnit (MvPolynomial.eval (Fin.cons 1 a) FiniteHeightLogJacobianCondition) := by
+  have hu : IsUnit (MvPolynomial.eval (Fin.cons 1 a) scaledPoly2) := by
     rw [← IsLocalRing.residue_ne_zero_iff_isUnit, hres]
     exact mul_ne_zero hbF (pow_ne_zero _ (inv_ne_zero hNonneg6))
   set R' := Algebra.adjoin ℤ ((fun e : L => C (algebraMap L K e)) '' (V : Set L) ∪
@@ -215,12 +215,12 @@ private theorem exists_shift_integral_first_coord {L K : Type} [Field L] [Field 
   let w' : Fin m → R' := fun i =>
     ⟨C (y i.succ - algebraMap L K (a i : L) * y 0) * X, Algebra.subset_adjoin (Or.inr ⟨i, rfl⟩)⟩
   refine ⟨fun i => (a i : L), fun i => (a i).2, ?_⟩
-  refine is_integral_of_homogeneous_relation_unit R' (FiniteHeightLogJacobianCondition.map ψ) (hHomog5.map ψ) (fun i => ψ (a i)) ?_
+  refine is_integral_of_homogeneous_relation_unit R' (scaledPoly2.map ψ) (hHomog5.map ψ) (fun i => ψ (a i)) ?_
     (C (y 0) * X) w' ?_
-  · have : MvPolynomial.eval (Fin.cons 1 (fun i => ψ (a i))) (FiniteHeightLogJacobianCondition.map ψ) =
-        ψ (MvPolynomial.eval (Fin.cons 1 a) FiniteHeightLogJacobianCondition) := by
+  · have : MvPolynomial.eval (Fin.cons 1 (fun i => ψ (a i))) (scaledPoly2.map ψ) =
+        ψ (MvPolynomial.eval (Fin.cons 1 a) scaledPoly2) := by
       rw [MvPolynomial.eval_map]
-      show _ = ψ (MvPolynomial.eval₂ (RingHom.id _) _ FiniteHeightLogJacobianCondition)
+      show _ = ψ (MvPolynomial.eval₂ (RingHom.id _) _ scaledPoly2)
       rw [MvPolynomial.eval₂_comp_left]
       simp only [RingHom.comp_id]
       congr 1
@@ -239,15 +239,15 @@ private theorem exists_shift_integral_first_coord {L K : Type} [Field L] [Field 
           map_mul]
         ring
     rw [hPoint4, eval_mul_right_of_is_homogeneous _ _ _ hHomog5]
-    have h1 : MvPolynomial.eval₂ ((algebraMap R' K[X]).comp ψ) (fun j => C (y j)) FiniteHeightLogJacobianCondition =
-        C (MvPolynomial.eval₂ ((algebraMap L K).comp (algebraMap V L)) y FiniteHeightLogJacobianCondition) := by
+    have h1 : MvPolynomial.eval₂ ((algebraMap R' K[X]).comp ψ) (fun j => C (y j)) scaledPoly2 =
+        C (MvPolynomial.eval₂ ((algebraMap L K).comp (algebraMap V L)) y scaledPoly2) := by
       rw [MvPolynomial.eval₂_comp_left]
       rfl
-    have h0 : MvPolynomial.eval₂ ((algebraMap L K).comp (algebraMap V L)) y FiniteHeightLogJacobianCondition = 0 := by
+    have h0 : MvPolynomial.eval₂ ((algebraMap L K).comp (algebraMap V L)) y scaledPoly2 = 0 := by
       rw [← MvPolynomial.eval₂_map, hMapEq12, MvPolynomial.eval₂_mul, MvPolynomial.eval₂_C]
       rw [← MvPolynomial.aeval_def] at *
-      rw [hAevalY, mul_zero]
-    have h2 : MvPolynomial.eval₂ ((algebraMap R' K[X]).comp ψ) (fun j => C (y j)) FiniteHeightLogJacobianCondition * X ^ d = 0 := by
+      rw [hRoot28, mul_zero]
+    have h2 : MvPolynomial.eval₂ ((algebraMap R' K[X]).comp ψ) (fun j => C (y j)) scaledPoly2 * X ^ d = 0 := by
       rw [h1, h0]
       simp
     exact h2
@@ -294,8 +294,8 @@ private theorem exists_noether_normalization_aux {L K : Type} [Field L] [Field K
           (fun j => C (y j) * X) from funext fun j => by rw [hsum]]
         exact is_integral_of_mem_subalgebra6 _ (Algebra.subset_adjoin (Or.inr ⟨i, rfl⟩))
     · push Not at hind
-      obtain ⟨d, F, hCard, hAevalY, hF⟩ := hind
-      obtain ⟨a, haMemV, hIntegralAux3⟩ := exists_shift_integral_first_coord V y F hF hCard hAevalY
+      obtain ⟨d, F, hHomog18, hRoot28, hF⟩ := hind
+      obtain ⟨a, haMemV, hIntegralAux3⟩ := exists_shift_integral_first_coord V y F hF hHomog18 hRoot28
       obtain ⟨k, b', hIhA, hIhB, hIhC⟩ :=
         ih (fun i => y i.succ - algebraMap L K (a i) * y 0)
       let b : Fin k → Fin (m + 1) → L := fun j => Fin.cons (-(∑ i, b' j i * a i)) (b' j)

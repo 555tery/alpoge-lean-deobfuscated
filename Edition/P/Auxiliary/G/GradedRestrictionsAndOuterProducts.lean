@@ -37,7 +37,8 @@ theorem sum_appendCoordinates {R : Type} [AddCommMonoid R] [Fintype V] [Decidabl
 def tensorProduct (S : (∀ v, X v) → ℚ) (T : (∀ v, X' v) → ℚ) (x : ∀ p, sumFamily X X' p) : ℚ :=
   S (fun v => x (.inl v)) * T fun v => x (.inr v)
 
-def gradedOuterProduct (S : StructuralData B Z W V X) (T : StructuralData B Z' W' V' X') : StructuralData B (Z × Z') (W × W') (V ⊕ V') (sumFamily X X') :=
+def gradedOuterProduct (S : StructuralData B Z W V X) (T : StructuralData B Z' W' V' X') : StructuralData B (Z × Z')
+    (W × W') (V ⊕ V') (sumFamily X X') :=
   fun z w => tensorProduct (S (fun b => (z b).1) fun b => (w b).1) (T (fun b => (z b).2) fun b => (w b).2)
 
 theorem graded_ne_zero_iff {T : StructuralData B Z W V X} : T ≠ 0 ↔ ∃ z w x, T z w x ≠ 0 := by
@@ -48,7 +49,8 @@ theorem outerProduct_ne_zero {S : (∀ v, X v) → ℚ} {T : (∀ v, X' v) → �
   obtain ⟨b, hb⟩ := Function.ne_iff.1 hT
   exact Function.ne_iff.2 ⟨exists_pow_eval_lower_bound a b, mul_ne_zero ha hb⟩
 
-theorem gradedOuterProduct_ne_zero {S : StructuralData B Z W V X} {T : StructuralData B Z' W' V' X'} (hS : S ≠ 0) (hT : T ≠ 0) : gradedOuterProduct S T ≠ 0 := by
+theorem gradedOuterProduct_ne_zero {S : StructuralData B Z W V X} {T : StructuralData B Z' W' V' X'} (hS :
+    S ≠ 0) (hT : T ≠ 0) : gradedOuterProduct S T ≠ 0 := by
   obtain ⟨z, w, a, ha⟩ := graded_ne_zero_iff.1 hS
   obtain ⟨z', w', b, hb⟩ := graded_ne_zero_iff.1 hT
   exact graded_ne_zero_iff.2 ⟨fun n => (z n, z' n), fun n => (w n, w' n), exists_pow_eval_lower_bound a b, mul_ne_zero ha hb⟩
@@ -71,14 +73,16 @@ theorem weightedGradeMap_forwardStep (f : B → Z → Z'') (κ : B → Z → W' 
     (weightedGradeMap f κ c T).ForwardStep T := ⟨f, κ, c, fun _ _ _ => rfl⟩
 
 omit [Fintype Z''] in
-theorem grade_restricts_iff_exists_weighted_map {S : StructuralData B Z'' W' V X} {T : StructuralData B Z W V X} : S.ForwardStep T ↔ ∃ f κ c, S = weightedGradeMap f κ c T :=
+theorem grade_restricts_iff_exists_weighted_map {S : StructuralData B Z'' W' V X} {T : StructuralData B Z W V X} :
+    S.ForwardStep T ↔ ∃ f κ c, S = weightedGradeMap f κ c T :=
   ⟨fun ⟨f, κ, c, h⟩ => ⟨f, κ, c, funext fun z => funext fun w => funext (h z w)⟩,
     fun ⟨f, κ, c, h⟩ => h ▸ weightedGradeMap_forwardStep f κ c T⟩
 
 omit [Fintype Z''] in
 theorem weightedGradeMap_comp (f' : B → Z' → Z'') (κ' : B → Z' → W'' → W') (c' : B → Z' → W'' → ℚ) (f : B → Z → Z')
     (κ : B → Z → W' → W) (c : B → Z → W' → ℚ) (T : StructuralData B Z W V X) :
-    weightedGradeMap f' κ' c' (weightedGradeMap f κ c T) = weightedGradeMap (fun b z => f' b (f b z)) (fun b z w => κ b z (κ' b (f b z) w))
+    weightedGradeMap f' κ' c' (weightedGradeMap f κ c T) = weightedGradeMap (fun b z => f' b (f b z)) (fun b z w =>
+        κ b z (κ' b (f b z) w))
       (fun b z w => c' b (f b z) w * c b z (κ' b (f b z) w)) T := by
   classical
   funext extend3 w'' x
@@ -118,7 +122,8 @@ theorem weightedGradeMap_unit (f : B → Z → Unit) (κ : B → Z → Unit → 
 
 variable [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [Fintype V'] [DecidableEq V'] [∀ v, Fintype (X' v)]
 
-def applyGradedKernel (K : (∀ v, X'' v) → (∀ v, X v) → ℚ) (T : StructuralData B Z W V X) : StructuralData B Z W V'' X'' := fun z w => applyKernel K (T z w)
+def applyGradedKernel (K : (∀ v, X'' v) → (∀ v, X v) → ℚ) (T : StructuralData B Z W V X) : StructuralData B Z W V'' X'' :=
+    fun z w => applyKernel K (T z w)
 
 omit [Fintype Z''] in
 theorem weightedGradeMap_applyGradedKernel (f : B → Z → Z'') (κ : B → Z → W' → W) (c : B → Z → W' → ℚ)
@@ -146,7 +151,8 @@ theorem applyGradedKernel_add (K : (∀ v, X'' v) → (∀ v, X v) → ℚ) (S T
   funext fun _ => funext fun _ => applyKernel_add K _ _
 
 omit [Fintype Z''] in
-theorem gradedOuterProduct_weightedGradeMap {U : StructuralData B Z' W'' V'' X''} (f : B → Z → Z'') (κ : B → Z → W' → W) (c : B → Z → W' → ℚ)
+theorem gradedOuterProduct_weightedGradeMap {U : StructuralData B Z' W'' V'' X''} (f : B → Z → Z'') (κ : B →
+    Z → W' → W) (c : B → Z → W' → ℚ)
     (T : StructuralData B Z W V X) : gradedOuterProduct U (weightedGradeMap f κ c T) = weightedGradeMap (fun b z => (z.1, f b z.2))
       (fun b z w => (w.1, κ b z.2 w.2)) (fun b z w => c b z.2 w.2) (gradedOuterProduct U T) := by
   classical
@@ -174,7 +180,8 @@ theorem outerProduct_applyKernel (U : (∀ v, X' v) → ℚ) (K : (∀ v, X'' v)
   simp [mul_left_comm]
 
 namespace LocallyRestricts
-variable {S : StructuralData B Z'' W'' V'' X''} {T : StructuralData B Z W V X} {U : StructuralData B Z' W' V' X'} {y'' : V'' → P} {y : V → P}
+variable {S : StructuralData B Z'' W'' V'' X''} {T : StructuralData B Z W V X} {U : StructuralData B Z' W' V' X'}
+    {y'' : V'' → P} {y : V → P}
   {y' : V' → P}
 omit [Fintype Z'']
 
@@ -229,8 +236,10 @@ theorem trivialGrading_of_ratRestricts {Y : V → Type} {S : (∀ v, Y v) → �
     LocallyRestricts (StructuralData.trivialGrading B S) y (StructuralData.trivialGrading B T) y :=
   let ⟨L, h⟩ := h; of_rat_restricts ⟨L, fun _ _ => h⟩
 
-theorem weightedContraction (u : B → Z → W) (θ : B → Z → ℚ) : LocallyRestricts (StructuralData.trivialGrading B (T.weightedContraction u θ)) y T y :=
-  of_forwardStep (grade_restricts_iff_exists_weighted_map.2 ⟨_, _, _, (weightedGradeMap_unit (fun _ _ => ()) (fun b z _ => u b z) (fun b z _ => θ b z) T).symm⟩)
+theorem weightedContraction (u : B → Z → W) (θ : B → Z → ℚ) : LocallyRestricts (StructuralData.trivialGrading B
+    (T.weightedContraction u θ)) y T y :=
+  of_forwardStep (grade_restricts_iff_exists_weighted_map.2 ⟨_, _, _, (weightedGradeMap_unit (fun _ _ =>
+      ()) (fun b z _ => u b z) (fun b z _ => θ b z) T).symm⟩)
 
 theorem decompose_add2 {T' : StructuralData B Z W V X} (h : LocallyRestricts S y'' (T + T') y) :
     ∃ R R', S = R + R' ∧ LocallyRestricts R y'' T y ∧ LocallyRestricts R' y'' T' y := by
@@ -248,7 +257,8 @@ theorem decompose_sum2 {ι : Type} (s : Finset ι) {T : ι → StructuralData B 
   | empty => simp [weightedGradeMap_zero, applyGradedKernel_zero]
   | insert i s hi ih => rw [sum_insert hi, sum_insert hi, weightedGradeMap_add, applyGradedKernel_add, ih]
 
-theorem outerProduct_left (h : LocallyRestricts S y'' T y) : LocallyRestricts (gradedOuterProduct U S) (Sum.elim y' y'') (gradedOuterProduct U T) (Sum.elim y' y) := by
+theorem outerProduct_left (h : LocallyRestricts S y'' T y) : LocallyRestricts (gradedOuterProduct U S)
+    (Sum.elim y' y'') (gradedOuterProduct U T) (Sum.elim y' y) := by
   classical
   obtain rfl | ⟨f, κ, c, K, hK, rfl⟩ := h
   · exact Or.inl (by funext z w x; simp [gradedOuterProduct, tensorProduct])

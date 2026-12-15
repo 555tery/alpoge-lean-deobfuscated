@@ -64,7 +64,8 @@ theorem tower_bound_sum_le {g a κ r : ℕ} (ha : a ≤ g) (hκ : κ ≤ g) :
     mul_le_tower (h := 6) hay powActRingHom (by omega) (by omega)
   have hEstimate13 := add_le_tower (h := 7) powActRingHom t2 (z := y + 3) (by omega) (by omega)
   have zilber_pink_of_orthogonal_to_both := add_le_tower (h := 7) t1 hEstimate13 (z := y + 4) (by omega) (by omega)
-  have all_statements_of_orthogonal_to_both := add_le_tower (h := 7) zilber_pink_of_orthogonal_to_both hS (z := y + 5) (by omega) (by omega)
+  have all_statements_of_orthogonal_to_both := add_le_tower (h := 7) zilber_pink_of_orthogonal_to_both hS (z :=
+      y + 5) (by omega) (by omega)
   exact all_statements_of_orthogonal_to_both.trans (tower_mono 8 hY)
 
 theorem bound_le_tower {g κ r : ℕ} (hκ : κ ≤ g) :

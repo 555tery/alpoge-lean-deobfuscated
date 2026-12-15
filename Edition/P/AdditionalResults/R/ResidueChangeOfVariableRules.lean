@@ -18,37 +18,37 @@ namespace FunctionFields
 
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
-theorem residue_change_parameter {x t : F} (hx : isSeparatingParameter k x) (ht : isSeparatingParameter k t) (P : Place2 k F)
-    (h : F) : localBallFamily k t P h = localBallFamily k x P (h * derivWithRespectTo k x t) := by
-  unfold localBallFamily
-  rw [normalized_deriv_chain_rule (uniformizer_is_separating P) hx t]
+theorem residue_change_of_variable {x t : F} (hx : IsSeparatingElement k x) (ht : IsSeparatingElement k t) (P : Place2 k F)
+    (h : F) : residueMap8 k t P h = residueMap8 k x P (h * derivativeWrt k x t) := by
+  unfold residueMap8
+  rw [derivative_chain_rule2 (uniformizer_isSeparating P) hx t]
   congr 1
   ring
 
-private theorem residue_eq_uniformizer_residue {x : F} (hx : isSeparatingParameter k x) (P : Place2 k F) (h : F) :
-    localBallFamily k x P h = localBallFamily k P.u P (h * derivWithRespectTo k P.u x) :=
-  residue_change_parameter (uniformizer_is_separating P) hx P h
+private theorem residue_eq_residue_uniformizer {x : F} (hx : IsSeparatingElement k x) (P : Place2 k F) (h : F) :
+    residueMap8 k x P h = residueMap8 k P.u P (h * derivativeWrt k P.u x) :=
+  residue_change_of_variable (uniformizer_isSeparating P) hx P h
 
-private theorem uniformizer_residue_zero_of_integral (P : Place2 k F) {g : F} (hg : P.1 g ≤ 1) :
-    localBallFamily k P.u P g = 0 :=
-  residue_zero_of_regular (uniformizer_is_separating P) P (by
-    rw [deriv_self_of_separating (uniformizer_is_separating P), mul_one]
+private theorem residue_uniformizer_eq_zero_of_le_one (P : Place2 k F) {g : F} (hg : P.1 g ≤ 1) :
+    residueMap8 k P.u P g = 0 :=
+  residue_eq_zero_of_valuation_le_one (uniformizer_isSeparating P) P (by
+    rw [derivative_self (uniformizer_isSeparating P), mul_one]
     exact hg)
 
-private theorem residue_const_mul_zpow_eq_zero (P : Place2 k F) (a : k) {n : ℤ} (hn : n ≠ -1) :
-    localBallFamily k P.u P (algebraMap k F a * P.u ^ n) = 0 := by
-  rw [residue_const_mul (uniformizer_is_separating P), residue_uniformizer_zpow]
+private theorem residue_const_mul_uniformizer_zpow (P : Place2 k F) (a : k) {n : ℤ} (hn : n ≠ -1) :
+    residueMap8 k P.u P (algebraMap k F a * P.u ^ n) = 0 := by
+  rw [residue_algebraMap_mul (uniformizer_isSeparating P), residue_uniformizer_zpow]
   simp [hn]
 
-private theorem residue_deriv_zero_of_pole_bound (P : Place2 k F) (n : ℕ) :
-    ∀ f : F, P.1 (f * P.u ^ n) ≤ 1 → localBallFamily k P.u P (derivWithRespectTo k P.u f) = 0 := by
-  have hsep := uniformizer_is_separating P
+private theorem residue_derivative_zero_of_bounded_shift (P : Place2 k F) (n : ℕ) :
+    ∀ f : F, P.1 (f * P.u ^ n) ≤ 1 → residueMap8 k P.u P (derivativeWrt k P.u f) = 0 := by
+  have hsep := uniformizer_isSeparating P
   have hu0 : P.u ≠ 0 := P.uniformizer_spec.2.2
   induction n with
   | zero =>
     intro f hf
     rw [pow_zero, mul_one] at hf
-    exact uniformizer_residue_zero_of_integral P (uniformizer_deriv_preserves_integral P hf)
+    exact residue_uniformizer_eq_zero_of_le_one P (valuation_derivative_le_one P hf)
   | succ n ih =>
     intro f hf
     set a := P.ev (f * P.u ^ (n + 1)) with ha
@@ -74,17 +74,17 @@ private theorem residue_deriv_zero_of_pole_bound (P : Place2 k F) (n : ℕ) :
         exact (P.order_nonneg_iff_valuation_le_one2 _).1 (by omega)
     have hfg : f = g + algebraMap k F a * P.u ^ (-((n : ℤ) + 1)) := by
       rw [hg, sub_add_cancel]
-    have hd : derivWithRespectTo k P.u (algebraMap k F a * P.u ^ (-((n : ℤ) + 1))) =
+    have hd : derivativeWrt k P.u (algebraMap k F a * P.u ^ (-((n : ℤ) + 1))) =
         algebraMap k F (a * ((-((n : ℤ) + 1) : ℤ) : k)) * P.u ^ (-((n : ℤ) + 1) - 1) := by
-      rw [← Algebra.smul_def, Derivation.map_smul, Derivation.leibniz_zpow, deriv_self_of_separating hsep,
+      rw [← Algebra.smul_def, Derivation.map_smul, Derivation.leibniz_zpow, derivative_self hsep,
         smul_eq_mul, mul_one, zsmul_eq_mul, Algebra.smul_def, map_mul, map_intCast]
       ring
-    rw [hfg, map_add, localBallFamily_add hsep, ih g hreg, hd,
-      residue_const_mul_zpow_eq_zero P _ (by omega), add_zero]
+    rw [hfg, map_add, residue_add6 hsep, ih g hreg, hd,
+      residue_const_mul_uniformizer_zpow P _ (by omega), add_zero]
 
-private theorem uniformizer_residue_deriv_zero (P : Place2 k F) (f : F) :
-    localBallFamily k P.u P (derivWithRespectTo k P.u f) = 0 := by
-  refine residue_deriv_zero_of_pole_bound P (-P.ord2 f).toNat f ?_
+private theorem residue_uniformizer_derivative_eq_zero (P : Place2 k F) (f : F) :
+    residueMap8 k P.u P (derivativeWrt k P.u f) = 0 := by
+  refine residue_derivative_zero_of_bounded_shift P (-P.ord2 f).toNat f ?_
   rcases eq_or_ne f 0 with rfl | hf
   · rw [zero_mul, map_zero]
     exact zero_le
@@ -92,9 +92,9 @@ private theorem uniformizer_residue_deriv_zero (P : Place2 k F) (f : F) :
       P.uniformizer_spec.2.1]
     omega
 
-theorem residue_log_deriv_eq_order {x : F} (hx : isSeparatingParameter k x) (P : Place2 k F) {f : F} (hf : f ≠ 0) :
-    localBallFamily k x P (derivWithRespectTo k x f / f) = (P.ord2 f : k) := by
-  have hsep := uniformizer_is_separating P
+theorem residue_logDerivative_eq_valuation {x : F} (hx : IsSeparatingElement k x) (P : Place2 k F) {f : F} (hf : f ≠ 0) :
+    residueMap8 k x P (derivativeWrt k x f / f) = (P.ord2 f : k) := by
+  have hsep := uniformizer_isSeparating P
   have hu0 : P.u ≠ 0 := P.uniformizer_spec.2.2
   set m := P.ord2 f with hm
   set w := f * P.u ^ (-m) with hw
@@ -105,22 +105,22 @@ theorem residue_log_deriv_eq_order {x : F} (hx : isSeparatingParameter k x) (P :
   have hfw : f = P.u ^ m * w := by
     rw [hw, ← mul_assoc, mul_comm (P.u ^ m), mul_assoc, ← zpow_add₀ hu0, add_neg_cancel,
       zpow_zero, mul_one]
-  have hLogDerivEq : derivWithRespectTo k P.u f / f =
-      derivWithRespectTo k P.u w / w + algebraMap k F (m : k) * P.u ^ (-1 : ℤ) := by
-    rw [hfw, Derivation.leibniz, Derivation.leibniz_zpow, deriv_self_of_separating hsep, smul_eq_mul,
+  have hLogDerivEq : derivativeWrt k P.u f / f =
+      derivativeWrt k P.u w / w + algebraMap k F (m : k) * P.u ^ (-1 : ℤ) := by
+    rw [hfw, Derivation.leibniz, Derivation.leibniz_zpow, derivative_self hsep, smul_eq_mul,
       smul_eq_mul, smul_eq_mul, mul_one, zsmul_eq_mul, map_intCast, zpow_sub_one₀ hu0,
       zpow_neg_one]
     field_simp
-  rw [residue_eq_uniformizer_residue hx, ← mul_div_right_comm, mul_comm,
-    ← normalized_deriv_chain_rule hsep hx f, hLogDerivEq, localBallFamily_add hsep, residue_const_mul hsep, residue_uniformizer_zpow,
-    uniformizer_residue_zero_of_integral P ?_]
+  rw [residue_eq_residue_uniformizer hx, ← mul_div_right_comm, mul_comm,
+    ← derivative_chain_rule2 hsep hx f, hLogDerivEq, residue_add6 hsep, residue_algebraMap_mul hsep, residue_uniformizer_zpow,
+    residue_uniformizer_eq_zero_of_le_one P ?_]
   · simp
   · rw [map_div₀, hwv, div_one]
-    exact uniformizer_deriv_preserves_integral P hwv.le
+    exact valuation_derivative_le_one P hwv.le
 
-theorem residue_deriv_eq_zero {x : F} (hx : isSeparatingParameter k x) (P : Place2 k F) (f : F) :
-    localBallFamily k x P (derivWithRespectTo k x f) = 0 := by
-  rw [residue_eq_uniformizer_residue hx, mul_comm, ← normalized_deriv_chain_rule (uniformizer_is_separating P) hx f]
-  exact uniformizer_residue_deriv_zero P f
+theorem residue_derivative_eq_zero3 {x : F} (hx : IsSeparatingElement k x) (P : Place2 k F) (f : F) :
+    residueMap8 k x P (derivativeWrt k x f) = 0 := by
+  rw [residue_eq_residue_uniformizer hx, mul_comm, ← derivative_chain_rule2 (uniformizer_isSeparating P) hx f]
+  exact residue_uniformizer_derivative_eq_zero P f
 
 end FunctionFields

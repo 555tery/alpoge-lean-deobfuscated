@@ -6,7 +6,7 @@ norms attain a nonzero global maximum on every r-torsion coset.
 
 import P.AdditionalResults.T.ThetaNormRatioBound
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open Matrix MvPolynomial Transcendence.K
 variable {n : Type} [Fintype n] [DecidableEq n]
@@ -65,21 +65,21 @@ theorem exists_max_min_of_discrete_values {A : Type} {ρ m M : ℝ} (hρ : 1 < �
   obtain ⟨z₂, -, h₂⟩ := exists_mem_Ico_zpow (hm.trans_le (le_max_left m M)) hρ
   have : (g '' S).Finite := ((Set.finite_Icc z₁ (z₂ + 1)).image (ρ ^ ·)).subset (by
     rintro _ ⟨a, ha, rfl⟩
-    obtain ⟨k1_2, k2, hLower8 | ⟨z, hLower8⟩⟩ := h a ha
+    obtain ⟨hCoordEq26, hRemaining2, hControl12 | ⟨z, hControl12⟩⟩ := h a ha
     · linarith
-    · rw [hLower8] at k1_2 k2
-      exact ⟨z, ⟨(zpow_le_zpow_iff_right₀ hρ).1 (h₁.trans k1_2), (zpow_le_zpow_iff_right₀ hρ).1
-        (k2.trans ((le_max_right m M).trans h₂.le))⟩, hLower8.symm⟩)
+    · rw [hControl12] at hCoordEq26 hRemaining2
+      exact ⟨z, ⟨(zpow_le_zpow_iff_right₀ hρ).1 (h₁.trans hCoordEq26), (zpow_le_zpow_iff_right₀ hρ).1
+        (hRemaining2.trans ((le_max_right m M).trans h₂.le))⟩, hControl12.symm⟩)
   obtain ⟨_, ⟨a, ha, rfl⟩, k⟩ := Set.exists_max_image _ id this (hS.image g)
   obtain ⟨_, ⟨b, hb, rfl⟩, k'⟩ := Set.exists_min_image _ id this (hS.image g)
   exact ⟨⟨a, ha, fun a' h => k _ ⟨a', h, rfl⟩⟩, b, hb, fun a' h => k' _ ⟨a', h, rfl⟩⟩
 
 omit [DecidableEq n] in
-theorem reduction_main {q : ℕ} {f : RatCharSpace n → ℝ} (hAtZero3 : ∀ a, 0 ≤ f a) (f1 : ∀ a, f (-a) = f a)
+theorem reduction_main {q : ℕ} {f : RatCharSpace n → ℝ} (hfNe : ∀ a, 0 ≤ f a) (f1 : ∀ a, f (-a) = f a)
     (f2 : ∀ a, ∀ l ∈ intLattice n, f (a + l) = f a)
     (hSizeBound8 : ∀ z c s, s = ((q + 2 : ℕ) : ℚ)⁻¹ • (z + (2 * q + 3) • c) → ∃ β ∈ T n (q + 2),
       f z * f c ^ (2 * q + 3) ≤ f (z - s + β) * f (c - s + β) ^ (2 * q + 3))
-    (hVolumeBound : ∀ a b c s, s = b + ((q + 2 : ℕ) : ℚ)⁻¹ • q • c → ∃ β ∈ T n (q + 2),
+    (hShift23 : ∀ a b c s, s = b + ((q + 2 : ℕ) : ℚ)⁻¹ • q • c → ∃ β ∈ T n (q + 2),
       f a * (f a * (f b ^ (q + 2) * f c ^ q)) ≤
         f (a - s + β) * (f (-a - s + β) * (f (b - s + β) ^ (q + 2) * f (c - s + β) ^ q)))
     {j : ℕ} {C : ℝ} (hl : ∀ a, ∀ b ∈ T n ((q + 2) ^ (j + 1)),
@@ -89,148 +89,148 @@ theorem reduction_main {q : ℕ} {f : RatCharSpace n → ℝ} (hAtZero3 : ∀ a,
     ∃ M, 0 < M ∧ ∀ a ∈ T n N, (∀ b ∈ T n (q + 2), f (a + b) ≤ M) ∧
       ∃ b ∈ T n (q + 2), f (a + b) = M := by
   set r := q + 2 with hr
-  have hrZeroCond : r ≠ 0 := by omega
-  have reindexRat : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hrZeroCond
-  have p0 : ∀ i, r ^ i ≠ 0 := fun i => pow_ne_zero i hrZeroCond
+  have hRNe : r ≠ 0 := by omega
+  have reindexRat : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hRNe
+  have p0 : ∀ i, r ^ i ≠ 0 := fun i => pow_ne_zero i hRNe
   let W : ℕ → AddSubgroup (RatCharSpace n) := fun i => T n (N * r ^ i)
-  have mappedPoly : Monotone W := fun i i' h => torsion_le_of_dvd (mul_dvd_mul_left N (pow_dvd_pow r h))
-  have LatticeModel : ∀ {i i'}, i ≤ i' → T n (r ^ i) ≤ W i' := fun h =>
+  have hMonotone : Monotone W := fun i i' h => torsion_le_of_dvd (mul_dvd_mul_left N (pow_dvd_pow r h))
+  have hTLe : ∀ {i i'}, i ≤ i' → T n (r ^ i) ≤ W i' := fun h =>
     torsion_le_of_dvd ((pow_dvd_pow r h).mul_left N)
   have L1 : ∀ i, T n r ≤ T n (r ^ (i + 1)) := fun i => torsion_le_of_dvd (dvd_pow_self r i.succ_ne_zero)
-  have SameWeightHeightLe : ∀ {i a}, a ∈ T n (r ^ i) → (r : ℚ)⁻¹ • a ∈ T n (r ^ (i + 1)) := fun h => inv_smul_mem_torsion_mul hrZeroCond h
+  have hScaleMem : ∀ {i a}, a ∈ T n (r ^ i) → (r : ℚ)⁻¹ • a ∈ T n (r ^ (i + 1)) := fun h => inv_smul_mem_torsion_mul hRNe h
   let V := ⨆ i, W i
-  have Vfin : ∀ {a}, a ∈ V ↔ ∃ i, a ∈ W i := AddSubgroup.mem_iSup_of_directed mappedPoly.directed_le
-  have CanonicalHeights2 : ∀ {i}, T n (r ^ i) ≤ V := fun {i} => (LatticeModel le_rfl).trans (le_iSup W i)
-  have hTLeV2 : T n r ≤ V := (L1 0).trans CanonicalHeights2
-  have hasOppositePairs : ∀ {a}, a ∈ V → (r : ℚ)⁻¹ • a ∈ V := fun h => by
-    obtain ⟨i, hi⟩ := Vfin.1 h
-    exact Vfin.2 ⟨i + 1, by simpa only [W, pow_succ, mul_assoc] using inv_smul_mem_torsion_mul hrZeroCond hi⟩
-  have hRootUnit : ∀ a ∈ V, f a = 0 ∨ ∃ z : ℤ, f a = ρ ^ z := fun a h => (Vfin.1 h).elim fun i => hWitness i a
-  choose B hBOne hMonoParams using fun i a => exists_max_on_torsion (p0 i) (g := fun b => f (a + b))
+  have hMemSupIff : ∀ {a}, a ∈ V ↔ ∃ i, a ∈ W i := AddSubgroup.mem_iSup_of_directed hMonotone.directed_le
+  have hPowLeV : ∀ {i}, T n (r ^ i) ≤ V := fun {i} => (hTLe le_rfl).trans (le_iSup W i)
+  have hTLeV : T n r ≤ V := (L1 0).trans hPowLeV
+  have hInvSmulMem : ∀ {a}, a ∈ V → (r : ℚ)⁻¹ • a ∈ V := fun h => by
+    obtain ⟨i, hi⟩ := hMemSupIff.1 h
+    exact hMemSupIff.2 ⟨i + 1, by simpa only [W, pow_succ, mul_assoc] using inv_smul_mem_torsion_mul hRNe hi⟩
+  have hValueZeroOrPow : ∀ a ∈ V, f a = 0 ∨ ∃ z : ℤ, f a = ρ ^ z := fun a h => (hMemSupIff.1 h).elim fun i => hWitness i a
+  choose B hInW2 hPhiBound16 using fun i a => exists_max_on_torsion (p0 i) (g := fun b => f (a + b))
     fun b l hl => by rw [← add_assoc, f2 _ l hl]
   let φ : ℕ → RatCharSpace n → ℝ := fun i a => f (a + B i a)
-  have swapLabel : ∀ a b, ∀ l ∈ intLattice n, f (a + l + b) = f (a + b) := fun a b l hl => by
+  have hShiftInvariant : ∀ a b, ∀ l ∈ intLattice n, f (a + l + b) = f (a + b) := fun a b l hl => by
     rw [add_right_comm, f2 _ l hl]
-  have hPeriodic : ∀ i a, ∀ l ∈ intLattice n, φ i (a + l) = φ i a := fun i a l hl => le_antisymm
-    ((swapLabel a _ l hl).trans_le (hMonoParams i a _ (hBOne i _)))
-    ((swapLabel a _ l hl).symm.trans_le (hMonoParams i (a + l) _ (hBOne i a)))
+  have hPhiPeriodic : ∀ i a, ∀ l ∈ intLattice n, φ i (a + l) = φ i a := fun i a l hl => le_antisymm
+    ((hShiftInvariant a _ l hl).trans_le (hPhiBound16 i a _ (hInW2 i _)))
+    ((hShiftInvariant a _ l hl).symm.trans_le (hPhiBound16 i (a + l) _ (hInW2 i a)))
   obtain ⟨c₀, c1, c2, -⟩ := hl 0 0 (zero_mem _)
   rw [zero_add] at c2
   have up : ∃ K, ∀ a ∈ V, f a ≤ K := by
     refine ⟨max 1 (φ (j + 1) 0 ^ (q + 3) / f c₀ ^ q), fun a' h => ?_⟩
-    obtain ⟨i, hi⟩ := Vfin.1 h
+    obtain ⟨i, hi⟩ := hMemSupIff.1 h
     obtain ⟨a, a1, a2⟩ := exists_max_on_torsion (mul_ne_zero hN (p0 (i + j + 1))) f2
-    refine (a2 a' (mappedPoly (by omega) hi)).trans (le_max_iff.2 (or_iff_not_imp_left.2 fun h1 => ?_))
+    refine (a2 a' (hMonotone (by omega) hi)).trans (le_max_iff.2 (or_iff_not_imp_left.2 fun h1 => ?_))
     replace h1 := (not_le.1 h1).le
-    obtain ⟨β, b1, b2⟩ := hVolumeBound a a c₀ _ rfl
-    have t1 := SameWeightHeightLe (nsmul_mem c1 q)
-    generalize (r : ℚ)⁻¹ • q • c₀ = t at t1 b2
-    have t2 : t ∈ W (i + j + 1) := LatticeModel (by omega) t1
-    have first_index_card_le_two_pow_T : β ∈ W (i + j + 1) := LatticeModel (by omega) (L1 j b1)
+    obtain ⟨β, hStep63, hNormSub3⟩ := hShift23 a a c₀ _ rfl
+    have t1 := hScaleMem (nsmul_mem c1 q)
+    generalize (r : ℚ)⁻¹ • q • c₀ = t at t1 hNormSub3
+    have t2 : t ∈ W (i + j + 1) := hTLe (by omega) t1
+    have hBetaMem14 : β ∈ W (i + j + 1) := hTLe (by omega) (L1 j hStep63)
     have e1 : f (a - (a + t) + β) ≤ φ (j + 1) 0 := by
-      convert hMonoParams (j + 1) 0 _ (sub_mem (L1 j b1) t1) using 2
+      convert hPhiBound16 (j + 1) 0 _ (sub_mem (L1 j hStep63) t1) using 2
       abel
-    have e2 := a2 _ (add_mem (sub_mem (neg_mem a1) (add_mem a1 t2)) first_index_card_le_two_pow_T)
-    have e3 := a2 _ (add_mem (sub_mem (LatticeModel (by omega) c1) (add_mem a1 t2)) first_index_card_le_two_pow_T)
-    have hEstimate12 : f a ^ (q + 1) * (f a ^ 3 * f c₀ ^ q) ≤ f a ^ (q + 1) * φ (j + 1) 0 ^ (q + 3) := by
+    have e2 := a2 _ (add_mem (sub_mem (neg_mem a1) (add_mem a1 t2)) hBetaMem14)
+    have hCoordEq19 := a2 _ (add_mem (sub_mem (hTLe (by omega) c1) (add_mem a1 t2)) hBetaMem14)
+    have hIterBound12 : f a ^ (q + 1) * (f a ^ 3 * f c₀ ^ q) ≤ f a ^ (q + 1) * φ (j + 1) 0 ^ (q + 3) := by
       calc _ = f a * (f a * (f a ^ r * f c₀ ^ q)) := by rw [hr]; ring
-        _ ≤ φ (j + 1) 0 * (f a * (φ (j + 1) 0 ^ r * f a ^ q)) := b2.trans (mul_le_mul e1
-          (mul_le_mul e2 (mul_le_mul (pow_le_pow_left₀ (hAtZero3 _) e1 _) (pow_le_pow_left₀ (hAtZero3 _) e3 _)
-            (pow_nonneg (hAtZero3 _) _) (pow_nonneg (hAtZero3 _) _)) (mul_nonneg (pow_nonneg (hAtZero3 _) _)
-              (pow_nonneg (hAtZero3 _) _)) (hAtZero3 _)) (mul_nonneg (hAtZero3 _) (mul_nonneg (pow_nonneg (hAtZero3 _) _)
-                (pow_nonneg (hAtZero3 _) _))) (hAtZero3 _))
+        _ ≤ φ (j + 1) 0 * (f a * (φ (j + 1) 0 ^ r * f a ^ q)) := hNormSub3.trans (mul_le_mul e1
+          (mul_le_mul e2 (mul_le_mul (pow_le_pow_left₀ (hfNe _) e1 _) (pow_le_pow_left₀ (hfNe _) hCoordEq19 _)
+            (pow_nonneg (hfNe _) _) (pow_nonneg (hfNe _) _)) (mul_nonneg (pow_nonneg (hfNe _) _)
+              (pow_nonneg (hfNe _) _)) (hfNe _)) (mul_nonneg (hfNe _) (mul_nonneg (pow_nonneg (hfNe _) _)
+                (pow_nonneg (hfNe _) _))) (hfNe _))
         _ = _ := by rw [hr]; ring
     rw [le_div_iff₀ (pow_pos c2 q)]
-    refine le_trans ?_ (le_of_mul_le_mul_left hEstimate12 (pow_pos (by linarith) _))
+    refine le_trans ?_ (le_of_mul_le_mul_left hIterBound12 (pow_pos (by linarith) _))
     exact mul_le_mul_of_nonneg_right (le_self_pow₀ h1 three_ne_zero) (pow_pos c2 q).le
   obtain ⟨K, hK⟩ := up
-  obtain ⟨⟨c, ⟨hPairRel, finiteness_branch_of_auxiliary_results⟩, slotLabels⟩, -⟩ := exists_max_min_of_discrete_values hρ c2 (S := {a | a ∈ V ∧ f c₀ ≤ f a})
-    ⟨c₀, CanonicalHeights2 c1, le_rfl⟩ fun a h => ⟨h.2, hK a h.1, hRootUnit a h.1⟩
-  have M0 : 0 < f c := c2.trans_le finiteness_branch_of_auxiliary_results
+  obtain ⟨⟨c, ⟨hcMemV, hcGe⟩, hcMaximal⟩, -⟩ := exists_max_min_of_discrete_values hρ c2 (S := {a | a ∈ V ∧ f c₀ ≤ f a})
+    ⟨c₀, hPowLeV c1, le_rfl⟩ fun a h => ⟨h.2, hK a h.1, hValueZeroOrPow a h.1⟩
+  have M0 : 0 < f c := c2.trans_le hcGe
   have hM : ∀ a ∈ V, f a ≤ f c := fun a h =>
-    (le_total (f c₀) (f a)).elim (fun k => slotLabels a ⟨h, k⟩) fun k => k.trans finiteness_branch_of_auxiliary_results
+    (le_total (f c₀) (f a)).elim (fun k => hcMaximal a ⟨h, k⟩) fun k => k.trans hcGe
   have I : ∀ i, ∀ a ∈ V, ∀ y ∈ V, φ i (r • (y - a) - (2 * q + 3) • y) * f y ^ (2 * q + 3) ≤
       f c * φ (i + 1) a ^ (2 * q + 3) := fun i a ha y hy => by
-    have hMemV2 : r • (y - a) - (2 * q + 3) • y ∈ V :=
+    have hCombMem : r • (y - a) - (2 * q + 3) • y ∈ V :=
       sub_mem (nsmul_mem (sub_mem hy ha) _) (nsmul_mem hy _)
-    have x1 := hBOne i (r • (y - a) - (2 * q + 3) • y)
-    obtain ⟨β, b1, b2⟩ := hSizeBound8 (r • (y - a) - (2 * q + 3) • y + B i (r • (y - a) - (2 * q + 3) • y)) y
+    have x1 := hInW2 i (r • (y - a) - (2 * q + 3) • y)
+    obtain ⟨β, hStep63, hNormSub3⟩ := hSizeBound8 (r • (y - a) - (2 * q + 3) • y + B i (r • (y - a) - (2 * q + 3) • y)) y
       (y - a + (r : ℚ)⁻¹ • B i (r • (y - a) - (2 * q + 3) • y)) (by
         rw [add_right_comm, sub_add_cancel, smul_add, ← Nat.cast_smul_eq_nsmul ℚ r,
           inv_smul_smul₀ reindexRat])
-    refine b2.trans (mul_le_mul (hM _ (add_mem (sub_mem (add_mem hMemV2 (CanonicalHeights2 x1))
-      (add_mem (sub_mem hy ha) (CanonicalHeights2 (SameWeightHeightLe x1)))) (hTLeV2 b1))) (pow_le_pow_left₀ (hAtZero3 _) ?_ _)
-      (pow_nonneg (hAtZero3 _) _) M0.le)
-    exact (congrArg f (by abel)).trans_le (hMonoParams (i + 1) a _ (sub_mem (L1 i b1) (SameWeightHeightLe x1)))
-  have genericFiberComparison : ∀ a, 0 < φ j a := fun a => by
-    obtain ⟨b, k1_2, k2, -⟩ := hl a 0 (zero_mem _)
-    exact k2.trans_le (hMonoParams j a b k1_2)
-  have phiAux : ∀ a, φ (j + 1) a ≤ max C 1 * φ j a := fun a => by
-    obtain ⟨b, k1_2, k2, hLower8⟩ := hl a _ (hBOne (j + 1) a)
-    exact hLower8.trans (mul_le_mul (le_max_left _ _) (hMonoParams j a b k1_2) k2.le (by positivity))
+    refine hNormSub3.trans (mul_le_mul (hM _ (add_mem (sub_mem (add_mem hCombMem (hPowLeV x1))
+      (add_mem (sub_mem hy ha) (hPowLeV (hScaleMem x1)))) (hTLeV hStep63))) (pow_le_pow_left₀ (hfNe _) ?_ _)
+      (pow_nonneg (hfNe _) _) M0.le)
+    exact (congrArg f (by abel)).trans_le (hPhiBound16 (i + 1) a _ (sub_mem (L1 i hStep63) (hScaleMem x1)))
+  have hPhiPos : ∀ a, 0 < φ j a := fun a => by
+    obtain ⟨b, hCoordEq26, hRemaining2, -⟩ := hl a 0 (zero_mem _)
+    exact hRemaining2.trans_le (hPhiBound16 j a b hCoordEq26)
+  have hPhiSuccLe : ∀ a, φ (j + 1) a ≤ max C 1 * φ j a := fun a => by
+    obtain ⟨b, hCoordEq26, hRemaining2, hControl12⟩ := hl a _ (hInW2 (j + 1) a)
+    exact hControl12.trans (mul_le_mul (le_max_left _ _) (hPhiBound16 j a b hCoordEq26) hRemaining2.le (by positivity))
   have lo : ∃ m, 0 < m ∧ ∀ a ∈ V, m ≤ φ j a := by
     refine ⟨min 1 (f c₀ ^ (2 * q + 3) / (f c * max C 1 ^ (2 * q + 3))), by positivity,
       fun a' h => ?_⟩
-    obtain ⟨i, hi⟩ := Vfin.1 h
+    obtain ⟨i, hi⟩ := hMemSupIff.1 h
     obtain ⟨a, a1, a2⟩ := exists_max_on_torsion (mul_ne_zero hN (p0 (i + j))) (g := fun a => -φ j a)
-      fun a l hl => by rw [hPeriodic j a l hl]
+      fun a l hl => by rw [hPhiPeriodic j a l hl]
     simp only [neg_le_neg_iff] at a2
-    refine le_trans (min_le_iff.2 (or_iff_not_imp_left.2 fun h1 => ?_)) (a2 a' (mappedPoly (by omega) hi))
+    refine le_trans (min_le_iff.2 (or_iff_not_imp_left.2 fun h1 => ?_)) (a2 a' (hMonotone (by omega) hi))
     replace h1 := (not_le.1 h1).le
-    have widthFactor : c₀ ∈ W (i + j) := LatticeModel (by omega) c1
-    have e1 := a2 _ (sub_mem (nsmul_mem (sub_mem widthFactor a1) r) (nsmul_mem widthFactor (2 * q + 3)))
-    have e2 := I j a (le_iSup W _ a1) c₀ (CanonicalHeights2 c1)
-    have e3 := genericFiberComparison a
-    have hEstimate12 : φ j a * f c₀ ^ (2 * q + 3) ≤
+    have hc0MemW : c₀ ∈ W (i + j) := hTLe (by omega) c1
+    have e1 := a2 _ (sub_mem (nsmul_mem (sub_mem hc0MemW a1) r) (nsmul_mem hc0MemW (2 * q + 3)))
+    have e2 := I j a (le_iSup W _ a1) c₀ (hPowLeV c1)
+    have hCoordEq19 := hPhiPos a
+    have hIterBound12 : φ j a * f c₀ ^ (2 * q + 3) ≤
         φ j a * (φ j a ^ (2 * q + 2) * (f c * max C 1 ^ (2 * q + 3))) :=
       calc _ ≤ _ := mul_le_mul_of_nonneg_right e1 (pow_pos c2 _).le
         _ ≤ _ := e2
         _ ≤ f c * (max C 1 * φ j a) ^ (2 * q + 3) :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hAtZero3 _) (phiAux a) _) M0.le
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hfNe _) (hPhiSuccLe a) _) M0.le
         _ = _ := by ring
     rw [div_le_iff₀ (by positivity)]
-    exact (le_of_mul_le_mul_left hEstimate12 e3).trans (mul_le_mul_of_nonneg_right
-      (pow_le_of_le_one e3.le h1 (by omega)) (by positivity))
+    exact (le_of_mul_le_mul_left hIterBound12 hCoordEq19).trans (mul_le_mul_of_nonneg_right
+      (pow_le_of_le_one hCoordEq19.le h1 (by omega)) (by positivity))
   obtain ⟨m, m0, hm⟩ := lo
   have val : ∀ i, ∀ a ∈ V, m ≤ φ (j + i) a ∧ φ (j + i) a ≤ f c ∧
       (φ (j + i) a = 0 ∨ ∃ z : ℤ, φ (j + i) a = ρ ^ z) := fun i a h =>
-    ⟨(hm a h).trans (hMonoParams _ a _ (torsion_le_of_dvd (pow_dvd_pow r (by omega)) (hBOne j a))),
-      hM _ (add_mem h (CanonicalHeights2 (hBOne _ _))), hRootUnit _ (add_mem h (CanonicalHeights2 (hBOne _ _)))⟩
-  choose u u1 hLeMul3 using fun i => (exists_max_min_of_discrete_values hρ m0 (S := (V : Set (RatCharSpace n))) ⟨0, V.zero_mem⟩ (val i)).2
+    ⟨(hm a h).trans (hPhiBound16 _ a _ (torsion_le_of_dvd (pow_dvd_pow r (by omega)) (hInW2 j a))),
+      hM _ (add_mem h (hPowLeV (hInW2 _ _))), hValueZeroOrPow _ (add_mem h (hPowLeV (hInW2 _ _)))⟩
+  choose u u1 huMem14 using fun i => (exists_max_min_of_discrete_values hρ m0 (S := (V : Set (RatCharSpace n))) ⟨0, V.zero_mem⟩ (val i)).2
   obtain ⟨⟨i, -, hi⟩, -⟩ := exists_max_min_of_discrete_values hρ m0 (S := Set.univ) ⟨0, trivial⟩
     (g := fun i => φ (j + i) (u i)) fun i _ => val i _ (u1 i)
   have top : ∀ a ∈ V, ∃ x ∈ T n (r ^ (j + (i + 1))), f (a + x) = f c := fun a h => by
-    refine ⟨_, hBOne _ a, le_antisymm (val (i + 1) a h).2.1 (le_trans ?_ (hLeMul3 (i + 1) a h))⟩
-    have e1 := I (j + i) _ (u1 (i + 1)) c hPairRel
-    have e2 := (hi (i + 1) trivial).trans (hLeMul3 i _ (sub_mem (nsmul_mem (sub_mem hPairRel (u1 (i + 1))) r)
-      (nsmul_mem hPairRel (2 * q + 3))))
-    have e3 := m0.trans_le (val (i + 1) _ (u1 (i + 1))).1
-    have hEstimate12 := (mul_le_mul_of_nonneg_right e2 (pow_pos M0 (2 * q + 3)).le).trans e1
-    change _ ≤ f c * φ (j + (i + 1)) _ ^ _ at hEstimate12
-    generalize φ (j + (i + 1)) (u (i + 1)) = μ at e3 hEstimate12
-    refine le_of_pow_le_pow_left₀ (n := 2 * q + 2) (by omega) e3.le
-      (le_of_mul_le_mul_left ?_ (mul_pos e3 M0))
-    exact (by ring : _ = _).trans_le (hEstimate12.trans_eq (by ring))
-  have tV := hasOppositePairs (nsmul_mem hPairRel q)
+    refine ⟨_, hInW2 _ a, le_antisymm (val (i + 1) a h).2.1 (le_trans ?_ (huMem14 (i + 1) a h))⟩
+    have e1 := I (j + i) _ (u1 (i + 1)) c hcMemV
+    have e2 := (hi (i + 1) trivial).trans (huMem14 i _ (sub_mem (nsmul_mem (sub_mem hcMemV (u1 (i + 1))) r)
+      (nsmul_mem hcMemV (2 * q + 3))))
+    have hCoordEq19 := m0.trans_le (val (i + 1) _ (u1 (i + 1))).1
+    have hIterBound12 := (mul_le_mul_of_nonneg_right e2 (pow_pos M0 (2 * q + 3)).le).trans e1
+    change _ ≤ f c * φ (j + (i + 1)) _ ^ _ at hIterBound12
+    generalize φ (j + (i + 1)) (u (i + 1)) = μ at hCoordEq19 hIterBound12
+    refine le_of_pow_le_pow_left₀ (n := 2 * q + 2) (by omega) hCoordEq19.le
+      (le_of_mul_le_mul_left ?_ (mul_pos hCoordEq19 M0))
+    exact (by ring : _ = _).trans_le (hIterBound12.trans_eq (by ring))
+  have tV := hInvSmulMem (nsmul_mem hcMemV q)
   have step : ∀ a ∈ V, ∀ b ∈ V, f a = f c → f b = f c →
       ∃ β ∈ T n r, f (a - (b + (r : ℚ)⁻¹ • q • c) + β) = f c := fun a ha b hb e e' => by
-    obtain ⟨β, b1, b2⟩ := hVolumeBound a b c _ rfl
+    obtain ⟨β, hStep63, hNormSub3⟩ := hShift23 a b c _ rfl
     have k : ∀ x ∈ V, f (x - (b + (r : ℚ)⁻¹ • q • c) + β) ≤ f c := fun x hx =>
-      hM _ (add_mem (sub_mem hx (add_mem hb tV)) (hTLeV2 b1))
-    refine ⟨β, b1, le_antisymm (k a ha) (le_of_mul_le_mul_right (a := f c * (f c ^ r * f c ^ q))
+      hM _ (add_mem (sub_mem hx (add_mem hb tV)) (hTLeV hStep63))
+    refine ⟨β, hStep63, le_antisymm (k a ha) (le_of_mul_le_mul_right (a := f c * (f c ^ r * f c ^ q))
       ?_ (by positivity))⟩
-    rw [e, e'] at b2
-    refine b2.trans (mul_le_mul_of_nonneg_left (mul_le_mul (k _ (neg_mem ha)) (mul_le_mul
-      (pow_le_pow_left₀ (hAtZero3 _) (k b hb) _) (pow_le_pow_left₀ (hAtZero3 _) (k c hPairRel) _)
-      (pow_nonneg (hAtZero3 _) _) (by positivity)) (mul_nonneg (pow_nonneg (hAtZero3 _) _)
-        (pow_nonneg (hAtZero3 _) _)) M0.le) (hAtZero3 _))
+    rw [e, e'] at hNormSub3
+    refine hNormSub3.trans (mul_le_mul_of_nonneg_left (mul_le_mul (k _ (neg_mem ha)) (mul_le_mul
+      (pow_le_pow_left₀ (hfNe _) (k b hb) _) (pow_le_pow_left₀ (hfNe _) (k c hcMemV) _)
+      (pow_nonneg (hfNe _) _) (by positivity)) (mul_nonneg (pow_nonneg (hfNe _) _)
+        (pow_nonneg (hfNe _) _)) M0.le) (hfNe _))
   generalize (r : ℚ)⁻¹ • q • c = t at tV step
   let H : RatCharSpace n → Prop := fun a => a ∈ V ∧ ∃ β ∈ T n r, f (a + t + β) = f c
   have Ha : ∀ a b, H a → H b → H (a + b) := by
-    rintro a b ⟨a1, α, a2, a3⟩ ⟨b1, β, b2, first_index_card_le_two_pow_T⟩
-    obtain ⟨γ, g1, g2⟩ := step _ (add_mem (add_mem a1 tV) (hTLeV2 a2)) _
-      (neg_mem (add_mem (add_mem b1 tV) (hTLeV2 b2))) a3 ((f1 _).trans first_index_card_le_two_pow_T)
-    refine ⟨add_mem a1 b1, α + β + γ, add_mem (add_mem a2 b2) g1, ?_⟩
+    rintro a b ⟨a1, α, a2, a3⟩ ⟨hStep63, β, hNormSub3, hBetaMem14⟩
+    obtain ⟨γ, g1, g2⟩ := step _ (add_mem (add_mem a1 tV) (hTLeV a2)) _
+      (neg_mem (add_mem (add_mem hStep63 tV) (hTLeV hNormSub3))) a3 ((f1 _).trans hBetaMem14)
+    refine ⟨add_mem a1 hStep63, α + β + γ, add_mem (add_mem a2 hNormSub3) g1, ?_⟩
     convert g2 using 2
     abel
   have Hn : ∀ a k, H a → H ((k + 1) • a) := fun a k h => by
@@ -242,21 +242,21 @@ theorem reduction_main {q : ℕ} {f : RatCharSpace n → ℝ} (hAtZero3 : ∀ a,
       induction k with
       | zero => exact ⟨a, h, by simp⟩
       | succ k ih =>
-        obtain ⟨a', k1_2, k2⟩ := ih
-        exact ⟨_, hasOppositePairs k1_2, by
-          rw [pow_succ, mul_smul, ← Nat.cast_smul_eq_nsmul ℚ r, smul_inv_smul₀ reindexRat, k2]⟩
-    obtain ⟨a', k1_2, k2⟩ := this (j + (i + 1))
-    obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := top _ (add_mem k1_2 tV)
+        obtain ⟨a', hCoordEq26, hRemaining2⟩ := ih
+        exact ⟨_, hInvSmulMem hCoordEq26, by
+          rw [pow_succ, mul_smul, ← Nat.cast_smul_eq_nsmul ℚ r, smul_inv_smul₀ reindexRat, hRemaining2]⟩
+    obtain ⟨a', hCoordEq26, hRemaining2⟩ := this (j + (i + 1))
+    obtain ⟨x, x1, hxSpec⟩ := top _ (add_mem hCoordEq26 tV)
     obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (p0 (j + (i + 1)))
-    obtain ⟨-, β, b1, b2⟩ := Hn (a' + x) k ⟨add_mem k1_2 (CanonicalHeights2 x1), 0, zero_mem _, by
-      rw [add_zero, add_right_comm, scaled_C_zero_add_beta_le_C_zero_aux]⟩
-    rw [← Nat.succ_eq_add_one, ← hk, smul_add, k2, add_right_comm a, add_right_comm _ _ β,
-      f2 _ (_ • x) x1] at b2
-    exact ⟨h, β, b1, b2⟩
+    obtain ⟨-, β, hStep63, hNormSub3⟩ := Hn (a' + x) k ⟨add_mem hCoordEq26 (hPowLeV x1), 0, zero_mem _, by
+      rw [add_zero, add_right_comm, hxSpec]⟩
+    rw [← Nat.succ_eq_add_one, ← hk, smul_add, hRemaining2, add_right_comm a, add_right_comm _ _ β,
+      f2 _ (_ • x) x1] at hNormSub3
+    exact ⟨h, β, hStep63, hNormSub3⟩
   refine ⟨f c, M0, fun a ha => ?_⟩
-  have binomialVector : a ∈ V := Vfin.2 ⟨0, by simpa [W] using ha⟩
-  obtain ⟨-, β, b1, b2⟩ := all _ (sub_mem binomialVector tV)
-  exact ⟨fun b hb => hM _ (add_mem binomialVector (hTLeV2 hb)), β, b1, by rwa [sub_add_cancel] at b2⟩
+  have haMemV : a ∈ V := hMemSupIff.2 ⟨0, by simpa [W] using ha⟩
+  obtain ⟨-, β, hStep63, hNormSub3⟩ := all _ (sub_mem haMemV tV)
+  exact ⟨fun b hb => hM _ (add_mem haMemV (hTLeV hb)), β, hStep63, by rwa [sub_add_cancel] at hNormSub3⟩
 
 variable {k : Type} [NormedField k] {r : ℕ} {e : ℚ → k} {θ : RatCharSpace n → k}
 
@@ -333,9 +333,9 @@ theorem AbstractTheta.exists_max_norm_on_every_torsion_coset {k : Type} [NormedF
         Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, h.even, add_neg_cancel_left] at this
       rwa [smul_add, ← Nat.cast_smul_eq_nsmul ℚ (q + 2), inv_smul_smul₀ reindexRat] at this
   obtain ⟨M, M0, hM⟩ := key 1 one_ne_zero
-  obtain ⟨k1_2, a₀, k2, hLower8⟩ := hM 0 (zero_mem _)
-  simp only [zero_add] at k1_2 hLower8
-  refine ⟨a₀, norm_pos_iff.1 (hLower8 ▸ M0), fun a => ?_⟩
+  obtain ⟨hCoordEq26, a₀, hRemaining2, hControl12⟩ := hM 0 (zero_mem _)
+  simp only [zero_add] at hCoordEq26 hControl12
+  refine ⟨a₀, norm_pos_iff.1 (hControl12 ▸ M0), fun a => ?_⟩
   obtain ⟨N, hN, ha⟩ : ∃ N : ℕ, N ≠ 0 ∧ a ∈ T n N := by
     have : ∀ (x : ℚ) (N : ℕ), x.den ∣ N → N • x ∈ AddSubgroup.zmultiples (1 : ℚ) := by
       rintro x _ ⟨c, rfl⟩
@@ -344,9 +344,9 @@ theorem AbstractTheta.exists_max_norm_on_every_torsion_coset {k : Type} [NormedF
       ((Finset.dvd_prod_of_mem _ (Finset.mem_univ i)).mul_right _), fun i _ => this _ _
       ((Finset.dvd_prod_of_mem _ (Finset.mem_univ i)).mul_left _)⟩
   obtain ⟨M', -, hM'⟩ := key N hN
-  obtain ⟨hFirstTerm, b, hMulLe18, hLeMulL⟩ := hM' 0 (zero_mem _)
-  simp only [zero_add] at hFirstTerm hLeMulL
-  obtain rfl : M' = ‖θ a₀‖ := le_antisymm (hLeMulL ▸ hLower8 ▸ k1_2 b hMulLe18) (hFirstTerm _ k2)
+  obtain ⟨hZeroProp, b, hbMem, hbLe⟩ := hM' 0 (zero_mem _)
+  simp only [zero_add] at hZeroProp hbLe
+  obtain rfl : M' = ‖θ a₀‖ := le_antisymm (hbLe ▸ hControl12 ▸ hCoordEq26 b hbMem) (hZeroProp _ hRemaining2)
   exact ⟨by simpa using (hM' a ha).1 0 (zero_mem _), (hM' a ha).2⟩
 
-end flagWeightsSatisfy
+end Torsion5

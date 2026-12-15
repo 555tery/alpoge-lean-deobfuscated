@@ -59,12 +59,17 @@ def sameContentClusterBound : Prop := ∀ δ > (0 : ℝ), ∃ B₀ : ℕ, ∀ B 
       (S.card : ℝ) ≤ Real.exp (δ * Real.log B)
 
 def contentImpliesDivisibility : Prop := PrimitiveWedgeContentDecomposition → wedgeContentDividesNorm
-def clusterBoundFromInputs : Prop := frameExtractionStatement → curveFiberCountBound → PrimitiveWedgeContentDecomposition → wedgeAreaBound → wedgeDivisibilityLift → sameContentClusterBound
-def pairCountFromInputs : Prop := RelativeCellDecomposition → DivisorCountBound3 → wedgeContentDividesNorm → sameContentClusterBound → ∃ C : ℝ → ℝ, HasFourVertexRepresentation.orthogonalPairCountBound C
+def clusterBoundFromInputs : Prop := frameExtractionStatement → curveFiberCountBound →
+    PrimitiveWedgeContentDecomposition → wedgeAreaBound → wedgeDivisibilityLift → sameContentClusterBound
+def pairCountFromInputs : Prop := RelativeCellDecomposition → DivisorCountBound3 → wedgeContentDividesNorm →
+    sameContentClusterBound → ∃ C : ℝ → ℝ, HasFourVertexRepresentation.orthogonalPairCountBound C
 
-theorem pair_count_bound_assembled (frames : frameExtractionStatement) (assembled_and_closing_hold : curveFiberCountBound) (divisors : DivisorCountBound3)
-    (decomposition : PrimitiveWedgeContentDecomposition) (wedge : wedgeAreaBound) (hWedgeAux : wedgeDivisibilityLift) (cells : RelativeCellDecomposition)
-    (content : contentImpliesDivisibility) (patternTail : clusterBoundFromInputs) (pair : pairCountFromInputs) : ∃ C : ℝ → ℝ, HasFourVertexRepresentation.orthogonalPairCountBound C :=
+theorem pair_count_bound_assembled (frames : frameExtractionStatement) (assembled_and_closing_hold :
+    curveFiberCountBound) (divisors : DivisorCountBound3)
+    (decomposition : PrimitiveWedgeContentDecomposition) (wedge : wedgeAreaBound) (hWedgeAux : wedgeDivisibilityLift)
+        (cells : RelativeCellDecomposition)
+    (content : contentImpliesDivisibility) (patternTail : clusterBoundFromInputs) (pair : pairCountFromInputs) : ∃ C : ℝ →
+        ℝ, HasFourVertexRepresentation.orthogonalPairCountBound C :=
   pair cells divisors (content decomposition) (patternTail frames assembled_and_closing_hold decomposition wedge hWedgeAux)
 
 end ArithmeticCore.IntegralPointCounting2.Pair

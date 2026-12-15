@@ -15,19 +15,22 @@ namespace ArithmeticCore.forAllCurveFunctionFields
 open NumberField Module Polynomial ArithmeticResults.Curves2
 
 def PlaneModelExists : Prop := ∀ g : ℕ, 2 ≤ g → ∃ n : ℕ, ∀ (F : Type) [Field F] [CharZero F] (K : Type) [Field K]
-  [Algebra F K], IsCurveFunctionField F K → ArithmeticResults.Curves2.genus2 F K = g → ∃ (G : F[X][X]) (t y : K), ArithmeticResults.Curves2.importedIsModel G t y ∧ DegreeLe2 G n
+  [Algebra F K], IsCurveFunctionField F K → ArithmeticResults.Curves2.genus2 F K = g → ∃ (G : F[X][X]) (t y : K),
+      ArithmeticResults.Curves2.importedIsModel G t y ∧ DegreeLe2 G n
 
 def CurveFieldIsOneVar : Prop := ∀ (F K : Type) [Field F] [Field K] [Algebra F K], IsCurveFunctionField F K → IsOneVarFunctionField F K
 
 def UnapproximatedPointsBound (𝒟 : Set ℕ) : Prop := ∀ g n : ℕ, 2 ≤ g → ∃ (N : ℕ) (A : ℝ), 0 ≤ A ∧ ∀ d ∈ 𝒟, ∃ C : ℝ, 0 ≤ C ∧
   ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ (K : Type) [Field K] [Algebra F K],
-    IsCurveFunctionField F K → ArithmeticResults.Curves2.genus2 F K = g → ∀ (G : F[X][X]) (t y : K), ArithmeticResults.Curves2.importedIsModel G t y → DegreeLe2 G n →
+    IsCurveFunctionField F K → ArithmeticResults.Curves2.genus2 F K = g → ∀ (G : F[X][X]) (t y : K),
+        ArithmeticResults.Curves2.importedIsModel G t y → DegreeLe2 G n →
       {O ∈ points2 F K | ¬ ∃ a : F, t ∈ O ∧ O.valuation (t - algebraMap F K a) < 1 ∧
         StatementData.ht a ≤ A * (height2 G + 1 + C * (1 + Real.log |(discr F : ℝ)|))}.encard ≤ N
 
 def HeightReductionFromManyPoints (𝒟 : Set ℕ) : Prop := ∀ g : ℕ, 2 ≤ g → ∃ n₀ : ℕ, ∀ (n : ℕ) (A η : ℝ), 0 < η → ∃ N : ℕ, ∀ d ∈ 𝒟,
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ (K : Type) [Field K] [Algebra F K],
-    IsCurveFunctionField F K → ArithmeticResults.Curves2.genus2 F K = g → ∀ (G : F[X][X]) (t y : K), ArithmeticResults.Curves2.importedIsModel G t y → DegreeLe2 G n →
+    IsCurveFunctionField F K → ArithmeticResults.Curves2.genus2 F K = g → ∀ (G : F[X][X]) (t y : K),
+        ArithmeticResults.Curves2.importedIsModel G t y → DegreeLe2 G n →
       ∀ J : ℝ, height2 G ≤ J →
         (N : ℕ∞) < {O ∈ points2 F K | ∃ a : F, t ∈ O ∧ O.valuation (t - algebraMap F K a) < 1 ∧
           StatementData.ht a ≤ A * J}.encard →
@@ -49,6 +52,7 @@ def NorthcottUniformFromFinite : Prop := ArithmeticCore.UniformDegreeBound2.Boun
 def FinalAssembly3 : Prop := PlaneModelExists → FibrePlaceCountBound → NorthcottUniformBound → (∀ d : ℕ, UnapproximatedPointsBound {d}) →
   (∀ d : ℕ, HeightReductionFromManyPoints {d}) → UniformPlaceCountBound
 
-def SmallHeightModelReduction : Prop := PlaneModelExists → UnapproximatedPointsBound Set.univ → HeightReductionFromManyPoints Set.univ → SmallHeightModelExists
+def SmallHeightModelReduction : Prop := PlaneModelExists → UnapproximatedPointsBound Set.univ →
+    HeightReductionFromManyPoints Set.univ → SmallHeightModelExists
 
 end ArithmeticCore.forAllCurveFunctionFields

@@ -8,7 +8,7 @@ import P.AdditionalResults.T.ThetaTranslationAndProductRealization
 import P.AdditionalResults.R.RationalConjugateThetaCoordinates
 import P.AdditionalResults.A.AlgebraicNumbersAsRationalClosure
 
-open Module Matrix Transcendence.K flagWeightsSatisfy BoundedRepresentation
+open Module Matrix Transcendence.K Torsion5 Jacobian2
 open AbelianVarietyArithmetic hiding AlgNumbers
 open AlgebraicNumberField (AlgNumbers)
 open scoped InnerProductSpace
@@ -103,7 +103,7 @@ theorem exists_conjugate_theta_data (h : CellAssignment Ω) (σ : RingAut ℂ) :
       σ (thetaChar Ω (withTensor a)) = F (withTensor (U a)) ∧
         ∀ b, N • b ∈ intLattice n → σ (ex (hyPolar a b : ℚ)) = ex (hyPolar (U a) (U b) : ℚ) := by
   let q := Fintype.equivFin n
-  obtain ⟨Ω', F, s, f, k⟩ := BoundedRepresentation.J.exists_rational_conjugate_theta (siegel_reindex q.symm h) σ
+  obtain ⟨Ω', F, s, f, k⟩ := Jacobian2.J.exists_rational_conjugate_theta (siegel_reindex q.symm h) σ
   refine ⟨_, _, siegel_reindex q s, coefficient_space_reindex q f, fun N hN => ?_⟩
   obtain ⟨U, u1, hLeMul3⟩ := k N hN
   have m : ∀ a, N • a ∈ intLattice n → N • reindexRat q.symm a ∈ intLattice _ := fun a ha => by
@@ -118,7 +118,7 @@ theorem exists_conjugate_theta_data (h : CellAssignment Ω) (σ : RingAut ℂ) :
     simp only [LinearMap.comp_apply, rat_pairing_reindex]
 
 theorem theta_arithmetic_of_inertia_fixed {c : ℂ} {θ : RatCharSpace n → AlgNumbers} {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ intLattice n)}
-    (h : termModel e Ω c ε θ) (k : BoundedRepresentation.Lw ε θ Φ)
+    (h : termModel e Ω c ε θ) (k : Jacobian2.Lw ε θ Φ)
     (u : ∃ m, ∀ g : absoluteGaloisGroup M, InertiaAbove m g.1 → ∀ (j : ℕ) y, 2 ^ j • y = 0 → Φ g y = y) :
     AlgebraicAbsoluteValue ε θ Φ := by
   have hc : c ≠ 0 := left_ne_zero_of_mul (exists_nonzero_half_translate h 0).choose_spec

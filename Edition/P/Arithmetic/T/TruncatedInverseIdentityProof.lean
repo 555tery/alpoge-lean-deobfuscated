@@ -52,7 +52,8 @@ private theorem mul_inverseNumerator (n : ℕ) (D : WittVector p S) :
 end ArithmeticCore.UniformSelection.IsSplitGadget
 
 open ArithmeticCore.UniformSelection.IsSplitGadget in
-theorem ArithmeticCore.UniformSelection.IsSplitGadget.truncated_inverse_identity : ArithmeticCore.UniformSelection.IsSplitGadget.HasTruncatedInverseIdentity := by
+theorem ArithmeticCore.UniformSelection.IsSplitGadget.truncated_inverse_identity :
+    ArithmeticCore.UniformSelection.IsSplitGadget.HasTruncatedInverseIdentity := by
   intro p _ S _ _ n D j hj
   rw [mul_inverseNumerator, neg_pow (D - WittVector.teichmuller p (D.coeff 0))]
   refine sub_coeff_eq_of_vanishing _ _ ?_ hj

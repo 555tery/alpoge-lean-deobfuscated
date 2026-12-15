@@ -94,13 +94,13 @@ theorem regular_one : HasIntegralLogDerivOrZero 𝒲 D 1 :=
 
 theorem regular_mul {y y' : Ω} (hy : HasIntegralLogDerivOrZero 𝒲 D y)
     (hy' : HasIntegralLogDerivOrZero 𝒲 D y') : HasIntegralLogDerivOrZero 𝒲 D (y * y') := by
-  rcases hy with rfl | ⟨hyHeight, hY5⟩
+  rcases hy with rfl | ⟨hyNeZero3, hyProp4⟩
   · exact Or.inl (zero_mul _)
   rcases hy' with rfl | ⟨rightIndex2, hMemO12⟩
   · exact Or.inl (mul_zero _)
-  refine Or.inr ⟨(𝒲.mul y hyHeight y' rightIndex2).1, ?_⟩
-  rw [log_deriv_mul D (ne_zero_of_mem_units 𝒲 hyHeight) (ne_zero_of_mem_units 𝒲 rightIndex2)]
-  exact add_mem hY5 hMemO12
+  refine Or.inr ⟨(𝒲.mul y hyNeZero3 y' rightIndex2).1, ?_⟩
+  rw [log_deriv_mul D (ne_zero_of_mem_units 𝒲 hyNeZero3) (ne_zero_of_mem_units 𝒲 rightIndex2)]
+  exact add_mem hyProp4 hMemO12
 
 @[simp] theorem dualLift_fst (y : Ω) : (dualNumberLift ρ χ 𝒲 D y).fst = χ y := by simp [dualNumberLift]
 
@@ -122,20 +122,20 @@ theorem dualLift_one (hρ : ∀ y : O, ρ y = 0 ↔ O.valuation (y : Ω) < 1) :
 theorem dualLift_mul (hρ : ∀ y : O, ρ y = 0 ↔ O.valuation (y : Ω) < 1) {y y' : Ω}
     (hy : HasIntegralLogDerivOrZero 𝒲 D y) (hy' : HasIntegralLogDerivOrZero 𝒲 D y') :
     dualNumberLift ρ χ 𝒲 D (y * y') = dualNumberLift ρ χ 𝒲 D y * dualNumberLift ρ χ 𝒲 D y' := by
-  rcases hy with rfl | ⟨hyHeight, hY5⟩
+  rcases hy with rfl | ⟨hyNeZero3, hyProp4⟩
   · rw [zero_mul, dualLift_zero, zero_mul]
   rcases hy' with rfl | ⟨rightIndex2, hMemO12⟩
   · rw [mul_zero, dualLift_zero, mul_zero]
-  obtain ⟨hH, hκ⟩ := 𝒲.mul y hyHeight y' rightIndex2
-  have hl := log_deriv_mul D (ne_zero_of_mem_units 𝒲 hyHeight) (ne_zero_of_mem_units 𝒲 rightIndex2)
-  have hMemO6 : 𝒲.ch (y * y') - 𝒲.ch y - 𝒲.ch y' ∈ O := (O.valuation_le_one_iff _).1 hκ.le
+  obtain ⟨hH, hκ⟩ := 𝒲.mul y hyNeZero3 y' rightIndex2
+  have hl := log_deriv_mul D (ne_zero_of_mem_units 𝒲 hyNeZero3) (ne_zero_of_mem_units 𝒲 rightIndex2)
+  have hChAddMem : 𝒲.ch (y * y') - 𝒲.ch y - 𝒲.ch y' ∈ O := (O.valuation_le_one_iff _).1 hκ.le
   have hd : sectionMassDefect 𝒲 D (y * y') + (𝒲.ch (y * y') - 𝒲.ch y - 𝒲.ch y') =
       sectionMassDefect 𝒲 D y + sectionMassDefect 𝒲 D y' := by
     simp only [sectionMassDefect, hl]; ring
-  have h1 : sectionMassDefect 𝒲 D (y * y') ∈ O := sectionMassDefect_mem 𝒲 D hH (by rw [hl]; exact add_mem hY5 hMemO12)
+  have h1 : sectionMassDefect 𝒲 D (y * y') ∈ O := sectionMassDefect_mem 𝒲 D hH (by rw [hl]; exact add_mem hyProp4 hMemO12)
   have hres := congrArg (extendByZero11 ρ) hd
-  rw [extend_by_zero_add ρ h1 hMemO6, (residue_eq_zero_iff2 ρ hρ hMemO6).2 hκ, add_zero,
-    extend_by_zero_add ρ (sectionMassDefect_mem 𝒲 D hyHeight hY5) (sectionMassDefect_mem 𝒲 D rightIndex2 hMemO12)] at hres
+  rw [extend_by_zero_add ρ h1 hChAddMem, (residue_eq_zero_iff2 ρ hρ hChAddMem).2 hκ, add_zero,
+    extend_by_zero_add ρ (sectionMassDefect_mem 𝒲 D hyNeZero3 hyProp4) (sectionMassDefect_mem 𝒲 D rightIndex2 hMemO12)] at hres
   refine TrivSqZeroExt.ext (by simp) ?_
   rw [DualNumber.snd_mul, dualLift_snd, dualLift_snd, dualLift_snd, dualLift_fst, dualLift_fst, hres,
     map_mul]
@@ -173,7 +173,7 @@ theorem regular_monomial_and_dualLift (hρ : ∀ y : O, ρ y = 0 ↔ O.valuation
     fun m _ => (regular_pow_and_dualLift_pow ρ χ 𝒲 D hρ (hq m) (e m)).1
   exact ⟨h1, h2.trans (prod_congr rfl fun m _ => (regular_pow_and_dualLift_pow ρ χ 𝒲 D hρ (hq m) (e m)).2)⟩
 
-theorem sum_dualLift_snd_eq_zero [Nontrivial R] [IsAlgClosed Ω] (hClassFormBounds : LinearFormClusterSumStatement)
+theorem sum_dualLift_snd_eq_zero [Nontrivial R] [IsAlgClosed Ω] (hClusterSum : LinearFormClusterSumStatement)
     (hρ : ∀ y : O, ρ y = 0 ↔ O.valuation (y : Ω) < 1)
     (hχ : ∀ y y' : Ω, y' ≠ 0 → (χ y = χ y' ↔ O.valuation (y / y' - 1) < 1)) {n : ℕ}
     (F : Fin n → Ω) (hF : ∀ l, HasIntegralLogDerivOrZero 𝒲 D (F l))
@@ -189,7 +189,7 @@ theorem sum_dualLift_snd_eq_zero [Nontrivial R] [IsAlgClosed Ω] (hClassFormBoun
   · refine sum_eq_zero fun l hl => ?_
     rw [(mem_filter.1 hl).2, h0, map_zero, zero_mul]
   have hH := (hF l₀).resolve_left h0
-  have hcan := hClassFormBounds Ω O N n 1 𝒲 D (fun l _ => F l) (fun _ => F l₀) l₀ 0 (fun l _ => hF l)
+  have hcan := hClusterSum Ω O N n 1 𝒲 D (fun l _ => F l) (fun _ => F l₀) l₀ 0 (fun l _ => hF l)
     (fun _ => ⟨hH.1, by rw [div_self h0]; exact O.one_mem⟩) (by rw [div_self h0, map_one])
     (fun α => by
       have := hP (α 0)
@@ -203,17 +203,17 @@ theorem sum_dualLift_snd_eq_zero [Nontrivial R] [IsAlgClosed Ω] (hClassFormBoun
     ext l
     rw [hT, mem_filter, hχ _ _ h0, sub_div, div_self h0]
     simp
-  have hTNeZero : ∀ l ∈ T, F l ≠ 0 := by
-    intro l hl hLowerBound
-    rw [hTEq, mem_filter, hLowerBound, map_zero] at hl
+  have hFNeZero : ∀ l ∈ T, F l ≠ 0 := by
+    intro l hl hFZero
+    rw [hTEq, mem_filter, hFZero, map_zero] at hl
     exact (map_ne_zero χ).2 h0 hl.2.symm
-  have hFamilyAux21 : ∀ l ∈ T, sectionMassDefect 𝒲 D (F l) ∈ O := fun l hl =>
-    sectionMassDefect_mem 𝒲 D ((hF l).resolve_left (hTNeZero l hl)).1 ((hF l).resolve_left (hTNeZero l hl)).2
+  have hMemO : ∀ l ∈ T, sectionMassDefect 𝒲 D (F l) ∈ O := fun l hl =>
+    sectionMassDefect_mem 𝒲 D ((hF l).resolve_left (hFNeZero l hl)).1 ((hF l).resolve_left (hFNeZero l hl)).2
   have hrw : ∀ l ∈ univ.filter (fun l => χ (F l) = χ (F l₀)),
       χ (F l) * extendByZero11 ρ (sectionMassDefect 𝒲 D (F l)) = χ (F l₀) * extendByZero11 ρ (sectionMassDefect 𝒲 D (F l)) :=
     fun l hl => by rw [(mem_filter.1 hl).2]
-  rw [sum_congr rfl hrw, ← mul_sum, ← hTEq, ← extend_by_zero_sum ρ T _ hFamilyAux21,
-    (residue_eq_zero_iff2 ρ hρ (sum_mem hFamilyAux21)).2 hcan, mul_zero]
+  rw [sum_congr rfl hrw, ← mul_sum, ← hTEq, ← extend_by_zero_sum ρ T _ hMemO,
+    (residue_eq_zero_iff2 ρ hρ (sum_mem hMemO)).2 hcan, mul_zero]
 
 end Dual
 

@@ -17,11 +17,11 @@ private theorem double_exp_two_mono {s t : ℕ} (h : s ≤ t) : 2 ^ 2 ^ s ≤ 2 
 
 private theorem base_growth_le_double_exp {l t b : ℕ} (hl : 3 ≤ l) (ha : 2 ^ (l + 1) + 2 ≤ 2 ^ 2 ^ t)
     (hb : b ≤ 2 ^ 2 ^ t) : baseGrowth (2 ^ (l + 1)) b ≤ 2 ^ 2 ^ (t + (2 * l + 5)) := by
-  have hSixteenLe : 2 ^ 4 ≤ 2 ^ (l + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hAux2 : 2 ^ (l + 1) + 10 ≤ 2 ^ (l + 2) := by rw [pow_succ 2 (l + 1)]; omega
+  have hSixteenLePow : 2 ^ 4 ≤ 2 ^ (l + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hPowAddTenLe : 2 ^ (l + 1) + 10 ≤ 2 ^ (l + 2) := by rw [pow_succ 2 (l + 1)]; omega
   have hsum : 2 ^ (l + 1) + b + 2 ≤ 2 ^ (2 ^ t + 1) := by rw [pow_succ]; omega
-  have hExp : (2 ^ (l + 1) + 10) ^ 2 ≤ 2 ^ (2 * l + 4) :=
-    calc (2 ^ (l + 1) + 10) ^ 2 ≤ (2 ^ (l + 2)) ^ 2 := Nat.pow_le_pow_left hAux2 2
+  have hPowAddTenSqLe : (2 ^ (l + 1) + 10) ^ 2 ≤ 2 ^ (2 * l + 4) :=
+    calc (2 ^ (l + 1) + 10) ^ 2 ≤ (2 ^ (l + 2)) ^ 2 := Nat.pow_le_pow_left hPowAddTenLe 2
       _ = 2 ^ (2 * l + 4) := by rw [← pow_mul]; ring_nf
   have ht : 2 ^ t + 1 ≤ 2 ^ (t + 1) := by
     have := Nat.one_le_two_pow (n := t)
@@ -29,7 +29,7 @@ private theorem base_growth_le_double_exp {l t b : ℕ} (hl : 3 ≤ l) (ha : 2 ^
   unfold baseGrowth
   calc (2 ^ (l + 1) + b + 2) ^ (2 ^ (l + 1) + 10) ^ 2
       ≤ (2 ^ (2 ^ t + 1)) ^ (2 ^ (l + 1) + 10) ^ 2 := Nat.pow_le_pow_left hsum _
-    _ ≤ (2 ^ (2 ^ t + 1)) ^ 2 ^ (2 * l + 4) := Nat.pow_le_pow_right (by positivity) hExp
+    _ ≤ (2 ^ (2 ^ t + 1)) ^ 2 ^ (2 * l + 4) := Nat.pow_le_pow_right (by positivity) hPowAddTenSqLe
     _ = 2 ^ ((2 ^ t + 1) * 2 ^ (2 * l + 4)) := by rw [← pow_mul]
     _ ≤ 2 ^ (2 ^ (t + 1) * 2 ^ (2 * l + 4)) :=
         Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_right _ ht)
@@ -51,14 +51,14 @@ private theorem explicit_size_le_scaled_fifth_power (g : ℕ) :
   have hu : g + 1 ≤ (g + 1) ^ 5 := by
     calc g + 1 = (g + 1) ^ 1 := (pow_one _).symm
       _ ≤ (g + 1) ^ 5 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have hBase4 : 1 ≤ (g + 1) ^ 4 := Nat.one_le_pow _ _ (by omega)
-  have hProdBound : (3 * (g + 1) + 3) * (2 * (20000 * (g + 1) ^ 4) + 5) ≤ 6 * 40005 * (g + 1) ^ 5 := by
+  have hOneLeSuccFourth : 1 ≤ (g + 1) ^ 4 := Nat.one_le_pow _ _ (by omega)
+  have hProductLeQuintic : (3 * (g + 1) + 3) * (2 * (20000 * (g + 1) ^ 4) + 5) ≤ 6 * 40005 * (g + 1) ^ 5 := by
     calc (3 * (g + 1) + 3) * (2 * (20000 * (g + 1) ^ 4) + 5) ≤ (6 * (g + 1)) * (40005 * (g + 1) ^ 4) :=
           Nat.mul_le_mul (by omega) (by omega)
       _ = 6 * 40005 * (g + 1) ^ 5 := by ring
-  have hPowLe : 9 ^ 9 * (3 * (g + 1) + 3) * (2 * (20000 * (g + 1) ^ 4) + 5) ≤
+  have hScaledProductLe : 9 ^ 9 * (3 * (g + 1) + 3) * (2 * (20000 * (g + 1) ^ 4) + 5) ≤
       9 ^ 9 * (6 * 40005 * (g + 1) ^ 5) := by
-    rw [mul_assoc]; exact Nat.mul_le_mul_left _ hProdBound
+    rw [mul_assoc]; exact Nat.mul_le_mul_left _ hProductLeQuintic
   linarith
 
 theorem iterated_growth_le_triple_tower : IteratedGrowthTripleTowerBound := by
@@ -81,18 +81,18 @@ theorem iterated_growth_le_triple_tower : IteratedGrowthTripleTowerBound := by
     calc 2 * 2 ^ 2 ^ g = 2 ^ (2 ^ g + 1) := by rw [pow_succ]; ring
       _ ≤ 2 ^ 2 ^ (g + 1) := Nat.pow_le_pow_right (by norm_num) hg
       _ ≤ 2 ^ 2 ^ (l + g + 3) := double_exp_two_mono        (by omega)
-  have hDataZ := iterate_base_growth_le_double_exp hl (9 ^ 9 * (3 * (g + 1) + 3)) _ _ ha hb
-  rw [Function.iterate_mul] at hDataZ
-  generalize ((baseGrowth (2 ^ (l + 1)))^[9 ^ 9])^[3 * (g + 1) + 3] (2 * 2 ^ 2 ^ g) = Z at hDataZ ⊢
-  generalize l + g + 3 + 9 ^ 9 * (3 * (g + 1) + 3) * (2 * l + 5) = T at hDataZ hE
-  have hPowBound8 : Z ^ (2 * g + 5) ≤ 2 ^ 2 ^ (T + (2 * g + 5)) :=
-    calc Z ^ (2 * g + 5) ≤ (2 ^ 2 ^ T) ^ (2 * g + 5) := Nat.pow_le_pow_left hDataZ _
+  have hScaledEstimate := iterate_base_growth_le_double_exp hl (9 ^ 9 * (3 * (g + 1) + 3)) _ _ ha hb
+  rw [Function.iterate_mul] at hScaledEstimate
+  generalize ((baseGrowth (2 ^ (l + 1)))^[9 ^ 9])^[3 * (g + 1) + 3] (2 * 2 ^ 2 ^ g) = Z at hScaledEstimate ⊢
+  generalize l + g + 3 + 9 ^ 9 * (3 * (g + 1) + 3) * (2 * l + 5) = T at hScaledEstimate hE
+  have hZPowLeDoublePow : Z ^ (2 * g + 5) ≤ 2 ^ 2 ^ (T + (2 * g + 5)) :=
+    calc Z ^ (2 * g + 5) ≤ (2 ^ 2 ^ T) ^ (2 * g + 5) := Nat.pow_le_pow_left hScaledEstimate _
       _ = 2 ^ (2 ^ T * (2 * g + 5)) := (pow_mul _ _ _).symm
       _ ≤ 2 ^ (2 ^ T * 2 ^ (2 * g + 5)) :=
           Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_left _ Nat.lt_two_pow_self.le)
       _ = 2 ^ 2 ^ (T + (2 * g + 5)) := by rw [← pow_add]
   rw [tower_three_eq]
-  calc 2 ^ Z ^ (2 * g + 5) ≤ 2 ^ 2 ^ 2 ^ (T + (2 * g + 5)) := Nat.pow_le_pow_right (by norm_num) hPowBound8
+  calc 2 ^ Z ^ (2 * g + 5) ≤ 2 ^ 2 ^ 2 ^ (T + (2 * g + 5)) := Nat.pow_le_pow_right (by norm_num) hZPowLeDoublePow
     _ ≤ 2 ^ 2 ^ 2 ^ (10 ^ 15 * (g + 1) ^ 5) :=
         double_exp_two_mono (Nat.pow_le_pow_right (by norm_num) hE)
 

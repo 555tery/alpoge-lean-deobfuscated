@@ -11,7 +11,7 @@ public import P.Arithmetic.R.RationalValuationThresholdEquivalence
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain WithZero
 
 theorem exists_exp_of_ne_zero {x : ℤᵐ⁰} (hx : x ≠ 0) : ∃ a : ℤ, x = exp a := ⟨log x, (exp_log hx).symm⟩
@@ -327,11 +327,11 @@ theorem inertia_residue_character_injective {q : ℕ} (hw : Over w q) (hcard : N
 
 end
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms
 
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent WithZero in
-theorem ArithmeticCore.UniformSelection.HeightDescent.frobenius_generator_exists : ArithmeticCore.UniformSelection.HeightDescent.InertiaGeneratorForLargePrimes := by
-  unfold ArithmeticCore.UniformSelection.HeightDescent.InertiaGeneratorForLargePrimes
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms WithZero in
+theorem ArithmeticCore.UniformSelection.PolyNorms.frobenius_generator_exists : ArithmeticCore.UniformSelection.PolyNorms.InertiaGeneratorForLargePrimes := by
+  unfold ArithmeticCore.UniformSelection.PolyNorms.InertiaGeneratorForLargePrimes
   intro L _ _ _ w q hw hcard
   obtain ⟨π, hπ⟩ := w.valuation_exists_uniformizer L
   have hPiNeZero : π ≠ 0 := by

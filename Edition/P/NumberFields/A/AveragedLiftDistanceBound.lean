@@ -21,7 +21,7 @@ variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}
 structure ParameterConditions (L : LiftParameters A n) (K : ℕ) : Prop where
   range : (K + 2) * L.ρ ≤ L.S.depth5 ∧ 2 * (K + 2) < L.S.pmin ∧ ((K + 2 : ℕ) : ℝ) ≤
       Real.exp L.x ∧ 4 ≤ L.ρ
-  hProb2 : 2 * L.N * Real.exp (n * L.S.linearTerm - L.x) ≤ L.π ∧ 2 * L.N * Real.exp (-L.x) ≤ L.π
+  piBound2 : 2 * L.N * Real.exp (n * L.S.logP2 - L.x) ≤ L.π ∧ 2 * L.N * Real.exp (-L.x) ≤ L.π
   height : 0 ≤ L.h ∧ L.U * L.h ≤ L.top / 2 ∧
       (((K + 2 : ℕ) : ℝ) + 1) * evaluationError L.S.c₀ (K + 2) L.ρ (K + 2) ≤ L.h ∧
     (2 + K / 2) * L.top + boxErrorTerm L.S.c₀ (K + 2) L.ρ (K + 2) ≤ (L.U : ℝ) ^ 14 * L.top

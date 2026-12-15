@@ -6,7 +6,7 @@ cone relation while preserving its degree and a specified nonzero coefficient.
 import P.AdditionalResults.F.FourierTruncationOnSystemCones
 import P.AdditionalResults.R.RootOfUnitySumCoefficientBounds
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open Complex MvPolynomial
 
@@ -37,37 +37,37 @@ theorem exists_bounded_kernel_vector {ρ υ : Type} (s : Finset υ) {b : ℕ} (h
         split_ifs
         exacts [(IsSumOfRootsOfUnity.of_finite_order IsOfFinOrder.one).mono (Nat.one_le_pow _ _ (by positivity)), .zero11]
     push Not at hp
-    obtain ⟨r₀, u₀, hAux4, hEvalNoneNeZero, hp⟩ := hp
-    have hc : (s.erase u₀).card = n := by rw [Finset.card_erase_of_mem hAux4, hn, Nat.add_sub_cancel]
+    obtain ⟨r₀, u₀, hUMem, hSelectedPair, hp⟩ := hp
+    have hc : (s.erase u₀).card = n := by rw [Finset.card_erase_of_mem hUMem, hn, Nat.add_sub_cancel]
     have key (x : υ → ℂ) (r) : ∑ u ∈ s.erase u₀, (A r₀ u₀ * A r u + -(A r u₀ * A r₀ u)) * x u =
         A r₀ u₀ * ∑ u ∈ s.erase u₀, A r u * x u - A r u₀ * ∑ u ∈ s.erase u₀, A r₀ u * x u := by
       rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun u _ => by ring
     obtain ⟨c, hc₁, hc₂, hc₃⟩ := ih (s.erase u₀) (b := b * b + b * b) (by positivity)
       (A := fun r u => A r₀ u₀ * A r u + -(A r u₀ * A r₀ u))
-      (fun r u hu => ((hA r₀ u₀ hAux4).mul (hA r u (Finset.mem_of_mem_erase hu))).add
-        ((hA r u₀ hAux4).mul (hA r₀ u (Finset.mem_of_mem_erase hu))).neg2)
+      (fun r u hu => ((hA r₀ u₀ hUMem).mul (hA r u (Finset.mem_of_mem_erase hu))).add
+        ((hA r u₀ hUMem).mul (hA r₀ u (Finset.mem_of_mem_erase hu))).neg2)
       (fun r => by
         have h₁ := hq r
         have h₂ := hq r₀
-        rw [← Finset.add_sum_erase _ _ hAux4] at h₁ h₂
+        rw [← Finset.add_sum_erase _ _ hUMem] at h₁ h₂
         rw [key]
         linear_combination A r₀ u₀ * h₁ - A r u₀ * h₂)
-      (Finset.mem_erase.2 ⟨hEvalNoneNeZero.symm, ho⟩) hc
+      (Finset.mem_erase.2 ⟨hSelectedPair.symm, ho⟩) hc
     refine ⟨fun u => if u = u₀ then -∑ v ∈ s.erase u₀, A r₀ v * c v else A r₀ u₀ * c u, fun r => ?_,
-      by simp [hEvalNoneNeZero.symm, hp, hc₂], fun u => ?_⟩
+      by simp [hSelectedPair.symm, hp, hc₂], fun u => ?_⟩
     · have h := hc₁ r
       rw [key, Finset.mul_sum] at h
-      rw [← Finset.add_sum_erase _ _ hAux4, ← h, sub_eq_neg_add]
+      rw [← Finset.add_sum_erase _ _ hUMem, ← h, sub_eq_neg_add]
       refine congrArg₂ _ (by simp) (Finset.sum_congr rfl fun u hu => ?_)
       simp only [Finset.ne_of_mem_erase hu, ite_false, mul_left_comm]
     · refine IsSumOfRootsOfUnity.mono ?_ (kernel_coeff_bound_succ b n)
       beta_reduce
       split_ifs
-      · refine (IsSumOfRootsOfUnity.sum2 fun v hWitness => (hA r₀ v (Finset.mem_of_mem_erase hWitness)).mul (hc₃ v)).neg2.mono ?_
+      · refine (IsSumOfRootsOfUnity.sum2 fun v hVMemErase => (hA r₀ v (Finset.mem_of_mem_erase hVMemErase)).mul (hc₃ v)).neg2.mono ?_
         rw [hc]
         exact Nat.mul_le_mul_right _ n.le_succ
-      · exact ((hA r₀ u₀ hAux4).mul (hc₃ u)).mono (Nat.le_mul_of_pos_left _ n.succ_pos)
+      · exact ((hA r₀ u₀ hUMem).mul (hc₃ u)).mono (Nat.le_mul_of_pos_left _ n.succ_pos)
 
 private theorem degree_eq_of_mem_homogeneous_support {τ : Type} {P : MvPolynomial τ ℂ} {n : ℕ} (hP : P.IsHomogeneous n)
     {d : τ →₀ ℕ} (hd : d ∈ P.support) : d.degree = n := by
@@ -104,17 +104,17 @@ theorem System.exists_bounded_homogeneous_relation {σ ι S τ : Type} [Fintype 
       rw [degree_eq_of_mem_homogeneous_support hP hu]
       refine (Nat.pow_le_pow_left (Nat.add_le_add_right r.2.2 2) _).trans (Nat.pow_le_pow_right (by omega) ?_)
       rw [mul_comm]
-      exact Nat.mul_le_mul_right _ (by have := X.card_sym2_le; omega)))
+      exact Nat.mul_le_mul_right _ (by have := X.hCard19; omega)))
     (q := P.coeff) (fun r => by
       rw [← coeff_aeval_sum_monomials, ← P.as_sum, ← aeval_rename,
         X.aeval_expansion_eq_zero_of_vanishes_on_cone hNonzero fun p hp => (eval_rename y p P).trans (h p hp), map_zero])
     (mem_support_iff.2 he) he
   have hQ : (∑ u ∈ P.support, monomial u (c u)).IsHomogeneous (algebraic_dependence_degree B) :=
     .sum _ _ _ fun u hu => isHomogeneous_monomial _ (degree_eq_of_mem_homogeneous_support hP hu)
-  have hSelection (d) : (∑ u ∈ P.support, monomial u (c u)).coeff d = if d ∈ P.support then c d else 0 := by
+  have hSumCoeff (d) : (∑ u ∈ P.support, monomial u (c u)).coeff d = if d ∈ P.support then c d else 0 := by
     simp [coeff_monomial]
-  refine ⟨_, hQ, by rwa [hSelection, ite_eq_left (mem_support_iff.2 he)], fun d => ?_, fun p hp => ?_⟩
-  · rw [hSelection]
+  refine ⟨_, hQ, by rwa [hSumCoeff, ite_eq_left (mem_support_iff.2 he)], fun d => ?_, fun p hp => ?_⟩
+  · rw [hSumCoeff]
     split_ifs
     · have hl := support_card_le_of_homogeneous2 hτ hP
       refine (hc₃ d).mono ((Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (Nat.succ_le_succ hl)) _).trans
@@ -124,4 +124,4 @@ theorem System.exists_bounded_homogeneous_relation {σ ι S τ : Type} [Fintype 
     rw [aeval_rename, coeff_aeval_sum_monomials]
     exact hc₁ (s, ⟨d, hd⟩)
 
-end BoundedFourierSystems
+end HeightConstants

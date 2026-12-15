@@ -17,11 +17,11 @@ namespace ShafarevichBridge
 abbrev toC {F : Type} [Field F] (C : EffectiveShafarevich.Arithmetic.SmoothCurve F) : _root_.ArithmeticCore.SmoothCurveData F :=
   @_root_.ArithmeticCore.SmoothCurveData.mk F _ C.X C.hom C.smooth C.proper C.integral
 
-abbrev complex_eval_on_real_coords {F : Type} [Field F] (C : _root_.ArithmeticCore.SmoothCurveData F) : EffectiveShafarevich.Arithmetic.SmoothCurve F :=
+abbrev toShafarevichSmoothCurve {F : Type} [Field F] (C : _root_.ArithmeticCore.SmoothCurveData F) : EffectiveShafarevich.Arithmetic.SmoothCurve F :=
   @EffectiveShafarevich.Arithmetic.SmoothCurve.mk F _ C.X C.hom C.smooth C.proper C.integral
 
-theorem inverse {F : Type} [Field F] : (∀ C : EffectiveShafarevich.Arithmetic.SmoothCurve F, complex_eval_on_real_coords (toC C) = C) ∧
-    ∀ C : _root_.ArithmeticCore.SmoothCurveData F, toC (complex_eval_on_real_coords C) = C := ⟨fun _ => rfl, fun _ => rfl⟩
+theorem inverse {F : Type} [Field F] : (∀ C : EffectiveShafarevich.Arithmetic.SmoothCurve F, toShafarevichSmoothCurve (toC C) = C) ∧
+    ∀ C : _root_.ArithmeticCore.SmoothCurveData F, toC (toShafarevichSmoothCurve C) = C := ⟨fun _ => rfl, fun _ => rfl⟩
 
 theorem definitions_eq :
     @EffectiveShafarevich.AbcStatement.absoluteLogHeight = @_root_.StatementData.ht ∧
@@ -35,7 +35,7 @@ theorem definitions_eq :
 theorem small (A : ℕ → ℕ) : EffectiveShafarevich.Arithmetic.SmoothCurve.SmallModel A ↔ _root_.ArithmeticCore.SmoothCurveData.SmallModel2 A := by
   constructor
   · intro h F _ _ C S hg hS
-    exact h F (complex_eval_on_real_coords C) S hg hS
+    exact h F (toShafarevichSmoothCurve C) S hg hS
   · intro h F _ _ C S hg hS
     exact h F (toC C) S hg hS
 

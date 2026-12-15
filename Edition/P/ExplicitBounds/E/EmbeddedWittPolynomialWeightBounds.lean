@@ -24,7 +24,8 @@ private theorem embedBase_mem_weightAtMost {γ : ℝ} {Q : CoordPolynomial (Prim
 
 private theorem frobeniusLift_mem_weightAtMost [Finite ι] (hn : 0 < n) {k : ℕ} {P : MvPolynomial ι (PrimeCoordinates.PrimeFieldClosure p)}
     (hP : P.totalDegree ≤ k) :
-    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) P ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
+    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) P ∈ weightAtMost p (fun _ : ι =>
+        n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
   classical
   cases nonempty_fintype ι
   rw [← sum_homogeneousComponent P, map_sum]
@@ -41,11 +42,13 @@ private theorem eval_relation_monomial_weight_le [Finite ι] [Finite κ] (ρ : �
   cases nonempty_fintype ι
   cases nonempty_fintype κ
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hu (l : ι) : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) Finset.univ)
+  have hu (l : ι) : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι =>
+      m + 1) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) Finset.univ)
       1 m (wittVariables p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) l) := by
     simpa using genericWitt_degreeBound (p := p) (dep := fun _ : ι => m + 1) (K := PrimeCoordinates.PrimeFieldClosure p)
       (n := m + 1) Finset.univ l m
-  have hz (c : κ) : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) Finset.univ)
+  have hz (c : κ) : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι =>
+      m + 1) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) Finset.univ)
       (k : ℤ) m (aeval (wittVariables p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p)) (ρ c)) := by
     simpa using FiltrationTransfer.hasWittDegreeBound_aeval (SevenSlotEmbedding.filtration_mono (p := p)) zero_le_one hu (hρ c)
   refine SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) hz (mem_weightAtMost_iff.2 fun a ha => ?_)

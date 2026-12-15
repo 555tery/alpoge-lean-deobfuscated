@@ -29,7 +29,8 @@ private theorem jump_mul_iterate_mul_factorial_succ_le {G : ℕ → ℕ} (hG : G
     have h0 : G^[30] (g + d) ≤ jump2 G (g + d) := hG.le_jump_of_billion_iterates (n := 30) (by norm_num) (le_refl _)
     rw [Function.iterate_one]
     exact hG.le_jump_iterate_of_le_count (k := 1) (h0.trans_eq (by rw [Function.iterate_one])) (by norm_num)
-  have h3 := hH.add_one_le_iterate_succ (hH.factorial_le_growth (eight_mul_degree_fourth_le_iterate hH (hH.of_le2 0 (Nat.le_add_right g d))))
+  have h3 := hH.add_one_le_iterate_succ (hH.factorial_le_growth (eight_mul_degree_fourth_le_iterate hH
+      (hH.of_le2 0 (Nat.le_add_right g d))))
   exact hG.le_next_jump_of_billion_iterates (by norm_num) (hH.val_prod_le_add (hH.up (hH.val_prod_le_add h1 h2) (by norm_num)) h3)
 
 theorem plane_model_bound_of_six_jumps {G : ℕ → ℕ} (hG : Good G) (h : UniformDatumThreshold G) {g : ℕ} (hg : 2 ≤ g) (d : ℕ) :

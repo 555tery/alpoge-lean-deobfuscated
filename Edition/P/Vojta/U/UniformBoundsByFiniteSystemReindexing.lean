@@ -10,7 +10,7 @@ public import P.Vojta.B.BlockHeightBoundAssembly
 
 noncomputable section
 namespace ArithmeticCore.V.CenteredGaussianCombinations
-open WeightedHeightBounds NumberField Height MvPolynomial Module
+open HeightFunctions NumberField Height MvPolynomial Module
 
 theorem weighted_homogeneous_map_weights {ι M N : Type*} [AddCommMonoid M] [AddCommMonoid N] {w : ι → M}
     {φ : MvPolynomial ι ℤ} {k : M} (f : M →+ N) (h : φ.IsWeightedHomogeneous w k) :
@@ -33,9 +33,9 @@ theorem weighted_homogeneous_rename_equiv {ι κ M : Type*} [AddCommMonoid M] (e
 
 theorem small_rename_of_weight_map {ι κ B B' : Type} [DecidableEq B] [DecidableEq B'] {β : ι → B} {β' : κ → B'} {n : ℕ}
     {G : MvPolynomial ι ℤ} (e : ι ≃ κ) (f : (B → ℕ) →+ (B' → ℕ))
-    (hf : ∀ l, f (Pi.single (β l) 1) = Pi.single (β' (e l)) 1) (h : WeightedHeightBounds.Small2 β n G) :
-    WeightedHeightBounds.Small2 β' n (rename e G) := by
-  unfold WeightedHeightBounds.Small2 at h ⊢
+    (hf : ∀ l, f (Pi.single (β l) 1) = Pi.single (β' (e l)) 1) (h : HeightFunctions.Small2 β n G) :
+    HeightFunctions.Small2 β' n (rename e G) := by
+  unfold HeightFunctions.Small2 at h ⊢
   obtain ⟨⟨k, hk⟩, hdeg, hc⟩ := h
   refine ⟨⟨f k, ?_⟩, (totalDegree_rename_le _ _).trans hdeg, fun α => ?_⟩
   · have hw : (fun l => Pi.single (β' l) 1 : κ → B' → ℕ) = (f ∘ fun l => Pi.single (β l) 1) ∘ e.symm := by
@@ -51,8 +51,8 @@ theorem small_rename_of_weight_map {ι κ B B' : Type} [DecidableEq B] [Decidabl
       simp
 
 theorem small_mono9 {ι B : Type} [DecidableEq B] {β : ι → B} {m n : ℕ} {G : MvPolynomial ι ℤ} (hmn : m ≤ n)
-    (h : WeightedHeightBounds.Small2 β m G) : WeightedHeightBounds.Small2 β n G := by
-  unfold WeightedHeightBounds.Small2 at h ⊢
+    (h : HeightFunctions.Small2 β m G) : HeightFunctions.Small2 β n G := by
+  unfold HeightFunctions.Small2 at h ⊢
   exact ⟨h.1, h.2.1.trans hmn, fun α => (h.2.2 α).trans hmn⟩
 
 theorem finite_degree_coeff_bounded_polys (ι : Type) [Fintype ι] (n : ℕ) :
@@ -84,17 +84,17 @@ theorem finite_degree_coeff_bounded_polys (ι : Type) [Fintype ι] (n : ℕ) :
       rw [hz G hG.1, hz G' hG'.1]
 
 def smallSystemData (n a c m : ℕ) : Set ((Fin a ⊕ Fin c → Fin m) × (Fin c → MvPolynomial (Fin a ⊕ Fin c) ℤ)) :=
-  {p | ∀ i, WeightedHeightBounds.Small2 p.1 n (p.2 i)}
+  {p | ∀ i, HeightFunctions.Small2 p.1 n (p.2 i)}
 
 theorem finite_small_system_data (n a c m : ℕ) : (smallSystemData n a c m).Finite := by
   refine (Set.finite_univ.prod (Set.Finite.pi (t := fun _ => {G : MvPolynomial (Fin a ⊕ Fin c) ℤ |
     G.totalDegree ≤ n ∧ ∀ α, (G.coeff α).natAbs ≤ n}) fun _ =>
       finite_degree_coeff_bounded_polys _ n)).subset ?_
   intro p hp
-  have hp' : ∀ i, WeightedHeightBounds.Small2 p.1 n (p.2 i) := hp
+  have hp' : ∀ i, HeightFunctions.Small2 p.1 n (p.2 i) := hp
   refine Set.mem_prod.mpr ⟨Set.mem_univ _, Set.mem_univ_pi.mpr fun i => ?_⟩
   have hi := hp' i
-  unfold WeightedHeightBounds.Small2 at hi
+  unfold HeightFunctions.Small2 at hi
   exact ⟨hi.2.1, hi.2.2⟩
 
 def System.ofSmallData {n a c m : ℕ} (p : (Fin a ⊕ Fin c → Fin m) × (Fin c → MvPolynomial (Fin a ⊕ Fin c) ℤ))
@@ -105,8 +105,8 @@ def System.ofSmallData {n a c m : ℕ} (p : (Fin a ⊕ Fin c → Fin m) × (Fin 
   β := p.1
   ρ := p.2
   homogeneous i := by
-    have h : WeightedHeightBounds.Small2 p.1 n (p.2 i) := (show ∀ i, WeightedHeightBounds.Small2 p.1 n (p.2 i) from hp) i
-    unfold WeightedHeightBounds.Small2 at h
+    have h : HeightFunctions.Small2 p.1 n (p.2 i) := (show ∀ i, HeightFunctions.Small2 p.1 n (p.2 i) from hp) i
+    unfold HeightFunctions.Small2 at h
     exact h.1
 
 def restrictWeights {B B' : Type} (P : Set B) (eB : P ≃ B') : (B → ℕ) →+ (B' → ℕ) where
@@ -251,7 +251,7 @@ theorem System.UniformCoordinateBounds.of_reindexed_system {S T : System} (sigma
       rw [← hLabelBound, logHeight_comp_equiv]
     have hUniform2 : ∀ b (hb : b ∈ Set.range S.β), blockLogHeight T.β x' (eB ⟨b, hb⟩) = blockLogHeight S.β x b := by
       intro b hb
-      unfold WeightedHeightBounds.blockLogHeight
+      unfold HeightFunctions.blockLogHeight
       let K : {l // S.β l = b} ≃ {l // T.β l = eB ⟨b, hb⟩} :=
         E.subtypeEquiv fun l => by rw [hβ, eB.apply_eq_iff_eq, Subtype.mk.injEq]
       rw [← logHeight_comp_equiv K]
@@ -319,7 +319,7 @@ theorem uniform_bounds_of_system_bounds : UniformBoundsImplyCenteredGaussian := 
     { σ := σ, ν := ν, B := B, β := β, ρ := ρ
       homogeneous := fun i => by
         have hs := hUpper i
-        unfold WeightedHeightBounds.Small2 at hs
+        unfold HeightFunctions.Small2 at hs
         exact hs.1 }
   obtain ⟨sigmaAux⟩ : Nonempty (σ ≃ Fin (Fintype.card σ)) := ⟨Fintype.equivFin σ⟩
   obtain ⟨indexMap⟩ : Nonempty (ν ≃ Fin (Fintype.card ν)) := ⟨Fintype.equivFin ν⟩
@@ -335,7 +335,7 @@ theorem uniform_bounds_of_system_bounds : UniformBoundsImplyCenteredGaussian := 
   have hp : (β', ρ') ∈ smallSystemData n _ _ _ := by
     rw [smallSystemData, Set.mem_setOf_eq]
     intro i
-    show WeightedHeightBounds.Small2 β' n (ρ' i)
+    show HeightFunctions.Small2 β' n (ρ' i)
     rw [hRhoBound2 i]
     refine small_rename_of_weight_map _ (restrictWeights (Set.range β) eB) (fun l => ?_) (hUpper (indexMap.symm i))
     have hb : β' (Equiv.sumCongr sigmaAux indexMap l) = eB ⟨β l, Set.mem_range_self l⟩ := by

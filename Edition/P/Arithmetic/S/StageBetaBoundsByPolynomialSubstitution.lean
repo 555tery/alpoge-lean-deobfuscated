@@ -57,7 +57,7 @@ private theorem bounded_prod19 (s : Finset τ) (f : τ → MvPolynomial σ ℤ)
 
 end Laws
 
-section Aux2
+section RationalFunctions2
 variable {σ τ : Type}
 
 private theorem univariate_coefficient_bound_derivative6 {b : ℕ} {ν : Polynomial (MvPolynomial σ ℤ)}
@@ -126,33 +126,33 @@ private theorem factor_out_trailing_power {R : Type} [CommRing R] [IsDomain R] (
     rw [Polynomial.natDegree_mul (pow_ne_zero _ Polynomial.X_ne_zero) h0]
     omega
 
-end Aux2
+end RationalFunctions2
 
 theorem stage_beta_coefficient_bound_reduction : PresentationDichotomyOfElimination := by
-  intro G G' hG hDet6 hGSize hFewOpt ι F _ _ _ _ g S D t T hι hS hD hSt hDNe hRoot5
+  intro G G' hG hDet hGSize hFewOpt ι F _ _ _ _ g S D t T hι hS hD hSt hDNe hRoot
   classical
   set w : T → F := fun i => t i
-  choose ν hNu2 hNuBound5 hNuLogBound hNuVal hEvalX2 using fun l : {l // l ∉ T} => hGSize T F g w (t l) (hRoot5 l.1 l.2)
+  choose ν hDegLe71 hMonic68 hNuLogBound hNuVal hEvalX2 using fun l : {l // l ∉ T} => hGSize T F g w (t l) (hRoot l.1 l.2)
   have hlc : ∀ l, (ν l).leadingCoeff ≠ 0 := fun l h => hNuLogBound l (by rw [h, map_zero])
   obtain ⟨s, hs, hsS⟩ := hFewOpt ι g hι
   set Q := s.filter (· ∈ S)
-  have hQProp : ∀ q, q ∈ S → q ∈ Q := fun q h => Finset.mem_filter.2 ⟨hsS q (hS q h), h⟩
+  have hSubQ : ∀ q, q ∈ S → q ∈ Q := fun q h => Finset.mem_filter.2 ⟨hsS q (hS q h), h⟩
   let split : ι → {l // l ∉ T} ⊕ T := fun l => if h : l ∈ T then .inr ⟨l, h⟩ else .inl ⟨l, h⟩
   have hsplit : ∀ {R : Type} (x : ι → R),
       Sum.elim (fun l : {l // l ∉ T} => x l) (fun i : T => x i) ∘ split = x := by
     intro R x; funext l; simp only [Function.comp, split]; split_ifs <;> rfl
-  have hgLe : g ≤ G g := (hG.1.lowerTail g).le
+  have hgLeG : g ≤ G g := (hG.1.lowerTail g).le
   have hβ : card {l // l ∉ T} ≤ g := (Fintype.card_subtype_le _).trans hι
-  choose χ e hEvaluation hChar hChiMap using fun q : Q => hDet6 T {l // l ∉ T} (G g) ν
-    (Polynomial.X - Polynomial.C (rename split q.1)) (hβ.trans hgLe) (fun l => ⟨hNu2 l, hNuBound5 l⟩)
+  choose χ e hEvaluation hLeadCoeff6 hRoot30 using fun q : Q => hDet T {l // l ∉ T} (G g) ν
+    (Polynomial.X - Polynomial.C (rename split q.1)) (hβ.trans hgLeG) (fun l => ⟨hDegLe71 l, hMonic68 l⟩)
     (univariate_bound_X_sub_C (by have := hG.1.lowerTail g; omega)
-      (bounded_mono170 hgLe (bounded_rename39 split (hS q.1 (Finset.mem_filter.1 q.2).2))))
+      (bounded_mono170 hgLeG (bounded_rename39 split (hS q.1 (Finset.mem_filter.1 q.2).2))))
     (Polynomial.monic_X_sub_C _)
-  have hChiNeZero : ∀ q, χ q ≠ 0 := fun q h => by
-    have := hChar q
+  have hChiNe : ∀ q, χ q ≠ 0 := fun q h => by
+    have := hLeadCoeff6 q
     rw [h, Polynomial.leadingCoeff_zero] at this
     exact pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun l _ => hlc l) this.symm
-  choose χ' hExpansion12 hDerivNonneg hStepLe8 hCoeffEq18 using fun q => factor_out_trailing_power (χ q) (hChiNeZero q)
+  choose χ' hExpansion12 hDerivNonneg hStepLe8 hCoeffEq18 using fun q => factor_out_trailing_power (χ q) (hChiNe q)
   by_cases hex : ∃ q, aeval w ((χ' q).coeff 0) = 0
   · obtain ⟨q, hq⟩ := hex
     refine .inr ⟨_, hDerivNonneg q, bounded_mono170 (hG.le (i := 2) le_rfl (by norm_num)) ?_, hq⟩
@@ -164,21 +164,21 @@ theorem stage_beta_coefficient_bound_reduction : PresentationDichotomyOfEliminat
         evalNested (fun i : T => x i) (x l) (ν l) :=
     fun x l => by rw [aeval_specialized_eval]; simp only [aeval_X]
   let f : Q → MvPolynomial ι ℤ := fun q => evalNested (fun i : T => X i.1) q.1 (χ' q)
-  let seed : AlgebraicPresentation ι := ⟨T, ν, 0⟩
-  refine .inl ⟨⟨T, ν, D * seed.lead * seed.derivativeProduct * ∏ q, f q⟩, ?_, ?_⟩
-  · have hGLePow : G g ≤ G' g := hG.le (i := 1) le_rfl (by norm_num)
-    refine ⟨hG.le (i := 0) hι (by norm_num), fun l => ⟨(hNu2 l).1.trans hGLePow,
-      fun k => bounded_mono170 hGLePow ((hNu2 l).2 k)⟩, hNuBound5, ?_, (dvd_mul_left _ _).mul_right _,
+  let baseData : AlgebraicPresentation ι := ⟨T, ν, 0⟩
+  refine .inl ⟨⟨T, ν, D * baseData.lead * baseData.derivativeProduct * ∏ q, f q⟩, ?_, ?_⟩
+  · have hGLeGBig : G g ≤ G' g := hG.le (i := 1) le_rfl (by norm_num)
+    refine ⟨hG.le (i := 0) hι (by norm_num), fun l => ⟨(hDegLe71 l).1.trans hGLeGBig,
+      fun k => bounded_mono170 hGLeGBig ((hDegLe71 l).2 k)⟩, hMonic68, ?_, (dvd_mul_left _ _).mul_right _,
       ((dvd_mul_left _ _).mul_right _).mul_right _⟩
     have h1 : 1 ≤ 2 * G g := by have := hG.1.lowerTail g; omega
-    have h2 : g ≤ G (G g) := hgLe.trans (hG.1.lowerTail _).le
-    have hlead : Bounded2 (card {l // l ∉ T} * G g) seed.lead := by
+    have h2 : g ≤ G (G g) := hgLeG.trans (hG.1.lowerTail _).le
+    have hlead : Bounded2 (card {l // l ∉ T} * G g) baseData.lead := by
       have := bounded_prod19 Finset.univ _ fun l _ =>
-        bounded_rename39 Subtype.val ((hNu2 l).2 (ν l).natDegree)
+        bounded_rename39 Subtype.val ((hDegLe71 l).2 (ν l).natDegree)
       rwa [Finset.card_univ] at this
-    have hJac : Bounded2 (card {l // l ∉ T} * (2 * G g + 2) ^ 3) seed.derivativeProduct := by
+    have hLeadBound : Bounded2 (card {l // l ∉ T} * (2 * G g + 2) ^ 3) baseData.derivativeProduct := by
       have := bounded_prod19 Finset.univ _ fun l _ =>
-        bounded_specialized_eval (univariate_coefficient_bound_derivative6 (hNu2 l)) (fun i => bounded_X (σ := ι) h1 i.1)
+        bounded_specialized_eval (univariate_coefficient_bound_derivative6 (hDegLe71 l)) (fun i => bounded_X (σ := ι) h1 i.1)
           (bounded_X h1 l.1)
       rwa [Finset.card_univ] at this
     have hProdBound : Bounded2 (Q.card * (G (G g) + 2) ^ 3) (∏ q, f q) := by
@@ -188,22 +188,22 @@ theorem stage_beta_coefficient_bound_reduction : PresentationDichotomyOfEliminat
         (bounded_mono170 h2 (hS q.1 (Finset.mem_filter.1 q.2).2))
       rwa [Finset.card_univ, Fintype.card_coe] at this
     refine bounded_mono170 (hG.le (i := 5) ?_ (by norm_num))
-      (bounded_mul43 (bounded_mul43 (bounded_mul43 hD hlead) hJac) hProdBound)
+      (bounded_mul43 (bounded_mul43 (bounded_mul43 hD hlead) hLeadBound) hProdBound)
     set K := G^[3] g
-    have hThousand := hG.1.thousand_le_iterate g
+    have hGBound := hG.1.thousand_le_iterate g
     have hA : (2 * G g + 2) ^ 3 ≤ K := hG.1.mul_le_next_iterate2 (i := 2)
       (by have : G g + G g ≤ G^[2] g := hG.1.val_add_le (i := 1) le_rfl le_rfl; omega)
       (by omega)
     have hB : (G (G g) + 2) ^ 3 ≤ K := hG.1.mul_le_next_iterate2 (i := 2) le_rfl (by omega)
-    have hKAux6 : g ≤ K := hG.1.le_growth_iterate 3 g
+    have hgLeK : g ≤ K := hG.1.le_growth_iterate 3 g
     have hGK : G g ≤ K := hG.1.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl
-    have hQSpec5 : Q.card ≤ K := (Finset.card_filter_le _ _).trans (hs.trans hGK)
-    have hKAux2 : 4 * (K * K) ≤ G^[5] g :=
-      hG.1.val_prod_le_add (hG.1.up (le_trans (by norm_num) hThousand) (by norm_num)) (hG.1.val_prod_le_add le_rfl le_rfl)
+    have hQCardLe : Q.card ≤ K := (Finset.card_filter_le _ _).trans (hs.trans hGK)
+    have hFourKSq : 4 * (K * K) ≤ G^[5] g :=
+      hG.1.val_prod_le_add (hG.1.up (le_trans (by norm_num) hGBound) (by norm_num)) (hG.1.val_prod_le_add le_rfl le_rfl)
     have := Nat.le_mul_self K
-    have := Nat.mul_le_mul (hβ.trans hKAux6) hGK
-    have := Nat.mul_le_mul (hβ.trans hKAux6) hA
-    have := Nat.mul_le_mul hQSpec5 hB
+    have := Nat.mul_le_mul (hβ.trans hgLeK) hGK
+    have := Nat.mul_le_mul (hβ.trans hgLeK) hA
+    have := Nat.mul_le_mul hQCardLe hB
     omega
   · refine ⟨?_, ?_, ((dvd_mul_right D _).mul_right _).mul_right _, ?_⟩
     · rintro _ ⟨l, rfl⟩
@@ -226,10 +226,10 @@ theorem stage_beta_coefficient_bound_reduction : PresentationDichotomyOfEliminat
         rw [evalNested, Polynomial.eval₂_at_zero]
         exact hex q
     · intro R _ _ x hx hE q hq
-      let q' : Q := ⟨q, hQProp q hq⟩
+      let q' : Q := ⟨q, hSubQ q hq⟩
       rw [map_mul, map_prod] at hE
       have hf := Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul hE) q' (Finset.mem_univ _)
-      have hz := hChiMap q' R (fun i : T => x i) (fun l => x l) (aeval x q)
+      have hz := hRoot30 q' R (fun i : T => x i) (fun l => x l) (aeval x q)
         (fun l => (hrel x l).symm.trans (hx _ ⟨l, rfl⟩)) (by
           simp only [evalNested, AlgHom.toRingHom_eq_coe, Polynomial.eval₂_sub, Polynomial.eval₂_X,
             Polynomial.eval₂_C, RingHom.coe_coe, aeval_rename, hsplit]

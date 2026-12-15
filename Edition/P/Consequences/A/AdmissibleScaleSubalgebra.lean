@@ -24,10 +24,12 @@ def AdmissibleScale (c : L[X]) (d N : ℕ) : Prop := c = 0 ∨ c.natDegree + d �
 
 theorem admissible_scale_zero (d N : ℕ) : AdmissibleScale (0 : L[X]) d N := Or.inl rfl
 
-theorem AdmissibleScale.mono {c : L[X]} {d d' N N' : ℕ} (h : AdmissibleScale c d N) (hd : d' ≤ d) (hN : N ≤ N') : AdmissibleScale c d' N' :=
+theorem AdmissibleScale.mono {c : L[X]} {d d' N N' : ℕ} (h : AdmissibleScale c d N) (hd : d' ≤ d) (hN : N ≤ N') :
+    AdmissibleScale c d' N' :=
   h.imp id fun h => by omega
 
-theorem AdmissibleScale.add {a b : L[X]} {d N : ℕ} (ha : AdmissibleScale a d N) (hb : AdmissibleScale b d N) : AdmissibleScale (a + b) d N := by
+theorem AdmissibleScale.add {a b : L[X]} {d N : ℕ} (ha : AdmissibleScale a d N) (hb : AdmissibleScale b d N) :
+    AdmissibleScale (a + b) d N := by
   rcases ha with rfl | ha
   · simpa using hb
   rcases hb with rfl | hb
@@ -41,14 +43,16 @@ theorem AdmissibleScale.neg2 {a : L[X]} {d N : ℕ} (ha : AdmissibleScale a d N)
   · simp [admissible_scale_zero]
   · exact Or.inr (by rwa [natDegree_neg])
 
-theorem AdmissibleScale.sub2 {a b : L[X]} {d N : ℕ} (ha : AdmissibleScale a d N) (hb : AdmissibleScale b d N) : AdmissibleScale (a - b) d N := by
+theorem AdmissibleScale.sub2 {a b : L[X]} {d N : ℕ} (ha : AdmissibleScale a d N) (hb : AdmissibleScale b d N) :
+    AdmissibleScale (a - b) d N := by
   rw [sub_eq_add_neg]; exact ha.add hb.neg2
 
 theorem AdmissibleScale.sum2 {α : Type} (s : Finset α) (f : α → L[X]) {d N : ℕ} (h : ∀ i ∈ s, AdmissibleScale (f i) d N) :
     AdmissibleScale (∑ i ∈ s, f i) d N :=
   Finset.sum_induction _ (fun c => AdmissibleScale c d N) (fun _ _ => AdmissibleScale.add) (admissible_scale_zero d N) h
 
-theorem AdmissibleScale.mul_left2 {c : L[X]} {d N : ℕ} (Q : L[X]) (h : AdmissibleScale c d N) : AdmissibleScale (Q * c) d (Q.natDegree + N) := by
+theorem AdmissibleScale.mul_left2 {c : L[X]} {d N : ℕ} (Q : L[X]) (h : AdmissibleScale c d N) :
+    AdmissibleScale (Q * c) d (Q.natDegree + N) := by
   rcases h with rfl | h
   · simp [admissible_scale_zero]
   · exact Or.inr (by have := natDegree_mul_le (p := Q) (q := c); omega)
@@ -111,10 +115,12 @@ def boundedDenominatorSubalgebra : Subalgebra P.L Y.E where
       · left; simp [h],
     by rw [weightedGeneratorSum_const, map_one, one_mul]⟩
 
-theorem mem_boundedDenominatorSubalgebra {f : Y.E} : f ∈ boundedDenominatorSubalgebra Y ↔ ∃ Q : P.L[X], Q ≠ 0 ∧ ∃ c : Fin (𝓑.m + 1) → P.L[X],
+theorem mem_boundedDenominatorSubalgebra {f : Y.E} : f ∈ boundedDenominatorSubalgebra Y ↔ ∃ Q : P.L[X], Q ≠ 0 ∧
+    ∃ c : Fin (𝓑.m + 1) → P.L[X],
     (∀ l, AdmissibleScale (c l) (𝓑.d l) Q.natDegree) ∧ aeval (Y.y 𝓑.t) Q * f = trivial_of_quartic_vanish 𝓑 Y.y c := Iff.rfl
 
-theorem pd_mem_boundedDenominatorSubalgebra (j : 𝓑.Index2 ⊕ ι) {f : Y.E} (hf : f ∈ boundedDenominatorSubalgebra Y) : Y.pd j f ∈ boundedDenominatorSubalgebra Y := by
+theorem pd_mem_boundedDenominatorSubalgebra (j : 𝓑.Index2 ⊕ ι) {f : Y.E} (hf : f ∈ boundedDenominatorSubalgebra Y) :
+    Y.pd j f ∈ boundedDenominatorSubalgebra Y := by
   obtain ⟨Q, hQ, c, hc, hf⟩ := hf
   refine ⟨Q * Q, mul_ne_zero hQ hQ, fun l => Q * derivCoeffs (P.pd j) (c l) - derivCoeffs (P.pd j) Q * c l,
     fun l => ?_, ?_⟩

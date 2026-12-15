@@ -45,7 +45,8 @@ theorem edge_count_of_three_point_exclusion : TwoThirdsAssembly := by
   obtain ⟨Cb, hC2⟩ : ∃ Cb : ℝ, ∀ N B : ℝ, 1 ≤ N → 1 ≤ B → ∀ T : Finset (ℤ × ℤ),
       (∀ z ∈ T, ((z.1 : ℚ), (z.2 : ℚ)) ∈ curveNeighborhood (2 / 3) a κ c1 ∧ val H z ≠ 0 ∧ |(val f z : ℝ)| ≤ N ∧
         B ≤ (z.2 : ℝ) ∧ (z.2 : ℝ) ≤ 2 * B) → (T.card : ℝ) ≤ Cb * N ^ (10 / 11 : ℝ) :=
-    ⟨_, fun N B hN hB T hT => CuspRegionCount.cusp_region_count_le_ten_elevenths_pow hCNonneg hκ hKappaAtA hc1 he1 hConstNonneg6 hcs hWeightLeFour
+    ⟨_, fun N B hN hB T hT => CuspRegionCount.cusp_region_count_le_ten_elevenths_pow hCNonneg hκ hKappaAtA hc1
+        he1 hConstNonneg6 hcs hWeightLeFour
       (le_trans (min_le_left _ _) (min_le_left _ _)) (le_trans (min_le_left _ _) (min_le_right _ _))
       (min_le_right _ _) hCBound hT1 hUpperBound hCTwoLe hfv hW hN hB T
       (fun z hz => ⟨(hmem z).1 (hT z hz).1, (hT z hz).2⟩)⟩

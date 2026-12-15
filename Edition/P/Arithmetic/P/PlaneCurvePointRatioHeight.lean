@@ -10,7 +10,7 @@ import P.Arithmetic.R.RootHeightBoundOnChart
 import P.Arithmetic.R.RootHeightAtInfinityChart
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -218,4 +218,4 @@ theorem height_ratio_bound_or_affine_chart [NumberField F] {N : ℕ} {G : MvPoly
     · intro k l hkLeLam
       fin_cases k <;> fin_cases l <;> simp at hkLeLam ⊢ <;> nlinarith
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

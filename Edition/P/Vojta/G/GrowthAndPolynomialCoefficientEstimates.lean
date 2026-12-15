@@ -152,8 +152,8 @@ section Relations
 variable {γ α β σ μ : Type}
 
 theorem bounded_parametricClearedSubstitution (den : MvPolynomial (γ ⊕ α) ℤ) (num : β → MvPolynomial (γ ⊕ α) ℤ)
-    (e : σ → α) (u : α) {a E κ g : ℕ} (mon : μ → σ →₀ ℕ) (hg : 1 ≤ g) (hAMem2 : a + E ≤ g)
-    (hκ : κ ≤ g) (hMon : ∀ i, (mon i).degree = κ) (hden : Bounded2 g den)
+    (e : σ → α) (u : α) {a E κ g : ℕ} (mon : μ → σ →₀ ℕ) (hg : 1 ≤ g) (hAELeG : a + E ≤ g)
+    (hκ : κ ≤ g) (hMonDeg3 : ∀ i, (mon i).degree = κ) (hden : Bounded2 g den)
     (hnum : ∀ l, Bounded2 g (num l)) (q : β ⊕ Bool ⊕ μ × μ) :
     Bounded2 (g + 1) (clearedMonomial den num e u a E mon q) := by
   have hPowBound8 : 2 ^ (g + 1) = 2 * 2 ^ g := by ring
@@ -171,7 +171,7 @@ theorem bounded_parametricClearedSubstitution (den : MvPolynomial (γ ⊕ α) �
       coeffL1Norm9 (X v : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) ≤ 1 := fun v => ⟨hdStep v, hXBound2 v⟩
   rcases q with l | b | ⟨b, i⟩
   · simp only [clearedMonomial]
-    obtain ⟨d2, hFirstBound4⟩ := hrd (num l) (hnum l)
+    obtain ⟨d2, hDegBound33⟩ := hrd (num l) (hnum l)
     obtain ⟨hxBound3, hxPolar⟩ := hX (.inr (.inl (.inr l)))
     refine ⟨(totalDegree_sub _ _).trans ?_, (coeff_abs_sum_sub_le2 _ _).trans ?_⟩
     · have := totalDegree_mul (rename (Sum.map id (Sum.inl ∘ Sum.inl)) den)
@@ -183,7 +183,7 @@ theorem bounded_parametricClearedSubstitution (den : MvPolynomial (γ ⊕ α) �
       omega
   · obtain ⟨d0, n0⟩ := hX (.inr (.inr (.inl 0)))
     obtain ⟨hDerivFormula, hValAux10⟩ := hX (.inr (.inr (.inl 1)))
-    obtain ⟨d2, hFirstBound4⟩ := hX (.inr (.inr (.inl 2)))
+    obtain ⟨d2, hDegBound33⟩ := hX (.inr (.inr (.inl 2)))
     cases b
     · simp only [clearedMonomial]
       refine ⟨(totalDegree_sub _ _).trans ?_, (coeff_abs_sum_sub_le2 _ _).trans ?_⟩
@@ -215,7 +215,7 @@ theorem bounded_parametricClearedSubstitution (den : MvPolynomial (γ ⊕ α) �
     have complexDimension2 : normExponent.totalDegree ≤ κ := by
       refine (totalDegree_rename_le _ _).trans ?_
       rw [totalDegree_monomial _ one_ne_zero]
-      exact (hMon i).le
+      exact (hMonDeg3 i).le
     have nm : coeffL1Norm9 normExponent ≤ 1 := (coeffL1Norm_rename_le3 _ _).trans (coeffL1Norm_monomial_le2 _ _)
     set x₁ : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ := X (.inr (.inr (.inr (.inr (b, i, true)))))
     set x₂ : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ := X (.inr (.inr (.inr (.inl b))))

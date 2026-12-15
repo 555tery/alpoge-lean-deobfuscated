@@ -49,7 +49,7 @@ theorem derivation_mem_coordinate_field (D : Derivation S.E Ω Ω) (hk : ∀ x �
     exact add_mem (mul_mem hx' hy) (mul_mem hy' hx)
 
 set_option maxHeartbeats 800000 in
-theorem exists_generic_frame_over_adjoin (hFP : PolynomialDerivativeExpansion) (hΛ : ∀ b, S.ω.Λ b = ∅) (K : Type) [Field K]
+theorem exists_generic_frame_over_adjoin (derivExpansion : PolynomialDerivativeExpansion) (hΛ : ∀ b, S.ω.Λ b = ∅) (K : Type) [Field K]
     [Algebra S.k K] (o₁ : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K) (hgen : S.ω.IsGenericPoint2 o₁ ζ)
     {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)} (hBounds2 : S.ω.InChart2 o ξ) (hP : P.Has2 ξ) (f : S.k →+* k')
     (hf : ∀ a, (f a : Ω) = algebraMap S.k Ω a) {n : ℕ} (D : Fin n → Derivation S.E Ω Ω)
@@ -67,7 +67,7 @@ theorem exists_generic_frame_over_adjoin (hFP : PolynomialDerivativeExpansion) (
   have hRealization := coe_aeval_adjoined_coordinates S k' ξ f hf
   have hiBound4 : (S.ω.baseChange2 f).InChart2 o combined :=
     ⟨hBounds2.1, Subtype.ext hBounds2.2.1, fun i => Subtype.ext ((hRealization (S.ρ i)).trans (hBounds2.2.2 i))⟩
-  obtain ⟨d, hd⟩ := hFP S.k S.r S.ι S.ρ S.homogeneous S.ω S.G S.spanning S.closed K o₁ ζ hgen o (hΛ o)
+  obtain ⟨d, hd⟩ := derivExpansion S.k S.r S.ι S.ρ S.homogeneous S.ω S.G S.spanning S.closed K o₁ ζ hgen o (hΛ o)
   have hDXi : ∀ i l, D i (ξ l) ∈ K' := by
     intro i l
     have h := hd Ω ξ hBounds2 ((D i).restrictScalars S.k) l
@@ -171,7 +171,7 @@ theorem exists_generic_frame_over_adjoin (hFP : PolynomialDerivativeExpansion) (
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
   have hadj : IntermediateField.adjoin k' (Set.range combined) = ⊤ :=
     adjoin_eq_top_of_map_mem_adjoin K'.val combined fun z => z.2
-  have hExpandEq := importedLogForms.baseChangeChartProperty hFP S.homogeneous S.ω S.G S.spanning S.closed K o₁ ζ hgen hΛ f o combined
+  have hExpandEq := importedLogForms.baseChangeChartProperty derivExpansion S.homogeneous S.ω S.G S.spanning S.closed K o₁ ζ hgen hΛ f o combined
     hiBound4
   have hvAux : ∀ i a, (S.ω.baseChange2 f).value2 a o combined (Basis.mk hli homogeneous_eq_span_variable_pow i) = algebraMap k' K' (e' i a) := by
     intro i a

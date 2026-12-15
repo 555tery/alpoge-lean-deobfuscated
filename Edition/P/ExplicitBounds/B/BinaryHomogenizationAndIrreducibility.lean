@@ -77,8 +77,10 @@ private def firstVariableInFractionRing : FractionRing (ArithmeticCore.D.BinaryP
   algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial K)) (MvPolynomial.X 0)
 
 private def fractionEmbedding2 : K[X] →+* FractionRing (ArithmeticCore.D.BinaryPolynomial K) :=
-  eval₂RingHom ((algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial K))).comp MvPolynomial.C)
-    (algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial K)) (MvPolynomial.X 1) / firstVariableInFractionRing)
+  eval₂RingHom ((algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial
+      K))).comp MvPolynomial.C)
+    (algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial K))
+        (MvPolynomial.X 1) / firstVariableInFractionRing)
 
 private theorem algebraMap_eq_pow_mul {F : ArithmeticCore.D.BinaryPolynomial K} {d : ℕ}
     (hF : F.IsHomogeneous d) :
@@ -132,7 +134,8 @@ theorem dehomogenize_monic {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K
     (dehomogenize G).Monic :=
   hG.monic.map _
 
-theorem nat_degree_dehomogenize_eq {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]} (hG : ArithmeticCore.D.WeightedMonicForm a N G) :
+theorem nat_degree_dehomogenize_eq {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]} (hG :
+    ArithmeticCore.D.WeightedMonicForm a N G) :
     (dehomogenize G).natDegree = N := by
   rw [dehomogenize, hG.monic.natDegree_map, hG.deg]
 
@@ -151,7 +154,8 @@ private theorem scale_roots_dehomogenize_eq_map {a N : ℕ} {G : (ArithmeticCore
 theorem irreducible_dehomogenize {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]} (hG : ArithmeticCore.D.WeightedMonicForm a N G)
     (hi : Irreducible G) :
     Irreducible (dehomogenize G) := by
-  have hMapIrreducible : Irreducible (G.map (algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial K)))) :=
+  have hMapIrreducible : Irreducible (G.map (algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing
+      (ArithmeticCore.D.BinaryPolynomial K)))) :=
     hG.monic.irreducible_iff_irreducible_map_fraction_map.mp hi
   have hN : N ≠ 0 := by
     rintro rfl

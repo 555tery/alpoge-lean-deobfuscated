@@ -8,7 +8,7 @@ import P.Arithmetic.P.PlainLimitDataInterfaces
 open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.ScaleApproximation.Setup2.MomentComparison
+namespace ArithmeticCore.E.scaleParams.Setup2.MomentComparison
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
 
 theorem inflated_moment_le_two_fifths {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1 / 400) : (1 + η) ^ 2 * (3 / 8 + 3 * η) ≤ 2 / 5 := by
@@ -18,13 +18,13 @@ theorem inflated_moment_le_two_fifths {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1 
 
 theorem scaleMomentBounds_holds : AckermannAndIntervalFirstMomentBounds := by
   intro A d n W
-  have hB := W.hGrowth3
-  have hTwentyLe : (20 : ℝ) ≤ W.t := by
+  have hB := W.special_linear
+  have hTGe : (20 : ℝ) ≤ W.t := by
     have h := hB.t_lower_bound.2.1
     have : (0 : ℝ) ≤ 11 * (n : ℝ) := by positivity
     linarith
   have tpos : 0 < W.t := by linarith
-  have b1 : 1 ≤ W.b := by have := hB.hTwentyLeB; omega
+  have hBGe : 1 ≤ W.b := by have := hB.twenty_le_b; omega
   have hη : etaOfScale W.t = (W.t ^ 2)⁻¹ := by
     show W.t⁻¹ ^ 2 = _
     rw [inv_pow]
@@ -34,7 +34,7 @@ theorem scaleMomentBounds_holds : AckermannAndIntervalFirstMomentBounds := by
   have hEtaLeInvFourHundred : etaOfScale W.t ≤ 1 / 400 := by nlinarith [mul_le_mul_of_nonneg_left hFourHundredLeTSq hEtaPos.le]
   have hEtaLtQuarter : etaOfScale W.t < 1 / 4 := by linarith
   have hTwentyLeTPowB : (20 : ℝ) ≤ W.t ^ W.b := by
-    have := pow_le_pow_right₀ (by linarith : (1 : ℝ) ≤ W.t) b1
+    have := pow_le_pow_right₀ (by linarith : (1 : ℝ) ≤ W.t) hBGe
     rw [pow_one] at this
     linarith
   have hTPowBPos : 0 < W.t ^ W.b := by linarith
@@ -83,4 +83,4 @@ theorem scaleMomentBounds_holds : AckermannAndIntervalFirstMomentBounds := by
     linarith [hX.2]
   exact ⟨one, hX.1, three, four⟩
 
-end ArithmeticCore.E.ScaleApproximation.Setup2.MomentComparison
+end ArithmeticCore.E.scaleParams.Setup2.MomentComparison

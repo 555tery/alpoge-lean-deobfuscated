@@ -65,7 +65,7 @@ theorem extended_coords_ne_zero (ξ : Fin (r + 1) → K) (b : Fin ((finrank ℚ 
   refine Fin.cases (by simp [basisWithOne]) (fun j => ?_) j
   simpa [basisWithOne] using (Module.finBasis ℚ k).ne_zero j
 
-theorem adjoin_extended_coords_eq_top (ξ : Fin (r + 1) → K) {o : Fin (r + 1)} (hXiBase : ξ o = 1)
+theorem adjoin_extended_coords_eq_top (ξ : Fin (r + 1) → K) {o : Fin (r + 1)} (hXiOne3 : ξ o = 1)
     (hadj : IntermediateField.adjoin k (Set.range ξ) = ⊤) :
     IntermediateField.adjoin ℚ
       (Set.range (Fin.cons 1 (basisScaledCoords ξ) : Fin ((finrank ℚ k + 1) * (r + 1) + 1) → K)) = ⊤ := by
@@ -79,7 +79,7 @@ theorem adjoin_extended_coords_eq_top (ξ : Fin (r + 1) → K) {o : Fin (r + 1)}
     refine sum_mem fun j _ => ?_
     rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply]
     refine mul_mem (S.algebraMap_mem _) ?_
-    simpa [basisScaledCoords, hXiBase] using hx (finProdFinEquiv (j.succ, o))
+    simpa [basisScaledCoords, hXiOne3] using hx (finProdFinEquiv (j.succ, o))
   have hξ : ∀ l, ξ l ∈ S := by
     intro l
     by_cases h : ξ l = 0
@@ -102,7 +102,7 @@ theorem adjoin_extended_coords_eq_top (ξ : Fin (r + 1) → K) {o : Fin (r + 1)}
 
 end RationalFrame
 
-def rationalFramePair (ξ : Fin (r + 1) → K) (o : Fin (r + 1)) (hXiBase : ξ o = 1)
+def rationalFramePair (ξ : Fin (r + 1) → K) (o : Fin (r + 1)) (hXiOne3 : ξ o = 1)
     (hadj : IntermediateField.adjoin k (Set.range ξ) = ⊤) {n : ℕ} (D : Basis (Fin n) K (Derivation k K K)) :
     StatementData.Pair where
   K := K
@@ -110,7 +110,7 @@ def rationalFramePair (ξ : Fin (r + 1) → K) (o : Fin (r + 1)) (hXiBase : ξ o
   x := Fin.cons 1 (basisScaledCoords ξ)
   x_zero := rfl
   x_ne := RationalFrame.extended_coords_ne_zero ξ
-  adjoin_eq_top := RationalFrame.adjoin_extended_coords_eq_top ξ hXiBase hadj
+  auxProof := RationalFrame.adjoin_extended_coords_eq_top ξ hXiOne3 hadj
   n := n
   shiftDerivation := D.map restrictScalarsRatEquiv
   r := 1
@@ -119,11 +119,11 @@ def rationalFramePair (ξ : Fin (r + 1) → K) (o : Fin (r + 1)) (hXiBase : ξ o
   homogeneous _ := MvPolynomial.isHomogeneous_one _ _
   proper := ⟨0, by simp⟩
 
-variable (ξ : Fin (r + 1) → K) (o : Fin (r + 1)) (hXiBase : ξ o = 1)
+variable (ξ : Fin (r + 1) → K) (o : Fin (r + 1)) (hXiOne3 : ξ o = 1)
   (hadj : IntermediateField.adjoin k (Set.range ξ) = ⊤) {n : ℕ} (D : Basis (Fin n) K (Derivation k K K))
 
 theorem rational_frame_log_jacobian_eq_det (u : Fin n → K) :
-    (rationalFramePair ξ o hXiBase hadj D).logJacobian2 u = (Matrix.of fun i j => D j (u i) / u i).det := by
+    (rationalFramePair ξ o hXiOne3 hadj D).logJacobian2 u = (Matrix.of fun i j => D j (u i) / u i).det := by
   unfold StatementData.Pair.logJacobian2
   congr 1
 
@@ -190,7 +190,7 @@ end RationalFrame
 
 theorem exists_extended_coords_height_bound : ∃ (G : Finset K) (C : ℕ → ℝ), ∀ (F : Type) [Field F] [NumberField F]
     (z : RationalPoint2 K F), (∀ g ∈ G, g ∈ z.A) → (∀ c : k, algebraMap k K c ∈ z.A) →
-      logHeight (fun i => z.val ((rationalFramePair ξ o hXiBase hadj D).x i)) ≤
+      logHeight (fun i => z.val ((rationalFramePair ξ o hXiOne3 hadj D).x i)) ≤
         logHeight (fun l => z.val (ξ l)) + C (finrank ℚ F) := by
   classical
   obtain ⟨R, hR, hRb⟩ := exists_uniform_coefficient_bound (insert 1 (Finset.univ.image (Module.finBasis ℚ k)))
@@ -200,10 +200,10 @@ theorem exists_extended_coords_height_bound : ∃ (G : Finset K) (C : ℕ → �
   let g : Fin (finrank ℚ k + 1) → F := fun j => RationalFrame.baseFieldHom z hk (RationalFrame.basisWithOne k j)
   let f' : Fin (r + 1) → Fin (r + 1) := fun l => if ξ l = 0 then o else l
   let w : Fin (r + 1) → F := fun l => z.val (ξ l)
-  have hwo : w o = 1 := by simp only [w, hXiBase]; exact RationalFrame.val_one2 z
+  have hwo : w o = 1 := by simp only [w, hXiOne3]; exact RationalFrame.val_one2 z
   have hg0 : g 0 = 1 := by simp [g, RationalFrame.basisWithOne]
-  have hFixOrigin : f' o = o := by simp [f', hXiBase]
-  have key : (fun i : Fin ((finrank ℚ k + 1) * (r + 1) + 1) => z.val ((rationalFramePair ξ o hXiBase hadj D).x i)) =
+  have hFixOrigin : f' o = o := by simp [f', hXiOne3]
+  have key : (fun i : Fin ((finrank ℚ k + 1) * (r + 1) + 1) => z.val ((rationalFramePair ξ o hXiOne3 hadj D).x i)) =
       (fun a : Fin (finrank ℚ k + 1) × Fin (r + 1) => g a.1 * (w ∘ f') a.2) ∘
         (Fin.cons (0, o) (fun t => finProdFinEquiv.symm t) :
           Fin ((finrank ℚ k + 1) * (r + 1) + 1) → Fin (finrank ℚ k + 1) × Fin (r + 1)) := by
@@ -217,9 +217,9 @@ theorem exists_extended_coords_height_bound : ∃ (G : Finset K) (C : ℕ → �
       congr 1
       simp only [w, f']
       split_ifs with h
-      · rw [hXiBase]
+      · rw [hXiOne3]
       · rfl
-  show logHeight (fun i : Fin ((finrank ℚ k + 1) * (r + 1) + 1) => z.val ((rationalFramePair ξ o hXiBase hadj D).x i)) ≤ _
+  show logHeight (fun i : Fin ((finrank ℚ k + 1) * (r + 1) + 1) => z.val ((rationalFramePair ξ o hXiOne3 hadj D).x i)) ≤ _
   rw [key]
   have hg : g ≠ 0 := fun h => by simpa [hg0] using congrFun h 0
   have hw : w ∘ f' ≠ 0 := fun h => by simpa [hFixOrigin, hwo] using congrFun h o

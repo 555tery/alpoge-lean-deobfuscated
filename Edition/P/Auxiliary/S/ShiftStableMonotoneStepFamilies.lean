@@ -66,7 +66,8 @@ theorem eq_comap_trunc_of_step_top (hU : Monotone U) {q : ℕ} (hq : U q = ⊤) 
 
 variable {g : Matrix (Fin 2) (Fin 2) K}
 
-def branchSpace (g : Matrix (Fin 2) (Fin 2) K) (U : ℕ → M.Sub Unit) : StructuralData M := fun e => (transformedFamily U e).map (symPowMatrix g e)
+def branchSpace (g : Matrix (Fin 2) (Fin 2) K) (U : ℕ → M.Sub Unit) : StructuralData M := fun e =>
+    (transformedFamily U e).map (symPowMatrix g e)
 
 theorem eq_comap_truncInvSymPow (hg : g.det ≠ 0) (hU : Monotone U) {q : ℕ} (hq : U q = ⊤) (e : ℕ) :
     branchSpace g U e = (transformedFamily U q).comap2 (truncInvSymPow g q e) := by
@@ -85,7 +86,8 @@ theorem isShiftStable_symPowMap (hg : g.det ≠ 0) (hU : Monotone U) : (branchSp
 
 theorem comap_shiftMatrix_symPowMap (hg : g.det ≠ 0) (hU : Monotone U) {α β : K} (h : g 0 0 * β - g 0 1 * α ≠ 0) (e : ℕ) :
     (branchSpace g U (e + 1)).comap2 (shiftMatrix α β e) = branchSpace g U e := by
-  rw [← map_comap_of_det_ne_zero (det_symPowMatrix_ne_zero hg e) (comap2 _ _), comap_comap2, shiftMatrix_mul_symPowMatrix hg, ← comap_comap2, branchSpace,
+  rw [← map_comap_of_det_ne_zero (det_symPowMatrix_ne_zero hg e) (comap2 _ _), comap_comap2,
+      shiftMatrix_mul_symPowMatrix hg, ← comap_comap2, branchSpace,
     comap_map_of_det_ne_zero (det_symPowMatrix_ne_zero hg _), comap_shiftMatrix_of_beta_ne_zero hU _ (div_ne_zero h hg), branchSpace]
 
 end MonotoneStepFamilies

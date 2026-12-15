@@ -19,23 +19,23 @@ private theorem exists_front_chain_index (hR : LayeredChainIndexLaws K dep τ) (
     ∃ i : Fin (K.Q ^ 13 + 1), slotExponent K τ (G.SignedDigitExpansion.slot β) = (i : ℕ) + 1 ∧
       base_proof K dep τ (β, false) = .inl (β, i) := by
   refine ⟨Fin.ofNat _ ⌈(τ (G.SignedDigitExpansion.slot β) : ℝ) * (K.Q : ℝ) ^ 13⌉₊, ?_, rfl⟩
-  have h := (hR.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1
+  have h := (hR.hRowBounds (G.SignedDigitExpansion.slot β)).2.1
   unfold slotExponent at h ⊢
   rw [Fin.val_ofNat, Nat.mod_eq_of_lt (by omega)]
 
 omit [Fintype ι] in
 private theorem chain_power_sum_at_front (u : ℤ) (β : SignedDigitExpansion dep) {i : Fin (K.Q ^ 13 + 1)}
-    (hrSq : slotExponent K τ (G.SignedDigitExpansion.slot β) = (i : ℕ) + 1) (hb : base_proof K dep τ (β, false) = .inl (β, i))
+    (hIndex9 : slotExponent K τ (G.SignedDigitExpansion.slot β) = (i : ℕ) + 1) (hb : base_proof K dep τ (β, false) = .inl (β, i))
     (w : LayeredIndex K dep → ℤ) :
     chainPowerSum K dep τ u w (base_proof K dep τ (β, false)) =
       (∑ k ∈ Finset.range ((i : ℕ) + 1),
         u ^ ((i : ℕ) + 1 - (k + 1)) * w (chainIndex K dep β (k + 1))) +
         u ^ ((i : ℕ) + 1) * w (.inr (β, false)) := by
-  simp only [hb, chainPowerSum, hrSq, le_refl, ↓reduceIte]
+  simp only [hb, chainPowerSum, hIndex9, le_refl, ↓reduceIte]
   rw [show (i : ℕ) + 2 = (i : ℕ) + 1 + 1 from rfl, Finset.sum_range_succ']
   simp only [chainIndex, Nat.sub_zero]
 
-section Auxiliary28
+section DecidableSection2
 variable [DecidableEq ι]
 
 private theorem base_layer_shear_chain (y : ι → K.C → ℤ) (v : LayeredIndex K dep × K.C → ℤ) (x : DigitLayerIndex K dep)
@@ -59,7 +59,7 @@ private theorem front_shear_restrict_eq_paired (hR : LayeredChainIndexLaws K dep
     embeddedDigitShear K dep τ z v ∘ Prod.map (base_proof K dep τ) id =
       pairedCoordinateShear K dep z (v ∘ Prod.map (base_proof K dep τ) id) := by
   funext ⟨α, c⟩
-  simp only [Function.comp_apply, Prod.map, id, embeddedDigitShear, pairedCoordinateShear, emptyComponentShear, hR.three_injective.eq_iff]
+  simp only [Function.comp_apply, Prod.map, id, embeddedDigitShear, pairedCoordinateShear, emptyComponentShear, hR.injective9.eq_iff]
   rfl
 
 private theorem chain_power_sum_base_shear_restrict (hR : LayeredChainIndexLaws K dep τ) (u : ℤ) (y : ι → K.C → ℤ)
@@ -70,27 +70,27 @@ private theorem chain_power_sum_base_shear_restrict (hR : LayeredChainIndexLaws 
   funext ⟨⟨β, b⟩, c⟩
   cases b with
   | false =>
-    obtain ⟨i, hrSq, hb⟩ := exists_front_chain_index hR β
+    obtain ⟨i, hIndex9, hb⟩ := exists_front_chain_index hR β
     have hsum : ∀ β' : SignedDigitExpansion dep, ((β', false) : IsPlaneNorm dep) = (β, false) ↔ β' = β := fun β' => by simp
     simp only [Function.comp_apply, Prod.map, id, mapFirstCoordinate, pairedCoordinateShear, emptyComponentShear, hsum]
-    rw [chain_power_sum_at_front u β hrSq hb, chain_power_sum_at_front u β hrSq hb]
+    rw [chain_power_sum_at_front u β hIndex9 hb, chain_power_sum_at_front u β hIndex9 hb]
     simp only [chainIndex, base_layer_shear_chain, base_layer_shear_false, Finset.sum_ite_eq', Finset.mem_univ,
-      ite_true, hrSq]
+      ite_true, hIndex9]
     simp only [base_proof, chainPowerSum]
     ring
   | true =>
     simp only [Function.comp_apply, Prod.map, id, mapFirstCoordinate, pairedCoordinateShear, emptyComponentShear, base_proof, chainPowerSum, base_layer_shear_true]
     simp
 
-end Auxiliary28
+end DecidableSection2
 
 private theorem chain_power_sum_front_decomposition (hR : LayeredChainIndexLaws K dep τ) (u : ℤ) (β : SignedDigitExpansion dep) :
     ∃ f : (DigitLayerIndex K dep → ℤ) → ℤ, ∀ v, chainPowerSum K dep τ u v (base_proof K dep τ (β, false)) =
       f (v ∘ Sum.inl) + u ^ slotExponent K τ (G.SignedDigitExpansion.slot β) * v (.inr (β, false)) := by
-  obtain ⟨i, hrSq, hb⟩ := exists_front_chain_index hR β
+  obtain ⟨i, hIndex9, hb⟩ := exists_front_chain_index hR β
   refine ⟨fun w => ∑ k ∈ Finset.range ((i : ℕ) + 1),
     u ^ ((i : ℕ) + 1 - (k + 1)) * w (β, Fin.ofNat _ k), fun v => ?_⟩
-  rw [chain_power_sum_at_front u β hrSq hb, hrSq]
+  rw [chain_power_sum_at_front u β hIndex9 hb, hIndex9]
   rfl
 
 theorem layered_chain_shear_reduction : chainShearLawsReduction := by

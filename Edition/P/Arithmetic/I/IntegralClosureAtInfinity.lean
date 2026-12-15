@@ -194,9 +194,9 @@ theorem valuation_algebra_map_eq_one11 {V : ValuationSubring K} (hk : ContainsCo
     V.valuation (algebraMap k K c) = 1 := by
   have h1 := (V.valuation_le_one_iff _).mpr (hk c)
   have h2 := (V.valuation_le_one_iff _).mpr (hk c⁻¹)
-  have hNonzero : V.valuation (algebraMap k K c) ≠ 0 := by simp [hc]
+  have hValNe : V.valuation (algebraMap k K c) ≠ 0 := by simp [hc]
   rw [map_inv₀, map_inv₀] at h2
-  exact le_antisymm h1 ((inv_le_one₀ (zero_lt_iff.mpr hNonzero)).mp h2)
+  exact le_antisymm h1 ((inv_le_one₀ (zero_lt_iff.mpr hValNe)).mp h2)
 
 theorem eval_mem_of_parameter_not_mem {t : K} (ht : Transcendental k t) {V : ValuationSubring K} (hk : ContainsConstants k K V)
     (htV : t ∉ V) (r : originLocalRing k) : (originLocalRingToAdjoin ht r : K) ∈ V := by
@@ -266,8 +266,8 @@ theorem mem_infinity_iff_all_overrings (hK : IsOneVarFunctionField k K) {t : K} 
     by_cases htV : t ∈ V
     · exact mem_of_adjoin_simple_subset hK ht (adjoin_subset_of_local_image_and_mem ht hV' htV) x
     · exact hx V (fun c => by simpa only [coe_eval_localization_constant] using hV' (algebraMap k[X] _ (C c))) htV
-  · intro hx O hk htMemO
-    exact hx O (Set.range_subset_iff.mpr (eval_mem_of_parameter_not_mem ht hk htMemO))
+  · intro hx O hk hVal
+    exact hx O (Set.range_subset_iff.mpr (eval_mem_of_parameter_not_mem ht hk hVal))
 
 end IntegralClosureAtInfinity
 
@@ -291,11 +291,11 @@ theorem establish_integral_closure_at_infinity : IntegralClosureAtInfinity := by
     IsIntegralClosure.isLocalization (originLocalRing k) k⟮t⟯ K _
   let b := (Module.Free.chooseBasis (originLocalRing k) (integralClosure (originLocalRing k) K)).reindex
     (Fintype.equivFin _)
-  let truncatedInversePow := b.localizationLocalization k⟮t⟯ (nonZeroDivisors (originLocalRing k)) K
-  have hKAux : ⇑truncatedInversePow = fun l => (b l : K) := funext fun l => b.localizationLocalization_apply _ _ _ l
+  let basisK := b.localizationLocalization k⟮t⟯ (nonZeroDivisors (originLocalRing k)) K
+  have hBasisEq : ⇑basisK = fun l => (b l : K) := funext fun l => b.localizationLocalization_apply _ _ _ l
   have hinj : Function.Injective (algebraMap (originLocalRing k) K) :=
     (algebraMap k⟮t⟯ K).injective.comp (origin_local_ring_to_adjoin_injective ht)
-  refine ⟨_, fun l => (b l : K), hKAux ▸ truncatedInversePow.linearIndependent, hKAux ▸ truncatedInversePow.span_eq, fun x => ?_⟩
+  refine ⟨_, fun l => (b l : K), hBasisEq ▸ basisK.linearIndependent, hBasisEq ▸ basisK.span_eq, fun x => ?_⟩
   have hmem : x ∈ infiniteIntegralRing k K t ↔ x ∈ integralClosure (originLocalRing k) K := by
     rw [mem_infinity_iff_all_overrings hK ht, mem_all_valuation_subrings_iff_is_integral, mem_integralClosure_iff]
     exact integral_closure_range_iff hinj x

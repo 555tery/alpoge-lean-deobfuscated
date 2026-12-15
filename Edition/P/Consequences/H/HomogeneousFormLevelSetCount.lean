@@ -12,7 +12,8 @@ public import P.Consequences.N.NumberFieldThueBoundFromCurves
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
+    ArithmeticResults.Curves2
 
 private lemma homogeneous_level_set_axis_card_le {F : Type} [Field F] {n : ℕ} (φ : F[X]) {m : F} (hm : m ≠ 0) (hnNonneg : n ≠ 0) :
     ({p : F × F | homogeneousEval n φ p.1 p.2 = m} ∩ {p | p.2 = 0}).encard ≤ n := by

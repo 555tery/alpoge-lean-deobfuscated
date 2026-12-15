@@ -72,14 +72,14 @@ theorem local_tower_normalization : localTowerNormalizationStatement := by
     by_contra hlt
     push_neg at hlt
     nlinarith [hpos f]
-  have hLBound : 0 ≤ Real.log (w (v f)) := Real.log_nonneg hf1
+  have hLogNonneg : 0 ≤ Real.log (w (v f)) := Real.log_nonneg hf1
   have habs : ∀ g, |Real.log (w (v g))| ≤ Real.log (w (v f)) := fun g => by
     refine abs_le.2 ⟨?_, Real.log_le_log (hpos g) (hf g)⟩
     have h := Real.log_le_log (hpos _) (hf (𝓜.inv g))
     rw [hinv, Real.log_inv] at h
     linarith
   have hρ : 0 < w (u j : F) := w.pos_iff.2 (Units.ne_zero _)
-  have hStageStep : (∀ i, w (v (𝓜.fr β i)) = 1) → ∃ κ : FrameExponentData Φ B s, κ.Admissible3 l c W A ∧
+  have hExistsKappa : (∀ i, w (v (𝓜.fr β i)) = 1) → ∃ κ : FrameExponentData Φ B s, κ.Admissible3 l c W A ∧
       (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧
       Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) + D * Real.log (w (v f)) := by
     intro hξ
@@ -87,9 +87,9 @@ theorem local_tower_normalization : localTowerNormalizationStatement := by
       FrameExponentData.stage_absolute_value_bound 𝓜 _ w v u hWitness hf hu (fun i => by simp [hξ]) (fun i => by simp [hξ]), ?_⟩
     rw [FrameExponentData.stageIndex_bound_eq 𝓜 _ l D w v u hWitness]
     simp
-  refine ⟨fun hRhoIneq hA => ?_, hStageStep, fun hRhoIneq hA he => ?_⟩
+  refine ⟨fun hLtOne4 hA => ?_, hExistsKappa, fun hLtOne4 hA he => ?_⟩
   ·
-    have hLamNonneg : 0 < -Real.log (w (u j : F)) := neg_pos.2 (Real.log_neg hρ hRhoIneq)
+    have hNegLogPos : 0 < -Real.log (w (u j : F)) := neg_pos.2 (Real.log_neg hρ hLtOne4)
     set lam := -Real.log (w (u j : F))
     let e : Fin s → ℤ := fun i => ⌊-Real.log (w (v (𝓜.fr β i))) / lam⌋
     refine ⟨⟨β, f, j, e, 1, W⟩, ⟨fun i => ?_, Or.inr (Or.inr ⟨rfl, rfl⟩)⟩,
@@ -97,55 +97,55 @@ theorem local_tower_normalization : localTowerNormalizationStatement := by
     · have hx := habs (𝓜.fr β i)
       have hlo : -(A : ℤ) ≤ e i := by
         refine Int.le_floor.2 ?_
-        rw [le_div_iff₀ hLamNonneg]
+        rw [le_div_iff₀ hNegLogPos]
         push_cast
         have := abs_le.1 hx
         linarith
       have hhi : e i ≤ A := by
         have h1 : (e i : ℝ) ≤ A := by
           refine (Int.floor_le _).trans ?_
-          rw [div_le_iff₀ hLamNonneg]
+          rw [div_le_iff₀ hNegLogPos]
           have := abs_le.1 hx
           linarith
         exact_mod_cast h1
       show (e i).natAbs ≤ A
       omega
     · show w (v (𝓜.fr β i)) * w (u j : F) ^ (-e i) ≤ 1
-      have h1 := (le_div_iff₀ hLamNonneg).1 (Int.floor_le (-Real.log (w (v (𝓜.fr β i))) / lam))
+      have h1 := (le_div_iff₀ hNegLogPos).1 (Int.floor_le (-Real.log (w (v (𝓜.fr β i))) / lam))
       have hp : 0 < w (v (𝓜.fr β i)) * w (u j : F) ^ (-e i) := mul_pos (hpos _) (zpow_pos hρ _)
       rw [← Real.log_nonpos_iff hp.le, Real.log_mul (hpos _).ne' (zpow_pos hρ _).ne', Real.log_zpow]
       push_cast
       linarith
     · show w (u j : F) ^ (e i + 1) ≤ w (v (𝓜.fr β i))
-      have h1 := (div_lt_iff₀ hLamNonneg).1 (Int.lt_floor_add_one (-Real.log (w (v (𝓜.fr β i))) / lam))
+      have h1 := (div_lt_iff₀ hNegLogPos).1 (Int.lt_floor_add_one (-Real.log (w (v (𝓜.fr β i))) / lam))
       rw [← Real.log_le_log_iff (zpow_pos hρ _) (hpos _), Real.log_zpow]
       push_cast
       linarith
     · rw [FrameExponentData.stageIndex_bound_eq 𝓜 _ l D w v u hWitness]
   ·
-    have hLamNonneg : 0 < -Real.log (w (u j : F)) := neg_pos.2 (Real.log_neg hρ hRhoIneq)
+    have hNegLogPos : 0 < -Real.log (w (u j : F)) := neg_pos.2 (Real.log_neg hρ hLtOne4)
     choose e he using he
     by_cases h0 : e = 0
-    · obtain ⟨κ, hadm, hFinrankTower, hAux5⟩ := hStageStep fun i => by rw [he, h0, Pi.zero_apply, zpow_zero]
-      refine ⟨κ, hadm, hFinrankTower, ?_⟩
-      rw [hAux5]
-      have := mul_nonneg (Nat.cast_nonneg (α := ℝ) l) hLamNonneg.le
-      have := mul_nonneg (Nat.cast_nonneg (α := ℝ) (c + s)) hLBound
+    · obtain ⟨κ, hadm, hKappaProp, hKappaSpec⟩ := hExistsKappa fun i => by rw [he, h0, Pi.zero_apply, zpow_zero]
+      refine ⟨κ, hadm, hKappaProp, ?_⟩
+      rw [hKappaSpec]
+      have := mul_nonneg (Nat.cast_nonneg (α := ℝ) l) hNegLogPos.le
+      have := mul_nonneg (Nat.cast_nonneg (α := ℝ) (c + s)) hLogNonneg
       push_cast at this ⊢
       nlinarith
     have hScaledLogLe : ∀ i, ((e i).natAbs : ℝ) * -Real.log (w (u j : F)) ≤ Real.log (w (v f)) := fun i => by
       have h := habs (𝓜.fr β i)
-      rw [he, Real.log_zpow, abs_mul, abs_of_neg (Real.log_neg hρ hRhoIneq)] at h
+      rw [he, Real.log_zpow, abs_mul, abs_of_neg (Real.log_neg hρ hLtOne4)] at h
       rw [Nat.cast_natAbs]
       simpa using h
     obtain ⟨i₀, hi₀⟩ := Function.ne_iff.1 h0
     have hNegLogLe : -Real.log (w (u j : F)) ≤ Real.log (w (v f)) := by
       have h1 : (1 : ℝ) ≤ (e i₀).natAbs := by exact_mod_cast Int.natAbs_pos.2 hi₀
-      exact (le_mul_of_one_le_left hLamNonneg.le h1).trans (hScaledLogLe i₀)
+      exact (le_mul_of_one_le_left hNegLogPos.le h1).trans (hScaledLogLe i₀)
     refine ⟨⟨β, f, j, e, 0, min (l + c + ∑ i, (e i).natAbs) W⟩, ⟨fun i => ?_, Or.inr (Or.inl ⟨h0, rfl, rfl⟩)⟩,
       FrameExponentData.stage_absolute_value_bound 𝓜 _ w v u hWitness hf hu (fun i => ?_) (fun i => ?_), ?_⟩
     · have h1 : ((e i).natAbs : ℝ) * -Real.log (w (u j : F)) ≤ A * -Real.log (w (u j : F)) := (hScaledLogLe i).trans hA
-      exact_mod_cast le_of_mul_le_mul_right h1 hLamNonneg
+      exact_mod_cast le_of_mul_le_mul_right h1 hNegLogPos
     · show w (v (𝓜.fr β i)) * w (u j : F) ^ (-e i) ≤ 1
       rw [he, ← zpow_add₀ hρ.ne', add_neg_cancel, zpow_zero]
     · show w (u j : F) ^ (e i + 0) ≤ w (v (𝓜.fr β i))
@@ -160,7 +160,7 @@ theorem local_tower_normalization : localTowerNormalizationStatement := by
         calc ∑ i, ((e i).natAbs : ℝ) * -Real.log (w (u j : F)) ≤ ∑ _i : Fin s, Real.log (w (v f)) :=
               Finset.sum_le_sum fun i _ => hScaledLogLe i
           _ = s * Real.log (w (v f)) := by simp
-      have h1 := mul_le_mul_of_nonneg_right hN hLamNonneg.le
+      have h1 := mul_le_mul_of_nonneg_right hN hNegLogPos.le
       have h2 := mul_le_mul_of_nonneg_left hNegLogLe (Nat.cast_nonneg (α := ℝ) c)
       have key : ((min (l + c + ∑ i, (e i).natAbs) W : ℕ) : ℝ) * -Real.log (w (u j : F)) ≤
           l * -Real.log (w (u j : F)) + c * Real.log (w (v f)) + s * Real.log (w (v f)) := by

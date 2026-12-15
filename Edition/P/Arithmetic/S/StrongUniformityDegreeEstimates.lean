@@ -37,7 +37,8 @@ theorem imported_degree_bound_add_twenty_le {d : ℕ} (hd : 1 ≤ d) :
   rw [pow_add]
   omega
 
-theorem strong_uniformity_of_imported_bound (h : serreUniformityStatement (importedDegreeBound levelExponentBound)) : largePrimeTorsionGaloisImage := by
+theorem strong_uniformity_of_imported_bound (h : serreUniformityStatement (importedDegreeBound levelExponentBound)) :
+    largePrimeTorsionGaloisImage := by
   intro F _ _ W p hΔ hcSpec2 hp hB
   have hlt := (imported_degree_bound_add_twenty_le finrank_pos).trans_lt hB
   by_cases hD : (p : ℤ) ∣ discr F
@@ -49,7 +50,8 @@ theorem strong_uniformity_of_imported_bound (h : serreUniformityStatement (impor
 theorem uniform_degree_bound_of_level_estimate
     (h : ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N m : ℕ),
       finrank ℚ K ≤ m → NoComplexMultiplication W → CyclicIsogenyBounds.HasStableCyclicSubgroup W N → (N : ℝ) ≤ 6 * (10 ^ 1800) ^ 2 *
-        (2 * 180 * (CyclicIsogenyBounds.stripRegion (levelConstant (6 * m)) 1 (finrank ℚ K) : ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ (2 * 180 : ℝ)) :
+        (2 * 180 * (CyclicIsogenyBounds.stripRegion (levelConstant (6 * m)) 1 (finrank ℚ K) :
+            ℝ) ^ (CyclicIsogenyBounds.k1_2 + 2)) ^ (2 * 180 : ℝ)) :
     stableCyclicTorsionBound levelExponentBound := by
   intro F _ _ W T m hΔ hcSpec2 hm hT
   have : W.IsElliptic := ⟨hΔ.isUnit⟩

@@ -12,7 +12,8 @@ public import P.Arithmetic.L.LangVojtaBoundsFromPairHeightsPart2
 
 noncomputable section
 namespace ArithmeticCore.ProofSteps
-open StatementData NumberField Height Module MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties ArithmeticCore.EffectiveHeights
+open StatementData NumberField Height Module MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta
+    ArithmeticCore.V.Vojta.PolynomialBoundProperties ArithmeticCore.EffectiveHeights
   ArithmeticCore.EffectiveHeights.LangVojtaReduction
 
 namespace LiftedLangVojtaBounds
@@ -73,6 +74,7 @@ theorem imported_companion_of_lift {G G' : ℕ → ℕ} (hL : Lift G G') (hS : L
 
 end LiftedLangVojtaBounds
 
-theorem lifted_lang_vojta_bounds : LiftedLangVojtaBounds := fun _ _ hL hS => ⟨LiftedLangVojtaBounds.imported_lang_vojta_of_lift hL hS, LiftedLangVojtaBounds.imported_companion_of_lift hL hS⟩
+theorem lifted_lang_vojta_bounds : LiftedLangVojtaBounds := fun _ _ hL hS =>
+    ⟨LiftedLangVojtaBounds.imported_lang_vojta_of_lift hL hS, LiftedLangVojtaBounds.imported_companion_of_lift hL hS⟩
 
 end ArithmeticCore.ProofSteps

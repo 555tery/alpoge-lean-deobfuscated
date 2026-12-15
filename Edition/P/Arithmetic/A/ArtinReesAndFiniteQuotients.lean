@@ -48,7 +48,7 @@ theorem exists_ideal_avoiding_submodule {B A : Type*} [CommRing B] [CommRing A] 
     rintro _ ⟨b, hb, rfl⟩ hk
     rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply] at hk
     exact nonZeroDivisors.ne_zero hb hk
-  have hUnderEq := IsLocalization.under_map_of_isPrime_disjoint
+  have hUnderMap := IsLocalization.under_map_of_isPrime_disjoint
     (Algebra.algebraMapSubmonoid A (nonZeroDivisors B))
     (Localization (Algebra.algebraMapSubmonoid A (nonZeroDivisors B))) hprime hdisj
   have : IsNoetherianRing (Localization (Algebra.algebraMapSubmonoid A (nonZeroDivisors B))) :=
@@ -60,13 +60,13 @@ theorem exists_ideal_avoiding_submodule {B A : Type*} [CommRing B] [CommRing A] 
   have hI : I ≠ ⊤ := by
     intro htop
     have h1 : (1 : A) ∈ RingHom.ker P := by
-      rw [← hUnderEq]
+      rw [← hUnderMap]
       show algebraMap A _ 1 ∈ I
       rw [htop]
       exact Submodule.mem_top
     rw [RingHom.mem_ker, map_one] at h1
     exact one_ne_zero h1
-  have hIdealAux3 : ⨅ i : ℕ, I ^ i = ⊥ := Ideal.iInf_pow_eq_bot_of_isDomain I hI
+  have hInfPowBot : ⨅ i : ℕ, I ^ i = ⊥ := Ideal.iInf_pow_eq_bot_of_isDomain I hI
   obtain ⟨T, hT⟩ := hG
   set V : Submodule (FractionRing B) (Localization (Algebra.algebraMapSubmonoid A (nonZeroDivisors B))) :=
     Submodule.span (FractionRing B) (algebraMap A _ '' (T : Set A))
@@ -76,9 +76,9 @@ theorem exists_ideal_avoiding_submodule {B A : Type*} [CommRing B] [CommRing A] 
   have hWAntitone : ∀ i j, i ≤ j → W j ≤ W i := fun i j hij x hx => Ideal.pow_le_pow_right hij hx
   obtain ⟨_, ⟨m, rfl⟩, hm⟩ := (wellFounded_lt (α := Submodule (FractionRing B) V)).has_min
     (Set.range W) ⟨W 0, 0, rfl⟩
-  have hWAux : W m = ⊥ := by
+  have hWBot : W m = ⊥ := by
     refine eq_bot_iff.mpr fun x hx => ?_
-    have imported_bound_spec : ∀ n, W m ≤ W n := by
+    have hWMono : ∀ n, W m ≤ W n := by
       intro n
       have hle : W (max n m) ≤ W m := hWAntitone _ _ (le_max_right n m)
       have heq : W (max n m) = W m := by
@@ -86,29 +86,29 @@ theorem exists_ideal_avoiding_submodule {B A : Type*} [CommRing B] [CommRing A] 
         exact hm _ ⟨_, rfl⟩ (lt_of_le_of_ne hle hNonzero)
       exact heq ▸ hWAntitone _ _ (le_max_left n m)
     have hx0 : (x : Localization (Algebra.algebraMapSubmonoid A (nonZeroDivisors B))) ∈ ⨅ i : ℕ, I ^ i :=
-      Submodule.mem_iInf _ |>.mpr fun n => imported_bound_spec n hx
-    rw [hIdealAux3, Submodule.mem_bot] at hx0
+      Submodule.mem_iInf _ |>.mpr fun n => hWMono n hx
+    rw [hInfPowBot, Submodule.mem_bot] at hx0
     exact (Submodule.mem_bot _).mpr (Subtype.ext hx0)
-  have hMapMem2 : ∀ s ∈ G, algebraMap A _ s ∈ V := by
+  have hGenMem : ∀ s ∈ G, algebraMap A _ s ∈ V := by
     rw [← hT]
     intro s hs
-    have hSpan : Submodule.span B (T : Set A) ≤
+    have hSpanLe : Submodule.span B (T : Set A) ≤
         (V.restrictScalars B).comap (IsScalarTower.toAlgHom B A
           (Localization (Algebra.algebraMapSubmonoid A (nonZeroDivisors B)))).toLinearMap := by
       rw [Submodule.span_le]
       intro t ht
       exact Submodule.subset_span ⟨t, ht, rfl⟩
-    exact hSpan hs
+    exact hSpanLe hs
   refine ⟨m + 1, I ^ (m + 1) |>.comap (algebraMap A _), ?_, ?_, ?_⟩
   · intro a ha
     rw [Ideal.mem_comap, hI3, ← Ideal.map_pow]
     exact Ideal.mem_map_of_mem _ ha
   · intro a ha
-    rw [← hUnderEq]
+    rw [← hUnderMap]
     exact (Ideal.pow_le_self (Nat.succ_ne_zero m) : I ^ (m + 1) ≤ I) (Ideal.mem_comap.mp ha)
-  · intro s hs hsAux4
-    have hmem : (⟨_, hMapMem2 s hs⟩ : V) ∈ W m := hWAntitone _ _ (Nat.le_succ m) hsAux4
-    rw [hWAux, Submodule.mem_bot] at hmem
+  · intro s hs hMem
+    have hmem : (⟨_, hGenMem s hs⟩ : V) ∈ W m := hWAntitone _ _ (Nat.le_succ m) hMem
+    rw [hWBot, Submodule.mem_bot] at hmem
     exact IsLocalization.injective (Localization (Algebra.algebraMapSubmonoid A (nonZeroDivisors B))) hM
       ((congrArg Subtype.val hmem).trans (map_zero _).symm)
 

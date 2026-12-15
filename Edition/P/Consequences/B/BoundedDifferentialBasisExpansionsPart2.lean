@@ -12,7 +12,8 @@ import P.Consequences.N.NormalizedHeightsAndPrimeSupport
 
 noncomputable section
 namespace ArithmeticResults.Curves2.DifferentialBasisExpansions
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 section ForGenericSequence
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
@@ -280,7 +281,8 @@ theorem DifferentialBasisData2.derivative_numerator_bound {M n c : ℕ} {A : ℝ
   have totalCost := (hPowLe14.scaled_bound_derivative hA hn hβ).scaled_bound_mono hA le_rfl (le_refl 2) (le_refl 2) hβ
   have m1 := (PolynomialBound2.scaled_bound_mul hA hn hβ IsGoodPlace2 hCofWeight).scaled_bound_mono hA (d' := 2 * n) (K' := 12) (k' := 3)
     (by omega) (by norm_num) (by norm_num) hβ
-  have rho_inv_mul_rho := (PolynomialBound2.scaled_bound_mul hA hn hβ totalCost BinaryPolynomial2).scaled_bound_mono hA (d' := 2 * n) (K' := 12) (k' := 3)
+  have rho_inv_mul_rho := (PolynomialBound2.scaled_bound_mul hA hn hβ totalCost BinaryPolynomial2).scaled_bound_mono hA (d' :=
+      2 * n) (K' := 12) (k' := 3)
     (by omega) (by norm_num) (by norm_num) hβ
   have A1 := PolynomialBound2.bound_mul_sign 𝓒.ε_eq (PolynomialBound2.scaled_bound_sub hA hβ m1 rho_inv_mul_rho)
   have A2 := (PolynomialBound2.scaled_bound_finset_sum (β := M + n + c + 2) Finset.univ
@@ -383,11 +385,13 @@ theorem DifferentialBasisData2.bounded_expansion_of_exists (hS : LinearSystemSol
   have hThreeLe : 3 ≤ M + n + c + 2 := by omega
   have hc : c ≤ M + n + c + 2 := by omega
   obtain ⟨n', h', C', -, hfC⟩ := hex
-  have hgl := expression_bound_of_basis_expansions hS 𝓒.x 𝓒.b 𝓒.indep hM 𝓒.v none rfl σ 𝓒.Q 𝓒.frobeniusScale_ne_zero 𝓒.basisProductCoords hSigma2 (2 * n)
+  have hgl := expression_bound_of_basis_expansions hS 𝓒.x 𝓒.b 𝓒.indep hM 𝓒.v none rfl σ 𝓒.Q 𝓒.frobeniusScale_ne_zero
+      𝓒.basisProductCoords hSigma2 (2 * n)
     ((M + n + c + 2) ^ 6) A hA
     ((𝓒.hQBound28.scaled_bound_of_base_bound hA hc).enlarge_degree_and_power_bound hA (by omega) (by norm_num) (by norm_num) hThreeLe)
     (fun i l a => (𝓒.basis_mul_v_coeff_bound hA i l a).enlarge_degree_and_power_bound hA le_rfl (by norm_num) (by norm_num) hThreeLe)
-    (fun a => ((hAtomCount2 a).scaled_bound_of_base_bound hA hc).enlarge_degree_and_power_bound hA (by omega) (by norm_num) (by norm_num) hThreeLe)
+    (fun a => ((hAtomCount2 a).scaled_bound_of_base_bound hA hc).enlarge_degree_and_power_bound hA (by omega)
+        (by norm_num) (by norm_num) hThreeLe)
     𝓒.denom_mul_basis_mul_v hfσ ⟨C', hfC⟩
   obtain ⟨hd, hs, h6⟩ := single_factor_system_size_bounds (M := M) (n := n) (β := M + n + c + 2) (by omega) (by omega)
     hThreeLe
@@ -409,7 +413,8 @@ theorem DifferentialBasisData2.bounded_wronskian_expansion_of_exists (hS : Linea
   have hc : c ≤ M + n + c + 2 := by omega
   obtain ⟨n', h', C', -, hfC⟩ := hex
   have hFirstProduct := 𝓒.hQBound28.scaled_bound_of_base_bound hA hc
-  have hSecondProduct := (PolynomialBound2.scaled_bound_mul hA hn hβ hFirstProduct hFirstProduct).scaled_bound_mono hA (d' := 2 * n) (K' := 9) (k' := 2)
+  have hSecondProduct := (PolynomialBound2.scaled_bound_mul hA hn hβ hFirstProduct hFirstProduct).scaled_bound_mono hA (d' :=
+      2 * n) (K' := 9) (k' := 2)
     (by omega) (by norm_num) (by norm_num) hβ
   have hDeltaLe4 := PolynomialBound2.scaled_bound_mul hA hn hβ hSecondProduct
     (hFirstProduct.scaled_bound_mono hA le_rfl (le_refl 1) (show 1 ≤ 2 by norm_num) hβ)
@@ -420,7 +425,8 @@ theorem DifferentialBasisData2.bounded_wronskian_expansion_of_exists (hS : Linea
     exact hSumEstimate3.enlarge_degree_and_power_bound hA (by omega) (by norm_num) (by norm_num) hThreeLe
   have hgl := expression_bound_of_basis_expansions hS 𝓒.x 𝓒.b 𝓒.indep hM (tripleProduct 𝓒.v) (none, none, none)
     (by simp [tripleProduct, DifferentialBasisData2.v]) (σ * 𝓒.δ σ' - σ' * 𝓒.δ σ) (𝓒.Q * 𝓒.Q * 𝓒.Q)
-    (mul_ne_zero (mul_ne_zero 𝓒.frobeniusScale_ne_zero 𝓒.frobeniusScale_ne_zero) 𝓒.frobeniusScale_ne_zero) 𝓒.tripleProductCoords (𝓒.wronskianNumerator hSigma2 sigmaPrimeCoeffs) (6 * n)
+    (mul_ne_zero (mul_ne_zero 𝓒.frobeniusScale_ne_zero 𝓒.frobeniusScale_ne_zero) 𝓒.frobeniusScale_ne_zero)
+        𝓒.tripleProductCoords (𝓒.wronskianNumerator hSigma2 sigmaPrimeCoeffs) (6 * n)
     ((M + n + c + 2) ^ 15) A hA
     (hDeltaLe4.enlarge_degree_and_power_bound hA (by omega) (by norm_num) (by norm_num) hThreeLe) hEThree
     (fun a => (𝓒.wronskian_numerator_bound hA hAtomCount2 hsz' a).enlarge_degree_and_power_bound hA (by omega) (by norm_num)

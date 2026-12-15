@@ -32,7 +32,8 @@ private def coordinateToRootField (i : Fin (ResidueLifting.factorList (ResidueLi
     ResidueLifting.LevelRing (PrimeFieldClosure p) s n →ₐ[PrimeFieldClosure p] FactorRootField 𝓜 c n hn i :=
   ((Algebra.ofId (ResidueLifting.LevelField (PrimeFieldClosure p) s n) (FactorRootField 𝓜 c n hn i)).restrictScalars (PrimeFieldClosure
       p)).comp
-    (IsScalarTower.toAlgHom (PrimeFieldClosure p) (ResidueLifting.LevelRing (PrimeFieldClosure p) s n) (ResidueLifting.LevelField (PrimeFieldClosure p) s
+    (IsScalarTower.toAlgHom (PrimeFieldClosure p) (ResidueLifting.LevelRing (PrimeFieldClosure p) s n)
+        (ResidueLifting.LevelField (PrimeFieldClosure p) s
         n))
 
 private def genericRootWittFamily (i : Fin (ResidueLifting.factorList (ResidueLifting.specializedEquation 𝓜 c)).length)

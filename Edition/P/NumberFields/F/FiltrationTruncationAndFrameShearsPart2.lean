@@ -124,7 +124,7 @@ theorem rowShear_insert {R 𝒜 σ B : Type} [CommRing R] [Fintype B] [Decidable
       simp [hβ, this]
     · simp [hβ]
 
-section AuxiliaryLemmas2
+section MatrixSections
 variable {A : LocalExpansionData} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
 
 theorem pairing_comm4 (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) : product_le_sections S a b = product_le_sections S b a := by
@@ -147,7 +147,7 @@ theorem pairing_sub_self (S : IntervalDimensionModel A n) (a b : σ × Fin n →
   rw [h, pairing_comm4 S b a]
   ring
 
-end AuxiliaryLemmas2
+end MatrixSections
 
 theorem _root_.ArithmeticCore.NumberFields.SlopeEstimates.model_point_geometry : ModelPointGeometryReduction := by
   intro A n S P 𝒜 σ _ _ _ _ w E hP hw hU

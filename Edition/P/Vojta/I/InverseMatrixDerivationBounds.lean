@@ -12,9 +12,9 @@ public import P.Arithmetic.L.LocalPointEvaluationArithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open StatementData Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.ProjectionCompatibleFamily
+namespace ArithmeticCore.V.Main7.Main9
+open StatementData Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7
+open ArithmeticCore.V.AbcCriteria.Main9.ProjectionCompatibleFamily
 
 private theorem bounded_mono55 {σ : Type} {g g' : ℕ} (h : g ≤ g') {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) :
     Bounded2 g' P :=
@@ -193,4 +193,4 @@ theorem bounded_basis_change_of_expansion : CommutingFrameStep := by
     · rw [← Matrix.mulVec_mulVec, ← hAction4 x hx]
       exact hs w x hx hw a
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

@@ -16,7 +16,7 @@ import P.AdditionalResults.E.EquivariantLatticesAndIntegralCoordinates
 section
 
 open ArithBounds.NumberFieldHeights3
-namespace IntegralMatrixReduction
+namespace LatticeBasis2
 
 open Matrix
 
@@ -75,15 +75,15 @@ private theorem abs_coeff_le_mul_sqrt_value (ht : Fintype.card κ ≤ t) (hQ : Q
     congr 1
     ext j
     simp
-  have hs : ExplicitArithmeticBounds.HasShortTangentBasis ι x (ρ + 1) :=
+  have hs : ExplicitArithmeticBounds.ShortSpanningFamily ι x (ρ + 1) :=
     { independent :=
       (linearIndependent_rows_iff_isUnit.2 (is_unit_real_cast_of_det_ne_zero hx)).map' L (LinearMap.ker_eq_bot.2 inj)
-      coeffs_eq_zero := fun m => by
+      spans := fun m => by
         obtain ⟨b, hb⟩ := vecMul_surjective_iff_isUnit.2 (is_unit_real_cast_of_det_ne_zero hx) ((↑) ∘ m)
         refine (Submodule.mem_span_range_iff_exists_fun ℝ).2 ⟨b, ?_⟩
         exact (map_vec_mul_eq_sum_rows L b x).symm.trans (congrArg L hb)
       short := fun j => (hL _).trans_le (sqrt_le_nat_add_one (k j)) }
-  have := hs.abs_apply_le (K := (2 * t * (ρ + 1) + 1) ^ t) (fun m hm =>
+  have := hs.abs_coeff_le_mul_norm_sum (K := (2 * t * (ρ + 1) + 1) ^ t) (fun m hm =>
     (Real.one_le_sqrt.2 (sep m hm)).trans_eq (hL _).symm)
     ((Nat.pow_le_pow_left (by gcongr) _).trans (Nat.pow_le_pow_right (by omega) ht)) a i
   rw [← hL, map_vec_mul_eq_sum_rows, Nat.cast_mul]
@@ -131,11 +131,11 @@ theorem exists_unimodular_short_basis (ht : Fintype.card κ ≤ t) (hP : P.PosDe
   let M : Submodule ℤ (κ → ℤ) :=
     (LinearMap.range (LinearMap.lsmul ℤ (κ → ℤ) x.det)).comap x.vecMulLinear
   have mem (y) : y ∈ M ↔ ∃ z : κ → ℤ, x.det • z = y ᵥ* x := by simp [M]
-  obtain ⟨b, hb, bounded_growth, sp⟩ := exists_bounded_basis_of_scaled_units (Int.natAbs_ne_zero.2 hx) M fun i => by
+  obtain ⟨b, hb, hbProp, sp⟩ := exists_bounded_basis_of_scaled_units (Int.natAbs_ne_zero.2 hx) M fun i => by
     refine (mem _).2 ⟨x.det.sign • x i, ?_⟩
     rw [single_vecMul, smul_smul, Int.mul_sign_self]
     rfl
-  choose G hG using fun i => (mem _).1 (bounded_growth i)
+  choose G hG using fun i => (mem _).1 (hbProp i)
   have hR : (x.det : ℝ) ≠ 0 := by exact_mod_cast hx
   refine ⟨(of G)ᵀ, (isUnit_transpose _).2 (vecMul_surjective_iff_isUnit.1 fun z => ?_), fun i => ?_⟩
   · obtain ⟨c, hc⟩ := sp (z ᵥ* x.adjugate) ((mem _).2 ⟨z, by simp [adjugate_mul]⟩)
@@ -175,11 +175,11 @@ theorem nat_abs_coord_le_of_short_mul_vec (ht : Fintype.card κ ≤ t) (hP : P.P
   rw [mul_assoc t, mul_comm (ρ + 1)]
   exact Nat.le_mul_of_pos_left _ t0
 
-end IntegralMatrixReduction
+end LatticeBasis2
 
 end
 
-namespace IntegralMatrixReduction
+namespace LatticeBasis2
 
 open Matrix
 
@@ -200,12 +200,12 @@ private structure CommutingContraction (B : σ → V →ₗ[ℝ] V) (S : V →�
 
 private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u,
     B a' v⟫) {ι : M →+ V}
-    (hι : cutOutInDegree ι) {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ) {W : Submodule ℝ V}
+    (hι : IsSeparated3 ι) {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ) {W : Submodule ℝ V}
     (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (bounded_images_form_sublattice : ∀ a, ∀ v ∈ W, B a v ∈ W)
     (out : ∃ m, ι m ∉ W) : ∃ (S : V →ₗ[ℝ] V) (y : M), CommutingContraction B S ∧ (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧
       (∀ k, S (ι (x k)) = ι (x k)) ∧ S (ι y) ∉ W ∧ ‖S (ι y)‖ ≤ r * ρ + 2 := by
   classical
-  have ex : ∃ n : ℕ, ∃ y, ι y ∉ W ∧ ‖contractToward W ((1 / 2) ^ n) (ι y)‖ ≤ r * ρ + 2 := by
+  have ex : ∃ n : ℕ, ∃ y, ι y ∉ W ∧ ‖scaleOrthComplement2 W ((1 / 2) ^ n) (ι y)‖ ≤ r * ρ + 2 := by
     obtain ⟨y, hy, hn⟩ := exists_outside_projection_le hx hW out
     have h0 : 0 < ‖ι y - W.starProjection (ι y)‖ + 1 := by positivity
     obtain ⟨n, h⟩ := exists_pow_lt_of_lt_one (inv_pos.2 h0) (by norm_num : (1 / 2 : ℝ) < 1)
@@ -218,7 +218,7 @@ private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u 
   have hs' : ((1 / 2) ^ Nat.find ex : ℝ) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   let p : V →ₗ[ℝ] V := W.starProjection
   let S : V →ₗ[ℝ] V := p + ((1 / 2) ^ Nat.find ex : ℝ) • (LinearMap.id - p)
-  have hS : ∀ v, S v = contractToward W ((1 / 2) ^ Nat.find ex) v := fun _ => rfl
+  have hS : ∀ v, S v = scaleOrthComplement2 W ((1 / 2) ^ Nat.find ex) v := fun _ => rfl
   refine ⟨S, y, ⟨fun v hWitness h => hWitness ?_, fun v => ?_, fun a v => contract_toward_commutes adjoint bounded_images_form_sublattice _ a v⟩,
     fun m hm => ?_,
     fun k => contract_toward_eq_of_mem _ (hW ▸ Submodule.subset_span ⟨k, rfl⟩), fun h =>
@@ -231,14 +231,14 @@ private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u 
     rw [hS, norm_contract_toward_sq, e]
     gcongr
   · rw [hS]
-    by_cases hIndBound : ι m ∈ W
-    · rw [contract_toward_eq_of_mem _ hIndBound]
+    by_cases hmMem5 : ι m ∈ W
+    · rw [contract_toward_eq_of_mem _ hmMem5]
       exact hι m hm
     rcases hk : Nat.find ex with _ | k
     · rw [pow_zero, contract_toward_one]
       exact hι m hm
     · have h1 := Nat.find_min ex (m := k) (by omega)
-      have h2 : r * ρ + 2 < ‖contractToward W ((1 / 2) ^ k) (ι m)‖ := lt_of_not_ge fun h => h1 ⟨m, hIndBound, h⟩
+      have h2 : r * ρ + 2 < ‖scaleOrthComplement2 W ((1 / 2) ^ k) (ι m)‖ := lt_of_not_ge fun h => h1 ⟨m, hmMem5, h⟩
       have h3 := norm_contract_le_twice_half W ((1 / 2) ^ k) (ι m)
       have h4 : (0 : ℝ) ≤ r * ρ := by positivity
       rw [pow_succ]
@@ -246,14 +246,14 @@ private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u 
 
 private theorem contract_to_extend_short_family (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫)
     (bound : ∀ a v, ‖B a v‖ ≤ t * ‖v‖) {ι : M →+ V} (hT : ∀ a m,
-      ι (T a m) = B a (ι m)) (hι : cutOutInDegree ι) {r : ℕ}
+      ι (T a m) = B a (ι m)) (hι : IsSeparated3 ι) {r : ℕ}
     (hr : r ≤ t) (hρ : 1 ≤ ρ) {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ)
     (out : ∃ m, ι m ∉ Submodule.span ℝ (Set.range fun k => ι (x k))) :
     ∃ (S : V →ₗ[ℝ] V) (y : M), CommutingContraction B S ∧ (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧
       (∀ k, S (ι (x k)) = ι (x k)) ∧
       S (ι y) ∉ Submodule.span ℝ (Set.range fun k => ι (x k)) ∧ ‖S (ι y)‖ ≤ (t + 2) * ρ := by
   have hr' : (r : ℝ) ≤ t := by exact_mod_cast hr
-  have hRhoBound2 : (1 : ℝ) ≤ ρ := by exact_mod_cast hρ
+  have hRhoOne : (1 : ℝ) ≤ ρ := by exact_mod_cast hρ
   by_cases h : ∀ a k, B a (ι (x k)) ∈ Submodule.span ℝ (Set.range fun k => ι (x k))
   · obtain ⟨S, y, h1, h2, h3, h4, h5⟩ := contract_outside_invariant_span adjoint hι hx rfl
       (fun a v hWitness => Submodule.mem_comap.1 (Submodule.span_le.2
@@ -270,9 +270,9 @@ private theorem contract_to_extend_short_family (adjoint : ∀ a, ∃ a', ∀ u 
 private theorem exists_contraction_with_short_basis (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u,
     B a' v⟫) (ht : finrank ℝ V ≤ t)
     (bound : ∀ a v, ‖B a v‖ ≤ t * ‖v‖) {ι : M →+ V} (hT : ∀ a m,
-      ι (T a m) = B a (ι m)) (hι : cutOutInDegree ι) :
+      ι (T a m) = B a (ι m)) (hι : IsSeparated3 ι) :
     ∃ (S : V →ₗ[ℝ] V) (r : ℕ) (x : Fin r → M), CommutingContraction B S ∧ (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧
-      HasShortTangentBasis (S.toAddMonoidHom.comp ι) x ((t + 2) ^ t) := by
+      ShortSpanningFamily (S.toAddMonoidHom.comp ι) x ((t + 2) ^ t) := by
   by_contra H
   have key : ∀ r ≤ t + 1, ∃ (S : V →ₗ[ℝ] V) (x : Fin r → M), CommutingContraction B S ∧
     (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧
@@ -367,7 +367,7 @@ theorem AdmissibleForm.exists_smaller_form_with_short_vectors (h : AdmissibleFor
     fun m hm => le_of_sq_le_sq (by
       rw [one_pow]; exact (h.separated m hm).trans_eq (hWitness _)) (norm_nonneg _)
   let J : (κ → ℝ) →ₗ[ℝ] EuclideanSpace ℝ κ := S ∘ₗ L.toLinearMap
-  have hIndexJ : Function.Injective J := (injective_iff_map_eq_zero J).2 fun v hWitness => by
+  have hJInj : Function.Injective J := (injective_iff_map_eq_zero J).2 fun v hWitness => by
     by_contra h
     exact hS.ne_zero _ (L.map_ne_zero_iff.2 h) hWitness
   let Q := gram ℝ fun i => J (Pi.basisFun ℝ κ i)
@@ -380,10 +380,10 @@ theorem AdmissibleForm.exists_smaller_form_with_short_vectors (h : AdmissibleFor
   have comm : ∀ a u, J ((A a).map (↑) *ᵥ u) = B a (J u) :=
     fun a u => (congrArg S (hB a u).symm).trans (hS.comm a _)
   obtain ⟨e, he⟩ := exists_det_ne_zero_of_spanning (x := x) (basis.independent.of_comp J) fun m => by
-    rw [← Submodule.apply_mem_span_image_iff_mem_span hIndexJ, ← Set.range_comp]
-    exact basis.coeffs_eq_zero m
+    rw [← Submodule.apply_mem_span_image_iff_mem_span hJInj, ← Set.range_comp]
+    exact basis.spans m
   refine ⟨Q, ⟨posDef_gram_of_linearIndependent ((Pi.basisFun ℝ κ).linearIndependent.map' J
-    (LinearMap.ker_eq_bot.2 hIndexJ)), fun m hm => ?_, fun a => ?_, fun a u => ?_⟩, ⟨_, he, fun i => ?_⟩,
+    (LinearMap.ker_eq_bot.2 hJInj)), fun m hm => ?_, fun a => ?_, fun a u => ?_⟩, ⟨_, he, fun i => ?_⟩,
       fun u => ?_⟩
   · rw [hw]
     exact one_le_pow₀ (sep m hm)
@@ -398,9 +398,9 @@ theorem AdmissibleForm.exists_smaller_form_with_short_vectors (h : AdmissibleFor
   · rw [hw, hWitness, one_mul]
     exact pow_le_pow_left₀ (norm_nonneg _) (hS.norm_le _) 2
 
-end IntegralMatrixReduction
+end LatticeBasis2
 
-namespace IntegralMatrixReduction
+namespace LatticeBasis2
 
 open Matrix
 
@@ -504,4 +504,4 @@ theorem exists_admissible_path (ht : Fintype.card κ ≤ t) (hρ : shortVectorVa
       nlinarith [le x]
     · exact step i (by omega)
 
-end IntegralMatrixReduction
+end LatticeBasis2

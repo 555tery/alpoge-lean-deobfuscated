@@ -70,7 +70,7 @@ theorem pad_monic_spec {F : Type} [Field F] {r : ℕ} {N : F[X]} (hN : N ≠ 0) 
 variable {k L : Type} [Field k] [Field L] [Algebra k L]
 variable {x y : L} {G : k[X][Y]}
 
-theorem IsPlaneModel.derivative_resultant_ne_zero2 (h : IsPlaneModel x y G) (hx : isSeparatingParameter k x) :
+theorem IsPlaneModel.derivative_resultant_ne_zero2 (h : IsPlaneModel x y G) (hx : IsSeparatingElement k x) :
     derivativeResultant2 G.natDegree G ≠ 0 := by
   have hMin2 := h.minpoly_eq_map_aeval
   have hinj : Function.Injective (aeval (AdjoinSimple.gen k x) : k[X] →ₐ[k] k⟮x⟯).toRingHom := by

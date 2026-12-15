@@ -33,8 +33,8 @@ private theorem tau_nonneg (B : ArithmeticModel2 A₀ F) {ι κ : Type} [Fintype
 private theorem map_lift_le_lift_map (B : ArithmeticModel2 A₀ F) {ι κ : Type} [Fintype ι] [Fintype κ]
     (ℓ : Nat.Primes)
     (t : Matrix κ ι ℤ) (S : B.M.Sub ι) : (B.placeImage ℓ S).map t ≤ B.placeImage ℓ (S.map (intMatrixCast F t)) :=
-  calc (B.placeImage ℓ S).map t = B.op ℓ (intMatrixCast (𝓞 F) t) (B.placeImage ℓ S) := (B.opIntMatrixCast ℓ t _).symm
-    _ ≤ B.placeImage ℓ (S.map (toFieldMatrix (intMatrixCast (𝓞 F) t))) := B.opMatrixCompat ℓ _ S
+  calc (B.placeImage ℓ S).map t = B.op ℓ (intMatrixCast (𝓞 F) t) (B.placeImage ℓ S) := (B.op_intMatrix ℓ t _).symm
+    _ ≤ B.placeImage ℓ (S.map (toFieldMatrix (intMatrixCast (𝓞 F) t))) := B.op_sub ℓ _ S
     _ = B.placeImage ℓ (S.map (intMatrixCast F t)) := by rw [univariateOver_intMatrixCast]
 
 private theorem frobeniusLift_map_le_map_of_inverse (B : ArithmeticModel2 A₀ F) {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -127,9 +127,9 @@ private theorem joinDefect_le_tau_projLeft_shear (B : ArithmeticModel2 A₀ F) (
       Real.log ℓ * (B.localMapDefect ℓ (projLeft Unit Unit) ((S.blockSum S').map (intMatrixCast F shearMatrix))).toReal :=
           fun ℓ =>
     mul_le_mul_of_nonneg_left (local_join_defect_le_proj_defect B ℓ S S' (fin ℓ)) (Real.log_natCast_nonneg _)
-  have hTermNonneg3 : ∀ ℓ : Nat.Primes, 0 ≤ Real.log ℓ * B.localJoinDefect ℓ S S' := fun ℓ =>
+  have hLogTermNonneg : ∀ ℓ : Nat.Primes, 0 ≤ Real.log ℓ * B.localJoinDefect ℓ S S' := fun ℓ =>
     mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
-  exact Summable.tsum_le_tsum hle (hsum.of_nonneg_of_le hTermNonneg3 hle) hsum
+  exact Summable.tsum_le_tsum hle (hsum.of_nonneg_of_le hLogTermNonneg hle) hsum
 
 private theorem shear_matrix_height_le_one : matrixHeight shearMatrix ≤ 1 :=
   Finset.sup_le fun p _ => by rcases p with ⟨k | k, i | i⟩ <;> simp [shearMatrix]
@@ -151,16 +151,16 @@ private theorem shear_log_row_support_le : logRowSupport shearMatrix ≤
 theorem index_weight_join_meet_lower_bound : IndexWeightJoinMeetBound := by
   intro A S S' hS hS'
   have hX : A.B.Generated (S.blockSum S') := SubmoduleModel.Generated.blockSum hS hS'
-  have hXAction : A.B.Generated ((S.blockSum S').map (intMatrixCast A.F shearMatrix)) := SubmoduleModel.Generated.map _ hX
+  have hGenerated : A.B.Generated ((S.blockSum S').map (intMatrixCast A.F shearMatrix)) := SubmoduleModel.Generated.map _ hX
   have inj : Function.Injective shearMatrix.mulVec := fun x y e => by
     have := congrArg inverseShearMatrix2.mulVec e
     simpa [mulVec_mulVec, inverse_shear_mul_shear] using this
-  have hCompat := A.dg.commutant_bound_of_pow_sub shearMatrix _ hX inj
-  have hEstimate := A.dg.cut _ hXAction
-  rw [map_projLeft_shear_eq_sup, comap_inclRight_shear_eq_inf] at hEstimate
-  rw [A.dg.blockSum _ _ hS hS'] at hCompat
-  have hEq := tau_nonneg A.B shearMatrix (S.blockSum S')
-  have hSummable10 := joinDefect_le_tau_projLeft_shear A.B S S' (A.dg.summable (projLeft Unit Unit) _ hXAction)
+  have hShear := A.dg.commutant_bound_of_pow_sub shearMatrix _ hX inj
+  have hCut := A.dg.cut _ hGenerated
+  rw [map_projLeft_shear_eq_sup, comap_inclRight_shear_eq_inf] at hCut
+  rw [A.dg.blockSum _ _ hS hS'] at hShear
+  have hBlockSum := tau_nonneg A.B shearMatrix (S.blockSum S')
+  have hJoinDefect := joinDefect_le_tau_projLeft_shear A.B S S' (A.dg.summable (projLeft Unit Unit) _ hGenerated)
   have hnorm : Real.log (matrixHeight shearMatrix) ≤ 0 :=
     Real.log_nonpos (Nat.cast_nonneg _) (by exact_mod_cast shear_matrix_height_le_one)
   have hlg := mul_nonpos_of_nonneg_of_nonpos (FiniteRankModel.dim_nonneg (S.blockSum S')) hnorm
@@ -168,11 +168,11 @@ theorem index_weight_join_meet_lower_bound : IndexWeightJoinMeetBound := by
   have hLogThreeLeTwiceLogTwo : Real.log (1 + (2 : ℕ)) ≤ 2 * Real.log 2 := by
     rw [← Real.log_rpow two_pos]
     exact Real.log_le_log (by norm_num) (by norm_num)
-  have hLog2_2 : Real.log (1 + (1 : ℕ)) = Real.log 2 := by norm_num
-  have hLogTwo4 := Real.log_two_lt_d9
-  simp only [Fintype.card_sum, Fintype.card_unit] at hEstimate
+  have hLogTwo : Real.log (1 + (1 : ℕ)) = Real.log 2 := by norm_num
+  have hLogTwoLt := Real.log_two_lt_d9
+  simp only [Fintype.card_sum, Fintype.card_unit] at hCut
   simp only [LocalExpansionData.indexWeight]
-  push_cast at hEstimate
+  push_cast at hCut
   linarith
 
 end ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates

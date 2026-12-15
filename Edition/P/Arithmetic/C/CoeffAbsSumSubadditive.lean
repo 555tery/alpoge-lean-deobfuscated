@@ -8,7 +8,7 @@ public import P.Arithmetic.P.PolynomialSizeEstimateStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+namespace ArithmeticCore.Heights6.ExplicitInequalities2.Sized2
 
 open MvPolynomial
 
@@ -32,4 +32,4 @@ theorem coeffAbsSum_add_subadditive : CoeffAbsSumSubadditive := by
   rw [hsum]
   exact Int.natAbs_add_le _ _
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+end ArithmeticCore.Heights6.ExplicitInequalities2.Sized2

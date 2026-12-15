@@ -9,7 +9,7 @@ import P.Vojta.I.IntegerPolynomialBoundProperties
 
 noncomputable section
 namespace ArithmeticCore.PointBounds2
-open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open MvPolynomial Height ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties
 open Fintype (card)
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt IsTangentVectorAt height2)

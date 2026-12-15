@@ -21,7 +21,8 @@ variable {α β γ : Type} [MeasurableSpace α] [MeasurableSpace β] [Measurable
 
 theorem map_comp_error_le_add {p : Measure α} {q : Measure β} {r : Measure γ} [IsProbabilityMeasure p]
     [IsProbabilityMeasure q] [IsProbabilityMeasure r] {f : α → β} {g : β → γ} {ε ε' : ℝ}
-    (h : totalVariationDistance (p.map f) q ≤ ε) (h' : totalVariationDistance (q.map g) r ≤ ε') : totalVariationDistance (p.map fun x => g (f x)) r ≤ ε + ε' := by
+    (h : totalVariationDistance (p.map f) q ≤ ε) (h' : totalVariationDistance (q.map g) r ≤ ε') :
+        totalVariationDistance (p.map fun x => g (f x)) r ≤ ε + ε' := by
   have h₁ := total_variation_map_le (p.map f) q g
   rw [Measure.map_map Measurable.of_discrete Measurable.of_discrete] at h₁
   exact (total_variation_triangle _ (q.map g) _).trans (add_le_add (h₁.trans h) h')
@@ -78,10 +79,12 @@ theorem map_uniform_residue_affine {Q a : ℤ} (hQ : 1 ≤ Q) (ha : IsCoprime Q 
     (((Set.finite_Ico _ _).injOn_iff_bijOn_of_mapsTo hmaps).1 hinj).image_eq]
 
 theorem sub_mod_uniform_error_le (p : Measure ℤ) [IsProbabilityMeasure p] {Q : ℤ} (hQ : 1 ≤ Q) (m : ℤ) :
-    totalVariationDistance (p.map fun x => (m - x) % Q) (uniformMod Q) ≤ totalVariationDistance (p.map fun x => x % Q) (uniformMod Q) := by
+    totalVariationDistance (p.map fun x => (m - x) % Q) (uniformMod Q) ≤ totalVariationDistance (p.map fun x =>
+        x % Q) (uniformMod Q) := by
   have := isProbabilityMeasure_uniformMod hQ
   have h := map_comp_error_le_add (p := p) (f := fun x => x % Q) le_rfl
-    ((congrArg (totalVariationDistance · _) (map_uniform_residue_affine hQ (a := -1) isCoprime_one_right.neg_right m)).trans (total_variation_self _)).le
+    ((congrArg (totalVariationDistance · _) (map_uniform_residue_affine hQ (a :=
+        -1) isCoprime_one_right.neg_right m)).trans (total_variation_self _)).le
   rw [add_zero] at h
   convert h using 3
   funext x
@@ -96,8 +99,10 @@ theorem paired_mod_sub_error_le (p q : Measure ℤ) [IsProbabilityMeasure p] [Is
   have h₀ : totalVariationDistance ((p.prod q).map Prod.swap) (q.prod p) ≤ 0 := by rw [Measure.prod_swap, total_variation_self]
   have h₁ := tvDist_skew_prod_le q (uniformMod Q') p (fun v x => (g v - x) % Q') ∅ (total_variation_nonneg _ _)
     fun v _ => sub_mod_uniform_error_le q hQ' (g v)
-  have h₂ : totalVariationDistance (((uniformMod Q').prod p).map Prod.swap) (p.prod (uniformMod Q')) ≤ 0 := by rw [Measure.prod_swap, total_variation_self]
-  have h := map_comp_error_le_add (map_comp_error_le_add (map_comp_error_le_add h₀ h₁) h₂) (prod_map_left_error_le p (uniformMod Q) (uniformMod Q') fun x => x % Q)
+  have h₂ : totalVariationDistance (((uniformMod Q').prod p).map Prod.swap) (p.prod (uniformMod Q')) ≤
+      0 := by rw [Measure.prod_swap, total_variation_self]
+  have h := map_comp_error_le_add (map_comp_error_le_add (map_comp_error_le_add h₀ h₁) h₂)
+      (prod_map_left_error_le p (uniformMod Q) (uniformMod Q') fun x => x % Q)
   rw [measureReal_empty, zero_add, add_zero, add_zero, add_comm] at h
   exact h
 
@@ -116,24 +121,29 @@ private theorem abs_int_div_le_exp_add_one {y : ℝ} {a c : ℕ} (hc : 1 ≤ c) 
   constructor <;> linarith
 
 theorem linear_form_quotient_box_error_le (x y : ℝ) {a c : ℕ} (hc : 1 ≤ c) (hac : Nat.Coprime a c) :
-    totalVariationDistance (((box_estimate_of_components x).prod (box_estimate_of_components y)).map fun v => ((c : ℤ) * v.1 + a * v.2, v.2 / (c : ℤ)))
+    totalVariationDistance (((box_estimate_of_components x).prod (box_estimate_of_components y)).map fun v =>
+        ((c : ℤ) * v.1 + a * v.2, v.2 / (c : ℤ)))
       ((box_estimate_of_components (x + Real.log c)).prod (box_estimate_of_components (y - Real.log c))) ≤
       2 * (a * Real.exp y / c + 1) / Real.exp x + 2 * c / Real.exp y + 2 * c / Real.exp (x + Real.log c) := by
   have hc1 : (1 : ℤ) ≤ c := by exact_mod_cast hc
   have := isProbabilityMeasure_uniformMod hc1
-  have h₁ := tvDist_skew_prod_le (box_estimate_of_components x) (box_estimate_of_components x) (box_estimate_of_components y) (fun v t => t + a * v / (c : ℤ))
+  have h₁ := tvDist_skew_prod_le (box_estimate_of_components x) (box_estimate_of_components x)
+      (box_estimate_of_components y) (fun v t => t + a * v / (c : ℤ))
     {v | Real.exp y < |(v : ℝ)|} (ε := 2 * (a * Real.exp y / c + 1) / Real.exp x) (by positivity) fun v hWitness =>
       (tvDist_box_translate_le x _).trans (by gcongr; exact abs_int_div_le_exp_add_one hc (not_lt.1 hWitness))
   rw [measureReal_def, PiMeasureBox.box_measure_outside_zero, ENNReal.toReal_zero, add_zero] at h₁
-  have h₂ := (prod_map_right_error_le (box_estimate_of_components x) (box_estimate_of_components y) (quotRemModel y c) _).trans (tvDist_box_divMod_le y hc)
-  have h₃ : totalVariationDistance (((box_estimate_of_components x).prod (quotRemModel y c)).map (Prod.map id (Prod.map id fun r => (a * r + 0) % (c : ℤ))))
+  have h₂ := (prod_map_right_error_le (box_estimate_of_components x) (box_estimate_of_components y)
+      (quotRemModel y c) _).trans (tvDist_box_divMod_le y hc)
+  have h₃ : totalVariationDistance (((box_estimate_of_components x).prod (quotRemModel y c)).map (Prod.map id
+      (Prod.map id fun r => (a * r + 0) % (c : ℤ))))
       ((box_estimate_of_components x).prod (quotRemModel y c)) ≤ 0 := by
     refine (prod_map_right_error_le _ _ _ _).trans ((prod_map_right_error_le _ _ _ _).trans ?_)
     rw [map_uniform_residue_affine hc1 (Nat.isCoprime_iff_coprime.2 hac.symm), total_variation_self]
   have h₄ : totalVariationDistance (((box_estimate_of_components x).prod (quotRemModel y c)).map fun v => ((v.1, v.2.2), v.2.1))
       ((quotRemModel (x + Real.log c) c).prod (box_estimate_of_components (y - Real.log c))) ≤ 0 := by
     rw [map_prod_reassoc_swap, quotRemModel, add_sub_cancel_right, total_variation_self]
-  have h₅ := (prod_map_left_error_le _ _ (box_estimate_of_components (y - Real.log c)) _).trans (tvDist_quotRemModel_reconstruct_le (x + Real.log c) hc)
+  have h₅ := (prod_map_left_error_le _ _ (box_estimate_of_components (y - Real.log c)) _).trans
+      (tvDist_quotRemModel_reconstruct_le (x + Real.log c) hc)
   have h := map_comp_error_le_add (map_comp_error_le_add (map_comp_error_le_add (map_comp_error_le_add h₁ h₂) h₃) h₄) h₅
   rw [add_zero, add_zero] at h
   convert h using 3
@@ -144,20 +154,24 @@ theorem linear_form_quotient_box_error_le (x y : ℝ) {a c : ℕ} (hc : 1 ≤ c)
   linarith
 
 theorem linear_form_box_error_le (x y : ℝ) {a c : ℕ} (hc : 1 ≤ c) (hac : Nat.Coprime a c) :
-    totalVariationDistance (((box_estimate_of_components x).prod (box_estimate_of_components y)).map fun v => (c : ℤ) * v.1 + a * v.2) (box_estimate_of_components (x + Real.log c)) ≤
+    totalVariationDistance (((box_estimate_of_components x).prod (box_estimate_of_components y)).map fun v =>
+        (c : ℤ) * v.1 + a * v.2) (box_estimate_of_components (x + Real.log c)) ≤
       2 * (a * Real.exp y / c + 1) / Real.exp x + 2 * c / Real.exp y + 2 * c / Real.exp (x + Real.log c) := by
-  have h₁ : totalVariationDistance (((box_estimate_of_components (x + Real.log c)).prod (box_estimate_of_components (y - Real.log c))).map Prod.fst)
+  have h₁ : totalVariationDistance (((box_estimate_of_components (x + Real.log c)).prod (box_estimate_of_components (y -
+      Real.log c))).map Prod.fst)
       (box_estimate_of_components (x + Real.log c)) ≤ 0 := by rw [Measure.map_fst_prod, measure_univ, one_smul, total_variation_self]
   simpa only [add_zero] using map_comp_error_le_add (linear_form_quotient_box_error_le x y hc hac) h₁
 
 theorem linear_form_pair_mod_error_le (x y : ℝ) {u : ℕ} (hu : 1 ≤ u) {Q Q' : ℤ} (hQ : 1 ≤ Q) (hQ' : 1 ≤ Q') :
-    totalVariationDistance (((box_estimate_of_components x).prod (box_estimate_of_components y)).map fun v => ((u * v.1 + v.2) % Q, v.1 % Q')) ((uniformMod Q).prod (uniformMod Q')) ≤
+    totalVariationDistance (((box_estimate_of_components x).prod (box_estimate_of_components y)).map fun v =>
+        ((u * v.1 + v.2) % Q, v.1 % Q')) ((uniformMod Q).prod (uniformMod Q')) ≤
       (2 * ((1 : ℕ) * Real.exp y / u + 1) / Real.exp x + 2 * u / Real.exp y + 2 * u / Real.exp (x + Real.log u)) +
         (totalVariationDistance ((box_estimate_of_components (x + Real.log u)).map fun t => t % Q) (uniformMod Q) +
           totalVariationDistance ((box_estimate_of_components (y - Real.log u)).map fun t => t % Q') (uniformMod Q')) := by
   have := isProbabilityMeasure_uniformMod hQ
   have := isProbabilityMeasure_uniformMod hQ'
-  have h := map_comp_error_le_add (linear_form_quotient_box_error_le x y hu (Nat.coprime_one_left u)) (paired_mod_sub_error_le _ _ hQ hQ' fun t => t / (u : ℤ))
+  have h := map_comp_error_le_add (linear_form_quotient_box_error_le x y hu (Nat.coprime_one_left u))
+      (paired_mod_sub_error_le _ _ hQ hQ' fun t => t / (u : ℤ))
   convert h using 3
   funext v
   have hu0 : (u : ℤ) ≠ 0 := by omega
@@ -185,7 +199,8 @@ theorem map_paired_prod_eq_pi (μ : κ ⊕ κ ⊕ τ → Measure ℤ) [∀ s, Is
 theorem pi_block_map_error_le_sum (μ ν : κ ⊕ κ ⊕ τ → Measure ℤ) [∀ s, IsProbabilityMeasure (μ s)] [∀ s, IsProbabilityMeasure (ν s)]
     (φ : κ → ℤ × ℤ → ℤ × ℤ) (ψ : τ → ℤ → ℤ) :
     totalVariationDistance ((Measure.pi μ).map fun v =>
-             exists_pow_eval_lower_bound (fun k => φ k (v (.inl k), v (.inr (.inl k))), fun β => ψ β (v (.inr (.inr β))))) (Measure.pi ν) ≤
+             exists_pow_eval_lower_bound (fun k => φ k (v (.inl k), v (.inr (.inl k))), fun β =>
+                 ψ β (v (.inr (.inr β))))) (Measure.pi ν) ≤
       ∑ k, totalVariationDistance (((μ (.inl k)).prod (μ (.inr (.inl k)))).map (φ k)) ((ν (.inl k)).prod (ν (.inr (.inl k)))) +
         ∑ β, totalVariationDistance ((μ (.inr (.inr β))).map (ψ β)) (ν (.inr (.inr β))) := by
   have h := total_variation_map_le

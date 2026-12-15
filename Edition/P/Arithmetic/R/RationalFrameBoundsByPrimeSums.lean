@@ -46,7 +46,7 @@ private lemma rat_finite_place_sum_eq_prime_sum (e : FinitePlace ℚ ≃ Nat.Pri
 
 theorem frame_place_bound_iff_prime_bound : frameHeightCharacterization := by
   intro Z σ ν _ _ _ _ z x v E
-  obtain ⟨e, he⟩ := ArithmeticCore.V.AbcCriteria.ArithmeticFoundations.rational_finite_place_prime_equivalence
+  obtain ⟨e, he⟩ := ArithmeticCore.V.AbcCriteria.Assumptions2.rational_finite_place_prime_equivalence
   unfold CorrectedPlaceLogSumBound
   constructor
   · intro h I b hI hb

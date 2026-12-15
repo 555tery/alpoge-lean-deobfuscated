@@ -7,7 +7,7 @@ import P.NumberFields.G.GenericFiberStepsAndDegreeFormulaPart2
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace GenericFiberFiniteIntegerStep
@@ -38,4 +38,4 @@ end GenericFiberFiniteIntegerStep
 
 theorem generic_fiber_finite_integer_step : GenericFiberFiniteIntegerStep := fun _ _ _ _ _ _ C _ hs => ⟨GenericFiberFiniteIntegerStep.fin C hs, GenericFiberFiniteIntegerStep.isIntegerStep_even_smul C hs⟩
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

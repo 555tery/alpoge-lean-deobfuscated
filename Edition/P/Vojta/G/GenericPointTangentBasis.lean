@@ -22,7 +22,7 @@ structure GenericPointData (S : System) (lead : S.B → S.σ) (p : Ideal (MvPoly
   minimal : p ∈ ((normalizedRelationIdeal S) lead).minimalPrimes
   detNotMem : (jacobianMatrix3 S).det ∉ p
   ker : ∀ r, f r = 0 ↔ r ∈ p
-  rescaleUnit : IsFractionPresented f
+  decomposes : IsFractionPresented f
 
 namespace GenericPointData
 variable (hc : GenericPointData S lead p f)
@@ -40,7 +40,7 @@ theorem map_lead_coord_eq_one (s : S.σ) : f (X (.inl (lead (S.β (.inl s))))) =
 theorem map_jacobian_det_ne_zero : f (jacobianMatrix3 S).det ≠ 0 := fun h => hc.detNotMem ((hc.ker _).1 h)
 
 def normalizedTangentDerivation (t : S.GridBoundary lead) : Derivation ℚ K K :=
-  (f (jacobianMatrix3 S).det)⁻¹ • extendDerivation ((tangentDerivation S) t.1) hc.rescaleUnit fun r hr => (hc.ker _).2
+  (f (jacobianMatrix3 S).det)⁻¹ • extendDerivation ((tangentDerivation S) t.1) hc.decomposes fun r hr => (hc.ker _).2
     (deriv_mem_minimal_prime _ ((tangent_derivation_preserves_ideal S) lead hc.leadValid t) hc.minimal ((hc.ker r).1 hr))
 
 theorem tangent_apply_coord (t : S.GridBoundary lead) (s : S.σ) : hc.normalizedTangentDerivation t (f (X (.inl s))) = if t.1 = s then 1 else 0 := by
@@ -66,7 +66,7 @@ theorem derivation_eq_zero_of_vanishes_on_free (E : Derivation ℚ K K) (hE : �
     rintro (s | j)
     · exact hE s
     · exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hDetAux4 hWitness) j
-  refine derivation_eq_zero_of_vanish_on_image hc.rescaleUnit E fun r => ?_
+  refine derivation_eq_zero_of_vanish_on_image hc.decomposes E fun r => ?_
   rw [ring_hom_eq_aeval_images f r, derivation_aeval_eq_sum_pderiv6]
   simp [imported_bound_spec]
 
@@ -136,7 +136,7 @@ include hc
 theorem adjoin_coordinate_tuple_eq_top : IntermediateField.adjoin ℚ (Set.range (coordinateTuple f)) = ⊤ := by
   rw [eq_top_iff]
   intro y _
-  obtain ⟨a, b, hb, rfl⟩ := hc.rescaleUnit y
+  obtain ⟨a, b, hb, rfl⟩ := hc.decomposes y
   have h1 : ∀ l, f (X l) ∈ IntermediateField.adjoin ℚ (Set.range (coordinateTuple f)) := by
     intro l
     by_cases hl : f (X l) = 0
@@ -161,7 +161,7 @@ def pair2 : StatementData.Pair where
     refine Fin.cases ?_ (fun i => ?_) b
     · simp [coordinateTuple]
     · simpa [coordinateTuple] using ((Finite.equivFin (NonzeroCoord f)).symm i).2
-  adjoin_eq_top := hc.adjoin_coordinate_tuple_eq_top
+  auxProof := hc.adjoin_coordinate_tuple_eq_top
   n := Fintype.card (S.GridBoundary lead)
   shiftDerivation := hc.tangentBasis
   r := 1
@@ -181,8 +181,8 @@ def transportModel : S.ImportedModel lead where
     show (Matrix.of fun i j => aeval (fun l => f (X l)) (pderiv (.inr j) (S.ρ i))).det ≠ 0
     rw [← (aeval_jacobian_det S), ← ring_hom_eq_aeval_images f]
     exact hc.map_jacobian_det_ne_zero
-  lead_eq_det_mul_diag_prod := hc.map_lead_coord_eq_one
-  hCoordOrOne := by
+  hLeadOne3 := hc.map_lead_coord_eq_one
+  hXOneOrVar := by
     intro b
     refine Fin.cases (Or.inl ?_) (fun i => Or.inr ⟨((Finite.equivFin (NonzeroCoord f)).symm i).1, ?_⟩) b
     · exact hc.pair2.x_zero

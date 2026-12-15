@@ -23,26 +23,26 @@ private theorem exists_vanishing_iso_of_coe_eq {X : Scheme} [IsReduced X]
     (C : X.Opens) (Z : Closeds X) (hDataZ : (Z : Set X) = (C : Set X)) :
     ∃ e : (Scheme.IdealSheafData.vanishingIdeal Z).subscheme ≅ C.toScheme,
       e.hom ≫ C.ι = (Scheme.IdealSheafData.vanishingIdeal Z).subschemeι := by
-  have hCClosed : IsClosed (C : Set X) := by rw [← hDataZ]; exact Z.2
+  have hClosed : IsClosed (C : Set X) := by rw [← hDataZ]; exact Z.2
   have : IsClosedImmersion C.ι :=
-    IsClosedImmersion.of_isPreimmersion C.ι (by rw [C.range_ι]; exact hCClosed)
+    IsClosedImmersion.of_isPreimmersion C.ι (by rw [C.range_ι]; exact hClosed)
   have hSupportSet : ((Scheme.Hom.ker C.ι).support : Set X) = (Z : Set X) := by
-    rw [Scheme.Hom.support_ker, C.range_ι, hCClosed.closure_eq]
+    rw [Scheme.Hom.support_ker, C.range_ι, hClosed.closure_eq]
     exact hDataZ.symm
-  have hSupportEq2 : (Scheme.Hom.ker C.ι).support = Z := TopologicalSpace.Closeds.ext hSupportSet
-  have hEvalZero : Scheme.IdealSheafData.vanishingIdeal Z = (Scheme.Hom.ker C.ι).radical := by
-    rw [← hSupportEq2]
+  have hKerSupport : (Scheme.Hom.ker C.ι).support = Z := TopologicalSpace.Closeds.ext hSupportSet
+  have hVanishRadical : Scheme.IdealSheafData.vanishingIdeal Z = (Scheme.Hom.ker C.ι).radical := by
+    rw [← hKerSupport]
     exact Scheme.IdealSheafData.vanishingIdeal_support
   have hsupp : (Scheme.IdealSheafData.vanishingIdeal Z).support = Z := by
-    rw [hEvalZero, Scheme.IdealSheafData.support_radical]
-    exact hSupportEq2
+    rw [hVanishRadical, Scheme.IdealSheafData.support_radical]
+    exact hKerSupport
   have hrange :
       Set.range ⇑(Scheme.IdealSheafData.vanishingIdeal Z).subschemeι = (C : Set X) := by
     rw [Scheme.IdealSheafData.range_subschemeι, hsupp]
     exact hDataZ
   have hle : Scheme.Hom.ker C.ι ≤
       Scheme.Hom.ker (Scheme.IdealSheafData.vanishingIdeal Z).subschemeι := by
-    rw [Scheme.IdealSheafData.ker_subschemeι, hEvalZero]
+    rw [Scheme.IdealSheafData.ker_subschemeι, hVanishRadical]
     exact Scheme.IdealSheafData.le_radical _
   let φ : (Scheme.IdealSheafData.vanishingIdeal Z).subscheme ⟶ C.toScheme :=
     IsClosedImmersion.lift C.ι (Scheme.IdealSheafData.vanishingIdeal Z).subschemeι hle
@@ -67,12 +67,12 @@ private theorem exists_vanishing_iso_of_coe_eq {X : Scheme} [IsReduced X]
   have : IsPreimmersion φ := IsPreimmersion.of_comp φ C.ι
   have : IsClosedImmersion φ :=
     IsClosedImmersion.of_isPreimmersion φ (by rw [hsurj.range_eq]; exact isClosed_univ)
-  have hKer : Scheme.Hom.ker φ = ⊥ := by
+  have hKerBot : Scheme.Hom.ker φ = ⊥ := by
     rw [← Scheme.IdealSheafData.support_eq_top_iff]
     refine TopologicalSpace.Closeds.ext ?_
     rw [Scheme.Hom.support_ker, hsurj.range_eq, closure_univ]
     simp
-  have : IsIso φ := IsClosedImmersion.isIso_iff_ker_eq_bot.mpr hKer
+  have : IsIso φ := IsClosedImmersion.isIso_iff_ker_eq_bot.mpr hKerBot
   exact ⟨asIso φ, hφ⟩
 
 theorem exists_vanishing_iso_of_isClosed
@@ -111,17 +111,17 @@ private theorem isEmpty_pullback_of_disjoint {X : Scheme} (C U : X.Opens)
     (h : Disjoint (C : Set X) (U : Set X)) :
     IsEmpty ↥(Limits.pullback C.ι U.ι) := by
   refine ⟨fun w => ?_⟩
-  have hCompare : ⇑(Limits.pullback.fst C.ι U.ι ≫ C.ι) w
+  have hPointEq : ⇑(Limits.pullback.fst C.ι U.ι ≫ C.ι) w
       = ⇑(Limits.pullback.snd C.ι U.ι ≫ U.ι) w :=
     congrArg (fun m : (Limits.pullback C.ι U.ι ⟶ X) => ⇑m w) Limits.pullback.condition
-  rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at hCompare
+  rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at hPointEq
   have h1 : ⇑C.ι (⇑(Limits.pullback.fst C.ι U.ι) w) ∈ (C : Set X) := by
     rw [← C.range_ι]
     exact Set.mem_range_self _
   have h2 : ⇑U.ι (⇑(Limits.pullback.snd C.ι U.ι) w) ∈ (U : Set X) := by
     rw [← U.range_ι]
     exact Set.mem_range_self _
-  rw [← hCompare] at h2
+  rw [← hPointEq] at h2
   exact Set.disjoint_left.mp h h1 h2
 
 private def binaryOpens {X : Scheme} (C U : X.Opens) : Bool → X.Opens
@@ -196,7 +196,7 @@ theorem isIso_coprod_desc_of_disjoint_cover {X : Scheme} (C U : X.Opens)
     · rw [← Category.assoc, Limits.coprod.inl_desc, hC, Category.comp_id]
     · rw [← Category.assoc, Limits.coprod.inr_desc, hU, Category.comp_id]
   · apply (binaryOpenCover C U hsup).hom_ext
-    have hAux : ∀ b : Bool,
+    have hDescComp : ∀ b : Bool,
         (binaryOpens C U b).ι ≫ (glueCoprodInclusions C U hsup hinf ≫ Limits.coprod.desc C.ι U.ι)
           = (binaryOpens C U b).ι ≫ 𝟙 X := by
       intro b
@@ -205,7 +205,7 @@ theorem isIso_coprod_desc_of_disjoint_cover {X : Scheme} (C U : X.Opens)
         rw [← Category.assoc, hU, Limits.coprod.inr_desc, Category.comp_id]
       · show C.ι ≫ (glueCoprodInclusions C U hsup hinf ≫ Limits.coprod.desc C.ι U.ι) = C.ι ≫ 𝟙 X
         rw [← Category.assoc, hC, Limits.coprod.inl_desc, Category.comp_id]
-    exact hAux
+    exact hDescComp
 
 theorem isIso_coprod_desc_clopenComplement {X : Scheme} (C : X.Opens) (hC : IsClosed (C : Set X)) :
     IsIso (Limits.coprod.desc C.ι (clopenComplement C hC).ι) :=

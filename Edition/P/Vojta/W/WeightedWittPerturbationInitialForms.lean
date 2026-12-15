@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 section Weight
 

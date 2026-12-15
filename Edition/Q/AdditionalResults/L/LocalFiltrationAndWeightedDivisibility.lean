@@ -112,7 +112,8 @@ theorem exists_local_filtration_at {k : Type*} [Field k] (a : k) : ∃ Φ : Filt
         Polynomial.eval_X, Polynomial.eval_C, sub_self, zero_mul, add_zero]
       exact mul_ne_zero hFEvalNeZero hDenomEvalNeZero
     have hsum : (c + d) * (algebraMap k[X] (RatFunc k)) (g * g'') = (algebraMap k[X] (RatFunc k)) N := by
-      have hDCrossMul : d * (algebraMap k[X] (RatFunc k)) g'' = (algebraMap k[X] (RatFunc k)) (Polynomial.X - Polynomial.C a) * (algebraMap k[X] (RatFunc k)) f'' := by
+      have hDCrossMul : d * (algebraMap k[X] (RatFunc k)) g'' = (algebraMap k[X] (RatFunc k)) (Polynomial.X -
+          Polynomial.C a) * (algebraMap k[X] (RatFunc k)) f'' := by
         rw [← h3]; field_simp
       simp only [hN, map_add, map_mul]
       linear_combination ((algebraMap k[X] (RatFunc k)) g'') * h1 + ((algebraMap k[X] (RatFunc k)) g) * hDCrossMul

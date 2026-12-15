@@ -13,16 +13,19 @@ namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate FiniteRankModel SubmoduleModel
 
 namespace asymptoticWittTransportStatement
-variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ}
+variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ} {Ω : FiniteRankModel.{0}
+    (PrimeFieldClosure2 p)} {κ : ℝ}
 
 omit [Fintype B] [DecidableEq B] in
 private theorem measurable_fst_coord (β : B) : Measurable fun ω : logT B => (ω β).1 := (measurable_pi_apply β).fst
 
-private theorem translate_witt_cell_le_of_inter_subset (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) {E F : Set (logT B)} (hE : MeasurableSet E)
+private theorem translate_witt_cell_le_of_inter_subset (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) {E F :
+    Set (logT B)} (hE : MeasurableSet E)
     (hF : MeasurableSet F) (h : E ∩ P.boundedStrip ⊆ F) : X.translateWitt P (X.C.cell E) ≤ X.translateWitt P (X.C.cell F) := by
   have hM : MeasurableSet (P.admissibleRegion : Set (logT B)) := P.measurableSet_lower_region
   have hK := hM.diff P.measurableSet_truncated_strip
-  rw [IntervalAction.quotient_image_le_iff, GeometricPoint2.M, GeometricPoint2.baseKernel, ← X.C.cellInter _ _ hE hM, ← X.C.cellInter _ _ hF hM,
+  rw [IntervalAction.quotient_image_le_iff, GeometricPoint2.M, GeometricPoint2.baseKernel, ← X.C.cellInter _ _ hE hM,
+      ← X.C.cellInter _ _ hF hM,
     ← X.C.cellUnion _ _ (hF.inter hM) hK]
   refine X.C.cell_mono_ae (hE.inter hM) ((hF.inter hM).union hK) (Filter.Eventually.of_forall fun ω hω => ?_)
   by_cases hR : ω ∈ P.boundedStrip
@@ -63,7 +66,8 @@ private theorem mem_fiber_digitBox (P : Orthogonal2) (D : ℕ) {ω : logT B} (h�
     omega
 
 omit [Fintype B] [DecidableEq B] [Fact p.Prime] in
-private theorem dependsOn_eq_imp (P : Orthogonal2) (D : ℕ) {ω : logT B} {β : B} {h : ℕ} (e : GeometricPoint2.dependsOn (p := p) P D ω β = h) :
+private theorem dependsOn_eq_imp (P : Orthogonal2) (D : ℕ) {ω : logT B} {β : B} {h : ℕ} (e :
+    GeometricPoint2.dependsOn (p := p) P D ω β = h) :
     |P.y ω β * (p : ℝ) ^ D - h| < 1 := by
   have e' : ((⌊(P.A + P.Δ) * (p : ℝ) ^ D⌋ : ℝ) - ⌊(ω β).1 * (p : ℝ) ^ D⌋) = h := by
     simpa only [GeometricPoint2.dependsOn, Int.cast_sub, Int.cast_natCast] using congrArg ((↑) : ℤ → ℝ) e
@@ -106,7 +110,8 @@ private theorem depends_on_of_le_pow (P : Orthogonal2) {D s : ℕ} (hs : s ≤ p
   constructor <;> refine le_of_mul_le_mul_right ?_ (zero_lt_one.trans_le hq) <;> nlinarith [this.1, this.2]
 
 section Lift
-variable {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {c s : ℕ} {w : IntervalDimensionModel M j c} {η : ℝ} (g : GradedRepresentationLift w s η)
+variable {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {c s : ℕ} {w : IntervalDimensionModel M j c} {η :
+    ℝ} (g : GradedRepresentationLift w s η)
 omit [Fintype B] in
 private theorem lift_monotone2 : Monotone g.lift := fun S S' h => by
   rw [← inf_eq_left, ← g.lift_inf, inf_eq_left.2 h]
@@ -116,7 +121,8 @@ private theorem lift_bot2 : g.lift ⊥ = ⊥ :=
   CompleteValuedLattice.eq_bot_of_val_nonpos (L := g.N.Sub Unit) ((g.upperBound5 ⊥).trans_eq (by rw [dim_bot, mul_zero]))
 end Lift
 
-private theorem dim_translateWitt_le_one (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (S : Ω.Sub Unit) : size2 (X.translateWitt P S) ≤ 1 := by
+private theorem dim_translateWitt_le_one (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (S : Ω.Sub Unit) :
+    size2 (X.translateWitt P S) ≤ 1 := by
   have top : size2 (⊤ : Ω.Sub Unit) = 1 := by
     rw [← X.C.cellUniv, ← val_eq_dim, X.C.valCell _ .univ, X.law, probReal_univ]
   have h₁ : size2 (S ⊓ X.M P) ≤ size2 (⊤ : Ω.Sub Unit) := dim_strictMono.monotone le_top
@@ -128,7 +134,8 @@ private theorem sum_first_coords (T : Finset B) (ω : logT B) : ratio_scalar_des
   simp [AuxiliaryEstimate.ratio_scalar_descends, AuxiliaryEstimate.ratIndicator, apply_ite ((↑) : ℝ≥0 → ℝ), ite_mul]
 
 section Window
-variable {X : GeometricPoint2 p Ω j κ} {P : Orthogonal2} {D c s : ℕ} {η : ℝ} {w : IntervalDimensionModel (X.SquareMatrix P) j (c + 1)} (g : GradedRepresentationLift w s η)
+variable {X : GeometricPoint2 p Ω j κ} {P : Orthogonal2} {D c s : ℕ} {η : ℝ} {w : IntervalDimensionModel
+    (X.SquareMatrix P) j (c + 1)} (g : GradedRepresentationLift w s η)
   (hw : ∀ H : Set (B → ℕ),
     w.G.sub2 H = X.translateWitt P (X.C.cell {ω | ∃ h ∈ H, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β}))
 
@@ -146,14 +153,17 @@ private theorem sub_le_translate_witt_of_fiber_inter_subset {H : Set (B → ℕ)
   (hw H).trans_le (translate_witt_cell_le_of_inter_subset X P (measurableSet_fiber P D H) hF h)
 
 private theorem le_lift_strip_cell (hs : s ≤ p ^ D) (d : B → ℕ) :
-    g.a.G.sub2 {d} ≤ g.lift (X.translateWitt P (X.C.cell (P.boundedStrip ∩ {ω | ∀ β, |P.y ω β - AuxiliaryEstimate.relativeDimensionGain p j D d β| ≤ 2}))) := by
-  refine (g.graded_piece_le_lift d).trans (lift_monotone2 g (sub_le_translate_witt_of_fiber_inter_subset hw (measurableSet_strip_inter_near d) ?_))
+    g.a.G.sub2 {d} ≤ g.lift (X.translateWitt P (X.C.cell (P.boundedStrip ∩ {ω | ∀ β,
+        |P.y ω β - AuxiliaryEstimate.relativeDimensionGain p j D d β| ≤ 2}))) := by
+  refine (g.graded_piece_le_lift d).trans (lift_monotone2 g (sub_le_translate_witt_of_fiber_inter_subset hw
+      (measurableSet_strip_inter_near d) ?_))
   rintro ω ⟨⟨h, hh, e⟩, hω⟩
   exact ⟨hω, fun β => depends_on_of_le_pow P hs (e β) (hh β)⟩
 
 private theorem lift_cell_le_sub2 (hs : s ≤ p ^ D) (E : Set (logT B)) (hE : MeasurableSet E) : g.lift (X.translateWitt P (X.C.cell E)) ≤
     g.a.G.sub2 {d | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, |P.y ω β - AuxiliaryEstimate.relativeDimensionGain p j D d β| ≤ 2} := by
-  have cover : X.translateWitt P (X.C.cell E) ≤ w.G.sub2 {h | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β} := by
+  have cover : X.translateWitt P (X.C.cell E) ≤ w.G.sub2 {h | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β,
+      GeometricPoint2.dependsOn (p := p) P D ω β = h β} := by
     rw [hw]
     refine translate_witt_cell_le_of_inter_subset X P hE (measurableSet_fiber (B := B) P D _) fun ω hω => ?_
     obtain ⟨h, -, e⟩ := mem_fiber_digitBox (p := p) P D hω.2
@@ -172,7 +182,8 @@ private theorem relativeDimensionGain_le_of_ne_zero (hs : s ≤ p ^ D) (d : B �
     simp only [Orthogonal2.y, lowerUnit] at h₁ h₂
     linarith [(hω.2 β).2]
   have := le_lift_strip_cell g hw hs d
-  rw [empty, X.C.cell_empty, GeometricPoint2.translateWitt, interval_map_bot, lift_bot2 g, le_bot_iff, AuxiliaryEstimate.respectsWeights.sub2, AuxiliaryEstimate.respectsWeights.setProj_singleton,
+  rw [empty, X.C.cell_empty, GeometricPoint2.translateWitt, interval_map_bot, lift_bot2 g, le_bot_iff,
+      AuxiliaryEstimate.respectsWeights.sub2, AuxiliaryEstimate.respectsWeights.setProj_singleton,
     EndomorphismTheory.endoMap_top_eq_bot_iff] at this
   exact hd this
 
@@ -200,7 +211,8 @@ private theorem pointPower_le_lift_cell (u : ApproximateWittAction X D c) (hc : 
     have hz : ∀ β, P.A + P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain p j D d β + 1 ≤ (ω β).1 := fun β => by
       have h₁ := (abs_lt.1 (dependsOn_eq_imp P D (e β))).2
       have h₂ := nat_le_relativeDimensionGain_mul (j := j) D (hh β)
-      have h₃ : P.y ω β ≤ AuxiliaryEstimate.relativeDimensionGain p j D d β + 1 := le_of_mul_le_mul_right (by push_cast at h₂; nlinarith) hq
+      have h₃ : P.y ω β ≤ AuxiliaryEstimate.relativeDimensionGain p j D d β + 1 :=
+          le_of_mul_le_mul_right (by push_cast at h₂; nlinarith) hq
       simp only [Orthogonal2.y] at h₃
       linarith
     have sum := Finset.sum_le_sum fun β (_ : β ∈ T) => hz β
@@ -216,8 +228,10 @@ private theorem pointPower_le_lift_cell (u : ApproximateWittAction X D c) (hc : 
 
 private theorem integerPoint_le_lift_cell (u : ApproximateWittAction X D c) (hc : c + 2 ≤ p ^ D)
     (hU : ∀ ξ S, S ≤ X.M P → (X.translateWitt P S).mapEnd (w.U ξ).1 = X.translateWitt P (S.mapEnd (u.U ξ).1))
-    (z : B → ℤ) (T : Finset B) (d : B → ℕ) (a : ℝ) (ha : a ≤ ∑ β ∈ T, (P.A + P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain p j D d β)) :
-    (g.a.G.sub2 {d}).mapEnd (evaluate2 g.a.T (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤ g.lift (X.translateWitt P (X.Y z (ratIndicator T) 0 a)) := by
+    (z : B → ℤ) (T : Finset B) (d : B → ℕ) (a : ℝ) (ha : a ≤ ∑ β ∈ T, (P.A + P.Δ - 3 -
+        AuxiliaryEstimate.relativeDimensionGain p j D d β)) :
+    (g.a.G.sub2 {d}).mapEnd (evaluate2 g.a.T (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤
+        g.lift (X.translateWitt P (X.Y z (ratIndicator T) 0 a)) := by
   rcases T.eq_empty_or_nonempty with rfl | hT
   · have : X.Y z (ratIndicator ∅) 0 a = ⊤ := by
       rw [X.fix z _ _ a fun β => by simp [ratIndicator], X.zero_eq_cell, ← X.C.cellUniv]

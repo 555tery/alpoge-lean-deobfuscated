@@ -43,11 +43,11 @@ private theorem eq_zero_of_two_traces_eq_zero (h2 : finrank ℚ K = 2) {e w : K}
     exact Submodule.mem_top
   rw [Matrix.range_cons_cons_empty] at hmem
   obtain ⟨s, t, hst⟩ := Submodule.mem_span_pair.1 hmem
-  have hFirst : (1 : K) = s • w + t • (e * w) := by
+  have hOneEq : (1 : K) = s • w + t • (e * w) := by
     rw [← mul_inv_cancel₀ hw, ← hst, Algebra.smul_def, Algebra.smul_def, Algebra.smul_def,
       Algebra.smul_def]
     ring
-  have := congrArg (Algebra.trace ℚ K) hFirst
+  have := congrArg (Algebra.trace ℚ K) hOneEq
   rw [map_add, map_smul, map_smul, h0, h1, smul_zero, smul_zero, add_zero,
     ← map_one (algebraMap ℚ K), Algebra.trace_algebraMap, h2] at this
   norm_num at this
@@ -83,18 +83,18 @@ private theorem norm_scaled_conjugate_monomial_le (σ : K ≃ₐ[ℚ] K) (φ : K
     _ ≤ X ^ (4 * a + 2) := pow_le_pow_right₀ hX (by omega)
 
 theorem quadratic_auxiliary_forms_of_trace : AuxiliaryPolynomialReduction := by
-  intro hs2 hph a M hM K _ _ σ e J h2 hIndexJ he
+  intro hpPrime hph a M hM K _ _ σ e J h2 hSigmaCond he
   rcases Nat.eq_zero_or_pos M with rfl | hMBound
   · refine ⟨1, one_ne_zero, fun i => by simp, fun i => i.elim0, fun z => ?_⟩
     rw [map_one, ht_one]
-    exact add_nonneg (mul_nonneg (by positivity) (add_nonneg (ht_nonneg z) hIndexJ)) (by positivity)
+    exact add_nonneg (mul_nonneg (by positivity) (add_nonneg (ht_nonneg z) hSigmaCond)) (by positivity)
   have ha : 1 ≤ a := by nlinarith
-  obtain ⟨X, hLiftEq⟩ : ∃ X : ℝ, X = exp (2 * J) := ⟨_, rfl⟩
-  have hX : 1 ≤ X := hLiftEq ▸ one_le_exp (by linarith)
+  obtain ⟨X, hXDef⟩ : ∃ X : ℝ, X = exp (2 * J) := ⟨_, rfl⟩
+  have hX : 1 ≤ X := hXDef ▸ one_le_exp (by linarith)
   have hH : ∀ i, mulHeight₁ (e i) ≤ X := fun i => by
-    rw [mul_height_eq_exp_finrank_mul_ht, h2, hLiftEq]
+    rw [mul_height_eq_exp_finrank_mul_ht, h2, hXDef]
     exact exp_le_exp.2 (by push_cast; linarith [he i])
-  choose D hD0 hDIntegral hDBound2 using fun i => (hs2 K (e i)).2
+  choose D hD0 hDIntegral hDBound2 using fun i => (hpPrime K (e i)).2
   have hex : ∀ (p : Fin M × Fin 2) (q : Fin (a + 1) × Fin (a + 1)), ∃ t : ℤ,
       (t : ℚ) = Algebra.trace ℚ K ((D p.1 : K) ^ (2 * a + 1) * e p.1 ^ ((q.1 : ℕ) + p.2) *
         σ (e p.1) ^ (q.2 : ℕ)) ∧ |(t : ℝ)| ≤ 2 * X ^ (4 * a + 2) := by
@@ -112,16 +112,16 @@ theorem quadratic_auxiliary_forms_of_trace : AuxiliaryPolynomialReduction := by
         ((map_isIntegral_int σ (hDIntegral i)).pow _)
     obtain ⟨t, ht⟩ := exists_int_eq_trace_of_is_integral hint
     exact ⟨t, ht, abs_trace_le_twice_embedding_bound h2 ht fun φ => norm_scaled_conjugate_monomial_le σ φ hX
-      ((hDBound2 i).trans (hH i)) ((hs2 K (e i)).1.trans (hH i)) hjk⟩
+      ((hDBound2 i).trans (hH i)) ((hpPrime K (e i)).1.trans (hH i)) hjk⟩
   choose A hCastAux3 hUpper3 using hex
   have hcard : Fintype.card (Fin M × Fin 2) < Fintype.card (Fin (a + 1) × Fin (a + 1)) := by
     simp only [Fintype.card_prod, Fintype.card_fin]
     nlinarith
-  obtain ⟨x, hx0, hAx, hxLe⟩ :=
+  obtain ⟨x, hx0, hAx, hxBound⟩ :=
     Int.Matrix.exists_ne_zero_int_vec_norm_le (Matrix.of A) hcard (by simp; omega)
   obtain ⟨L, hLDef⟩ : ∃ L : ℝ, L = ((a : ℝ) + 1) ^ 2 * (2 * X ^ (4 * a + 2)) := ⟨_, rfl⟩
   have hB1 : 1 ≤ 2 * X ^ (4 * a + 2) := by nlinarith [one_le_pow₀ (n := 4 * a + 2) hX]
-  have hLBound2 : 1 ≤ L := by
+  have hOneLeL : 1 ≤ L := by
     rw [hLDef]
     exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith [(a.cast_nonneg : (0 : ℝ) ≤ a)]))
       hB1
@@ -132,7 +132,7 @@ theorem quadratic_auxiliary_forms_of_trace : AuxiliaryPolynomialReduction := by
         simpa [Int.norm_eq_abs] using hUpper3 p q
     have hbase : (1 : ℝ) ≤ Fintype.card (Fin (a + 1) × Fin (a + 1)) * max 1 ‖Matrix.of A‖ :=
       one_le_mul_of_one_le_of_one_le (by simp; nlinarith) (le_max_left _ _)
-    have hExp : (Fintype.card (Fin M × Fin 2) : ℝ) /
+    have hRatioLeOne : (Fintype.card (Fin M × Fin 2) : ℝ) /
         (Fintype.card (Fin (a + 1) × Fin (a + 1)) - Fintype.card (Fin M × Fin 2)) ≤ 1 := by
       simp only [Fintype.card_prod, Fintype.card_fin]
       have hM' : ((4 * M : ℕ) : ℝ) ≤ ((a + 1) ^ 2 : ℕ) := by exact_mod_cast hM
@@ -142,8 +142,8 @@ theorem quadratic_auxiliary_forms_of_trace : AuxiliaryPolynomialReduction := by
       nlinarith
     calc |(x q : ℝ)| = ‖x q‖ := (Int.norm_eq_abs _).symm
       _ ≤ ‖x‖ := norm_le_pi_norm x q
-      _ ≤ _ := hxLe
-      _ ≤ _ := rpow_le_rpow_of_exponent_le hbase hExp
+      _ ≤ _ := hxBound
+      _ ≤ _ := rpow_le_rpow_of_exponent_le hbase hRatioLeOne
       _ = Fintype.card (Fin (a + 1) × Fin (a + 1)) * max 1 ‖Matrix.of A‖ := rpow_one _
       _ ≤ L := by
         rw [hLDef, Fintype.card_prod, Fintype.card_fin]
@@ -157,27 +157,27 @@ theorem quadratic_auxiliary_forms_of_trace : AuxiliaryPolynomialReduction := by
     intro q q' h
     exact Prod.ext (Fin.ext (by simpa [mono] using DFunLike.congr_fun h 0))
       (Fin.ext (by simpa [mono] using DFunLike.congr_fun h 1))
-  obtain ⟨P, hPEq⟩ : ∃ P : MvPolynomial (Fin 2) ℤ, P = ∑ q, monomial (mono q) (x q) :=
+  obtain ⟨P, hPDef⟩ : ∃ P : MvPolynomial (Fin 2) ℤ, P = ∑ q, monomial (mono q) (x q) :=
     ⟨_, rfl⟩
   have hcoeff : ∀ q, P.coeff (mono q) = x q := by
     intro q
-    rw [hPEq, coeff_sum, Finset.sum_eq_single q
+    rw [hPDef, coeff_sum, Finset.sum_eq_single q
       (fun q' _ hq' => by simp [coeff_monomial, hmono.ne hq']) (by simp)]
     simp [coeff_monomial]
-  have hCoeffZero18 : ∀ μ, (∀ q, mono q ≠ μ) → P.coeff μ = 0 := by
+  have hCoeffZero : ∀ μ, (∀ q, mono q ≠ μ) → P.coeff μ = 0 := by
     intro μ hμ
-    simp [hPEq, coeff_monomial, hμ]
+    simp [hPDef, coeff_monomial, hμ]
   have hsupp : ∀ μ ∈ P.support, ∃ q, mono q = μ := by
     intro μ hμ
     by_contra h
-    exact mem_support_iff.1 hμ (hCoeffZero18 μ (by simpa using h))
+    exact mem_support_iff.1 hμ (hCoeffZero μ (by simpa using h))
   have hP0 : P ≠ 0 := by
     obtain ⟨q, hq⟩ := Function.ne_iff.1 hx0
     intro hP
     apply hq
     rw [← hcoeff q, hP]
     simp
-  have hdeg : ∀ i, P.degreeOf i ≤ a := by
+  have hDegreeLe : ∀ i, P.degreeOf i ≤ a := by
     intro i
     rw [degreeOf_le_iff]
     intro μ hμ
@@ -185,23 +185,23 @@ theorem quadratic_auxiliary_forms_of_trace : AuxiliaryPolynomialReduction := by
     fin_cases i
     · simpa [mono] using Nat.le_of_lt_succ q.1.isLt
     · simpa [mono] using Nat.le_of_lt_succ q.2.isLt
-  have hCoeff11 : ∀ μ, |(P.coeff μ : ℝ)| ≤ L := by
+  have hCoeffBound : ∀ μ, |(P.coeff μ : ℝ)| ≤ L := by
     intro μ
     by_cases h : ∃ q, mono q = μ
     · obtain ⟨q, rfl⟩ := h
       rw [hcoeff]
       exact hxL q
-    · rw [hCoeffZero18 μ (by simpa using h)]
-      simpa using zero_le_one.trans hLBound2
+    · rw [hCoeffZero μ (by simpa using h)]
+      simpa using zero_le_one.trans hOneLeL
   have heval : ∀ z w : K, aeval ![z, w] P = ∑ q, (x q : K) * z ^ (q.1 : ℕ) * w ^ (q.2 : ℕ) := by
     intro z w
-    rw [hPEq, map_sum]
+    rw [hPDef, map_sum]
     refine Finset.sum_congr rfl fun q _ => ?_
     simp [mono, aeval_monomial, Finsupp.prod_add_index', pow_add]
     ring
   have hEvalZero : ∀ i, aeval ![e i, σ (e i)] P = 0 := by
     intro i
-    have hStepError : ∀ ε : Fin 2, Algebra.trace ℚ K
+    have hTraceZero : ∀ ε : Fin 2, Algebra.trace ℚ K
         ((D i : K) ^ (2 * a + 1) * e i ^ (ε : ℕ) * aeval ![e i, σ (e i)] P) = 0 := by
       intro ε
       have h := congrArg (Int.cast : ℤ → ℚ) (congrFun hAx (i, ε))
@@ -214,21 +214,21 @@ theorem quadratic_auxiliary_forms_of_trace : AuxiliaryPolynomialReduction := by
       congr 1
       ring
     have hw : (D i : K) ^ (2 * a + 1) * aeval ![e i, σ (e i)] P = 0 := by
-      refine eq_zero_of_two_traces_eq_zero h2 ?_ (by simpa using hStepError 0)
-        (by simpa [mul_assoc, mul_left_comm] using hStepError 1)
-      rintro ⟨q0, hqPos2⟩
+      refine eq_zero_of_two_traces_eq_zero h2 ?_ (by simpa using hTraceZero 0)
+        (by simpa [mul_assoc, mul_left_comm] using hTraceZero 1)
+      rintro ⟨q0, hq0Eq⟩
       refine ⟨(D i : ℚ) ^ (2 * a + 1) * ∑ q, (x q : ℚ) * q0 ^ (q.1 : ℕ) * q0 ^ (q.2 : ℕ), ?_⟩
-      have hσ : σ (e i) = e i := by rw [hqPos2, AlgEquiv.commutes]
-      rw [heval, hσ, hqPos2]
+      have hσ : σ (e i) = e i := by rw [hq0Eq, AlgEquiv.commutes]
+      rw [heval, hσ, hq0Eq]
       simp
     exact (mul_eq_zero.1 hw).resolve_left (pow_ne_zero _ (by exact_mod_cast (hD0 i).ne'))
-  refine ⟨P, hP0, hdeg, hEvalZero, fun z => ?_⟩
-  have h := hph K P a L z (σ z) hLBound2 hdeg hCoeff11
+  refine ⟨P, hP0, hDegreeLe, hEvalZero, fun z => ?_⟩
+  have h := hph K P a L z (σ z) hOneLeL hDegreeLe hCoeffBound
   rw [ht_algEquiv] at h
-  have hlog : log (((a : ℝ) + 1) ^ 2 * L) = 4 * log ((a : ℝ) + 1) + log 2 + (8 * a + 4) * J := by
-    have hPowAux2 : X ^ (4 * a + 2) = exp (((4 * a + 2 : ℕ) : ℝ) * (2 * J)) := by
-      rw [exp_nat_mul, hLiftEq]
-    rw [hLDef, hPowAux2, log_mul, log_mul, log_mul, log_pow, log_exp]
+  have hLogEq : log (((a : ℝ) + 1) ^ 2 * L) = 4 * log ((a : ℝ) + 1) + log 2 + (8 * a + 4) * J := by
+    have hXPow : X ^ (4 * a + 2) = exp (((4 * a + 2 : ℕ) : ℝ) * (2 * J)) := by
+      rw [exp_nat_mul, hXDef]
+    rw [hLDef, hXPow, log_mul, log_mul, log_mul, log_pow, log_exp]
     · push_cast
       ring
     all_goals positivity
@@ -236,6 +236,6 @@ theorem quadratic_auxiliary_forms_of_trace : AuxiliaryPolynomialReduction := by
   have h2' := log_two_lt_d9
   have h3 := ht_nonneg z
   have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
-  nlinarith [mul_nonneg (sub_nonneg.2 ha') hIndexJ, mul_nonneg (by positivity : (0 : ℝ) ≤ a) h3]
+  nlinarith [mul_nonneg (sub_nonneg.2 ha') hSigmaCond, mul_nonneg (by positivity : (0 : ℝ) ≤ a) h3]
 
 end ArithmeticResults.HyperellipticHeights

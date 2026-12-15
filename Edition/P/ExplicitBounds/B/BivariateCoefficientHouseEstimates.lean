@@ -202,7 +202,8 @@ theorem specialized_log_house_bounds :
       simp only [differentialRelationMatrix, Fin.addCases_left, iteratedWronskian, mixedWronskian]
       have hGrowthProduct := (hg.mul hGrowthLeft ((hu c).coeffDerivative (hk c))).sub2
         (ht.mul hGrowthRight ((hu c).derivative2 (hk c)))
-      have hGrowthCombined := (hg.mul hGrowthLeft (hg.coeffDerivative hGrowthLeft)).sub2 (ht.mul hGrowthRight (hg.derivative2 hGrowthLeft))
+      have hGrowthCombined := (hg.mul hGrowthLeft (hg.coeffDerivative hGrowthLeft)).sub2 (ht.mul hGrowthRight
+          (hg.derivative2 hGrowthLeft))
       refine ((hg.mul hGrowthLeft hGrowthProduct).sub2 ((hu c).mul (hk c) hGrowthCombined)).mono ?_ _
       rw [hK]
       exact (le_of_eq (by ring)).trans (quadratic_term_le_house_factor hn hm E)

@@ -107,14 +107,14 @@ def ThueHeightBoundReduction : Prop := IntegerPolynomialSizeBounds → Squarefre
 def MainConclusions : Prop := PolynomialRootsHeightBound ∧ IntegerDifferencesRadicalBound ∧ RootSeparationUpperBound ∧ MonicRootSeparationBound ∧ RootApproximationLowerBound ∧ BinaryFormValueRadicalBound ∧ BinaryFormRadicalBound2
 
 theorem main_conclusions_of_reductions (not_dvd_different_of_not_mem : AbelianHeights2.notDvdDifferentOfNotMem) (discr : DiscrRootFormula) (ext : HeightBaseChange2)
-    (sums2 : FinitePlaceFacts) (sharp_inequalities_and_all_degrees : DiscBoundReduction) (good : GoodReductionReduction) (hRootBound2 : UnramifiedOfIntegralRoots)
+    (hFacts : FinitePlaceFacts) (sharp_inequalities_and_all_degrees : DiscBoundReduction) (good : GoodReductionReduction) (hRootBound2 : UnramifiedOfIntegralRoots)
     (divisors : DifferenceHeightReduction) (integers : IntegerDifferencesRadicalReduction) (loc : NonarchBoundReduction) (complex : ComplexBoundReduction) (size : CodeSizeBoundsStatement)
-    (degreeBound5 : RootSeparationReduction) (monic : MonicSeparationReduction) (transform : TransformReduction) (companion_polynomial_value_estimate : RothTypeReduction) (coefficientBound2 : RootPairProductBound)
-    (discriminantTransform : BinaryRadicalReduction) (shearMatrix : BinaryFormShearOfDiscrRootFormula) (abelian_bound_spec : ThueHeightBoundReduction) (points : PointBounds2) : MainConclusions :=
-  have hd := divisors ext sums2 (sharp_inequalities_and_all_degrees not_dvd_different_of_not_mem sums2) (good discr sums2) hRootBound2 points
+    (degreeBound5 : RootSeparationReduction) (monic : MonicSeparationReduction) (transform : TransformReduction) (secondInput : RothTypeReduction) (coefficientBound2 : RootPairProductBound)
+    (discriminantTransform : BinaryRadicalReduction) (shearMatrix : BinaryFormShearOfDiscrRootFormula) (pointInput : ThueHeightBoundReduction) (points : PointBounds2) : MainConclusions :=
+  have hd := divisors ext hFacts (sharp_inequalities_and_all_degrees not_dvd_different_of_not_mem hFacts) (good discr hFacts) hRootBound2 points
   have hs := size discr
-  have hw := degreeBound5 discr hs (loc discr) (complex discr sums2 hd)
+  have hw := degreeBound5 discr hs (loc discr) (complex discr hFacts hd)
   have ht := discriminantTransform discr hs (transform discr) coefficientBound2 hw
-  ⟨hd, integers sums2 points, hw, monic hs hw, companion_polynomial_value_estimate hs (transform discr) hw, ht, abelian_bound_spec hs (shearMatrix discr) ht⟩
+  ⟨hd, integers hFacts points, hw, monic hs hw, secondInput hs (transform discr) hw, ht, pointInput hs (shearMatrix discr) ht⟩
 
 end ArithmeticCore.MilnorWood2.ArithmeticModel

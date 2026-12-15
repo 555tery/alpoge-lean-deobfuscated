@@ -11,7 +11,8 @@ public import P.Arithmetic.L.LocalRingsAndPointEvaluation
 
 noncomputable section
 namespace ArithmeticCore.Complete2.AtlasMainInequalityReduction
-open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 Variety2
+open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2
+    ArithmeticCore.Complete2 Variety2
 
 private theorem value_pow {k F : Type} [Field k] [Field F] [Algebra k F] {V : Variety2 k} (P : V.RationalPoint2 F) {f : V.K}
     (hf : IsRegularAt2 P.pt f) (n : ℕ) : P.value2 (f ^ n) = P.value2 f ^ n := by
@@ -31,11 +32,13 @@ private theorem norm_pow4 (hL : ProductFormulaProperties) {F : Type} [Field F] [
     exact mul_left_cancel₀ h1 (h2.symm.trans (mul_one _).symm)
   | succ n ih => rw [pow_succ, pow_succ, ((hL F).1 w _ _).1, ih]
 
-private theorem norm_pos_of_ne_zero (hL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F] (w : IndexSet F) {x : F} (hx : x ≠ 0) :
+private theorem norm_pos_of_ne_zero (hL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F] (w :
+    IndexSet F) {x : F} (hx : x ≠ 0) :
     0 < w.norm x :=
   lt_of_le_of_ne ((hL F).1 w x x).2.2.1 fun h => hx ((((hL F).1 w x x).2.2.2.1).1 h.symm)
 
-private theorem place_bound_le_prod_bound (hL : ProductFormulaProperties) {F ι : Type} [Field F] [NumberField F] [Fintype ι] [DecidableEq ι]
+private theorem place_bound_le_prod_bound (hL : ProductFormulaProperties) {F ι : Type} [Field F] [NumberField F]
+    [Fintype ι] [DecidableEq ι]
     (w : IndexSet F) (N : ι → ℕ+) (i : ι) : w.bound (N i) ≤ w.bound (∏ j, N j) := by
   rw [← Finset.mul_prod_erase Finset.univ N (Finset.mem_univ i), ((hL F).2.1 w _ _).2.1]
   exact le_mul_of_one_le_right (zero_le_one.trans ((hL F).2.1 w (N i) 1).1) ((hL F).2.1 w _ 1).1

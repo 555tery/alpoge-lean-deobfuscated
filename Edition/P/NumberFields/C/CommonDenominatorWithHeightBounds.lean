@@ -206,9 +206,9 @@ theorem exists_bounded_common_denominator5 : IntegralScalingEstimates := by
   have hSum : 0 ≤ ∑ i ∈ s, StatementData.ht (x i) :=
     Finset.sum_nonneg fun i _ => div_nonneg (Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
   have hDegNonneg : 0 ≤ fieldConstant2 F := by
-    have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
+    have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
     unfold fieldConstant2
-    have := Real.log_nonneg hBasicBound
+    have := Real.log_nonneg hOneLeFinrank
     have := log_root_discriminant_nonneg F
     positivity
   have hB0 : 0 ≤ ∑ i ∈ s, StatementData.ht (x i) + 2 * fieldConstant2 F := by linarith

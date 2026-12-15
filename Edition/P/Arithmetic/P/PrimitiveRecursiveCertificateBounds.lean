@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AuxiliaryGrowthBoundSpecificationsPart2
 
 @[expose] public section
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 
 namespace ComputableAuxiliaryBounds
 
@@ -18,12 +18,12 @@ theorem four_pow_eq_iterate_mul_four (n : ℕ) : 4 ^ n = (fun x : ℕ => 4 * x)^
   | succ n ih => rw [Function.iterate_succ_apply', ← ih, pow_succ, mul_comm]
 
 theorem primrec_certificate_depth (q : ℕ) : Primrec (certificateDepth q) := by
-  have hExp : Primrec fun l : ℕ => (l + firstPowerExponent q + 1) / 2 :=
+  have hPrimrec : Primrec fun l : ℕ => (l + firstPowerExponent q + 1) / 2 :=
     Primrec.nat_div.comp
       (Primrec.nat_add.comp (Primrec.nat_add.comp .id (.const _)) (.const _)) (.const _)
   have hmul : Primrec₂ fun (_ : ℕ) (x : ℕ) => 4 * x :=
     Primrec.nat_mul.comp₂ (Primrec₂.const 4) Primrec₂.right
-  refine (Primrec.nat_sub.comp (Primrec.nat_iterate hExp (.const 1) hmul) (.const 1)).of_eq
+  refine (Primrec.nat_sub.comp (Primrec.nat_iterate hPrimrec (.const 1) hmul) (.const 1)).of_eq
     fun l => ?_
   simp only [certificateDepth, four_pow_eq_iterate_mul_four]
 
@@ -49,4 +49,4 @@ open ComputableAuxiliaryBounds in
 theorem computable_auxiliary_bounds : ComputableAuxiliaryBounds :=
   fun q => ⟨(primrec_certificate_depth q).to_comp, (primrec_parameter_elimination_bound q).to_comp⟩
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

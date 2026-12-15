@@ -52,10 +52,10 @@ theorem log_norm_different_radical_mul_le :
 end BasePairExistence
 
 
-open BasePairExistence ArithmeticCore.NumberFields.CoordDual.Data2.BalancedIntegralPairExists ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.BoundedFactorization in
+open BasePairExistence ArithmeticCore.NumberFields.CoordDual.Data2.BalancedIntegralPairExists ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.MainProof3 in
 theorem height_bound_of_squarefree_form : BasePairReduction := by
   intro hB F _ _ x hx0 hx1
-  have hP : ArithmeticCore.SquarefreeHomogeneousForm.ProjectiveHeightFormula := ArithmeticCore.SquarefreeHomogeneousForm.projective_height_of_quotient_formula ArithmeticCore.F.height_norm_formula
+  have hP : ArithmeticCore.Gadget.ProjectiveHeightFormula := ArithmeticCore.Gadget.projective_height_of_quotient_formula ArithmeticCore.F.height_norm_formula
   obtain ⟨hFieldConstantLe, hMuUpper, -⟩ := ArithmeticCore.NumberFields.CoordDual.Data2.number_field_constant_bounds F
   obtain ⟨p, q, hqPos2, hx⟩ := IsFractionRing.div_surjective (A := 𝓞 F) x
   have hq : q ≠ 0 := nonZeroDivisors.ne_zero hqPos2

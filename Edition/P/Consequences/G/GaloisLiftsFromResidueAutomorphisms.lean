@@ -17,7 +17,7 @@ namespace ArithmeticResults
 open NumberField
 open scoped Pointwise
 
-section Reduction2
+section AlgebraicIntegers3
 
 variable {Ω : Type} [Field Ω] (v : AbsoluteValue Ω ℝ) (hna : IsNonarchimedean v)
 
@@ -90,7 +90,7 @@ include hna in
 private theorem exists_unit_mul_eq_integral [CharZero Ω] (z : Ω) (hzi : IsIntegral ℚ z)
     (hz : v z ≤ 1) :
     ∃ b s : 𝓞 Ω, v (s : Ω) = 1 ∧ (s : Ω) * z = b := by
-  rcases eq_or_ne z 0 with rfl | hZero
+  rcases eq_or_ne z 0 with rfl | hzNe9
   · exact ⟨0, 1, by simp, by simp⟩
   let M : IntermediateField ℚ Ω := IntermediateField.adjoin ℚ {z}
   have : FiniteDimensional ℚ M := IntermediateField.adjoin.finiteDimensional hzi
@@ -144,7 +144,7 @@ private theorem exists_unit_mul_eq_integral [CharZero Ω] (z : Ω) (hzi : IsInte
       simp
     have h2 : (z' : M)⁻¹ = algebraMap (𝓞 M) M a * (algebraMap (𝓞 M) M s)⁻¹ := by
       rw [← hr]; exact har
-    have hzPrime2 : z' ≠ 0 := fun h0 => hZero (by rw [← hz', h0]; rfl)
+    have hzPrime2 : z' ≠ 0 := fun h0 => hzNe9 (by rw [← hz', h0]; rfl)
     have h3 : algebraMap (𝓞 M) M a * z' = algebraMap (𝓞 M) M s := by
       have h4 : z' * (z' : M)⁻¹ = 1 := mul_inv_cancel₀ hzPrime2
       rw [h2] at h4
@@ -195,7 +195,7 @@ private theorem galois_sub_lt_one_of_integral [CharZero Ω] (g : Ω →+* Ω)
   have := mul_le_mul hgs hControl4 zero_le_one (v.nonneg _)
   linarith
 
-end Reduction2
+end AlgebraicIntegers3
 
 section Profinite
 

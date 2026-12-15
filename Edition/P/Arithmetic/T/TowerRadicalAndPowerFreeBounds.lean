@@ -16,7 +16,8 @@ theorem tower_radical_with_denominator : HomogeneousRadicalWithDenominator (poly
 theorem tower_binary_form_radical_bound : UniformBinaryFormRadicalBound (uniformRadicalExponent paramTowerBound) :=
   uniform_binary_form_radical_bound paramTowerBound_valid
 
-theorem tower_power_free_count_error_bound : UniformPowerFreeCountError (powerFreeErrorConstant paramTowerBound) (powerFreeHeightParameter paramTowerBound) :=
+theorem tower_power_free_count_error_bound : UniformPowerFreeCountError (powerFreeErrorConstant paramTowerBound)
+    (powerFreeHeightParameter paramTowerBound) :=
   power_free_count_error_bound paramTowerBound_valid
 
 theorem infinite_squarefree_prime_inputs {f : ℤ[X]} (hsep : (f.map (Int.castRingHom ℚ)).Separable)

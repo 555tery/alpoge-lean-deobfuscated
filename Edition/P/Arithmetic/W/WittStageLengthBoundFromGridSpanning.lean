@@ -104,7 +104,7 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 
 omit [Fintype ι] [Fintype κ] [Fintype φ] in
 theorem coordinate_depth_le6 (hn : 0 < n) (l : AuxiliaryBounds ι κ φ s) : coordinateDepth ι κ φ n s l ≤ n := by
-  rcases l with m | c | idx5 | cVar | u <;> simp [coordinateDepth]; omega
+  rcases l with m | c | idx5 | liftCase | u <;> simp [coordinateDepth]; omega
 
 theorem stage_label_mem_cover (i j : Fin s) (f : φ) :
     (.inr (.inr (.inl (j, f))) : AuxiliaryBounds ι κ φ s) ∈ (stageSlots2 κ i : Finset (AuxiliaryBounds ι κ φ s)) := by
@@ -199,7 +199,7 @@ theorem earlier_stage_space_le_later (hloc : TranslatedAboveMono) (z : ι → Re
           (stageConstraint (ι := ι) (φ := Unit) (k := k) κ n i) :=
   translation_space_mono_of_agree hloc (stage_slots_subset_of_le2 h) (fun l hl => point_eq_of_coordinate_eq (stage_coordinates_agree z ρ pl h l hl))
 
-theorem grid_space_le_stage_of_span (hSpan : GridInterpolationBound Size2.exists_bounded_coeffs_det_ne_zero) (hL : ScaleBounds3 ι κ Unit n s k) (hk : 1 ≤ k)
+theorem grid_space_le_stage_of_span (hDepthBound4 : GridInterpolationBound Size2.exists_bounded_coeffs_det_ne_zero) (hL : ScaleBounds3 ι κ Unit n s k) (hk : 1 ≤ k)
     (hn : 0 < n) {z : ι → ResidueClosureWittVectors p} {ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)} (pl : ℕ → ι)
     (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ eval z (ρ c) = 0) (hp : Size2.sz k < p) {N : ℝ}
     (hN : (Size2.sz k : ℝ) ≤ N)
@@ -264,7 +264,7 @@ theorem grid_space_le_stage_of_span (hSpan : GridInterpolationBound Size2.exists
       (vertexWittFamily (s := s) (k := k) n z ρ pl (.inr (.inr (i, g)))) (indicatorWeight2 (stageSlots2 κ i))
           (2 * errorThreshold2 k s * N) at hmem
     rwa [show 2 * errorThreshold2 k s * N = errorThreshold2 k s * N + errorThreshold2 k s * N by ring] at hmem
-  have key := hSpan (Fintype.card ι) n (depthScaleCeiling k s) p hSizeBoundLtP (AuxiliaryBounds ι κ Unit s) (coordinateDepth ι κ Unit n s)
+  have key := hDepthBound4 (Fintype.card ι) n (depthScaleCeiling k s) p hSizeBoundLtP (AuxiliaryBounds ι κ Unit s) (coordinateDepth ι κ Unit n s)
     (stageCoordinatePolynomial e ρ pl i) k (stageSlots2 κ i) N (errorThreshold2 k s * N) (errorThreshold2 k s * N) q (coordinate_depth_le6 hn) hStageTotalDegreeLeK
     (mul_pos hθ hNPos) hM hQ hgr (fun a => z (e.symm a))
   have hStageEvalZ : (fun l => eval (fun a => z (e.symm a)) (stageCoordinatePolynomial e ρ pl i l)) =
@@ -315,7 +315,7 @@ end StageLengthBound
 
 open StageLengthBound in
 theorem stage_length_bound_of_grid_span : StageLengthBound := by
-  intro h1 hloc hSpan ι κ _ _ n s k hι hκ hn hnk hL p _ z ρ pl x N dp dq hρ hp hN hDpCondition hDqCondition hGapLe hR
+  intro h1 hloc hDepthBound4 ι κ _ _ n s k hι hκ hn hnk hL p _ z ρ pl x N dp dq hρ hp hN hDpCondition hDqCondition hGapLe hR
   have hsk := hL.le
   have hk : 1 ≤ k := by omega
   have he := inverse_twelve_square_pos7 hk
@@ -345,7 +345,7 @@ theorem stage_length_bound_of_grid_span : StageLengthBound := by
   have hStagePairZero : ∀ i j : Fin s, j ≤ i → normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageConstraint κ n j) = 0 :=
     fun i j h => length_eq_zero_of_submodule_le h1 (earlier_stage_space_le_later hloc z ρ pl N h)
   have hStageDiagZero : ∀ i : Fin s, normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (product_le_sections κ n i) = 0 :=
-    fun i => length_eq_zero_of_submodule_le h1 (grid_space_le_stage_of_span hSpan hL hk hn pl hρ hp hN i)
+    fun i => length_eq_zero_of_submodule_le h1 (grid_space_le_stage_of_span hDepthBound4 hL hk hn pl hρ hp hN i)
   have hpre : ∀ (i : Fin s) (j : ℕ), j ≤ i →
       normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (prefixExpression2 κ n x j) ≤ ∑ j' ∈ Finset.range j, r j' := by
     intro i j
@@ -390,7 +390,7 @@ theorem stage_length_bound_of_grid_span : StageLengthBound := by
             dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) := by
       simp only [stageRule2, List.map_map, Function.comp_def, hDegLt4]
       exact sum_univ_to_list_filter_eq_sum_filter2 _ _
-    have hPushforward : ((∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
+    have hFilteredSum : ((∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
           dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) - adjustedWeightThreshold k s (i + 1) (roundedGamma x i)) *
           normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (LeadIndex κ n x i) ≤
         (∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
@@ -417,19 +417,19 @@ theorem stage_length_bound_of_grid_span : StageLengthBound := by
         dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)
     set X := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (LeadIndex κ n x i)
     set D := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (prefixExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)
-    set Condition := ∑ j ∈ Finset.range i, r j
+    set prefixSum := ∑ j ∈ Finset.range i, r j
     set c := growthScale k s (i + 1)
-    have h3 : c * hEvalAux7 k * X ≤ c * (k : ℝ) ^ 2 / 3 * Condition + 1 / (Size2.sz k : ℝ) := by
+    have h3 : c * hEvalAux7 k * X ≤ c * (k : ℝ) ^ 2 / 3 * prefixSum + 1 / (Size2.sz k : ℝ) := by
       have h4 : c * hEvalAux7 k * X ≤ (S0 - adjustedWeightThreshold k s (i + 1) (roundedGamma x i)) * X :=
         mul_le_mul_of_nonneg_right (by linarith [hGapLe.2.1 i]) hXZero
-      have h5 : S0 * D ≤ c * (k : ℝ) ^ 2 / 3 * Condition :=
+      have h5 : S0 * D ≤ c * (k : ℝ) ^ 2 / 3 * prefixSum :=
           mul_le_mul hGapAtI hD hD0 (div_nonneg (mul_nonneg hcpos.le (sq_nonneg _)) (by norm_num))
       linarith
     have hce : 0 < c * hEvalAux7 k := mul_pos hcpos he
     apply le_of_mul_le_mul_left ?_ hce
-    have e1 : c * hEvalAux7 k * (stageGrowthCoefficient2 k * Condition + stageLengthError k s) =
-        c * (k : ℝ) ^ 2 / 3 * Condition + c / ((Size2.sz k : ℝ) * growthScale k s 1) := by
-      have heBound2 : hEvalAux7 k ≠ 0 := he.ne'
+    have e1 : c * hEvalAux7 k * (stageGrowthCoefficient2 k * prefixSum + stageLengthError k s) =
+        c * (k : ℝ) ^ 2 / 3 * prefixSum + c / ((Size2.sz k : ℝ) * growthScale k s 1) := by
+      have heNeZero : hEvalAux7 k ≠ 0 := he.ne'
       have hOffsetOneNeZero : growthScale k s 1 ≠ 0 := hc1.ne'
       have hR' : (Size2.sz k : ℝ) ≠ 0 := hSzPos.ne'
       unfold stageGrowthCoefficient2 stageLengthError
@@ -455,9 +455,9 @@ theorem stage_length_bound_of_grid_span : StageLengthBound := by
       nlinarith [mul_nonneg hA hE]
   intro i
   have h5 := hStageRecurrence i
-  have h6 := hGeom2 i (le_of_lt i.2)
+  have hPrefixSumAtI := hGeom2 i (le_of_lt i.2)
   have hS0 : 0 ≤ ∑ j ∈ Finset.range i, r j := Finset.sum_nonneg fun j _ => hr0 j
-  have h7 := mul_le_mul_of_nonneg_left h6 (by linarith : (0 : ℝ) ≤ stageGrowthCoefficient2 k + 2)
+  have h7 := mul_le_mul_of_nonneg_left hPrefixSumAtI (by linarith : (0 : ℝ) ≤ stageGrowthCoefficient2 k + 2)
   have hStageDivSizeEq : baseSet2 k s i / (Size2.sz k : ℝ) = (stageGrowthCoefficient2 k + 2) ^ ((i : ℕ) + 1) * stageLengthError k s := by
     unfold baseSet2 stageGrowthCoefficient2 stageLengthError
     rw [mul_one_div, div_div]

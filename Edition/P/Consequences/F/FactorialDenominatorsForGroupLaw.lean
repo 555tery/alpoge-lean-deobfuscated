@@ -22,7 +22,8 @@ variable {G : ℕ → ℕ}
 abbrev transcendenceDatum {K : Type} [Field K] [CharZero K] {τ : Type} [Fintype τ] (y : τ → K)
     (h : AlgebraicIndependent ℚ y) : IndependentParameterField := ⟨K, τ, y, h⟩
 
-theorem exists_factorial_denominator_expr (hT : QuantitativeInputs G) (hG : Good G) {S : ProductCompatibility} {g : ℕ} {θ : S.k} (hA : S.BoundedDataWithUniversalPoint g θ)
+theorem exists_factorial_denominator_expr (hT : QuantitativeInputs G) (hG : Good G) {S : ProductCompatibility}
+    {g : ℕ} {θ : S.k} (hA : S.BoundedDataWithUniversalPoint g θ)
     {p q : S.G.RationalPoint2 S.E} {x y : Fin (S.r + 1) → S.E} {b b' : Fin (S.r + 1)} (hp : p.Has2 x) (hq : q.Has2 y)
     (hxb : x b ≠ 0) (hyb : y b' ≠ 0) {d₀ : MvPolynomial (Fin (S.r + 1) ⊕ Fin (S.r + 1)) S.k}
     (hd₀ : d₀ ∈ lawPolynomials S) (ha : aeval (Sum.elim x y) d₀ ≠ 0) :
@@ -33,8 +34,10 @@ theorem exists_factorial_denominator_expr (hT : QuantitativeInputs G) (hG : Good
   obtain ⟨_, hD, hL⟩ := hS
   obtain ⟨hθ, ⟨μ, hμ0, hSpan5, hAtPoint3⟩, -, hr, -, -, -, -⟩ := hD
   obtain ⟨K₂, _, _, _, _, i, i', s, s', hind, hgen⟩ := exists_independent_scaled_pair S hloc hDataZ.2.1 hDataZ.2.2.1
-  have hZetaBaseNeZero := (DifferenceEquationsReduction.specialises_of_witt_subst_family_eq_univ S hloc S.E p).ne_zero_of_ne_zero hDataZ.2.1 hp hxb
-  have hybNeZero := (DifferenceEquationsReduction.specialises_of_witt_subst_family_eq_univ S hloc S.E q).ne_zero_of_ne_zero hDataZ.2.1 hq hyb
+  have hZetaBaseNeZero := (DifferenceEquationsReduction.specialises_of_witt_subst_family_eq_univ S hloc S.E
+      p).ne_zero_of_ne_zero hDataZ.2.1 hp hxb
+  have hybNeZero := (DifferenceEquationsReduction.specialises_of_witt_subst_family_eq_univ S hloc S.E
+      q).ne_zero_of_ne_zero hDataZ.2.1 hq hyb
   obtain ⟨hRhoX, hRhoAux2, hspec⟩ := hgen b b' hZetaBaseNeZero hybNeZero
   have homogeneous_eq_span_variable_pow := hspec p q x y hp hq hxb hyb
   have : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
@@ -81,11 +84,14 @@ theorem exists_factorial_denominator_expr (hT : QuantitativeInputs G) (hG : Good
     have := three_mul_add_four_le_growth hG g
     simp only [BoundedEntries2, transcendenceDatum, Fintype.card_sum, Fintype.card_coe, Fintype.card_unit]
     omega
-  obtain ⟨product_le_saturatedFamily, hInvSAux⟩ := cone_generators_and_inverse_bounds hT.1 hG S hL hr BoundedEntries2 hτ hθs hXs hYAux6 b b' hd₀
+  obtain ⟨product_le_saturatedFamily, hInvSAux⟩ := cone_generators_and_inverse_bounds hT.1 hG S hL hr
+      BoundedEntries2 hτ hθs hXs hYAux6 b b' hd₀
   have hEighthPowBound : G g ≤ G (G^[8] g) := hG.1 ((ValuativeChartBound.add_le_iterate hG g 8).trans' (by omega))
-  obtain ⟨P, hP⟩ := exists_chart_denominator_identity hT.1 product_le_saturatedFamily (fun l => (alg_of_size_two_coordinate conicParam l).mono ((h4 _).trans' (by omega)))
+  obtain ⟨P, hP⟩ := exists_chart_denominator_identity hT.1 product_le_saturatedFamily (fun l =>
+      (alg_of_size_two_coordinate conicParam l).mono ((h4 _).trans' (by omega)))
     (hτ.trans hEighthPowBound) hInvSAux ha₀ hmem
-  exact ⟨P, specialize_chart_denominator_identity S θ (lawPolynomials S) b b' d₀ homogeneous_eq_span_variable_pow (mul_ne_zero (mul_ne_zero hxb hyb) ha) _ P hP⟩
+  exact ⟨P, specialize_chart_denominator_identity S θ (lawPolynomials S) b b' d₀ homogeneous_eq_span_variable_pow
+      (mul_ne_zero (mul_ne_zero hxb hyb) ha) _ P hP⟩
 
 theorem coeff_eval_mem_valuationSubring {σ k E : Type} [Field k] [Field E] [Algebra k E] (O : ValuationSubring E) {θ : k}
     (hθ : algebraMap k E θ ∈ O) (q : MvPolynomial (Option σ) ℤ) (α : σ →₀ ℕ) :
@@ -107,7 +113,8 @@ theorem coeff_eval_mem_valuationSubring {σ k E : Type} [Field k] [Field E] [Alg
       · exact hp _
       · rw [map_zero]; exact O.zero_mem
 
-theorem exists_normalized_integral_rep {S : ProductCompatibility} (hΛ : ∀ b, S.ω.Λ b = ∅) (O : ValuationSubring S.E) (p : S.G.RationalPoint2 S.E) :
+theorem exists_normalized_integral_rep {S : ProductCompatibility} (hΛ : ∀ b, S.ω.Λ b = ∅) (O : ValuationSubring S.E)
+    (p : S.G.RationalPoint2 S.E) :
     ∃ x, p.Has2 x ∧ S.isNormalizedIntegral O x := by
   obtain ⟨m, -, hm⟩ := Finset.exists_max_image Finset.univ (fun l => O.valuation (p.1.rep l)) Finset.univ_nonempty
   have hNonzero : p.1.rep m ≠ 0 := by
@@ -218,7 +225,8 @@ theorem cone_generator_bound_holds : GroupLawGeneratorBounds := by
         change aeval (Sum.elim x y) d.1 / a ∈ O
         rw [← hd, ← O.valuation_le_one_iff, map_div₀, div_le_one₀ (zero_lt_iff.2 hav)]
         exact hmax (j', l') (Finset.mem_univ _)
-    have hProdMem2 : ∀ Q : MvPolynomial (ChartRatioIndex S (lawPolynomials S)) ℤ, aeval (chartRatioValues S θ (lawPolynomials S) x y b b' a) Q ∈ O := by
+    have hProdMem2 : ∀ Q : MvPolynomial (ChartRatioIndex S (lawPolynomials S)) ℤ, aeval (chartRatioValues S θ
+        (lawPolynomials S) x y b b' a) Q ∈ O := by
       intro Q
       induction Q using MvPolynomial.induction_on with
       | C c => simp [intCast_mem]

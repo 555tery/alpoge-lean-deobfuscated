@@ -40,7 +40,7 @@ private theorem int_span_lower_unitriangular_eq {E : Type} [AddCommGroup E] [Mod
 
 theorem exists_basis_lower_unitriangular {M E ι : Type} [AddCommGroup M] [AddCommGroup E] [Module ℝ E] {d : ℕ}
     (ψ : M →+ E) (hψ : Function.Injective ψ) (v : Module.Basis ι ℤ M) (b : Fin d → E) (hb : LinearIndependent ℝ b)
-    (hSpan : Submodule.span ℤ (Set.range b) = Submodule.span ℤ (Set.range (ψ ∘ v)))
+    (hSpanEq25 : Submodule.span ℤ (Set.range b) = Submodule.span ℤ (Set.range (ψ ∘ v)))
     (U : Matrix (Fin d) (Fin d) ℤ) (hU : isLowerUnitriangular U) :
     ∃ ω : Module.Basis (Fin d) ℤ M, ∀ i, ψ (ω i) = ∑ j, (U i j : ℝ) • b j := by
   set r : Fin d → E := fun i => ∑ j, (U i j : ℝ) • b j
@@ -54,7 +54,7 @@ theorem exists_basis_lower_unitriangular {M E ι : Type} [AddCommGroup M] [AddCo
   have hLinIndepInt : LinearIndependent ℤ r := hrR.restrict_scalars' ℤ
   let f : M →ₗ[ℤ] E := ψ.toIntLinearMap
   have hrange : LinearMap.range f = span ℤ (Set.range r) := by
-    rw [hsr, hSpan, LinearMap.range_eq_map, ← v.span_eq, Submodule.map_span, ← Set.range_comp]
+    rw [hsr, hSpanEq25, LinearMap.range_eq_map, ← v.span_eq, Submodule.map_span, ← Set.range_comp]
     rfl
   let e : M ≃ₗ[ℤ] span ℤ (Set.range r) :=
     (LinearEquiv.ofInjective f hψ).trans (LinearEquiv.ofEq _ _ hrange)

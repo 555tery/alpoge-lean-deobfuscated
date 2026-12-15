@@ -333,12 +333,12 @@ private theorem exists_invariant_system_of_resultants (L A : Type) [Field L] [Ch
   have := Fintype.ofFinite A
   let e := Fintype.equivFin A
   let φ : (A → L) →ₗ[L] (Fin (Fintype.card A) → L) := LinearMap.funLeft L L e.symm
-  have hPhiEq2 : φ v ∉ W.map φ := by
+  have hNotMem : φ v ∉ W.map φ := by
     rintro ⟨w, hw, hwv⟩
-    have hwEqV : w = v := funext fun a => by simpa [φ] using congrFun hwv (e a)
-    exact hWitness (hwEqV ▸ hw)
+    have hWEq : w = v := funext fun a => by simpa [φ] using congrFun hwv (e a)
+    exact hWitness (hWEq ▸ hw)
   obtain ⟨i₁, resultantFamily, hsF, hFrameBound, hResultantSpec⟩ := exists_resultant_family_fin L _ (W.map φ) n hn
-    (ℋ.image (MvPolynomial.rename e)) (φ v) (homogeneous_system_rename_equiv e hs) hPhiEq2
+    (ℋ.image (MvPolynomial.rename e)) (φ v) (homogeneous_system_rename_equiv e hs) hNotMem
   have hpre : ∀ i : Fin (ℋ.image (MvPolynomial.rename e)).card, ∃ H ∈ ℋ,
       MvPolynomial.rename e H =
           ((ℋ.image (MvPolynomial.rename e)).equivFin.symm i : MvPolynomial _ L) :=

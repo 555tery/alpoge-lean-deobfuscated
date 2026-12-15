@@ -146,7 +146,8 @@ theorem reduction_dimension_of_scaled_periods : ReductionDimensionOfScaledPeriod
       rw [hsum c _ rfl, ← hg]
       simp only [hc]
     obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible M.O
-    obtain ⟨n, hnN, hermitian_pairing_neg_left⟩ := reduction_dimension_of_scaled_periods.uniformizer_dvd_of_reduction_zero M Γ hG hC E ϖ hϖ ⟨_, hMapAux2⟩ hfE h0
+    obtain ⟨n, hnN, hermitian_pairing_neg_left⟩ := reduction_dimension_of_scaled_periods.uniformizer_dvd_of_reduction_zero
+        M Γ hG hC E ϖ hϖ ⟨_, hMapAux2⟩ hfE h0
     set d := b.repr ⟨n, hnN⟩
     have hsub : ∑ j, (c j - ϖ * d j) • e j = 0 := by
       simp only [sub_smul, Finset.sum_sub_distrib, mul_smul]

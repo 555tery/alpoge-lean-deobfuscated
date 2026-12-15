@@ -20,7 +20,8 @@ theorem bounded_add2 {σ : Type} {g : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bou
   refine ⟨(totalDegree_add P Q).trans (max_le (hP.1.trans (Nat.le_succ g))
       (hQ.1.trans (Nat.le_succ g))), ?_⟩
   have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_add_le P Q
-  have h' : ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 P + ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 Q ≤ 2 ^ (g + 1) := by
+  have h' : ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 P +
+      ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 Q ≤ 2 ^ (g + 1) := by
     have := Nat.add_le_add hP.2 hQ.2
     rw [pow_succ]
     unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5

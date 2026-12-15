@@ -48,16 +48,20 @@ def UniformHeightConductorBound (B : ℕ → ℕ → ℕ) : Prop :=
       logHeight z ≤ B g (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 def EffectiveEstimatesToSupportBound : Prop :=
-  ∀ G G' : ℕ → ℕ, ArithmeticCore.V.Vojta.IteratedLift 4 G G' → ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Size2.BoxEstimates →
-    ArithmeticCore.V.Vojta.Field.charZeroPolynomialStatement → ArithmeticCore.V.Vojta.Field.JacobianStatement → ArithmeticCore.V.Vojta.Field.CharZeroFieldReduction →
+  ∀ G G' : ℕ → ℕ, ArithmeticCore.V.Vojta.IteratedLift 4 G G' →
+      ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Size2.BoxEstimates →
+    ArithmeticCore.V.Vojta.Field.charZeroPolynomialStatement → ArithmeticCore.V.Vojta.Field.JacobianStatement →
+        ArithmeticCore.V.Vojta.Field.CharZeroFieldReduction →
     ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Field.finiteFamilyBounds →
     ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Field.LabelHeightStatement →
     ArithmeticCore.V.Vojta.TangentMinorHeightBound G (ArithmeticCore.V.Vojta.growthValue G) →
     UniformNumeratorSupportHeightBound G' (ArithmeticCore.V.Vojta.growthValue G')
 
 def EffectiveEstimatesToHeightBound : Prop :=
-  ∀ G G' : ℕ → ℕ, ArithmeticCore.V.Vojta.IteratedLift 4 G G' → ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Size2.BoxEstimates →
-    ArithmeticCore.V.Vojta.Field.JacobianStatement → ArithmeticCore.V.Vojta.TangentMinorHeightBound G (ArithmeticCore.V.Vojta.growthValue G) →
+  ∀ G G' : ℕ → ℕ, ArithmeticCore.V.Vojta.IteratedLift 4 G G' →
+      ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Size2.BoxEstimates →
+    ArithmeticCore.V.Vojta.Field.JacobianStatement → ArithmeticCore.V.Vojta.TangentMinorHeightBound G
+        (ArithmeticCore.V.Vojta.growthValue G) →
     UniformHeightConductorBound (ArithmeticCore.V.Vojta.growthValue G')
 
 end ArithmeticResults.GeneratedCotangent2

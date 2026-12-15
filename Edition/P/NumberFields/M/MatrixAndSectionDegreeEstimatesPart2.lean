@@ -8,7 +8,7 @@ import P.NumberFields.G.GenericFiberStepsAndDegreeFormulaPart2
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 def MatrixMapDegreeBound : Prop :=
@@ -52,4 +52,4 @@ def SymPowTranslationDegreeBound : Prop :=
     A.dg.deg S - e * (e * (Real.log 2 + logHouse s) + degreeErrorConstant A.F + Real.log (1 + e)) ≤
       A.dg.deg (S.map (toFieldMatrix (symPowMatrix (shearMatrix4 s) e)))
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

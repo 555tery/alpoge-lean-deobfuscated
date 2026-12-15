@@ -9,7 +9,7 @@ import P.Arithmetic.H.HeightOfRationalPolynomialValues
 noncomputable section
 namespace ArithmeticCore.PointBounds2
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.NumberFields
-  ArithmeticCore.NumberFields.PeriodBounds
+  ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.PointBounds2.QuotientMinorHeightBound
 open Fintype (card)
 

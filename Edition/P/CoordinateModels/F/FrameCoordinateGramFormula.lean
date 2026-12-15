@@ -13,7 +13,8 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.FrameEstimates
 open MetricCone AuxiliaryTheory.PrimeCoordinates
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ κ₁ : ℝ} {l : ℝ≥0}
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ :
+    EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ κ₁ : ℝ} {l : ℝ≥0}
   {τ : Type} [Fintype τ] [DecidableEq τ] {E : τ → SampleDomain → ZMod (p ^ n)}
 
 def levelWeight2 (n : ℕ) (α : τ) (i : ℕ) : τ × Fin n → ℝ≥0 := fun q => if q.1 = α ∧ (q.2 : ℕ) + 1 = i then 1 else 0
@@ -43,7 +44,8 @@ theorem zeta_levelWeight_succ (α : τ) (i : Fin n) : ζ E (levelWeight2 n α (i
   change levelWeight2 n α (i + 1) (α, q.2) = _
   simp [levelWeight2, Pi.single_apply, Prod.ext_iff, Fin.ext_iff]
 
-theorem gram_zeta_add_right (a b c : τ × Fin n → ℝ≥0) : pairing2 (ζ E a) (ζ E (b + c)) = pairing2 (ζ E a) (ζ E b) + pairing2 (ζ E a) (ζ E c) := by
+theorem gram_zeta_add_right (a b c : τ × Fin n → ℝ≥0) : pairing2 (ζ E a) (ζ E (b + c)) = pairing2 (ζ E a)
+    (ζ E b) + pairing2 (ζ E a) (ζ E c) := by
   simp only [h.gram E _ _ hE, Pi.add_apply, NNReal.coe_add, mul_add, Finset.sum_add_distrib]
 
 theorem gram_zeta_levelWeight (α γ : τ) {i k : ℕ} (hi : i ≤ n) (hk : k ≤ n) :

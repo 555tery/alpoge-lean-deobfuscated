@@ -112,12 +112,12 @@ private lemma listRecNextTerm_ofFn (c : List ℤ) (s : Fin c.length → ℤ) :
     show c.length - 1 - j < c.length by omega, show c.length - (j + 1) = c.length - 1 - j by omega]
 
 private lemma ofFn_recStep_eq_listRecStep (c : List ℤ) (hN : 0 < c.length) (s : Fin c.length → ℤ) :
-    List.ofFn (recStep2 c.length (fun i => c.get i) s) = listRecStep c (List.ofFn s) := by
+    List.ofFn (reverseStateRecurrenceStep c.length (fun i => c.get i) s) = listRecStep c (List.ofFn s) := by
   simp only [listRecStep]
   apply List.ext_getElem (by simp; omega)
   intro j h1 h2
   simp only [List.length_ofFn] at h1
-  rw [List.getElem_ofFn, recStep2]
+  rw [List.getElem_ofFn, reverseStateRecurrenceStep]
   split_ifs with h <;> dsimp only at h
   · rw [List.getElem_append_left (by simp; omega)]
     simp
@@ -127,7 +127,7 @@ private lemma ofFn_recStep_eq_listRecStep (c : List ℤ) (hN : 0 < c.length) (s 
 private lemma listRecStep_iterate_ofFn (c : List ℤ) (hN : 0 < c.length) (k : ℕ)
     (s : Fin c.length → ℤ) :
     (listRecStep c)^[k] (List.ofFn s) =
-      List.ofFn ((recStep2 c.length (fun i => c.get i))^[k] s) := by
+      List.ofFn ((reverseStateRecurrenceStep c.length (fun i => c.get i))^[k] s) := by
   induction k with
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih,
@@ -143,18 +143,18 @@ private lemma listRecStep_nil_iterate (k : ℕ) :
     rcases ih with h | h <;> rw [h] <;> rfl
 
 private lemma listRecEval_eq_recSeqList (c u0 : List ℤ) (k : ℕ) :
-    listRecEval c u0 k = recSeqList2 c u0 k := by
+    listRecEval c u0 k = paddedSkolemSequence c u0 k := by
   rcases Nat.eq_zero_or_pos c.length with h | hN
   · obtain rfl := List.length_eq_zero_iff.1 h
     have : listRecInit [] u0 = [] := rfl
-    rw [listRecEval, this, recSeqList2, recSeq2]
+    rw [listRecEval, this, paddedSkolemSequence, reverseStateRecurrenceTerm]
     simp only [List.length_nil, Nat.lt_irrefl, ↓reduceDIte]
     rcases listRecStep_nil_iterate k with h' | h' <;> rw [h'] <;> rfl
   · have hPrefixEq : listRecInit c u0 = List.ofFn fun i : Fin c.length => u0.getD i 0 := by
       apply List.ext_getElem (by simp [listRecInit])
       intro j h1 h2
       simp [listRecInit]
-    rw [listRecEval, hPrefixEq, listRecStep_iterate_ofFn c hN, recSeqList2, recSeq2]
+    rw [listRecEval, hPrefixEq, listRecStep_iterate_ofFn c hN, paddedSkolemSequence, reverseStateRecurrenceTerm]
     simp [List.getD_eq_getElem?_getD, hN]
 
 private lemma primrec2_listRecNextTerm : Primrec₂ listRecNextTerm := by

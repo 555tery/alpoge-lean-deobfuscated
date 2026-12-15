@@ -50,7 +50,8 @@ def admissibleDefect (I : Finset BinaryIndex) (E : Finset ℝ) (f J : Functional
 variable [Fintype ρ] [DecidableEq ρ] [Fintype κ] [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] {J : Functional BinaryIndex} {ℓ : ℕ}
 
 namespace admissibleDefect
-variable {I : Finset BinaryIndex} {E : Finset ℝ} {f : Functional BinaryIndex} (h : admissibleDefect I E f J ℓ) {s : Scheme2 BinaryIndex ρ κ}
+variable {I : Finset BinaryIndex} {E : Finset ℝ} {f : Functional BinaryIndex} (h : admissibleDefect I E f J ℓ)
+    {s : Scheme2 BinaryIndex ρ κ}
   (hs : s.IsStandard (Local2 I E))
 include h hs
 
@@ -59,7 +60,8 @@ theorem val_sum_le_log_card {c : ρ → κ} (hc : ∀ j j', s.v j' (c j) = if j'
     ⟨fun j i => (Matrix.one_apply (α := ℤ)).trans (hc i j).symm, fun _ => rfl, fun _ => rfl⟩
   exact (h.2.2 _ _ fun j => hs.1 (c j)).ge.trans (hEquivProp.le h.1.mono (is_standard_diagonal (fun _ => hs.1 _) _) hs)
 
-theorem field_point_ext_of_base_change {t : Scheme2 BinaryIndex ρ' κ'} (ht : t.IsStandard (Local2 I E)) {c : ℝ} (e : f (t.sum2 s) = f (s.sum2 s) + c) :
+theorem field_point_ext_of_base_change {t : Scheme2 BinaryIndex ρ' κ'} (ht : t.IsStandard (Local2 I E)) {c :
+    ℝ} (e : f (t.sum2 s) = f (s.sum2 s) + c) :
     f t = f s + c := by
   have e₁ : f (t.sum2 s) = f t + f s := h.2.1 t s ht hs
   have e₂ : f (s.sum2 s) = f s + f s := h.2.1 s s hs hs
@@ -67,7 +69,8 @@ theorem field_point_ext_of_base_change {t : Scheme2 BinaryIndex ρ' κ'} (ht : t
 
 end admissibleDefect
 
-def ultralimitFunctional (U : Ultrafilter ι) (f : ι → Functional BinaryIndex) : Functional BinaryIndex := fun s => exists_ultrafilter_limit U fun a => f a s
+def ultralimitFunctional (U : Ultrafilter ι) (f : ι → Functional BinaryIndex) : Functional BinaryIndex :=
+    fun s => exists_ultrafilter_limit U fun a => f a s
 
 variable {f : ι → Functional BinaryIndex} (h : ∀ᶠ a in (U : Filter ι), admissibleDefect (I a) (E a) (f a) J ℓ)
 include h
@@ -81,11 +84,13 @@ theorem tendsto_ultralimitFunctional {s : Scheme2 BinaryIndex ρ κ} (hs : ∀�
   exact abs_le_max_abs_abs (ha.val_sum_le_log_card hWitness hc) (ha.1.le s hWitness)
 
 omit [Fintype ρ'] [DecidableEq ρ'] [Fintype κ'] in
-theorem ultralimit_eq_add_of_eventually {s : Scheme2 BinaryIndex ρ κ} {t : Scheme2 BinaryIndex ρ' κ'} (hs : ∀ᶠ a in (U : Filter ι), s.IsStandard (Local2 (I a) (E a)))
+theorem ultralimit_eq_add_of_eventually {s : Scheme2 BinaryIndex ρ κ} {t : Scheme2 BinaryIndex ρ' κ'} (hs :
+    ∀ᶠ a in (U : Filter ι), s.IsStandard (Local2 (I a) (E a)))
     {c : ℝ} (e : ∀ᶠ a in (U : Filter ι), f a t = f a s + c) : ultralimitFunctional U f t = ultralimitFunctional U f s + c :=
   ultrafilterLimit_eq_of_tendsto (((tendsto_ultralimitFunctional h hs).add_const c).congr' (e.mono fun _ => Eq.symm))
 
-theorem ultralimit_mono_of_eventually {s : Scheme2 BinaryIndex ρ κ} {t : Scheme2 BinaryIndex ρ' κ'} (hs : ∀ᶠ a in (U : Filter ι), s.IsStandard (Local2 (I a) (E a)))
+theorem ultralimit_mono_of_eventually {s : Scheme2 BinaryIndex ρ κ} {t : Scheme2 BinaryIndex ρ' κ'} (hs :
+    ∀ᶠ a in (U : Filter ι), s.IsStandard (Local2 (I a) (E a)))
     (ht : ∀ᶠ a in (U : Filter ι), t.IsStandard (Local2 (I a) (E a))) (e : ∀ᶠ a in (U : Filter ι), f a s ≤ f a t) :
     ultralimitFunctional U f s ≤ ultralimitFunctional U f t :=
   le_of_tendsto_of_tendsto (tendsto_ultralimitFunctional h hs) (tendsto_ultralimitFunctional h ht) e
@@ -95,7 +100,8 @@ include ex
 
 theorem ultralimit_boxEstimates : BoxEstimates PartitionPath.ImportedChain (ultralimitFunctional U f) where
   add s s' hs hs' := by
-    refine ultrafilterLimit_eq_of_tendsto (((tendsto_ultralimitFunctional h (ex.valid hs)).add (tendsto_ultralimitFunctional h (ex.valid hs'))).congr' ?_)
+    refine ultrafilterLimit_eq_of_tendsto (((tendsto_ultralimitFunctional h (ex.valid hs)).add
+        (tendsto_ultralimitFunctional h (ex.valid hs'))).congr' ?_)
     filter_upwards [h, ex.valid hs, ex.valid hs'] with a ha hWitness hv'
     exact (ha.2.1 s s' hWitness hv').symm
   diag x β hx := by
@@ -113,12 +119,14 @@ theorem ultralimit_boxEstimates : BoxEstimates PartitionPath.ImportedChain (ultr
   move s g hs hg := by
     refine (ultralimit_eq_add_of_eventually h (ex.valid hs) ?_).trans (add_zero _)
     filter_upwards [h, ex.valid hs, ex.rename hg] with a ha hWitness reindex2
-    exact ha.field_point_ext_of_base_change (t := s.mapPaths (PartitionPath.move g)) hWitness ⟨fun i => local_move (hWitness.1 i) reindex2, hWitness.2⟩
+    exact ha.field_point_ext_of_base_change (t := s.mapPaths (PartitionPath.move g)) hWitness ⟨fun i =>
+        local_move (hWitness.1 i) reindex2, hWitness.2⟩
       ((ha.1.move s s g hWitness hWitness reindex2).trans (add_zero _).symm)
   context s I₁ I₂ x' hs on hx' hGenerated hd := by
     refine (ultralimit_eq_add_of_eventually h (ex.valid hs) ?_).trans (add_zero _)
     filter_upwards [h, ex.valid hs, ex.eventually_local hx', ex.names I₁, ex.names I₂] with a ha hWitness loc h₁ h₂
-    exact ha.field_point_ext_of_base_change (t := s.mapPaths fun x => x.add x') hWitness ⟨fun i => local_add (hWitness.1 i) loc, hWitness.2⟩
+    exact ha.field_point_ext_of_base_change (t := s.mapPaths fun x => x.add x') hWitness ⟨fun i =>
+        local_add (hWitness.1 i) loc, hWitness.2⟩
       ((ha.1.context s s I₁ I₂ x' hWitness hWitness on loc hGenerated hd h₁ h₂).trans (add_zero _).symm)
   raise s c hs := by
     refine ultralimit_eq_add_of_eventually h (ex.valid hs) ?_
@@ -126,12 +134,14 @@ theorem ultralimit_boxEstimates : BoxEstimates PartitionPath.ImportedChain (ultr
     exact ha.field_point_ext_of_base_change (t := s.withShifts fun i => s.β i + c) hWitness hWitness (ha.1.raise s s c hWitness hWitness)
 
 theorem ultralimit_scaleColumn_eq [DecidableEq κ] {s : Scheme2 BinaryIndex ρ κ} {i : κ} (hs : s.IsStandard PartitionPath.ImportedChain)
-    (hi : (s.scaleColumn i ℓ 1).IsStandard PartitionPath.ImportedChain) : ultralimitFunctional U f (s.scaleColumn i ℓ 1) = ultralimitFunctional U f s := by
+    (hi : (s.scaleColumn i ℓ 1).IsStandard PartitionPath.ImportedChain) : ultralimitFunctional U f (s.scaleColumn i ℓ 1) =
+        ultralimitFunctional U f s := by
   refine (ultralimit_eq_add_of_eventually h (ex.valid hs) ?_).trans (add_zero _)
   filter_upwards [h, ex.valid hs, ex.valid hi] with a ha h₁ h₂
   exact (ha.1.prime s i h₁ h₂).trans (add_zero _).symm
 
-theorem ultralimit_le_bound {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard PartitionPath.ImportedChain) : ultralimitFunctional U f s ≤ J s := by
+theorem ultralimit_le_bound {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard PartitionPath.ImportedChain) :
+    ultralimitFunctional U f s ≤ J s := by
   refine le_of_tendsto (tendsto_ultralimitFunctional h (ex.valid hs)) ?_
   filter_upwards [h, ex.valid hs] with a ha hWitness
   exact ha.1.le s hWitness

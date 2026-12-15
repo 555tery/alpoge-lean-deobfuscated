@@ -24,7 +24,8 @@ theorem gridContraction_smul_prod (c : ImportedHeightTransferSite g → ℚ) (B 
   funext x
   simp [gridContraction2, prod_mul_distrib, mul_sum]
 
-theorem gridContraction_sum_expand {ι : ImportedHeightTransferSite g → Type} [∀ s, Fintype (ι s)] (B : ∀ s, ι s → (CellSide → Q) → ℚ) (x : Compatibility g → Q) :
+theorem gridContraction_sum_expand {ι : ImportedHeightTransferSite g → Type} [∀ s, Fintype (ι s)] (B : ∀ s, ι s →
+    (CellSide → Q) → ℚ) (x : Compatibility g → Q) :
     gridContraction2 (fun s z => ∑ i, B s i z) x = ∑ i : ∀ s, ι s, gridContraction2 (fun s => B s (i s)) x := by
   simp only [gridContraction2, prod_univ_sum, Fintype.piFinset_univ]
   rw [sum_comm]
@@ -66,14 +67,16 @@ noncomputable def sizeProductEquiv {E : Type} (sz : ImportedHeightTransferSite g
   right_inv y := Prod.ext rfl (funext fun _ => Equiv.symm_apply_apply _ _)
 
 theorem intRestricts_push_gridContraction {Λ E : Type} [Nonempty Q] [Fintype Λ] [DecidableEq Λ] [Fintype E] [DecidableEq E]
-    (en : E → Bool → CellSide) (R : ImportedHeightTransferSite g → (CellSide → Q) → ℚ) (sz : ImportedHeightTransferSite g → E → ℕ) (hAtomCount2 : ∀ s i, 0 < sz s i)
+    (en : E → Bool → CellSide) (R : ImportedHeightTransferSite g → (CellSide → Q) →
+        ℚ) (sz : ImportedHeightTransferSite g → E → ℕ) (hAtomCount2 : ∀ s i, 0 < sz s i)
     (hR : ∀ s, IntRestricts (R s) (edgeDiagonal en fun i => Fin (sz s i))) (π : GridEdge g → Λ) (hm : Compatibility g → Λ) :
     IntRestricts (push hm (gridContraction2 R))
       (edgeDiagonal (E := ImportedHeightTransferSite g × E ⊕ Compatibility g)
         (Sum.elim (fun w b => π (cellEdge w.1 (en w.2 b))) fun e b => cond b (hm e) (π (boundaryEdge e)))
         fun w => Fin (Sum.elim (fun w => sz w.1 w.2) (fun _ => Fintype.card Q) w)) := by
   choose a ha hR using fun s => (hR s).exists_local_vertex_factors
-  have : ∀ w : ImportedHeightTransferSite g × E ⊕ Compatibility g, Nonempty (Fin (Sum.elim (fun w => sz w.1 w.2) (fun _ => Fintype.card Q) w)) := by
+  have : ∀ w : ImportedHeightTransferSite g × E ⊕ Compatibility g, Nonempty (Fin (Sum.elim (fun w =>
+      sz w.1 w.2) (fun _ => Fintype.card Q) w)) := by
     rintro (w | p)
     exacts [⟨⟨0, hAtomCount2 _ _⟩⟩, ⟨⟨0, Fintype.card_pos⟩⟩]
   refine IntRestricts.of_local_indexed_factors (F := GridEdge g ⊕ Compatibility g) (Sum.elim π hm)

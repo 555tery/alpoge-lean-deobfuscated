@@ -8,7 +8,7 @@ import P.AdditionalResults.E.ExplicitAbcTowerBounds
 
 namespace ArithmeticCore.PointBounds2
 open StatementData (expTower)
-open NumberFields.PeriodBounds.ExplicitInequalities2
+open NumberFields.Constants2.ExplicitInequalities2
 
 def TowerBoundInstances : Prop := (PeriodHeightTruncatedCountBound fun g => expTower 3 (10 ^ 23 * (g + 1) ^ 60)) ∧
   (HomogeneousHypersurfaceHeightBound fun g => expTower 3 (10 ^ 26 * (g + 1) ^ 30)) ∧ TupleHeightConductorBound fun g => expTower 3 (10 ^ 26 * (g + 1) ^ 30)

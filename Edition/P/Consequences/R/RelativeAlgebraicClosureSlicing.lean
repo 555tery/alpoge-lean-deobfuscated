@@ -63,12 +63,12 @@ theorem optionEquivLeft_rename_option_map {σ τ : Type} (f : σ → τ) (p : Mv
   | mul_X p o hp => cases o <;> simp [hp, optionEquivLeft_X_none, optionEquivLeft_X_some]
 
 theorem exists_slice_of_third_eq {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hG3 : BoundedSpecialisation2 G) {g : ℕ} {θ : S.k}
-    (hS : S.DataAndLawsOfSize g θ) (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀)
-    (T₀ : Finset (Fin (S.r + 1))) (hDataZ : S.PointOfSize g Z pt0 ζ T₀) (δ : S.G.RationalPoint2 L) (o : Fin (S.r + 1))
+    (hS : S.DataAndLawsOfSize g θ) (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀)
+    (T₀ : Finset (Fin (S.r + 1))) (hDataZ : S.PointOfSize g Z chartIndex4 ζ T₀) (δ : S.G.RationalPoint2 L) (o : Fin (S.r + 1))
     (b : Fin (S.r + 1) → L) (T : Finset (Fin (S.r + 1))) (hδ : S.PointOfSize g δ o b T)
     (i₀ : K₀ →ₐ[S.E] Ω) (i₁ : L →ₐ[S.E] Ω) (indexedWittVariables : Fin (S.r + 1) → Ω) (t : Finset (Fin (S.r + 1)))
     (hxh : (S.G.map S.homogeneous (i₀.restrictScalars S.k) Z +
-      S.G.map S.homogeneous (i₁.restrictScalars S.k) δ).Has2 indexedWittVariables) (hxo : indexedWittVariables pt0 = 1)
+      S.G.map S.homogeneous (i₁.restrictScalars S.k) δ).Has2 indexedWittVariables) (hxo : indexedWittVariables chartIndex4 = 1)
     (hSpecializes5 : SpecializesPolynomialRelations S.E ζ indexedWittVariables) (hZetaSpec9 : SpecializesPolynomialRelations S.E indexedWittVariables ζ) (htSpec5 : t ⊆ T₀)
     (hNormLe : AlgebraicIndependent S.E (Sum.elim (fun s : T₀ => indexedWittVariables s) fun s : t => i₀ (ζ s)))
     (hva : ∀ l, IsAlgebraic (IntermediateField.adjoin S.E
@@ -79,7 +79,7 @@ theorem exists_slice_of_third_eq {G : ℕ → ℕ} (hG : Good G) (hT : Quantitat
     ∃ (C : Type) (_ : Field C) (_ : Algebra S.k C) (_ : Algebra S.E C) (_ : IsScalarTower S.k S.E C)
       (_ : Algebra C Ω) (_ : IsScalarTower S.E C Ω) (_ : IsScalarTower S.k C Ω) (κ : S.G.RationalPoint2 C)
       (hcAux7 : Fin (S.r + 1) → C) (R : Fin (S.r + 1) → Polynomial (MvPolynomial (Fin (S.r + 1)) ℤ)),
-      κ.Has2 hcAux7 ∧ hcAux7 pt0 = 1 ∧ (∀ l, UnivariateCoefficientBound (G^[40] g) (R l)) ∧ (∀ l, aeval ζ (R l).leadingCoeff ≠ 0) ∧
+      κ.Has2 hcAux7 ∧ hcAux7 chartIndex4 = 1 ∧ (∀ l, UnivariateCoefficientBound (G^[40] g) (R l)) ∧ (∀ l, aeval ζ (R l).leadingCoeff ≠ 0) ∧
       (∀ l, (R l).eval₂ (aeval indexedWittVariables).toRingHom (algebraMap C Ω (hcAux7 l)) = 0) ∧
       (∀ l, IsAlgebraic (IntermediateField.adjoin S.E (hcAux7 '' ↑(T₀ \ t))) (hcAux7 l)) ∧
       δ.Specialises2 S.E ((S.G.map S.homogeneous (i₀.restrictScalars S.k) Z +
@@ -133,7 +133,7 @@ theorem exists_slice_of_third_eq {G : ℕ → ℕ} (hG : Good G) (hT : Quantitat
     Sum.elim ζ' (Sum.elim b₁ fun l => (aeval (fun s : T₀ => ζ' s) (lead l))⁻¹)
   let y : T₀ ⊕ T → Ω := Sum.elim (fun s : T₀ => i₀ (ζ s)) fun s : T => i₁ (b s)
   have hyRatIndependent : AlgebraicIndependent ℚ y := (ProductCompatibility.algebraic_independent_iff_rat S y).1 hyi
-  obtain ⟨hLocalProp, hbStep, hStab2, hHouseInv⟩ := sum_rep_algOfSize_bound S hG hT hS Z pt0 ζ T₀ hDataZ δ o b T hδ i₀ i₁ indexedWittVariables hxh hxo hyRatIndependent
+  obtain ⟨hLocalProp, hbStep, hStab2, hHouseInv⟩ := sum_rep_algOfSize_bound S hG hT hS Z chartIndex4 ζ T₀ hDataZ δ o b T hδ i₀ i₁ indexedWittVariables hxh hxo hyRatIndependent
   let v : T₀ ⊕ t → Ω := Sum.elim (fun s => algebraMap squareSite Ω (u s)) tt
   have hQEval2 : AlgebraicIndependent ℚ v := (ProductCompatibility.algebraic_independent_iff_rat S v).1 hNormLe
   have hT₀ : Fintype.card T₀ ≤ S.r + 1 := by
@@ -222,10 +222,10 @@ theorem exists_slice_of_third_eq {G : ℕ → ℕ} (hG : Good G) (hT : Quantitat
     have e : (fun l => IsScalarTower.toAlgHom S.k squareSite Ω (hcAux7 l)) = fun l => φ (zCoord l) :=
       funext fun l => (hCoordAux5 l).symm
     rw [e, ← hMapEq41, hZRelations i, map_zero]
-  have hZCoordOne : zCoord pt0 = 1 := Subtype.ext (by show i₀ (ζ pt0) = 1; rw [hZc.2.1, map_one])
-  have hOrderTauBound : hcAux7 pt0 = 1 := (algebraMap squareSite Ω).injective (by rw [← hCoordAux5, hZCoordOne, map_one, map_one])
+  have hZCoordOne : zCoord chartIndex4 = 1 := Subtype.ext (by show i₀ (ζ chartIndex4) = 1; rw [hZc.2.1, map_one])
+  have hOrderTauBound : hcAux7 chartIndex4 = 1 := (algebraMap squareSite Ω).injective (by rw [← hCoordAux5, hZCoordOne, map_one, map_one])
   obtain ⟨κ, hκ⟩ : ∃ κ : S.G.RationalPoint2 squareSite, κ.Has2 hcAux7 :=
-    RationalPoint2.exists_point_of_equations S.homogeneous hKBound ⟨pt0, hZc.1, by rw [hOrderTauBound]; exact one_ne_zero⟩
+    RationalPoint2.exists_point_of_equations S.homogeneous hKBound ⟨chartIndex4, hZc.1, by rw [hOrderTauBound]; exact one_ne_zero⟩
   have hBCoordOne : hIdentity5 o = 1 := Subtype.ext (by show i₁ (b o) = 1; rw [hbc.2.1, map_one])
   obtain ⟨mappedPoint, hMappedCoords⟩ : ∃ p : S.G.RationalPoint2 Ω, p.Has2 fun l => φ (hIdentity5 l) :=
     RationalPoint2.exists_point_of_equations S.homogeneous (fun i => by rw [← hMapEq41, hBRelations i, map_zero])

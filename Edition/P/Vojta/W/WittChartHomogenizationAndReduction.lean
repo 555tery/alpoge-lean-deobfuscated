@@ -12,7 +12,7 @@ public import P.Vojta.W.WeightedWittPerturbationHypotheses
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open Fintype (card)
 
 def zeroCoordIdx5 {ι : Type} (m : ℕ) (i : ι) : CoordIndex fun _ : ι => m + 1 := ⟨(i, 0), Nat.succ_pos m⟩
@@ -23,7 +23,7 @@ def succCoordIdx {ι : Type} (m : ℕ) (v : ι × Fin m) : CoordIndex fun _ : ι
 def homogenizedWittLift (p : ℕ) (K : Type) [Field K] {ι : Type} {n : ℕ} (e : ι ≃ Fin n) (m D : ℕ)
     (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) : JetCoeffIndex K (m + 1) ι :=
   ∑ b ∈ q.support, rename (fun i => zeroCoordIdx5 m (e.symm i)) (q.coeff b) *
-    (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b)) *
+    (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b)) *
     ∏ v ∈ b.support, X (succCoordIdx m (e.symm v.1, v.2)) ^ b v
 
 def wittCoeffSpace (p : ℕ) (K : Type) [Field K] (n m : ℕ) : Submodule K (MvPolynomial (Fin n) K) :=
@@ -40,7 +40,7 @@ def reductionDet {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 def reducedCoeffs (p : ℕ) (K : Type) [Field K] {n m : ℕ} (D w : ℕ) (Δ : MvPolynomial (Fin n) K)
     (η : Fin n × Fin m → ChartPolynomial (MvPolynomial (Fin n) K) n m) (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) :
     ChartPolynomial (MvPolynomial (Fin n) K) n m :=
-  ∑ b ∈ q.support, C (q.coeff b * (∏ i, X i ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b)) *
+  ∑ b ∈ q.support, C (q.coeff b * (∏ i, X i ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b)) *
     Δ ^ (2 * w - 2 * Finsupp.weight (chartVariableWeight p) b)) * ∏ v ∈ b.support, η v ^ b v
 
 def GenusPowerBound : Prop := ∀ g δ l y n : ℕ, n ≤ g → (g + 1) * (2 * l + δ + 10 * g + 20) ≤ 2 ^ y →
@@ -57,22 +57,22 @@ def positiveCharSpecialization : Prop := ∀ (p : ℕ) [Fact p.Prime] (K σ ν :
   (g + 1) * (2 * l + δ + 10 * g + 20) ≤ 2 ^ y →
   let n := card (σ ⊕ ν); let m := 2 ^ l; let D := l + 10 * g + 10; let W := g * 2 ^ l * D
   ∃ q : ChartPolynomial (MvPolynomial (Fin n) K) n m, q ≠ 0 ∧ (∀ b, q.coeff b ∈ wittCoeffSpace p K n m) ∧
-    (∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 10 * n + 10) * p ^ m) ∧
+    (∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 10 * n + 10) * p ^ m) ∧
     WeightedDegeneration (chartVariableWeight p) (W * p ^ m) q ∧
-    (∀ (e' : Fin n → ℤ) i₀, WeightedDegeneration (hHeightLe8 p i₀) ((l + 10 * n + 10 + ∑ i, (e' i).natAbs) * p ^ m)
+    (∀ (e' : Fin n → ℤ) i₀, WeightedDegeneration (rowPrimePowerWeight p i₀) ((l + 10 * n + 10 + ∑ i, (e' i).natAbs) * p ^ m)
       (wittPowerSubstitution p _ m e' i₀ q)) ∧
-    ∀ b, (∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ m < l * p ^ m) →
+    ∀ b, (∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ m < l * p ^ m) →
       (reducedCoeffs p K D (W * p ^ m) (reductionDet (p := p) (reindexPolynomials e ρ)) η q).coeff b = 0
 
 def positiveCharPolynomialStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (ι : Type) [DecidableEq ι]
   (n : ℕ) (e : ι ≃ Fin n) (m D : ℕ) (q : ChartPolynomial (MvPolynomial (Fin n) K) n m),
   (∀ b, q.coeff b ∈ wittCoeffSpace p K n m) →
-  (∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ D * p ^ m) →
+  (∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ m) →
     ∀ a ∈ (homogenizedWittLift p K e m D q).support, ∀ l, slotDegree p a l ≤ (D + 1) * p ^ m
 
 def WittReductionStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (ι : Type) (n : ℕ)
   (e : ι ≃ Fin n) (m D : ℕ) (q : ChartPolynomial (MvPolynomial (Fin n) K) n m),
-  (∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ D * p ^ m) → q ≠ 0 → homogenizedWittLift p K e m D q ≠ 0
+  (∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ m) → q ≠ 0 → homogenizedWittLift p K e m D q ≠ 0
 
 def WittSpecializationStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (K σ ν : Type) [Field K] [CharP K p] [Fintype σ]
   [DecidableEq σ] [Fintype ν] [DecidableEq ν] (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K))
@@ -84,8 +84,8 @@ def WittSpecializationStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (K σ ν 
       (x v.1).coeff (v.2 + 1) = eval₂ (aeval fun l => (x l).coeff 0).toRingHom
         (fun v' => (evalWittPolynomial p K x (reindexPolynomials e ρ v'.1)).coeff (v'.2 + 1)) (η v)) →
   ∀ q : ChartPolynomial (MvPolynomial (Fin (card (σ ⊕ ν))) K) (card (σ ⊕ ν)) (2 ^ l),
-  (∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ D * p ^ (2 ^ l)) → WeightedDegeneration (chartVariableWeight p) w q →
-  (∀ b, (∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) →
+  (∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ (2 ^ l)) → WeightedDegeneration (chartVariableWeight p) w q →
+  (∀ b, (∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) →
     (reducedCoeffs p K D w (reductionDet (p := p) (reindexPolynomials e ρ)) η q).coeff b = 0) →
   MemJacobianSaturatedWittIdeal p (2 ^ l) K ρ (card ν * (l - y - 4)) (homogenizedWittLift p K e (2 ^ l) D q)
 
@@ -94,8 +94,8 @@ def WittSpecializationEstimate : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type)
   ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (e : ι ≃ Fin (card ι)) (l g m D W : ℕ)
     (q : ChartPolynomial (MvPolynomial (Fin (card ι)) K) (card ι) m),
   card ι ≤ g → l + 10 * card ι + 10 ≤ D → card ι ≤ W → (∀ b, q.coeff b ∈ wittCoeffSpace p K (card ι) m) →
-  (∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ D * p ^ m) → WeightedDegeneration (chartVariableWeight p) (W * p ^ m) q →
-  (∀ (e' : Fin (card ι) → ℤ) i₀, WeightedDegeneration (hHeightLe8 p i₀) ((l + 10 * card ι + 10 + ∑ i, (e' i).natAbs) * p ^ m)
+  (∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ m) → WeightedDegeneration (chartVariableWeight p) (W * p ^ m) q →
+  (∀ (e' : Fin (card ι) → ℤ) i₀, WeightedDegeneration (rowPrimePowerWeight p i₀) ((l + 10 * card ι + 10 + ∑ i, (e' i).natAbs) * p ^ m)
       (wittPowerSubstitution p _ m e' i₀ q)) →
   ∀ e' ε N, AdmissibleRescalingExponents p D W e' ε N →
     HasWeightedRescaling p m K (homogenizedWittLift p K e m D q) D (5 * W + D + 3 * ∑ l, (e' l).natAbs) e' ε N

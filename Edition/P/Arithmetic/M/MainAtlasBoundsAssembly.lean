@@ -11,18 +11,18 @@ public import P.Vojta.T.TopLevelAssemblyOfImportedInputs
 @[expose] public section
 
 namespace ArithmeticCore.Complete2
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.SchemeSetting2
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2
 
 structure CountingPrerequisites : Prop where
   wedge : WedgeSumCollapse
   evaluation : DetPairingExists
   basis : DerivationBasisExists
-  exists_relation_nonzero_residue : ExistsIntegralPrimitiveElement
+  primal : ExistsIntegralPrimitiveElement
   dual : LogJacobianBounds.DualDerivationsExist2
   alg_of_size_finite_card_le2 : HeightTransfer2.AlgebraicSizeCountReduction
   transfer : HeightTransfer2.AbsoluteValueTransferReduction
   sections : Lang2.CoordinateHeightReduction2
-  computablePred_of_effective : GrowthAmplificationComputable
+  hRegular41 : GrowthAmplificationComputable
 
 structure Preliminaries : Prop where
   localData14 : ProductDerivValuationBound
@@ -81,10 +81,10 @@ theorem two_jump_atlas_bounds (k : CountingPrerequisites) (s : Preliminaries) {G
   have ce := h₁.holds_above_succ_of_lift 0 fun _ h => k.alg_of_size_finite_card_le2 _ _ h
   have shiftedTeich := h₁.holds_above_succ_of_lift 0 fun _ h => k.transfer _ _ h (additionLawsExistIff 0) (hTLeL.at h₁ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.1
   have hs := h₁.holds_above_succ_of_lift 0 fun _ h =>
-    k.sections _ _ h (additionLawsExistIff 0) (hTLeL.at h₁ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.2.1 (hTLeL.at h₁ 0).rootHeightSum
+    k.sections _ _ h (additionLawsExistIff 0) (hTLeL.at h₁ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.2.1 (hTLeL.at h₁ 0).hSections5
   have gp := h₁.holds_above_succ_of_lift 0 fun _ h => s.genericPoint _ _ h (additionLawsExistIff 0)
   have pt := h₁.holds_above_succ_of_lift 1 fun _ h => s.familyData2 s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (shiftedTeich.at h₁ 1)
-  have encodedMonomial := h₁.holds_above_succ_of_lift 1 fun _ h => (s.placeLogSum s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (ce.at h₁ 1)).2 (hTLeL.at h₁ 1).effective_constant_bound_holds
+  have encodedMonomial := h₁.holds_above_succ_of_lift 1 fun _ h => (s.placeLogSum s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (ce.at h₁ 1)).2 (hTLeL.at h₁ 1).firstStep2
   have fa := h₁.holds_above_succ_of_lift 2 fun _ h => s.genericData s.slot_optional_label_card_le _ _ h (additionLawsExistIff 2) (ce.at h₁ 2) (pt.at h₁ 2)
   have ua := h₁.holds_above_succ_of_lift 2 fun _ h => s.genericFiber s.slot_optional_label_card_le _ _ h (additionLawsExistIff 2) (pt.at h₁ 2)
   have hb := h₁.holds_above_succ_of_lift 2 fun _ h => s.genericCoordinates s.slot_optional_label_card_le _ _ h (additionLawsExistIff 2) (pt.at h₁ 2) (hs.at h₁ 2)
@@ -101,12 +101,12 @@ theorem explicit_atlas_bounds_holds (k : CountingPrerequisites) (s : Preliminari
   have b := two_jump_atlas_bounds k s e.1 fun _ h => (e.2.2 _ h).weak
   unfold ExplicitInequalities2 heightThreshold5 weakAckermannBound
   rw [two, two]
-  exact ⟨⟨k.computablePred_of_effective _ (k.computablePred_of_effective _ e.2.1), b.2.2 fun _ h => (e.2.2 _ h).effective_constant_bound_holds⟩,
-    k.computablePred_of_effective _ (k.computablePred_of_effective _ w.2.1), a.2.1, a.1⟩
+  exact ⟨⟨k.hRegular41 _ (k.hRegular41 _ e.2.1), b.2.2 fun _ h => (e.2.2 _ h).firstStep2⟩,
+    k.hRegular41 _ (k.hRegular41 _ w.2.1), a.2.1, a.1⟩
 
 theorem main_consequences_of_atlas_bounds (k : CountingPrerequisites) (s : Preliminaries) (h : ExplicitInequalities2) :
     boundedDegreeLocalHeightBound ∧ uniformExceptionalLocalHeightBound ∧ boundedDegreeProximityBound ∧ boundedDegreeTruncatedCountBound ∧ fixedFieldProximityBound := by
-  have atlas := s.atlas k.exists_relation_nonzero_residue s.embedCoordVars s.exists_regular_denominator (s.transcendenceBasis s.exists_regular_denominator)
+  have atlas := s.atlas k.primal s.embedCoordVars s.exists_regular_denominator (s.transcendenceBasis s.exists_regular_denominator)
   have dual := s.dualBasis s.rank k.basis k.dual
   have poly := s.adjoin_bounded_values s.slot_optional_label_card_le
   have of := s.residueData3 s.slot_optional_label_card_le atlas

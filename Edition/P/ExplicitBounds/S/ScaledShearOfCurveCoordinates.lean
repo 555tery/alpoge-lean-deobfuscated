@@ -121,7 +121,8 @@ private theorem pderiv_changeVar (m j : K) (p : BinaryPolynomial K) :
 private theorem map_changeVar_scaled (G : (BinaryPolynomial K)[X]) (α β m j : K) (lam : BinaryPolynomial K) :
     weightedDirectionalDerivative (G.map (linearChangeVar m j : BinaryPolynomial K →+* BinaryPolynomial K)) (m * (α + j * β)) (m * β)
              (MvPolynomial.C (m ^ 2) * linearChangeVar m j lam) =
-      C (MvPolynomial.C (m ^ 2)) * (weightedDirectionalDerivative G α β lam).map (linearChangeVar m j : BinaryPolynomial K →+* BinaryPolynomial K) := by
+      C (MvPolynomial.C (m ^ 2)) * (weightedDirectionalDerivative G α β lam).map (linearChangeVar m j :
+          BinaryPolynomial K →+* BinaryPolynomial K) := by
   ext1 n
   simp only [weightedDirectionalDerivative, coeff_add, coeff_C_mul, coeff_pderivCoeffs, coeff_map, coeff_derivative, RingHom.coe_coe,
     (pderiv_changeVar m j _).1, (pderiv_changeVar m j _).2]

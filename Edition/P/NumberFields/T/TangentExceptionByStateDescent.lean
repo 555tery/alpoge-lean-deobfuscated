@@ -7,7 +7,7 @@ import P.NumberFields.E.ExplicitHeightReductionStatements
 import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open NumberField MvPolynomial Module
 open StatementData (ht)
 open ArithmeticCore.V.Vojta (Good jump2 IteratedLift Bounded2 Exceptional2 SumProductState)
@@ -107,4 +107,4 @@ theorem tangent_exception_of_recursive_step : TangentExceptionOfRecursiveStep :=
     (by simpa [initialSumProductState2] using hσ) (initial_sum_product_state_size2 σ _) (initial_state_height_conductor_bound _) (fun j => j.elim)
   exact exceptional_mono ((succ_iterate_le_jump hG le_rfl).trans (hBaseProductFormula g)) h0
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

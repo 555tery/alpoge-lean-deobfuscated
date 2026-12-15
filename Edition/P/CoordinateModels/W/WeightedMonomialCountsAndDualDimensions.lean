@@ -53,7 +53,8 @@ private theorem weight_map_domain_eq_sum {σ τ : Type} (w : τ → ℝ) (f : σ
   Finsupp.sum_mapDomain_index (h := fun v (c : ℕ) => c • w v) (fun _ => zero_smul _ _) fun _ _ _ => add_smul _ _ _
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem dual_weight_reverse_eq_index_weight (ω : ι → ℝ) (a : WittMultiIndex dep) : dualIndexWeight p ω (a.mapDomain reverseCoord) = indexWeight p ω a := by
+theorem dual_weight_reverse_eq_index_weight (ω : ι → ℝ) (a : WittMultiIndex dep) : dualIndexWeight p ω
+    (a.mapDomain reverseCoord) = indexWeight p ω a := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
   refine (weight_map_domain_eq_sum _ reverseCoord a).trans (Finset.sum_congr rfl fun v _ => congrArg (a v • ·) ?_)
   have hDepthDecomp : dep v.1.1 = v.1.2 + 1 + (dep v.1.1 - 1 - v.1.2) := by have := v.2; omega
@@ -63,9 +64,11 @@ theorem dual_weight_reverse_eq_index_weight (ω : ι → ℝ) (a : WittMultiInde
 
 omit [Fintype ι] [DecidableEq ι] in
 private theorem ncard_weight_pred_eq_dual (ω ω' : ι → ℝ) (P : ℝ → ℝ → Prop) :
-    {a : WittMultiIndex dep | P (indexWeight p ω a) (indexWeight p ω' a)}.ncard = {a : WittMultiIndex dep | P (dualIndexWeight p ω a) (dualIndexWeight p ω' a)}.ncard := by
+    {a : WittMultiIndex dep | P (indexWeight p ω a) (indexWeight p ω' a)}.ncard = {a : WittMultiIndex dep | P
+        (dualIndexWeight p ω a) (dualIndexWeight p ω' a)}.ncard := by
   have hinv : ∀ a : WittMultiIndex dep, (a.mapDomain reverseCoord).mapDomain reverseCoord = a := fun a => by
-    rw [← Finsupp.mapDomain_comp, show (reverseCoord ∘ reverseCoord : CoordIndex dep → CoordIndex dep) = id from funext reverse_reverse2, Finsupp.mapDomain_id]
+    rw [← Finsupp.mapDomain_comp, show (reverseCoord ∘ reverseCoord : CoordIndex dep → CoordIndex dep) =
+        id from funext reverse_reverse2, Finsupp.mapDomain_id]
   refine Set.ncard_congr (fun a _ => a.mapDomain reverseCoord) (fun a ha => ?_) (fun a b _ _ h => ?_) fun b hb => ?_
   · simpa only [Set.mem_ofPred_eq, dual_weight_reverse_eq_index_weight] using ha
   · rw [← hinv a, h, hinv]
@@ -86,7 +89,8 @@ private theorem finite_index_weight_lt (N : ℝ) : {a : WittMultiIndex dep | ind
 
 omit [DecidableEq ι] in
 private theorem finrank_inf_add_bounded_annihilator (N : ℝ) (M : Submodule K (CoordPolynomial K dep)) :
-    Module.finrank K ↥(truncatedSpace p dep K N ⊓ M) + Module.finrank K (truncatedAnnihilator p dep K N M) = Module.finrank K (truncatedSpace p dep K N) := by
+    Module.finrank K ↥(truncatedSpace p dep K N ⊓ M) + Module.finrank K (truncatedAnnihilator p dep K N M) =
+        Module.finrank K (truncatedSpace p dep K N) := by
   rw [← Submodule.map_comap_subtype, Submodule.finrank_map_subtype_eq]
   exact Subspace.finrank_add_finrank_dualAnnihilator_eq _
 
@@ -98,7 +102,8 @@ private theorem finrank_annihilator_eq_ncard_diff {N : ℝ} {M : Submodule K (Co
   have h₂ := Set.ncard_inter_add_ncard_sdiff_eq_ncard _ s (finite_index_weight_lt (p := p) (dep := dep) N)
   have h₃ : truncatedSpace p dep K N ⊓ restrictSupport K s = restrictSupport K ({a : WittMultiIndex dep | indexWeight p 1 a < N} ∩ s) :=
     restrict_support_inf _ _
-  have h₄ : Module.finrank K (truncatedSpace p dep K N) = {a : WittMultiIndex dep | indexWeight p 1 a < N}.ncard := finrank_restrict_support _
+  have h₄ : Module.finrank K (truncatedSpace p dep K N) = {a : WittMultiIndex dep | indexWeight p 1 a < N}.ncard :=
+      finrank_restrict_support _
   rw [h, h₃, h₄, finrank_restrict_support] at h₁
   omega
 
@@ -116,8 +121,10 @@ private theorem finrank_inf_comap_of_inverse {V : Type} [AddCommGroup V] [Module
   exact (Submodule.equivMapOfInjective f (Function.LeftInverse.injective hgf) _).finrank_eq
 
 private theorem finrank_inf_comap_translate (N : ℝ) (y : CoordinateFamily p ι K) (M : Submodule K (CoordPolynomial K dep)) :
-    Module.finrank K ↥(truncatedSpace p dep K N ⊓ M.comap (translateWitt dep K y).toLinearMap) = Module.finrank K ↥(truncatedSpace p dep K N ⊓ M) := by
-  have hinv : ∀ (z z' : CoordinateFamily p ι K), z + z' = 0 → ∀ Q, translateWitt dep K z (translateWitt dep K z' Q) = Q := fun z z' h Q => by
+    Module.finrank K ↥(truncatedSpace p dep K N ⊓ M.comap (translateWitt dep K y).toLinearMap) =
+        Module.finrank K ↥(truncatedSpace p dep K N ⊓ M) := by
+  have hinv : ∀ (z z' : CoordinateFamily p ι K), z + z' = 0 → ∀ Q, translateWitt dep K z (translateWitt dep K z' Q) = Q :=
+      fun z z' h Q => by
     rw [← translate_witt_add, h, translate_witt_zero, AlgHom.id_apply]
   exact finrank_inf_comap_of_inverse (g := (translateWitt dep K (-y)).toLinearMap) (hinv _ _ (add_neg_cancel y))
     (hinv _ _ (neg_add_cancel y)) (fun _ => translate_mem_weight_lt (fun _ => zero_le_one) y)

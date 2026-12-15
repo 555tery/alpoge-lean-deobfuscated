@@ -76,7 +76,8 @@ theorem parameter_coeff_zero_of_degree_lt {π ι : Type} (Q : MvPolynomial (π �
 theorem bounded_parameter_coeff {π ι : Type} {g : ℕ} {Q : MvPolynomial (π ⊕ ι) ℤ}
     (hQ : Bounded2 g Q)
     (m : ι →₀ ℕ) : Bounded2 g ((parameterPolynomial Q).coeff m) :=
-  PolynomialBounds7.PolynomialBoundProperties.bounded_coeff_sum_alg_equiv (PolynomialBounds7.PolynomialBoundProperties.bounded_rename hQ _) m
+  PolynomialBounds7.PolynomialBoundProperties.bounded_coeff_sum_alg_equiv
+      (PolynomialBounds7.PolynomialBoundProperties.bounded_rename hQ _) m
 
 def restrictedJacobian {ι F : Type} [CommRing F] (T : Finset ι) (q : ι → MvPolynomial ι F) :
     Matrix {i // i ∉ T} {i // i ∉ T} (MvPolynomial ι F) :=
@@ -283,7 +284,8 @@ theorem relation_of_product_dependence {π ι F : Type} [Fintype ι] [DecidableE
       ((sumAlgEquiv F _ _).injective (h.trans (map_zero _).symm))
   obtain ⟨β, hβ, hBetaMinDegree⟩ := W'.support.exists_min_image Finsupp.degree (support_nonempty.2 hWNeZero)
   obtain ⟨rho, hRhoSpec⟩ := exists_jacobian_dual_derivations T q
-  have key := DifferentialSpecialization.PolynomialBounds7.IsBounded3.minimal_degree_coefficient_vanishing (MvPolynomial ι F) F {i // i ∉ T}
+  have key := DifferentialSpecialization.PolynomialBounds7.IsBounded3.minimal_degree_coefficient_vanishing
+      (MvPolynomial ι F) F {i // i ∉ T}
     (aeval x).toRingHom (fun j => q j) (restrictedJacobian T q).det rho (map (rename e).toRingHom W') β
     (fun j => hx.1 j j.2) (aeval_restrictedJacobian_det_ne_zero2 T q x hx) hRhoSpec
     (by rw [hW', eval_map_rename_sumAlgEquiv]; exact hW)
@@ -364,7 +366,8 @@ theorem coordinate_relation_of_kernel_bound : CoordinateRelationOfKernelBound :=
     rw [hSumCard]
     exact hG.add_le_of_common_bound (i := 0) hcard hg1
   have h4 : D ≤ G^[4] g :=
-    hG.pow_le_iterate_succ2 (hG.add_le_of_common_bound (hG.mul_le_iterate_succ hLeIterateG (hG.le_iterate 1 g)) (hG.up (i := 0) hg1 (by norm_num)))
+    hG.pow_le_iterate_succ2 (hG.add_le_of_common_bound (hG.mul_le_iterate_succ hLeIterateG (hG.le_iterate 1 g))
+        (hG.up (i := 0) hg1 (by norm_num)))
       (hG.up (i := 0) hcard (by norm_num))
   have h5 : D + 1 ≤ G^[5] g := hG.add_le_of_common_bound h4 (hG.up (i := 0) hg1 (by norm_num))
   have h7 : g₁ ≤ G^[7] g :=

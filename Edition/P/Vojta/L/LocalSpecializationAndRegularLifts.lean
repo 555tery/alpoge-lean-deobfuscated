@@ -55,7 +55,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.HeightBounds3.SubstMap
 open StatementData NumberField MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 variable (G G' : ℕ → ℕ)
@@ -73,7 +73,7 @@ def RegularSystemExtension : Prop := ∀ (K F π ι : Type) [Field K] [CharZero 
           (∀ i ∉ T, aeval (Sum.elim (algebraMap K K' ∘ p) x') (ρ i) = 0) ∧
       (AlgebraicIndependent K fun t : T => x' t) ∧ IntermediateField.adjoin K (Set.range x') = ⊤
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.HeightBounds3.SubstMap
 
 end
 

@@ -11,7 +11,7 @@ public import P.Arithmetic.P.PolynomialSizeEstimateStatements
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+namespace ArithmeticCore.Heights6.ExplicitInequalities2.Sized2
 
 open MvPolynomial
 
@@ -77,4 +77,4 @@ theorem coeffAbsSum_mul_le3 : CoeffAbsSumSubmultiplicative := by
     _ = coeffAbsSum P * coeffAbsSum Q := by
         rw [coeffAbsSum, coeffAbsSum, Finset.sum_mul_sum]
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+end ArithmeticCore.Heights6.ExplicitInequalities2.Sized2

@@ -28,13 +28,15 @@ theorem quotient_mk_mem_iff_mem_quotientEmbed {S : (SubmoduleModel.exists_lattic
   ⟨fun h => ⟨fun i => (x i).2, h⟩, fun ⟨_, h⟩ => h⟩
 
 omit [Fintype ι] in
-theorem exists_measurable_rep (y : ι → (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).W) : ∃ x : ι → A.1, y = fun i => Submodule.Quotient.mk (x i) := by
+theorem exists_measurable_rep (y : ι → (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).W) : ∃ x : ι →
+    A.1, y = fun i => Submodule.Quotient.mk (x i) := by
   choose x hx using fun i => Submodule.Quotient.mk_surjective _ (y i)
   exact ⟨x, funext fun i => (hx i).symm⟩
 
 end SubmoduleSequence
 
-variable {M : FiniteRankModel.{u} R} (C : M.DescendingFlag) {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : ∀ j, (C.c j).mapEnd f ≤ C.c j)
+variable {M : FiniteRankModel.{u} R} (C : M.DescendingFlag) {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : ∀ j,
+    (C.c j).mapEnd f ≤ C.c j)
 include hf
 
 end BlockSubquotient

@@ -10,7 +10,7 @@ import P.NumberFields.H.HeightRecursionGrowthConditions
 import P.NumberFields.E.ExplicitInequalityStatements
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open ArithmeticCore.V ArithmeticCore.NumberFields NumberField
 
 namespace PrimeSelectionGrowthOfVanishing
@@ -24,4 +24,4 @@ theorem nonzero_witt_vanishing_mono {F : Type} [Field F] [NumberField F] {ι κ 
 
 end PrimeSelectionGrowthOfVanishing
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

@@ -27,7 +27,8 @@ theorem expands_X_pow (r : ℕ) (q : ℂ) : HasAbsolutelyConvergentQExpansion (X
   exact (hasSum_single (f := fun m => ‖((coeff m (X ^ r : PowerSeries ℤ) : ℤ) : ℂ) * q ^ m‖) r
     (fun m hm => by simp [coeff_X_pow, hm])).summable
 
-theorem HasAbsolutelyConvergentQExpansion.mul {P Q : PowerSeries ℤ} {q x y : ℂ} (hP : HasAbsolutelyConvergentQExpansion P q x) (hQ : HasAbsolutelyConvergentQExpansion Q q y) :
+theorem HasAbsolutelyConvergentQExpansion.mul {P Q : PowerSeries ℤ} {q x y : ℂ} (hP :
+    HasAbsolutelyConvergentQExpansion P q x) (hQ : HasAbsolutelyConvergentQExpansion Q q y) :
     HasAbsolutelyConvergentQExpansion (P * Q) q (x * y) := by
   have key : (fun m => ((coeff m (P * Q) : ℤ) : ℂ) * q ^ m) = fun m =>
       ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal m, (((coeff kl.1 P : ℤ) : ℂ) * q ^ kl.1) * (((coeff kl.2 Q : ℤ) : ℂ) * q ^ kl.2) := by

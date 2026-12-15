@@ -6,7 +6,7 @@ negation, finite sums, products, powers and determinants with explicit exponent 
 import P.AdditionalResults.F.FourierExpansionAlgebraAndAnalyticity
 import P.AdditionalResults.R.RootOfUnitySumCoefficientBounds
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 variable {σ : Type} [Fintype σ] {H : Set (σ → ℂ)} {A B : ℕ} {F G : (σ → ℂ) → ℂ} {z : ℂ}
 
@@ -83,7 +83,7 @@ theorem HasBoundedFourierExpansion.pow (h : HasBoundedFourierExpansion H A F) (k
 theorem HasBoundedFourierExpansion.det {ι : Type} [Fintype ι] [DecidableEq ι] {F : (σ → ℂ) → Matrix ι ι ℂ}
     (h : ∀ i j, HasBoundedFourierExpansion H A fun ξ => F ξ i j) :
     HasBoundedFourierExpansion H (Fintype.card ι * (A + Fintype.card σ) + (Fintype.card ι).factorial) fun ξ => (F ξ).det := by
-  have hPointwise : ∀ p ∈ (Finset.univ : Finset (Equiv.Perm ι)),
+  have hPermCondition : ∀ p ∈ (Finset.univ : Finset (Equiv.Perm ι)),
       HasBoundedFourierExpansion H (Fintype.card ι * (A + Fintype.card σ)) fun ξ => Equiv.Perm.sign p • ∏ i, F ξ (p i) i := by
     intro p _
     have hp := HasBoundedFourierExpansion.abelianProd (s := Finset.univ) (F := fun i ξ => F ξ (p i) i) fun i _ => h (p i) i
@@ -91,8 +91,8 @@ theorem HasBoundedFourierExpansion.det {ι : Type} [Fintype ι] [DecidableEq ι]
     rcases Int.units_eq_one_or (Equiv.Perm.sign p) with e | e
     · exact hp.congr fun ξ _ => by rw [e, one_smul]
     · exact hp.neg2.congr fun ξ _ => by rw [e, Units.neg_smul, one_smul]
-  have hs := HasBoundedFourierExpansion.sum2 hPointwise
+  have hs := HasBoundedFourierExpansion.sum2 hPermCondition
   rw [Finset.card_univ, Fintype.card_perm] at hs
   exact hs.congr fun ξ _ => (Matrix.det_apply (F ξ)).symm
 
-end BoundedFourierSystems
+end HeightConstants

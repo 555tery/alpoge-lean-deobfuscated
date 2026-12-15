@@ -16,7 +16,8 @@ namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
 open ArithmeticCore.NumberFields
 
 theorem block_torus_of_level_compatibility : BlockTorusOfLevelCompatibility :=
-  block_torus_of_translation_estimates affine_torus_approx_of_column_compat torus_pair_approximation_of_shears witt_translation_approximation embedded_coord_pair_compatibility
+  block_torus_of_translation_estimates affine_torus_approx_of_column_compat torus_pair_approximation_of_shears
+      witt_translation_approximation embedded_coord_pair_compatibility
       embedded_pair_last_digit_agreement
     block_torus_of_uniform_models
 
@@ -49,7 +50,8 @@ theorem core_map_torus_action (N : GradingRep c.W'.M) (D : ℕ) (t : (PrimeField
   rw [← N.map_tor (core_preserves_dim c)]
   exact mapFilt_unitAction (core_preserves_dim c) _ x
 
-theorem core_controlled_approx_iff {x y : c.W'.M.F} {δ : ℝ} : ControlledApprox (c.shiftIncrement x) (c.shiftIncrement y) δ ↔ ControlledApprox x y δ :=
+theorem core_controlled_approx_iff {x y : c.W'.M.F} {δ : ℝ} : ControlledApprox (c.shiftIncrement x)
+    (c.shiftIncrement y) δ ↔ ControlledApprox x y δ :=
   approx_mapFilt_iff (core_preserves_dim c)
 
 theorem core_map_cancels_on_steps (N : GradingRep c.W'.M) {x : c.W'.M.F} (h : N.CancelsOnSteps x) :
@@ -69,7 +71,8 @@ theorem pushforward_column_torus_compat {ζ : PrimePowerCombination c.W' n} {ξ 
 
 variable [NeZero p]
 
-theorem pushforward_witt_frame_base_laws {ζ : PrimePowerCombination c.W' n} {ξ : WittFrameCombination c.W' n} (h : WittFrameBaseLaws ζ ξ) :
+theorem pushforward_witt_frame_base_laws {ζ : PrimePowerCombination c.W' n} {ξ : WittFrameCombination c.W' n}
+    (h : WittFrameBaseLaws ζ ξ) :
     WittFrameBaseLaws (pushforwardFrame c ζ) fun Z w a => c.shiftIncrement (ξ Z w a) where
   base E a hE := congrArg c.shiftIncrement (h.base E a hE)
   pull Z L w a hDataZ hL hw := congrArg c.shiftIncrement (h.pull Z L w a hDataZ hL hw)
@@ -87,9 +90,11 @@ theorem pushforward_witt_frame_base_laws {ζ : PrimePowerCombination c.W' n} {ξ
   shearMatrix E a α γ i χ ne hE hl := congrArg c.shiftIncrement (h.shearMatrix E a α γ i χ ne hE hl)
 
 omit [NeZero p] in
-theorem mapFiltration_comp2 {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {φ : Ω.toSubmoduleModel.Hom c.W'.M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim φ)
+theorem mapFiltration_comp2 {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {φ :
+    Ω.toSubmoduleModel.Hom c.W'.M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim φ)
     (x : Ω.F) :
-    FiniteRankModel.mapFiltration (c.φ.comp φ) (h.comp (core_preserves_dim c) Unit) x = c.shiftIncrement (FiniteRankModel.mapFiltration φ (h Unit) x) :=
+    FiniteRankModel.mapFiltration (c.φ.comp φ) (h.comp (core_preserves_dim c) Unit) x =
+        c.shiftIncrement (FiniteRankModel.mapFiltration φ (h Unit) x) :=
         Filtration2.ext rfl
 
 def pushforwardBlockData {ζ : PrimePowerCombination c.W' n} {κ : ℝ} {σ : Type} {j : σ → ℕ} {E : σ × Bool → SampleDomain → ZMod (p ^ n)}
@@ -147,11 +152,14 @@ private def ofSharedIntervalData2 {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
   G_neg_eq j hj E hE := by simpa using T.generator_unit_invariant j hj (-1) E hE
   G_eq_of_congr j hj E E' _ _ := T.G_eq_of_congr j hj E E'
   generator_mono := T.generator_le_smul_partition
-  G_norm_sq_and_gaussian_moments j hj E hE := ⟨(T.gram_partition_generator j hj E hE).2, WeightedStepFiberCompatibility.hasGaussianMoments_growth_level T (by linarith [h.hScaledBound8]) hj hE⟩
+  G_norm_sq_and_gaussian_moments j hj E hE := ⟨(T.gram_partition_generator j hj E hE).2,
+      WeightedStepFiberCompatibility.hasGaussianMoments_growth_level T (by linarith [h.hScaledBound8]) hj hE⟩
   equivariant_polar_family_of_weights j hj α hα := by
-    simpa only [WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows _ _ hα.1] using (T.equivariant_polar_family_of_weights j hj _ (Real.toNNReal_le_one.2 hα.2)).1
+    simpa only [WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows _ _
+        hα.1] using (T.equivariant_polar_family_of_weights j hj _ (Real.toNNReal_le_one.2 hα.2)).1
   weighted_family_le_of_le j hj α hα := by
-    simpa only [WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows _ _ hα.1] using (T.equivariant_polar_family_of_weights j hj _ (Real.toNNReal_le_one.2 hα.2)).2.1
+    simpa only [WeightedStepFiberCompatibility.geodesicPoint_eq_mixRows _ _
+        hα.1] using (T.equivariant_polar_family_of_weights j hj _ (Real.toNNReal_le_one.2 hα.2)).2.1
   growth_geodesic_moments_and_bounds _ hj _ hα _ hE := WeightedStepFiberCompatibility.growth_geodesic_moments_and_bounds T hj h hα hE
   q_equivariant := T.q_equivariant
   q_le_integrated_column_dimension := T.q_le_integrated_column_dimension
@@ -160,16 +168,20 @@ private def ofSharedIntervalData2 {p : ℕ} [Fact p.Prime] [NeZero p] {W : Resid
   stage_identity := T.prepend_digit_le_partition
   f_norm_sq_eq := T.f_norm_sq_eq
   q_join_G_gaussian_moments j hj E₁ E₂ hE := (T.gaussian_moments_and_box j hj 1 le_rfl E₁ E₂ hE).2.2.2
-  box_line_eq_of_sub_dvd_by_prime2 j hj _ _ _ _ hE hs := WeightedStepFiberCompatibility.PrimeShiftInvariant.box_line_eq_of_sub_dvd_by_prime (y := LevelFunction.mul (upperThreshold η l) (T.G j))
+  box_line_eq_of_sub_dvd_by_prime2 j hj _ _ _ _ hE hs :=
+      WeightedStepFiberCompatibility.PrimeShiftInvariant.box_line_eq_of_sub_dvd_by_prime (y :=
+      LevelFunction.mul (upperThreshold η l) (T.G j))
       (T.prime_shift_invariant j hj) hE hs
-  three_sample_row_interpolation _ hj _ hr _ _ hE := WeightedStepFiberCompatibility.three_sample_row_interpolation T hj hE h.hScaledBound8 hr
+  three_sample_row_interpolation _ hj _ hr _ _ hE := WeightedStepFiberCompatibility.three_sample_row_interpolation
+      T hj hE h.hScaledBound8 hr
   scaled_q_bounds j hj ρ hρ E hE := ⟨(T.scaled_q_approximation j hj ρ hρ).1.outputNode E hE,
       (T.scaled_q_approximation j hj ρ hρ).2 E hE⟩
   stabilizerProj_eq_smul_f j hj ϱ hGammaLe10 E E' hE := by
     have line : PrimeCoordinates.linearCombo E E' p = fun ω => E ω + p * E' ω := funext fun ω => by
       rw [PrimeCoordinates.linearCombo, Int.cast_natCast]
     exact line ▸ T.stabilizerProj_eq_smul_prepend_up2 j hj _ ϱ (Real.toNNReal_le_iff_le_coe.2 hGammaLe10) E E' hE
-  row_interpolation_of_alpha_lower _ hj _ _ s _ _ _ hk hc hα hα₁ hE := WeightedStepFiberCompatibility.row_interpolation_of_alpha_lower T hj hE hk hc h hα hα₁ s
+  row_interpolation_of_alpha_lower _ hj _ _ s _ _ _ hk hc hα hα₁ hE :=
+      WeightedStepFiberCompatibility.row_interpolation_of_alpha_lower T hj hE hk hc h hα hα₁ s
   q_row_interpolation_dist_le _ hj _ _ s _ _ hk hc hE := WeightedStepFiberCompatibility.q_row_interpolation_dist_le T hj hE hk hc s
 
 section Windows
@@ -180,11 +192,13 @@ private def intervalUnion (η : ℝ) (Λ : Finset ℝ) : Set ℝ := ⋃ l ∈ Λ
 private theorem is_open_interval_union : IsOpen (intervalUnion η Λ) := isOpen_biUnion fun _ _ => isOpen_Ioo
 
 omit [Fact p.Prime] [NeZero p] in
-private theorem interval_union_subset_admissible_window (hI : ∀ l ∈ Λ, joinShiftedUnit η l ⊆ admissibleWindow p) : intervalUnion η Λ ⊆ admissibleWindow p :=
+private theorem interval_union_subset_admissible_window (hI : ∀ l ∈ Λ, joinShiftedUnit η l ⊆ admissibleWindow p) :
+    intervalUnion η Λ ⊆ admissibleWindow p :=
   Set.iUnion₂_subset hI
 
 omit [Fact p.Prime] [NeZero p] in
-private theorem routing_scale_pos_of_nonempty (h : DigitCombination.SeparatedWindows p η Λ) (hNonzero : Λ.Nonempty) : 0 < intervalFirstMomentSum η Λ := by
+private theorem routing_scale_pos_of_nonempty (h : DigitCombination.SeparatedWindows p η Λ) (hNonzero :
+    Λ.Nonempty) : 0 < intervalFirstMomentSum η Λ := by
   refine Finset.sum_pos (fun l hl => ?_) hNonzero
   obtain ⟨-, hEtaPos, hEtaLt, hRoutingLower, -⟩ := h.par l hl
   have hLoPos : 0 < lo η l := mul_pos (by linarith) (by linarith)
@@ -203,12 +217,15 @@ private theorem union_bound_of_dyadic_port_routing (h : DigitCombination.Separat
   pos := (routing_union_moments h hl).1 ▸ routing_scale_pos_of_nonempty h hNonzero
 
 omit [NeZero p] in
-private theorem interval_union_log_integrals (h : DigitCombination.SeparatedWindows p η Λ) {lam : ℝ} (hl : ∀ l ∈ Λ, upperWindow η l ≤ lam) :
-    logInner p (indicatorWeight (intervalUnion η Λ)) (indicatorWeight (intervalUnion η Λ)) = intervalFirstMomentSum η Λ ∧ logIntegral p (indicatorWeight (intervalUnion η Λ)) = intervalLengthSum η Λ :=
+private theorem interval_union_log_integrals (h : DigitCombination.SeparatedWindows p η Λ) {lam : ℝ} (hl : ∀ l ∈ Λ,
+    upperWindow η l ≤ lam) :
+    logInner p (indicatorWeight (intervalUnion η Λ)) (indicatorWeight (intervalUnion η Λ)) = intervalFirstMomentSum η Λ ∧
+        logIntegral p (indicatorWeight (intervalUnion η Λ)) = intervalLengthSum η Λ :=
   ⟨(routing_union_moments h hl).1, (routing_union_moments h hl).2.1⟩
 
 open Classical in
-private theorem interval_union_scheme_dist_sq_le [W.IsDense] {D : WeightedSupportSystem W} (S : Scheme2 D) (h : DigitCombination.SeparatedWindows p η Λ)
+private theorem interval_union_scheme_dist_sq_le [W.IsDense] {D : WeightedSupportSystem W} (S : Scheme2 D) (h :
+    DigitCombination.SeparatedWindows p η Λ)
     (L : ∀ l : Λ, OrderedLevels D η l) (𝒥 : CombinationSystem W n η Λ) (e : ∀ (l : Λ) (j : Fin n) E, Uniform2 E →
       𝒥.comb (fun _ : Unit => E) (fun q => if q.2 = (l, j) then 1 else 0) =
           ((L l).G (j + 1)).up n E)
@@ -216,7 +233,8 @@ private theorem interval_union_scheme_dist_sq_le [W.IsDense] {D : WeightedSuppor
     (hl : ∀ l ∈ Λ, upperWindow η l ≤ lam)
     {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) (a : σ × Fin n → ℝ≥0)
     (hE : Uniform2 (fun ω α => E α ω)) :
-    dist (S.trivial_of_quartic_vanish (indicatorWeight (intervalUnion η Λ)) n E a) (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) ^ 2 ≤
+    dist (S.trivial_of_quartic_vanish (indicatorWeight (intervalUnion η Λ)) n E a)
+        (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) ^ 2 ≤
       n * (∑ q, (a q : ℝ)) ^ 2 * ((η * lam) ^ 2 * (Λ.card * dyadicScale η)) := by
   obtain ⟨-, -, hLinkProp⟩ := routing_union_moments h hl
   have link : ∀ (l : Λ) (j : Fin n) E, Uniform2 E → 𝒥.comb (fun _ : Unit => E)
@@ -252,8 +270,10 @@ theorem interval_combination_of_scheme : ReductionToCoreAuxiliaryEstimates := by
   have zeta := S.scheme_tensor_admissible (n := m + 1) ok.pf ok.le
   rw [hwFst, hwSnd] at zeta
   rw [hwFst] at hξ
-  refine ⟨pushforwardFrame c (S.trivial_of_quartic_vanish (indicatorWeight (intervalUnion η Λ)) (m + 1)), ξ, frame_laws_pushforward c zeta, hξ, fun E a hE => ?_⟩
-  have schemeTensor : EffectiveMixedShimuraModelForm.schemeTensor hKBase E a = c.shiftIncrement (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) := e' _ _
+  refine ⟨pushforwardFrame c (S.trivial_of_quartic_vanish (indicatorWeight (intervalUnion η Λ)) (m + 1)), ξ,
+      frame_laws_pushforward c zeta, hξ, fun E a hE => ?_⟩
+  have schemeTensor : EffectiveMixedShimuraModelForm.schemeTensor hKBase E a =
+      c.shiftIncrement (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) := e' _ _
   rw [schemeTensor]
   exact (congrArg (· ^ 2) (c.isometry_pushforward.dist_eq _ _)).trans_le
     (interval_union_scheme_dist_sq_le S hw L 𝒥 (fun l j E hE => by rw [e l j E hE, hT]) hI ok hLamBound E a hE)

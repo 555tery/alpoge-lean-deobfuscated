@@ -22,19 +22,23 @@ variable {B Z W V : Type} {X : V → Type} [Fintype B] [DecidableEq B] [Fintype 
 
 def regionGrowthPlacement (y : V → R) : V ⊕ D.A ⊕ D.J ⊕ D.J → R :=
   Sum.elim y (Sum.elim (fun a => ⟨D.pos a, position_mem_region hR a⟩)
-    (Sum.elim (fun j => ⟨D.pos (D.selectedPoint j), position_mem_region hR _⟩) fun j => ⟨D.position2 j, segment_endpoint_mem_region hD hc hR j⟩))
+    (Sum.elim (fun j => ⟨D.pos (D.selectedPoint j), position_mem_region hR _⟩) fun j => ⟨D.position2 j,
+        segment_endpoint_mem_region hD hc hR j⟩))
 
-theorem coe_region_growth_placement (y : V → R) : Subtype.val ∘ regionGrowthPlacement hD hc hR y = D.extendedPositions (Subtype.val ∘ y) := by
+theorem coe_region_growth_placement (y : V → R) : Subtype.val ∘ regionGrowthPlacement hD hc hR y =
+    D.extendedPositions (Subtype.val ∘ y) := by
   funext p
   rcases p with v | a | j | j <;> rfl
 
-theorem sum_fiber_val_le_add_segment_dist (hG : 0 < G) (ψ : GradedValuation (R ⊕ D.J) B G) {F' : TensorValuation (R ⊕ D.J)} (hF' : ψ.ExtendsTensorValuation F' id id)
+theorem sum_fiber_val_le_add_segment_dist (hG : 0 < G) (ψ : GradedValuation (R ⊕ D.J) B G) {F' :
+    TensorValuation (R ⊕ D.J)} (hF' : ψ.ExtendsTensorValuation F' id id)
     (y : V → R) (t : D.J → Set.Icc (0 : ℝ) 1) :
     ∑ b, ((ψ.comap2 .inl).I b fun h : {h // growthLabelNode D h = b} => regionLabelPosition hD hc hR t h) ≤
       (∑ b, ψ.I b fun h : {h // growthLabelNode D h = b} => Sum.map (regionGrowthPlacement hD hc hR y) id (growthLabelVertex D h)) +
         ∑ j, F'.d (.inr j) (.inl (regionLabelPosition hD hc hR t (.inr j))) := by
   refine (sum_le_sum fun b _ => ψ.nodeCost_le_add_sum_dist hG hF' b
-    (fun h : {h // growthLabelNode D h = b} => Sum.map (regionGrowthPlacement hD hc hR y) id (growthLabelVertex D h)) _).trans (le_of_eq ?_)
+    (fun h : {h // growthLabelNode D h = b} => Sum.map (regionGrowthPlacement hD hc hR y) id
+        (growthLabelVertex D h)) _).trans (le_of_eq ?_)
   rw [sum_add_distrib, add_right_inj]
   refine (Fintype.sum_fiberwise (growthLabelNode D) fun h =>
     F'.d (Sum.map (regionGrowthPlacement hD hc hR y) id (growthLabelVertex D h)) (.inl (regionLabelPosition hD hc hR t h))).trans ?_
@@ -54,10 +58,13 @@ theorem exists_growth_model_val_bound (hG : 0 < G) {T : StructuralData B Z W V X
     (hLamLowerBound : Real.log (Fintype.card ExtendedLabel) = lam) (hM : Real.log (Fintype.card Db) = M) (hκ : κ ≤ lam) (hρ : 0 < ρ)
     (ha : ∀ j, M + (lam - κ) * D.γ j / D.segmentLength j - ρ ≤ Real.log (Fintype.card (Dc j)))
     (hUniformBound11 : ∀ j, ρ + lam * (D.segmentLength j / (4 * ρ) + 1 / 2) ≤ M)
-    (ψ : GradedValuation (R ⊕ D.J) B G) (hψ : ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val Sum.inl) : ∃ t : D.J → Set.Icc (0 : ℝ) 1,
+    (ψ : GradedValuation (R ⊕ D.J) B G) (hψ : ψ.ExtendsTensorValuation F.toTensorValuation Subtype.val Sum.inl) :
+        ∃ t : D.J → Set.Icc (0 : ℝ) 1,
       lam * ∑ b, halfSupportIntegral2 (D.nodePoints b) + M * ∑ j, D.segmentLength j +
-        ((ψ.comap2 .inl).val T y + lam * ∑ b, symmetricTowerExcess hD hc hR (ψ.comap2 .inl) t b) - κ * totalIntegralDrop D (fun j => t j) -
-        ρ * ∑ j, (D.segmentLength j + lam) ≤ ψ.val (extendGradedFamily D ExtendedLabel Db Dc T) (Sum.map (regionGrowthPlacement hD hc hR y) id) := by
+        ((ψ.comap2 .inl).val T y + lam * ∑ b, symmetricTowerExcess hD hc hR (ψ.comap2 .inl) t b) - κ *
+            totalIntegralDrop D (fun j => t j) -
+        ρ * ∑ j, (D.segmentLength j + lam) ≤ ψ.val (extendGradedFamily D ExtendedLabel Db Dc T)
+            (Sum.map (regionGrowthPlacement hD hc hR y) id) := by
   obtain ⟨F', hF'⟩ := ψ.exists_tensorValuation_of_point hG
   have hLamNonneg : 0 ≤ lam := hLamLowerBound ▸ Real.log_natCast_nonneg _
   have hd : ∀ p q : R, F'.d (.inl p) (.inl q) = dist (p : EuclideanPlane) q := fun p q => by
@@ -69,7 +76,8 @@ theorem exists_growth_model_val_bound (hG : 0 < G) {T : StructuralData B Z W V X
         lam * F'.d (.inr j) (.inl (regionLabelPosition hD hc hR (fun _ => t) (.inr j))) ≤
       F'.d (.inl (regionGrowthPlacement hD hc hR y (.inr (.inr (.inl j))))) (.inr j) * Real.log (Fintype.card (Dc j)) +
         F'.d (.inr j) (.inl (regionGrowthPlacement hD hc hR y (.inr (.inr (.inr j))))) * M := fun j => by
-    refine exists_jointly_surjective_system F' _ _ _ (fun t => .inl (regionLabelPosition hD hc hR (fun _ => t) (.inr j))) (hD.residueCount_pos j) (hd _ _)
+    refine exists_jointly_surjective_system F' _ _ _ (fun t => .inl (regionLabelPosition hD hc hR (fun _ =>
+        t) (.inr j))) (hD.residueCount_pos j) (hd _ _)
       (fun t => ?_) hρ (ha j) (mul_nonneg (sub_nonneg.2 hκ) (hD.gamma_nonneg j)) hρ.le hLamNonneg (hUniformBound11 j)
     rw [hd, hd]
     refine ⟨(dist_left_lineMap _ _ _).trans ?_, (dist_lineMap_right _ _ _).trans ?_⟩
@@ -117,8 +125,10 @@ private theorem log_card_fin_fun2 (A : Type) [Fintype A] (n : ℕ) [inst : Finty
   rw [Subsingleton.elim inst Pi.instFintype, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow]
 
 theorem sum_contraction_node_cost : ∑ b, (contractionDataOfTensorPower u θ φ x₀).nodeEntropy b =
-    n * (Real.log (Fintype.card ExtendedLabel) * ∑ b, halfSupportIntegral2 (D.nodePoints b) + Real.log (Fintype.card Db) * ∑ j, D.segmentLength j) := by
-  have h1 : Real.log (Fintype.card (contractionDataOfTensorPower u θ φ x₀).ExtendedLabel) = n * Real.log (Fintype.card ExtendedLabel) := log_card_fin_fun2 ..
+    n * (Real.log (Fintype.card ExtendedLabel) * ∑ b, halfSupportIntegral2 (D.nodePoints b) + Real.log (Fintype.card Db) *
+        ∑ j, D.segmentLength j) := by
+  have h1 : Real.log (Fintype.card (contractionDataOfTensorPower u θ φ x₀).ExtendedLabel) =
+      n * Real.log (Fintype.card ExtendedLabel) := log_card_fin_fun2 ..
   have h2 : Real.log (Fintype.card (contractionDataOfTensorPower u θ φ x₀).Db) = n * Real.log (Fintype.card Db) := log_card_fin_fun2 ..
   simp only [Decoration.nodeEntropy, h1, h2, sum_add_distrib, ← mul_sum, sum_fiberwise]
   ring
@@ -126,7 +136,8 @@ theorem sum_contraction_node_cost : ∑ b, (contractionDataOfTensorPower u θ φ
 theorem contraction_cluster_lower_bound (hD : D.Good ε γ₀) {κ : ℝ} (ha : ∀ j, Real.log (Fintype.card (Dc j)) ≤
     Real.log (Fintype.card Db) + (Real.log (Fintype.card ExtendedLabel) - κ) * D.γ j / D.segmentLength j) (i : D.C) :
     κ * n * D.clusterWeight i ≤ (contractionDataOfTensorPower u θ φ x₀).componentEntropy i := by
-  have h1 : Real.log (Fintype.card (contractionDataOfTensorPower u θ φ x₀).ExtendedLabel) = n * Real.log (Fintype.card ExtendedLabel) := log_card_fin_fun2 ..
+  have h1 : Real.log (Fintype.card (contractionDataOfTensorPower u θ φ x₀).ExtendedLabel) =
+      n * Real.log (Fintype.card ExtendedLabel) := log_card_fin_fun2 ..
   have h2 : Real.log (Fintype.card (contractionDataOfTensorPower u θ φ x₀).Db) = n * Real.log (Fintype.card Db) := log_card_fin_fun2 ..
   have h3 : ∀ j, Real.log (Fintype.card ((contractionDataOfTensorPower u θ φ x₀).Dc j)) = n * Real.log (Fintype.card (Dc j)) :=
     fun j => log_card_fin_fun2 ..
@@ -146,12 +157,14 @@ theorem growth_le_half_support_integral (y : V → EuclideanPlane) (V' : Type) [
     exact halfSupport_nonneg y
   · exact (F.g_le_half_support_integral _).trans (halfSupport_mono_hull _ _ fun v => (y' v).2)
 
-theorem exists_tensor_pow_growth_contraction {T : StructuralData B Z W V X} {y : V → EuclideanPlane} (h0 : T ≠ 0) (hy : 0 < Flat.halfSupportIntegral y) (hD : D.Good ε γ₀)
+theorem exists_tensor_pow_growth_contraction {T : StructuralData B Z W V X} {y : V → EuclideanPlane} (h0 :
+    T ≠ 0) (hy : 0 < Flat.halfSupportIntegral y) (hD : D.Good ε γ₀)
     (hγ : 0 < γ₀) (hR : ∀ b, D.nodePoints b ⊆ labelHull y) {κ e₀ : ℝ} (hκ : 0 ≤ κ)
     (h : ∀ (t : D.J → Set.Icc (0 : ℝ) 1) (ψ : GradedValuation (labelHull y) B (Flat.halfSupportIntegral y)),
       IsAdmissibleExtension F (fun b => convexHull ℝ (D.interpolatedPoints (fun j => t j) b)) ψ →
         e₀ + κ * totalIntegralDrop D (fun j => t j) ≤ ψ.val T (labelInHull y)) {ε' : ℝ} (hε' : 0 < ε') :
-    ∃ n > 0, ∃ t : Decoration D (Fin n → Z) (Fin n → W), t.weightedLabelSum (T.scale2 n) ≠ 0 ∧ (∀ i, κ * n * D.clusterWeight i ≤ t.componentEntropy i) ∧
+    ∃ n > 0, ∃ t : Decoration D (Fin n → Z) (Fin n → W), t.weightedLabelSum (T.scale2 n) ≠ 0 ∧ (∀ i,
+        κ * n * D.clusterWeight i ≤ t.componentEntropy i) ∧
       ∑ b, t.nodeEntropy b + n * (e₀ - ε') ≤ F.val (mkLabeled (t.weightedLabelSum (T.scale2 n)) (D.extendedPositions y)) := by
   have hc : Convex ℝ (labelHull y) := convex_convexHull _ _
   obtain ⟨v₀⟩ : Nonempty V := by
@@ -176,9 +189,11 @@ theorem exists_tensor_pow_growth_contraction {T : StructuralData B Z W V X} {y :
   have : ∀ j, NeZero (d j) := fun j => ⟨(hd j).1.ne'⟩
   by_contra hcon
   push Not at hcon
-  obtain ⟨ψ, hψ, hle⟩ := exists_functional_of_marginal_bound F.toTensorValuation Subtype.val hy (growth_le_half_support_integral F y) (labelInHull y v₀)
+  obtain ⟨ψ, hψ, hle⟩ := exists_functional_of_marginal_bound F.toTensorValuation Subtype.val hy
+      (growth_le_half_support_integral F y) (labelInHull y v₀)
     (growth_model_ne_zero D (Fin l) (Fin m) (fun j => Fin (d j)) h0) (Sum.map (regionGrowthPlacement hD hc hR (labelInHull y)) id)
-    (Real.log l * ∑ b, halfSupportIntegral2 (D.nodePoints b) + Real.log m * ∑ j, D.segmentLength j + (e₀ - ε')) fun n u θ φ hn hφ hBound => by
+    (Real.log l * ∑ b, halfSupportIntegral2 (D.nodePoints b) + Real.log m * ∑ j, D.segmentLength j + (e₀ -
+        ε')) fun n u θ φ hn hφ hBound => by
       obtain ⟨x₀, hx₀⟩ := Function.ne_iff.1 hBound
       have heq := contract_growth_model_tensor_pow T (regionGrowthPlacement hD hc hR (labelInHull y)) u θ hφ x₀
       have hact : (contractionDataOfTensorPower u θ φ x₀).weightedLabelSum (T.scale2 n) ≠ 0 := fun h => hx₀ (by rw [heq, h]; rfl)

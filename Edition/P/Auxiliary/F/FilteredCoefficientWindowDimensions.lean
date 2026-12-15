@@ -25,7 +25,8 @@ theorem mem_coefficient_window_iff {s : ℤ → M.Sub Unit} {n : ℕ} {N : ℤ} 
 theorem coefficient_window_mono {s s' : ℤ → M.Sub Unit} {n : ℕ} {N N' : ℤ} (h : ∀ i : ℕ, s (N - i) ≤ s' (N' - i)) :
     joinShiftedUnit s n N ≤ joinShiftedUnit s' n N' := sigmaTensor_mono fun i => h i
 
-theorem coefficient_window_succ_le {s : ℤ → M.Sub Unit} (hs : Antitone s) (n : ℕ) (N : ℤ) : joinShiftedUnit s n (N + 1) ≤ joinShiftedUnit s n N :=
+theorem coefficient_window_succ_le {s : ℤ → M.Sub Unit} (hs : Antitone s) (n : ℕ) (N : ℤ) : joinShiftedUnit s n (N +
+    1) ≤ joinShiftedUnit s n N :=
   coefficient_window_mono fun _ => hs (by omega)
 
 theorem support_eq_coefficient_window (z : M.F) (R : ℕ) : jetStepSpace z R = joinShiftedUnit (intStep z) (2 * R) R := by
@@ -65,7 +66,8 @@ theorem filtered_window_eq_map_mul_X (h : s (N + 1) = ⊥) :
   refine Sub.ext fun y => ⟨fun hy => ?_, ?_⟩
   · have h₀ : y 0 = 0 := by simpa [h, mem_bot_toSubmodule_iff] using mem_coefficient_window_iff.1 hy.2 0
     have e : (Fin.cons 0 (Fin.tail y) : Fin (n + 1) → M.W) = y := by rw [← h₀, Fin.cons_self_tail]
-    refine ⟨Fin.tail y, ⟨(cons_zero_mem_iff 𝔟 hg).1 (e.symm ▸ hy.1), mem_coefficient_window_iff.2 fun i => ?_⟩, (mul_X_action_eq_cons_zero _).trans e⟩
+    refine ⟨Fin.tail y, ⟨(cons_zero_mem_iff 𝔟 hg).1 (e.symm ▸ hy.1), mem_coefficient_window_iff.2 fun i =>
+        ?_⟩, (mul_X_action_eq_cons_zero _).trans e⟩
     rw [← idx]
     exact mem_coefficient_window_iff.1 hy.2 i.succ
   · rintro ⟨x, hx, rfl⟩
@@ -82,11 +84,13 @@ theorem map_trunc_filtered_window (h : s (N - n) = ⊤) :
     rfl
   rw [filteredWindow, e, map_inf_comap, 𝔟.map_trunc_jets hg n.le_succ, filteredWindow]
 
-theorem dim_filtered_window_of_bot (h : s (N + 1) = ⊥) : FiniteRankModel.size2 (filteredWindow 𝔟 s g (n + 1) (N + 1)) = FiniteRankModel.size2 (filteredWindow 𝔟 s g n N) := by
+theorem dim_filtered_window_of_bot (h : s (N + 1) = ⊥) : FiniteRankModel.size2 (filteredWindow 𝔟 s g (n + 1) (N + 1)) =
+    FiniteRankModel.size2 (filteredWindow 𝔟 s g n N) := by
   rw [filtered_window_eq_map_mul_X 𝔟 s hg h, FiniteRankModel.dim_eq_map_add_ker (multMatrix (X ^ 1) n (n + 1)) (filteredWindow 𝔟 s g n N),
     comap_multMatrix_bot (by simp) n 1 (by simp), inf_bot_eq, FiniteRankModel.dim_bot, add_zero]
 
-theorem dim_filtered_window_of_top (h : s (N - n) = ⊤) : FiniteRankModel.size2 (filteredWindow 𝔟 s g (n + 1) N) = FiniteRankModel.size2 (filteredWindow 𝔟 s g n N) + 𝔟.growthRate := by
+theorem dim_filtered_window_of_top (h : s (N - n) = ⊤) : FiniteRankModel.size2 (filteredWindow 𝔟 s g (n + 1) N) =
+    FiniteRankModel.size2 (filteredWindow 𝔟 s g n N) + 𝔟.growthRate := by
   have ker : Sub.comap2 (trunc K n (n + 1)) (⊥ : M.Sub (Fin n)) ≤ joinShiftedUnit s (n + 1) N := fun x hx => by
     rw [mem_comap2, trunc_action_eq_restrict n.le_succ, mem_bot2] at hx
     refine mem_coefficient_window_iff.2 fun i => Fin.lastCases ?_ (fun i => ?_) i
@@ -101,7 +105,8 @@ theorem dim_filtered_window_of_top (h : s (N - n) = ⊤) : FiniteRankModel.size2
   linarith
 
 theorem dim_filtered_window_difference (h₀ : s (N + 1) = ⊥) (h₁ : s (N - n) = ⊤) :
-    FiniteRankModel.size2 (filteredWindow 𝔟 s g (n + 1) N) - FiniteRankModel.size2 (filteredWindow 𝔟 s g (n + 1) (N + 1)) = 𝔟.growthRate := by
+    FiniteRankModel.size2 (filteredWindow 𝔟 s g (n + 1) N) - FiniteRankModel.size2 (filteredWindow 𝔟 s g (n +
+        1) (N + 1)) = 𝔟.growthRate := by
   rw [dim_filtered_window_of_bot 𝔟 s hg h₀, dim_filtered_window_of_top 𝔟 s hg h₁, add_sub_cancel_left]
 
 end LocalModels.OppositePair

@@ -61,15 +61,15 @@ theorem generic_divisible_subgroup_eq_top (S : ProductCompatibility) {K₀ : Typ
   have hc0 : -c ∈ H₀ := by simpa using hc 0
   exact eq_top_iff.2 fun y _ => by simpa using H₀.add_mem (H₀.neg_mem hc0) (hc y)
 
-theorem exists_abelian_variety_pow_eq (abelian_charts_exist : AbelianChartsExist) (hProjModel : ProjectiveGroupModel) (presentation : OrdinaryCotangentRealization)
+theorem exists_abelian_variety_pow_eq (abelian_charts_exist : AbelianChartsExist) (projModel : ProjectiveGroupModel) (presentation : OrdinaryCotangentRealization)
     (closed_locus_and_inclusion_properties : ClosedLocusAndInclusionProperties) (closed_subgroup_structure : ClosedSubgroupFiniteIndexModel) (K : Ground2) [NumberField K] (A : AbelianVariety2 K)
     (m : ℕ) (hm : m ≠ 0) (P : A.RationalPoint2 (algebraMap K Algebraic2)) : ∃ Q, Q ^ m = P := by
   obtain ⟨_, ⟨c⟩⟩ := abelian_charts_exist K A
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (AbelianHeightBoundTransfer.ne_zero_of_ne_zero c)
-  obtain ⟨n, ρ, ω, G', f, hρ, span, closed, hΛ, hf⟩ := AbelianHeightBoundTransfer.exists_group_law_of_expansion hProjModel presentation c
+  obtain ⟨n, ρ, ω, G', f, hρ, span, closed, hΛ, hf⟩ := AbelianHeightBoundTransfer.exists_projective_group_model projModel presentation c
   have hirr := HomogeneousGenericPoints.irreducible_zero_locus_empty closed_locus_and_inclusion_properties hρ hΛ hf
   obtain ⟨ValuedField, _, _, o, ξ, hXiBase, hXiSpan, hadj, hξ⟩ := HomogeneousGenericPoints.exists_limit_of_approx (E := Algebraic2) hρ hirr
-  have hgen := HomogeneousGenericPoints.generic_torus_is_generic_point (ω := ω) hρ hΛ hXiBase hXiSpan hadj
+  have hgen := HomogeneousGenericPoints.isGenericPoint_of_homogeneous_vanishing (ω := ω) hρ hΛ hXiBase hXiSpan hadj
     fun q e hq => HomogeneousGenericPoints.generic_aeval_zero_iff_vanishes hρ hirr hXiBase hξ hq
   have : IsAlgClosure K Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) K⟩
   let S : ProductCompatibility :=

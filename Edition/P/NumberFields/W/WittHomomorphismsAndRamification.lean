@@ -37,16 +37,16 @@ private lemma mul_charpoly_eq_minpoly_pow (x : 𝔽) :
   refine ⟨Fintype.card (Module.Free.ChooseBasisIndex ℚ⟮x⟯ 𝔽), ?_⟩
   have hgen : algebraMap ℚ⟮x⟯ 𝔽 pb.gen = x := by
     simp [pb, IntermediateField.adjoin.powerBasis_gen]
-  have hMin2 : minpoly ℚ pb.gen = minpoly ℚ x := by
+  have hGenMinpolyEq : minpoly ℚ pb.gen = minpoly ℚ x := by
     simp [pb, IntermediateField.adjoin.powerBasis_gen, IntermediateField.minpoly_gen]
   rw [← LinearMap.charpoly_toMatrix _ (pb.basis.smulTower c)]
-  have hMapEq2 : LinearMap.toMatrix (pb.basis.smulTower c) (pb.basis.smulTower c)
+  have hToMatrixEq : LinearMap.toMatrix (pb.basis.smulTower c) (pb.basis.smulTower c)
       (LinearMap.mul ℚ 𝔽 x) = Algebra.leftMulMatrix (pb.basis.smulTower c) x := rfl
-  have hUniform2 : Algebra.leftMulMatrix (pb.basis.smulTower c) x =
+  have hLeftMulMatrixEq : Algebra.leftMulMatrix (pb.basis.smulTower c) x =
       Matrix.blockDiagonal fun _ => Algebra.leftMulMatrix pb.basis pb.gen := by
     rw [← Algebra.smulTower_leftMulMatrix_algebraMap (S := ℚ⟮x⟯) (T := 𝔽), hgen]
-  rw [hMapEq2, hUniform2, charpoly_blockDiagonal_eq_prod, Finset.prod_const, Finset.card_univ,
-    charpoly_leftMulMatrix, hMin2]
+  rw [hToMatrixEq, hLeftMulMatrixEq, charpoly_blockDiagonal_eq_prod, Finset.prod_const, Finset.card_univ,
+    charpoly_leftMulMatrix, hGenMinpolyEq]
 
 private lemma map_integral_mul_charpoly (θ : 𝓞 𝔽) :
     (LinearMap.mul ℤ (𝓞 𝔽) θ).charpoly.map (Int.castRingHom ℚ) =
@@ -67,14 +67,14 @@ theorem minpoly_degree_of_simple_root (P : Nat.Primes) (θ : 𝓞 𝔽) (y : alg
     (minpoly ℚ (θ : 𝔽)).natDegree = finrank ℚ 𝔽 := by
   obtain ⟨r, hr⟩ := mul_charpoly_eq_minpoly_pow (θ : 𝔽)
   set m := minpoly ℤ (θ : 𝔽)
-  have hQBound2 : minpoly ℚ (θ : 𝔽) = m.map (Int.castRingHom ℚ) := by
+  have hThetaMinpolyEq : minpoly ℚ (θ : 𝔽) = m.map (Int.castRingHom ℚ) := by
     rw [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ (RingOfIntegers.isIntegral_coe θ)]
     rfl
   have hχ : (LinearMap.mul ℤ (𝓞 𝔽) θ).charpoly = m ^ r := by
     apply Polynomial.map_injective (Int.castRingHom ℚ) (RingHom.injective_int _)
-    rw [map_integral_mul_charpoly, hr, hQBound2, Polynomial.map_pow]
+    rw [map_integral_mul_charpoly, hr, hThetaMinpolyEq, Polynomial.map_pow]
   rw [hχ, Polynomial.map_pow] at hy hy'
-  set hMeasB := m.map (Int.castRingHom (algClosureZMod P))
+  set mappedPoly := m.map (Int.castRingHom (algClosureZMod P))
   have hr1 : r = 1 := by
     rcases Nat.lt_or_ge r 2 with h | h
     · interval_cases r
@@ -82,11 +82,11 @@ theorem minpoly_degree_of_simple_root (P : Nat.Primes) (θ : 𝓞 𝔽) (y : alg
       · rfl
     · exfalso
       apply hy'
-      have hMeanBound : hMeasB.eval y = 0 := by
+      have hEvalYZero : mappedPoly.eval y = 0 := by
         rw [IsRoot, eval_pow] at hy
         exact pow_eq_zero_iff (by omega) |>.mp hy
       obtain ⟨s, rfl⟩ : ∃ s, r = s + 2 := ⟨r - 2, by omega⟩
-      simp [derivative_pow, hMeanBound]
+      simp [derivative_pow, hEvalYZero]
   subst hr1
   rw [← LinearMap.charpoly_natDegree (LinearMap.mul ℚ 𝔽 (θ : 𝔽)), hr, pow_one]
 
@@ -215,13 +215,13 @@ open AuxiliaryTheory NumberField Module Polynomial
 
 theorem exists_witt_lift_of_unramified : WittLiftOfUnramifiedResidue := by
   intro 𝔽 _ _ P ψ hP
-  obtain ⟨J, θ, hIndexJ, hJNotLeKer, hθ, hThetaMap, hgen⟩ := exists_complement_and_generator P ψ hP
-  obtain ⟨hr, hd⟩ := generator_is_simple_charpoly_root P ψ J θ hIndexJ hJNotLeKer hθ hThetaMap hgen
-  obtain ⟨β, hβ, hBeta⟩ := exists_witt_lift_of_simple_root P _ (LinearMap.charpoly_monic _) (ψ θ) hr hd
+  obtain ⟨J, θ, hIndexJ, hJSpan, hθ, hThetaMap, hgen⟩ := exists_complement_and_generator P ψ hP
+  obtain ⟨hr, hd⟩ := generator_is_simple_charpoly_root P ψ J θ hIndexJ hJSpan hθ hThetaMap hgen
+  obtain ⟨β, hβ, hBetaEq⟩ := exists_witt_lift_of_simple_root P _ (LinearMap.charpoly_monic _) (ψ θ) hr hd
   obtain ⟨τ, hτ⟩ := exists_witt_hom_of_charpoly_root P θ (minpoly_degree_of_simple_root P θ (ψ θ) hr hd) β hβ
   refine ⟨τ, residue_hom_ext_of_generator P _ ψ J θ hIndexJ hθ hThetaMap hgen ?_⟩
   change (τ θ).coeff 0 = ψ θ
-  rw [hτ, hBeta]
+  rw [hτ, hBetaEq]
 
 end ArithmeticCore.NumberFields
 
@@ -323,14 +323,14 @@ theorem card_nonunit_homs_le_norm_valuation (prime : WittResidueKernelAndUniquen
     simpa [ψ, Pair.upper_companion] using congrArg (fun f => f x) h
   let K := s.image fun τ => RingHom.ker (ψ τ)
   have hmem : ∀ 𝔭 ∈ K, a ∈ 𝔭 ∧ Prime 𝔭 := by
-    intro 𝔭 hPrime
-    obtain ⟨τ, hτ, rfl⟩ := Finset.mem_image.1 hPrime
-    have hTauAux18 : a ∈ RingHom.ker (ψ τ) := RingHom.mem_ker.2
+    intro 𝔭 hPMem2
+    obtain ⟨τ, hτ, rfl⟩ := Finset.mem_image.1 hPMem2
+    have hAMemKer : a ∈ RingHom.ker (ψ τ) := RingHom.mem_ker.2
         (reduction_eq_zero_of_nonunit P τ a (hs τ hτ))
-    refine ⟨hTauAux18, Ideal.prime_of_isPrime ?_ (RingHom.ker_isPrime _)⟩
+    refine ⟨hAMemKer, Ideal.prime_of_isPrime ?_ (RingHom.ker_isPrime _)⟩
     intro hbot
-    rw [hbot, Ideal.mem_bot] at hTauAux18
-    exact ha hTauAux18
+    rw [hbot, Ideal.mem_bot] at hAMemKer
+    exact ha hAMemKer
   have hcard : s.card = ∑ 𝔭 ∈ K, (s.filter fun τ => RingHom.ker (ψ τ) = 𝔭).card :=
     Finset.card_eq_sum_card_image _ s
   have hDivEq2 : ∀ 𝔭 ∈ K, (P : ℕ) ^ (s.filter fun τ => RingHom.ker (ψ τ) = 𝔭).card ∣
@@ -341,14 +341,14 @@ theorem card_nonunit_homs_le_norm_valuation (prime : WittResidueKernelAndUniquen
       obtain ⟨τ, hτ, rfl⟩ := Finset.mem_image.1 hφ
       exact (Finset.mem_filter.1 hτ).2)
     rwa [Finset.card_image_of_injOn (hinj.mono fun τ hτ => (Finset.mem_filter.1 hτ).1)] at h
-  have hProdBound : ∏ 𝔭 ∈ K, 𝔭 ∣ Ideal.span {a} :=
+  have hProdDvd : ∏ 𝔭 ∈ K, 𝔭 ∣ Ideal.span {a} :=
     Finset.prod_primes_dvd _ (fun 𝔭 h => (hmem 𝔭 h).2)
       fun 𝔭 h => Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem _).2 (hmem 𝔭 h).1)
   have hnorm : (P : ℕ) ^ s.card ∣ (Algebra.norm ℤ a).natAbs := by
     rw [hcard, ← Finset.prod_pow_eq_pow_sum, ← Ideal.absNorm_span_singleton]
     refine (Finset.prod_dvd_prod_of_dvd _ _ hDivEq2).trans ?_
     rw [← map_prod]
-    exact map_dvd Ideal.absNorm hProdBound
+    exact map_dvd Ideal.absNorm hProdDvd
   have hNonzero : Algebra.norm ℤ a ≠ 0 := Algebra.norm_ne_zero_iff.2 ha
   exact ((padicValInt_dvd_iff s.card _).1
       (Int.natCast_dvd.2 (by simpa using hnorm))).resolve_left hNonzero
@@ -368,7 +368,7 @@ private lemma ramification_power_dvd_discr (P : Nat.Primes) :
       q.inertiaDeg ℤ * (q.ramificationIdx ℤ - 1)) ∣ discr 𝔽 := by
   set p : Ideal ℤ := Ideal.span {((P : ℕ) : ℤ)} with hpDef
   have hp0 : p ≠ ⊥ := by simpa [hpDef] using P.2.ne_zero
-  have hp4 : p.IsMaximal :=
+  have hPMax5 : p.IsMaximal :=
     (Ideal.span_singleton_prime (by simpa using P.2.ne_zero)).mpr
       (Nat.prime_iff_prime_int.mp P.2) |>.isMaximal hp0
   have hmem : ∀ q ∈ IsDedekindDomain.primesOverFinset p (𝓞 𝔽), q.IsPrime ∧ q.LiesOver p :=
@@ -406,7 +406,7 @@ theorem ramified_degree_le_discr_valuation (P : Nat.Primes) :
           2 * padicValInt P (discr 𝔽) := by
   set p : Ideal ℤ := Ideal.span {((P : ℕ) : ℤ)} with hpDef
   have hp0 : p ≠ ⊥ := by simpa [hpDef] using P.2.ne_zero
-  have hp4 : p.IsMaximal :=
+  have hPMax5 : p.IsMaximal :=
     (Ideal.span_singleton_prime (by simpa using P.2.ne_zero)).mpr
       (Nat.prime_iff_prime_int.mp P.2) |>.isMaximal hp0
   have hpS : p.map (algebraMap ℤ (𝓞 𝔽)) ≠ ⊥ := Ideal.map_ne_bot_of_ne_bot hp0

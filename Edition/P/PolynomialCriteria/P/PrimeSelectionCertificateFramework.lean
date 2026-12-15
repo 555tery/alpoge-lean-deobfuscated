@@ -50,7 +50,8 @@ end Prime
 
 def HasCertificate (r m D N κ : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], r < p → κ < p → ∃ (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧
-    δ ≤ κ ∧ wittFrobeniusSubstitution p _ (PrimeFieldClosure p) h ∈ certificateSpace p (PrimeFieldClosure p) r m D N * weightAtMost p _ (PrimeFieldClosure p) 1 δ
+    δ ≤ κ ∧ wittFrobeniusSubstitution p _ (PrimeFieldClosure p) h ∈ certificateSpace p (PrimeFieldClosure p) r m D N *
+        weightAtMost p _ (PrimeFieldClosure p) 1 δ
 
 def CertificateFromBalance : Prop := ∀ (r m D i N : ℕ) (T : ℝ), 0 < T → 1 ≤ m → 1 ≤ i → 1 ≤ N →
   AuxiliaryPolynomials.HarmonicDegreeBound 3 m D i N T → HasCertificate r m D N (PolynomialElimination.certificateDegreeBound 2 m N)
@@ -58,14 +59,17 @@ def CertificateFromBalance : Prop := ∀ (r m D i N : ℕ) (T : ℝ), 0 < T → 
 def WeightTransferSpec : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ),
   (∀ (τ : PointIndex r → ℝ) (γ : ℝ) (P : CoordPolynomial K (constantDepth 2 (m + 1))), P ∈ weightAtMost p _ K (fun i => τ (.inl i)) γ →
     embedTwoVariables p K r m P ∈ weightAtMost p _ K τ γ) ∧
-  ∀ f : MvPolynomial (Fin 2) K, embedTwoVariables p K r m (wittFrobeniusSubstitution p _ K f) = wittFrobeniusSubstitution p _ K (rename Sum.inl f)
+  ∀ f : MvPolynomial (Fin 2) K, embedTwoVariables p K r m (wittFrobeniusSubstitution p _ K f) =
+      wittFrobeniusSubstitution p _ K (rename Sum.inl f)
 
 def CoordinateSubstitutionSpec : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ) (v : Fin 3) (e : Fin r),
   ∃ ψ : CoordPolynomial K (constantDepth 3 (m + 1)) →ₐ[K] CoordPolynomial K fun _ : PointIndex r => m + 1,
     ψ (X (parameterCoord m)) = X ⟨(.inr (.inr (v, e)), 0), Nat.succ_pos m⟩ ∧
-    (∀ (γ : ℝ) (Q : CoordPolynomial K (constantDepth 3 (m + 1))), 0 ≤ γ → Q ∈ weightAtMost p _ K 1 γ → ψ Q ∈ weightAtMost p _ K 1 ((r ^ 2 + 1) * γ)) ∧
+    (∀ (γ : ℝ) (Q : CoordPolynomial K (constantDepth 3 (m + 1))), 0 ≤ γ → Q ∈ weightAtMost p _ K 1 γ →
+        ψ Q ∈ weightAtMost p _ K 1 ((r ^ 2 + 1) * γ)) ∧
     ∀ P : CoordPolynomial K (constantDepth 2 (m + 1)), embedTwoVariables p K r m P =
-      ev K _ (CoordinateFamily.map (ψ : _ →+* _) (localJetTuple p K m v (e + 1)) + Pi.single (![0, 1, 0] v) (evaluatedWittTriple p K r m v)) P
+      ev K _ (CoordinateFamily.map (ψ : _ →+* _) (localJetTuple p K m v (e + 1)) + Pi.single (![0, 1,
+          0] v) (evaluatedWittTriple p K r m v)) P
 
 def SubstitutionWeightBounds : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ),
   (∀ (v : Fin 3) (e : ℕ) (γ : ℝ) (P : CoordPolynomial K (constantDepth 2 (m + 1))), 0 ≤ γ → P ∈ weightAtMost p _ K 1 γ →
@@ -74,9 +78,11 @@ def SubstitutionWeightBounds : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [
     ev K _ (evaluatedWittTriple p K r m) Q ∈ weightAtMost p _ K 1 ((r ^ 2 + 1) * γ)
 
 def FactorMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m N G k : ℕ) (v : Fin 3) (e : Fin r) (g : ℝ)
-  (P : CoordPolynomial K (constantDepth 2 (m + 1))), (r + 2) ^ 3 * (N + 1) ≤ k → P ∈ weightAtMost p _ K 1 N → P ∈ vanishingConditions p K m v (e + 1) g →
+  (P : CoordPolynomial K (constantDepth 2 (m + 1))), (r + 2) ^ 3 * (N + 1) ≤ k → P ∈ weightAtMost p _ K 1 N →
+      P ∈ vanishingConditions p K m v (e + 1) g →
   (G : ℝ) + (e + m + 2) ≤ g → embedTwoVariables p K r m P ∈
-    (Submodule.span K {wittFrobeniusSubstitution p _ K (X (.inr (.inr (v, e)))) ^ G} ⊔ relationSpace p K (m + 1) k (evaluatedWittTriple p K r m)) *
+    (Submodule.span K {wittFrobeniusSubstitution p _ K (X (.inr (.inr (v, e)))) ^ G} ⊔ relationSpace p K (m +
+        1) k (evaluatedWittTriple p K r m)) *
       weightAtMost p _ K 1 k
 
 def FirstStageMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m D N κ k : ℕ) (τ : PointIndex r → ℝ), 1 ≤ m →
@@ -85,7 +91,8 @@ def FirstStageMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fiel
 
 def SecondStageMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (r m D N κ k : ℕ) (τ : PointIndex r → ℝ), HasCertificate r m D N κ →
   1 ≤ m → 2 * D ≤ N → minimumSize r N κ ≤ k → k < p → (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) →
-  wittFrobeniusSubstitution p _ (PrimeFieldClosure p) ((X (.inl 1) * (X (.inl 0) + X (.inl 1))) ^ (2 * κ + 1)) ∈ stageSpace p (PrimeFieldClosure p) r m D N κ k τ 2
+  wittFrobeniusSubstitution p _ (PrimeFieldClosure p) ((X (.inl 1) * (X (.inl 0) + X (.inl 1))) ^ (2 * κ +
+      1)) ∈ stageSpace p (PrimeFieldClosure p) r m D N κ k τ 2
 
 def PowerFactorizationLogBound : Prop := ∀ x r : ℕ, 0 < x → 0 < r → ∃ (w : ℕ) (u : Fin r → ℕ), x = w * ∏ e, u e ^ ((e : ℕ) + 1) ∧
   Pairwise (fun e e' => (u e).Coprime (u e')) ∧
@@ -96,25 +103,31 @@ def RelationAndFactorBounds : Prop := ∀ (r k Q : ℕ) (J : ℝ), r ^ 2 + 1 ≤
 
 def DegreeBalance (j r m D N : ℕ) : Prop := (N + 12 * (m + 1) ^ 2 + 1) * (j * r) + 6 * j * D ≤ r * D + 2 * D * (j * r)
 
-def PointAndWeightBounds : Prop := ∀ (j r m D N κ k a b c : ℕ), 0 < j → 0 < r → 2 * D ≤ N → DegreeBalance j r m D N → minimumSize r N κ ≤ k →
+def PointAndWeightBounds : Prop := ∀ (j r m D N κ k a b c : ℕ), 0 < j → 0 < r → 2 * D ≤ N → DegreeBalance j r m D N →
+    minimumSize r N κ ≤ k →
   0 < a → a ≤ b → a.Coprime b → a + b = c → 4 ≤ c → Real.log (StatementData.abcRadical (a * b * c)) ≤ (1 - 1 / j) * Real.log c →
   ∃ (z : PointIndex r → ℤ) (τ : PointIndex r → ℝ), z (.inl 0) = a ∧ z (.inl 1) = b ∧
     (∀ l, 0 ≤ τ l ∧ integerLogHeight (z l) ≤ τ l * (4 * Real.log c) ∧ τ l ≤ 1 / 4) ∧ (∀ v, eval z (relationPoly r v) = 0) ∧
-    ∀ s < 2, (∀ f, weight13 r m D κ s f ≤ k ∧ 0 < eval z (stageFactor r s f) ∧ integerLogHeight (eval z (stageFactor r s f)) ≤ Real.log c) ∧
+    ∀ s < 2, (∀ f, weight13 r m D κ s f ≤ k ∧ 0 < eval z (stageFactor r s f) ∧
+        integerLogHeight (eval z (stageFactor r s f)) ≤ Real.log c) ∧
       Pairwise (fun f f' => IsCoprime (eval z (stageFactor r s f)) (eval z (stageFactor r s f'))) ∧ 0 ≤ stageThreshold D N κ τ s ∧
       stageThreshold D N κ τ s + 1 / k ≤ ∑ f, weight13 r m D κ s f * (integerLogHeight (eval z (stageFactor r s f)) / (4 * Real.log c))
 
 def LogRadicalLowerBoundAboveCutoff (j B : ℕ) : Prop := ∀ a b c : ℕ, 0 < a → 0 < b → a.Coprime b → a + b = c → B ≤ Real.log c →
   (1 - 1 / j) * Real.log c < Real.log (StatementData.abcRadical (a * b * c))
 
-def LogRadicalBoundOfCertificateAndPrimeSelection : Prop := ∀ j r m D N κ k B : ℕ, 0 < j → 0 < r → 1 ≤ m → 2 * D ≤ N → DegreeBalance j r m D N → minimumSize r N κ ≤ k →
-  2 ≤ B → HasCertificate r m D N κ → PrimeSelectionBound (PointIndex r) (Fin 3) (StageFactorIndex r) (m + 1) 2 k B B → LogRadicalLowerBoundAboveCutoff j B
+def LogRadicalBoundOfCertificateAndPrimeSelection : Prop := ∀ j r m D N κ k B : ℕ, 0 < j → 0 < r → 1 ≤ m →
+    2 * D ≤ N → DegreeBalance j r m D N → minimumSize r N κ ≤ k →
+  2 ≤ B → HasCertificate r m D N κ → PrimeSelectionBound (PointIndex r) (Fin 3) (StageFactorIndex r) (m + 1) 2 k B B →
+      LogRadicalLowerBoundAboveCutoff j B
 
-def CertificateOfAuxiliaryAndElimination : Prop := AuxiliaryPolynomials.AuxiliaryPolynomialExistence → PolynomialElimination.Elimination → CertificateFromBalance
+def CertificateOfAuxiliaryAndElimination : Prop := AuxiliaryPolynomials.AuxiliaryPolynomialExistence →
+    PolynomialElimination.Elimination → CertificateFromBalance
 def FactorMembershipStep : Prop := CoordinateSubstitutionSpec → SubstitutionWeightBounds → FactorMembership
 def FirstStageImplication : Prop := WeightTransferSpec → FactorMembership → FirstStageMembership
 def SecondStageReduction : Prop := WeightTransferSpec → FirstStageMembership → SecondStageMembership
 def PointAndWeightsOfCoprimePowers : Prop := PowerFactorizationLogBound → PointAndWeightBounds
-def ContradictionReduction : Prop := RelationAndFactorBounds → PointAndWeightBounds → SecondStageMembership → LogRadicalBoundOfCertificateAndPrimeSelection
+def ContradictionReduction : Prop := RelationAndFactorBounds → PointAndWeightBounds → SecondStageMembership →
+    LogRadicalBoundOfCertificateAndPrimeSelection
 
 end ArithmeticCore.AbcCriteria

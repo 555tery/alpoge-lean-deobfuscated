@@ -59,7 +59,8 @@ theorem thetaConstant_blockExtend_eq_tsum (hM : 0 < M) {τ : Matrix (Fin g) (Fin
     rw [hu, hb, hz, snoc_blockExtend_quadratic, snoc_dotProduct_snoc, dotProduct_add, dotProduct_smul,
       smul_eq_mul]
     ring
-  · obtain hs := (ArithmeticCore.AbelianHeights2.summable_norm_weighted_term 0 h (fun j => (((extendCharacteristic c e e').1 j : ℕ) : ℝ) / M)
+  · obtain hs := (ArithmeticCore.AbelianHeights2.summable_norm_weighted_term 0 h (fun j =>
+      (((extendCharacteristic c e e').1 j : ℕ) : ℝ) / M)
       fun j => (((extendCharacteristic c e e').2 j : ℕ) : ℂ) / M).of_norm
     refine (hs.comp_injective (Fin.snocEquiv fun _ => ℤ).injective).congr fun p => ?_
     simp [ArithmeticCore.AbelianHeights2.multisetMonomial, ArithmeticCore.AbelianHeights2.thetaExpTerm]

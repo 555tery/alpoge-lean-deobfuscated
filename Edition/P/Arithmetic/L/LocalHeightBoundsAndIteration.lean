@@ -79,7 +79,7 @@ end ArithmeticCore.FixedDegree2
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds ArithmeticCore.UniformExplicitBoundsForm ArithmeticCore.One
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm ArithmeticCore.One
 open StatementData (ht)
 
 namespace HeightIterationStep

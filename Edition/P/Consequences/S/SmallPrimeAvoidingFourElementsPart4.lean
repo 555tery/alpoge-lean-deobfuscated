@@ -46,7 +46,8 @@ private lemma log_bad_prime_cost_le (d : ℝ) (hd : 1 ≤ d) :
   have hHalfBound : 3 * Real.log 2 ≤ 3 * d * Real.log 2 := by nlinarith
   nlinarith
 
-theorem le_bound_or_exists_prime_of_zero_orders (hG3 : SmallSplitPrimeOutsideSet) {K : Type} [Field K] [NumberField K] (x : Fin 4 → K) (hx : ∀ k, x k ≠ 0)
+theorem le_bound_or_exists_prime_of_zero_orders (hG3 : SmallSplitPrimeOutsideSet) {K : Type} [Field K]
+    [NumberField K] (x : Fin 4 → K) (hx : ∀ k, x k ≠ 0)
     (h : ℝ) (hh : 0 ≤ h) (hsum : ∑ k, ht (x k) ≤ 4 * h + 4 * Real.log 3456) (p : ℕ) :
     (p : ℝ) ≤ heightDiscriminantFactor (finrank ℚ K) |(discr K : ℝ)| h ∨
     ∃ (l : ℕ) (q : HeightOneSpectrum (𝓞 K)), l.Prime ∧ 5 ≤ l ∧ l ≠ p ∧

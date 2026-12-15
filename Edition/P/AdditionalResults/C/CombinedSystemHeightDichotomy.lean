@@ -6,9 +6,9 @@ an explicit minor height bound.
 
 import P.AdditionalResults.D.DiscriminantTangentHeightDichotomy
 
-namespace IteratedDegreeBounds
+namespace Bound3
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} {n r : ℕ} {F : Type} [Field F] [NumberField F]
   {Z ι σ : Type} [Fintype Z] [Fintype ι] [Fintype σ] [DecidableEq σ] {f : σ → ι} {R : ι → MvPolynomial (Z ⊕ ι) ℤ}
@@ -132,4 +132,4 @@ theorem relation_or_minor_height_bound (h : EliminationBound e C) (hf : Injectiv
       · exact (Finset.sum_le_card_nsmul _ _ _ fun _ _ => hHeightSome j).trans_eq (by simp)
       · exact hHeightSome j
 
-end IteratedDegreeBounds
+end Bound3

@@ -15,7 +15,7 @@ import P.ExplicitBounds.A.AlgebraicClosureFixersAndPadicInertia
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry MonObj
@@ -40,7 +40,7 @@ def AffineCompatible {A : AbelianVariety4 F} {i : F →+* Ω} (ψ : RingAut Ω) 
 
 end
 
-noncomputable def _root_.ArithBounds.importedTwoVarietyStatement.restrict2 {k M : AlgebraicIntermediateField} (h : k ≤ M) :
+noncomputable def _root_.ArithBounds.Embedding6.transfer15 {k M : AlgebraicIntermediateField} (h : k ≤ M) :
     absoluteFixingGroup M →* absoluteFixingGroup k :=
   Subgroup.inclusion fun _ hg z hz => hg z (h hz)
 
@@ -70,19 +70,19 @@ theorem geometrically_integral_of_dominant {F : Type} [Field F] {X Y : Scheme}
 end ArithBounds.AbelianVariety2
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry MonObj Polynomial
 section
 variable {F Ω : Type} [Field F] [Field Ω] {p : ℕ} [Fact p.Prime]
 
-def _root_.ArithBounds.importedTwoVarietyStatement.isFrobeniusLift (e : Ω →+* PadicAlgCl p) (q : ℕ) (ψ : RingAut Ω) : Prop :=
+def _root_.ArithBounds.Embedding6.isFrobeniusLift (e : Ω →+* PadicAlgCl p) (q : ℕ) (ψ : RingAut Ω) : Prop :=
   ∀ z, ‖e z‖ ≤ 1 → ‖e (ψ z - z ^ q)‖ < 1
 
 def AbelianVariety4.InertiaFixesTorsion2 (A : AbelianVariety4 F) (i : F →+* Ω) (e : Ω →+* PadicAlgCl p) (N : ℕ) :
     Prop :=
-  ∀ ψ ∈ pointwiseFixingSubgroup (Set.range i), importedTwoVarietyStatement.isFrobeniusLift e 1 ψ → ∀ P : A.PointOver i, P ^ N = 1 →
+  ∀ ψ ∈ pointwiseFixingSubgroup (Set.range i), Embedding6.isFrobeniusLift e 1 ψ → ∀ P : A.PointOver i, P ^ N = 1 →
     AffineCompatible ψ P P
 
 end
@@ -97,7 +97,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry MonObj
@@ -130,7 +130,7 @@ end
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry Limits NumberField IsDedekindDomain
@@ -226,13 +226,13 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry Limits NumberField IsDedekindDomain
 open scoped Polynomial
 variable {K F : AlgebraicIntermediateField}
-section Neron2
+section IterateBounds
 
 open Classical in
 noncomputable def evalSection2 {R : Type} [CommRing R] {Y : Scheme} (P : Spec (.of R) ⟶ Y)
@@ -243,21 +243,21 @@ noncomputable def evalSection2 {R : Type} [CommRing R] {Y : Scheme} (P : Spec (.
 structure IsNormalizedComplexUniformization {X : AbelianVariety4 F} {σ : F →+* ℂ} {I : Type} [Fintype I] {U : X.X.left.Opens}
     (t : I → Γ(X.X.left, U)) (u : (I → ℂ) →+ Points2 X σ) : Prop where
   surj : Function.Surjective u
-  holomorphic : ∀ (V : X.X.left.Opens) (s : Γ(X.X.left, V)), IsOpen {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V} ∧
+  hTranslate6 : ∀ (V : X.X.left.Opens) (s : Γ(X.X.left, V)), IsOpen {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V} ∧
     DifferentiableOn ℂ (fun z => evalSection2 (u z).toSchemeHom V s)
       {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V}
   mem : ⊤ ≤ (u 0).toSchemeHom ⁻¹ᵁ U
   deriv : HasFDerivAt (fun z i => evalSection2 (u z).toSchemeHom U (t i)) (ContinuousLinearMap.id ℂ
     (I → ℂ)) 0
 
-end Neron2
+end IterateBounds
 
 end ArithBounds.AbelianVariety2
 
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj
@@ -280,7 +280,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry NumberField IsDedekindDomain
@@ -309,7 +309,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField IsDedekindDomain
@@ -324,7 +324,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField CategoryTheory AlgebraicGeometry Limits MonObj
@@ -397,7 +397,7 @@ end
 end ArithBounds.AbelianVariety2
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField
@@ -420,7 +420,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField

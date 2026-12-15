@@ -144,7 +144,7 @@ theorem ten_iterates_growth_bounds (hF : GrowthIterationProperties) (g : ℕ) :
     have h := (hmul i g x x hx hx).1
     have : x ^ 2 ≤ 1000 * (x + x + x * x + 1) := by nlinarith
     exact this.trans h
-  have hThousand : 1000 ≤ (baseGrowth 0)^[1] g := by
+  have hLarge12 : 1000 ≤ (baseGrowth 0)^[1] g := by
     have h := (hmul 0 g 0 0 (Nat.zero_le _) (Nat.zero_le _)).1
     have e : 1000 * (0 + 0 + 0 * 0 + 1) = 1000 := by norm_num
     rw [e] at h
@@ -157,7 +157,7 @@ theorem ten_iterates_growth_bounds (hF : GrowthIterationProperties) (g : ℕ) :
     calc importedProjectiveLevelBound 0 1 ((g + 1) ^ 3) = (baseGrowth 0)^[9] ((g + 1) ^ 3) := rfl
       _ ≤ (baseGrowth 0)^[9] ((baseGrowth 0)^[1] g) := hmono _ _ _ _ le_rfl hIneq2
       _ = (baseGrowth 0)^[9 + 1] g := (Function.iterate_add_apply _ 9 1 g).symm
-  refine ⟨hThousand.trans (hQ 1 10 (by norm_num)), hQ 0 10 (by norm_num), hH, ?_⟩
+  refine ⟨hLarge12.trans (hQ 1 10 (by norm_num)), hQ 0 10 (by norm_num), hH, ?_⟩
   have hSixteenLe := hsq 13 _ (hsq 12 _ (hsq 11 _ (hsq 10 _ le_rfl)))
   have e : ((baseGrowth 0)^[10] g) ^ 16 = (((((baseGrowth 0)^[10] g) ^ 2) ^ 2) ^ 2) ^ 2 := by
     rw [← pow_mul, ← pow_mul, ← pow_mul]
@@ -172,7 +172,7 @@ theorem ceil_div_mul_le_add {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : (⌈a / 
     calc (⌈a / b⌉₊ : ℝ) * b ≤ (a / b + 1) * b := mul_le_mul_of_nonneg_right this.le hb
       _ = a + b := by field_simp
 
-theorem matrix_factor_entry_heights_le (hQ : QuotientHeightBound (importedProjectiveLevelBound 0 1)) (hInput15 : TriangularFactorization) {n : ℕ} {ι : Type}
+theorem matrix_factor_entry_heights_le (hQ : QuotientHeightBound (importedProjectiveLevelBound 0 1)) (hFactor38 : TriangularFactorization) {n : ℕ} {ι : Type}
     [Fintype ι] (M : Matrix ι (Fin n) F) (τ : Fin n ≃ ι) {B : ℝ} (hB : 0 ≤ B)
     (hM : ∀ l k, ht (M l k) ≤ B) :
     (∀ l i, ht ((reductionPair M τ).1 l i) ≤ importedProjectiveLevelBound 0 1 ((n + 1) ^ 2) * (1 + card ι * n * B) + B) ∧
@@ -193,7 +193,7 @@ theorem matrix_factor_entry_heights_le (hQ : QuotientHeightBound (importedProjec
     fun x hx => hx.trans (le_add_of_nonneg_left (mul_nonneg hG hB3))
   unfold reductionPair
   split_ifs with h
-  · obtain ⟨Y, B', hYBound3⟩ := hInput15 F _ _ M τ h
+  · obtain ⟨Y, B', hYBound3⟩ := hFactor38 F _ _ M τ h
     have hF := Classical.epsilon_spec (p := fun p : Matrix ι (Fin n) F × Matrix (Fin n) (Fin n) F =>
       PivotedFactorizationConditions M τ p.1 p.2) ⟨(Y, B'), hYBound3⟩
     exact ⟨fun l i => hquot _ (hF.2.2.2.1 l i), fun i k => hquot _ (hF.2.2.2.2.1 i k)⟩
@@ -203,15 +203,15 @@ theorem matrix_factor_entry_heights_le (hQ : QuotientHeightBound (importedProjec
     split_ifs <;> simp [ht_one, ht_zero, hB]
 
 theorem rectangle_matrix_entry_ht_le {ι : Type} [Fintype ι] [DecidableEq ι] {κ : RectangleRepresentation ι} {u : F} {W : ℕ}
-    (hu : u ≠ 0) (hPointwise2 : κ.IsAdmissible12 W) (a b : ι) : ht (rectanglePlaceMatrix κ u a b) ≤ ht u + 2 * W := by
+    (hu : u ≠ 0) (hShape4 : κ.IsAdmissible12 W) (a b : ι) : ht (rectanglePlaceMatrix κ u a b) ≤ ht u + 2 * W := by
   have hu0 := ht_nonneg u
   have he : ∀ l, ht (κ.e l : F) ≤ W := fun l =>
-    (ht_int_cast_le_nat_abs _).trans (by exact_mod_cast hPointwise2.1 l)
+    (ht_int_cast_le_nat_abs _).trans (by exact_mod_cast hShape4.1 l)
   have hW : (0 : ℝ) ≤ W := Nat.cast_nonneg _
   have hBase4 : ∀ x : F, x = 0 ∨ x = 1 → ht x ≤ ht u + 2 * W := by
     rintro x (rfl | rfl) <;> simp [ht_zero, ht_one] <;> positivity
   by_cases hk : κ.kind = 1
-  · have hM := update_col_mul_column_inverse (Int.cast_ne_zero.2 (hPointwise2.2.2 hk) : (κ.e κ.i₀ : F) ≠ 0) hu
+  · have hM := update_col_mul_column_inverse (Int.cast_ne_zero.2 (hShape4.2.2 hk) : (κ.e κ.i₀ : F) ≠ 0) hu
     simp only [rectanglePlaceMatrix, hk, ↓reduceIte, Matrix.inv_eq_right_inv hM, columnUpdateInverse,
       Matrix.updateCol_apply]
     split_ifs with hl hi
@@ -224,10 +224,10 @@ theorem rectangle_matrix_entry_ht_le {ι : Type} [Fintype ι] [DecidableEq ι] {
 
 variable {s r : ℕ} {φ : Type}
 
-theorem log_scale_bounds (d : HeightSetup F s r) (hIndexJ : 0 ≤ d.J) (hKT : 1 ≤ 10 * (d.K : ℝ) * d.T) :
+theorem log_scale_bounds (d : HeightSetup F s r) (hIndexJ : 0 ≤ d.J) (hOneLe55 : 1 ≤ 10 * (d.K : ℝ) * d.T) :
     0 ≤ d.logScale5 ∧ d.logScale5 ≤ d.J + Real.log 2 := by
   have hy0 : 0 ≤ d.J / (10 * d.K * d.T) := div_nonneg hIndexJ (by linarith)
-  have hJAux6 : d.J / (10 * d.K * d.T) ≤ d.J := div_le_self hIndexJ hKT
+  have hJAux6 : d.J / (10 * d.K * d.T) ≤ d.J := div_le_self hIndexJ hOneLe55
   have hpos : 0 < d.scale_transfer_props := Nat.ceil_pos.2 (Real.exp_pos _)
   have hle : (d.scale_transfer_props : ℝ) ≤ 2 * Real.exp (d.J / (10 * d.K * d.T)) := by
     have h1 := Nat.ceil_lt_add_one (Real.exp_pos (d.J / (10 * d.K * d.T))).le
@@ -245,7 +245,7 @@ theorem log_scale_bounds (d : HeightSetup F s r) (hIndexJ : 0 ≤ d.J) (hKT : 1 
 theorem scale_power_ht_le (d : HeightSetup F s r) (b : Bool) (j : ℕ) (k : Fin (s + r)) {Λ : ℝ}
     (hΛ : ∀ a, d.L a ≤ Λ) (hLambdaNonneg : 0 ≤ Λ) (hS : 0 ≤ d.logScale5) :
     ht (d.inverseScale2 b ^ d.size j k) ≤ Λ + ((s + r) ^ 2 : ℕ) * Real.log 2 + d.logScale5 := by
-  have hLogTwo3 : 0 ≤ ((s + r) ^ 2 : ℕ) * Real.log 2 :=
+  have hLogNonneg64 : 0 ≤ ((s + r) ^ 2 : ℕ) * Real.log 2 :=
     mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (by norm_num))
   cases b
   · simp only [HeightSetup.inverseScale2, Bool.false_eq_true, ↓reduceIte, one_pow, ht_one]
@@ -256,10 +256,10 @@ theorem scale_power_ht_le (d : HeightSetup F s r) (b : Bool) (j : ℕ) (k : Fin 
     have hAtomCount2 : (d.size j k : ℝ) * d.logScale5 ≤ Λ + ((s + r) ^ 2 : ℕ) * Real.log 2 + d.logScale5 := by
       unfold HeightSetup.size
       split_ifs with h
-      · refine (ceil_div_mul_le_add (add_nonneg (le_max_right _ _) hLogTwo3) hS).trans ?_
+      · refine (ceil_div_mul_le_add (add_nonneg (le_max_right _ _) hLogNonneg64) hS).trans ?_
         have := max_le (hΛ ⟨k, h.2⟩) hLambdaNonneg
         linarith
-      · exact (ceil_div_mul_le_add hLogTwo3 hS).trans (by linarith)
+      · exact (ceil_div_mul_le_add hLogNonneg64 hS).trans (by linarith)
     calc (d.size j k : ℝ) * ht (d.scale_transfer_props : F) ≤ d.size j k * d.logScale5 :=
           mul_le_mul_of_nonneg_left hFourK (Nat.cast_nonneg _)
       _ ≤ _ := hAtomCount2
@@ -274,10 +274,10 @@ theorem column_choice_entry_ht_le (d : HeightSetup F s r) (π : Fin (s + r) → 
   · rwa [ht_zero]
 
 theorem scaled_chart_matrix_entry_ht_le (d : HeightSetup F s r) (ch : StageChoices s r φ)
-    (κ : RectangleRepresentation (Fin s ⊕ Fin r)) (j : ℕ) {ExpansionTermIndex extraIndex commonBound : ℝ} (hBAuxiliary2 : 0 ≤ extraIndex)
+    (κ : RectangleRepresentation (Fin s ⊕ Fin r)) (j : ℕ) {ExpansionTermIndex extraIndex errTerm8 : ℝ} (hExtraNonneg2 : 0 ≤ extraIndex)
     (hs : ∀ a b, ht (rectanglePlaceMatrix κ (d.u κ.real) a b) ≤ ExpansionTermIndex) (hν : ∀ l a, ht (d.ν l a) ≤ extraIndex)
-    (hWitness : ∀ k, ht (d.inverseScale2 κ.real ^ d.size j k) ≤ commonBound) (l : Fin s ⊕ Fin r) (k : Fin (s + r)) :
-    ht (d.scaledStageMatrix ch κ j l k) ≤ (s + r) * (ExpansionTermIndex + extraIndex + Real.log 2) + commonBound := by
+    (hWitness : ∀ k, ht (d.inverseScale2 κ.real ^ d.size j k) ≤ errTerm8) (l : Fin s ⊕ Fin r) (k : Fin (s + r)) :
+    ht (d.scaledStageMatrix ch κ j l k) ≤ (s + r) * (ExpansionTermIndex + extraIndex + Real.log 2) + errTerm8 := by
   unfold HeightSetup.scaledStageMatrix
   rw [Matrix.mul_diagonal]
   refine (ht_mul_le _ _).trans (add_le_add ?_ (hWitness k))
@@ -285,7 +285,7 @@ theorem scaled_chart_matrix_entry_ht_le (d : HeightSetup F s r) (ch : StageChoic
   refine (ht_sum_le6 _ _).trans ?_
   have h : ∑ m, ht (rectanglePlaceMatrix κ (d.u κ.real) l m * d.eventual_base_mem (ch.π j) j m k) ≤
       ∑ _m : Fin s ⊕ Fin r, (ExpansionTermIndex + extraIndex) := Finset.sum_le_sum fun m _ =>
-    (ht_mul_le _ _).trans (add_le_add (hs l m) (column_choice_entry_ht_le d _ j hBAuxiliary2 hν m k))
+    (ht_mul_le _ _).trans (add_le_add (hs l m) (column_choice_entry_ht_le d _ j hExtraNonneg2 hν m k))
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin,
     nsmul_eq_mul] at h ⊢
   push_cast at h ⊢
@@ -300,11 +300,11 @@ theorem nu_entry_ht_le {ι : Type} [Fintype ι] [DecidableEq ι] {m K D W : ℕ}
   obtain ⟨hu, -, hfin, -⟩ := hK
   have hu0 := (hu false).1
   refine ht_le_of_place_bounds hu0 (hL a) (fun w => (hMin.2.2.1 l a).2 w) fun w => ?_
-  obtain ⟨hPointwise2, -, -, -, -, -⟩ := hfin w
+  obtain ⟨hShape4, -, -, -, -, -⟩ := hfin w
   have hΦ : ∀ i, w ((rectanglePlaceMatrix (κ₁ w) (u false) * ν) i a) ≤ 1 := fun i => (hMin.2.2.1 i a).1 w
   by_cases hk : (κ₁ w).kind = 1
   · have hM := update_col_mul_column_inverse
-      (Int.cast_ne_zero.2 (hPointwise2.2.2 hk) : ((κ₁ w).e (κ₁ w).i₀ : F) ≠ 0) hu0
+      (Int.cast_ne_zero.2 (hShape4.2.2 hk) : ((κ₁ w).e (κ₁ w).i₀ : F) ≠ 0) hu0
     have hs : rectanglePlaceMatrix (κ₁ w) (u false) = columnUpdateInverse (κ₁ w).i₀ (κ₁ w).e (u false) := by
       simp only [rectanglePlaceMatrix, hk, ↓reduceIte, Matrix.inv_eq_right_inv hM]
     rw [hs] at hΦ
@@ -344,12 +344,12 @@ end TorsionCoordinateHeightBound
 open TorsionCoordinateHeightBound
 
 theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
-  intro hF hQ hInput15 F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC e
+  intro hF hQ hFactor38 F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC e
   obtain ⟨hk, hs, -, hK, hDT, -, hKW, -, -, hNatDeg2, -, -, hIndexJ, hsum, -, hCastVEq, hPBound5, hMin, hL, -⟩ := hP
-  obtain ⟨hThousand, hgEq2, hHN, hNG⟩ := ten_iterates_growth_bounds hF g
-  generalize (baseGrowth 0)^[10] g = sizeCeiling at hThousand hgEq2 hHN hNG
+  obtain ⟨hLarge12, hgEq2, hHN, hNG⟩ := ten_iterates_growth_bounds hF g
+  generalize (baseGrowth 0)^[10] g = sizeCeiling at hLarge12 hgEq2 hHN hNG
   obtain ⟨N, hNSpec⟩ : ∃ N : ℝ, N = sizeCeiling := ⟨_, rfl⟩
-  have hN : (1000 : ℝ) ≤ N := by rw [hNSpec]; exact_mod_cast hThousand
+  have hN : (1000 : ℝ) ≤ N := by rw [hNSpec]; exact_mod_cast hLarge12
   have hNBound : (0 : ℝ) ≤ N := by linarith
   have hN1 : (1 : ℝ) ≤ N := by linarith
   have hG : N ^ 16 ≤ (importedProjectiveLevelBound 0 2 g : ℝ) := by rw [hNSpec]; exact_mod_cast hNG
@@ -434,13 +434,13 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
   have hν : ∀ l a, ht (d.ν l a) ≤ N ^ 8 * d.J := fun l a => by
     have := nu_entry_ht_le hPBound5 hMin hLBound l a
     linarith [hLUpper a, hu false, hmo (show 2 ≤ 7 by norm_num), hst 7 8 rfl, hP0 7]
-  have hKT : 1 ≤ 10 * (d.K : ℝ) * d.T := by
+  have hOneLe55 : 1 ≤ 10 * (d.K : ℝ) * d.T := by
     have h1 : (1 : ℝ) ≤ d.K := by exact_mod_cast (show 1 ≤ d.K by omega)
     have h2 : (1 : ℝ) ≤ d.T := by exact_mod_cast (show 1 ≤ d.T by omega)
     have := mul_le_mul h1 h2 zero_le_one (by linarith)
     linarith
-  obtain ⟨hS0, hS1⟩ := log_scale_bounds d hJNonneg hKT
-  have hLogTwo3 : Real.log 2 ≤ 1 := by
+  obtain ⟨hS0, hS1⟩ := log_scale_bounds d hJNonneg hOneLe55
+  have hLogNonneg64 : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2); linarith
   have hWitness : ∀ b, ht (d.inverseScale2 b) ≤ N ^ 1 * d.J := by
     intro b
@@ -456,7 +456,7 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
     have hsq : (((s + r) ^ 2 : ℕ) : ℝ) ≤ N ^ 2 := by
       push_cast; exact pow_le_pow_left₀ hnNonneg hnN 2
     have h2 : (((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 ≤ N ^ 2 * d.J :=
-      mul_le_mul hsq (hLogTwo3.trans hJ1) (Real.log_nonneg (by norm_num)) (by positivity)
+      mul_le_mul hsq (hLogNonneg64.trans hJ1) (Real.log_nonneg (by norm_num)) (by positivity)
     linarith [hmo (show 2 ≤ 7 by norm_num), hUpper6 7, hst 7 8 rfl, hP0 7]
   have hsF : ∀ f a b, ht (rectanglePlaceMatrix (ch.shape f) (d.u (ch.shape f).real) a b) ≤ N ^ 3 * d.J := by
     intro f a b
@@ -477,7 +477,7 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
   have hfac : ∀ f (j : ℕ), (∀ l i, ht ((d.stageFactorization ch f j).1 l i) ≤ N ^ 14 * d.J) ∧
       ∀ i levelStepCount, ht ((d.stageFactorization ch f j).2 i levelStepCount) ≤ N ^ 14 * d.J := by
     intro f j
-    have h := matrix_factor_entry_heights_le hQ hInput15 (d.scaledStageMatrix ch (ch.shape f) j)
+    have h := matrix_factor_entry_heights_le hQ hFactor38 (d.scaledStageMatrix ch (ch.shape f) j)
       (ch.order f (Fin.ofNat _ j)) (hP0 10) (hM f j)
     have hlv : (importedProjectiveLevelBound 0 1 ((s + r + 1) ^ 2) : ℝ) ≤ N := by
       refine le_trans ?_ hHLeNReal
@@ -513,13 +513,13 @@ theorem torsion_coordinate_height_bound : TorsionCoordinateHeightBound := by
       (mul_le_mul_of_nonneg_right hG hJNonneg))
   refine ⟨fun l => ⟨key 1 (by norm_num) _ (hx l), fun levelStepCount => key 8 (by norm_num) _ (hν l levelStepCount)⟩,
     fun a => ⟨key 2 (by norm_num) _ (hu a), key 1 (by norm_num) _ (hWitness a)⟩, fun j f i => ?_⟩
-  have hPointwise2 := hC.1 f
+  have hShape4 := hC.1 f
   have hu' : ∀ l, ht (d.x l * d.u (ch.shape f).real ^ (-(ch.shape f).e l)) ≤ N ^ 4 * d.J := by
     intro l
     have h1 := ht_mul_le (d.x l) (d.u (ch.shape f).real ^ (-(ch.shape f).e l))
     have h2 := ht_zpow_le (d.u (ch.shape f).real) (-(ch.shape f).e l)
     have h3 : ((-(ch.shape f).e l).natAbs : ℝ) ≤ N := by
-      rw [Int.natAbs_neg]; exact le_trans (by exact_mod_cast hPointwise2.1 l) hWBound2
+      rw [Int.natAbs_neg]; exact le_trans (by exact_mod_cast hShape4.1 l) hWBound2
     have h4 := mul_le_mul h3 (hu (ch.shape f).real) (ht_nonneg _) hNBound
     have e3 : N * (N ^ 2 * d.J) = N ^ 3 * d.J := by ring
     linarith [hmo (show 1 ≤ 3 by norm_num), hst 3 4 rfl, hx l, hP0 3]

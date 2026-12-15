@@ -152,7 +152,8 @@ private theorem convolveMatrix_mono_right (r : ℕ) {a a' : ℕ} (ha : a ≤ a')
     have hb : up r (up r a) ≤ up r (up r a') := up_mono le_rfl (up_mono le_rfl ha)
     show (endpointCutWeight (elimSizeBound r (up r (up r a)) ^ 4) 13 * convolveMatrix r (up r (up r a))) ^ (2 * r + 6) ≤
       (endpointCutWeight (elimSizeBound r (up r (up r a')) ^ 4) 13 * convolveMatrix r (up r (up r a'))) ^ (2 * r + 6)
-    have hc : endpointCutWeight (elimSizeBound r (up r (up r a)) ^ 4) 13 ≤ endpointCutWeight (elimSizeBound r (up r (up r a')) ^ 4) 13 := by
+    have hc : endpointCutWeight (elimSizeBound r (up r (up r a)) ^ 4) 13 ≤ endpointCutWeight (elimSizeBound r
+        (up r (up r a')) ^ 4) 13 := by
       unfold endpointCutWeight
       have := towerBound_mono2 (le_refl r) hb
       gcongr

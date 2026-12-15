@@ -34,7 +34,7 @@ theorem tower_excess_eq_sum (E : A.B.IntegralSupportData k) {π : A.pairConsiste
     symmetricTowerExcess E π = ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (h.choose.product_le_sections (j + 1)) - FiniteRankModel.size2 (E.product_le_sections (j + 1))) := by
   rw [symmetricTowerExcess, dif_pos h]
 
-theorem symmetricTowerExcess_nonneg (length : GenericFiberDegreeEstimates.SectionDimensionDefectBound) (E : A.B.IntegralSupportData k) (π : A.pairConsistencyIndicator) : 0 ≤ symmetricTowerExcess E π := by
+theorem symmetricTowerExcess_nonneg (length : Lengths.SectionDimensionDefectBound) (E : A.B.IntegralSupportData k) (π : A.pairConsistencyIndicator) : 0 ≤ symmetricTowerExcess E π := by
   by_cases h : ∃ E' : LocalModels.Data2 (A.A₀.res π.1).M k, E.IsReduction π E'
   · rw [tower_excess_eq_sum E h]
     refine Finset.sum_nonneg fun j _ => sub_nonneg.2 ?_
@@ -45,7 +45,7 @@ theorem symmetricTowerExcess_nonneg (length : GenericFiberDegreeEstimates.Sectio
 theorem residue_series_nonneg (E : A.B.IntegralSupportData k) (P : Nat.Primes) : 0 ≤ torsionSum E P :=
   Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
 
-theorem sum_tower_excess_le_dim_mul (length : GenericFiberDegreeEstimates.SectionDimensionDefectBound) (E : A.B.IntegralSupportData k) (P : Nat.Primes)
+theorem sum_tower_excess_le_dim_mul (length : Lengths.SectionDimensionDefectBound) (E : A.B.IntegralSupportData k) (P : Nat.Primes)
     (s : Finset (A.CoordPolynomial →+* ResidueClosureWittVectors P)) : ∑ τ ∈ s, symmetricTowerExcess E ⟨P, τ⟩ ≤ A.dim * torsionSum E P := by
   classical
   set t := s.filter fun τ => ∃ E' : LocalModels.Data2 (A.A₀.res P).M k, E.IsReduction ⟨P, τ⟩ E'
@@ -54,30 +54,30 @@ theorem sum_tower_excess_le_dim_mul (length : GenericFiberDegreeEstimates.Sectio
     by_contra h
     exact hNe (by rw [symmetricTowerExcess, dif_neg h])
   rw [split]
-  rcases t.eq_empty_or_nonempty with ht | ⟨τ₀, hTauHalf⟩
+  rcases t.eq_empty_or_nonempty with ht | ⟨τ₀, hMem92⟩
   · rw [ht, Finset.sum_empty]
     exact mul_nonneg (le_trans zero_le_one A.one_le_dim2) (residue_series_nonneg E P)
-  have h₀ := (Finset.mem_filter.1 hTauHalf).2
+  have h₀ := (Finset.mem_filter.1 hMem92).2
   let E' : (A.CoordPolynomial →+* ResidueClosureWittVectors P) → LocalModels.Data2 (A.A₀.res P).M k := fun τ =>
     if h : ∃ E' : LocalModels.Data2 (A.A₀.res P).M k, E.IsReduction ⟨P, τ⟩ E' then h.choose else h₀.choose
   have red : ∀ τ ∈ t, E.IsReduction ⟨P, τ⟩ (E' τ) := fun τ hτ => by
     have h := (Finset.mem_filter.1 hτ).2
     simp only [E', dif_pos h]
     exact h.choose_spec
-  have hSumEstimate4 : ∀ τ ∈ t, symmetricTowerExcess E ⟨P, τ⟩ =
+  have hSumEq38 : ∀ τ ∈ t, symmetricTowerExcess E ⟨P, τ⟩ =
       ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 ((E' τ).product_le_sections (j + 1)) - FiniteRankModel.size2 (E.product_le_sections (j + 1))) := fun τ hτ => by
     have h := (Finset.mem_filter.1 hτ).2
     rw [tower_excess_eq_sum E h]
     simp only [E', dif_pos h]
-  rw [Finset.sum_congr rfl hSumEstimate4, Finset.sum_comm, torsionSum, Finset.mul_sum]
+  rw [Finset.sum_congr rfl hSumEq38, Finset.sum_comm, torsionSum, Finset.mul_sum]
   exact Finset.sum_le_sum fun j _ => (length A E P t E' (j + 1) red).2
 
-theorem weighted_residue_sum_le (indicatorWeight : GenericFiberDegreeEstimates.SectionDegreeWithDefectsLowerBound) (E : A.B.IntegralSupportData k) (t : Finset Nat.Primes) :
+theorem weighted_residue_sum_le (indicatorWeight : Lengths.SectionDegreeWithDefectsLowerBound) (E : A.B.IntegralSupportData k) (t : Finset Nat.Primes) :
     ∑ P ∈ t, torsionSum E P * Real.log (P : ℕ) ≤
       2 * E.degree2 * (∑ v, A.D (E.z v) + 90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)) := by
   rcases Nat.eq_zero_or_pos E.degree2 with h0 | hpos
   · simp [torsionSum, h0]
-  have hSumEstimate4 : ∀ j ∈ Finset.range (2 * E.degree2), ∑ P ∈ t, Real.log (P : ℕ) * torsion_of_smooth_case E P j ≤
+  have hSumEq38 : ∀ j ∈ Finset.range (2 * E.degree2), ∑ P ∈ t, Real.log (P : ℕ) * torsion_of_smooth_case E P j ≤
       ∑ v, A.D (E.z v) + 90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) := fun j hj => by
     have hj' : j + 1 ≤ 2 * E.degree2 + 1 := by have := Finset.mem_range.1 hj; omega
     have low := indicatorWeight A E (j + 1) t hpos hj'
@@ -91,7 +91,7 @@ theorem weighted_residue_sum_le (indicatorWeight : GenericFiberDegreeEstimates.S
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_comm _ _
     _ ≤ ∑ _j ∈ Finset.range (2 * E.degree2), (∑ v, A.D (E.z v) + 90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)) :=
-        Finset.sum_le_sum hSumEstimate4
+        Finset.sum_le_sum hSumEq38
     _ = 2 * E.degree2 * (∑ v, A.D (E.z v) + 90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2)) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
         push_cast
@@ -111,8 +111,8 @@ theorem reduction_adapted_of_units {R H : ℕ} {N : Fin k → ℤ} {z : Fin k �
 end TowerExcessBound
 
 open TowerExcessBound in
-theorem tower_excess_bound_assembly (data : GenericFiberDegreeEstimates.LargePrimeReductionAndInjectivity) (length : GenericFiberDegreeEstimates.SectionDimensionDefectBound) (fiber : GenericFiberDegreeEstimates.GenericFiberReductionDistanceBound)
-    (twice_score_sub_norm_sq_le : GenericFiberDegreeEstimates.PerfectFiltrationReducedFiberIdentity) (indicatorWeight : GenericFiberDegreeEstimates.SectionDegreeWithDefectsLowerBound) : TowerExcessBound := by
+theorem tower_excess_bound_assembly (data : Lengths.LargePrimeReductionAndInjectivity) (length : Lengths.SectionDimensionDefectBound) (fiber : Lengths.GenericFiberReductionDistanceBound)
+    (twice_score_sub_norm_sq_le : Lengths.PerfectFiltrationReducedFiberIdentity) (indicatorWeight : Lengths.SectionDegreeWithDefectsLowerBound) : TowerExcessBound := by
   intro A k R H N z C
   have rr : (C.E.degree2 : ℝ) = k * R := by exact_mod_cast total_radius_eq_mul C
   refine ⟨symmetricTowerExcess C.E, torsionSum C.E, ⟨symmetricTowerExcess_nonneg length C.E, sum_tower_excess_le_dim_mul length C.E⟩,

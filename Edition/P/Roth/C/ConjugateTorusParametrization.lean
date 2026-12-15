@@ -314,12 +314,12 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
       (∀ r ε i, (c r ε i).natDegree ≤ Finset.univ.sup fun i => (P i).natDegree) ∧
       (∀ r ε (x : ℝ) z, IsOnUnitTorus z →
           (laurentPolyEval (fun i => (c r ε i).eval₂ σ (x : ℂ)) E z).im = 0) ∧
-      (∀ r ε q (x : ℝ), dominantPart2 (fun i => σ (β i)) (fun i => (P i).map σ) x
+      (∀ r ε q (x : ℝ), realDominantPart (fun i => σ (β i)) (fun i => (P i).map σ) x
           (2 * (L * q + r) + ε) = (dominantModulus2 (fun i => σ (β i)) ^ 2) ^ (L * q + r) / 2 *
             (laurentPolyEval (fun i => (c r ε i).eval₂ σ (x : ℂ)) E (fun j => y j ^ q)).re) ∧
       (∀ r ε q (x : ℝ), (∀ z, IsOnUnitTorus z →
           0 ≤ (laurentPolyEval (fun i => (c r ε i).eval₂ σ (x : ℂ)) E z).re) →
-          0 ≤ dominantPart2 (fun i => σ (β i)) (fun i => (P i).map σ) x (2 * (L * q + r) + ε)) ∧
+          0 ≤ realDominantPart (fun i => σ (β i)) (fun i => (P i).map σ) x (2 * (L * q + r) + ε)) ∧
       (IsStableClass2 (fun i => σ (β i)) (fun i => (P i).map σ) → ∀ r ε,
         ∀ᶠ x : ℝ in Filter.atTop, ∀ z, IsOnUnitTorus z →
           0 ≤ (laurentPolyEval (fun i => (c r ε i).eval₂ σ (x : ℂ)) E z).re) := by
@@ -370,12 +370,12 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
     refine Finset.sum_congr rfl fun s _ => ?_
     have h1 : ¬ (n + (s : ℕ) < n) := by omega
     simp [hcc, hee, h1, s.2, hconj]
-  have hHAux4 : ∀ r ε q (x : ℝ), ∑ i ∈ dominantIndices2 (fun i => σ (β i)),
+  have hHAux4 : ∀ r ε q (x : ℝ), ∑ i ∈ maximalModulusIndices (fun i => σ (β i)),
       ((P i).map σ).eval (x : ℂ) * σ (β i) ^ (2 * (L * q + r) + ε) =
       ((dominantModulus2 (fun i => σ (β i)) : ℂ) ^ 2) ^ (L * q + r) *
         ∑ s, (c r ε s).eval₂ σ (x : ℂ) * σ (μ s ^ L) ^ q := by
     intro r ε q x
-    rw [dominantIndices2, Finset.sum_filter, Finset.mul_sum]
+    rw [maximalModulusIndices, Finset.sum_filter, Finset.mul_sum]
     refine Finset.sum_congr rfl fun s _ => ?_
     rw [hc]
     beta_reduce
@@ -384,17 +384,17 @@ theorem exists_torus_form_of_expPoly {K : Type} [Field K] [NumberField K] (σ : 
       simp only [_root_.map_mul, _root_.map_pow]
       rw [pow_split_by_period _ _ _ _ (hsq s hs)]
     · simp [hs]
-  have hMappedEval : ∀ r ε q (x : ℝ), dominantPart2 (fun i => σ (β i)) (fun i => (P i).map σ) x
+  have hMappedEval : ∀ r ε q (x : ℝ), realDominantPart (fun i => σ (β i)) (fun i => (P i).map σ) x
       (2 * (L * q + r) + ε) = (dominantModulus2 (fun i => σ (β i)) ^ 2) ^ (L * q + r) *
         (∑ s, (c r ε s).eval₂ σ (x : ℂ) * σ (μ s ^ L) ^ q).re := by
     intro r ε q x
-    simp only [dominantPart2]
+    simp only [realDominantPart]
     rw [hHAux4 r ε q x]
     have h1 : ((dominantModulus2 (fun i => σ (β i)) : ℂ) ^ 2) ^ (L * q + r) =
         (((dominantModulus2 (fun i => σ (β i)) ^ 2) ^ (L * q + r) : ℝ) : ℂ) := by
       push_cast; ring
     rw [h1, Complex.re_ofReal_mul]
-  have hScaledEq2 : ∀ r ε q (x : ℝ), dominantPart2 (fun i => σ (β i)) (fun i => (P i).map σ) x
+  have hScaledEq2 : ∀ r ε q (x : ℝ), realDominantPart (fun i => σ (β i)) (fun i => (P i).map σ) x
       (2 * (L * q + r) + ε) = (dominantModulus2 (fun i => σ (β i)) ^ 2) ^ (L * q + r) / 2 *
         (laurentPolyEval (fun i => (cc r ε i).eval₂ σ (x : ℂ)) hIdem4 (fun j => y j ^ q)).re := by
     intro r ε q x

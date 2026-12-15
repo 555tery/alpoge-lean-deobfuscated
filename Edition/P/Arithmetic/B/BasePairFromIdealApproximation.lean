@@ -68,7 +68,7 @@ private theorem exists_nonzero_multiple_in_place_bounds (hB : fractionalIdealPla
     ∃ u : 𝓞 F, c ∣ u ∧ u ≠ 0 ∧ ∀ v : InfinitePlace F, T v / 3 ≤ v (u : F) ∧ v (u : F) ≤ T v := by
   have hμ : 0 < idealApproximationConstant F := by linarith [(ArithmeticCore.NumberFields.CoordDual.Data2.number_field_constant_bounds F).2.1]
   have h3μ : (0 : ℝ) < 3 * idealApproximationConstant F := by positivity
-  set N : InfinitePlace F → ℝ := fun v => T v / (3 * idealApproximationConstant F) with hNSpec
+  set N : InfinitePlace F → ℝ := fun v => T v / (3 * idealApproximationConstant F) with hConstDef7
   have hN : ∀ v, 0 < N v := fun v => div_pos (hT v) h3μ
   have hMult : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
@@ -84,7 +84,7 @@ private theorem exists_nonzero_multiple_in_place_bounds (hB : fractionalIdealPla
       rw [Real.exp_nat_mul, Real.exp_log (hN w)]
     have h2 : ∑ w, (w.mult : ℝ) * Real.log (N w) =
         ∑ w, (w.mult : ℝ) * Real.log (T w) - finrank ℚ F * Real.log (3 * idealApproximationConstant F) := by
-      simp only [hNSpec, Real.log_div (hT _).ne' h3μ.ne', mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMult]
+      simp only [hConstDef7, Real.log_div (hT _).ne' h3μ.ne', mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMult]
     rw [hnorm, h1, h2]
     exact Real.exp_le_exp.2 (by linarith)
   obtain ⟨u, hu, hw⟩ := hB F ((Ideal.span {c} : Ideal (𝓞 F)) : FractionalIdeal (𝓞 F)⁰ F) N
@@ -94,8 +94,8 @@ private theorem exists_nonzero_multiple_in_place_bounds (hB : fractionalIdealPla
   have hb : ∀ v : InfinitePlace F, T v / 3 ≤ v (y : F) ∧ v (y : F) ≤ T v := by
     intro v
     have hWitness := hw v
-    have e1 : idealApproximationConstant F * N v = T v / 3 := by simp only [hNSpec]; field_simp
-    have e2 : 3 * idealApproximationConstant F * N v = T v := by simp only [hNSpec]; field_simp
+    have e1 : idealApproximationConstant F * N v = T v / 3 := by simp only [hConstDef7]; field_simp
+    have e2 : 3 * idealApproximationConstant F * N v = T v := by simp only [hConstDef7]; field_simp
     exact ⟨e1 ▸ hWitness.1, e2 ▸ hWitness.2⟩
   refine ⟨y, Ideal.mem_span_singleton.1 hy, ?_, hb⟩
   rintro rfl
@@ -108,7 +108,7 @@ end BasePairExistence
 open BasePairExistence in
 theorem base_pair_reduction : BasePairReduction := by
   intro hB F _ _ x Δ ν hx0 hx1 hΔ hν hNuBound6
-  have hP : ArithmeticCore.SquarefreeHomogeneousForm.ProjectiveHeightFormula := ArithmeticCore.SquarefreeHomogeneousForm.projective_height_of_quotient_formula ArithmeticCore.F.height_norm_formula
+  have hP : ArithmeticCore.Gadget.ProjectiveHeightFormula := ArithmeticCore.Gadget.projective_height_of_quotient_formula ArithmeticCore.F.height_norm_formula
   have hC := ArithmeticCore.NumberFields.CoordDual.Data2.number_field_constant_bounds
   have hμ : 2 ≤ idealApproximationConstant F := (hC F).2.1
   have h3μ : (0 : ℝ) < 3 * idealApproximationConstant F := by linarith

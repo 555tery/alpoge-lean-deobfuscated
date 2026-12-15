@@ -11,7 +11,7 @@ public import P.Arithmetic.C.ComputableBoundsFromUniformExposure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open ArithmeticCore.HeightElimination
 
 def auxiliaryLengthBound (s : ℕ) (estimates_of_tangent_lift kf : ℕ → ℕ) (d q t : ℕ) : ℕ :=
@@ -41,4 +41,4 @@ theorem squarefree_height_bound_of_components {cF : ℕ → ℕ → ℕ → ℕ}
       (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; nlinarith [show d ≤ k by omega])
       (by rw [Fintype.card_unit]; omega) (Nat.succ_pos _) (h5.trans hKLe) (h4.trans hKLe))
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

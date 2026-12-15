@@ -9,8 +9,8 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.ForwardStep
-open Module StatementData Filter Matrix ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.stages2.ForwardStep
+open Module StatementData Filter Matrix ArithmeticCore.V.AbcCriteria.Assumptions2
 
 def logJacobianMatrix {K : Type} [Field K] [CharZero K] {r : ℕ} (v : Fin r → Derivation ℚ K K) (f : Fin r → K) :
     Matrix (Fin r) (Fin r) K :=
@@ -65,10 +65,10 @@ theorem exists_rep_of_scaled_integer_steps {𝒮 : ProductCompatibility} (X : Sc
   field_simp at h
   linear_combination h
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.ForwardStep
+end ArithmeticCore.V.AbcCriteria.stages2.ForwardStep
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
-open Module StatementData Filter Matrix ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces.ForwardStep
+namespace ArithmeticCore.V.AbcCriteria.stages2
+open Module StatementData Filter Matrix ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2.ForwardStep
 
 theorem volume_excess_rank_reduction : RankReductionStep := by
   intro values adjoin curve jacobianMatrix tagCoordMap auxiliary_structure_of_components 𝒮 X Φ r v μ hΦ hWitness ⟨θ, hθ, hLatticeNorm⟩
@@ -203,4 +203,4 @@ theorem volume_excess_rank_reduction : RankReductionStep := by
   unfold ScaledEmbedding.symmetricTowerExcess at hLinearGrowth ⊢
   linarith
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

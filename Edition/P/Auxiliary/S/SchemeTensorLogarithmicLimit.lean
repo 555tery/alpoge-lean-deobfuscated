@@ -28,7 +28,8 @@ private theorem eventually_adapted_family {ι : Type} [Finite ι] {x : ι → Pa
 variable {F : Flat} {r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (h : IsLimitRelation F r)
 include h
 
-theorem IsLimitRelation.move {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag (PartitionPath BinaryIndex)) (a : ι → Tag (PartitionPath BinaryIndex))
+theorem IsLimitRelation.move {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag (PartitionPath BinaryIndex)) (a : ι →
+    Tag (PartitionPath BinaryIndex))
     (m : Matrix κ ι ℚ) (g : Equiv.Perm (Config BinaryIndex)) (hb : ∀ k, (b k).c.ImportedChain) (ha : ∀ i, (a i).c.ImportedChain)
     (hg : IsLocalRenaming g) :
     r.N (Tag.map (PartitionPath.move g) ∘ b) (Tag.map (PartitionPath.move g) ∘ a) m = r.N b a m := by
@@ -40,12 +41,15 @@ theorem IsLimitRelation.move {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ �
   obtain ⟨e, he⟩ := exists_word_equiv_of_renaming hg j
   refine Eq.trans ?_ (ex_matrix_pair_comap_equiv F e ..)
   exact le_antisymm
-    ((matrix_pair_mono (fun _ => (SchemeMatrixComparison.comap_move_eqv he _).2.up le_rfl) (fun _ => (SchemeMatrixComparison.comap_move_eqv he _).2.up le_rfl) m).ex_le F
+    ((matrix_pair_mono (fun _ => (SchemeMatrixComparison.comap_move_eqv he _).2.up le_rfl) (fun _ =>
+        (SchemeMatrixComparison.comap_move_eqv he _).2.up le_rfl) m).ex_le F
       one_pos)
-    ((matrix_pair_mono (fun _ => (SchemeMatrixComparison.comap_move_eqv he _).1.up le_rfl) (fun _ => (SchemeMatrixComparison.comap_move_eqv he _).1.up le_rfl) m).ex_le F
+    ((matrix_pair_mono (fun _ => (SchemeMatrixComparison.comap_move_eqv he _).1.up le_rfl) (fun _ =>
+        (SchemeMatrixComparison.comap_move_eqv he _).1.up le_rfl) m).ex_le F
       one_pos)
 
-private theorem IsLimitRelation.one_top_scaled_path_pos {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x) (y : ℝ≥0) (β : ℝ) :
+private theorem IsLimitRelation.one_top_scaled_path_pos {I : Finset BinaryIndex} {x : PartitionPath BinaryIndex}
+    (hx : IsAdmissible I x) (y : ℝ≥0) (β : ℝ) :
     0 < r.one2 ⟨PartitionPath.topPath, 0⟩ ⟨shift3 x y, β⟩ := by
   obtain ⟨q, ξ, r', hr', -, hN⟩ := h.chain_of_normal I (fun _ => x) (fun _ => hx.1) hx.comparable_self
   have h₁ := hN (fun _ : Unit => (true, 0, 0)) (fun _ : Unit => (true, y, β)) 1
@@ -57,7 +61,8 @@ private theorem IsLimitRelation.one_top_scaled_path_pos {I : Finset BinaryIndex}
   exact mul_pos (Real.exp_pos _) ((Real.exp_pos _).trans_eq h₃.symm)
 
 private theorem IsLimitRelation.scheme_evaluation_pos {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Nonempty ρ] [Fintype κ]
-    {s : Scheme2 BinaryIndex ρ κ} {I : Finset BinaryIndex} (hs : s.IsStandard (IsAdmissible I)) {a : ℝ} (ha : 0 ≤ a) : 0 < schemeValue r s a := by
+    {s : Scheme2 BinaryIndex ρ κ} {I : Finset BinaryIndex} (hs : s.IsStandard (IsAdmissible I)) {a : ℝ} (ha :
+        0 ≤ a) : 0 < schemeValue r s a := by
   classical
   obtain ⟨k⟩ := ‹Nonempty ρ›
   obtain ⟨i, hi⟩ := hs.2 k
@@ -76,27 +81,33 @@ private theorem IsLimitRelation.scheme_evaluation_pos {ρ κ : Type} [Fintype ρ
 
 theorem IsLimitRelation.schemeTensor (hF : F.PositivelyHomogeneous) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Nonempty ρ] [Fintype κ]
     (s : Scheme2 BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Finset ℝ) (hs : s.IsStandard (Local2 I E)) {L : ℝ} (hL : 0 < L) :
-    Tendsto (fun j => (ofFlat F.toTensorValuation (schemeLabels E j L)).weightedValue (schemeTensor s I E j) (schemeWeights s I E j) - L * logBalancedWordCount I j) hyperUltrafilter
+    Tendsto (fun j => (ofFlat F.toTensorValuation (schemeLabels E j L)).weightedValue (schemeTensor s I E j)
+        (schemeWeights s I E j) - L * logBalancedWordCount I j) hyperUltrafilter
       (𝓝 (L * Real.log (schemeValue r s (1 / L)))) := by
   have hon (i) : IsAdmissible I (s.x i) := ⟨(hs.1 i).1, (hs.1 i).2.1⟩
   have hpos := h.scheme_evaluation_pos ⟨hon, hs.2⟩ (one_div_pos.2 hL).le
   have hE : ∀ e ∈ E, 0 < e := (hs.1 (hs.2 (Classical.arbitrary ρ)).choose).2.2.1
-  have hP : Tendsto (fun j => (SchemeMatrixComparison.matrixExpression s I j L fun i => minimalBreakpoints (s.x i)).ex F L) hyperUltrafilter (𝓝 (schemeValue r s (1 / L))) :=
-    (h I (fun _ : ρ => ⟨PartitionPath.topPath, 0⟩) (fun i => ⟨shift3 (s.x i) (1 / L), 1 / L * s.β i⟩) _ (fun _ => adapted_chain_top_path I)
+  have hP : Tendsto (fun j => (SchemeMatrixComparison.matrixExpression s I j L fun i =>
+      minimalBreakpoints (s.x i)).ex F L) hyperUltrafilter (𝓝 (schemeValue r s (1 / L))) :=
+    (h I (fun _ : ρ => ⟨PartitionPath.topPath, 0⟩) (fun i => ⟨shift3 (s.x i) (1 / L), 1 / L * s.β i⟩) _ (fun _ =>
+        adapted_chain_top_path I)
       fun i => (hon i).shift3 _).congr fun j => (SchemeMatrixComparison.matrix_ex_eq_unit_scale I j F hL hF fun i => (hon i).1.1).symm
   have hR : Tendsto (fun j => (∑ e ∈ E, e) * dyadicScale j) hyperUltrafilter (𝓝 0) := by
     simpa using (Transfer2.tendsto_variance_zero.const_mul (∑ e ∈ E, e)).mono_left Nat.hyperfilter_le_atTop
   have hProd := hP.mul ((hR.mul_const (7 * (Real.log (Fintype.card κ) + Real.log (Fintype.card ρ)) +
     Real.pi * Real.log (Fintype.card κ))).div_const L).rexp
   rw [zero_mul, zero_div, Real.exp_zero, mul_one] at hProd
-  have hW : Tendsto (fun j => (SchemeMatrixComparison.schemeExpression s I E j L).ex F L) hyperUltrafilter (𝓝 (schemeValue r s (1 / L))) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le hP hProd (fun j => SchemeMatrixComparison.matrix_ex_le_scheme_ex I j F hL fun i => (hs.1 i).2.2)
+  have hW : Tendsto (fun j => (SchemeMatrixComparison.schemeExpression s I E j L).ex F L) hyperUltrafilter (𝓝
+      (schemeValue r s (1 / L))) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le hP hProd (fun j =>
+        SchemeMatrixComparison.matrix_ex_le_scheme_ex I j F hL fun i => (hs.1 i).2.2)
       fun j => SchemeMatrixComparison.scheme_ex_le_matrix_ex_mul_exp I j F hL (fun i => (hon i).1.1) hE
         (mul_nonneg (sum_nonneg fun e he => (hE e he).le) (Transfer2.variance_pos j).le) fun e he =>
         mul_le_mul_of_nonneg_right (single_le_sum (fun e he => (hE e he).le) he) (Transfer2.variance_pos j).le
   refine ((hW.log hpos.ne').const_mul L).congr' ?_
   filter_upwards [hW.eventually_const_lt hpos] with j hj
-  rw [WeightedTensor.ex_eq_exp_of_ne_zero F L fun h0 => hj.ne' (WeightedTensor.ex_eq_zero_of_eq_zero F L h0), Real.log_exp, mul_div_cancel₀ _ hL.ne']
+  rw [WeightedTensor.ex_eq_exp_of_ne_zero F L fun h0 => hj.ne' (WeightedTensor.ex_eq_zero_of_eq_zero F L h0),
+      Real.log_exp, mul_div_cancel₀ _ hL.ne']
   rfl
 
 end AuxiliaryTheory.PlanarValuation

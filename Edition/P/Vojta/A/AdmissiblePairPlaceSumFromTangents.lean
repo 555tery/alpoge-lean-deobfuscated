@@ -10,7 +10,7 @@ import P.Vojta.S.SpecialisedTangentFramesPart2
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
+namespace ArithmeticCore.V.Main7.Compatibility
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
 open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.SpecialisedFrameBound
 open Fintype (card)
@@ -66,7 +66,7 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
       obtain ⟨l, -, rfl⟩ := Finset.mem_image.mp hf
       exact hXi9 l⟩
     (fun f _ => by
-      rw [show gen P.x = ⊤ from P.adjoin_eq_top]
+      rw [show gen P.x = ⊤ from P.auxProof]
       exact IntermediateField.mem_top)
   have hCubeLower : ∀ {k : ℕ} {f : P.K}, k ≤ 99 → AlgOfSize2 (G^[k] g) E.y f → AlgOfSize2 (G' g) E.y f :=
     fun hk hf => alg_of_size_mono2 (iterate_le_of_lift hGLePow hk g) hf
@@ -197,4 +197,4 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
   have hParameterBoundsReal : (finrank ℚ F : ℝ) + G (G (G (G g))) ≤ G' g := by exact_mod_cast hParameterBounds3
   linarith
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

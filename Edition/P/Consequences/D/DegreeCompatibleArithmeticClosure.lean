@@ -30,10 +30,10 @@ private lemma ht_mul_le3 (x y : F) : ht (x * y) ≤ ht x + ht y := by
 
 private lemma ht_add_le3 (x y : F) : ht (x + y) ≤ ht x + ht y + Real.log 2 := by
   have hF : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
-  have slotDegree : ((Height.totalWeight F : ℕ) : ℝ) = finrank ℚ F := by
+  have hTotalWeight : ((Height.totalWeight F : ℕ) : ℝ) = finrank ℚ F := by
     exact_mod_cast NumberField.totalWeight_eq_finrank F
   have h := Height.logHeight₁_add_le x y
-  rw [slotDegree] at h
+  rw [hTotalWeight] at h
   unfold ht
   rw [div_le_iff₀ hF, add_mul, add_mul, div_mul_cancel₀ _ hF.ne', div_mul_cancel₀ _ hF.ne']
   linarith
@@ -58,7 +58,7 @@ private lemma ht_coeff_mul_le {n : ℕ} {h h' : ℝ} (p q : F[X]) (hp : p.natDeg
     (hq : q.natDegree ≤ n) (hph : ∀ j, ht (p.coeff j) ≤ h) (hSumLeHalf : ∀ j, ht (q.coeff j) ≤ h')
     (j : ℕ) : ht ((p * q).coeff j) ≤ (2 * n + 1) * (h + h' + 1) := by
   have h0 : 0 ≤ h := (ht_nonneg5 _).trans (hph 0)
-  have hAtZero : 0 ≤ h' := (ht_nonneg5 _).trans (hSumLeHalf 0)
+  have hHNonneg : 0 ≤ h' := (ht_nonneg5 _).trans (hSumLeHalf 0)
   by_cases hj : j ≤ 2 * n
   · rw [coeff_mul]
     have hs := ht_sum_le_card_mul2 (Finset.HasAntidiagonal.antidiagonal j)
@@ -91,9 +91,9 @@ private lemma height_factor_le_arithmeticBound (g : ℕ) {H : ℝ} (hH : 0 ≤ H
   set k : ℝ := g + 1 with hkDef2
   have e : (2 * g + 1 : ℝ) = 2 * k - 1 := by rw [hkDef2]; ring
   rw [e, show (4 * ((g : ℝ) + 1)) = 4 * k by rw [hkDef2]]
-  have hkBound6 : k ≤ k ^ 2 := by nlinarith
-  have hPowSplit : k ^ 2 ≤ k ^ 4 := by nlinarith
-  have hOneLeH : 0 ≤ 1 + H := by linarith
+  have hKLeSq : k ≤ k ^ 2 := by nlinarith
+  have hSqLeFourth : k ^ 2 ≤ k ^ 4 := by nlinarith
+  have hOnePlusHNonneg : 0 ≤ 1 + H := by linarith
   have step : 2 * ((2 * k - 1) * ((2 * k - 1) * (H + H + 1) + 1)) ≤ 20 * k ^ 2 * (1 + H) := by
     nlinarith
   calc 2 * ((2 * k - 1) * ((2 * k - 1) * (H + H + 1) + 1)) ≤ 20 * k ^ 2 * (1 + H) := step
@@ -107,10 +107,10 @@ private lemma degreeLe_of_le2 {F : Type} [Field F] {A : F[X][X]} {m n : ℕ} (h 
 
 theorem degree_compatible_add_and_mul : SumProductBounds := by
   intro F K _ _ _ _ t y g H a b ha hb
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, hab⟩ := ha
-  obtain ⟨A', B', hB', hA', hBDeg, hADeg2, hASq2, hbSq⟩ := hb
-  simp only [AlgHom.toRingHom_eq_coe] at hab hbSq ⊢
-  have hH : 0 ≤ H := (ht_nonneg5 _).trans (hB8 0)
+  obtain ⟨A, B, hB, hA, hBDeg2, hADeg, hASq, hab⟩ := ha
+  obtain ⟨A', B', hB', hA', hBDeg, hADeg2, hASq2, hAbPrime⟩ := hb
+  simp only [AlgHom.toRingHom_eq_coe] at hab hAbPrime ⊢
+  have hH : 0 ≤ H := (ht_nonneg5 _).trans (hASq 0)
   have h2g := two_mul_le_arithmeticBound g
   have hbound := height_factor_le_arithmeticBound g hH
   set E : ℝ := (2 * g + 1 : ℝ) * (H + H + 1) with hEEq
@@ -121,15 +121,15 @@ theorem degree_compatible_add_and_mul : SumProductBounds := by
   have hg1 : (1 : ℝ) ≤ 2 * g + 1 := by
     have : (0 : ℝ) ≤ g := Nat.cast_nonneg g
     linarith
-  have hUpper : E + 1 ≤ (2 * g + 1 : ℝ) * (E + 1) := by nlinarith
+  have hEScale : E + 1 ≤ (2 * g + 1 : ℝ) * (E + 1) := by nlinarith
   have hcoeff : ∀ (p q : F[X]), p.natDegree ≤ g → q.natDegree ≤ g → (∀ j, ht (p.coeff j) ≤ H) →
       (∀ j, ht (q.coeff j) ≤ H) → ∀ j, ht ((p * q).coeff j) ≤ E :=
     fun p q hp hq hph hSumLeHalf j => ht_coeff_mul_le p q hp hq hph hSumLeHalf j
   have hden : ∀ j, ht ((B * B').coeff j) ≤ arithmeticBound g * (1 + H) := fun j =>
-    (hcoeff B B' hBAux hBDeg hB8 hASq2 j).trans (by linarith)
-  have hNatDeg8 : (B * B').natDegree ≤ arithmeticBound g := natDegree_mul_le.trans (by omega)
+    (hcoeff B B' hBDeg2 hBDeg hASq hASq2 j).trans (by linarith)
+  have hDegLe : (B * B').natDegree ≤ arithmeticBound g := natDegree_mul_le.trans (by omega)
   constructor
-  · refine ⟨A * C B' + A' * C B, B * B', mul_ne_zero hB hB', ?_, hNatDeg8, ?_, hden, ?_⟩
+  · refine ⟨A * C B' + A' * C B, B * B', mul_ne_zero hB hB', ?_, hDegLe, ?_, hden, ?_⟩
     · refine degreeLe_of_le2 ⟨?_, fun i => ?_⟩ h2g
       · exact natDegree_add_le_of_degree_le
           ((natDegree_mul_C_le _ _).trans (by have := hA.1; omega))
@@ -140,14 +140,14 @@ theorem degree_compatible_add_and_mul : SumProductBounds := by
           (natDegree_mul_le.trans (by have := hA'.2 i; omega))
     · intro i j
       rw [coeff_add, coeff_mul_C, coeff_mul_C, coeff_add]
-      have h1 := hcoeff _ _ (hA.2 i) hBDeg (hAH i) hASq2 j
-      have h2 := hcoeff _ _ (hA'.2 i) hBAux (hADeg2 i) hB8 j
+      have h1 := hcoeff _ _ (hA.2 i) hBDeg (hADeg i) hASq2 j
+      have h2 := hcoeff _ _ (hA'.2 i) hBDeg2 (hADeg2 i) hASq j
       have := ht_add_le3 ((A.coeff i * B').coeff j) ((A'.coeff i * B).coeff j)
       nlinarith
     · rw [eval₂_add, eval₂_mul, eval₂_mul, eval₂_C, eval₂_C, map_mul]
       simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
-      linear_combination (aeval t B') * hab + (aeval t B) * hbSq
-  · refine ⟨A * A', B * B', mul_ne_zero hB hB', ?_, hNatDeg8, ?_, hden, ?_⟩
+      linear_combination (aeval t B') * hab + (aeval t B) * hAbPrime
+  · refine ⟨A * A', B * B', mul_ne_zero hB hB', ?_, hDegLe, ?_, hden, ?_⟩
     · refine degreeLe_of_le2 ⟨natDegree_mul_le.trans (by have := hA.1; have := hA'.1; omega),
         fun i => ?_⟩ h2g
       rw [coeff_mul]
@@ -158,7 +158,7 @@ theorem degree_compatible_add_and_mul : SumProductBounds := by
       · rw [coeff_mul, finsetSum_coeff]
         have hs := ht_sum_le_card_mul2 (Finset.HasAntidiagonal.antidiagonal i)
           (fun x => (A.coeff x.1 * A'.coeff x.2).coeff j) E
-          fun x _ => hcoeff _ _ (hA.2 x.1) (hA'.2 x.2) (hAH x.1) (hADeg2 x.2) j
+          fun x _ => hcoeff _ _ (hA.2 x.1) (hA'.2 x.2) (hADeg x.1) (hADeg2 x.2) j
         rw [Finset.Nat.card_antidiagonal] at hs
         have hi' : ((i + 1 : ℕ) : ℝ) ≤ 2 * g + 1 := by exact_mod_cast Nat.succ_le_succ hi
         refine hs.trans ((mul_le_mul_of_nonneg_right hi' (by linarith)).trans ?_)
@@ -171,6 +171,6 @@ theorem degree_compatible_add_and_mul : SumProductBounds := by
     · rw [eval₂_mul, map_mul]
       simp only [AlgHom.toRingHom_eq_coe]
       linear_combination (aeval t B' * b) * hab +
-        (A.eval₂ ((aeval t : F[X] →ₐ[F] K) : F[X] →+* K) y) * hbSq
+        (A.eval₂ ((aeval t : F[X] →ₐ[F] K) : F[X] →+* K) y) * hAbPrime
 
 end ArithmeticResults.Curves2

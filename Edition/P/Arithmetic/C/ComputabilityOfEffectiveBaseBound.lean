@@ -23,8 +23,10 @@ private theorem computable_sum_range10 {f : ℕ → ℕ} (hf : Computable f) :
   | succ n ih => rw [Finset.sum_range_succ, ← ih]
 
 theorem computable_imported_base_bound2 : Computable (importedBaseBound E.importedConstantZero importedBlockSize) := by
-  have hB : Computable E.importedConstantZero := E.AdmissibleBounds.vanishing_threshold_computability.2 _ _ E.UniformDimensionBounds.computable_of_id_and_square E.AdmissibleBounds.vanishing_threshold_computability.1
-  have hs : Computable importedBlockSize := E.AdmissibleBounds.computable_transfer_bound E.AdmissibleBounds.primrec_two_nat_pow E.AdmissibleBounds.computable_nat_arithmetic
+  have hB : Computable E.importedConstantZero := E.AdmissibleBounds.vanishing_threshold_computability.2 _ _
+      E.UniformDimensionBounds.computable_of_id_and_square E.AdmissibleBounds.vanishing_threshold_computability.1
+  have hs : Computable importedBlockSize := E.AdmissibleBounds.computable_transfer_bound
+      E.AdmissibleBounds.primrec_two_nat_pow E.AdmissibleBounds.computable_nat_arithmetic
   have add : ∀ c, Computable fun k : ℕ => k + c := fun c =>
     Primrec.nat_add.to_comp.comp Computable.id (Computable.const c)
   have term : Computable fun j => (E.importedConstantZero (importedBlockSize j) + 1) * (importedBlockSize j + 1) :=

@@ -48,7 +48,8 @@ theorem evaluation_bound_int_cast {b : ℕ} (c : ℤ) (hc : c.natAbs ≤ X ^ b) 
 variable (hH : IntegralSizeClosure) (hX : 2 ≤ X)
 include hH hX
 
-theorem evaluation_bound_mono {a b : ℕ} {y : IntegralClosureRing s} (h : HasEvaluationBound X a y) (hab : a ≤ b) : HasEvaluationBound X b y :=
+theorem evaluation_bound_mono {a b : ℕ} {y : IntegralClosureRing s} (h : HasEvaluationBound X a y) (hab :
+    a ≤ b) : HasEvaluationBound X b y :=
   (hH s X a b y y hX).1 h hab
 
 theorem evaluation_bound_neg {b : ℕ} {y : IntegralClosureRing s} (h : HasEvaluationBound X b y) : HasEvaluationBound X b (-y) :=
@@ -65,7 +66,8 @@ theorem evaluation_bound_mul {a b : ℕ} {y y' : IntegralClosureRing s} (h : Has
 theorem integral_size_int_poly_embed {b : ℕ} {P : IntPoly s} (h : Small2 X b P) : HasEvaluationBound X b (intPolyEmbed P) :=
   (hH s X 0 b 0 0 hX).2.2.2.2.1 P h
 
-theorem evaluation_bound_pow {b : ℕ} {y : IntegralClosureRing s} (h : HasEvaluationBound X b y) (k : ℕ) : HasEvaluationBound X (k * b) (y ^ k) := by
+theorem evaluation_bound_pow {b : ℕ} {y : IntegralClosureRing s} (h : HasEvaluationBound X b y) (k : ℕ) :
+    HasEvaluationBound X (k * b) (y ^ k) := by
   induction k with
   | zero => simpa using evaluation_bound_one (s := s) hX 0
   | succ k ih =>
@@ -122,7 +124,8 @@ theorem fraction_bound_mul {a c : ℕ} {f g : K} (h : HasSmallQuotient X a f) (h
   obtain ⟨y, z, hy, hz, hYBound20, hZBound6, hZNonneg3, he⟩ := h
   obtain ⟨y', z', hy', hz', hYPrimeBound2, hZPrimeBound2, hZPrimeNeZero, hOneLeE4⟩ := h'
   refine ⟨y * y', z * z', by simpa using K.mul_mem hy hy', by simpa using K.mul_mem hz hz',
-    evaluation_bound_mul hH hX hYBound20 hYPrimeBound2, evaluation_bound_mul hH hX hZBound6 hZPrimeBound2, mul_ne_zero hZNonneg3 hZPrimeNeZero, ?_⟩
+    evaluation_bound_mul hH hX hYBound20 hYPrimeBound2, evaluation_bound_mul hH hX hZBound6 hZPrimeBound2,
+        mul_ne_zero hZNonneg3 hZPrimeNeZero, ?_⟩
   push_cast
   linear_combination ((g : FracClosure s) * z') * he + (y : FracClosure s) * hOneLeE4
 
@@ -130,7 +133,8 @@ theorem has_small_quotient_add {a c : ℕ} {f g : K} (h : HasSmallQuotient X a f
     HasSmallQuotient X (a + c + 1) (f + g) := by
   obtain ⟨y, z, hy, hz, hYBound20, hZBound6, hZNonneg3, he⟩ := h
   obtain ⟨y', z', hy', hz', hYPrimeBound2, hZPrimeBound2, hZPrimeNeZero, hOneLeE4⟩ := h'
-  have hnum := evaluation_bound_add hH hX (evaluation_bound_mul hH hX hYBound20 hZPrimeBound2) (evaluation_bound_mul hH hX hZBound6 hYPrimeBound2)
+  have hnum := evaluation_bound_add hH hX (evaluation_bound_mul hH hX hYBound20 hZPrimeBound2)
+      (evaluation_bound_mul hH hX hZBound6 hYPrimeBound2)
   rw [max_self] at hnum
   refine ⟨y * z' + z * y', z * z', by simpa using K.add_mem (K.mul_mem hy hz') (K.mul_mem hz hy'),
     by simpa using K.mul_mem hz hz', hnum, evaluation_bound_mono hH hX (evaluation_bound_mul hH hX hZBound6 hZPrimeBound2) (by omega),

@@ -47,16 +47,16 @@ private theorem ChartLift.few_optimal_derivs_and_inverses (hG : Good G) (hGrowth
         Finset.univ.image fun b' : B => (uniformThetaSelfBound.w (ChartVariable.sectionRatio b'))⁻¹) := by
   classical
   let E : IndependentParameterField := { K := uniformThetaSelfBound.Z.K, τ := uniformThetaSelfBound.T, y := fun t => uniformThetaSelfBound.w t, indep := uniformThetaSelfBound.indep }
-  have hAtomCount2 : ∀ i, AlgOfSize2 (G uniformThetaSelfBound.m) E.y (uniformThetaSelfBound.w i) := uniformThetaSelfBound.size
+  have hEvalNe50 : ∀ i, AlgOfSize2 (G uniformThetaSelfBound.m) E.y (uniformThetaSelfBound.w i) := uniformThetaSelfBound.size
   have hn := uniformThetaSelfBound.derivation_rank_le
   have hUpper : ∀ c : ℤ, c.natAbs ≤ 1 → AlgOfSize2 (G^[2] uniformThetaSelfBound.m) E.y (c : uniformThetaSelfBound.Z.K) :=
-    fun c hc => hGrowthAux3.arithmetic.intCast2 (hAtomCount2 ChartVariable.doubleLowerThreshold) c (hc.trans Nat.one_le_two_pow)
+    fun c hc => hGrowthAux3.arithmetic.intCast2 (hEvalNe50 ChartVariable.doubleLowerThreshold) c (hc.trans Nat.one_le_two_pow)
   have hcard : Fintype.card E.τ ≤ G^[2] uniformThetaSelfBound.m :=
     (uniformThetaSelfBound.card_free_le_r.trans (by omega)).trans (hG.le_growth_iterate 2 uniformThetaSelfBound.m)
   have hD : ∀ j i, AlgOfSize2 (G^[3] uniformThetaSelfBound.m) E.y (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w i)) := by
     intro j i
     refine hGrowthAux3.derivation_size_bound E (G^[2] uniformThetaSelfBound.m) (uniformThetaSelfBound.Z.D j) (uniformThetaSelfBound.w i) ⟨hcard, hcard, fun t => ?_⟩
-      ((hAtomCount2 i).mono
+      ((hEvalNe50 i).mono
         (show G^[1] uniformThetaSelfBound.m ≤ G^[2] uniformThetaSelfBound.m from hG.iterate_growth_le_tower (by norm_num) le_rfl))
     have h := uniformThetaSelfBound.dual j (uniformThetaSelfBound.free.symm t)
     rw [Equiv.apply_symm_apply] at h
@@ -66,7 +66,7 @@ private theorem ChartLift.few_optimal_derivs_and_inverses (hG : Good G) (hGrowth
     · exact_mod_cast hUpper 1 (by simp)
     · exact_mod_cast hUpper 0 (by simp)
   have hinv : ∀ b' : B, AlgOfSize2 (G^[2] uniformThetaSelfBound.m) E.y (uniformThetaSelfBound.w (ChartVariable.sectionRatio b'))⁻¹ := fun b' =>
-    hGrowthAux3.arithmetic.inv2 (hAtomCount2 (ChartVariable.sectionRatio b'))
+    hGrowthAux3.arithmetic.inv2 (hEvalNe50 (ChartVariable.sectionRatio b'))
   refine ⟨?_, fun x hx => ?_⟩
   · have hB : B.card ≤ r + 1 := (Finset.card_le_univ B).trans (by simp)
     calc _ ≤ _ := Finset.card_union_le _ _
@@ -91,7 +91,7 @@ open Classical in
 private theorem ChartLift.exists_local_frame_of_deriv_bounds (hG : Good G) {g : ℕ} {deg : ι → ℕ}
     (hρ : ∀ i, (ρ i).IsHomogeneous (deg i)) (ω : CotangentGenerators ρ)
     (hLe : ∀ a b l, ∃ Q, Bounded2 g Q ∧ specialise2 θ Q = ω.c a b l) (hq : Bounded2 g qs)
-    (hs : (specialise2 θ qs).IsHomogeneous e) (hAtomCount2 : aeval z (specialise2 θ qs) ≠ 0)
+    (hs : (specialise2 θ qs).IsHomogeneous e) (hEvalNe50 : aeval z (specialise2 θ qs) ≠ 0)
     (hB : ∀ b, b ∈ B ↔ z b ≠ 0) (uniformThetaSelfBound : ChartLift G θ ρ μ qs e z o B m₀) (hgm : g ≤ uniformThetaSelfBound.m)
     (hrm : r + 1 ≤ uniformThetaSelfBound.m) (hn : uniformThetaSelfBound.Z.n ≤ r) (φ : ArithmeticCore.V.RationalPoint2 uniformThetaSelfBound.Z.K F) (hzEq : z o ≠ 0)
     (hD : ∀ j i, uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w i) ∈ φ.A) (hinv : ∀ b' : B, (uniformThetaSelfBound.w (ChartVariable.sectionRatio b'))⁻¹ ∈ φ.A)
@@ -123,7 +123,7 @@ private theorem ChartLift.exists_local_frame_of_deriv_bounds (hG : Good G) {g : 
     rw [(hw _).2]
     change aeval (fun l => z l / z o) (specialise2 θ qs) / (z b / z o) ^ e ≠ 0
     rw [hσ]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero _ (inv_ne_zero hzEq)) hAtomCount2)
+    exact div_ne_zero (mul_ne_zero (pow_ne_zero _ (inv_ne_zero hzEq)) hEvalNe50)
       (pow_ne_zero _ (div_ne_zero hzb hzEq))
   let U : Option (Fin (r + 1)) → ChartVariable r B := fun κ => κ.elim (ChartVariable.sectionRatio b') fun l =>
     if v (z l / z b) = 1 then ChartVariable.differenceQuotient l b' else ChartVariable.shift l b'
@@ -402,7 +402,7 @@ theorem exists_effective_local_frame {G : ℕ → ℕ} (hG : Good G) (hGrowthAux
     (hρ : ∀ i, (ρ i).IsHomogeneous (deg i)) (ω : CotangentGenerators ρ) (hData4 : DataOfSize2 g θ ρ ω)
     {qs : MvPolynomial (Option (Fin (r + 1))) ℤ} (hq : Bounded2 g qs) {e : ℕ}
     (hs : (specialise2 θ qs).IsHomogeneous e) {F : Type} [Field F] [Algebra k F]
-    {z : Fin (r + 1) → F} (hAtomCount2 : aeval z (specialise2 θ qs) ≠ 0) {o : Fin (r + 1)}
+    {z : Fin (r + 1) → F} (hEvalNe50 : aeval z (specialise2 θ qs) ≠ 0) {o : Fin (r + 1)}
     (hB : ∀ b, b ∈ B ↔ z b ≠ 0) {μ : MvPolynomial Unit ℤ} {m₀ : ℕ} (hm₀ : G g ≤ m₀)
     (uniformThetaSelfBound : ChartLift G θ ρ μ qs e z o B m₀) :
     ∃ 𝒢 : Finset uniformThetaSelfBound.Z.K, Field.IsAdmissible8 (G^[11] uniformThetaSelfBound.m) (fun t : uniformThetaSelfBound.T => uniformThetaSelfBound.w t) 𝒢 ∧
@@ -426,7 +426,7 @@ theorem exists_effective_local_frame {G : ℕ → ℕ} (hG : Good G) (hGrowthAux
       uniformThetaSelfBound.Z.D p.1 (uniformThetaSelfBound.w p.2)) ∪ Finset.univ.image fun b' : B => (uniformThetaSelfBound.w (ChartVariable.sectionRatio b'))⁻¹ :=
     fun j i => Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ (j, i)))
   refine ⟨_, uniformThetaSelfBound.few_optimal_derivs_and_inverses hG hGrowthAux3 hrm, hD, fun φ hApprox hw v b hvb => ?_⟩
-  exact uniformThetaSelfBound.exists_local_frame_of_deriv_bounds hG hρ ω hData4.exists_bounded_specialisation_eq_coeff hq hs hAtomCount2 hB hgm hrm uniformThetaSelfBound.derivation_rank_le φ (uniformThetaSelfBound.order_eq ▸ hApprox.1)
+  exact uniformThetaSelfBound.exists_local_frame_of_deriv_bounds hG hρ ω hData4.exists_bounded_specialisation_eq_coeff hq hs hEvalNe50 hB hgm hrm uniformThetaSelfBound.derivation_rank_le φ (uniformThetaSelfBound.order_eq ▸ hApprox.1)
     (fun j i => hApprox.2.1 _ (hD j i))
     (fun b' => hApprox.2.1 _
       (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ b'))))

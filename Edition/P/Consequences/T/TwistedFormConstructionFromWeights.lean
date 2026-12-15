@@ -95,7 +95,8 @@ theorem exists_twisted_form_data
     rw [← Submodule.Quotient.mk_eq_zero, ← hM5, ← hrel, truncatedWeightedVector, Submodule.Quotient.mk_add]
     congr 1
     exact (map_sum (matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p).mkQ _ _).trans (by simp)
-  have heven : ∀ m X, truncatedWeightedVector q (diagonalWithDet t) (3 * M₀) w' (m, -X) = truncatedWeightedVector q (diagonalWithDet t) (3 * M₀) w' (m, X) := by
+  have heven : ∀ m X, truncatedWeightedVector q (diagonalWithDet t) (3 * M₀) w' (m, -X) =
+      truncatedWeightedVector q (diagonalWithDet t) (3 * M₀) w' (m, X) := by
     intro m X
     classical
     simp only [truncatedWeightedVector, Finsupp.coe_add, Pi.add_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
@@ -129,7 +130,8 @@ theorem exp_weight_bounds {b : ℝ} (hb : 0 ≤ b) (n : ℕ) : exp (-2 * π * n 
     (div_le_div_of_nonneg_right (by nlinarith [pi_gt_three, n.cast_nonneg (α := ℝ)]) hb)
   exact ⟨by linarith [exp_pos (-2 * π * n / b)], by linarith [exp_pos (-(n : ℝ) / b)]⟩
 
-theorem twisted_form_construction (hL : MatrixFourierIdentities) (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction)
+theorem twisted_form_construction (hL : MatrixFourierIdentities) (hW : frickeInvariance) (hE :
+    frickeIntegralExpansion) (hG : frickeGaloisAction)
     (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ) (hR : frickeRelations) (hGen4 : jSurjectiveOrbits) (hO : jRamificationOrder)
     (hT : RationalWeightApproximation) : AuxiliaryFunctionExists := fun p _ t hp ht => by
   obtain ⟨N₀, m₀, c, F, h, -⟩ := exists_twisted_form_data (q := 1)

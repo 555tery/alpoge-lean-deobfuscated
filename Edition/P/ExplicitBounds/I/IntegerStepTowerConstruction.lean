@@ -21,7 +21,8 @@ namespace ArithBounds.TowerApproximation2
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 
 def integerStepRenaming : Prop :=
-  ∀ {A : ArithmeticModel} (d : DegreeTheory A) (y : A.M.F) (R : ℕ) (g : finiteRenamingGroup), A.isFiniteBasic y → LocalModels.IsIntegerStep y R →
+  ∀ {A : ArithmeticModel} (d : DegreeTheory A) (y : A.M.F) (R : ℕ) (g : finiteRenamingGroup), A.isFiniteBasic y →
+      LocalModels.IsIntegerStep y R →
     A.isFiniteBasic (g • y) ∧ LocalModels.IsIntegerStep (g • y) R ∧ d.D (g • y) = d.D y
 
 theorem integer_step_rename_degree : integerStepRenaming := fun d _ _ g hF hI =>
@@ -52,7 +53,8 @@ theorem exists_single_coordinate_tower_approx : singleCoordinateTowerApprox := b
   intro A d n S σ _ _ Z z π p α j ξ hz hDataZ hp
   obtain ⟨g, hg⟩ := exists_renaming_box_sample (Z α) (z α) π hDataZ (S.hSqLe15 _ hz)
   obtain ⟨fL, lL, hLift2, hL⟩ := S.lift_spec (z α) hz j
-  obtain ⟨y, compatibility_of_successive_data, hApprox, ny, ly⟩ := FiltrationApproximation.exists_finite_approx_smul d (fL.modularAction g) ξ
+  obtain ⟨y, compatibility_of_successive_data, hApprox, ny, ly⟩ := FiltrationApproximation.exists_finite_approx_smul d
+      (fL.modularAction g) ξ
   refine ⟨y, compatibility_of_successive_data, ly _ (FiltrationApproximation.isIntegerStep_modularAction lL g), ?_, fun P hP E hE => ?_⟩
   · rw [d.D_modularAction g fL] at hApprox
     exact hApprox.trans (mul_le_mul_of_nonneg_left hLift2 ξ.coe_nonneg)
@@ -109,7 +111,8 @@ theorem exists_weighted_tower_approx : weightedTowerApprox := by
   intro A d n S σ _ _ Z z π p a r hDataZ hr hcard hπ
   choose y compatibility_of_successive_data ly hBound17 ry using fun x : σ × Fin n =>
     exists_single_coordinate_tower_approx S Z z π p x.1 x.2 (a x) (hDataZ x.1).1 (hDataZ x.1).2 hπ
-  obtain ⟨Y, err, hErrBound, hY⟩ := ScaleAssembly.exists_sum_certificate d y S.hScaleBound29 (r := r) S.hOneLeFloor compatibility_of_successive_data
+  obtain ⟨Y, err, hErrBound, hY⟩ := ScaleAssembly.exists_sum_certificate d y S.hScaleBound29 (r :=
+      r) S.hOneLeFloor compatibility_of_successive_data
     (fun x => (ly x).of_le2 (hr x)) Finset.univ (by rwa [Finset.card_univ])
   rw [Finset.card_univ] at hErrBound
   have hD : ∑ x, d.D (y x) + Fintype.card (σ × Fin n) * (2 * S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^

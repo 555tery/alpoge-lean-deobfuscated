@@ -34,7 +34,7 @@ theorem exists_nat_tmul_mem_nonZeroDivisors {B A : Type} [CommRing B] [CommRing 
         (1 : L) ⊗ₜ[B] x ∈ nonZeroDivisors (L ⊗[B] A) := by
   obtain ⟨a, ha, H⟩ := CotangentLifting.exists_nonzero_divisor_base_change (A := ℤ) (R := A)
     (mem_nonZeroDivisors_of_ne_zero hx)
-  refine ⟨a.natAbs, Int.natAbs_pos.mpr ha, fun k L _ _ _ _ S _ hN hB2 ↦ ?_⟩
+  refine ⟨a.natAbs, Int.natAbs_pos.mpr ha, fun k L _ _ _ _ S _ hN hAlgebraMapCompat ↦ ?_⟩
   have hk : IsUnit (algebraMap ℤ k a) := by
     rw [eq_intCast]
     refine IsUnit.mk0 _ ?_
@@ -49,7 +49,7 @@ theorem exists_nat_tmul_mem_nonZeroDivisors {B A : Type} [CommRing B] [CommRing 
       exact neg_eq_zero.mp h'.symm
   have H₀ := H k hk
   let _ : Algebra B (k ⊗[ℤ] B) := Algebra.TensorProduct.rightAlgebra
-  have : IsScalarTower B (k ⊗[ℤ] B) L := IsScalarTower.of_algebraMap_eq fun b ↦ hB2 b
+  have : IsScalarTower B (k ⊗[ℤ] B) L := IsScalarTower.of_algebraMap_eq fun b ↦ hAlgebraMapCompat b
   have : Module.Flat (k ⊗[ℤ] B) L := IsLocalization.flat L S
   let e₂ : (k ⊗[ℤ] B) ⊗[B] A ≃+* k ⊗[ℤ] A :=
     ((Algebra.TensorProduct.comm B (k ⊗[ℤ] B) A).trans
@@ -112,18 +112,18 @@ theorem exists_isLocalizationAway_of_separable_root {k P Q : Type} [Field k] [Co
   have he : e = algebraMap k P c⁻¹ * Polynomial.aeval u q₁ := by
     rw [hAevalDecomp, mul_add, ← map_mul, inv_mul_cancel₀ hc, map_one, heDef2]
     ring
-  have hPrimeFactorsEq : d * e = 0 := by
+  have hDE : d * e = 0 := by
     rw [he, mul_left_comm, hde, mul_zero]
-  have hIdempotent : IsIdempotentElem e := by
+  have hIdem : IsIdempotentElem e := by
     have h : e * e = e + d * e * s := by
       conv_lhs => rw [heDef2]
       ring
-    rw [IsIdempotentElem, h, hPrimeFactorsEq, zero_mul, add_zero]
-  refine ⟨e, IsLocalization.away_of_isIdempotentElem hIdempotent ?_ hs⟩
+    rw [IsIdempotentElem, h, hDE, zero_mul, add_zero]
+  refine ⟨e, IsLocalization.away_of_isIdempotentElem hIdem ?_ hs⟩
   rw [hk]
   apply le_antisymm
   · rw [Ideal.span_singleton_le_span_singleton]
-    exact ⟨d, by rw [sub_mul, one_mul, mul_comm, hPrimeFactorsEq, sub_zero]⟩
+    exact ⟨d, by rw [sub_mul, one_mul, mul_comm, hDE, sub_zero]⟩
   · rw [Ideal.span_singleton_le_span_singleton]
     exact ⟨-s, by rw [heDef2]; ring⟩
 

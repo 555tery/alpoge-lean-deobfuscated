@@ -72,7 +72,7 @@ theorem finite_place_sum_le_support_height {G : ℕ → ℕ} (hG : Good G) {g : 
     [NumberField k] {θ : k} {ι : Type} [Fintype ι] {ρ : ι → MvPolynomial (Fin (r + 1)) k}
     (ω : CotangentGenerators ρ) (hData4 : DataOfSize2 g θ ρ ω) {qs : MvPolynomial (Option (Fin (r + 1))) ℤ}
     (hq : Bounded2 g qs) {e : ℕ} (hs : (specialise2 θ qs).IsHomogeneous e) {F : Type} [Field F]
-    [NumberField F] [Algebra k F] {z : Fin (r + 1) → F} (hAtomCount2 : aeval z (specialise2 θ qs) ≠ 0)
+    [NumberField F] [Algebra k F] {z : Fin (r + 1) → F} (hEvalNe50 : aeval z (specialise2 θ qs) ≠ 0)
     {o : Fin (r + 1)} (hB : ∀ b, b ∈ B ↔ z b ≠ 0)
     {μ : MvPolynomial Unit ℤ} {m₀ : ℕ} (hm₀ : G g ≤ m₀) (uniformThetaSelfBound : ChartLift G θ ρ μ qs e z o B m₀)
     (hFrames : TangentMinorHeightBound G (growthValue G)) (φ : ArithmeticCore.V.RationalPoint2 uniformThetaSelfBound.Z.K F)
@@ -168,7 +168,7 @@ theorem finite_place_sum_le_support_height {G : ℕ → ℕ} (hG : Good G) {g : 
   have hLogJSupportFinite : (Function.support fun w : FinitePlace F => Real.log (w (J w.1))).Finite :=
     finite_support_diagonal (fun w : FinitePlace F => placeIndex3 w.1)
       (fun I w => Real.log (w (specializedLogDerivativeDet uniformThetaSelfBound.Z uniformThetaSelfBound.w φ I)))
-      fun w₀ => FinitePlace4.finite_support_log_abs _
+      fun w₀ => FinitePlaceExt.finite_support_log_abs _
   have hBadSupportFinite : (Function.support badPlaceWeight).Finite := by
     refine finite_support_diagonal (fun w : FinitePlace F => placeIndex3 w.1) (fun I w => if ∃ i : σ,
       w (x' (eqv (I (τ.symm i)))) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)
@@ -181,7 +181,7 @@ theorem finite_place_sum_le_support_height {G : ℕ → ℕ} (hG : Good G) {g : 
     by_contra hout
     simp only [Set.mem_iUnion, Function.mem_mulSupport, not_exists, not_not] at hout
     exact hw (by simp [hout])
-  have hSupportBound8 := FinitePlace4.finite_support_pos_log_abs (F := F) t
+  have hSupportBound8 := FinitePlaceExt.finite_support_pos_log_abs (F := F) t
   have hDiffSupportFinite :
       (Function.support fun w : FinitePlace F => Real.log (w (J w.1)) - badPlaceWeight w).Finite :=
     (hLogJSupportFinite.union hBadSupportFinite).subset (Function.support_sub _ _)
@@ -215,7 +215,7 @@ theorem finite_place_sum_le_support_height {G : ℕ → ℕ} (hG : Good G) {g : 
       rwa [map_div₀, map_pow, div_lt_one hzProp] at hlt
   have hUnit : ∑ᶠ w : FinitePlace F, badPlaceWeight w ≤ logCoordinateRadical z (aeval z (specialise2 θ qs)) e +
       ∑ᶠ w : FinitePlace F, Real.posLog (w t) := by
-    convert log_norm_sum_le_support_add_pos_log z hAtomCount2 e t badPlace hT
+    convert log_norm_sum_le_support_add_pos_log z hEvalNe50 e t badPlace hT
   have hArchSum : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (Q v.1) ≤
       ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (J v.1)) +
         (d * Real.log K + K * ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.posLog (v t)) := by

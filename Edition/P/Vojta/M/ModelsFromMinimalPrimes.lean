@@ -25,7 +25,7 @@ theorem generic_data_of_minimal_prime (hl : S.IsCompatibleLead lead) (p : Ideal 
   detNotMem := hΔ
   ker r := by
     rw [RingHom.comp_apply, map_eq_zero_iff _ (IsFractionRing.injective _ _), Ideal.Quotient.eq_zero_iff_mem]
-  rescaleUnit y := by
+  decomposes y := by
     obtain ⟨a, b, hb, h⟩ := IsFractionRing.div_surjective (A := MvPolynomial (S.σ ⊕ S.ν) ℚ ⧸ p) y
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b

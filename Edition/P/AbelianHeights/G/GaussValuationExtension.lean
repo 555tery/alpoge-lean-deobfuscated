@@ -19,27 +19,27 @@ section gaussValuationExists
 variable {L' K' : Type} [Field L'] [NumberField L'] [Field K'] [Algebra L' K']
   {n : ℕ} {u : Fin n → K'} {w' : HeightOneSpectrum (𝓞 L')}
 
-private theorem eventually_pow_mul_valuation_le_one {q c : L'} (hqPos2 : q ≠ 0)
+private theorem eventually_pow_mul_valuation_le_one {q c : L'} (hqNe14 : q ≠ 0)
     (hq : w'.valuation L' q < 1) (hc : c ≠ 0) :
     ∃ N : ℕ, ∀ m, N ≤ m → w'.valuation L' (q ^ m * c) ≤ 1 := by
-  have hvAux : w'.valuation L' q ≠ 0 := (Valuation.ne_zero_iff _).2 hqPos2
+  have hValQNe2 : w'.valuation L' q ≠ 0 := (Valuation.ne_zero_iff _).2 hqNe14
   have hvc : w'.valuation L' c ≠ 0 := (Valuation.ne_zero_iff _).2 hc
   set a := WithZero.log (w'.valuation L' q)
   set b := WithZero.log (w'.valuation L' c)
   have ha : a < 0 := by
-    rw [← WithZero.exp_log hvAux, ← WithZero.exp_zero, WithZero.exp_lt_exp] at hq
+    rw [← WithZero.exp_log hValQNe2, ← WithZero.exp_zero, WithZero.exp_lt_exp] at hq
     exact hq
   refine ⟨b.toNat, fun m hm => ?_⟩
-  rw [map_mul, map_pow, ← WithZero.exp_log hvAux, ← WithZero.exp_log hvc, ← WithZero.exp_nsmul,
+  rw [map_mul, map_pow, ← WithZero.exp_log hValQNe2, ← WithZero.exp_log hvc, ← WithZero.exp_nsmul,
     ← WithZero.exp_add, ← WithZero.exp_zero, WithZero.exp_le_exp]
   have h1 : (b.toNat : ℤ) ≤ m := by exact_mod_cast hm
   have h2 : b ≤ b.toNat := Int.self_le_toNat b
   rw [nsmul_eq_mul]
   nlinarith
 
-private theorem exists_pow_valuation_le {q c : L'} (hqPos2 : q ≠ 0) (hc0 : c ≠ 0)
+private theorem exists_pow_valuation_le {q c : L'} (hqNe14 : q ≠ 0) (hc0 : c ≠ 0)
     (hc : w'.valuation L' c < 1) : ∃ k : ℕ, w'.valuation L' (c ^ k) ≤ w'.valuation L' q := by
-  have hvAux : w'.valuation L' q ≠ 0 := (Valuation.ne_zero_iff _).2 hqPos2
+  have hValQNe2 : w'.valuation L' q ≠ 0 := (Valuation.ne_zero_iff _).2 hqNe14
   have hvc : w'.valuation L' c ≠ 0 := (Valuation.ne_zero_iff _).2 hc0
   set a := WithZero.log (w'.valuation L' q)
   set b := WithZero.log (w'.valuation L' c)
@@ -47,7 +47,7 @@ private theorem exists_pow_valuation_le {q c : L'} (hqPos2 : q ≠ 0) (hc0 : c �
     rw [← WithZero.exp_log hvc, ← WithZero.exp_zero, WithZero.exp_lt_exp] at hc
     exact hc
   refine ⟨(-a).toNat, ?_⟩
-  rw [map_pow, ← WithZero.exp_log hvAux, ← WithZero.exp_log hvc, ← WithZero.exp_nsmul,
+  rw [map_pow, ← WithZero.exp_log hValQNe2, ← WithZero.exp_log hvc, ← WithZero.exp_nsmul,
     WithZero.exp_le_exp, nsmul_eq_mul]
   have h2 : -a ≤ (-a).toNat := Int.self_le_toNat _
   have h3 : (0 : ℤ) ≤ (-a).toNat := by positivity
@@ -126,9 +126,9 @@ private theorem algebra_map_mem_iff_valuation_le_one {O : ValuationSubring K'}
       have hb1 : w'.valuation L' (b : L') ≤ 1 := b.2
       rw [hbc] at hb1
       exact absurd hlt (not_lt.2 hb1)
-    have hReductionBound : residuePolynomialMap w' (C a : MvPolynomial (Fin n) _) = 0 := by
+    have hResidueZero3 : residuePolynomialMap w' (C a : MvPolynomial (Fin n) _) = 0 := by
       simp [residuePolynomialMap, hmax]
-    have hlt' := (hO (C a)).2.1 hReductionBound
+    have hlt' := (hO (C a)).2.1 hResidueZero3
     have heval : evalIntegralPolynomial u w' (C a) = algebraMap L' K' c⁻¹ := by
       simp [eval_integral_polynomial_eq_aeval, a]
     rw [heval] at hlt'
@@ -167,25 +167,25 @@ private theorem exists_max_coeff_valuation_eq_eval {O : ValuationSubring K'}
   obtain ⟨d, hd, hmax⟩ := P.support.exists_max_image (fun d => w'.valuation L' (P.coeff d))
     (Finset.nonempty_iff_ne_empty.2 (by simpa using hP))
   have hdNonneg : P.coeff d ≠ 0 := MvPolynomial.mem_support_iff.1 hd
-  have imported_bound_spec : ∀ d', w'.valuation L' (P.coeff d') ≤ w'.valuation L' (P.coeff d) := by
+  have hMaxCoeff2 : ∀ d', w'.valuation L' (P.coeff d') ≤ w'.valuation L' (P.coeff d) := by
     intro d'
     by_cases h : d' ∈ P.support
     · exact hmax d' h
     · rw [MvPolynomial.notMem_support_iff.1 h, map_zero]; exact zero_le
-  refine ⟨d, hdNonneg, imported_bound_spec, ?_⟩
+  refine ⟨d, hdNonneg, hMaxCoeff2, ?_⟩
   set Q := C (P.coeff d)⁻¹ * P with hQDef
   have hMulAux : w'.valuation L' (P.coeff d) ≠ 0 := (Valuation.ne_zero_iff _).2 hdNonneg
   have hQ : ∀ d', w'.valuation L' (Q.coeff d') ≤ 1 := by
     intro d'
     rw [hQDef, MvPolynomial.coeff_C_mul, map_mul, map_inv₀, inv_mul_le_one₀ (zero_lt_iff.2 hMulAux)]
-    exact imported_bound_spec d'
+    exact hMaxCoeff2 d'
   obtain ⟨f, hf⟩ : Q ∈ Set.range
       (MvPolynomial.map (algebraMap (w'.valuation L').valuationSubring L')) := by
     rw [MvPolynomial.mem_range_map_iff_coeffs_subset]
     intro x hx
     obtain ⟨d', -, rfl⟩ := MvPolynomial.mem_coeffs_iff.1 hx
     exact ⟨⟨_, hQ d'⟩, rfl⟩
-  have hReductionBound : residuePolynomialMap w' f ≠ 0 := by
+  have hResidueZero3 : residuePolynomialMap w' f ≠ 0 := by
     intro h
     have hcoeff : f.coeff d = 1 := by
       apply Subtype.val_injective
@@ -195,7 +195,7 @@ private theorem exists_max_coeff_valuation_eq_eval {O : ValuationSubring K'}
     have := congrArg (fun p => p.coeff d) h
     simp [residuePolynomialMap, MvPolynomial.coeff_map, hcoeff] at this
   have hBase4 : O.valuation (evalIntegralPolynomial u w' f) = 1 :=
-    le_antisymm ((O.valuation_le_one_iff _).2 (hO f).1) (not_lt.1 (mt (hO f).2.2 hReductionBound))
+    le_antisymm ((O.valuation_le_one_iff _).2 (hO f).1) (not_lt.1 (mt (hO f).2.2 hResidueZero3))
   rw [eval_integral_polynomial_eq_aeval, hf, hQDef, map_mul, aeval_C, map_mul, map_inv₀, map_inv₀,
     inv_mul_eq_one₀ (by simpa using hdNonneg)] at hBase4
   exact hBase4.symm
@@ -207,9 +207,9 @@ private theorem gauss_valuation_of_reduction {O : ValuationSubring K'}
   intro P
   rcases eq_or_ne P 0 with rfl | hP
   · simp
-  obtain ⟨d, -, imported_bound_spec, hWitness⟩ := exists_max_coeff_valuation_eq_eval hO hP
+  obtain ⟨d, -, hMaxCoeff2, hWitness⟩ := exists_max_coeff_valuation_eq_eval hO hP
   rw [← O.valuation_le_one_iff, hWitness, O.valuation_le_one_iff, algebra_map_mem_iff_valuation_le_one hO]
-  exact ⟨fun h d' => (imported_bound_spec d').trans h, fun h => h d⟩
+  exact ⟨fun h d' => (hMaxCoeff2 d').trans h, fun h => h d⟩
 
 private theorem adjoin_value_eq_base_value {O : ValuationSubring K'}
     (hO : ∀ f, evalIntegralPolynomial u w' f ∈ O ∧
@@ -291,16 +291,16 @@ theorem exists_gauss_valuation_extension : gaussValuationExists := by
     rw [hc, map_zero, map_zero] at hxy
     exact hx ((Valuation.zero_iff _).1 ((pow_eq_zero_iff he.ne').1 hxy))
   refine ⟨O, gauss_valuation_of_reduction hO, algebra_map_mem_iff_valuation_le_one hO,
-    fun q hqPos2 hqLower => ⟨fun x => ?_, fun x hx hInvVal => ?_⟩⟩
+    fun q hqNe14 hqLower => ⟨fun x => ?_, fun x hx hInvVal => ?_⟩⟩
   · rcases eq_or_ne x 0 with rfl | hx
     · exact ⟨0, by simp⟩
     obtain ⟨e, he, c, hc0, hxc⟩ := hVal2 x hx
-    obtain ⟨N, hN⟩ := eventually_pow_mul_valuation_le_one hqPos2 hqLower hc0
+    obtain ⟨N, hN⟩ := eventually_pow_mul_valuation_le_one hqNe14 hqLower hc0
     refine ⟨N, ?_⟩
-    have hPowBound8 : O.valuation (algebraMap L' K' (q ^ N) * x) ^ e =
+    have hValEq34 : O.valuation (algebraMap L' K' (q ^ N) * x) ^ e =
         O.valuation (algebraMap L' K' (q ^ (N * e) * c)) := by
       simp only [map_mul, map_pow, mul_pow, hxc, pow_mul]
-    rw [← O.valuation_le_one_iff, ← pow_le_one_iff he.ne', hPowBound8, O.valuation_le_one_iff,
+    rw [← O.valuation_le_one_iff, ← pow_le_one_iff he.ne', hValEq34, O.valuation_le_one_iff,
       algebra_map_mem_iff_valuation_le_one hO]
     exact hN _ (Nat.le_mul_of_pos_right N he)
   · have hx0 : x ≠ 0 := by rintro rfl; simp at hInvVal
@@ -314,13 +314,13 @@ theorem exists_gauss_valuation_extension : gaussValuationExists := by
       have h' := (valuation_algebra_map_le_iff   hO 1 c).2 (by rwa [map_one])
       rw [map_one, map_one, ← hxc] at h'
       exact absurd (pow_lt_one₀ zero_le hlt he.ne') (not_lt.2 h')
-    obtain ⟨k, hk⟩ := exists_pow_valuation_le hqPos2 hc0 hc1
+    obtain ⟨k, hk⟩ := exists_pow_valuation_le hqNe14 hc0 hc1
     refine ⟨e * k, ?_⟩
     have hpos : 0 < O.valuation (algebraMap L' K' q) := by
-      rw [zero_lt_iff, Valuation.ne_zero_iff]; exact (map_ne_zero _).2 hqPos2
-    have hPowBound8 : O.valuation (x ^ (e * k)) = O.valuation (algebraMap L' K' (c ^ k)) := by
+      rw [zero_lt_iff, Valuation.ne_zero_iff]; exact (map_ne_zero _).2 hqNe14
+    have hValEq34 : O.valuation (x ^ (e * k)) = O.valuation (algebraMap L' K' (c ^ k)) := by
       rw [map_pow, pow_mul, hxc, map_pow, map_pow]
-    rw [← O.valuation_le_one_iff, map_mul, map_inv₀, ← div_eq_mul_inv, div_le_one₀ hpos, hPowBound8,
+    rw [← O.valuation_le_one_iff, map_mul, map_inv₀, ← div_eq_mul_inv, div_le_one₀ hpos, hValEq34,
       valuation_algebra_map_le_iff               hO]
     exact hk
 

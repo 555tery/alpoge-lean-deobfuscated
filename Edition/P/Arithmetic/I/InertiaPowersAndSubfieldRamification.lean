@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
@@ -68,7 +68,7 @@ theorem is_inertia_at_iff_mem_inertia (w : pairConsistencyIndicator L) (g : L �
     exact (w.valuation_lt_one_iff_mem (K := L) _).mpr hr
 
 theorem valuation_prime_eq_ramification_idx {F : Type} [Field F] [NumberField F] (P : pairConsistencyIndicator F) {q : ℕ} (hq : q.Prime)
-    (hqAux2 : (q : 𝓞 F) ∈ P.asIdeal) : ord2 P (q : F) = (P.asIdeal.ramificationIdx ℤ : ℤ) := by
+    (hqMem21 : (q : 𝓞 F) ∈ P.asIdeal) : ord2 P (q : F) = (P.asIdeal.ramificationIdx ℤ : ℤ) := by
   have hqCastNeZero : (q : ℤ) ≠ 0 := by exact_mod_cast hq.ne_zero
   have hSpanQPrime : (Ideal.span {(q : ℤ)}).IsPrime :=
     (Ideal.span_singleton_prime hqCastNeZero).mpr (Nat.prime_iff_prime_int.mp hq)
@@ -77,7 +77,7 @@ theorem valuation_prime_eq_ramification_idx {F : Type} [Field F] [NumberField F]
     have hmax : (Ideal.span {(q : ℤ)}).IsMaximal := hSpanQPrime.isMaximal (by simpa using hqCastNeZero)
     refine hmax.eq_of_le (Ideal.IsPrime.ne_top inferInstance) ?_
     rw [Ideal.span_le, Set.singleton_subset_iff]
-    simpa [Ideal.mem_under] using hqAux2
+    simpa [Ideal.mem_under] using hqMem21
   have : P.asIdeal.LiesOver v.asIdeal := ⟨hSpanQEqUnder⟩
   have h := HeightOneSpectrum.intValuation_liesOver v P (q : ℤ)
   rw [v.intValuation_singleton hqCastNeZero rfl, Ideal.ramificationIdx'_eq_ramificationIdx _ _ v.ne_bot] at h
@@ -102,11 +102,11 @@ theorem frobenius_power_fixes_subfield : InertiaPowerFixesEmbedding := by
     rw [Ideal.mem_under, ← P.valuation_lt_one_iff_mem (K := F), hP,
       ← w.valuation_lt_one_iff_mem (K := L)]
     rfl
-  have hqAux2 : (q : 𝓞 F) ∈ P.asIdeal := by
+  have hqMem21 : (q : 𝓞 F) ∈ P.asIdeal := by
     rw [hPEqUnderW, Ideal.mem_under, map_natCast]
     exact hw.2
-  have hValEq : (ord2 P (q : F)).toNat = (W.under (𝓞 F)).ramificationIdx ℤ := by
-    rw [valuation_prime_eq_ramification_idx P hw.1 hqAux2, hPEqUnderW, Int.toNat_natCast]
+  have hOrdRam : (ord2 P (q : F)).toNat = (W.under (𝓞 F)).ramificationIdx ℤ := by
+    rw [valuation_prime_eq_ramification_idx P hw.1 hqMem21, hPEqUnderW, Int.toNat_natCast]
   have hI : Nat.card (W.inertia (L ≃ₐ[ℚ] L)) = W.ramificationIdx ℤ := by
     rw [Ideal.card_inertia_eq_ramificationIdxIn (W.under ℤ) W,
       Ideal.ramificationIdxIn_eq_ramificationIdx _ W (L ≃ₐ[ℚ] L)]
@@ -132,7 +132,7 @@ theorem frobenius_power_fixes_subfield : InertiaPowerFixesEmbedding := by
     (fun h hh => hγ.2 h ((is_inertia_at_iff_mem_inertia w h).mpr hh)) hJI
     (k := (W.under (𝓞 F)).ramificationIdx ℤ) (by rw [hI, hInertiaCardEqRamIdx, hRamIdxTower]) Nat.card_pos.ne'
   obtain ⟨h, -, hh⟩ := Subgroup.mem_map.mp hmem
-  rw [hValEq, ← hh, hφ]
+  rw [hOrdRam, ← hh, hφ]
   exact h.commutes y
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

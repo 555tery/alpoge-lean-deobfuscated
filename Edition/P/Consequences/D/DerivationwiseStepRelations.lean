@@ -22,7 +22,8 @@ def UsesStepsAt (Y : S.G.RationalPoint2 K) (D : Derivation S.E K₀ K₀) (δ : 
     ∑ a, lam a • S.logDerivative D δ a = 0
 
 
-theorem uses_steps_iff_forall_derivations {Y : S.G.RationalPoint2 K} {δ : S.G.RationalPoint2 K₀} : S.UsesStepsOf Y δ ↔ ∀ D, UsesStepsAt S Y D δ :=
+theorem uses_steps_iff_forall_derivations {Y : S.G.RationalPoint2 K} {δ : S.G.RationalPoint2 K₀} : S.UsesStepsOf Y δ ↔
+    ∀ D, UsesStepsAt S Y D δ :=
   ⟨fun h D lam hLamLowerBound => h lam hLamLowerBound D, fun h lam hLamLowerBound D => h D lam hLamLowerBound⟩
 
 theorem log_derivative_add (D : Derivation S.E K₀ K₀) (A B : S.G.RationalPoint2 K₀) :
@@ -91,7 +92,8 @@ theorem map_symm_map_point (f : K₀ ≃ₐ[S.E] K₀) (P : S.G.RationalPoint2 K
     S.G.map S.homogeneous ((f.symm : K₀ →ₐ[S.E] K₀).restrictScalars S.k)
       (S.G.map S.homogeneous ((f : K₀ →ₐ[S.E] K₀).restrictScalars S.k) P) = P := by
   rw [importedLogForms.importedGroupLaw.map_map2]
-  exact importedLogForms.RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ (importedLogForms.RationalPoint2.has_rep P)) (by simpa using importedLogForms.RationalPoint2.has_rep P)
+  exact importedLogForms.RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _
+      (importedLogForms.RationalPoint2.has_rep P)) (by simpa using importedLogForms.RationalPoint2.has_rep P)
 
 theorem map_map_symm (f : K₀ ≃ₐ[S.E] K₀) (P : S.G.RationalPoint2 K₀) :
     S.G.map S.homogeneous ((f : K₀ →ₐ[S.E] K₀).restrictScalars S.k)

@@ -6,7 +6,7 @@ to select a bounded shear satisfying simultaneous logarithmic lower bounds.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField Module
 
 namespace BoundedGoodShearExists
@@ -130,16 +130,16 @@ theorem card_small_shifts_le_one2 (w : InfinitePlace F) (x y : F) (n : ℕ) :
   · exact two_small_shifts_impossible w x y hb.1 hab ha.2 hb.2
   · exact two_small_shifts_impossible w x y ha.1 hab hb.2 ha.2
 
-theorem log_lower_bound_of_mul_le {H M A c : ℝ} (hMBound : 0 ≤ M) (hA : M = 0 → A = 0) (hPowerBound : M ≤ c * A) (hc : 1 ≤ c)
+theorem log_lower_bound_of_mul_le {H M A c : ℝ} (hNonneg42 : 0 ≤ M) (hA : M = 0 → A = 0) (hLeMul4 : M ≤ c * A) (hc : 1 ≤ c)
     (hH : H ≤ Real.log M) : H - Real.log c ≤ Real.log A := by
-  rcases eq_or_lt_of_le hMBound with h0 | hpos
+  rcases eq_or_lt_of_le hNonneg42 with h0 | hpos
   · rw [hA h0.symm, Real.log_zero]
     rw [← h0, Real.log_zero] at hH
     linarith [Real.log_nonneg hc]
   · have hAPos : 0 < A := by
       by_contra hle
       nlinarith
-    have := Real.log_le_log hpos hPowerBound
+    have := Real.log_le_log hpos hLeMul4
     rw [Real.log_mul (by positivity) hAPos.ne'] at this
     linarith
 
@@ -180,4 +180,4 @@ theorem exists_bounded_good_shear : BoundedGoodShearExists := by
     have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     linarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

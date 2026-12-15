@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PairToAtlasTransferStatements
 
 noncomputable section
 namespace ArithmeticCore.Complete2.ValuationTransferReduction
-open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 
 private theorem bounded_mono149 {σ : Type} {g h : ℕ} {P : MvPolynomial σ ℤ} (hgh : g ≤ h) (hP : Bounded2 g P) :
     Bounded2 h P :=
@@ -65,14 +65,14 @@ theorem graded_family_factorial_scale {G : ℕ → ℕ} (hG : Good G) (hL : Size
   have hcard : Fintype.card E.τ ≤ G^[4] g ∧ Fintype.card α ≤ G^[4] g :=
     ⟨ha.1.trans (hle 4), ha.2.1.trans (hle 4)⟩
   rcases hc with rfl | rfl
-  · have hHeightBound : (((g.factorial : ℚ)) : E.K) = k := by simp [hk]
-    simp only [hHeightBound]
+  · have hCast8 : (((g.factorial : ℚ)) : E.K) = k := by simp [hk]
+    simp only [hCast8]
     have hThreeLtFour : G^[3] g ≤ G^[4] g := iterate_mono_in_count           hG (by norm_num) g
     have hTwentyFour : G^[2] g ≤ G^[4] g := iterate_mono_in_count           hG (by norm_num) g
     exact ⟨⟨hcard.1, hcard.2, fun i => alg_of_size_mono2            hThreeLtFour
       ((hL E (G^[2] g) (a i) k (hai 2 i) hkBound6).2.1 : AlgOfSize2 (G^[3] g) E.y (a i * k))⟩, alg_of_size_mono2 hTwentyFour hkBound6⟩
-  · have hHeightBound : (((g.factorial : ℚ)⁻¹ : ℚ) : E.K) = k⁻¹ := by simp [hk]
-    simp only [hHeightBound]
+  · have hCast8 : (((g.factorial : ℚ)⁻¹ : ℚ) : E.K) = k⁻¹ := by simp [hk]
+    simp only [hCast8]
     exact ⟨⟨hcard.1, hcard.2, fun i => (hL E (G^[3] g) (a i) k⁻¹  (hai 3 i) hkInv2).2.1⟩,
       alg_of_size_mono2 (iterate_mono_in_count hG (i := 3) (j := 4)                       (by norm_num) g) hkInv2⟩
 

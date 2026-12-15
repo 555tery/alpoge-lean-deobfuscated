@@ -16,7 +16,7 @@ noncomputable section
 
 namespace Uniformity
 
-theorem bound : @UniformMordellCount.Arithmetic.CurveBounds.degreeBound = @_root_.ArithmeticCore.CurveBounds2.ackermannBound4 := rfl
+theorem bound : @UniformMordellCount.Arithmetic.CurveBounds.degreeBound = @_root_.ArithmeticCore.CurveBounds2.sixteenJumpPointBound := rfl
 
 theorem target_matches : UniformMordellCount.Statement ↔ (type_of% @_root_.ArithmeticCore.SmoothCurveData.importedUniformMordellCount) := by
   unfold UniformMordellCount.Statement

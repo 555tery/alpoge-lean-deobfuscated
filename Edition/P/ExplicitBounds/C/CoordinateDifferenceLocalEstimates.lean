@@ -54,7 +54,8 @@ theorem padic_norm_mul_prime_le_one {p : ℕ} [hp : Fact p.Prime] {x : ℚ} (h :
 end ArithBounds.CountingFieldsBounds2.TowerConstants2.ScaledIntegralityReduction
 
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity _root_.NumberField MvPolynomial ArithmeticCore.V.ArithmeticRigidity.Interpolation
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity _root_.NumberField MvPolynomial
+    ArithmeticCore.V.ArithmeticRigidity.Interpolation
   CountingFieldsBounds2.TowerConstants2.ScaledIntegralityReduction
 
 theorem pair_estimate_of_components : ScaledIntegralityReduction := by
@@ -85,7 +86,8 @@ theorem pair_estimate_of_components : ScaledIntegralityReduction := by
       rw [he, hWitness]
       have h := hIdealEq i p p.2
       rw [if_pos (Or.inl hA)] at h
-      exact CountingFieldsBounds2.Interpolation.segmentValuationBound.abs_segmentPoint_le_of_padic w.1 hRatNormEqPadicPow e v (ξ i) zero_le_one h
+      exact CountingFieldsBounds2.Interpolation.segmentValuationBound.abs_segmentPoint_le_of_padic w.1
+          hRatNormEqPadicPow e v (ξ i) zero_le_one h
     have hs := ScaledIntegralityReduction.coordinate_bound_of_linear_forms hDL a F w.1 _ _ z β 1 hT hinj (by positivity) hΛ
       (by rw [one_mul, aeval_X]; exact FieldCounting.PlaceIntegrality.finite_place_le_one_of_is_integral3 (hint a) w)
     rw [one_mul, CountingFieldsBounds2.Interpolation.segmentValuationBound.segmentPoint_X, Rat.cast_one, one_pow] at hs

@@ -90,7 +90,8 @@ private theorem rho_map {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S) 
     exact RingHom.ext fun u => (MvPolynomial.map_rename φ _ u).symm
   · simp [rho2]
 
-private theorem is_homogeneous_coeff_derivative {K : Type} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G)
+private theorem is_homogeneous_coeff_derivative {K : Type} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]}
+    (hG : WeightedMonicForm a N G)
     (i : ℕ) : ((derivative G).coeff i).IsHomogeneous (a * (N - 1) - a * i) := by
   rw [coeff_derivative_eq_const_mul]
   by_cases hi : i + 1 ≤ N
@@ -103,7 +104,8 @@ private theorem is_homogeneous_coeff_derivative {K : Type} [Field K] {a N : ℕ}
   · rw [coeff_eq_zero_of_natDegree_lt (by rw [hG.deg]; omega), mul_zero]
     exact MvPolynomial.isHomogeneous_zero _ _ _
 
-private theorem coeff_derivative_eq_zero_of_weight_lt {K : Type} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G)
+private theorem coeff_derivative_eq_zero_of_weight_lt {K : Type} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]}
+    (hG : WeightedMonicForm a N G)
     (i : ℕ) (hi : a * (N - 1) < a * i) : (derivative G).coeff i = 0 := by
   have h := Nat.lt_of_mul_lt_mul_left hi
   rw [coeff_derivative_eq_const_mul, coeff_eq_zero_of_natDegree_lt (by rw [hG.deg]; omega), mul_zero]
@@ -174,7 +176,8 @@ private theorem log_house_eval_homogeneous_le {P : MvPolynomial (Fin 2) (𝓞 F)
 
 end Lemmas
 
-theorem reduction_bound_of_coefficient_bounds {cr : ℕ → ℕ → ℕ → ℕ} (hr : NormMapCommutesStatement) (hs : NormCoeffBoundStatement cr) : AuxiliaryNonvanishingModPStatement (eliminationHeightConstant cr) := by
+theorem reduction_bound_of_coefficient_bounds {cr : ℕ → ℕ → ℕ → ℕ} (hr : NormMapCommutesStatement) (hs :
+    NormCoeffBoundStatement cr) : AuxiliaryNonvanishingModPStatement (eliminationHeightConstant cr) := by
   intro a N d F _ _ hd hN m0 z E₃ Λ L hΛ hL hEThree hFBound hCoeffBound hDegreeBound hZero hz2 hm0 hx0 hEvalZeroOneNeZero hxz hrel
   set D := N * (a * (N - 1)) with hD
   set R := resultantNorm hN (derivative hN) with hR
@@ -237,7 +240,8 @@ theorem reduction_bound_of_coefficient_bounds {cr : ℕ → ℕ → ℕ → ℕ}
       simp
   have hHeightBound := hs a N d F hd hN (derivative hN) (Λ + N) (by positivity) hFBound hDerivDeg hDerivativeCoeffDegreeLe
     (fun i m => (hCoeffBound i m).trans (by linarith)) hH
-  have hResultantEq : normInAdjoinRoot (chartTransform hN) (derivative (chartTransform hN)) = MvPolynomial.map (algebraMap (𝓞 F) F) R := by
+  have hResultantEq : normInAdjoinRoot (chartTransform hN) (derivative (chartTransform hN)) =
+      MvPolynomial.map (algebraMap (𝓞 F) F) R := by
     rw [Polynomial.derivative_map]
     exact (hr _ _ _ hN _ hFBound.monic).symm
   set r1 := MvPolynomial.eval ![0, 1] R with hr1
@@ -316,10 +320,13 @@ theorem reduction_bound_of_coefficient_bounds {cr : ℕ → ℕ → ℕ → ℕ}
       refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hc0) hdNonneg
       nlinarith
     have hsplit : integerLogHeight (E₃ * (Algebra.norm ℤ (z 0) * (Algebra.norm ℤ m0 * (Algebra.norm ℤ r1 * Algebra.norm ℤ r2)))) ≤
-        integerLogHeight E₃ + (integerLogHeight (Algebra.norm ℤ (z 0)) + (integerLogHeight (Algebra.norm ℤ m0) + (integerLogHeight (Algebra.norm ℤ r1) +
+        integerLogHeight E₃ + (integerLogHeight (Algebra.norm ℤ (z 0)) + (integerLogHeight (Algebra.norm ℤ m0) +
+            (integerLogHeight (Algebra.norm ℤ r1) +
           integerLogHeight (Algebra.norm ℤ r2)))) := by
-      have hLogHeightMul := HeightElimination.logHeight_mul_le2 E₃ (Algebra.norm ℤ (z 0) * (Algebra.norm ℤ m0 * (Algebra.norm ℤ r1 * Algebra.norm ℤ r2)))
-      have hLogHeightZ := HeightElimination.logHeight_mul_le2 (Algebra.norm ℤ (z 0)) (Algebra.norm ℤ m0 * (Algebra.norm ℤ r1 * Algebra.norm ℤ r2))
+      have hLogHeightMul := HeightElimination.logHeight_mul_le2 E₃ (Algebra.norm ℤ (z 0) * (Algebra.norm ℤ m0 *
+          (Algebra.norm ℤ r1 * Algebra.norm ℤ r2)))
+      have hLogHeightZ := HeightElimination.logHeight_mul_le2 (Algebra.norm ℤ (z 0)) (Algebra.norm ℤ m0 *
+          (Algebra.norm ℤ r1 * Algebra.norm ℤ r2))
       have hLogHeightM := HeightElimination.logHeight_mul_le2 (Algebra.norm ℤ m0) (Algebra.norm ℤ r1 * Algebra.norm ℤ r2)
       have hLogHeightR := HeightElimination.logHeight_mul_le2 (Algebra.norm ℤ r1) (Algebra.norm ℤ r2)
       linarith
@@ -338,12 +345,14 @@ theorem reduction_bound_of_coefficient_bounds {cr : ℕ → ℕ → ℕ → ℕ}
       nlinarith [t1, t2, s1, s2, hdNonneg]
     linarith [hsplit, hsum, hfin]
   · intro p _ σ hSigma
-    haveI : Nontrivial (WittVector p (PrimeFieldClosure p)) := (wittConstCoeff : WittVector p (PrimeFieldClosure p) →+* PrimeFieldClosure p).domain_nontrivial
+    haveI : Nontrivial (WittVector p (PrimeFieldClosure p)) := (wittConstCoeff :
+        WittVector p (PrimeFieldClosure p) →+* PrimeFieldClosure p).domain_nontrivial
     have hnd : ∀ u : 𝓞 F, Algebra.norm ℤ u ∣
         E₃ * (Algebra.norm ℤ (z 0) * (Algebra.norm ℤ m0 * (Algebra.norm ℤ r1 * Algebra.norm ℤ r2))) →
         wittConstCoeff (σ u) ≠ 0 :=
       fun u hu => witt_const_coeff_ne_zero_of_not_dvd_norm σ u fun h => hSigma (h.trans hu)
-    have hResultantMapSigma : normInAdjoinRoot (reduceForm σ hN) (derivative (reduceForm σ hN)) = MvPolynomial.map (wittConstCoeff.comp σ) R := by
+    have hResultantMapSigma : normInAdjoinRoot (reduceForm σ hN) (derivative (reduceForm σ hN)) =
+        MvPolynomial.map (wittConstCoeff.comp σ) R := by
       have he : reduceForm σ hN = hN.map (MvPolynomial.map (wittConstCoeff.comp σ)) := by
         rw [reduceForm, Polynomial.map_map]
         congr 1

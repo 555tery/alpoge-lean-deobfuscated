@@ -328,7 +328,8 @@ theorem regular_witt_ideal_membership : ReductionToDerivativeAndIdealDescent := 
     simpa [ρ', MvPolynomial.pderiv_map, MvPolynomial.eval_map, Construction6.wittEval] using hAux i hi k
   obtain ⟨x', hXPrime, hXPrimeSpec⟩ := hG p m t Ω ι κ T ρ' x J h1 h2 h3
   refine ⟨x', hXPrime, fun f hf => ?_⟩
-  obtain ⟨s, hs, hSSpec⟩ := exists_nonvanishing_mul_mem_ideal hWittEstimate hRegularityEstimate T ρ x hEvalZeroMod hRegularSystem2 hInj f hf
+  obtain ⟨s, hs, hSSpec⟩ := exists_nonvanishing_mul_mem_ideal hWittEstimate hRegularityEstimate T ρ x hEvalZeroMod
+      hRegularSystem2 hInj f hf
   have hle : Ideal.span {g | ∃ i ∉ T, ∃ j < m + 1,
       g = (Construction6.wittEval p K (wittVariables p (fun _ : ι => m + 1) K) (ρ i)).coeff j} ≤
       (weightAtLeastIdeal (p := p) (m := m) t).comap (ev K (fun _ : ι => m + 1) x').toRingHom := by

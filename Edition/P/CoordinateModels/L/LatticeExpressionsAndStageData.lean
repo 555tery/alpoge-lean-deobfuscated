@@ -48,15 +48,19 @@ variable {L : Type*} [Lattice L] (f : α → L)
 @[simp] theorem eval_inf (x y : LatticeExpression α) : (x ⊓ y).eval f = x.eval f ⊓ y.eval f := rfl
 @[simp] theorem everyAtom_atom (q : α → Prop) (a : α) : (atom a).everyAtom q ↔ q a := Iff.rfl
 @[simp] theorem compose_atom (g : α → LatticeExpression β) (a : α) : (atom a).compose_sum g = g a := rfl
-@[simp] theorem compose_sup (g : α → LatticeExpression β) (x y : LatticeExpression α) : (x ⊔ y).compose_sum g = x.compose_sum g ⊔ y.compose_sum g := rfl
-@[simp] theorem compose_inf (g : α → LatticeExpression β) (x y : LatticeExpression α) : (x ⊓ y).compose_sum g = x.compose_sum g ⊓ y.compose_sum g := rfl
-theorem eval_compose (h : β → L) (g : α → LatticeExpression β) (x : LatticeExpression α) : (x.compose_sum g).eval h = x.eval fun a => (g a).eval h := by
+@[simp] theorem compose_sup (g : α → LatticeExpression β) (x y : LatticeExpression α) : (x ⊔ y).compose_sum g =
+    x.compose_sum g ⊔ y.compose_sum g := rfl
+@[simp] theorem compose_inf (g : α → LatticeExpression β) (x y : LatticeExpression α) : (x ⊓ y).compose_sum g =
+    x.compose_sum g ⊓ y.compose_sum g := rfl
+theorem eval_compose (h : β → L) (g : α → LatticeExpression β) (x : LatticeExpression α) : (x.compose_sum g).eval h =
+    x.eval fun a => (g a).eval h := by
   induction x with
   | atom a => rfl
   | sup x y ih ih' => exact congrArg₂ (· ⊔ ·) ih ih'
   | inf x y ih ih' => exact congrArg₂ (· ⊓ ·) ih ih'
 theorem eval_map2 (h : β → L) (g : α → β) (x : LatticeExpression α) : (x.map g).eval h = x.eval (h ∘ g) := eval_compose h _ x
-theorem compose_compose (g : α → LatticeExpression β) (h : β → LatticeExpression γ) (x : LatticeExpression α) : (x.compose_sum g).compose_sum h = x.compose_sum fun a => (g a).compose_sum h := by
+theorem compose_compose (g : α → LatticeExpression β) (h : β → LatticeExpression γ) (x : LatticeExpression α) :
+    (x.compose_sum g).compose_sum h = x.compose_sum fun a => (g a).compose_sum h := by
   induction x with
   | atom a => rfl
   | sup x y ih ih' => exact congrArg₂ sup ih ih'
@@ -66,7 +70,8 @@ theorem everyAtom.mono {q q' : α → Prop} (h : ∀ a, q a → q' a) {x : Latti
   | atom a => exact h a hx
   | sup x y ih ih' => exact ⟨ih hx.1, ih' hx.2⟩
   | inf x y ih ih' => exact ⟨ih hx.1, ih' hx.2⟩
-theorem everyAtom.compose_sum {q : α → Prop} {q' : β → Prop} {g : α → LatticeExpression β} (h : ∀ a, q a → (g a).everyAtom q') {x : LatticeExpression α}
+theorem everyAtom.compose_sum {q : α → Prop} {q' : β → Prop} {g : α → LatticeExpression β} (h : ∀ a, q a →
+    (g a).everyAtom q') {x : LatticeExpression α}
     (hx : x.everyAtom q) : (x.compose_sum g).everyAtom q' := by
   induction x with
   | atom a => exact h a hx
@@ -78,11 +83,13 @@ theorem everyAtom.eval_mem2 {S : Set L} (hs : ∀ x ∈ S, ∀ y ∈ S, x ⊔ y 
   | atom a => exact hx
   | sup x y ih ih' => exact hs _ (ih hx.1) _ (ih' hx.2)
   | inf x y ih ih' => exact hi _ (ih hx.1) _ (ih' hx.2)
-theorem everyAtom_supList (q : α → Prop) (x₀ : LatticeExpression α) (l : List (LatticeExpression α)) : (joinExpressions x₀ l).everyAtom q ↔ x₀.everyAtom q ∧ ∀ x ∈ l, x.everyAtom q := by
+theorem everyAtom_supList (q : α → Prop) (x₀ : LatticeExpression α) (l : List (LatticeExpression α)) :
+    (joinExpressions x₀ l).everyAtom q ↔ x₀.everyAtom q ∧ ∀ x ∈ l, x.everyAtom q := by
   induction l with
   | nil => simp [joinExpressions]
   | cons y l ih => simp only [joinExpressions, List.foldr_cons, everyAtom, List.forall_mem_cons] at ih ⊢; tauto
-theorem everyAtom_infList (q : α → Prop) (x₀ : LatticeExpression α) (l : List (LatticeExpression α)) : (infList x₀ l).everyAtom q ↔ x₀.everyAtom q ∧ ∀ x ∈ l, x.everyAtom q := by
+theorem everyAtom_infList (q : α → Prop) (x₀ : LatticeExpression α) (l : List (LatticeExpression α)) :
+    (infList x₀ l).everyAtom q ↔ x₀.everyAtom q ∧ ∀ x ∈ l, x.everyAtom q := by
   induction l with
   | nil => simp [infList]
   | cons y l ih => simp only [infList, List.foldr_cons, everyAtom, List.forall_mem_cons] at ih ⊢; tauto
@@ -136,8 +143,10 @@ structure StageDatum (V : Type) (n : ℕ) where
 def StageDatum.map {V V' : Type} {n : ℕ} (f : V → V') (x : StageDatum V n) : StageDatum V' n := ⟨f x.y, x.s, x.t, x.β⟩
 def StageDatum.SlotIndex {V : Type} {n : ℕ} (x : StageDatum V n) : Prop := x.s ≠ 0 ∨ x.t ≠ 0
 
-def stageSubspace {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n)
-    (E : IsPlaneNorm n → EffectiveMixedShimuraModelForm.SampleDomain → ZMod (p ^ n)) (σ : ℝ) (x : StageDatum (CoordinateFamily (ZMod (p ^ n))) n) : W.M.Sub Unit :=
+def stageSubspace {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} (ζ :
+    EffectiveMixedShimuraModelForm.PrimePowerCombination W n)
+    (E : IsPlaneNorm n → EffectiveMixedShimuraModelForm.SampleDomain → ZMod (p ^ n)) (σ : ℝ) (x :
+        StageDatum (CoordinateFamily (ZMod (p ^ n))) n) : W.M.Sub Unit :=
   (ζ (survives x.y E) (wt x.s x.t)).step (x.β * σ)
 
 inductive Constraint (V : Type)

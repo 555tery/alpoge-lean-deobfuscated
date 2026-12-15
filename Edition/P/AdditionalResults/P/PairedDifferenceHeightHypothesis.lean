@@ -27,6 +27,7 @@ def GenericHeightDiscriminantBound (r : ℕ) : Prop :=
             C * Real.log (2 * (Module.finrank ℚ K : ℝ)) ^ B *
               (1 + Real.log |((NumberField.discr K : ℤ) : ℝ)| / (Module.finrank ℚ K : ℝ))
 
-def impliesSpecialLinearContainment (de : ℕ) : Prop := 2 ≤ de → (∀ r, 16 ≤ r → GenericHeightDiscriminantBound r) → ContainsSpecialLinear2 de
+def impliesSpecialLinearContainment (de : ℕ) : Prop := 2 ≤ de → (∀ r, 16 ≤ r → GenericHeightDiscriminantBound r) →
+    ContainsSpecialLinear2 de
 
 end TwoEmbeddingInterpolation

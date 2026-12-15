@@ -83,7 +83,8 @@ theorem valuation_extension_of_lift_and_limit : JacobianRatioBoundFromControl :=
     exact h ⟨σ, hσ, fun τ hτ hg => h' ⟨τ, hτ, hg⟩⟩
   choose σ hMemAll hBadCard using key
   let 𝔘 : Ultrafilter (Finset (Fin s → K) × Finset K × ℕ × Finset K) := Ultrafilter.of atTop
-  have ev : ∀ q₀ : Finset (Fin s → K) × Finset K × ℕ × Finset K, ∀ᶠ q in (𝔘 : Filter _), q₀ ≤ q := fun q₀ => Ultrafilter.of_le _ (eventually_ge_atTop q₀)
+  have ev : ∀ q₀ : Finset (Fin s → K) × Finset K × ℕ × Finset K, ∀ᶠ q in (𝔘 : Filter _), q₀ ≤ q := fun q₀ =>
+      Ultrafilter.of_le _ (eventually_ge_atTop q₀)
   have hA : ∀ g, ∀ᶠ q in 𝔘, g ∈ (σ q).z.A := fun g =>
     (ev (∅, {g}, 0, ∅)).mono fun q hq => (hMemAll q).1 g (hq.2.1 (Finset.mem_singleton_self g))
   obtain ⟨O, hO⟩ := limit K _ 𝔘 σ hA

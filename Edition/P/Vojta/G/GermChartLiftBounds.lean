@@ -13,8 +13,8 @@ import P.Vojta.G.GenericRootSpecialization
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5)
+open ArithmeticCore.V.Main7.SubstMap (subst)
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5)
 open Fintype (card)
 
 namespace GermChartLift
@@ -41,16 +41,16 @@ theorem univariate_coefficient_bound_mono {τ : Type} {g g' : ℕ} {P : Polynomi
   ⟨h.1.trans hg, fun k => polynomial_bound_mono (h.2 k) hg⟩
 
 theorem eval_coeff_poly_derivative_ne_zero_of_minimal {γ ι K : Type} [Field K] [CharZero K] (c : γ → K) (T : ι → K) (ϑ : K)
-    {W : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} (hMon : W.Monic) (hWNeZero : evalCoeffPoly c T ϑ W = 0)
-    (hBelowFind : ArithmeticCore.V.FrameSpecialization.IsMinimalForEvaluation c T ϑ W) : evalCoeffPoly c T ϑ (Polynomial.derivative W) ≠ 0 := by
+    {W : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} (hWMonic4 : W.Monic) (hEvalZero38 : evalCoeffPoly c T ϑ W = 0)
+    (hBelowFind : ArithmeticCore.V.Derivations2.IsMinimalForEvaluation c T ϑ W) : evalCoeffPoly c T ϑ (Polynomial.derivative W) ≠ 0 := by
   intro h
   have hn : 1 ≤ W.natDegree := by
     by_contra h0
-    have hWOne : W = 1 := hMon.natDegree_eq_zero.1 (by omega)
+    have hWOne : W = 1 := hWMonic4.natDegree_eq_zero.1 (by omega)
     subst hWOne
-    simp [evalCoeffPoly] at hWNeZero
-  have := hBelowFind _ (Polynomial.degree_derivative_lt hMon.ne_zero) h (W.natDegree - 1)
-  rw [Polynomial.coeff_derivative, Nat.sub_add_cancel hn, hMon.coeff_natDegree, one_mul] at this
+    simp [evalCoeffPoly] at hEvalZero38
+  have := hBelowFind _ (Polynomial.degree_derivative_lt hWMonic4.ne_zero) h (W.natDegree - 1)
+  rw [Polynomial.coeff_derivative, Nat.sub_add_cancel hn, hWMonic4.coeff_natDegree, one_mul] at this
   simp only [evaluationHom2, map_add, map_natCast, map_one] at this
   norm_cast at this
 
@@ -74,7 +74,7 @@ theorem ht_coeff_le_of_coeff_l1_norm_le_pow {τ : Type} {X D : ℕ} (hX : 1 ≤ 
   have := RationalPolynomialBounds.ht_int_cast_le_log_of_nat_abs_le _ (X ^ D) (Nat.one_le_pow _ _ (by omega)) h1
   rwa [Nat.cast_pow, Real.log_pow] at this
 
-theorem growth_iterate_le_size (hGrowth2 : GrowthIterationProperties) (a L D g : ℕ) (hD : D = size (L + endpointCutWeight a 2))
+theorem growth_iterate_le_size (hGrowthProps : GrowthIterationProperties) (a L D g : ℕ) (hD : D = size (L + endpointCutWeight a 2))
     (hg : g = (D + 1) ^ (a + 1) * 2 ^ (a + 2)) : (baseGrowth a)^[729] g * (g * D + 2) ≤ size (L + 2 * endpointCutWeight a 2) := by
   have hD0 : D ≤ 2 ^ 2 ^ (L + endpointCutWeight a 2) := le_of_eq hD
   have hD1 : D + 1 ≤ 2 ^ 2 ^ (L + endpointCutWeight a 2 + 1) := RegularSystemValueReduction.add_le_double_pow_succ hD0 Nat.one_le_two_pow
@@ -100,7 +100,7 @@ theorem growth_iterate_le_size (hGrowth2 : GrowthIterationProperties) (a L D g :
     have h : 2 ^ (a + 4) = 16 * 2 ^ a := by rw [pow_add]; ring
     omega
   have CanMatch : (baseGrowth a)^[729] g ≤ 2 ^ 2 ^ (L + endpointCutWeight a 2 + a + 2 + 1 + 1 + 1 + (a + 4) * 1458) :=
-    ((hGrowth2 a).2.1 729 g).trans (RegularSystemValueReduction.pow_le_double_pow_add hTowerBound3 hExp)
+    ((hGrowthProps a).2.1 729 g).trans (RegularSystemValueReduction.pow_le_double_pow_add hTowerBound3 hExp)
   have hfin := RegularSystemValueReduction.mul_le_double_pow_succ CanMatch (hgDTower.trans (RegularSystemValueReduction.double_pow_mono (by omega)))
   refine hfin.trans (RegularSystemValueReduction.double_pow_mono ?_)
   have hc : endpointCutWeight a 2 = (1000 * (a + 1)) ^ 2 := rfl
@@ -112,7 +112,7 @@ end GermChartLift
 open GermChartLift in
 theorem germ_chart_lift : GermChartLift := by
   classical
-  intro hGrowth2 hgen hreg hOneLe growthLabelVertex F σ _ _ _ _ 𝒢 a X L s r e j ξ hR hU hξ
+  intro hGrowthProps hgen hreg hOneLe growthLabelVertex F σ _ _ _ _ 𝒢 a X L s r e j ξ hR hU hξ
   have hX : 2 ≤ X := hR.2.2.1
   have hsa : 𝒢.s ≤ a := hR.1
   have hLimitEq : a ≤ L := hR.2.1
@@ -211,17 +211,17 @@ theorem germ_chart_lift : GermChartLift := by
       (fun i => subst (fun k => (RegularSystemValueReduction.constraintCoeffs φ k : ℚ)) (RegularSystemValueReduction.generic2 φ i)) ξ := by
     simp only [RegularSystemValueReduction.subst_constraint_coeffs_generic]; exact hLimit
   have hAlgIndep4 : AlgebraicIndependent ℚ (ξ ∘ e') := by rw [hxe]; exact hind
-  obtain ⟨γ', hγ', c', rankIndex, θ, W, B, A, hParamData, hθ, hFrame, hBb, hAStep, hMon, hlast⟩ :=
+  obtain ⟨γ', hγ', c', rankIndex, θ, W, B, A, hParamData, hθ, hFrame, hBb, hAStep, hWMonic4, hlast⟩ :=
     hgen a g s ℚ 𝒢.K (RegularSystemValueReduction.ConstraintCoeffIndex φ) (σ ⊕ Fin r) (fun k => (RegularSystemValueReduction.constraintCoeffs φ k : ℚ)) e'
       (fun l => RegularSystemValueReduction.generic2 φ l) ξ hι hcard hBounded3 hRegularSystem hAlgIndep4
-  obtain ⟨hWNeZero, hBelowFind, hB0, hAx⟩ := hlast
+  obtain ⟨hEvalZero38, hBelowFind, hB0, hAx⟩ := hlast
   generalize hG : (baseGrowth a)^[729] g = G at hParamData hθ hFrame hBb hAStep
-  have hLinearGrowth := growth_iterate_le_size hGrowth2 a L D g hD hg
+  have hLinearGrowth := growth_iterate_le_size hGrowthProps a L D g hD hg
   rw [hG] at hLinearGrowth
   have hN : G ≤ size (L + 2 * endpointCutWeight a 2) := le_trans (Nat.le_mul_of_pos_right _ (by omega)) hLinearGrowth
   have hAevalZero2 : evalCoeffPoly (algebraMap ℚ 𝒢.K ∘ c') (𝒢.T ∘ j) (evaluationHom2 (algebraMap ℚ 𝒢.K ∘ c') ξ θ) W = 0 := by
-    rw [← hxe]; exact hWNeZero
-  have hMinAlong : ArithmeticCore.V.FrameSpecialization.IsMinimalForEvaluation (algebraMap ℚ 𝒢.K ∘ c') (𝒢.T ∘ j)
+    rw [← hxe]; exact hEvalZero38
+  have hMinAlong : ArithmeticCore.V.Derivations2.IsMinimalForEvaluation (algebraMap ℚ 𝒢.K ∘ c') (𝒢.T ∘ j)
       (evaluationHom2 (algebraMap ℚ 𝒢.K ∘ c') ξ θ) W := by
     rw [← hxe]; exact hBelowFind
   have hFactor9 : evalCoeffPoly (algebraMap ℚ 𝒢.K ∘ c') (𝒢.T ∘ j) (evaluationHom2 (algebraMap ℚ 𝒢.K ∘ c') ξ θ) B ≠ 0 := by
@@ -254,14 +254,14 @@ theorem germ_chart_lift : GermChartLift := by
       (hParamData.2.1.trans hN) hHeight (fun l => 𝒢.weightedSimplex_mono2 (by omega) le_rfl (by omega) (hU.2 l).1) (polynomial_bound_mono hθ hN)
     rwa [show L + 2 * endpointCutWeight a 2 + endpointCutWeight a 2 = L + 3 * endpointCutWeight a 2 by ring] at h
   have hXiNeZero : ∀ l, ξ l ≠ 0 := fun l h => (hU.2 l).2 (by rw [h]; exact val_zero2 𝒢.z)
-  have hCoord : ∀ l, ScaledEmbedding.coord2 (⟨W, B, A, hMon⟩ : ScaledEmbedding γ' s (σ ⊕ Fin r)) (algebraMap ℚ 𝒢.K ∘ c') (𝒢.T ∘ j)
+  have hCoord : ∀ l, ScaledEmbedding.coord2 (⟨W, B, A, hWMonic4⟩ : ScaledEmbedding γ' s (σ ⊕ Fin r)) (algebraMap ℚ 𝒢.K ∘ c') (𝒢.T ∘ j)
       (evaluationHom2 (algebraMap ℚ 𝒢.K ∘ c') ξ θ) l = ξ l := fun l => by
     show evalCoeffPoly _ _ _ (A l) / evalCoeffPoly _ _ _ B = ξ l
     rw [← hCoordEq6 l, mul_div_cancel_left₀ _ hFactor9]
-  refine ⟨γ', hγ', ⟨W, B, A, hMon⟩, c', evaluationHom2 (algebraMap ℚ 𝒢.K ∘ c') ξ θ,
+  refine ⟨γ', hγ', ⟨W, B, A, hWMonic4⟩, c', evaluationHom2 (algebraMap ℚ 𝒢.K ∘ c') ξ θ,
     ⟨hParamData.2.1.trans hN, univariate_coefficient_bound_mono hFrame hN, univariate_coefficient_bound_mono hBb hN, fun l => univariate_coefficient_bound_mono (hAStep l) hN,
       fun _ => ⟨by simp, by simp⟩⟩, hHeight, hThetaBound12,
-    ⟨hind, hMinAlong, ⟨hAevalZero2, eval_coeff_poly_derivative_ne_zero_of_minimal _ _ _ hMon hAevalZero2 hMinAlong, fun l => by rw [hCoord l]; exact hXiNeZero l⟩,
-      funext hCoord⟩, fun ρ hρ => GenericSpecialization.is_standard_of_generic_chart _ ρ c' e ξ _ hAlgIndep4 hBelowFind hWNeZero hB0 hAx hρ⟩
+    ⟨hind, hMinAlong, ⟨hAevalZero2, eval_coeff_poly_derivative_ne_zero_of_minimal _ _ _ hWMonic4 hAevalZero2 hMinAlong, fun l => by rw [hCoord l]; exact hXiNeZero l⟩,
+      funext hCoord⟩, fun ρ hρ => GenericSpecialization.is_standard_of_generic_chart _ ρ c' e ξ _ hAlgIndep4 hBelowFind hEvalZero38 hB0 hAx hρ⟩
 
 end ArithmeticCore.V.AtlasAssembly

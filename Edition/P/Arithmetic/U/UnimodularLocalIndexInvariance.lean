@@ -76,7 +76,8 @@ theorem local_index_unimodular_invariance : LocalIndexUnimodularInvariance := by
       simp only [localIntegralPreimage, AddSubgroup.mem_comap, LinearMap.toAddMonoidHom_coe,
         Matrix.mulVecLin_apply, ← mulVec_mulVec]
       exact unimodular_mulVec_mem_iff hU
-    show (localIntegralVectors n w).relIndex (localIntegralPreimage w (U * B)) = (localIntegralVectors n w).relIndex (localIntegralPreimage w B)
+    show (localIntegralVectors n w).relIndex (localIntegralPreimage w (U * B)) =
+        (localIntegralVectors n w).relIndex (localIntegralPreimage w B)
     rw [hpre]
   · let f : (Fin n → F) →+ (Fin n → F) := (Matrix.mulVecLin U).toAddMonoidHom
     have hf : Function.Surjective f := fun y =>
@@ -88,7 +89,8 @@ theorem local_index_unimodular_invariance : LocalIndexUnimodularInvariance := by
       ext a
       simp only [AddSubgroup.mem_comap, f, LinearMap.toAddMonoidHom_coe, Matrix.mulVecLin_apply]
       exact (unimodular_mulVec_mem_iff hU).symm
-    show (localIntegralVectors n w).relIndex (localIntegralPreimage w (B * U)) = (localIntegralVectors n w).relIndex (localIntegralPreimage w B)
+    show (localIntegralVectors n w).relIndex (localIntegralPreimage w (B * U)) =
+        (localIntegralVectors n w).relIndex (localIntegralPreimage w B)
     rw [hpre]
     conv_lhs => rw [hint]
     rw [AddSubgroup.relIndex_comap, AddSubgroup.map_comap_eq_self_of_surjective hf]

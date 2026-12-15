@@ -321,13 +321,13 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
       simp only [Finset.mem_union, Finset.mem_sdiff] at hx ⊢; tauto
     have hFixesI : ArithmeticCore.E.HasBoundedFibers.IsRenamingAwayFrom I g := ⟨(I ∪ N₀) \ I ∪ K', hIDisjointUnion, (PrimeCoordinates.isInvolutiveSwap.renaming hRenaming).1⟩
     refine ⟨g, hFixesI, ?_⟩
-    obtain ⟨-, -, hTRpow⟩ := hT S y (g • y) hSetAux (activeKeysBounded_smul S hSetAux g)
+    obtain ⟨-, -, hFixed54⟩ := hT S y (g • y) hSetAux (activeKeysBounded_smul S hSetAux g)
     have hLocalWitnesses : S.ForMostGoodPrimes m fun P => ∃ (Γ : Type) (V : SampleDomain → Γ) (w : (A.upper_companion P).M.F),
         DependsOn V (N₀ : Set CoordSlot) ∧ Indep V (PrimeCoordinates.restrictTo I) ∧
         (∀ h : finiteRenamingGroup, rename2 h V = V → h • w = w) ∧
         (∀ g : finiteRenamingGroup, Indep (rename2 g V) V → dist w (g • w) ≤ δ) ∧ dist (A.restrictValue P y) w ≤ e :=
       ⟨exceptionalSet, hB1, fun P hP hBControl => hN₀ P hP hBControl⟩
-    refine hK.mono (hK.and hLocalWitnesses hTRpow) le_rfl fun Q _ hQ => ?_
+    refine hK.mono (hK.and hLocalWitnesses hFixed54) le_rfl fun Q _ hQ => ?_
     obtain ⟨⟨Γ, V, w, hVCondition, hIndependence, hfix, hDist8, hdist⟩, -, h2b, -⟩ := hQ
     rw [hReduceSmul Q g] at h2b
     have hVDependsOnUnion : DependsOn V ((I ∪ ((I ∪ N₀) \ I) : Finset CoordSlot) : Set CoordSlot) :=
@@ -351,9 +351,9 @@ theorem level_step_lifting : LevelStepLiftingReduction2 := by
       have degree_blockSum_ge := dist_triangle (A.restrictValue Q (y ⊞₂ g • y)) (A.restrictValue Q y ⊞₂ g • A.restrictValue Q y) (w ⊞₂ g • w)
       linarith
   ·
-    obtain ⟨-, -, hTRpow⟩ := hT S y (h • y) hSetAux (activeKeysBounded_smul S hSetAux h)
+    obtain ⟨-, -, hFixed54⟩ := hT S y (h • y) hSetAux (activeKeysBounded_smul S hSetAux h)
     obtain ⟨P, hPMem, ⟨Γ, V, x, hIndependence, hfix, hDist8, hdist⟩, -, -, hPointCondition, -⟩ :=
-      hK.of_dense (hK.and hTranslate hTRpow) candidate
+      hK.exists_of_lt_card (hK.and hTranslate hFixed54) candidate
     rw [hReduceSmul P h] at hPointCondition
     have hx := (hSumHeight (A.upper_companion P) V x δ hIndependence.1 hfix hDist8).1 h
     have a1 := dist_triangle4 (A.restrictValue P y) x (h • x) (h • A.restrictValue P y)
@@ -418,7 +418,7 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
   induction j with
   | zero =>
     intro y ρ D δ e m hy hρ hD hsym hδ he hm
-    obtain ⟨compatibility_of_successive_data, ly, hYBound8⟩ := hy
+    obtain ⟨compatibility_of_successive_data, ly, hDefinable5⟩ := hy
     simp only [pow_zero, one_mul] at hρ hD
     push_cast at hm
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hρ, by linarith⟩
@@ -431,21 +431,21 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
     linarith
   | succ j ih =>
     intro y ρ D δ e m hy hρ hD hsym hδ he hm
-    obtain ⟨compatibility_of_successive_data, ly, hYBound8⟩ := hy
+    obtain ⟨compatibility_of_successive_data, ly, hDefinable5⟩ := hy
     have hDNonneg : 0 ≤ A.D y := A.D_nonneg compatibility_of_successive_data
-    have hRhoAux : ρ ≤ S.depth5 := le_trans (Nat.le_mul_of_pos_left ρ (by positivity)) hρ
-    have hRhoEstimate : 2 ^ j * (2 * ρ) ≤ S.depth5 := by rw [← mul_assoc, ← pow_succ]; exact hρ
+    have hRhoLeWidth : ρ ≤ S.depth5 := le_trans (Nat.le_mul_of_pos_left ρ (by positivity)) hρ
+    have hDoubleRhoBound : 2 ^ j * (2 * ρ) ≤ S.depth5 := by rw [← mul_assoc, ← pow_succ]; exact hρ
     have hpj : (1 : ℝ) ≤ 2 ^ j := one_le_pow₀ (by norm_num)
     have hPowBound : 2 ^ j * ((2 * D + S.sizeLogCost) + S.sizeLogCost) ≤ S.Db := by
       have e2 : (2 : ℝ) ^ j * ((2 * D + S.sizeLogCost) + S.sizeLogCost) = 2 ^ (j + 1) * (D + S.sizeLogCost) := by ring
       rw [e2]; exact hD
     have hDLeDominated : D + S.sizeLogCost ≤ S.Db := by nlinarith
-    have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hRhoAux, by linarith⟩
+    have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hRhoLeWidth, by linarith⟩
     obtain ⟨⟨g, hoff, hgSpec⟩, -⟩ := hSumHeight S I y δ e m low hsym
     have fg : A.isFiniteBasic (g • y) := compatibility_of_successive_data.modularAction g
     have hStepGy : LocalModels.IsIntegerStep (g • y) ρ := EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction ly g
     have Dg : A.D (g • y) = A.D y := A.D_modularAction g compatibility_of_successive_data
-    have hActiveGy : S.ActiveKeysBounded (g • y) := ⟨fg, hStepGy.mono hRhoAux, by rw [Dg]; exact low.2.2⟩
+    have hActiveGy : S.ActiveKeysBounded (g • y) := ⟨fg, hStepGy.mono hRhoLeWidth, by rw [Dg]; exact low.2.2⟩
     obtain ⟨hDz, -⟩ := hT S y (g • y) low hActiveGy
     have hb := hΦ.box y (g • y) low hActiveGy
     have hi := hΦ.inv g y hoff low
@@ -456,7 +456,7 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
     push_cast at hm ⊢
     have hm' : m + S.levelBounds3 + ((j : ℝ) + 1) * S.levelBounds3 < S.card := by linarith
     have IH := ih (y ⊞₂ g • y) (2 * ρ) (2 * D + S.sizeLogCost) (√2 * δ) (2 * e + S.translateWitt) (m + S.levelBounds3)
-      ⟨compatibility_of_successive_data.box fg, hStepBox, hDBoxLe⟩ hRhoEstimate hPowBound hgSpec hSqrtTwoDeltaNonneg hTwoENonneg hm'
+      ⟨compatibility_of_successive_data.box fg, hStepBox, hDBoxLe⟩ hDoubleRhoBound hPowBound hgSpec hSqrtTwoDeltaNonneg hTwoENonneg hm'
     rw [sqrt_two_scale_succ] at IH
     set q := 2 * δ / √2 ^ (j + 1)
     set Y := MetricCone.norm2 y.center2

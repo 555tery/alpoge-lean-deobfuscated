@@ -49,19 +49,26 @@ theorem leading_form_of_base_supplement : perturbationInitialFormFormula := witt
 
 theorem base_supplement_chain_rule : weightedPerturbationChainRule := witt_taylor_substitution
 
-theorem exists_witt_implicit_approximation : regularSystemPerturbationLifting := witt_approximation_of_base_supplement base_supplement_chain_rule
+theorem exists_witt_implicit_approximation : regularSystemPerturbationLifting :=
+    witt_approximation_of_base_supplement base_supplement_chain_rule
 
-theorem tangent_condition_of_approximation : genericRelationPerturbationLifting := derived_implication_holds exists_witt_implicit_approximation
+theorem tangent_condition_of_approximation : genericRelationPerturbationLifting :=
+    derived_implication_holds exists_witt_implicit_approximation
 
-theorem degreeBounds : ShiftedCoordinateSubmoduleDescent := witt_tangent_invariance_step base_supplement_chain_rule leading_form_of_base_supplement
+theorem degreeBounds : ShiftedCoordinateSubmoduleDescent :=
+    witt_tangent_invariance_step base_supplement_chain_rule leading_form_of_base_supplement
 
-theorem leading_form_support_weight_lower : normalSlotDegreeLowerBound := weighted_witt_expansion_bound base_supplement_chain_rule leading_form_of_base_supplement exists_witt_implicit_approximation
+theorem leading_form_support_weight_lower : normalSlotDegreeLowerBound :=
+    weighted_witt_expansion_bound base_supplement_chain_rule leading_form_of_base_supplement
+    exists_witt_implicit_approximation
 
 theorem triangular_leading_coeff_formula : Basic2 := triangular_witt_coeff_of_max_degree
 
-theorem leading_coeff_chart_representation : rescaledCoefficientRepresentation := witt_scaled_component_weight_step base_supplement_chain_rule leading_form_of_base_supplement
+theorem leading_coeff_chart_representation : rescaledCoefficientRepresentation :=
+    witt_scaled_component_weight_step base_supplement_chain_rule leading_form_of_base_supplement
 
 theorem selected_leading_coeff_representation : adaptedBasisAuxiliaryFormula :=
-  tensor_bound_of_chart_normalization degreeBounds leading_form_support_weight_lower triangular_leading_coeff_formula leading_coeff_chart_representation
+  tensor_bound_of_chart_normalization degreeBounds leading_form_support_weight_lower triangular_leading_coeff_formula
+      leading_coeff_chart_representation
 
 end ArithBounds.ProjectiveEstimates.OrderedLevels

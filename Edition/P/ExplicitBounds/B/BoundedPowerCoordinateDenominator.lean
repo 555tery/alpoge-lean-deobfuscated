@@ -119,7 +119,8 @@ theorem exists_bounded_bezout_denominator (F : Type) [Field F] [NumberField F] (
     exact_mod_cast this
   · have hH := le_max_left 1 (house (θ : F))
     have hDiscrBound := house_aeval_derivative_le (θ : F) f hIndexWeightEq hDPos
-      (abs_minpoly_coeff_le_house_pow hd _ f (NumberFieldBounds.minpoly_eq_map_of_independent_powers d (θ : F) hPowersIndep f hMonic11 hIndexWeightEq hAevalZero)) hH
+      (abs_minpoly_coeff_le_house_pow hd _ f (NumberFieldBounds.minpoly_eq_map_of_independent_powers d (θ :
+          F) hPowersIndep f hMonic11 hIndexWeightEq hAevalZero)) hH
       (le_max_right _ _)
     have hnorm : ((Algebra.norm ℤ (aeval θ (derivative f)) : ℤ) : ℚ) = N := by
       rw [Algebra.coe_norm_int, NumberFieldBounds.coe_aeval_ringOfIntegers, hN]

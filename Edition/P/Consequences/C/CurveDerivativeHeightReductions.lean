@@ -59,7 +59,8 @@ def SpecializedHeightFromTaylorBounds : Prop :=
   PlaceResidueProperties → ∀ G : ℕ → ℕ, Good G → TaylorCoefficientHeightAndSupportBound G → SpecializedFormCoefficientHeight (G^[3])
 
 def DualDerivativeHeightAssembly : Prop :=
-  TableRigidityFromResidueProperties → BasisDerivativeHeightReduction → DualHeightFromBasisDerivativeHeight → DualDerivativeHeightReduction
+  TableRigidityFromResidueProperties → BasisDerivativeHeightReduction → DualHeightFromBasisDerivativeHeight →
+      DualDerivativeHeightReduction
 
 def SpecializedFormHeightAssembly : Prop :=
   RatioDerivativeHeightReduction → TaylorCoefficientHeightReduction → SpecializedHeightFromTaylorBounds → SpecializedFormHeightReduction

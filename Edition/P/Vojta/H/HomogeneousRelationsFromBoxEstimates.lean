@@ -15,7 +15,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
 open MvPolynomial
 open Fintype (card)
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5)
 
 namespace polynomialFamilyBounds
 
@@ -77,20 +77,20 @@ private theorem card_support_le_of_total_degree_le13 {κ : Type} [Fintype κ] {D
 
 theorem coeff_l1_norm_C_mul_mul_X_pow_le {ι : Type} (c : ℤ) (P : MvPolynomial ι ℤ) (i : ι) (e : ℕ) :
     coeffNatAbsSum5 (C c * P * X i ^ e) ≤ c.natAbs * coeffNatAbsSum5 P := by
-  have h1 := ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_mul_le (C c * P) (X i ^ e)
-  have h2 := ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_mul_le (C c) P
-  rw [C_apply, ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial] at h2
-  rw [X_pow_eq_monomial, ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial, Int.natAbs_one, mul_one] at h1
+  have h1 := ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_mul_le (C c * P) (X i ^ e)
+  have h2 := ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_mul_le (C c) P
+  rw [C_apply, ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial] at h2
+  rw [X_pow_eq_monomial, ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial, Int.natAbs_one, mul_one] at h1
   rw [X_pow_eq_monomial]
   exact h1.trans h2
 
 theorem coeff_l1_norm_prod_pow_le {ι κ : Type} {g : ℕ} (f : κ → MvPolynomial ι ℤ) (hf : ∀ k, coeffNatAbsSum5 (f k) ≤ 2 ^ g)
     (b : κ →₀ ℕ) : coeffNatAbsSum5 (b.prod fun k e => f k ^ e) ≤ (2 ^ g) ^ b.degree := by
   unfold Finsupp.prod
-  refine (ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_prod_le _ _).trans ?_
+  refine (ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_prod_le _ _).trans ?_
   rw [Finsupp.degree_apply, ← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_le_prod fun k _ =>
-    (ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_pow_le _ _).trans (Nat.pow_le_pow_left (hf k) _)
+    (ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_pow_le _ _).trans (Nat.pow_le_pow_left (hf k) _)
 
 theorem exists_bounded_homogeneous_pow_X_relation {ι κ : Type} [Fintype ι] [Fintype κ] {g m D R : ℕ}
     (f : κ → MvPolynomial ι ℤ) (hf : ∀ k, (f k).IsHomogeneous m ∧ Bounded2 g (f k)) (i : ι)
@@ -157,7 +157,7 @@ theorem exists_bounded_homogeneous_pow_X_relation {ι κ : Type} [Fintype ι] [F
     convert hh using 1
     rw [hdeg, mul_add, mul_one] at h3
     omega
-  · refine (ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_sum_le _ _).trans ?_
+  · refine (ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_sum_le _ _).trans ?_
     have hPointwise : ∀ x ∈ T.filter (fun x => pick x.2 = k), coeffNatAbsSum5 (C (n x) *
         ((x.2 - Finsupp.single k 1).prod fun l e => f l ^ e) * X i ^ (x.1 + pad)) ≤
         R * 2 ^ (2 * D) * (2 ^ g) ^ D := by
@@ -301,7 +301,7 @@ theorem homogeneous_relations_degree_zero {G G' : ℕ → ℕ} (hG : Lift G G') 
       split_ifs
       · refine ⟨isHomogeneous_C _ _, by rw [totalDegree_C]; exact Nat.zero_le _, ?_⟩
         change coeffNatAbsSum5 (C c.sign) ≤ _
-        rw [C_apply, ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial, Int.natAbs_sign_of_ne_zero hk₀]
+        rw [C_apply, ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial, Int.natAbs_sign_of_ne_zero hk₀]
         exact Nat.one_le_two_pow
       · exact ⟨isHomogeneous_zero _ _ _, hB0⟩
     · simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]

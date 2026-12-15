@@ -153,7 +153,8 @@ private def augmentRow {ι κ S : Type} [DecidableEq ι] [CommRing S] (J : ι �
 
 private lemma wittTangent_add [Fact p.Prime] {ι κ S : Type} [Finite ι] [Fintype κ] [CommRing S]
     [CharP S p] (hSmallSupp : weightedPerturbationChainRule) {x : CoordinateFamily p ι S} {A B : ι → κ → S}
-    {y y' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)} (hy : IsWeightedPerturbation p m x A y) (hy' : IsWeightedPerturbation p m 0 B y') :
+    {y y' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)} (hy : IsWeightedPerturbation p m x A y)
+        (hy' : IsWeightedPerturbation p m 0 B y') :
     IsWeightedPerturbation p m x (fun l k => A l k + B l k) (y + y') := by
   classical
   have := Fintype.ofFinite ι
@@ -184,7 +185,8 @@ private lemma wittTangent_add [Fact p.Prime] {ι κ S : Type} [Finite ι] [Finty
 
 private lemma wittTangent_const [Fact p.Prime] {ι κ S : Type} [Finite ι] [Fintype κ] [CommRing S]
     [CharP S p] (hSmallSupp : weightedPerturbationChainRule) (x : CoordinateFamily p ι S) :
-    IsWeightedPerturbation p m x (fun _ _ => (0 : S)) (CoordinateFamily.map C x : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) := by
+    IsWeightedPerturbation p m x (fun _ _ => (0 : S)) (CoordinateFamily.map C x : CoordinateFamily p ι
+        (CoordPolynomial S fun _ : κ => m + 1)) := by
   have := Fintype.ofFinite ι
   have h := (hSmallSupp p m S ι κ x fun _ _ => 0).1
   convert h using 1
@@ -236,7 +238,8 @@ private lemma wittTangent_inr_map [Fact p.Prime] (K : Type) {ι κ Ω : Type} [F
     exact Finset.sum_congr rfl fun k _ =>
       ((map_mul φ (C _) (X (⟨(k, v.1.2), v.2⟩ : CoordIndex fun _ : κ => m + 1))).trans
         (congrArg₂ (· * ·) (hφ _) (hPhiX _))).symm
-  change RationalPairAbove p m _ ((WittVector.map (φ : (CoordPolynomial Ω fun _ : κ => m + 1) →+* CoordPolynomial Ω fun _ : ι ⊕ κ => m + 1)
+  change RationalPairAbove p m _ ((WittVector.map (φ : (CoordPolynomial Ω fun _ : κ =>
+      m + 1) →+* CoordPolynomial Ω fun _ : ι ⊕ κ => m + 1)
     (x' v.1.1) - WittVector.map C (x v.1.1)).coeff v.1.2 -
     ratio_scalar_descends p m (fun l c => Sum.elim (fun _ => (0 : Ω)) (J l) c) (X v))
   rw [e1, e2, WittVector.map_coeff, RingHom.coe_coe, ← map_sub]
@@ -329,7 +332,8 @@ private lemma wittWeightAtLeast_ev_inl_monomial {K Ω ι κ : Type} [Field K] [F
     (fun v : CoordIndex fun _ : ι => m + 1 => (⟨(Sum.inl v.1.1, v.1.2), v.2⟩ : CoordIndex fun _ : ι ⊕ κ => m + 1))
     (fun _ => rfl) (wittWeightAtLeast_monomial (p := p) I (1 : Ω))
 
-private lemma wittComponent_tangent_invariance [Fact p.Prime] (hSmallSupp : weightedPerturbationChainRule) (hLiftExt : perturbationInitialFormFormula) {K Ω ι κ : Type}
+private lemma wittComponent_tangent_invariance [Fact p.Prime] (hSmallSupp : weightedPerturbationChainRule)
+    (hLiftExt : perturbationInitialFormFormula) {K Ω ι κ : Type}
     [Field K] [CharP K p] [Field Ω] [Algebra K Ω] [Fintype ι] [DecidableEq ι] [Fintype κ]
     (Q : Construction6.TruncWittPoly K (m + 1) ι) (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω) (w : ℕ)
     (hA : RationalPairAbove p m w (shift p m x Q)) (hS : admitsRelationPreservingPerturbations p m K x J) :
@@ -381,7 +385,8 @@ private lemma wittComponent_tangent_invariance [Fact p.Prime] (hSmallSupp : weig
       have := hA I (MvPolynomial.mem_support_iff.2 hNonzero)
       omega
     rw [hc, map_zero, sub_zero]
-    exact wittWeightAtLeast_of_le (wittWeightAtLeast_mul (wittWeightAtLeast_rename (inrCoordIdx (σ := ι)) (fun _ => rfl) (hLiftEstimate _ hc)) hM)
+    exact wittWeightAtLeast_of_le (wittWeightAtLeast_mul (wittWeightAtLeast_rename (inrCoordIdx (σ := ι)) (fun _ =>
+        rfl) (hLiftEstimate _ hc)) hM)
       (by omega)
   · have hEvalDiff : RationalPairAbove p m 1 (φ (ev K _ x' (D p K I Q)) - C (ev K _ x (D p K I Q))) := by
       refine wittWeightAtLeast_one_of_const_zero ?_

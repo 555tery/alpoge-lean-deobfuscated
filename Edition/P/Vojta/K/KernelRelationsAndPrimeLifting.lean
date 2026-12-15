@@ -13,7 +13,7 @@ import P.Arithmetic.M.MinimalDegreeCoefficientVanishing
 section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.HeightBounds3.SubstMap
 open StatementData MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -106,7 +106,7 @@ theorem exists_not_mem_range_of_kernel_nonzero {μ ι K : Type} [Fintype ι] [Fi
 
 end KernelBoundOfHeightEstimate
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.HeightBounds3.SubstMap
 
 end
 
@@ -115,7 +115,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.HeightBounds3.SubstMap
 open StatementData MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -233,7 +233,7 @@ theorem exists_nonzero_solution_of_mass_lt {ι E F : Type} [Fintype ι] [Decidab
 
 end CoordinateRelationOfKernelBound
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.HeightBounds3.SubstMap
 
 end
 
@@ -273,7 +273,7 @@ def PrimePointSpecialization : Prop := ∀ (K F ι : Type) [Field K] [CharZero K
       (AlgebraicIndependent K fun t : T => x' t) ∧ IntermediateField.adjoin K (Set.range x') = ⊤
 
 def RegularSystemLiftReduction : Prop := JacobianNonvanishingAtRegular → JacobianPrimeDescent → PrimePointSpecialization →
-    RationalExtensions.RegularSystemExtension
+    SubstMap.RegularSystemExtension
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
 
@@ -364,13 +364,13 @@ theorem regular_system_lift_reduction : RegularSystemLiftReduction := by
   have hMapConstants : (fun k => C (z.φ (c k))) = fun k => (C ((z.val ∘ p) k) : MvPolynomial ι F) := by
     funext k
     simp [c, RationalPoint2.val, hp k]
-  have hMapSubst : (fun i => map z.φ (quotientMap i)) = fun i => RationalExtensions.subst (z.val ∘ p) (ρ i) := by
+  have hMapSubst : (fun i => map z.φ (quotientMap i)) = fun i => SubstMap.subst (z.val ∘ p) (ρ i) := by
     funext i
-    simp only [quotientMap, map_aeval_sumElim_C, hMapConstants, RationalExtensions.subst]
+    simp only [quotientMap, map_aeval_sumElim_C, hMapConstants, SubstMap.subst]
   have hAevalMap : ∀ f : MvPolynomial ι z.A, aeval x (map z.φ f) = eval₂ z.φ x f := by
     intro f
     simp [aeval_def, eval₂_map]
-  have heval : ∀ i, eval₂ z.φ x (quotientMap i) = aeval x (RationalExtensions.subst (z.val ∘ p) (ρ i)) := by
+  have heval : ∀ i, eval₂ z.φ x (quotientMap i) = aeval x (SubstMap.subst (z.val ∘ p) (ρ i)) := by
     intro i
     rw [← congrFun hMapSubst i, hAevalMap]
   set P := RingHom.ker (eval₂Hom z.φ x) with hP

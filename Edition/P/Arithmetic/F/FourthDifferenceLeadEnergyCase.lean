@@ -124,9 +124,11 @@ private theorem sum_mem_split_of_second_lead (hO : equalSum_orthogonality) (hL :
   have hneg := (hL 4 (x₁ - x₃) 0).2.2.2.2.1
   rw [dotProduct_comm] at three_le_two_pow_I_one one_le_Co
   rw [boundedOrthogonalSummands2, Set.mem_ofPred_eq, hz, dotProduct_neg, dotProduct_neg, neg_eq_zero, neg_eq_zero, hneg]
-  exact ⟨hWitness, neg_ne_zero.2 hw, (d2.1 three_le_two_pow_I_one).resolve_right hu, (d3.1 one_le_Co).resolve_right hu, one_le_I_one, hvu, hwu⟩
+  exact ⟨hWitness, neg_ne_zero.2 hw, (d2.1 three_le_two_pow_I_one).resolve_right hu, (d3.1 one_le_Co).resolve_right hu,
+      one_le_I_one, hvu, hwu⟩
 
-theorem fourth_diff_lead_energy_holds (hS : QuadrupleSumBoundOfFiberBounds) (hO : equalSum_orthogonality) (hL : PrimitivePartFacts) : thirdDominantCaseBound := by
+theorem fourth_diff_lead_energy_holds (hS : QuadrupleSumBoundOfFiberBounds) (hO : equalSum_orthogonality) (hL :
+    PrimitivePartFacts) : thirdDominantCaseBound := by
   intro C hP ε hε n a hn
   have hK : 0 ≤ C ε * 4 ^ ε * (n : ℝ) ^ ε :=
     mul_nonneg (mul_nonneg (split_constant_nonneg hP hL hε) (by positivity)) (by positivity)

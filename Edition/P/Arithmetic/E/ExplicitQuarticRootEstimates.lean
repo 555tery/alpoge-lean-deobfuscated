@@ -10,7 +10,7 @@ public import P.Arithmetic.E.ExplicitExceptionalCubicBounds
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2
+namespace ArithmeticCore.Heights6.ExplicitInequalities2
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height
 
@@ -49,4 +49,4 @@ def DiscriminantPrimeNormBound2 : Prop :=
       log |(discr F : ℝ)| + (∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : v.valuation F (m : F) < 1),
         log (Ideal.absNorm v.asIdeal)) ≤ d * log (abcRadical m) + ((d ^ 3 + d ^ 2 : ℕ) : ℝ)
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2
+end ArithmeticCore.Heights6.ExplicitInequalities2

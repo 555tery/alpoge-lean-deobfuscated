@@ -55,8 +55,8 @@ theorem of_mem_all_exact_prime_powers (hT : ZeroDifferentialGivesConstantTwoJet)
     (hx : ∀ (v : HeightOneSpectrum (𝓞 F)) (e : ℕ), v.asIdeal ^ e ∣ differentTimesRadical F →
       ¬ v.asIdeal ^ (e + 1) ∣ differentTimesRadical F → x ∈ v.asIdeal ^ e) : HasConstantTaylorJet 2 x :=
   hT _ x (hL F x fun v e h1 h2 => by
-    obtain ⟨N, hN, hNBound⟩ := exists_pos_nat_mem_pow v (e - 1)
-    exact ⟨0, N, hN, hNBound, by rw [zero_pow hNBound.ne', sub_zero]; exact hx v e h1 h2⟩)
+    obtain ⟨N, hN, hAbsNormPos6⟩ := exists_pos_nat_mem_pow v (e - 1)
+    exact ⟨0, N, hN, hAbsNormPos6, by rw [zero_pow hAbsNormPos6.ne', sub_zero]; exact hx v e h1 h2⟩)
 
 theorem logHouse_nonneg2 (x : 𝓞 F) : 0 ≤ logHouse x := Real.log_nonneg (le_max_left _ _)
 
@@ -204,10 +204,10 @@ theorem sum_order_mul_mass_le_log_abs_norm {x : 𝓞 F} (hx : x ≠ 0) (S : Fins
     intro v _ w _ hvw
     exact IsCoprime.pow (Ideal.isCoprime_iff_sup_eq.2
       (Ideal.IsMaximal.coprime_of_ne v.isMaximal w.isMaximal fun h => hvw (HeightOneSpectrum.ext h)))
-  have hNBound : Ideal.absNorm (Ideal.span {x}) ≠ 0 := by
+  have hAbsNormPos6 : Ideal.absNorm (Ideal.span {x}) ≠ 0 := by
     rw [Ne, Ideal.absNorm_eq_zero_iff, Ideal.span_singleton_eq_bot]
     exact hx
-  have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero hNBound) (map_dvd Ideal.absNorm hdvd)
+  have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero hAbsNormPos6) (map_dvd Ideal.absNorm hdvd)
   rw [map_prod] at hle
   have hpos : ∀ v : HeightOneSpectrum (𝓞 F), 0 < Ideal.absNorm v.asIdeal := fun v =>
     Nat.pos_of_ne_zero (by rw [Ne, Ideal.absNorm_eq_zero_iff]; exact v.ne_bot)
@@ -377,7 +377,7 @@ theorem exists_power_correction_raising_valuation (v : HeightOneSpectrum (𝓞 F
   have hN : ((Ideal.absNorm v.asIdeal ^ δ : ℕ) : 𝓞 F) ∈ v.asIdeal ^ δ := by
     push_cast
     exact Ideal.pow_mem_pow (Ideal.absNorm_mem _) δ
-  have hNBound : 0 < Ideal.absNorm v.asIdeal ^ δ := pow_pos hq δ
+  have hAbsNormPos6 : 0 < Ideal.absNorm v.asIdeal ^ δ := pow_pos hq δ
   have hs : l - t ^ (Ideal.absNorm v.asIdeal ^ δ) * l' ∈ v.asIdeal ^ (primeMultiplicity2 v l' + 1) := by
     have h1 : (t ^ (Ideal.absNorm v.asIdeal ^ δ) - t) * l' ∈ v.asIdeal ^ (primeMultiplicity2 v l' + 1) := by
       rw [pow_succ']
@@ -388,7 +388,7 @@ theorem exists_power_correction_raising_valuation (v : HeightOneSpectrum (𝓞 F
     exact this
   obtain ⟨ϖ, hVarpiPos, hϖ⟩ := exists_ne_zero_order_eq_one v
   by_cases hc : l - t ^ (Ideal.absNorm v.asIdeal ^ δ) * l' ∈ v.asIdeal ^ (primeMultiplicity2 v l' + δ + 2)
-  · refine ⟨t ^ (Ideal.absNorm v.asIdeal ^ δ) + ϖ ^ (δ + 1), ⟨t, _, hN, hNBound, ?_⟩, ?_⟩
+  · refine ⟨t ^ (Ideal.absNorm v.asIdeal ^ δ) + ϖ ^ (δ + 1), ⟨t, _, hN, hAbsNormPos6, ?_⟩, ?_⟩
     · rw [add_sub_cancel_left]
       exact (mem_ideal_pow_iff_le_order v (pow_ne_zero _ hVarpiPos) _).2 (by rw [order_pow6 v hVarpiPos, hϖ, mul_one])
     · have hdNonneg : -(ϖ ^ (δ + 1) * l') ≠ 0 := neg_ne_zero.2 (mul_ne_zero (pow_ne_zero _ hVarpiPos) hl')
@@ -401,7 +401,7 @@ theorem exists_power_correction_raising_valuation (v : HeightOneSpectrum (𝓞 F
         exact hc)
       refine ⟨this.1, ?_, ?_⟩ <;> rw [this.2, reduction_main2] <;> omega
   · have hNonzero : l - t ^ (Ideal.absNorm v.asIdeal ^ δ) * l' ≠ 0 := fun h0 => hc (h0 ▸ Submodule.zero_mem _)
-    refine ⟨t ^ (Ideal.absNorm v.asIdeal ^ δ), ⟨t, _, hN, hNBound, by rw [sub_self]; exact Submodule.zero_mem _⟩,
+    refine ⟨t ^ (Ideal.absNorm v.asIdeal ^ δ), ⟨t, _, hN, hAbsNormPos6, by rw [sub_self]; exact Submodule.zero_mem _⟩,
       hNonzero, (mem_ideal_pow_iff_le_order v hNonzero _).1 hs, ?_⟩
     by_contra h2
     exact hc ((mem_ideal_pow_iff_le_order v hNonzero _).2 (by omega))

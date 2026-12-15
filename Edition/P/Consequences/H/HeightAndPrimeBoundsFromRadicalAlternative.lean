@@ -176,6 +176,8 @@ theorem uniform_prime_bound_of_height_bound (hH : heightBoundStatement) : unifor
 end ConsequencesOfRadicalAlternative
 
 theorem consequences_of_radical_alternative : ConsequencesOfRadicalAlternative := fun hR =>
-  ⟨ConsequencesOfRadicalAlternative.height_bound_of_radical_alternative hR, ConsequencesOfRadicalAlternative.uniform_prime_bound_of_height_bound (ConsequencesOfRadicalAlternative.height_bound_of_radical_alternative hR)⟩
+  ⟨ConsequencesOfRadicalAlternative.height_bound_of_radical_alternative hR,
+      ConsequencesOfRadicalAlternative.uniform_prime_bound_of_height_bound
+      (ConsequencesOfRadicalAlternative.height_bound_of_radical_alternative hR)⟩
 
 end ArithmeticResults

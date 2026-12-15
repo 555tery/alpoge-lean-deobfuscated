@@ -113,10 +113,12 @@ private lemma summable_norm_density_term (hR : SquarefreePowerRootCountBound) (h
       ((Real.summable_nat_rpow.mpr (by norm_num)).mul_left K)
 
 private lemma partial_product_eq_prod_prime_sums (f : ℤ[X]) (k z : ℕ) :
-    ArithmeticResults.SquarefreeValues.truncatedLocalProduct f k z = ∏ p ∈ Nat.primesBelow (z + 1), ∑' e : ℕ, densityTerm f k (p ^ e) := by
+    ArithmeticResults.SquarefreeValues.truncatedLocalProduct f k z = ∏ p ∈ Nat.primesBelow (z + 1), ∑' e : ℕ,
+        densityTerm f k (p ^ e) := by
   unfold ArithmeticResults.SquarefreeValues.truncatedLocalProduct Nat.primesBelow
   refine Finset.prod_congr rfl fun p hp => ?_
-  rw [tsum_density_term_prime_powers f k (Finset.mem_filter.mp hp).2, ArithmeticResults.SquarefreeValues.localDensity, corollary_root_count_eq]
+  rw [tsum_density_term_prime_powers f k (Finset.mem_filter.mp hp).2, ArithmeticResults.SquarefreeValues.localDensity,
+      corollary_root_count_eq]
 
 private lemma local_factor_mem_unit_interval (f : ℤ[X]) (k p : ℕ) :
     0 ≤ ArithmeticResults.SquarefreeValues.localDensity f k p ∧ ArithmeticResults.SquarefreeValues.localDensity f k p ≤ 1 := by
@@ -127,7 +129,8 @@ private lemma local_factor_mem_unit_interval (f : ℤ[X]) (k p : ℕ) :
   · have : 0 ≤ (rootCountMod2 f (p ^ k) : ℝ) / (p : ℝ) ^ k := by positivity
     linarith
 
-private lemma partial_local_product_antitone (f : ℤ[X]) (k : ℕ) : Antitone (ArithmeticResults.SquarefreeValues.truncatedLocalProduct f k) := by
+private lemma partial_local_product_antitone (f : ℤ[X]) (k : ℕ) :
+    Antitone (ArithmeticResults.SquarefreeValues.truncatedLocalProduct f k) := by
   intro y z hyz
   unfold ArithmeticResults.SquarefreeValues.truncatedLocalProduct
   have hsub : (Finset.range (y + 1)).filter Nat.Prime ⊆ (Finset.range (z + 1)).filter Nat.Prime :=
@@ -136,7 +139,8 @@ private lemma partial_local_product_antitone (f : ℤ[X]) (k : ℕ) : Antitone (
   refine mul_le_of_le_one_left (Finset.prod_nonneg fun p _ => (local_factor_mem_unit_interval f k p).1)
     (Finset.prod_le_one₀ (fun p _ => (local_factor_mem_unit_interval f k p).1) fun p _ => (local_factor_mem_unit_interval f k p).2)
 
-theorem power_free_density_eq_euler_product (hM : RootCountMultiplicative) (hR : SquarefreePowerRootCountBound) (hO : PrimeFactorExponentialBound) : PowerFreeDensitySeriesIdentity := by
+theorem power_free_density_eq_euler_product (hM : RootCountMultiplicative) (hR : SquarefreePowerRootCountBound)
+    (hO : PrimeFactorExponentialBound) : PowerFreeDensitySeriesIdentity := by
   intro f hf k hk
   have hfd : powerFreeDensitySeries f k = ∑' d : ℕ, densityTerm f k d := rfl
   have hlim : Tendsto (ArithmeticResults.SquarefreeValues.truncatedLocalProduct f k) atTop (𝓝 (powerFreeDensitySeries f k)) := by

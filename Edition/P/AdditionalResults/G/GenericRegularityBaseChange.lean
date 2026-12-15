@@ -25,7 +25,7 @@ theorem exists_nonzero_divisor_base_change {g : R} (hg : g ∈ nonZeroDivisors R
     ∃ a : A, a ≠ 0 ∧ ∀ (k : Type w) [CommRing k] [Algebra A k], IsUnit (algebraMap A k a) →
       (1 : k) ⊗ₜ[A] g ∈ nonZeroDivisors (k ⊗[A] R) := by
   set I : Ideal R := Ideal.span {g}
-  obtain ⟨a, ha, hFlat3⟩ := exists_generic_flatness_away A (R ⧸ I)
+  obtain ⟨a, ha, haSpec⟩ := exists_generic_flatness_away A (R ⧸ I)
   refine ⟨a, ha, fun k _ _ hk ↦ ?_⟩
   let R' := Localization.Away (algebraMap A R a)
   let P := Localization.Away (algebraMap A (R ⧸ I) a)
@@ -94,12 +94,12 @@ theorem exists_weakly_regular_base_change {project2 : List R}
     rw [List.length_cons, Nat.add_right_cancel_iff] at hn
     rw [RingTheory.Sequence.isWeaklyRegular_cons_iff] at h
     obtain ⟨hr, hrs⟩ := h
-    have hSpan : r • (⊤ : Submodule R R) = Ideal.span {r} := by
+    have hSmulTop : r • (⊤ : Submodule R R) = Ideal.span {r} := by
       rw [← Submodule.ideal_span_singleton_smul, Ideal.smul_eq_mul, Ideal.mul_top]
     have h₁ : RingTheory.Sequence.IsWeaklyRegular (R ⧸ Ideal.span {r})
         (project2.map (algebraMap R (R ⧸ Ideal.span {r}))) := by
       rw [RingTheory.Sequence.isWeaklyRegular_map_algebraMap_iff]
-      exact ((Submodule.quotEquivOfEq _ _ hSpan).isWeaklyRegular_congr project2).mp hrs
+      exact ((Submodule.quotEquivOfEq _ _ hSmulTop).isWeaklyRegular_congr project2).mp hrs
     have hr' : r ∈ nonZeroDivisors R :=
       mem_nonZeroDivisors_iff_left.mpr fun x hx ↦ hr (show r • x = r • 0 by simpa using hx)
     obtain ⟨a₁, ha₁, H₁⟩ := exists_nonzero_divisor_base_change (A := A) hr'

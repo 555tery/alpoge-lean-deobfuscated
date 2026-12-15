@@ -5,7 +5,7 @@ establish local polynomiality away from a polynomial zero set.
 
 import Mathlib
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial Filter Topology
 
@@ -15,13 +15,13 @@ private theorem exists_poly_of_entire_growth {h : ℂ → ℂ} {K : ℝ} {e : �
     have lim : Tendsto (fun R : ℝ => n.factorial * (K * 2 ^ e) / R) atTop (𝓝 0) := tendsto_id.const_div_atTop _
     refine norm_le_zero_iff.1 (ge_of_tendsto lim ?_)
     filter_upwards [eventually_ge_atTop 1] with R hR
-    have hRNonneg3 : 0 < R := zero_lt_one.trans_le hR
-    refine (Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le (C := K * 2 ^ e * R ^ e) n hRNonneg3 hd.diffContOnCl
+    have hRPos : 0 < R := zero_lt_one.trans_le hR
+    refine (Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le (C := K * 2 ^ e * R ^ e) n hRPos hd.diffContOnCl
       fun z hz => (hb z).trans ?_).trans ?_
     · rw [mem_sphere_zero_iff_norm.1 hz, mul_assoc, ← mul_pow]
       gcongr
       linarith
-    · rw [div_le_div_iff₀ (pow_pos hRNonneg3 n) hRNonneg3, ← mul_assoc, mul_assoc, ← pow_succ]
+    · rw [div_le_div_iff₀ (pow_pos hRPos n) hRPos, ← mul_assoc, mul_assoc, ← pow_succ]
       gcongr
       exact hn
   refine ⟨∑ i : Fin (e + 1), Polynomial.C ((i.1.factorial : ℂ)⁻¹ * iteratedDeriv i h 0) * Polynomial.X ^ i.1,
@@ -38,10 +38,10 @@ private theorem exists_poly_of_growth_off_finite {K : ℝ} {e : ℕ} (hK : 0 ≤
     obtain ⟨p, hp, eq⟩ := exists_poly_of_entire_growth hK (fun s => hd s id) fun s => hb s id
     exact ⟨p, hp, fun s _ => eq s⟩
   | @insert c S hc hS ih =>
-    have controlled_approx_of_same_point : Sᶜ ∈ 𝓝 c := hS.isClosed.isOpen_compl.mem_nhds hc
-    have ball : Sᶜ ∩ Metric.ball c 1 ∈ 𝓝 c := inter_mem controlled_approx_of_same_point (Metric.ball_mem_nhds c one_pos)
+    have hComplNhds : Sᶜ ∈ 𝓝 c := hS.isClosed.isOpen_compl.mem_nhds hc
+    have ball : Sᶜ ∩ Metric.ball c 1 ∈ 𝓝 c := inter_mem hComplNhds (Metric.ball_mem_nhds c one_pos)
     have off {s : ℂ} (h₁ : s ∉ S) (h₂ : s ≠ c) : s ∉ insert c S := fun q => q.elim h₂ h₁
-    have hDiff7 := (Complex.differentiableOn_update_limUnder_of_bddAbove ball
+    have hDiffOn := (Complex.differentiableOn_update_limUnder_of_bddAbove ball
       (fun s hs => (hd s (off hs.1.1 hs.2)).differentiableWithinAt) ⟨K * (1 + (‖c‖ + 1)) ^ e, by
         rintro - ⟨s, hs, rfl⟩
         refine (hb s (off hs.1.1 hs.2)).trans ?_
@@ -51,14 +51,14 @@ private theorem exists_poly_of_growth_off_finite {K : ℝ} {e : ℕ} (hK : 0 ≤
       fun p hp => ⟨hp.1, fun s hs => by
         rw [← hp.2 s fun q => hs (Or.inr q), Function.update_of_ne fun q => hs (Or.inl q)]⟩
     · obtain rfl | ne := eq_or_ne s c
-      · exact hDiff7
+      · exact hDiffOn
       · refine (hd s (off hs ne)).congr_of_eventuallyEq ?_
         filter_upwards [isOpen_ne.mem_nhds ne] with t ht using Function.update_of_ne ht ..
     · obtain rfl | ne := eq_or_ne s c
       · have cont : Continuous fun t : ℂ => K * (1 + ‖t‖) ^ e := by fun_prop
-        refine le_of_tendsto_of_tendsto (b := 𝓝[≠] s) (hDiff7.continuousAt.norm.mono_left nhdsWithin_le_nhds)
+        refine le_of_tendsto_of_tendsto (b := 𝓝[≠] s) (hDiffOn.continuousAt.norm.mono_left nhdsWithin_le_nhds)
           (cont.continuousAt.mono_left nhdsWithin_le_nhds) ?_
-        filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds controlled_approx_of_same_point] with t h₁ h₂
+        filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds hComplNhds] with t h₁ h₂
         rw [Function.update_of_ne h₁]
         exact hb t (off h₂ h₁)
       · rw [Function.update_of_ne ne]
@@ -108,9 +108,9 @@ private theorem exists_mvpoly_of_separate_polys {τ : Type} [Fintype τ] [Decida
     choose q hq using fun s : N => ih (mem s)
     refine ⟨∑ s : N, q s * (Lagrange.basis N id s).toMvPolynomial i, fun u hu => ?_⟩
     obtain ⟨p, hp, eq⟩ := h (J.piecewise u b) (fun k => by by_cases c : k ∈ J <;> simp [c, hu k, hb k]) i
-    have exists_poly_dim_le_sum_eval_add := congrArg (Polynomial.eval (u i))
+    have hInterpEval := congrArg (Polynomial.eval (u i))
       (Lagrange.eq_interpolate (f := p) (s := N) (v := id) (Set.injOn_id _) (card ▸ hp))
-    rw [Finset.piecewise_insert, eq _ (hu i), exists_poly_dim_le_sum_eval_add, Lagrange.interpolate_apply, Polynomial.eval_finsetSum,
+    rw [Finset.piecewise_insert, eq _ (hu i), hInterpEval, Lagrange.interpolate_apply, Polynomial.eval_finsetSum,
       ← Finset.sum_coe_sort, map_sum]
     refine Finset.sum_congr rfl fun s _ => ?_
     rw [map_mul, ← hq s u hu, ← Finset.update_piecewise_of_notMem _ _ _ hi, eq _ (hN s.2)]
@@ -120,17 +120,17 @@ theorem exists_local_mvpoly_of_growth {τ : Type} [Fintype τ] {D : MvPolynomial
     (hd : ∀ u, eval u D ≠ 0 → DifferentiableAt ℂ a u) (hb : ∀ u, eval u D ≠ 0 → ‖a u‖ ≤ C * (1 + ‖u‖) ^ e)
     {u₀ : τ → ℂ} (h₀ : eval u₀ D ≠ 0) : ∃ q : MvPolynomial τ ℂ, ∀ᶠ u in 𝓝 u₀, a u = eval u q := by
   classical
-  obtain ⟨ρ, hRhoPositive, sub⟩ := Metric.mem_nhds_iff.1 ((MvPolynomial.continuous_eval D).continuousAt.eventually_ne h₀)
-  have good {u : τ → ℂ} (hu : ∀ k, u k ∈ Metric.ball (u₀ k) ρ) : eval u D ≠ 0 := sub ((dist_pi_lt_iff hRhoPositive).2 hu)
+  obtain ⟨ρ, hRhoPos, sub⟩ := Metric.mem_nhds_iff.1 ((MvPolynomial.continuous_eval D).continuousAt.eventually_ne h₀)
+  have good {u : τ → ℂ} (hu : ∀ k, u k ∈ Metric.ball (u₀ k) ρ) : eval u D ≠ 0 := sub ((dist_pi_lt_iff hRhoPos).2 hu)
   obtain ⟨q, hq⟩ := exists_mvpoly_of_separate_polys (T := fun k => Metric.ball (u₀ k) ρ) (a := a) (n := e + 1)
-    (fun k => infinite_of_mem_nhds _ (Metric.ball_mem_nhds _ hRhoPositive)) (fun v hWitness i => by
+    (fun k => infinite_of_mem_nhds _ (Metric.ball_mem_nhds _ hRhoPos)) (fun v hWitness i => by
       obtain ⟨p, hp, eq⟩ := exists_poly_on_coordinate_line hd hb (good hWitness) i
       refine ⟨p, hp, fun s hs => eq s (good fun k => ?_)⟩
       obtain rfl | ne := eq_or_ne k i
       · simpa using hs
-      · simpa [ne] using hWitness k) Finset.univ fun k => Metric.mem_ball_self hRhoPositive
+      · simpa [ne] using hWitness k) Finset.univ fun k => Metric.mem_ball_self hRhoPos
   refine ⟨q, ?_⟩
-  filter_upwards [Metric.ball_mem_nhds u₀ hRhoPositive] with u hu
-  simpa using hq u ((dist_pi_lt_iff hRhoPositive).1 hu)
+  filter_upwards [Metric.ball_mem_nhds u₀ hRhoPos] with u hu
+  simpa using hq u ((dist_pi_lt_iff hRhoPos).1 hu)
 
-end BoundedFourierSystems
+end HeightConstants

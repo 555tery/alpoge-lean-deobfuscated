@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 open TensorProduct
 
-namespace ProjectiveVarieties2.coefficientNorm2
+namespace ProjectiveVarieties2.TensorModel
 
 noncomputable def quarterMin {k A : Type} [Field k] [Algebra k ℂ] [CommRing A] [Algebra k A] (δ : Derivation k A A) :
     Derivation ℂ (ℂ ⊗[k] A) (ℂ ⊗[k] A) :=
@@ -37,16 +37,16 @@ theorem point_to_model_tmul {k A : Type} [Field k] [Algebra k ℂ] [CommRing A] 
     point2 φ (c ⊗ₜ x) = c * φ x := by
   simp [point2, Algebra.TensorProduct.lift_tmul]
 
-theorem sum_derivation_apply8 {k A : Type} [Field k] [Algebra k ℂ] [CommRing A] [Algebra k A] {p : ℕ}
+theorem eval_sum_smul_baseChange_derivation {k A : Type} [Field k] [Algebra k ℂ] [CommRing A] [Algebra k A] {p : ℕ}
     (δ : Fin p → Derivation k A A) (v : Fin p → ℂ) (φ : A →ₐ[k] ℂ) (x : A) :
     point2 φ ((∑ i, v i • quarterMin (δ i)) (1 ⊗ₜ x)) = ∑ i, v i * φ (δ i x) := by
   simp [map_sum, base_change_derivation_tmul, point_to_model_tmul]
 
-theorem coneGenerators (k A : Type) [Field k] [Algebra k ℂ] [CommRing A] [Algebra k A] [Algebra.FiniteType k A] :
+theorem exists_finset_adjoin_tensor_eq_top (k A : Type) [Field k] [Algebra k ℂ] [CommRing A] [Algebra k A] [Algebra.FiniteType k A] :
     ∃ t : Finset (ℂ ⊗[k] A), Algebra.adjoin ℂ (t : Set (ℂ ⊗[k] A)) = ⊤ :=
   (inferInstance : Algebra.FiniteType ℂ (ℂ ⊗[k] A)).out
 
-theorem additional_joint_input_proof {g g' : ℂ → ℂ} {r : ℝ} (hg : ∀ s ∈ Metric.ball (0 : ℂ) r, HasDerivAt g (g' s) s) (hr : 0 < r) :
+theorem analyticOnNhd_and_fderiv_of_hasDerivAt {g g' : ℂ → ℂ} {r : ℝ} (hg : ∀ s ∈ Metric.ball (0 : ℂ) r, HasDerivAt g (g' s) s) (hr : 0 < r) :
     AnalyticOnNhd ℂ (fun y : Fin 1 → ℂ => g (y 0)) (Metric.ball 0 r) ∧
       fderiv ℂ (fun y : Fin 1 → ℂ => g (y 0)) 0 (fun _ => 1) = g' 0 := by
   have hd : DifferentiableOn ℂ g (Metric.ball 0 r) := fun s hs =>
@@ -62,4 +62,4 @@ theorem additional_joint_input_proof {g g' : ℂ → ℂ} {r : ℝ} (hg : ∀ s 
     rw [show (fun y : Fin 1 → ℂ => g (y 0)) = g ∘ fun y => P y from rfl, h.fderiv]
     simp [P]
 
-end ProjectiveVarieties2.coefficientNorm2
+end ProjectiveVarieties2.TensorModel

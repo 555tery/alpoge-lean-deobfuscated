@@ -10,7 +10,7 @@ public import P.Vojta.D.DeterminantVolumeAndDerivationAlgebra
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.BlockPivot
+namespace ArithmeticCore.V.AbcCriteria.stages2.BlockPivot
 open Matrix Module
 
 theorem abs_minor_le_volume {F ι κ : Type} [Field F] [Fintype ι] [Fintype κ] [DecidableEq κ]
@@ -78,10 +78,10 @@ theorem row_selection_matrix_mul {F ι κ ν : Type} [Field F] [Fintype ι] [Dec
   ext i j
   simp [rowSelectionMatrix, Matrix.mul_apply, ite_mul]
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.BlockPivot
+end ArithmeticCore.V.AbcCriteria.stages2.BlockPivot
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
-open Matrix Module ArithmeticCore.V.AbcCriteria.RationalPlaces.BlockPivot
+namespace ArithmeticCore.V.AbcCriteria.stages2
+open Matrix Module ArithmeticCore.V.AbcCriteria.stages2.BlockPivot
 
 theorem exists_bounded_block_pivot : PivotNormalization := by
   intro ι κ μ _ _ _ _ _
@@ -181,4 +181,4 @@ theorem exists_bounded_block_pivot : PivotNormalization := by
     rw [← hDetAux4]
     exact mul_le_mul_of_nonneg_right hWitness (mul_nonneg (w.nonneg _) (w.nonneg _))
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

@@ -35,7 +35,8 @@ theorem common_zero_bound : CommonZeroBound := by
   have hdvd : ¬ P ∣ G := fun h => by
     have := natDegree_le_of_dvd h hGNonneg
     omega
-  have key := ArithmeticCore.IntegralPointCounting2.SaturatedFiltration.common_zero_bound_holds (2 * n) P G hP hdvd (total_degree_le_twice_bidegree hPrimePowLe.1 hPrimePowLe.2)
+  have key := ArithmeticCore.IntegralPointCounting2.SaturatedFiltration.common_zero_bound_holds (2 *
+      n) P G hP hdvd (total_degree_le_twice_bidegree hPrimePowLe.1 hPrimePowLe.2)
     (total_degree_le_twice_bidegree (by have := hPrimePowLe.1; omega) hGAux)
   refine (Set.encard_le_encard ?_).trans (key.trans ?_)
   · rintro z ⟨hLt, hz2⟩

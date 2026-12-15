@@ -53,7 +53,8 @@ theorem tendsto_window_complement_growth_zero (G : IntegerGrading M) :
   rw [sum_projection_mul_projection, G.setProj_mul_proj]
   simp only [Finset.mem_Icc, Set.mem_Icc]
 
-theorem rel_map_le_growth_of_fixed {u e : M.toSubmoduleModel.endomorphismAlgebra} {P B : M.Sub Unit} (h : ∀ v ∈ toSubmodule2 P, e.1 v = v → u.1 v ∈ toSubmodule2 B) :
+theorem rel_map_le_growth_of_fixed {u e : M.toSubmoduleModel.endomorphismAlgebra} {P B : M.Sub Unit} (h :
+    ∀ v ∈ toSubmodule2 P, e.1 v = v → u.1 v ∈ toSubmodule2 B) :
     ValuedLattice.rel (P.mapEnd u : M.Sub Unit) B ≤ FiniteRankModel.growthRate (1 - e) := by
   have le : (P ⊓ SubmoduleModel.Sub.comapEnd (1 - e) ⊥).mapEnd u ≤ B ⊔ ⊥ := by
     rintro _ ⟨x, hx, rfl⟩
@@ -66,8 +67,10 @@ end Limits
 
 variable {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeFieldClosure p)}
 
-@[simp] theorem projectiveTriple_zero (a b c : M.F) : threePointFun a b c ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) = a := by simp [threePointFun]
-@[simp] theorem projectiveTriple_one (a b c : M.F) : threePointFun a b c ((1 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p)) = b := by simp [threePointFun]
+@[simp] theorem projectiveTriple_zero (a b c : M.F) : threePointFun a b c ((0 : PrimeFieldClosure p) :
+    OnePoint (PrimeFieldClosure p)) = a := by simp [threePointFun]
+@[simp] theorem projectiveTriple_one (a b c : M.F) : threePointFun a b c ((1 : PrimeFieldClosure p) :
+    OnePoint (PrimeFieldClosure p)) = b := by simp [threePointFun]
 @[simp] theorem projectiveTriple_infty (a b c : M.F) : threePointFun a b c OnePoint.infty = c := by simp [threePointFun]
 
 theorem mem_threePoints_iff {v : OnePoint (PrimeFieldClosure p)} :
@@ -79,11 +82,14 @@ theorem sum_threePoints (f : OnePoint (PrimeFieldClosure p) → ℝ) :
   rw [threePoints, Finset.sum_insert (by simp), Finset.sum_pair (by simp), add_assoc]
 
 theorem threePointLimit_eq_genericFiber (T : FiltrationConfiguration M) (t : PrimeFieldClosure p) :
-    supportFiberLimit p (threePoints p) (threePointFun T.x₀ T.x₁ T.x') t = T.exists_geometric_base_change.supportFiltration.eval2 (t, 1) := by
-  refine supportFiberLimit_eq_filtration p _ _ _ T.exists_geometric_base_change ![(0 : PrimeFieldClosure p), OnePoint.infty, (1 : PrimeFieldClosure p)] (fun v => ?_) (fun v => ?_) fun v => ?_
+    supportFiberLimit p (threePoints p) (threePointFun T.x₀ T.x₁ T.x') t =
+        T.exists_geometric_base_change.supportFiltration.eval2 (t, 1) := by
+  refine supportFiberLimit_eq_filtration p _ _ _ T.exists_geometric_base_change ![(0 : PrimeFieldClosure p),
+      OnePoint.infty, (1 : PrimeFieldClosure p)] (fun v => ?_) (fun v => ?_) fun v => ?_
   · simp [mem_threePoints_iff]
     tauto
-  · fin_cases v <;> simp [Data2.ratio_scalar_descends, FiltrationConfiguration.exists_geometric_base_change, FiltrationConfiguration.threeBranchMatrices, point2]
+  · fin_cases v <;> simp [Data2.ratio_scalar_descends, FiltrationConfiguration.exists_geometric_base_change,
+      FiltrationConfiguration.threeBranchMatrices, point2]
   · fin_cases v <;> simp [FiltrationConfiguration.exists_geometric_base_change]
 
 theorem dist_threePointLimit_le (a b c a' b' c' : M.F) (s : OnePoint (PrimeFieldClosure p)) :
@@ -93,9 +99,11 @@ theorem dist_threePointLimit_le (a b c a' b' c' : M.F) (s : OnePoint (PrimeField
 
 theorem threePointLimit_step_le_shift {a b c a' b' c' : M.F} {α β γ : ℝ} (ha : ∀ r, a.step r ≤ a'.step (r - α))
     (hb : ∀ r, b.step r ≤ b'.step (r - β)) (hc : ∀ r, c.step r ≤ c'.step (r - γ)) (s : OnePoint (PrimeFieldClosure p)) (r : ℝ) :
-    (supportFiberLimit p (threePoints p) (threePointFun a b c) s).step r ≤ (supportFiberLimit p (threePoints p) (threePointFun a' b' c') s).step (r - (α + β + γ)) := by
+    (supportFiberLimit p (threePoints p) (threePointFun a b c) s).step r ≤ (supportFiberLimit p (threePoints p)
+        (threePointFun a' b' c') s).step (r - (α + β + γ)) := by
   classical
-  let k : OnePoint (PrimeFieldClosure p) → ℝ := fun v => if v = (0 : PrimeFieldClosure p) then α else if v = (1 : PrimeFieldClosure p) then β else γ
+  let k : OnePoint (PrimeFieldClosure p) → ℝ := fun v => if v = (0 : PrimeFieldClosure p) then α else if v =
+      (1 : PrimeFieldClosure p) then β else γ
   have sum : ∑ v ∈ threePoints p, k v = α + β + γ := by simp [sum_threePoints, k]
   rw [← Filtration2.step_translate, ← sum, ← supportFiberLimit_translate]
   refine supportFiberLimit_step_mono p _ _ _ s (fun v hWitness => ?_) r
@@ -107,7 +115,8 @@ theorem threePointLimit_prime_pow_smul (a b c : M.F) (e : ℕ) (t : PrimeFieldCl
   classical
   have nodes : ({((0 : ZMod p) : OnePoint (ZMod p)), ((1 : ZMod p) : OnePoint (ZMod p)), OnePoint.infty} :
       Finset (OnePoint (ZMod p))).map (embed2 p) = threePoints p := by
-    rw [Finset.map_insert, Finset.map_insert, Finset.map_singleton, projective_embedding_zero, primeFieldProjectiveEmbedding_one, projective_embedding_infty, threePoints]
+    rw [Finset.map_insert, Finset.map_insert, Finset.map_singleton, projective_embedding_zero,
+        primeFieldProjectiveEmbedding_one, projective_embedding_infty, threePoints]
   have h := supportFiberLimit_prime_smul p (threePointFun a b c) ((FrobeniusData.iterateFrobenius2 (PrimeFieldClosure p) p).up e t)
     {((0 : ZMod p) : OnePoint (ZMod p)), ((1 : ZMod p) : OnePoint (ZMod p)), OnePoint.infty} e
   rw [exists_root_of_pow_eq, FrobeniusData.down_up2, nodes, FibreLimits.up_frobenius_coe] at h
@@ -119,25 +128,33 @@ variable (G : IntegerGrading M) {b : M.F} (int : ∀ a, b.step a = b.step (⌈a�
 include int
 
 theorem tendsto_shiftedStep_genericFiber (t : PrimeFieldClosure p) :
-    Tendsto (fun R => (component2 G b R).exists_geometric_base_change.supportFiltration.eval2 (t, 1)) atTop (𝓝 (supportFiberLimit p (threePoints p) (threePointFun (affineLineGrading G) b (oppositeAffineGrading G)) t)) := by
-  have lim := ((tendsto_rescaled_normalize_trunc (z := affineLineGrading G) fun a => by rw [affineLineGrading_step, affineLineGrading_step, Int.ceil_intCast]).add
-    (tendsto_rescaled_normalize_trunc int)).add (tendsto_rescaled_normalize_trunc (z := oppositeAffineGrading G) fun a => by rw [oppositeAffineGrading_step, oppositeAffineGrading_step, Int.ceil_intCast])
+    Tendsto (fun R => (component2 G b R).exists_geometric_base_change.supportFiltration.eval2 (t,
+        1)) atTop (𝓝 (supportFiberLimit p (threePoints p) (threePointFun (affineLineGrading G) b
+        (oppositeAffineGrading G)) t)) := by
+  have lim := ((tendsto_rescaled_normalize_trunc (z := affineLineGrading G) fun a => by rw [affineLineGrading_step,
+      affineLineGrading_step, Int.ceil_intCast]).add
+    (tendsto_rescaled_normalize_trunc int)).add (tendsto_rescaled_normalize_trunc (z :=
+        oppositeAffineGrading G) fun a => by rw [oppositeAffineGrading_step, oppositeAffineGrading_step,
+        Int.ceil_intCast])
   rw [add_zero, add_zero] at lim
   refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun R => ?_) lim)
   rw [← threePointLimit_eq_genericFiber]
   exact dist_threePointLimit_le ..
 
-theorem threePointLimit_eq_unitAction (low : ∀ n, HasShiftBound (fun l : ℤ => b.step l) n (G.subst_computed_inputs (binomialSequence (PrimeFieldClosure p) (-1) (-1) n))) {t : PrimeFieldClosure p}
+theorem threePointLimit_eq_unitAction (low : ∀ n, HasShiftBound (fun l : ℤ =>
+    b.step l) n (G.subst_computed_inputs (binomialSequence (PrimeFieldClosure p) (-1) (-1) n))) {t : PrimeFieldClosure p}
     (h₀ : t ≠ 0) (h₁ : t ≠ 1) {u : M.toSubmoduleModel.endomorphismAlgebraˣ} (hu : u.1 = G.subst_computed_inputs fun H => t⁻¹ ^ H) :
     supportFiberLimit p (threePoints p) (threePointFun (affineLineGrading G) b (oppositeAffineGrading G)) t = unitAction u b := by
-  have hStepLe3 : ∀ l : ℤ, (b.step l).mapEnd u.1 ≤ (supportFiberLimit p (threePoints p) (threePointFun (affineLineGrading G) b (oppositeAffineGrading G)) t).step l := fun l => by
+  have hStepLe3 : ∀ l : ℤ, (b.step l).mapEnd u.1 ≤ (supportFiberLimit p (threePoints p) (threePointFun
+      (affineLineGrading G) b (oppositeAffineGrading G)) t).step l := fun l => by
     refine le_step_of_tendsto_rel_le (tendsto_shiftedStep_genericFiber G int t) (tendsto_window_complement_growth_zero G) ?_
     filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop l] with R hR
     exact rel_map_le_growth_of_fixed fun v hb hWitness => hu ▸ diagonal_mem_genericFiber_step G low hWitness hR hb h₀ h₁
   refine (Filtration2.eq_of_step_le_of_firstMoment_ge (fun a => ?_) (le_of_eq ?_)).symm
   · rw [unitAction_step, int]
     exact (hStepLe3 _).trans (Filtration2.anti _ (Int.le_ceil a))
-  · rw [firstMoment_supportFiberLimit, sum_threePoints, projectiveTriple_zero, projectiveTriple_one, projectiveTriple_infty, add_right_comm, affine_firstMoments_add_eq_zero, zero_add]
+  · rw [firstMoment_supportFiberLimit, sum_threePoints, projectiveTriple_zero, projectiveTriple_one,
+      projectiveTriple_infty, add_right_comm, affine_firstMoments_add_eq_zero, zero_add]
     rw [unitAction, FiniteRankModel.mapFiltration, Filtration2.degree_map2]
 
 end AuxiliaryTheory.CoordinateModels.GradedThreePointLimits

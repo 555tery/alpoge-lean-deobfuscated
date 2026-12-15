@@ -21,13 +21,13 @@ variable (T : ProjectiveGroupFunctor ρ)
 private theorem chart_coords_unique2 {R : Type} [CommRing R] [Algebra k R] {P : T.CoordinateFamily R} {j : Fin (r + 1)}
     {x y : Fin (r + 1) → R} (hx : T.FieldInequalityAt P j x) (hy : T.FieldInequalityAt P j y) : x = y := by
   have h := T.compatible3 hx hy
-  rwa [(T.eq_of_heightBound hx).1, one_smul] at h
+  rwa [(T.pointLift hx).1, one_smul] at h
 
 private theorem chart_coords_map_comp {R S S' : Type} [CommRing R] [Algebra k R] [CommRing S] [Algebra k S]
     [CommRing S'] [Algebra k S'] (f : R →ₐ[k] S) (g : S →ₐ[k] S') {P : T.CoordinateFamily R} {j : Fin (r + 1)}
     {x : Fin (r + 1) → S} (h : T.FieldInequalityAt (T.map f P) j x) : T.FieldInequalityAt (T.map (g.comp f) P) j fun l => g (x l) := by
   rw [← T.map_map]
-  exact T.map_ratio_witness_iff g h
+  exact T.mapsTo3 g h
 
 private def HasUnitChartEvaluation {R : Type} [CommRing R] [Algebra k R] (P : T.CoordinateFamily R) (b : Fin (r + 1))
     (q : MvPolynomial (Fin (r + 1)) k) {S : Type} [CommRing S] [Algebra k S] (f : R →ₐ[k] S) : Prop :=

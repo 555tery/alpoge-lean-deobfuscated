@@ -96,7 +96,8 @@ theorem asymptoticScore_eq_zero_of_card_two (h2 : N.card = 2) : (uniformLimitDen
   have := diagonalScore_nonpos_of_card_two (level2 p ω e) h2 h
   simpa using this
 
-theorem asymptoticScore_eq_of_weight_le_one (h₁ : 2 ≤ (N.card : ℝ) * ω) (h₂ : ω ≤ 1) : (uniformLimitDensity N ω : ℝ) = N.card * ω - 2 := by
+theorem asymptoticScore_eq_of_weight_le_one (h₁ : 2 ≤ (N.card : ℝ) * ω) (h₂ : ω ≤ 1) : (uniformLimitDensity N ω : ℝ) =
+    N.card * ω - 2 := by
   have h₂' : (ω : ℝ) ≤ 1 := h₂
   have hk : (2 : ℝ) ≤ N.card := h₁.trans (mul_le_of_le_one_right (Nat.cast_nonneg _) h₂')
   rcases hk.eq_or_lt with hk | hk

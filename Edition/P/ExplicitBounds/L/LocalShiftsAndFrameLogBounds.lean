@@ -104,7 +104,8 @@ theorem mem_local_shift_point_of_integral {R : ℕ} (L : Fin R → Fin n → K) 
     (matrixIndex2 : InfinitePlace K → Fin n → Fin R) (hSmulFixed5 : FinitePlace K → Fin n → Fin R) {x : Fin n → K}
     (hLIntegral : ∀ r j, IsIntegral ℤ (L r j)) (hxi : ∀ j, IsIntegral ℤ (x j))
     (hT : ∀ v ∈ T, ∀ i, L (hSmulFixed5 v i) ⬝ᵥ x ≠ 0) :
-    x ∈ locallyAdmissibleVectors (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) (fun v i => finiteLogShift v (L (hSmulFixed5 v i) ⬝ᵥ x)) := by
+    x ∈ locallyAdmissibleVectors (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) (fun v i =>
+        finiteLogShift v (L (hSmulFixed5 v i) ⬝ᵥ x)) := by
   refine ⟨hxi, fun v hWitness i => ?_⟩
   rw [frame_fin_mul_vec_apply]
   exact finite_place_le_neg_shift_power v (hT v hWitness i)
@@ -199,7 +200,8 @@ theorem neg_frame_log_sum_le {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (
       -Real.log (v (L (hSmulFixed5 v i) ⬝ᵥ x)) := fun v hWitness i =>
     shift_mul_log_le_neg_log v (hT v hWitness i)
       (finite_place_le_one_of_integral2 v (is_integral_dot_product (hLIntegral _) hxi))
-  have hNegSum : -logVolume (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) (fun v i => finiteLogShift v (L (hSmulFixed5 v i) ⬝ᵥ x))
+  have hNegSum : -logVolume (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) (fun v i =>
+      finiteLogShift v (L (hSmulFixed5 v i) ⬝ᵥ x))
       (fun (w : InfinitePlace K) i => Real.log (w (L (matrixIndex2 w i) ⬝ᵥ x))) ≤
       (∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * -Real.log (w (L (matrixIndex2 w i) ⬝ᵥ x))) +
         ∑ v ∈ T, ∑ i, -Real.log (v (L (hSmulFixed5 v i) ⬝ᵥ x)) := by

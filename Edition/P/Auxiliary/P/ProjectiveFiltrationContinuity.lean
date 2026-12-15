@@ -19,26 +19,33 @@ variable {K : Type} [Field K] [Infinite K] {Λ : FrobeniusData K} {M : FiniteRan
 
 namespace GeneratedLocalPairing
 
-theorem le_of_le_on_generated_pairs {F G : ProjectiveFiltration Λ M → ProjectiveFiltration Λ M → ℝ} (hF : Continuous fun p : ProjectiveFiltration Λ M × ProjectiveFiltration Λ M => F p.1 p.2)
+theorem le_of_le_on_generated_pairs {F G : ProjectiveFiltration Λ M → ProjectiveFiltration Λ M →
+    ℝ} (hF : Continuous fun p : ProjectiveFiltration Λ M × ProjectiveFiltration Λ M => F p.1 p.2)
     (hG : Continuous fun p : ProjectiveFiltration Λ M × ProjectiveFiltration Λ M => G p.1 p.2)
-    (h : ∀ f (c c' : SaturatedFiltration M), F (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f) ≤ G (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f)) (ξ η : ProjectiveFiltration Λ M) :
+    (h : ∀ f (c c' : SaturatedFiltration M), F (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f) ≤
+        G (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f)) (ξ η : ProjectiveFiltration Λ M) :
     F ξ η ≤ G ξ η := by
   refine (isClosed_le hF hG).closure_subset (a := (ξ, η)) (Metric.mem_closure_iff.2 fun ε hε => ?_)
   obtain ⟨f, -, c, c', hCurveSpec, hTangentSpec⟩ := ProjectiveFiltration.exists_analytic_tangent_curve ξ η (half_pos hε) 0
   exact ⟨(c.generatedFiltration Λ f, c'.generatedFiltration Λ f), h f c c', (max_le hCurveSpec hTangentSpec).trans_lt (half_lt_self hε)⟩
 
 theorem le_of_le_on_generated {F G : ProjectiveFiltration Λ M → ℝ} (hF : Continuous F) (hG : Continuous G)
-    (h : ∀ f (c : SaturatedFiltration M), F (c.generatedFiltration Λ f) ≤ G (c.generatedFiltration Λ f)) (ξ : ProjectiveFiltration Λ M) : F ξ ≤ G ξ :=
+    (h : ∀ f (c : SaturatedFiltration M), F (c.generatedFiltration Λ f) ≤ G (c.generatedFiltration Λ f)) (ξ :
+        ProjectiveFiltration Λ M) : F ξ ≤ G ξ :=
   le_of_le_on_generated_pairs (F := fun ξ _ => F ξ) (G := fun ξ _ => G ξ) (hF.comp continuous_fst) (hG.comp continuous_fst)
     (fun f c _ => h f c) ξ ξ
 
 variable (ξ η : ProjectiveFiltration Λ M) (s : OnePoint K) (z z' : M.F)
 
-theorem local_pairing_zero_left : ProjectiveFiltration.localPairing s (0 : M.F) ξ = 0 := by simp [ProjectiveFiltration.localPairing, Filtration2.integratedDegree, ApproximableFamily.extension_zero]
+theorem local_pairing_zero_left : ProjectiveFiltration.localPairing s (0 : M.F) ξ =
+    0 := by simp [ProjectiveFiltration.localPairing, Filtration2.integratedDegree, ApproximableFamily.extension_zero]
 
-theorem local_pairing_sub_le_norm_mul_dist : ProjectiveFiltration.localPairing s z ξ - ProjectiveFiltration.localPairing s z η ≤ norm2 z * dist ξ η := by
-  have clip : ∀ A : ℝ≥0, ProjectiveFiltration.localPairing s (z.truncate2 A) ξ - ProjectiveFiltration.localPairing s (z.truncate2 A) η ≤ dist (z.truncate2 A) 0 * dist ξ η := fun A =>
-    le_of_le_on_generated_pairs (F := fun ξ η => ProjectiveFiltration.localPairing s (z.truncate2 A) ξ - ProjectiveFiltration.localPairing s (z.truncate2 A) η)
+theorem local_pairing_sub_le_norm_mul_dist : ProjectiveFiltration.localPairing s z ξ -
+    ProjectiveFiltration.localPairing s z η ≤ norm2 z * dist ξ η := by
+  have clip : ∀ A : ℝ≥0, ProjectiveFiltration.localPairing s (z.truncate2 A) ξ - ProjectiveFiltration.localPairing s
+      (z.truncate2 A) η ≤ dist (z.truncate2 A) 0 * dist ξ η := fun A =>
+    le_of_le_on_generated_pairs (F := fun ξ η => ProjectiveFiltration.localPairing s (z.truncate2 A) ξ -
+        ProjectiveFiltration.localPairing s (z.truncate2 A) η)
       (G := fun ξ η => dist (z.truncate2 A) 0 * dist ξ η)
       (((continuous_localPairing_truncate s z A).comp continuous_fst).sub ((continuous_localPairing_truncate s z A).comp continuous_snd))
       (continuous_dist.const_mul _)

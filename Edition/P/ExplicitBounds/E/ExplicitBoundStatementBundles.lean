@@ -24,7 +24,8 @@ def generalApproximationStatements : Prop :=
   modApproxOfProductUniform ∧ modApproxLinearUpdate ∧ modApproxMatrixImage ∧ filtrationReductionBounds ∧ towerEntropyBound ∧
       towerMetricIdentities ∧ coeffDistanceSqBound ∧ singleCoordinateTowerApprox ∧ weightedTowerApprox ∧
       towerFrameEquivariance ∧
-  approxParameterMonotonicity ∧ approxCentering ∧ uniformRenamedApproximation ∧ approxRenaming ∧ approxFamilyReplacement ∧ approxFiltrationPerturbation ∧
+  approxParameterMonotonicity ∧ approxCentering ∧ uniformRenamedApproximation ∧ approxRenaming ∧
+      approxFamilyReplacement ∧ approxFiltrationPerturbation ∧
       approxTargetPerturbation ∧ approxSurjectivePullback ∧ approxBoxSum ∧ approxDistanceWitness ∧
   towerApproxCentering ∧ towerApproxZeroExtension ∧ towerApproxLinearUpdate ∧ towerApproxDiagonalScaling ∧
       towerApproxAddition ∧ towerApproxScaling ∧ towerApproxDistanceGramBounds ∧ towerApproxNormMomentBounds ∧
@@ -37,7 +38,8 @@ theorem general_approximation_statements : generalApproximationStatements :=
     approx_of_filtration_dist, approx_of_target_dist, approx_surjective_pullback, approx_box_sum, exists_approx_distance_witness,
     tower_approx_centered, tower_approx_extend_zero, tower_approx_linear_update_both_ways, tower_approx_diagonal_scaling,
     tower_approx_add, tower_approx_smul, tower_approx_dist_gram_bounds, tower_approx_norm_moment_bounds,
-    frame_approx_of_tower_approx, approx_map_contraction, tower_approx_centered_gram_bound, integer_step_rename_degree, integer_step_nat_smul_degree⟩
+    frame_approx_of_tower_approx, approx_map_contraction, tower_approx_centered_gram_bound, integer_step_rename_degree,
+        integer_step_nat_smul_degree⟩
 
 def scaleApproximationStatements : Prop :=
   scaleModApproxExistence ∧ boundedTowerApproximation

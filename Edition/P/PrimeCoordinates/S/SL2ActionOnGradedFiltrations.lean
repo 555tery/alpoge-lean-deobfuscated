@@ -35,13 +35,15 @@ structure GradedSL2Data (M : FiniteRankModel.{0} K) extends IntegerGrading M whe
   u_add : ∀ α β, u (α + β) = u α * u β
   v_add : ∀ α β, v (α + β) = v α * v β
   join : ∀ i, (toIntegerGrading.upperTail i).mapEnd (u 1) = (toIntegerGrading.lowerTail (-i)).mapEnd (v 1)
-def GradedSL2Data.BoundedTensorSublattice (S : GradedSL2Data M) (T : M.Sub Unit) : Prop := (∀ i, Stab (S.π i) T) ∧ ∀ l, Stab (S.U l) T ∧ Stab (S.V l) T
+def GradedSL2Data.BoundedTensorSublattice (S : GradedSL2Data M) (T : M.Sub Unit) : Prop := (∀ i, Stab (S.π i) T) ∧
+    ∀ l, Stab (S.U l) T ∧ Stab (S.V l) T
 structure SL2GradedModel (M : FiniteRankModel.{0} K) extends GradedSL2Data M where
   ρ : SpecialLinearGroup (Fin 2) K →* M.toSubmoduleModel.endomorphismAlgebraˣ
   rho_lower_unipotent : ∀ α, (ρ (lowerUnipotent α)).1 = u α
   rho_upper_unipotent : ∀ β, (ρ (upperUnipotent β)).1 = v β
   rho_diagonal_torus : ∀ t : Kˣ, (ρ (diagonalTorus t)).1 = toIntegerGrading.subst_computed_inputs fun i => (t : K) ^ (-2 * i - 1)
 def weylOrUnipotent (s : OnePoint K) : SpecialLinearGroup (Fin 2) K := s.elim ⟨!![0, -1; 1, 0], by simp [det_fin_two]⟩ lowerUnipotent
-def SL2GradedModel.pointFiltration (S : SL2GradedModel M) (s : OnePoint K) : M.F := unitAction (S.ρ (weylOrUnipotent s)) S.toIntegerGrading.filtration
+def SL2GradedModel.pointFiltration (S : SL2GradedModel M) (s : OnePoint K) : M.F :=
+    unitAction (S.ρ (weylOrUnipotent s)) S.toIntegerGrading.filtration
 def binomialSequence (K : Type) [Field K] (a b : ℤ) (n : ℕ) : ℤ → K := fun i => ((Ring.choose (a * i + b) n : ℤ) : K)
 end AuxiliaryTheory.PrimeCoordinates

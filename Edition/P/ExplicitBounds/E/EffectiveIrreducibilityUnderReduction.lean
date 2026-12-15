@@ -74,20 +74,24 @@ theorem exists_irreducibility_exception :
   have hFieldResult := hFieldData fun u w hu _ hR => hMonicAux u w hu.1 hR
   have hIrredResult := hFieldSpec fun x y _ hy hxy => hIrredSpec x y (lt_of_le_of_lt hy.1 (by omega)) hxy
   refine ⟨hUnit * hSecondUnit, mul_ne_zero hCNonneg hSecondWithin, ?_, fun p _ σ hNotDvd9 hkp => ?_⟩
-  · calc ArithmeticCore.integerLogHeight (hUnit * hSecondUnit) ≤ ArithmeticCore.integerLogHeight hUnit + ArithmeticCore.integerLogHeight hSecondUnit := integerLogHeight_mul_le _ _
+  · calc ArithmeticCore.integerLogHeight (hUnit * hSecondUnit) ≤ ArithmeticCore.integerLogHeight hUnit +
+      ArithmeticCore.integerLogHeight hSecondUnit := integerLogHeight_mul_le _ _
       _ ≤ _ := add_le_add (hFirstRankSize.trans (log_bound_le_cast _ _ _ _ Λ hΛ))
           (hSecondRankSize.trans (log_bound_le_cast _ _ _ _ Λ hΛ))
       _ = (combinedHeightConstant2 a N d : ℝ) * (1 + Λ) := by unfold combinedHeightConstant2; push_cast; ring
   have hCastNeZero (E : ℤ) (hE : ¬ (p : ℤ) ∣ E) : (E : PrimeFieldClosure p) ≠ 0 := fun h =>
     hE ((CharP.intCast_eq_zero_iff (PrimeFieldClosure p) p E).mp h)
-  have rR := leftRestriction (PrimeFieldClosure p) (wittReduction.comp σ) (hCastNeZero hUnit fun h => hNotDvd9 (dvd_mul_of_dvd_left h hSecondUnit))
-  have hRightApplied := rightRestriction (PrimeFieldClosure p) (wittReduction.comp σ) (hCastNeZero hSecondUnit fun h => hNotDvd9 (dvd_mul_of_dvd_right h hUnit))
+  have rR := leftRestriction (PrimeFieldClosure p) (wittReduction.comp σ) (hCastNeZero hUnit fun h =>
+      hNotDvd9 (dvd_mul_of_dvd_left h hSecondUnit))
+  have hRightApplied := rightRestriction (PrimeFieldClosure p) (wittReduction.comp σ) (hCastNeZero hSecondUnit fun h =>
+      hNotDvd9 (dvd_mul_of_dvd_right h hUnit))
   have hCoordDualMod : WeightedMonicForm a N (reduceModP σ poly4) := by rw [reduce_eq_map_comp]; exact admissible_map_to_field hPoly5 _
   have hMapResidueEq : (dehomogenizeOverRing poly4).map (mapRingHom (wittReduction.comp σ)) = Curves2.dehomogenize
       (reduceModP σ poly4) := by
     rw [reduce_eq_map_comp]; exact (dehomogenize_map _ poly4).symm
   obtain ⟨-, hnp, hResidueIrred, hwp⟩ := dehomogenize_properties hCoordDualMod
-  obtain ⟨-, hResidueData, -, hResidueSpec⟩ := specialized_relation_rank_bounds a N (𝓞 F) (dehomogenizeOverRing poly4) (PrimeFieldClosure p)
+  obtain ⟨-, hResidueData, -, hResidueSpec⟩ := specialized_relation_rank_bounds a N (𝓞 F) (dehomogenizeOverRing poly4)
+      (PrimeFieldClosure p)
     (wittReduction.comp σ) hN1 (by rw [hMapResidueEq]; exact hResidueIrred)
   rw [hMapResidueEq] at hResidueData hResidueSpec
   have hNLtP : N < p := (le_constant hData5.a1).trans_lt hkp
@@ -119,7 +123,8 @@ theorem exists_curve_data_reduction_exception :
       Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ Λ →
       Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ Λ →
       (∀ m, Real.log (max 1 (house ((cofactor.coeff m : 𝓞 F) : F))) ≤ Λ) →
-      ∃ E : ℤ, E ≠ 0 ∧ ArithmeticCore.integerLogHeight E ≤ (sumConstants (curveHeightBound heightConstant3) combinedHeightConstant2) a N d * (1 +
+      ∃ E : ℤ, E ≠ 0 ∧ ArithmeticCore.integerLogHeight E ≤ (sumConstants (curveHeightBound heightConstant3)
+          combinedHeightConstant2) a N d * (1 +
           Λ) ∧
         ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E →
             curveSelectionDegreeBound a N d < p →
@@ -131,7 +136,8 @@ theorem exists_curve_data_reduction_exception :
   obtain ⟨Ei, hEIndep, hEiAux, hEiSpec⟩ :=
     exists_irreducibility_exception a N d F hd poly4 α₁ β₁ cofactor Λ hΛ hPoly5 hData5 hDataAux hCoeffHeight6
   refine ⟨hTower * Ei, mul_ne_zero hTowerLe hEIndep, ?_, fun p _ σ hNotDvd9 hkp => ?_⟩
-  · calc ArithmeticCore.integerLogHeight (hTower * Ei) ≤ ArithmeticCore.integerLogHeight hTower + ArithmeticCore.integerLogHeight Ei := integerLogHeight_mul_le _ _
+  · calc ArithmeticCore.integerLogHeight (hTower * Ei) ≤ ArithmeticCore.integerLogHeight hTower +
+      ArithmeticCore.integerLogHeight Ei := integerLogHeight_mul_le _ _
       _ ≤ _ := add_le_add hTowerAux hEiAux
       _ = _ := by simp only [sumConstants, Nat.cast_add]; ring
   have lambdaHomogeneous : cofactor.IsHomogeneous (a - 1) :=

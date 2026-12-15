@@ -62,7 +62,8 @@ private lemma finite_pole_or_near_places {p q : Finset F} {z w : F} (hz : z ∉ 
   · exact Or.inr (Or.inl (Set.mem_biUnion ha h.ne))
   · exact Or.inr (Or.inr (Set.mem_biUnion hb h.ne))
 
-private lemma combinedSupport_le_pair_add_bad {N : ℕ} {p q : Finset F} {e : Fin N → F} (he : QuadraticModelGenusFormula.DistinctNonzeroRoots e)
+private lemma combinedSupport_le_pair_add_bad {N : ℕ} {p q : Finset F} {e : Fin N →
+    F} (he : QuadraticModelGenusFormula.DistinctNonzeroRoots e)
     {S : Fin 2 → Finset (Fin N)} (hSZero : ∀ a ∈ S 0, e a ∈ p) (hS₁ : ∀ a ∈ S 1, e a ∈ q)
     {z w : F} (hz : z ∉ p) (hw : w ∉ q) :
     PairHeightReductions2.rootDifferenceLogRadical S e ![z, w] ≤ pairTruncCount p q z w + QuadraticModelGenusFormula.badPlaceSum e := by
@@ -115,7 +116,8 @@ private lemma bounded_uniqueAlgEquiv_of_bounded {σ : Type} [Unique σ] {B : ℕ
       _ = 2 ^ (2 * B) := by rw [← pow_add, two_mul]
 
 private lemma logHeight_step_point_le (hT : LogHeightLeSumCoordinateHeights2) {N : ℕ} (e : Fin N → F) (z w : F) :
-    QuadraticModelGenusFormula.normalizedLogHeight (QuadraticModelGenusFormula.configurationCoordinates e ![z, w]) ≤ ∑ a, ht (e a) + ht z + ht w := by
+    QuadraticModelGenusFormula.normalizedLogHeight (QuadraticModelGenusFormula.configurationCoordinates e ![z,
+        w]) ≤ ∑ a, ht (e a) + ht z + ht w := by
   calc QuadraticModelGenusFormula.normalizedLogHeight (QuadraticModelGenusFormula.configurationCoordinates e ![z, w])
       ≤ (∑ i, Height.logHeight₁ (QuadraticModelGenusFormula.configurationCoordinates e ![z, w] i)) / finrank ℚ F :=
         div_le_div_of_nonneg_right (hT F _ _) (Nat.cast_nonneg _)
@@ -220,7 +222,8 @@ theorem pair_support_bound : DualNumberProductReduction := by
   have hδ₁ : 1 / ((g₁ : ℝ) + 1) ≤ 1 := by
     rw [div_le_one (by positivity)]
     linarith [(Nat.cast_nonneg g₁ : (0 : ℝ) ≤ g₁)]
-  have hδ : 1 / ((g₁ : ℝ) + 1) * QuadraticModelGenusFormula.normalizedLogHeight (QuadraticModelGenusFormula.configurationCoordinates e ![z, w]) ≤
+  have hδ : 1 / ((g₁ : ℝ) + 1) * QuadraticModelGenusFormula.normalizedLogHeight
+      (QuadraticModelGenusFormula.configurationCoordinates e ![z, w]) ≤
       2 * g * g + 1 / ((g : ℝ) + 1) * ht z + 1 / ((g : ℝ) + 1) * ht w := by
     have a₁ := mul_le_mul_of_nonneg_left (logHeight_step_point_le hT e z w) hδ₀
     have a₂ := mul_le_of_le_one_left hHeightSumNonneg2 hδ₁
@@ -229,7 +232,8 @@ theorem pair_support_bound : DualNumberProductReduction := by
     rw [mul_add, mul_add] at a₁
     linarith
   let Y : Finset F := Finset.univ.image e ∪
-    (Finset.univ ×ˢ Finset.univ).image fun exists_fourth_roots : Fin s.card × Fin s.card => e exists_fourth_roots.1 - e exists_fourth_roots.2
+    (Finset.univ ×ˢ Finset.univ).image fun exists_fourth_roots : Fin s.card × Fin s.card =>
+        e exists_fourth_roots.1 - e exists_fourth_roots.2
   have hY : ∀ y ∈ Y, ht y ≤ 2 * (g : ℝ) + 1 := by
     intro y hy
     simp only [Y, Finset.mem_union, Finset.mem_image, Finset.mem_product, Finset.mem_univ,

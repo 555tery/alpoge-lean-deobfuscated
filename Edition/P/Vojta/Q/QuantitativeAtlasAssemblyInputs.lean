@@ -16,7 +16,7 @@ structure BoundedParameterInputs : Prop where
   parameters : ∀ a, boundedAlgebraicRelation a (baseGrowth a)^[81]
   slot_optional_label_card_le : AbcCriteria.Compatibility.FinitePlaceRamificationDiscriminantBounds
   importedIteratedJumpAckermannBound : One.PadicCorrectionRowReduction
-  minpoly : HeightBounds3.Compatibility.MinpolyCoefficientHeightBound
+  minpoly : Main7.Compatibility.MinpolyCoefficientHeightBound
   placeLogSum : SmallHeight.PlaceLogJacobianBound
   quot : holdsAfterForwardStep QuotientHeightBound
   tangent : holdsAfterForwardStep TangentUniquenessAndQuotientBounds
@@ -25,7 +25,7 @@ structure BoundedParameterInputs : Prop where
 structure AbsoluteValueAndBasisInputs : Prop where
   slot_optional_label_card_le : Complete2.ProductFormulaProperties
   dual : Complete2.DualBasisAndAlgebraicRelations
-  hAssemblyAux : AtlasValuationAssembly → AtlasValuationProperties
+  logNorm3 : AtlasValuationAssembly → AtlasValuationProperties
 
 structure TangentMinorAssemblyInputs : Prop where
   complement : TangentComplementTrichotomy
@@ -78,12 +78,12 @@ theorem assemble_explicit_atlas_bounds (t : QuantitativeInputs) (k : BoundedPara
     ExplicitAtlasPlaceBound ∧ positivity_explicit2 :=
   have transfer := s.assemble_constraint_reduction k'.slot_optional_label_card_le t.reg t.equation2
   have chart2 := s.local_place_bounds_of_reduction k'.slot_optional_label_card_le t.reg transfer
-  have hAssemblyAux := k'.hAssemblyAux s.atlas_local_integrality
+  have logNorm3 := k'.logNorm3 s.atlas_local_integrality
   s.assemble_atlas_tower_bounds
-    (s.assemble_atlas_frame_transfer k'.slot_optional_label_card_le k'.dual t.reg s.variety_point_local_realization hAssemblyAux (s.germ_local_membership_of_integrality t.reg t.dependent) s.alg_of_size_finite_card_le2
+    (s.assemble_atlas_frame_transfer k'.slot_optional_label_card_le k'.dual t.reg s.variety_point_local_realization logNorm3 (s.germ_local_membership_of_integrality t.reg t.dependent) s.alg_of_size_finite_card_le2
       (s.dual_basis_iterated_weight_bound t.reg t.linear) chart2 (s.assemble_log_jacobian_witness k'.slot_optional_label_card_le t.reg t.linear transfer)
       (s.assemble_parameter_height_bound k'.slot_optional_label_card_le k.growth_properties_hold3 k.bounded k.root t.reg t.dependent transfer)
       (s.transfer_log_jacobian_estimates k'.slot_optional_label_card_le t.reg t.linear t.dependent))
-    h (s.assemble_genus_place_bound k'.slot_optional_label_card_le k'.dual s.variety_point_local_realization hAssemblyAux chart2)
+    h (s.assemble_genus_place_bound k'.slot_optional_label_card_le k'.dual s.variety_point_local_realization logNorm3 chart2)
 
 end ArithmeticCore.V.AtlasAssembly

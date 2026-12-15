@@ -52,12 +52,15 @@ private theorem buildParameters_spec (k : ConstParams) {g : AuxiliaryParameters}
   case H => exact Nat.sub_add_cancel Nat.one_le_two_pow
   all_goals rfl
 
-theorem exists_exponent_for_parameter_choice (k : ConstParams) (h1 : 1 ≤ k.a) (h3 : 1 ≤ k.K) : ∃ e', 8 ≤ e' ∧ ∀ choiceData : AuxConstants, choiceData.e' = e' →
+theorem exists_exponent_for_parameter_choice (k : ConstParams) (h1 : 1 ≤ k.a) (h3 : 1 ≤ k.K) : ∃ e', 8 ≤ e' ∧
+    ∀ choiceData : AuxConstants, choiceData.e' = e' →
     ∃ P g, Choice k choiceData P g := by
   refine ⟨2 * quadraticGrowthFactor k.a + 8, Nat.le_add_left .., fun choiceData he => ?_⟩
-  obtain ⟨S, hS⟩ : ∃ S, S = 1000 + k.a + k.e + k.K + k.n₀ + k.cp + choiceData.x + choiceData.C + choiceData.C₂ + choiceData.C₃ + choiceData.n₀ + choiceData.β + choiceData.K :=
+  obtain ⟨S, hS⟩ : ∃ S, S = 1000 + k.a + k.e + k.K + k.n₀ + k.cp + choiceData.x + choiceData.C + choiceData.C₂ +
+      choiceData.C₃ + choiceData.n₀ + choiceData.β + choiceData.K :=
     ⟨_, rfl⟩
-  obtain ⟨ν, hNuBound, hν⟩ := exists_large_mul_le_two_pow ((10400 + 20 * choiceData.C₂ + 2 * choiceData.C₃) * quadraticGrowthFactor k.a * (10000 + choiceData.C₃) + S)
+  obtain ⟨ν, hNuBound, hν⟩ := exists_large_mul_le_two_pow ((10400 + 20 * choiceData.C₂ + 2 * choiceData.C₃) *
+      quadraticGrowthFactor k.a * (10000 + choiceData.C₃) + S)
   obtain ⟨ζ, hζ⟩ : ∃ ζ, ζ = (10000 + choiceData.C₃) * ν := ⟨_, rfl⟩
   have hZetaExpand : 10000 * ν + choiceData.C₃ * ν = ζ := by rw [hζ, add_mul]
   obtain ⟨A₁, hA₁⟩ : ∃ A₁, k.a * (464 * ζ + 2 * ζ) = A₁ := ⟨_, rfl⟩
@@ -72,10 +75,12 @@ theorem exists_exponent_for_parameter_choice (k : ConstParams) (h1 : 1 ≤ k.a) 
   have hTauEq : τ = quadraticGrowthFactor k.a * ζ := by rw [hτ, hl₂, ← hA₂, hI₂, ← hA₁, quadraticGrowthFactor, linearGrowthFactor]; ring
   have μν : Upper μ ν := by
     refine le_trans ?_ hν
-    calc μ = (10400 + 20 * choiceData.C₂ + 2 * choiceData.C₃) * quadraticGrowthFactor k.a * (10000 + choiceData.C₃) * ν + S := by rw [hμ, hl, hTauEq, hζ]; ring
+    calc μ = (10400 + 20 * choiceData.C₂ + 2 * choiceData.C₃) * quadraticGrowthFactor k.a * (10000 +
+        choiceData.C₃) * ν + S := by rw [hμ, hl, hTauEq, hζ]; ring
       _ ≤ _ := by rw [add_mul _ S]; exact Nat.add_le_add_left (Nat.le_mul_of_pos_right _ (by                omega)) _
   have kt : 100 * μ ≤ 2 ^ (74 * ζ) := le_of_pow_bounds ((Upper.of_nat2 _ : Upper 100 100).mul μν) (.two_pow _) (by omega)
-  have levelStepCount : 100 * 2 ^ (74 * ζ) ≤ 2 ^ τ := le_of_pow_bounds ((Upper.of_nat2 _ : Upper 100 100).mul (.two_pow _)) (.two_pow _) (by omega)
+  have levelStepCount : 100 * 2 ^ (74 * ζ) ≤ 2 ^ τ := le_of_pow_bounds ((Upper.of_nat2 _ : Upper 100 100).mul
+      (.two_pow _)) (.two_pow _) (by omega)
   obtain ⟨remainingWidth, hwb⟩ : ∃ remainingWidth, remainingWidth + A₂ + I₂ + (A₁ + I₂ + A₂ + (l + 1)) + l₂ + A₁ + (l + 1) = 10 * 2 ^ τ :=
     ⟨10 * 2 ^ τ - (A₂ + I₂ + (A₁ + I₂ + A₂ + (l + 1)) + l₂ + A₁ + (l + 1)), by omega⟩
   obtain ⟨w₃, hw₃⟩ : ∃ w₃, w₃ + τ + 2 * 2 ^ τ = 10 * 2 ^ τ + 4 * ζ := ⟨8 * 2 ^ τ + 4 * ζ - τ, by omega⟩

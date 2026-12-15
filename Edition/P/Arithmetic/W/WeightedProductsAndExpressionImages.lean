@@ -59,7 +59,7 @@ theorem exists_common_frame_coordinates {E b c : ℕ} (h : S ≤ weightAtMost p 
   exact sup_le ((gradedPiece _ _).trans z₁) ((gradedPiece _ _).trans z₂)
 end filtrationScore
 
-section HasJacobianPowerIdentity
+section ModPrime
 variable {ι κ φ : Type} {p : ℕ} [Fact p.Prime] {n k : ℕ}
   {r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n)} {τ : ι → ℝ} {γ : ℕ → ℝ}
   {U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n}
@@ -94,7 +94,7 @@ theorem null_pow_mul_le_of_stages (m : ℕ → ℕ) {Z : Submodule (PrimeCoordin
       have : (0 : ℝ) ≤ m i * k := by positivity
       push_cast
       linarith
-end HasJacobianPowerIdentity
+end ModPrime
 
 section CMFieldProperties2
 variable {L V : Type} [Fintype L] [DecidableEq L] (p : ℕ) [Fact p.Prime] (dep : L → ℕ) (N : ℝ) (y : V → L → ℤ)

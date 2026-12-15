@@ -49,14 +49,14 @@ public theorem minpoly_deriv_mul_eq_aeval (θ : A)
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap ℂ K).injective
   have hint : ∀ b : A, IsIntegral (MvPolynomial (Fin d) ℂ) b := fun b =>
     Algebra.IsIntegral.isIntegral b
-  have hIntegral41 : ∀ b : A, IsIntegral (MvPolynomial (Fin d) ℂ) (algebraMap A L b) := fun b =>
+  have hIntegral : ∀ b : A, IsIntegral (MvPolynomial (Fin d) ℂ) (algebraMap A L b) := fun b =>
     (hint b).map (IsScalarTower.toAlgHom (MvPolynomial (Fin d) ℂ) A L)
-  have hMin2 : ∀ b : A, minpoly K (algebraMap A L b) =
+  have hMinpoly : ∀ b : A, minpoly K (algebraMap A L b) =
       (minpoly (MvPolynomial (Fin d) ℂ) b).map (algebraMap _ K) := fun b =>
     minpoly.isIntegrallyClosed_eq_field_fractions K L (hint b)
-  have hdeg : ∀ b : A, (minpoly K (algebraMap A L b)).natDegree =
+  have hNatDegree : ∀ b : A, (minpoly K (algebraMap A L b)).natDegree =
       (minpoly (MvPolynomial (Fin d) ℂ) b).natDegree := fun b => by
-    rw [hMin2 b, (minpoly.monic (hint b)).natDegree_map]
+    rw [hMinpoly b, (minpoly.monic (hint b)).natDegree_map]
   obtain ⟨α, hα⟩ := Field.exists_primitive_element K L
   obtain ⟨⟨b, _, r, hr, rfl⟩, e⟩ := IsLocalization.surj
     (Algebra.algebraMapSubmonoid A (nonZeroDivisors (MvPolynomial (Fin d) ℂ))) α
@@ -73,38 +73,38 @@ public theorem minpoly_deriv_mul_eq_aeval (θ : A)
     exact mul_mem (IntermediateField.algebraMap_mem _ _)
       (IntermediateField.mem_adjoin_simple_self K _)
   have hfr := (Field.primitive_element_iff_minpoly_natDegree_eq K _).1 hb
-  have hAdjoinTop7 : IntermediateField.adjoin K {algebraMap A L θ} = ⊤ := by
+  have hAdjoinTop : IntermediateField.adjoin K {algebraMap A L θ} = ⊤ := by
     rw [Field.primitive_element_iff_minpoly_natDegree_eq]
     refine le_antisymm (minpoly.natDegree_le _) ?_
-    rw [← hfr, hdeg, hdeg]
+    rw [← hfr, hNatDegree, hNatDegree]
     exact hθ b
   have hadj : Algebra.adjoin K {algebraMap A L θ} = ⊤ := by
     rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic
-      (Algebra.IsAlgebraic.isAlgebraic _), hAdjoinTop7, IntermediateField.top_toSubalgebra]
+      (Algebra.IsAlgebraic.isAlgebraic _), hAdjoinTop, IntermediateField.top_toSubalgebra]
   have hmem : algebraMap A L a ∈ (Algebra.traceForm K L).dualSubmodule
       (Subalgebra.toSubmodule
         (Algebra.adjoin (MvPolynomial (Fin d) ℂ) {algebraMap A L θ})) := by
     rw [LinearMap.BilinForm.mem_dualSubmodule]
     intro y hy
-    have hy' : IsIntegral (MvPolynomial (Fin d) ℂ) y := adjoin_le_integralClosure (hIntegral41 θ) hy
+    have hy' : IsIntegral (MvPolynomial (Fin d) ℂ) y := adjoin_le_integralClosure (hIntegral θ) hy
     obtain ⟨c, hc⟩ := IsIntegrallyClosed.isIntegral_iff.1
-      (Algebra.isIntegral_trace (L := K) ((hIntegral41 a).mul hy'))
+      (Algebra.isIntegral_trace (L := K) ((hIntegral a).mul hy'))
     exact Submodule.mem_one.mpr ⟨c, by rw [Algebra.traceForm_apply]; exact hc⟩
-  rw [traceForm_dualSubmodule_adjoin (MvPolynomial (Fin d) ℂ) K hadj (hIntegral41 θ)] at hmem
+  rw [traceForm_dualSubmodule_adjoin (MvPolynomial (Fin d) ℂ) K hadj (hIntegral θ)] at hmem
   obtain ⟨w, hw, hwz⟩ := Submodule.mem_smul_pointwise_iff_exists _ _ _ |>.mp hmem
-  have hNonzero : Polynomial.aeval (algebraMap A L θ)
+  have hDerivNe : Polynomial.aeval (algebraMap A L θ)
       (Polynomial.derivative (minpoly K (algebraMap A L θ))) ≠ 0 :=
     (Algebra.IsSeparable.isSeparable K _).aeval_derivative_ne_zero (minpoly.aeval _ _)
   rw [Subalgebra.mem_toSubmodule, Algebra.adjoin_singleton_eq_range_aeval] at hw
   obtain ⟨G, rfl⟩ := hw
   refine ⟨G, IsFractionRing.injective A L ?_⟩
-  have hDerivative : Polynomial.aeval (algebraMap A L θ)
+  have hDerivEq : Polynomial.aeval (algebraMap A L θ)
       (Polynomial.derivative (minpoly K (algebraMap A L θ))) =
       algebraMap A L (Polynomial.aeval θ
         (Polynomial.derivative (minpoly (MvPolynomial (Fin d) ℂ) θ))) := by
-    rw [hMin2 θ, Polynomial.derivative_map, Polynomial.aeval_map_algebraMap,
+    rw [hMinpoly θ, Polynomial.derivative_map, Polynomial.aeval_map_algebraMap,
       Polynomial.aeval_algebraMap_apply]
-  rw [map_mul, ← hDerivative, ← hwz, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hNonzero, one_mul]
+  rw [map_mul, ← hDerivEq, ← hwz, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hDerivNe, one_mul]
   exact Polynomial.aeval_algebraMap_apply L θ G
 
 end Field

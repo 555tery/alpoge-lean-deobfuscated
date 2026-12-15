@@ -13,7 +13,7 @@ namespace ArithmeticResults.GeneratedCotangent2
 open MvPolynomial
 
 variable {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] {T : Finset ι}
-  {residueMap : ι → MvPolynomial ι ℤ} {x : ι → F} {w : ι → MvPowerSeries T F} {r d : ℕ}
+  {polys5 : ι → MvPolynomial ι ℤ} {x : ι → F} {w : ι → MvPowerSeries T F} {r d : ℕ}
 variable {k : Type} [Field k] [Algebra k F] {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
 
 omit [Fintype ι] [DecidableEq ι] in

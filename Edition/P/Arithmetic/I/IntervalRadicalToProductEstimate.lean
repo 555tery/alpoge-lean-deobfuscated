@@ -11,7 +11,8 @@ public import P.Arithmetic.P.PowerfulPartProductFromRadicalGrowth
 
 namespace ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2
 
-open StatementData ArithmeticResults ArithmeticCore.ExplicitTowerInstances ArithmeticCore.ExplicitTowerInstances.RadicalToPowerfulPartProductBound
+open StatementData ArithmeticResults ArithmeticCore.ExplicitTowerInstances
+    ArithmeticCore.ExplicitTowerInstances.RadicalToPowerfulPartProductBound
 
 namespace IntervalProductFromRadicalBound
 

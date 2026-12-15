@@ -17,7 +17,7 @@ structure AuxiliaryInputs : Prop where
   code : SignedPolynomialCorrectness
   computable2 : PolyFamilyClosure
   enum : REPredClosure
-  initialContraction : EnumerationClosure
+  extend8 : EnumerationClosure
   exElim : DiophantineRelationClosure
   term : DefinableFunctionClosure
   empty : EmptinessSemidecidable

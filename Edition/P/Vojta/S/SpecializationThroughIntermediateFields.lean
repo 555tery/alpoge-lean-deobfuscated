@@ -14,8 +14,8 @@ public import P.Arithmetic.L.LocalPointEvaluationArithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open StatementData Module MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.TensorValuationExtension
+namespace ArithmeticCore.V.Main7.Main9
+open StatementData Module MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.TensorValuationExtension
 open ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.TransferCertificate
 open Fintype (card)
 
@@ -117,7 +117,7 @@ private theorem pow_le_next_iterate {G : ℕ → ℕ} (hG : Good G) {i b x y : �
     x ^ y ≤ G^[i + 1] b :=
   ((growth_closure_properties_hold G hG).2.2.2.2.1 i b x y hx hy).2.2.1
 
-private theorem locally_realizable_of_admissible {G G' : ℕ → ℕ} (hDAux6 : AdmissibleSpecializationTransfer) (hV : ArithmeticCore.V.HeightBounds3.PlaceResidueProperties G) (hL : Lift G G')
+private theorem locally_realizable_of_admissible {G G' : ℕ → ℕ} (hDAux6 : AdmissibleSpecializationTransfer) (hV : ArithmeticCore.V.Main7.PlaceResidueProperties G) (hL : Lift G G')
     {X : GaussianRayAgreement} {g : ℕ} {J : ℝ} (hd : X.StronglyAdmissible G' g J) {k scaleMatReal : ℕ} (hk : k ≤ 95) (hg : g ≤ scaleMatReal)
     (hgAux : scaleMatReal ≤ G^[k] g) : X.Admissible4 scaleMatReal (G scaleMatReal) J := by
   have hG := hL.1
@@ -289,7 +289,7 @@ theorem specialization_bound_of_field_transfer : JacobianDefectSumStep := by
     rw [hsize.base]
   let Y : DerivationFrame :=
     { K := A, κ := κ'
-      fg2 := ⟨Finset.univ.image c', by rw [hbase, Finset.coe_image, Finset.coe_univ, Set.image_univ]⟩
+      finiteSet := ⟨Finset.univ.image c', by rw [hbase, Finset.coe_image, Finset.coe_univ, Set.image_univ]⟩
       fg := ⟨Finset.univ.image t', by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, htop]⟩
       s := b, T := t', basis := hbasis, D := D', vertical := hRestrict2, dual := hDual }
   let y' : Fin X.m ⊕ Fin b → A := Sum.elim (c' ∘ X.j) t'
@@ -528,4 +528,4 @@ theorem specialization_bound_of_field_transfer : JacobianDefectSumStep := by
     funext q
     by_cases h : ∃ k, placeNorm w (u (cidx w) k) ≠ 1 <;> simp only [h, ↓reduceIte]
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

@@ -106,15 +106,15 @@ theorem eval_univariate_eq_eval_map_spec {ε : Type} (e : ε → F) (T : Fin s �
   exact RingHom.ext fun q => eval_params_vars_eq_aeval_spec e T q
 
 theorem exists_minimal_subadditive_minorant {T : Fin s → K} (hT : AlgebraicIndependent F T) {Θ : K}
-    {P : Polynomial (MvPolynomial (Fin s) F)} (hP : P.Monic) (hOneLeP4 : P.eval₂ (aeval T).toRingHom Θ = 0) :
+    {P : Polynomial (MvPolynomial (Fin s) F)} (hP : P.Monic) (hEvalZero33 : P.eval₂ (aeval T).toRingHom Θ = 0) :
     ∃ W₀ : Polynomial (MvPolynomial (Fin s) F), W₀.Monic ∧ W₀ ∣ P ∧ W₀.eval₂ (aeval T).toRingHom Θ = 0 ∧
       ∀ q : Polynomial (MvPolynomial (Fin s) F), q.eval₂ (aeval T).toRingHom Θ = 0 → q.degree < W₀.degree →
         q = 0 := by
   let _ : Algebra (MvPolynomial (Fin s) F) K := (aeval T).toRingHom.toAlgebra
   have hinj : Function.Injective (algebraMap (MvPolynomial (Fin s) F) K) := hT
   have : FaithfulSMul (MvPolynomial (Fin s) F) K := (faithfulSMul_iff_algebraMap_injective _ _).2 hinj
-  have hint : IsIntegral (MvPolynomial (Fin s) F) Θ := ⟨P, hP, hOneLeP4⟩
-  refine ⟨minpoly _ Θ, minpoly.monic hint, minpoly.isIntegrallyClosed_dvd hint hOneLeP4, minpoly.aeval _ Θ,
+  have hint : IsIntegral (MvPolynomial (Fin s) F) Θ := ⟨P, hP, hEvalZero33⟩
+  refine ⟨minpoly _ Θ, minpoly.monic hint, minpoly.isIntegrallyClosed_dvd hint hEvalZero33, minpoly.aeval _ Θ,
     fun q hq hlt => ?_⟩
   by_contra h0
   exact absurd (minpoly.IsIntegrallyClosed.degree_le_of_ne_zero h0 hq) (not_le.2 hlt)

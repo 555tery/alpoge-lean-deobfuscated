@@ -65,16 +65,16 @@ theorem exists_monic_division_degree_bound {σ : Type} (W : Polynomial (MvPolyno
 def projectiveDegreeBound (g : ℕ) : ℕ := g + g * (2 * g) + 1
 
 section Frame
-open ParameterPolynomial
+open RootModel
 variable {γ Φ B : Type} [Fintype γ] [Fintype Φ] [Fintype B] {s : ℕ} {Λ : Type} [CommRing Λ] (c : γ → Λ)
-  (𝓜 : ImportedModel γ s Φ B) {g : ℕ} (hg : ImportedModelSize g 𝓜) {I : Ideal (MvPolynomial γ ℤ)} (hMBound8 : ModelRelationsHold 𝓜 I)
+  (𝓜 : ImportedModel γ s Φ B) {g : ℕ} (hg : ImportedModelSize g 𝓜) {I : Ideal (MvPolynomial γ ℤ)} (hModelRel : ModelRelationsHold 𝓜 I)
   (hc : VanishesOnIdeal I c)
-include hg hMBound8 hc
+include hg hModelRel hc
 
 theorem exists_bounded_representation_mul_pow (x : Φ) (a : Fin (𝓜.W.natDegree + 1)) :
     ∃ μ : Fin (𝓜.W.natDegree + 1) → MvPolynomial (Fin s) Λ, (∀ b, (μ b).totalDegree ≤ projectiveDegreeBound g) ∧
-      aeval (fun i => ParameterPolynomial.gen c 𝓜 (𝓜.fr 𝓜.root i)) (den c 𝓜) * ParameterPolynomial.gen c 𝓜 x * doubleLowerThreshold c 𝓜 ^ (a : ℕ) =
-        ∑ b, aeval (fun i => ParameterPolynomial.gen c 𝓜 (𝓜.fr 𝓜.root i)) (μ b) * doubleLowerThreshold c 𝓜 ^ (b : ℕ) := by
+      aeval (fun i => RootModel.gen c 𝓜 (𝓜.fr 𝓜.root i)) (den c 𝓜) * RootModel.gen c 𝓜 x * doubleLowerThreshold c 𝓜 ^ (a : ℕ) =
+        ∑ b, aeval (fun i => RootModel.gen c 𝓜 (𝓜.fr 𝓜.root i)) (μ b) * doubleLowerThreshold c 𝓜 ^ (b : ℕ) := by
   obtain ⟨-, -, ⟨hDense, hValid3⟩, heAux, -⟩ := hg
   have hq : (𝓜.el x * Polynomial.X ^ (a : ℕ)).natDegree ≤ 2 * g := by
     refine Polynomial.natDegree_mul_le.trans ?_
@@ -91,7 +91,7 @@ theorem exists_bounded_representation_mul_pow (x : Φ) (a : Fin (𝓜.W.natDegre
   obtain ⟨t, r, hqr, hr, hrk⟩ := exists_monic_division_degree_bound 𝓜.W 𝓜.monic.1 g (fun k => (hValid3 k).1) (2 * g) g _ hq hE
   refine ⟨fun b => specializeParams3 c (r.coeff b), fun b => (total_degree_specialize_le c _).trans ?_, ?_⟩
   · exact (hrk b).trans (by unfold projectiveDegreeBound; omega)
-  · simp only [den, aeval_specialize_root_frame c 𝓜 hMBound8 hc]
+  · simp only [den, aeval_specialize_root_frame c 𝓜 hModelRel hc]
     have h1 : (𝓜.el x).eval₂ (joinAt c 𝓜) (doubleLowerThreshold c 𝓜) * doubleLowerThreshold c 𝓜 ^ (a : ℕ) =
         (𝓜.el x * Polynomial.X ^ (a : ℕ)).eval₂ (joinAt c 𝓜) (doubleLowerThreshold c 𝓜) := by
       rw [Polynomial.eval₂_mul, Polynomial.eval₂_X_pow]
@@ -99,7 +99,7 @@ theorem exists_bounded_representation_mul_pow (x : Φ) (a : Fin (𝓜.W.natDegre
       Polynomial.eval₂_eq_sum_range' (joinAt c 𝓜) (Nat.lt_succ_of_le hr), Finset.sum_range]
 
 def realizedModel : ChartTree Λ (LocalizedRootAlgebra c 𝓜) s (projectiveDegreeBound g) 𝓜.W.natDegree Φ B :=
-  { ParameterPolynomial.realizedModel c 𝓜 hMBound8 hc with
+  { RootModel.realizedModel c 𝓜 hModelRel hc with
     deg := fun β => by
       have h1 := total_degree_specialize_le c (𝓜.P β)
       have h2 := hg.2.2.2.2 β
@@ -107,17 +107,17 @@ def realizedModel : ChartTree Λ (LocalizedRootAlgebra c 𝓜) s (projectiveDegr
       show (specializeParams3 c (𝓜.P β)).totalDegree < projectiveDegreeBound g
       unfold projectiveDegreeBound
       omega
-    scaleBounds2 := by
-      refine ⟨(ParameterPolynomial.realizedModel c 𝓜 hMBound8 hc).scaleBounds2.1, ?_⟩
+    bounds8 := by
+      refine ⟨(RootModel.realizedModel c 𝓜 hModelRel hc).bounds8.1, ?_⟩
       have h1 := total_degree_specialize_le c 𝓜.dl
       have h2 := hg.2.1.1
       show (specializeParams3 c 𝓜.dl).totalDegree ≤ projectiveDegreeBound g
       unfold projectiveDegreeBound
       omega
-    table := exists_bounded_representation_mul_pow c 𝓜 hg hMBound8 hc }
+    table := exists_bounded_representation_mul_pow c 𝓜 hg hModelRel hc }
 
-theorem realized_model_compatible : IsCompatibleChart 𝓜 c (realizedModel c 𝓜 hg hMBound8 hc) :=
-  ParameterPolynomial.realized_model_compatible c 𝓜 hMBound8 hc
+theorem realized_model_compatible : IsCompatibleChart 𝓜 c (realizedModel c 𝓜 hg hModelRel hc) :=
+  RootModel.realized_model_compatible c 𝓜 hModelRel hc
 
 end Frame
 
@@ -142,11 +142,11 @@ end projectiveActionStep
 open projectiveActionStep in
 theorem projective_action_step_holds : projectiveActionStep := by
   intro G G' hG γ Φ B _ _ _ s 𝓜 g hg
-  refine ⟨projectiveDegreeBound g, 𝓜.W.natDegree, ?_, fun I hMBound8 Λ _ c hc => ?_⟩
+  refine ⟨projectiveDegreeBound g, 𝓜.W.natDegree, ?_, fun I hModelRel Λ _ c hc => ?_⟩
   · have h1 := imported_degree_add_le_growth hG.1 g
     have h2 := apply_le_lift hG g
     have h3 := hg.2.2.1.1
     omega
-  · exact ⟨ParameterPolynomial.LocalizedRootAlgebra c 𝓜, inferInstance, inferInstance, realizedModel c 𝓜 hg hMBound8 hc, realized_model_compatible c 𝓜 hg hMBound8 hc⟩
+  · exact ⟨RootModel.LocalizedRootAlgebra c 𝓜, inferInstance, inferInstance, realizedModel c 𝓜 hg hModelRel hc, realized_model_compatible c 𝓜 hg hModelRel hc⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

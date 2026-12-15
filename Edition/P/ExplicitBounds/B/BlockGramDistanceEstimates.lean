@@ -235,7 +235,8 @@ theorem gramDist_targetWeight_scaledWt_le (h : K.NumericalBounds3) (hs : DepthWe
           gcongr
       _ ≤ (7 / 10 * (K.Q : ℝ) ^ 2 * K.lambdaScale) ^ 2 := by nlinarith [h4]
 
-theorem gramNorm_and_sum_scaledWt_le (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (N : ℕ) (s t : SignedDigitExpansion dep → ℝ≥0)
+theorem gramNorm_and_sum_scaledWt_le (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (N : ℕ) (s t :
+    SignedDigitExpansion dep → ℝ≥0)
     (hst : ∀ β, s β ≤ 1 ∧ t β ≤ 1) :
     TowerApproximation2.coefficientDistance K.level ((N : ℝ≥0) • G.wt dep s t) 0 ≤ N * (9 / 10 * K.Q * K.lambdaScale)
         ∧

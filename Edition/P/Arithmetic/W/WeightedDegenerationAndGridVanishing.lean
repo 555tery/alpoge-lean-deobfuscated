@@ -13,7 +13,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.ConstantTuple2
 
-section Aux3
+section FiltrationBounds2
 open WittAuxiliary MvPolynomial
 open scoped Polynomial
 
@@ -67,9 +67,9 @@ theorem exists_degeneration_annihilator (l M : ℕ) : ∀ {σ α k : Type} [Fiel
       have h₁ := h.of_const_mul_error hU
       rw [hHRest τ ht hc (hDet τ ht (h₁.mono (by omega)) (hQ τ hc s h₁)), mul_zero]
 
-end Aux3
+end FiltrationBounds2
 
-section Helpers2
+section AuxiliaryTheoryLemmas
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 
@@ -103,6 +103,6 @@ theorem eq_zero_of_vanishing_on_small_points (d n M : ℕ) : ∀ (p : ℕ) [Fact
   rw [WittAuxiliary.constantCoeff_trans, WittAuxiliary.ev, aeval_rename] at h2
   simpa [Function.comp_def, integerWittPoint_coeff_zero, aeval_eq_eval] using h2
 
-end Helpers2
+end AuxiliaryTheoryLemmas
 
 end ArithmeticCore.ConstantTuple2

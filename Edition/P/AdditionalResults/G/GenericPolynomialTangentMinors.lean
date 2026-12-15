@@ -6,9 +6,9 @@ through a base determinant.
 
 import P.AdditionalResults.B.BlockHomogeneityAndDerivations
 
-namespace IteratedDegreeBounds
+namespace Bound3
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {ι σ K L : Type} [Fintype σ] [DecidableEq σ] [Field K] [Field L] {d n : ℕ} {f : σ → ι}
 
@@ -120,4 +120,4 @@ theorem minors_eq_det_smul_tangentMinors [Fintype ι] (i : L →+* K) {ρ : ι �
   rw [h3, Matrix.det_mul, Matrix.det_transpose, ← RingHom.map_det, mul_comm]
   rfl
 
-end IteratedDegreeBounds
+end Bound3

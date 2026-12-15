@@ -143,7 +143,8 @@ private theorem shift_coeff_exp_le_target_exp (h : K.NumericalBounds3) (hs : Dep
       rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
       linarith [h.scaleWidthBound.2.2.2.1]
 
-theorem chain_length_bounds_and_exists_renaming (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
+theorem chain_length_bounds_and_exists_renaming (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg :
+    PrimeStepConditions R q m) :
     (∀ l, τ l * K.J ≤ (m * chainLength2 K τ l : ℕ) * Real.log (q : ℕ) ∧
         (m * chainLength2 K τ l : ℕ) * Real.log (q : ℕ) ≤ 2 * K.J) ∧
       ∃ mv : (ι → ℤ) → finiteRenamingGroup, mv 0 = 1 ∧

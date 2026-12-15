@@ -144,7 +144,8 @@ private lemma finite_place_scaled_log_formula [Nonempty (Fin n)] (β : Fin n →
     exact_mod_cast h'
   · rw [hsup]
     change log (FinitePlace.mk v (Q⁻¹ * β a₀ ^ E)) = _
-    rw [log_finite_place_eq_neg_order_mul_log_norm3 v hy, projective_vanishing_order_mul L v _ _ (inv_ne_zero hQ) (pow_ne_zero _ (hβ a₀)), projective_vanishing_order_inv L v Q,
+    rw [log_finite_place_eq_neg_order_mul_log_norm3 v hy, projective_vanishing_order_mul L v _ _ (inv_ne_zero hQ)
+        (pow_ne_zero _ (hβ a₀)), projective_vanishing_order_inv L v Q,
       projective_vanishing_order_pow6 v (hβ a₀)]
     push_cast
     ring
@@ -187,7 +188,8 @@ end Local
 
 private lemma reciprocal_vandermonde_eq_prod {L : Type} [Field L] {k : ℕ} (ρ : Fin (k + 1) → L) (x : L) :
     reciprocalVandermondeProduct ρ x = (∏ a, (x - exists_fourth_root_of_vanishing ρ a)⁻¹) *
-      ∏ p ∈ increasingPairs (k + 2), ((x - exists_fourth_root_of_vanishing ρ p.1)⁻¹ - (x - exists_fourth_root_of_vanishing ρ p.2)⁻¹) := rfl
+      ∏ p ∈ increasingPairs (k + 2), ((x - exists_fourth_root_of_vanishing ρ p.1)⁻¹ - (x -
+          exists_fourth_root_of_vanishing ρ p.2)⁻¹) := rfl
 
 private lemma vandermonde_degree_eq_choose (k : ℕ) : k + 2 + (increasingPairs (k + 2)).card = (k + 3).choose 2 := by
   rw [card_increasing_pairs, Nat.choose_succ_succ (k + 2) 1, Nat.choose_one_right]

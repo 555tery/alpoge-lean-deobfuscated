@@ -114,7 +114,8 @@ variable {d : ℕ}
 
 def lagrangeNumerator (z γ : Fin d → F) : F[X] := ∑ b, C (γ b) * ∏ a ∈ Finset.univ.erase b, (X - C (z a))
 
-theorem constraintCoeff_eq_neg_coeff (z γ : Fin d → F) (i : Fin d) : Interpolation.coefficientVariation z γ i = -(lagrangeNumerator z γ).coeff i := by
+theorem constraintCoeff_eq_neg_coeff (z γ : Fin d → F) (i : Fin d) : Interpolation.coefficientVariation z γ i =
+    -(lagrangeNumerator z γ).coeff i := by
   unfold Interpolation.coefficientVariation lagrangeNumerator
   rw [coeff_neg]
 

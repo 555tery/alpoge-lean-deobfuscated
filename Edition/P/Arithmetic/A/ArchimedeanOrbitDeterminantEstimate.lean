@@ -8,7 +8,7 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 
 section
 variable {L : Type} [Field L]
@@ -125,4 +125,4 @@ theorem archimedean_determinant_bound : ArchimedeanOrbitDeterminantBound := by
     rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hs
     linarith
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

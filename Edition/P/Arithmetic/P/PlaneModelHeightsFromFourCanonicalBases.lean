@@ -64,7 +64,7 @@ theorem has_plane_model_of_coeff_heights {F K : Type} [Field F] [NumberField F] 
       _ = (n + 1) ^ 2 := by simp [sq]
   refine ⟨![x, y], Bivariate.equivMvPolynomial F G, ?_, (MulEquiv.irreducible_iff _).2 hirr, ?_, ?_, ?_⟩
   · rw [Matrix.range_cons_cons_empty]
-    exact h.adjoin_eq_top2
+    exact h.heightBound22
   · have hc : (MvPolynomial.aeval ![x, y]).comp
         (Bivariate.equivMvPolynomial F : F[X][Y] →ₐ[F] MvPolynomial (Fin 2) F) = aevalAeval x y := by
       ext <;> simp

@@ -33,10 +33,13 @@ theorem realWeights_one_one : realWeights 1 1 = 1 := by
   funext i
   fin_cases i <;> simp [realWeights]
 
-theorem certificate_mem_exactWeight (p : ℕ) [Fact p.Prime] (a b E : ℕ) (Q : MonicPolynomialData.AuxiliaryPolynomial2 p) (hQ : MonicPolynomialData.IsWeightedHomogeneousInAuxiliary p a b E Q) :
-    MonicPolynomialData.copyIndex p a b Q ∈ exactWeight p binaryDepthTwo (PrimeCoordinates.PrimeFieldClosure p) (realWeights a b) ((E : ℝ) / p) := by
+theorem certificate_mem_exactWeight (p : ℕ) [Fact p.Prime] (a b E : ℕ) (Q : MonicPolynomialData.AuxiliaryPolynomial2 p)
+    (hQ : MonicPolynomialData.IsWeightedHomogeneousInAuxiliary p a b E Q) :
+    MonicPolynomialData.copyIndex p a b Q ∈ exactWeight p binaryDepthTwo (PrimeCoordinates.PrimeFieldClosure p)
+        (realWeights a b) ((E : ℝ) / p) := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
-  have hh : (MonicPolynomialData.copyIndex p a b Q).IsWeightedHomogeneous (fun v : CoordIndex binaryDepthTwo => realWeights a b v.1.1 * coordWeight p v)
+  have hh : (MonicPolynomialData.copyIndex p a b Q).IsWeightedHomogeneous (fun v : CoordIndex binaryDepthTwo =>
+      realWeights a b v.1.1 * coordWeight p v)
       ((E : ℝ) / p) := by
     rw [MonicPolynomialData.copyIndex, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_eq_sum_range]
     refine MonicPolynomialData.real_weighted_homogeneous_sum _ _ fun j _ => ?_
@@ -46,25 +49,30 @@ theorem certificate_mem_exactWeight (p : ℕ) [Fact p.Prime] (a b E : ℕ) (Q : 
         push_cast
         field_simp <;> ring
       rw [← e]
-      exact (MonicPolynomialData.lo_weighted_homogeneous a b _ (hQ j).1).mul ((MonicPolynomialData.shifted_weighted_homogeneous p a b).pow j)
+      exact (MonicPolynomialData.lo_weighted_homogeneous a b _ (hQ j).1).mul
+          ((MonicPolynomialData.shifted_weighted_homogeneous p a b).pow j)
     · rw [(hQ j).2 (not_le.1 hj), map_zero, zero_mul]
       intro m hm
       exact absurd (by simp) hm
   exact mem_exactWeight_iff.2 fun m hm => hh (mem_support_iff.1 hm)
 
 theorem frobeniusLift_X_one (p : ℕ) [Fact p.Prime] :
-    wittFrobeniusSubstitution p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) (X 1) = X (MonicPolynomialData.depthTwoCoordIdx 1 0) ^ p := by
+    wittFrobeniusSubstitution p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) (X 1) =
+        X (MonicPolynomialData.depthTwoCoordIdx 1 0) ^ p := by
   rw [wittFrobeniusSubstitution, aeval_X]
   simp only [wittVariables, WittVector.coeff_mk]
   rw [dif_pos (by norm_num), show binaryDepth 2 1 - 1 = 1 from rfl, pow_one]
   rfl
 
 theorem frobeniusLift_pow_mem_exactWeight (p : ℕ) [Fact p.Prime] (K : ℕ) :
-    wittFrobeniusSubstitution p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K ∈ exactWeight p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) 1 (K : ℝ) := by
+    wittFrobeniusSubstitution p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K ∈
+        exactWeight p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) 1 (K : ℝ) := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   have h := ((isWeightedHomogeneous_X (PrimeCoordinates.PrimeFieldClosure p)
-    (fun v : CoordIndex (binaryDepth 2) => (1 : Fin 2 → ℝ) v.1.1 * coordWeight p v) (MonicPolynomialData.depthTwoCoordIdx 1 0)).pow p).pow K
-  have e : K • (p • ((1 : Fin 2 → ℝ) (MonicPolynomialData.depthTwoCoordIdx 1 0).1.1 * coordWeight p (MonicPolynomialData.depthTwoCoordIdx 1 0))) = (K : ℝ) := by
+    (fun v : CoordIndex (binaryDepth 2) => (1 : Fin 2 → ℝ) v.1.1 * coordWeight p v)
+        (MonicPolynomialData.depthTwoCoordIdx 1 0)).pow p).pow K
+  have e : K • (p • ((1 : Fin 2 → ℝ) (MonicPolynomialData.depthTwoCoordIdx 1 0).1.1 * coordWeight p
+      (MonicPolynomialData.depthTwoCoordIdx 1 0))) = (K : ℝ) := by
     have hd : coordWeight p (MonicPolynomialData.depthTwoCoordIdx 1 0) = (p : ℝ) ^ (0 + 1) / (p : ℝ) ^ 2 := rfl
     rw [hd, nsmul_eq_mul, nsmul_eq_mul, Pi.one_apply, one_mul, zero_add, pow_one]
     field_simp <;> ring
@@ -95,7 +103,9 @@ theorem coeff_pow_mul_mem_vanishing_ideal (p : ℕ) [Fact p.Prime] {K : Type} [F
     exact mem_weightedDegGeOne.2 fun m hm => (h (mem_support_iff.1 hm)).ge
   · rw [AlgHom.toLinearMap_apply, map_mul, map_pow, map_pow, ev_X, ev_X]
 
-theorem root_approx_certificate_of_components (h2 : MonicPolynomialData.NonvanishingAuxiliaryExistence) (hS : MonicPolynomialData.DivisibleExpansionChangeDirection) (hD : MonicPolynomialData.CoprimeDirectionalPairExistence) (hE : MonicPolynomialData.CertificateWeightBound) (h3 : MonicPolynomialData.BoundedWittCertificateExpansion)
+theorem root_approx_certificate_of_components (h2 : MonicPolynomialData.NonvanishingAuxiliaryExistence) (hS :
+    MonicPolynomialData.DivisibleExpansionChangeDirection) (hD : MonicPolynomialData.CoprimeDirectionalPairExistence)
+    (hE : MonicPolynomialData.CertificateWeightBound) (h3 : MonicPolynomialData.BoundedWittCertificateExpansion)
     (hDataZ : MonicPolynomialData.CertificateEvaluationOnConstants) : RootApproxCertificate := by
   intro p _ d ν F x y hF hd hν hp hGood hxy
   have hΦ : Data2 1 1 d F := data_of_squarefree_form hF hd
@@ -123,13 +133,15 @@ theorem root_approx_certificate_of_components (h2 : MonicPolynomialData.Nonvanis
     rw [realWeights_one_one] at hq
     exact weightedHomog_mul_mem (frobeniusLift_pow_mem_exactWeight p ((d + ν + 2) ^ 3)) hq
   · rw [← Nat.sub_add_cancel hK', pow_add, mul_assoc]
-    have hs : wittFrobeniusSubstitution p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K' * MonicPolynomialData.copyIndex p 1 1 Q =
+    have hs : wittFrobeniusSubstitution p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K' *
+        MonicPolynomialData.copyIndex p 1 1 Q =
         ∑ j ∈ Finset.range (ν + 1), (binaryFormWittEval p 2 F).coeff 0 ^ (p * (ν - j)) * (binaryFormWittEval p 2 F).coeff 1 ^ j * A j :=
       hsum
     rw [hs]
     refine Ideal.mul_mem_left _ _ (Ideal.sum_mem _ fun j hj => Ideal.mul_mem_right _ _ ?_)
     exact coeff_pow_mul_mem_vanishing_ideal p (binaryFormWittEval p 2 F) (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))
-  · have hFrob : wittFrobeniusSubstitution p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) (X 1) = MonicPolynomialData.copyIndex p 1 1 (Polynomial.C (X 1 ^ p)) := by
+  · have hFrob : wittFrobeniusSubstitution p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) (X 1) =
+      MonicPolynomialData.copyIndex p 1 1 (Polynomial.C (X 1 ^ p)) := by
       rw [frobeniusLift_X_one, MonicPolynomialData.copyIndex, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_C]
       show X (MonicPolynomialData.depthTwoCoordIdx 1 0) ^ p = MonicPolynomialData.lo p (X 1 ^ p)
       rw [map_pow, MonicPolynomialData.lo, rename_X]

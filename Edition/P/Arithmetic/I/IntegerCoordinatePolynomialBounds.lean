@@ -163,9 +163,9 @@ theorem substituted_monomial_growth (θ : 𝓞 F) (d : ℕ) {ι : Type} (M : ℝ
   | single_add a b f ha hb ih =>
     rw [substituted_monomial_single_add]
     have := growth_mul_linear_form_pow θ d M hM hM1 _ _ _ _ ih a b
-    have hNegS : (Finsupp.single a b + f).sum (fun _ t => t) = b + f.sum (fun _ t => t) := by
+    have hSumSingleAdd : (Finsupp.single a b + f).sum (fun _ t => t) = b + f.sum (fun _ t => t) := by
       rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl]
-    rw [hNegS]
+    rw [hSumSingleAdd]
     refine ⟨?_, this.2.1, ?_⟩
     · convert this.1 using 1
       rw [Finsupp.smul_single, smul_eq_mul, mul_one]
@@ -199,13 +199,13 @@ theorem scaled_coordinate_polynomial_coeff (θ : 𝓞 F) (d : ℕ) (Δ : ℤ) (k
     (scaledCoordinatePolynomial θ d Δ k P).coeff n = P.coeff (Finsupp.weight (coordinateWeight3 ι d) n) * (Δ : 𝓞 F) ^ (k - (Finsupp.weight (coordinateWeight3 ι d) n).sum fun _ t => t) *
       (substitutedMonomial θ d (Finsupp.weight (coordinateWeight3 ι d) n)).coeff n := by
   classical
-  have hPointwise : ∀ (m : ι →₀ ℕ) (c : 𝓞 F), aeval (fun l : ι => powerBasisLinearForm θ d l) (monomial m c) = C c * substitutedMonomial θ d m := by
+  have hEvalMonomial : ∀ (m : ι →₀ ℕ) (c : 𝓞 F), aeval (fun l : ι => powerBasisLinearForm θ d l) (monomial m c) = C c * substitutedMonomial θ d m := by
     intro m c
     unfold substitutedMonomial
     rw [aeval_monomial, aeval_monomial, map_one, one_mul, algebraMap_eq]
   unfold scaledCoordinatePolynomial of_le_const_level
   rw [map_sum, coeff_sum]
-  simp_rw [hPointwise, coeff_C_mul]
+  simp_rw [hEvalMonomial, coeff_C_mul]
   have hz : ∀ m : ι →₀ ℕ, m ≠ Finsupp.weight (coordinateWeight3 ι d) n → (substitutedMonomial θ d m).coeff n = 0 := by
     intro m hNonzero
     by_contra hc
@@ -238,35 +238,35 @@ theorem coeff_coordinate_sum {d : ℕ} {σ : Type} (T : MvPolynomial σ (𝓞 F)
 
 theorem coordinate_cost_le_bound (d k : ℕ) : k * importedPrimitiveElementConstant d + k * d + k * d * importedPrimitiveElementConstant d + importedPrimitiveElementConstant d ≤ importedCRel d k := by
   have hk : k ≤ (k + 2) ^ 2 := by nlinarith
-  have hkBound5 : 1 ≤ (k + 2) ^ 2 := by nlinarith
-  have hCubeLe2 : (d + 1) ^ 3 ≤ (d + 2) ^ 5 :=
+  have hOneLeKSq : 1 ≤ (k + 2) ^ 2 := by nlinarith
+  have hDCubeLeFifth : (d + 1) ^ 3 ≤ (d + 2) ^ 5 :=
     (Nat.pow_le_pow_left (by omega) 3).trans (Nat.pow_le_pow_right (by omega) (by omega))
-  have hBasicBound : d ≤ (d + 2) ^ 5 := by
+  have hDLeFifth : d ≤ (d + 2) ^ 5 := by
     calc d ≤ d + 2 := by omega
       _ = (d + 2) ^ 1 := (pow_one _).symm
       _ ≤ (d + 2) ^ 5 := Nat.pow_le_pow_right (by omega) (by omega)
-  have hBoundAux3 : d * (d + 1) ^ 3 ≤ (d + 2) ^ 5 := by
+  have hDMulCubeLeFifth : d * (d + 1) ^ 3 ≤ (d + 2) ^ 5 := by
     calc d * (d + 1) ^ 3 ≤ (d + 2) * (d + 2) ^ 3 := Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) 3)
       _ = (d + 2) ^ 4 := by ring
       _ ≤ (d + 2) ^ 5 := Nat.pow_le_pow_right (by omega) (by omega)
   have A1 : k * importedPrimitiveElementConstant d ≤ 16 * ((k + 2) ^ 2 * (d + 2) ^ 5) := by
     unfold importedPrimitiveElementConstant
     rw [show k * (16 * (d + 1) ^ 3) = 16 * (k * (d + 1) ^ 3) by ring]
-    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul hk hCubeLe2)
+    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul hk hDCubeLeFifth)
   have A2 : k * d ≤ 16 * ((k + 2) ^ 2 * (d + 2) ^ 5) :=
-    (Nat.mul_le_mul hk hBasicBound).trans (Nat.le_mul_of_pos_left _ (by norm_num))
-  have hHost : k * d * importedPrimitiveElementConstant d ≤ 16 * ((k + 2) ^ 2 * (d + 2) ^ 5) := by
+    (Nat.mul_le_mul hk hDLeFifth).trans (Nat.le_mul_of_pos_left _ (by norm_num))
+  have hKDConstantBound : k * d * importedPrimitiveElementConstant d ≤ 16 * ((k + 2) ^ 2 * (d + 2) ^ 5) := by
     unfold importedPrimitiveElementConstant
     rw [show k * d * (16 * (d + 1) ^ 3) = 16 * (k * (d * (d + 1) ^ 3)) by ring]
-    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul hk hBoundAux3)
-  have hFamily7 : importedPrimitiveElementConstant d ≤ 16 * ((k + 2) ^ 2 * (d + 2) ^ 5) := by
+    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul hk hDMulCubeLeFifth)
+  have hConstantBound : importedPrimitiveElementConstant d ≤ 16 * ((k + 2) ^ 2 * (d + 2) ^ 5) := by
     unfold importedPrimitiveElementConstant
-    exact Nat.mul_le_mul_left _ ((Nat.le_mul_of_pos_left _ (by omega)).trans (Nat.mul_le_mul hkBound5 hCubeLe2))
+    exact Nat.mul_le_mul_left _ ((Nat.le_mul_of_pos_left _ (by omega)).trans (Nat.mul_le_mul hOneLeKSq hDCubeLeFifth))
   have E : importedCRel d k = 128 * ((k + 2) ^ 2 * (d + 2) ^ 5) := by
     unfold importedCRel
     ring
   rw [E]
-  generalize (k + 2) ^ 2 * (d + 2) ^ 5 = P at A1 A2 hHost hFamily7
+  generalize (k + 2) ^ 2 * (d + 2) ^ 5 = P at A1 A2 hKDConstantBound hConstantBound
   omega
 
 end Main
@@ -282,26 +282,26 @@ theorem log_house_scaled_coeff_le (d : ℕ) (k : ℕ) (θ : 𝓞 F) (Δ : ℤ) {
   set M := max 1 (house (θ : F)) with hMDef
   have hM1 : 1 ≤ M := le_max_left _ _
   have hM : house (θ : F) ≤ M := le_max_right _ _
-  have hLogM2 : 0 ≤ Real.log M := Real.log_nonneg hM1
-  have hLogHeight2 : 0 ≤ integerLogHeight Δ := Real.log_nonneg (le_max_left _ _)
+  have hLogMNonneg : 0 ≤ Real.log M := Real.log_nonneg hM1
+  have hDeltaHeightNonneg : 0 ≤ integerLogHeight Δ := Real.log_nonneg (le_max_left _ _)
   by_cases hz : (scaledCoordinatePolynomial θ d Δ k P).coeff n = 0
   · rw [hz, coe_eq_algebra_map, map_zero, hZeroTerm, max_eq_left zero_le_one, Real.log_one]
-    have : 0 ≤ (k : ℝ) * integerLogHeight Δ := mul_nonneg (Nat.cast_nonneg _) hLogHeight2
+    have : 0 ≤ (k : ℝ) * integerLogHeight Δ := mul_nonneg (Nat.cast_nonneg _) hDeltaHeightNonneg
     have : 0 ≤ (k : ℝ) * (d + d * Real.log M) :=
-      mul_nonneg (Nat.cast_nonneg _) (add_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) hLogM2))
+      mul_nonneg (Nat.cast_nonneg _) (add_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) hLogMNonneg))
     linarith
   set m := Finsupp.weight (coordinateWeight3 ι d) n with hm
   have hc := scaled_coordinate_polynomial_coeff θ d Δ k P n
   rw [← hm] at hc
   rw [hc] at hz ⊢
   have hρ : P.coeff m ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hz)
-  have hAuxBound6 : (m.sum fun _ t => t) ≤ k := (le_totalDegree (mem_support_iff.2 hρ)).trans hIndexWeightEq
+  have hDegreeLeK : (m.sum fun _ t => t) ≤ k := (le_totalDegree (mem_support_iff.2 hρ)).trans hIndexWeightEq
   set A := max 1 (house ((P.coeff m : 𝓞 F) : F)) with hA
   set D := max 1 |(Δ : ℝ)| with hD
   set E := ((d : ℝ) + 1) * M ^ d with hE
   have hA1 : 1 ≤ A := le_max_left _ _
   have hD1 : 1 ≤ D := le_max_left _ _
-  have hEBound : 1 ≤ E := by
+  have hCoeffHouseBound : 1 ≤ E := by
     have : 1 ≤ M ^ d := one_le_pow₀ hM1
     have : (1 : ℝ) ≤ (d : ℝ) + 1 := by linarith [(Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
     nlinarith
@@ -312,32 +312,32 @@ theorem log_house_scaled_coeff_le (d : ℕ) (k : ℕ) (θ : 𝓞 F) (Δ : ℤ) {
     exact pow_le_pow_right₀ hD1 (Nat.sub_le _ _)
   have h3 : house (((substitutedMonomial θ d m).coeff n : 𝓞 F) : F) ≤ E ^ k := by
     refine ((substituted_monomial_growth θ d M hM hM1 m).2.2 n).trans ?_
-    refine (pow_le_pow_left₀ (by positivity) ?_ _).trans (pow_le_pow_right₀ hEBound hAuxBound6)
+    refine (pow_le_pow_left₀ (by positivity) ?_ _).trans (pow_le_pow_right₀ hCoeffHouseBound hDegreeLeK)
     have : (0 : ℝ) ≤ M ^ d := by positivity
     rw [hE]
     nlinarith
-  have hProdBound : house (((P.coeff m * (Δ : 𝓞 F) ^ (k - m.sum fun _ t => t) * (substitutedMonomial θ d m).coeff n : 𝓞 F)) : F) ≤
+  have hCoeffHouseLe : house (((P.coeff m * (Δ : 𝓞 F) ^ (k - m.sum fun _ t => t) * (substitutedMonomial θ d m).coeff n : 𝓞 F)) : F) ≤
       A * D ^ k * E ^ k := by
     rw [coe_eq_algebra_map, map_mul, map_mul, ← coe_eq_algebra_map, ← coe_eq_algebra_map, ← coe_eq_algebra_map]
     refine (house_mul_le2 _ _).trans ?_
     refine mul_le_mul ?_ h3 (hTermNonneg3 _) (by positivity)
     refine (house_mul_le2 _ _).trans ?_
     exact mul_le_mul h1 h2 (hTermNonneg3 _) (by positivity)
-  have hlog : Real.log (max 1 (house (((P.coeff m * (Δ : 𝓞 F) ^ (k - m.sum fun _ t => t) * (substitutedMonomial θ d m).coeff n : 𝓞 F)) : F))) ≤
+  have hLogCoeffHouseLe : Real.log (max 1 (house (((P.coeff m * (Δ : 𝓞 F) ^ (k - m.sum fun _ t => t) * (substitutedMonomial θ d m).coeff n : 𝓞 F)) : F))) ≤
       Real.log A + k * Real.log D + k * Real.log E := by
     have hpos : 0 < A * D ^ k * E ^ k := by positivity
-    refine (Real.log_le_log (by positivity) (max_le (by nlinarith [one_le_pow₀ (n := k) hD1, one_le_pow₀ (n := k) hEBound, mul_le_mul hA1 (one_le_pow₀ (n := k) hD1) zero_le_one (by linarith)]) hProdBound)).trans (le_of_eq ?_)
+    refine (Real.log_le_log (by positivity) (max_le (by nlinarith [one_le_pow₀ (n := k) hD1, one_le_pow₀ (n := k) hCoeffHouseBound, mul_le_mul hA1 (one_le_pow₀ (n := k) hD1) zero_le_one (by linarith)]) hCoeffHouseLe)).trans (le_of_eq ?_)
     rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
       Real.log_pow, Real.log_pow]
-  have hlAux : Real.log A ≤ B := hB m
-  have hlAux2 : Real.log E ≤ d + d * Real.log M := by
+  have hLogALeB : Real.log A ≤ B := hB m
+  have hLogELe : Real.log E ≤ d + d * Real.log M := by
     rw [hE, Real.log_mul (by positivity) (by positivity), Real.log_pow]
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < (d : ℝ) + 1 by positivity)
     linarith
-  have hLD : Real.log D = integerLogHeight Δ := rfl
+  have hLogDEq : Real.log D = integerLogHeight Δ := rfl
   have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg _
-  have := mul_le_mul_of_nonneg_left hlAux2 hkReal
-  rw [hLD] at hlog
+  have := mul_le_mul_of_nonneg_left hLogELe hkReal
+  rw [hLogDEq] at hLogCoeffHouseLe
   linarith
 
 end Final
@@ -352,12 +352,12 @@ theorem reduction_main : RestrictScalarsHeightBound := by
     apply Finset.sup_le
     intro n hn
     rw [mem_support_iff, coeff_coordinate_sum] at hn
-    have hTPow2 : (T q.1).coeff n ≠ 0 := fun h => hn (by rw [h, map_zero, Pi.zero_apply])
+    have hCoeffNeZero : (T q.1).coeff n ≠ 0 := fun h => hn (by rw [h, map_zero, Pi.zero_apply])
     have hc := scaled_coordinate_polynomial_coeff θ d Δ k (ρ q.1) n
-    change (scaledCoordinatePolynomial θ d Δ k (ρ q.1)).coeff n ≠ 0 at hTPow2
-    rw [hc] at hTPow2
-    have hρ := left_ne_zero_of_mul (left_ne_zero_of_mul hTPow2)
-    have hS := right_ne_zero_of_mul hTPow2
+    change (scaledCoordinatePolynomial θ d Δ k (ρ q.1)).coeff n ≠ 0 at hCoeffNeZero
+    rw [hc] at hCoeffNeZero
+    have hρ := left_ne_zero_of_mul (left_ne_zero_of_mul hCoeffNeZero)
+    have hS := right_ne_zero_of_mul hCoeffNeZero
     have hh := (substituted_monomial_growth θ d (max 1 (house (θ : F))) (le_max_right _ _) (le_max_left _ _)
       (Finsupp.weight (coordinateWeight3 ι d) n)).2.1 hS
     have e1 : (n.sum fun _ e => e) = Finsupp.weight 1 n := by
@@ -374,15 +374,15 @@ theorem reduction_main : RestrictScalarsHeightBound := by
     have hΔ := hT.discHeight3
     have hθ := hT.hθ
     have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg _
-    have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
+    have hDRealNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
     have hN : ((k * importedPrimitiveElementConstant d + k * d + k * d * importedPrimitiveElementConstant d + importedPrimitiveElementConstant d : ℕ) : ℝ) ≤ (importedCRel d k : ℝ) := by
       exact_mod_cast coordinate_cost_le_bound d k
     push_cast at hN
-    have one_le_I_two : (k : ℝ) * integerLogHeight Δ ≤ k * (importedPrimitiveElementConstant d * logDiscriminantScale F) := mul_le_mul_of_nonneg_left hΔ hkReal
-    have alpha_add_three_le_two_pow_I_two : (k : ℝ) * (d * Real.log (max 1 (house (θ : F)))) ≤ k * (d * (importedPrimitiveElementConstant d * logDiscriminantScale F)) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hθ hdNonneg) hkReal
-    have one_le_second_constant : (k : ℝ) * d ≤ k * d * logDiscriminantScale F := by nlinarith [mul_nonneg hkReal hdNonneg]
-    have scaled_second_constant_le_aux := mul_le_mul_of_nonneg_right hN (show (0 : ℝ) ≤ logDiscriminantScale F by linarith)
+    have hKDeltaHeightLe : (k : ℝ) * integerLogHeight Δ ≤ k * (importedPrimitiveElementConstant d * logDiscriminantScale F) := mul_le_mul_of_nonneg_left hΔ hkReal
+    have hKDLogHouseLe : (k : ℝ) * (d * Real.log (max 1 (house (θ : F)))) ≤ k * (d * (importedPrimitiveElementConstant d * logDiscriminantScale F)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hθ hDRealNonneg) hkReal
+    have hKDLeScaled : (k : ℝ) * d ≤ k * d * logDiscriminantScale F := by nlinarith [mul_nonneg hkReal hDRealNonneg]
+    have hScaledNBound := mul_le_mul_of_nonneg_right hN (show (0 : ℝ) ≤ logDiscriminantScale F by linarith)
     change Real.log (max 1 (house (((scaledCoordinatePolynomial θ d Δ k (ρ q.1)).coeff n : 𝓞 F) : F))) + importedPrimitiveElementConstant d * logDiscriminantScale F ≤ B + importedCRel d k * logDiscriminantScale F
     nlinarith
   · intro i

@@ -43,7 +43,8 @@ def ColumnChangeVolumeComparison : Prop := ∀ (ι ι' κ κ' μ : Type) [Fintyp
   [DecidableEq κ] [DecidableEq κ'] [DecidableEq μ], ∃ N : ℝ, ∀ (F : Type) [Field F] (w : AbsoluteValue F ℝ)
     (A : ι → κ ⊕ μ → F) (A' : ι' → κ' ⊕ μ → F) (j : ι → ι') (m : κ → κ' → F), 0 < determinantValue w A → 0 < determinantValue w A' →
     (∀ α a', A' (j α) (.inl a') = ∑ a, A α (.inl a) * m a a') → (∀ α b, A' (j α) (.inr b) = A α (.inr b)) →
-    determinantValue w A * determinantValue w (fun α => A' α ∘ .inl) ≤ archimedeanFactor2 w N * (determinantValue w A' * determinantValue w fun α => A α ∘ .inl)
+    determinantValue w A * determinantValue w (fun α => A' α ∘ .inl) ≤ archimedeanFactor2 w N * (determinantValue w A' *
+        determinantValue w fun α => A α ∘ .inl)
 
 def seminormTransference : Prop := ∀ (r : ℕ) (N : Seminorm ℝ (Fin r → ℝ)) (ε : ℝ), 0 < ε → (∀ x, N x = 0 → x = 0) →
   (∀ θ : Fin r → ℤ, θ ≠ 0 → ∃ x, N x ≤ 1 ∧ ε ≤ |∑ a, θ a * x a|) →
@@ -80,7 +81,8 @@ def DerivationRankStatement : Prop := ∀ (K ι : Type) [Field K] [CharZero K] [
     logDerivPairing f g (b (.inr ())) ≠ 0 ∧ (∀ a x, logDerivPairing f g ⁅b (.inl (.inl a)), b (.inl x)⁆ = 0) ∧
     (Matrix.of fun a a' => logDerivPairing f g ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆).det ≠ 0
 
-def VolumeLemmasFromPivot : Prop := PivotNormalization → RowCombinationVolumeBound ∧ BilinearCombinationVolumeBound ∧ ColumnChangeVolumeComparison
+def VolumeLemmasFromPivot : Prop := PivotNormalization → RowCombinationVolumeBound ∧ BilinearCombinationVolumeBound ∧
+    ColumnChangeVolumeComparison
 def PadicImplication : Prop := seminormTransference → PrimeMatrixEstimate → PadicMatrixStatement
 def DerivationImplication : Prop := DerivationIndependence → DerivationRankStatement
 

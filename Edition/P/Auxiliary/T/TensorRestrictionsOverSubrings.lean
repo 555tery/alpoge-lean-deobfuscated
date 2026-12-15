@@ -107,7 +107,8 @@ protected theorem push [Fintype V'] [DecidableEq V'] {S : (∀ v, X v) → ℚ} 
     · simp only [hf, ite_false, ne_eq, ite_eq_right_iff, one_ne_zero, imp_false, not_not] at hWitness ⊢
       exact hWitness.symm
 
-theorem mem_hom_iff_intertwines {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : RestrictsOver R S T) (hT : ∀ y, T y ∈ R) (x) : S x ∈ R := by
+theorem mem_hom_iff_intertwines {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : RestrictsOver R S T) (hT : ∀ y,
+    T y ∈ R) (x) : S x ∈ R := by
   obtain ⟨A, hA, rfl⟩ := h
   exact sum_mem fun y _ => mul_mem (prod_mem fun v _ => hA v _ _) (hT y)
 
@@ -134,7 +135,8 @@ theorem directSum_const_restrictsOver [Nonempty V] {ι : Type} [Fintype ι] [Dec
     simp [h0, tensor2, diagonalIndicator, hz]
 
 protected theorem sum2 [Nonempty V] {ι : Type} [Fintype ι] [DecidableEq ι] {S : ι → (∀ v, X v) → ℚ}
-    {T : (∀ v, Y v) → ℚ} (h : ∀ i, RestrictsOver R (S i) T) : RestrictsOver R (∑ i, S i) (AuxiliaryTheory.tensor2 (diagonalIndicator (A := ι) univ) T) :=
+    {T : (∀ v, Y v) → ℚ} (h : ∀ i, RestrictsOver R (S i) T) : RestrictsOver R (∑ i,
+        S i) (AuxiliaryTheory.tensor2 (diagonalIndicator (A := ι) univ) T) :=
   (sum_le_sigma (W := fun _ : ι => Y) h).trans (directSum_const_restrictsOver T)
 
 theorem linear_combination2 {A : Type} [Fintype A] (u : V) (a : X u → A → ℚ) (ha : ∀ x t, a x t ∈ R) (G : A → (∀ v, X v) → ℚ) :

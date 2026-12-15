@@ -8,7 +8,7 @@ public import P.AbelianHeights.A.AlgebraicInputStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 theorem exists_nonzero_det_of_linearIndependent : IndependentMinorExistence := by
   intro S κ L _ _ _ _ v hWitness
@@ -27,4 +27,4 @@ theorem exists_nonzero_det_of_linearIndependent : IndependentMinorExistence := b
   refine ⟨a ∘ e, (Matrix.isUnit_iff_isUnit_det _).mp ?_ |>.ne_zero⟩
   exact Matrix.linearIndependent_rows_iff_isUnit.mp (hli.comp e e.injective)
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

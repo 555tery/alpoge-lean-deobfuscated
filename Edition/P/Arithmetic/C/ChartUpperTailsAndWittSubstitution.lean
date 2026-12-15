@@ -25,13 +25,13 @@ theorem weight_equivFunOnFinite (p : ℕ) {s m : ℕ} (a : Fin s × Fin (m + 1) 
 
 theorem weight_single_index (p : ℕ) {s m : ℕ} (i : Fin s)
     (a : Fin s × Fin (m + 1) → ℕ) :
-    Finsupp.weight (hHeightLe8 p i) (Finsupp.equivFunOnFinite.symm a) =
+    Finsupp.weight (rowPrimePowerWeight p i) (Finsupp.equivFunOnFinite.symm a) =
         p * WittAuxiliary.WittMultiIndex.wt (WittAuxiliary.copyWeight p i) a := by
-  rw [Finsupp.weight_apply, Finsupp.sum_fintype _ (fun v c => c • hHeightLe8 p i v)
+  rw [Finsupp.weight_apply, Finsupp.sum_fintype _ (fun v c => c • rowPrimePowerWeight p i v)
       (fun _ => zero_smul ℕ _), WittAuxiliary.WittMultiIndex.wt,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun v _ => ?_
-  simp only [Finsupp.equivFunOnFinite_symm_apply_apply, smul_eq_mul, hHeightLe8, WittAuxiliary.copyWeight]
+  simp only [Finsupp.equivFunOnFinite_symm_apply_apply, smul_eq_mul, rowPrimePowerWeight, WittAuxiliary.copyWeight]
   split_ifs <;> ring
 
 theorem sum_weight_powers (p : ℕ) [Fact p.Prime] {s m : ℕ} (x : ℝ≥0∞)
@@ -49,14 +49,14 @@ theorem sum_weight_powers (p : ℕ) [Fact p.Prime] {s m : ℕ} (x : ℝ≥0∞)
 
 theorem dyadic_power_estimate (p : ℕ) [Fact p.Prime] {s m h u K : ℕ} (hh : m + 1 ≤ 4 ^ h)
     {z : ℝ≥0∞} (hz : z ^ (2 * p ^ (m + 1)) = 2⁻¹) (i : Fin s) (hK : 2 * u * p ^ (m + 1) ≤ K) :
-    2 ^ u * chartWeightSeries p (m := m + 1) (z ^ 2) (fun b => K < Finsupp.weight (hHeightLe8 p i) b) ≤
+    2 ^ u * chartWeightSeries p (m := m + 1) (z ^ 2) (fun b => K < Finsupp.weight (rowPrimePowerWeight p i) b) ≤
       2 * 2 ^ h * chartWeightSeries p (s := s) (m := m + 1) (z ^ 2) (fun _ => True) := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
   have hz' : (z ^ p) ^ (2 * p ^ m) = 2⁻¹ := by
     rw [← pow_mul, ← hz]; congr 1; ring
   rw [sum_weight_powers, sum_weight_powers, ← pow_mul, mul_comm 2 p, pow_mul]
   calc 2 ^ u * WittAuxiliary.mass2 ((z ^ p) ^ 2) (WittAuxiliary.linearSlotWeight p)
-        (fun a => K < Finsupp.weight (hHeightLe8 p i) (Finsupp.equivFunOnFinite.symm a))
+        (fun a => K < Finsupp.weight (rowPrimePowerWeight p i) (Finsupp.equivFunOnFinite.symm a))
       ≤ 2 ^ u * WittAuxiliary.mass2 ((z ^ p) ^ 2) (WittAuxiliary.linearSlotWeight p)
           (fun a => 2 * u * p ^ m < a.wt (WittAuxiliary.copyWeight p i)) := by
         gcongr
@@ -70,7 +70,7 @@ theorem dyadic_power_estimate (p : ℕ) [Fact p.Prime] {s m h u K : ℕ} (hh : m
 
 theorem row_upper_tail_bound (p : ℕ) [Fact p.Prime] {s m l y : ℕ} (hm : m ≠ 0)
     (hh : m ≤ 4 ^ ((l + 1) / 2)) {x : ℝ≥0∞} (hx : x ^ p ^ m = 2⁻¹) (i : Fin s) :
-    2 ^ (y / 2) * chartWeightSeries p (m := m) x (fun b => (l + y) * p ^ m < Finsupp.weight (hHeightLe8 p i) b) ≤
+    2 ^ (y / 2) * chartWeightSeries p (m := m) x (fun b => (l + y) * p ^ m < Finsupp.weight (rowPrimePowerWeight p i) b) ≤
       4 * chartWeightSeries p (s := s) (m := m) x (fun _ => True) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
   set z : ℝ≥0∞ := x ^ ((2 : ℝ)⁻¹) with hDef9
@@ -80,7 +80,7 @@ theorem row_upper_tail_bound (p : ℕ) [Fact p.Prime] {s m l y : ℕ} (hm : m �
   have key := dyadic_power_estimate p (s := s) (u := (l + y) / 2) (K := (l + y) * p ^ (m + 1))
     hh hz i (Nat.mul_le_mul_right _ (by omega))
   rw [hz2] at key
-  set A := chartWeightSeries p (m := m + 1) x (fun b => (l + y) * p ^ (m + 1) < Finsupp.weight (hHeightLe8 p i) b)
+  set A := chartWeightSeries p (m := m + 1) x (fun b => (l + y) * p ^ (m + 1) < Finsupp.weight (rowPrimePowerWeight p i) b)
   set Z := chartWeightSeries p (s := s) (m := m + 1) x (fun _ => True)
   have h2 : ((2 : ℝ≥0∞) ^ ((l + 1) / 2)) * 2 ^ (y / 2) ≤ 2 * 2 ^ ((l + y) / 2) := by
     rw [← pow_add, ← pow_succ']

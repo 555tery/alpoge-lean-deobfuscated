@@ -29,7 +29,8 @@ private theorem measurableSet_forall_coord {q : B → logT B → Prop} (h : ∀ 
     MeasurableSet {ω | ∀ β, q β ω} := by
   rw [Set.ofPred_forall]
   exact MeasurableSet.iInter h
-private theorem measurable_coordSum_apply (β : B) : Measurable fun ω : logT B => lowerUnit ω β := (measurable_pi_apply β).comp measurable_coordSum
+private theorem measurable_coordSum_apply (β : B) : Measurable fun ω : logT B => lowerUnit ω β :=
+    (measurable_pi_apply β).comp measurable_coordSum
 namespace Orthogonal2
 variable (P : Orthogonal2)
 theorem measurableSet_lower_region : MeasurableSet (P.admissibleRegion : Set (logT B)) :=
@@ -95,7 +96,8 @@ private theorem flat (j : B → ℕ) {κ : ℝ} (hκ : 0 < κ) (hε : 0 < P.ε)
   have hfin : volume S ≠ ⊤ := hvol ▸ ENNReal.mul_ne_top ENNReal.ofReal_ne_top hVolumeGNeTop
   have hVolumeScale : volume.real S = P.Δ ^ Fintype.card B * volume.real G := by
     rw [Measure.real, hvol, ENNReal.toReal_mul, ENNReal.toReal_ofReal (pow_nonneg hΔ _), Measure.real]
-  have h := GaussianDensities.measure_real_near_const_density j hκ hS hfin fun ω hω => GaussianDensities.product_density_near_bound j hκ hε hε' hA hAN hN (hMeasurable2 ω hω)
+  have h := GaussianDensities.measure_real_near_const_density j hκ hS hfin fun ω hω =>
+      GaussianDensities.product_density_near_bound j hκ hε hε' hA hAN hN (hMeasurable2 ω hω)
   rw [hVolumeScale] at h
   simpa only [hr, mul_assoc] using h
 end Orthogonal2
@@ -118,7 +120,8 @@ private theorem exists_large_inverse_square_bound (m a : ℝ) {c : ℝ} (hc : 0 
 private theorem gaussian_density_scale_cancel (j : B → ℕ) (A d : ℝ) {σ : ℝ} (hσ : 0 < σ) :
     (GaussianDensities.productWeight j (σ ^ 2) fun _ => (A * σ, 0)) * (d * σ) ^ Fintype.card B * σ ^ Fintype.card B =
       (GaussianDensities.productWeight j 1 fun _ => (A, 0)) * d ^ Fintype.card B := by
-  simp only [GaussianDensities.productWeight, GaussianDensities.planar_gaussian_pdf_rescale _ hσ, Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ, mul_pow]
+  simp only [GaussianDensities.productWeight, GaussianDensities.planar_gaussian_pdf_rescale _ hσ,
+      Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ, mul_pow]
   field_simp
   ring
 

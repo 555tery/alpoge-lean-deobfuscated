@@ -12,7 +12,7 @@ public import P.Vojta.C.CoordinateRelationsFromPolynomialKernels
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial NumberField StatementData ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension)
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemExtension)
 open Fintype (card)
 
 namespace RationalTangentConditions
@@ -41,7 +41,7 @@ def SpanningSpecializationAlternative2 : Prop := ∀ (a : ℕ) (G G' : ℕ → �
     (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (c : γ → ℚ) (T : Fin s → K) (outerShift : K)
     (t : Fin s → ℚ) (ϑ : ℚ) (H : ℝ), card σ + r ≤ a → 𝒮.Size2 ρ (G g) → 1 ≤ H → (∀ k, ht (c k) ≤ G g * H) →
     AlgebraicIndependent ℚ T → evalCoeffPoly (algebraMap ℚ K ∘ c) T outerShift 𝒮.W = 0 →
-    ArithmeticCore.V.FrameSpecialization.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) T outerShift 𝒮.W → 𝒮.Regular2 c t ϑ →
+    ArithmeticCore.V.Derivations2.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) T outerShift 𝒮.W → 𝒮.Regular2 c t ϑ →
     ∀ (E : Type) [Field E] [CharZero E] (z : Fin (card σ) → γ → ℤ) (t₀ : Fin s → E) (hRatePos : E) (h : ℝ),
       (∀ b k, ht (z b k : ℚ) ≤ h) → 𝒮.Regular2 (algebraMap ℚ E ∘ c) t₀ hRatePos →
       𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ hRatePos (fun b k => (z b k : E)) →

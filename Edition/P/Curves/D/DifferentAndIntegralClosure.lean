@@ -108,7 +108,7 @@ theorem exists_local_plane_with_different (exists_universal_exponential : Integr
   obtain ⟨hB, -, -⟩ := hUniversalExp.1
   have hsep := ht.2
   have hWMem : (integralClosureAdjoin k t : Set K) ⊆ W := (hUniversalExp.2.1 W hW).2 htMemW
-  have hOverHom := overHomOfComp K (integralClosureAdjoin k t).toSubring hB.dedekind hB.fraction
+  have hOverHom := overHomOfComp K (integralClosureAdjoin k t).toSubring hB.isDedekind hB.fraction
   obtain ⟨x, hxB, u, hu, hWitness, hUpperBound7⟩ := gen k K hK t W ht hW htMemW
   have hxi : IsIntegral (Algebra.adjoin k {t}) x := mem_closure_iff_is_integral3.1 hxB
   have hle : Algebra.adjoin k {t, x} ≤ integralClosureAdjoin k t := by
@@ -196,10 +196,10 @@ theorem valuation_integrality_consequences : TraceDualBoundsOfMonicGenerator := 
   intro _ sep exists_universal_exponential overHomOfComp gen jac k K _ _ _ _ hK t s ht
   have hUniversalExp := exists_universal_exponential k K hK t ht.1
   obtain ⟨hB, -, -⟩ := hUniversalExp.1
-  have := hB.dedekind
+  have := hB.isDedekind
   have := hB.fraction
   have : FiniteDimensional k⟮t⟯ K := (sep k K hK).1 t ht.1
-  have hOverHom := overHomOfComp K (integralClosureAdjoin k t).toSubring hB.dedekind hB.fraction
+  have hOverHom := overHomOfComp K (integralClosureAdjoin k t).toSubring hB.isDedekind hB.fraction
   have hWMem : ∀ W : ValuationSubring K, (integralClosureAdjoin k t : Set K) ⊆ W → Over k W ∧ t ∈ W :=
     fun W hW => ⟨fun c => hW (Subalgebra.algebraMap_mem _ c), hW (self_mem_closure5 t)⟩
   constructor

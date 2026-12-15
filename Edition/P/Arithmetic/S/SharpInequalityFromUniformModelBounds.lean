@@ -9,8 +9,8 @@ public import P.Arithmetic.H.HeightDescentFramework
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.Height4
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 def TangentMinorBoundOfSize (size : ℕ → ℕ) : Prop :=
   ∀ (ackermannBound2 : ℕ → ℕ) (dyadicThreshold : ℕ → ℕ → ℕ), uniformModelTranslationBound ackermannBound2 dyadicThreshold → ∀ (d : ℕ) (G : ℕ → ℕ), (∀ b, ackermannBound2 (size b) ≤ G b) →
@@ -23,4 +23,4 @@ theorem sharp_inequality_of_uniform_model {ackermannBound2 size G : ℕ → ℕ}
     StatementData.SharpInequalityAt2 d (1 / (n + 1)) (heightThreshold5 G (fun b m => 2 * rescaledThreshold size dyadicThreshold b m) d n) :=
   hS d G _ hG h₅ hD hDataZ hH hA (hF ackermannBound2 dyadicThreshold hV d G hk) hP hX hM n
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4

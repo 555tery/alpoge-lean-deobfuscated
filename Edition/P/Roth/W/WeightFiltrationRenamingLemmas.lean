@@ -37,12 +37,14 @@ theorem rename_frobeniusLift_eq {p : ℕ} [Fact p.Prime] (n : ℕ) (f : MvPolyno
       (wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)).comp (rename Fin.castSucc) := by
     refine MvPolynomial.algHom_ext fun i => ?_
     by_cases hn : 0 < n
-    · simp only [AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, rename_X, wittVariables, WittVector.coeff_mk, binaryDepth, dif_pos hn, map_pow, binaryToTernaryCoords]
+    · simp only [AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, rename_X, wittVariables, WittVector.coeff_mk,
+        binaryDepth, dif_pos hn, map_pow, binaryToTernaryCoords]
       exact congrArg (· ^ p ^ (n - 1)) (rename_X _ _)
     · simp [wittFrobeniusSubstitution, wittVariables, WittVector.coeff_mk, binaryDepth, hn]
   exact DFunLike.congr_fun he f
 
-theorem rename_mem_weightAtMost_castSucc {p : ℕ} [Fact p.Prime] {n : ℕ} {ω : Fin 3 → ℝ} {γ : ℝ} {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)}
+theorem rename_mem_weightAtMost_castSucc {p : ℕ} [Fact p.Prime] {n : ℕ} {ω : Fin 3 → ℝ} {γ : ℝ} {P :
+    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)}
     (h : P ∈ weightAtMost p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (fun i => ω (Fin.castSucc i)) γ) :
     binaryToTernaryCoords p n P ∈ weightAtMost p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) ω γ := by
   exact SevenSlotEmbedding.rename_mem_weightedSubmodule (φ := Fin.castSucc) (fun _ => rfl) h
@@ -65,7 +67,8 @@ theorem frobeniusLift_X_mem_exactWeight2 {ι : Type} {p : ℕ} [Fact p.Prime] {K
   rw [hb, ← e]
   exact hX
 
-theorem frobenius_lift_mem_weight_at_most2 {ι : Type} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ} (h0 : ∀ l, 1 ≤ dep l)
+theorem frobenius_lift_mem_weight_at_most2 {ι : Type} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {K :
+    Type} [Field K] {dep : ι → ℕ} (h0 : ∀ l, 1 ≤ dep l)
     {f : MvPolynomial ι K} {m : ℕ} (hf : f.totalDegree ≤ m) : wittFrobeniusSubstitution p dep K f ∈ weightAtMost p dep K 1 m := by
   rw [← f.sum_homogeneousComponent, map_sum]
   refine Submodule.sum_mem _ fun i hi => ?_
@@ -82,7 +85,8 @@ theorem relation_space_mono2 {ι κ : Type} {p : ℕ} [Fact p.Prime] {K : Type} 
   exact_mod_cast h
 
 theorem mul_mem_mul_weight_at_most2 {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ}
-    {M : Submodule K (CoordPolynomial K dep)} {a b : ℝ} {N c : CoordPolynomial K dep} (hN : N ∈ M * weightAtMost p dep K 1 a) (hc : c ∈ weightAtMost p dep K 1 b) :
+    {M : Submodule K (CoordPolynomial K dep)} {a b : ℝ} {N c : CoordPolynomial K dep} (hN : N ∈ M *
+        weightAtMost p dep K 1 a) (hc : c ∈ weightAtMost p dep K 1 b) :
     N * c ∈ M * weightAtMost p dep K 1 (a + b) := by
   refine Submodule.mul_induction_on (C := fun N => N * c ∈ M * weightAtMost p dep K 1 (a + b)) hN
     (fun x hx y hy => ?_) (fun x y hx hy => ?_)

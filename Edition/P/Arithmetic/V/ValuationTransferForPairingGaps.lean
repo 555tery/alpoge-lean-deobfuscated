@@ -12,7 +12,8 @@ open ArithmeticCore.ValuationComplexes Classical
 
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 
-theorem valuation_order_div3 {w : Valuation F Γ} {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : secondaryOrder (w (a / b)) = secondaryOrder (w a) - secondaryOrder (w b) := by
+theorem valuation_order_div3 {w : Valuation F Γ} {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : secondaryOrder (w (a / b)) =
+    secondaryOrder (w a) - secondaryOrder (w b) := by
   have := valuation_order_mul29 (a := w (a / b)) (b := w b) (by simp [ha, hb]) (by simpa)
   rw [← map_mul, div_mul_cancel₀ _ hb] at this; omega
 
@@ -21,7 +22,8 @@ theorem max_valuation_comp_perm (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equ
   rw [← hn, ← (valuation_eq_max_iff (u := u ∘ σ) (i := σ.symm n)).2 fun j => by simpa using valuation_eq_max_iff.1 hn (σ j)]; simp
 
 theorem complementPairing_lt_iff_coords {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) (w : Valuation F Γ) (σ : Equiv.Perm (Fin 4)) :
-    o153732 D w (u ∘ σ) < f670928 D w u ↔ ∃ k l, w (weightedLogDerivSeventhPower D u (σ 0) (σ 1) 0) < w (weightedLogDerivSeventhPower D u k l 0) ∧
+    o153732 D w (u ∘ σ) < f670928 D w u ↔ ∃ k l, w (weightedLogDerivSeventhPower D u (σ 0) (σ 1) 0) <
+        w (weightedLogDerivSeventhPower D u k l 0) ∧
       w (weightedLogDerivSeventhPower D u (σ 2) (σ 3) 0) < w (weightedLogDerivSeventhPower D u k l 0) := by
   obtain ⟨n, hn⟩ := exists_coordinate_eq_sup2 w u
   have c0 : 0 < w ((u 0 / u n) ^ 2) := zero_lt_iff.2 (by simp [hu])
@@ -32,12 +34,16 @@ theorem complementPairing_lt_iff_coords {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0
   rw [Finset.lt_sup_iff, p, p]
   simp only [max_lt_iff, e, mul_lt_mul_iff_left₀ c0, Finset.mem_univ, true_and, Prod.exists]
 
-theorem pairing_gap_transfer_dir {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (σ : Equiv.Perm (Fin 4))
-    (h : o153732 D S.projectedUnitValuation (u ∘ σ) < f670928 D S.projectedUnitValuation u) : o153732 D (S.w d) (u ∘ σ) < f670928 D (S.w d) u :=
+theorem pairing_gap_transfer_dir {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) (S : DirectionalValuationSystem 2 K F D)
+    (d : S.Dir) (σ : Equiv.Perm (Fin 4))
+    (h : o153732 D S.projectedUnitValuation (u ∘ σ) < f670928 D S.projectedUnitValuation u) : o153732 D (S.w d)
+        (u ∘ σ) < f670928 D (S.w d) u :=
   have ⟨k, l, a, b⟩ := (complementPairing_lt_iff_coords hu _ σ).1 h
-  (complementPairing_lt_iff_coords hu _ σ).2 ⟨k, l, DirectionalValuationSystem.direction_lt_of_base_lt9 S d a, DirectionalValuationSystem.direction_lt_of_base_lt9 S d b⟩
+  (complementPairing_lt_iff_coords hu _ σ).2 ⟨k, l, DirectionalValuationSystem.direction_lt_of_base_lt9 S d a,
+      DirectionalValuationSystem.direction_lt_of_base_lt9 S d b⟩
 
-theorem valuation_le_iff_of_agree {L : List F} {w w' : Valuation F Γ} (t : ∀ g ∈ boundedLaurentProducts 400 L, (w g ≤ 1 ↔ w' g ≤ 1)) {a b : F}
+theorem valuation_le_iff_of_agree {L : List F} {w w' : Valuation F Γ} (t : ∀ g ∈ boundedLaurentProducts 400 L,
+    (w g ≤ 1 ↔ w' g ≤ 1)) {a b : F}
     (ha : a ∈ boundedLaurentProducts 200 L) (hb : b ∈ boundedLaurentProducts 200 L) : w a ≤ w b ↔ w' a ≤ w' b := by
   rcases eq_or_ne b 0 with rfl | prodB
   · simp
@@ -64,8 +70,11 @@ theorem two_small_all_dirs [CharZero K] (S : DirectionalValuationSystem 2 K F D)
   have s0 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   ⟨s0, fun d => by simpa using DirectionalValuationSystem.direction_lt_of_base_lt9 S d (g := 2) (h := 1) (by simpa using s0)⟩
 
-theorem active_keys_bounded_base_and_direction [IsAlgClosed K] [CharZero K] (hL : Loc) (hE : ComparisonSetRepresentations) {u : Fin 4 → F} (s : NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) {q0 q}
-    (b : ∃ t, IsDerivativeControlParameter2 S t) (h0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0) (h : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (ty : FlatWithActiveSet u S q ∅)
+theorem active_keys_bounded_base_and_direction [IsAlgClosed K] [CharZero K] (hL : Loc) (hE :
+    ComparisonSetRepresentations) {u : Fin 4 → F} (s : NondegenerateSolution D u) (S :
+    DirectionalValuationSystem 2 K F D) {q0 q}
+    (b : ∃ t, IsDerivativeControlParameter2 S t) (h0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
+        (h : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d)) (ty : FlatWithActiveSet u S q ∅)
     (d : S.Dir) : ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 u ∧ ActiveKeysBounded D (S.w d) (S.δ d) (q d) u := by
   obtain ⟨-, hS, hC, hN, hA, -⟩ := hL
   obtain ⟨s0, s2⟩ := two_small_all_dirs S
@@ -101,7 +110,8 @@ theorem active_keys_bounded_base_and_direction [IsAlgClosed K] [CharZero K] (hL 
       (by rw [sd.2.1]; exact scaleChain (s2 d) sd.1)
   · exact one_le_y.trans_lt (firstStandardForm ▸ y2)
 
-theorem boundary_order_zero {S : DirectionalValuationSystem 2 K F D} {q : F → F} {B : Set F} {d : S.Dir} (h : HasStableBoundarySubalgebra S q B d) {a : F} (ha : a ∈ B) :
+theorem boundary_order_zero {S : DirectionalValuationSystem 2 K F D} {q : F → F} {B : Set F} {d : S.Dir} (h :
+    HasStableBoundarySubalgebra S q B d) {a : F} (ha : a ∈ B) :
     secondaryOrder (S.w d a) = 0 := by
   obtain ⟨R, h1, h2⟩ := h
   rcases eq_or_ne a 0 with rfl | n

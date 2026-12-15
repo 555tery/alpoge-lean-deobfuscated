@@ -64,13 +64,13 @@ theorem radical_bound_of_log_estimates : NaturalInequalityOfMinimalCurveBound :=
   obtain ⟨η, hη⟩ : ∃ η : ℝ, η = 1 / ((n : ℝ) + 1) := ⟨_, rfl⟩
   rw [← hη]
   have hnNonneg : (0 : ℝ) ≤ n := n.cast_nonneg
-  have hEtaPos2 : 0 < η := by rw [hη]; positivity
-  have hEtaLe : η ≤ 1 := by
+  have hEtaPos : 0 < η := by rw [hη]; positivity
+  have hEtaLeOne : η ≤ 1 := by
     rw [hη, div_le_one (by positivity)]
     linarith
-  obtain ⟨W, hΔ, hMin2, hN, hc⟩ := hH η hEtaPos2 a b c ha hb hab habc
-  have hh := hC (4 * n + 5) W hΔ hMin2
-  have hAux : (2 + η) * (1 / 2 + 1 / (((4 * n + 5 : ℕ) : ℝ) + 1)) = 1 + η := by
+  obtain ⟨W, hΔ, hWSpec, hN, hc⟩ := hH η hEtaPos a b c ha hb hab habc
+  have hh := hC (4 * n + 5) W hΔ hWSpec
+  have hEtaIdent : (2 + η) * (1 / 2 + 1 / (((4 * n + 5 : ℕ) : ℝ) + 1)) = 1 + η := by
     rw [hη]
     push_cast
     field_simp
@@ -79,10 +79,10 @@ theorem radical_bound_of_log_estimates : NaturalInequalityOfMinimalCurveBound :=
     rw [hη]
     field_simp
     ring
-  have hLogEps2 : log (η / (6 * (2 + η))) = -log (12 * (n : ℝ) + 18) := by
+  have hLogEta : log (η / (6 * (2 + η))) = -log (12 * (n : ℝ) + 18) := by
     rw [hε, one_div, Real.log_inv]
-  rw [hLogEps2, hε] at hc
-  have hLogEightBound : log (8 : ℝ) = 3 * log 2 := by
+  rw [hLogEta, hε] at hc
+  have hLogEight : log (8 : ℝ) = 3 * log 2 := by
     rw [show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow]
     push_cast
     ring
@@ -90,9 +90,9 @@ theorem radical_bound_of_log_estimates : NaturalInequalityOfMinimalCurveBound :=
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
     push_cast
     ring
-  obtain ⟨hLogBound9, hP, hL⟩ := auxiliary_log_constant_bounds n
-  have hLogTwo3 := Real.log_two_lt_d9
-  have hLogProdQPrime := Real.log_two_gt_d9
+  obtain ⟨constC, hP, hL⟩ := auxiliary_log_constant_bounds n
+  have hLog2Lt := Real.log_two_lt_d9
+  have hLog2Gt := Real.log_two_gt_d9
   have hP0 : 0 ≤ log (1152 * π) :=
     Real.log_nonneg (by nlinarith [Real.pi_gt_three])
   have he0 : 0 ≤ 1 / (12 * (n : ℝ) + 18) := by positivity
@@ -100,37 +100,37 @@ theorem radical_bound_of_log_estimates : NaturalInequalityOfMinimalCurveBound :=
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]
     linarith
   set L := log (12 * (n : ℝ) + 18)
-  set PrimeFieldClosure2 := 1 / 2 * log (1152 * π) + 1 / (12 * (n : ℝ) + 18) / 2 - 1 / 2 - 1 / 2 * -L
+  set constPart := 1 / 2 * log (1152 * π) + 1 / (12 * (n : ℝ) + 18) / 2 - 1 / 2 - 1 / 2 * -L
     with hEDef5
-  have hENonneg2 : 0 ≤ PrimeFieldClosure2 := by rw [hEDef5]; linarith
-  have hEtaMulLe3 : (2 + η) * PrimeFieldClosure2 ≤ 3 * PrimeFieldClosure2 := mul_le_mul_of_nonneg_right (by linarith) hENonneg2
-  have hCentNonneg : (0 : ℝ) ≤ C (4 * n + 5) := (C (4 * n + 5)).cast_nonneg
-  have hCBound2 : (2 + η) * (C (4 * n + 5) : ℝ) ≤ 3 * (C (4 * n + 5) : ℝ) * log 3 := by
+  have hConstNonneg : 0 ≤ constPart := by rw [hEDef5]; linarith
+  have hEtaMulLe3 : (2 + η) * constPart ≤ 3 * constPart := mul_le_mul_of_nonneg_right (by linarith) hConstNonneg
+  have hCNonneg : (0 : ℝ) ≤ C (4 * n + 5) := (C (4 * n + 5)).cast_nonneg
+  have hCBound : (2 + η) * (C (4 * n + 5) : ℝ) ≤ 3 * (C (4 * n + 5) : ℝ) * log 3 := by
     nlinarith
   have h1 : (2 + η) * importedFaltingsHeightInt W ≤
       (1 + η) * log (curveWeightedRadical W : ℝ) + (2 + η) * (C (4 * n + 5) : ℝ) := by
     have := mul_le_mul_of_nonneg_left hh (by linarith : (0 : ℝ) ≤ 2 + η)
-    rw [mul_add, ← mul_assoc, hAux] at this
+    rw [mul_add, ← mul_assoc, hEtaIdent] at this
     exact this
-  have hLogNormBound := log_le_log_four_add_log (natural_radical_pos2 (a * b * c)) hN
+  have hRadBound := log_le_log_four_add_log (natural_radical_pos2 (a * b * c)) hN
   have h2 : (1 + η) * log (curveWeightedRadical W : ℝ) ≤
       (1 + η) * (log 4 + log (abcRadical (a * b * c) : ℝ)) :=
-    mul_le_mul_of_nonneg_left hLogNormBound (by linarith)
+    mul_le_mul_of_nonneg_left hRadBound (by linarith)
   have h4 : (1 + η) * log (4 : ℝ) ≤ 2 * log 4 :=
     mul_le_mul_of_nonneg_right (by linarith) (by rw [hLogFour]; linarith)
-  have hMemRadical : (0 : ℝ) < abcRadical (a * b * c) := by exact_mod_cast natural_radical_pos2 _
+  have hRadPos : (0 : ℝ) < abcRadical (a * b * c) := by exact_mod_cast natural_radical_pos2 _
   have hcpos : (0 : ℝ) < c := by exact_mod_cast (by omega : 0 < c)
   have hK : (0 : ℝ) < (naturalInequalityConst C n : ℝ) := by
     unfold naturalInequalityConst
     positivity
-  have hMainBound : log (c : ℝ) ≤ log (naturalInequalityConst C n : ℝ) +
+  have hLogCLe : log (c : ℝ) ≤ log (naturalInequalityConst C n : ℝ) +
       log (abcRadical (a * b * c) : ℝ) * (1 + η) := by
     rw [log_explicit_radical_constant]
     nlinarith
-  rw [Real.rpow_def_of_pos hMemRadical]
+  rw [Real.rpow_def_of_pos hRadPos]
   calc (c : ℝ) = exp (log c) := (Real.exp_log hcpos).symm
     _ ≤ exp (log (naturalInequalityConst C n : ℝ) + log (abcRadical (a * b * c) : ℝ) * (1 + η)) :=
-      Real.exp_le_exp.mpr hMainBound
+      Real.exp_le_exp.mpr hLogCLe
     _ = (naturalInequalityConst C n : ℝ) * exp (log (abcRadical (a * b * c) : ℝ) * (1 + η)) := by
       rw [Real.exp_add, Real.exp_log hK]
 

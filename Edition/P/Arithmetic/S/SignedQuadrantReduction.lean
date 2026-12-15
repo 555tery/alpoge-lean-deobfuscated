@@ -51,14 +51,17 @@ theorem left_tail_mono {f : BinaryPolynomial2} {S S' : Set (ℚ × ℚ)} (hS : S
 theorem left_tail_of_first_degree_le_one {g : BinaryPolynomial2} (h : g.degreeOf 0 ≤ 1) : SectorExceptionalCase g Set.univ :=
   Or.inl ⟨AlgEquiv.refl, 0, by simp [automorphismPointMap, ev], h, fun _ _ => ⟨0, fun _ _ => trivial⟩⟩
 
-theorem left_tail_of_total_degree_le_two (hL : QuadraticCaseTrichotomy) {g : BinaryPolynomial2} (h : g.totalDegree ≤ 2) : SectorExceptionalCase g Set.univ := by
+theorem left_tail_of_total_degree_le_two (hL : QuadraticCaseTrichotomy) {g : BinaryPolynomial2} (h :
+    g.totalDegree ≤ 2) : SectorExceptionalCase g Set.univ := by
   rcases hL g Set.univ h fun _ => ⟨0, fun _ _ _ => trivial⟩ with hl | ht | hd
   · exact Or.inl hl
   · exact Or.inr (Or.inl ht)
   · exact left_tail_of_first_degree_le_one hd
 
-theorem hExpFormula (hT : CoordinateChangeTransport) (hL : QuadraticCaseTrichotomy) (hM : Quantitative2) (f : BinaryPolynomial2) (a b : ℤ) (ha : a * a = 1)
-    (hb : b * b = 1) : SectorExceptionalCase f Set.univ ∨ HasPowerSavingCount f (automorphismPointMap (signAutomorphism a b ha hb) '' firstQuadrant) := by
+theorem hExpFormula (hT : CoordinateChangeTransport) (hL : QuadraticCaseTrichotomy) (hM : Quantitative2) (f :
+    BinaryPolynomial2) (a b : ℤ) (ha : a * a = 1)
+    (hb : b * b = 1) : SectorExceptionalCase f Set.univ ∨ HasPowerSavingCount f (automorphismPointMap
+        (signAutomorphism a b ha hb) '' firstQuadrant) := by
   have ha' : (a : ℚ) * a = 1 := by exact_mod_cast ha
   have hb' : (b : ℚ) * b = 1 := by exact_mod_cast hb
   set σ := signAutomorphism a b ha hb

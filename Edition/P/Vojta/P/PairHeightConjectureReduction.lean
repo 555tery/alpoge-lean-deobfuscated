@@ -37,7 +37,7 @@ structure DerivationFrame : Type 1 where
   [field : Field K]
   [charZero : CharZero K]
   κ : IntermediateField ℚ K
-  fg2 : κ.FG
+  finiteSet : κ.FG
   fg : (⊤ : IntermediateField κ K).FG
   s : ℕ
   T : Fin s → K
@@ -97,15 +97,15 @@ def PairConjectureConsequence : Prop := PairHeightConjecture → GeneralizedAbcC
 def ConductorConsequence : Prop := UnboundedSpecializationConductor → HypersurfaceNonDensity
 def CombinedConsequences : Prop := (PairHeightConjecture → Uniform3) ∧ (SharpDiscriminantPairHeightBound → UniformNumberFieldAbc)
 
-theorem pair_height_conjecture_of_ingredients (prime_selection_bound_holds : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferPerDegreeGate)
-    (sectionFamily_exists : TowerHeightBound) (toImportedCharts : HeightToPairBoundStep) : PairHeightConjecture := fun P m k N f hf d ε hε =>
-  let ⟨U, hU⟩ := toImportedCharts _ (sectionFamily_exists dual contraction _ (gate prime_selection_bound_holds d)) P m k N f hf ε hε
+theorem pair_height_conjecture_of_ingredients (hBase47 : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferPerDegreeGate)
+    (sectionFamily_exists : TowerHeightBound) (toChartAtlas : HeightToPairBoundStep) : PairHeightConjecture := fun P m k N f hf d ε hε =>
+  let ⟨U, hU⟩ := toChartAtlas _ (sectionFamily_exists dual contraction _ (gate hBase47 d)) P m k N f hf ε hε
   let ⟨C, hC⟩ := hU d rfl
   ⟨U, C, hC⟩
 
-theorem uniform_result_of_ingredients (prime_selection_bound_holds : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferAllDegreesGate)
-    (sectionFamily_exists : TowerHeightBound) (toImportedCharts : HeightToPairBoundStep) : UniformModelPairHeightConjecture := fun P m k N f hf ε hε =>
-  let ⟨U, hU⟩ := toImportedCharts _ (sectionFamily_exists dual contraction _ (gate prime_selection_bound_holds)) P m k N f hf ε hε
+theorem uniform_result_of_ingredients (hBase47 : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferAllDegreesGate)
+    (sectionFamily_exists : TowerHeightBound) (toChartAtlas : HeightToPairBoundStep) : UniformModelPairHeightConjecture := fun P m k N f hf ε hε =>
+  let ⟨U, hU⟩ := toChartAtlas _ (sectionFamily_exists dual contraction _ (gate hBase47)) P m k N f hf ε hε
   ⟨U, fun d => hU d trivial⟩
 
 end ArithmeticCore.V

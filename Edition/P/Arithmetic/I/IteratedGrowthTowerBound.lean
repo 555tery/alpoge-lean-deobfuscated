@@ -12,7 +12,8 @@ open StatementData ArithmeticCore.V.AtlasAssembly TowerBounds4
 
 namespace IterateTowerBound
 
-theorem growth_add_two_le_size_add {a b L : ℕ} (hb : b + 2 ≤ size L) : card_weightLevel_sqrt_growth a b + 2 ≤ size (L + (10 ^ 5 * (a + 1) + 1)) := by
+theorem growth_add_two_le_size_add {a b L : ℕ} (hb : b + 2 ≤ size L) : card_weightLevel_sqrt_growth a b + 2 ≤
+    size (L + (10 ^ 5 * (a + 1) + 1)) := by
   rw [card_weightLevel_sqrt_growth]
   generalize 10 ^ 5 * (a + 1) = E
   change b + 2 ≤ 2 ^ 2 ^ L at hb
@@ -47,7 +48,8 @@ theorem iterate_tower_bound : EffectiveTranscendence.IterateTowerBound := by
   intro g
   generalize hK : 99 ^ 9 * (2 * (g + 1) + 1) = K
   intro G
-  show ((card_weightLevel_sqrt_growth (g + 1))^[K])^[(2 * (card_weightLevel_sqrt_growth (g + 1))^[K] ((card_weightLevel_sqrt_growth (g + 1))^[K] g) + 1) *
+  show ((card_weightLevel_sqrt_growth (g + 1))^[K])^[(2 * (card_weightLevel_sqrt_growth (g + 1))^[K]
+      ((card_weightLevel_sqrt_growth (g + 1))^[K] g) + 1) *
     (card_weightLevel_sqrt_growth (g + 1))^[K] g] g ≤ size (depth g)
   rw [← Function.iterate_add_apply, ← Function.iterate_mul]
   obtain ⟨s, hs⟩ : ∃ s, 10 ^ 5 * (g + 1 + 1) + 1 = s := ⟨_, rfl⟩

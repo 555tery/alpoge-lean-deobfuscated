@@ -23,7 +23,7 @@ private theorem op_mono (B : ArithmeticModel2 A F) (ℓ : Nat.Primes) {ι κ : T
 
 private theorem op_zero_eq_bot (B : ArithmeticModel2 A F) (ℓ : Nat.Primes) {ι κ : Type} [Fintype ι] [Fintype κ]
     (S : (B.pl ℓ).T.toSubmoduleModel.Sub ι) : B.op ℓ (0 : Matrix κ ι (𝓞 F)) S = ⊥ := by
-  have h := B.opIntMatrixCast ℓ (0 : Matrix κ ι ℤ) S
+  have h := B.op_intMatrix ℓ (0 : Matrix κ ι ℤ) S
   rw [SubmoduleModel.Sub.map_zero2] at h
   simpa [intMatrixCast] using h
 
@@ -52,7 +52,7 @@ theorem op_stable_pow_le (B : ArithmeticModel2 A F) (ℓ : Nat.Primes) {ι κ : 
   rw [Matrix.matrix_eq_sum_single t]
   refine (op_sum_le_sup B ℓ _ _ _).trans (Finset.sup_le fun k _ => ?_)
   refine (op_sum_le_sup B ℓ _ _ _).trans (Finset.sup_le fun i _ => ?_)
-  rw [single_eq_coordinate_product, B.op_mul, B.op_mul, B.opIntMatrixCast, B.opIntMatrixCast]
+  rw [single_eq_coordinate_product, B.op_mul, B.op_mul, B.op_intMatrix, B.op_intMatrix]
   have hMapPowLe : (n.pt.1.pow ι).map (coordinateMatrix ℤ fun _ : Unit => i) ≤ n.pt.1 := by
     simpa [SubmoduleModel.Sub.pow_unit] using SubmoduleModel.Sub.map_pow_le (coordinateMatrix ℤ fun _ : Unit => i) n.pt.1
   have hSubBound := (op_mono B ℓ _ hMapPowLe).trans (hn (t k i))

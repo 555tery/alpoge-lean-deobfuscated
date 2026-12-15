@@ -13,7 +13,7 @@ public import P.Arithmetic.A.AlgebraicLogDerivativeExtension
 
 noncomputable section
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds
-open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3.HeightTransfer2 DeriveValuationJacobianWitness
+open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7.HeightTransfer2 DeriveValuationJacobianWitness
 
 private theorem inv_mul_inv_pow_mul_pow_eq {L : Type} [Field L] (x y z p d : L) (e : ℕ) (hy : y ≠ 0)
     (hz : z ^ e ≠ 0) : (x * p⁻¹ ^ e)⁻¹ * d ^ e = y / x * (z * p * d) ^ e * (y * z ^ e)⁻¹ := by

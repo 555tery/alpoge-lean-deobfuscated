@@ -18,12 +18,15 @@ open GrowthScale HeightModel TransvectionCancel L2
 
 variable {R : GrowthScale} {W : HeightModel R} {w : ℕ → Fin R.n → ℝ≥0}
 
-theorem cancels_on_steps_chain_pow_and_neg (hw : ∀ i, InterlacingTails (w (i + 1)) (w i)) {σ : Type} [Fintype σ] [DecidableEq σ] {𝔭 : Place2}
+theorem cancels_on_steps_chain_pow_and_neg (hw : ∀ i, InterlacingTails (w (i + 1)) (w i)) {σ : Type} [Fintype σ]
+    [DecidableEq σ] {𝔭 : Place2}
     {s : σ → ℕ → ℝ} {a : σ × Fin R.n → ℝ≥0} {𝔖 r z} (hl : W.ForwardChain 𝔭 𝔖 r z) (hs : ∀ δ, s δ ∈ 𝔖) (e : ℕ → σ)
     (he : ∀ k k', k < k' → k' ≤ r → e k ≠ e k') (hz : ∀ k ≤ r, s (e k) = z k)
     (ha : ∀ k ≤ r, (fun j => a (e k, j)) = w (r - k)) (k : ℕ) (hk : k < r) :
-    CancelsOnSteps W 𝔭 s a (e 0) (e (k + 1)) (𝔭.convolveMatrix ^ (k + 1)) ∧ CancelsOnSteps W 𝔭 s a (e 0) (e (k + 1)) (-𝔭.convolveMatrix ^ (k + 1)) := by
-  have step : ∀ k < r, CancelsOnSteps W 𝔭 s a (e k) (e (k + 1)) 𝔭.convolveMatrix ∧ CancelsOnSteps W 𝔭 s a (e k) (e (k + 1)) (-𝔭.convolveMatrix) := by
+    CancelsOnSteps W 𝔭 s a (e 0) (e (k + 1)) (𝔭.convolveMatrix ^ (k + 1)) ∧ CancelsOnSteps W 𝔭 s a (e 0)
+        (e (k + 1)) (-𝔭.convolveMatrix ^ (k + 1)) := by
+  have step : ∀ k < r, CancelsOnSteps W 𝔭 s a (e k) (e (k + 1)) 𝔭.convolveMatrix ∧ CancelsOnSteps W 𝔭 s a (e k)
+      (e (k + 1)) (-𝔭.convolveMatrix) := by
     intro k hk
     refine cancels_on_steps_of_step_data hs (he _ _ k.lt_succ_self hk) ?_ ?_ ?_
     · rw [hz k hk.le, hz _ hk]
@@ -67,7 +70,8 @@ private theorem chainScales_mem {𝔭 : Place2} {𝔖 r z} (hl : W.ForwardChain 
 private theorem cancelsOnSteps_chain (hw : ∀ i, InterlacingTails (w (i + 1)) (w i)) {𝔭 : Place2} {𝔖 r z} (hr : 0 < r)
     (hl : W.ForwardChain 𝔭 𝔖 r z) {m : ℕ} (l : Fin m) :
     CancelsOnSteps W 𝔭 (chainScales z r m) (endpointWeights w r m + chainWeights w r l) (.inl 0) (.inl 1) (𝔭.convolveMatrix ^ r) := by
-  have h := cancels_on_steps_chain_pow_and_neg hw (a := endpointWeights w r m + chainWeights w r l) hl (chainScales_mem hl m) (chainIndex r l) ?_ ?_ ?_
+  have h := cancels_on_steps_chain_pow_and_neg hw (a := endpointWeights w r m + chainWeights w r l) hl
+      (chainScales_mem hl m) (chainIndex r l) ?_ ?_ ?_
     (r - 1) (by omega)
   · rw [Nat.sub_add_cancel hr] at h
     simpa only [chainIndex, ite_true, hr.ne', ite_false, lt_irrefl, dite_false] using h.1
@@ -101,7 +105,8 @@ private theorem K_endpointWeights {r m : ℕ} {Z : Fin 2 ⊕ Fin m × Fin r → 
     W.K Z (endpointWeights w r m) = W.K (Z ∘ .inl) (pairWeights w r) :=
   W.combination_comp_embedding Z Function.Embedding.inl _ h.1 h.2 (by rintro ⟨α | q, j⟩ hp <;> simp_all [endpointWeights])
 
-theorem jointBoxLaw_shear_invariant (hw : ∀ i, InterlacingTails (w (i + 1)) (w i)) {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z}
+theorem jointBoxLaw_shear_invariant (hw : ∀ i, InterlacingTails (w (i + 1)) (w i)) {𝔭 : Place2} (hWithinBounds3 :
+    𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z}
     (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess} (h : R.JointBoxLaw ![Z, Y] ![z 0, z r]) :
     R.JointBoxLaw ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] ![z 0, z r] ∧
     W.ν 𝔭 (W.K ![Z, Y] (pairWeights w r)) = W.ν 𝔭 (W.K ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] (pairWeights w r)) := by
@@ -109,7 +114,8 @@ theorem jointBoxLaw_shear_invariant (hw : ∀ i, InterlacingTails (w (i + 1)) (w
     obtain ⟨V, -, -, hV⟩ := exists_independent_box_extension h.1 (w := fun q : Fin m × Fin r => z q.2) fun q => (hl.1 _ q.2.2.le).2
     exact ⟨V, hV (fun α _ x => x α) _ h⟩
   have hProcProp : ∀ {m : ℕ} (V : Fin m × Fin r → IntegerProcess),
-      shearMatrix (.inl 0) (.inl 1) (𝔭.convolveMatrix ^ r) (Sum.elim ![Z, Y] V) ∘ .inl = ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] := fun V => by
+      shearMatrix (.inl 0) (.inl 1) (𝔭.convolveMatrix ^ r) (Sum.elim ![Z, Y] V) ∘ .inl = ![Z + (𝔭.convolveMatrix ^ r) • Y,
+          Y] := fun V => by
     funext α
     fin_cases α <;> rfl
   constructor
@@ -123,7 +129,8 @@ theorem jointBoxLaw_shear_invariant (hw : ∀ i, InterlacingTails (w (i + 1)) (w
   have hF' := StructuralData.of_joint_box_law hV'
   refine ⟨_, inferInstance, _, _, endpointWeights w r (m + 1), endpointWeights w r (m + 1), fun l => chainWeights w r l.succ,
     fun l => chainWeights w r l.succ, hF, hF', hc _ _ hV (chainScales_mem hl _), hc _ _ hV' (chainScales_mem hl _),
-    K_endpointWeights hF, by rw [K_endpointWeights hF', hProcProp], fun l => W.combination_congr_on_support hF hF' _ ?_, fun l => ?_, fun l l' hNonzero => ?_,
+    K_endpointWeights hF, by rw [K_endpointWeights hF', hProcProp], fun l => W.combination_congr_on_support hF hF' _ ?_,
+        fun l => ?_, fun l l' hNonzero => ?_,
     fun l => ?_⟩
   · rintro (α | q) ⟨j, hj⟩
     · exact absurd rfl hj
@@ -134,10 +141,12 @@ theorem jointBoxLaw_shear_invariant (hw : ∀ i, InterlacingTails (w (i + 1)) (w
   · rw [(cancelsOnSteps_chain hw hr hl l.succ _ hV).2, dist_self]
 
 theorem approxIndependent_of_tv {Z Y : IntegerProcess} (hDataZ : ∀ i, Loc (Z i)) (hY : ∀ i, Loc (Y i))
-    (hi : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i)))) :
+    (hi : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω =>
+        (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i)))) :
     R.ApproxIndependent Z fun _ : Unit => Y := by
   refine hi.mono (fun _ => total_variation_nonneg _ _) fun i => ?_
-  have := total_variation_map_le (pairConsistencyIndicator.map fun ω => (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i)))
+  have := total_variation_map_le (pairConsistencyIndicator.map fun ω => (Z i ω,
+      Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i)))
     (Prod.map id fun y (_ : Unit) => y)
   rwa [Measure.map_map Measurable.of_discrete ((measurable_of_local (hDataZ i)).prodMk (measurable_of_local (hY i))),
     ← Measure.map_prod_map _ _ measurable_id Measurable.of_discrete, Measure.map_id,

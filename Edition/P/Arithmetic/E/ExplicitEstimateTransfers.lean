@@ -7,8 +7,8 @@ import P.Arithmetic.M.MultipointVanishingStatement
 import P.NumberFields.A.AuxiliaryRelationReductionInterfaces
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
-open ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.ExtendedVars.Arithmetic7
+open ArithmeticCore.NumberFields.Constants2
 
 def TorsionConstructionExplicit : Prop := IntegralApproximationOfRemainder → ExplicitInequalities2.IntegralApproximationOfRemainder
 
@@ -16,4 +16,4 @@ def ProductChainReduction : Prop := wittVanishingOfInputs → ExplicitInequaliti
 
 def ResidueAdjustmentReduction : Prop := residueToUnitAdjustment → ExplicitInequalities2.residueToUnitAdjustment
 
-end ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
+end ArithmeticCore.ExtendedVars.Arithmetic7

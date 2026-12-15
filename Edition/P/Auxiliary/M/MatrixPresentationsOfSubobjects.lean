@@ -70,16 +70,19 @@ theorem eval_map2 (t : Matrix κ ι R) (d : RankPresentation R A ι) : (d.map t)
   (Sub.map_map2 ..).symm
 
 theorem eval_sup (d d' : RankPresentation R A ι) : (d.sup2 d').eval U = d.eval U ⊔ d'.eval U := Sub.ext fun y => by
-  simp only [mem_sup2, mem_eval_iff, sup2, arithmeticAction_fromBlocks, arithmeticAction_fromCols, arithmeticAction_zero_apply, zero_add, add_zero, sum_elim_eq_zero_iff]
+  simp only [mem_sup2, mem_eval_iff, sup2, arithmeticAction_fromBlocks, arithmeticAction_fromCols,
+      arithmeticAction_zero_apply, zero_add, add_zero, sum_elim_eq_zero_iff]
   constructor
   · rintro ⟨x, hx, ⟨hk, hk'⟩, rfl⟩
     exact ⟨_, ⟨_, fun j => hx (.inl j), hk, rfl⟩, _, ⟨_, fun j => hx (.inr j), hk', rfl⟩, rfl⟩
   · rintro ⟨_, ⟨x, hx, hk, rfl⟩, _, ⟨x', hx', hk', rfl⟩, rfl⟩
     exact ⟨Sum.elim x x', Sum.forall.2 ⟨hx, hx'⟩, ⟨hk, hk'⟩, rfl⟩
 
-theorem eval_blockSum (d : RankPresentation R A ι) (d' : RankPresentation R A κ) : (d.blockSum d').eval U = (d.eval U).blockSum (d'.eval U) :=
+theorem eval_blockSum (d : RankPresentation R A ι) (d' : RankPresentation R A κ) : (d.blockSum d').eval U =
+    (d.eval U).blockSum (d'.eval U) :=
   Sub.ext fun y => by
-    simp only [mem_prod2, mem_eval_iff, blockSum, arithmeticAction_fromBlocks, arithmeticAction_zero_apply, zero_add, add_zero, sum_elim_eq_zero_iff]
+    simp only [mem_prod2, mem_eval_iff, blockSum, arithmeticAction_fromBlocks, arithmeticAction_zero_apply,
+        zero_add, add_zero, sum_elim_eq_zero_iff]
     constructor
     · rintro ⟨x, hx, ⟨hk, hk'⟩, rfl⟩
       exact ⟨⟨_, fun j => hx (.inl j), hk, rfl⟩, _, fun j => hx (.inr j), hk', rfl⟩
@@ -88,7 +91,8 @@ theorem eval_blockSum (d : RankPresentation R A ι) (d' : RankPresentation R A �
 
 theorem eval_interComap (t : Matrix κ ι R) (d : RankPresentation R A ι) (d' : RankPresentation R A κ) :
     (d.infComap t d').eval U = d.eval U ⊓ (d'.eval U).comap2 t := Sub.ext fun y => by
-  simp only [mem_inf2, mem_comap2, mem_eval_iff, infComap, arithmeticAction_fromRows, arithmeticAction_fromBlocks, arithmeticAction_fromCols, arithmeticAction_zero_apply, arithmeticAction_neg_apply,
+  simp only [mem_inf2, mem_comap2, mem_eval_iff, infComap, arithmeticAction_fromRows, arithmeticAction_fromBlocks,
+      arithmeticAction_fromCols, arithmeticAction_zero_apply, arithmeticAction_neg_apply,
     arithmeticAction_mul_apply, zero_add, add_zero, sum_elim_eq_zero_iff, add_neg_eq_zero]
   constructor
   · rintro ⟨x, hx, ⟨⟨hk, hk'⟩, e⟩, rfl⟩
@@ -98,17 +102,20 @@ theorem eval_interComap (t : Matrix κ ι R) (d : RankPresentation R A ι) (d' :
 end Eval
 
 section IsRightInvertible
-theorem gen_rightInvertible (a : A) : (gen a : RankPresentation R A Unit).IsRightInvertible := fun _ z => ⟨z, funext Empty.rec, arithmeticAction_one_apply z⟩
+theorem gen_rightInvertible (a : A) : (gen a : RankPresentation R A Unit).IsRightInvertible := fun _ z =>
+    ⟨z, funext Empty.rec, arithmeticAction_one_apply z⟩
 
 omit [Fintype κ] in
-theorem IsRightInvertible.map {t : Matrix κ ι R} (ht : Function.Surjective (act2 R t)) {d : RankPresentation R A ι} (h : d.IsRightInvertible) :
+theorem IsRightInvertible.map {t : Matrix κ ι R} (ht : Function.Surjective (act2 R t)) {d : RankPresentation R A ι}
+    (h : d.IsRightInvertible) :
     (d.map t).IsRightInvertible := fun y z => by
   obtain ⟨z, rfl⟩ := ht z
   obtain ⟨x, hk, rfl⟩ := h y z
   exact ⟨x, hk, arithmeticAction_mul_apply ..⟩
 
 omit [Fintype ι] [Fintype κ] in
-theorem IsRightInvertible.blockSum {d : RankPresentation R A ι} {d' : RankPresentation R A κ} (h : d.IsRightInvertible) (h' : d'.IsRightInvertible) : (d.blockSum d').IsRightInvertible := by
+theorem IsRightInvertible.blockSum {d : RankPresentation R A ι} {d' : RankPresentation R A κ} (h :
+    d.IsRightInvertible) (h' : d'.IsRightInvertible) : (d.blockSum d').IsRightInvertible := by
   change ∀ y z, ∃ x, act2 R (fromBlocks d.k 0 0 d'.k) x = y ∧ act2 R (fromBlocks d.p 0 0 d'.p) x = z
   simp only [arithmeticAction_fromBlocks, arithmeticAction_zero_apply, zero_add, add_zero]
   intro y z
@@ -117,11 +124,13 @@ theorem IsRightInvertible.blockSum {d : RankPresentation R A ι} {d' : RankPrese
   refine ⟨Sum.elim x x', ?_⟩
   simp only [Sum.elim_inl, Sum.elim_inr, hk, hk', hp, hp', Sum.elim_comp_inl_inr, and_self]
 
-theorem IsRightInvertible.infComap (t : Matrix κ ι R) {d : RankPresentation R A ι} {d' : RankPresentation R A κ} (h : d.IsRightInvertible) (h' : d'.IsRightInvertible) :
+theorem IsRightInvertible.infComap (t : Matrix κ ι R) {d : RankPresentation R A ι} {d' : RankPresentation R A κ}
+    (h : d.IsRightInvertible) (h' : d'.IsRightInvertible) :
     (d.infComap t d').IsRightInvertible := by
   change ∀ y z, ∃ x, act2 R (fromRows (fromBlocks d.k 0 0 d'.k) (fromCols (t * d.p) (-d'.p))) x = y ∧
     act2 R (fromCols d.p (0 : Matrix ι d'.ν R)) x = z
-  simp only [arithmeticAction_fromRows, arithmeticAction_fromBlocks, arithmeticAction_fromCols, arithmeticAction_zero_apply, arithmeticAction_neg_apply, arithmeticAction_mul_apply, zero_add, add_zero]
+  simp only [arithmeticAction_fromRows, arithmeticAction_fromBlocks, arithmeticAction_fromCols,
+      arithmeticAction_zero_apply, arithmeticAction_neg_apply, arithmeticAction_mul_apply, zero_add, add_zero]
   intro y z
   obtain ⟨x, hk, hp⟩ := h ((y ∘ .inl) ∘ .inl) z
   obtain ⟨x', hk', hp'⟩ := h' ((y ∘ .inl) ∘ .inr) (act2 R t z - y ∘ .inr)
@@ -163,7 +172,8 @@ theorem volume_ker_map_eq_sub {R : Type} [CommRing R] (N : MeasuredLattice.{u} R
     (by rw [fromRows_mul_fromCols, fromRows_mul_fromCols]; simp [fromBlocks_add])
     (by simp [fromCols_mul_fromRows]) h
   have sub : (S.map (fromRows k p)).comap2 (fromRows 0 1) = (S ⊓ comap2 k ⊥).map p := Sub.ext fun y => by
-    simp only [mem_comap2, mem_map2, mem_inf2, mem_bot2, arithmeticAction_fromRows, arithmeticAction_zero_apply, arithmeticAction_one_apply, Sum.elim_eq_iff, and_assoc]
+    simp only [mem_comap2, mem_map2, mem_inf2, mem_bot2, arithmeticAction_fromRows, arithmeticAction_zero_apply,
+        arithmeticAction_one_apply, Sum.elim_eq_iff, and_assoc]
   rw [split, sub, Sub.map_map2, fromCols_mul_fromRows, Matrix.one_mul, Matrix.zero_mul, add_zero, add_sub_cancel_right]
 
 theorem dim_map_inf_ker_eq_dim_sub {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} {ι κ μ : Type} [Fintype ι] [Fintype κ]

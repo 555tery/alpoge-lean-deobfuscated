@@ -149,7 +149,7 @@ theorem span_le2 {a b c : ℕ → ℕ} (h : ∀ i, 0 < a i ∧ a i ≤ b i ∧ a
   have fin : ∀ i v, S.A.isFiniteBasic (![x₀ i, x₁ i, residue_partition_sum_mem i, w i] v) := fun i v => by
     fin_cases v
     exacts [r₀.1.fin i, r₁.1.fin i, relIndex_ne_zero3.1.fin i, rw.1.fin i]
-  choose h' hRelFinite boundedBy_dual hNormSq4 quadratic_budget_ineq using fun i =>
+  choose h' hRelFinite boundedBy_dual hNormSq4 hOffBound using fun i =>
     exists_four_point_auxiliary S.hA.fourPointAbc (h i) (le_max_left _ _) (le_max_left _ _) (fin i) (int i) (ν i)
   have off : ∀ᶠ i in (R.U : Filter ℕ), ∀ ℓ ∈ (ν i).supp, ¬ (ℓ : ℕ) ∣ a i * b i * c i * (a i + c i) := by
     filter_upwards [eventually_all.2 wittAdditionPullback] with i hi ℓ hℓ hd
@@ -176,7 +176,7 @@ theorem span_le2 {a b c : ℕ → ℕ} (h : ∀ i, 0 < a i ∧ a i ≤ b i ∧ a
       exact ⟨hRelFinite i, boundedBy_dual i, by linarith, (hNormSq4 i).trans hi⟩)
     filter_upwards [hSignSq, off, range, S.eventually_cubic_log_le_height_scale (e := 3 * A₀ + A₁ + ε) S.hA.nonneg hε, S.eventually_scale_bounds2]
       with i hSignSq off range err ⟨hl, hIndexJ, _⟩
-    have := quadratic_budget_ineq i off
+    have := hOffBound i off
     have := err _ (Nat.cast_nonneg _) range
     rw [← mul_le_mul_iff_left₀ (show 0 < (S.lam i : ℝ) ^ 2 * R.J i by positivity)]
     simp only [degree_blockSum_ge]

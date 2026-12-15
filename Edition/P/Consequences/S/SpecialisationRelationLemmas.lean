@@ -76,7 +76,8 @@ theorem specialises_zsmul {P : S.G.RationalPoint2 K} {p : S.G.RationalPoint2 L} 
   obtain ⟨J, hP, -, hIndexJ⟩ := exists_specialising_subgroup S h
   exact hIndexJ _ _ (J.zsmul_mem hP n)
 
-theorem specialises_add_const {P : S.G.RationalPoint2 K} {p : S.G.RationalPoint2 L} (h : P.Specialises2 S.E p) (c : S.G.RationalPoint2 S.E) :
+theorem specialises_add_const {P : S.G.RationalPoint2 K} {p : S.G.RationalPoint2 L} (h : P.Specialises2 S.E p)
+    (c : S.G.RationalPoint2 S.E) :
     (P + S.const K c).Specialises2 S.E (p + S.const L c) := by
   obtain ⟨J, hP, hc, hIndexJ⟩ := exists_specialising_subgroup S h
   exact hIndexJ _ _ (J.add_mem hP (hc c))
@@ -123,7 +124,8 @@ theorem exists_generating_model (P : S.G.RationalPoint2 K) : ∃ (K₀ : Interme
     refine ⟨ho.1, Subtype.ext ho.2.1, fun i => Subtype.val_injective ?_⟩
     have := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (K₀.val.restrictScalars S.k) pZero (S.ρ i)
     exact this.symm.trans (ho.2.2 i)
-  obtain ⟨P₀, hP₀⟩ := RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hZeroChart.2.2 ⟨o, ho.1, by rw [hZeroChart.2.1]; exact one_ne_zero⟩
+  obtain ⟨P₀, hP₀⟩ := RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hZeroChart.2.2 ⟨o,
+      ho.1, by rw [hZeroChart.2.1]; exact one_ne_zero⟩
   refine ⟨K₀, P₀, ⟨o, pZero, hZeroChart, hP₀, ?_⟩, RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ hP₀) hP⟩
   apply IntermediateField.lift_injective
   rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
@@ -177,7 +179,8 @@ theorem Generates2.algHom_ext_of_map_eq {P : S.G.RationalPoint2 K} (h : S.Genera
   obtain ⟨a, ha, b, hb, rfl⟩ := IntermediateField.mem_adjoin_iff_div.1 hz
   rw [map_div₀, map_div₀, (hle ha : f a = g a), (hle hb : f b = g b)]
 
-theorem Generates2.exists_algHom_of_mutual_specialisation {P : S.G.RationalPoint2 K} (h : S.Generates2 P) {Q : S.G.RationalPoint2 L} (hPQ : P.Specialises2 S.E Q)
+theorem Generates2.exists_algHom_of_mutual_specialisation {P : S.G.RationalPoint2 K} (h : S.Generates2 P) {Q :
+    S.G.RationalPoint2 L} (hPQ : P.Specialises2 S.E Q)
     (hQP : Q.Specialises2 S.E P) : ∃ f : K →ₐ[S.E] L, S.G.map S.homogeneous (f.restrictScalars S.k) P = Q := by
   obtain ⟨o, ξ, ho, hξ, htop⟩ := h
   have hy0 : Q.1.rep o ≠ 0 := hQP.ne_zero_of_ne_zero (RationalPoint2.has_rep Q) hξ (by rw [ho.2.1]; exact one_ne_zero)

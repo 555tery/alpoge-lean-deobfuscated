@@ -32,11 +32,14 @@ theorem tangent_ingredients : ReductionSteps where
   hLevel10 := sharpInequalityReduction_holds
   bound := sharp_threshold_le_triple_tower
 
-theorem sharp_inequalities_of_imported_chain (additionLawsExistIff : GrowthProperties) (gate : ∀ a, tangentSystemHeightRelation a (importedProjectiveLevelBound a 8))
+theorem sharp_inequalities_of_imported_chain (additionLawsExistIff : GrowthProperties) (gate : ∀ a,
+    tangentSystemHeightRelation a (importedProjectiveLevelBound a 8))
     (symbols : LevelPolynomials)
     (hLevel10 : Construction6.SumProductStateReduction2 Construction6.SumProductStateReduction2.stateReductionBound) (zero :
         Construction6.TerminalStateHeightBound Construction6.sumProductHeightFactor) :
-    (∀ d n : ℕ, StatementData.SharpInequalityAt2 d (1 / (n + 1)) (LevelBounds.sharp_inequality_all_degrees d n)) ∧ StatementData.explicitTowerBound :=
-  sharpInequality_and_main_of_steps tangent_ingredients additionLawsExistIff gate symbols hLevel10 zero Construction6.sum_product_state_and_relation_mono
+    (∀ d n : ℕ, StatementData.SharpInequalityAt2 d (1 / (n + 1)) (LevelBounds.sharp_inequality_all_degrees d n)) ∧
+        StatementData.explicitTowerBound :=
+  sharpInequality_and_main_of_steps tangent_ingredients additionLawsExistIff gate symbols hLevel10 zero
+      Construction6.sum_product_state_and_relation_mono
 
 end ArithBounds.ProjectiveEstimates.ImportedChain

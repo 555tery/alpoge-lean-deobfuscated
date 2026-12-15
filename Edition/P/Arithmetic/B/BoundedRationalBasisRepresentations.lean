@@ -24,7 +24,7 @@ structure Datum3.BoundedSectionRepresentation {g d c : ℕ} (X : Datum3 g d) (J 
     (la : Fin 3 → Fin (gridDimension g d) → Fin (c + 1)) (k n : ℕ) (t : X.K) : Prop where
   mem : t ∈ X.indexedComponent k
   small : HasBoundedRationalExpression2 X.F J (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) n
-    (t / derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la)) ^ k)
+    (t / derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ^ k)
 
 variable {s : WeightedBasisSetup} {d : ℕ} {Ω Ω' : Type}
 

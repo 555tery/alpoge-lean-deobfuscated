@@ -133,7 +133,8 @@ def scaledTangentDerivation (t : ι) : Derivation ℚ (MvPolynomial ι ℚ) (MvP
   (dependentJacobian T ρ).det • pderiv t -
     ∑ l, Matrix.mulVec (dependentJacobian T ρ).adjugate (fun k => pderiv t (map (Int.castRingHom ℚ) (ρ k.1))) l • pderiv l.1
 
-theorem cramer_derivation_apply (t : ι) (p : MvPolynomial ι ℚ) : scaledTangentDerivation T ρ t p = (dependentJacobian T ρ).det * pderiv t p -
+theorem cramer_derivation_apply (t : ι) (p : MvPolynomial ι ℚ) : scaledTangentDerivation T ρ t p =
+    (dependentJacobian T ρ).det * pderiv t p -
     ∑ l, Matrix.mulVec (dependentJacobian T ρ).adjugate (fun k => pderiv t (map (Int.castRingHom ℚ) (ρ k.1))) l * pderiv l.1 p := by
   have hs : ∀ (f : {i // i ∉ T} → Derivation ℚ (MvPolynomial ι ℚ) (MvPolynomial ι ℚ)),
       (∑ l, f l) p = ∑ l, f l p := fun f => by
@@ -142,9 +143,11 @@ theorem cramer_derivation_apply (t : ι) (p : MvPolynomial ι ℚ) : scaledTange
   rw [scaledTangentDerivation, Derivation.sub_apply, Derivation.smul_apply, hs]
   simp only [Derivation.smul_apply, smul_eq_mul]
 
-theorem cramer_derivation_equation_eq_zero (t : ι) (i : {i // i ∉ T}) : scaledTangentDerivation T ρ t (map (Int.castRingHom ℚ) (ρ i.1)) = 0 := by
+theorem cramer_derivation_equation_eq_zero (t : ι) (i : {i // i ∉ T}) : scaledTangentDerivation T ρ t (map
+    (Int.castRingHom ℚ) (ρ i.1)) = 0 := by
   set c : {i // i ∉ T} → MvPolynomial ι ℚ := fun k => pderiv t (map (Int.castRingHom ℚ) (ρ k.1))
-  have h : Matrix.mulVec (dependentJacobian T ρ) (Matrix.mulVec (dependentJacobian T ρ).adjugate c) = (dependentJacobian T ρ).det • c := by
+  have h : Matrix.mulVec (dependentJacobian T ρ) (Matrix.mulVec (dependentJacobian T ρ).adjugate c) =
+      (dependentJacobian T ρ).det • c := by
     rw [Matrix.mulVec_mulVec, Matrix.mul_adjugate, Matrix.smul_mulVec, Matrix.one_mulVec]
   have hi := congrFun h i
   simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hi
@@ -154,7 +157,8 @@ theorem cramer_derivation_equation_eq_zero (t : ι) (i : {i // i ∉ T}) : scale
   refine Finset.sum_congr rfl fun l _ => ?_
   simp [dependentJacobian, c, mul_comm]
 
-theorem cramer_derivation_mem_equations (t : ι) (b : MvPolynomial ι ℚ) (hb : b ∈ equations T ρ) : scaledTangentDerivation T ρ t b ∈ equations T ρ :=
+theorem cramer_derivation_mem_equations (t : ι) (b : MvPolynomial ι ℚ) (hb : b ∈ equations T ρ) :
+    scaledTangentDerivation T ρ t b ∈ equations T ρ :=
   deriv_mem_span_of_zero_on_generators _ _ (by rintro _ ⟨i, rfl⟩; exact cramer_derivation_equation_eq_zero T ρ t i) b hb
 
 theorem cramer_derivation_rename (t : T) (q : MvPolynomial T ℚ) :
@@ -200,7 +204,8 @@ theorem eq_zero_of_rename_mem_minimal_prime {q : Ideal (MvPolynomial ι ℚ)} (h
   exact hind _ p (Nat.lt_succ_self _) hp
 
 
-theorem aeval_dependent_jacobian_det_ne_zero3 {F : Type} [Field F] [CharZero F] {x : ι → F} (hx : IsRegularSystemAt T ρ x) : aeval x (dependentJacobian T ρ).det ≠ 0 := by
+theorem aeval_dependent_jacobian_det_ne_zero3 {F : Type} [Field F] [CharZero F] {x : ι →
+    F} (hx : IsRegularSystemAt T ρ x) : aeval x (dependentJacobian T ρ).det ≠ 0 := by
   rw [AlgHom.map_det]
   intro h0
   obtain ⟨v, hWitness, hVNeZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0

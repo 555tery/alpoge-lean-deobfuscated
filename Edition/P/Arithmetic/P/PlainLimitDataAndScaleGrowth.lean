@@ -12,12 +12,12 @@ namespace ArithmeticCore.E
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
 
 structure ContainsSpecialLinear2 (n b C : ℕ) (c₀ J t : ℝ) : Prop where
-  log_two_le : Real.log J ≤ t
+  hLogLe46 : Real.log J ≤ t
   powerBound3 : 20 ≤ J
-  hTwentyLeB : 20 ≤ b
+  twenty_le_b : 20 ≤ b
   t_lower_bound : (C : ℝ) ≤ t ∧ 11 * (n : ℝ) + 20 ≤ t ∧ c₀ ≤ t ^ 2
-  hTPowCLeJ : t ^ C ≤ J
-  hTPowLargeLeJ : t ^ (10 * (b + 30)) ≤ J
+  t_pow_c_le : t ^ C ≤ J
+  t_pow_le_j : t ^ (10 * (b + 30)) ≤ J
 
 structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   b : ℕ
@@ -25,10 +25,10 @@ structure Setup2 {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   c₀ : ℝ
   J : ℝ
   hA : d.DegreeEstimates c₀
-  hGrowth3 : ContainsSpecialLinear2 n b C c₀ J (Real.log J)
+  special_linear : ContainsSpecialLinear2 n b C c₀ J (Real.log J)
   ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
-  hValid4 : ScaleHypotheses d b C J (geometricGrid (1 / 2) (etaOfScale J) (Real.log J ^ b)) ζ
+  hScheme2 : ScaleHypotheses d b C J (geometricGrid (1 / 2) (etaOfScale J) (Real.log J ^ b)) ζ
   frameApproximation : ∀ P : Nat.Primes, J ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * J ^ 10 →
     CoordinateModels.FrameApproximation.FrameApproximationData (etaOfScale J) (geometricGrid (1 / 2) (etaOfScale J) (Real.log J ^ b)) (ceilLogPow b J) (ζ' P) (ζ P)
 

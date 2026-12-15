@@ -13,24 +13,24 @@ import Mathlib.RingTheory.SimpleRing.Principal
 import P.Periods.S.SubstitutionActionsAndBoundedRoots
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization.PeriodEncodingEnumeration
+namespace Reduction24.PeriodEncodingEnumeration
 
 open Module Polynomial
 
 variable {A : ℕ} {z : AlgebraicClosureRat}
 
-theorem IsBoundedTangentFunctional.of_le2 {B : ℕ} (h : IsBoundedTangentFunctional A z) (hB : A ≤ B) : IsBoundedTangentFunctional B z := by
+theorem IsHeightBounded2.of_le2 {B : ℕ} (h : IsHeightBounded2 A z) (hB : A ≤ B) : IsHeightBounded2 B z := by
   obtain ⟨P, P₀, d, c, e⟩ := h
   exact ⟨P, P₀, d.trans hB, fun i => (c i).trans hB, e⟩
 
-theorem IsBoundedTangentFunctional.is_integral_factorial_mul (h : IsBoundedTangentFunctional A z) : IsIntegral ℤ (A.factorial * z) := by
+theorem IsHeightBounded2.is_integral_factorial_mul (h : IsHeightBounded2 A z) : IsIntegral ℤ (A.factorial * z) := by
   obtain ⟨P, P₀, -, c, e⟩ := h
   obtain ⟨m, hm⟩ : P.leadingCoeff ∣ A.factorial := Int.natAbs_dvd_natAbs.1
     (Nat.dvd_factorial (Int.natAbs_pos.2 (leadingCoeff_ne_zero.2 P₀)) (c _))
   rw [← Int.cast_natCast, ← zsmul_eq_mul, hm, mul_comm, mul_smul]
   exact (isIntegral_leadingCoeff_smul P z e).zsmul m
 
-theorem IsBoundedTangentFunctional.combined_box_parameters_le {L : AlgebraicIntermediateField2} {x : L} (h : IsBoundedTangentFunctional A x) (σ : L →+* ℂ) :
+theorem IsHeightBounded2.norm_embedding_le {L : AlgebraicIntermediateField2} {x : L} (h : IsHeightBounded2 A x) (σ : L →+* ℂ) :
     ‖σ x‖ ≤ A + 1 := by
   obtain ⟨P, P₀, -, c, e⟩ := h
   have root : (P.map (Int.castRingHom ℂ)).IsRoot (σ x) := by
@@ -49,12 +49,12 @@ theorem IsBoundedTangentFunctional.combined_box_parameters_le {L : AlgebraicInte
   · rw [coeff_map, eq_intCast, Complex.nnnorm_intCast, ← NNReal.natCast_natAbs]
     exact Nat.cast_le.2 (c i)
 
-private theorem exists_finset_bounded_roots (A : ℕ) :
-    ∃ S : Finset AlgebraicClosureRat, (∀ x, x ∈ S ↔ IsBoundedTangentFunctional A x) ∧ S.card ≤ (2 * A + 1) ^ (A + 1) * A := by
+private theorem exists_finset_heightBounded (A : ℕ) :
+    ∃ S : Finset AlgebraicClosureRat, (∀ x, x ∈ S ↔ IsHeightBounded2 A x) ∧ S.card ≤ (2 * A + 1) ^ (A + 1) * A := by
   classical
   let T := (Fintype.piFinset fun _ : Fin (A + 1) => Finset.Icc (-A : ℤ) A).biUnion fun v =>
     ((ofFn (A + 1) v).aroots AlgebraicClosureRat).toFinset
-  refine ⟨T.filter (IsBoundedTangentFunctional A), fun x => ⟨fun k => (Finset.mem_filter.1 k).2, fun k =>
+  refine ⟨T.filter (IsHeightBounded2 A), fun x => ⟨fun k => (Finset.mem_filter.1 k).2, fun k =>
     Finset.mem_filter.2 ⟨?_, k⟩⟩,
     (Finset.card_filter_le _ _).trans ((Finset.card_biUnion_le_card_mul _ _ A fun v _ =>
       ?_).trans_eq ?_)⟩
@@ -101,22 +101,22 @@ private theorem finrank_adjoin_le_pow_card2 {E Ω ι : Type} [Field E] [Field Ω
   have := key Finset.univ
   rwa [Finset.coe_univ, Set.image_univ, Finset.card_univ] at this
 
-theorem exists_galois_field_of_bounded_roots (A : ℕ) :
+theorem exists_galois_field_containing_small (A : ℕ) :
     ∃ (L : AlgebraicIntermediateField2) (_ : NumberField L) (_ : IsGalois ℚ L) (N : ℕ) (z : Fin N → L),
-    N ≤ (2 * A + 1) ^ (A + 1) * A ∧ finrank ℚ L ≤ A ^ N ∧ (∀ i, IsBoundedTangentFunctional A (z i)) ∧
-      (∀ x, IsBoundedTangentFunctional A x → x ∈ L) ∧
+    N ≤ (2 * A + 1) ^ (A + 1) * A ∧ finrank ℚ L ≤ A ^ N ∧ (∀ i, IsHeightBounded2 A (z i)) ∧
+      (∀ x, IsHeightBounded2 A x → x ∈ L) ∧
       IntermediateField.adjoin ℚ (Set.range z) = ⊤ := by
   classical
-  obtain ⟨S, hS, card⟩ := exists_finset_bounded_roots A
+  obtain ⟨S, hS, card⟩ := exists_finset_heightBounded A
   let y (i : Fin S.card) : AlgebraicClosureRat := S.equivFin.symm i
-  have hy (x) : x ∈ Set.range y ↔ IsBoundedTangentFunctional A x := by
+  have hy (x) : x ∈ Set.range y ↔ IsHeightBounded2 A x := by
     rw [← hS]
     exact ⟨fun ⟨i, e⟩ => e ▸ (S.equivFin.symm i).2, fun k => ⟨S.equivFin ⟨x, k⟩, by simp [y]⟩⟩
   obtain ⟨fin, deg⟩ := finrank_adjoin_le_pow_card2 (E := ℚ) (D := A) (x := y) fun i => by
     obtain ⟨P, P₀, d, -, e⟩ := (hy _).1 ⟨i, rfl⟩
     exact ⟨P.map (algebraMap ℤ ℚ), (Polynomial.map_ne_zero_iff (algebraMap ℤ ℚ).injective_int).2 P₀,
       natDegree_map_le.trans d, (aeval_map_algebraMap ℚ _ P).trans e⟩
-  have mem (x) (k : IsBoundedTangentFunctional A x) := IntermediateField.subset_adjoin ℚ _ ((hy x).2 k)
+  have mem (x) (k : IsHeightBounded2 A x) := IntermediateField.subset_adjoin ℚ _ ((hy x).2 k)
   have : Normal ℚ (IntermediateField.adjoin ℚ (Set.range y)) :=
     IntermediateField.normal_iff_forall_map_le.2 fun σ => by
     rw [IntermediateField.adjoin_map, IntermediateField.adjoin_le_iff]
@@ -148,10 +148,10 @@ private theorem norm_charpoly_root_le_entry_sum {n : ℕ} {M : Matrix (Fin n) (F
   rw [norm_mul, Matrix.map_apply, eq_intCast, Complex.norm_intCast, Nat.cast_natAbs, Int.cast_abs]
   exact mul_le_mul_of_nonneg_left (norm_le_pi_norm v k) (abs_nonneg _)
 
-theorem bounded_root_of_multiplication_table {n : ℕ} {K : AlgebraicIntermediateField2} [NumberField K] {β : Basis (Fin n) ℚ K}
+theorem basis_isHeightBounded {n : ℕ} {K : AlgebraicIntermediateField2} [NumberField K] {β : Basis (Fin n) ℚ K}
     {T : Fin n → Matrix (Fin n) (Fin n) ℤ} (table : ∀ i j, β i * β j = ∑ k,
       T i k j • β k) (i : Fin n) :
-    IsBoundedTangentFunctional (n + (2 * (∑ i, ∑ j, ∑ k, (T i j k).natAbs + 1)) ^ n) (β i) := by
+    IsHeightBounded2 (n + (2 * (∑ i, ∑ j, ∑ k, (T i j k).natAbs + 1)) ^ n) (β i) := by
   have m : Algebra.leftMulMatrix β (β i) = (T i).map (algebraMap ℤ ℚ) := by
     ext k j
     simp [Algebra.leftMulMatrix_eq_repr_mul, table, Finsupp.single_apply, -zsmul_eq_mul,
@@ -180,4 +180,4 @@ theorem bounded_root_of_multiplication_table {n : ℕ} {K : AlgebraicIntermediat
     exact (aeval_algHom_apply K.val.toRingHom.toIntAlgHom _ _).trans ((congrArg K.val e).trans
       (map_zero _))
 
-end PeriodLatticeRealization.PeriodEncodingEnumeration
+end Reduction24.PeriodEncodingEnumeration

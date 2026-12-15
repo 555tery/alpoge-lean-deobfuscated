@@ -403,7 +403,8 @@ theorem section_span_from_pole_bounds : SectionSpanFromPoleBounds := by
       have hHalfBound : ∀ x, C.ι x ∈ implication2 ↔ x ∈ Package := fun x => by
         rw [← hcomap, ValuationSubring.mem_comap]
       have translate_zero_self := _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.transfer C0.ι Package O hm0
-      have sum_trace_mul_eq_trace_mul_map := _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.transfer C.ι Package implication2 hHalfBound
+      have sum_trace_mul_eq_trace_mul_map := _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.transfer
+          C.ι Package implication2 hHalfBound
       have hvComp2 : ContainsRationalsAndCoordinates implication2 C.Y.τ := by
         refine ⟨hCoverValuation.1, fun j => ?_⟩
         rw [← congrFun C.map j, Function.comp_apply, hHalfBound, ← hm0]
@@ -431,7 +432,8 @@ theorem section_span_from_pole_bounds : SectionSpanFromPoleBounds := by
         rw [implication2.valuation_le_one_iff, aeval_def]
         exact MvPolynomial.eval₂_mem (fun i _ => by simpa using hvComp2.1 (r.coeff i)) hvComp2.2
       have hu2 : implication2.valuation (aeval C.Y.τ DynamicalCorrespondence) ≤ 1 := (implication2.valuation_le_one_iff _).2
-        (_root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.aeval_mem_valuation_subring15 implication2 _ hvComp2.2 DynamicalCorrespondence)
+        (_root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.aeval_mem_valuation_subring15
+            implication2 _ hvComp2.2 DynamicalCorrespondence)
       have hHAux3 : implication2.valuation (aeval C.Y.τ (Hc * DynamicalCorrespondence)) ≤ implication2.valuation (aeval C.Y.τ q') := by
         rw [hFactorLower C.Y, hr, map_mul, map_mul]
         exact mul_le_of_le_one_right' hr1
@@ -460,9 +462,11 @@ theorem section_span_from_pole_bounds : SectionSpanFromPoleBounds := by
         rw [hFactorLower]; exact hUnitOfNotDvd _ hCoeffAbs
       rw [map_mul, map_mul] at hOneLeH
       have hHcOne : O.valuation (aeval C0.Y.τ Hc) = 1 :=
-        _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.eq_one_of_mul_eq_one_of_le_one6 (hLeOne2 Hc) (hLeOne2 DynamicalCorrespondence) hOneLeH
+        _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.eq_one_of_mul_eq_one_of_le_one6
+            (hLeOne2 Hc) (hLeOne2 DynamicalCorrespondence) hOneLeH
       have hValHF : O.valuation (aeval C0.Y.τ DynamicalCorrespondence) = 1 :=
-        _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.eq_one_of_mul_eq_one_of_le_one6 (hLeOne2 DynamicalCorrespondence) (hLeOne2 Hc)
+        _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.eq_one_of_mul_eq_one_of_le_one6
+            (hLeOne2 DynamicalCorrespondence) (hLeOne2 Hc)
           (by rw [mul_comm]; exact hOneLeH)
       obtain ⟨hDivEq2, -⟩ := (hDL n C0.Y O).1 q' hq' hcont hPrimeValLtOne hUnitOfNotDvd
       have hPos12 : ∀ i, C0.t i ∈ O := by
@@ -570,7 +574,8 @@ theorem section_span_from_pole_bounds : SectionSpanFromPoleBounds := by
       · rw [hk]
       · exact ((implication2.valuation_le_one_iff _).2 (hTauAux15 k hk)).trans hT1
     have hcBound3 := hHcSpec C.Y implication2 _ (hPowAux4 C hC).2 T hT1 hBounded3
-    have hH := _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.valuation_aeval_le_coord_pow_total_degree implication2 C.Y.τ l hTauAux15 hT1
+    have hH := _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.valuation_aeval_le_coord_pow_total_degree
+        implication2 C.Y.τ l hTauAux15 hT1
       (Hc * DynamicalCorrespondence)
     have hValuationAux7 := _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.valuation_aeval_le_coord_pow_total_degree implication2 C.Y.τ l hTauAux15 hT1
       DynamicalCorrespondence
@@ -603,7 +608,8 @@ theorem section_span_from_pole_bounds : SectionSpanFromPoleBounds := by
     exact MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using this)
   have hErrorBound : Bounded2 (G (G s) + G s) (Hc * DynamicalCorrespondence) :=
     (polynomial_bound_properties2 (Fin n) Empty _ _ Hc DynamicalCorrespondence).2.2.2.2.2.2.1 hHcBound hHFBound
-  have hHp := (polynomial_bound_properties2 (Fin n) Empty (G (G s) + G s) 0 (Hc * DynamicalCorrespondence) (Hc * DynamicalCorrespondence)).2.2.2.2.2.2.2.1
+  have hHp := (polynomial_bound_properties2 (Fin n) Empty (G (G s) + G s) 0 (Hc * DynamicalCorrespondence)
+      (Hc * DynamicalCorrespondence)).2.2.2.2.2.2.2.1
     hErrorBound (P.m + 1)
   have hAtomCount2 : (P.m + 1) * (G (G s) + G s) ≤ G s' := by
     rw [hIterateG]
@@ -613,13 +619,15 @@ theorem section_span_from_pole_bounds : SectionSpanFromPoleBounds := by
       (hG.val_add_le (show G (G s) ≤ G^[2] s from le_rfl)
         (hG.up (i := 1) (show G s ≤ G^[1] s from le_rfl) (by norm_num)))) (by norm_num)
   have hBLe : Bounded2 (G s') ((Hc * DynamicalCorrespondence) ^ (P.m + 1)) :=
-    (polynomial_bound_properties2 (Fin n) Empty _ _ ((Hc * DynamicalCorrespondence) ^ (P.m + 1)) ((Hc * DynamicalCorrespondence) ^ (P.m + 1))).1 hAtomCount2 hHp
+    (polynomial_bound_properties2 (Fin n) Empty _ _ ((Hc * DynamicalCorrespondence) ^ (P.m + 1)) ((Hc *
+        DynamicalCorrespondence) ^ (P.m + 1))).1 hAtomCount2 hHp
   obtain ⟨one_le_I_two, -⟩ := P.one
   let hCastNonneg2 : IndependentParameterField := IndependentParameterField.mk (K := P.B.K) (τ := Fin n) P.B.τ hBs.1
   have hTauLe5 : ∀ k, AlgOfSize2 (G s') P.B.τ (P.B.τ k) := fun k =>
     _root_.ArithmeticCore.MilnorWood2.Cone.section_span_from_pole_bounds.alg_of_size_mono2
       (hG.1 (hG.le_growth_iterate 6 s))
-      ((hMAux8 hCastNonneg2 s (P.y one_le_I_two) (P.y one_le_I_two) (point_count_hypotheses_is_formula.2 one_le_I_two) (point_count_hypotheses_is_formula.2 one_le_I_two)).2.2.2.2.1 k)
+      ((hMAux8 hCastNonneg2 s (P.y one_le_I_two) (P.y one_le_I_two) (point_count_hypotheses_is_formula.2 one_le_I_two)
+          (point_count_hypotheses_is_formula.2 one_le_I_two)).2.2.2.2.1 k)
   have hResult2 : Size2.QuotientClosure G := hEstimates.2.1
   set c := aeval P.B.τ (Hc * DynamicalCorrespondence) ^ (P.m + 1) with hcEq
   have hc' : c ≠ 0 := pow_ne_zero _ hc0

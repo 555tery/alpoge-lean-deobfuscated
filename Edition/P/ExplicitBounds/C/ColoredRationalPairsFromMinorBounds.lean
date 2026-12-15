@@ -20,7 +20,8 @@ theorem placeValue_mul (additionLawsExistIff : RationalHeights.RationalPlaces.ra
     RationalHeights.ratPlaceAbs w (x * y) = RationalHeights.ratPlaceAbs w x * RationalHeights.ratPlaceAbs w y := by
   rw [← additionLawsExistIff.1, ← additionLawsExistIff.1, ← additionLawsExistIff.1, map_mul]
 
-theorem placeValue_pos (additionLawsExistIff : RationalHeights.RationalPlaces.rationalPlacesFacts) (w : Option Nat.Primes) {x : ℚ} (hx : x ≠
+theorem placeValue_pos (additionLawsExistIff : RationalHeights.RationalPlaces.rationalPlacesFacts) (w :
+    Option Nat.Primes) {x : ℚ} (hx : x ≠
     0) :
     0 < RationalHeights.ratPlaceAbs w x := by
   rw [← additionLawsExistIff.1]
@@ -30,7 +31,8 @@ theorem finite_support_log_placeValue (additionLawsExistIff : RationalHeights.Ra
     (support fun q : Nat.Primes => Real.log (RationalHeights.ratPlaceAbs (some q) x)).Finite :=
   (additionLawsExistIff.2.2 x hx).1.preimage (Option.some_injective _).injOn
 
-theorem finite_support_log_selected_values (additionLawsExistIff : RationalHeights.RationalPlaces.rationalPlacesFacts) {B : Type} [Finite B] (h : B
+theorem finite_support_log_selected_values (additionLawsExistIff : RationalHeights.RationalPlaces.rationalPlacesFacts)
+    {B : Type} [Finite B] (h : B
     → ℚ)
     (J : Nat.Primes → B) : (support fun q : Nat.Primes => Real.log
         (RationalHeights.ratPlaceAbs (some q) (h (J q)))).Finite := by
@@ -237,7 +239,8 @@ theorem det_scaled_inverse_coordinates {s : ℕ} {Φ : Type} (μ : Φ → Fin s 
     det_selectedColumnMatrix]
 
 
-theorem log_scaled_minor_le_penalized (additionLawsExistIff : RationalHeights.RationalPlaces.rationalPlacesFacts) {s : ℕ} {Φ : Type} (f : Φ → ℚ)
+theorem log_scaled_minor_le_penalized (additionLawsExistIff : RationalHeights.RationalPlaces.rationalPlacesFacts)
+    {s : ℕ} {Φ : Type} (f : Φ → ℚ)
     (hf : ∀ φ, f φ ≠ 0)
     (μ ν : Φ → Fin s → ℚ) {M D : ℕ} (hM : 0 < M) (hD : 0 < D) (I₀ : Fin s → Φ) (hm : selectedColumnDet μ I₀ ≠ 0)
     (hν : ∀ J, selectedColumnDet ν J = (∏ k, ((primeSupportProduct M (f (J k)) : ℚ) / D)) *
@@ -260,7 +263,8 @@ theorem log_scaled_minor_le_penalized (additionLawsExistIff : RationalHeights.Ra
     push_cast
     field_simp
   have habs := congrArg (RationalHeights.ratPlaceAbs (some q)) hScaledMinorEq
-  rw [placeValue_mul additionLawsExistIff (some q) (selectedColumnDet ν (J q)), placeValue_mul additionLawsExistIff (some q) _ (selectedColumnDet μ (J q))] at habs
+  rw [placeValue_mul additionLawsExistIff (some q) (selectedColumnDet ν (J q)),
+      placeValue_mul additionLawsExistIff (some q) _ (selectedColumnDet μ (J q))] at habs
   have ha := placeValue_pos additionLawsExistIff (some q) (hIndexJ q)
   have hx := placeValue_pos additionLawsExistIff (some q) hProductNeZero3
   have hb := placeValue_pos additionLawsExistIff (some q) (hMuAux5 q)
@@ -305,7 +309,8 @@ theorem log_scaled_minor_le_penalized (additionLawsExistIff : RationalHeights.Ra
   linarith
 
 
-theorem finsum_log_scaled_minor_le (additionLawsExistIff : RationalHeights.RationalPlaces.rationalPlacesFacts) (e : FinitePlace ℚ ≃ Nat.Primes)
+theorem finsum_log_scaled_minor_le (additionLawsExistIff : RationalHeights.RationalPlaces.rationalPlacesFacts)
+    (e : FinitePlace ℚ ≃ Nat.Primes)
     (he : ∀ w : FinitePlace ℚ, Ideal.absNorm w.maximalIdeal.asIdeal = (e w : ℕ) ∧ ∀ x : ℚ,
         w x = RationalHeights.ratPlaceAbs (some (e w)) x)
     {s : ℕ} {Φ : Type} [Fintype Φ] (f : Φ → ℚ) (hf : ∀ φ, f φ ≠ 0) (μ ν : Φ → Fin s → ℚ)
@@ -351,7 +356,8 @@ theorem finsum_log_scaled_minor_le (additionLawsExistIff : RationalHeights.Ratio
   calc ∑ᶠ q, Real.log (RationalHeights.ratPlaceAbs (some q) (selectedColumnDet ν (J q)))
       ≤ ∑ᶠ q, (penalizedPrimeLog (selectedColumnDet μ) (fun I k => f (I k)) J q +
           -Real.log (RationalHeights.ratPlaceAbs (some q) ((M : ℚ) * (D : ℚ) ^ s * selectedColumnDet μ I₀))) := by
-        refine finsum_le_finsum ?_ ?_ fun q => log_scaled_minor_le_penalized additionLawsExistIff f hf μ ν hM hD I₀ hm hν J hIndexJ hMuAux5 q
+        refine finsum_le_finsum ?_ ?_ fun q => log_scaled_minor_le_penalized additionLawsExistIff f hf μ ν hM
+            hD I₀ hm hν J hIndexJ hMuAux5 q
         · exact finite_support_log_selected_values additionLawsExistIff (selectedColumnDet ν) J
         · exact (hMinorSupportFinite.union hLogSupportFinite).subset (support_add _ _)
     _ = ∑ᶠ q, penalizedPrimeLog (selectedColumnDet μ) (fun I k => f (I k)) J q +

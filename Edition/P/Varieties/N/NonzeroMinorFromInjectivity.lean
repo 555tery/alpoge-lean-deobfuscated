@@ -8,7 +8,7 @@ import Mathlib
 set_option autoImplicit false
 
 namespace ProjectiveVarieties2.E.NiceSystemSpan
-theorem importedIteratedJumpAckermannBound {k ι α : Type} [Field k] [Fintype ι] [DecidableEq ι] (w : α → ι → k) (h : ∀ y : ι → k, (∀ a, ∑ r, w a r * y r = 0) → y = 0) :
+theorem exists_det_ne_zero_of_injective {k ι α : Type} [Field k] [Fintype ι] [DecidableEq ι] (w : α → ι → k) (h : ∀ y : ι → k, (∀ a, ∑ r, w a r * y r = 0) → y = 0) :
     ∃ I : ι → α, (Matrix.of fun q r => w (I q) r).det ≠ 0 := by
   have t : ⊤ ≤ Submodule.span k (Set.range w) := by
     by_contra hn

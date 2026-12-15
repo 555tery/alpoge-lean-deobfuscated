@@ -114,7 +114,8 @@ theorem torsionNumerator_injective2 (p : ℕ) [NeZero p] (a : Fin 2 → ZMod p) 
     Function.Injective (torsionNumerator2 p a) := fun m n h =>
   congrArg Prod.snd (torsionNumerator_injective_pair p (a₁ := (a, m)) (a₂ := (a, n)) h)
 
-theorem norm_weierstrass_p_second_deriv_torsion_le (hS : WeierstrassPFourthPowerSum) (p : ℕ) [NeZero p] (Λ : PeriodPair) {a : Fin 2 → ZMod p}
+theorem norm_weierstrass_p_second_deriv_torsion_le (hS : WeierstrassPFourthPowerSum) (p : ℕ) [NeZero p] (Λ :
+    PeriodPair) {a : Fin 2 → ZMod p}
     (ha : a ≠ 0) : ‖6 * Λ.weierstrassP (torsionLift Λ a) ^ 2 - Λ.g₂ / 2‖ ≤
       6 * p ^ 4 * ∑' m, latticeInvNormFourth Λ (torsionNumerator2 p a m) := by
   have hp : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne p)

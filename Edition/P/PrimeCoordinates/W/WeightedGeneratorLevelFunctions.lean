@@ -18,6 +18,6 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSuppo
 
 def weightedGeneratorSum (T : ∀ l : Λ, IntervalDimensionModel D n η l) (a : Λ × Fin n → ℝ≥0) : LevelFunction W n := fun E =>
   coneSum Finset.univ fun q : Λ × Fin n => a q • (T q.1).G (q.2 + 1) E
-def complementWindowLevel (D : WeightedSupportSystem W) (n : ℕ) (η : ℝ) (Λ : Finset ℝ) : LevelFunction W n := weighted_digit_sum_mem D n fun _ => 1 - ∑ l ∈ Λ, windowIndicator η l
+def complementWindowLevel (D : WeightedSupportSystem W) (n : ℕ) (η : ℝ) (Λ : Finset ℝ) : LevelFunction W n := weightedDigitConeSum D n fun _ => 1 - ∑ l ∈ Λ, windowIndicator η l
 
 end AuxiliaryTheory.PrimeCoordinates

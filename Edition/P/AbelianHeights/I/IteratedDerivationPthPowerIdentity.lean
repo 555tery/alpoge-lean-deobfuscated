@@ -10,7 +10,7 @@ public import P.AbelianHeights.A.AlgebraicInputStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open Finset MvPolynomial
 
@@ -65,25 +65,25 @@ private theorem iterate_prod_multinomial {ι : Type*} [Fintype ι] [DecidableEq 
 
 private theorem sum_divisible_by_card_of_action {G α M : Type*} [AddGroup G] [Fintype G]
     [AddAction G α] [Fintype α] [AddCommMonoid M] (f : α → M)
-    (hf : ∀ (g : G) x, f (g +ᵥ x) = f x) (hVanish : ∀ (g : G) x, g +ᵥ x = x → g = 0 ∨ f x = 0) :
+    (hf : ∀ (g : G) x, f (g +ᵥ x) = f x) (hFreeOrZero : ∀ (g : G) x, g +ᵥ x = x → g = 0 ∨ f x = 0) :
     ∃ c, ∑ x, f x = Fintype.card G • c := by
   classical
   refine ⟨∑ ω : AddAction.orbitRel.Quotient G α, f ω.out, ?_⟩
   rw [smul_sum, ← sum_fiberwise univ fun x => (Quotient.mk'' x : AddAction.orbitRel.Quotient G α)]
   refine sum_congr rfl fun ω _ => ?_
-  have hFiberSum : univ.filter (fun x => (Quotient.mk'' x : AddAction.orbitRel.Quotient G α) = ω) =
+  have hOrbitFilter : univ.filter (fun x => (Quotient.mk'' x : AddAction.orbitRel.Quotient G α) = ω) =
       univ.image fun g : G => g +ᵥ ω.out := by
     ext x
     rw [mem_filter, mem_image, ← AddAction.orbitRel.Quotient.mem_orbit,
       AddAction.orbitRel.Quotient.orbit_eq_orbit_out _ Quotient.out_eq', AddAction.mem_orbit_iff]
     simp
-  rw [hFiberSum]
+  rw [hOrbitFilter]
   by_cases h0 : f ω.out = 0
   · rw [h0, smul_zero]
     exact sum_eq_zero <| by simp [hf, h0]
   rw [sum_image fun g _ g' _ h => ?_]
   · simp [hf, card_univ]
-  · obtain h | h := hVanish (-g' + g) ω.out (by rw [add_vadd, h, neg_vadd_vadd])
+  · obtain h | h := hFreeOrZero (-g' + g) ω.out (by rw [add_vadd, h, neg_vadd_vadd])
     · exact (neg_add_eq_zero.mp h).symm
     · exact absurd h h0
 
@@ -109,9 +109,9 @@ private theorem bijective_or_const_of_shift {p : ℕ} [Fact p.Prime] {g : ZMod p
     rwa [ZMod.natCast_zmod_val, div_mul_cancel₀ _ hb] at this
   by_cases ha : a = 0
   · exact Or.inr ⟨u 0, fun y => by rw [hy y, ha, mul_zero, sub_zero]⟩
-  refine Or.inl (Finite.injective_iff_bijective.mp fun y y' hYY => ?_)
-  rw [hy y, hy y'] at hYY
-  exact (div_left_inj' hb).mp (mul_right_cancel₀ ha (sub_right_injective hYY))
+  refine Or.inl (Finite.injective_iff_bijective.mp fun y y' hEq => ?_)
+  rw [hy y, hy y'] at hEq
+  exact (div_left_inj' hb).mp (mul_right_cancel₀ ha (sub_right_injective hEq))
 
 private theorem shift_bijective_or_const_iff {p : ℕ} {a b : ZMod p} {u : ZMod p → ZMod p} :
     ((Function.Bijective fun x => u (x + b) + a) ∨ ∃ j, ∀ x, u (x + b) + a = j) ↔
@@ -141,7 +141,7 @@ private theorem iterate_pow_expansion (p : ℕ) [Fact p.Prime] (D : Derivation R
       fun w => prod_congr rfl fun i _ => ?_
     congr 1
     exact card_equiv (ZMod.finEquiv p).toEquiv fun k => by simp
-  have hInvTLe : ∀ (g : ZMod p × ZMod p) u, T (g +ᵥ u) = T u := fun g u => by
+  have hTInv : ∀ (g : ZMod p × ZMod p) u, T (g +ᵥ u) = T u := fun g u => by
     have hc : ∀ i, #{x | u (x + g.2) + g.1 = i} = #{x | u x = i - g.1} := fun i =>
       card_equiv (Equiv.addRight g.2) fun x => by simp [eq_sub_iff_add_eq]
     change ∏ i, D^[#{x | u (x + g.2) + g.1 = i}] v = _
@@ -150,7 +150,7 @@ private theorem iterate_pow_expansion (p : ℕ) [Fact p.Prime] (D : Derivation R
   obtain ⟨c, hc⟩ := sum_divisible_by_card_of_action (G := ZMod p × ZMod p)
     (fun u => if Function.Bijective u ∨ ∃ j, ∀ x, u x = j then 0 else T u)
     (fun g u => by
-      simp only [hInvTLe]
+      simp only [hTInv]
       exact if_congr shift_bijective_or_const_iff rfl rfl)
     (fun g u h => by
       by_cases hg : g = 0
@@ -158,7 +158,7 @@ private theorem iterate_pow_expansion (p : ℕ) [Fact p.Prime] (D : Derivation R
       · exact Or.inr (ite_eq_left (bijective_or_const_of_shift (fun x => congrFun h x) hg)))
   have hbij : ∑ u ∈ univ.filter (fun u : ZMod p → ZMod p => Function.Bijective u), T u =
       p.factorial • D v ^ p := by
-    have hT1 : ∀ u ∈ univ.filter (fun u : ZMod p → ZMod p => Function.Bijective u),
+    have hBij : ∀ u ∈ univ.filter (fun u : ZMod p → ZMod p => Function.Bijective u),
         T u = D v ^ p := by
       intro u hu
       have hu : Function.Bijective u := (mem_filter.1 hu).2
@@ -180,7 +180,7 @@ private theorem iterate_pow_expansion (p : ℕ) [Fact p.Prime] (D : Derivation R
               left_inv := fun _ => rfl
               right_inv := fun _ => Equiv.ext fun _ => rfl }
         _ = p.factorial := by rw [Fintype.card_perm, ZMod.card]
-    rw [sum_congr rfl hT1, sum_const, hcard]
+    rw [sum_congr rfl hBij, sum_const, hcard]
   have hconst : ∑ u ∈ univ.filter (fun u : ZMod p → ZMod p => ∃ j, ∀ x, u x = j), T u =
       p • (v ^ (p - 1) * D^[p] v) := by
     have himage : univ.filter (fun u : ZMod p → ZMod p => ∃ j, ∀ x, u x = j) =
@@ -189,22 +189,22 @@ private theorem iterate_pow_expansion (p : ℕ) [Fact p.Prime] (D : Derivation R
       simp only [mem_filter, mem_univ, true_and, mem_image]
       exact ⟨fun ⟨j, hj⟩ => ⟨j, funext fun x => (hj x).symm⟩,
         fun ⟨j, hj⟩ => ⟨j, fun x => hj ▸ rfl⟩⟩
-    have hPointwise : ∀ j : ZMod p, T (fun _ => j) = v ^ (p - 1) * D^[p] v := by
+    have hTConst : ∀ j : ZMod p, T (fun _ => j) = v ^ (p - 1) * D^[p] v := by
       intro j
-      have hCount2 : ∀ i, #{x : ZMod p | j = i} = if i = j then p else 0 := by
+      have hCard : ∀ i, #{x : ZMod p | j = i} = if i = j then p else 0 := by
         intro i
         split_ifs with h
         · subst h
           simp [ZMod.card]
         · simp [Ne.symm h]
-      have hRest : ∀ i ∈ univ \ {j}, D^[if i = j then p else 0] v = v := fun i hi => by
+      have hIterId : ∀ i ∈ univ \ {j}, D^[if i = j then p else 0] v = v := fun i hi => by
         rw [ite_eq_right (by simpa using hi), Function.iterate_zero, id]
-      simp only [hT, hCount2]
+      simp only [hT, hCard]
       rw [prod_eq_mul_prod_sdiff_singleton_of_mem (mem_univ j), ite_eq_left rfl,
-        prod_congr rfl hRest,
+        prod_congr rfl hIterId,
         prod_const, card_univ_sdiff, card_singleton, ZMod.card, mul_comm]
     rw [himage, sum_image fun j _ k _ h => congrFun h 0]
-    simp [hPointwise, ZMod.card]
+    simp [hTConst, ZMod.card]
   have hdisj : Disjoint (univ.filter fun u : ZMod p → ZMod p => Function.Bijective u)
       (univ.filter fun u => ∃ j, ∀ x, u x = j) :=
     disjoint_filter.2 fun u _ hu ⟨j, hj⟩ => zero_ne_one (hu.1 ((hj 0).trans (hj 1).symm))
@@ -255,4 +255,4 @@ theorem iterated_derivation_pth_power_identity : IteratedDerivationIdentity := b
   rw [this, nsmul_eq_mul, nsmul_eq_mul, hw, CharP.cast_eq_zero]
   ring
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

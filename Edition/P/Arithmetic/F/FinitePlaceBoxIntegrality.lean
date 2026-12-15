@@ -208,14 +208,16 @@ theorem reindex_preserves_octic_eq {F : Type} [Field F] (k : Fin 4) (x : Fin 4 �
 
 theorem weighted_block_preserves_octic_eq {F : Type} [Field F] (a : Fin 4 → F) (ζ : F) (i : Fin 3)
     (hz : ζ ^ 8 = -1) (h : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) :
-    reorderCoordinates ζ i a 0 ^ 8 + reorderCoordinates ζ i a 3 ^ 8 = reorderCoordinates ζ i a 1 ^ 8 + reorderCoordinates ζ i a 2 ^ 8 := by
+    reorderCoordinates ζ i a 0 ^ 8 + reorderCoordinates ζ i a 3 ^ 8 = reorderCoordinates ζ i a 1 ^ 8 +
+        reorderCoordinates ζ i a 2 ^ 8 := by
   fin_cases i <;> simp [reorderCoordinates]
   · linear_combination h
   · linear_combination h
   · linear_combination h + (a 1 ^ 8 - a 3 ^ 8) * hz
 
 theorem transformed_tuple_properties {F : Type} [Field F] (a : Fin 4 → F) (ζ : F) :
-    AdmissibleTransformation a ζ a ∧ (∀ q, AdmissibleTransformation a ζ (selectedColumn a ζ q)) ∧ (∀ b k, AdmissibleTransformation a ζ b → AdmissibleTransformation a ζ (kleinFourPermute k b)) ∧
+    AdmissibleTransformation a ζ a ∧ (∀ q, AdmissibleTransformation a ζ (selectedColumn a ζ q)) ∧ (∀ b k,
+        AdmissibleTransformation a ζ b → AdmissibleTransformation a ζ (kleinFourPermute k b)) ∧
     (∀ b, AdmissibleTransformation a ζ b → ∃ (σ : Equiv.Perm (Fin 4)) (e : Fin 4 → ℕ), ∀ j, b j = ζ ^ e j * a (σ j)) ∧
     (ζ ^ 8 = -1 → a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8 → ∀ b, AdmissibleTransformation a ζ b →
       b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) := by
@@ -359,7 +361,8 @@ theorem aux_bounds_at_max_coords {K F : Type} [Field K] [Field F] [Algebra K F] 
           (hLabelBound 1 3)) (hLabelBound 2 3)
         rwa [← pow_add, ← pow_add, ← pow_add] at this
   · refine valuation_le_one_of_mul_eq u (c := b 2 ^ 13) (pow_ne_zero _ (hNonzero 2)) (n := b 0 ^ 7 *
-      m768693 D δ b 2 ^ 2 + derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 + octicDifference b * b 0 * derivativeBracket D b 1 3))
+      m768693 D δ b 2 ^ 2 + derivativeBracket D b 1 3 * (b 2 ^ 8 * b 3 * derivativeBracket D b 0 1 +
+          octicDifference b * b 0 * derivativeBracket D b 1 3))
       ?_ ?_
     · have := hNonzero 2
       unfold secondChartExpression
@@ -580,7 +583,8 @@ theorem order_transfer_for_aux_expressions {K F : Type} [Field K] [CharZero K] [
     (∀ j j', OrderCompatibleAt w u (b j / b j')) ∧ (∀ p q j, OrderCompatibleAt w u (derivativeBracket D b p q / b j ^ 2)) ∧
     (∀ j, OrderCompatibleAt w u (octicDifference b / b j ^ 8)) ∧ (∀ m j, OrderCompatibleAt w u (m768693 D δ b m / b j ^ 3)) ∧
     (∀ j, OrderCompatibleAt w u (firstChartExpression D δ b * b j)) ∧ (∀ j, OrderCompatibleAt w u (secondChartExpression D δ b * b j)) ∧
-    (∀ j, OrderCompatibleAt w u (secondChartExpression D δ ![b 0, b 2, b 1, b 3] * b j)) ∧ OrderCompatibleAt w u (weightedSymbol D δ b) := by
+    (∀ j, OrderCompatibleAt w u (secondChartExpression D δ ![b 0, b 2, b 1, b 3] * b j)) ∧
+        OrderCompatibleAt w u (weightedSymbol D δ b) := by
   set ζ := algebraMap K F z with hζ
   obtain ⟨σ, e, he⟩ := (transformed_tuple_properties a ζ).2.2.2.1 b hb
   have hC := cone_generators_membership D δ a ζ
@@ -856,7 +860,8 @@ theorem symbol_order_nonneg_of_octic_gap {K F : Type} [Field K] [CharZero K] [Fi
     intro j
     fin_cases j
     exacts [hEntry01, hB0EqB1 ▸ hEntry01, hPP23Eq, hB2EqB3 ▸ hPP23Eq]
-  have hE := (aux_bounds_at_max_coords D u δ b (n746359 u a) h.reg h.del hu2 (fun j => (imported_bound_spec j).le) hNonzero).2.2 imported_bound_spec
+  have hE := (aux_bounds_at_max_coords D u δ b (n746359 u a) h.reg h.del hu2 (fun j =>
+      (imported_bound_spec j).le) hNonzero).2.2 imported_bound_spec
   exact (order_transfer_for_aux_expressions D w u δ a z h b hb).2.2.2.2.2.2.2.2 hE
 
 theorem valuation_order_zero8 : secondaryOrder (0 : Γ) = 0 := by simp [secondaryOrder]
@@ -943,8 +948,10 @@ theorem order_octic_max_quotient_nonneg {e n m f : Γ} (he : 0 ≤ secondaryOrde
 theorem global_orders_nonneg_of_tuple_bounds {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ζ : F) (h4 : secondaryOrder (w 4) = 0) (hFour2 : w 4 ≠ 0)
     (hc : ∀ b, AdmissibleTransformation a ζ b → 0 ≤ secondaryOrder (f670928 D w b) ∧ secondaryOrder (e721402 w b) = 0 ∧ e721402 w b ≠ 0 ∧
-      0 ≤ secondaryOrder (o153732 D w b) ∧ 0 ≤ secondaryOrder (o097893 w b) ∧ 0 ≤ secondaryOrder (normalizedFirstMinor D w b) ∧ (∀ k, 0 ≤ secondaryOrder (normalizedCubicMinor D w δ b k)) ∧
-      0 ≤ secondaryOrder (chartBound5 D w δ b) ∧ (IsAdmissibleBlock D w δ b → o097893 w b < e721402 w b ^ 8 → 0 ≤ secondaryOrder (w (weightedSymbol D δ b)))) :
+      0 ≤ secondaryOrder (o153732 D w b) ∧ 0 ≤ secondaryOrder (o097893 w b) ∧
+          0 ≤ secondaryOrder (normalizedFirstMinor D w b) ∧ (∀ k, 0 ≤ secondaryOrder (normalizedCubicMinor D w δ b k)) ∧
+      0 ≤ secondaryOrder (chartBound5 D w δ b) ∧ (IsAdmissibleBlock D w δ b → o097893 w b < e721402 w b ^ 8 →
+          0 ≤ secondaryOrder (w (weightedSymbol D δ b)))) :
     0 ≤ secondaryOrder (selectedPrimaryBoundSquared D w δ a ζ) ∧ 0 ≤ secondaryOrder (selectedSecondaryBound D w δ a ζ) := by
   have hB := transformed_tuple_properties a ζ
   have hz2 : ∀ b, AdmissibleTransformation a ζ b → IsAdmissibleBlock D w δ b → 0 ≤ secondaryOrder (primaryBoundSquared D w δ b) := by

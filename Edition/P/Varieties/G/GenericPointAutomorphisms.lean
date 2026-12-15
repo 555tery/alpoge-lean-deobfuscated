@@ -11,9 +11,9 @@ namespace ProjectiveVarieties2.C.GenericPointModels
 open MvPolynomial Set IntermediateField
 variable {σ K R : Type} [Field K] [Field R] [Algebra K R]
 
-theorem projective_chart_result_of_embedding : ENat.card (R ≃ₐ[K] R) ≤ ENat.card (R →ₐ[K] R) := ENat.card_le_card_of_injective AlgEquiv.coe_toAlgHom_injective
+theorem card_algEquiv_le_card_algHom : ENat.card (R ≃ₐ[K] R) ≤ ENat.card (R →ₐ[K] R) := ENat.card_le_card_of_injective AlgEquiv.coe_toAlgHom_injective
 
-theorem aeval_zero_of_vanishing_over_closed [IsAlgClosed K] [Finite σ] {T : Set (MvPolynomial σ K)} {ξ : σ → R} (h : ∀ A ∈ T, aeval ξ A = 0) {P : MvPolynomial σ K}
+theorem aeval_eq_zero_of_vanishes_on_zeros [IsAlgClosed K] [Finite σ] {T : Set (MvPolynomial σ K)} {ξ : σ → R} (h : ∀ A ∈ T, aeval ξ A = 0) {P : MvPolynomial σ K}
     (z : ∀ x : σ → K, (∀ A ∈ T, eval x A = 0) → eval x P = 0) : aeval ξ P = 0 := by
   obtain ⟨k, m⟩ := (vanishingIdeal_zeroLocus_eq_radical (K := K) (Ideal.span T)).le
     (mem_vanishingIdeal_iff.2 fun x u => z x fun A a => u A (Ideal.subset_span a))

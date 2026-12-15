@@ -76,7 +76,8 @@ theorem aeval_cleared_cubic_relation {k : Type} [Field k] [CharZero k] (hdn : d 
         ∏ a : Fin 3, ((polyOfCoeffs4 fun p => u (Sum.inl p)).evalEval (z.1 : k) (z.2 : k) -
           u (Sum.inr (Sum.inr (Sum.inr (Sum.inl a)))) *
             (univariateOfCoeffs fun q => u (Sum.inr (Sum.inr (Sum.inl q)))).eval (z.1 : k))) := by
-  simp only [cubicRelationPoly, map_sub, map_mul, map_pow, map_prod, aeval_clearedNumeratorForm hdn, aeval_clearedDenominatorForm, rootVariable,
+  simp only [cubicRelationPoly, map_sub, map_mul, map_pow, map_prod, aeval_clearedNumeratorForm hdn,
+      aeval_clearedDenominatorForm, rootVariable,
     MvPolynomial.aeval_X]
   rw [Fin.prod_univ_three, Fin.prod_univ_three]
   ring
@@ -105,7 +106,8 @@ theorem split_cubic_data_of_common_zero {k : Type} [Field k] [CharZero k] (S : k
   obtain ⟨⟨hbl, hm⟩, ⟨hPair2, hNondeg9⟩, h12⟩ := hProdBound
   have hd : 0 < d := Nat.lt_of_le_of_lt (Nat.zero_le _) i.2
   have hB : univariateOfCoeffs b ≠ 0 := fun h => hbl (by rw [← univariate_coeff_at_index b l, h, coeff_zero])
-  have hRatioBound : ∀ c : Fin d × Fin (n + 1) → k, (∀ p, S (c p)) → FractionBounds S d (2 * n) (polyOfCoeffs4 c) (univariateOfCoeffs b) :=
+  have hRatioBound : ∀ c : Fin d × Fin (n + 1) → k, (∀ p, S (c p)) → FractionBounds S d (2 * n) (polyOfCoeffs4 c)
+      (univariateOfCoeffs b) :=
     fun c hc => ⟨nat_degree_bivariate_lt hd c, fun i => (nat_degree_bivariate_coeff_le c i).trans (by omega), hB,
       (nat_degree_univariate_le b).trans (by omega),
       fun i j => (bivariate_coeff_zero_or_entry c i j).elim (fun h => h ▸ hSZero) fun ⟨p, h⟩ => h ▸ hc p,
@@ -120,7 +122,8 @@ theorem split_cubic_data_of_common_zero {k : Type} [Field k] [CharZero k] (S : k
       _ ≤ (univariateOfCoeffs b).roots.card := Multiset.toFinset_card_le _
       _ ≤ (univariateOfCoeffs b).natDegree := card_roots' _
       _ ≤ n := nat_degree_univariate_le b
-  refine ⟨polyOfCoeffs4 a, polyOfCoeffs4 a', univariateOfCoeffs b, e, E ∪ R, hRatioBound a fun p => hS _, hRatioBound a' fun p => hS _, ?_, ?_,
+  refine ⟨polyOfCoeffs4 a, polyOfCoeffs4 a', univariateOfCoeffs b, e, E ∪ R, hRatioBound a fun p => hS _,
+      hRatioBound a' fun p => hS _, ?_, ?_,
     fun x => hS _, (Finset.card_union_le _ _).trans (by omega), ?_⟩
   · intro c hc
     have key : ∀ q : Fin (n + 1), a (i, q) = if (i : ℕ) = 0 then c * b q else 0 := by
@@ -287,7 +290,8 @@ theorem scaled : ∀ (G G' : ℕ → ℕ), ArithmeticCore.V.Vojta.Lift G G' → 
     one_le_mul_of_one_le_of_one_le (by nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) (one_le_pow₀ hK)
   have hTransfer26 : ∀ f ∈ cubicPresentationSystem T E i j l, Sized2 (3 * ((n + 1) * (n + 1)) + 7) (12 * ((n : ℝ) + 1) * J) f := by
     rintro f (⟨z, hz, -, rfl⟩ | rfl)
-    · exact ((small_cleared_cubic_relation hdn (abs_num_le_and_den_le_of_logHeight_le (hT z hz).1) (abs_num_le_and_den_le_of_logHeight_le (hT z hz).2)).mono (by nlinarith)
+    · exact ((small_cleared_cubic_relation hdn (abs_num_le_and_den_le_of_logHeight_le (hT z hz).1)
+        (abs_num_le_and_den_le_of_logHeight_le (hT z hz).2)).mono (by nlinarith)
         (by nlinarith [one_le_pow₀ (n := 3) hR])).sized_of_small (cubic_coeff_bound_le_exp n hIndexJ)
     · exact ((small_inverse_constraint i j l).mono (by nlinarith) (by nlinarith [one_le_pow₀ (n := 3) hR])).sized_of_small
         (cubic_coeff_bound_le_exp n hIndexJ)

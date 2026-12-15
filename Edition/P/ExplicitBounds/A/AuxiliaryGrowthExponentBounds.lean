@@ -77,7 +77,8 @@ theorem small_logSizeBound (hN : 1 ≤ N) : Small2 N q d t u (logSizeBound2 N q 
     exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
   have hN' : N ≤ _ := (show N ≤ importedKappa9 N q t by omega).trans hl
   unfold logSizeBound2
-  refine ⟨by omega, ?_, le_two_pow_of_exponent_le hN' (by omega), le_two_pow_of_exponent_le hq (by omega), le_two_pow_of_exponent_le (log _) (by omega),
+  refine ⟨by omega, ?_, le_two_pow_of_exponent_le hN' (by omega), le_two_pow_of_exponent_le hq (by omega),
+      le_two_pow_of_exponent_le (log _) (by omega),
     le_two_pow_of_exponent_le ((show t ≤ _ by omega).trans hl) (by omega),
         le_two_pow_of_exponent_le (Nat.le_of_succ_le (log (u + 1))) (by omega),
     le_two_pow_of_exponent_le hl (by omega), le_two_pow_of_exponent_le ((show importedKappa8 N q ≤ _ by omega).trans hl) (by omega),
@@ -110,14 +111,17 @@ theorem Small2.intermediate_bounds_of_final_bound (h : Small2 N q d t u z) (hP :
   have hm := (Nat.le_succ _).trans hm'
   have P₂ : z ≤ z * (d + 1) := Nat.le_mul_of_pos_right z d.succ_pos
   have ha : importedKappa11 N q d t ≤ 2 ^ (6 * z) := le_two_pow_of_exponent_le
-    (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 2) hd) (pow_le_two_pow_mul3 hN 2)) (add_le_two_pow_add_succ hl hs)) (le_two_pow_self 1))
+    (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 2) hd)
+        (pow_le_two_pow_mul3 hN 2)) (add_le_two_pow_add_succ hl hs)) (le_two_pow_self 1))
         (by omega)
   have hT : initialExponent N q d t ≤ 2 ^ (13 * z) := le_two_pow_of_exponent_le
-    (add_le_two_pow_add_succ (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (add_le_two_pow_add_succ (mul_le_two_pow_add2 (le_two_pow_self 4) hm) (le_two_pow_self 4))
+    (add_le_two_pow_add_succ (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (add_le_two_pow_add_succ
+        (mul_le_two_pow_add2 (le_two_pow_self 4) hm) (le_two_pow_self 4))
         (add_le_two_pow_add_succ hm (le_two_pow_self 1))) (add_le_two_pow_add_succ hr
     (le_two_pow_self 1))) (mul_le_two_pow_add2 (le_two_pow_self 8) ha)) (le_two_pow_self 5)) (by omega)
   have he : hDEq2 N q d t ≤ 2 ^ (7 * z) := le_two_pow_of_exponent_le
-    (mul_le_two_pow_add2 hd (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (add_le_two_pow_add_succ hm (le_two_pow_self 1)) hN) (add_le_two_pow_add_succ hl hs)) (le_two_pow_self 1)))
+    (mul_le_two_pow_add2 hd (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (add_le_two_pow_add_succ hm
+        (le_two_pow_self 1)) hN) (add_le_two_pow_add_succ hl hs)) (le_two_pow_self 1)))
         (by omega)
   have hg : scalarExponent N q t ≤ 2 ^ (4 * z) := le_two_pow_of_exponent_le
     (mul_le_two_pow_add2 (mul_le_two_pow_add2 hl hN) hr) (by omega)
@@ -131,61 +135,81 @@ theorem Small2.intermediate_bounds_of_final_bound (h : Small2 N q d t u z) (hP :
   · have hw : N.factorial ≤ 2 ^ (z * n) := le_two_pow_of_exponent_le ((Nat.factorial_le_pow N).trans (pow_le_two_pow_mul3 hN N))
         (Nat.mul_le_mul_left z hzBound)
     exact le_two_pow_of_exponent_le
-      (mul_le_two_pow_add2 (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ hg hr) (mul_le_two_pow_add2 he hd)) hd) (le_two_pow_self 4))
+      (mul_le_two_pow_add2 (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
+          (add_le_two_pow_add_succ hg hr) (mul_le_two_pow_add2 he hd)) hd) (le_two_pow_self 4))
           (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
-      (mul_le_two_pow_add2 (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 8) (add_le_two_pow_add_succ hN (le_two_pow_self 1))) (add_le_two_pow_add_succ he (le_two_pow_self 1)))
+      (mul_le_two_pow_add2 (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 8) (add_le_two_pow_add_succ hN
+          (le_two_pow_self 1))) (add_le_two_pow_add_succ he (le_two_pow_self 1)))
           (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
-      (add_le_two_pow_add_succ (add_le_two_pow_add_succ (mul_le_two_pow_add2 (le_two_pow_self 16) (pow_le_two_pow_mul3 (add_le_two_pow_add_succ hd (le_two_pow_self 1)) 2))
+      (add_le_two_pow_add_succ (add_le_two_pow_add_succ (mul_le_two_pow_add2 (le_two_pow_self 16)
+          (pow_le_two_pow_mul3 (add_le_two_pow_add_succ hd (le_two_pow_self 1)) 2))
           (mul_le_two_pow_add2 (add_le_two_pow_add_succ hd (le_two_pow_self 1))
-      (pow_le_two_pow_mul3 hN 2))) (mul_le_two_pow_add2 (add_le_two_pow_add_succ hd (le_two_pow_self 1)) hN)) (mul_le_two_pow_add2 (le_two_pow_self 2) hN)) hd)
+      (pow_le_two_pow_mul3 hN 2))) (mul_le_two_pow_add2 (add_le_two_pow_add_succ hd (le_two_pow_self 1)) hN))
+          (mul_le_two_pow_add2 (le_two_pow_self 2) hN)) hd)
           (le_two_pow_self 3))) (add_le_two_pow_add_succ
-      (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 16) (pow_le_two_pow_mul3 (add_le_two_pow_add_succ hd (le_two_pow_self 1)) 2))
+      (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 16)
+          (pow_le_two_pow_mul3 (add_le_two_pow_add_succ hd (le_two_pow_self 1)) 2))
           (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
-      (add_le_two_pow_add_succ (add_le_two_pow_add_succ (le_two_pow_self 2) (mul_le_two_pow_add2 hy hd)) (mul_le_two_pow_add2 (mul_le_two_pow_add2 (add_le_two_pow_add_succ hd (le_two_pow_self 2)) hg) hy))
+      (add_le_two_pow_add_succ (add_le_two_pow_add_succ (le_two_pow_self 2) (mul_le_two_pow_add2 hy hd))
+          (mul_le_two_pow_add2 (mul_le_two_pow_add2 (add_le_two_pow_add_succ hd (le_two_pow_self 2)) hg) hy))
           (mul_le_two_pow_add2 (mul_le_two_pow_add2
       hg hy) hd)) hy) (mul_le_two_pow_add2 (mul_le_two_pow_add2 hr hy) hd)) (mul_le_two_pow_add2 hr hd))) hN) (le_two_pow_self 1)))
           (add_le_two_pow_add_succ (mul_le_two_pow_add2 (le_two_pow_self 2) hw)
-      (mul_le_two_pow_add2 (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 64) (pow_le_two_pow_mul3 (add_le_two_pow_add_succ hd (le_two_pow_self 1)) 3))
+      (mul_le_two_pow_add2 (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 64) (pow_le_two_pow_mul3
+          (add_le_two_pow_add_succ hd (le_two_pow_self 1)) 3))
           (add_le_two_pow_add_succ hu (le_two_pow_self 1))) hN)))
       (le_two_pow_self 1))) (by omega)
   have hD : baseWeightBound N q d t ≤ 2 ^ (17 * z) := le_two_pow_of_exponent_le
     (mul_le_two_pow_add2 (mul_le_two_pow_add2 hN (add_le_two_pow_add_succ hl hs)) hT) (by omega)
   have hw : (baseWeightBound N q d t + 2 * wittOrder N q t + 4) ^ (4 * wittOrder N q t + 2) ≤ 2 ^ (80 * (z * n)) :=
-    le_two_pow_of_exponent_le (pow_le_two_pow_mul3 (le_two_pow_of_exponent_le (b := 20 * z) (add_le_two_pow_add_succ (add_le_two_pow_add_succ hD (mul_le_two_pow_add2 (le_two_pow_self 2) hm)) (le_two_pow_self 4))
+    le_two_pow_of_exponent_le (pow_le_two_pow_mul3 (le_two_pow_of_exponent_le (b :=
+        20 * z) (add_le_two_pow_add_succ (add_le_two_pow_add_succ hD (mul_le_two_pow_add2 (le_two_pow_self 2) hm))
+        (le_two_pow_self 4))
         (by omega)) _)
       ((Nat.mul_le_mul_left _ (show _ ≤ 4 * n by omega)).trans_eq (by ring))
   have hκ : stageIncrement N q d t ≤ 2 ^ (100 * (z * n)) := le_two_pow_of_exponent_le
     (add_le_two_pow_add_succ hw (mul_le_two_pow_add2 (add_le_two_pow_add_succ hm (le_two_pow_self 1)) hD)) (by omega)
   have hc : stageOverhead N q d t u ≤ 2 ^ (150 * (z * n)) := le_two_pow_of_exponent_le
     (mul_le_two_pow_add2 (mul_le_two_pow_add2 (mul_le_two_pow_add2 hd hN) (add_le_two_pow_add_succ hu (le_two_pow_self 1)))
-        (add_le_two_pow_add_succ (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 2) hT) (add_le_two_pow_add_succ
+        (add_le_two_pow_add_succ (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2
+            (le_two_pow_self 2) hT) (add_le_two_pow_add_succ
     (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 2) ha) he) (mul_le_two_pow_add2 (le_two_pow_self 2) ha))) hT)
         (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 2) hκ) hN))) (by
     omega)
   have hE : stageCost2 N q d t u (d + 1) ≤ 2 ^ (3 * (P * n)) := by
     have e : (2 + z) * (d + 1) ≤ 2 * (z * (d + 1)) :=
         (Nat.mul_le_mul_right _ (show _ ≤ 2 * z by omega)).trans_eq (by ring)
-    exact le_two_pow_of_exponent_le (((Nat.le_add_right _ _).trans (stageCost_add_le_geometric le_rfl (d + 1))).trans (mul_le_two_pow_add2 (pow_le_two_pow_mul3
-      (mul_le_two_pow_add2 (show 4 ≤ 2 ^ 2 by norm_num) hd') _) (add_le_two_pow_add_succ (add_le_two_pow_add_succ hκ (le_two_pow_self 2)) hc))) (by omega)
+    exact le_two_pow_of_exponent_le (((Nat.le_add_right _ _).trans (stageCost_add_le_geometric le_rfl (d +
+        1))).trans (mul_le_two_pow_add2 (pow_le_two_pow_mul3
+      (mul_le_two_pow_add2 (show 4 ≤ 2 ^ 2 by norm_num) hd') _) (add_le_two_pow_add_succ (add_le_two_pow_add_succ hκ
+          (le_two_pow_self 2)) hc))) (by omega)
   have hEBound := (auxiliary_level_exponent_monotone N q d t u (Nat.le_succ d)).trans hE
   have hG : stageExponent3 N q d t u (d + 1) ≤ 2 ^ (4 * (P * n)) := le_two_pow_of_exponent_le
-    (add_le_two_pow_add_succ (add_le_two_pow_add_succ (mul_le_two_pow_add2 (le_two_pow_self 4) (add_le_two_pow_add_succ hEBound hκ)) (le_two_pow_self 2)) hc) (by omega)
+    (add_le_two_pow_add_succ (add_le_two_pow_add_succ (mul_le_two_pow_add2 (le_two_pow_self 4)
+        (add_le_two_pow_add_succ hEBound hκ)) (le_two_pow_self 2)) hc) (by omega)
   replace hw : defaultVariableWeight N q d t ≤ 2 ^ (30 * z) := le_two_pow_of_exponent_le
-    (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 4) ha) he) (mul_le_two_pow_add2 (le_two_pow_self 4) ha))
+    (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
+        (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 4) ha) he) (mul_le_two_pow_add2
+        (le_two_pow_self 4) ha))
         (mul_le_two_pow_add2 (mul_le_two_pow_add2 hg
-    hy) (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 8) hd) hN) (le_two_pow_self 8)))) (mul_le_two_pow_add2 (le_two_pow_self 4) hN))
+    hy) (add_le_two_pow_add_succ (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 8) hd) hN)
+        (le_two_pow_self 8)))) (mul_le_two_pow_add2 (le_two_pow_self 4) hN))
         (le_two_pow_self 4)) (by omega)
   exact le_two_pow_of_exponent_le
-    (pow_le_two_pow_mul3 (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
-        (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
-    (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ hN hq) hd) ht) hu) hm) hr) ha) hT) he) hg) hD) hκ) hc)
+    (pow_le_two_pow_mul3 (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
+        (add_le_two_pow_add_succ (add_le_two_pow_add_succ
+        (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
+            (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
+    (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ (add_le_two_pow_add_succ
+        (add_le_two_pow_add_succ hN hq) hd) ht) hu) hm) hr) ha) hT) he) hg) hD) hκ) hc)
         hE) hG) hw) hy)
     (le_two_pow_self 10)) 8) (by omega)
 
 theorem scaled_log_le_scaledLogSize : 1024 * (logSizeBound2 N q d t u * (d + 1)) ≤ scaledLogSize N q d t u :=
   Nat.le_mul_of_pos_right _ (Nat.two_pow_pos _)
 
-theorem card_le_pow_two_of_fixed_squares (hN : 1 ≤ N) : Fintype.card (PresentationVariable N q d) * d ≤ 2 ^ 15 * scaledLogSize N q d t u ^ 3 := by
+theorem card_le_pow_two_of_fixed_squares (hN : 1 ≤ N) : Fintype.card (PresentationVariable N q d) * d ≤ 2 ^ 15 *
+    scaledLogSize N q d t u ^ 3 := by
   have e : Fintype.card (PresentationVariable N q d) ≤ 16 * (N ^ 2 * (q + 1)) * (d + 1) := by
     have h₁ : N * (N - 1) ≤ N ^ 2 := sq N ▸ Nat.mul_le_mul_left N (Nat.sub_le N 1)
     have h₂ : N ≤ N ^ 2 := Nat.le_self_pow two_ne_zero N
@@ -210,7 +234,8 @@ theorem scaledLogSize_product_bounds (hN : 1 ≤ N) : logSizeBound2 N q d t u * 
     (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)),
     Nat.mul_le_mul (Nat.le_self_pow (by omega) _) (Nat.le_self_pow (by omega) _)⟩
 
-theorem growth_mul_transfer_bound_le_two_pow (hN : 1 ≤ N) : (enlargeGrowth explicitGrowth (Fintype.card (PresentationVariable N q d) * d) (d + 1)
+theorem growth_mul_transfer_bound_le_two_pow (hN : 1 ≤ N) : (enlargeGrowth explicitGrowth (Fintype.card
+    (PresentationVariable N q d) * d) (d + 1)
     (wittOrder N q t + 1)
     (IntegralCoordinateTransfer.transferBound (5 * complexityBound N q d t u ^ 2)) +
         1) * IntegralCoordinateTransfer.transferBound (5 * complexityBound N q d t u ^ 2) ≤
@@ -222,7 +247,8 @@ theorem growth_mul_transfer_bound_le_two_pow (hN : 1 ≤ N) : (enlargeGrowth exp
   have z₂ : d + 1 ≤ logSizeBound2 N q d t u * (d + 1) := Nat.le_mul_of_pos_left _ (by omega)
   obtain ⟨s₁, s₂⟩ := scaledLogSize_product_bounds (q := q) (d := d) (t := t) (u := u) hN
   have hk := le_two_pow_of_exponent_le (b := 2 ^ 17 * (scaledLogSize N q d t u * (wittOrder N q t + 1)))
-    (code_size_le_two_pow (by omega) (mul_le_two_pow_add2 (show 5 ≤ 2 ^ 3 by norm_num) (pow_le_two_pow_mul3 (h.intermediate_bounds_of_final_bound hP).1 2))) (by omega)
+    (code_size_le_two_pow (by omega) (mul_le_two_pow_add2 (show 5 ≤ 2 ^ 3 by norm_num) (pow_le_two_pow_mul3
+        (h.intermediate_bounds_of_final_bound hP).1 2))) (by omega)
   have hB := enlarged_growth_le_two_pow (s := d + 1) (by omega) (by omega) (card_le_pow_two_of_fixed_squares hN) (Nat.succ_pos _)
     (le_two_pow_of_exponent_le (mul_le_two_pow_add2 (show 4 ≤ 2 ^ 2 by norm_num) h.order) (by omega)) hk
   refine le_two_pow_of_exponent_le (mul_le_two_pow_add2 (add_one_le_two_pow_succ2 hB) hk) ?_
@@ -250,10 +276,12 @@ theorem growthExponent_le_explicit {n R t' : ℕ} (hn : 2 ≤ n) (h₁ : 1 ≤ N
     omega
   have hρ := le_two_pow_self (n + R + 1)
   have hb' := hb.trans (pow_le_two_pow_mul3 hρ 2)
-  have ht' := ht.trans (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 4) hρ) (mul_le_two_pow_add2 (pow_le_two_pow_mul3 (le_two_pow_self n) 2) ht₀))
+  have ht' := ht.trans (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 4) hρ) (mul_le_two_pow_add2
+      (pow_le_two_pow_mul3 (le_two_pow_self n) 2) ht₀))
   have hl := log (x := importedKappa9 N (R ^ n) t') (mul_le_two_pow_add2
       (mul_le_two_pow_add2 (mul_le_two_pow_add2 (show 16 ≤ 2 ^ 4 by norm_num) hN) (add_le_two_pow_add_succ (add_le_two_pow_add_succ hb'
-    (mul_le_two_pow_add2 (le_two_pow_self 2) (add_le_two_pow_add_succ (add_le_two_pow_add_succ hN (mul_le_two_pow_add2 (add_one_le_two_pow_succ2 hb') hN)) hb'))) (le_two_pow_self 4))) ht')
+    (mul_le_two_pow_add2 (le_two_pow_self 2) (add_le_two_pow_add_succ (add_le_two_pow_add_succ hN (mul_le_two_pow_add2
+        (add_one_le_two_pow_succ2 hb') hN)) hb'))) (le_two_pow_self 4))) ht')
   have hu' := log (add_one_le_two_pow_succ2 (hu.trans (mul_le_two_pow_add2 (mul_le_two_pow_add2
       (mul_le_two_pow_add2 (mul_le_two_pow_add2 (le_two_pow_self 2) hR) (pow_le_two_pow_mul3 (le_two_pow_self n) 2)) hρ) ht₀)))
   have hY : dyadicCubeRootBound N (R ^ n) ^ 3 ≤ 8 * (4 * (n + R + 1)) ^ n :=

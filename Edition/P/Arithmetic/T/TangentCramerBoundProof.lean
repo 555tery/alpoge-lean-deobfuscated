@@ -18,27 +18,27 @@ namespace TangentUniquenessAndBoundsAfterStep
 
 theorem cubic_bound_le_forward_step {a : ℕ} {G G' : ℕ → ℕ} (hS : ArithmeticCore.V.FourPointHypotheses.ForwardStep a G G') (g : ℕ) :
     4 * g ^ 3 + 4 * g ^ 2 + 4 * g ≤ G' g := by
-  have hGrowth2 : ∀ b, b ≤ G b := fun b =>
+  have hIdLeG : ∀ b, b ≤ G b := fun b =>
     le_trans (by
       unfold ArithmeticCore.V.FourPointHypotheses.baseGrowth
       calc b ≤ a + b + 2 := by omega
         _ = (a + b + 2) ^ 1 := (pow_one _).symm
         _ ≤ (a + b + 2) ^ (a + 10) ^ 2 := Nat.pow_le_pow_right (by omega) (Nat.one_le_pow _ _ (by omega)))
       (hS.1.2 b)
-  have auxiliaryBlockCompatibility : ∀ n b, b ≤ G^[n] b := fun n => Function.id_le_iterate_of_id_le hGrowth2 n
+  have hIdLeIterateG : ∀ n b, b ≤ G^[n] b := fun n => Function.id_le_iterate_of_id_le hIdLeG n
   have hGLeIterate : G g ≤ G^[9] g := by
     rw [Function.iterate_succ_apply']
-    exact hS.1.1 (auxiliaryBlockCompatibility 8 g)
+    exact hS.1.1 (hIdLeIterateG 8 g)
   have h4 : 4 * g ^ 3 + 4 * g ^ 2 + 4 * g ≤ (g + 2) ^ 4 := by
     calc 4 * g ^ 3 + 4 * g ^ 2 + 4 * g ≤ 4 * g ^ 3 + 4 * g ^ 2 + 4 * g + (g ^ 4 + 4 * g ^ 3 + 20 * g ^ 2 + 28 * g + 16) :=
           Nat.le_add_right _ _
       _ = (g + 2) ^ 4 := by ring
-  have hfa2 : (g + 2) ^ 4 ≤ ArithmeticCore.V.FourPointHypotheses.baseGrowth a g := by
+  have hFourthPowerBound : (g + 2) ^ 4 ≤ ArithmeticCore.V.FourPointHypotheses.baseGrowth a g := by
     unfold ArithmeticCore.V.FourPointHypotheses.baseGrowth
     calc (g + 2) ^ 4 ≤ (a + g + 2) ^ 4 := Nat.pow_le_pow_left (by omega) _
       _ ≤ (a + g + 2) ^ (a + 10) ^ 2 := Nat.pow_le_pow_right (by omega)
           (by have := Nat.pow_le_pow_left (show 10 ≤ a + 10 by omega) 2; omega)
-  exact h4.trans (hfa2.trans ((hS.1.2 g).trans (hGLeIterate.trans (hS.2 g))))
+  exact h4.trans (hFourthPowerBound.trans ((hS.1.2 g).trans (hGLeIterate.trans (hS.2 g))))
 
 end TangentUniquenessAndBoundsAfterStep
 
@@ -51,12 +51,12 @@ theorem tangent_uniqueness_and_bounds_after_step : TangentUniquenessAndBoundsAft
   have hh : Fintype.card ν * (2 * g + Fintype.card ν) ≤ 3 * g ^ 2 := by
     calc Fintype.card ν * (2 * g + Fintype.card ν) ≤ g * (3 * g) := Nat.mul_le_mul (by omega) (by omega)
       _ = 3 * g ^ 2 := by ring
-  have hSizeBound3 : Fintype.card ν * (2 * g + Fintype.card ν) ≤ G' g := by
+  have hCardProductLeGPrime : Fintype.card ν * (2 * g + Fintype.card ν) ≤ G' g := by
     refine hh.trans (le_trans ?_ hB)
     calc 3 * g ^ 2 ≤ 3 * g ^ 2 + (4 * g ^ 3 + g ^ 2 + 4 * g) := Nat.le_add_right _ _
       _ = 4 * g ^ 3 + 4 * g ^ 2 + 4 * g := by ring
-  refine ⟨fun v' hT' => ?_, fun s l => ⟨_, _, bounded_mono108 hSizeBound3 (bounded_tangent_numerator hρ s l),
-    bounded_mono108 hSizeBound3 (bounded_dependent_jacobian_det hρ), hD, jacobian_det_mul_tangent_eq_aeval hT s l⟩, fun I => ?_⟩
+  refine ⟨fun v' hT' => ?_, fun s l => ⟨_, _, bounded_mono108 hCardProductLeGPrime (bounded_tangent_numerator hρ s l),
+    bounded_mono108 hCardProductLeGPrime (bounded_dependent_jacobian_det hρ), hD, jacobian_det_mul_tangent_eq_aeval hT s l⟩, fun I => ?_⟩
   · funext s l
     exact mul_left_cancel₀ hD ((jacobian_det_mul_tangent_eq_aeval hT' s l).trans (jacobian_det_mul_tangent_eq_aeval hT s l).symm)
   by_cases hz : ∃ t, x (I t) = 0

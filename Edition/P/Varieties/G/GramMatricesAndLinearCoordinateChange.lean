@@ -7,11 +7,11 @@ zero loci of generator families.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.PolynomialPerturbationBounds
+namespace ProjectiveVarieties2.hData24
 open MvPolynomial Matrix
 open scoped InnerProductSpace
 variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-theorem right_base_of_compatible_forms {p : ℕ} {x y : Fin p → H} (h : ∀ v : Fin p → ℂ, ‖∑ i, v i • x i‖ = ‖∑ i, v i • y i‖) : gram ℂ x = gram ℂ y := by
+theorem gram_eq_of_norm_eq {p : ℕ} {x y : Fin p → H} (h : ∀ v : Fin p → ℂ, ‖∑ i, v i • x i‖ = ‖∑ i, v i • y i‖) : gram ℂ x = gram ℂ y := by
   have k : ∀ S T : (Fin p → ℂ) →ₗ[ℂ] H, (∀ v, ‖S v‖ = ‖T v‖) → ∀ a b, ⟪S a, S b⟫_ℂ = ⟪T a, T b⟫_ℂ := fun S T h a b => by
     simp only [inner_eq_sum_norm_sq_div_four, ← map_smul, ← _root_.map_add, ← _root_.map_sub, h]
   ext i j
@@ -20,8 +20,8 @@ theorem one2 (x : Fin 1 → H) : (gram ℂ x).det.re = ‖x 0‖ ^ 2 := by
   rw [det_fin_one, gram_apply]
   exact inner_self_eq_norm_sq (𝕜 := ℂ) _
 variable {N : ℕ} {A J : Type} [CommRing A] (ψ : A →+* ℂ) (g : GL (Fin N) A)
-theorem det_eq_sum_vandermonde_div : (g.val.map ψ).det ≠ 0 := (ψ.map_det g.val).symm.trans_ne (((isUnit_iff_isUnit_det _).1 g.isUnit).map ψ).ne_zero
-theorem dist_sq_le_of_segment {G G' : J → MvPolynomial (Fin N) A} (h : Submodule.span A (Set.range G') =
+theorem det_map_ne_zero : (g.val.map ψ).det ≠ 0 := (ψ.map_det g.val).symm.trans_ne (((isUnit_iff_isUnit_det _).1 g.isUnit).map ψ).ne_zero
+theorem vanish_iff_vanish_mulVec {G G' : J → MvPolynomial (Fin N) A} (h : Submodule.span A (Set.range G') =
     Submodule.span A (Set.range fun β => (aeval (fun i => ∑ j, C (g.val i j) * X j) (G β) : MvPolynomial (Fin N) A))) (x : Fin N → ℂ) :
     (x ≠ 0 ∧ ∀ β, eval x (MvPolynomial.map ψ (G' β)) = 0) ↔ g.val.map ψ *ᵥ x ≠ 0 ∧ ∀ β, eval (g.val.map ψ *ᵥ x) (MvPolynomial.map ψ (G β)) = 0 := by
   have k : ∀ u : J → MvPolynomial (Fin N) A, Submodule.span A (Set.range u) ≤ (RingHom.ker (eval₂Hom ψ x)).restrictScalars A ↔ ∀ β, eval₂Hom ψ x (u β) = 0 :=
@@ -33,7 +33,7 @@ theorem dist_sq_le_of_segment {G G' : J → MvPolynomial (Fin N) A} (h : Submodu
     | mul_X f i a =>
       rw [_root_.map_mul, _root_.map_mul, a, eval₂_mul, eval₂_X, aeval_X, map_sum]
       simp [mulVec, dotProduct]
-  refine and_congr (not_congr ⟨fun z => by rw [z, mulVec_zero], eq_zero_of_mulVec_eq_zero (det_eq_sum_vandermonde_div ψ g)⟩) ?_
+  refine and_congr (not_congr ⟨fun z => by rw [z, mulVec_zero], eq_zero_of_mulVec_eq_zero (det_map_ne_zero ψ g)⟩) ?_
   simp only [eval_map, ← e]
   exact (k G').symm.trans (h ▸ k _)
-end ProjectiveVarieties2.PolynomialPerturbationBounds
+end ProjectiveVarieties2.hData24

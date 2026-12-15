@@ -23,7 +23,7 @@ theorem exists_etale_away_of_jacobian_det {C ι : Type*} [CommRing C] [Algebra A
     (hw : w ∈ Algebra.adjoin K (insert t' (φ '' s)))
     (hDetOne5 : w * (Matrix.of fun a j ↦ d a (φ (x j))).det = 1)
     (hs : ∀ y ∈ s, ∀ a, d a (φ y) ∈ Algebra.adjoin K (insert t' (φ '' s)))
-    (hStepError : Algebra.trdeg A C ≤ Fintype.card ι) :
+    (hTraceEq12 : Algebra.trdeg A C ≤ Fintype.card ι) :
     ∃ a : A, a ≠ 0 ∧ (MvPolynomial.aeval
       (fun i ↦ algebraMap C (Localization.Away (algebraMap A C a * t)) (x i)) :
         MvPolynomial ι A →ₐ[A] Localization.Away (algebraMap A C a * t)).toRingHom.Etale := by
@@ -56,7 +56,7 @@ theorem exists_etale_away_of_jacobian_det {C ι : Type*} [CommRing C] [Algebra A
     rw [Matrix.det_apply']
     exact Subalgebra.sum_mem _ fun σ _ ↦ mul_mem (intCast_mem _ _)
       (Subalgebra.prod_mem _ fun i _ ↦ hM _ _)
-  refine exists_etale_away_of_jacobian φ hφ s hfin hgen t t' ht x d w hw hDetOne5 ?_ hStepError
+  refine exists_etale_away_of_jacobian φ hφ s hfin hgen t t' ht x d w hw hDetOne5 ?_ hTraceEq12
   intro y _ i
   refine hdet' _ fun a j ↦ ?_
   by_cases hj : j = i
@@ -72,20 +72,20 @@ private lemma mem_radical_span_of_dvd {S : Type*} [CommRing S] {v w : S} (hvw : 
 theorem exists_etale_away_relative {R C ι σ Φ : Type*} [CommRing R] [CommRing C]
     [Algebra A R] [Algebra A C] [Algebra R C] [IsScalarTower A R C]
     [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] [Finite Φ]
-    (φ : C →ₐ[A] H) (hφ : Function.Injective φ) (hEval2 : Function.Injective (algebraMap R C))
-    (projectiveStarNorm : Set R) (hShiftAux : projectiveStarNorm.Finite) (hMap4 : Algebra.adjoin A projectiveStarNorm = ⊤)
-    (hScaleBound11 : Set C) (hFiniteClosure : hScaleBound11.Finite) (hGen6 : Algebra.adjoin A hScaleBound11 = ⊤)
+    (φ : C →ₐ[A] H) (hφ : Function.Injective φ) (hAlgInj2 : Function.Injective (algebraMap R C))
+    (baseGens : Set R) (hShiftAux : baseGens.Finite) (hMap4 : Algebra.adjoin A baseGens = ⊤)
+    (gens5 : Set C) (hFiniteClosure : gens5.Finite) (hGen6 : Algebra.adjoin A gens5 = ⊤)
     (t : R) (W : Φ → R) (ht : t ∈ (Ideal.span (Set.range W)).radical) (f : Φ → ι → R)
     (u : C) (x : σ → C) (W' : Φ → H) (hW' : ∀ l, φ (algebraMap R C (W l)) * W' l = 1)
     (u' : H) (hu' : φ u * u' = 1)
     (E : Φ → ι → Derivation K H H) (δ : σ → Derivation K H H)
-    (hEMatrix : ∀ l i j, E l i (φ (algebraMap R C (f l j))) = if i = j then 1 else 0)
-    (hBounds : ∀ l i, ∀ y ∈ projectiveStarNorm, E l i (φ (algebraMap R C y)) ∈
-      Algebra.adjoin K (insert (W' l) ((fun r ↦ φ (algebraMap R C r)) '' projectiveStarNorm)))
-    (hChartInv : ∀ l i, ∀ y ∈ hScaleBound11, E l i (φ y) ∈ Algebra.adjoin K (insert (W' l * u') (φ '' hScaleBound11)))
-    (hDelta16 : ∀ j r, δ j (φ (algebraMap R C r)) = 0)
-    (hDeltaLe : ∀ i j, δ i (φ (x j)) = if i = j then 1 else 0)
-    (hDeltaAux18 : ∀ l j, ∀ y ∈ hScaleBound11, δ j (φ y) ∈ Algebra.adjoin K (insert (W' l * u') (φ '' hScaleBound11)))
+    (hEDual : ∀ l i j, E l i (φ (algebraMap R C (f l j))) = if i = j then 1 else 0)
+    (hBaseAdjoin : ∀ l i, ∀ y ∈ baseGens, E l i (φ (algebraMap R C y)) ∈
+      Algebra.adjoin K (insert (W' l) ((fun r ↦ φ (algebraMap R C r)) '' baseGens)))
+    (hAdjoinMem8 : ∀ l i, ∀ y ∈ gens5, E l i (φ y) ∈ Algebra.adjoin K (insert (W' l * u') (φ '' gens5)))
+    (hDeltaBase2 : ∀ j r, δ j (φ (algebraMap R C r)) = 0)
+    (hDeltaDual : ∀ i j, δ i (φ (x j)) = if i = j then 1 else 0)
+    (hDeltaAdjoin2 : ∀ l j, ∀ y ∈ gens5, δ j (φ y) ∈ Algebra.adjoin K (insert (W' l * u') (φ '' gens5)))
     (hTR2 : Algebra.trdeg A R ≤ Fintype.card ι)
     (hEvalAux23 : Algebra.trdeg A C ≤ (Fintype.card ι + Fintype.card σ : ℕ)) :
     ∃ a : A, a ≠ 0 ∧
@@ -104,34 +104,34 @@ theorem exists_etale_away_relative {R C ι σ Φ : Type*} [CommRing R] [CommRing
       MvPolynomial ι A →ₐ[A] Localization.Away (algebraMap A R a * W l)).toRingHom.Etale := by
     intro l
     refine exists_etale_away_of_jacobian_det (K := K) (φ.comp (IsScalarTower.toAlgHom A R C))
-      (hφ.comp hEval2) projectiveStarNorm hShiftAux hMap4 (W l) (W' l) (hW' l) (f l) (E l) 1 (one_mem _) ?_ ?_ hTR2
+      (hφ.comp hAlgInj2) baseGens hShiftAux hMap4 (W l) (W' l) (hW' l) (f l) (E l) 1 (one_mem _) ?_ ?_ hTR2
     · rw [one_mul]
       convert Matrix.det_one (n := ι) (R := H)
       ext i j
-      simp [hEMatrix, Matrix.one_apply]
+      simp [hEDual, Matrix.one_apply]
     · intro y hy i
-      exact hBounds l i y hy
+      exact hBaseAdjoin l i y hy
   have hC : ∀ l, ∃ b : A, b ≠ 0 ∧ (MvPolynomial.aeval
       (fun i ↦ algebraMap C (Localization.Away (algebraMap A C b * (algebraMap R C (W l) * u)))
         (Sum.elim (fun i ↦ algebraMap R C (f l i)) x i)) :
       MvPolynomial (ι ⊕ σ) A →ₐ[A]
         Localization.Away (algebraMap A C b * (algebraMap R C (W l) * u))).toRingHom.Etale := by
     intro l
-    refine exists_etale_away_of_jacobian_det (K := K) φ hφ hScaleBound11 hFiniteClosure hGen6
+    refine exists_etale_away_of_jacobian_det (K := K) φ hφ gens5 hFiniteClosure hGen6
       (algebraMap R C (W l) * u) (W' l * u') ?_ _ (Sum.elim (E l) δ) 1 (one_mem _) ?_ ?_ ?_
     · rw [map_mul, mul_mul_mul_comm, hW', hu', one_mul]
     · rw [one_mul]
       have hM : (Matrix.of fun a j ↦ Sum.elim (E l) δ a
           (φ (Sum.elim (fun i ↦ algebraMap R C (f l i)) x j))) =
           Matrix.fromBlocks 1 (Matrix.of fun i j ↦ E l i (φ (x j))) 0 1 := by
-        ext (a | a) (j | j) <;> simp [hEMatrix, hDelta16, hDeltaLe, Matrix.one_apply]
+        ext (a | a) (j | j) <;> simp [hEDual, hDeltaBase2, hDeltaDual, Matrix.one_apply]
       rw [hM, Matrix.det_fromBlocks_zero₂₁, Matrix.det_one, Matrix.det_one, one_mul]
     · rintro y hy (i | j)
-      · exact hChartInv l i y hy
-      · exact hDeltaAux18 l j y hy
+      · exact hAdjoinMem8 l i y hy
+      · exact hDeltaAdjoin2 l j y hy
     · rwa [Fintype.card_sum]
-  choose a ha hBallMem using hR
-  choose b hb hC2 using hC
+  choose a ha hAEval2 using hR
+  choose b hb hBEval3 using hC
   set c : A := ∏ l, a l * b l with hc
   have hc0 : c ≠ 0 := Finset.prod_ne_zero_iff.mpr fun l _ ↦ mul_ne_zero (ha l) (hb l)
   have hac : ∀ l, a l ∣ c := fun l ↦
@@ -143,7 +143,7 @@ theorem exists_etale_away_relative {R C ι σ Φ : Type*} [CommRing R] [CommRing
       MvPolynomial ι A →ₐ[A] Localization.Away (algebraMap A R c * W l)).toRingHom.Etale := by
     intro l
     refine aeval_etale_away_of_mem_radical (f l) (fun _ : Unit ↦ algebraMap A R (a l) * W l) _
-      (mem_radical_span_of_dvd (mul_dvd_mul_right (map_dvd _ (hac l)) _)) fun _ ↦ hBallMem l
+      (mem_radical_span_of_dvd (mul_dvd_mul_right (map_dvd _ (hac l)) _)) fun _ ↦ hAEval2 l
   have htc : algebraMap A R c * t ∈
       (Ideal.span (Set.range fun l ↦ algebraMap A R c * W l)).radical := by
     obtain ⟨n, hn⟩ := ht
@@ -163,7 +163,7 @@ theorem exists_etale_away_relative {R C ι σ Φ : Type*} [CommRing R] [CommRing
   · exact smooth_away_of_mem_radical _ _ htc fun l ↦ smooth_of_aeval_etale (B := A) _ (hWeighted2 l)
   · refine aeval_etale_away_mul_of_radical (A := A) _ _ htc f u x hWeighted2 fun l ↦ ?_
     refine aeval_etale_away_of_mem_radical _
-      (fun _ : Unit ↦ algebraMap A C (b l) * (algebraMap R C (W l) * u)) _ ?_ fun _ ↦ hC2 l
+      (fun _ : Unit ↦ algebraMap A C (b l) * (algebraMap R C (W l) * u)) _ ?_ fun _ ↦ hBEval3 l
     refine mem_radical_span_of_dvd ?_
     rw [map_mul, ← mul_assoc, ← IsScalarTower.algebraMap_apply]
     exact mul_dvd_mul_right (mul_dvd_mul_right (map_dvd _ (hbc l)) _) _

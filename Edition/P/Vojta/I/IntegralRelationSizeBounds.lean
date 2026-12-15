@@ -17,7 +17,7 @@ public import P.Vojta.R.RationalPolynomialDenominatorBounds
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 SmallUnivariate coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 SmallUnivariate coeffNatAbsSum5)
 open Fintype (card)
 
 namespace IntegralRelationReduction
@@ -160,7 +160,7 @@ theorem exists_algebraic_over_independent_subset {ι : Type} [Fintype ι] (w : �
 theorem sized_mono_level {X L L' : ℕ} {σ R : Type} [CommRing R] {y : σ → R} {f : R} (hX : 2 ≤ X) (hL : L ≤ L')
     (h : Sized2 X L y f) : Sized2 X L' y f := by
   obtain ⟨P, hP0, hP, hPe⟩ := h
-  refine ⟨P, hP0, (ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure _ X _ _ P P hX).1 hP ?_, hPe⟩
+  refine ⟨P, hP0, (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure _ X _ _ P P hX).1 hP ?_, hPe⟩
   unfold size
   exact Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) hL)
 
@@ -175,10 +175,10 @@ theorem small_homogeneousChartPolynomial [Fintype μ] {ι : Type} (A : ι → μ
   · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun m _ => ?_)
     rw [C_mul_X_eq_monomial]
     exact (totalDegree_monomial_le _ _).trans (by simpa using hb)
-  · refine le_trans (ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_sum_le _ _) (le_trans ?_ hM)
+  · refine le_trans (ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_sum_le _ _) (le_trans ?_ hM)
     calc ∑ m, coeffNatAbsSum5 (C (A i m) * MvPolynomial.X m : MvPolynomial μ ℤ) = ∑ m, (A i m).natAbs := by
           refine Finset.sum_congr rfl fun m _ => ?_
-          rw [C_mul_X_eq_monomial, ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_monomial]
+          rw [C_mul_X_eq_monomial, ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_monomial]
       _ ≤ ∑ _m : μ, M := Finset.sum_le_sum fun m _ => by
           have := hA i m
           rw [Int.abs_eq_natAbs] at this
@@ -186,29 +186,29 @@ theorem small_homogeneousChartPolynomial [Fintype μ] {ι : Type} (A : ι → μ
       _ = card μ * M := by simp
 
 theorem sized_tripleForm (hS : SizedClosureProperties) {a X L s : ℕ} [Fintype μ] {ι : Type} (T : Fin s → K) (y : μ → K)
-    (A : ι → μ → ℤ) (M : ℕ) (hT : IsTranscendenceBasis ℚ T) (hs : s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X)
+    (A : ι → μ → ℤ) (M : ℕ) (hT : IsTranscendenceBasis ℚ T) (hs : s ≤ a) (hLe36 : a ≤ L) (hX : 2 ≤ X)
     (hμ : card μ ≤ a) (hy : ∀ m, Sized2 X L T (y m)) (hA : ∀ i m, |A i m| ≤ M) (hM : card μ * M ≤ X ^ size L)
     (i : ι) : Sized2 X (L + endpointCutWeight a 1) T (tripleForm A y i) := by
   have hMuUpper : card μ ≤ 2 ^ a := hμ.trans Nat.lt_two_pow_self.le
   have hL : 1 ≤ size L := Nat.one_le_two_pow
   rw [← aeval_homogeneousChartPolynomial]
-  exact (hS a X L s K μ T y hT hs hLimitEq hX hMuUpper hy).1 _ (small_homogeneousChartPolynomial A hL hA hM i)
+  exact (hS a X L s K μ T y hT hs hLe36 hX hMuUpper hy).1 _ (small_homogeneousChartPolynomial A hL hA hM i)
 
 theorem exists_relation_of_dependent_tripleForm (hS : SizedClosureProperties) {a X L s : ℕ} [Fintype μ] (T : Fin s → K) (y : μ → K)
-    (M : ℕ) (hT : IsTranscendenceBasis ℚ T) (hs : s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) (hμ : card μ ≤ a)
+    (M : ℕ) (hT : IsTranscendenceBasis ℚ T) (hs : s ≤ a) (hLe36 : a ≤ L) (hX : 2 ≤ X) (hμ : card μ ≤ a)
     (hy : ∀ m, Sized2 X L T (y m)) (hM : card μ * M ≤ X ^ size L) (ι : Type) [Fintype ι] (A : ι → μ → ℤ)
     (hι : card ι ≤ card μ) (hA : ∀ i m, |A i m| ≤ M) (hCoordinateDependence : ¬ AlgebraicIndependent ℚ (tripleForm A y)) :
     ∃ (j : ι) (P : MvPolynomial (Option {i // i ≠ j}) ℚ), P ≠ 0 ∧ P.totalDegree ≤ size (L + endpointCutWeight a 1 + endpointCutWeight a 1) ∧
       aeval (fun o : Option {i // i ≠ j} => o.elim (tripleForm A y j) fun i => tripleForm A y i) P = 0 := by
   classical
   obtain ⟨j, S, hjS, hind, halg⟩ := exists_algebraic_over_independent_subset (tripleForm A y) hCoordinateDependence
-  have hw : ∀ i, Sized2 X (L + endpointCutWeight a 1) T (tripleForm A y i) := sized_tripleForm hS T y A M hT hs hLimitEq hX hμ hy hA hM
+  have hw : ∀ i, Sized2 X (L + endpointCutWeight a 1) T (tripleForm A y i) := sized_tripleForm hS T y A M hT hs hLe36 hX hμ hy hA hM
   have hS2 : card S ≤ 2 ^ a := by
     calc card S ≤ card ι := Fintype.card_subtype_le _
       _ ≤ a := hι.trans hμ
       _ ≤ 2 ^ a := Nat.lt_two_pow_self.le
   obtain ⟨P, hP0, hPs, hPe⟩ := (hS a X (L + endpointCutWeight a 1) s K S T (fun i : S => tripleForm A y i) hT hs
-    (hLimitEq.trans (Nat.le_add_right _ _)) hX hS2 fun i => hw i).2 (tripleForm A y j) (hw j) hind halg
+    (hLe36.trans (Nat.le_add_right _ _)) hX hS2 fun i => hw i).2 (tripleForm A y j) (hw j) hind halg
   let g : S → {i // i ≠ j} := fun i => ⟨i, fun h => hjS (h ▸ i.2)⟩
   have hg : Function.Injective g := fun i i' h => Subtype.ext (congrArg Subtype.val h :)
   refine ⟨j, rename (Option.map g) (MvPolynomial.map (algebraMap ℤ ℚ) P), ?_, ?_, ?_⟩
@@ -317,11 +317,11 @@ end IntegralRelationReduction
 
 open IntegralRelationReduction RationalPolynomialBounds in
 theorem integral_relation_reduction : IntegralRelationReduction := by
-  intro hFoundation hFH hS a X L s K μ _ _ _ T y b hT hs hLimitEq hX hμ hy hb hint
+  intro hFoundation hFH hS a X L s K μ _ _ _ T y b hT hs hLe36 hX hμ hy hb hint
   classical
   set L₀ := L + endpointCutWeight a 2 with hLogEstimate
   set D := size (L₀ + endpointCutWeight a 1 + endpointCutWeight a 1) with hD
-  have hALe4 : a ≤ L₀ := le_trans hLimitEq (Nat.le_add_right _ _)
+  have hALe4 : a ≤ L₀ := le_trans hLe36 (Nat.le_add_right _ _)
   have hy₀ : ∀ m, Sized2 X L₀ T (y m) := fun m => sized_mono_level hX (Nat.le_add_right _ _) (hy m)
   have hM : card μ * (D + 1) ^ card μ ≤ X ^ size L₀ := mul_shifted_size_pow_le_pow_size hX hμ
   obtain ⟨r, A, hr, hA, hind, hyIntegral⟩ := exists_dual_of_linearIndependent y D (fun ι _ A hι hA hCoordinateDependence =>
@@ -387,7 +387,7 @@ theorem integral_relation_reduction : IntegralRelationReduction := by
       push_cast
       ring_nf
     exact_mod_cast h2
-  have hfin := bound_of_polynomial_growth G hLimitEq hCoeffBound2
+  have hfin := bound_of_polynomial_growth G hLe36 hCoeffBound2
   have hSmall11 : Small2 X e liftedPartial := ⟨hNLe13.trans hfin.1, hLamBound2⟩
   set Q := optionEquivLeft ℤ (Fin r) liftedPartial with hQDef
   set ψ := (aeval (rowLinearForm A) : MvPolynomial (Fin r) ℤ →ₐ[ℤ] MvPolynomial μ ℤ).toRingHom with hψ
@@ -409,9 +409,9 @@ theorem integral_relation_reduction : IntegralRelationReduction := by
   refine ⟨Q.map ψ, N, hN, ?_, ⟨(Polynomial.natDegree_map_le).trans (hDegBound2.trans hB), fun k => ?_⟩, ?_⟩
   · rw [Polynomial.leadingCoeff_map_of_leadingCoeff_ne_zero _ (by rw [hLeadCoeff3, hPsiC2]; exact hScaled), hLeadCoeff3, hPsiC2]
   · rw [Polynomial.coeff_map]
-    have hsub := (ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure (Fin r) X e (size L₀) (Q.coeff k) (Q.coeff k) hX).2.2.2.2.2 μ (rowLinearForm A) (hDenPos k)
+    have hsub := (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure (Fin r) X e (size L₀) (Q.coeff k) (Q.coeff k) hX).2.2.2.2.2 μ (rowLinearForm A) (hDenPos k)
       (small_homogeneousChartPolynomial A Nat.one_le_two_pow hA hM)
-    exact (ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure μ X _ _ _ 0 hX).1 hsub hfin.2
+    exact (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure μ X _ _ _ 0 hX).1 hsub hfin.2
   · have hcomp : (aeval y).toRingHom.comp ψ = (aeval z).toRingHom := by
       refine MvPolynomial.ringHom_ext (fun n => ?_) (fun i => ?_)
       · simp [hψ]

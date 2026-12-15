@@ -11,8 +11,8 @@ public import P.Vojta.D.DerivationsDeterminedByTranscendenceBases
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.CuspCoefficientGrowthBudget
-open Module Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.stages2.CuspCoefficientGrowthBudget
+open Module Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2
 
 theorem vanishes_on_base_of_mem_span {K ι : Type} [Field K] [CharZero K] {κ : IntermediateField ℚ K}
     {v : ι → Derivation ℚ K K} (hWitness : ∀ a, ∀ x ∈ κ, v a x = 0) {E : Derivation ℚ K K}
@@ -218,10 +218,10 @@ theorem tendsto_normalized_log_sum_mul {l : Filter ℕ} {J : ℕ → ℝ} {p q :
   filter_upwards [hp, hq] with i hpi hq5
   rw [(finite_support_and_log_sum_mul hpi.1 hq5.1 hpi.2 hq5.2).2, add_div]
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.CuspCoefficientGrowthBudget
+end ArithmeticCore.V.AbcCriteria.stages2.CuspCoefficientGrowthBudget
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
-open Module Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces.CuspCoefficientGrowthBudget
+namespace ArithmeticCore.V.AbcCriteria.stages2
+open Module Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2.CuspCoefficientGrowthBudget
 
 theorem volume_transfer : ExtensionMonotoneStep := by
   intro values lintegral_fiber_tsum_change_variables expansion curve limitData productFormula quotient
@@ -318,4 +318,4 @@ theorem volume_excess_subset : SubsetBoundFromExtension := by
     rw [hu]
     exact Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, rfl⟩)
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

@@ -15,23 +15,30 @@ import P.Roth.D.DiscriminantBoundFromFieldGenerators
 
 namespace ArithmeticCore.Roth2.Subspace2
 
-noncomputable abbrev specializedSubspaceData := assembledRationalSubspaceConstant finitePlaceAnnihilatorConstant secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor) (wedgeRigidityConstant secondMinkowskiConstant)
+noncomputable abbrev specializedSubspaceData := assembledRationalSubspaceConstant finitePlaceAnnihilatorConstant
+    secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor)
+    (wedgeRigidityConstant secondMinkowskiConstant)
   (fun _ _ d => d) integralPointScalingConstant galoisDiscriminantConstant
 
-noncomputable abbrev specializedKappa39 := importedKappa39 importedKappa41 secondMinkowskiConstant (reducedBasisConstant integralApproximationDegreeFactor)
+noncomputable abbrev specializedKappa39 := importedKappa39 importedKappa41 secondMinkowskiConstant
+    (reducedBasisConstant integralApproximationDegreeFactor)
   (wedgeRigidityConstant secondMinkowskiConstant) integralPointScalingConstant
 
-theorem subspace_data_bound : UniformCountingBounds (linearFormRecursiveBound specializedSubspaceData) := recursive_bound_of_quantitative explicit_galois_subspace_bound
+theorem subspace_data_bound : UniformCountingBounds (linearFormRecursiveBound specializedSubspaceData) :=
+    recursive_bound_of_quantitative explicit_galois_subspace_bound
 theorem subspace_data_bound_exists : UniformCountingBoundExistence := exists_recursive_bound explicit_galois_subspace_bound
 theorem subspace_data_bound_computable : ComputableUniformCountingBounds := computable_recursive_bound exists_computable_galois_bound
 
-theorem subspace_aux_bound : SimultaneousProductBounds (simultaneousApproximationConstant specializedSubspaceData) := rounding_bound_of_quantitative explicit_galois_subspace_bound
+theorem subspace_aux_bound : SimultaneousProductBounds (simultaneousApproximationConstant specializedSubspaceData) :=
+    rounding_bound_of_quantitative explicit_galois_subspace_bound
 theorem subspace_aux_bound_exists : SimultaneousProductBoundExistence := exists_rounding_bound explicit_galois_subspace_bound
 theorem subspace_aux_bound_computable : ComputableSimultaneousProductBounds := computable_rounding_bound exists_computable_galois_bound
 
-theorem derived_subspace_bound : RootApproximationBounds (rootApproximationConstant (linearFormRecursiveBound specializedSubspaceData)) := polynomial_bound_of_quantitative explicit_galois_subspace_bound
+theorem derived_subspace_bound : RootApproximationBounds (rootApproximationConstant (linearFormRecursiveBound
+    specializedSubspaceData)) := polynomial_bound_of_quantitative explicit_galois_subspace_bound
 theorem derived_subspace_bound_exists : RootApproximationBoundExistence := exists_polynomial_bound explicit_galois_subspace_bound
-theorem derived_subspace_bound_computable : ComputableRootApproximationBounds := computable_polynomial_bound exists_computable_galois_bound
+theorem derived_subspace_bound_computable : ComputableRootApproximationBounds :=
+    computable_polynomial_bound exists_computable_galois_bound
 
 theorem first_corollary_explicit : UnitEquationHeightBounds (unitEquationBoundConstant (kappa40_2 specializedKappa39)) :=
   unit_equation_bound_of_subspace explicit_zero_sum_bound unit_equation_height_bounds form_height_le_of_mul_eq_one
@@ -55,7 +62,8 @@ theorem radical_estimate_explicit (n t : ℕ) (hn : 2 ≤ n) :
   nterm_abc_of_subspace explicit_zero_sum_bound dependent_int_input
     primitive_pair_input n t hn
 
-theorem specialized_rec_bound_valid : ExponentialPolynomialZeroBounds (exponentialZeroBoundConstant (kappa40_2 specializedKappa39) heightGapDenominator) :=
+theorem specialized_rec_bound_valid : ExponentialPolynomialZeroBounds (exponentialZeroBoundConstant
+    (kappa40_2 specializedKappa39) heightGapDenominator) :=
   recurrence_bound_of_subspace explicit_zero_sum_bound
 theorem rec_bound_exists : ExponentialZeroBoundExistence := exists_recurrence_bound explicit_zero_sum_bound
 theorem rec_bound_computable : ComputableExponentialZeroBounds := computable_recurrence_bound exists_computable_zero_sum_bound
@@ -76,14 +84,18 @@ theorem cube_bound_computable_exists : ComputableGeneratorDiscriminantBounds :=
 
 theorem first_corollary_consequence : ExponentialZerosFiniteCosetUnion := reduction_of_common_unit_support first_corollary_exists
 
-theorem first_corollary_explicit_consequence : ZeroSumPartitionRatioHeightBound (unitEquationBoundConstant (kappa40_2 specializedKappa39)) :=
+theorem first_corollary_explicit_consequence : ZeroSumPartitionRatioHeightBound (unitEquationBoundConstant
+    (kappa40_2 specializedKappa39)) :=
   binary_exponential_sum_reduction _ first_corollary_explicit
 
-theorem derived_dependent_int_bound : PrimePowerSystemSolutionBound (mixedSystemSolutionBound (integerRadicalBoundConstant (kappa40_2 specializedKappa39))) :=
+theorem derived_dependent_int_bound : PrimePowerSystemSolutionBound (mixedSystemSolutionBound (integerRadicalBoundConstant
+    (kappa40_2 specializedKappa39))) :=
   unary_bound_reduction _ dependent_int_bound_explicit
 
-theorem dependent_int_computable_consequence : ComputablePrimePowerSolvability := extended_unary_bound_reduction dependent_int_bound_computable
+theorem dependent_int_computable_consequence : ComputablePrimePowerSolvability :=
+    extended_unary_bound_reduction dependent_int_bound_computable
 
-theorem first_corollary_secondary_consequence : MatrixProductZerosFiniteCosetUnion := reduction_of_exponential_sum_closure first_corollary_exists
+theorem first_corollary_secondary_consequence : MatrixProductZerosFiniteCosetUnion :=
+    reduction_of_exponential_sum_closure first_corollary_exists
 
 end ArithmeticCore.Roth2.Subspace2

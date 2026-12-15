@@ -32,7 +32,7 @@ public import P.Arithmetic.C.ChartTreeWeightedResidueEstimate
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
@@ -108,4 +108,4 @@ def AlgebraFiltration.polynomialFiltration {k A : Type} [CommRing k] [CommRing A
   one_mem := (polynomial_level_axioms k A F).2.1
   mul_mem {m n a b} ha hb := (polynomial_level_axioms k A F).2.2 m n a b ha hb
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

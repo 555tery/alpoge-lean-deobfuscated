@@ -5,7 +5,7 @@ around every positive multiple of that point for a homogeneous function.
 
 import Mathlib
 
-namespace ArithmeticCore.MilnorWood2.VolumeAxioms.HomogeneousApproximation
+namespace ArithmeticCore.MilnorWood2.Normalization2.HomogeneousApproximation
 
 theorem scaled_remainder_of_homogeneous {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {n : ℕ} {v : E → ℝ} {x : E} (hd : DifferentiableAt ℝ v x)
@@ -36,4 +36,4 @@ theorem scaled_remainder_of_homogeneous {E : Type*} [NormedAddCommGroup E] [Norm
       ≤ l ^ (n + 1) * (δ * (l⁻¹ * ‖z‖)) := by gcongr
     _ = δ * l ^ n * ‖z‖ := by field_simp; ring
 
-end ArithmeticCore.MilnorWood2.VolumeAxioms.HomogeneousApproximation
+end ArithmeticCore.MilnorWood2.Normalization2.HomogeneousApproximation

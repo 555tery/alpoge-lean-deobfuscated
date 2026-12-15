@@ -1,6 +1,6 @@
 /- Reading edition
-Given structural conditions on class forms and computable bounds on their data, obtains a
-computable threshold beyond which each nonempty class has the same strict sign as its
+Given structural conditions on class forms and computable bounds on their data, derives a
+computable threshold from which each nonempty class has the same strict sign as its
 dominant part.
 -/
 
@@ -16,7 +16,7 @@ open ArithmeticCore.Roth2.Subspace2 Polynomial
 theorem sign_threshold_with_bounds {A : ℕ → ℕ → ℕ → ℕ → ℕ} {auxBound3 : ℕ → ℕ → ℕ}
     {B : ℕ → ℕ → ℕ} (hA : InfinitePlaceExponentialSumBounds A) (hC : GeneratorDiscriminantBounds auxBound3)
     (hIndepAux11 : ClassFormCanonical) (hSharp : AlgebraicDataBoundWith B) :
-    SignThresholdWith2 fun k H => combinedGapThreshold A auxBound3 k (B k H) := by
+    StrictDominantSignAgreement fun k H => combinedGapThreshold A auxBound3 k (B k H) := by
   intro k H a u hu r hr s β Q hEvalEq6 hs m hm
   obtain ⟨K, hInt3, iN, σ, τ, hdAux2, hστ, hRel⟩ := hSharp k H a u hu
   obtain ⟨s', α, P, D, hD0, -, hAlphaAux4, hBControl, hValLe2⟩ := hRel r hr
@@ -62,31 +62,31 @@ theorem sign_threshold_with_bounds {A : ℕ → ℕ → ℕ → ℕ → ℕ} {au
     σ ((P i).eval (m : K)) * σ (α i) ^ m with hT'
   have hlt : ‖T'‖ < ‖T‖ :=
     dominant_sum_beats_rest hA hC σ τ hστ α P hnk hdAux2 hα hP0 hdeg hAlphaBound6 hCoeffBound23 hR hRBound3 m hm
-  have hExp : (u (skolemPeriod2 k * m + r) : ℂ) =
+  have hExp : (u (skolemResiduePeriod k * m + r) : ℂ) =
       (σ D)⁻¹ * ∑ i, σ ((P i).eval (m : K)) * σ (α i) ^ m := by
-    rw [hValLe2.2.2.2 m, expPolySum2, Finset.mul_sum]
+    rw [hValLe2.2.2.2 m, exponentialPolynomialValue, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_map,
       Polynomial.eval₂_at_natCast]
     ring
   have hsplit : ∑ i, σ ((P i).eval (m : K)) * σ (α i) ^ m = T + T' :=
     (Finset.sum_filter_add_sum_filter_not _ _ _).symm
-  have hS : ∑ i ∈ dominantIndices2 (fun i => σ (α i)),
+  have hS : ∑ i ∈ maximalModulusIndices (fun i => σ (α i)),
       (C (σ D)⁻¹ * (P i).map σ).eval ((m : ℝ) : ℂ) * σ (α i) ^ m = (σ D)⁻¹ * T := by
     rw [hT, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     simp only [Complex.ofReal_natCast, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_map, Polynomial.eval₂_at_natCast]
     ring
-  have hNormProd : (∑ i ∈ dominantIndices2 (fun i => σ (α i)),
+  have hNormProd : (∑ i ∈ maximalModulusIndices (fun i => σ (α i)),
       (C (σ D)⁻¹ * (P i).map σ).eval ((m : ℝ) : ℂ) * σ (α i) ^ m).im = 0 :=
     dominant_sum_im_zero hValLe2.1 hconj (m : ℝ) m
   rw [hS] at hNormProd
-  have hV : dominantPart2 (fun i => σ (α i)) (fun i => C (σ D)⁻¹ * (P i).map σ) m m =
+  have hV : realDominantPart (fun i => σ (α i)) (fun i => C (σ D)⁻¹ * (P i).map σ) m m =
       ((σ D)⁻¹ * T).re := by
-    unfold dominantPart2
+    unfold realDominantPart
     rw [hS]
-  have hu' : (u (skolemPeriod2 k * m + r) : ℝ) = ((σ D)⁻¹ * T).re + ((σ D)⁻¹ * T').re := by
+  have hu' : (u (skolemResiduePeriod k * m + r) : ℝ) = ((σ D)⁻¹ * T).re + ((σ D)⁻¹ * T').re := by
     have h := congrArg Complex.re hExp
     rw [hsplit, mul_add, Complex.add_re, Complex.intCast_re] at h
     exact h
@@ -113,7 +113,7 @@ theorem sign_threshold_with_bounds {A : ℕ → ℕ → ℕ → ℕ → ℕ} {au
     exact mul_pos (by linarith) h
 
 theorem sign_threshold_effective (hIndepAux11 : ClassFormCanonical)
-    (hSharp : AlgebraicDataBoundEffective) : SignThresholdEffective2 := by
+    (hSharp : AlgebraicDataBoundEffective) : ComputableSignAgreementThreshold := by
   obtain ⟨A, hCeilBound3, hA⟩ := simple_data_computable
   obtain ⟨auxBound3, hCAux, hC⟩ := cube_bound_computable_exists
   obtain ⟨B, hBc, hB⟩ := hSharp

@@ -243,7 +243,7 @@ private lemma eval_jacobian_cleared_substitution {p : ℕ} {K A : Type} [Field K
     (hw : WittAuxiliary.WeightedDegeneration (chartVariableWeight p) w q) :
     eval₂ (aeval x₀).toRingHom g (reducedCoeffs p K D w Δ η q) = aeval x₀ Δ ^ (2 * w) *
       ∑ b ∈ q.support, aeval x₀ (q.coeff b) *
-        (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (hHeightLe8 p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
+        (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (rowPrimePowerWeight p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
   unfold reducedCoeffs
   rw [eval₂_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b hb => ?_
@@ -251,7 +251,7 @@ private lemma eval_jacobian_cleared_substitution {p : ℕ} {K A : Type} [Field K
       aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v := fun v => (hη v).symm
   simp only [eval₂_mul, eval₂_C, eval₂_prod, eval₂_pow, AlgHom.toRingHom_eq_coe,
     RingHom.coe_coe, map_mul, map_prod, map_pow, aeval_X, hEvalEta]
-  have hProdBound : ∏ v ∈ b.support, (aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v) ^ b v =
+  have hScaledProdEq : ∏ v ∈ b.support, (aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v) ^ b v =
       aeval x₀ Δ ^ (2 * Finsupp.weight (chartVariableWeight p) b) * ∏ v ∈ b.support, y v ^ b v := by
     rw [Finset.prod_congr rfl fun v _ => by rw [mul_pow, ← pow_mul], Finset.prod_mul_distrib,
       Finset.prod_pow_eq_pow_sum, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum]
@@ -259,10 +259,10 @@ private lemma eval_jacobian_cleared_substitution {p : ℕ} {K A : Type} [Field K
     refine Finset.sum_congr rfl fun v _ => ?_
     rw [smul_eq_mul]
     ring
-  have hPowBound8 : aeval x₀ Δ ^ (2 * w - 2 * Finsupp.weight (chartVariableWeight p) b) *
+  have hWeightFactorEq : aeval x₀ Δ ^ (2 * w - 2 * Finsupp.weight (chartVariableWeight p) b) *
       aeval x₀ Δ ^ (2 * Finsupp.weight (chartVariableWeight p) b) = aeval x₀ Δ ^ (2 * w) := by
     rw [← pow_add, Nat.sub_add_cancel (by have := hw b hb; omega)]
-  rw [hProdBound, ← hPowBound8]
+  rw [hScaledProdEq, ← hWeightFactorEq]
   ring
 
 private lemma weight_eq_sum_slotDegree {p : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (m : ℕ)
@@ -287,20 +287,20 @@ private lemma C_mem_weight_lower_bound {σ R : Type} [CommRing R] (w : σ → �
   simp
 
 private lemma sum_chart_row_weights_eq {p n m : ℕ} (b : Fin n × Fin m →₀ ℕ) :
-    (∑ i, (Finsupp.weight (hHeightLe8 p i) b : ℤ)) =
+    (∑ i, (Finsupp.weight (rowPrimePowerWeight p i) b : ℤ)) =
       b.sum fun v e => (e : ℤ) * (p : ℤ) ^ ((v.2 : ℕ) + 1) := by
   simp only [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, Nat.cast_sum, Nat.cast_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [← Finset.mul_sum]
-  simp [hHeightLe8]
+  simp [rowPrimePowerWeight]
 
 private lemma weight_chartWeight2 {p n m : ℕ} (b : Fin n × Fin m →₀ ℕ) (z : Fin n) :
-    (Finsupp.weight (hHeightLe8 p z) b : ℤ) =
+    (Finsupp.weight (rowPrimePowerWeight p z) b : ℤ) =
       b.sum fun v e => (e : ℤ) * (if v.1 = z then (p : ℤ) ^ ((v.2 : ℕ) + 1) else 0) := by
   simp only [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, Nat.cast_sum, Nat.cast_mul]
   refine Finset.sum_congr rfl fun v _ => ?_
-  simp only [hHeightLe8]
+  simp only [rowPrimePowerWeight]
   split_ifs <;> simp
 
 theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type) [Field K] [CharP K p]
@@ -314,8 +314,8 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
           (fun v' => (evalWittPolynomial p K x (wittChartLinearForm hn (a ∘ e.symm) v'.1)).coeff (v'.2 + 1))
           (η v))
     (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) (hq : ∀ b, q.coeff b ∈ wittCoeffSpace p K n m)
-    (hSlotDegreeEq : ∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ D * p ^ m) (hw : WeightedDegeneration (chartVariableWeight p) w q)
-    (hEvalZero : ∀ b, (∃ i, Finsupp.weight (hHeightLe8 p i) b < L * p ^ m) →
+    (hSlotDegreeEq : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ m) (hw : WeightedDegeneration (chartVariableWeight p) w q)
+    (hEvalZero : ∀ b, (∃ i, Finsupp.weight (rowPrimePowerWeight p i) b < L * p ^ m) →
       (reducedCoeffs p K D w (reductionDet (p := p) (wittChartLinearForm hn (a ∘ e.symm))) η
         q).coeff b = 0) :
     ∀ I ∈ (segmentPoint p m (wittVariables p (fun _ : ι => m + 1) K)
@@ -524,20 +524,20 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
   have hbound : eval₂ (aeval (R := K) unitCoord).toRingHom coordPoly2 lowSet ∈
       Ψ.F (N - ((n - 1) * (L * p ^ m) : ℕ)) := by
     refine eval_filtered_terms_mem_filtration Ψ hPhiMon hKAux11 unitCoord coordPoly2 1 _ hUnitMem4 hCoordMem4 _ R _ fun b hb c' _ hk => ?_
-    have imported_bound_spec : ∀ i, L * p ^ m ≤ Finsupp.weight (hHeightLe8 p i) b := by
+    have imported_bound_spec : ∀ i, L * p ^ m ≤ Finsupp.weight (rowPrimePowerWeight p i) b := by
       intro i
       by_contra hlt
       exact (mem_support_iff.1 hb) (hEvalZero b ⟨i, not_le.1 hlt⟩)
-    have hsum : Finsupp.weight (hHeightLe8 p z) b + (n - 1) * (L * p ^ m) ≤
-        ∑ i, Finsupp.weight (hHeightLe8 p i) b := by
+    have hsum : Finsupp.weight (rowPrimePowerWeight p z) b + (n - 1) * (L * p ^ m) ≤
+        ∑ i, Finsupp.weight (rowPrimePowerWeight p i) b := by
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ z)]
       refine Nat.add_le_add_left ?_ _
       calc (n - 1) * (L * p ^ m) = ∑ _i ∈ Finset.univ.erase z, L * p ^ m := by
             rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
               Fintype.card_fin, smul_eq_mul]
         _ ≤ _ := Finset.sum_le_sum fun i _ => imported_bound_spec i
-    have hsum' : (Finsupp.weight (hHeightLe8 p z) b : ℤ) + ((n - 1) * (L * p ^ m) : ℕ) ≤
-        ∑ i, (Finsupp.weight (hHeightLe8 p i) b : ℤ) := by exact_mod_cast hsum
+    have hsum' : (Finsupp.weight (rowPrimePowerWeight p z) b : ℤ) + ((n - 1) * (L * p ^ m) : ℕ) ≤
+        ∑ i, (Finsupp.weight (rowPrimePowerWeight p i) b : ℤ) := by exact_mod_cast hsum
     rw [← weight_chartWeight2]
     rw [hμ] at hk
     simp only at hk

@@ -81,7 +81,8 @@ theorem one_add_log_abs_discr_bounds {F : Type} [Field F] [NumberField F] {D : �
 
 end importedOneHypersurface
 
-theorem of_imported_bombieri_lang {G : ℕ → ℕ} (hG : Monotone G) (h : SchemeSetting2.ImportedBombieriLangWith G) : importedOneHypersurface G := by
+theorem of_imported_bombieri_lang {G : ℕ → ℕ} (hG : Monotone G) (h : SchemeSetting2.ImportedBombieriLangWith G) :
+    importedOneHypersurface G := by
   intro g k _ _ θ V b hb n m T f w t hθ hg ht hw hf hPowLe hn d D
   obtain ⟨H, Ψ, e, hH, hhom, hsize, hRealization, hZeroTerm⟩ :=
     PolynomialSizeBounds.exists_uniform_vanishing_form V.M n (G g) d (d * G (g + d) * (Nat.log 2 D + 2)) b T hn
@@ -89,7 +90,8 @@ theorem of_imported_bombieri_lang {G : ℕ → ℕ} (hG : Monotone G) (h : Schem
   have hMBound7 : n ≤ V.M + 1 := by simpa using Fintype.card_le_of_injective T hT
   refine ⟨Ψ, e + 1, hhom, hsize.mono (Nat.add_le_add_right (Nat.pow_le_pow_right two_pos
     (Nat.pow_le_pow_right (by omega) (by omega))) _), ?_, fun F _ _ _ hd hD x hx => ?_⟩
-  · have hcb : V.coord2 b ≠ 0 := fun h0 => hb ((importedOneHypersurface.mem_ideal_iff_aeval_genericCoord V (X b)).2 (by rw [aeval_X]; exact h0))
+  · have hcb : V.coord2 b ≠ 0 := fun h0 => hb ((importedOneHypersurface.mem_ideal_iff_aeval_genericCoord V
+      (X b)).2 (by rw [aeval_X]; exact h0))
     rw [importedOneHypersurface.mem_ideal_iff_aeval_genericCoord]
     exact importedOneHypersurface.aeval_map_ne_zero_of_homogenized V.functionField2.val.toRingHom hcb ht (fun _ => rfl) hH
       ((hRealization V.FracField2 V.coord2).2 hcb)

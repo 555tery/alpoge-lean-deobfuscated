@@ -9,7 +9,7 @@ set_option autoImplicit false
 open TensorProduct nonZeroDivisors
 namespace ProjectiveVarieties2.SmoothIntegrallyClosed
 
-theorem etale_localization_jacobian (R S : Type) [CommRing R] [IsDomain R] [IsIntegrallyClosed R] [CommRing S] [IsDomain S] [Algebra R S]
+theorem isIntegrallyClosed_of_etale2 (R S : Type) [CommRing R] [IsDomain R] [IsIntegrallyClosed R] [CommRing S] [IsDomain S] [Algebra R S]
     [Algebra.Etale R S] : IsIntegrallyClosed S := by
   have le : Algebra.algebraMapSubmonoid S R⁰ ≤ S⁰ := by
     rintro _ ⟨r, hr, rfl⟩
@@ -41,7 +41,7 @@ theorem etale_localization_jacobian (R S : Type) [CommRing R] [IsDomain R] [IsIn
     show (r • s) ⊗ₜ[R] (1 : FractionRing R) = s ⊗ₜ[R] a.1
     rw [smul_tmul, ← hr, Algebra.algebraMap_eq_smul_one]
 
-theorem exists_gaussian_dim (k B : Type) [Field k] [CommRing B] [IsDomain B] [Algebra k B] [Algebra.Smooth k B] :
+theorem isIntegrallyClosed_of_smooth (k B : Type) [Field k] [CommRing B] [IsDomain B] [Algebra k B] [Algebra.Smooth k B] :
     IsIntegrallyClosed B := by
   obtain ⟨s, hs, h⟩ := Algebra.Smooth.exists_span_eq_top_isStandardSmooth k B
   refine IsIntegrallyClosed.of_localization_maximal fun p _ hp => ?_
@@ -55,7 +55,7 @@ theorem exists_gaussian_dim (k B : Type) [Field k] [CommRing B] [IsDomain B] [Al
   have : IsIntegrallyClosed (Localization.Away t) := by
     let _ := g.toAlgebra
     have : Algebra.Etale (MvPolynomial (Fin n) k) (Localization.Away t) := hg
-    exact etale_localization_jacobian (MvPolynomial (Fin n) k) _
+    exact isIntegrallyClosed_of_etale2 (MvPolynomial (Fin n) k) _
   let _ := IsLocalization.localizationAlgebraOfSubmonoidLe (Localization.Away t) (Localization.AtPrime p) _ _ le
   have := IsLocalization.localization_isScalarTower_of_submonoid_le (Localization.Away t) (Localization.AtPrime p) _ _ le
   have := IsLocalization.isLocalization_of_submonoid_le (Localization.Away t) (Localization.AtPrime p) _ _ le

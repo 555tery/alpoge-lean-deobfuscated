@@ -316,7 +316,8 @@ theorem tangent_height_step : TangentHeightStepOfEstimates := by
       (tangent_rows_linear_independent2 S' w) hLocal9
     have hnz : ∀ i, S'.leftCoordinates i ≠ 0 := by rw [hSPrimeSpec]; exact hz
     obtain ⟨r', ρ, x, V, f, hr', hTermAux, hρ, hJac, hx, htan, hfAux, hxf, hxP⟩ :=
-      hAuxiliaryBound X _ (factorialSixthPowerBound d) s r d N (Construction6.charpolyCoefficients d x₀) S' w ξ hX hsr hdb hSPrimeValid hξ hnz
+      hAuxiliaryBound X _ (factorialSixthPowerBound d) s r d N (Construction6.charpolyCoefficients d x₀) S' w
+          ξ hX hsr hdb hSPrimeValid hξ hnz
     have hle : StatementData.ht x₀ / ((2 * (n + 2) : ℕ) : ℝ) ≤
         s * (StatementData.ht x₀ - StatementData.logarithmicRadical2 x₀ - Real.log |(discr F : ℝ)| / d) - factorialSixthPowerBound d :=
       div_le_mul_sub_of_bounds hs hJNonneg hNoPair hJC

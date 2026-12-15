@@ -16,14 +16,14 @@ open MvPolynomial
 namespace projModelIntegralDivision
 variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
 
-theorem exists_integral_rep_mod_torus {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.IsChart2 j) {t : ℕ} (E : TorusExtension T t) {r' : ℕ}
+theorem exists_integral_rep_mod_torus {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.degreeBound30 j) {t : ℕ} (E : TorusExtension T t) {r' : ℕ}
     {ι' : Type} {ρ' : ι' → MvPolynomial (Fin (r' + 1)) k} (T' : ProjectiveGroupFunctor ρ')
     (φ : ∀ (R : Type) [CommRing R] [Algebra k R], E.CoordinateFamily R ≃+ T'.CoordinateFamily R)
     (hφ : ∀ (R S : Type) [CommRing R] [Algebra k R] [CommRing S] [Algebra k S] (f : R →ₐ[k] S) (P : E.CoordinateFamily R),
       φ S (E.map f P) = T'.map f (φ R P)) :
     ∃ T₀ : Finset k, ∀ (L : Type) [Field L] [Algebra k L] (O : ValuationSubring L),
       (∀ c ∈ T₀, algebraMap k L c ∈ O) → ∀ P : E.CoordinateFamily L, ∃ (Q : E.CoordinateFamily L) (u : Fin t → Lˣ),
-        P = Q + E.torusElement (.ofMul u) ∧ ∃ j z, T'.IsChart2 j ∧ T'.FieldInequalityAt (φ L Q) j z ∧ ∀ l, z l ∈ O := by
+        P = Q + E.torusElement (.ofMul u) ∧ ∃ j z, T'.degreeBound30 j ∧ T'.FieldInequalityAt (φ L Q) j z ∧ ∀ l, z l ∈ O := by
   classical
   let I : Fin (r + 1) → Ideal (MvPolynomial (Fin (r + 1)) k) := fun b => Ideal.span (insert (X b - 1) (Set.range ρ))
   have hU : ∀ b, ∃ U : T.CoordinateFamily (MvPolynomial (Fin (r + 1)) k ⧸ I b),
@@ -54,7 +54,7 @@ theorem exists_integral_rep_mod_torus {T : ProjectiveGroupFunctor ρ} (hT : ∀ 
   refine ⟨Finset.univ.biUnion T₀, fun L _ _ O hO P => ?_⟩
   obtain ⟨j, x, hx⟩ := T.cover (E.proj P)
   obtain ⟨b, -, hb⟩ := Finset.exists_max_image Finset.univ (fun l => O.valuation (x l)) Finset.univ_nonempty
-  have hxj : x j = 1 := (T.eq_of_heightBound hx).1
+  have hxj : x j = 1 := (T.pointLift hx).1
   have hxb : x b ≠ 0 := by
     intro h0
     have h1 := hb j (Finset.mem_univ _)
@@ -69,8 +69,8 @@ theorem exists_integral_rep_mod_torus {T : ProjectiveGroupFunctor ρ} (hT : ∀ 
       _ = 1 := mul_inv_cancel₀ ((map_ne_zero _).2 hxb)
   have hKer : I b ≤ RingHom.ker (aeval x') := Ideal.span_le.2 fun q hq => by
     rcases hq with rfl | ⟨i, rfl⟩
-    · rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, aeval_X, map_one, (T.eq_of_heightBound hx').1, sub_self]
-    · exact RingHom.mem_ker.2 ((T.eq_of_heightBound hx').2 i)
+    · rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, aeval_X, map_one, (T.pointLift hx').1, sub_self]
+    · exact RingHom.mem_ker.2 ((T.pointLift hx').2 i)
   let ψ : (MvPolynomial (Fin (r + 1)) k ⧸ I b) →ₐ[k] L := Ideal.Quotient.liftₐ (I b) (aeval x') fun q hq => hKer hq
   have hψ : ∀ l, ψ (Ideal.Quotient.mkₐ k (I b) (X l)) = x' l := fun l => by
     change aeval x' (X l) = x' l
@@ -91,7 +91,7 @@ theorem exists_integral_rep_mod_torus {T : ProjectiveGroupFunctor ρ} (hT : ∀ 
   obtain ⟨j', z, hj', hz, hEvalMem3⟩ := hF b i L O ψ' fun w hw =>
     ha b i w L O ψ'.toRingHom (by simpa [hcomp] using haMemO i w hw) (by simpa [hcomp] using hiSpec)
   have h2 : T.FieldInequalityAt (T.map ψ (U b)) b x' := by
-    have h := T.map_ratio_witness_iff ψ (hU b)
+    have h := T.mapsTo3 ψ (hU b)
     simp only [hψ] at h
     exact h
   have hProj : E.proj (E.map ψ' (Q b i)) = E.proj P := by
@@ -110,7 +110,7 @@ theorem integral_coords_of_torus_units {T : ProjectiveGroupFunctor ρ} {t : ℕ}
       φ S (E.map f P) = T'.map f (φ R P)) :
     ∃ T₀ : Finset k, ∀ (L : Type) [Field L] [Algebra k L] (O : ValuationSubring L),
       (∀ c ∈ T₀, algebraMap k L c ∈ O) → ∀ u : Fin t → Lˣ, (∀ i, (u i : L) ∈ O ∧ (u i : L)⁻¹ ∈ O) →
-        ∃ j z, T'.IsChart2 j ∧ T'.FieldInequalityAt (φ L (E.torusElement (.ofMul u))) j z ∧ ∀ l, z l ∈ O := by
+        ∃ j z, T'.degreeBound30 j ∧ T'.FieldInequalityAt (φ L (E.torusElement (.ofMul u))) j z ∧ ∀ l, z l ∈ O := by
   classical
   have hunit : ∀ i, IsUnit (algebraMap (MvPolynomial (Fin t) k) (Localization.Away (∏ i, X i : MvPolynomial (Fin t) k))
       (X i)) := fun i =>

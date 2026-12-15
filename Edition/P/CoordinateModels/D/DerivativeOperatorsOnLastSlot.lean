@@ -74,11 +74,13 @@ theorem conj_iterate (E : Module.End K (CoordPolynomial K dep)) (i : ℕ) (Q : C
 
 theorem conj_isSplitGadget (hy : y.1.2 + 1 = dep y.1.1) (x : CoordIndex dep) : IsSplitGadget (conj K y (D p K (Finsupp.single x 1))) where
   mul f g := by
-    rw [conj_apply2, conj_apply2, conj_apply2, map_mul, derivation_single_mul, map_add, map_mul, map_mul, toPoly_fromPoly, toPoly_fromPoly]
+    rw [conj_apply2, conj_apply2, conj_apply2, map_mul, derivation_single_mul, map_add, map_mul, map_mul,
+        toPoly_fromPoly, toPoly_fromPoly]
   const a := ⟨⟨_, deriv_mem_avoiding hy x a.2⟩, by rw [conj_apply2, fromPoly_C]; exact toPoly_coe ⟨_, deriv_mem_avoiding hy x a.2⟩⟩
   var := ⟨⟨_, deriv_X_mem_avoiding hy x y⟩, by rw [conj_apply2, fromPoly_X]; exact toPoly_coe ⟨_, deriv_X_mem_avoiding hy x y⟩⟩
 
-theorem deriv_pow_mem_exactWeight {ω : ι → ℝ} {γ : ℝ} {Q : CoordPolynomial K dep} (h : Q ∈ exactWeight p dep K ω γ) (I : WittMultiIndex dep) (i : ℕ) :
+theorem deriv_pow_mem_exactWeight {ω : ι → ℝ} {γ : ℝ} {Q : CoordPolynomial K dep} (h : Q ∈ exactWeight p dep K ω γ)
+    (I : WittMultiIndex dep) (i : ℕ) :
     (D p K I ^ i) Q ∈ exactWeight p dep K ω (γ - i * indexWeight p ω I) := by
   induction i with
   | zero => simpa using h

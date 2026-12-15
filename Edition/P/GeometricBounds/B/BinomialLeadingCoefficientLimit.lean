@@ -7,7 +7,7 @@ import Mathlib
 
 open Filter Topology
 
-namespace ArithmeticCore.MilnorWood2.VolumeAxioms.BinomialLimit
+namespace ArithmeticCore.MilnorWood2.Normalization2.BinomialLimit
 
 theorem half_le_of_binomial_bounds {n : ℕ} {a d K : ℝ}
     (h : ∀ M : ℕ, n ≤ M → (n.factorial : ℝ) / 2 * M.choose n * d -
@@ -111,4 +111,4 @@ theorem half_le_of_binomial_bounds {n : ℕ} {a d K : ℝ}
   have := ge_of_tendsto hlim hTermNonneg3
   linarith
 
-end ArithmeticCore.MilnorWood2.VolumeAxioms.BinomialLimit
+end ArithmeticCore.MilnorWood2.Normalization2.BinomialLimit

@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate
 open ArithmeticCore.V.QuotientClosure (HouseBoundsStatement IdealLogApproximation SmallHeightExistence)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs)
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open Fintype (card)
 
@@ -69,14 +69,14 @@ structure AuxiliaryParameterEstimates : Prop where
   power : pseudoDivisionBound
   extract : algebraicOfExceptional
   root : henselLiftStatement
-  levelData2 : remainderBoundFromLift
+  matrix3 : remainderBoundFromLift
   determinant : MonicEliminationOfPseudoDivision
-  shared_input_consequence : SimpleRootWitnessOfLift
+  transfer18 : SimpleRootWitnessOfLift
   transfer : AlgebraicityEraseOfElimination
   unmatched_card_bound_of_mixing : finiteCountFromLift
   step : PresentationDichotomyOfElimination
   chart2 : SharpWitnessOfPresentationDichotomy
-  elimination_bounds_of_lift : OptionProjectionLiftsOfHensel
+  reduction11 : OptionProjectionLiftsOfHensel
   projection : projectionGeneralization
   components : wittEvalProperties
   simple : nullstellensatzSimpleRoots
@@ -103,22 +103,22 @@ theorem iterated_lift_and_lift_jump_iterates (additionLawsExistIff : GrowthClosu
     exact (additionLawsExistIff _ (good i)).2.2.2.2.2.2.2.2.2.1 1 j
   exact ⟨h, ((additionLawsExistIff _ (good i)).2.2.2.2.2.2.2.2.2.2 0 _ h).1⟩
 
-theorem place_sum_bound_iterate (s : AuxiliaryParameterEstimates) {G : ℕ → ℕ} (hG : Good G) (prime_selection_bound_holds : EffectivePrimeSelectionBound G) :
+theorem place_sum_bound_iterate (s : AuxiliaryParameterEstimates) {G : ℕ → ℕ} (hG : Good G) (hBase47 : EffectivePrimeSelectionBound G) :
     IsWittGluingLogBound (jump2^[7] G) := by
   have L := fun i j => (iterated_lift_and_lift_jump_iterates s.additionLawsExistIff hG i j).2
   have J := fun i j => (iterated_lift_and_lift_jump_iterates s.additionLawsExistIff hG i j).1
   have det := s.determinant s.power _ _ (L 0 0)
-  have left_combined_of_linear_input := s.shared_input_consequence _ _ (L 0 0)
+  have left_combined_of_linear_input := s.transfer18 _ _ (L 0 0)
   have unmatched_card_bound_of_mixing := s.unmatched_card_bound_of_mixing _ _ (L 0 0)
   have tensorEval := fun j => s.polynomial_action _ _ (L 0 j)
   have form := s.normal s.components s.root s.simple s.reduced _ _ (L 2 0) (tensorEval 1)
     (s.one s.components _ _ (L 1 0) (tensorEval 0)) (s.zero s.components s.power _ _ (L 1 0) (tensorEval 0))
   have kill := s.kill s.components (s.retraction s.components) _ _ (L 3 0) (tensorEval 2) form
-  have diag := s.diagonal s.house s.jump_iterate_property s.components _ _ (L 4 0) (s.wide _ _ (L 0 3) prime_selection_bound_holds)
+  have diag := s.diagonal s.house s.jump_iterate_property s.components _ _ (L 4 0) (s.wide _ _ (L 0 3) hBase47)
     (s.specialize _ _ (L 0 3)) (tensorEval 3) kill (s.algebra s.jump_iterate_property s.components _ _ (L 0 3))
   have chart2 := s.chart2 s.extract _ _ (J 2 2) (s.transfer _ _ (L 1 0) det left_combined_of_linear_input) (s.step _ _ (L 1 0) det left_combined_of_linear_input unmatched_card_bound_of_mixing)
   have proj := s.projection _ _ (J 2 2)
-    (s.elimination_bounds_of_lift s.root _ _ (L 1 0) (s.levelData2 s.power _ _ (L 0 0)) det left_combined_of_linear_input unmatched_card_bound_of_mixing)
+    (s.reduction11 s.root _ _ (L 1 0) (s.matrix3 s.power _ _ (L 0 0)) det left_combined_of_linear_input unmatched_card_bound_of_mixing)
   exact s.point s.house s.jump_iterate_property _ _ (L 6 0)
     (s.merge s.hIndependent2 s.denominator _ _ (L 1 4) (s.transferCert s.dual _ _ (L 0 0)).1)
     (s.integral s.house _ _ (L 5 0) proj chart2 diag)

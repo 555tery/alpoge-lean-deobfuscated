@@ -55,12 +55,12 @@ attribute [local instance] hyperelliptic_field_char_zero
 
 private noncomputable def curveX : HyperellipticField := algebraMap (RatFunc ℚ) HyperellipticField RatFunc.X
 
-private noncomputable def hKLe5 : HyperellipticField := AdjoinRoot.root hyperellipticPolynomial
+private noncomputable def hyperellipticRoot : HyperellipticField := AdjoinRoot.root hyperellipticPolynomial
 
-private lemma curve_y_sq_eq_curve_x_pow_five_add_one : hKLe5 ^ 2 = curveX ^ 5 + 1 := by
+private lemma curve_y_sq_eq_curve_x_pow_five_add_one : hyperellipticRoot ^ 2 = curveX ^ 5 + 1 := by
   have h : AdjoinRoot.mk hyperellipticPolynomial (X ^ 2 - C (RatFunc.X ^ 5 + 1)) = 0 := AdjoinRoot.mk_self
   simp only [map_sub, map_pow, AdjoinRoot.mk_X, AdjoinRoot.mk_C, map_add, map_one] at h
-  rw [hKLe5, curveX, AdjoinRoot.algebraMap_eq]
+  rw [hyperellipticRoot, curveX, AdjoinRoot.algebraMap_eq]
   linear_combination h
 
 private theorem rat_func_algebraic_over_polynomial : Algebra.IsAlgebraic ℚ[X] (RatFunc ℚ) :=
@@ -120,7 +120,7 @@ private lemma differential_x_functional_dx : derivWithRespectTo (KaehlerDifferen
   simp
 
 
-private noncomputable abbrev hDerivXi (z : HyperellipticField) : Ω[HyperellipticField⁄ℚ] :=
+private noncomputable abbrev hyperellipticDifferential (z : HyperellipticField) : Ω[HyperellipticField⁄ℚ] :=
   KaehlerDifferential.D ℚ HyperellipticField z
 
 private noncomputable def tensorDifferential (z : HyperellipticField) : PluriForm2 ℚ HyperellipticField 1 1 :=
@@ -131,14 +131,14 @@ private lemma multilinear_fin_one_smul {M N : Type} [AddCommGroup M] [Module Hyp
     (a : HyperellipticField) (v : M) : f (fun _ => a • v) = a • f fun _ => v := by
   simpa using f.map_smul_univ (fun _ => a) fun _ => v
 
-private lemma tensor_differential_smul_congr {a b z₁ z₂ : HyperellipticField} (h : a • hDerivXi z₁ = b • hDerivXi z₂) :
+private lemma tensor_differential_smul_congr {a b z₁ z₂ : HyperellipticField} (h : a • hyperellipticDifferential z₁ = b • hyperellipticDifferential z₂) :
     a • tensorDifferential z₁ = b • tensorDifferential z₂ := by
   have key : ∀ (c : HyperellipticField) (z : HyperellipticField), c • tensorDifferential z =
       PiTensorProduct.tprod HyperellipticField fun _ : Fin 1 =>
-        exteriorPower.ιMulti HyperellipticField 1 fun _ : Fin 1 => c • hDerivXi z := by
+        exteriorPower.ιMulti HyperellipticField 1 fun _ : Fin 1 => c • hyperellipticDifferential z := by
     intro c z
     have e1 := multilinear_fin_one_smul
-      (exteriorPower.ιMulti HyperellipticField 1 (M := Ω[HyperellipticField⁄ℚ])).toMultilinearMap c (hDerivXi z)
+      (exteriorPower.ιMulti HyperellipticField 1 (M := Ω[HyperellipticField⁄ℚ])).toMultilinearMap c (hyperellipticDifferential z)
     rw [AlternatingMap.coe_multilinearMap] at e1
     rw [e1, multilinear_fin_one_smul (PiTensorProduct.tprod HyperellipticField)]
     rfl
@@ -150,7 +150,7 @@ private noncomputable def tensorXFunctional : PluriForm2 ℚ HyperellipticField 
         LinearMap.id) ∘ₗ
     (PiTensorProduct.subsingletonEquiv (0 : Fin 1)).toLinearMap
 
-private lemma tensor_x_functional_apply (z : HyperellipticField) : tensorXFunctional (tensorDifferential z) = derivWithRespectTo (hDerivXi z) := by
+private lemma tensor_x_functional_apply (z : HyperellipticField) : tensorXFunctional (tensorDifferential z) = derivWithRespectTo (hyperellipticDifferential z) := by
   simp [tensorXFunctional, tensorDifferential, wedgeD2, PiTensorProduct.subsingletonEquiv_apply_tprod,
     exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
 
@@ -160,36 +160,36 @@ private lemma aeval_curve_x_ne_zero {p : ℚ[X]} (hp : p ≠ 0) : aeval curveX p
 private lemma curve_x_ne_zero : curveX ≠ 0 := by
   simpa using aeval_curve_x_ne_zero (X_ne_zero (R := ℚ))
 
-private lemma curve_y_ne_zero : hKLe5 ≠ 0 := by
+private lemma curve_y_ne_zero : hyperellipticRoot ≠ 0 := by
   intro h
   have h' := curve_y_sq_eq_curve_x_pow_five_add_one
   rw [h] at h'
   exact aeval_curve_x_ne_zero (X_pow_add_C_ne_zero (by norm_num : 0 < 5) (1 : ℚ))
     (by simp; linear_combination -h')
 
-private lemma curve_y_sq_sub_five_ne_zero : hKLe5 ^ 2 - 5 ≠ 0 := by
+private lemma curve_y_sq_sub_five_ne_zero : hyperellipticRoot ^ 2 - 5 ≠ 0 := by
   intro h
   exact aeval_curve_x_ne_zero (X_pow_sub_C_ne_zero (by norm_num : 0 < 5) (4 : ℚ))
     (by simp; linear_combination h - curve_y_sq_eq_curve_x_pow_five_add_one)
 
-private lemma curve_differential_relation2 : (2 * hKLe5) • hDerivXi hKLe5 = (5 * curveX ^ 4) • hDerivXi curveX := by
+private lemma curve_differential_relation2 : (2 * hyperellipticRoot) • hyperellipticDifferential hyperellipticRoot = (5 * curveX ^ 4) • hyperellipticDifferential curveX := by
   have h := congrArg (KaehlerDifferential.D ℚ HyperellipticField) curve_y_sq_eq_curve_x_pow_five_add_one
   simp only [Derivation.leibniz_pow, map_add, Derivation.map_one_eq_zero, add_zero] at h
   simpa [mul_smul, ← Nat.cast_smul_eq_nsmul HyperellipticField] using h
 
-private lemma dy_eq_smul_dx : hDerivXi hKLe5 = (5 * curveX ^ 4 / (2 * hKLe5)) • hDerivXi curveX := by
-  have h2 : (2 * hKLe5) ≠ 0 := mul_ne_zero two_ne_zero curve_y_ne_zero
-  calc hDerivXi hKLe5 = (2 * hKLe5)⁻¹ • ((2 * hKLe5) • hDerivXi hKLe5) := by rw [smul_smul, inv_mul_cancel₀ h2, one_smul]
+private lemma dy_eq_smul_dx : hyperellipticDifferential hyperellipticRoot = (5 * curveX ^ 4 / (2 * hyperellipticRoot)) • hyperellipticDifferential curveX := by
+  have h2 : (2 * hyperellipticRoot) ≠ 0 := mul_ne_zero two_ne_zero curve_y_ne_zero
+  calc hyperellipticDifferential hyperellipticRoot = (2 * hyperellipticRoot)⁻¹ • ((2 * hyperellipticRoot) • hyperellipticDifferential hyperellipticRoot) := by rw [smul_smul, inv_mul_cancel₀ h2, one_smul]
     _ = _ := by rw [curve_differential_relation2, smul_smul, div_eq_mul_inv,                             mul_comm]
 
-private noncomputable def infinityParameter : HyperellipticField := curveX ^ 2 * hKLe5⁻¹
+private noncomputable def infinityParameter : HyperellipticField := curveX ^ 2 * hyperellipticRoot⁻¹
 
-private lemma d_infinity_parameter_eq_smul_dx : hDerivXi infinityParameter = (curveX * (4 - curveX ^ 5) / (2 * hKLe5 ^ 3)) • hDerivXi curveX := by
-  have hScaledY : infinityParameter * hKLe5 = curveX ^ 2 := by rw [infinityParameter, mul_assoc, inv_mul_cancel₀ curve_y_ne_zero, mul_one]
+private lemma d_infinity_parameter_eq_smul_dx : hyperellipticDifferential infinityParameter = (curveX * (4 - curveX ^ 5) / (2 * hyperellipticRoot ^ 3)) • hyperellipticDifferential curveX := by
+  have hScaledY : infinityParameter * hyperellipticRoot = curveX ^ 2 := by rw [infinityParameter, mul_assoc, inv_mul_cancel₀ curve_y_ne_zero, mul_one]
   have h := congrArg (KaehlerDifferential.D ℚ HyperellipticField) hScaledY
   rw [Derivation.leibniz, Derivation.leibniz_pow] at h
-  calc hDerivXi infinityParameter = hKLe5⁻¹ • (hKLe5 • hDerivXi infinityParameter) := by rw [smul_smul, inv_mul_cancel₀ curve_y_ne_zero, one_smul]
-    _ = hKLe5⁻¹ • ((2 * curveX) • hDerivXi curveX - infinityParameter • hDerivXi hKLe5) := by
+  calc hyperellipticDifferential infinityParameter = hyperellipticRoot⁻¹ • (hyperellipticRoot • hyperellipticDifferential infinityParameter) := by rw [smul_smul, inv_mul_cancel₀ curve_y_ne_zero, one_smul]
+    _ = hyperellipticRoot⁻¹ • ((2 * curveX) • hyperellipticDifferential curveX - infinityParameter • hyperellipticDifferential hyperellipticRoot) := by
         congr 1
         rw [eq_sub_iff_add_eq, add_comm, h]
         norm_num [mul_smul, ← Nat.cast_smul_eq_nsmul                    HyperellipticField]
@@ -201,30 +201,30 @@ private lemma d_infinity_parameter_eq_smul_dx : hDerivXi infinityParameter = (cu
         linear_combination (4 * curveX) * curve_y_sq_eq_curve_x_pow_five_add_one
 
 private noncomputable def curveForms : Fin 2 → PluriForm2 ℚ HyperellipticField 1 1 :=
-  ![hKLe5⁻¹ • tensorDifferential curveX, (curveX * hKLe5⁻¹) • tensorDifferential curveX]
+  ![hyperellipticRoot⁻¹ • tensorDifferential curveX, (curveX * hyperellipticRoot⁻¹) • tensorDifferential curveX]
 
 private lemma regular_over_of_smul_differential {S : Set HyperellipticField} {ω : PluriForm2 ℚ HyperellipticField 1 1}
     (c z : HyperellipticField) (hc : c ∈ S) (hz : z ∈ S) (h : ω = c • tensorDifferential z) :
     IsRegularOn2 ℚ 1 1 S ω :=
   ⟨1, fun _ => c, fun _ _ _ => z, fun _ => hc, fun _ _ _ => hz, by rw [h, Fin.sum_univ_one]; rfl⟩
 
-private lemma forms_regular_of_x_and_inv_y (S : Subalgebra ℚ HyperellipticField) (hx : curveX ∈ S) (hWitness : hKLe5⁻¹ ∈ S)
+private lemma forms_regular_of_x_and_inv_y (S : Subalgebra ℚ HyperellipticField) (hx : curveX ∈ S) (hWitness : hyperellipticRoot⁻¹ ∈ S)
     (i : Fin 2) : IsRegularOn2 ℚ 1 1 (S : Set HyperellipticField) (curveForms i) := by
   fin_cases i
   · exact regular_over_of_smul_differential _ _ hWitness hx rfl
   · exact regular_over_of_smul_differential _ _ (S.mul_mem hx hWitness) hx rfl
 
-private lemma forms_regular_of_y_and_inv_x (S : Subalgebra ℚ HyperellipticField) (hy : hKLe5 ∈ S) (hu : curveX⁻¹ ∈ S)
+private lemma forms_regular_of_y_and_inv_x (S : Subalgebra ℚ HyperellipticField) (hy : hyperellipticRoot ∈ S) (hu : curveX⁻¹ ∈ S)
     (i : Fin 2) : IsRegularOn2 ℚ 1 1 (S : Set HyperellipticField) (curveForms i) := by
   fin_cases i
-  · refine regular_over_of_smul_differential ((2 / 5 : ℚ) • curveX⁻¹ ^ 4) hKLe5 (S.smul_mem (pow_mem hu 4) _) hy ?_
+  · refine regular_over_of_smul_differential ((2 / 5 : ℚ) • curveX⁻¹ ^ 4) hyperellipticRoot (S.smul_mem (pow_mem hu 4) _) hy ?_
     apply tensor_differential_smul_congr
     rw [dy_eq_smul_dx, smul_smul]
     congr 1
     rw [Algebra.smul_def]
     simp only [map_div₀, map_ofNat]
     field_simp [curve_x_ne_zero, curve_y_ne_zero]
-  · refine regular_over_of_smul_differential ((2 / 5 : ℚ) • curveX⁻¹ ^ 3) hKLe5 (S.smul_mem (pow_mem hu 3) _) hy ?_
+  · refine regular_over_of_smul_differential ((2 / 5 : ℚ) • curveX⁻¹ ^ 3) hyperellipticRoot (S.smul_mem (pow_mem hu 3) _) hy ?_
     apply tensor_differential_smul_congr
     rw [dy_eq_smul_dx, smul_smul]
     congr 1
@@ -232,27 +232,27 @@ private lemma forms_regular_of_y_and_inv_x (S : Subalgebra ℚ HyperellipticFiel
     simp only [map_div₀, map_ofNat]
     field_simp [curve_x_ne_zero, curve_y_ne_zero]
 
-private lemma one_sub_inv_y_sq_eq_div : (1 + -hKLe5⁻¹ * hKLe5⁻¹ : HyperellipticField) = (hKLe5 ^ 2 - 1) / hKLe5 ^ 2 := by
+private lemma one_sub_inv_y_sq_eq_div : (1 + -hyperellipticRoot⁻¹ * hyperellipticRoot⁻¹ : HyperellipticField) = (hyperellipticRoot ^ 2 - 1) / hyperellipticRoot ^ 2 := by
   field_simp [curve_y_ne_zero]
   ring
 
 private lemma one_sub_five_inv_y_sq_eq_div :
-    (1 + ((-5 : ℚ) • hKLe5⁻¹) * hKLe5⁻¹ : HyperellipticField) = (hKLe5 ^ 2 - 5) / hKLe5 ^ 2 := by
+    (1 + ((-5 : ℚ) • hyperellipticRoot⁻¹) * hyperellipticRoot⁻¹ : HyperellipticField) = (hyperellipticRoot ^ 2 - 5) / hyperellipticRoot ^ 2 := by
   rw [Algebra.smul_def]
   simp only [map_neg, map_ofNat]
   field_simp [curve_y_ne_zero]
   ring
 
-private lemma curve_y_sq_sub_one_ne_zero : hKLe5 ^ 2 - 1 ≠ 0 := by
+private lemma curve_y_sq_sub_one_ne_zero : hyperellipticRoot ^ 2 - 1 ≠ 0 := by
   rw [curve_y_sq_eq_curve_x_pow_five_add_one, add_sub_cancel_right]
   exact pow_ne_zero _ curve_x_ne_zero
 
 private lemma forms_regular_at_infinity (S : Subalgebra ℚ HyperellipticField) (ht : infinityParameter ∈ S)
-    (ha : (1 + -hKLe5⁻¹ * hKLe5⁻¹)⁻¹ ∈ S) (hb : (1 + ((-5 : ℚ) • hKLe5⁻¹) * hKLe5⁻¹)⁻¹ ∈ S)
+    (ha : (1 + -hyperellipticRoot⁻¹ * hyperellipticRoot⁻¹)⁻¹ ∈ S) (hb : (1 + ((-5 : ℚ) • hyperellipticRoot⁻¹) * hyperellipticRoot⁻¹)⁻¹ ∈ S)
     (i : Fin 2) : IsRegularOn2 ℚ 1 1 (S : Set HyperellipticField) (curveForms i) := by
   fin_cases i
   · refine regular_over_of_smul_differential
-      ((-2 : ℚ) • (infinityParameter ^ 2 * (1 + -hKLe5⁻¹ * hKLe5⁻¹)⁻¹ * (1 + ((-5 : ℚ) • hKLe5⁻¹) * hKLe5⁻¹)⁻¹)) infinityParameter
+      ((-2 : ℚ) • (infinityParameter ^ 2 * (1 + -hyperellipticRoot⁻¹ * hyperellipticRoot⁻¹)⁻¹ * (1 + ((-5 : ℚ) • hyperellipticRoot⁻¹) * hyperellipticRoot⁻¹)⁻¹)) infinityParameter
       (S.smul_mem (S.mul_mem (S.mul_mem (pow_mem ht 2) ha) hb) _) ht ?_
     apply tensor_differential_smul_congr
     rw [d_infinity_parameter_eq_smul_dx, smul_smul]
@@ -260,8 +260,8 @@ private lemma forms_regular_at_infinity (S : Subalgebra ℚ HyperellipticField) 
     rw [one_sub_inv_y_sq_eq_div, one_sub_five_inv_y_sq_eq_div, inv_div, inv_div, Algebra.smul_def, infinityParameter]
     simp only [map_neg, map_ofNat]
     field_simp [curve_x_ne_zero, curve_y_ne_zero, curve_y_sq_sub_one_ne_zero, curve_y_sq_sub_five_ne_zero]
-    linear_combination (hKLe5 ^ 2 + curveX ^ 5 - 5) * curve_y_sq_eq_curve_x_pow_five_add_one
-  · refine regular_over_of_smul_differential ((-2 : ℚ) • (1 + ((-5 : ℚ) • hKLe5⁻¹) * hKLe5⁻¹)⁻¹) infinityParameter
+    linear_combination (hyperellipticRoot ^ 2 + curveX ^ 5 - 5) * curve_y_sq_eq_curve_x_pow_five_add_one
+  · refine regular_over_of_smul_differential ((-2 : ℚ) • (1 + ((-5 : ℚ) • hyperellipticRoot⁻¹) * hyperellipticRoot⁻¹)⁻¹) infinityParameter
       (S.smul_mem hb _) ht ?_
     apply tensor_differential_smul_congr
     rw [d_infinity_parameter_eq_smul_dx, smul_smul]
@@ -272,13 +272,13 @@ private lemma forms_regular_at_infinity (S : Subalgebra ℚ HyperellipticField) 
     linear_combination curve_y_sq_eq_curve_x_pow_five_add_one
 
 private lemma forms_regular_of_local_x_y (S : Subalgebra ℚ HyperellipticField)
-    (hloc : ∀ a ∈ S, a⁻¹ ∈ S ∨ ∀ c ∈ S, (1 + c * a)⁻¹ ∈ S) (hx : curveX ∈ S) (hy : hKLe5 ∈ S)
+    (hloc : ∀ a ∈ S, a⁻¹ ∈ S ∨ ∀ c ∈ S, (1 + c * a)⁻¹ ∈ S) (hx : curveX ∈ S) (hy : hyperellipticRoot ∈ S)
     (i : Fin 2) : IsRegularOn2 ℚ 1 1 (S : Set HyperellipticField) (curveForms i) := by
-  rcases hloc hKLe5 hy with h | h
+  rcases hloc hyperellipticRoot hy with h | h
   · exact forms_regular_of_x_and_inv_y S hx h i
   · refine forms_regular_of_y_and_inv_x S hy ?_ i
-    have e : curveX⁻¹ = -curveX ^ 4 * (1 + -hKLe5 * hKLe5)⁻¹ := by
-      rw [show (1 + -hKLe5 * hKLe5) = -curveX ^ 5 by linear_combination -curve_y_sq_eq_curve_x_pow_five_add_one]
+    have e : curveX⁻¹ = -curveX ^ 4 * (1 + -hyperellipticRoot * hyperellipticRoot)⁻¹ := by
+      rw [show (1 + -hyperellipticRoot * hyperellipticRoot) = -curveX ^ 5 by linear_combination -curve_y_sq_eq_curve_x_pow_five_add_one]
       field_simp [curve_x_ne_zero]
     rw [e]
     exact S.mul_mem (S.neg_mem (pow_mem hx 4)) (h _ (S.neg_mem hy))
@@ -366,10 +366,10 @@ private lemma rat_func_mem_of_curve_x_mem (E : IntermediateField ℚ Hyperellipt
   exact E.div_mem (hPolyBound4 _) (hPolyBound4 _)
 
 private lemma adjoin_curve_coordinates_eq_top :
-    IntermediateField.adjoin ℚ (Set.range ![(1 : HyperellipticField), curveX, curveX ^ 2, hKLe5]) = ⊤ := by
-  set E := IntermediateField.adjoin ℚ (Set.range ![(1 : HyperellipticField), curveX, curveX ^ 2, hKLe5])
+    IntermediateField.adjoin ℚ (Set.range ![(1 : HyperellipticField), curveX, curveX ^ 2, hyperellipticRoot]) = ⊤ := by
+  set E := IntermediateField.adjoin ℚ (Set.range ![(1 : HyperellipticField), curveX, curveX ^ 2, hyperellipticRoot])
   have hx : curveX ∈ E := IntermediateField.subset_adjoin _ _ ⟨1, rfl⟩
-  have hy : hKLe5 ∈ E := IntermediateField.subset_adjoin _ _ ⟨3, rfl⟩
+  have hy : hyperellipticRoot ∈ E := IntermediateField.subset_adjoin _ _ ⟨3, rfl⟩
   suffices h : ∀ z, z ∈ E from eq_top_iff.mpr fun z _ => h z
   intro z
   induction z using AdjoinRoot.induction_on with
@@ -385,12 +385,12 @@ private lemma adjoin_curve_coordinates_eq_top :
 
 private noncomputable def hyperellipticModel : ImportedModel ℚ HyperellipticField where
   M := 3
-  x := ![1, curveX, curveX ^ 2, hKLe5]
+  x := ![1, curveX, curveX ^ 2, hyperellipticRoot]
   x_zero := rfl
   x_ne := by
     intro b
     fin_cases b <;> simp [curve_x_ne_zero, curve_y_ne_zero]
-  adjoin_eq_top := adjoin_curve_coordinates_eq_top
+  auxProof := adjoin_curve_coordinates_eq_top
 
 private lemma curve_forms_regular_on_model (i : Fin 2) (b : Fin (hyperellipticModel.M + 1))
     (q : PrimeSpectrum (hyperellipticModel.chart2 b)) :
@@ -403,30 +403,30 @@ private lemma curve_forms_regular_on_model (i : Fin 2) (b : Fin (hyperellipticMo
   set S := chartLocalSubalgebra hyperellipticModel b q
   fin_cases b
   · have h1 : curveX / 1 ∈ S := hg 1
-    have h3 : hKLe5 / 1 ∈ S := hg 3
+    have h3 : hyperellipticRoot / 1 ∈ S := hg 3
     rw [div_one] at h1 h3
     exact forms_regular_of_local_x_y S hloc h1 h3 i
   · have h2 : curveX ^ 2 / curveX ∈ S := hg 2
-    have h3 : hKLe5 / curveX ∈ S := hg 3
+    have h3 : hyperellipticRoot / curveX ∈ S := hg 3
     have hx : curveX ∈ S := by rwa [pow_two, mul_div_cancel_right₀ _ curve_x_ne_zero] at h2
-    have hy : hKLe5 ∈ S := by
+    have hy : hyperellipticRoot ∈ S := by
       have := S.mul_mem h3 hx
       rwa [div_mul_cancel₀ _ curve_x_ne_zero] at this
     exact forms_regular_of_local_x_y S hloc hx hy i
   · have h0 : 1 / curveX ^ 2 ∈ S := hg 0
-    have h3 : hKLe5 / curveX ^ 2 ∈ S := hg 3
+    have h3 : hyperellipticRoot / curveX ^ 2 ∈ S := hg 3
     have hx : curveX ∈ S := by
       have := S.sub_mem (pow_mem h3 2) (pow_mem h0 2)
       convert this using 1
       field_simp [curve_x_ne_zero]
       linear_combination -curve_y_sq_eq_curve_x_pow_five_add_one
-    have hy : hKLe5 ∈ S := by
+    have hy : hyperellipticRoot ∈ S := by
       have := S.mul_mem h3 (pow_mem hx 2)
       rwa [div_mul_cancel₀ _ (pow_ne_zero 2 curve_x_ne_zero)] at this
     exact forms_regular_of_local_x_y S hloc hx hy i
-  · have h0 : 1 / hKLe5 ∈ S := hg 0
-    have h1 : curveX / hKLe5 ∈ S := hg 1
-    have h2 : curveX ^ 2 / hKLe5 ∈ S := hg 2
+  · have h0 : 1 / hyperellipticRoot ∈ S := hg 0
+    have h1 : curveX / hyperellipticRoot ∈ S := hg 1
+    have h2 : curveX ^ 2 / hyperellipticRoot ∈ S := hg 2
     rw [one_div] at h0
     rcases hloc _ h0 with h | h
     · rw [inv_inv] at h
@@ -444,12 +444,12 @@ public theorem exists_general_type_model_dim_one : CurveModelExample := by
   · intro h
     have h' := congrArg tensorXFunctional h
     rw [map_zero] at h'
-    change tensorXFunctional (hKLe5⁻¹ • tensorDifferential curveX) = 0 at h'
+    change tensorXFunctional (hyperellipticRoot⁻¹ • tensorDifferential curveX) = 0 at h'
     rw [LinearMap.map_smul, tensor_x_functional_apply, differential_x_functional_dx, smul_eq_mul, mul_one] at h'
     exact inv_ne_zero curve_y_ne_zero h'
   · intro i
     fin_cases i
-    show (curveX * hKLe5⁻¹) • tensorDifferential curveX = curveX • hKLe5⁻¹ • tensorDifferential curveX
+    show (curveX * hyperellipticRoot⁻¹) • tensorDifferential curveX = curveX • hyperellipticRoot⁻¹ • tensorDifferential curveX
     rw [smul_smul]
 
 end ArithmeticCore.V.SchemeSetting2

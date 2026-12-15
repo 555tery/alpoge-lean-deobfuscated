@@ -16,7 +16,8 @@ namespace SaturationOfEqualPairedWeights
 variable {p : ℕ} [Fact p.Prime]
 
 theorem isFrame_addScaledRows {A σ B : Type} [Fintype σ] [DecidableEq σ] [Fintype B] {top bot : B → σ}
-    (hinj : Function.Injective (Sum.elim top bot)) (s : ResidueClosureWittVectors p) {M : Matrix σ A (ResidueClosureWittVectors p)} (hM : IsFrame2 M) :
+    (hinj : Function.Injective (Sum.elim top bot)) (s : ResidueClosureWittVectors p) {M :
+        Matrix σ A (ResidueClosureWittVectors p)} (hM : IsFrame2 M) :
     IsFrame2 (inverseBasisMatrix top bot s M) := by
   have hsep : ∀ β β', bot β' ≠ top β := fun β β' h => Sum.inl_ne_inr (hinj h.symm)
   unfold IsFrame2 at hM ⊢
@@ -47,18 +48,21 @@ theorem isFrame_addScaledRows {A σ B : Type} [Fintype σ] [DecidableEq σ] [Fin
   have := h0 γ
   simpa [hg', htop] using this
 
-def addScaledRowsOn {A σ B : Type} [DecidableEq σ] (top bot : B → σ) (t : ResidueClosureWittVectors p) (w : Matrix σ A (ResidueClosureWittVectors p))
+def addScaledRowsOn {A σ B : Type} [DecidableEq σ] (top bot : B → σ) (t : ResidueClosureWittVectors p) (w :
+    Matrix σ A (ResidueClosureWittVectors p))
     (S : Finset B) : Matrix σ A (ResidueClosureWittVectors p) :=
   fun α l => w α l + ∑ β ∈ S, if top β = α then t * w (bot β) l else 0
 
-theorem addScaledRowsOn_eq_subtype {A σ B : Type} [DecidableEq σ] (top bot : B → σ) (t : ResidueClosureWittVectors p) (w : Matrix σ A (ResidueClosureWittVectors p))
+theorem addScaledRowsOn_eq_subtype {A σ B : Type} [DecidableEq σ] (top bot : B → σ) (t : ResidueClosureWittVectors p)
+    (w : Matrix σ A (ResidueClosureWittVectors p))
     (S : Finset B) : addScaledRowsOn top bot t w S = inverseBasisMatrix (fun β : S => top β) (fun β : S => bot β) t w := by
   ext α l
   simp only [addScaledRowsOn, inverseBasisMatrix]
   rw [Finset.sum_coe_sort S (fun β => if top β = α then t * w (bot β) l else 0)]
 
 theorem isFrame_addScaledRowsOn {A σ B : Type} [Fintype σ] [DecidableEq σ] {top bot : B → σ}
-    (hinj : Function.Injective (Sum.elim top bot)) (t : ResidueClosureWittVectors p) {w : Matrix σ A (ResidueClosureWittVectors p)} (hw : IsFrame2 w)
+    (hinj : Function.Injective (Sum.elim top bot)) (t : ResidueClosureWittVectors p) {w :
+        Matrix σ A (ResidueClosureWittVectors p)} (hw : IsFrame2 w)
     (S : Finset B) : IsFrame2 (addScaledRowsOn top bot t w S) := by
   rw [addScaledRowsOn_eq_subtype]
   refine isFrame_addScaledRows ?_ t hw
@@ -69,10 +73,12 @@ theorem isFrame_addScaledRowsOn {A σ B : Type} [Fintype σ] [DecidableEq σ] {t
   exact hinj.comp (Function.Injective.sumMap Subtype.val_injective Subtype.val_injective)
 
 theorem addScaledRowsOn_insert {A σ B : Type} [DecidableEq σ] [DecidableEq B] {top bot : B → σ}
-    (hinj : Function.Injective (Sum.elim top bot)) (t : ResidueClosureWittVectors p) (w : Matrix σ A (ResidueClosureWittVectors p)) {S : Finset B} {β : B}
+    (hinj : Function.Injective (Sum.elim top bot)) (t : ResidueClosureWittVectors p) (w :
+        Matrix σ A (ResidueClosureWittVectors p)) {S : Finset B} {β : B}
     (hβ : β ∉ S) : addScaledRowsOn top bot t w (insert β S) =
       (addScaledRowsOn top bot t w S).updateRow (top β)
-        (addScaledRowsOn top bot t w S (top β) + ((p : ResidueClosureWittVectors p) ^ 0 * t) • addScaledRowsOn top bot t w S (bot β)) := by
+        (addScaledRowsOn top bot t w S (top β) + ((p : ResidueClosureWittVectors p) ^ 0 * t) •
+            addScaledRowsOn top bot t w S (bot β)) := by
   have hsep : ∀ β', top β' ≠ bot β := fun β' h => Sum.inl_ne_inr (hinj h)
   funext α l
   simp only [addScaledRowsOn, Matrix.updateRow_apply, Finset.sum_insert hβ, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
@@ -85,7 +91,8 @@ theorem addScaledRowsOn_insert {A σ B : Type} [DecidableEq σ] [DecidableEq B] 
 
 theorem add_scaled_rows_eq_of_equal_weights [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ξ : WittFrameCombination W n}
     {κ : ℝ} {ζ : PrimePowerCombination W n} (hR : WittFrameCombinationLaws ζ ξ κ) {A σ B : Type} [Fintype A] [DecidableEq A] [Fintype σ]
-    [DecidableEq σ] [Fintype B] (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p)) (top bot : B → σ) (t : ResidueClosureWittVectors p)
+    [DecidableEq σ] [Fintype B] (Z : A → SampleDomain → ZMod (p ^ n)) (w : Matrix σ A (ResidueClosureWittVectors p))
+        (top bot : B → σ) (t : ResidueClosureWittVectors p)
     (b : σ × Fin n → ℝ≥0) (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w)
     (hinj : Function.Injective (Sum.elim top bot)) (hb : ∀ β j, b (top β, j) = b (bot β, j)) :
     ξ Z (inverseBasisMatrix top bot t w) b = ξ Z w b := by
@@ -96,7 +103,8 @@ theorem add_scaled_rows_eq_of_equal_weights [NeZero p] {W : PrimeCoordinates.Res
     | empty => congr 1; ext α l; simp [addScaledRowsOn]
     | insert β S hβ ih =>
       have hTopNeBot : top β ≠ bot β := fun h => Sum.inl_ne_inr (hinj h)
-      rw [addScaledRowsOn_insert hinj t w hβ, hR.shearMatrix Z _ b (top β) (bot β) 0 t hTopNeBot hDataZ (isFrame_addScaledRowsOn hinj t hw S)
+      rw [addScaledRowsOn_insert hinj t w hβ, hR.shearMatrix Z _ b (top β) (bot β) 0 t hTopNeBot hDataZ
+          (isFrame_addScaledRowsOn hinj t hw S)
         (fun m => by simp only [add_zero, hb]; exact le_rfl), ih]
   have hu : inverseBasisMatrix top bot t w = addScaledRowsOn top bot t w Finset.univ := by
     ext α l
@@ -117,6 +125,7 @@ theorem saturation_of_equal_paired_weights : SaturationOfEqualPairedWeights := b
   refine ⟨PrimeCoordinates.AbcCriteria.constant_lift_has_finite_degree _, ?_, ?_, ?_⟩
   · rw [LocalModels.ProjectiveFiltration.genericFiber_constantLift, hXiInv]
   · exact Eventually.of_forall fun t => by rw [LocalModels.ProjectiveFiltration.genericFiber_constantLift, hXiInv]
-  · simp only [hXiInv, hm, LocalModels.ProjectiveFiltration.extension_basic, LocalModels.ProjectiveFiltration.degree4, LocalModels.ProjectiveFiltration.extendedDegree_constantLift, ENNReal.toReal_zero, sub_zero, le_refl]
+  · simp only [hXiInv, hm, LocalModels.ProjectiveFiltration.extension_basic, LocalModels.ProjectiveFiltration.degree4,
+      LocalModels.ProjectiveFiltration.extendedDegree_constantLift, ENNReal.toReal_zero, sub_zero, le_refl]
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration

@@ -24,9 +24,9 @@ theorem threshold_reduction : NaturalInequalityReduction := threshold_reduction_
 theorem vanishing_threshold_computability : vanishingThresholdComputability := computable_vanishing_threshold
 
 theorem effective_abc_forms_of_vanishing_data (hD : uniformDimensionComparison UniformDimensionBounds.importedComparisonConstantDiagonal) (hP : uniformRulePrimeRealization importedAuxiliaryConstant) (h₁ : comparisonToRuleCriterion) (h₂ : ruleToCoordinateVanishing) (h₃ : PositivelyHomogeneous)
-    (hO : numberFieldVanishingReduction importedBlockSize) (hF : IntegralTupleConstruction F.auxParamThreshold) (hA : nullMembershipStatement) (hc : growthCertificateFamily) (energyWeightedEvaluation : comparisonHypothesis) :
+    (hO : numberFieldVanishingReduction importedBlockSize) (hF : IntegralTupleConstruction F.auxParamThreshold) (hA : nullMembershipStatement) (hc : growthCertificateFamily) (hComputable8 : comparisonHypothesis) :
     StatementData.EffectiveUniformAbc ∧ StatementData.EffectiveAbc ∧ StatementData.WeakEffectiveUniformAbc :=
-  effective_abc_forms_of_hypotheses hD hP h₁ h₂ h₃ hO hF hA hc energyWeightedEvaluation computable_vanishing_threshold LocalCertificateExistence.computable_basePowerFourBound LocalCertificateExistence.computable_auxiliaryDegreeBound
+  effective_abc_forms_of_hypotheses hD hP h₁ h₂ h₃ hO hF hA hc hComputable8 computable_vanishing_threshold LocalCertificateExistence.computable_basePowerFourBound LocalCertificateExistence.computable_auxiliaryDegreeBound
     height_div_eq_log_of_coprime_sum prime_norm_and_valuation_ne_one_iff heightOne_absNorm_injective log_radical_bound_of_valuation_laws radical_bound_of_height_estimate
 
 end ArithmeticCore.E.AdmissibleBounds

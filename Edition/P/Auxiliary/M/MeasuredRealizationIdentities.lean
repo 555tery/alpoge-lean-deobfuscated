@@ -33,7 +33,8 @@ theorem ones_map_eq_sup {M : SubmoduleModel.{0} ℚ} (U : ι → M.Sub Unit) : s
   have e : (fun _ _ => 1 : Matrix Unit Unit ℚ) = 1 := by ext; simp
   exact congrArg _ (funext fun i => (congrArg (SubmoduleModel.Sub.map · (U i)) e).trans (SubmoduleModel.Sub.map_one2 _))
 
-theorem ones_comap_eq_inf {M : SubmoduleModel.{0} ℚ} (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound (fun _ _ => 1) K = univ.inf K := by
+theorem ones_comap_eq_inf {M : SubmoduleModel.{0} ℚ} (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound (fun _ _ =>
+    1) K = univ.inf K := by
   have e : (fun _ _ => 1 : Matrix Unit Unit ℚ) = 1 := by ext; simp
   exact congrArg _ (funext fun k => (congrArg (SubmoduleModel.Sub.comap2 · (K k)) e).trans (SubmoduleModel.Sub.comap_one _))
 
@@ -41,12 +42,14 @@ theorem compare_high_inf_low_sup_base (ρ : RankRealization r) (ρ' : RankRealiz
     ρ.CorrespondingSubmodules ρ' b₀ Unit (ρ.high a ⊓ ρ.low b ⊔ ρ.low b₀) (ρ'.high a ⊓ ρ'.low b ⊔ ρ'.low b₀) := by
   have h := RankRealization.CorrespondingSubmodules.basic (ρ := ρ) (ρ' := ρ') (b₀ := b₀) a b (fun (_ : Unit) _ => 1) (fun _ _ => 1)
     (1 : Matrix Unit Unit ℚ)
-  rwa [ones_map_eq_sup, ones_map_eq_sup, ones_comap_eq_inf, ones_comap_eq_inf, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.pow_unit,
+  rwa [ones_map_eq_sup, ones_map_eq_sup, ones_comap_eq_inf, ones_comap_eq_inf, SubmoduleModel.Sub.map_one2,
+      SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.pow_unit,
     SubmoduleModel.Sub.pow_unit] at h
 
 theorem compare_U_sup_base (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : integerShift → R) (u : C) :
     ρ.CorrespondingSubmodules ρ' b₀ Unit (ρ.U u ⊔ ρ.low b₀) (ρ'.U u ⊔ ρ'.low b₀) := by
-  simpa [RankRealization.high, RankRealization.low] using compare_high_inf_low_sup_base ρ ρ' b₀ (fun _ : Unit => u) (Empty.elim : Empty → R)
+  simpa [RankRealization.high, RankRealization.low] using compare_high_inf_low_sup_base ρ ρ' b₀ (fun _ : Unit =>
+      u) (Empty.elim : Empty → R)
 
 theorem compare_high_inf_K_sup_base (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : integerShift → R) (a : ι → C) (k : R) :
     ρ.CorrespondingSubmodules ρ' b₀ Unit (ρ.high a ⊓ ρ.K k ⊔ ρ.low b₀) (ρ'.high a ⊓ ρ'.K k ⊔ ρ'.low b₀) := by
@@ -97,7 +100,8 @@ theorem rel_inf_sup_eq_of_row_le (u₀ u₁ u : C) (k : R) (b : κ → R) (i : �
     (unitRelativeMeasure ρ.M).rel_sup_restrict_to_inf
       (inf_le_left.trans (sup_le_sup_right (le_sup (f := ρ.U ∘ ![u₀, u]) (mem_univ 0)) _))
       (le_sup (f := ρ.U ∘ ![u₀, u]) (mem_univ 1)) ((inf_le (mem_univ i)).trans (ρ.monoRight hi))
-  rw [word, word, RankRealization.CorrespondingSubmodules.rel_eq_of_mem_graphClosure hN ((compare_U_sup_base ρ ρ' b u₀).inf (compare_U_sup_base ρ ρ' b u₁))
+  rw [word, word, RankRealization.CorrespondingSubmodules.rel_eq_of_mem_graphClosure hN
+      ((compare_U_sup_base ρ ρ' b u₀).inf (compare_U_sup_base ρ ρ' b u₁))
     ((compare_U_sup_base ρ ρ' b u).sup (compare_high_inf_K_sup_base ρ ρ' b _ k)), ENNReal.coe_one, one_mul]
 
 theorem rel_sup_inf_eq_of_column_le (k₀ k₁ k : R) (u : C) (a : ι → C) (i : ι) (hi : u ≤ a i) :
@@ -113,7 +117,9 @@ theorem rel_sup_inf_eq_of_column_le (k₀ k₁ k : R) (u : C) (a : ι → C) (i 
     exact (unitRelativeMeasure ρ.M).rel_eq_rel_sup_of_inf_le (S := ρ.high a)
       (inf_le_right.trans ((ρ.monoLeft hi).trans (le_sup (f := ρ.U ∘ a) (mem_univ i))))
       (sup_le inf_le_right inf_le_right) (le_sup_of_le_left (inf_le_inf_right _ (inf_le (mem_univ ()))))
-  rw [word, word, RankRealization.CorrespondingSubmodules.rel_eq_of_mem_graphClosure hN (compare_high_inf_K_sup_base ρ ρ' b _ k) ((compare_high_inf_K_sup_base ρ ρ' b a k₀).sup (compare_high_inf_K_sup_base ρ ρ' b a k₁)),
+  rw [word, word, RankRealization.CorrespondingSubmodules.rel_eq_of_mem_graphClosure hN
+      (compare_high_inf_K_sup_base ρ ρ' b _ k) ((compare_high_inf_K_sup_base ρ ρ' b a k₀).sup
+      (compare_high_inf_K_sup_base ρ ρ' b a k₁)),
     ENNReal.coe_one, one_mul]
 end cmFieldPropertiesProof
 

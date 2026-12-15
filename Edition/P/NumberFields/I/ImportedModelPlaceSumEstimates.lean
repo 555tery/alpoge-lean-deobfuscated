@@ -7,7 +7,7 @@ import P.NumberFields.A.AuxiliaryRelationReductionInterfaces
 import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open AuxiliaryTheory NumberField Module StatementData Height ArithmeticCore.V
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open ArithmeticCore.V.AuxiliaryTower (FrameExponentData StageSizeCondition)
@@ -244,4 +244,4 @@ theorem imported_model_place_sum_of_auxiliary : importedModelRelationStep := by
     rw [hsplit] at hOrderBound3
     linarith
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

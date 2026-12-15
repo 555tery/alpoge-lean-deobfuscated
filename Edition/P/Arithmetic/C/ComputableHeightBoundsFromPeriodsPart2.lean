@@ -24,9 +24,9 @@ theorem effective_gate_of_period_bounds : ModelRelationOfPrimeSelection :=
     TransferCertificate.auxiliary_from_labels_of_lift TransferCertificate.unsigned_count_step_holds TransferCertificate.witt_weight_transfer_of_universal TransferCertificate.transfer_of_family_cover_count_product
     TransferCertificate.place_sum_conclusion_of_auxiliaries
 
-theorem explicit_height_bounds : HeightBounds3.CombinedArithmeticBounds HeightBounds3.heightThreshold5 := height_bounds_of_effective_gate effective_gate_of_period_bounds
+theorem explicit_height_bounds : Main7.CombinedArithmeticBounds Main7.heightThreshold5 := height_bounds_of_effective_gate effective_gate_of_period_bounds
 
-theorem height_bound_function_computable : Computable HeightBounds3.heightThreshold5 :=
-  HeightBounds3.height_bound_function_computable computable_amplify_growth
+theorem height_bound_function_computable : Computable Main7.heightThreshold5 :=
+  Main7.height_bound_function_computable computable_amplify_growth
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly

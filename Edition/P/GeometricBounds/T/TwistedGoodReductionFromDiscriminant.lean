@@ -383,6 +383,7 @@ theorem discr_implies_twisted_reduction : discrImpliesTwistedReduction := by
       split_ifs <;> simp
     · simp only [hf1, one_comp, one_pow, div_one, map_one, one_mul]
       rw [← C_1, discr_C, map_one]
-  · exact discr_implies_twisted_reduction.exists_integral_affine_model_unit_discr hD m f hMon hMulLe w a b c e s g hDetAux4 hg hgd hgi hEq3 hpos
+  · exact discr_implies_twisted_reduction.exists_integral_affine_model_unit_discr hD m f hMon hMulLe w a b c
+      e s g hDetAux4 hg hgd hgi hEq3 hpos
 
 end ArithmeticCore.MilnorWood2.Curves2

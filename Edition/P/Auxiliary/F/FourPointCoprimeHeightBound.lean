@@ -31,7 +31,8 @@ theorem exists_integral_data_of_primitive {k : ℕ} (E : LocalModels.Data2 A.M k
     rw [importedIteratedJumpAckermannBound]
     ext i
     fin_cases i <;> rfl
-  refine ⟨⟨⟨fun v => intMatrixCast ℚ (matrixFamily v), fun v => ?_, fun v w h => ?_, E.z, E.R, E.int⟩, matrixFamily, fun _ => rfl, one, fin,
+  refine ⟨⟨⟨fun v => intMatrixCast ℚ (matrixFamily v), fun v => ?_, fun v w h => ?_, E.z, E.R, E.int⟩,
+      matrixFamily, fun _ => rfl, one, fin,
     Finset.univ.sup fun v => matrixHeight (matrixFamily v), fun v => Finset.le_sup (f := fun v => matrixHeight (matrixFamily v))
       (Finset.mem_univ v)⟩, first, rfl, rfl, fun _ _ => rfl⟩
   · rw [intMatrixCast, ← Int.cast_det, one]
@@ -102,8 +103,10 @@ theorem four_point_height_bound (d : DegreeTheory A) {C : ℝ} (hC : d.DisjointP
   simp only [pt, fib, degree2, sections_eq_of_first_rows_eq hg hz hR, hz, hR, h.range, Fin.sum_univ_four, Fin.reduceEq, reduceIte, u₃, ln,
     hEmptyZero, ht₀, ← localization_eq_sum_primes hac, Finset.sum_empty, mul_zero, zero_mul, zero_add, add_zero] at star
   have hp : ((1, -1) : ℚ × ℚ) ≠ 0 := h.one_neg_one_off_support.1
-  have hGenericFiber : LocalModels.IsIntegerStep (E.eval2 (1, -1)) E.degree2 := E.supportFiltration_eval_of_adapted h.one_neg_one_off_support ▸ E.supportFiltration_eval_boundedBy hp
-  have mean : (E.eval2 (1, -1)).mean2 = ∑ v, (E.z v).mean2 := E.supportFiltration_eval_of_adapted h.one_neg_one_off_support ▸ E.supportFiltration_degree_eq_sum hp
+  have hGenericFiber : LocalModels.IsIntegerStep (E.eval2 (1, -1)) E.degree2 :=
+      E.supportFiltration_eval_of_adapted h.one_neg_one_off_support ▸ E.supportFiltration_eval_boundedBy hp
+  have mean : (E.eval2 (1, -1)).mean2 = ∑ v, (E.z v).mean2 :=
+      E.supportFiltration_eval_of_adapted h.one_neg_one_off_support ▸ E.supportFiltration_degree_eq_sum hp
   have hAbsBound := (abs_le.1 (abs_valuationPairing_le (Int.natCast_ne_zero.2 hac) (E.eval2 (1, -1)) (E.z 3))).2
   rw [Int.cast_natCast, Nat.abs_cast] at hAbsBound
   have hc : (0 : ℝ) < c := Nat.cast_pos.2 (Nat.pos_of_ne_zero h.c_ne_zero)

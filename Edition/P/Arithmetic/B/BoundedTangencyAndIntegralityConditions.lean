@@ -49,15 +49,15 @@ theorem condition_count_le_twice_sq_add_one {a m r s : ℕ} (hs : s ≤ m) (ha :
   have h4 : m * ((m + r) ^ s * (m + r)) ≤ a * a := Nat.mul_le_mul (by omega) h2
   nlinarith
 
-theorem bounded_universal_vanishing_on_open (hRoot5 : rootConditionDefinable) {γ ι : Type} {s b B : ℕ} (W : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ))
-    (D P : Polynomial (MvPolynomial ((γ ⊕ ι) ⊕ Fin s) ℤ)) (hW : W.Monic) (hFrame : UnivariateCoefficientBound b W)
+theorem bounded_universal_vanishing_on_open (hReduce10 : rootConditionDefinable) {γ ι : Type} {s b B : ℕ} (W : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ))
+    (D P : Polynomial (MvPolynomial ((γ ⊕ ι) ⊕ Fin s) ℤ)) (hW : W.Monic) (hWBound18 : UnivariateCoefficientBound b W)
     (hD : UnivariateCoefficientBound b D) (hP : UnivariateCoefficientBound b P) (hB : (b + 2) ^ 4 ≤ B)
     (Q : ∀ (S : Type) [Field S] (S' : Type) [Field S'] [Algebra S S'], (γ → S) → (ι → S) → (Fin s → S') → S' → Prop)
     (hQ : ∀ (S : Type) [Field S] (S' : Type) [Field S'] [Algebra S S'] (c : γ → S) (u : ι → S) (t : Fin s → S')
       (ϑ : S'), Q S S' c u t ϑ ↔ (evalCoeffPoly (algebraMap S S' ∘ c) t ϑ W = 0 →
         evalCoeffPoly (algebraMap S S' ∘ Sum.elim c u) t ϑ D ≠ 0 → evalCoeffPoly (algebraMap S S' ∘ Sum.elim c u) t ϑ P = 0)) :
     BoundedExistentialPresentation (fun S _ _ c u => ∀ (S' : Type) [Field S'] [Algebra S S'] (t : Fin s → S') (ϑ : S'), Q S S' c u t ϑ) B := by
-  obtain ⟨κ, hκ, Y, hY, hiff⟩ := hRoot5 γ ι s b W D P hW hFrame hD hP
+  obtain ⟨κ, hκ, Y, hY, hiff⟩ := hReduce10 γ ι s b W D P hW hWBound18 hD hP
   let f : γ ⊕ ι → γ ⊕ ι ⊕ Empty := Sum.elim Sum.inl (Sum.inr ∘ Sum.inl)
   refine ⟨Empty, κ, inferInstance, hκ, fun i => rename f (Y i), by simp,
     fun i => PolynomialBoundProperties.polynomial_bound_mono hB (PolynomialBoundProperties.bounded_rename25 (hY i) f), ?_⟩
@@ -116,7 +116,7 @@ end ModelRelationBounds
 
 open ModelRelationBounds in
 theorem bounded_model_relations_of_components : integralityAssembly := by
-  intro hInitial hRoot5 htan hint a G hG γ σ _ _ _ s r n g 𝒮 ρ hs ha hn hsize
+  intro hInitial hReduce10 htan hint a G hG γ σ _ _ _ s r n g 𝒮 ρ hs ha hn hsize
   obtain ⟨hmono, hAux, hconj⟩ := hInitial
   have hW : UnivariateCoefficientBound (G g) 𝒮.W :=
     univariate_coefficient_bound_mono ((Nat.le_add_right g 2).trans ((Nat.le_self_pow (by norm_num : (4 : ℕ) ≠ 0) _).trans (add_two_pow_four_le_admissible_growth hG g)))
@@ -125,10 +125,10 @@ theorem bounded_model_relations_of_components : integralityAssembly := by
   have hTermBound : ∀ j, BoundedExistentialPresentation (ModelRelation 𝒮 ρ n j) (G^[2] g) := by
     rintro (⟨b, i⟩ | ⟨b, I, l⟩)
     · obtain ⟨D, P, hD, hP, hiff⟩ := htan a G hG γ σ s r n g 𝒮 ρ hs ha hn hsize b i
-      exact bounded_universal_vanishing_on_open hRoot5 𝒮.W D P 𝒮.monic hW hD hP hB (tangencyAt 𝒮 ρ n b i)
+      exact bounded_universal_vanishing_on_open hReduce10 𝒮.W D P 𝒮.monic hW hD hP hB (tangencyAt 𝒮 ρ n b i)
         (fun S _ S' _ _ c u t ϑ => hiff S S' c u t ϑ)
     · obtain ⟨D, P, hD, hP, hiff⟩ := hint a G hG γ σ s r n g 𝒮 ρ hs ha hn hsize b I l
-      exact bounded_universal_vanishing_on_open hRoot5 𝒮.W D P 𝒮.monic hW hD hP hB (IntegralRelationAt 𝒮 n b I l)
+      exact bounded_universal_vanishing_on_open hReduce10 𝒮.W D P 𝒮.monic hW hD hP hB (IntegralRelationAt 𝒮 n b I l)
         (fun S _ S' _ _ c u t ϑ => hiff S S' c u t ϑ)
   have hK : card ((Fin (card σ) × Fin r) ⊕ (Fin (card σ) × (Fin s → σ ⊕ Fin r) × (σ ⊕ Fin r))) + 1 ≤
       2 * a * a + 1 := by

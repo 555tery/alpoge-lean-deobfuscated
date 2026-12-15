@@ -6,7 +6,7 @@ using its coefficient bound, degree and input houses.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField ArithmeticCore.HeightElimination
 
 namespace HomogeneousEvalLogHouseBound
@@ -51,19 +51,19 @@ theorem house_homogeneous_eval_le {q : ℕ} {G : MvPolynomial (Fin 2) (𝓞 F)} 
     house ((evalBinaryForm G x y : 𝓞 F) : F) ≤
       (q + 1) * (Real.exp B * max 1 (max (house (x : F)) (house (y : F))) ^ q) := by
   set M := max 1 (max (house (x : F)) (house (y : F)))
-  have hxM : house (x : F) ≤ M := le_trans (le_max_left _ _) (le_max_right _ _)
-  have hyAux4 : house (y : F) ≤ M := le_trans (le_max_right _ _) (le_max_right _ _)
-  have hPointwise : ∀ m ∈ G.support,
+  have hHouseXLe : house (x : F) ≤ M := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hHouseYLe : house (y : F) ≤ M := le_trans (le_max_right _ _) (le_max_right _ _)
+  have hTermHouseLe : ∀ m ∈ G.support,
       house ((G.coeff m : F) * ((x : F) ^ m 0 * (y : F) ^ m 1)) ≤ Real.exp B * M ^ q := by
     intro m hm
     rw [← HomogeneousEvalLogHouseBound.support_exponents_add_eq_degree hG hm, pow_add]
     refine le_trans (house_mul_le _ _) (mul_le_mul (house_le_exp_of_log_house_le4 (hB m)) ?_
       (house_nonneg _) (Real.exp_pos B).le)
     refine le_trans (house_mul_le _ _) (mul_le_mul ?_ ?_ (house_nonneg _) (by positivity))
-    · exact le_trans (house_pow _ _).le (pow_le_pow_left₀ (house_nonneg _) hxM _)
-    · exact le_trans (house_pow _ _).le (pow_le_pow_left₀ (house_nonneg _) hyAux4 _)
+    · exact le_trans (house_pow _ _).le (pow_le_pow_left₀ (house_nonneg _) hHouseXLe _)
+    · exact le_trans (house_pow _ _).le (pow_le_pow_left₀ (house_nonneg _) hHouseYLe _)
   rw [coe_homogeneous_eval_eq_sum]
-  refine le_trans (house_sum_le_sum_house _ _) (le_trans (Finset.sum_le_card_nsmul _ _ _ hPointwise) ?_)
+  refine le_trans (house_sum_le_sum_house _ _) (le_trans (Finset.sum_le_card_nsmul _ _ _ hTermHouseLe) ?_)
   rw [nsmul_eq_mul]
   gcongr
   exact_mod_cast card_support_le_degree_add_one3 hG
@@ -84,16 +84,16 @@ theorem homogeneous_eval_log_house_bound : HomogeneousEvalLogHouseBound := by
   set M := max 1 (max (house (x : F)) (house (y : F)))
   have hM : 1 ≤ M := le_max_left _ _
   have hq : (1 : ℝ) ≤ q + 1 := by linarith [(Nat.cast_nonneg q : (0 : ℝ) ≤ q)]
-  have hPowLe : 1 ≤ (q + 1) * (Real.exp B * M ^ q) :=
+  have hOneLeBound : 1 ≤ (q + 1) * (Real.exp B * M ^ q) :=
     one_le_mul_of_one_le_of_one_le hq
       (one_le_mul_of_one_le_of_one_le (Real.one_le_exp hB0) (one_le_pow₀ hM))
   have hle : max 1 (house ((evalBinaryForm G x y : 𝓞 F) : F)) ≤ (q + 1) * (Real.exp B * M ^ q) :=
-    max_le hPowLe (house_homogeneous_eval_le x y hG hB)
-  have hlog := Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) hle
+    max_le hOneLeBound (house_homogeneous_eval_le x y hG hB)
+  have hLogLe := Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) hle
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
-    Real.log_exp, Real.log_pow] at hlog
-  have hMBound3 : (q : ℝ) * Real.log M ≤ q * max (logHouse x) (logHouse y) :=
+    Real.log_exp, Real.log_pow] at hLogLe
+  have hQLogMLe : (q : ℝ) * Real.log M ≤ q * max (logHouse x) (logHouse y) :=
     mul_le_mul_of_nonneg_left (log_max_house_le_max_log_house x y) (Nat.cast_nonneg q)
-  have hWitness : logHouse (evalBinaryForm G x y) = Real.log (max 1 (house ((evalBinaryForm G x y : 𝓞 F) : F))) := rfl
+  have hLogHouseDef : logHouse (evalBinaryForm G x y) = Real.log (max 1 (house ((evalBinaryForm G x y : 𝓞 F) : F))) := rfl
   linarith
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

@@ -72,7 +72,7 @@ structure IsComponentGerm {M : ImportedModel} (Γ : RelativeHeightBounds M) (Q :
   image : Γ.ρ '' {f | f.1 ∈ A} = Q
   unit : ∀ f : Γ.V, f.1 ∈ A → Q.valuation (Γ.ρ f) = 1 → f.1⁻¹ ∈ A
   noetherian : IsNoetherianRing A
-  countable_saturation_internal : ∀ f ∈ Γ.V, ∀ a : M.O, a ≠ 0 → a • f ∈ A → f ∈ A
+  saturated : ∀ f ∈ Γ.V, ∀ a : M.O, a ≠ 0 → a • f ∈ A → f ∈ A
   normal : ∀ f, (∀ P : ValuationSubring M.K, Over M.F P → (A : Set M.K) ⊆ P → f ∈ P) → ∃ a : M.O, a ≠ 0 ∧ a • f ∈ A
   chart2 : ∃ c ∈ M.toImportedCharts, c.1 ≤ A ∧ ∀ f ∈ A, ∃ s ∈ c.1, s ≠ 0 ∧ s⁻¹ ∈ A ∧ s * f ∈ c.1
 
@@ -211,7 +211,7 @@ def ChartDerivationReduction : Prop := ∀ (M : ImportedModel) (Γ : RelativeHei
       ∀ f : Γ.V, ∃ f' : Γ.V, f'.1 = δ f.1 ∧ D M.residueField4 Γ.L (Γ.ρ f) = Γ.ρ f' • D M.residueField4 Γ.L (Γ.ρ z)
 
 def RegularDifferentialReduction : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) (s z : Γ.V),
-  s.1 • D M.F M.K z.1 ∈ regularDifferentials3 M.F M.K → Γ.ρ s • D M.residueField4 Γ.L (Γ.ρ z) ∈ regularDifferentials3 M.residueField4 Γ.L
+  s.1 • D M.F M.K z.1 ∈ regularFormsAtAllValuationRings M.F M.K → Γ.ρ s • D M.residueField4 Γ.L (Γ.ρ z) ∈ regularFormsAtAllValuationRings M.residueField4 Γ.L
 
 def GenusLeResidueGenus : Prop := ∀ (M : ImportedModel) (Γ : RelativeHeightBounds M) g g', HasRiemannRochGenus M.F M.K g → HasRiemannRochGenus M.residueField4 Γ.L g' → g ≤ g'
 

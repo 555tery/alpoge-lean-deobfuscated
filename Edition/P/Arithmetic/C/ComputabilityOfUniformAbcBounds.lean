@@ -36,7 +36,7 @@ theorem computable_height_threshold {cF : ℕ → ℕ → ℕ} (hc : Computable�
   computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_mul (computable_exponent_r hd ht) (hc.comp hd (computable_exponent_r hd ht))) hIndexJ) hQ) (computable_nat_const 1)
 end Calculus
 
-theorem effective_uniform_abc_of_reductions {importedConstantSizeC importedBlockSize : ℕ → ℕ} {cF : ℕ → ℕ → ℕ} (growthScale : Computable importedConstantSizeC) (hRangeAux2 : Computable importedBlockSize)
+theorem effective_uniform_abc_of_reductions {importedConstantSizeC importedBlockSize : ℕ → ℕ} {cF : ℕ → ℕ → ℕ} (growthScale : Computable importedConstantSizeC) (hBlockComputable : Computable importedBlockSize)
     (cc : Computable₂ cF) (hM : ComputableExposureThreshold) (hE : ComputableAuxiliaryCertificates) (hC : IntegerVanishingReduction importedConstantSizeC) (hO : numberFieldVanishingReduction importedBlockSize)
     (hF : IntegralTupleConstruction cF) (hA : nullMembershipStatement) (hG : HeightBoundReduction) : StatementData.EffectiveUniformAbc := by
   obtain ⟨B, hBSpec, hBBound, hB⟩ := hM
@@ -45,7 +45,7 @@ theorem effective_uniform_abc_of_reductions {importedConstantSizeC importedBlock
   have cl := computable_lambda s (Computable.fst (α := ℕ) (β := ℕ)) Computable.snd
   have hk : Computable fun a : ℕ × ℕ => k a.1 a.2 :=
     computable_required_degree s Computable.fst (computable_exponent_r Computable.fst Computable.snd) cl (cm.comp cl) (hCmSpec.comp cl)
-  have h1 : Computable fun a : ℕ × ℕ => importedBlockSize (k a.1 a.2) := hRangeAux2.comp hk
+  have h1 : Computable fun a : ℕ × ℕ => importedBlockSize (k a.1 a.2) := hBlockComputable.comp hk
   have h2 : Computable fun a : ℕ × ℕ => importedConstantSizeC (importedBlockSize (k a.1 a.2)) := growthScale.comp h1
   have h3 : Computable fun a : ℕ × ℕ => B (importedConstantSizeC (importedBlockSize (k a.1 a.2))) := hBSpec.comp h2
   refine ⟨fun d t => auxiliaryBound4 cF d t ((B (importedConstantSizeC (importedBlockSize (k d t))) + B (importedConstantSizeC (importedBlockSize (k d t))) + 1) * importedConstantSizeC (importedBlockSize (k d t)))

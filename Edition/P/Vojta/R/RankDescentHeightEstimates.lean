@@ -43,35 +43,35 @@ theorem sum_derivation_apply9 {K : Type} [Field K] [CharZero K] {σ : Type} (t :
   simp only [Derivation.coeFnAddMonoidHom_apply, Finset.sum_apply] at this
   exact this
 
-theorem tangent_rows_independent (hSizeAux : GermBasicProperties) {𝒢 : Germ ℚ} {κ : Type} [Fintype κ]
+theorem tangent_rows_independent (hGermBasic3 : GermBasicProperties) {𝒢 : Germ ℚ} {κ : Type} [Fintype κ]
     {w : κ → Derivation ℚ 𝒢.K 𝒢.K} (hw : LinearIndependent 𝒢.K w) :
     LinearIndependent 𝒢.K (Matrix.of fun c i => w c (𝒢.T i)).row := by
   rw [Fintype.linearIndependent_iff]
   intro g hg
-  refine Fintype.linearIndependent_iff.1 hw g (CutWeightBasics.derivation_eq_zero_of_vanishes_on_basis hSizeAux 𝒢 _ fun j => ?_)
+  refine Fintype.linearIndependent_iff.1 hw g (CutWeightBasics.derivation_eq_zero_of_vanishes_on_basis hGermBasic3 𝒢 _ fun j => ?_)
   have := congrFun hg j
   simpa [sum_derivation_apply9, Derivation.smul_apply, Finset.sum_apply] using this
 
 omit [Fintype ι] in
-theorem derivation_matrix_eq_val_mul_basis_matrix (hSizeAux : GermBasicProperties) {𝒢 : Germ ℚ} {a X L : ℕ} (hX : 2 ≤ X) (hR : 𝒢.Admissible4 a X L 2) {κ : Type}
+theorem derivation_matrix_eq_val_mul_basis_matrix (hGermBasic3 : GermBasicProperties) {𝒢 : Germ ℚ} {a X L : ℕ} (hX : 2 ≤ X) (hR : 𝒢.Admissible4 a X L 2) {κ : Type}
     [Fintype κ] {f : ι → 𝒢.K} (hf : ∀ l, 𝒢.weightedSimplex X L (f l)) {w : κ → Derivation ℚ 𝒢.K 𝒢.K}
     (hw : ∀ c i, 𝒢.weightedSimplex X L (w c (𝒢.T i))) :
     𝒢.importedIteratedJumpAckermannBound w f = (Matrix.of fun c i => w c (𝒢.T i)).map 𝒢.z.val * 𝒢.importedIteratedJumpAckermannBound 𝒢.D f := by
   ext c l
   have hDf : ∀ i, 𝒢.D i (f l) ∈ 𝒢.z.A := fun i =>
-    ((hSizeAux ℚ 𝒢 a X L).2.2.2.2.2.1 (f l) (𝒢.D i) hR (hf l) fun j => (CutWeightBasics.basis_derivations_bounded hSizeAux 𝒢 hX).2 i j).1
+    ((hGermBasic3 ℚ 𝒢 a X L).2.2.2.2.2.1 (f l) (𝒢.D i) hR (hf l) fun j => (CutWeightBasics.basis_derivations_bounded hGermBasic3 𝒢 hX).2 i j).1
   have h1 : w c (f l) = ∑ i, w c (𝒢.T i) * 𝒢.D i (f l) := by
-    conv_lhs => rw [(hSizeAux ℚ 𝒢 a X L).2.2.1 (w c)]
+    conv_lhs => rw [(hGermBasic3 ℚ 𝒢 a X L).2.2.1 (w c)]
     rw [sum_derivation_apply9]
     simp [Derivation.smul_apply]
   simp only [Germ.importedIteratedJumpAckermannBound, Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply, h1]
   exact val_sum_mul_of_mem _ _ _ (fun i => (hw c i).1) hDf
 
-theorem tangent_matrix_det_isUnit (hSizeAux : GermBasicProperties) (hPairNondeg : PerturbationStabilityStatement) {𝒢 : Germ ℚ} {a X L : ℕ} (hR : 𝒢.Admissible4 a X L 2)
+theorem tangent_matrix_det_isUnit (hGermBasic3 : GermBasicProperties) (hChainRule3 : PerturbationStabilityStatement) {𝒢 : Germ ℚ} {a X L : ℕ} (hR : 𝒢.Admissible4 a X L 2)
     {w : Fin 𝒢.s → Derivation ℚ 𝒢.K 𝒢.K} (hw : 𝒢.GridBoundary X L w) :
     IsUnit ((Matrix.of fun c i => w c (𝒢.T i)).map 𝒢.z.val).det := by
-  have hN := tangent_rows_independent hSizeAux hw.1
-  have hrank := (hPairNondeg ℚ 𝒢 a X L hR).1 (Fin 𝒢.s) (Fin 𝒢.s) (Matrix.of fun c i => w c (𝒢.T i))
+  have hN := tangent_rows_independent hGermBasic3 hw.1
+  have hrank := (hChainRule3 ℚ 𝒢 a X L hR).1 (Fin 𝒢.s) (Fin 𝒢.s) (Matrix.of fun c i => w c (𝒢.T i))
     (by simpa using hR.1) fun c i => hw.2 c i
   have hind : LinearIndependent ℚ ((Matrix.of fun c i => w c (𝒢.T i)).map 𝒢.z.val).row := by
     rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, ← Matrix.rank_eq_finrank_span_row, hrank,
@@ -101,17 +101,17 @@ theorem add_cut_weight_le_mul {a L : ℕ} (hL : 0 < L) : L + endpointCutWeight a
     Nat.mul_le_mul_right L h2]
 
 omit [Fintype ι] in
-theorem gap_prepend_empty_rows (hGEstimate : RelativeTangentHeightTransfer) {κ β : Type} [Fintype κ] [Fintype β] [DecidableEq β] {x : ι → ℚ}
+theorem gap_prepend_empty_rows (hTangentTransfer : RelativeTangentHeightTransfer) {κ β : Type} [Fintype κ] [Fintype β] [DecidableEq β] {x : ι → ℚ}
     {W : Matrix κ ι ℚ} {U : Matrix β ι ℚ} {G : ℝ} (h : DeterminantDecayBound x W U G) :
     DeterminantDecayBound x (Matrix.fromRows (emptyRowMatrix ι) W) U G := by
   classical
-  exact hGEstimate.1 ι ι κ (Empty ⊕ κ) β β x id W U (Matrix.fromRows (emptyRowMatrix ι) W) U (Matrix.fromRows 0 1) 0 1
+  exact hTangentTransfer.1 ι ι κ (Empty ⊕ κ) β β x id W U (Matrix.fromRows (emptyRowMatrix ι) W) U (Matrix.fromRows 0 1) 0 1
     (Equiv.refl β) G G le_rfl (by simp [Matrix.fromRows_mul, emptyRowMatrix]) (by simp) (by simp) h
 
 end RankDescentHeightBounds
 
 open RankDescentHeightBounds in
-theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hG0 : RelativeTangentHeightAdditivityBound) (hGEstimate : RelativeTangentHeightTransfer) (hSizeAux : GermBasicProperties) (hPairNondeg : PerturbationStabilityStatement)
+theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hAdditivity : RelativeTangentHeightAdditivityBound) (hTangentTransfer : RelativeTangentHeightTransfer) (hGermBasic3 : GermBasicProperties) (hChainRule3 : PerturbationStabilityStatement)
     {𝒢 : Germ ℚ} {a X L : ℕ} {J G : ℝ} {β : Type} [Fintype β] [DecidableEq β] {r : ℕ} {f : ι → 𝒢.K}
     {v : Fin r → Derivation ℚ 𝒢.K 𝒢.K} {u : β → Derivation ℚ 𝒢.K 𝒢.K} (ha : 0 < a)
     (hD : 𝒢.StronglyAdmissible a X L (endpointCutWeight a 9 * L) J) (hF : 𝒢.RankDescentHypotheses a X L J f v u) (hG : 0 ≤ G)
@@ -121,7 +121,7 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hG0 : Relat
   obtain ⟨rescaledSupportFiber, hFiberSpec, hTorsionProd, -⟩ := hF
   obtain ⟨hs, hLimitEq, hLBound, hX, -⟩ := id hD
   have hsr : r + card β = 𝒢.s := by simpa using hTorsionProd.2
-  have hReady := (hSizeAux ℚ 𝒢 a X L).2.2.2.2.2.2 (endpointCutWeight a 9 * L) J hD
+  have hReady := (hGermBasic3 ℚ 𝒢 a X L).2.2.2.2.2.2 (endpointCutWeight a 9 * L) J hD
   have hL' : L ≤ endpointCutWeight a 9 * L := Nat.le_mul_of_pos_left L (CutWeightBasics.endpoint_cut_weight_pos2 a 9)
   have hGrowth : 9 ≤ endpointCutWeight a 9 := CutWeightBasics.le_endpointCutWeight a 9
   have hL2 : 2 ≤ endpointCutWeight a 9 * L := by nlinarith
@@ -143,8 +143,8 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hG0 : Relat
   have hcard : card (Fin 𝒢.s) = card (Fin r ⊕ β) := by rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin, hsr]
   let e : Fin 𝒢.s ≃ Fin r ⊕ β := Fintype.equivOfCardEq hcard
   have hw : 𝒢.GridBoundary X L fun c => Sum.elim v u (e c) := CutWeightBasics.grid_boundary_comp_injective hTorsionProd.1 e e.injective
-  have hrows := derivation_matrix_eq_val_mul_basis_matrix hSizeAux (by omega) hSqBound (fun l => (rescaledSupportFiber.1.2 l).1) hw.2
-  have hunit := tangent_matrix_det_isUnit hSizeAux hPairNondeg hSqBound hw
+  have hrows := derivation_matrix_eq_val_mul_basis_matrix hGermBasic3 (by omega) hSqBound (fun l => (rescaledSupportFiber.1.2 l).1) hw.2
+  have hunit := tangent_matrix_det_isUnit hGermBasic3 hChainRule3 hSqBound hw
   set hDivLe := (Matrix.of fun c i => Sum.elim v u (e c) (𝒢.T i)).map 𝒢.z.val with hAbsNLe
   have hwSpec4 : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound (fun c => Sum.elim v u (e c)) f).row := by
     rw [hrows, ← Matrix.vecMul_injective_iff]
@@ -168,8 +168,8 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hG0 : Relat
     · exact k.elim
     · simp [σ, Germ.importedIteratedJumpAckermannBound]
     · simp [σ, Germ.importedIteratedJumpAckermannBound]
-  have hAdd2 := hG0 ι Empty (Fin r) β (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f) G (2 * J) hx hRowsIndep
-    (gap_prepend_empty_rows hGEstimate hQ) hAux5
+  have hAdd2 := hAdditivity ι Empty (Fin r) β (𝒢.z.val ∘ f) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f) G (2 * J) hx hRowsIndep
+    (gap_prepend_empty_rows hTangentTransfer hQ) hAux5
   have hbBound2 : 𝒢.CompleteDerivationFrame X L (Empty.elim : Empty → Derivation ℚ 𝒢.K 𝒢.K) 𝒢.D := by
     refine ⟨?_, by simp⟩
     have heq : (Sum.elim (Empty.elim : Empty → Derivation ℚ 𝒢.K 𝒢.K) 𝒢.D) = 𝒢.D ∘ Equiv.emptySum Empty (Fin 𝒢.s) := by
@@ -178,9 +178,9 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hG0 : Relat
       · exact k.elim
       · rfl
     rw [heq]
-    exact CutWeightBasics.grid_boundary_comp_injective (CutWeightBasics.basis_derivations_bounded hSizeAux 𝒢 (by omega)) _ (Equiv.injective _)
+    exact CutWeightBasics.grid_boundary_comp_injective (CutWeightBasics.basis_derivations_bounded hGermBasic3 𝒢 (by omega)) _ (Equiv.injective _)
   refine hTransfer13 𝒢 a X L J ι Empty (Fin 𝒢.s) f Empty.elim 𝒢.D ha hD rescaledSupportFiber hbBound2 (fun i => i.elim) hFiberSpec ?_
-  refine hGEstimate.1 ι ι Empty Empty (Fin r ⊕ β) (Fin 𝒢.s) (𝒢.z.val ∘ f) id (emptyRowMatrix ι)
+  refine hTangentTransfer.1 ι ι Empty Empty (Fin r ⊕ β) (Fin 𝒢.s) (𝒢.z.val ∘ f) id (emptyRowMatrix ι)
     (Matrix.fromRows (𝒢.importedIteratedJumpAckermannBound v f) (𝒢.importedIteratedJumpAckermannBound u f)) (emptyRowMatrix ι) (𝒢.importedIteratedJumpAckermannBound 𝒢.D f) 0 0 hDivLe⁻¹ e _ _ ?_
     (Subsingleton.elim _ _) ?_ (Matrix.isUnit_nonsing_inv_det hDivLe hunit).ne_zero hAdd2
   · have hc : (card Empty + card (Fin r) + card β + 1 : ℕ) = 𝒢.s + 1 := by simp; omega
@@ -190,21 +190,21 @@ theorem not_gap_of_rank_descent (hTransfer13 : TransferCertificate) (hG0 : Relat
     linarith
   · rw [hsub, Matrix.submatrix_id_id, Matrix.zero_mul, zero_add, hrows, Matrix.nonsing_inv_mul_cancel_left _ _ hunit]
 
-theorem exists_log_minor_inv_mul_vec_bound (hPL : RationalPlaces.ProductFormulaProperties) (hB2 : RationalLogTangentMatrixBounds) (hSubsetF : ValuationAdaptedLogJacobian) {κ : Type} [Fintype κ]
+theorem exists_log_minor_inv_mul_vec_bound (hPL : stages2.ProductFormulaProperties) (hTangentBounds : RationalLogTangentMatrixBounds) (hValJacobian : ValuationAdaptedLogJacobian) {κ : Type} [Fintype κ]
     [DecidableEq κ] (x : ι → ℚ) (V : Matrix κ ι ℚ) (θ : κ → ℚ) (ε : ℝ) (hx : ∀ l, x l ≠ 0)
     (hV : LinearIndependent ℚ V.row) (hS : IsBoundedTangentFunctional x V ε θ) (w : Option Nat.Primes) :
     ∃ I, (ratioMinorMatrix x V I).det ≠ 0 ∧ ∀ i, placeNorm w (((ratioMinorMatrix x V I)⁻¹ *ᵥ θ) i) ≤ w.elim ε fun _ => 1 := by
   classical
-  obtain ⟨I, hI, hb⟩ := hSubsetF ℚ ι κ (RationalPlaces.stageFactor w) x V hx hV
+  obtain ⟨I, hI, hb⟩ := hValJacobian ℚ ι κ (stages2.stageFactor w) x V hx hV
   refine ⟨I, hI, fun i => ?_⟩
   have hball : WittCoeffFiltrationBound2 w 1 x ((ratioMinorMatrix x V I)⁻¹ i ᵥ* V) := by
-    refine ((hB2 ι x hx).2 w 1 _).2 fun l => ?_
+    refine ((hTangentBounds ι x hx).2 w 1 _).2 fun l => ?_
     rw [← hPL.1 w]
     exact hb i l
   exact hS w _ hball
 
 theorem inverse_logDeriv_height_le (hFH : TangentFunctionalHeightBound) {r a : ℕ} {J Λ : ℝ} (x : ι → ℚ) (V : Matrix (Fin r) ι ℚ)
-    (θ : Fin r → ℚ) (hx : ∀ l, x l ≠ 0) (hComp2 : ∑ l, logHeight₁ (x l) ≤ a * J) (hr : ((r ^ 2 : ℕ) : ℝ) ≤ J)
+    (θ : Fin r → ℚ) (hx : ∀ l, x l ≠ 0) (hHeightSum5 : ∑ l, logHeight₁ (x l) ≤ a * J) (hr : ((r ^ 2 : ℕ) : ℝ) ≤ J)
     (hΛ : -J ≤ Λ) (hS : IsBoundedTangentFunctional x V (Real.exp (-Λ)) θ) (hng : ¬ DeterminantDecayBound x (emptyRowMatrix ι) V (2 * J)) (I : Fin r → ι)
     (hI : (ratioMinorMatrix x V I).det ≠ 0) : logHeight ((ratioMinorMatrix x V I)⁻¹ *ᵥ θ) ≤ (2 * a + 4) * J := by
   have hIndexJ : 0 ≤ J := le_trans (by positivity) hr

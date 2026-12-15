@@ -26,7 +26,7 @@ theorem one_le_norm_sub_of_distinct_roots {ζ ξ : PadicAlgCl p} {N : ℕ} (hN :
   have h4 : ‖ζ / ξ - 1‖ < 1 := by rwa [div_sub_one h0, norm_div, h2, div_one, ← not_le]
   have h5 : ζ / ξ - 1 ≠ 0 := fun h => hNonzero ((div_eq_one_iff_eq h0).1 (sub_eq_zero.1 h))
   generalize ζ / ξ = η at *
-  have h6 : ∀ i : ℕ, ‖η ^ i - 1‖ < 1 := by
+  have hPowNear : ∀ i : ℕ, ‖η ^ i - 1‖ < 1 := by
     intro i
     induction i with
     | zero => simp
@@ -37,9 +37,9 @@ theorem one_le_norm_sub_of_distinct_roots {ζ ξ : PadicAlgCl p} {N : ℕ} (hN :
     have := geom_sum_mul η N
     rw [h3, sub_self] at this
     exact (mul_eq_zero.1 this).resolve_right h5
-  have hAuxBound := norm_sum_lt_of_forall_lt (Finset.range N) one_pos fun i _ => h6 i
-  rw [Finset.sum_sub_distrib, h7] at hAuxBound
-  exact hN (norm_nat_cast_lt_one_iff_dvd.1 (by simpa using hAuxBound))
+  have hNormOne10 := norm_sum_lt_of_forall_lt (Finset.range N) one_pos fun i _ => hPowNear i
+  rw [Finset.sum_sub_distrib, h7] at hNormOne10
+  exact hN (norm_nat_cast_lt_one_iff_dvd.1 (by simpa using hNormOne10))
 
 theorem exists_nearby_root_of_unity {x : PadicAlgCl p} {N : ℕ} (hN : N ≠ 0) (h : ‖x ^ N - 1‖ < 1) :
     ∃ ζ, ζ ^ N = 1 ∧ ‖x - ζ‖ < 1 := by
@@ -63,7 +63,7 @@ theorem norm_mem_base_of_adjoin_tame_roots (E : IntermediateField ℚ_[p] (Padic
   have : FiniteDimensional E (adjoin E (T : Set (PadicAlgCl p))) :=
     finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
   generalize hL : adjoin E (T : Set (PadicAlgCl p)) = L at *
-  have hLimit4 := algHom_ext_of_eq_adjoin E (K := PadicAlgCl p) hL.symm
+  have hAlgHomExt := algHom_ext_of_eq_adjoin E (K := PadicAlgCl p) hL.symm
   have hsub : (T : Set (PadicAlgCl p)) ⊆ L := hL ▸ subset_adjoin E _
   have iso : ∀ (σ : L →ₐ[E] PadicAlgCl p) (y : L), ‖σ y‖ = ‖(y : PadicAlgCl p)‖ := by
     intro σ y
@@ -86,15 +86,15 @@ theorem norm_mem_base_of_adjoin_tame_roots (E : IntermediateField ℚ_[p] (Padic
     (fun y => ?_) L.val (Finset.mem_univ _)
   · simp at this
   · by_contra h1
-    refine hNonzero (hLimit4 fun t ht => ?_)
+    refine hNonzero (hAlgHomExt fun t ht => ?_)
     obtain ⟨N, h2, h3⟩ := hT ht
     have h4 : (⟨t, hsub ht⟩ : L) ^ N = 1 := Subtype.ext h3
     by_contra h5
     refine h1 ⟨⟨⟨t, hsub ht⟩, N, h2, h4⟩, ?_⟩
     rw [one_mul]
-    have h6 : ∀ σ : L →ₐ[E] PadicAlgCl p, σ ⟨t, hsub ht⟩ ^ N = 1 := fun σ =>
+    have hPowNear : ∀ σ : L →ₐ[E] PadicAlgCl p, σ ⟨t, hsub ht⟩ ^ N = 1 := fun σ =>
       (map_pow σ _ N).symm.trans ((congrArg σ h4).trans (map_one σ))
-    exact one_le_norm_sub_of_distinct_roots h2 (h6 σ) (h6 τ) h5
+    exact one_le_norm_sub_of_distinct_roots h2 (hPowNear σ) (hPowNear τ) h5
   · change ‖∑ σ : L →ₐ[E] PadicAlgCl p, σ ⟨x, hx⟩ * σ y‖ < _
     refine lt_of_le_of_ne (val_sum_le_log_card _ (norm_nonneg _) fun σ _ => ?_) fun h1 => h ?_
     · rw [norm_mul, hM, mul_one, iso]
@@ -150,11 +150,11 @@ theorem norm_descent_of_galois_fixed : InertiaFixedNormDescent := by
   rcases hx.eq_or_lt with h5 | h5
   · have : FiniteDimensional ℚ ℚ⟮x⟯ := adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x)
     have : NumberField ℚ⟮x⟯ := ⟨⟩
-    obtain ⟨N, h6, h7, -, hAuxBound⟩ := exists_common_unit_residue_exponent (e.comp (algebraMap ℚ⟮x⟯ AlgNumbers))
-    obtain ⟨ζ, hGrowth, hAux2⟩ := exists_nearby_root_of_unity h6 (hAuxBound ⟨x, mem_adjoin_simple_self ℚ x⟩ h5)
-    replace hAux2 : ‖e x - ζ‖ < 1 := hAux2
-    have hEleven := norm_sub_lt_of_lt ((iso _).trans_lt hAux2) hAux2
-    rwa [map_sub, hγ ζ (subset_adjoin _ _ ⟨N, h7, hGrowth⟩), sub_sub_sub_cancel_right] at hEleven
+    obtain ⟨N, hPowNear, h7, -, hNormOne10⟩ := exists_common_unit_residue_exponent (e.comp (algebraMap ℚ⟮x⟯ AlgNumbers))
+    obtain ⟨ζ, hZetaSpec, hAux⟩ := exists_nearby_root_of_unity hPowNear (hNormOne10 ⟨x, mem_adjoin_simple_self ℚ x⟩ h5)
+    replace hAux : ‖e x - ζ‖ < 1 := hAux
+    have hContra := norm_sub_lt_of_lt ((iso _).trans_lt hAux) hAux
+    rwa [map_sub, hγ ζ (subset_adjoin _ _ ⟨N, h7, hZetaSpec⟩), sub_sub_sub_cancel_right] at hContra
   · exact norm_sub_lt_of_lt ((iso _).trans_lt h5) h5
 
 end AbelianVarietyArithmetic.ArithmeticAuxiliaries

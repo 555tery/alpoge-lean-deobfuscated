@@ -73,7 +73,8 @@ theorem map_top_of_rightInverse [DecidableEq κ] {t : Matrix κ ι R} {s : Matri
 theorem map_eq_inf_comap_of_leftInverse [DecidableEq ι] [DecidableEq κ] {t : Matrix κ ι R} {s : Matrix ι κ R} (h : s * t = 1)
     (A : M.Sub ι) : A.map t = comap2 (1 - t * s) ⊥ ⊓ A.comap2 s := by
   refine ext2 fun y => ?_
-  simp only [mem_map2, mem_inf2, mem_comap2, mem_bot2, arithmeticAction_sub_apply, arithmeticAction_one_apply, arithmeticAction_mul_apply, sub_eq_zero]
+  simp only [mem_map2, mem_inf2, mem_comap2, mem_bot2, arithmeticAction_sub_apply, arithmeticAction_one_apply,
+      arithmeticAction_mul_apply, sub_eq_zero]
   constructor
   · rintro ⟨x, hx, rfl⟩
     rw [← arithmeticAction_mul_apply s, h, arithmeticAction_one_apply]

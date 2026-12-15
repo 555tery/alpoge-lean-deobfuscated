@@ -8,7 +8,7 @@ import P.Arithmetic.G.GenericPointStandardness
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 namespace MonicRelationVanishingTransfer
 

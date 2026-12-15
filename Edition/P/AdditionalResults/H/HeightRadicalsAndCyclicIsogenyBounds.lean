@@ -80,8 +80,8 @@ theorem has_stable_cyclic_subgroup_one {K : Type} [Field K] (W : WeierstrassCurv
 theorem auxiliary_bound_ge_1024 {A : ℝ} (hA : 1 ≤ A) (B : ℕ) {d : ℕ} (hd : 1 ≤ d) : 1024 ≤ stripRegion A B d := by
   unfold stripRegion
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have h6 : (1 : ℝ) ≤ 6 * (d : ℝ) := by linarith
-  have h1 : (1 : ℝ) ≤ (6 * (d : ℝ)) ^ (B + 4) := one_le_pow₀ h6
+  have hOneLeSixD : (1 : ℝ) ≤ 6 * (d : ℝ) := by linarith
+  have h1 : (1 : ℝ) ≤ (6 * (d : ℝ)) ^ (B + 4) := one_le_pow₀ hOneLeSixD
   have h2 : (1024 : ℝ) ≤ 1024 * A * (6 * (d : ℝ)) ^ (B + 4) := by nlinarith
   have h3 : ((1024 : ℕ) : ℝ) ≤ (⌈1024 * A * (6 * (d : ℝ)) ^ (B + 4)⌉₊ : ℝ) :=
     le_trans (by norm_num) (le_trans h2 (Nat.le_ceil _))

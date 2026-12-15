@@ -43,7 +43,8 @@ private theorem Generated.exists_generated_over {A : EquivariantModel K} {ι : T
   | map t _ a => exact a.imp fun _ a => .map t a
   | comap t _ a => exact a.imp fun _ a => .comap t a
 
-private theorem exists_orthogonal_renaming_aux (A : EquivariantModel K) (prod : DisjointDimensionProduct PartitionPath.IsAdapted2 A.F) {y : A.M.F}
+private theorem exists_orthogonal_renaming_aux (A : EquivariantModel K) (prod :
+    DisjointDimensionProduct PartitionPath.IsAdapted2 A.F) {y : A.M.F}
     (fin : (Set.range y.step).Finite) (cmFieldPropertiesProof : ∀ a, A.Generated (y.step a)) (mean : y.mean2 = 0)
     (N : Finset CoordSlot) :
     ∃ (g : finiteRenamingGroup CoordSlot) (I I' : Finset CoordSlot), N ⊆ I ∧ Disjoint I I' ∧ (agreeOn I).move g.1 = agreeOn I' ∧
@@ -61,7 +62,8 @@ private theorem exists_orthogonal_renaming_aux (A : EquivariantModel K) (prod : 
     rw [Filtration2.zero_step]
     split_ifs
     exacts [SubmoduleModel.Generated.top _, SubmoduleModel.Generated.bot _]
-  have eventually_low_gap_top := FiniteRankModel.Indep.dist_sum_sq_eq_add (prod.linear_independent_of_cover hd) (SubmoduleModel.closed_generated _) (SubmoduleModel.closed_generated _) A.mass
+  have eventually_low_gap_top := FiniteRankModel.Indep.dist_sum_sq_eq_add (prod.linear_independent_of_cover hd)
+      (SubmoduleModel.closed_generated _) (SubmoduleModel.closed_generated _) A.mass
     on (zero _) (zero _) hStep (mean.trans Filtration2.first_moment_eq_zero2.symm)
   rw [box_zero, zero_box, dist_comm 0, ← MetricCone.norm2, ← MetricCone.norm2, ← inner_self (A.modularAction g y), A.inner_actOn,
     inner_self] at eventually_low_gap_top

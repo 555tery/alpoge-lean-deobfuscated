@@ -34,7 +34,8 @@ private theorem tower_isStandard {x x' : PartitionPath N} (hx : Q x) (hx' : Q x'
   ⟨fun b => by cases b <;> assumption, fun _ => ⟨true, fun _ => rfl⟩⟩
 
 include r in
-private theorem eval_eq_functional {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {v : Matrix ρ κ ℤ} (hWitness : HasStandardBasisColumns v)
+private theorem eval_eq_functional {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {v : Matrix ρ κ ℤ}
+    (hWitness : HasStandardBasisColumns v)
     {x : κ → PartitionPath N} (hx : ∀ i, Q (x i)) (β : κ → ℝ) : integratedStepDimension v (fun i => F (x i)) β = J ⟨v, x, β⟩ :=
   (integrated_column_dimension_eq_integral F ⟨v, x, β⟩).symm.trans (r.deg _ ⟨hx, hWitness⟩)
 
@@ -59,19 +60,22 @@ theorem tower_value_eq_hinge {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (�
     rw [← r.deg _ (tower_isStandard hx hx' ϑ), integrated_column_dimension_eq_integral, ← two_column_integral_eq_integral_max r.mass]
     simp only [Scheme2.pair2, apply_ite F]
   simp only [deg, split]
-  rw [integral_add hIntegrableSnd hIntegrableMax, integral_add snd (integrable_const ϑ), ← Filtration2.degree_eq_integral_snd, r.degree_eq_zero h hx',
+  rw [integral_add hIntegrableSnd hIntegrableMax, integral_add snd (integrable_const ϑ),
+      ← Filtration2.degree_eq_integral_snd, r.degree_eq_zero h hx',
     integral_const, Filtration2.jointMeasure_univ, FiniteRankModel.lattice_unitDim_eq, r.mass, one_smul, zero_add]
 
 private theorem law_eq_gaussian {x : PartitionPath N} (hx : Q x) :
     (F x).extendedGroupLaw = (ProbabilityTheory.gaussianReal 0 1).map fun z => x.norm * z := by
   obtain ⟨I, hI⟩ := hQ.plus hx
   refine GaussianLimits.eq_gaussian_of_hinge fun ϑ => add_left_cancel (a := ϑ) ?_
-  rw [← GaussianLimits.integral_joint_eq_pos_part, ← r.zero, ← r.tower_value_eq_hinge hQ h hx hQ.zero, h.pair I _ _ ϑ hx hQ.zero hI.compatible_zero2,
+  rw [← GaussianLimits.integral_joint_eq_pos_part, ← r.zero, ← r.tower_value_eq_hinge hQ h hx hQ.zero,
+      h.pair I _ _ ϑ hx hQ.zero hI.compatible_zero2,
     hI.dist_zero_eq_norm]
 
 theorem val_step_embed {x : PartitionPath N} (hx : Q x) (b : ℝ) : FiniteRankModel.size2 ((F x).step b) = scaledGaussianTail x.norm b := by
   rw [← FiniteRankModel.val_eq_dim, ← Filtration2.distribution_Ici, r.law_eq_gaussian hQ h hx, GaussianLimits.gaussian_map_Ici_eq]
-theorem law_singleton_zero {x : PartitionPath N} (hx : Q x) (h0 : x ≠ PartitionPath.topPath) (b : ℝ) : (F x).extendedGroupLaw {b} = 0 := by
+theorem law_singleton_zero {x : PartitionPath N} (hx : Q x) (h0 : x ≠ PartitionPath.topPath) (b : ℝ) :
+    (F x).extendedGroupLaw {b} = 0 := by
   rw [r.law_eq_gaussian hQ h hx, GaussianLimits.gaussian_map_singleton_eq_zero (mt (hQ.plus hx).norm_eq_zero_iff2.1 h0)]
 
 private theorem tower_sub_eq_shiftOverlap {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') {ϑ : ℝ} (hTheta13 : 0 ≤ ϑ) :
@@ -110,9 +114,11 @@ theorem scale_eq_smul {x : PartitionPath N} (hx : Q x) {ξ : ℝ≥0} (hξ : ξ 
   have hChain := hI.dist_scale_scale2 pos one_pos
   rw [PartitionPath.scale_one] at chain hChain
   refine GaussianLimits.eq_smul_of_norm_dist ?_ ?_
-  · rw [(r.state_comparison_of_same_subset hQ h (hQ.scale hx pos)).2, (r.state_comparison_of_same_subset hQ h hx).2, (hQ.plus hx).norm_scale pos]
+  · rw [(r.state_comparison_of_same_subset hQ h (hQ.scale hx pos)).2, (r.state_comparison_of_same_subset hQ h hx).2,
+      (hQ.plus hx).norm_scale pos]
   · rw [r.dist_eq_quantileDist hQ h (hQ.scale hx pos) hx chain, hChain, (r.state_comparison_of_same_subset hQ h hx).2]
-theorem tendsto_dim_of_limit {I : Type*} (l : Filter I) (Q' : PartitionPath N → Prop) (le : ∀ x, Q' x → Q x) (z : Q' PartitionPath.topPath)
+theorem tendsto_dim_of_limit {I : Type*} (l : Filter I) (Q' : PartitionPath N → Prop) (le : ∀ x, Q' x →
+    Q x) (z : Q' PartitionPath.topPath)
     (M' : I → FiniteRankModel.{0} ℚ) (hM' : ∀ i, (M' i).mass2 = 1) (F' : ∀ i, PartitionPath N → (M' i).F)
     (h0 : ∀ i, F' i PartitionPath.topPath = 0)
     (lim : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 N ρ κ), s.IsStandard Q' →
@@ -127,13 +133,16 @@ theorem tendsto_dim_of_limit {I : Type*} (l : Filter I) (Q' : PartitionPath N �
   rw [r.eval_eq_functional hWitness fun k => le _ (c k).2]
   simpa only [integrated_column_dimension_eq_integral] using lim ⟨v, fun k => (c k).1, β⟩ ⟨fun k => (c k).2, hWitness⟩
 
-private theorem dim_eq_of_functional_eq_aux {integerShift : Type} (x x' : integerShift → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
+private theorem dim_eq_of_functional_eq_aux {integerShift : Type} (x x' : integerShift → PartitionPath N) (hx : ∀ a,
+    Q (x a)) (hx' : ∀ a, Q (x' a))
     {a₀ : integerShift} (z : x a₀ = PartitionPath.topPath) (z' : ∀ a, x a = PartitionPath.topPath → x' a = PartitionPath.topPath)
     (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (β : κ → ℝ),
       HasStandardBasisColumns v → J ⟨v, fun i => x' (a i), β⟩ = J ⟨v, fun i => x (a i), β⟩)
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℚ) (a : κ → Option (integerShift × ℝ)) :
-    FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => (a i).elim ⊤ (indexedStep fun c => F (x' c))) =
-      FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => (a i).elim ⊤ (indexedStep fun c => F (x c))) := by
+    FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i =>
+        (a i).elim ⊤ (indexedStep fun c => F (x' c))) =
+      FiniteRankModel.size2 (M := M) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i =>
+          (a i).elim ⊤ (indexedStep fun c => F (x c))) := by
   refine tendsto_const_nhds_iff.1 (GaussianLimits.tendsto_dim_span_of_tendsto (⊤ : Filter Unit) (fun _ => M) (fun _ => r.mass)
     (fun _ c => F (x' c)) M r.mass (fun c => F (x c)) (fun c => x c = PartitionPath.topPath) z
     (fun _ c hc => by rw [z' c hc, r.zero]) (fun c hc => by rw [hc, r.zero])
@@ -141,7 +150,8 @@ private theorem dim_eq_of_functional_eq_aux {integerShift : Type} (x x' : intege
   rw [r.eval_eq_functional hw fun k => hx (c k), r.eval_eq_functional hw fun k => hx' (c k), e w c β hw]
   exact tendsto_const_nhds
 theorem dim_eq_of_functional_eq {integerShift : Type} (x x' : integerShift → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
-    (z : ∃ a, x a = PartitionPath.topPath ∧ x' a = PartitionPath.topPath) (z' : ∀ a, x a = PartitionPath.topPath ↔ x' a = PartitionPath.topPath)
+    (z : ∃ a, x a = PartitionPath.topPath ∧ x' a = PartitionPath.topPath) (z' : ∀ a, x a = PartitionPath.topPath ↔
+        x' a = PartitionPath.topPath)
     (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (β : κ → ℝ),
       HasStandardBasisColumns v → J ⟨v, fun i => x' (a i), β⟩ = J ⟨v, fun i => x (a i), β⟩)
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℚ) (a : κ → integerShift) (b : κ → ℝ) :
@@ -163,7 +173,8 @@ theorem exists_restricted_action : ∃ (M' : FiniteRankModel.{0} ℚ) (F' : Part
   refine ⟨M.gen (stepSet Q F), F', ⟨r.mass, (FiniteRankModel.isometry_isoTransfer _ (hCover Unit)).injective ?_, fun s hs => ?_⟩,
     fun ι _ => ?_⟩
   · rw [hF' _ hQ.zero, r.zero, FiniteRankModel.isoTransfer_zero]
-  · rw [← r.deg s hs, integrated_column_dimension_eq_integral, integrated_column_dimension_eq_integral, ← GaussianLimits.integral_stat_map_eq hCover]
+  · rw [← r.deg s hs, integrated_column_dimension_eq_integral, integrated_column_dimension_eq_integral,
+      ← GaussianLimits.integral_stat_map_eq hCover]
     simp only [fun i => hF' _ (hs.1 i)]
   · rw [← FiniteRankModel.approxClosure_preimage_eq_univ]
     congr 1

@@ -27,7 +27,8 @@ private theorem val_red_sup_sub_val_sup_red_le (A : ArithmeticModel) (d : Degree
     fun K _ => by ext i (j | j) <;> simp
   obtain ⟨le, index⟩ := A.red_shift_bounds P (Matrix.fromCols (1 : Matrix Unit Unit ℤ) 1) (ArithmeticModel.blockSum2 U U')
   have bound := ENNReal.toReal_mono fin index
-  rw [FiniteRankModel.rel_toReal_eq_dim_sub le, ← ArithmeticModel.localDefect_eq_toReal, ← ArithmeticModel.joinDefect_eq_localDefect] at bound
+  rw [FiniteRankModel.rel_toReal_eq_dim_sub le, ← ArithmeticModel.localDefect_eq_toReal,
+      ← ArithmeticModel.joinDefect_eq_localDefect] at bound
   simpa only [ArithmeticModel.blockSum2, cast, A.red_add, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2,
     FiniteRankModel.val_eq_dim] using bound
 

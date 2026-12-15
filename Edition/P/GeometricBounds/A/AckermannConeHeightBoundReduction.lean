@@ -26,7 +26,8 @@ theorem towerBound_le_ack (g : ℕ) : AtlasAssembly.arithmeticTowerBound g ≤ (
     nlinarith
   exact is_unit_of_componentwise_is_unit _ (ack_mono_right 4) four_mul_two_pow_le_ack_four
 
-theorem cone_height_bound_of_explicit_inputs (e : CombinedExplicitBoundsForm.AuxiliaryParameterEstimates) (p : Cone.AuxiliaryParameterEstimates) (frames : AtlasAssembly.ExplicitTangentAndRadicalBounds) :
+theorem cone_height_bound_of_explicit_inputs (e : CombinedExplicitBoundsForm.AuxiliaryParameterEstimates) (p :
+    Cone.AuxiliaryParameterEstimates) (frames : AtlasAssembly.ExplicitTangentAndRadicalBounds) :
     UniformConeHeightBound fun s => ack 18 (s + 5) :=
   ten_jump_cone_height_reduction e p ack_four_iterate_is_growth towerBound_le_ack frames.1 _ fun g =>
     ((ack_four_iterate_is_growth.jump_iterate_mono 10 1 g).trans (eleven_jumps_le_ack_sixteen g)).trans (ack_mono_left _ (by norm_num))

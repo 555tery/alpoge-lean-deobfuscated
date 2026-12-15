@@ -16,25 +16,25 @@ variable {F : Type} [Field F] [NumberField F]
 theorem exists_int_combination_house_approx {b : Fin (finrank ℚ F) → 𝓞 F} {G : ℝ} (hG : 1 ≤ G) (hb : hasBoundedTraceDualFrame b G)
     (ξ : F) : ∃ n : Fin (finrank ℚ F) → ℤ, (∀ i, |(n i : ℝ)| ≤ 4 * finrank ℚ F * house ξ / G + 1) ∧
       house (ξ - ∑ i, (n i : F) * (b i : F)) ≤ 2 * finrank ℚ F * G := by
-  obtain ⟨hBridge, b', hDual, hb'⟩ := hb
+  obtain ⟨hBasis, b', hDualBasis, hb'⟩ := hb
   have hli : LinearIndependent ℚ (fun i => (b i : F)) := by
     rw [Fintype.linearIndependent_iff]
     intro g hg i
     have := congrArg (fun z => Algebra.trace ℚ F (b' i * z)) hg
-    simpa [Finset.mul_sum, map_sum, map_smul, hDual] using this
+    simpa [Finset.mul_sum, map_sum, map_smul, hDualBasis] using this
   let B := basisOfLinearIndependentOfCardEqFinrank' _ hli (by simp)
   have hB : ∀ i, B i = (b i : F) := fun i => by simp [B]
-  have hDecomp2 : ∀ j, B.repr ξ j = Algebra.trace ℚ F (b' j * ξ) := by
+  have hReprTrace : ∀ j, B.repr ξ j = Algebra.trace ℚ F (b' j * ξ) := by
     intro j
     conv_rhs => rw [← B.sum_repr ξ]
-    simp [Finset.mul_sum, map_sum, hB, hDual]
+    simp [Finset.mul_sum, map_sum, hB, hDualBasis]
   have hGNonneg : 0 < G := by linarith
   refine ⟨fun i => ⌊B.repr ξ i⌋, fun i => ?_, ?_⟩
   · have hHouseBound9 : house (b' i) ≤ 4 / G := by
       rw [le_div_iff₀ hGNonneg]
       exact hb' i
     have hr : |((B.repr ξ i : ℚ) : ℝ)| ≤ 4 * finrank ℚ F * house ξ / G := by
-      rw [hDecomp2]
+      rw [hReprTrace]
       calc _ ≤ finrank ℚ F * house (b' i * ξ) := abs_trace_le_finrank_mul_house2 _
         _ ≤ finrank ℚ F * (house (b' i) * house ξ) := by gcongr; exact house_mul_le _ _
         _ ≤ finrank ℚ F * (4 / G * house ξ) := by gcongr; exact house_nonneg _
@@ -65,7 +65,7 @@ theorem exists_int_combination_house_approx {b : Fin (finrank ℚ F) → 𝓞 F}
       constructor <;> linarith
     calc _ ≤ house ((Int.fract (B.repr ξ i) : ℚ) : F) * house (b i : F) := house_mul_le _ _
       _ ≤ 1 * (2 * G) :=
-          mul_le_mul ((house_ratCast_le _).trans hq) (hBridge i) (house_nonneg _) zero_le_one
+          mul_le_mul ((house_ratCast_le _).trans hq) (hBasis i) (house_nonneg _) zero_le_one
       _ = 2 * G := one_mul _
 
 theorem exists_nonzero_mem_different_house_le : ∃ δ : 𝓞 F, δ ∈ differentIdeal ℤ (𝓞 F) ∧ δ ≠ 0 ∧

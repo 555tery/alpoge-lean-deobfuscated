@@ -23,15 +23,15 @@ section SupportingLemmas3
 variable (p : ℕ) [Fact p.Prime] [CharP F p]
 
 omit [Fact p.Prime] [IsAlgClosed k] [hasGraphSizeBound k F] in
-private theorem p_basis_coeffs_eq_of_unique {L : Type} [Field L] [CharP L p] {y h : L}
+private theorem pBasisCoordinates_eq_of_unique {L : Type} [Field L] [CharP L p] {y h : L}
     {c : Fin p → L} (hu : ∃! c : Fin p → L, h = ∑ i : Fin p, c i ^ p * y ^ (i : ℕ))
-    (hc : h = ∑ i : Fin p, c i ^ p * y ^ (i : ℕ)) : pBasisCoeffs p y h = c := by
-  unfold pBasisCoeffs
+    (hc : h = ∑ i : Fin p, c i ^ p * y ^ (i : ℕ)) : pBasisCoordinates p y h = c := by
+  unfold pBasisCoordinates
   split_ifs
   exact hu.unique hu.exists.choose_spec hc
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-private theorem trace_pth_power {K L : Type} [Field K] [Field L] [Algebra K L]
+private theorem trace_pow_char2 {K L : Type} [Field K] [Field L] [Algebra K L]
     [Algebra.IsSeparable K L] [CharP K p] (a : L) :
     Algebra.trace K L (a ^ p) = Algebra.trace K L a ^ p := by
   by_cases hfin : FiniteDimensional K L
@@ -46,14 +46,14 @@ private theorem trace_pth_power {K L : Type} [Field K] [Field L] [Algebra K L]
     simp only [Algebra.trace_eq_zero_of_not_exists_basis K hb, LinearMap.zero_apply,
       zero_pow (Fact.out : p.Prime).ne_zero]
 
-theorem trace_cartier {x : F} (hx : isSeparatingParameter k x) [hasGraphSizeBound k k⟮x⟯] (w : k⟮x⟯)
-    (hwK : isSeparatingParameter k w) (hIntegral35 : isSeparatingParameter k (w : F)) (h : F) :
-    Algebra.trace k⟮x⟯ F (cartier p (w : F) h) = cartier p w (Algebra.trace k⟮x⟯ F h) := by
+theorem trace_cartier_comm {x : F} (hx : IsSeparatingElement k x) [hasGraphSizeBound k k⟮x⟯] (w : k⟮x⟯)
+    (hwK : IsSeparatingElement k w) (hIntegral35 : IsSeparatingElement k (w : F)) (h : F) :
+    Algebra.trace k⟮x⟯ F (cartierOperator p (w : F) h) = cartierOperator p w (Algebra.trace k⟮x⟯ F h) := by
   have := hx.2
   have : CharP k⟮x⟯ p := (algebraMap k⟮x⟯ F).charP (algebraMap k⟮x⟯ F).injective p
-  obtain ⟨c, hc, -⟩ := exists_unique_p_basis_expansion p hIntegral35 h
-  have hcx : pBasisCoeffs p (w : F) h = c :=
-    p_basis_coeffs_eq_of_unique p (exists_unique_p_basis_expansion p hIntegral35 h) hc
+  obtain ⟨c, hc, -⟩ := existsUnique_pBasis_expansion p hIntegral35 h
+  have hcx : pBasisCoordinates p (w : F) h = c :=
+    pBasisCoordinates_eq_of_unique p (existsUnique_pBasis_expansion p hIntegral35 h) hc
   have hTraceSum : Algebra.trace k⟮x⟯ F h = ∑ i : Fin p, Algebra.trace k⟮x⟯ F (c i) ^ p * w ^ (i : ℕ) := by
     conv_lhs => rw [hc]
     rw [map_sum]
@@ -61,10 +61,10 @@ theorem trace_cartier {x : F} (hx : isSeparatingParameter k x) [hasGraphSizeBoun
     have hxi : (w : F) ^ (i : ℕ) = algebraMap k⟮x⟯ F (w ^ (i : ℕ)) := by
       rw [map_pow]
       rfl
-    rw [hxi, mul_comm, ← Algebra.smul_def, map_smul, smul_eq_mul, trace_pth_power, mul_comm]
-  have hu := exists_unique_p_basis_expansion p hwK (Algebra.trace k⟮x⟯ F h)
-  unfold cartier
-  rw [p_basis_coeffs_eq_of_unique p hu hTraceSum, hcx]
+    rw [hxi, mul_comm, ← Algebra.smul_def, map_smul, smul_eq_mul, trace_pow_char2, mul_comm]
+  have hu := existsUnique_pBasis_expansion p hwK (Algebra.trace k⟮x⟯ F h)
+  unfold cartierOperator
+  rw [pBasisCoordinates_eq_of_unique p hu hTraceSum, hcx]
 
 end SupportingLemmas3
 

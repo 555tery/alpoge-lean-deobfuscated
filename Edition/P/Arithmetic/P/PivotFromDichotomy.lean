@@ -19,7 +19,7 @@ theorem map_plane_octic_form {R T : Type} [CommRing R] [CommRing T] (f : R →+*
   simp only [planeOcticForm, octicAuxiliaryPolynomial, Function.comp_apply, map_sub, map_add, map_mul, map_pow, map_ofNat]
 
 theorem support_count_le_primes {F : Type} [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
-    (hS : S.Finite) (a : Fin 4 → F) (hF : ValuationAdmissibility S a) : smallOrderCount a ≤ count2 (· ∈ S) := by
+    (hS : S.Finite) (a : Fin 4 → F) (hF : ValuationAdmissibility S a) : smallOrderCount a ≤ primeLogNormSum (· ∈ S) := by
   refine ArithmeticCore.DiophantineExamples.Field.exceptional_quadruple_finiteness.count_mono_of_finite2 _ _ hS ?_
   rintro v ⟨i, j, hj, hlt, hgt⟩
   by_contra hWitness

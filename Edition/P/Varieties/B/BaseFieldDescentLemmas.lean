@@ -7,19 +7,19 @@ share a common denominator.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.E.BaseFieldDescent
+namespace ProjectiveVarieties2.E.PolynomialReduction2
 open Filter
 
-theorem right_independent_of_basis_change {Ω : Type} [Field Ω] {N : ℕ} {S : Set (Fin N → Ω)} (sp : ∀ l : Fin N → Ω, (∀ x ∈ S, ∑ i, l i * x i = 0) → l = 0) :
+theorem exists_invertible_rows_mem {Ω : Type} [Field Ω] {N : ℕ} {S : Set (Fin N → Ω)} (sp : ∀ l : Fin N → Ω, (∀ x ∈ S, ∑ i, l i * x i = 0) → l = 0) :
     ∃ P P' : Matrix (Fin N) (Fin N) Ω, P * P' = 1 ∧ ∀ i, P i ∈ S := by
   have top : Submodule.span Ω S = ⊤ := by
     by_contra h
-    obtain ⟨f, hAtZero3, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 h)
+    obtain ⟨f, hFNe, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 h)
     have := sp (fun i => f fun j => if i = j then 1 else 0) fun x hx => by
       have h1 : f x = 0 := hf (Submodule.subset_span hx)
       rw [LinearMap.pi_apply_eq_sum_univ] at h1
       exact (Finset.sum_congr rfl fun i _ => mul_comm _ _).trans h1
-    refine hAtZero3 (LinearMap.ext fun x => ?_)
+    refine hFNe (LinearMap.ext fun x => ?_)
     rw [LinearMap.pi_apply_eq_sum_univ]
     exact Finset.sum_eq_zero fun i _ => smul_eq_zero.2 (.inr (congrFun this i))
   have := Submodule.exists_fun_fin_finrank_span_eq Ω S
@@ -29,7 +29,7 @@ theorem right_independent_of_basis_change {Ω : Type} [Field Ω] {N : ℕ} {S : 
   exact ⟨_, P', e, m⟩
 
 open Polynomial in
-theorem degree_le_of_bounded_shear {K L : Type} [Field K] [Field L] [Algebra K L] {t : L} (h : IsIntegral K t) : ∃ T : Set K, T.Finite ∧ ∀ᶠ e in atTop,
+theorem integral_eventually_finite_coeffs {K L : Type} [Field K] [Field L] [Algebra K L] {t : L} (h : IsIntegral K t) : ∃ T : Set K, T.Finite ∧ ∀ᶠ e in atTop,
     ∃ a : Fin (e + 1) → L, (∀ k, a k ∈ algebraMap K L '' T) ∧ t ^ (e + 1) = ∑ k, a k * t ^ (k : ℕ) := by
   obtain ⟨q, normExponent, ev⟩ := h
   refine ⟨insert 0 (Set.range (-q).coeff), (-q).finite_range_coeff.insert _, (eventually_ge_atTop q.natDegree).mono fun e le =>
@@ -64,4 +64,4 @@ theorem den {L ι : Type} [Field L] (y : ι → L) {T : Set (Subfield.closure (S
     exact ⟨P * B, by rw [map_mul]; exact mul_ne_zero p0 z, Set.forall_mem_insert.2 ⟨⟨P * A, by rw [← e, map_mul, map_mul, mul_assoc, mul_div_cancel₀ _ z]⟩,
       fun s m => (h s m).elim fun Q q => ⟨Q * B, by rw [map_mul, map_mul, q, mul_right_comm]⟩⟩⟩
 
-end ProjectiveVarieties2.E.BaseFieldDescent
+end ProjectiveVarieties2.E.PolynomialReduction2

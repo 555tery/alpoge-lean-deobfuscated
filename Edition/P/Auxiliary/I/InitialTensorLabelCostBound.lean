@@ -32,7 +32,8 @@ def initialContraction : (∀ p, sumFamily (fun v => X v × X₀ v) (fun _ : D.A
 variable (X X₀ Z₀ W₀) in
 abbrev InitialState : Type := ((∀ v, X v × X₀ v) × (B → Z₀) × (B → W₀)) × (B → Z₀ → t.ExtendedLabel)
 
-def initialNodeLabel (h : InitialState Z₀ W₀ X X₀ t) (b : B) : InitialLabel Z₀ W₀ t := (h.1.2.2 b, h.2 b, optionalNodeGrade D b (h.1.2.1 b))
+def initialNodeLabel (h : InitialState Z₀ W₀ X X₀ t) (b : B) : InitialLabel Z₀ W₀ t := (h.1.2.2 b, h.2 b,
+    optionalNodeGrade D b (h.1.2.1 b))
 
 def initialWeight (h : InitialState Z₀ W₀ X X₀ t) : ℚ :=
   indicator2 (∀ b, h.1.2.1 b ∈ s b) * (T₀ h.1.2.1 h.1.2.2 (fun v => (h.1.1 v).2) *
@@ -55,7 +56,8 @@ theorem attachLabels_eq_indicator_mul {A M : Type} (node : A → B) (choices : B
   congr
 
 theorem initial_product_sum_eq_contraction (x : ∀ p, sumFamily (fun v => X v × X₀ v) (fun _ : Q D => InitialLabel Z₀ W₀ t) p) :
-    weightedProductSum (initialWeight t T T₀ s) (initialFactor t) x = initialContraction t T T₀ s fun p => restrictToOriginalCoordinate p (x (Sum.map id Sum.inl p)) := by
+    weightedProductSum (initialWeight t T T₀ s) (initialFactor t) x = initialContraction t T T₀ s fun p =>
+        restrictToOriginalCoordinate p (x (Sum.map id Sum.inl p)) := by
   let e : ((B → Z₀) × (B → W₀)) × (B → Z₀ → t.ExtendedLabel) × (B → Z) → B → (Z × Z₀) × InitialLabel Z₀ W₀ t :=
     fun k b => ((k.2.2 b, k.1.1 b), k.1.2 b, k.2.1 b, optionalNodeGrade D b (k.1.1 b))
   have he : Function.Injective e := fun k k' h => by
@@ -69,7 +71,8 @@ theorem initial_product_sum_eq_contraction (x : ∀ p, sumFamily (fun v => X v �
       refine sum_congr rfl fun l _ => ?_
       have hmem : ∀ b, (idx.2 b, l b, optionalNodeGrade D b (idx.1 b)) ∈ initialLabelSet Z₀ W₀ t b := fun b => by
         by_cases hb : D.pt b = true <;> simp [initialLabelSet, optionalNodeGrade, hb]
-      simp only [initialWeight, nodeWeightedContraction, StructuralData.weightedContraction, Fintype.prod_sum_type, initialFactor, prod_boolIndicator, e, attachLabels_eq_indicator_mul, StructuralData.tensor2, tensor2,
+      simp only [initialWeight, nodeWeightedContraction, StructuralData.weightedContraction, Fintype.prod_sum_type,
+          initialFactor, prod_boolIndicator, e, attachLabels_eq_indicator_mul, StructuralData.tensor2, tensor2,
         restrictToOriginalCoordinate, mul_sum, sum_mul, prod_mul_distrib, Sum.map_inl, Sum.map_inr, id]
       refine sum_congr rfl fun z _ => ?_
       have key : (∀ q : Q D, q.isLeft → x (.inr q) = initialNodeLabel t ((fun v => x (.inl v), idx), l) (auxNode D q)) ↔ _ :=
@@ -106,7 +109,8 @@ def coordinateLabel {Y : V → Type} {M : Type} : ∀ p : V ⊕ Q D, sumFamily Y
 
 def initialAgreementFactor (p : V ⊕ Q D) (h : InitialState Z₀ W₀ X X₀ t)
     (x : sumFamily (fun v => X v × X₀ v) (fun _ : Q D => InitialLabel Z₀ W₀ t) p) : ℚ :=
-  initialFactor t p h x * indicator2 (∀ b, p ∈ indexSet V (fun q => auxNode D q = b) → coordinateLabel p x = some (initialNodeLabel t h b))
+  initialFactor t p h x * indicator2 (∀ b, p ∈ indexSet V (fun q => auxNode D q = b) → coordinateLabel p x =
+      some (initialNodeLabel t h b))
 
 def input_bound_double_exp (Z₀ V : Type) [Fintype Z₀] [DecidableEq Z₀] [Fintype V] : (V ⊕ Q D → D.J → Z₀ → t.Db) → ℚ :=
   combinedTensor (fun _ : D.J => Z₀ → t.Db) fun j => indexSet V fun q : Q D => q = .inr (.inl j) ∨ q = .inr (.inr j)
@@ -117,11 +121,13 @@ def splitInitialState : CombinedTensorIndex Z₀ W₀ X X₀ t ≃ InitialState 
   left_inv _ := rfl
   right_inv _ := rfl
 
-theorem initial_tensor_ratRestricts : RatRestricts (growthTensor t T T₀ s ∅) (tensor2 (weightedProductSum (initialWeight t T T₀ s) (initialAgreementFactor t)) (input_bound_double_exp t Z₀ V)) := by
+theorem initial_tensor_ratRestricts : RatRestricts (growthTensor t T T₀ s ∅) (tensor2 (weightedProductSum
+    (initialWeight t T T₀ s) (initialAgreementFactor t)) (input_bound_double_exp t Z₀ V)) := by
   rw [growthTensor, input_bound_double_exp, combinedTensor, tensor_weightedProductSum]
   refine weightedProductSum_ratRestricts (splitInitialState t) (fun _ => (mul_one _).symm) ?_
   rintro (v | q)
-  · exact Loc.reindex4 (fun x => (x, Classical.arbitrary _)) fun h _ x => by simp [growthFactor, initialAgreementFactor, initialFactor, isComparisonPoint, splitInitialState]
+  · exact Loc.reindex4 (fun x => (x, Classical.arbitrary _)) fun h _ x => by simp [growthFactor, initialAgreementFactor,
+      initialFactor, isComparisonPoint, splitInitialState]
   refine Loc.of_equivalence_indicator (prod_equivalence eq_equivalence (agreement_equivalence
       (fun j => indexSet V fun q : Q D => q = .inr (.inl j) ∨ q = .inr (.inr j)) (.inr q)))
     (fun h => (initialNodeLabel t (splitInitialState t h).1 (auxNode D q), (splitInitialState t h).2))
@@ -153,7 +159,8 @@ theorem node_positions_nonempty (b : B) : (indexSet V fun q : Q D => q.isLeft �
   let ⟨a, ha⟩ := hD.jet_block_map_eq_top b
   ⟨.inr (.inl a), inr_mem_indexSet_iff.2 ⟨rfl, ha⟩⟩
 
-theorem val_initial_tensor_le [Fintype W] (hΦ : HasLabelCostBound F.toTensorValuation (T.tensor2 T₀) y D.node D.pos Φ fun b => halfSupportIntegral2 (D.nodePoints b))
+theorem val_initial_tensor_le [Fintype W] (hΦ : HasLabelCostBound F.toTensorValuation (T.tensor2 T₀) y D.node D.pos Φ fun b =>
+    halfSupportIntegral2 (D.nodePoints b))
     (h0 : growthTensor t T T₀ s ∅ ≠ 0) : F.val (mkLabeled (growthTensor t T T₀ s ∅) (D.extendedPositions y)) ≤
       Φ + (∑ b, halfSupportIntegral2 (D.nodePoints b)) * Real.log (Fintype.card W₀) + Fintype.card Z₀ * ∑ b, t.nodeEntropy b := by
   have hsub : ∀ b, (indexSet V fun q : Q D => q.isLeft ∧ auxNode D q = b) ⊆ indexSet V fun q => auxNode D q = b :=
@@ -170,15 +177,18 @@ theorem val_initial_tensor_le [Fintype W] (hΦ : HasLabelCostBound F.toTensorVal
   have h2 : initialContraction t T T₀ s ≠ 0 := fun h => ne_zero_of_agreement_sum_ne_zero (node_positions_nonempty hD) hsub hAux h1
     (funext fun x => by rw [initial_product_sum_eq_contraction, h]; rfl)
   have v1 : F.val (mkLabeled (initialContraction t T T₀ s) (Sum.elim y D.pos)) ≤ _ := hΦ _ _ _ _ h2
-  have v2 := F.val_le_of_factorization (Sum.map id Sum.inl) (weightedProductSum (initialWeight t T T₀ s) (initialFactor t)) (initialContraction t T T₀ s) (fun _ _ => 1)
+  have v2 := F.val_le_of_factorization (Sum.map id Sum.inl) (weightedProductSum (initialWeight t T T₀ s)
+      (initialFactor t)) (initialContraction t T T₀ s) (fun _ _ => 1)
     restrictToOriginalCoordinate (fun x => by rw [initial_product_sum_eq_contraction, prod_const_one, one_mul]) (D.extendedPositions y)
   rw [show D.extendedPositions y ∘ Sum.map id Sum.inl = Sum.elim y D.pos from funext fun p => by cases p <;> rfl] at v2
-  have v3 : ∑ b, halfSupportIntegral2 (D.nodePoints b) * Real.log (initialLabelSet Z₀ W₀ t b).card ≤ ∑ b, halfSupportIntegral2 (D.nodePoints b) *
+  have v3 : ∑ b, halfSupportIntegral2 (D.nodePoints b) * Real.log (initialLabelSet Z₀ W₀ t b).card ≤ ∑ b,
+      halfSupportIntegral2 (D.nodePoints b) *
       (Real.log (Fintype.card W₀) + Fintype.card Z₀ * Real.log (Fintype.card t.ExtendedLabel)) := sum_le_sum fun b _ => by
     by_cases hb : D.pt b = true
     · rw [hD.halfSupportIntegral_zero_of_pt b hb, zero_mul, zero_mul]
     · exact mul_le_mul_of_nonneg_left (log_initialLabelSet_card_le t hb) (halfPerimeter_nonneg (nodePoints_bounded b))
-  have hBound := val_agreement_product_sum_le F (D.extendedPositions y) (initialWeight t T T₀ s) (fun _ => coordinateLabel) (fun b h => some (initialNodeLabel t h b))
+  have hBound := val_agreement_product_sum_le F (D.extendedPositions y) (initialWeight t T T₀ s) (fun _ =>
+      coordinateLabel) (fun b h => some (initialNodeLabel t h b))
     (node_positions_nonempty hD) hsub hAux
   simp only [extendedPositions_image_indexSet, left_node_image_eq_nodePoints] at hBound
   have hNonpos := mul_nonpos_of_nonpos_of_nonneg
@@ -186,9 +196,11 @@ theorem val_initial_tensor_le [Fintype W] (hΦ : HasLabelCostBound F.toTensorVal
     (Real.log_natCast_nonneg (Fintype.card (Option (InitialLabel Z₀ W₀ t))))
   have v6 : F.val (mkLabeled (input_bound_double_exp t Z₀ V) (D.extendedPositions y)) =
       Fintype.card Z₀ * ∑ j, D.segmentLength j * Real.log (Fintype.card t.Db) := by
-    simp only [input_bound_double_exp, val_multiCopy, extendedPositions_image_indexSet, halfPerimeter_segment_endpoints, Fintype.card_fun, Nat.cast_pow, Real.log_pow, mul_sum,
+    simp only [input_bound_double_exp, val_multiCopy, extendedPositions_image_indexSet, halfPerimeter_segment_endpoints,
+        Fintype.card_fun, Nat.cast_pow, Real.log_pow, mul_sum,
       mul_left_comm]
-  have hValLe : F.val (mkLabeled (growthTensor t T T₀ s ∅) (D.extendedPositions y)) ≤ _ := (F.upper_companion hres _).trans (F.val_prod_le_add ..)
+  have hValLe : F.val (mkLabeled (growthTensor t T T₀ s ∅) (D.extendedPositions y)) ≤ _ :=
+      (F.upper_companion hres _).trans (F.val_prod_le_add ..)
   change F.val (mkLabeled (weightedProductSum (initialWeight t T T₀ s) (initialAgreementFactor t)) _) ≤ _ at hBound
   simp only [← sum_mul] at v3
   simp only [sum_nodeEntropy_eq, ← sum_mul] at v6 ⊢

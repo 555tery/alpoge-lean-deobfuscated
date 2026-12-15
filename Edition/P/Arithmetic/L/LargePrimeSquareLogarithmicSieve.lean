@@ -134,7 +134,8 @@ private lemma large_square_log_sum_le_split (f : ℤ[X]) (z X : ℕ) :
         · exact (sum_biUnion_le_of_nonneg _ _ _ hLogBound28).trans
             (sum_le_sum fun l _ => sum_biUnion_le_of_nonneg _ _ _ hLogBound28)
 
-private lemma prime_square_progression_sum_le (hU : PrimeProgressionLogSumBound) (f : ℤ[X]) (A l X : ℕ) (hl : l.Prime) (hLogX2 : l ^ 2 ≤ X)
+private lemma prime_square_progression_sum_le (hU : PrimeProgressionLogSumBound) (f : ℤ[X]) (A l X : ℕ) (hl :
+    l.Prime) (hLogX2 : l ^ 2 ≤ X)
     (hA : rootCountMod2 f (l ^ 2) ≤ A) :
     ∑ x ∈ range (l ^ 2) with ((l ^ 2 : ℕ) : ℤ) ∣ f.eval ((x : ℕ) : ℤ),
       ∑ p ∈ range (X + 1) with
@@ -174,7 +175,8 @@ private lemma prime_square_progression_sum_le (hU : PrimeProgressionLogSumBound)
         mul_le_mul (by exact_mod_cast hA) hV hV0 (Nat.cast_nonneg A)
     _ = _ := by ring
 
-theorem large_prime_square_log_sum_bound (hU : PrimeProgressionLogSumBound) (hR : SquarefreePowerRootCountBound) : LargePrimeSquareLogSumBound := by
+theorem large_prime_square_log_sum_bound (hU : PrimeProgressionLogSumBound) (hR : SquarefreePowerRootCountBound) :
+    LargePrimeSquareLogSumBound := by
   intro f η hsep hdeg hη hEightEq hBadCard
   obtain ⟨Cb, hC2⟩ := hBadCard
   obtain ⟨C₀, hC₀⟩ := hR f 2 hsep hdeg (by norm_num)

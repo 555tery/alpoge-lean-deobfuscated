@@ -55,11 +55,13 @@ theorem mul_one_add_le_of_le_mul {u v : ℕ} {A X : ℝ} (hX : 1 ≤ X) (hA : A 
 end ArithBounds.ProjectiveEstimates.WittBounds.BoundedMonicGenerator
 
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
-open ArithmeticCore ArithmeticCore.V MvPolynomial ArithmeticCore.V.Vojta ProjectiveEstimates.WittBounds ProjectiveEstimates.WittBounds.BoundedMonicGenerator
+open ArithmeticCore ArithmeticCore.V MvPolynomial ArithmeticCore.V.Vojta ProjectiveEstimates.WittBounds
+    ProjectiveEstimates.WittBounds.BoundedMonicGenerator
   ProjectiveEstimates.WittBounds.MonicRelationTools _root_.StatementData
 open Fintype (card)
 
-theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelationFromElimination) (derivative : WittBounds.GenericDerivativeExtraction)
+theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelationFromElimination) (derivative :
+    WittBounds.GenericDerivativeExtraction)
     (factor : WittBounds.MinimalFactorExtraction) :
     ForwardStepReduction := by
   intro a G G' hGrowth hquot hRegular hFactorAux g s F K γ ι _ _ _ _ _ _ c e ρ x hι hγ hρ hx hind
@@ -138,7 +140,8 @@ theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelatio
     intro β
     have hVOneEq : V₁ = WittBounds.MonicRelationTools.specializeParams2
         (fun α : V.support => V.coeff α)
-            (WittBounds.MonicRelationTools.specializeNatWithParams μ (WittBounds.MonicRelationTools.polynomialWithCoeffVariables V id)) := by
+            (WittBounds.MonicRelationTools.specializeNatWithParams μ
+                (WittBounds.MonicRelationTools.polynomialWithCoeffVariables V id)) := by
       rw [WittBounds.MonicRelationTools.specialize_params_specialize_nat,
           WittBounds.MonicRelationTools.specialize_params_generic V id _ (fun _ => rfl)]
     rw [hVOneEq, WittBounds.MonicRelationTools.coeff_specialize_params]
@@ -188,7 +191,8 @@ theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelatio
               (V.totalDegree + 1 + V.support.card) * G^[2] g) auxValue :=
     ⟨WittBounds.MonicRelationTools.asPolynomialInNone (WittBounds.MonicRelationTools.specializeNatWithParams μ (pderiv (Sum.inr
         (Sum.inr none)) wOne)),
-      by rw [WittBounds.MonicRelationTools.map_as_univariate_specialize_params, WittBounds.MonicRelationTools.specialize_params_specialize_nat,
+      by rw [WittBounds.MonicRelationTools.map_as_univariate_specialize_params,
+          WittBounds.MonicRelationTools.specialize_params_specialize_nat,
            ← WittBounds.MonicRelationTools.pderiv_specialize_params, hDomain],
       WittBounds.MonicRelationTools.univariate_bound_of_bounded (hSubstBound
           (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pderiv hWOneBound _))⟩
@@ -199,7 +203,8 @@ theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelatio
               (V.totalDegree + 1 + V.support.card) * G^[2] g) polyLift := fun l =>
     ⟨WittBounds.MonicRelationTools.asPolynomialInNone (WittBounds.MonicRelationTools.specializeNatWithParams μ (-pderiv (Sum.inr
         (Sum.inl l)) wOne)),
-      by rw [WittBounds.MonicRelationTools.map_as_univariate_specialize_params, WittBounds.MonicRelationTools.specialize_params_specialize_nat,
+      by rw [WittBounds.MonicRelationTools.map_as_univariate_specialize_params,
+          WittBounds.MonicRelationTools.specialize_params_specialize_nat,
            map_neg, ← WittBounds.MonicRelationTools.pderiv_specialize_params, hDomain],
       WittBounds.MonicRelationTools.univariate_bound_of_bounded (hSubstBound
           (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_neg2
@@ -317,7 +322,8 @@ theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelatio
   have hQuadraticLeGNext : D + D + D * D ≤ G' g := hfin (i := 8)
       (by have := hg (by norm_num : 7 + 1 = 8) hD hD; omega)
     (by norm_num)
-  have hWTwoCoeffBound : Bounded2 D (W₂.coeff (d + 1)) := DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
+  have hWTwoCoeffBound : Bounded2 D (W₂.coeff (d + 1)) :=
+      DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
       (by omega) (hWTwoBound.2 (d + 1))
   refine ⟨γ ⊕ (V.support ⊕ V₂.support), inferInstance, c', Sum.inl,
     rename (Sum.map id e) (W₂.coeff (d + 1)) * ∑ l, C (μ l : ℤ) * X (Sum.inr l),
@@ -333,7 +339,8 @@ theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelatio
   rotate_left 6
   · dsimp only
     rw [hθ]
-    refine ⟨hScaledThetaEval, WittBounds.MonicRelationTools.minimal_at_scaled_root c' (x ∘ e) theta _ (d + 1) _ hMonicFormSpec hMappedCoeffNeZero hVTwoEval,
+    refine ⟨hScaledThetaEval, WittBounds.MonicRelationTools.minimal_at_scaled_root c' (x ∘ e) theta _ (d +
+        1) _ hMonicFormSpec hMappedCoeffNeZero hVTwoEval,
         ?_, fun l => ?_⟩
     · rw [hPolyEvalSpec auxValue _ hBD, hAuxEval]
       exact mul_ne_zero (pow_ne_zero _ hEvalCoeffNeZero) hDerivativeSpec
@@ -377,7 +384,8 @@ theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelatio
       exact_mod_cast hg (by norm_num : 6 + 1 = 7) hu hWitness
     have hVTwoCoeffHeight : ∀ β, ht (V₂.coeff β) ≤ (G^[8] g : ℝ) * (1 + S) := by
       intro β
-      refine (hFactorAux (G^[2] g) F (Option (Fin s)) V₁ V₂ _ hOptionCardBound hVOneNeZero hVOneTotalDegree hVOneCoeffHeight hVTwoDeg2 hVTwoRel
+      refine (hFactorAux (G^[2] g) F (Option (Fin s)) V₁ V₂ _ hOptionCardBound hVOneNeZero hVOneTotalDegree
+          hVOneCoeffHeight hVTwoDeg2 hVTwoRel
           β).trans
         ((WittBounds.BoundedMonicGenerator.mul_one_add_le_of_le_mul (u := G (G^[2] g)) (v := G^[7] g) hX le_rfl).trans
           (mul_le_mul_of_nonneg_right ?_ (by linarith)))
@@ -405,7 +413,8 @@ theorem effective_monic_relation_of_inputs (relation : WittBounds.GenericRelatio
       DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le
           (by simpa using (hμ l).trans (hSubstDegree.trans Nat.lt_two_pow_self.le)))
           (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable _)
-    refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_ (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
+    refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_
+        (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
         (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_rename (hWTwoBound.2 (d + 1)) (Sum.map id e))
       (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_sum Finset.univ _ hIndexedBound))
     rw [Finset.card_univ]

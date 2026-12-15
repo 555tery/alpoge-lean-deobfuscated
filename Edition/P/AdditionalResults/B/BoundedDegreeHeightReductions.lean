@@ -35,9 +35,11 @@ def BoundedDegreeExplicitOrderBound : Prop :=
   ∀ (A : ℝ) (B : ℕ), 1 ≤ A →
     ∀ (K : Type) [Field K] [NumberField K], BoundedDegreeHeightInequality (6 * Module.finrank ℚ K) A B →
     ∀ (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ), ¬ HasNonScalarRationalEndomorphism W → HasStableCyclicSubgroup W N →
-        (N : ℝ) ≤ 6 * isogenyHeightConstant ^ 2 * (2 * isogenyHeightExponent * (stripRegion A B (Module.finrank ℚ K) : ℝ) ^ (k1_2 + 2)) ^ (2 * isogenyHeightExponent)
+        (N : ℝ) ≤ 6 * isogenyHeightConstant ^ 2 * (2 * isogenyHeightExponent * (stripRegion A B (Module.finrank ℚ K) :
+            ℝ) ^ (k1_2 + 2)) ^ (2 * isogenyHeightExponent)
 
-theorem bounded_degree_height_of_uniform {A : ℝ} {B : ℕ} (h : UniformHeightInequality A B) (D : ℕ) : BoundedDegreeHeightInequality D A B :=
+theorem bounded_degree_height_of_uniform {A : ℝ} {B : ℕ} (h : UniformHeightInequality A B) (D : ℕ) :
+    BoundedDegreeHeightInequality D A B :=
   fun F _ _ _ t h0 h1 => h F t h0 h1
 
 theorem order_or_j_height_of_bounded_degree (h : BoundedDegreeOrderOrJHeight) : OrderOrJHeightBound := by

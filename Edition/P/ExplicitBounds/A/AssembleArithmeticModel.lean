@@ -26,7 +26,8 @@ namespace ArithBounds.ProjectiveEstimates.TransferCertificate
 
 theorem projectiveEstimates_holds : ProjectiveEstimates.LevelBounds.encodingReduction :=
   main_of_components ⟨quotient_value_bound, vanishing_inherited, cramer_solution_bound, tangent_bound_of_cramer,
-    chart_values_natural, universal_box_polynomial_bounds, bounded_charts_count, exists_nonsingular_row_selection, transfer_specialized_equations, transfer_normalized_tangent_data, transfer_box_ratio_conditions,
+    chart_values_natural, universal_box_polynomial_bounds, bounded_charts_count, exists_nonsingular_row_selection,
+        transfer_specialized_equations, transfer_normalized_tangent_data, transfer_box_ratio_conditions,
     regular_box_quotient_bounds, lifted_system_bounded_regular, assemble_quotient_symbol_transfer, transfer_complexity_growth_bound,
         assemble_regular_box_transfer⟩ EffectiveChain.polynomial_bound_properties_hold2
 

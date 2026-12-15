@@ -17,7 +17,7 @@ variable {p : ℕ} [Fact p.Prime] {k K A α : Type} [Field k] [Field K] [Algebra
   [Algebra (WittTwo p k) A] [CharP K p] [IsAlgClosed k] [hasGraphSizeBound k K]
 
 def wittShiftCorrection (a : WittTwo p k) (t : K) : K :=
-  algebraMap k K (secondCoeff a) + floorMismatchSet p (t - algebraMap k K (firstCoeff a)) (algebraMap k K (firstCoeff a))
+  algebraMap k K (secondCoeff a) + signedWittAddCorrection p (t - algebraMap k K (firstCoeff a)) (algebraMap k K (firstCoeff a))
 
 open Classical in
 def fiberSupportedValue (t : K) (a : k) (f : K) : Place2 k K → K := fun P => if P.1 (t - algebraMap k K a) < 1 then f else 0
@@ -28,10 +28,10 @@ omit [CharP K p] [IsAlgClosed k] [hasGraphSizeBound k K] in
 theorem lift_value_eq_witt_shift_correction {φ : M.Lift} {t : A} {a : WittTwo p k}
     (h : φ.secondCoordinate (t - algebraMap (WittTwo p k) A a) = 0) : φ.secondCoordinate t = wittShiftCorrection a (M.red t) := by
   conv_lhs => rw [← sub_add_cancel t (algebraMap (WittTwo p k) A a)]
-  rw [φ.second_coord_add, h, φ.second_coord_algebraMap, map_sub, M.reduction_algebraMap, zero_add, wittShiftCorrection]
+  rw [φ.second_coord_add, h, φ.second_coord_algebraMap, map_sub, M.red_algebraMap, zero_add, wittShiftCorrection]
 
-theorem RegularLiftFamily.functional_eq_sum_over_branch_fibers (F : RegularLiftFamily M E) (hx : isSeparatingParameter k M.base_proof)
-    (hc : ∀ P : Place2 k K, M.HasLocalDifferentialWitness E P) {t : A} (ht : isSeparatingParameter k (M.red t)) {ι : Type} [Fintype ι]
+theorem RegularLiftFamily.functional_eq_sum_over_branch_fibers (F : RegularLiftFamily M E) (hx : IsSeparatingElement k M.base_proof)
+    (hc : ∀ P : Place2 k K, M.HasLocalDifferentialWitness E P) {t : A} (ht : IsSeparatingElement k (M.red t)) {ι : Type} [Fintype ι]
     {a : ι → WittTwo p k} (ha : Function.Injective fun i => firstCoeff (a i))
     (hSecondAux8 : ∀ (i : ι) (P : Place2 k K), P.1 (M.red t - algebraMap k K (firstCoeff (a i))) < 1 →
       M.HasBoundedNormalizedSecondCoordinate E P (t - algebraMap (WittTwo p k) A (a i)) ∧
@@ -41,12 +41,12 @@ theorem RegularLiftFamily.functional_eq_sum_over_branch_fibers (F : RegularLiftF
       t ∈ M.regularSubalgebra2 E P ∧ differentialDivisor k (M.red t) P = 0)
     {h : K} (hh : h ∈ pluricanonicalSpace k M.base_proof (p + 1)) :
     F.liftFunctional h = ∑ i, residueSum k (M.red t) (fiberSupportedValue (M.red t) (firstCoeff (a i))
-      (h / derivWithRespectTo k M.base_proof (M.red t) ^ (p + 1) * wittShiftCorrection (a i) (M.red t))) := by
+      (h / derivativeWrt k M.base_proof (M.red t) ^ (p + 1) * wittShiftCorrection (a i) (M.red t))) := by
   classical
   have hReductionBound : ∀ i, M.red (t - algebraMap (WittTwo p k) A (a i)) = M.red t - algebraMap k K (firstCoeff (a i)) :=
-    fun i => by rw [map_sub, M.reduction_algebraMap]
-  have hdt : derivWithRespectTo k M.base_proof (M.red t) ≠ 0 := (separating_iff_deriv_ne_zero hx).1 ht
-  have hdi : ∀ i, derivWithRespectTo k M.base_proof (M.red (t - algebraMap (WittTwo p k) A (a i))) ≠ 0 := fun i => by
+    fun i => by rw [map_sub, M.red_algebraMap]
+  have hdt : derivativeWrt k M.base_proof (M.red t) ≠ 0 := (isSeparating_iff_derivative_ne_zero hx).1 ht
+  have hdi : ∀ i, derivativeWrt k M.base_proof (M.red (t - algebraMap (WittTwo p k) A (a i))) ≠ 0 := fun i => by
     rwa [hReductionBound, map_sub, Derivation.map_algebraMap, sub_zero]
   have hNonzero : ∀ i, M.red t - algebraMap k K (firstCoeff (a i)) ≠ 0 := fun i h0 => hdi i (by rw [hReductionBound, h0, map_zero])
   have hconst : ∀ (P : Place2 k K) (c : k), P.1 (algebraMap k K c) ≤ 1 := fun P c => by
@@ -93,7 +93,7 @@ theorem RegularLiftFamily.functional_eq_sum_over_branch_fibers (F : RegularLiftF
           le_antisymm (P.1.map_sub_le hLabelBound (hconst P _)) (not_lt.mp (hP i))
         obtain ⟨hmem, hDivEq2⟩ := hRest P h1 hLabelBound
         refine WittCurveModel.IsLocallyBoundedLift.regular_of_vanishing_on_witness hx (F.isRegular P) hmem ?_ hφt
-        have := congrArg (fun D : Divisor3 k K => D P) (differential_divisor_change_variable hx ht)
+        have := congrArg (fun D : Divisor3 k K => D P) (differentialDivisor_change hx ht)
         simp only [Finsupp.add_apply, principal_divisor_apply, hDivEq2] at this
         rw [P.v_eq_sum_V hdt]
         congr 1
@@ -104,7 +104,7 @@ theorem RegularLiftFamily.functional_eq_sum_over_branch_fibers (F : RegularLiftF
     simp only [Set.mem_iUnion, Set.mem_ofPred_eq, not_exists, not_not] at hno hP
     exact hP (by rw [hAlgebraMapEq P fun i => by rw [hno i]; exact lt_irrefl _, hφt])
   have hmem : ∀ i, fiberSupportedValue (M.red t) (firstCoeff (a i))
-      (h / derivWithRespectTo k M.base_proof (M.red t) ^ (p + 1) * wittShiftCorrection (a i) (M.red t)) ∈ adeleSpace k K := fun i =>
+      (h / derivativeWrt k M.base_proof (M.red t) ^ (p + 1) * wittShiftCorrection (a i) (M.red t)) ∈ adeleSpace k K := fun i =>
     adeles_mem_of_finite_bad ((finite_valuation_ne_one3 (hNonzero i)).subset fun P hP => by
       simp only [Set.mem_ofPred_eq] at hP ⊢
       intro h1

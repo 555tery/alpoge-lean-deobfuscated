@@ -20,7 +20,8 @@ theorem two_mul_sum_arith_progression (c E T : ℕ) (h : c * T ≤ E) :
     push_cast
     ring
 
-theorem wronskian_degree_inequality (hInput23 : TwistedDeterminantNonvanishing) (hLift24 : TwistedDeterminantDivisibility) (hBound25 : TwistedDeterminantWeightBound) (hWeight12 : CoprimeFactorWeightBound) : WeightedExpansionOrderBound := by
+theorem wronskian_degree_inequality (hInput23 : TwistedDeterminantNonvanishing) (hLift24 : TwistedDeterminantDivisibility)
+    (hBound25 : TwistedDeterminantWeightBound) (hWeight12 : CoprimeFactorWeightBound) : WeightedExpansionOrderBound := by
   intro p _ a b E T r h om δ i Q ha hb hDistSwap hQ hdeg hTPow5 hiso hs hNondeg
   have hD := hInput23 p b T Q hb hDistSwap hQ hdeg hTPow5
   obtain ⟨w, hDetNe19, hWlEq⟩ := hBound25 p a b E T Q hiso

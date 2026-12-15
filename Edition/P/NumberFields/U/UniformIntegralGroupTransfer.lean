@@ -22,7 +22,7 @@ namespace PrimeSelectionExists
 
 variable {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
 
-theorem x_aux_add_margin_le_step {K : ValueContext A n} (hK : K.Admissible6) : K.hXAux + K.S.linearTerm ≤ K.L := by
+theorem x_aux_add_margin_le_step {K : ValueContext A n} (hK : K.Admissible6) : K.hXAux + K.S.logP2 ≤ K.L := by
   have h1 := hK.xs2.2.2.1
   have h2 := hK.hundred_mul_div_pow_le hK.j_pos.le (show 13 < 60 by norm_num)
   have h3 : 0 ≤ K.J / (K.Q : ℝ) ^ 60 := div_nonneg hK.j_pos.le (hK.prime_pow_real_pos 60).le
@@ -64,7 +64,7 @@ theorem chain_step_contraction (combinedConsequence : IntegralRepresentation) {K
       omega
     have hIntEq : IndexIntegrality.int (chainIndex K dep x.1 ((x.2 : ℕ) + 1)) = IndexIntegrality.int (chainIndex K dep x.1 x.2) :=
       (progression2.kind.1 _ _).trans (progression2.kind.1 _ _).symm
-    have hGapLe : budget K dep (chainIndex K dep x.1 x.2) + 2 * K.hXAux ≤
+    have hBudgetStep : budget K dep (chainIndex K dep x.1 x.2) + 2 * K.hXAux ≤
         budget K dep (chainIndex K dep x.1 ((x.2 : ℕ) + 1)) := by
       rw [progression2.budgetChainIndex _ _ hIndexLe, progression2.budgetChainIndex _ _ hi1]
       have := two_x_aux_le_step hK
@@ -80,7 +80,7 @@ theorem chain_step_contraction (combinedConsequence : IntegralRepresentation) {K
       rw [e1, e0]
       exact progression2.compat7 x.1 x.2
     exact zero_add_shift_eq_mixed_add_zero.mono (combinedConsequence K hK R.Z (budget K dep) _ _ (action2 K dep τ) R.yp R.hCoordFamily
-      (fun δ => (progression2.size δ).2) progression2.card.1 hNonzero hIntEq hGapLe R.valid4.1 R.valid4.2 hint) le_rfl
+      (fun δ => (progression2.size δ).2) progression2.card.1 hNonzero hIntEq hBudgetStep R.hYp.1 R.hYp.2 hint) le_rfl
       fun P _ h _ => h
   · exact zero_add_shift_eq_mixed_add_zero.mono (zero_add_shift_eq_mixed_add_zero.of_forall (q := fun _ => True) fun _ _ => trivial) hK.mu_nonneg
       fun _ _ _ h => absurd h hx
@@ -149,8 +149,8 @@ theorem uniform_integral_group_laws2 : primeExistenceReduction := by
       _ ≤ (K.Q : ℝ) ^ 15 * K.μ :=
         mul_le_mul_of_nonneg_right (le_trans (by linarith [hN.hundred_le_Q]) hQLePowFifteen) hμ
   have hPowMono := mul_le_mul_of_nonneg_right (hN.hundred_mul_pow_le_pow (show 15 < 60 by norm_num)) hμ
-  obtain ⟨P, hP, ⟨⟨hPs, hPSmall⟩, hPc⟩, hPRest⟩ := zero_add_shift_eq_mixed_add_zero.of_dense projectiveStar (hN.lt_card_of_le (by nlinarith))
-  have hlq : Real.log (P.1 : ℕ) ≤ K.S.linearTerm := (K.S.hP P hP).2
+  obtain ⟨P, hP, ⟨⟨hPs, hPSmall⟩, hPc⟩, hPRest⟩ := zero_add_shift_eq_mixed_add_zero.exists_of_lt_card projectiveStar (hN.lt_card_of_le (by nlinarith))
+  have hlq : Real.log (P.1 : ℕ) ≤ K.S.logP2 := (K.S.hP P hP).2
   have hLogPPos : 0 < Real.log (P.1 : ℕ) := Real.log_pos (by exact_mod_cast P.1.2.one_lt)
   have hStepAux := x_aux_add_margin_le_step hN
   have hStepLeJ := step_le_J hN
@@ -169,12 +169,12 @@ theorem uniform_integral_group_laws2 : primeExistenceReduction := by
       fun l hl => hPSmall l (Finset.mem_range.2 hl)⟩, hPRest,
     fun ω hω => hPc ω (List.mem_toFinset.2 hω)⟩
   have hi1 : i < K.Q ^ 13 + 1 := Nat.lt_of_succ_le (hi.trans (progression2.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1)
-  have hGapLe : (⌊(K.L - K.hXAux) / Real.log (P.1 : ℕ)⌋₊ : ℝ) * Real.log (P.1 : ℕ) +
+  have hBudgetStep : (⌊(K.L - K.hXAux) / Real.log (P.1 : ℕ)⌋₊ : ℝ) * Real.log (P.1 : ℕ) +
       budget K dep (chainIndex K dep β i) + K.hXAux ≤ budget K dep (chainIndex K dep β (i + 1)) := by
     rw [progression2.budgetChainIndex β i hi1.le, progression2.budgetChainIndex β (i + 1) hi1]
     push_cast
     linarith
-  exact hPs ⟨β, ⟨i, hi1⟩⟩ (Finset.mem_univ _) hi _ hGapLe (by linarith)
+  exact hPs ⟨β, ⟨i, hi1⟩⟩ (Finset.mem_univ _) hi _ hBudgetStep (by linarith)
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 
@@ -284,7 +284,7 @@ theorem partialShear_add_single2 [DecidableEq ι] (u : ℤ) (c : SignedDigitExpa
 
 end
 
-theorem contraction_of_partialTransfer [Fintype ι] [DecidableEq ι] (hMonoInput : singleStepContractionLaws) {K : ValueContext A n}
+theorem contraction_of_partialTransfer [Fintype ι] [DecidableEq ι] (hDecomp33 : singleStepContractionLaws) {K : ValueContext A n}
     {dep : ι → ℕ} {τ : ι → ℝ≥0} (additionLawsExistIff : LayeredChainIndexLaws K dep τ) {q : Nat.Primes}
     (Z : LayeredIndex K dep × K.C → IntegerObservable) (pt : A.X q) (u : ℤ)
     {p δ : ℝ} (hDataZ : ∀ α, Loc (Z α))
@@ -292,7 +292,7 @@ theorem contraction_of_partialTransfer [Fintype ι] [DecidableEq ι] (hMonoInput
       HasSmallDisplacement Z pt (hSumEstimate4 (addCoordinateMultiple (chainIndex K dep β (i + 1)) (chainIndex K dep β i) u)) p δ) :
     ∀ (N : ℕ) (c : SignedDigitExpansion dep → ℕ), (∀ β, c β ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot β)) → ∑ β, c β = N →
       HasSmallDisplacement Z pt (hSumEstimate4 (partialShear4 K dep u c)) (N * p) (N * δ) := by
-  obtain ⟨hMono, -, hcomp, -⟩ := hMonoInput Z pt hDataZ
+  obtain ⟨hMono, -, hcomp, -⟩ := hDecomp33 Z pt hDataZ
   intro N
   induction N with
   | zero =>
@@ -312,21 +312,21 @@ theorem contraction_of_partialTransfer [Fintype ι] [DecidableEq ι] (hMonoInput
       by_cases hb : β' = β
       · subst hb; simp [c₀]; omega
       · simp [c₀, hb]
-    have hSumEq2 : ∑ β', c₀ β' = N := by
+    have hSumReduced : ∑ β', c₀ β' = N := by
       have := hsum
       rw [hsplit] at this
       simpa [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single'] using this
-    have hcZeroLe : ∀ β', c₀ β' ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot β') := by
+    have hReducedLe : ∀ β', c₀ β' ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot β') := by
       intro β'
       by_cases hb : β' = β
       · subst hb; simp only [c₀, Function.update_self]; exact (Nat.sub_le _ _).trans (hle _)
       · simp only [c₀, Function.update_of_ne hb]; exact hle β'
-    have hDigitSucc : c₀ β + 1 = c β := by simp [c₀]; omega
-    have htop : c₀ β + 1 ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot β) := hDigitSucc ▸ hle β
+    have hReducedSuccEq : c₀ β + 1 = c β := by simp [c₀]; omega
+    have htop : c₀ β + 1 ≤ scaledCeiling K τ (G.SignedDigitExpansion.slot β) := hReducedSuccEq ▸ hle β
     have hQ : c₀ β < K.Q ^ 13 + 1 := by
       have := (additionLawsExistIff.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1
       omega
-    have hMapEq := hcomp _ _ _ _ _ _ (ih c₀ hcZeroLe hSumEq2) (hStepDistLe β (c₀ β) htop)
+    have hMapEq := hcomp _ _ _ _ _ _ (ih c₀ hReducedLe hSumReduced) (hStepDistLe β (c₀ β) htop)
     rw [← pointwise_lift_comp, ← partialShear_add_single2 u c₀ β hQ, ← hsplit] at hMapEq
     convert hMapEq using 1 <;> push_cast <;> ring
 
@@ -334,9 +334,9 @@ end LayeredContractionConclusion
 
 open LayeredContractionConclusion in
 theorem layered_contraction_reduction : partialShearReduction := by
-  intro hBase hMonoInput A n ι _ _ K dep τ hTau hDepSpec q Z pt u p δ hDataZ hp hδ hStepDistLe
+  intro hBase hDecomp33 A n ι _ _ K dep τ hTau hDepSpec q Z pt u p δ hDataZ hp hδ hStepDistLe
   have additionLawsExistIff := hBase K dep τ hTau hDepSpec
-  obtain ⟨-, hmono, -, -⟩ := hMonoInput Z pt hDataZ
+  obtain ⟨-, hmono, -, -⟩ := hDecomp33 Z pt hDataZ
   have hN : ∑ β : SignedDigitExpansion dep, scaledCeiling K τ (G.SignedDigitExpansion.slot β) ≤ K.Q ^ 15 :=
     calc ∑ β : SignedDigitExpansion dep, scaledCeiling K τ (G.SignedDigitExpansion.slot β) ≤ ∑ _β : SignedDigitExpansion dep, (K.Q ^ 13 + 1) :=
           Finset.sum_le_sum fun β _ => (additionLawsExistIff.mem_ker_of_span _).2.1
@@ -344,7 +344,7 @@ theorem layered_contraction_reduction : partialShearReduction := by
       _ ≤ K.Q ^ 15 := additionLawsExistIff.card.2.1
   have hN' : ((∑ β : SignedDigitExpansion dep, scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by
     exact_mod_cast hN
-  have hMapEq := contraction_of_partialTransfer hMonoInput additionLawsExistIff Z pt u hDataZ (fun β i hi => hStepDistLe β i hi) _
+  have hMapEq := contraction_of_partialTransfer hDecomp33 additionLawsExistIff Z pt u hDataZ (fun β i hi => hStepDistLe β i hi) _
     (fun β => scaledCeiling K τ (G.SignedDigitExpansion.slot β)) (fun _ => le_rfl) rfl
   rw [partialTransfer_full_eq_chainPowerSum] at hMapEq
   exact hmono _ _ _ _ _ hMapEq (mul_le_mul_of_nonneg_right hN' hp)
@@ -404,11 +404,11 @@ theorem chain_contraction_conclusion : contractionConsequence := by
   refine ⟨?_, ?_, ?_⟩
   ·
     have hL := initialExtraConsequence K dep τ hK hS q R.Z ((A.bracket2 q).nu2 ((m : ℝ≥0) • R.yp)) (((q : ℕ) : ℤ) ^ m)
-      (K.π / (K.Q : ℝ) ^ 20) (m * K.invLogPow 59) hloc (div_nonneg hK.hProb2.1.le (hK.prime_pow_real_pos 20).le)
+      (K.π / (K.Q : ℝ) ^ 20) (m * K.invLogPow 59) hloc (div_nonneg hK.piBound2.1.le (hK.prime_pow_real_pos 20).le)
       (mul_nonneg hm (hK.errorBound_pos 59).le) hG.step
     have hB := (extraInput R.Z ((A.bracket2 q).nu2 ((m : ℝ≥0) • R.yp)) hloc).2.2.2 _ _ _ (R.point2 q m) hL
     have h5 := secondConsequence K hK R.Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) (action2 K dep τ) R.y₀ R.yp (K.invLogPow 60) (K.invLogPow 60)
-      100 100 1 1 hStageTenPi R.initial2 R.valid4.2 (by norm_num) (by norm_num) hc
+      100 100 1 1 hStageTenPi R.initial2 R.hYp.2 (by norm_num) (by norm_num) hc
     have hdist : dist R.yp R.y₀ ≤ 7 / 10 * (K.Q : ℝ) ^ 2 * K.lam + (K.invLogPow 60 + K.invLogPow 60 + 1) := by
       rw [dist_comm]
       linarith [(abs_le.1 h5.1).2, hInitialResult.top_and_neg_decomposition]
@@ -432,7 +432,7 @@ theorem chain_contraction_conclusion : contractionConsequence := by
       rw [hK.Q_pow_mul_div_pow K.π (a := 15) (i := 5) (j := 20) (by norm_num)]
       have h := hK.hundred_mul_pow_le_pow (i := 0) (j := 5) (by norm_num)
       rw [pow_zero, mul_one] at h
-      exact div_le_div_of_nonneg_left hK.hProb2.1.le (by norm_num) (by linarith)
+      exact div_le_div_of_nonneg_left hK.piBound2.1.le (by norm_num) (by linarith)
     refine (extraInput R.Z (R.point2 q m) hloc).2.1 _ _ _ _ _ hB hp ?_
     rw [e1]
     have hScaledUnitBound := mul_le_mul_of_nonneg_left hunit hm

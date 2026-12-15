@@ -183,7 +183,7 @@ theorem exists_generic_fiber_pullback (hA : IntegralClosureOverlap) (φ : K) (G 
   have hcLe3 := closure_generic_fiber (O := O) φ
   have hBEstimate2 := closure_generic_fiber (O := O) φ⁻¹
   have sigma_mem := closure_sup_generic_fiber (O := O) hA φ hφ
-  obtain ⟨a', ha, ha'⟩ := chart2 G.t hcLe3 G.a G.entry_bound
+  obtain ⟨a', ha, ha'⟩ := chart2 G.t hcLe3 G.a G.leftComp
   obtain ⟨b', hb, hb'⟩ := chart2 G.t hBEstimate2 G.b G.rightComp
   have ad_decomp := spec_is_pullback_of_localization sigma_mem
   have hPullback6 := IsPullback.of_right (h₁₂ := spec (algebraMap F (integralClosureAdjoin F φ)))

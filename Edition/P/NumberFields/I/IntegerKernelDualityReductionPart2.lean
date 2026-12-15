@@ -22,7 +22,8 @@ def kernelAnnihilatorRowSpanStatement : Prop := ∀ (d N : ℕ) (M : Matrix (Fin
   (∀ x : Fin N → ℝ, (∀ i, ∑ j, (M i j : ℝ) * x j = 0) → ∑ j, z j * x j = 0) →
   ∃ y : Fin d → ℝ, ∀ j, z j = ∑ i, y i * M i j
 
-def integerKernelApproximationReduction : Prop := integerAndRealKernelBasisStatement → integerKernelFunctionalExtension → kernelAnnihilatorRowSpanStatement →
+def integerKernelApproximationReduction : Prop := integerAndRealKernelBasisStatement → integerKernelFunctionalExtension →
+    kernelAnnihilatorRowSpanStatement →
   integerKernelApproximationStatement
 
 end ArithmeticCore.NumberFields

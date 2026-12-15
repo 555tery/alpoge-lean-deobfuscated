@@ -9,7 +9,8 @@ public import P.Consequences.S.SpecializationPipelineStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds Finset
 
 section Values
 variable {L L' F : Type} [Field L] [Field L'] [Field F]
@@ -225,7 +226,8 @@ private theorem map_parameter_difference_product (hx : ∀ j f, ψ (P.x (.inl j)
 private theorem hankel_polynomial_eq_map (hx : ∀ j f, ψ (P.x (.inl j) f) = P'.x (.inl j) f)
     (hpd : ∀ j g, P'.pd (.inl j) (ψ g) = ψ (P.pd (.inl j) g)) (e D : ℕ) :
     taylorHankelDet P' e D = MvPolynomial.map ψ (taylorHankelDet P e D) := by
-  rw [taylorHankelDet, taylorHankelDet, shiftedHankelDet, shiftedHankelDet, RingHom.map_det, ← map_parameter_difference_product ψ hx, ← map_parameter_difference_product ψ hx,
+  rw [taylorHankelDet, taylorHankelDet, shiftedHankelDet, shiftedHankelDet, RingHom.map_det,
+      ← map_parameter_difference_product ψ hx, ← map_parameter_difference_product ψ hx,
     ← map_div₀]
   congr 1
   ext i j
@@ -247,7 +249,8 @@ private def pointRingGenerators : Set P.L :=
 private def pointSubring : Subring P.L := Subring.closure (pointRingGenerators P q)
 
 private def localizedPointSubring : Subring P.L :=
-  Subring.closure (pointRingGenerators P q ∪ {((Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det)⁻¹, (shiftedParameterProduct P 0)⁻¹})
+  Subring.closure (pointRingGenerators P q ∪ {((Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det)⁻¹,
+      (shiftedParameterProduct P 0)⁻¹})
 
 variable {P q}
 
@@ -303,7 +306,8 @@ private theorem coord_deriv_mem_localized_point_ring (hs : ∀ j b, 𝓑.s b ∈
     (hD : ∀ j, ∀ f ∈ (q j).1, 𝓑.D f ∈ (q j).1) (a : 𝓑.Index2) {g : P.L} (hg : g ∈ localizedPointSubring P q) :
     coordinateDerivation P a g ∈ localizedPointSubring P q := by
   rw [coordinateDerivation, sum_smul_derivation_apply2]
-  exact sum_mem fun j _ => mul_mem (inv_entry_mem_localized_point_ring hs a j) (partialDerivative_mem_localizedPointSubring hs ht hD j g hg)
+  exact sum_mem fun j _ => mul_mem (inv_entry_mem_localized_point_ring hs a j)
+      (partialDerivative_mem_localizedPointSubring hs ht hD j g hg)
 
 private theorem polynomial_deriv_mem_map_range (hs : ∀ j b, 𝓑.s b ∈ (q j).1) (ht : ∀ j, 𝓑.t ∈ (q j).1)
     (hD : ∀ j, ∀ f ∈ (q j).1, 𝓑.D f ∈ (q j).1) {p : MvPolynomial 𝓑.Index2 P.L}
@@ -342,7 +346,8 @@ private theorem hankel_polynomial_mem_map_range (hs : ∀ j b, 𝓑.s b ∈ (q j
     taylorHankelDet P e D ∈ (MvPolynomial.map (localizedPointSubring P q).subtype).range := by
   have hg : shiftedParameterProduct P e / shiftedParameterProduct P 0 ∈ localizedPointSubring P q := by
     rw [div_eq_mul_inv]
-    exact mul_mem (pointSubring_le_localizedPointSubring (parameter_product_mem_point_subring ht e)) (Subring.subset_closure (Or.inr (Or.inr rfl)))
+    exact mul_mem (pointSubring_le_localizedPointSubring (parameter_product_mem_point_subring ht e))
+        (Subring.subset_closure (Or.inr (Or.inr rfl)))
   exact det_mem_subring2 _ _ fun i j => taylorCoeff_mem_map_range hs ht hD hg _
 
 end Branching
@@ -369,7 +374,8 @@ private theorem point_subring_le_agreement (hx : ∀ j f, ψ (P.x (.inl j) f) = 
     · simpa [(hz.const c).2] using (hz'.const c).2
 
 private theorem localized_point_subring_le_agreement (hx : ∀ j f, ψ (P.x (.inl j) f) = P'.x (.inl j) f)
-    (hz : CompatibleSpecialization P z (Sum.elim q r)) (hz' : CompatibleSpecialization P' z' (Sum.elim q r')) (hN : IsAdmissiblePointFamily 𝓑 q)
+    (hz : CompatibleSpecialization P z (Sum.elim q r)) (hz' : CompatibleSpecialization P' z' (Sum.elim q r'))
+        (hN : IsAdmissiblePointFamily 𝓑 q)
     (hs : ∀ j b, 𝓑.s b ∈ (q j).1) (ht : ∀ j, 𝓑.t ∈ (q j).1) :
     localizedPointSubring P q ≤ evaluationAgreementSubring z z' ψ.toRingHom := by
   have hb := point_subring_le_agreement ψ hx hz hz'

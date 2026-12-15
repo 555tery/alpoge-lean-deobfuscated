@@ -94,13 +94,19 @@ def ScaledRootVariationIntegrality : Prop := ∀ (g d m : ℕ) (F : Type) [Field
     IsIntegral ℤ (((G g).factorial : F) * Polynomial.aeval (z a) R)
 
 def genericRootBound : Prop := PolynomialBoundProperties → SingleRootProductElimination
-def RootProductElimination : Prop := PolynomialBoundProperties → SingleRootProductElimination → ∀ G G', IteratedLift 1 G G' → RootTupleProductElimination G'
-def linearFormBound : Prop := PolynomialBoundProperties → ∀ G G', Lift G G' → RootTupleProductElimination G → LinearFormProductCoefficientBound G'
-def separationBound : Prop := PolynomialBoundProperties → DualNumberEvaluationIdentities → DualNumberProductEstimate → ShiftChainSeparation → SimultaneousLinearFormLowerBound → ∀ G G', Lift G G' →
+def RootProductElimination : Prop := PolynomialBoundProperties → SingleRootProductElimination → ∀ G G',
+    IteratedLift 1 G G' → RootTupleProductElimination G'
+def linearFormBound : Prop := PolynomialBoundProperties → ∀ G G', Lift G G' → RootTupleProductElimination G →
+    LinearFormProductCoefficientBound G'
+def separationBound : Prop := PolynomialBoundProperties → DualNumberEvaluationIdentities → DualNumberProductEstimate →
+    ShiftChainSeparation → SimultaneousLinearFormLowerBound → ∀ G G', Lift G G' →
   LinearFormProductCoefficientBound G → RootDirectionalDerivativeBound G'
-def segmentValuationBound : Prop := PolynomialBoundProperties → ArithBounds.RationalHeights.Elimination3.FinitePlaceDiscriminantBounds → ArithBounds.FieldCounting.integralityTransfer → ShiftChainConditions → weightLowerBound →
+def segmentValuationBound : Prop := PolynomialBoundProperties →
+    ArithBounds.RationalHeights.Elimination3.FinitePlaceDiscriminantBounds →
+    ArithBounds.FieldCounting.integralityTransfer → ShiftChainConditions → weightLowerBound →
   ∀ G G', Lift G G' → RootDirectionalDerivativeBound G → ScaledRootVariationIntegrality G'
-def MinimalPolynomialGrowthRigidity : Prop := PolynomialBoundProperties → ShiftChainConditions → RootVariationInterpolation → MinimalPolynomialSplitting → ∀ G G', Lift G G' →
+def MinimalPolynomialGrowthRigidity : Prop := PolynomialBoundProperties → ShiftChainConditions →
+    RootVariationInterpolation → MinimalPolynomialSplitting → ∀ G G', Lift G G' →
   RootDirectionalDerivativeBound G → ScaledRootVariationIntegrality G → MinimalPolynomialRigidity2 G'
 
 structure AuxiliaryEstimates3 : Prop where

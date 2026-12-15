@@ -34,20 +34,20 @@ theorem eval_comp_linearSubst (x : κ → ℂ) : (eval x).comp (ratio_scalar_des
   ringHom_ext (fun _ => by simp [ratio_scalar_descends]) fun i => by simp [ratio_scalar_descends, mulVec, dotProduct]
 theorem linearSubst_isHomogeneous {P : MvPolynomial (Fin d) ℂ} (h : P.IsHomogeneous k) : (ratio_scalar_descends S P).IsHomogeneous k :=
   one_mul k ▸ h.eval₂ _ _ (isHomogeneous_C κ) fun _ => .sum _ _ _ fun _ _ => isHomogeneous_C_mul_X _ _
-theorem exists_annihilator_with_nonzero_const_coeff {Y : Set (κ → ℂ)} {Q : κ → Polynomial (MvPolynomial (Fin d) ℂ)} (normExponent : ∀ c, (Q c).Monic)
+theorem exists_annihilator_with_nonzero_const_coeff {Y : Set (κ → ℂ)} {Q : κ → Polynomial (MvPolynomial (Fin d) ℂ)} (hMonic30 : ∀ c, (Q c).Monic)
     (z : ∀ c, ∀ y ∈ Y, eval y (((Q c).map (ratio_scalar_descends S)).eval (X c)) = 0) (F) :
     ∃ q : Polynomial _, q.coeff 0 ≠ 0 ∧ ∀ y ∈ Y, eval y F ≠ 0 → eval y ((q.map (ratio_scalar_descends S)).eval F) = 0 := by
   obtain ⟨φ, h⟩ : ∃ φ : MvPolynomial κ ℂ →+* Y → ℂ, ∀ P y, φ P y = eval y.1 P := ⟨RingHom.pi fun y => eval y.1, fun _ _ => rfl⟩
-  obtain ⟨p, normExponent, e⟩ : (φ.comp (ratio_scalar_descends S)).IsIntegralElem (φ F) := by
+  obtain ⟨p, hMonic30, e⟩ : (φ.comp (ratio_scalar_descends S)).IsIntegralElem (φ F) := by
     induction F using MvPolynomial.induction_on with
     | C a => rw [← show ratio_scalar_descends S (C a) = C a from eval₂Hom_C _ _ a]; exact RingHom.isIntegralElem_map (φ.comp (ratio_scalar_descends S))
     | add _ _ a b => rw [map_add]; exact a.add _ b
     | mul_X _ c a =>
       rw [map_mul]
-      refine a.mul _ ⟨Q c, normExponent c, ?_⟩
+      refine a.mul _ ⟨Q c, hMonic30 c, ?_⟩
       rw [← Polynomial.eval₂_map, Polynomial.eval₂_hom]
       exact funext fun y => (h _ y).trans (z c _ y.2)
-  obtain ⟨q, e', n⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd p normExponent.ne_zero 0
+  obtain ⟨q, e', n⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd p hMonic30.ne_zero 0
   rw [map_zero, sub_zero] at e' n
   rw [e', Polynomial.eval₂_mul, Polynomial.eval₂_X_pow, ← Polynomial.eval₂_map, Polynomial.eval₂_hom] at e
   refine ⟨q, mt Polynomial.X_dvd_iff.2 n, fun y m o => ?_⟩

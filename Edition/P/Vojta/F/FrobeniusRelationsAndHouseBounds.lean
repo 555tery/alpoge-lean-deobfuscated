@@ -127,7 +127,7 @@ theorem denominator_frobenius_power_eq_pull {α β : Type} (den : MvPolynomial �
       pull p K n Sum.inl ((evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0 ^ p ^ (n - 1)) := by
   rw [map_pow, denominatorFrobeniusPower]
   congr 1
-  have hMapEq12 : (WittVector.map (pull p K n (Sum.inl : α → α ⊕ β)).toRingHom).comp
+  have hMapComp : (WittVector.map (pull p K n (Sum.inl : α → α ⊕ β)).toRingHom).comp
       (evalWittPolynomial p K (wittVariables p (fun _ : α => n) K)) = evalWittPolynomial p K fun a =>
           wittVariables p (fun _ : α ⊕ β => n) K (.inl a) := by
     rw [evalWittPolynomial, comp_eval₂Hom, evalWittPolynomial]
@@ -138,7 +138,7 @@ theorem denominator_frobenius_power_eq_pull {α β : Type} (den : MvPolynomial �
       refine WittVector.ext fun j => ?_
       rw [WittVector.map_coeff]
       exact pull_inl_witt_variables_coeff a j
-  rw [← hMapEq12, RingHom.comp_apply, WittVector.map_coeff]
+  rw [← hMapComp, RingHom.comp_apply, WittVector.map_coeff]
   rfl
 
 variable [CharP K p]
@@ -396,8 +396,8 @@ theorem logHeight_norm_eq {F : Type} [Field F] [NumberField F] (x : 𝓞 F) (hx 
 theorem period_height_bounds : HouseBoundsStatement := by
   intro F _ _
   refine ⟨one_le_lD, fun x y => ?_⟩
-  obtain ⟨hmul, hAdd2, hneg, hnn, hDivEq2, hnorm, -, hint⟩ := log_house_norm_properties F x y
-  refine ⟨hmul, hAdd2, hneg, hnn, hDivEq2, height_le_log_house x, ?_, ?_, ?_, fun n => (hint n).1⟩
+  obtain ⟨hmul, hOne, hneg, hnn, hTriangle, hnorm, -, hint⟩ := log_house_norm_properties F x y
+  refine ⟨hmul, hOne, hneg, hnn, hTriangle, height_le_log_house x, ?_, ?_, ?_, fun n => (hint n).1⟩
   · by_cases hx : x = 0
     · subst hx
       have : (0 : ℝ) ≤ finrank ℚ F * logHouse (0 : 𝓞 F) := mul_nonneg (by positivity) hnn

@@ -51,6 +51,7 @@ def GaloisActionEisensteinCoeff : Prop :=
   ∀ (p k : ℕ) [Fact p.Prime] (σ : ℂ ≃+* ℂ) (t : ZMod p), σ (ZMod.stdAddChar (1 : ZMod p)) = ZMod.stdAddChar t →
     ∀ (a : Fin 2 → ZMod p) (m : ℕ), σ (eisensteinQCoeff p k a m) = eisensteinQCoeff p k ![a 0, t * a 1] m
 
-def EisensteinFormsGaloisCoeffs : Prop := CongruenceEisensteinModular → EisensteinQExpansion → GaloisActionEisensteinCoeff → EisensteinFormsWithGaloisAction
+def EisensteinFormsGaloisCoeffs : Prop := CongruenceEisensteinModular → EisensteinQExpansion →
+    GaloisActionEisensteinCoeff → EisensteinFormsWithGaloisAction
 
 end ArithmeticCore.ExtendedVars.RationalPlaces

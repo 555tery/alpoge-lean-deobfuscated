@@ -216,15 +216,15 @@ theorem valuation_model_reduction : ValuationModelReduction := by
   set A : ℕ := W + C * (4 * W + 1) with hA
   set k' : ℕ := k + 2 * C₁ + 1 + 2 * 2 ^ l + A + D₀ + 4 * W with hk'
   have hWNeZero : 0 < W := Nat.lt_of_lt_of_le hc (Nat.le_add_left _ _)
-  choose 𝒜 hInfEq2 h𝒜 using fun bounds_pull : PrimeClassIndex B s A => hAE γ Φ B s A l c W D₀ 𝓜 bounds_pull
-  have hDegreeBound6 : ∀ bounds_pull, (𝒜 bounds_pull).W.natDegree ≤ dg := by
-    intro bounds_pull
-    obtain ⟨-, hWEq10, -, -, -⟩ := h𝒜 bounds_pull
+  choose 𝒜 hInfEq2 h𝒜 using fun stage4 : PrimeClassIndex B s A => hAE γ Φ B s A l c W D₀ 𝓜 stage4
+  have hDegreeBound6 : ∀ stage4, (𝒜 stage4).W.natDegree ≤ dg := by
+    intro stage4
+    obtain ⟨-, hWEq10, -, -, -⟩ := h𝒜 stage4
     rw [hWEq10]
     exact Polynomial.natDegree_map_le.trans (by omega)
-  have hNatDegree6 : ∀ bounds_pull f i, ((𝒜 bounds_pull).hMemSet f i).natDegree ≤ dg := by
-    intro bounds_pull f i
-    obtain ⟨-, -, hnone, hsome, -⟩ := h𝒜 bounds_pull
+  have hNatDegree6 : ∀ stage4 f i, ((𝒜 stage4).secondaryRate f i).natDegree ≤ dg := by
+    intro stage4 f i
+    obtain ⟨-, -, hnone, hsome, -⟩ := h𝒜 stage4
     rcases i with _ | i
     · rw [(hnone f).1, Polynomial.natDegree_X]
       omega
@@ -233,21 +233,21 @@ theorem valuation_model_reduction : ValuationModelReduction := by
       have := Finset.single_le_sum (f := fun g => (𝓜.mp g).natDegree) (fun _ _ => Nat.zero_le _)
         (Finset.mem_univ (𝓜.fr f.1 i))
       omega
-  choose weights10 hKappaSpec3 using fun bounds_pull => hCSpec15 γ (Fin s) (PrimeClassIndex B s A × Bool) (Φ ⊕ Unit ⊕ Fin s) (Option (Fin s))
-    (PrimeClassIndex B s A) (𝒜 bounds_pull) (4 * W) k' (by omega) (hDegreeBound6 bounds_pull) (hNatDegree6 bounds_pull)
-  refine ⟨∑ bounds_pull, weights10 bounds_pull, fun m => ?_⟩
-  choose counts IsQuadraticBound hJQ using fun bounds_pull => hKappaSpec3 bounds_pull m
-  refine ⟨J₁ + D₀ + W + A * dg ^ 2 + 1 + ∑ bounds_pull, counts bounds_pull, A + 1 + ∑ bounds_pull, IsQuadraticBound bounds_pull, ?_⟩
+  choose weights10 hKappaSpec3 using fun stage4 => hCSpec15 γ (Fin s) (PrimeClassIndex B s A × Bool) (Φ ⊕ Unit ⊕ Fin s) (Option (Fin s))
+    (PrimeClassIndex B s A) (𝒜 stage4) (4 * W) k' (by omega) (hDegreeBound6 stage4) (hNatDegree6 stage4)
+  refine ⟨∑ stage4, weights10 stage4, fun m => ?_⟩
+  choose counts IsQuadraticBound hJQ using fun stage4 => hKappaSpec3 stage4 m
+  refine ⟨J₁ + D₀ + W + A * dg ^ 2 + 1 + ∑ stage4, counts stage4, A + 1 + ∑ stage4, IsQuadraticBound stage4, ?_⟩
   intro J cp t E hIndexJ hQ htSpec7 ht hdl hsep hE hELeQ L _ _ _ ϑ w β τ βi hcard hBeta16 hTau11 hEvalW hw hAux5
   have hLogHeight2 : ∀ x : ℤ, 0 ≤ integerLogHeight x := fun x => Real.log_nonneg (le_max_left _ _)
-  have hUpper6 : ∀ bounds_pull, counts bounds_pull ≤ J₁ + D₀ + W + A * dg ^ 2 + 1 + ∑ bounds_pull, counts bounds_pull := fun bounds_pull =>
-    (Finset.single_le_sum (f := counts) (fun _ _ => Nat.zero_le _) (Finset.mem_univ bounds_pull)).trans (Nat.le_add_left _ _)
-  have hQBound3 : ∀ bounds_pull, IsQuadraticBound bounds_pull ≤ A + 1 + ∑ bounds_pull, IsQuadraticBound bounds_pull := fun bounds_pull =>
-    (Finset.single_le_sum (f := IsQuadraticBound) (fun _ _ => Nat.zero_le _) (Finset.mem_univ bounds_pull)).trans (Nat.le_add_left _ _)
+  have hUpper6 : ∀ stage4, counts stage4 ≤ J₁ + D₀ + W + A * dg ^ 2 + 1 + ∑ stage4, counts stage4 := fun stage4 =>
+    (Finset.single_le_sum (f := counts) (fun _ _ => Nat.zero_le _) (Finset.mem_univ stage4)).trans (Nat.le_add_left _ _)
+  have hQBound3 : ∀ stage4, IsQuadraticBound stage4 ≤ A + 1 + ∑ stage4, IsQuadraticBound stage4 := fun stage4 =>
+    (Finset.single_le_sum (f := IsQuadraticBound) (fun _ _ => Nat.zero_le _) (Finset.mem_univ stage4)).trans (Nat.le_add_left _ _)
   have hJ' : (D₀ : ℝ) + W + A * dg ^ 2 + J₁ + 1 ≤ J := by
     refine le_trans ?_ hIndexJ
     push_cast
-    have : (0 : ℝ) ≤ ∑ bounds_pull, (counts bounds_pull : ℝ) := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
+    have : (0 : ℝ) ≤ ∑ stage4, (counts stage4 : ℝ) := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
     linarith
   have hpos : (0 : ℝ) ≤ D₀ + W + A * dg ^ 2 := by positivity
   have hJOneNonneg : (0 : ℝ) ≤ J₁ := Nat.cast_nonneg _
@@ -255,8 +255,8 @@ theorem valuation_model_reduction : ValuationModelReduction := by
   have hJNonneg : (0 : ℝ) ≤ J := by linarith
   have hJ₁ : (J₁ : ℝ) ≤ J := by linarith
   have hPowLe : (D₀ : ℝ) + W + A * dg ^ 2 ≤ J := by linarith
-  have hQLower : (1 : ℝ) ≤ ((A + 1 + ∑ bounds_pull, IsQuadraticBound bounds_pull : ℕ) : ℝ) := by exact_mod_cast (show 1 ≤ A + 1 + ∑ bounds_pull, IsQuadraticBound bounds_pull by omega)
-  have hRelation6 : (A : ℝ) ≤ ((A + 1 + ∑ bounds_pull, IsQuadraticBound bounds_pull : ℕ) : ℝ) := by exact_mod_cast (show A ≤ A + 1 + ∑ bounds_pull, IsQuadraticBound bounds_pull by omega)
+  have hQLower : (1 : ℝ) ≤ ((A + 1 + ∑ stage4, IsQuadraticBound stage4 : ℕ) : ℝ) := by exact_mod_cast (show 1 ≤ A + 1 + ∑ stage4, IsQuadraticBound stage4 by omega)
+  have hRelation6 : (A : ℝ) ≤ ((A + 1 + ∑ stage4, IsQuadraticBound stage4 : ℕ) : ℝ) := by exact_mod_cast (show A ≤ A + 1 + ∑ stage4, IsQuadraticBound stage4 by omega)
   have hCpHeight : ∀ g, integerLogHeight (cp g) ≤ J := fun g =>
     le_trans (by simpa using mul_le_mul_of_nonneg_right hQLower (hLogHeight2 (cp g))) (hQ g)
   have hAE : (A : ℝ) * integerLogHeight E ≤ J := (mul_le_mul_of_nonneg_right hRelation6 (hLogHeight2 E)).trans hELeQ
@@ -270,31 +270,31 @@ theorem valuation_model_reduction : ValuationModelReduction := by
     (isUnit_iff_ne_zero.mpr hDenNeZero6) hEvalW (fun f => by rw [ImportedModel.val]; field_simp)
   have hValNeZero9 : ∀ y, 𝓜.val cp t ϑ y ≠ 0 := fun y => left_ne_zero_of_mul_eq_one (hinv y).1
   obtain ⟨v, hNz2, hVecMulZero, hIntegral19⟩ := hApproximation11 J cp t L ϑ hJ₁ hCpHeight htSpec7 ht hdl hEvalW
-  obtain ⟨a, Ps, cls, bounds_pull, ha, hPs, hRel, hfi, hineq⟩ := hCReal Φ B s A l c W D₀ (C * (4 * W + 1)) dg L
+  obtain ⟨a, Ps, cls, stage4, ha, hPs, hRel, hfi, hineq⟩ := hCReal Φ B s A l c W D₀ (C * (4 * W + 1)) dg L
     (𝓜.val cp t ϑ) 𝓜.inv 𝓜.fr 𝓜.twistedBlock w β τ βi v E ((C₁ : ℝ) * J) hs hWNeZero le_rfl hNz2 hE hVecMulZero
     (fun y => ⟨(hinv y).1, (hIntegral19 y).1, (hIntegral19 y).2 τ⟩) hw
   beta_reduce at hRel hfi hineq
-  obtain ⟨hUpper2, hWEq10, hnone, hsome, -⟩ := h𝒜 bounds_pull
-  have hcAux3 := fun f => auxiliary_model_eval_identities (h𝒜 bounds_pull) cp t a ϑ hDenNeZero6 (fun n => (ha n).1) f
-  have hif : ∀ f : PrimeClassIndex B s A, (if (𝒜 bounds_pull).badPrime f then (C : ℝ) * (((4 * W : ℕ) : ℝ) + 1) else 0) =
+  obtain ⟨hUpper2, hWEq10, hnone, hsome, -⟩ := h𝒜 stage4
+  have hcAux3 := fun f => auxiliary_model_eval_identities (h𝒜 stage4) cp t a ϑ hDenNeZero6 (fun n => (ha n).1) f
+  have hif : ∀ f : PrimeClassIndex B s A, (if (𝒜 stage4).isActive2 f then (C : ℝ) * (((4 * W : ℕ) : ℝ) + 1) else 0) =
       if f.2.1 = 0 then 0 else ((C * (4 * W + 1) : ℕ) : ℝ) := by
     intro f
-    cases hb : (𝒜 bounds_pull).badPrime f
+    cases hb : (𝒜 stage4).isActive2 f
     · simp [(hUpper2 f).mp hb]
     · have : f.2.1 ≠ 0 := fun h0 => by simp [(hUpper2 f).mpr h0] at hb
       simp [this]
-  refine rel_mono_antitone (hJQ bounds_pull J cp (Sum.elim t a) 1 ?_ ?_ (auxiliary_model_admissible (h𝒜 bounds_pull) htSpec7) ?_ ?_ ?_ one_ne_zero ?_
+  refine rel_mono_antitone (hJQ stage4 J cp (Sum.elim t a) 1 ?_ ?_ (auxiliary_model_admissible (h𝒜 stage4) htSpec7) ?_ ?_ ?_ one_ne_zero ?_
     L ϑ Ps cls w τ (hcard.trans (by omega)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_)
-    (Finset.single_le_sum (f := weights10) (fun _ _ => Nat.zero_le _) (Finset.mem_univ bounds_pull))
-  · exact (by exact_mod_cast hUpper6 bounds_pull : (counts bounds_pull : ℝ) ≤ _).trans hIndexJ
-  · exact fun g => (mul_le_mul_of_nonneg_right (by exact_mod_cast hQBound3 bounds_pull) (hLogHeight2 _)).trans (hQ g)
+    (Finset.single_le_sum (f := weights10) (fun _ _ => Nat.zero_le _) (Finset.mem_univ stage4))
+  · exact (by exact_mod_cast hUpper6 stage4 : (counts stage4 : ℝ) ≤ _).trans hIndexJ
+  · exact fun g => (mul_le_mul_of_nonneg_right (by exact_mod_cast hQBound3 stage4) (hLogHeight2 _)).trans (hQ g)
   · rintro (i | n)
     · exact (ht i).trans (mul_le_mul_of_nonneg_right hkk' hJNonneg)
     · have h2 := (ha n).2
       have h3 := mul_le_mul_of_nonneg_right hTwoCOneLe hJNonneg
       simp only [Sum.elim_inr]
       linarith
-  · obtain ⟨-, -, -, -, homogeneousEvaluation⟩ := h𝒜 bounds_pull
+  · obtain ⟨-, -, -, -, homogeneousEvaluation⟩ := h𝒜 stage4
     obtain ⟨hD, -⟩ := homogeneousEvaluation cp ℚ (Sum.elim t a) 0
     exact (hD.mpr ⟨isUnit_iff_ne_zero.mpr hdl, fun n => isUnit_iff_ne_zero.mpr (ha n).1⟩).ne_zero
   · rintro f (_ | i)
@@ -337,24 +337,24 @@ theorem valuation_model_reduction : ValuationModelReduction := by
     rintro (_ | j) g hg
     · rw [(hcAux3 (cls q)).2.2.1, map_zero]
     · rw [(hcAux3 (cls q)).2.2.2 j, hβ, eval_with_parameters_rat_cast, map_mul, map_ratCast, (hw q).2 hEPrime j g hg]
-  · rw [hInfEq2 bounds_pull]
+  · rw [hInfEq2 stage4]
     intro i
-    have hn := ((hcAux3 bounds_pull).1 (fun y => ‖τ y‖ ≤ 1) hfi).1 i
+    have hn := ((hcAux3 stage4).1 (fun y => ‖τ y‖ ≤ 1) hfi).1 i
     beta_reduce at hn
     rw [max_eq_left hn, Real.log_one, mul_zero]
     exact hJNonneg
-  · rw [hInfEq2 bounds_pull]
+  · rw [hInfEq2 stage4]
     intro i
-    have hn := ((hcAux3 bounds_pull).1 (fun y => ‖τ y‖ ≤ 1) hfi).2 i
+    have hn := ((hcAux3 stage4).1 (fun y => ‖τ y‖ ≤ 1) hfi).2 i
     beta_reduce at hn
     rw [max_eq_left hn, Real.log_one, mul_zero]
     exact hJNonneg
-  · rw [hInfEq2 bounds_pull]
+  · rw [hInfEq2 stage4]
     simp only [fun f => (hcAux3 f).2.1, hif]
     refine le_trans ?_ hineq
     exact div_le_scaled_value_sub_height_costs J _ (integerLogHeight E) k k' l D₀ c s C₁ W A dg hk hl (by omega) hJNonneg hPowLe hAE hAux5
   · intro p _ hp _
-    obtain ⟨Q₀, R, hQNonneg, hDegBound2, hR⟩ := hRatCase l A (𝒜 bounds_pull) (h𝒜 bounds_pull) cp htSpec7 p (by omega) (by omega)
+    obtain ⟨Q₀, R, hQNonneg, hDegBound2, hR⟩ := hRatCase l A (𝒜 stage4) (h𝒜 stage4) cp htSpec7 p (by omega) (by omega)
     refine ⟨Q₀, R, hQNonneg, mem_weight_at_most_of_le32 hDegBound2 (by exact_mod_cast (show 4 * W ≤ k' by omega)), fun f =>
       ⟨mem_weight_at_most_of_le32 (hR f).1 (by exact_mod_cast (show D₀ + 4 * W ≤ k' by omega)), (hR f).2.1, (hR f).2.2⟩⟩
 

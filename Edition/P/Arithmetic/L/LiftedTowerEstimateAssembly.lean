@@ -28,8 +28,11 @@ theorem extended_index_and_relation_card_bounds {ι κ φ : Type} [Fintype ι] [
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> nlinarith
 
 theorem assemble_lifted_polynomial_estimate : WittVanishingDescent :=
-  derive_from_stage_transfer_and_descent (stage_homogenization_transfer homogenization_laws substitution_laws (derive_relation_product_transfer homogenization_laws substitution_laws inverse_pow_coeff_bounds wittMul_support_weights witt_relation_coeff_identities homogeneous_witt_relation_coeffs)
-    (constraint_reduction_assembly homogenization_laws substitution_laws relation_lift_membership) slot_bezout_identity relation_lift_membership stage_homogenization_parameter_bounds) hHeightPos3
+  derive_from_stage_transfer_and_descent (stage_homogenization_transfer homogenization_laws substitution_laws
+      (derive_relation_product_transfer homogenization_laws substitution_laws inverse_pow_coeff_bounds
+      wittMul_support_weights witt_relation_coeff_identities homogeneous_witt_relation_coeffs)
+    (constraint_reduction_assembly homogenization_laws substitution_laws relation_lift_membership)
+        slot_bezout_identity relation_lift_membership stage_homogenization_parameter_bounds) hHeightPos3
 
 theorem prime_selection_of_coordinate_vanishing : PrimeSelectionOfCoordinateVanishing := by
   intro F hF ι κ φ _ _ _ n s a k hι hκ hφ hn hna hs hak
@@ -57,12 +60,16 @@ theorem prime_selection_of_coordinate_vanishing : PrimeSelectionOfCoordinateVani
     exact h1.trans (hJPos2.trans (le_mul_of_one_le_left hJPos.le h2))
   obtain ⟨hτ', hRhoBound, hMBound, hFinal⟩ :=
     height_transfer_bounds ι κ φ n s k hIotaLe hKappaLe hPhiLe hn hnk hsk (constantH2 seqF k) J z ρ u g τ γ M hJPos hH hM hLeJ
-  obtain ⟨q, hq, hqBound, hqMap, hqSpec⟩ := hF (ExtendedIndex2 ι φ s) (RelationIndex κ φ s) φ n s (6 * a ^ 2) (hSecondCoord k) hι' hκ' hφ' hn hn' hs'
-    hsBound (weightDenominator k * J) (stageChoice s) (fun j f => eval z (u j f)) g (variableWeights n k τ u) (levelWeight3 k γ) (M' s z u M) hCardLeMulJ hτ' hRhoBound hMBound hFinal
-  obtain ⟨hrel, hRelSpec⟩ := relation_polys_bound_and_vanishing ι κ φ n s k hIotaLe hKappaLe hPhiLe hn hnk hsk (constantH2 seqF k) (seqF (hSecondCoord k)) J z ρ
+  obtain ⟨q, hq, hqBound, hqMap, hqSpec⟩ := hF (ExtendedIndex2 ι φ s) (RelationIndex κ φ s) φ n s (6 * a ^ 2)
+      (hSecondCoord k) hι' hκ' hφ' hn hn' hs'
+    hsBound (weightDenominator k * J) (stageChoice s) (fun j f => eval z (u j f)) g (variableWeights n k τ u)
+        (levelWeight3 k γ) (M' s z u M) hCardLeMulJ hτ' hRhoBound hMBound hFinal
+  obtain ⟨hrel, hRelSpec⟩ := relation_polys_bound_and_vanishing ι κ φ n s k hIotaLe hKappaLe hPhiLe hn hnk hsk
+      (constantH2 seqF k) (seqF (hSecondCoord k)) J z ρ
     u g τ γ q hJ' hCardSuccLe hH hq hqMap
   obtain ⟨p, hp, hPSpec, hkp, hVanish⟩ := hqSpec (y' n k q J z u) (e' n k q J τ z u) (relationPolys n k τ ρ u)
-    (extended_coordinate_height_bounds ι κ φ n s k hIotaLe hKappaLe hPhiLe hn hnk hsk (constantH2 seqF k) (seqF (hSecondCoord k)) J z ρ u g τ γ q hJ' hCardSuccLe hH hq hqMap) hrel hRelSpec
+    (extended_coordinate_height_bounds ι κ φ n s k hIotaLe hKappaLe hPhiLe hn hnk hsk (constantH2 seqF k)
+        (seqF (hSecondCoord k)) J z ρ u g τ γ q hJ' hCardSuccLe hH hq hqMap) hrel hRelSpec
   refine ⟨p, hp, fun hd => hPSpec (Dvd.dvd.mul_left (by unfold M'; exact Dvd.dvd.mul_right hd _) _),
     lt_trans hSizeLe hkp, ?_⟩
   exact assemble_lifted_polynomial_estimate ι κ φ n s k hIotaLe hKappaLe hPhiLe hn hnk hsk (constantH2 seqF k) J z ρ u g τ γ q hJPos hH p

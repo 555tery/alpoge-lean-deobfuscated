@@ -67,7 +67,8 @@ theorem jet_intersection_dim_eq_of_bot_top (q : ℕ) {X : ℕ → M.Sub Unit} (h
       simp [h, FiniteRankModel.dim_bot]
     · simp [jetIntersectionDim, h, sigmaTensor_top, 𝔟.val_jet hg, 𝔟.dim_generic_fiber_eq_growth_rate hg]
 
-theorem jet_pairing_le_fiber_gram_mul (z : M.F) (q : ℕ) : 𝔟.jetPairing g z q ≤ pairing2 (Filtration2.indicator2 (𝔟.eval2 (kernelVector g))) z * q := by
+theorem jet_pairing_le_fiber_gram_mul (z : M.F) (q : ℕ) : 𝔟.jetPairing g z q ≤ pairing2 (Filtration2.indicator2
+    (𝔟.eval2 (kernelVector g))) z * q := by
   have const : ∀ (y : M.F) a, (SaturatedFamily.const (𝔟.eval2 (kernelVector g))).jetProfile g q y a =
       ∑ i : Fin q, FiniteRankModel.size2 (M := M) (𝔟.eval2 (kernelVector g) ⊓ y.step (a - (i : ℕ))) := fun y a => by
     rw [jetProfile, jetIntersectionDim, jet_const _ hg, sigmaTensor_inf, rank_sigmaTensor]

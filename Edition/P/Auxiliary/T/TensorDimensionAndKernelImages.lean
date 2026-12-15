@@ -27,7 +27,8 @@ theorem mem_tensor_iff {S : M.Sub ι} {T : M.Sub κ} {x : ι × κ → M.W} :
   rw [arithmeticAction_of_selection_entries Prod.swap _ (fun k => by simp) fun k i h => ite_eq_right fun e => h (by simp [e])]
   exact mem_pi2
 
-theorem tensor_eq_comap_prod_comm (S : M.Sub ι) (T : M.Sub κ) : T.vectorTimesRow S = (S.vectorTimesRow T).comap2 (selectionMatrix R (Equiv.prodComm ι κ)) :=
+theorem tensor_eq_comap_prod_comm (S : M.Sub ι) (T : M.Sub κ) : T.vectorTimesRow S =
+    (S.vectorTimesRow T).comap2 (selectionMatrix R (Equiv.prodComm ι κ)) :=
   ext2 fun _ => mem_tensor_iff.trans <| and_comm.trans <| Iff.symm <| mem_comap_reindex.trans mem_tensor_iff
 
 theorem bot_tensor (T : M.Sub κ) : (⊥ : M.Sub ι).vectorTimesRow T = ⊥ :=
@@ -112,19 +113,22 @@ theorem dim_tensor_eq_map_add_kernel (t : Matrix ι' ι R) (S : M.Sub ι) (T : M
   rw [← tensor_inf_comap_kronecker_one_bot, ← dim_eq_map_add_ker]
 
 theorem dim_tensor_le_map_add_kernel (t : Matrix ι' ι R) (S : M.Sub ι) (T : M.Sub κ) :
-    size2 (M := M) (S.vectorTimesRow T) ≤ size2 (M := M) ((S.map t).vectorTimesRow T) + size2 (M := M) ((S ⊓ comap2 t ⊥).vectorTimesRow T) := by
+    size2 (M := M) (S.vectorTimesRow T) ≤ size2 (M := M) ((S.map t).vectorTimesRow T) + size2 (M :=
+        M) ((S ⊓ comap2 t ⊥).vectorTimesRow T) := by
   rw [dim_tensor_eq_map_add_kernel t]
   exact add_le_add_left (dim_strictMono.monotone (map_kronecker_one_tensor_le t S T)) _
 
 variable {T : M.Sub κ}
 
-theorem dim_map_tensor_of_multiplicative (t : Matrix ι' ι R) {S : M.Sub ι} (hS : TensorDimMultiplicative T S) (hK : TensorDimMultiplicative T (S ⊓ comap2 t ⊥)) :
+theorem dim_map_tensor_of_multiplicative (t : Matrix ι' ι R) {S : M.Sub ι} (hS : TensorDimMultiplicative T S)
+    (hK : TensorDimMultiplicative T (S ⊓ comap2 t ⊥)) :
     size2 (M := M) ((S.vectorTimesRow T).map (kroneckerOne κ t)) = size2 (M := M) (S.map t) * size2 T := by
   have e := dim_tensor_eq_map_add_kernel t S T
   rw [hS, hK, dim_eq_map_add_ker t S] at e
   linarith
 
-theorem dim_tensor_map_of_multiplicative (t : Matrix ι' ι R) {S : M.Sub ι} (hS : TensorDimMultiplicative T S) (hK : TensorDimMultiplicative T (S ⊓ comap2 t ⊥)) :
+theorem dim_tensor_map_of_multiplicative (t : Matrix ι' ι R) {S : M.Sub ι} (hS : TensorDimMultiplicative T S)
+    (hK : TensorDimMultiplicative T (S ⊓ comap2 t ⊥)) :
     size2 (M := M) (S.map t) * size2 T ≤ size2 (M := M) ((S.map t).vectorTimesRow T) :=
   (dim_map_tensor_of_multiplicative t hS hK).ge.trans (dim_strictMono.monotone (map_kronecker_one_tensor_le t S T))
 

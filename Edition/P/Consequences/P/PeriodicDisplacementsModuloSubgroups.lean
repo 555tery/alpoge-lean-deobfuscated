@@ -97,7 +97,8 @@ theorem integral_iff_exists_normalized_coords (O : ValuationSubring S.E) (a : S.
     · rw [Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hxo, map_one]
 
 theorem arithmeticAction_mem_stabilizer {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K]
-    (P : S.G.RationalPoint2 K) (Γ : Subgroup (S.E ≃ₐ[S.k] S.E)) (hΓ : ∀ τ ∈ Γ, ∀ p, p ∈ S.specialisations P ↔ S.act2 τ p ∈ S.specialisations P)
+    (P : S.G.RationalPoint2 K) (Γ : Subgroup (S.E ≃ₐ[S.k] S.E)) (hΓ : ∀ τ ∈ Γ, ∀ p, p ∈ S.specialisations P ↔
+        S.act2 τ p ∈ S.specialisations P)
     {τ : S.E ≃ₐ[S.k] S.E} (hτ : τ ∈ Γ) {b : S.G.RationalPoint2 S.E} (hb : b ∈ S.specialisationStabilizer P) :
     S.act2 τ b ∈ S.specialisationStabilizer P := by
   rw [S.mem_stabilizer_iff2] at hb ⊢
@@ -147,7 +148,8 @@ theorem assemble_periodic_displacement_bounds : torsionCosetAssembly := by
     obtain ⟨t₀, ht₀⟩ := nonempty_of_density S hB'
     obtain ⟨N, hN, hPeriodicPower⟩ := S.exists_periodic_power σ t₀
     refine ⟨j * N, mul_ne_zero hj hN, _, fun t ht => ht.1, hB', fun t ht => ?_⟩
-    have hGMul : ∀ h ∈ S.specialisationStabilizer P, (S.act2 σ ^ j) h ∈ S.specialisationStabilizer P := fun h hh => pow_apply_mem_of_stable _ hMapLe2 j hh
+    have hGMul : ∀ h ∈ S.specialisationStabilizer P, (S.act2 σ ^ j) h ∈ S.specialisationStabilizer P :=
+        fun h hh => pow_apply_mem_of_stable _ hMapLe2 j hh
     have hfix : ((S.act2 σ ^ j) ^ N) t₀ = t₀ := by
       rw [← pow_mul, mul_comm, pow_mul]
       exact pow_apply_of_fixed hPeriodicPower j
@@ -230,7 +232,8 @@ theorem assemble_periodic_displacement_bounds : torsionCosetAssembly := by
       hTMem9 _ (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨γ, hγ, Finset.mem_image.2 ⟨l, Finset.mem_univ _, rfl⟩⟩))
     obtain ⟨H, -, hH, -, -⟩ := hRG S O (hT₃ O hTThreeMem)
     have hGenMem10 : ∀ γ ∈ (g : Set (S.G.RationalPoint2 S.E)), γ ∈ H := fun γ hγ =>
-      (hH γ).2 ((integral_iff_exists_normalized_coords S O γ).2 ⟨_, importedLogForms.RationalPoint2.has_rep γ, mem_family γ, (hBlockInv γ).1, (hBlockInv γ).2, hRatioMem4 γ hγ⟩)
+      (hH γ).2 ((integral_iff_exists_normalized_coords S O γ).2 ⟨_, importedLogForms.RationalPoint2.has_rep γ,
+          mem_family γ, (hBlockInv γ).1, (hBlockInv γ).2, hRatioMem4 γ hγ⟩)
     have hSubEq4 : Γ₀ ≤ H := by rw [← hg]; exact (AddSubgroup.closure_le H).2 hGenMem10
     obtain ⟨n, hn, hnx⟩ := hx
     obtain ⟨y, hy, o, ho, hyo, hyr⟩ := (integral_iff_exists_normalized_coords S O _).1 ((hH _).1 (hSubEq4 hnx))

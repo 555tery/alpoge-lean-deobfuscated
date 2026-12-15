@@ -13,7 +13,7 @@ public import P.Arithmetic.P.PrimeSelectionByParameterRescaling
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.UniformSelection.WittPolynomialInputs
+namespace ArithmeticCore.UniformSelection.SplitGadget
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ) {α β : Type}
@@ -32,11 +32,11 @@ def VanishesOnGraph (A : JetCoeffIndex K n (α ⊕ β)) : Prop := ∀ (S : Type)
 def squareThickening {ι κ : Type} (t : ℝ) (k : ℕ) (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) : Submodule K (JetCoeffIndex K n ι) :=
   (weightAtLeast p (fun _ : κ => n) K 1 t ⊓ weightAtMost p (fun _ : κ => n) K 1 k).map (ev K (fun _ : κ => n) r).toLinearMap
 
-def HasClearedWittInverseWeightBound : Prop := ∀ {ι : Type} (c : ℕ) (placeDividesInt : WittVector p (JetCoeffIndex K n ι)), 0 < n → placeDividesInt.coeff 0 ≠ 0 →
-  (∀ j < n, placeDividesInt.coeff j ∈ weightAtMost p _ K 1 (c * (p : ℝ) ^ (j + 1) / p ^ n)) →
-  ∀ E : WittVector p (FractionRing (JetCoeffIndex K n ι)), WittVector.map (algebraMap _ _) placeDividesInt * E = 1 → ∀ j < n,
+def HasClearedWittInverseWeightBound : Prop := ∀ {ι : Type} (c : ℕ) (IsUniformizingCoord : WittVector p (JetCoeffIndex K n ι)), 0 < n → IsUniformizingCoord.coeff 0 ≠ 0 →
+  (∀ j < n, IsUniformizingCoord.coeff j ∈ weightAtMost p _ K 1 (c * (p : ℝ) ^ (j + 1) / p ^ n)) →
+  ∀ E : WittVector p (FractionRing (JetCoeffIndex K n ι)), WittVector.map (algebraMap _ _) IsUniformizingCoord * E = 1 → ∀ j < n,
     ∃ B ∈ weightAtMost p (fun _ : ι => n) K 1 (n * c * (p : ℝ) ^ (j + 1) / p ^ n),
-      algebraMap _ _ (placeDividesInt.coeff 0 ^ (n * p ^ j)) * E.coeff j = algebraMap _ _ B
+      algebraMap _ _ (IsUniformizingCoord.coeff 0 ^ (n * p ^ j)) * E.coeff j = algebraMap _ _ B
 def DenominatorClearingOperator [Fintype α] [Fintype β] : Prop := ∀ c t : ℕ, 0 < n → 0 < t → den.totalDegree ≤ c → (∀ l, (num l).totalDegree ≤ c) →
   denominatorFrobeniusPower p K n (β := β) den ≠ 0 → ∃ T : JetCoeffIndex K n (α ⊕ β) →ₗ[K] JetCoeffIndex K n (α ⊕ β),
     (∀ N A, T (pull p K n .inl N * A) = pull p K n .inl N * T A) ∧ T 1 = denominatorFrobeniusPower p K n den ^ (n * t) ∧
@@ -109,4 +109,4 @@ def wittSubspaceFromQuantitativeInputs : Prop := QuantitativeInputs → wittSubs
 def integerVanishingFromWittInputs : Prop := ExistsSelectionBound → IntegerBoxStatement → QuantitativeInputs → wittSubspaceExistence → HasSmallRelation3
 def rationalBoundFromIntegerVanishing : Prop := QuantitativeInputs → HasSmallRelation3 → ValuationLowerBound2
 
-end ArithmeticCore.UniformSelection.WittPolynomialInputs
+end ArithmeticCore.UniformSelection.SplitGadget

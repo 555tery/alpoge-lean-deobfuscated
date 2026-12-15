@@ -169,7 +169,8 @@ theorem dim_app_eq (A : M.Sub ι) : size2 (M := N) (φ.app ι A) = size2 A := by
       rw [this, φ.app_bot, dim_bot, dim_bot]
     | insert j s _ ih =>
       intro A hA
-      rw [dim_eq_map_add_ker (selectionMatrix K fun _ : Unit => j) A, dim_eq_map_add_ker (selectionMatrix K fun _ : Unit => j) (φ.app ι A), ← φ.mapComm, hφ,
+      rw [dim_eq_map_add_ker (selectionMatrix K fun _ : Unit => j) A, dim_eq_map_add_ker (selectionMatrix K fun _ :
+          Unit => j) (φ.app ι A), ← φ.mapComm, hφ,
         ← ih (A ⊓ _), φ.app_inf, φ.comapComm, φ.app_bot]
       intro x hx i hi
       by_cases hij : i = j

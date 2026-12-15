@@ -132,7 +132,8 @@ theorem derive_canonical_height_bound : RootsHeightToSuperellipticRoots := by
     · subst h; simp at hdm
     · exact h
   have hCubeLe2 : 3 ≤ d := by omega
-  have hg' : d ^ 2 * (g + 1) ≤ G g := derive_canonical_height_bound.sq_mul_succ_le_growth hLift2.1 hBoundAux3 third_joint_of_generation_and_bounds
+  have hg' : d ^ 2 * (g + 1) ≤ G g := derive_canonical_height_bound.sq_mul_succ_le_growth hLift2.1 hBoundAux3
+      third_joint_of_generation_and_bounds
   have hconst := derive_canonical_height_bound.two_mul_growth_le_lift hLift2 hg'
   have hLeBound : d ≤ d ^ 2 * (g + 1) := by nlinarith
   have hgg' : g ≤ d ^ 2 * (g + 1) :=

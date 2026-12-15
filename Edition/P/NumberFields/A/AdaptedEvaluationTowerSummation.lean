@@ -102,7 +102,7 @@ theorem tower_error_le (R : ℕ) : (2 * R : ℕ) * (5 * sizeLogCost (4 * R + 1))
 end AdaptedEvalTowerInequality
 
 open AdaptedEvalTowerInequality in
-theorem tower_bound_of_step_volume_and_sum (hEnergy : AdaptedEvalStepInequality) (hEnergyAux : EvalVolumeUpperBound) (hSumAux : DegreeIndexWeightSum) :
+theorem tower_bound_of_step_volume_and_sum (hEnergy : AdaptedEvalStepInequality) (hVolumeUpper : EvalVolumeUpperBound) (hSumAux : DegreeIndexWeightSum) :
     AdaptedEvalTowerInequality := by
   intro A k E p 𝔓 hc hp hd
   have int := supportFiltration_eval_boundedBy E hp
@@ -120,7 +120,7 @@ theorem tower_bound_of_step_volume_and_sum (hEnergy : AdaptedEvalStepInequality)
           (b j + A.indexWeight (y.step ((E.degree2 : ℝ) - j))) :=
     Finset.sum_le_sum fun j hj => by
       have hj := Finset.mem_range.1 hj
-      linarith [hEnergy A E p 𝔓 j hc hp hd, hEnergyAux A E p j hc hp hj,
+      linarith [hEnergy A E p 𝔓 j hc hp hd, hVolumeUpper A E p j hc hp hj,
         sizeLogCost_mono (show 2 * j + 1 ≤ 4 * E.degree2 + 1 by omega)]
   have hSumEqLogSum : ∑ j ∈ Finset.range (2 * E.degree2), b j = ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * (A.bracket2 ℓ).b y
       ((A.bracket2 ℓ).nu2 ((padicValInt ℓ (supportLinearForm E v p) : ℝ≥0) • E.z v)) := by

@@ -11,8 +11,8 @@ namespace CanonicalHeights2.P.RelativeDiscriminantBound
 open NumberField Module IsDedekindDomain
 attribute [local instance] FractionRing.liftAlgebra
 
-theorem reduction_main (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L] {N : ℕ} (hPos13 : 0 < N)
-    (coeffDerivation : ∀ p : ℕ, p.Prime → (discr L).natAbs.factorization p ≤ finrank ℚ L ^ 2)
+theorem reduction_main (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L] {N : ℕ} (hNPos31 : 0 < N)
+    (hDiscrFactor : ∀ p : ℕ, p.Prime → (discr L).natAbs.factorization p ≤ finrank ℚ L ^ 2)
     (h : ∀ v : HeightOneSpectrum (𝓞 L), (N : 𝓞 L) ∉ v.asIdeal → v.asIdeal.ramificationIdx (𝓞 K) = 1) :
     finrank ℚ L * (Real.log |(discr L : ℝ)| / finrank ℚ L - Real.log |(discr K : ℝ)| / finrank ℚ K) ≤ 2 * finrank ℚ L ^ 2 * Real.log N := by
   have e := natAbs_discr_eq_absNorm_differentIdeal_mul_natAbs_discr_pow K (𝓞 K) L (𝓞 L)
@@ -27,14 +27,14 @@ theorem reduction_main (K L : Type) [Field K] [NumberField K] [Field L] [NumberF
     rwa [u, Ideal.mem_span_singleton, Int.natCast_dvd_natCast] at this
   generalize Ideal.absNorm (differentIdeal (𝓞 K) (𝓞 L)) = n at e pr
   have n0 : n ≠ 0 := left_ne_zero_of_mul (e ▸ hNonneg2)
-  have d : n ∣ N ^ finrank ℚ L ^ 2 := (Nat.factorization_prime_le_iff_dvd n0 (pow_ne_zero _ hPos13.ne')).1 fun p hp => by
+  have d : n ∣ N ^ finrank ℚ L ^ 2 := (Nat.factorization_prime_le_iff_dvd n0 (pow_ne_zero _ hNPos31.ne')).1 fun p hp => by
     by_cases c : p ∣ n
     · rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
-      exact (((Nat.factorization_le_iff_dvd n0 hNonneg2).2 ⟨_, e⟩ p).trans (coeffDerivation p hp)).trans (Nat.le_mul_of_pos_right _ (hp.factorization_pos_of_dvd hPos13.ne' (pr p hp c)))
+      exact (((Nat.factorization_le_iff_dvd n0 hNonneg2).2 ⟨_, e⟩ p).trans (hDiscrFactor p hp)).trans (Nat.le_mul_of_pos_right _ (hp.factorization_pos_of_dvd hNPos31.ne' (pr p hp c)))
     · rw [Nat.factorization_eq_zero_of_not_dvd c]
       exact Nat.zero_le _
   have l : Real.log n ≤ (finrank ℚ L : ℝ) ^ 2 * Real.log N := by
-    have : (n : ℝ) ≤ N ^ finrank ℚ L ^ 2 := by exact_mod_cast Nat.le_of_dvd (pow_pos hPos13 _) d
+    have : (n : ℝ) ≤ N ^ finrank ℚ L ^ 2 := by exact_mod_cast Nat.le_of_dvd (pow_pos hNPos31 _) d
     have := Real.log_le_log (by positivity) this
     rwa [Real.log_pow, Nat.cast_pow] at this
   have a : Real.log |(discr L : ℝ)| = Real.log n + finrank K L * Real.log |(discr K : ℝ)| := by

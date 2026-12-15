@@ -41,46 +41,46 @@ end LowerGradingFiltrationBound
 
 open LowerGradingFiltrationBound in
 theorem sheared_coordinate_prime_filtration : LowerGradingFiltrationBound := by
-  intro p _ _ W _ Dg S U lam m hU hI ok o ho ι c pointwiseTest N' _ hReductionBound _ hDivMulLe2 hNPrimeAux2
+  intro p _ _ W _ Dg S U lam m hU hI ok o ho ι c hC N' _ hReductionBound _ hDivMulLe hNPrimeAux
   have hle : o + 1 ≤ m + 1 := ho
   set I := ({pairIndex p o ι 1, pairIndex p m ι 1} : Finset _)
-  have hCoordCharacter : PrimeCoordinates.Uniform2 fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordForm ι (basisVector 1 : LevelVector p m) ω) := by
+  have hCoordFormSpec : PrimeCoordinates.Uniform2 fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordForm ι (basisVector 1 : LevelVector p m) ω) := by
     have := (nondegenerate_basis (ι := ι) (l := 1) (m := m)).comp
       (PrimeCoordinates.uniform_fibers_surjective_add_hom (ZMod.castHom (pow_dvd_pow p hle) (ZMod (p ^ (o + 1)))).toAddMonoidHom
         (ZMod.castHom_surjective (pow_dvd_pow p hle)))
     simp only [PrimeCoordinates.reduce_eq_castHom hle]
     exact this
-  obtain ⟨g, hg, hgEq⟩ := PrimeCoordinates.conj (Z := coordForm ι (basisVector 1 : LevelVector p o))
+  obtain ⟨g, hg, hConjEq⟩ := PrimeCoordinates.conj (Z := coordForm ι (basisVector 1 : LevelVector p o))
     (Z' := fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordForm ι (basisVector 1 : LevelVector p m) ω)) (I := I)
     (basis_form_dependsOn_of_mem (by simp [I]))
     (fun _ _ h => congrArg (PrimeCoordinates.reduce2 p (o + 1)) (basis_form_dependsOn_of_mem (by simp [I]) h))
-    (PrimeCoordinates.Locality.same_law_of_nondegenerate nondegenerate_basis hCoordCharacter)
+    (PrimeCoordinates.Locality.same_law_of_nondegenerate nondegenerate_basis hCoordFormSpec)
   have hd : Disjoint {pairIndex p o ι 0} I := Finset.disjoint_singleton_left.2 (by
     simp only [I, Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨fun e => zero_ne_one (ι.injective (congrArg Prod.snd e)),
       fun e => zero_ne_one (ι.injective (congrArg Prod.snd e))⟩)
-  have hFixed20 : PrimeCoordinates.rename2 g (coordForm ι (basisVector 0 : LevelVector p o)) = coordForm ι (basisVector 0) :=
+  have hFixesZeroCoord : PrimeCoordinates.rename2 g (coordForm ι (basisVector 0 : LevelVector p o)) = coordForm ι (basisVector 0) :=
     ProjectiveLineIndex.FreshCoordinateFixedByRenaming.rename_eq_self_of_disjoint hg hd (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
   set a : LevelVector p o := basisVector 0 + (p : ZMod (p ^ (o + 1))) ^ c • basisVector 1
   have ha : a 0 = 1 := by simp [a]
-  have hy : S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c *
+  have hy : S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω => PrimeCoordinates.reduce2 p (o + 1) (hC ω + (p : ZMod (p ^ (m + 1))) ^ c *
       coordForm ι (basisVector 1 : LevelVector p m) ω)) = g • S.extendedRep (indicatorWeight U) lam ι (toFamily2 a) := by
     rw [show toFamily2 a = linearCombo a (o + 1) from (linePoint_full a).symm, smul_extended_rep_linear_combo3 S ok ι g (basis_image_of_coord_eq_one ha) le_rfl]
     congr 1
     funext ω
-    have e0 := congrFun hFixed20 ω
-    have e1 := congrFun hgEq ω
-    have hSplit5 := congrFun hReductionBound ω
-    simp only [PrimeCoordinates.rename2, Function.comp_apply] at e0 e1 hSplit5 ⊢
+    have e0 := congrFun hFixesZeroCoord ω
+    have e1 := congrFun hConjEq ω
+    have hReductionAtOmega := congrFun hReductionBound ω
+    simp only [PrimeCoordinates.rename2, Function.comp_apply] at e0 e1 hReductionAtOmega ⊢
     simp only [a, coordForm, PrimeCoordinates.linear_form_add, PrimeCoordinates.linear_form_smul] at e0 e1 ⊢
     have hp : PrimeCoordinates.reduce2 p (o + 1) ((p : ZMod (p ^ (m + 1))) ^ c) = (p : ZMod (p ^ (o + 1))) ^ c := by
       rw [PrimeCoordinates.reduce_eq_castHom hle, map_pow, map_natCast]
-    rw [PrimeCoordinates.reduce_add hle, PrimeCoordinates.reduce_mul hle, hSplit5, e0, e1, hp]
+    rw [PrimeCoordinates.reduce_add hle, PrimeCoordinates.reduce_mul hle, hReductionAtOmega, e0, e1, hp]
   have up := (ProjectiveLineIndex.basis_lines_supported p W Dg S U lam o hU hI ok ι 0 (o + 1) le_rfl).2 g I hg hd
   have down2 := (coordinate_filtration_renaming p W Dg S U lam o ι 0 hU hI ok).2 g I hg hd
-  have hfix : N'.map (W.hActDim g) = N' := GradingRep.ext (by show g • N'.up = N'.up; rw [hDivMulLe2]; exact up)
-    (by show g • N'.down2 = N'.down2; rw [hNPrimeAux2]; exact down2)
-  obtain ⟨c', hc'⟩ := prime_filtration_of_coord_zero_eq_one S hU hI ok ι ha N' hDivMulLe2 hNPrimeAux2
+  have hfix : N'.map (W.hActDim g) = N' := GradingRep.ext (by show g • N'.up = N'.up; rw [hDivMulLe]; exact up)
+    (by show g • N'.down2 = N'.down2; rw [hNPrimeAux]; exact down2)
+  obtain ⟨c', hc'⟩ := prime_filtration_of_coord_zero_eq_one S hU hI ok ι ha N' hDivMulLe hNPrimeAux
   refine ⟨c', hc'.mono fun D hD => ?_⟩
   have key := (GradingRep.PrimeFiltrationFamily.map_iff2 (W.hActDim g)).2 hD
   rw [hfix] at key

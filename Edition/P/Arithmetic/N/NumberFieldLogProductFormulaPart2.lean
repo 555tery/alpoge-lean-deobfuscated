@@ -37,9 +37,9 @@ theorem log_product_formula6 : LogProductFormula3 := by
     intro h0
     rw [h0, mul_zero] at h
     exact zero_ne_one h
-  have hlog := congrArg Real.log h
+  have hLog := congrArg Real.log h
   rw [Real.log_one, Real.log_mul (Finset.prod_ne_zero_iff.mpr fun W _ => hinf W) hfin,
-    Real.log_prod (fun W _ => hinf W), LogProductFormula3.log_finprod_eq_finsum_log2 hM] at hlog
-  simpa [Real.log_pow] using hlog
+    Real.log_prod (fun W _ => hinf W), LogProductFormula3.log_finprod_eq_finsum_log2 hM] at hLog
+  simpa [Real.log_pow] using hLog
 
 end ArithmeticCore.UniformExplicitBoundsForm

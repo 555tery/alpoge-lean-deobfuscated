@@ -6,8 +6,8 @@ archimedean size estimates and derive the dominating combination statement.
 import P.NumberFields.I.IntegralPresentationReductionCriteria
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
-open AuxiliaryTheory NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
+namespace ArithmeticCore.NumberFields.Constants2
+open AuxiliaryTheory NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.SplitGadget HeightElimination
 
 private def diagonalMixedPoint {F : Type} [Field F] [NumberField F] (g : InfinitePlace F → ℝ) :
     mixedEmbedding.mixedSpace F :=

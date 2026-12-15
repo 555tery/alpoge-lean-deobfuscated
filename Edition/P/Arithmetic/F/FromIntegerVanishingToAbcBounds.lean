@@ -8,7 +8,7 @@ import P.Arithmetic.S.SchemeToImportedModelTransfer
 import P.Arithmetic.S.SharpInequalityFromModelTranslation
 import P.Arithmetic.E.EffectiveAbcFromExplicitVanishingBounds
 
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
+namespace ArithmeticCore.UniformSelection.Height4
 open ArithmeticCore.E.LocalCertificateExistence
 
 def transferredIterationBound (transferCost : ℕ → ℕ → ℕ) (size : ℕ → ℕ) : ℕ → ℕ := ((frobeniusLiftExponent iteratedQuadraticStep ∘ rationalTransferSize) ∘ size) ∘ schemeToModelInputSize transferCost
@@ -34,4 +34,4 @@ theorem sharp_inequality_of_transfer_bounds (hA : rationalToSchemeTransfer trans
     StatementData.SharpInequalityAt2 d (1 / (n + 1)) (transferredAbcBound ArithmeticCore.E.importedConstantZero transferCost size d n) :=
   sharp_inequality_of_integer_vanishing ArithmeticCore.uniform_integer_vanishing hA d n
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4

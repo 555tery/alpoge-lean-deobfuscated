@@ -83,25 +83,25 @@ private theorem exists_finset_roots_card_le_of_bounded {E : Type} [Field E] [Cha
   exact he
 
 theorem exists_bounded_conjugate_root_set {S : ProductCompatibility} {Ω : Type} [Field Ω] [Algebra S.k Ω] [Algebra S.E Ω]
-    [IsScalarTower S.k S.E Ω] (P : S.G.RationalPoint2 Ω) {s : S.G.RationalPoint2 S.E} {cutAtSix : Fin (S.r + 1) → S.E} (hs : s.Has2 cutAtSix)
-    {m : ℕ} (hBoundE2 : ∀ l, Exceptional2 m fun _ : Unit => cutAtSix l) (pt0 : Fin (S.r + 1))
+    [IsScalarTower S.k S.E Ω] (P : S.G.RationalPoint2 Ω) {s : S.G.RationalPoint2 S.E} {gens8 : Fin (S.r + 1) → S.E} (hs : s.Has2 gens8)
+    {m : ℕ} (hBoundE2 : ∀ l, Exceptional2 m fun _ : Unit => gens8 l) (chartIndex4 : Fin (S.r + 1))
     (R : Fin (S.r + 1) → Polynomial (MvPolynomial (Fin (S.r + 1)) ℤ)) {d : ℕ} (hd : ∀ l, (R l).natDegree ≤ d)
-    (hStepError : ∀ τ : S.E ≃ₐ[S.k] S.E, ∃ x, (P - S.const Ω (S.act2 τ s)).Has2 x ∧ x pt0 = 1 ∧
+    (hExistsPoint4 : ∀ τ : S.E ≃ₐ[S.k] S.E, ∃ x, (P - S.const Ω (S.act2 τ s)).Has2 x ∧ x chartIndex4 = 1 ∧
       ∀ l, aeval x (R l).leadingCoeff ≠ 0) :
     ∃ U : Finset (Fin (S.r + 1) → Ω), U.card ≤ m ^ (S.r + 1) * d ^ (S.r + 1) ∧
       ∀ (τ : S.E ≃ₐ[S.k] S.E) (y : Fin (S.r + 1) → Ω),
-        (∀ x, (P - S.const Ω (S.act2 τ s)).Has2 x → x pt0 = 1 → ∀ l, (R l).eval₂ (aeval x).toRingHom (y l) = 0) →
+        (∀ x, (P - S.const Ω (S.act2 τ s)).Has2 x → x chartIndex4 = 1 → ∀ l, (R l).eval₂ (aeval x).toRingHom (y l) = 0) →
         y ∈ U := by
   classical
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
-  choose H hHNonneg hErrorBound hEstimate11 using hBoundE2
-  choose scaledOrbitSet hZc hSetAux3 using fun l => exists_finset_roots_card_le_of_bounded (E := S.E) (hHNonneg l) (hErrorBound l)
-  choose x hx hxo hxl using hStepError
+  choose H hHNeZero7 hHSpec18 hEstimate11 using hBoundE2
+  choose rootSets hZc hRootMem13 using fun l => exists_finset_roots_card_le_of_bounded (E := S.E) (hHNeZero7 l) (hHSpec18 l)
+  choose x hx hxo hxl using hExistsPoint4
   let Y : (Fin (S.r + 1) → S.E) → Finset (Fin (S.r + 1) → Ω) := fun z =>
-    if h : ∃ τ : S.E ≃ₐ[S.k] S.E, (fun l => τ (cutAtSix l)) = z then
+    if h : ∃ τ : S.E ≃ₐ[S.k] S.E, (fun l => τ (gens8 l)) = z then
       Fintype.piFinset fun l => ((R l).map (aeval (x (Classical.choose h))).toRingHom).roots.toFinset
     else ∅
-  refine ⟨(Fintype.piFinset scaledOrbitSet).biUnion Y, Finset.card_biUnion_le.trans ?_, fun τ y hRoot5 => ?_⟩
+  refine ⟨(Fintype.piFinset rootSets).biUnion Y, Finset.card_biUnion_le.trans ?_, fun τ y hRoot5 => ?_⟩
   · have hY : ∀ z, (Y z).card ≤ d ^ (S.r + 1) := fun z => by
       simp only [Y]
       split_ifs with h
@@ -111,23 +111,23 @@ theorem exists_bounded_conjugate_root_set {S : ProductCompatibility} {Ω : Type}
                 (Polynomial.natDegree_map_le.trans (hd l)))
           _ = d ^ (S.r + 1) := by simp
       · simp
-    have hDataZ : (Fintype.piFinset scaledOrbitSet).card ≤ m ^ (S.r + 1) := by
+    have hDataZ : (Fintype.piFinset rootSets).card ≤ m ^ (S.r + 1) := by
       rw [Fintype.card_piFinset]
-      calc ∏ l, (scaledOrbitSet l).card ≤ ∏ _l : Fin (S.r + 1), m := Finset.prod_le_prod' fun l _ => hZc l
+      calc ∏ l, (rootSets l).card ≤ ∏ _l : Fin (S.r + 1), m := Finset.prod_le_prod' fun l _ => hZc l
         _ = m ^ (S.r + 1) := by simp
-    calc ∑ z ∈ Fintype.piFinset scaledOrbitSet, (Y z).card ≤ ∑ _z ∈ Fintype.piFinset scaledOrbitSet, d ^ (S.r + 1) :=
+    calc ∑ z ∈ Fintype.piFinset rootSets, (Y z).card ≤ ∑ _z ∈ Fintype.piFinset rootSets, d ^ (S.r + 1) :=
           Finset.sum_le_sum fun z _ => hY z
-      _ = (Fintype.piFinset scaledOrbitSet).card * d ^ (S.r + 1) := by rw [Finset.sum_const, smul_eq_mul]
+      _ = (Fintype.piFinset rootSets).card * d ^ (S.r + 1) := by rw [Finset.sum_const, smul_eq_mul]
       _ ≤ m ^ (S.r + 1) * d ^ (S.r + 1) := Nat.mul_le_mul_right _ hDataZ
-  · have hz : (fun l => τ (cutAtSix l)) ∈ Fintype.piFinset scaledOrbitSet := Fintype.mem_piFinset.2 fun l => hSetAux3 l _ (by
-      have h1 := map_aeval_int5 (τ : S.E →+* S.E) (fun _ : Unit => cutAtSix l) (H l)
+  · have hz : (fun l => τ (gens8 l)) ∈ Fintype.piFinset rootSets := Fintype.mem_piFinset.2 fun l => hRootMem13 l _ (by
+      have h1 := map_aeval_int5 (τ : S.E →+* S.E) (fun _ : Unit => gens8 l) (H l)
       rw [hEstimate11 l, map_zero] at h1
       exact h1.symm)
     refine Finset.mem_biUnion.2 ⟨_, hz, ?_⟩
-    have h : ∃ τ' : S.E ≃ₐ[S.k] S.E, (fun l => τ' (cutAtSix l)) = fun l => τ (cutAtSix l) := ⟨τ, rfl⟩
+    have h : ∃ τ' : S.E ≃ₐ[S.k] S.E, (fun l => τ' (gens8 l)) = fun l => τ (gens8 l) := ⟨τ, rfl⟩
     simp only [Y, dif_pos h]
     have hτ' : S.act2 (Classical.choose h) s = S.act2 τ s := by
-      have h1 : (S.act2 (Classical.choose h) s).Has2 fun l => (Classical.choose h) (cutAtSix l) :=
+      have h1 : (S.act2 (Classical.choose h) s).Has2 fun l => (Classical.choose h) (gens8 l) :=
         S.G.map_has_coords S.homogeneous _ hs
       rw [Classical.choose_spec h] at h1
       exact importedLogForms.RationalPoint2.Has2.ext h1 (S.G.map_has_coords S.homogeneous _ hs)

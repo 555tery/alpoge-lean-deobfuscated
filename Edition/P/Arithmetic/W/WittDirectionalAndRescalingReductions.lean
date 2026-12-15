@@ -45,7 +45,8 @@ def UniversalColumnCoeffReduction : Prop := LinearSubstitutionCoeffFormula → �
       (∀ a : ι → ℕ, ev (CoordPolynomial S fun _ : ι × κ => m + 1) _
           (fun l => (a l : WittVector p (CoordPolynomial (CoordPolynomial S fun _ : ι × κ => m + 1) fun _ : ι => m + 1)) +
             wittVariables p _ _ l) G =
-        (segmentPoint p m (CoordinateFamily.map C (CoordinateFamily.map C x)) (translatedColumnMatrix p m a k (universalWittMatrix p m S ι κ)) Q).coeff
+        (segmentPoint p m (CoordinateFamily.map C (CoordinateFamily.map C x)) (translatedColumnMatrix p m a k
+            (universalWittMatrix p m S ι κ)) Q).coeff
           I) ∧
       (∀ γ, G.coeff γ ∉ coefficientSubmodule2 𝔅 →
         2 * Finsupp.weight (fun v : CoordIndex fun _ : ι => m + 1 => v.1.2 * p ^ v.1.2) γ < p ^ m ∧
@@ -70,7 +71,8 @@ def TranslatedWittVanishing : Prop := ShiftedGridVanishingCriterion → ∀ (p :
       p ^ m ≤ Finsupp.weight (fun v : CoordIndex fun _ : ι => m + 1 => p ^ v.1.2) c) →
   f = 0
 
-def TranslatedWittSubmoduleReduction : Prop := TranslatedWittVanishing → ShiftedGridVanishingCriterion → ∀ (p : ℕ) [Fact p.Prime] (m B d : ℕ)
+def TranslatedWittSubmoduleReduction : Prop := TranslatedWittVanishing → ShiftedGridVanishingCriterion →
+    ∀ (p : ℕ) [Fact p.Prime] (m B d : ℕ)
   (K A ι : Type) [Field K] [CharP K p] [CommRing A] [Algebra K A] [Fintype ι] (Z : Submodule K A)
   (G : CoordPolynomial A fun _ : ι => m + 1), B < p → 2 * card ι * d < B →
   (∀ γ, G.coeff γ ∉ Z →
@@ -186,10 +188,13 @@ def JacobianThickeningVanishing : Prop := ∀ (p : ℕ) [Fact p.Prime] (m t k : 
   (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) (Q : JetCoeffIndex K (m + 1) (σ ⊕ ν)) (x : CoordinateFamily p (σ ⊕ ν) S),
   k < t → JacobianMultipleInThickening p m ρ t k Q → IsUnit (evalWittPolynomial p K x (jacobianDet9 ρ)) → Q = 0
 
-def FilteredWittTranslationReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → FormalInverseWithGrowth → BoundedWittTranslationInverse
-def PolynomialSubstitutionBound : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → ActiveKeySubstitutionBound
+def FilteredWittTranslationReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → FormalInverseWithGrowth →
+    BoundedWittTranslationInverse
+def PolynomialSubstitutionBound : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion →
+    ActiveKeySubstitutionBound
 def PerturbedWittJetReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → PerturbedWittJetBound
-def DirectionalSegmentCoeffReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → LinearSubstitutionCoeffFormula → DirectionalSegmentCoeffBound
+def DirectionalSegmentCoeffReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion →
+    LinearSubstitutionCoeffFormula → DirectionalSegmentCoeffBound
 
 end ArithmeticCore.FixedDegree2
 
@@ -262,11 +267,15 @@ def DirectionalMonomialCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ �
           index p m Γ I + ∑ a ∈ Aᶜ, slotDegree p I a + U ∧ U ≤ ∑ a ∈ A, slotDegree p I a),
         directionalDerivativeExactSpan p m ρ x v A U * evalSpace p K (m + 1) w ((c + k + 2) ^ 4 : ℕ)
 
-def SubstitutedJetFiltrationReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → SubstitutedJetFiltrationBound
-def LinearSubstitutionIndexBound : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → SegmentCoeffReconstruction
-def DirectionalMonomialCoeffReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → DirectionalMonomialCoeffBound
+def SubstitutedJetFiltrationReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement →
+    WittFiltrationCriterion → SubstitutedJetFiltrationBound
+def LinearSubstitutionIndexBound : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion →
+    SegmentCoeffReconstruction
+def DirectionalMonomialCoeffReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement →
+    WittFiltrationCriterion → DirectionalMonomialCoeffBound
 def DirectionalSegmentAssembly : Prop :=
-  PeriodRepresentation.weightedSpanLawsStatement → SubstitutedJetFiltrationBound → SegmentCoeffReconstruction → DirectionalMonomialCoeffBound →
+  PeriodRepresentation.weightedSpanLawsStatement → SubstitutedJetFiltrationBound → SegmentCoeffReconstruction →
+      DirectionalMonomialCoeffBound →
     DirectionalSegmentCoeffBound
 
 end ArithmeticCore.FixedDegree2
@@ -351,10 +360,13 @@ def RescaledCoeffSpanDecomposition : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ 
           (Sum.elim (Sum.elim (fun o : Option ι => o.elim u u') t) y)
               ((k + 2) ^ 5 : ℕ) ⊔ 𝔅 * evalSpace p K (m + 1) w ((c + k + 2) ^ 6 : ℕ)
 
-def RescalingTransitionReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → LinearSubstitutionCoeffFormula →
+def RescalingTransitionReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion →
+    LinearSubstitutionCoeffFormula →
     RescalingTransitionMatrixBound
-def RescaledActiveCoeffReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → RescaledActiveCoeffBound
-def RescaledCoeffDecompositionReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → RescaledCoeffSpanDecomposition
+def RescaledActiveCoeffReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion →
+    RescaledActiveCoeffBound
+def RescaledCoeffDecompositionReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement →
+    WittFiltrationCriterion → RescaledCoeffSpanDecomposition
 
 end ArithmeticCore.FixedDegree2
 
@@ -406,10 +418,13 @@ def RescalingCorrectionCoeffBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m Γ �
       u.coeff 0 ^ (δ * a) * M ∈ evalSpace p K (m + 1) (fun _ : Unit => u) (a / p ^ m)
 
 def RescalingCorrectionFormulaReduction : Prop := WittFiltrationCriterion → RescalingCorrectionCoeffFormula
-def ClearedWittInverseCoeffReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → ClearedWittInverseCoeffBound
-def RescalingCorrectionBoundReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion → ClearedWittInverseCoeffBound → RescalingCorrectionCoeffBound
+def ClearedWittInverseCoeffReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → WittFiltrationCriterion →
+    ClearedWittInverseCoeffBound
+def RescalingCorrectionBoundReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement →
+    WittFiltrationCriterion → ClearedWittInverseCoeffBound → RescalingCorrectionCoeffBound
 def RescalingTransitionAssembly : Prop :=
-  PeriodRepresentation.weightedSpanLawsStatement → LinearSubstitutionCoeffFormula → RescalingCorrectionCoeffFormula → RescalingCorrectionCoeffBound → RescalingTransitionMatrixBound
+  PeriodRepresentation.weightedSpanLawsStatement → LinearSubstitutionCoeffFormula → RescalingCorrectionCoeffFormula →
+      RescalingCorrectionCoeffBound → RescalingTransitionMatrixBound
 
 end ArithmeticCore.FixedDegree2
 

@@ -22,29 +22,36 @@ end levelWitnessLift
 theorem approximate_weighted_points : levelWitnessLift := by
   intro K A d C n j s _ _ _ 𝒮 ε₁ ε₂ D₁ D₂ U hA hs hj hFirstBound hSecondBound
   have ok := hs.ok
-  obtain ⟨C', rfl, hMeasurable2⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction (C₀ := 10) hA le_rfl 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', rfl, hMeasurable2⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction (C₀ :=
+      10) hA le_rfl 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   have hMeasurable2 := ArithmeticCore.Scales.eventually_scale_iff.1 hMeasurable2 s ok
   have hw := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_unitIntervalModel s ok
-  have hEventually := ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 8 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
+  have hEventually := ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda
+      8 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
     (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))) s ok
   obtain ⟨ht, hScalePos, hScaleSpec⟩ := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scale_pos s ok
   rw [pow_one] at hEventually
   have hlo : 0 ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam := by linarith [hw.lamLower]
-  have e : (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) = lo (ArithmeticCore.Scales.etaOfScale s) s.lam := Real.coe_toNNReal _ hlo
+  have e : (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) = lo (ArithmeticCore.Scales.etaOfScale s) s.lam :=
+      Real.coe_toNNReal _ hlo
   have hJGeOne : 1 ≤ s.J := by linarith
   obtain ⟨w, hw₀, -, hReductionBound⟩ := hMeasurable2 U.y₁ U.y₂ _ _ _ _ U.hRatOne U.hRatTwo (by linarith) (by linarith)
     (by nlinarith) (by nlinarith)
   set c := lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam
   have hz := hw₀.smul hA c
-  set R := ⌈(c : ℝ) * (ArithmeticCore.Scales.encoding_of_combined_input s + 1 + (ArithmeticCore.Scales.encoding_of_combined_input s + 1) + 1) + 2⌉₊
-  have round : ∀ v : Fin (ceilSeventhPower (ArithmeticCore.Scales.encoding_of_combined_input s) + 2), ∃ u, A.isFiniteBasic u ∧ IsDiscreteBounded u 1 R ∧
-      d.D u ≤ exists_rounded_average v * (c * (D₁ + D₂ + s.lam ^ (3 * 1 + 2))) ∧ dist u (exists_rounded_average v • c • w) ≤ 2 ∧ |u.mean2| ≤ 2 := by
+  set R := ⌈(c : ℝ) * (ArithmeticCore.Scales.encoding_of_combined_input s + 1 +
+      (ArithmeticCore.Scales.encoding_of_combined_input s + 1) + 1) + 2⌉₊
+  have round : ∀ v : Fin (ceilSeventhPower (ArithmeticCore.Scales.encoding_of_combined_input s) + 2), ∃ u,
+      A.isFiniteBasic u ∧ IsDiscreteBounded u 1 R ∧
+      d.D u ≤ exists_rounded_average v * (c * (D₁ + D₂ + s.lam ^ (3 * 1 + 2))) ∧ dist u (exists_rounded_average v •
+          c • w) ≤ 2 ∧ |u.mean2| ≤ 2 := by
     intro v
     have hRoundedLeOne : (exists_rounded_average v : ℝ) ≤ 1 := by unfold exists_rounded_average; split_ifs <;> norm_num
     obtain ⟨u, fin, hUBounded, hD, hApprox, mean⟩ := (hz.smul hA (exists_rounded_average v)).discretize hA one_pos
       (R' := R) (by
         refine le_trans ?_ (Nat.le_ceil _)
-        have : 0 ≤ (c : ℝ) * (ArithmeticCore.Scales.encoding_of_combined_input s + 1 + (ArithmeticCore.Scales.encoding_of_combined_input s + 1) + 1) := by positivity
+        have : 0 ≤ (c : ℝ) * (ArithmeticCore.Scales.encoding_of_combined_input s + 1 +
+            (ArithmeticCore.Scales.encoding_of_combined_input s + 1) + 1) := by positivity
         nlinarith [(exists_rounded_average v).2])
     exact ⟨u, fin, hUBounded, hD, by simpa using hApprox, by simpa using mean⟩
   choose u fin hUBounded hD hApprox mean using round
@@ -54,7 +61,9 @@ theorem approximate_weighted_points : levelWitnessLift := by
     rw [← smul_comm (U.g v) (exists_rounded_average v), _root_.dist_smul]
     exact hApprox v
   refine ⟨fun v => U.g v • c • w, fun v => U.g v • u v, R, norm2 (c • w), ?_, fun v => ⟨(fin v).modularAction _,
-    grid_bounded_one_iff_integer_step.1 ((action_preserves_bounds_and_grid (U.g v)).2 (hUBounded v)), by rw [(smul_preserves_law_moment _ _).2]; exact mean v, by rw [norm2, norm2, ← _root_.dist_smul (U.g v) (c • w) 0, action_zero], hDistLeTwo v,
+    grid_bounded_one_iff_integer_step.1 ((action_preserves_bounds_and_grid (U.g v)).2
+        (hUBounded v)), by rw [(smul_preserves_law_moment _ _).2]; exact mean v, by rw [norm2, norm2,
+        ← _root_.dist_smul (U.g v) (c • w) 0, action_zero], hDistLeTwo v,
     (dist_truncation_le (mass_sub_eq_one A) _ (hCoordZero v)).1.trans (hDistLeTwo v)⟩, ?_, ?_⟩
   · have hc : (c : ℝ) ≤ s.lam := e ▸ hw.lo_le
     refine (Nat.ceil_lt_add_one (by positivity)).le.trans ?_
@@ -70,10 +79,13 @@ theorem approximate_weighted_points : levelWitnessLift := by
       exact hw.lo_le
     refine ((U.hApproxFirst.conj2 U.lift₂).conj2 hReductionBound).mono le_rfl fun p ⟨⟨h₁, h₂⟩, h₃⟩ v => ?_
     rw [reduce_smul_action]
-    refine LevelStepLifting.shiftedStep_approx_rename (𝒮 p) hj ⟨zero_le_one, le_rfl⟩ U.hLocX U.hLoc18 (fun E E' hE hEPrime => ?_) _ (U.hat p v).1
+    refine LevelStepLifting.shiftedStep_approx_rename (𝒮 p) hj ⟨zero_le_one, le_rfl⟩ U.hLocX U.hLoc18
+        (fun E E' hE hEPrime => ?_) _ (U.hat p v).1
       (U.hat p v).2
-    rw [LevelStepLifting.component2, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_add, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, e]
-    have h₄ := (dist_triangle _ _ _).trans (add_le_add h₃ (dist_box_eq_of_compatible _ _ ((𝒮 p).shiftIncrement ((𝒮 p).T.interpolated j 1 E))
+    rw [LevelStepLifting.component2, ImportedHeightTransferSite.pushforward_smul,
+        ImportedHeightTransferSite.pushforward_add, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, e]
+    have h₄ := (dist_triangle _ _ _).trans (add_le_add h₃ (dist_box_eq_of_compatible _ _ ((𝒮 p).shiftIncrement
+        ((𝒮 p).T.interpolated j 1 E))
       ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E'))))
     nlinarith [mul_le_mul_of_nonneg_left h₄ hlo, h₁ E hE, h₂ E' hEPrime]
 

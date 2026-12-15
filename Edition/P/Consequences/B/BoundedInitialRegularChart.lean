@@ -38,7 +38,7 @@ end OneVariable
 theorem exists_bounded_initial_regular_system {g : ℕ} {k : Type} [Field k] [NumberField k] {θ : k} {r : ℕ}
     {Index3 : Type} [Fintype Index3] {ρ : Index3 → MvPolynomial (Fin (r + 1)) k} {ω : CotangentGenerators ρ}
     (hD : DataOfSize2 g θ ρ ω) (F : Type) [Field F] [Algebra k F]
-    (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzEq : z o = 1) :
+    (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzOne3 : z o = 1) :
     ∃ (ρ₀ : Option (Fin (r + 1)) → MvPolynomial (Option (Fin (r + 1))) ℤ) (P : Polynomial ℤ),
       ArithmeticCore.V.Vojta.IsRegularSystemAt ((Finset.univ.erase o).map ⟨some, Option.some_injective _⟩) ρ₀
         (fun i => i.elim (algebraMap k F θ) z) ∧
@@ -69,7 +69,7 @@ theorem exists_bounded_initial_regular_system {g : ℕ} {k : Type} [Field k] [Nu
       split_ifs with hl
       · rw [map_sub, aeval_X, map_one]
         change z o - 1 = 0
-        rw [hzEq, sub_self]
+        rw [hzOne3, sub_self]
       · exact map_zero _
   · have key : ∀ i ∉ T, directionalDerivative2 x v (ρ₀ i) = 0 := hKer
     have hvo : v (some o) = 0 := by

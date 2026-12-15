@@ -52,7 +52,8 @@ def LiftedSystemRegular : Prop := ∀ (σ γ' : Type) [Fintype σ] [DecidableEq 
       (fun i => DifferentialSpecialization.RationalExtensions.subst (Sum.elim 𝓛.c c') (liftedEquations3 𝓛 γ' i)) x
 
 def SpecializedSizeParams : Prop := ∀ (σ γ' γ Φ ψ Ψ : Type) [Fintype σ] [DecidableEq σ] [Fintype Ψ]
-  (s r r' δ g e W D l' : ℕ) (𝓛 : RationalTangentSystem σ r) (𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ) (𝓜 : Construction6.FrameSpecialization γ
+  (s r r' δ g e W D l' : ℕ) (𝓛 : RationalTangentSystem σ r) (𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ) (𝓜 :
+      Construction6.FrameSpecialization γ
       𝓛.s Φ Unit)
   (I : Ideal (MvPolynomial γ ℤ)) (c' : γ' → ℚ) (coeffMap3 : 𝓛.γ ⊕ γ' → γ) (x : σ ⊕ Fin r → ℚ) V A
   (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ) (q : Φ → ℚ)
@@ -72,9 +73,11 @@ def SpecializedSizeParams : Prop := ∀ (σ γ' γ Φ ψ Ψ : Type) [Fintype σ]
       evalParamsAndVars (Sum.elim 𝓛.c c') x h = 0 → evalParamsAndVars (c ∘ coeffMap3) (v ∘ co) h = 0) →
     𝒩.RealizesAtPoint 𝓛 δ D W l' (c ∘ coeffMap3 ∘ Sum.inl) T v
 
-def RegularBoxQuotientBounds : Prop := EntriesHaveBoundedQuotSize → QuotientSubstitutionBound → BoxExpressionNaturality → UniversalBoxPolynomialBounds →
+def RegularBoxQuotientBounds : Prop := EntriesHaveBoundedQuotSize → QuotientSubstitutionBound → BoxExpressionNaturality →
+    UniversalBoxPolynomialBounds →
   BoundedAgreementCount → EvaluationTupleBounds
-def QuotientSymbolTransfer : Prop := PolynomialBoundProperties → QuotientVanishingTransfer → SpecializedEquationTransfer → NormalizedTangentTransfer → BoxRatioTransfer →
+def QuotientSymbolTransfer : Prop := PolynomialBoundProperties → QuotientVanishingTransfer → SpecializedEquationTransfer →
+    NormalizedTangentTransfer → BoxRatioTransfer →
   BoxExpressionNaturality → SpecializedSizeParams
 
 end ArithBounds.ProjectiveEstimates.TransferCertificate

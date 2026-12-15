@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittCarryAndWeightedPolynomialLifts
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 section Witt
 variable {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
@@ -424,16 +424,16 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     rw [support_X, Finset.mem_singleton] at ha
     subst ha
     simp [indexWeight, Finsupp.weight_single, coordWeight, h, hp]
-  let placeDividesInt (v : CoordIndex fun _ : ι ↦ 2) : Prop := v.1.1 ∉ 𝒟.T ∧ v.1.2 = 1
+  let IsUniformizingCoord (v : CoordIndex fun _ : ι ↦ 2) : Prop := v.1.1 ∉ 𝒟.T ∧ v.1.2 = 1
   let s (v : CoordIndex fun _ : ι ↦ 2) : JetCoeffIndex K 2 ι := if h : v.1.1 ∈ 𝒟.T then 0 else
     wittEvalZeroPow p K 𝒟.derivativeProduct * X v - E ⟨v.1.1, h⟩ * R ⟨v.1.1, h⟩
   let H : Submodule K (JetCoeffIndex K 2 ι) :=
     Submodule.span K {a | ∃ i, ∃ j < 2, a = (wittEvalPoly p K (𝒟.rel i)).coeff j}
-  have hs' (v) (h : placeDividesInt v) : s v ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (1 + β) := by
+  have hs' (v) (h : IsUniformizingCoord v) : s v ∈ weightAtMost p (fun _ : ι ↦ 2) K 1 (1 + β) := by
     simp only [s, h.1, ↓reduceDIte]
     refine sub_mem (mem_weight_at_most_of_le26 (mul_mem_weightAtMost hUpdate6 (hX v h.2)) (by linarith)) ?_
     exact mem_weight_at_most_of_le26 (mul_mem_weightAtMost (hProdBound _) (hR _)) (by linarith)
-  have hd (v) (h : placeDividesInt v) :
+  have hd (v) (h : IsUniformizingCoord v) :
       wittEvalZeroPow p K 𝒟.derivativeProduct * X v - s v ∈ H * weightAtMost p (fun _ : ι ↦ 2) K 1 (1 + β) := by
     have hmem : R ⟨v.1.1, h.1⟩ ∈ H := Submodule.subset_span (R := K)
       (s := {a | ∃ i, ∃ j < 2, a = (wittEvalPoly p K (𝒟.rel i)).coeff j})
@@ -444,7 +444,7 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     rw [show E ⟨v.1.1, h.1⟩ * R ⟨v.1.1, h.1⟩ = R ⟨v.1.1, h.1⟩ * E ⟨v.1.1, h.1⟩ from mul_comm _ _]
     exact Submodule.mul_mem_mul hmem hE
   have key := monomial_substitution_bounds hUpdate6 (fun v h ↦ h.2) hs' hd
-  let ψ : JetCoeffIndex K 2 ι →ₐ[K] JetCoeffIndex K 2 ι := aeval (fun v ↦ if placeDividesInt v then s v else X v)
+  let ψ : JetCoeffIndex K 2 ι →ₐ[K] JetCoeffIndex K 2 ι := aeval (fun v ↦ if IsUniformizingCoord v then s v else X v)
   have hψ (Q : JetCoeffIndex K 2 ι) : ψ Q ∈ supported K (retainedCoords 𝒟.T) := by
     induction Q using MvPolynomial.induction_on with
     | C a => simpa [ψ] using Subalgebra.algebraMap_mem (supported K _) a
@@ -452,7 +452,7 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     | mul_X f v hf =>
       rw [map_mul]
       refine mul_mem hf ?_
-      by_cases h : placeDividesInt v
+      by_cases h : IsUniformizingCoord v
       · have hWitness := relation_coeff_one_sub_deriv_supported p K 𝒟 v h.1 h.2
         have hE : E ⟨v.1.1, h.1⟩ ∈ supported K (retainedCoords 𝒟.T) :=
           Subalgebra.prod_mem _ fun l _ ↦ coeff_zero_pow_mem_supported p K _ _
@@ -464,7 +464,7 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
       · simp only [ψ, aeval_X, h, ↓reduceIte]
         refine X_mem_supported.2 ?_
         have hVSpec3 : v.1.2 < 2 := v.2
-        simp only [placeDividesInt, not_and] at h
+        simp only [IsUniformizingCoord, not_and] at h
         by_cases hT : v.1.1 ∈ 𝒟.T
         · exact Or.inl hT
         · exact Or.inr (by have := h hT; omega)
@@ -474,15 +474,15 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     exact_mod_cast this
   have hBeta : 0 ≤ β := by rw [hβ]; positivity
   have hMon (m) (hm : m ∈ A.support) :
-      indexWeight p 1 m ≤ g ∧ selectedDegree placeDividesInt m ≤ g := by
+      indexWeight p 1 m ≤ g ∧ selectedDegree IsUniformizingCoord m ≤ g := by
     have h := mem_weightAtMost_iff.1 hA m hm
     exact ⟨h, by exact_mod_cast (key m).1.trans h⟩
   refine ⟨∑ m ∈ A.support, A.coeff m •
-    (wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree placeDividesInt m) * ψ (monomial m 1)), ?_, fun l hl ↦ ?_, ?_⟩
+    (wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree IsUniformizingCoord m) * ψ (monomial m 1)), ?_, fun l hl ↦ ?_, ?_⟩
   · refine Submodule.sum_mem _ fun m hm ↦ Submodule.smul_mem _ _ ?_
-    obtain ⟨hm1, hHalfBound⟩ := hMon m hm
+    obtain ⟨hm1, hmBound8⟩ := hMon m hm
     refine mem_weight_at_most_of_le26 (mul_mem_weightAtMost (pow_mem_weight_le hUpdate6 _) (key m).2.2.1) ?_
-    rw [Nat.cast_sub hHalfBound]
+    rw [Nat.cast_sub hmBound8]
     nlinarith
   · refine degreeOf_eq_zero_of_not_supported (Subalgebra.sum_mem _ fun m _ ↦
       Subalgebra.smul_mem _ (mul_mem (pow_mem (coeff_zero_pow_mem_supported p K _ _) _) (hψ _)) _) ?_
@@ -493,20 +493,20 @@ theorem weighted_second_coord_elimination : derivativeReductionStep := by
     nth_rw 1 [A.as_sum]
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Submodule.sum_mem _ fun m hm ↦ ?_
-    obtain ⟨hm1, hHalfBound⟩ := hMon m hm
+    obtain ⟨hm1, hmBound8⟩ := hMon m hm
     obtain ⟨-, he, -, hr⟩ := key m
     have hsplit : wittEvalZeroPow p K 𝒟.derivativeProduct ^ g * monomial m (A.coeff m) -
-        A.coeff m • (wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree placeDividesInt m) * ψ (monomial m 1)) =
-        A.coeff m • ((aeval fun v ↦ if placeDividesInt v then wittEvalZeroPow p K 𝒟.derivativeProduct * X v else X v)
-          (monomial m (1 : K)) - ψ (monomial m 1)) * wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree placeDividesInt m) := by
+        A.coeff m • (wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree IsUniformizingCoord m) * ψ (monomial m 1)) =
+        A.coeff m • ((aeval fun v ↦ if IsUniformizingCoord v then wittEvalZeroPow p K 𝒟.derivativeProduct * X v else X v)
+          (monomial m (1 : K)) - ψ (monomial m 1)) * wittEvalZeroPow p K 𝒟.derivativeProduct ^ (g - selectedDegree IsUniformizingCoord m) := by
       have aut_preserves_and_inverse : (monomial m (A.coeff m) : JetCoeffIndex K 2 ι) = A.coeff m • monomial m (1 : K) := by
         rw [smul_monomial, smul_eq_mul, mul_one]
-      rw [aut_preserves_and_inverse, he, ← pow_sub_mul_pow _ hHalfBound]
+      rw [aut_preserves_and_inverse, he, ← pow_sub_mul_pow _ hmBound8]
       simp only [smul_eq_C_mul]
       ring
     rw [hsplit, Algebra.smul_mul_assoc]
     refine Submodule.smul_mem _ _ (mul_weight_at_most_mono2 H ?_ (mul_mem_mul_weight_at_most4 hr (pow_mem_weight_le hUpdate6 _)))
-    rw [Nat.cast_sub hHalfBound]
+    rw [Nat.cast_sub hmBound8]
     nlinarith
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

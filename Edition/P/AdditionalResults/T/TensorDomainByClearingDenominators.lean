@@ -19,24 +19,24 @@ theorem isDomain_tensor_of_clear_denominators {A S R k : Type*} [CommRing A] [Co
     (hψ : Function.Injective ψ) (g : S) (hg : ∀ r : R, ∃ m : ℕ, ψ g ^ m * r ∈ ψ.range)
     [IsDomain (k ⊗[A] S)] (h0 : (1 : k) ⊗ₜ[A] g ≠ 0)
     (hreg : (1 : k) ⊗ₜ[A] ψ g ∈ nonZeroDivisors (k ⊗[A] R)) : IsDomain (k ⊗[A] R) := by
-  let boundedStrip := Localization.Away (ψ g)
-  let : Algebra S boundedStrip := ((algebraMap R boundedStrip).comp ψ.toRingHom).toAlgebra
-  have hS (s : S) : algebraMap S boundedStrip s = algebraMap R boundedStrip (ψ s) := rfl
-  have : IsScalarTower A S boundedStrip := IsScalarTower.of_algebraMap_eq fun a => by
+  let locAway := Localization.Away (ψ g)
+  let : Algebra S locAway := ((algebraMap R locAway).comp ψ.toRingHom).toAlgebra
+  have hS (s : S) : algebraMap S locAway s = algebraMap R locAway (ψ s) := rfl
+  have : IsScalarTower A S locAway := IsScalarTower.of_algebraMap_eq fun a => by
     rw [hS, AlgHom.commutes, ← IsScalarTower.algebraMap_apply]
-  have : IsLocalization.Away g boundedStrip := by
+  have : IsLocalization.Away g locAway := by
     refine ⟨?_, ?_, ?_⟩
     · rintro ⟨_, n, rfl⟩
       rw [hS, map_pow, map_pow]
-      exact (IsLocalization.Away.algebraMap_isUnit (S := boundedStrip) (ψ g)).pow n
+      exact (IsLocalization.Away.algebraMap_isUnit (S := locAway) (ψ g)).pow n
     · intro z
       obtain ⟨⟨r, ⟨_, n, rfl⟩⟩, hz⟩ := IsLocalization.surj (Submonoid.powers (ψ g)) z
-      have hz' : z * algebraMap R boundedStrip (ψ g ^ n) = algebraMap R boundedStrip r := hz
+      have hz' : z * algebraMap R locAway (ψ g ^ n) = algebraMap R locAway r := hz
       obtain ⟨m, s, hs⟩ := hg r
       have hs' : ψ s = ψ g ^ m * r := hs
       refine ⟨⟨s, ⟨g ^ (m + n), m + n, rfl⟩⟩, ?_⟩
-      change z * algebraMap R boundedStrip (ψ (g ^ (m + n))) = algebraMap R boundedStrip (ψ s)
-      rw [hs', map_pow, pow_add, map_mul (algebraMap R boundedStrip), mul_left_comm, hz', map_mul]
+      change z * algebraMap R locAway (ψ (g ^ (m + n))) = algebraMap R locAway (ψ s)
+      rw [hs', map_pow, pow_add, map_mul (algebraMap R locAway), mul_left_comm, hz', map_mul]
     · intro x y h
       obtain ⟨⟨_, n, rfl⟩, hc⟩ := IsLocalization.exists_of_eq (M := Submonoid.powers (ψ g)) h
       refine ⟨⟨g ^ n, n, rfl⟩, hψ ?_⟩
@@ -46,8 +46,8 @@ theorem isDomain_tensor_of_clear_denominators {A S R k : Type*} [CommRing A] [Co
     powers_le_nonZeroDivisors_of_noZeroDivisors h0
   have : IsDomain (Localization.Away ((1 : k) ⊗ₜ[A] g)) :=
     IsLocalization.isDomain_of_le_nonZeroDivisors _ hle
-  let e₁ := IsLocalization.Away.tensorProductEquivTMulRight A k g boundedStrip
-  let e₂ := IsLocalization.Away.tensorProductEquivTMulRight A k (ψ g) boundedStrip
+  let e₁ := IsLocalization.Away.tensorProductEquivTMulRight A k g locAway
+  let e₂ := IsLocalization.Away.tensorProductEquivTMulRight A k (ψ g) locAway
   have hinj : Function.Injective
       (algebraMap (k ⊗[A] R) (Localization.Away ((1 : k) ⊗ₜ[A] ψ g))) :=
     IsLocalization.injective _ (Submonoid.powers_le.mpr hreg)

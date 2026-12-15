@@ -16,7 +16,8 @@ namespace MinimalCaseReduction
 
 variable {F : Type} [Field F] {δ : ℕ}
 
-theorem preperiodicCountAtMost_mono {f : HomogeneousMap2 F δ} {B C : ℕ} (h : f.preperiodicCountAtMost B) (hBC : B ≤ C) : f.preperiodicCountAtMost C :=
+theorem preperiodicCountAtMost_mono {f : HomogeneousMap2 F δ} {B C : ℕ} (h : f.preperiodicCountAtMost B) (hBC :
+    B ≤ C) : f.preperiodicCountAtMost C :=
   le_trans h (by exact_mod_cast hBC)
 
 end MinimalCaseReduction

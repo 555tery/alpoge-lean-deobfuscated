@@ -13,9 +13,9 @@ public import P.Arithmetic.L.LocalPointEvaluationArithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (stageFactor ProductFormulaProperties)
+namespace ArithmeticCore.V.Main7.stages2
+open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2
+open ArithmeticCore.V.AbcCriteria.stages2 (stageFactor ProductFormulaProperties)
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly (val_det8 det_mem2 mem_and_val_mul mem_and_val_add val_one2 val_zero2 val_inv_properties)
 open Fintype (card)
 
@@ -56,21 +56,21 @@ private theorem exists_coord_minor_det_ne_zero (expansion : DerivationBasisExpan
       simpa [hV, Matrix.row, Finset.sum_apply] using this
     have hE : (∑ a, c a • v a) = 0 := by
       have hAtZero : ∀ x ∈ X.κ, (∑ a, c a • v a) x = 0 := fun x hx => by
-        rw [ArithmeticCore.V.AbcCriteria.RationalPlaces.VolumeAxioms.sum_derivation_apply11]
+        rw [ArithmeticCore.V.AbcCriteria.stages2.ProductFormula4.sum_derivation_apply11]
         exact Finset.sum_eq_zero fun a _ => by rw [Derivation.smul_apply, h0 a x hx, smul_zero]
       rw [expansion X.K X.κ X.s X.T X.D X.basis ⟨X.vertical, X.dual⟩ _ hAtZero]
       refine Finset.sum_eq_zero fun j _ => ?_
-      rw [ArithmeticCore.V.AbcCriteria.RationalPlaces.VolumeAxioms.sum_derivation_apply11]
+      rw [ArithmeticCore.V.AbcCriteria.stages2.ProductFormula4.sum_derivation_apply11]
       simp only [Derivation.smul_apply, smul_eq_mul]
       rw [hcj j, zero_smul]
     exact Fintype.linearIndependent_iff.1 hli c hE
   have hr : V.rank = card κ := by
     rw [Matrix.rank_eq_finrank_span_row, finrank_span_eq_card hAction4]
-  obtain ⟨ι', p, hp, hSpan, hLinIndep⟩ := exists_linearIndependent' X.K V.col
+  obtain ⟨ι', p, hp, hSpanEq44, hLinIndep⟩ := exists_linearIndependent' X.K V.col
   have : Finite ι' := Finite.of_injective p hp
   let _ : Fintype ι' := Fintype.ofFinite ι'
   have hcard : card ι' = card κ := by
-    rw [← finrank_span_eq_card hLinIndep, hSpan, ← Matrix.rank_eq_finrank_span_cols, hr]
+    rw [← finrank_span_eq_card hLinIndep, hSpanEq44, ← Matrix.rank_eq_finrank_span_cols, hr]
   let eq : κ ≃ ι' := (Fintype.equivOfCardEq hcard).symm
   refine ⟨p ∘ eq, ?_⟩
   have hunit := (Matrix.linearIndependent_cols_iff_isUnit
@@ -132,7 +132,7 @@ private theorem exists_admissible_candidate (X : GaussianRayAgreement) (E : Fins
     ∃ m : Fin 3, X.admissibleTermAssignment E w (shiftedCoordinates X m j) := by
   rcases w with _ | q
   · exact ⟨0, fun q hq => by cases hq⟩
-  · rcases ArithmeticCore.V.AbcCriteria.RationalPlaces.VolumeAxioms.padic_norm_candidate_eq_one q (X.z.val (X.T j)) with h' | h' | h'
+  · rcases ArithmeticCore.V.AbcCriteria.stages2.ProductFormula4.padic_norm_candidate_eq_one q (X.z.val (X.T j)) with h' | h' | h'
     · refine ⟨0, fun q' hq' _ => ?_⟩
       obtain rfl := Option.some_inj.1 hq'
       simp [placeNorm, shiftedCoordinates, h']
@@ -183,7 +183,7 @@ private theorem placeNorm_zero (slot_optional_label_card_le : ProductFormulaProp
   exact map_zero _
 
 private theorem localVolume_facts (slot_optional_label_card_le : ProductFormulaProperties) (expansion : DerivationBasisExpansion) {G G' : ℕ → ℕ}
-    (hGLePow : Lift G G') (sizes : Size2.BoxEstimates G) (values : PlaceResidueProperties G) (iterDerivsUpTo : BoundedDerivationFacts G) (X : GaussianRayAgreement)
+    (lift21 : Lift G G') (sizes : Size2.BoxEstimates G) (values : PlaceResidueProperties G) (derivFacts : BoundedDerivationFacts G) (X : GaussianRayAgreement)
     (E : Finset Nat.Primes) (Φ : Finset X.K) (g : ℕ) {κ : Type} [Fintype κ] [DecidableEq κ]
     (v : κ → Derivation ℚ X.K X.K) (J : ℝ) (hX : X.Admissible4 g (G' g) J) (hΦ : X.RepresentsWithOpposite g Φ)
     (hWitness : X.IndependentVerticalDerivations g v) :
@@ -194,17 +194,17 @@ private theorem localVolume_facts (slot_optional_label_card_le : ProductFormulaP
         X.localVolume E Φ v w) ∧
     (Function.support fun w => Real.log (X.localVolume E Φ v w)).Finite ∧ |X.volume3 E Φ v| ≤ G' g * J := by
   classical
-  have hG : Good G := hGLePow.1
+  have hG : Good G := lift21.1
   have hIndexJ : (0 : ℝ) ≤ J := le_trans (Nat.cast_nonneg _) hX.2.2.1.1
   have hS : Sized2 g X.toDerivationFrame X.y X.c X.w := hX.1
   have hsg : X.s ≤ g := by have := hS.card_le; omega
-  have hIndexCardLe : card κ ≤ X.s := (iterDerivsUpTo X g κ v hX.1 hWitness).1
+  have hIndexCardLe : card κ ≤ X.s := (derivFacts X g κ v hX.1 hWitness).1
   let B : IndependentParameterField := { K := X.K, τ := Fin X.m ⊕ Fin X.s, y := X.y, indep := hS.indep }
   have hentry : ∀ a, ∀ f ∈ Φ, AlgOfSize2 (G^[3] g) X.y (v a f / f) := by
     intro a f hf
     have hfNeZero2 : AlgOfSize2 g X.y f := hΦ.1.2 f hf
     have hf1 : AlgOfSize2 (G g) X.y f := algOfSize_mono5 (hG.lowerTail g).le hfNeZero2
-    have hd : AlgOfSize2 (G g) X.y (v a f) := (iterDerivsUpTo X g κ v hX.1 hWitness).2.1 a f hfNeZero2
+    have hd : AlgOfSize2 (G g) X.y (v a f) := (derivFacts X g κ v hX.1 hWitness).2.1 a f hfNeZero2
     have hi : AlgOfSize2 (G (G g)) X.y f⁻¹ := (sizes.1 B (G g) f f hf1 hf1).2.2.2.1
     have hd' : AlgOfSize2 (G (G g)) X.y (v a f) := algOfSize_mono5 (hG.lowerTail _).le hd
     rw [div_eq_mul_inv]
@@ -213,14 +213,14 @@ private theorem localVolume_facts (slot_optional_label_card_le : ProductFormulaP
     (sizes.2.1 B (G^[3] g) κ).2 (Matrix.of fun a k => v a (f k) / f k)
       ((hIndexCardLe.trans hsg).trans (hG.le_growth_iterate 3 g)) fun a k => hentry a (f k) (hf k)
   have hMemAlgebra : ∀ x, ∀ i ≤ 99, AlgOfSize2 (G^[i] g) X.y x → x ∈ X.z.A := fun x i hi hx =>
-    hX.2.2.2 x (algOfSize_mono5 (hGLePow.le le_rfl hi) hx)
+    hX.2.2.2 x (algOfSize_mono5 (lift21.le le_rfl hi) hx)
   have hLogDerivMem2 : ∀ a, ∀ f ∈ Φ, v a f / f ∈ X.z.A := fun a f hf =>
     hMemAlgebra _ 3 (by norm_num) (hentry a f hf)
   have hTupleMem : ∀ f : κ → X.K, (∀ k, f k ∈ Φ) → logJacobianDet v f ∈ X.z.A := fun f hf =>
     hMemAlgebra _ 4 (by norm_num) (hEvalSize f hf)
   have hGPrime2 : G (G^[4] g) = G^[5] g := (Function.iterate_succ_apply' G 4 g).symm
   have hStageBound : X.Admissible4 (G^[4] g) (G (G^[4] g)) J :=
-    locallyRealizable_mono6 (hG.le_growth_iterate 4 g) (hGLePow.le (le_of_eq hGPrime2) (by norm_num)) hX
+    locallyRealizable_mono6 (hG.le_growth_iterate 4 g) (lift21.le (le_of_eq hGPrime2) (by norm_num)) hX
   have hValEq14 := (values X (G^[4] g) J).2 hStageBound
   have hT : ∀ j, X.z.val (1 + X.T j) = 1 + X.z.val (X.T j) ∧
       X.z.val (1 + (X.T j)⁻¹) = 1 + (X.z.val (X.T j))⁻¹ := fun j => by
@@ -252,34 +252,34 @@ private theorem localVolume_facts (slot_optional_label_card_le : ProductFormulaP
     refine ⟨hlt, ?_⟩
     have : Nonempty (κ → Φ) := ⟨F₀⟩
     obtain ⟨F, hF⟩ := exists_eq_ciSup_of_finite (f := localTermValue X E Φ v w)
-    have hSingle2 : X.localVolume E Φ v w = localTermValue X E Φ v w F := by rw [hvol w, hF]
+    have hVolEq2 : X.localVolume E Φ v w = localTermValue X E Φ v w F := by rw [hvol w, hF]
     have hFa : ∀ k, X.admissibleTermAssignment E w (F k) := by
       by_contra hn
       have h0 : localTermValue X E Φ v w F = 0 := by simp only [localTermValue, hn, ↓reduceIte, placeNorm_zero slot_optional_label_card_le]
-      rw [hSingle2, h0] at hlt
+      rw [hVolEq2, h0] at hlt
       exact lt_irrefl _ hlt
-    refine ⟨F, hFa, fun h0 => ?_, by rw [hSingle2, hMin2 w F hFa]⟩
-    rw [hSingle2, hMin2 w F hFa, h0, placeNorm_zero slot_optional_label_card_le] at hlt
+    refine ⟨F, hFa, fun h0 => ?_, by rw [hVolEq2, hMin2 w F hFa]⟩
+    rw [hVolEq2, hMin2 w F hFa, h0, placeNorm_zero slot_optional_label_card_le] at hlt
     exact lt_irrefl _ hlt
   have hHalfBound2 : ∀ w, 0 < X.localVolume E Φ v w ∧ (∃ f : κ → X.K, (∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment E w (f k)) ∧
       logJacobianDet v f ≠ 0 ∧ X.localVolume E Φ v w = placeNorm w (X.z.val (logJacobianDet v f))) ∧
       ∀ f : κ → X.K, (∀ k, f k ∈ Φ ∧ X.admissibleTermAssignment E w (f k)) → placeNorm w (X.z.val (logJacobianDet v f)) ≤
         X.localVolume E Φ v w := fun w => by
-    obtain ⟨hlt, F, hFa, hF0, hSingle2⟩ := hlocal w
-    refine ⟨hlt, ⟨fun k => F k, fun k => ⟨(F k).2, hFa k⟩, fun h0 => hF0 (by rw [h0, val_zero2]), hSingle2⟩, ?_⟩
+    obtain ⟨hlt, F, hFa, hF0, hVolEq2⟩ := hlocal w
+    refine ⟨hlt, ⟨fun k => F k, fun k => ⟨(F k).2, hFa k⟩, fun h0 => hF0 (by rw [h0, val_zero2]), hVolEq2⟩, ?_⟩
     intro f hf
     rw [hvol w]
     refine le_ciSup_of_le (hbdd w) (fun k => ⟨f k, (hf k).1⟩) ?_
     rw [hMin2 w _ fun k => (hf k).2]
   let N : Finset (κ → Φ) := Finset.univ.filter fun F => X.z.val (logJacobianDet v fun k => (F k : X.K)) ≠ 0
-  obtain ⟨hfin, hsum, hbound⟩ := ArithmeticCore.V.AbcCriteria.RationalPlaces.VolumeAxioms.log_sum_bound_of_finite_choices N
+  obtain ⟨hfin, hsum, hbound⟩ := ArithmeticCore.V.AbcCriteria.stages2.ProductFormula4.log_sum_bound_of_finite_choices N
     (fun w => X.localVolume E Φ v w) (fun _ => 1) (fun w => X.localVolume E Φ v w)
     (fun F w => placeNorm w (X.z.val (logJacobianDet v fun k => (F k : X.K))))
     (fun F => 2 * ht (X.z.val (logJacobianDet v fun k => (F k : X.K))))
     (fun w => (one_mul _).symm) (fun _ => one_pos) (fun w => (hlocal w).1)
     (fun w => by
-      obtain ⟨-, F, -, hF0, hSingle2⟩ := hlocal w
-      exact ⟨F, Finset.mem_filter.2 ⟨Finset.mem_univ _, hF0⟩, hSingle2⟩)
+      obtain ⟨-, F, -, hF0, hVolEq2⟩ := hlocal w
+      exact ⟨F, Finset.mem_filter.2 ⟨Finset.mem_univ _, hF0⟩, hVolEq2⟩)
     (by simp) (by simp)
     (fun F hF => (slot_optional_label_card_le.2.2 _ (Finset.mem_filter.1 hF).2).1)
     (fun F hF => (slot_optional_label_card_le.2.2 _ (Finset.mem_filter.1 hF).2).2.2)
@@ -289,7 +289,7 @@ private theorem localVolume_facts (slot_optional_label_card_le : ProductFormulaP
     exact hG.twice_pow_le (i := 0) hΦ.1.1 (hIndexCardLe.trans hsg)
   have h2 : 2 ≤ G^[5] g := by have := hG.add_le_iterate 5 g; omega
   have hProdBound : card (κ → Φ) * (2 * G^[5] g) ≤ G' g :=
-    hGLePow.le (hG.val_prod_le_add (i := 6) (hG.up hx (by norm_num)) (hG.val_prod_le_add (i := 5) h2 le_rfl)) (by norm_num)
+    lift21.le (hG.val_prod_le_add (i := 6) (hG.up hx (by norm_num)) (hG.val_prod_le_add (i := 5) h2 le_rfl)) (by norm_num)
   have hHeight : ∀ F ∈ N, 2 * ht (X.z.val (logJacobianDet v fun k => (F k : X.K))) ≤ 2 * ((G^[5] g : ℕ) * J) := by
     intro F _
     have := (hValEq14 _ (hEvalSize _ fun k => (F k).2)).2.1
@@ -313,7 +313,7 @@ private theorem logDet_change_of_basis {K : Type} [Field K] [CharZero K] {κ κ'
       (Matrix.of fun a' b' => C a' (e b')) * Matrix.of fun b' i => v (e b') (f i) / f i := by
     ext a' i
     simp only [Matrix.of_apply, Matrix.mul_apply]
-    rw [← hC a', ArithmeticCore.V.AbcCriteria.RationalPlaces.VolumeAxioms.sum_derivation_apply11, Finset.sum_div]
+    rw [← hC a', ArithmeticCore.V.AbcCriteria.stages2.ProductFormula4.sum_derivation_apply11, Finset.sum_div]
     refine (Fintype.sum_equiv e _ _ fun b' => ?_).symm
     rw [Derivation.smul_apply, smul_eq_mul]
     ring
@@ -325,27 +325,27 @@ private theorem logDet_change_of_basis {K : Type} [Field K] [CharZero K] {κ κ'
   rw [logJacobianDet, hM, Matrix.det_mul, hN]
 
 private theorem volume_le_of_span_eq (slot_optional_label_card_le : ProductFormulaProperties) (expansion : DerivationBasisExpansion) {G G' : ℕ → ℕ}
-    (hGLePow : Lift G G') (sizes : Size2.BoxEstimates G) (values : PlaceResidueProperties G) (iterDerivsUpTo : BoundedDerivationFacts G) (X : GaussianRayAgreement)
+    (lift21 : Lift G G') (sizes : Size2.BoxEstimates G) (values : PlaceResidueProperties G) (derivFacts : BoundedDerivationFacts G) (X : GaussianRayAgreement)
     (E : Finset Nat.Primes) (Φ : Finset X.K) (g : ℕ) {κ κ' : Type} [Fintype κ] [DecidableEq κ] [Fintype κ']
     [DecidableEq κ'] (v : κ → Derivation ℚ X.K X.K) (u : κ' → Derivation ℚ X.K X.K) (J : ℝ)
     (hX : X.Admissible4 g (G' g) J) (hΦ : X.RepresentsWithOpposite g Φ) (hWitness : X.IndependentVerticalDerivations g v) (hu : X.IndependentVerticalDerivations g u)
-    (hSpan : Submodule.span X.K (Set.range u) = Submodule.span X.K (Set.range v)) :
+    (hSpanEq44 : Submodule.span X.K (Set.range u) = Submodule.span X.K (Set.range v)) :
     X.volume3 E Φ u ≤ X.volume3 E Φ v := by
   classical
-  obtain ⟨hAv, hvProp, hInvSize3, -⟩ := localVolume_facts slot_optional_label_card_le expansion hGLePow sizes values iterDerivsUpTo X E Φ g v J hX hΦ hWitness
-  obtain ⟨-, hNondegL2, hLimitAux3, -⟩ := localVolume_facts slot_optional_label_card_le expansion hGLePow sizes values iterDerivsUpTo X E Φ g u J hX hΦ hu
+  obtain ⟨hAv, hvProp, hInvSize3, -⟩ := localVolume_facts slot_optional_label_card_le expansion lift21 sizes values derivFacts X E Φ g v J hX hΦ hWitness
+  obtain ⟨-, hNondegL2, hLimitAux3, -⟩ := localVolume_facts slot_optional_label_card_le expansion lift21 sizes values derivFacts X E Φ g u J hX hΦ hu
   have hcard : card κ' = card κ := by
-    have h := congrArg (fun W : Submodule X.K (Derivation ℚ X.K X.K) => finrank X.K W) hSpan
+    have h := congrArg (fun W : Submodule X.K (Derivation ℚ X.K X.K) => finrank X.K W) hSpanEq44
     simp only [finrank_span_eq_card hu.2.1, finrank_span_eq_card hWitness.2.1] at h
     exact h
   let e : κ' ≃ κ := Fintype.equivOfCardEq hcard
   have hmem : ∀ a', ∃ c : κ → X.K, ∑ a, c a • v a = u a' := fun a' =>
-    (Submodule.mem_span_range_iff_exists_fun X.K).1 (hSpan ▸ Submodule.subset_span ⟨a', rfl⟩)
+    (Submodule.mem_span_range_iff_exists_fun X.K).1 (hSpanEq44 ▸ Submodule.subset_span ⟨a', rfl⟩)
   choose C hC using hmem
   have hCSize : ∀ a' a, AlgOfSize2 (G g) X.y (C a' a) := fun a' =>
-    (iterDerivsUpTo X g κ v hX.1 hWitness).2.2.1 (C a') fun i => by rw [hC a']; exact hu.2.2 a' i
+    (derivFacts X g κ v hX.1 hWitness).2.2.1 (C a') fun i => by rw [hC a']; exact hu.2.2 a' i
   have hCA : ∀ a' a, C a' a ∈ X.z.A := fun a' a =>
-    hX.2.2.2 _ (algOfSize_mono5 (hGLePow.le (i := 1) le_rfl (by norm_num)) (hCSize a' a))
+    hX.2.2.2 _ (algOfSize_mono5 (lift21.le (i := 1) le_rfl (by norm_num)) (hCSize a' a))
   have hDetAux5 := det_mem2 X.z (Matrix.of fun a' b' => C a' (e b')) fun a' b' => hCA a' (e b')
   set c : ℚ := X.z.val (Matrix.of fun a' b' => C a' (e b')).det with hc
   have hlocal : ∀ w, X.localVolume E Φ u w ≤ placeNorm w c * X.localVolume E Φ v w ∧ c ≠ 0 := fun w => by
@@ -372,10 +372,10 @@ private theorem volume_le_of_span_eq (slot_optional_label_card_le : ProductFormu
     _ = X.volume3 E Φ v := by rw [hSumNonneg24, zero_add]; rfl
 
 theorem local_volume_statement_holds : LocalVolumeStatement := by
-  intro slot_optional_label_card_le expansion G G' hGLePow sizes values iterDerivsUpTo X E Φ g κ _ _ v J hX hΦ hWitness
-  obtain ⟨-, h1, h2, h3⟩ := localVolume_facts slot_optional_label_card_le expansion hGLePow sizes values iterDerivsUpTo X E Φ g v J hX hΦ hWitness
-  refine ⟨h1, h2, h3, fun κ' _ _ v' hv' hSpan => le_antisymm ?_ ?_⟩
-  · exact volume_le_of_span_eq slot_optional_label_card_le expansion hGLePow sizes values iterDerivsUpTo X E Φ g v v' J hX hΦ hWitness hv' hSpan
-  · exact volume_le_of_span_eq slot_optional_label_card_le expansion hGLePow sizes values iterDerivsUpTo X E Φ g v' v J hX hΦ hv' hWitness hSpan.symm
+  intro slot_optional_label_card_le expansion G G' lift21 sizes values derivFacts X E Φ g κ _ _ v J hX hΦ hWitness
+  obtain ⟨-, h1, h2, h3⟩ := localVolume_facts slot_optional_label_card_le expansion lift21 sizes values derivFacts X E Φ g v J hX hΦ hWitness
+  refine ⟨h1, h2, h3, fun κ' _ _ v' hv' hSpanEq44 => le_antisymm ?_ ?_⟩
+  · exact volume_le_of_span_eq slot_optional_label_card_le expansion lift21 sizes values derivFacts X E Φ g v v' J hX hΦ hWitness hv' hSpanEq44
+  · exact volume_le_of_span_eq slot_optional_label_card_le expansion lift21 sizes values derivFacts X E Φ g v' v J hX hΦ hv' hWitness hSpanEq44.symm
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

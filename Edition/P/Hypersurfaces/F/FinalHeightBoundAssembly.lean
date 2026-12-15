@@ -75,7 +75,7 @@ theorem dyadicThreshold (B : ℕ) (F : Type) [Field F] [NumberField F] : finrank
   refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
   rw [pow_succ] at h2 ⊢
   linarith
-theorem sum2 [Height.AdmissibleAbsValues F] {b c p : ℕ} {τ : Fin p → F} {u : Fin c × Fin p → F} {h r : ℝ} (finalCost : c ≤ b) (pb : p ≤ b) (h0 : 0 ≤ h) (hrZeroCond : 0 ≤ r) (a : ∀ i, Height.logHeight₁ (τ i) ≤ h)
+theorem sum2 [Height.AdmissibleAbsValues F] {b c p : ℕ} {τ : Fin p → F} {u : Fin c × Fin p → F} {h r : ℝ} (hcLeB : c ≤ b) (pb : p ≤ b) (h0 : 0 ≤ h) (hrNonneg6 : 0 ≤ r) (a : ∀ i, Height.logHeight₁ (τ i) ≤ h)
     (k : ∀ l, Height.logHeight₁ (u l) ≤ b * ∑ i, Height.logHeight₁ (τ i) + r * (b * (Fintype.card (Fin p) + 4))) :
     ∑ l, Height.logHeight₁ (Sum.elim τ u l) ≤ b * h + b * b * (b * (b * h) + r * (b * (b + 4))) := by
   have s : ∑ i, Height.logHeight₁ (τ i) ≤ b * h := (Finset.sum_le_card_nsmul _ _ _ fun i _ => a i).trans (by
@@ -86,7 +86,7 @@ theorem sum2 [Height.AdmissibleAbsValues F] {b c p : ℕ} {τ : Fin p → F} {u 
   · rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul]; gcongr
 theorem one2 [Height.AdmissibleAbsValues F] {p : ℕ} (τ : Fin p → F) (i : Fin p) : Height.logHeight₁ (τ i) ≤ Height.logHeight (Fin.cons 1 τ : Fin (p + 1) → F) :=
   (Height.logHeight₁_eq_logHeight _).trans_le ((Height.logHeight_comp_le ![i.succ, 0] _).trans_eq' (congrArg _ (funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩))))
-theorem discriminant_estimates_le_bound {b m T C : ℕ} {r h S A n d : ℝ} (hMeasB : m ≤ b) (r1 : 1 ≤ r) (h0 : 0 ≤ h) (n0 : 0 ≤ n) (d0 : 0 ≤ d) (hC : 2 * (1 + b * T + (b + 3) ^ 3) + T + 1 ≤ C)
+theorem discriminant_estimates_le_bound {b m T C : ℕ} {r h S A n d : ℝ} (hmLeB : m ≤ b) (r1 : 1 ≤ r) (h0 : 0 ≤ h) (n0 : 0 ≤ n) (d0 : 0 ≤ d) (hC : 2 * (1 + b * T + (b + 3) ^ 3) + T + 1 ≤ C)
     (a : h ≤ m * A + r * (b + 3) ^ 3 * (1 + n)) (f : A ≤ 1 / ((2 * (b + 1) ^ 5 : ℕ) + 1) * S + T * r ^ (T + 1) * (1 + d))
     (s : S ≤ b * h + b * b * (b * (b * h) + r * (b * (b + 4)))) : h ≤ (2 * r) ^ C * (1 + n + d) := by
   have k : b * (1 / ((2 * (b + 1) ^ 5 : ℕ) + 1) * (b * h + b * b * (b * (b * h) + r * (b * (b + 4))))) ≤ h / 2 + r := by
@@ -101,7 +101,7 @@ theorem discriminant_estimates_le_bound {b m T C : ℕ} {r h S A n d : ℝ} (hMe
     exact_mod_cast Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_right two_pos (by omega))
   refine le_trans ?_ (mul_le_mul_of_nonneg_right t (by positivity))
   have : m * A ≤ b * (1 / ((2 * (b + 1) ^ 5 : ℕ) + 1) * (b * h + b * b * (b * (b * h) + r * (b * (b + 4)))) + T * r ^ (T + 1) * (1 + n + d)) :=
-    (mul_le_mul_of_nonneg_left (f.trans (by gcongr; linarith)) m.cast_nonneg).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hMeasB) (by positivity))
+    (mul_le_mul_of_nonneg_left (f.trans (by gcongr; linarith)) m.cast_nonneg).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hmLeB) (by positivity))
   have u : r * (b + 3) ^ 3 * (1 + n) ≤ r ^ (T + 1) * (b + 3) ^ 3 * (1 + n + d) :=
     mul_le_mul (mul_le_mul_of_nonneg_right R (by positivity)) (le_add_of_nonneg_right d0) (by positivity) (by positivity)
   have w := R.trans (le_mul_of_one_le_right (b := 1 + n + d) (by positivity) (by linarith))

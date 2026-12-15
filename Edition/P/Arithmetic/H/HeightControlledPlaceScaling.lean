@@ -8,7 +8,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open NumberField Real
 
@@ -187,4 +187,4 @@ theorem exists_height_bounded_place_multiple : placeScalingMultipleExists := by
     rw [add_div] at hDivEq2
     linarith
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

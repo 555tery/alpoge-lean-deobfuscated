@@ -24,7 +24,7 @@ theorem vanish_connectionMatrix_entry (p r c : Fin 3) : V ℚ p (polynomialConne
     intro q; fin_cases q <;> simp [V, e_X, h_X, partial_p_X]
   have h2 : V ℚ p (2 : FiveVarPoly ℚ) = 0 := two_pow_d_le_D ℚ _
   fin_cases r <;> fin_cases c <;>
-    simp [polynomialConnectionMatrix, connectionMatrix, hFixedCone, aVar, lambdaVar, Derivation.leibniz, hl, ha, h2]
+    simp [polynomialConnectionMatrix, connectionMatrix, aLambdaTimesLambdaSubOne, aVar, lambdaVar, Derivation.leibniz, hl, ha, h2]
 
 theorem vanish_transportMatrixIterate_entry (j : ℕ) : ∀ (p m c : Fin 3), V ℚ p (transportMatrixIterate j m c) = 0 := by
   induction j with
@@ -36,7 +36,7 @@ theorem vanish_transportMatrixIterate_entry (j : ℕ) : ∀ (p m c : Fin 3), V �
   | succ j ih =>
     intro p m c
     simp only [transportMatrixIterate, Matrix.add_apply, Matrix.map_apply, Matrix.mul_apply, map_add, map_sum,
-      Derivation.leibniz, commRelation, ih, vanish_connectionMatrix_entry, smul_zero, add_zero, Finset.sum_const_zero,
+      Derivation.leibniz, V_D_eq_D_V_add_sum, ih, vanish_connectionMatrix_entry, smul_zero, add_zero, Finset.sum_const_zero,
       map_zero, mul_zero]
 
 
@@ -102,41 +102,41 @@ theorem formalTaylor_derivative_compat : TaylorDerivativeCompatibility := by
     rw [inv_factorial_smul_iterate_succ b j, mul_comm]
 
 theorem covariant_change_of_basis_formula : CovariantFrameTransportEquation := by
-  intro ackermannBound2 K _ _ _ hInvol l l' n n' hDetAux4 hyp
-  set IsPlaneNorm := covariantDerivativeMatrix hInvol l n with hWeightBound
-  set lineEval := covariantDerivativeMatrix hInvol l' n' with hLineEval
+  intro ackermannBound2 K _ _ _ hInvol l l' n n' hDegEq hyp
+  set matrixL := covariantDerivativeMatrix hInvol l n with hWeightBound
+  set matrixLPrime := covariantDerivativeMatrix hInvol l' n' with hLineEval
   set v := delta5 hInvol l (delta5 hInvol l (delta5 hInvol l n))
-  have hU : IsUnit IsPlaneNorm.det := isUnit_iff_ne_zero.mpr hDetAux4
-  let Condition : Matrix (Fin 3) (Fin 3) K := Matrix.of fun r j => (![![0, 1, 0] r, ![0, 0, 1] r, (IsPlaneNorm⁻¹.mulVec v) r] : Fin 3 → K) j
+  have hU : IsUnit matrixL.det := isUnit_iff_ne_zero.mpr hDegEq
+  let Condition : Matrix (Fin 3) (Fin 3) K := Matrix.of fun r j => (![![0, 1, 0] r, ![0, 0, 1] r, (matrixL⁻¹.mulVec v) r] : Fin 3 → K) j
   have hS0 : ∀ r, Condition r 0 = ![0, 1, 0] r := fun r => rfl
   have hS1 : ∀ r, Condition r 1 = ![0, 0, 1] r := fun r => rfl
-  have hcol : ∀ (A : Matrix (Fin 3) (Fin 3) K) i, (A * Condition) i 2 = (A.mulVec (IsPlaneNorm⁻¹.mulVec v)) i := by
+  have hcol : ∀ (A : Matrix (Fin 3) (Fin 3) K) i, (A * Condition) i 2 = (A.mulVec (matrixL⁻¹.mulVec v)) i := by
     intro A i
     simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, Condition]
-  have hT : IsPlaneNorm.map hInvol - hInvol l • (legendreConnectionMatrix l * IsPlaneNorm) = IsPlaneNorm * Condition := by
+  have hT : matrixL.map hInvol - hInvol l • (legendreConnectionMatrix l * matrixL) = matrixL * Condition := by
     apply covariantMatrix_deriv_eq_mul_block hInvol l n Condition _ hS0 hS1
     intro i
     rw [hcol, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hU, Matrix.one_mulVec]
-  have hT' : lineEval.map hInvol - hInvol l' • (legendreConnectionMatrix l' * lineEval) = lineEval * Condition := by
+  have hT' : matrixLPrime.map hInvol - hInvol l' • (legendreConnectionMatrix l' * matrixLPrime) = matrixLPrime * Condition := by
     apply covariantMatrix_deriv_eq_mul_block hInvol l' n' Condition _ hS0 hS1
     intro i
     rw [hcol, Matrix.inv_def, Matrix.smul_mulVec, Matrix.mulVec_smul, ← hyp, smul_smul,
       Ring.inverse_mul_cancel _ hU, one_smul]
-  set Ps := lineEval * IsPlaneNorm⁻¹
-  have hPN : Ps * IsPlaneNorm = lineEval := by
+  set Ps := matrixLPrime * matrixL⁻¹
+  have hPN : Ps * matrixL = matrixLPrime := by
     rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hU, Matrix.mul_one]
-  have key : Ps.map hInvol * IsPlaneNorm = (hInvol l' • (legendreConnectionMatrix l' * Ps) - hInvol l • (Ps * legendreConnectionMatrix l)) * IsPlaneNorm := by
-    have e1 := derivation_map_matrix_mul hInvol Ps IsPlaneNorm
+  have key : Ps.map hInvol * matrixL = (hInvol l' • (legendreConnectionMatrix l' * Ps) - hInvol l • (Ps * legendreConnectionMatrix l)) * matrixL := by
+    have e1 := derivation_map_matrix_mul hInvol Ps matrixL
     rw [hPN] at e1
-    have e2 : lineEval.map hInvol = hInvol l' • (legendreConnectionMatrix l' * lineEval) + lineEval * Condition := by rw [← hT']; abel
-    have e3 : IsPlaneNorm.map hInvol = hInvol l • (legendreConnectionMatrix l * IsPlaneNorm) + IsPlaneNorm * Condition := by rw [← hT]; abel
-    rw [e3, e2, Matrix.mul_add, ← Matrix.mul_assoc Ps IsPlaneNorm Condition, hPN, Matrix.mul_smul] at e1
-    rw [Matrix.sub_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_assoc (legendreConnectionMatrix l') Ps IsPlaneNorm, hPN,
-      Matrix.mul_assoc Ps (legendreConnectionMatrix l) IsPlaneNorm]
+    have e2 : matrixLPrime.map hInvol = hInvol l' • (legendreConnectionMatrix l' * matrixLPrime) + matrixLPrime * Condition := by rw [← hT']; abel
+    have hMapEq : matrixL.map hInvol = hInvol l • (legendreConnectionMatrix l * matrixL) + matrixL * Condition := by rw [← hT]; abel
+    rw [hMapEq, e2, Matrix.mul_add, ← Matrix.mul_assoc Ps matrixL Condition, hPN, Matrix.mul_smul] at e1
+    rw [Matrix.sub_mul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_assoc (legendreConnectionMatrix l') Ps matrixL, hPN,
+      Matrix.mul_assoc Ps (legendreConnectionMatrix l) matrixL]
     rw [← sub_eq_zero] at e1 ⊢
     rw [← neg_eq_zero, ← e1]
     abel
-  have := congrArg (· * IsPlaneNorm⁻¹) key
+  have := congrArg (· * matrixL⁻¹) key
   simpa [Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hU] using this
 
 end CyclicIsogenyBounds.M

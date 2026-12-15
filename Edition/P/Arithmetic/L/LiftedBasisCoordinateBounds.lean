@@ -79,7 +79,7 @@ theorem lifted_coordinate_bounds : liftedCoordinateBound := by
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
           ring
   have hNonneg6 := N.apply_nonneg3 w (b none)
-  have hDeltaPos2 : 0 < δ := by
+  have hDeltaPos : 0 < δ := by
     by_contra h
     have : δ * N.toFun w (b none) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (not_lt.1 h) hNonneg6
     linarith [hδ w]
@@ -88,7 +88,7 @@ theorem lifted_coordinate_bounds : liftedCoordinateBound := by
         mul_le_mul_of_nonneg_left (hδ w) (by positivity)
     _ = δ * (w (b.repr s none) * N.toFun w (b none)) := by ring
     _ ≤ δ * ((1 + Fintype.card ι * C' * C'') * N.toFun w s) :=
-        mul_le_mul_of_nonneg_left hAux hDeltaPos2.le
+        mul_le_mul_of_nonneg_left hAux hDeltaPos.le
     _ = δ * (1 + Fintype.card ι * C' * C'') * N.toFun w s := by ring
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.ReducedBasisEstimates

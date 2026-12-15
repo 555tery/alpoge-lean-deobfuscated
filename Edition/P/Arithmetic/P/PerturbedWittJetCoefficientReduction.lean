@@ -8,7 +8,7 @@ import P.Arithmetic.P.PerturbedWittEvaluationReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -76,7 +76,7 @@ private theorem ev_eval_witt_polynomial_coeff {K ι S : Type} [Field K] [CommRin
         (evalWittPolynomial p K (AuxiliaryTheory.CoordinateModels.WittPolynomials.wittVariables p (fun _ : ι => m + 1) K) f)).coeff j := by
     rw [WittVector.map_coeff]; rfl
   rw [h1]
-  simp only [ArithmeticCore.UniformSelection.WittPolynomialInputs.evalWittPolynomial, coe_eval₂Hom]
+  simp only [ArithmeticCore.UniformSelection.SplitGadget.evalWittPolynomial, coe_eval₂Hom]
   rw [eval₂_comp_left, hMapEq12]
   refine eval_coeff_eq_of_coeff_eq _ _ _ f j fun l r hr => ?_
   simp only [Function.comp_apply, WittVector.map_coeff, AuxiliaryTheory.CoordinateModels.WittPolynomials.wittVariables,
@@ -151,9 +151,9 @@ theorem perturbed_witt_jet_reduction : PerturbedEquationReduction → ShiftedCoe
       (fun I' hI' => hSat2 p m t k K S σ ν _ M I' hM
         (le_trans (Nat.add_le_add_right (Finset.sum_le_sum fun i _ => slot_degree_mono2 hI' _) _) hJt))
       (fun I' hI' => hJ3 (coeff_mul_mem_submodule_mul (m := m) V (ev K _ z B) I' _ _
-        (fun I'' hFormNeZero => hV I'' ((witt_index_mono hFormNeZero).trans ((witt_index_mono hI').trans hIndexJ)))
-        (fun I'' hFormNeZero => hPD hSL hSub p m Γ c k T K S σ ν η ρ x g w B I'' hΓ hk hT hx hg hB
-          ((witt_index_mono hFormNeZero).trans ((witt_index_mono hI').trans hIndexJ)))))
+        (fun I'' hSub22 => hV I'' ((witt_index_mono hSub22).trans ((witt_index_mono hI').trans hIndexJ)))
+        (fun I'' hSub22 => hPD hSL hSub p m Γ c k T K S σ ν η ρ x g w B I'' hΓ hk hT hx hg hB
+          ((witt_index_mono hSub22).trans ((witt_index_mono hI').trans hIndexJ)))))
     exact h1
   have imported_bound_spec : ∀ P ∈ squareThickening p K (m + 1) (t : ℝ) k
       (fun i => evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (ρ i)) * weightAtMost p _ K 1 k,

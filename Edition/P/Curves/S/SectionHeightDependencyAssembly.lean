@@ -11,7 +11,8 @@ structure ArithmeticPrerequisites : Prop extends CurveArithmeticPrerequisites, A
   wordSpec : PoleOrderDegreeAndClosure
   vanishing_of_vanishing_on_generators : LocalCharacterization
 
-theorem MainHypotheses2.second_effective_companion (s : MainHypotheses2) (b : CurveArithmeticPrerequisites) : ArithmeticPrerequisites := ⟨b, s.top b, s.inputAlpha b, s.inputUpsilon b⟩
+theorem MainHypotheses2.second_effective_companion (s : MainHypotheses2) (b : CurveArithmeticPrerequisites) :
+    ArithmeticPrerequisites := ⟨b, s.top b, s.inputAlpha b, s.inputUpsilon b⟩
 
 def ComplexBranchesOfJacobian : Prop := ArithmeticPrerequisites → GoodReductionData
 def CommonPointwiseOfComplexBranches : Prop := ArithmeticPrerequisites → GoodReductionData → ComplexParametrization
@@ -19,21 +20,28 @@ def IntegralChangeOfPointwiseData : Prop := ArithmeticPrerequisites → ComplexP
 def ParameterDataOfJacobian : Prop := ArithmeticPrerequisites → CurveMassEqEmbeddingMass
 def DifferentialPowersOfJacobian : Prop := ArithmeticPrerequisites → PluriformBasis
 def MainImplication : Prop := ArithmeticPrerequisites → LocalCriterion
-def IntegralComparisonOfDerivativeBounds : Prop := ArithmeticPrerequisites → MassChangeOfParameter → LocalCriterion → UnitMassIffEmbeddingMassLeOne
+def IntegralComparisonOfDerivativeBounds : Prop := ArithmeticPrerequisites → MassChangeOfParameter →
+    LocalCriterion → UnitMassIffEmbeddingMassLeOne
 def DifferentialBoundsOfImportedChain : Prop := ArithmeticPrerequisites → PluriformBasis → LocalCriterion → IntegralFormIffLogarithmic
 def LocalDifferentialGenerators : Prop := ArithmeticPrerequisites → PluriformBasis → LocalPluriformParameterExistence
-def RegularityOfLocalGenerators : Prop := ArithmeticPrerequisites → PluriformBasis → LocalCriterion → LocalPluriformParameterExistence → PluriformRegularityCriterion
-def PolarExpansionOfRegularity : Prop := ArithmeticPrerequisites → PluriformBasis → LocalCriterion → LocalPluriformParameterExistence → PluriformRegularityCriterion → PolarFormIffRegularAway
+def RegularityOfLocalGenerators : Prop := ArithmeticPrerequisites → PluriformBasis → LocalCriterion →
+    LocalPluriformParameterExistence → PluriformRegularityCriterion
+def PolarExpansionOfRegularity : Prop := ArithmeticPrerequisites → PluriformBasis → LocalCriterion →
+    LocalPluriformParameterExistence → PluriformRegularityCriterion → PolarFormIffRegularAway
 def MassDataOfJacobian : Prop := ArithmeticPrerequisites → ExpansionParameterAndValueCriteria
 def BaseChangeInputOfJacobian : Prop := ArithmeticPrerequisites → IntegralClosureBaseChange
 def BaseChangeConsequenceOfInput : Prop := ArithmeticPrerequisites → IntegralClosureBaseChange → LaurentExpansionBaseChange
 def CurveTransportOfJacobian : Prop := ArithmeticPrerequisites → CurveFunctionFieldBaseChange
 def RationalCentresOfJacobian : Prop := ArithmeticPrerequisites → RationalPointEnumerationCriterion
-def ParameterAndMassOfIntegralChange : Prop := ArithmeticPrerequisites → MassChangeOfParameter → CurveMassEqEmbeddingMass → PluriformBasis → ExpansionParameterAndValueCriteria → ParameterAndMassInvariance
-def CurveBaseChangeOfRationalCentres : Prop := ArithmeticPrerequisites → LaurentExpansionBaseChange → CurveFunctionFieldBaseChange → RationalPointEnumerationCriterion → CurveBaseChangeProperties2
-def SectionHeightOfPolarExpansion : Prop := ArithmeticPrerequisites → CurveMassEqEmbeddingMass → LocalCriterion → UnitMassIffEmbeddingMassLeOne → IntegralFormIffLogarithmic → PolarFormIffRegularAway →
+def ParameterAndMassOfIntegralChange : Prop := ArithmeticPrerequisites → MassChangeOfParameter →
+    CurveMassEqEmbeddingMass → PluriformBasis → ExpansionParameterAndValueCriteria → ParameterAndMassInvariance
+def CurveBaseChangeOfRationalCentres : Prop := ArithmeticPrerequisites → LaurentExpansionBaseChange →
+    CurveFunctionFieldBaseChange → RationalPointEnumerationCriterion → CurveBaseChangeProperties2
+def SectionHeightOfPolarExpansion : Prop := ArithmeticPrerequisites → CurveMassEqEmbeddingMass → LocalCriterion →
+    UnitMassIffEmbeddingMassLeOne → IntegralFormIffLogarithmic → PolarFormIffRegularAway →
   ExpansionParameterAndValueCriteria → SectionHeightIffPolarForms
-def HeightEquivalencesOfBaseChange : Prop := ArithmeticPrerequisites → RationalPointEnumerationCriterion → CurveBaseChangeProperties2 → SectionHeightIffPolarForms → SectionHeightEquivalences
+def HeightEquivalencesOfBaseChange : Prop := ArithmeticPrerequisites → RationalPointEnumerationCriterion →
+    CurveBaseChangeProperties2 → SectionHeightIffPolarForms → SectionHeightEquivalences
 
 structure SectionHeightReductions : Prop where
   alpha3 : ComplexBranchesOfJacobian

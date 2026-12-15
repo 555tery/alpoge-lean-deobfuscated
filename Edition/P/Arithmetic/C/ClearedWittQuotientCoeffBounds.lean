@@ -273,7 +273,7 @@ private theorem cleared_monomial_mem_filtration (hQ : ClearedWittQuotientCoeffBo
   | single q n =>
     have h1 := hQ p m (σ q.1.1.2) K S (Option (Fin N × Fin N)) (fun o => o.elim v b) none
       (some q.1.1) (a q.1.1) hWitness (hab q.1.1) q.1.2 (Nat.lt_succ_iff.mp q.2)
-    have hFirst : v.coeff 0 ^ Finsupp.weight (fun q => σ q.1.1.2 * (q.1.2 + 1) * p ^ q.1.2)
+    have hCoeffPow : v.coeff 0 ^ Finsupp.weight (fun q => σ q.1.1.2 * (q.1.2 + 1) * p ^ q.1.2)
           (Finsupp.single q 1) * ev K _ a (monomial (Finsupp.single q 1) 1) ∈
         PeriodRepresentation.evalSpace p K (m + 1) (fun o : Option (Fin N × Fin N) => o.elim v b)
           ((Finsupp.weight (fun q => (1 + σ q.1.1.2 * q.1.2) * p ^ q.1.2)
@@ -283,7 +283,7 @@ private theorem cleared_monomial_mem_filtration (hQ : ClearedWittQuotientCoeffBo
     | zero => simpa using hBase4
     | succ n ih =>
       simp only [Finsupp.single_add]
-      exact hAddRelation _ _ ih hFirst
+      exact hAddRelation _ _ ih hCoeffPow
 
 theorem cleared_monomial_bound_reduction : ClearedMonomialBoundReduction := by
   intro hQ p _ m N K S _ _ _ _ a b v σ J E hWitness hab hE
@@ -303,7 +303,7 @@ theorem cleared_monomial_bound_reduction : ClearedMonomialBoundReduction := by
       ring
     rw [e]
     exact hgen none 0 (Nat.succ_pos m)
-  have hDBound3 : D ≤ P + W := by
+  have hDLeSum : D ≤ P + W := by
     simp only [D, P, W, Finsupp.weight_apply, ← Finsupp.sum_add]
     refine Finset.sum_le_sum fun q _ => ?_
     simp only [smul_eq_mul]

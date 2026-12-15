@@ -12,7 +12,7 @@ public import P.CoordinateModels.M.MonomialPowerSubstitution
 
 noncomputable section
 namespace ArithmeticCore.UniformSelection.HasSmallRelation3
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.SplitGadget
 
 section
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type}

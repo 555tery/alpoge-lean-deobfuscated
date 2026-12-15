@@ -94,7 +94,7 @@ theorem model_geometrically_integral : ModelTensorDataOfTensorDomain := by
   have := ModelGeometricallyIntegral.isDomain_subalgebra_tensor (Ω := Ω) (integralClosureAdjoin F φ⁻¹)
   have := G.openImmersionLeft
   have := G.openImmersionRight
-  have := ModelGeometricallyIntegral.isIntegral_pullback_chart G.t G.a G.entry_bound fst snd h
+  have := ModelGeometricallyIntegral.isIntegral_pullback_chart G.t G.a G.leftComp fst snd h
   have := ModelGeometricallyIntegral.isIntegral_pullback_chart G.t G.b G.rightComp fst snd h
   have := ModelGeometricallyIntegral.spec_field_subsingleton F
   have hy : Surjective (Spec.map (CommRingCat.ofHom (algebraMap F Ω))) :=

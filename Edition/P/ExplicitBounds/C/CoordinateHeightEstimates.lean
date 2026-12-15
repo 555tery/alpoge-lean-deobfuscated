@@ -257,7 +257,8 @@ private lemma power_value_estimates {Q' degreeBound7 q : ℕ} {J : ℝ} (hk : 1 
     (hr : (0 : ℝ) < scaleFactor2 n k)
     (hI : (denomExponent n k q J : ℝ) * Real.log q ≤ baseExponent n k * (fourK k * J))
     (hQK : (Q' : ℝ) * k ^ 2 ≤ J) (hQLe3 : Q' + 1 ≤ degreeBound7) {τ : ι → ℝ} {z : ι → ℤ}
-    (hz : ∀ l, ArithmeticCore.integerLogHeight (z l) ≤ τ l * J) {U : MvPolynomial ι ℤ} (hBound18 : ArithmeticCore.PolynomialBound k degreeBound7 J U)
+    (hz : ∀ l, ArithmeticCore.integerLogHeight (z l) ≤ τ l * J) {U : MvPolynomial ι ℤ} (hBound18 :
+        ArithmeticCore.PolynomialBound k degreeBound7 J U)
     (hU : 0 < eval z U) :
     ((denomExponent n k q J * weightedDegree (scaledWeight n k τ) U : ℕ) : ℝ) * Real.log q ≤
         (weightedDegree (scaledWeight n k τ) U : ℝ) * baseExponent n k * (fourK k * J) ∧

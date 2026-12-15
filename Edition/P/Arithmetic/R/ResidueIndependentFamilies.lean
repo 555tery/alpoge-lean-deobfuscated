@@ -17,12 +17,12 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
 
 theorem valuation_coeff_le_of_residue_indep {M ι : Type} [Field M] [Algebra M L] {u : ι → L} (hu : ∀ i, u i ∈ R.W)
-    (h : ∀ (s : Finset ι) (c : ι → M), ∑ i ∈ s, R.localBallFamily (algebraMap M L (c i)) * R.localBallFamily (u i) = 0 →
-      ∀ i ∈ s, R.localBallFamily (algebraMap M L (c i)) = 0)
+    (h : ∀ (s : Finset ι) (c : ι → M), ∑ i ∈ s, R.residueMap8 (algebraMap M L (c i)) * R.residueMap8 (u i) = 0 →
+      ∀ i ∈ s, R.residueMap8 (algebraMap M L (c i)) = 0)
     (s : Finset ι) (c : ι → M) {i : ι} (hi : i ∈ s) :
     R.valuation4 (algebraMap M L (c i)) ≤ R.valuation4 (∑ j ∈ s, c j • u j) := by
   classical
@@ -57,7 +57,7 @@ theorem valuation_coeff_le_of_residue_indep {M ι : Type} [Field M] [Algebra M L
     rw [Algebra.smul_def]
     exact mul_mem (haCondition j hj) (hu j)
   have hRootSum : ∑ j ∈ s, a j • u j ∈ R.W := R.W.sum_mem hmem
-  have hres : ∑ j ∈ s, R.localBallFamily (algebraMap M L (a j)) * R.localBallFamily (u j) = 0 := by
+  have hres : ∑ j ∈ s, R.residueMap8 (algebraMap M L (a j)) * R.residueMap8 (u j) = 0 := by
     rw [← (reduce_eq_zero_iff_valuation_lt_one2 hRootSum).mpr hlt', reduce_sum2 hmem]
     refine Finset.sum_congr rfl fun j hj => ?_
     rw [Algebra.smul_def, reduce_mul3 (haCondition j hj) (hu j)]
@@ -104,7 +104,7 @@ theorem HasIndependentReductions.comp {κ : Type} (hu : R.HasIndependentReductio
 
 theorem HasIndependentReductions.residue_span_eq (hu : R.HasIndependentReductions u) :
     R.reducedSubmodule (Submodule.span k (Set.range u)) =
-      Submodule.span hFirstCoord2 (Set.range fun i => R.localBallFamily (u i)) := by
+      Submodule.span residueField6 (Set.range fun i => R.residueMap8 (u i)) := by
   classical
   apply le_antisymm
   · rw [reducedSubmodule_le_iff]
@@ -123,19 +123,19 @@ theorem HasIndependentReductions.residue_span_eq (hu : R.HasIndependentReduction
     rintro _ ⟨i, rfl⟩
     exact mem_reducedSubmodule_iff.mpr ⟨u i, Submodule.subset_span ⟨i, rfl⟩, hu.mem i, rfl⟩
 
-theorem residueIndep_powers {x : L} (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) :
+theorem residueIndep_powers {x : L} (hx : Transcendental residueField6 (R.residueMap8 x)) :
     R.HasIndependentReductions fun i : ℕ => x ^ i := by
   have hxW : x ∈ R.W := mem_iff_valuation_le_one.mpr (valuation_eq_one_of_transcendental hx).le
   refine ⟨fun i => pow_mem hxW i, ?_⟩
   simp only [reduce_pow2]
-  have hinj : LinearMap.ker (aeval (R := hFirstCoord2) (R.localBallFamily x)).toLinearMap = ⊥ :=
+  have hinj : LinearMap.ker (aeval (R := residueField6) (R.residueMap8 x)).toLinearMap = ⊥ :=
     LinearMap.ker_eq_bot.mpr (transcendental_iff_injective.mp hx)
-  have := (Polynomial.basisMonomials hFirstCoord2).linearIndependent.map' _ hinj
+  have := (Polynomial.basisMonomials residueField6).linearIndependent.map' _ hinj
   convert this using 1
   ext i
   simp
 
-theorem transcendental_of_residue_transcendental {x : L} (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) : Transcendental k x := by
+theorem transcendental_of_residue_transcendental {x : L} (hx : Transcendental residueField6 (R.residueMap8 x)) : Transcendental k x := by
   have hli := (residueIndep_powers (R := R) hx).linearIndependent2
   refine transcendental_iff.mpr fun p hp => ?_
   rw [aeval_eq_sum_range] at hp

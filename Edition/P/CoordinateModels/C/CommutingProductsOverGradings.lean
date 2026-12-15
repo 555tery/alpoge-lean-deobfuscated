@@ -23,7 +23,8 @@ theorem Over.subst_computed_inputs (z : Z) (f : ℝ → K) : Over L ((L z).subst
 theorem Over.mul (h : Over L φ) (h' : Over L φ') : Over L (φ * φ') := fun ψ hψ => (h ψ hψ).mul_right (h' ψ hψ)
 theorem Over.inv2 {u : (Compatibility M)ˣ} (h : Over L u.1) : Over L u⁻¹.1 := fun ψ hψ => (h ψ hψ).units_inv_right
 
-theorem Over.commute_of_cross_cancellation (keep : ∀ z z', (L z).CancelsOnSteps (L' z').up ∧ (L z).CancelsOnSteps (L' z').down2) (h : Over L φ)
+theorem Over.commute_of_cross_cancellation (keep : ∀ z z', (L z).CancelsOnSteps (L' z').up ∧
+    (L z).CancelsOnSteps (L' z').down2) (h : Over L φ)
     (h' : Over L' φ') : Commute φ φ' :=
   h' φ fun z' f => h _ fun z => GradingRep.commutesWithCalc_of_cancels (keep z z').1 (keep z z').2 f
 end Over
@@ -31,22 +32,27 @@ end Over
 section GroupAction2
 variable {p n D : ℕ} [Fact p.Prime] {L : ZMod (p ^ n) → GradingRep M} {c c' : ℝ}
 
-theorem _root_.AuxiliaryTheory.CoordinateModels.WittOperatorExpansion.over (u : WittOperatorExpansion L D c) (ξ : WittVector p K) : Over L (u.U ξ).1 :=
+theorem _root_.AuxiliaryTheory.CoordinateModels.WittOperatorExpansion.over (u : WittOperatorExpansion L D c)
+    (ξ : WittVector p K) : Over L (u.U ξ).1 :=
   fun ψ h => (u.stabilizer_proj_eq_of_cond_indep ψ h).1 ξ
 
-theorem _root_.AuxiliaryTheory.CoordinateModels.WittOperatorExpansion.stab_of_cellSplit (u : WittOperatorExpansion L D c) (ξ : WittVector p K) {T : M.Sub Unit}
+theorem _root_.AuxiliaryTheory.CoordinateModels.WittOperatorExpansion.stab_of_cellSplit (u :
+    WittOperatorExpansion L D c) (ξ : WittVector p K) {T : M.Sub Unit}
     (h : ∀ z, (L z).IsCellSplit T) : Stab (u.U ξ).1 T := ((u.diagonal_equalizer_stable T h).1 ξ).1
 
-theorem _root_.AuxiliaryTheory.CoordinateModels.WittOperatorExpansion.related_inv (u : WittOperatorExpansion L D c) (ξ : WittVector p K) {T : M.Sub Unit}
+theorem _root_.AuxiliaryTheory.CoordinateModels.WittOperatorExpansion.related_inv (u : WittOperatorExpansion L D c)
+    (ξ : WittVector p K) {T : M.Sub Unit}
     (h : ∀ z, (L z).IsCellSplit T) : Stab (u.U ξ)⁻¹.1 T := ((u.diagonal_equalizer_stable T h).1 ξ).2
 
-def _root_.AuxiliaryTheory.CoordinateModels.WittOperatorExpansion.mono (u : WittOperatorExpansion L D c) (h : c ≤ c') : WittOperatorExpansion L D c' :=
+def _root_.AuxiliaryTheory.CoordinateModels.WittOperatorExpansion.mono (u : WittOperatorExpansion L D c) (h :
+    c ≤ c') : WittOperatorExpansion L D c' :=
   { u with
     valBound2 := fun ξ ε => (u.valBound2 ξ ε).mono (by gcongr)
     pt := fun z => (u.pt z).mono (by gcongr) }
 end GroupAction2
 
-theorem commute_of_stab_compl_ranges {φ e : Compatibility M} (he : e * e = e) (h : Stab φ (endoRange e)) (h' : Stab φ (endoRange (1 - e))) :
+theorem commute_of_stab_compl_ranges {φ e : Compatibility M} (he : e * e = e) (h : Stab φ (endoRange e)) (h' :
+    Stab φ (endoRange (1 - e))) :
     Commute φ e := by
   have h₁ : e * (φ * e) = φ * e := (endoRange_le_iff_mul_eq he).1 ((endoRange_mul φ e).trans_le h)
   have h₂ : (1 - e) * (φ * (1 - e)) = φ * (1 - e) :=

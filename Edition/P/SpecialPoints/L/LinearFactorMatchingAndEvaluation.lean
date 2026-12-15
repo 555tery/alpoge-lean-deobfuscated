@@ -6,7 +6,7 @@ compatibility of polynomial evaluation with complex automorphisms and scaling.
 import Mathlib
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.LocalEquivalenceHeightBounds.WronskianPowerBounds
+namespace PureShimuraBounds2.FinitenessProof.WronskianPowerBounds
 open MvPolynomial Matrix
 variable {τ Q : Type}
 theorem branchSelector [Fintype τ] [Fintype Q] {u v : Q → τ → ℂ} {c : ℂ} (c0 : c ≠ 0) (n : ∀ q, v q ≠ 0)
@@ -46,4 +46,4 @@ theorem aeval_option_of_aut_fixing_parameter (σ : ℂ ≃+* ℂ) {ζ : ℂ} (h 
   | C a => simp
   | add P T a b => simp only [map_add, a, b]
   | mul_X P o a => cases o <;> simp [a, h]
-end PureShimuraBounds2.LocalEquivalenceHeightBounds.WronskianPowerBounds
+end PureShimuraBounds2.FinitenessProof.WronskianPowerBounds

@@ -122,14 +122,14 @@ theorem eval_params_vars_resultant_ne_zero {c : γ → K} {t : ι → K} {ϑ : K
     unfold degree
     rw [hSupport]
     exact h1
-  have heProp : evalCoeffPoly c t ϑ a = 0 := by
+  have hEvalZero : evalCoeffPoly c t ϑ a = 0 := by
     change a.eval₂ φ ϑ = 0
     rw [← eval_map, ← hCompEq, ← Polynomial.map_map, ha]
     exact hr
   have hY1Zero : (Y.1 : Polynomial φ.range) = 0 := by
     ext k
     rw [← ha, coeff_map, coeff_zero]
-    exact (hBelowFind a hDegLt heProp k).trans (ZeroMemClass.coe_zero _).symm
+    exact (hBelowFind a hDegLt hEvalZero k).trans (ZeroMemClass.coe_zero _).symm
   have hY2Zero : (Y.2 : Polynomial φ.range) = 0 := by
     rw [hY1Zero, mul_zero, add_zero] at hSumEq
     exact ((hW.map φ').mul_right_eq_zero_iff).1 hSumEq
@@ -255,7 +255,7 @@ section
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open Fintype (card)
 
 def linearFormSubstitution2 {ι K : Type} [CommRing K] [Fintype ι] {s : ℕ} (x : ι → K) (t : Fin s → K) :
@@ -308,7 +308,7 @@ section
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta.PolynomialBoundProperties
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open Fintype (card)
 
 namespace BoundedLinearFormRelation

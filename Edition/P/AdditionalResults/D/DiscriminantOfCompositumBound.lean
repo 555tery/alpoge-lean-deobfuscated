@@ -87,13 +87,13 @@ theorem finrank_and_log_discr_bounds [Algebra K E] (f : F →+* E) (h : Submodul
   rw [← Real.log_pow, ← Real.log_pow, ← Real.log_mul (pow_pos (Nat.cast_pos.2 (p F)) _).ne' (pow_pos (Nat.cast_pos.2 (p K)) _).ne']
   exact Real.log_le_log (Nat.cast_pos.2 (p E)) (by exact_mod_cast D)
 
-theorem ratio_scalar_descends {a k e g : ℕ} {x y z Δ : ℝ} (h1 : e ≤ k * a) (h2 : z ≤ e * x + a * y) (d : a ≤ g) (l : x ≤ g) (hyPos : 0 ≤ y) (h : k + y ≤ Δ) :
+theorem ratio_scalar_descends {a k e g : ℕ} {x y z Δ : ℝ} (h1 : e ≤ k * a) (h2 : z ≤ e * x + a * y) (d : a ≤ g) (l : x ≤ g) (hyNonneg2 : 0 ≤ y) (h : k + y ≤ Δ) :
     e + z ≤ (g * g + g : ℕ) * Δ := by
   have e1 : (e : ℝ) ≤ k * g := by exact_mod_cast h1.trans (Nat.mul_le_mul_left _ d)
   have d1 : (a : ℝ) ≤ g := Nat.cast_le.2 d
-  have hStepAux5 : (0 : ℝ) ≤ g := g.cast_nonneg
+  have hgNonneg : (0 : ℝ) ≤ g := g.cast_nonneg
   refine le_trans ?_ (mul_le_mul_of_nonneg_left h (Nat.cast_nonneg _))
   push_cast
-  nlinarith [mul_le_mul_of_nonneg_left l e.cast_nonneg, mul_le_mul_of_nonneg_right e1 hStepAux5, mul_le_mul_of_nonneg_right d1 hyPos,
-    mul_nonneg (mul_nonneg hStepAux5 hStepAux5) hyPos]
+  nlinarith [mul_le_mul_of_nonneg_left l e.cast_nonneg, mul_le_mul_of_nonneg_right e1 hgNonneg, mul_le_mul_of_nonneg_right d1 hyNonneg2,
+    mul_nonneg (mul_nonneg hgNonneg hgNonneg) hyNonneg2]
 end DynamicalHeightDescent.DiscriminantDifferent

@@ -76,7 +76,8 @@ theorem sq_ne_zero_and_order_zero {X : Γ} (hX : X ≠ 0) (hXAux2 : secondaryOrd
   rw [h2]
   simp
 
-theorem base_value_eq_sq_across_edge (hT : SelectionNondegeneracy) (hE : EquivalentValuationsAgree) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
+theorem base_value_eq_sq_across_edge (hT : SelectionNondegeneracy) (hE : EquivalentValuationsAgree) (K F :
+    Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F)
     (a : Fin 4 → F) (z : K) (B : Set F)
     (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a (algebraMap K F z)) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
@@ -105,13 +106,15 @@ theorem base_value_eq_sq_across_edge (hT : SelectionNondegeneracy) (hE : Equival
       simp
   obtain ⟨hNeZero, hdir⟩ := hT K F D (C.S x') a z X hz ha
   obtain ⟨-, hlg, -⟩ := hdir d'
-  obtain ⟨hStepAux5, -, h3, -⟩ := (hE K F D (C.S x').projectedUnitValuation (C.S x').projectedUnitValuation (C.S x').δ0 a (algebraMap K F z)
+  obtain ⟨hStepAux5, -, h3, -⟩ := (hE K F D (C.S x').projectedUnitValuation (C.S x').projectedUnitValuation
+      (C.S x').δ0 a (algebraMap K F z)
     hz' ha (fun _ _ => Iff.rfl)).1 _ (Set.mem_insert _ _)
   apply eq_of_dim_order_eq hNeZero hsq.1
   · rw [← hlg, hd']
   · rw [h3, (C.S x').real2, hsq.2]
 
-theorem block_condition_iff_across_edge (hE : EquivalentValuationsAgree) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
+theorem block_condition_iff_across_edge (hE : EquivalentValuationsAgree) (K F : Type) [Field K] [IsAlgClosed K]
+    [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F)
     (a : Fin 4 → F) (z : K) (B : Set F)
     (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a (algebraMap K F z)) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
@@ -131,7 +134,8 @@ theorem segment_or_block_of_top (hC : Choice) (K F : Type) [Field K] [IsAlgClose
     (D : Derivation K F F)
     (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
     (htop : Top S a (algebraMap K F z) X) :
-    IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X ∨ ∃ i, AdmissiblePairBounds D S.projectedUnitValuation S.δ0 (reorderCoordinates (algebraMap K F z) i a) X := by
+    IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X ∨
+        ∃ i, AdmissiblePairBounds D S.projectedUnitValuation S.δ0 (reorderCoordinates (algebraMap K F z) i a) X := by
   have hz' : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   by_cases hr : ∃ q, IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (selectedColumn a (algebraMap K F z) q)
@@ -159,7 +163,8 @@ theorem direction_two_eq_base2 {K F : Type} [Field K] [CharZero K] [Field F] [Al
   · exact S.size d 2
   · rw [S.real2, h2, S.const d 2]
 
-theorem base_block_of_top_direction (hC : Choice) (hT : SelectionNondegeneracy) (hO : SegmentOutputsTransfer) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
+theorem base_block_of_top_direction (hC : Choice) (hT : SelectionNondegeneracy) (hO : SegmentOutputsTransfer)
+    (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F)
     (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
     (htop : Top S a (algebraMap K F z) X) (i : Fin 3) (s : Bool) (d : S.Dir)
@@ -184,7 +189,8 @@ theorem base_block_of_top_direction (hC : Choice) (hT : SelectionNondegeneracy) 
 
 theorem value_eq_sq_of_direction_block (hC : Choice) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F)
-    (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (i : Fin 3) (d : S.Dir)
+    (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (ha :
+        NondegenerateSolution D a) (i : Fin 3) (d : S.Dir)
     (h : AdmissiblePairBounds D (S.w d) (S.δ d) (reorderCoordinates (algebraMap K F z) i a) X) :
     selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z) = X ^ 2 := by
   obtain ⟨s, hr, hz2, -⟩ := h
@@ -238,8 +244,10 @@ theorem eq_of_transport_order_zero {γ η : Γ} {len : ℝ} (h0 : γ = 0 ↔ η 
     · rw [ho, hγ]; simp
 
 theorem pow_eq_of_edge_transport {hGammaAux5 invGamma hEta2 hEtaBound4 : Γ} {len : ℝ} {n : ℕ} (hn : 0 < n)
-    (h1 : hGammaAux5 = 0 ↔ hEta2 = 0) (hoLeOne : secondaryOrder hEta2 = -secondaryOrder hGammaAux5) (hLamBound2 : size2 hEta2 = size2 hGammaAux5 - len * secondaryOrder hGammaAux5)
-    (h2 : invGamma = 0 ↔ hEtaBound4 = 0) (hScaledBound3 : secondaryOrder hEtaBound4 = -secondaryOrder invGamma) (hLogTwo3 : size2 hEtaBound4 = size2 invGamma - len * secondaryOrder invGamma)
+    (h1 : hGammaAux5 = 0 ↔ hEta2 = 0) (hoLeOne : secondaryOrder hEta2 = -secondaryOrder hGammaAux5) (hLamBound2 :
+        size2 hEta2 = size2 hGammaAux5 - len * secondaryOrder hGammaAux5)
+    (h2 : invGamma = 0 ↔ hEtaBound4 = 0) (hScaledBound3 : secondaryOrder hEtaBound4 = -secondaryOrder invGamma)
+        (hLogTwo3 : size2 hEtaBound4 = size2 invGamma - len * secondaryOrder invGamma)
     (h : hGammaAux5 = invGamma ^ n) : hEta2 = hEtaBound4 ^ n := by
   by_cases hz : invGamma = 0
   · have e : hGammaAux5 = 0 := by rw [h, hz, zero_pow hn.ne']
@@ -291,7 +299,8 @@ theorem direction_two_lt_one {K F : Type} [Field K] [Field F] [CharZero F] [Alge
   rw [e]
   simpa using S.small
 
-theorem full_block_across_edge (hC : Choice) (hE : EquivalentValuationsAgree) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
+theorem full_block_across_edge (hC : Choice) (hE : EquivalentValuationsAgree) (K F : Type) [Field K] [IsAlgClosed K]
+    [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F)
     (a : Fin 4 → F) (z : K) (B : Set F)
     (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a (algebraMap K F z)) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
@@ -565,7 +574,8 @@ theorem min_ratio_ne_zero {F : Type} [Field F] (v : Valuation F Γ) (b : Fin 4 �
   · exact (lt_of_lt_of_le (zero_lt_iff.mpr (v.ne_zero_iff.mpr (hb 2))) (le_max_left _ _)).ne'
 
 theorem derivative_factor_ne_zero_of_matched {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (v : Valuation F Γ) (a : Fin 4 → F) (ha : ArithmeticCore.ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) : f670928 D v a ≠ 0 := by
+    (v : Valuation F Γ) (a : Fin 4 → F) (ha : ArithmeticCore.ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) :
+        f670928 D v a ≠ 0 := by
   unfold f670928
   refine div_ne_zero ?_ (pow_ne_zero _ (coordinate_max_ne_zero v a ha.ne))
   exact (lt_of_lt_of_le (zero_lt_iff.mpr (v.ne_zero_iff.mpr (ha.exists_nondegenerate_index 0 1 (by decide))))
@@ -670,14 +680,17 @@ theorem dim_transport_of_common_witness {F : Type} [Field F] (v v' : Valuation F
   rw [h1, h2]
   exact hT g hg
 
-theorem exists_edge_length_for_block_dims (hE : EquivalentValuationsAgree) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
+theorem exists_edge_length_for_block_dims (hE : EquivalentValuationsAgree) (K F : Type) [Field K] [IsAlgClosed K]
+    [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F)
     (a : Fin 4 → F) (z : K) (B : Set F)
     (C : Complex 2 K F D B fun δ => pairing_radical_bound D δ a (algebraMap K F z)) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a)
     (x x' : C.V) (d : (C.S x).Dir) (d' : (C.S x').Dir) (he : C.Edge ⟨x, d⟩ ⟨x', d'⟩) :
     ∃ len : ℝ, 0 < len ∧ ∀ i : Fin 3,
-      size2 (pairMaxRatio (C.S x').projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) * f670928 D (C.S x').projectedUnitValuation a) =
-        size2 (pairMaxRatio (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) * f670928 D (C.S x).projectedUnitValuation a) -
+      size2 (pairMaxRatio (C.S x').projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) *
+          f670928 D (C.S x').projectedUnitValuation a) =
+        size2 (pairMaxRatio (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) *
+            f670928 D (C.S x).projectedUnitValuation a) -
           len * secondaryOrder (pairMaxRatio ((C.S x).w d) (reorderCoordinates (algebraMap K F z) i a) * f670928 D ((C.S x).w d) a) ∧
       size2 (pairNormalizedMinorBound D (C.S x').projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a)) =
         size2 (pairNormalizedMinorBound D (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a)) -
@@ -768,10 +781,12 @@ theorem order_div_zero_or_sub (x y : Γ) : secondaryOrder (x / y) = 0 ∨ second
     rw [h, valuation_order_inv5]
     ring
 
-theorem order_max_eq_left_or_right (x y : Γ) : secondaryOrder (max x y) = secondaryOrder x ∨ secondaryOrder (max x y) = secondaryOrder y := by
+theorem order_max_eq_left_or_right (x y : Γ) : secondaryOrder (max x y) = secondaryOrder x ∨
+    secondaryOrder (max x y) = secondaryOrder y := by
   rcases max_choice x y with h | h <;> simp [h]
 
-theorem order_min_eq_left_or_right (x y : Γ) : secondaryOrder (min x y) = secondaryOrder x ∨ secondaryOrder (min x y) = secondaryOrder y := by
+theorem order_min_eq_left_or_right (x y : Γ) : secondaryOrder (min x y) = secondaryOrder x ∨
+    secondaryOrder (min x y) = secondaryOrder y := by
   rcases min_choice x y with h | h <;> simp [h]
 
 theorem order_univ_sup_eq_zero {ι : Type} [Fintype ι] [Nonempty ι] (f : ι → Γ)
@@ -849,11 +864,14 @@ theorem min_ratio_eq_min_swapped {K F : Type} [Field K] [Field F] [Algebra K F] 
   rw [hn]
   simpa [swapPairs3] using hmono.map_min
 
-theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (hN : BoxIntegrality) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
+theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (hN : BoxIntegrality) (K F :
+    Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F)
-    (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (B : Set F) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (hm : HasBalancedPairMaxima K a)
+    (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (B : Set F) (hz : z ^ 8 = -1) (ha :
+        NondegenerateSolution D a) (hm : HasBalancedPairMaxima K a)
     (hb : base_proof D a ⊆ B) (d : S.Dir)
-    (hd : S.HasStableIntegralSubalgebra B d ∨ ∃ n : ℤ, 0 ≤ n ∧ S.hasCompatibleOrderValuation (pairing_radical_bound D (S.δ d) a (algebraMap K F z)) n d) (i : Fin 3) :
+    (hd : S.HasStableIntegralSubalgebra B d ∨ ∃ n : ℤ, 0 ≤ n ∧ S.hasCompatibleOrderValuation (pairing_radical_bound D
+        (S.δ d) a (algebraMap K F z)) n d) (i : Fin 3) :
     0 ≤ secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a) * f670928 D (S.w d) a) ∧
       0 ≤ secondaryOrder (pairNormalizedMinorBound D (S.w d) (reorderCoordinates (algebraMap K F z) i a)) := by
   have hz8 : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
@@ -865,7 +883,8 @@ theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (
     · exact ⟨map_one _, D.map_one_eq_zero⟩
     · exact ⟨hζ, hDerivAlg⟩
   have hRewrite2 := max_and_derivative_factor_unit_perm D (S.w d) a _ σ c hFrameCond hc'
-  have key : secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a)) = 0 ∧ 0 ≤ secondaryOrder (f670928 D (S.w d) a) := by
+  have key : secondaryOrder (pairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a)) = 0 ∧
+      0 ≤ secondaryOrder (f670928 D (S.w d) a) := by
     rcases hd with hVanish | ⟨n, hn, productConfig⟩
     · have h := (hF K F D S a z 1 hz ha d B hb hVanish).2.2
       have haj : ∀ j, secondaryOrder (S.w d (a j)) = 0 := fun j => h _ ⟨j, j, Or.inl rfl⟩
@@ -1065,7 +1084,8 @@ theorem sq_nonzero_order_zero {x : Γ} (hx : x ≠ 0 ∧ secondaryOrder x = 0) :
 theorem correction_coeff_nonzero_dim_congr {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (u v : Valuation F Γ) (b : Fin 4 → F)
     (hs : ∀ g, size2 (u g) = size2 (v g)) (hb : ∀ k, b k ≠ 0) (hp : derivativeBracket D b 0 1 ≠ 0) :
-    pairNormalizedMinorBound D u b ≠ 0 ∧ pairNormalizedMinorBound D v b ≠ 0 ∧ size2 (pairNormalizedMinorBound D u b) = size2 (pairNormalizedMinorBound D v b) := by
+    pairNormalizedMinorBound D u b ≠ 0 ∧ pairNormalizedMinorBound D v b ≠ 0 ∧ size2 (pairNormalizedMinorBound D u b) =
+        size2 (pairNormalizedMinorBound D v b) := by
   have base : ∀ k, u (b k) ≠ 0 ∧ v (b k) ≠ 0 ∧ size2 (u (b k)) = size2 (v (b k)) :=
     fun k => ⟨(u.ne_zero_iff).2 (hb k), (v.ne_zero_iff).2 (hb k), hs _⟩
   have hA : (Finset.univ.sup fun k : Fin 4 => u (b k)) ≠ 0 ∧
@@ -1174,10 +1194,12 @@ theorem matched_basic_weighted_block {K F : Type} [Field K] [Field F] [Algebra K
 theorem weighted_block_correction_bounds (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F)
     (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1) (ha : NondegenerateSolution D a) (i : Fin 3) :
-    NondegenerateSolution D (reorderCoordinates (algebraMap K F z) i a) ∧ pairNormalizedMinorBound D S.projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) ≠ 0 ∧
+    NondegenerateSolution D (reorderCoordinates (algebraMap K F z) i a) ∧
+        pairNormalizedMinorBound D S.projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) ≠ 0 ∧
       secondaryOrder (pairNormalizedMinorBound D S.projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a)) = 0 ∧
       ∀ d, 0 ≤ secondaryOrder (pairNormalizedMinorBound D (S.w d) (reorderCoordinates (algebraMap K F z) i a)) →
-        pairNormalizedMinorBound D (S.w d) (reorderCoordinates (algebraMap K F z) i a) ≤ pairNormalizedMinorBound D S.projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) := by
+        pairNormalizedMinorBound D (S.w d) (reorderCoordinates (algebraMap K F z) i a) ≤
+            pairNormalizedMinorBound D S.projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) := by
   have hSolution := matched_basic_weighted_block D a z hz ha i
   have hb := hSolution.ne
   have hp := hSolution.exists_nondegenerate_index 0 1 (by decide)
@@ -1196,11 +1218,13 @@ theorem block_propagation_reduction : SegmentOrFlatReduction := by
   have hXAux2 : secondaryOrder X = 0 := hTopPos.1.2.1
   have step : ∀ x d x' d', C.Edge ⟨x, d⟩ ⟨x', d'⟩ →
       selectedPrimaryBoundSquared D ((C.S x).w d) ((C.S x).δ d) a (algebraMap K F z) = X ^ 2 → Top (C.S x') a (algebraMap K F z) X :=
-    fun x d x' d' he h => imported_bound_spec x' (block_propagation_reduction.base_value_eq_sq_across_edge hT hMLe2 K F D a z B C hz ha X hX hXAux2 x x' d d' he h)
+    fun x d x' d' he h => imported_bound_spec x' (block_propagation_reduction.base_value_eq_sq_across_edge hT
+        hMLe2 K F D a z B C hz ha X hX hXAux2 x x' d d' he h)
   refine ⟨X, hX, ?_⟩
   rcases block_propagation_reduction.segment_or_block_of_top hC K F D (C.S x0) a z X hz ha hTopPos with hout | ⟨i, hBlock4⟩
   · left
-    have hVanish5 : ∀ x, IsSelectionBound D (C.S x).projectedUnitValuation (C.S x).δ0 a (algebraMap K F z) X ∧ Top (C.S x) a (algebraMap K F z) X := by
+    have hVanish5 : ∀ x, IsSelectionBound D (C.S x).projectedUnitValuation (C.S x).δ0 a (algebraMap K F z) X ∧
+        Top (C.S x) a (algebraMap K F z) X := by
       refine block_propagation_reduction.vertex_induction_of_edge C _ ?_ x0 ⟨hout, hTopPos⟩
       rintro x d x' d' he ⟨hxBound6, htx⟩
       have reduction_main2 := hO K F D (C.S x) a z X hz ha htx hxBound6 d
@@ -1208,10 +1232,12 @@ theorem block_propagation_reduction : SegmentOrFlatReduction := by
       refine ⟨⟨?_, ht'.2.1, ht'.2.2.1⟩, ht'⟩
       rintro ⟨q, hq⟩
       obtain ⟨s, hs⟩ := ((hT K F D (C.S x') a z X hz ha).2 d').2.2 q.1 ⟨q.2, hq⟩
-      exact reduction_main2.1 ⟨(q.1, s), (block_propagation_reduction.block_condition_iff_across_edge hMLe2 K F D a z B C hz ha x x' d d' he (q.1, s)).2 hs⟩
+      exact reduction_main2.1 ⟨(q.1, s), (block_propagation_reduction.block_condition_iff_across_edge hMLe2 K
+          F D a z B C hz ha x x' d d' he (q.1, s)).2 hs⟩
     intro x d
     exact hO K F D (C.S x) a z X hz ha (hVanish5 x).2 (hVanish5 x).1 d
-  · by_cases hDistBound : ValuationAdmissibility D (C.S x0).projectedUnitValuation (C.S x0).δ0 (reorderCoordinates (algebraMap K F z) i a) X
+  · by_cases hDistBound : ValuationAdmissibility D (C.S x0).projectedUnitValuation (C.S x0).δ0 (reorderCoordinates
+      (algebraMap K F z) i a) X
     · right
       have hFlat3 : ∀ x, Flat (C.S x) (reorderCoordinates (algebraMap K F z) i a) X := by
         refine block_propagation_reduction.vertex_induction_of_edge C _ ?_ x0 (hNondegF K F D (C.S x0) a z X hz ha hTopPos i hDistBound)
@@ -1221,23 +1247,28 @@ theorem block_propagation_reduction : SegmentOrFlatReduction := by
         have hExtension17 := block_propagation_reduction.full_block_across_edge hC hMLe2 K F D a z B C hz ha X x x' d d' he ht' i hfd
         obtain ⟨s, hs, -, -⟩ := hExtension17.1
         have hz' := block_propagation_reduction.base_block_of_top_direction hC hT hO K F D (C.S x') a z X hz ha ht' i s d' hs
-        have hFull3 : ValuationAdmissibility D (C.S x').projectedUnitValuation (C.S x').δ0 (reorderCoordinates (algebraMap K F z) i a) X := by
+        have hFull3 : ValuationAdmissibility D (C.S x').projectedUnitValuation (C.S x').δ0 (reorderCoordinates
+            (algebraMap K F z) i a) X := by
           by_contra hn
           exact (hNSpec2 K F D (C.S x') a z X hz ha ht' i hz' hn).2.1 d' hExtension17
         exact hNondegF K F D (C.S x') a z X hz ha ht' i hFull3
       have := C.finite
       have : Nonempty C.V := ⟨x0⟩
-      obtain ⟨x1, hx1⟩ := Finite.exists_max fun x => size2 (pairNormalizedMinorBound D (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a))
+      obtain ⟨x1, hx1⟩ := Finite.exists_max fun x => size2 (pairNormalizedMinorBound D (C.S x).projectedUnitValuation
+          (reorderCoordinates (algebraMap K F z) i a))
       generalize hL : pairNormalizedMinorBound D (C.S x1).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) = L at hx1
-      have hmax : ∀ x, pairNormalizedMinorBound D (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) = L → normalizedField (C.S x) (reorderCoordinates (algebraMap K F z) i a) L := by
+      have hmax : ∀ x, pairNormalizedMinorBound D (C.S x).projectedUnitValuation (reorderCoordinates
+          (algebraMap K F z) i a) = L → normalizedField (C.S x) (reorderCoordinates (algebraMap K F z) i a) L := by
         intro x hx
         obtain ⟨hBlockAdmissible, -, -, hle⟩ := block_propagation_reduction.weighted_block_correction_bounds K F D (C.S x) a z hz ha i
         have hst := hSp K F D (C.S x) (reorderCoordinates (algebraMap K F z) i a) z X hz hBlockAdmissible (hFlat3 x) (fun d => hle d (by
           rcases C.kinds x d with ⟨⟨x', d'⟩, he⟩ | hk | hk
           · obtain ⟨len, hlen, hI⟩ := block_propagation_reduction.exists_edge_length_for_block_dims hMLe2 K F D a z B C hz ha x x' d d' he
             exact block_propagation_reduction.order_nonneg_of_maximal_dim hlen (hI i).2 (hx1 x') (by rw [hx])
-          · exact (block_propagation_reduction.block_orders_nonneg_of_boundary_or_step hF hN K F D (C.S x) a z B hz ha hm hb d (Or.inl hk) i).2
-          · exact (block_propagation_reduction.block_orders_nonneg_of_boundary_or_step hF hN K F D (C.S x) a z B hz ha hm hb d (Or.inr hk) i).2))
+          · exact (block_propagation_reduction.block_orders_nonneg_of_boundary_or_step hF hN K F D
+              (C.S x) a z B hz ha hm hb d (Or.inl hk) i).2
+          · exact (block_propagation_reduction.block_orders_nonneg_of_boundary_or_step hF hN K F D
+              (C.S x) a z B hz ha hm hb d (Or.inr hk) i).2))
         rw [hx] at hst
         exact hst
       have hM : ∀ x, pairNormalizedMinorBound D (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) = L := by
@@ -1257,10 +1288,12 @@ theorem block_propagation_reduction : SegmentOrFlatReduction := by
       exact ⟨i, L, fun x => ⟨hFlat3 x, hmax x (hM x)⟩⟩
     · exfalso
       obtain ⟨Φ, hΦ⟩ : ∃ Φ : C.V → ℝ, ∀ x,
-          Φ x = size2 (pairMaxRatio (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) * f670928 D (C.S x).projectedUnitValuation a) := ⟨_, fun _ => rfl⟩
+          Φ x = size2 (pairMaxRatio (C.S x).projectedUnitValuation (reorderCoordinates (algebraMap K F z) i a) *
+              f670928 D (C.S x).projectedUnitValuation a) := ⟨_, fun _ => rfl⟩
       obtain ⟨Z, hDataZ⟩ : ∃ Z : C.V → Prop, ∀ x, Z x ↔ (Top (C.S x) a (algebraMap K F z) X ∧
           AdmissiblePairBounds D (C.S x).projectedUnitValuation (C.S x).δ0 (reorderCoordinates (algebraMap K F z) i a) X ∧
-          ¬ ValuationAdmissibility D (C.S x).projectedUnitValuation (C.S x).δ0 (reorderCoordinates (algebraMap K F z) i a) X) := ⟨_, fun _ => Iff.rfl⟩
+          ¬ ValuationAdmissibility D (C.S x).projectedUnitValuation (C.S x).δ0 (reorderCoordinates
+              (algebraMap K F z) i a) X) := ⟨_, fun _ => Iff.rfl⟩
       have hnext : ∀ x d x' d', Z x → C.Edge ⟨x, d⟩ ⟨x', d'⟩ →
           selectedPrimaryBoundSquared D ((C.S x).w d) ((C.S x).δ d) a (algebraMap K F z) = X ^ 2 → Z x' := by
         intro x d x' d' hx he hxi
@@ -1273,7 +1306,8 @@ theorem block_propagation_reduction : SegmentOrFlatReduction := by
         refine ⟨ht', block_propagation_reduction.base_block_of_top_direction hC hT hO K F D (C.S x') a z X hz ha ht' i s' d' hr', ?_⟩
         intro hf
         have hfl := hNondegF K F D (C.S x') a z X hz ha ht' i hf
-        have hInvSmul := block_propagation_reduction.full_block_across_edge hC hMLe2 K F D a z B C hz ha X x' x d' d (C.symm _ _ he) hx.1 i
+        have hInvSmul := block_propagation_reduction.full_block_across_edge hC hMLe2 K F D a z B C hz ha X x' x d' d
+            (C.symm _ _ he) hx.1 i
           (hfl.2.2.2 d')
         exact (hNSpec2 K F D (C.S x) a z X hz ha hx.1 i hx.2.1 hx.2.2).2.1 d hInvSmul
       have := C.finite
@@ -1289,13 +1323,16 @@ theorem block_propagation_reduction : SegmentOrFlatReduction := by
           intro d hd
           rcases C.kinds x d with ⟨⟨x'', d''⟩, heBound2⟩ | hk | hk
           · have hNextStep3 := hnext x d x'' d'' hx heBound2 hd
-            obtain ⟨len, hlen, hI⟩ := block_propagation_reduction.exists_edge_length_for_block_dims hMLe2 K F D a z B C hz ha x x'' d d'' heBound2
+            obtain ⟨len, hlen, hI⟩ := block_propagation_reduction.exists_edge_length_for_block_dims hMLe2 K F
+                D a z B C hz ha x x'' d d'' heBound2
             have h2 := hx1 x'' hNextStep3
             rw [hΦ, hΦ] at h2
             rw [hΦ, hΦ] at hAevalZero15
             exact block_propagation_reduction.order_nonneg_of_maximal_dim hlen (hI i).1 h2 hAevalZero15
-          · exact (block_propagation_reduction.block_orders_nonneg_of_boundary_or_step hF hN K F D (C.S x) a z B hz ha hm hb d (Or.inl hk) i).1
-          · exact (block_propagation_reduction.block_orders_nonneg_of_boundary_or_step hF hN K F D (C.S x) a z B hz ha hm hb d (Or.inr hk) i).1
+          · exact (block_propagation_reduction.block_orders_nonneg_of_boundary_or_step hF hN K F D
+              (C.S x) a z B hz ha hm hb d (Or.inl hk) i).1
+          · exact (block_propagation_reduction.block_orders_nonneg_of_boundary_or_step hF hN K F D
+              (C.S x) a z B hz ha hm hb d (Or.inr hk) i).1
         obtain ⟨hxi, hTransport5⟩ := hMeasureZero.2.2 hdir d
         refine ⟨hnext x d x' d' hx he hxi, ?_⟩
         obtain ⟨len, -, hI⟩ := block_propagation_reduction.exists_edge_length_for_block_dims hMLe2 K F D a z B C hz ha x x' d d' he

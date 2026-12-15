@@ -24,7 +24,8 @@ lemma det_representative_ne_zero (t : ZMod p) : diagonalWithDet t ≠ 0 := by
 private lemma det_diag_t_one (t : ZMod p) : (diagonalWithDet t).det = t := by
   simp [diagonalWithDet, Matrix.det_fin_two]
 
-private lemma trace_pairing_smul_diag_t_one (k t : ZMod p) : traceAdjugatePairing (k • diagonalWithDet t) (diagonalWithDet t) = 2 * k * t := by
+private lemma trace_pairing_smul_diag_t_one (k t : ZMod p) : traceAdjugatePairing (k • diagonalWithDet t)
+    (diagonalWithDet t) = 2 * k * t := by
   rw [traceAdjugatePairing, Matrix.trace_fin_two]
   simp [diagonalWithDet, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
   ring
@@ -88,9 +89,11 @@ private lemma dual_single_eq_zero_of_det_ne {lam : (ℕ × Matrix (Fin 2) (Fin 2
   hLamBound _ (Submodule.mem_sup_right (Submodule.subset_span (Or.inl ⟨m, X, h, rfl⟩)))
 
 theorem has_sum_quotient_functional_weights (hp : p ≠ 2)
-    (hDual : ∀ lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ, (∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) →
+    (hDual : ∀ lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ, (∀ P ∈ matrixPrincipalPartSpan p ⊔
+        matrixIndexRelationSpan p, lam P = 0) →
       ∃ G, IsDualWeightTwoMatrixForm G (dualCoeff lam))
-    {t : ZMod p} (ht : t ≠ 0) (hw : IsOrthogonalToDualForms (diagonalWithDet t) liftO hMinpolyEval) (hO : liftO 0 = 1) (hq : hMinpolyEval 0 = q)
+    {t : ZMod p} (ht : t ≠ 0) (hw : IsOrthogonalToDualForms (diagonalWithDet t) liftO hMinpolyEval) (hO : liftO 0 =
+        1) (hq : hMinpolyEval 0 = q)
     (f : Module.Dual ℚ (MatrixPrincipalPartQuotient p)) :
     HasSum (fun i => combinedResidueWeight liftO hMinpolyEval i *
         (f (Submodule.Quotient.mk (optMatrixSum (diagonalWithDet t) i)) : ℝ))
@@ -104,15 +107,18 @@ theorem has_sum_quotient_functional_weights (hp : p ≠ 2)
   obtain ⟨G, hG⟩ := hDual lam hLamBound
   have hrel := hw G _ hG
   let a : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) → ℝ := fun measurableSpace2 =>
-    orthogonalAndScalarWeight liftO hMinpolyEval (diagonalWithDet t) measurableSpace2.2 measurableSpace2.1 * (lam (Finsupp.single measurableSpace2 1) : ℝ)
+    orthogonalAndScalarWeight liftO hMinpolyEval (diagonalWithDet t) measurableSpace2.2 measurableSpace2.1 *
+        (lam (Finsupp.single measurableSpace2 1) : ℝ)
   have ha : HasSum a 0 := by
     rw [← Complex.hasSum_ofReal]
     convert hrel using 1
     · funext measurableSpace2
       simp [a, dualCoeff]
-  have hb : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 = 0 then a measurableSpace2 else 0)
+  have hb : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 =
+      0 then a measurableSpace2 else 0)
       (∑ X, a (0, X)) := by
-    have hfin : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 = 0 then a measurableSpace2 else 0)
+    have hfin : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 =
+        0 then a measurableSpace2 else 0)
         (∑ measurableSpace2 ∈ {0} ×ˢ (Finset.univ : Finset (Matrix (Fin 2) (Fin 2) (ZMod p))),
           if measurableSpace2.1 = 0 then a measurableSpace2 else 0) := by
       refine hasSum_sum_of_ne_finset_zero fun measurableSpace2 hIff => ?_
@@ -124,7 +130,8 @@ theorem has_sum_quotient_functional_weights (hp : p ≠ 2)
     convert hfin using 1
     rw [Finset.sum_product, Finset.sum_singleton]
     simp
-  have ha' : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 = 0 then 0 else a measurableSpace2)
+  have ha' : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 =
+      0 then 0 else a measurableSpace2)
       (0 - ∑ X, a (0, X)) := by
     convert ha.sub hb using 1
     funext measurableSpace2

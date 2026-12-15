@@ -27,7 +27,8 @@ theorem copyIndex (E : Type) [Field E] [Algebra k E] [Countable E] : Nonempty (E
 theorem gen {ι : Type} [Countable ι] (p : Ideal (MvPolynomial ι k)) [p.IsPrime] : ∃ η : ι → K, RingHom.ker (aeval (R := k) η) = p := by
   have : Countable (MvPolynomial ι k) := mk_le_aleph0_iff.1 (cardinalMk_le_max.trans (max_le (max_le mk_le_aleph0 mk_le_aleph0) le_rfl))
   have : Countable (MvPolynomial ι k ⧸ p) := Ideal.Quotient.mk_surjective.countable
-  have : Countable (FractionRing (MvPolynomial ι k ⧸ p)) := mk_le_aleph0_iff.1 ((IsLocalization.cardinalMk_le (nonZeroDivisors (MvPolynomial ι k ⧸ p))).trans mk_le_aleph0)
+  have : Countable (FractionRing (MvPolynomial ι k ⧸ p)) := mk_le_aleph0_iff.1 ((IsLocalization.cardinalMk_le
+      (nonZeroDivisors (MvPolynomial ι k ⧸ p))).trans mk_le_aleph0)
   obtain ⟨φ⟩ := copyIndex k K (FractionRing (MvPolynomial ι k ⧸ p))
   let ψ := φ.comp ((IsScalarTower.toAlgHom k (MvPolynomial ι k ⧸ p) _).comp (Ideal.Quotient.mkₐ k p))
   refine ⟨ψ ∘ X, Ideal.ext fun a => ?_⟩

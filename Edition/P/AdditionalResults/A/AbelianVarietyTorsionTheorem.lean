@@ -8,7 +8,7 @@ import P.AdditionalResults.C.ComputableFunctionAndPredicateRules
 import P.AdditionalResults.U.UniformizationAndLatticeConsequences
 import P.AdditionalResults.T.TorsionDescentBySpecialization
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open NumberField AbelianVarietyArithmetic Hypotheses
 variable {K : ComplexSubfield} [NumberField K]
@@ -16,4 +16,4 @@ variable {K : ComplexSubfield} [NumberField K]
 theorem convolveMatrix : GeometricDivisibilityAndTorsion := by
   exact geometric_torsion_of_uniformization exists_uniformization_coordinates exponential_kernel_is_lattice
 
-end flagWeightsSatisfy
+end Torsion5

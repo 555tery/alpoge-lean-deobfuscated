@@ -62,7 +62,7 @@ theorem sup_three_mul_weight_at_most_pow_le {E b c : ℕ} (h : S ≤ weightAtMos
   exact sup_le ((gradedPiece _ _).trans z₁) ((gradedPiece _ _).trans z₂)
 end filtrationScore
 
-section HasJacobianPowerIdentity
+section ModPrime
 variable {ι κ φ : Type} {p : ℕ} [Fact p.Prime] {n k : ℕ}
   {r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n)} {τ : ι → ℝ} {γ : ℕ → ℝ}
   {U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n}
@@ -101,7 +101,7 @@ theorem null_pow_mul_le_of_stages (m : ℕ → ℕ) {Z : Submodule (PrimeCoordin
       have : (0 : ℝ) ≤ m i * k := by positivity
       push_cast
       linarith
-end HasJacobianPowerIdentity
+end ModPrime
 
 section ModularReduction
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]

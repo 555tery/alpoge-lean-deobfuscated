@@ -91,22 +91,22 @@ private lemma finprod_max_mul_absNorm_eq (a c : 𝓞 K) (hc : c ≠ 0) :
     (∏ᶠ w : FinitePlace K, max (w ((a : K) / c)) 1) * (Ideal.absNorm (Ideal.span {a, c}) : ℝ) =
       |((Algebra.norm ℤ c : ℤ) : ℝ)| := by
   set I : Ideal (𝓞 K) := Ideal.span {a, c} with hI3
-  have hIAux : c ∈ I := Ideal.subset_span (by simp)
+  have hCMem6 : c ∈ I := Ideal.subset_span (by simp)
   have hI : I ≠ ⊥ := by
-    intro h; rw [h, Ideal.mem_bot] at hIAux; exact hc hIAux
+    intro h; rw [h, Ideal.mem_bot] at hCMem6; exact hc hCMem6
   obtain ⟨n, hn, g, hg⟩ := exists_pow_principal I hI
   have hg0 : g ≠ 0 := by
     intro h0
-    have hm : c ^ n ∈ Ideal.span {g} := hg ▸ Ideal.pow_mem_pow hIAux n
+    have hm : c ^ n ∈ Ideal.span {g} := hg ▸ Ideal.pow_mem_pow hCMem6 n
     rw [h0, Ideal.span_singleton_eq_bot.mpr rfl, Ideal.mem_bot] at hm
     exact hc (pow_eq_zero_iff hn.ne' |>.mp hm)
-  have hCastC : (c : K) ≠ 0 := by exact_mod_cast hc
-  have hKAux6 : (g : K) ≠ 0 := by exact_mod_cast hg0
-  have hy : (g : K) / (c : K) ^ n ≠ 0 := div_ne_zero hKAux6 (pow_ne_zero _ hCastC)
+  have hcNe : (c : K) ≠ 0 := by exact_mod_cast hc
+  have hgNe : (g : K) ≠ 0 := by exact_mod_cast hg0
+  have hy : (g : K) / (c : K) ^ n ≠ 0 := div_ne_zero hgNe (pow_ne_zero _ hcNe)
   have hw : ∀ w : FinitePlace K, max (w ((a : K) / c)) 1 ^ n = w ((g : K) / (c : K) ^ n) := by
     intro w
     have hwc : 0 < w (c : K) := lt_of_le_of_ne (finitePlace_nonneg w _) (fun h => by
-      have h1 : w ((c : K) * (c : K)⁻¹) = 1 := by rw [mul_inv_cancel₀ hCastC, map_one]
+      have h1 : w ((c : K) * (c : K)⁻¹) = 1 := by rw [mul_inv_cancel₀ hcNe, map_one]
       rw [map_mul, ← h, zero_mul] at h1; exact zero_ne_one h1)
     have e1 : max (w ((a : K) / c)) 1 = max (w a) (w c) / w c := by
       rw [map_div₀, ← max_div_div_right hwc.le, div_self hwc.ne']
@@ -126,23 +126,23 @@ private lemma finprod_max_mul_absNorm_eq (a c : 𝓞 K) (hc : c ≠ 0) :
   have hN : ((Ideal.absNorm I : ℕ) : ℝ) ^ n = |((Algebra.norm ℤ g : ℤ) : ℝ)| := by
     rw [← Nat.cast_pow, ← map_pow, hg, Ideal.absNorm_span_singleton]
     rw [Nat.cast_natAbs, Int.cast_abs]
-  have hContN : ((Algebra.norm ℤ c : ℤ) : ℝ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hc)
-  have hNLe3 : ((Algebra.norm ℤ g : ℤ) : ℝ) ≠ 0 := by
+  have hNormNe10 : ((Algebra.norm ℤ c : ℤ) : ℝ) ≠ 0 := by exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hc)
+  have hNormGNe : ((Algebra.norm ℤ g : ℤ) : ℝ) ≠ 0 := by
     exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hg0)
   have hgq : Algebra.norm ℚ (g : K) = ((Algebra.norm ℤ g : ℤ) : ℚ) := (Algebra.coe_norm_int g).symm
-  have hcAux : Algebra.norm ℚ (c : K) = ((Algebra.norm ℤ c : ℤ) : ℚ) := (Algebra.coe_norm_int c).symm
-  have hNormCastNeZero : ((Algebra.norm ℤ c : ℤ) : ℚ) ≠ 0 := by
+  have hNormC : Algebra.norm ℚ (c : K) = ((Algebra.norm ℤ c : ℤ) : ℚ) := (Algebra.coe_norm_int c).symm
+  have hNormCNe : ((Algebra.norm ℤ c : ℤ) : ℚ) ≠ 0 := by
     exact_mod_cast (Algebra.norm_ne_zero_iff.mpr hc)
   have hq : Algebra.norm ℚ ((g : K) / (c : K) ^ n) =
       ((Algebra.norm ℤ g : ℤ) : ℚ) / ((Algebra.norm ℤ c : ℤ) : ℚ) ^ n := by
-    rw [eq_div_iff (pow_ne_zero _ hNormCastNeZero), ← hgq, ← hcAux, ← map_pow (Algebra.norm ℚ) (c : K) n,
+    rw [eq_div_iff (pow_ne_zero _ hNormCNe), ← hgq, ← hNormC, ← map_pow (Algebra.norm ℚ) (c : K) n,
         ← map_mul,
-      div_mul_cancel₀ _ (pow_ne_zero _ hCastC)]
+      div_mul_cancel₀ _ (pow_ne_zero _ hcNe)]
   rw [hq] at hP
   push_cast at hP
-  have hPrimePowLe : 0 ≤ ∏ᶠ w : FinitePlace K, max (w ((a : K) / c)) 1 :=
+  have hFinProdNonneg : 0 ≤ ∏ᶠ w : FinitePlace K, max (w ((a : K) / c)) 1 :=
     finprod_nonneg (fun w => le_trans zero_le_one (le_max_right _ _))
-  refine (pow_left_inj₀ (mul_nonneg hPrimePowLe (Nat.cast_nonneg _)) (abs_nonneg _) hn.ne').mp ?_
+  refine (pow_left_inj₀ (mul_nonneg hFinProdNonneg (Nat.cast_nonneg _)) (abs_nonneg _) hn.ne').mp ?_
   rw [mul_pow, hP, hN, abs_div, abs_pow]
   field_simp
 
@@ -157,23 +157,23 @@ theorem height_norm_formula : HeightNormFormula := by
   rw [h1, h2, NumberField.mulHeight₁_eq]
   have hinf : 0 < ∏ v : InfinitePlace F, max (v ((a : F) / c)) 1 ^ v.mult :=
     Finset.prod_pos (fun v _ => pow_pos (lt_of_lt_of_le zero_lt_one (le_max_right _ _)) _)
-  have hExpansion26 : Real.log (∏ v : InfinitePlace F, max (v ((a : F) / c)) 1 ^ v.mult) =
+  have hLogProd : Real.log (∏ v : InfinitePlace F, max (v ((a : F) / c)) 1 ^ v.mult) =
       ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max 1 (w ((a : F) / c))) := by
     rw [Real.log_prod (fun v _ => (pow_pos (lt_of_lt_of_le zero_lt_one (le_max_right _ _)) _).ne')]
     refine Finset.sum_congr rfl (fun v _ => ?_)
     rw [Real.log_pow, max_comm]
-  have hIAux : c ∈ Ideal.span {a, c} := Ideal.subset_span (by simp)
+  have hCMem6 : c ∈ Ideal.span {a, c} := Ideal.subset_span (by simp)
   have hI : Ideal.span {a, c} ≠ ⊥ := by
-    intro h; rw [h, Ideal.mem_bot] at hIAux; exact hc hIAux
-  have hAbsNormPos : (0 : ℝ) < Ideal.absNorm (Ideal.span {a, c}) :=
+    intro h; rw [h, Ideal.mem_bot] at hCMem6; exact hc hCMem6
+  have hSpanNormPos : (0 : ℝ) < Ideal.absNorm (Ideal.span {a, c}) :=
     Nat.cast_pos.mpr (Nat.pos_of_ne_zero (fun h => hI (Ideal.absNorm_eq_zero_iff.mp h)))
-  have hContN : 0 < |((Algebra.norm ℤ c : ℤ) : ℝ)| :=
+  have hNormNe10 : 0 < |((Algebra.norm ℤ c : ℤ) : ℝ)| :=
     abs_pos.mpr (by exact_mod_cast Algebra.norm_ne_zero_iff.mpr hc)
-  have hFiniteSupport3 : (∏ᶠ w : FinitePlace F, max (w ((a : F) / c)) 1) =
+  have hFinProdEq : (∏ᶠ w : FinitePlace F, max (w ((a : F) / c)) 1) =
       |((Algebra.norm ℤ c : ℤ) : ℝ)| / (Ideal.absNorm (Ideal.span {a, c}) : ℝ) := by
-    rw [eq_div_iff hAbsNormPos.ne']; exact finprod_max_mul_absNorm_eq a c hc
-  rw [Real.log_mul hinf.ne' (by rw [hFiniteSupport3]; exact (div_pos hContN hAbsNormPos).ne'), hFiniteSupport3,
-    Real.log_div hContN.ne' hAbsNormPos.ne', hExpansion26]
+    rw [eq_div_iff hSpanNormPos.ne']; exact finprod_max_mul_absNorm_eq a c hc
+  rw [Real.log_mul hinf.ne' (by rw [hFinProdEq]; exact (div_pos hNormNe10 hSpanNormPos).ne'), hFinProdEq,
+    Real.log_div hNormNe10.ne' hSpanNormPos.ne', hLogProd]
   unfold logNorm2
   ring
 

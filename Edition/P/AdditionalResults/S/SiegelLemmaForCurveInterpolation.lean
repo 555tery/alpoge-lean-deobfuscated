@@ -16,7 +16,7 @@ namespace TwoEmbeddingInterpolation
 
 open Polynomial Height
 
-namespace C.sourceSiegel
+namespace C.transBasis
 
 variable {L : Type} [Field L]
 
@@ -58,41 +58,41 @@ theorem logHeight_signVector_nonpos [NumberField L] {ι : Type} [Finite ι] (x :
   show logHeight (Matrix.vecCons 0 ![-1, 1]) = 0
   rw [logHeight_cons_zero, ← logHeight₁_eq_logHeight, logHeight₁_neg, logHeight₁_one]
 
-end C.sourceSiegel
+end C.transBasis
 
 theorem exists_small_height_kernel_vector {L : Type} [Field L] [NumberField L] {ι κ : Type} [Fintype κ]
     (R : ι → κ → L) (J : ℝ) (hIndexJ : 0 ≤ J) (hR : ∀ i, logHeight (R i) ≤ J)
-    (hKer : ∃ v : κ → L, v ≠ 0 ∧ ∀ i, R i ⬝ᵥ v = 0) :
+    (hKerPos : ∃ v : κ → L, v ≠ 0 ∧ ∀ i, R i ⬝ᵥ v = 0) :
     ∃ v : κ → L, v ≠ 0 ∧ (∀ i, R i ⬝ᵥ v = 0) ∧
       logHeight v ≤ (Fintype.card κ : ℝ) * J +
         (Module.finrank ℚ L : ℝ) * Real.log ((Fintype.card κ).factorial : ℝ) := by
   classical
   let supp : (κ → L) → Finset κ := fun w => Finset.univ.filter (fun j => w j ≠ 0)
   have hP : ∃ n, ∃ w : κ → L, w ≠ 0 ∧ (∀ i, R i ⬝ᵥ w = 0) ∧ (supp w).card = n := by
-    obtain ⟨w, hw, hwk⟩ := hKer
+    obtain ⟨w, hw, hwk⟩ := hKerPos
     exact ⟨_, w, hw, hwk, rfl⟩
-  obtain ⟨v, hWitness, hRepr3, hvs⟩ := Nat.find_spec hP
-  have hMin2 : ∀ w : κ → L, w ≠ 0 → (∀ i, R i ⬝ᵥ w = 0) → (supp v).card ≤ (supp w).card := by
+  obtain ⟨v, hvNe, hvKer, hvs⟩ := Nat.find_spec hP
+  have hMinSupp : ∀ w : κ → L, w ≠ 0 → (∀ i, R i ⬝ᵥ w = 0) → (supp v).card ≤ (supp w).card := by
     intro w hw hwk
     rw [hvs]
     exact Nat.find_min' hP ⟨w, hw, hwk, rfl⟩
   set S := supp v with hS
   have hMemS : ∀ j, j ∈ S ↔ v j ≠ 0 := fun j => by simp [hS, supp]
-  obtain ⟨hInvJNonneg, hj0⟩ : ∃ hInvJNonneg, v hInvJNonneg ≠ 0 := by
+  obtain ⟨hcNe7, hj0⟩ : ∃ hcNe7, v hcNe7 ≠ 0 := by
     by_contra h
     push Not at h
-    exact hWitness (funext h)
-  have hMemErase3 : hInvJNonneg ∈ S := (hMemS hInvJNonneg).mpr hj0
-  have hSAux : ∀ w : κ → L, (∀ i, R i ⬝ᵥ w = 0) → (∀ j, j ∉ S → w j = 0) →
-      w = (w hInvJNonneg / v hInvJNonneg) • v := by
-    intro w hwk hwAux4
+    exact hvNe (funext h)
+  have hj0S : hcNe7 ∈ S := (hMemS hcNe7).mpr hj0
+  have hSuppMultiple : ∀ w : κ → L, (∀ i, R i ⬝ᵥ w = 0) → (∀ j, j ∉ S → w j = 0) →
+      w = (w hcNe7 / v hcNe7) • v := by
+    intro w hwk hwSupp
     by_contra hNonzero
-    have hu : w - (w hInvJNonneg / v hInvJNonneg) • v ≠ 0 := sub_ne_zero.mpr hNonzero
-    have hQuot2 : ∀ i, R i ⬝ᵥ (w - (w hInvJNonneg / v hInvJNonneg) • v) = 0 := by
+    have hu : w - (w hcNe7 / v hcNe7) • v ≠ 0 := sub_ne_zero.mpr hNonzero
+    have hDiffKer : ∀ i, R i ⬝ᵥ (w - (w hcNe7 / v hcNe7) • v) = 0 := by
       intro i
-      rw [dotProduct_sub, dotProduct_smul, hwk i, hRepr3 i, smul_zero, sub_zero]
-    have h1 := hMin2 _ hu hQuot2
-    have h2 : supp (w - (w hInvJNonneg / v hInvJNonneg) • v) ⊆ S.erase hInvJNonneg := by
+      rw [dotProduct_sub, dotProduct_smul, hwk i, hvKer i, smul_zero, sub_zero]
+    have h1 := hMinSupp _ hu hDiffKer
+    have h2 : supp (w - (w hcNe7 / v hcNe7) • v) ⊆ S.erase hcNe7 := by
       intro j hj
       simp only [supp, Finset.mem_filter, Finset.mem_univ, true_and, Pi.sub_apply,
         Pi.smul_apply, smul_eq_mul] at hj
@@ -101,117 +101,117 @@ theorem exists_small_height_kernel_vector {L : Type} [Field L] [NumberField L] {
       · rintro rfl
         apply hj
         rw [div_mul_cancel₀ _ hj0, sub_self]
-      · by_contra hjS
+      · by_contra hNotMem66
         apply hj
-        have hvAux4 : v j = 0 := by
+        have hvZero4 : v j = 0 := by
           by_contra h'
-          exact hjS ((hMemS j).mpr h')
-        rw [hwAux4 j hjS, hvAux4, mul_zero, sub_zero]
+          exact hNotMem66 ((hMemS j).mpr h')
+        rw [hwSupp j hNotMem66, hvZero4, mul_zero, sub_zero]
     have h3 := Finset.card_le_card h2
-    rw [Finset.card_erase_of_mem hMemErase3] at h3
-    have h4 := Finset.card_pos.mpr ⟨hInvJNonneg, hMemErase3⟩
+    rw [Finset.card_erase_of_mem hj0S] at h3
+    have h4 := Finset.card_pos.mpr ⟨hcNe7, hj0S⟩
     omega
   let B : ι → (S → L) := fun i j => R i j
   let vS : S → L := fun j => v j
-  have hExtEq : C.sourceSiegel.extendByZero S vS = v := by
+  have hExtEq : C.transBasis.extendByZero S vS = v := by
     funext j
     by_cases h : j ∈ S
-    · simp [C.sourceSiegel.extendByZero, h, vS]
-    · have hvAux4 : v j = 0 := by
+    · simp [C.transBasis.extendByZero, h, vS]
+    · have hvZero4 : v j = 0 := by
         by_contra h'
         exact h ((hMemS j).mpr h')
-      simp [C.sourceSiegel.extendByZero, h, hvAux4]
-  have hDotExt : ∀ i (u : S → L), R i ⬝ᵥ C.sourceSiegel.extendByZero S u = B i ⬝ᵥ u :=
-    fun i u => C.sourceSiegel.dotProduct_extendBySubset S u (R i)
+      simp [C.transBasis.extendByZero, h, hvZero4]
+  have hDotExt : ∀ i (u : S → L), R i ⬝ᵥ C.transBasis.extendByZero S u = B i ⬝ᵥ u :=
+    fun i u => C.transBasis.dotProduct_extendBySubset S u (R i)
   let dotMap : (S → L) → ((S → L) →ₗ[L] L) := fun c =>
     { toFun := fun u => u ⬝ᵥ c
       map_add' := fun u w => add_dotProduct u w c
       map_smul' := fun a u => by simp [smul_dotProduct] }
-  obtain ⟨b, hSubfamily, hSpanAux8, hLinearIndependent3⟩ := exists_linearIndependent L (Set.range B)
-  have hbFinite : b.Finite := hLinearIndependent3.setFinite
+  obtain ⟨b, hbSub, hSpanEq, hbIndep⟩ := exists_linearIndependent L (Set.range B)
+  have hbFinite : b.Finite := hbIndep.setFinite
   have : Fintype b := hbFinite.fintype
   set t := Fintype.card b with ht
   let e := Fintype.equivFin b
   let A : Fin t → (S → L) := fun k => ((e.symm k : b) : S → L)
-  have hA : LinearIndependent L A := hLinearIndependent3.comp _ e.symm.injective
-  have hRange9 : Set.range A = b := by
+  have hA : LinearIndependent L A := hbIndep.comp _ e.symm.injective
+  have hRangeA : Set.range A = b := by
     ext u
     constructor
     · rintro ⟨k, rfl⟩
       exact (e.symm k).2
     · intro hu
       exact ⟨e ⟨u, hu⟩, by simp [A]⟩
-  have hSpan : Submodule.span L (Set.range A) = Submodule.span L (Set.range B) := by
-    rw [hRange9, hSpanAux8]
-  have hAB : ∀ k, ∃ i, B i = A k := fun k => hSubfamily (e.symm k).2
+  have hSpanAB : Submodule.span L (Set.range A) = Submodule.span L (Set.range B) := by
+    rw [hRangeA, hSpanEq]
+  have hAB : ∀ k, ∃ i, B i = A k := fun k => hbSub (e.symm k).2
   have hOrtho : ∀ c : S → L, (∀ k, A k ⬝ᵥ c = 0) →
       ∀ u ∈ Submodule.span L (Set.range B), u ⬝ᵥ c = 0 := by
     intro c hc u hu
-    rw [← hSpan] at hu
+    rw [← hSpanAB] at hu
     have hle : Submodule.span L (Set.range A) ≤ LinearMap.ker (dotMap c) := by
       rw [Submodule.span_le]
       rintro _ ⟨k, rfl⟩
       exact (LinearMap.mem_ker.mpr (hc k) : A k ∈ LinearMap.ker (dotMap c))
     exact LinearMap.mem_ker.mp (hle hu)
   have hCardEq : Fintype.card S = S.card := Fintype.card_coe S
-  have hFinrank6 : Module.finrank L (S → L) = S.card := by
+  have hFinrank : Module.finrank L (S → L) = S.card := by
     rw [Module.finrank_fintype_fun_eq_card, hCardEq]
   have hne_top : Submodule.span L (Set.range A) ≠ ⊤ := by
     intro htop
-    have hmem : (Pi.single ⟨hInvJNonneg, hMemErase3⟩ 1 : S → L) ∈ Submodule.span L (Set.range B) := by
-      rw [← hSpan, htop]
+    have hmem : (Pi.single ⟨hcNe7, hj0S⟩ 1 : S → L) ∈ Submodule.span L (Set.range B) := by
+      rw [← hSpanAB, htop]
       exact Submodule.mem_top
     have hz := hOrtho vS (fun k => ?_) _ hmem
     · rw [single_dotProduct, one_mul] at hz
       exact hj0 hz
     · obtain ⟨i, hi⟩ := hAB k
-      rw [← hi, ← hDotExt, hExtEq, hRepr3 i]
+      rw [← hi, ← hDotExt, hExtEq, hvKer i]
   have htS : t < S.card := by
     have h1 := Submodule.finrank_lt hne_top
-    rw [finrank_span_eq_card hA, Fintype.card_fin, hFinrank6] at h1
+    rw [finrank_span_eq_card hA, Fintype.card_fin, hFinrank] at h1
     exact h1
   let φ : (S → L) →ₗ[L] (Fin t → L) := Matrix.mulVecLin (Matrix.of A)
   have hφ : ∀ u k, φ u k = A k ⬝ᵥ u := fun u k => rfl
-  have hKer3 : LinearMap.ker φ ≤ Submodule.span L {vS} := by
+  have hKerLe : LinearMap.ker φ ≤ Submodule.span L {vS} := by
     intro u hu
     rw [LinearMap.mem_ker] at hu
-    have hAAux2 : ∀ k, A k ⬝ᵥ u = 0 := fun k => by rw [← hφ]; exact congrFun hu k
-    have hBAux3 : ∀ i, B i ⬝ᵥ u = 0 :=
-      fun i => hOrtho u hAAux2 (B i) (Submodule.subset_span ⟨i, rfl⟩)
-    have hl := hSAux (C.sourceSiegel.extendByZero S u) (fun i => by rw [hDotExt]; exact hBAux3 i)
-      (fun j hj => by simp [C.sourceSiegel.extendByZero, hj])
+    have hAu : ∀ k, A k ⬝ᵥ u = 0 := fun k => by rw [← hφ]; exact congrFun hu k
+    have hBu : ∀ i, B i ⬝ᵥ u = 0 :=
+      fun i => hOrtho u hAu (B i) (Submodule.subset_span ⟨i, rfl⟩)
+    have hl := hSuppMultiple (C.transBasis.extendByZero S u) (fun i => by rw [hDotExt]; exact hBu i)
+      (fun j hj => by simp [C.transBasis.extendByZero, hj])
     rw [Submodule.mem_span_singleton]
-    refine ⟨C.sourceSiegel.extendByZero S u hInvJNonneg / v hInvJNonneg, ?_⟩
+    refine ⟨C.transBasis.extendByZero S u hcNe7 / v hcNe7, ?_⟩
     funext j
     have h1 := congrFun hl j.1
     rw [Pi.smul_apply, smul_eq_mul] at h1
-    have hj : C.sourceSiegel.extendByZero S u j.1 = u j := by simp [C.sourceSiegel.extendByZero, j.2]
+    have hj : C.transBasis.extendByZero S u j.1 = u j := by simp [C.transBasis.extendByZero, j.2]
     rw [hj] at h1
     rw [Pi.smul_apply, smul_eq_mul]
     exact h1.symm
-  have hMem : vS ≠ 0 := by
+  have hvSNe : vS ≠ 0 := by
     intro h
     apply hj0
-    exact congrFun h ⟨hInvJNonneg, hMemErase3⟩
-  have hSumBound2 : S.card ≤ t + 1 := by
+    exact congrFun h ⟨hcNe7, hj0S⟩
+  have hCardLe : S.card ≤ t + 1 := by
     have h1 := LinearMap.finrank_range_add_finrank_ker φ
     have h2 : Module.finrank L (LinearMap.range φ) ≤ t :=
       (Submodule.finrank_le _).trans (by simp)
     have h3 : Module.finrank L (LinearMap.ker φ) ≤ 1 :=
-      (Submodule.finrank_mono hKer3).trans (finrank_span_singleton hMem).le
-    rw [hFinrank6] at h1
+      (Submodule.finrank_mono hKerLe).trans (finrank_span_singleton hvSNe).le
+    rw [hFinrank] at h1
     omega
   have hst : S.card = t + 1 := by omega
-  have hSRel : Fintype.card S = t + 1 := by rw [hCardEq, hst]
-  let σ : Fin (t + 1) ≃ S := (Fintype.equivFinOfCardEq hSRel).symm
-  let WeightControlled : Fin (t + 1) × Equiv.Perm (Fin t) → L :=
+  have hCardSucc : Fintype.card S = t + 1 := by rw [hCardEq, hst]
+  let σ : Fin (t + 1) ≃ S := (Fintype.equivFinOfCardEq hCardSucc).symm
+  let permProd : Fin (t + 1) × Equiv.Perm (Fin t) → L :=
     fun x => ∏ k, A k (σ (x.1.succAbove (x.2 k)))
-  let BigradedExtensionSystem : S × (Fin (t + 1) × Equiv.Perm (Fin t)) → L := fun p =>
+  let indexedTerm : S × (Fin (t + 1) × Equiv.Perm (Fin t)) → L := fun p =>
     if σ p.2.1 = p.1 then (-1 : L) ^ (p.2.1 : ℕ) * ((Equiv.Perm.sign p.2.2 : ℤ) : L) else 0
-  let c : S → L := fun j => ∑ x, BigradedExtensionSystem (j, x) * WeightControlled x
-  let weights5 : (S → L) → Matrix (Fin (t + 1)) (Fin (t + 1)) L := fun u =>
+  let c : S → L := fun j => ∑ x, indexedTerm (j, x) * permProd x
+  let rowMatrix : (S → L) → Matrix (Fin (t + 1)) (Fin (t + 1)) L := fun u =>
     Matrix.of fun k l => (Fin.cons u A : Fin (t + 1) → S → L) k (σ l)
-  have hDetAux4 : ∀ u : S → L, u ⬝ᵥ c = (weights5 u).det := by
+  have hDotDet : ∀ u : S → L, u ⬝ᵥ c = (rowMatrix u).det := by
     intro u
     rw [Matrix.det_succ_row_zero]
     simp only [dotProduct, c, Finset.mul_sum]
@@ -220,19 +220,19 @@ theorem exists_small_height_kernel_vector {L : Type} [Field L] [NumberField L] {
     rw [← Matrix.det_transpose, Matrix.det_apply, Finset.mul_sum]
     refine Finset.sum_congr rfl (fun π _ => ?_)
     rw [Finset.sum_eq_single (σ l)]
-    · simp [BigradedExtensionSystem, WeightControlled, weights5, Matrix.submatrix_apply, Units.smul_def]
+    · simp [indexedTerm, permProd, rowMatrix, Matrix.submatrix_apply, Units.smul_def]
       ring
     · intro j _ hj
       have hNonzero : ¬ σ l = j := fun h => hj h.symm
-      simp [BigradedExtensionSystem, hNonzero]
+      simp [indexedTerm, hNonzero]
     · intro h
       exact absurd (Finset.mem_univ _) h
-  have hCeilBound3 : ∀ k, A k ⬝ᵥ c = 0 := by
+  have hAc : ∀ k, A k ⬝ᵥ c = 0 := by
     intro k
-    rw [hDetAux4]
+    rw [hDotDet]
     apply Matrix.det_zero_of_row_eq (Fin.succ_ne_zero k).symm
     funext l
-    simp [weights5]
+    simp [rowMatrix]
   have hc : c ≠ 0 := by
     obtain ⟨u, hu⟩ : ∃ u : S → L, u ∉ Submodule.span L (Set.range A) := by
       by_contra h
@@ -241,40 +241,40 @@ theorem exists_small_height_kernel_vector {L : Type} [Field L] [NumberField L] {
     have hli : LinearIndependent L (Fin.cons u A : Fin (t + 1) → S → L) :=
       linearIndependent_finCons.mpr ⟨hA, hu⟩
     let f := LinearEquiv.funCongrLeft L L σ
-    have hColIndep : LinearIndependent L (fun k => weights5 u k) := by
-      have heq : (fun k => weights5 u k) = f.toLinearMap ∘ Fin.cons u A := by
+    have hRowsIndep : LinearIndependent L (fun k => rowMatrix u k) := by
+      have heq : (fun k => rowMatrix u k) = f.toLinearMap ∘ Fin.cons u A := by
         funext k l
         rfl
       rw [heq]
       exact hli.map' f.toLinearMap f.ker
-    have hunit := Matrix.linearIndependent_rows_iff_isUnit.mp hColIndep
-    have hd : (weights5 u).det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det _).mp hunit).ne_zero
+    have hunit := Matrix.linearIndependent_rows_iff_isUnit.mp hRowsIndep
+    have hd : (rowMatrix u).det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det _).mp hunit).ne_zero
     intro h0
     apply hd
-    rw [← hDetAux4, h0, dotProduct_zero]
-  refine ⟨C.sourceSiegel.extendByZero S c, ?_, ?_, ?_⟩
+    rw [← hDotDet, h0, dotProduct_zero]
+  refine ⟨C.transBasis.extendByZero S c, ?_, ?_, ?_⟩
   · intro h0
     apply hc
     funext j
     have := congrFun h0 j.1
-    simpa [C.sourceSiegel.extendByZero, j.2] using this
+    simpa [C.transBasis.extendByZero, j.2] using this
   · intro i
     rw [hDotExt]
-    exact hOrtho c hCeilBound3 (B i) (Submodule.subset_span ⟨i, rfl⟩)
-  · rw [C.sourceSiegel.logHeight_extendBySubset]
+    exact hOrtho c hAc (B i) (Submodule.subset_span ⟨i, rfl⟩)
+  · rw [C.transBasis.logHeight_extendBySubset]
     have h1 : logHeight c ≤ (totalWeight L : ℝ) *
-        Real.log (Nat.card (Fin (t + 1) × Equiv.Perm (Fin t))) + logHeight BigradedExtensionSystem + logHeight WeightControlled :=
-      logHeight_linearMap_apply_le BigradedExtensionSystem WeightControlled
-    have h2 : logHeight BigradedExtensionSystem ≤ 0 := by
-      refine C.sourceSiegel.logHeight_signVector_nonpos BigradedExtensionSystem (fun p => ?_)
-      simp only [BigradedExtensionSystem]
+        Real.log (Nat.card (Fin (t + 1) × Equiv.Perm (Fin t))) + logHeight indexedTerm + logHeight permProd :=
+      logHeight_linearMap_apply_le indexedTerm permProd
+    have h2 : logHeight indexedTerm ≤ 0 := by
+      refine C.transBasis.logHeight_signVector_nonpos indexedTerm (fun p => ?_)
+      simp only [indexedTerm]
       split_ifs
       · right
         rcases neg_one_pow_eq_or L (p.2.1 : ℕ) with h | h <;>
           rcases Int.units_eq_one_or (Equiv.Perm.sign p.2.2) with h' | h' <;> simp [h, h']
       · left
         rfl
-    have h3 : logHeight WeightControlled ≤ logHeight (fun f : Fin t → S => ∏ k, A k (f k)) := by
+    have h3 : logHeight permProd ≤ logHeight (fun f : Fin t → S => ∏ k, A k (f k)) := by
       have := logHeight_comp_le (fun x : Fin (t + 1) × Equiv.Perm (Fin t) =>
         fun k => σ (x.1.succAbove (x.2 k))) (fun f : Fin t → S => ∏ k, A k (f k))
       exact this
@@ -287,8 +287,8 @@ theorem exists_small_height_kernel_vector {L : Type} [Field L] [NumberField L] {
     have h5 : ∑ k, logHeight (A k) ≤ t * J := by
       calc ∑ k, logHeight (A k) ≤ ∑ _k : Fin t, J := Finset.sum_le_sum (fun k _ => h4 k)
         _ = t * J := by simp
-    have hPowAux5 : S.card ≤ Fintype.card κ := Finset.card_le_univ S
-    have h6 : (Nat.card (Fin (t + 1) × Equiv.Perm (Fin t)) : ℝ) ≤
+    have hCardLeKappa : S.card ≤ Fintype.card κ := Finset.card_le_univ S
+    have hCardPermLe : (Nat.card (Fin (t + 1) × Equiv.Perm (Fin t)) : ℝ) ≤
         ((Fintype.card κ).factorial : ℝ) := by
       rw [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_fin, Fintype.card_perm,
         Fintype.card_fin, ← Nat.factorial_succ]
@@ -296,14 +296,14 @@ theorem exists_small_height_kernel_vector {L : Type} [Field L] [NumberField L] {
     have h7 : (t : ℝ) ≤ Fintype.card κ := by exact_mod_cast (by omega : t ≤ Fintype.card κ)
     have hpos : (0 : ℝ) < Nat.card (Fin (t + 1) × Equiv.Perm (Fin t)) := by
       exact_mod_cast Nat.card_pos
-    have hAuxBound := Real.log_le_log hpos h6
+    have hLogLe := Real.log_le_log hpos hCardPermLe
     rw [NumberField.totalWeight_eq_finrank] at h1
-    have hGrowth : (0 : ℝ) ≤ Module.finrank ℚ L := Nat.cast_nonneg _
-    have hA1 := mul_le_mul_of_nonneg_left hAuxBound hGrowth
+    have hRankNonneg : (0 : ℝ) ≤ Module.finrank ℚ L := Nat.cast_nonneg _
+    have hA1 := mul_le_mul_of_nonneg_left hLogLe hRankNonneg
     have hA2 := mul_le_mul_of_nonneg_right h7 hIndexJ
     linarith
 
-namespace C.sourceSiegel
+namespace C.transBasis
 
 variable {L : Type} [Field L]
 
@@ -325,12 +325,12 @@ theorem evalEval_coeffPoly (k scaleK : ℕ) (c : Fin (k + 1) × Fin (scaleK + 1)
   ring
 
 theorem coeff_coeff_of_box_coeffs (k scaleK : ℕ) (c : Fin (k + 1) × Fin (scaleK + 1) → L) (i0 : Fin (k + 1))
-    (hInvJNonneg : Fin (scaleK + 1)) : ((ofBoxCoeffs k scaleK c).coeff hInvJNonneg).coeff i0 = c (i0, hInvJNonneg) := by
+    (hcNe7 : Fin (scaleK + 1)) : ((ofBoxCoeffs k scaleK c).coeff hcNe7).coeff i0 = c (i0, hcNe7) := by
   simp only [ofBoxCoeffs, finsetSum_coeff]
-  rw [Finset.sum_eq_single (i0, hInvJNonneg)]
+  rw [Finset.sum_eq_single (i0, hcNe7)]
   · simp
   · rintro ⟨i, j⟩ _ hij
-    by_cases hj : (j : ℕ) = hInvJNonneg
+    by_cases hj : (j : ℕ) = hcNe7
     · have hi : (i : ℕ) ≠ i0 := fun hi => hij (Prod.ext (Fin.ext hi) (Fin.ext hj))
       simp [coeff_monomial, hj, hi]
     · simp [coeff_monomial, hj]
@@ -454,10 +454,10 @@ theorem log_factorial_le_sq3 (N : ℕ) : Real.log (N.factorial : ℝ) ≤ (N : �
   have h3 : Real.log (N : ℝ) ≤ N := (Real.log_le_sub_one_of_pos hpos).trans (by linarith)
   nlinarith
 
-end C.sourceSiegel
+end C.transBasis
 
 theorem generic_curve_height_upper_bound {L : Type} [Field L] [NumberField L] {m M : ℕ} {U : ℝ} {SampleDomain : L[X][X]}
-    (hMeas3 : IsAdmissibleCurve m SampleDomain) (hU : (Module.finrank ℚ L : ℝ) ≤ U)
+    (hPointProp : IsAdmissibleCurve m SampleDomain) (hU : (Module.finrank ℚ L : ℝ) ≤ U)
     (pulledZeroSet : Finset (L × L)) (hDataZ : ∀ z ∈ pulledZeroSet, z ∈ zeroLocus3 SampleDomain)
     (hh : ∀ z ∈ pulledZeroSet, logHeight₁ z.1 ≤ 2 * U ∧ logHeight₁ z.2 ≤ 2 * U)
     (hcard : 3 * m ^ 3 * M < pulledZeroSet.card) :
@@ -465,11 +465,11 @@ theorem generic_curve_height_upper_bound {L : Type} [Field L] [NumberField L] {m
       (yDegree SampleDomain : ℝ) * ((M : ℝ) - 1) * logHeight₁ z.2 ≤
         (degreeInX SampleDomain : ℝ) * M * logHeight₁ z.1 + 44 * (m : ℝ) ^ 4 * (M : ℝ) ^ 2 * U := by
   classical
-  obtain ⟨hirr, hA7, ham, hb1, hSizeEq2⟩ := hMeas3
-  have hPointProps : IsAdmissibleCurve m SampleDomain := ⟨hirr, hA7, ham, hb1, hSizeEq2⟩
+  obtain ⟨hirr, hA3, ham, hb1, hSizeEq⟩ := hPointProp
+  have hPointProps : IsAdmissibleCurve m SampleDomain := ⟨hirr, hA3, ham, hb1, hSizeEq⟩
   have hPointNe2 : SampleDomain ≠ 0 := hirr.ne_zero
-  have hnNonneg : (0 : ℝ) < Module.finrank ℚ L := by exact_mod_cast Module.finrank_pos
-  have hU3 : 0 < U := lt_of_lt_of_le hnNonneg hU
+  have hRankPos : (0 : ℝ) < Module.finrank ℚ L := by exact_mod_cast Module.finrank_pos
+  have hUPos : 0 < U := lt_of_lt_of_le hRankPos hU
   by_cases hM : M ≤ 1
   · refine ⟨∅, by simp, fun z _ _ => ?_⟩
     have hx := zero_le_logHeight₁ z.1
@@ -482,20 +482,20 @@ theorem generic_curve_height_upper_bound {L : Type} [Field L] [NumberField L] {m
   have hM2 : 2 ≤ M := by omega
   obtain ⟨a, ha⟩ : ∃ a, degreeInX SampleDomain = a := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, yDegree SampleDomain = b := ⟨_, rfl⟩
-  rw [ha] at hA7 ham
-  rw [hb] at hb1 hSizeEq2
+  rw [ha] at hA3 ham
+  rw [hb] at hb1 hSizeEq
   obtain ⟨scaleK, rfl⟩ : ∃ scaleK, b = scaleK + 1 := ⟨b - 1, by omega⟩
   rw [ha, hb]
   obtain ⟨k, hk⟩ : ∃ k, k = a * M := ⟨_, rfl⟩
   obtain ⟨n, hn⟩ : ∃ n, n = (scaleK + 1) * M := ⟨_, rfl⟩
-  have hm1 : 1 ≤ m := le_trans hA7 ham
-  have hkm2 : k ≤ m * M := by rw [hk]; exact Nat.mul_le_mul_right M ham
-  have hnm : n ≤ m * M := by rw [hn]; exact Nat.mul_le_mul_right M hSizeEq2
+  have hm1 : 1 ≤ m := le_trans hA3 ham
+  have hkLe : k ≤ m * M := by rw [hk]; exact Nat.mul_le_mul_right M ham
+  have hnm : n ≤ m * M := by rw [hn]; exact Nat.mul_le_mul_right M hSizeEq
   have hak : a ≤ k := by rw [hk]; exact Nat.le_mul_of_pos_right a (by omega)
-  have hOneLe12 : scaleK + 1 ≤ n := by rw [hn]; exact Nat.le_mul_of_pos_right _ (by omega)
+  have hBoundLtN : scaleK + 1 ≤ n := by rw [hn]; exact Nat.le_mul_of_pos_right _ (by omega)
   have hmM : m ≤ m * M := Nat.le_mul_of_pos_right m (by omega)
-  let hOrderAux := C.sourceSiegel.yPowerCombination (L := L) k scaleK n
-  have hEvalZero : ∀ c, SampleDomain ∣ hOrderAux c → ∀ z ∈ zeroLocus3 SampleDomain, evalEval z.1 z.2 (hOrderAux c) = 0 := by
+  let auxPoly := C.transBasis.yPowerCombination (L := L) k scaleK n
+  have hVanish : ∀ c, SampleDomain ∣ auxPoly c → ∀ z ∈ zeroLocus3 SampleDomain, evalEval z.1 z.2 (auxPoly c) = 0 := by
     intro c hd z hz
     obtain ⟨r, hr⟩ := hd
     rw [hr, evalEval_mul, show evalEval z.1 z.2 SampleDomain = 0 from hz, zero_mul]
@@ -509,44 +509,44 @@ theorem generic_curve_height_upper_bound {L : Type} [Field L] [NumberField L] {m
     rw [hd, Nat.add_sub_cancel]
     have e2 : (d + a) * (n + scaleK + 1) = d * n + (a * n + (d + a) * (scaleK + 1)) := by ring
     rw [e2, Nat.add_sub_cancel_left]
-    have e3 : a * n = k * (scaleK + 1) := by rw [hn, hk]; ring
-    have hEstimate12 : (d + a) * (scaleK + 1) = k * (scaleK + 1) + (scaleK + 1) := by rw [← hd]; ring
-    rw [e3, hEstimate12]
+    have hanEq : a * n = k * (scaleK + 1) := by rw [hn, hk]; ring
+    have hdaEq : (d + a) * (scaleK + 1) = k * (scaleK + 1) + (scaleK + 1) := by rw [← hd]; ring
+    rw [hanEq, hdaEq]
     generalize k * (scaleK + 1) = P
     omega
   obtain ⟨c0, hc0, hc0Spec⟩ := exists_ne_zero_dvd_of_finrank_lt2 hPointNe2 (p := k) (q := n + scaleK) (by rw [ha]; exact hak)
-    (by rw [hb]; omega) hOrderAux (C.sourceSiegel.yPowerCombination_mem_box k scaleK n) hW
+    (by rw [hb]; omega) auxPoly (C.transBasis.yPowerCombination_mem_box k scaleK n) hW
   let R : pulledZeroSet → (Fin 2 × (Fin (k + 1) × Fin (scaleK + 1)) → L) :=
-    fun z => C.sourceSiegel.evaluationVector z.1.1 z.1.2 k scaleK n
+    fun z => C.transBasis.evaluationVector z.1.1 z.1.2 k scaleK n
   let J : ℝ := 2 * U * ((k : ℝ) + ((n + scaleK : ℕ) : ℝ))
-  have hJDef2 : J = 2 * U * ((k : ℝ) + ((n + scaleK : ℕ) : ℝ)) := rfl
+  have hJDef : J = 2 * U * ((k : ℝ) + ((n + scaleK : ℕ) : ℝ)) := rfl
   have hIndexJ : 0 ≤ J := by positivity
   have hR : ∀ z, logHeight (R z) ≤ J := by
     intro z
     obtain ⟨h1, h2⟩ := hh z.1 z.2
-    have h0 := C.sourceSiegel.logHeight_evaluationVector_le z.1.1 z.1.2 k scaleK n
-    have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg _
-    have hZeroAux2 : (0 : ℝ) ≤ ((n + scaleK : ℕ) : ℝ) := Nat.cast_nonneg _
-    have e1 := mul_le_mul_of_nonneg_left h1 hkReal
-    have e2 := mul_le_mul_of_nonneg_left h2 hZeroAux2
-    show logHeight (C.sourceSiegel.evaluationVector z.1.1 z.1.2 k scaleK n) ≤ 2 * U * ((k : ℝ) + ((n + scaleK : ℕ) : ℝ))
+    have h0 := C.transBasis.logHeight_evaluationVector_le z.1.1 z.1.2 k scaleK n
+    have hkNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
+    have hnbNonneg : (0 : ℝ) ≤ ((n + scaleK : ℕ) : ℝ) := Nat.cast_nonneg _
+    have e1 := mul_le_mul_of_nonneg_left h1 hkNonneg
+    have e2 := mul_le_mul_of_nonneg_left h2 hnbNonneg
+    show logHeight (C.transBasis.evaluationVector z.1.1 z.1.2 k scaleK n) ≤ 2 * U * ((k : ℝ) + ((n + scaleK : ℕ) : ℝ))
     nlinarith
-  obtain ⟨c, hc, hHeightBound, hch⟩ := exists_small_height_kernel_vector R J hIndexJ hR ⟨c0, hc0, fun z => by
-    show C.sourceSiegel.evaluationVector z.1.1 z.1.2 k scaleK n ⬝ᵥ c0 = 0
-    rw [C.sourceSiegel.evaluationVector_dotProduct]
-    exact hEvalZero c0 hc0Spec z.1 (hDataZ z.1 z.2)⟩
-  have hCount : m ^ 2 * (k + (n + scaleK)) ≤ 3 * m ^ 3 * M := by
+  obtain ⟨c, hc, hcHeight, hch⟩ := exists_small_height_kernel_vector R J hIndexJ hR ⟨c0, hc0, fun z => by
+    show C.transBasis.evaluationVector z.1.1 z.1.2 k scaleK n ⬝ᵥ c0 = 0
+    rw [C.transBasis.evaluationVector_dotProduct]
+    exact hVanish c0 hc0Spec z.1 (hDataZ z.1 z.2)⟩
+  have hSizeLe : m ^ 2 * (k + (n + scaleK)) ≤ 3 * m ^ 3 * M := by
     have h1 : k + (n + scaleK) ≤ 3 * (m * M) := by linarith
     calc m ^ 2 * (k + (n + scaleK)) ≤ m ^ 2 * (3 * (m * M)) := Nat.mul_le_mul_left _ h1
       _ = 3 * m ^ 3 * M := by ring
-  have hdvd : SampleDomain ∣ hOrderAux c := by
+  have hdvd : SampleDomain ∣ auxPoly c := by
     by_contra hnd
-    have h1 := card_common_zeros_le_of_not_dvd hPointProps (C.sourceSiegel.yPowerCombination_mem_box k scaleK n c) hnd pulledZeroSet (fun z hz => ⟨hDataZ z hz, by
-      show evalEval z.1 z.2 (hOrderAux c) = 0
-      rw [← C.sourceSiegel.evaluationVector_dotProduct]
-      exact hHeightBound ⟨z, hz⟩⟩)
-    exact absurd (h1.trans hCount) (not_le.mpr hcard)
-  have hUpper : ∀ G ∈ box k scaleK, SampleDomain ∣ G → G = 0 := by
+    have h1 := card_common_zeros_le_of_not_dvd hPointProps (C.transBasis.yPowerCombination_mem_box k scaleK n c) hnd pulledZeroSet (fun z hz => ⟨hDataZ z hz, by
+      show evalEval z.1 z.2 (auxPoly c) = 0
+      rw [← C.transBasis.evaluationVector_dotProduct]
+      exact hcHeight ⟨z, hz⟩⟩)
+    exact absurd (h1.trans hSizeLe) (not_le.mpr hcard)
+  have hBoxDvdZero : ∀ G ∈ box k scaleK, SampleDomain ∣ G → G = 0 := by
     intro G hG hd
     by_contra hGNonneg
     obtain ⟨r, rfl⟩ := hd
@@ -554,117 +554,117 @@ theorem generic_curve_height_upper_bound {L : Type} [Field L] [NumberField L] {m
     have h1 := hG.2
     rw [TwoEmbeddingInterpolation.C.yDegree_mul hPointNe2 hr, hb] at h1
     omega
-  set hMulBound6 := C.sourceSiegel.ofBoxCoeffs k scaleK (fun ij => c (1, ij)) with hP1Def
-  set P0 := C.sourceSiegel.ofBoxCoeffs k scaleK (fun ij => c (0, ij)) with hP0Def
-  have hPolyEq2 : hOrderAux c = hMulBound6 * (X : L[X][X]) ^ n - P0 := C.sourceSiegel.yPowerCombination_apply k scaleK n c
-  have hP1 : hMulBound6 ≠ 0 := by
+  set denomPoly := C.transBasis.ofBoxCoeffs k scaleK (fun ij => c (1, ij)) with hP1Def
+  set P0 := C.transBasis.ofBoxCoeffs k scaleK (fun ij => c (0, ij)) with hP0Def
+  have hPolyEq2 : auxPoly c = denomPoly * (X : L[X][X]) ^ n - P0 := C.transBasis.yPowerCombination_apply k scaleK n c
+  have hP1 : denomPoly ≠ 0 := by
     intro h0
-    have hdNonneg : SampleDomain ∣ P0 := by
-      have h1 : hOrderAux c = -P0 := by rw [hPolyEq2, h0, zero_mul, zero_sub]
+    have hDvdP0 : SampleDomain ∣ P0 := by
+      have h1 : auxPoly c = -P0 := by rw [hPolyEq2, h0, zero_mul, zero_sub]
       rw [h1] at hdvd
       exact dvd_neg.mp hdvd
-    have hZero := C.sourceSiegel.coeffPoly_eq_zero_imp (hUpper P0 (C.sourceSiegel.coeffPoly_mem_box k scaleK _) hdNonneg)
-    have hLt := C.sourceSiegel.coeffPoly_eq_zero_imp h0
+    have hCoeffZero := C.transBasis.coeffPoly_eq_zero_imp (hBoxDvdZero P0 (C.transBasis.coeffPoly_mem_box k scaleK _) hDvdP0)
+    have hCoeffZero2 := C.transBasis.coeffPoly_eq_zero_imp h0
     apply hc
     funext p
     obtain ⟨r, ij⟩ := p
     fin_cases r
-    · exact congrFun hZero ij
-    · exact congrFun hLt ij
-  have hNotDvd2 : ¬ SampleDomain ∣ hMulBound6 := fun hd => hP1 (hUpper hMulBound6 (C.sourceSiegel.coeffPoly_mem_box k scaleK _) hd)
-  have hSmallSumBound : m ^ 2 * (k + scaleK) ≤ 3 * m ^ 3 * M :=
-    (Nat.mul_le_mul_left _ (by omega)).trans hCount
-  have hfin : {z : L × L | z ∈ zeroLocus3 SampleDomain ∧ z ∈ zeroLocus3 hMulBound6}.Finite := by
+    · exact congrFun hCoeffZero ij
+    · exact congrFun hCoeffZero2 ij
+  have hNotDvd : ¬ SampleDomain ∣ denomPoly := fun hd => hP1 (hBoxDvdZero denomPoly (C.transBasis.coeffPoly_mem_box k scaleK _) hd)
+  have hSizeLeSmall : m ^ 2 * (k + scaleK) ≤ 3 * m ^ 3 * M :=
+    (Nat.mul_le_mul_left _ (by omega)).trans hSizeLe
+  have hfin : {z : L × L | z ∈ zeroLocus3 SampleDomain ∧ z ∈ zeroLocus3 denomPoly}.Finite := by
     by_contra hinf
     obtain ⟨t, ht, htc⟩ := Set.Infinite.exists_subset_card_eq hinf (m ^ 2 * (k + scaleK) + 1)
-    have h1 := card_common_zeros_le_of_not_dvd hPointProps (C.sourceSiegel.coeffPoly_mem_box k scaleK _) hNotDvd2 t
+    have h1 := card_common_zeros_le_of_not_dvd hPointProps (C.transBasis.coeffPoly_mem_box k scaleK _) hNotDvd t
       (fun z hz => ht (Finset.mem_coe.mpr hz))
     rw [htc] at h1
     exact Nat.not_succ_le_self _ h1
-  refine ⟨hfin.toFinset, ?_, fun z hz hNormLe6 => ?_⟩
-  · exact (card_common_zeros_le_of_not_dvd hPointProps (C.sourceSiegel.coeffPoly_mem_box k scaleK _) hNotDvd2 hfin.toFinset
-      (fun z hz => (Set.Finite.mem_toFinset hfin).mp hz)).trans hSmallSumBound
-  have hLeadNe : evalEval z.1 z.2 hMulBound6 ≠ 0 := by
+  refine ⟨hfin.toFinset, ?_, fun z hz hNotMem65 => ?_⟩
+  · exact (card_common_zeros_le_of_not_dvd hPointProps (C.transBasis.coeffPoly_mem_box k scaleK _) hNotDvd hfin.toFinset
+      (fun z hz => (Set.Finite.mem_toFinset hfin).mp hz)).trans hSizeLeSmall
+  have hLeadNe : evalEval z.1 z.2 denomPoly ≠ 0 := by
     intro h0
-    exact hNormLe6 ((Set.Finite.mem_toFinset hfin).mpr ⟨hz, h0⟩)
-  have hRootEval4 := hEvalZero c hdvd z hz
+    exact hNotMem65 ((Set.Finite.mem_toFinset hfin).mpr ⟨hz, h0⟩)
+  have hRootEval4 := hVanish c hdvd z hz
   rw [hPolyEq2, evalEval_sub, evalEval_mul, evalEval_pow, evalEval_X, sub_eq_zero] at hRootEval4
-  have hyAux3 : z.2 ^ n = evalEval z.1 z.2 P0 / evalEval z.1 z.2 hMulBound6 := by
+  have hPowEq : z.2 ^ n = evalEval z.1 z.2 P0 / evalEval z.1 z.2 denomPoly := by
     rw [eq_div_iff hLeadNe, mul_comm, hRootEval4]
-  have hMainBound : (n : ℝ) * logHeight₁ z.2 ≤ (Module.finrank ℚ L : ℝ) *
+  have hHeightBound2 : (n : ℝ) * logHeight₁ z.2 ≤ (Module.finrank ℚ L : ℝ) *
       Real.log (((k + 1) * (scaleK + 1) : ℕ) : ℝ) + logHeight c +
         ((k : ℝ) * logHeight₁ z.1 + (scaleK : ℝ) * logHeight₁ z.2) := by
-    rw [← logHeight₁_pow, hyAux3, logHeight₁_div_eq_logHeight]
-    have thetaLevel : ![evalEval z.1 z.2 P0, evalEval z.1 z.2 hMulBound6] = fun r : Fin 2 =>
+    rw [← logHeight₁_pow, hPowEq, logHeight₁_div_eq_logHeight]
+    have hVecEq : ![evalEval z.1 z.2 P0, evalEval z.1 z.2 denomPoly] = fun r : Fin 2 =>
         ∑ ij : Fin (k + 1) × Fin (scaleK + 1), c (r, ij) * (z.1 ^ (ij.1 : ℕ) * z.2 ^ (ij.2 : ℕ)) := by
       funext r
       fin_cases r
-      · simp [P0, C.sourceSiegel.evalEval_coeffPoly]
-      · simp [hMulBound6, C.sourceSiegel.evalEval_coeffPoly]
-    rw [thetaLevel]
+      · simp [P0, C.transBasis.evalEval_coeffPoly]
+      · simp [denomPoly, C.transBasis.evalEval_coeffPoly]
+    rw [hVecEq]
     have h1 := logHeight_linearMap_apply_le c
       (fun ij : Fin (k + 1) × Fin (scaleK + 1) => z.1 ^ (ij.1 : ℕ) * z.2 ^ (ij.2 : ℕ))
-    have h2 := C.sourceSiegel.log_height_box_monomials_le z.1 z.2 k scaleK
+    have h2 := C.transBasis.log_height_box_monomials_le z.1 z.2 k scaleK
     rw [NumberField.totalWeight_eq_finrank, Nat.card_eq_fintype_card, Fintype.card_prod,
       Fintype.card_fin, Fintype.card_fin] at h1
     linarith
   rw [Fintype.card_prod, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin,
     Fintype.card_fin] at hch
-  have hxNonneg := zero_le_logHeight₁ z.1
+  have hHeightFstNonneg := zero_le_logHeight₁ z.1
   have hHeightNonneg11 := zero_le_logHeight₁ z.2
-  have hNuPow2 : 2 * ((k + 1) * (scaleK + 1)) ≤ 3 * m ^ 2 * M := by
-    have h1 : (k + 1) * (scaleK + 1) ≤ (m * M + 1) * m := Nat.mul_le_mul (by omega) hSizeEq2
+  have hDimLe : 2 * ((k + 1) * (scaleK + 1)) ≤ 3 * m ^ 2 * M := by
+    have h1 : (k + 1) * (scaleK + 1) ≤ (m * M + 1) * m := Nat.mul_le_mul (by omega) hSizeEq
     nlinarith [Nat.mul_le_mul_left (m ^ 2) hM2, Nat.mul_le_mul_left m hm1]
   have hMPowLe2 : m ^ 2 * M ≤ m ^ 4 * M ^ 2 :=
     Nat.mul_le_mul (Nat.pow_le_pow_right hm1 (by norm_num)) (Nat.le_self_pow (by norm_num) M)
-  have hLinearBound : 2 * ((k + 1) * (scaleK + 1)) ≤ 3 * m ^ 4 * M ^ 2 := by nlinarith
-  have hSqBound7 : (2 * ((k + 1) * (scaleK + 1))) ^ 2 ≤ 9 * m ^ 4 * M ^ 2 := by
-    calc (2 * ((k + 1) * (scaleK + 1))) ^ 2 ≤ (3 * m ^ 2 * M) ^ 2 := Nat.pow_le_pow_left hNuPow2 2
+  have hDimLeQuartic : 2 * ((k + 1) * (scaleK + 1)) ≤ 3 * m ^ 4 * M ^ 2 := by nlinarith
+  have hDimSqLe : (2 * ((k + 1) * (scaleK + 1))) ^ 2 ≤ 9 * m ^ 4 * M ^ 2 := by
+    calc (2 * ((k + 1) * (scaleK + 1))) ^ 2 ≤ (3 * m ^ 2 * M) ^ 2 := Nat.pow_le_pow_left hDimLe 2
       _ = 9 * m ^ 4 * M ^ 2 := by ring
-  have hTotalBound3 : 2 * ((k + 1) * (scaleK + 1)) * (k + (n + scaleK)) ≤ 9 * m ^ 4 * M ^ 2 := by
+  have hDimMulLe : 2 * ((k + 1) * (scaleK + 1)) * (k + (n + scaleK)) ≤ 9 * m ^ 4 * M ^ 2 := by
     have h1 : k + (n + scaleK) ≤ 3 * (m * M) := by linarith
-    have hThreeLtFour : m ^ 3 ≤ m ^ 4 := Nat.pow_le_pow_right hm1 (by norm_num)
+    have hPowMono : m ^ 3 ≤ m ^ 4 := Nat.pow_le_pow_right hm1 (by norm_num)
     calc 2 * ((k + 1) * (scaleK + 1)) * (k + (n + scaleK)) ≤ (3 * m ^ 2 * M) * (3 * (m * M)) :=
-          Nat.mul_le_mul hNuPow2 h1
+          Nat.mul_le_mul hDimLe h1
       _ = 9 * m ^ 3 * M ^ 2 := by ring
-      _ ≤ 9 * m ^ 4 * M ^ 2 := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 9 hThreeLtFour)
+      _ ≤ 9 * m ^ 4 * M ^ 2 := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 9 hPowMono)
   have hCastBound2 : ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) ≤ 3 * (m : ℝ) ^ 4 * (M : ℝ) ^ 2 := by
-    exact_mod_cast hLinearBound
+    exact_mod_cast hDimLeQuartic
   have hCastSqBound : ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) ^ 2 ≤ 9 * (m : ℝ) ^ 4 * (M : ℝ) ^ 2 := by
-    exact_mod_cast hSqBound7
+    exact_mod_cast hDimSqLe
   have hMulBound17 : ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) * ((k : ℝ) + ((n + scaleK : ℕ) : ℝ)) ≤
       9 * (m : ℝ) ^ 4 * (M : ℝ) ^ 2 := by
-    exact_mod_cast hTotalBound3
-  have hLogBound2 : Real.log (((k + 1) * (scaleK + 1) : ℕ) : ℝ) ≤ ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) := by
+    exact_mod_cast hDimMulLe
+  have hLogLeDim : Real.log (((k + 1) * (scaleK + 1) : ℕ) : ℝ) ≤ ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) := by
     have hp : (0 : ℝ) < (((k + 1) * (scaleK + 1) : ℕ) : ℝ) := by positivity
     have h1 := Real.log_le_sub_one_of_pos hp
     have h2 : (((k + 1) * (scaleK + 1) : ℕ) : ℝ) ≤ ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) := by
       exact_mod_cast (by omega : (k + 1) * (scaleK + 1) ≤ 2 * ((k + 1) * (scaleK + 1)))
     linarith
-  have hLogNonneg46 : 0 ≤ Real.log (((k + 1) * (scaleK + 1) : ℕ) : ℝ) :=
+  have hLogNonneg : 0 ≤ Real.log (((k + 1) * (scaleK + 1) : ℕ) : ℝ) :=
     Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (by positivity))
-  have hLogTwo := C.sourceSiegel.log_factorial_le_sq3 (2 * ((k + 1) * (scaleK + 1)))
-  have hLogTwoLt : 0 ≤ Real.log (((2 * ((k + 1) * (scaleK + 1))).factorial : ℕ) : ℝ) :=
+  have hFactBound := C.transBasis.log_factorial_le_sq3 (2 * ((k + 1) * (scaleK + 1)))
+  have hLogFactNonneg : 0 ≤ Real.log (((2 * ((k + 1) * (scaleK + 1))).factorial : ℕ) : ℝ) :=
     Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _))
   have p1 : (Module.finrank ℚ L : ℝ) * Real.log (((k + 1) * (scaleK + 1) : ℕ) : ℝ) ≤
-      U * ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) := mul_le_mul hU hLogBound2 hLogNonneg46 hU3.le
+      U * ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) := mul_le_mul hU hLogLeDim hLogNonneg hUPos.le
   have p2 : (Module.finrank ℚ L : ℝ) * Real.log (((2 * ((k + 1) * (scaleK + 1))).factorial : ℕ) : ℝ) ≤
-      U * ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) ^ 2 := mul_le_mul hU hLogTwo hLogTwoLt hU3.le
-  have hStep16 : ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) * J ≤ 18 * (m : ℝ) ^ 4 * (M : ℝ) ^ 2 * U := by
-    rw [hJDef2]
-    have := mul_le_mul_of_nonneg_left hMulBound17 hU3.le
+      U * ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) ^ 2 := mul_le_mul hU hFactBound hLogFactNonneg hUPos.le
+  have hDimJLe : ((2 * ((k + 1) * (scaleK + 1)) : ℕ) : ℝ) * J ≤ 18 * (m : ℝ) ^ 4 * (M : ℝ) ^ 2 * U := by
+    rw [hJDef]
+    have := mul_le_mul_of_nonneg_left hMulBound17 hUPos.le
     linarith
-  have hSucc := mul_le_mul_of_nonneg_left hCastBound2 hU3.le
-  have hAux12 := mul_le_mul_of_nonneg_left hCastSqBound hU3.le
+  have hMulBound := mul_le_mul_of_nonneg_left hCastBound2 hUPos.le
+  have hCastMulBound := mul_le_mul_of_nonneg_left hCastSqBound hUPos.le
   have hpos : (0 : ℝ) ≤ (m : ℝ) ^ 4 * (M : ℝ) ^ 2 * U := by positivity
-  have unmatchedRankBits : (n : ℝ) = ((scaleK : ℝ) + 1) * M := by rw [hn]; push_cast; ring
+  have hnEq : (n : ℝ) = ((scaleK : ℝ) + 1) * M := by rw [hn]; push_cast; ring
   have rk : (k : ℝ) = (a : ℝ) * M := by rw [hk]; push_cast; ring
-  rw [unmatchedRankBits, rk] at hMainBound
+  rw [hnEq, rk] at hHeightBound2
   push_cast
   linarith
 
 theorem generic_curve_height_upper_bound.swap {L : Type} [Field L] [NumberField L] {m M : ℕ} {U : ℝ} {SampleDomain : L[X][X]}
-    (hMeas3 : IsAdmissibleCurve m SampleDomain) (hU : (Module.finrank ℚ L : ℝ) ≤ U)
+    (hPointProp : IsAdmissibleCurve m SampleDomain) (hU : (Module.finrank ℚ L : ℝ) ≤ U)
     (pulledZeroSet : Finset (L × L)) (hDataZ : ∀ z ∈ pulledZeroSet, z ∈ zeroLocus3 SampleDomain)
     (hh : ∀ z ∈ pulledZeroSet, logHeight₁ z.1 ≤ 2 * U ∧ logHeight₁ z.2 ≤ 2 * U)
     (hcard : 3 * m ^ 3 * M < pulledZeroSet.card) :
@@ -672,7 +672,7 @@ theorem generic_curve_height_upper_bound.swap {L : Type} [Field L] [NumberField 
       (degreeInX SampleDomain : ℝ) * ((M : ℝ) - 1) * logHeight₁ z.1 ≤
         (yDegree SampleDomain : ℝ) * M * logHeight₁ z.2 + 44 * (m : ℝ) ^ 4 * (M : ℝ) ^ 2 * U := by
   classical
-  obtain ⟨ExponentVector, hExistsE, hImg⟩ := generic_curve_height_upper_bound (TwoEmbeddingInterpolation.C.isCurve_swap_iff.mpr hMeas3) hU (pulledZeroSet.image Prod.swap)
+  obtain ⟨ExponentVector, hSwapProp, hImg⟩ := generic_curve_height_upper_bound (TwoEmbeddingInterpolation.C.isCurve_swap_iff.mpr hPointProp) hU (pulledZeroSet.image Prod.swap)
     (fun z hz => by
       obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hz
       rw [TwoEmbeddingInterpolation.C.mem_zeroLocus_swap_iff, Prod.swap_swap]
@@ -681,9 +681,9 @@ theorem generic_curve_height_upper_bound.swap {L : Type} [Field L] [NumberField 
       obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hz
       exact ⟨(hh w hw).2, (hh w hw).1⟩)
     (by rw [Finset.card_image_of_injective _ Prod.swap_injective]; exact hcard)
-  refine ⟨ExponentVector.image Prod.swap, Finset.card_image_le.trans hExistsE, fun z hz hNormLe6 => ?_⟩
+  refine ⟨ExponentVector.image Prod.swap, Finset.card_image_le.trans hSwapProp, fun z hz hNotMem65 => ?_⟩
   have h1 := hImg z.swap (by rw [TwoEmbeddingInterpolation.C.mem_zeroLocus_swap_iff, Prod.swap_swap]; exact hz)
-    (fun h => hNormLe6 (Finset.mem_image.mpr ⟨z.swap, h, Prod.swap_swap z⟩))
+    (fun h => hNotMem65 (Finset.mem_image.mpr ⟨z.swap, h, Prod.swap_swap z⟩))
   rw [TwoEmbeddingInterpolation.C.yDegree_swap, TwoEmbeddingInterpolation.C.xDegree_swap] at h1
   simpa using h1
 

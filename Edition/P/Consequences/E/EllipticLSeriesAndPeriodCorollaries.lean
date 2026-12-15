@@ -77,7 +77,7 @@ theorem parametrization_degree_height_bound : PeriodDenominatorBound :=
   degree_growth_of_periods_and_petersson weierstrass_lfunction_formula coeff_bound_of_curve exists_small_parametrization_degree
     degree_period_le cusp_norm_le_level_pow period_covolume_lower_bound
 
-theorem abc_implies_lattice_bound (habc : AbcConjecture) : ReducedMordellWeilBasisExists :=
+theorem abc_implies_lattice_bound (habc : ExplicitEstimateStatements) : ReducedMordellWeilBasisExists :=
   lattice_bound_of_height_lower_bound height_preserving_short_model canonicalHeight_properties.2.2.1
     (point_count_of_primitive_radical (abc_implies_primitive_radical_bound habc)) reduced_basis_product_le_det
 

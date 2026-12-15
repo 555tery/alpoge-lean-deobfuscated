@@ -59,7 +59,7 @@ structure ChartData (E : TorusExtension T t) where
     ∀ ε, aeval x (H b b ε) = 1
   chartCompatibility : ∀ (b b' : Fin (r + 1)) (R : Type) [CommRing R] [Algebra k R] (Q : T.CoordinateFamily R) (x x' : Fin (r + 1) → R)
     (hx : T.FieldInequalityAt Q b x) (hx' : T.FieldInequalityAt Q b' x') (s : Fin t → Rˣ),
-    sec b R ⟨x, T.eq_of_heightBound hx⟩ - sec b' R ⟨x', T.eq_of_heightBound hx'⟩ = E.torusElement (.ofMul s) →
+    sec b R ⟨x, T.pointLift hx⟩ - sec b' R ⟨x', T.pointLift hx'⟩ = E.torusElement (.ofMul s) →
     ∀ b'' ε, aeval x (H b b'' ε) = x b' ^ N * aeval x' (H b' b'' ε) * torusFactor s ε
   chartVanishing : ∀ (b b' : Fin (r + 1)) (L : Type) [Field L] [Algebra k L] (Q : T.CoordinateFamily L) x, T.FieldInequalityAt Q b x → x b' = 0 →
     ∀ ε, aeval x (H b b' ε) = 0

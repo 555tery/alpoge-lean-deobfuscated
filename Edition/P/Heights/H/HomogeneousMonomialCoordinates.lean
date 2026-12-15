@@ -12,7 +12,8 @@ namespace CanonicalHeights2.P.ThetaLevelComparison
 open MvPolynomial Matrix
 variable {ι σ K Ω : Type} [Field K] [Field Ω] [Algebra K Ω]
 
-theorem exists_word_sum_single_eq (ε : ι ≃ σ) : ∀ (e : ℕ) (m : σ →₀ ℕ), m.degree = e → ∃ w : Fin e → ι, ∑ s, Finsupp.single (ε (w s)) 1 = m
+theorem exists_word_sum_single_eq (ε : ι ≃ σ) : ∀ (e : ℕ) (m : σ →₀ ℕ), m.degree = e → ∃ w : Fin e → ι, ∑ s,
+    Finsupp.single (ε (w s)) 1 = m
   | 0, m, h => ⟨Fin.elim0, by rw [(Finsupp.degree_eq_zero_iff m).1 h]; simp⟩
   | e + 1, m, h => by
     have m0 : m ≠ 0 := fun h0 => by simp [h0] at h
@@ -25,23 +26,27 @@ theorem exists_word_sum_single_eq (ε : ι ≃ σ) : ∀ (e : ℕ) (m : σ →�
 def wordMonomial (K : Type) [Field K] (ε : ι ≃ σ) {e : ℕ} (w : Fin e → ι) : MvPolynomial σ K := ∏ s, X (ε (w s))
 
 theorem monomialProd_isHomogeneous (ε : ι ≃ σ) {e : ℕ} (w : Fin e → ι) : (wordMonomial K ε w).IsHomogeneous e := by
-  simpa [wordMonomial] using IsHomogeneous.prod Finset.univ (fun s => (X (ε (w s)) : MvPolynomial σ K)) (fun _ => 1) fun s _ => isHomogeneous_X K _
+  simpa [wordMonomial] using IsHomogeneous.prod Finset.univ (fun s => (X (ε (w s)) : MvPolynomial σ K)) (fun _ =>
+      1) fun s _ => isHomogeneous_X K _
 
 theorem aeval_monomialProd (ε : ι ≃ σ) {e : ℕ} (w : Fin e → ι) (y : ι → Ω) : aeval (y ∘ ε.symm) (wordMonomial K ε w) = ∏ s, y (w s) := by
   simp [wordMonomial]
 
-theorem monomialProd_eq_monomial (ε : ι ≃ σ) {e : ℕ} (w : Fin e → ι) : wordMonomial K ε w = monomial (∑ s, Finsupp.single (ε (w s)) 1) 1 := by
+theorem monomialProd_eq_monomial (ε : ι ≃ σ) {e : ℕ} (w : Fin e → ι) : wordMonomial K ε w = monomial (∑ s,
+    Finsupp.single (ε (w s)) 1) 1 := by
   rw [monomial_sum_one]
   rfl
 
-theorem exists_homogeneous_linear_combination {α : Type} [Fintype α] {e : ℕ} (N : α → MvPolynomial σ K) (hN : ∀ a, (N a).IsHomogeneous e) (p : α → Ω)
+theorem exists_homogeneous_linear_combination {α : Type} [Fintype α] {e : ℕ} (N : α → MvPolynomial σ K) (hN : ∀ a,
+    (N a).IsHomogeneous e) (p : α → Ω)
     (hp : ∀ a, ∃ c, algebraMap K Ω c = p a) :
     ∃ P : MvPolynomial σ K, P.IsHomogeneous e ∧ ∀ z : σ → Ω, aeval z P = p ⬝ᵥ fun a => aeval z (N a) := by
   choose c hc using hp
   refine ⟨∑ a, C (c a) * N a, IsHomogeneous.sum _ _ _ fun a _ => (hN a).C_mul _, fun z => ?_⟩
   simp only [map_sum, map_mul, aeval_C, hc, dotProduct]
 
-theorem exists_coeffVector_of_homogeneous [Fintype ι] [Nonempty ι] (Ω : Type) [Field Ω] [Algebra K Ω] (ε : ι ≃ σ) {e : ℕ} {P : MvPolynomial σ K}
+theorem exists_coeffVector_of_homogeneous [Fintype ι] [Nonempty ι] (Ω : Type) [Field Ω] [Algebra K Ω] (ε :
+    ι ≃ σ) {e : ℕ} {P : MvPolynomial σ K}
     (hP : P.IsHomogeneous e) : ∃ p : (Fin e → ι) → Ω, (∀ w, p w = 0 ∨ ∃ m : σ →₀ ℕ, (∀ j, m j ≤ e) ∧ p w = algebraMap K Ω (P.coeff m)) ∧
       ∀ y : ι → Ω, aeval (y ∘ ε.symm) P = p ⬝ᵥ fun w => ∏ s, y (w s) := by
   classical
@@ -73,10 +78,12 @@ theorem eval_mapRename {Ω' : Type} [Field Ω'] (φ : Ω' ≃+* Ω) (ε : ι ≃
   ext j
   simp
 
-theorem mapRename_isHomogeneous {Ω' : Type} [Field Ω'] (φ : Ω' ≃+* Ω) (ε : ι ≃ σ) {P : MvPolynomial σ Ω'} {n : ℕ} (h : P.IsHomogeneous n) :
+theorem mapRename_isHomogeneous {Ω' : Type} [Field Ω'] (φ : Ω' ≃+* Ω) (ε : ι ≃ σ) {P : MvPolynomial σ Ω'} {n :
+    ℕ} (h : P.IsHomogeneous n) :
     (mapRenameEquiv φ ε P).IsHomogeneous n := (h.map (φ : Ω' →+* Ω)).rename_isHomogeneous
 
-theorem mapRename_symm_isHomogeneous {Ω' : Type} [Field Ω'] (φ : Ω' ≃+* Ω) (ε : ι ≃ σ) {P : MvPolynomial ι Ω} {n : ℕ} (h : P.IsHomogeneous n) :
+theorem mapRename_symm_isHomogeneous {Ω' : Type} [Field Ω'] (φ : Ω' ≃+* Ω) (ε : ι ≃ σ) {P : MvPolynomial ι Ω}
+    {n : ℕ} (h : P.IsHomogeneous n) :
     ((mapRenameEquiv φ ε).symm P).IsHomogeneous n := (h.rename_isHomogeneous (f := ε)).map (φ.symm : Ω →+* Ω')
 
 theorem ratio_scalar_descends [Fintype ι] [Fintype σ] [DecidableEq σ] (Ω : Type) [Field Ω] [Algebra K Ω] (ε : ι ≃ σ) (u : GL σ K) :

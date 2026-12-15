@@ -32,15 +32,15 @@ theorem exponent_inequality_assembly {d ε a h lx lF lA2 linearTerm off σ K N :
 theorem simpleOrSqrt_approximationDepth (D t : ℕ) : SimpleOrSqrtKappa (chernoffDimensionParameter D t) D (2 + 2 / (3 * ((t : ℝ) + 1))) := by
   left
   set T : ℝ := (t : ℝ) + 1 with hT
-  have hT1 : 1 ≤ T := by
+  have hOneLeT : 1 ≤ T := by
     have : (0 : ℝ) ≤ t := Nat.cast_nonneg t
     linarith
-  have hT0 : 0 < T := by linarith
-  have hDeltaNonneg : 0 < 2 / (3 * T) := by positivity
+  have hTPos : 0 < T := by linarith
+  have hTwoDivPos : 0 < 2 / (3 * T) := by positivity
   set κ : ℝ := 2 + 2 / (3 * T) with hκ
-  have hCeilBound : 2 ≤ κ := by linarith
+  have hTwoLeKappa : 2 ≤ κ := by linarith
   have hKappaPos : 0 < κ := by linarith
-  refine ⟨hCeilBound, ?_⟩
+  refine ⟨hTwoLeKappa, ?_⟩
   set s : ℝ := 1 / κ with hs
   have hseq : s = 3 * T / (6 * T + 2) := by
     rw [hs, hκ]
@@ -48,17 +48,17 @@ theorem simpleOrSqrt_approximationDepth (D t : ℕ) : SimpleOrSqrtKappa (chernof
     ring
   have hs1 : s ≤ 1 := by rw [hseq, div_le_one (by positivity)]; linarith
   set M : ℝ := 3 * T * (3 * T + 2) with hM
-  have hMBound : 0 < M := by positivity
+  have hMPos : 0 < M := by positivity
   set q : ℝ := 4 * s * (1 - s) with hq
-  have hqPos2 : 0 ≤ q := mul_nonneg (by positivity) (by linarith)
+  have hqNonneg : 0 ≤ q := mul_nonneg (by positivity) (by linarith)
   have hqa : q * (1 + 1 / M) = 1 := by
     rw [hq, hseq, hM]
     field_simp
     ring
-  have hqLower : q ≤ 1 := by
-    have : 0 ≤ q * (1 / M) := mul_nonneg hqPos2 (by positivity)
+  have hqLeOne : q ≤ 1 := by
+    have : 0 ≤ q * (1 / M) := mul_nonneg hqNonneg (by positivity)
     nlinarith
-  have hPowBound20 : 1 + ((4 * (t + 1) ^ 2 : ℕ) : ℝ) * (1 / M) ≤ (1 + 1 / M) ^ (4 * (t + 1) ^ 2) :=
+  have hBernoulli : 1 + ((4 * (t + 1) ^ 2 : ℕ) : ℝ) * (1 / M) ≤ (1 + 1 / M) ^ (4 * (t + 1) ^ 2) :=
     one_add_mul_le_pow (by have : 0 ≤ 1 / M := by positivity
                            linarith) _
   have h4 : (19 : ℝ) / 15 ≤ 1 + ((4 * (t + 1) ^ 2 : ℕ) : ℝ) * (1 / M) := by
@@ -74,13 +74,13 @@ theorem simpleOrSqrt_approximationDepth (D t : ℕ) : SimpleOrSqrtKappa (chernof
   have hpow2 : 2 ≤ (1 + 1 / M) ^ (12 * (t + 1) ^ 2) := by
     have h12 : 12 * (t + 1) ^ 2 = 4 * (t + 1) ^ 2 * 3 := by ring
     rw [h12, pow_mul]
-    have hPow19 : (19 : ℝ) / 15 ≤ (1 + 1 / M) ^ (4 * (t + 1) ^ 2) := h4.trans hPowBound20
+    have hPowLowerBound : (19 : ℝ) / 15 ≤ (1 + 1 / M) ^ (4 * (t + 1) ^ 2) := h4.trans hBernoulli
     calc (2 : ℝ) ≤ (19 / 15) ^ 3 := by norm_num
-      _ ≤ ((1 + 1 / M) ^ (4 * (t + 1) ^ 2)) ^ 3 := pow_le_pow_left₀ (by norm_num) hPow19 3
+      _ ≤ ((1 + 1 / M) ^ (4 * (t + 1) ^ 2)) ^ 3 := pow_le_pow_left₀ (by norm_num) hPowLowerBound 3
   have hqm : q ^ (12 * (t + 1) ^ 2) ≤ 1 / 2 := by
-    have hBase4 : q ^ (12 * (t + 1) ^ 2) * (1 + 1 / M) ^ (12 * (t + 1) ^ 2) = 1 := by
+    have hqPowMulPow : q ^ (12 * (t + 1) ^ 2) * (1 + 1 / M) ^ (12 * (t + 1) ^ 2) = 1 := by
       rw [← mul_pow, hqa, one_pow]
-    have hPowNeZero2 : 0 ≤ q ^ (12 * (t + 1) ^ 2) := pow_nonneg hqPos2 _
+    have hqPowNonneg : 0 ≤ q ^ (12 * (t + 1) ^ 2) := pow_nonneg hqNonneg _
     nlinarith
   have hdk : (D : ℝ) < 2 ^ (Nat.log 2 D + 1) := by
     exact_mod_cast Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) D
@@ -89,10 +89,10 @@ theorem simpleOrSqrt_approximationDepth (D t : ℕ) : SimpleOrSqrtKappa (chernof
     ring
   have hpn : q ^ chernoffDimensionParameter D t ≤ (1 / 2) ^ (Nat.log 2 D + 1) :=
     calc q ^ chernoffDimensionParameter D t ≤ q ^ (12 * (t + 1) ^ 2 * (Nat.log 2 D + 1)) :=
-          pow_le_pow_of_le_one hqPos2 hqLower (by omega)
+          pow_le_pow_of_le_one hqNonneg hqLeOne (by omega)
       _ = (q ^ (12 * (t + 1) ^ 2)) ^ (Nat.log 2 D + 1) := pow_mul _ _ _
-      _ ≤ (1 / 2) ^ (Nat.log 2 D + 1) := pow_le_pow_left₀ (pow_nonneg hqPos2 _) hqm _
-  have hDerivAux2 : (D : ℝ) * q ^ chernoffDimensionParameter D t ≤ 1 :=
+      _ ≤ (1 / 2) ^ (Nat.log 2 D + 1) := pow_le_pow_left₀ (pow_nonneg hqNonneg _) hqm _
+  have hDqPowLeOne : (D : ℝ) * q ^ chernoffDimensionParameter D t ≤ 1 :=
     calc (D : ℝ) * q ^ chernoffDimensionParameter D t ≤ D * (1 / 2) ^ (Nat.log 2 D + 1) :=
           mul_le_mul_of_nonneg_left hpn (Nat.cast_nonneg D)
       _ ≤ 2 ^ (Nat.log 2 D + 1) * (1 / 2) ^ (Nat.log 2 D + 1) :=
@@ -100,93 +100,93 @@ theorem simpleOrSqrt_approximationDepth (D t : ℕ) : SimpleOrSqrtKappa (chernof
       _ = 1 := by
           rw [← mul_pow]
           norm_num
-  have hKappaCast : 4 * (κ - 1) = q * κ ^ 2 := by
+  have hKappaRelation : 4 * (κ - 1) = q * κ ^ 2 := by
     rw [hq, hs]
     field_simp
   calc (D : ℝ) * (4 * (κ - 1)) ^ chernoffDimensionParameter D t = (D * q ^ chernoffDimensionParameter D t) * κ ^ (2 * chernoffDimensionParameter D t) := by
-        rw [hKappaCast, mul_pow, ← pow_mul]; ring
-    _ ≤ 1 * κ ^ (2 * chernoffDimensionParameter D t) := mul_le_mul_of_nonneg_right hDerivAux2 (by positivity)
+        rw [hKappaRelation, mul_pow, ← pow_mul]; ring
+    _ ≤ 1 * κ ^ (2 * chernoffDimensionParameter D t) := mul_le_mul_of_nonneg_right hDqPowLeOne (by positivity)
     _ = κ ^ (2 * chernoffDimensionParameter D t) := one_mul _
 
 theorem truncated_bound_to_ridout_of (hF : AugmentedHomogenizationProperties) (hP : PadicProductLogBounds) : truncatedBoundToRidout := by
-  intro C hC d t hd f hfd hirr α hα S hS x y hx hy hxy hPhiAux2
+  intro C hC d t hd f hfd hirr α hα S hS x y hx hy hxy hApprox
   have hfNe : f ≠ 0 := by
     rintro rfl
     exact hirr.ne_zero (Polynomial.map_zero _)
   have hY : (0 : ℝ) < y := by exact_mod_cast hy
   have hX : (0 : ℝ) < |(x : ℝ)| := abs_pos.mpr (by exact_mod_cast hx)
-  have hdNonneg : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have hPos12 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
+  have hTwoLeD : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  have htNonneg : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   have hF0 : evalBinary (homogenize5 d f) x y ≠ 0 := eval_homogenize_ne_zero_of_irreducible hfd hd hirr x y hy.ne'
   obtain ⟨hG, hLc⟩ := hF d f hfd hd hirr
-  have hLBound2 : 1 ≤ polynomialCoeffNorm f := by
+  have hOneLeCoeffNorm : 1 ≤ integerPolynomialCoeffL1 f := by
     rw [← padded_tensor_homogenize d f]
     apply one_le_padded_tensor_of_ne_zero2
     intro h
     apply hF0
     rw [h]
     simp [evalBinary]
-  have hLower2 : 0 < polynomialCoeffNorm f := by linarith
-  have hLogCoeffNormNonneg : 0 ≤ Real.log (polynomialCoeffNorm f) := Real.log_nonneg hLBound2
-  have hσ : 0 ≤ logSum2 S :=
+  have hCoeffNormPos : 0 < integerPolynomialCoeffL1 f := by linarith
+  have hLogCoeffNormNonneg : 0 ≤ Real.log (integerPolynomialCoeffL1 f) := Real.log_nonneg hOneLeCoeffNorm
+  have hσ : 0 ≤ sumOfPrimeLogs S :=
     Finset.sum_nonneg fun l hl => Real.log_nonneg (by exact_mod_cast (hS l hl).one_lt.le)
   have hLogTwoLtOne : Real.log 2 < 1 := by have := Real.log_two_lt_d9; linarith
   set ε : ℝ := 1 / ((t : ℝ) + 1) with hε
   have hε0 : 0 < ε := by rw [hε]; positivity
   have hLeOne : ε ≤ 1 := by rw [hε, div_le_one (by positivity)]; linarith
-  have hOneLe4 : ε * ((t : ℝ) + 1) = 1 := by rw [hε]; field_simp
+  have hEpsMul : ε * ((t : ℝ) + 1) = 1 := by rw [hε]; field_simp
   have hκ : (2 : ℝ) / (3 * ((t : ℝ) + 1)) = 2 / 3 * ε := by rw [hε]; field_simp
   have hβ : 1 / (((chernoffStepParameter t : ℕ) : ℝ) + 1) = ε / 12 := by
     rw [hε, show ((chernoffStepParameter t : ℕ) : ℝ) + 1 = 12 * ((t : ℝ) + 1) by unfold chernoffStepParameter; push_cast; ring]
     field_simp
   have hc0 : (0 : ℝ) ≤ (C (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) : ℝ) := Nat.cast_nonneg _
-  have hnNonneg : (0 : ℝ) ≤ (chernoffDimensionParameter (d + 2) t : ℝ) := Nat.cast_nonneg _
+  have hDepthNonneg : (0 : ℝ) ≤ (chernoffDimensionParameter (d + 2) t : ℝ) := Nat.cast_nonneg _
   have hT : (ridoutHeightBound C d t : ℝ) = ((d : ℝ) + 6) * ((C (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) : ℝ) +
       8 * ((d : ℝ) + 4) * ((t : ℝ) + 1)) + 6 * ((t : ℝ) + 1) * (chernoffDimensionParameter (d + 2) t : ℝ) := by
     unfold ridoutHeightBound; push_cast; ring
-  have hQLower : 1 + Real.log (polynomialCoeffNorm f) ≤ 1 + Real.log (polynomialCoeffNorm f) + logSum2 S := by linarith
-  have hCLogT : (C (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) : ℝ) ≤ (ridoutHeightBound C d t : ℝ) := by
+  have hLogLeLogSum : 1 + Real.log (integerPolynomialCoeffL1 f) ≤ 1 + Real.log (integerPolynomialCoeffL1 f) + sumOfPrimeLogs S := by linarith
+  have hConstLe : (C (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) : ℝ) ≤ (ridoutHeightBound C d t : ℝ) := by
     have : 0 ≤ ((d : ℝ) + 6) * (8 * ((d : ℝ) + 4) * ((t : ℝ) + 1)) + 6 * ((t : ℝ) + 1) * (chernoffDimensionParameter (d + 2) t : ℝ) := by
       positivity
     rw [hT]; nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ d) hc0]
-  have hEpsMul2 : (8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) + 6 * (chernoffDimensionParameter (d + 2) t : ℝ)) *
-      (1 + Real.log (polynomialCoeffNorm f) + logSum2 S) ≤ ε * Real.log y := by
+  have hCoeffBound : (8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) + 6 * (chernoffDimensionParameter (d + 2) t : ℝ)) *
+      (1 + Real.log (integerPolynomialCoeffL1 f) + sumOfPrimeLogs S) ≤ ε * Real.log y := by
     have h1 : 8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) + 6 * (chernoffDimensionParameter (d + 2) t : ℝ) ≤ ε * (ridoutHeightBound C d t : ℝ) := by
       rw [hT]
       have e : ε * (((d : ℝ) + 6) * ((C (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) : ℝ) + 8 * ((d : ℝ) + 4) * ((t : ℝ) + 1)) +
           6 * ((t : ℝ) + 1) * (chernoffDimensionParameter (d + 2) t : ℝ)) = ((d : ℝ) + 6) * (C (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) : ℝ) * ε +
           (8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) + 6 * (chernoffDimensionParameter (d + 2) t : ℝ)) * (ε * ((t : ℝ) + 1)) := by ring
-      rw [e, hOneLe4]
+      rw [e, hEpsMul]
       have := mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ (d : ℝ) + 6) hc0) hε0.le
       linarith
-    calc _ ≤ ε * (ridoutHeightBound C d t : ℝ) * (1 + Real.log (polynomialCoeffNorm f) + logSum2 S) :=
+    calc _ ≤ ε * (ridoutHeightBound C d t : ℝ) * (1 + Real.log (integerPolynomialCoeffL1 f) + sumOfPrimeLogs S) :=
           mul_le_mul_of_nonneg_right h1 (by linarith)
-      _ = ε * ((ridoutHeightBound C d t : ℝ) * (1 + Real.log (polynomialCoeffNorm f) + logSum2 S)) := by ring
-      _ ≤ ε * Real.log y := mul_le_mul_of_nonneg_left hPhiAux2 hε0.le
-  have hLogCoeff : Real.log 2 + Real.log (polynomialCoeffNorm f) < ε * Real.log y := by
+      _ = ε * ((ridoutHeightBound C d t : ℝ) * (1 + Real.log (integerPolynomialCoeffL1 f) + sumOfPrimeLogs S)) := by ring
+      _ ≤ ε * Real.log y := mul_le_mul_of_nonneg_left hApprox hε0.le
+  have hLogCoeff : Real.log 2 + Real.log (integerPolynomialCoeffL1 f) < ε * Real.log y := by
     have hW : (1 : ℝ) ≤ 8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) + 6 * (chernoffDimensionParameter (d + 2) t : ℝ) := by nlinarith
-    have := mul_le_mul hW hQLower (by linarith) (by linarith)
+    have := mul_le_mul hW hLogLeLogSum (by linarith) (by linarith)
     nlinarith
-  obtain ⟨hoff, hPLower5⟩ := hP S hS (evalBinary (homogenize5 d f) x y) x y hF0 hx hy.ne'
-  have hProdPos : 0 < ∏ l ∈ S, ((padicNorm l (x : ℚ) * padicNorm l (y : ℚ) : ℚ) : ℝ) :=
-    lt_of_lt_of_le (by positivity) hPLower5
-  have hLogP : -(Real.log |(x : ℝ)| + Real.log y) ≤
+  obtain ⟨hoff, hPlaceBound⟩ := hP S hS (evalBinary (homogenize5 d f) x y) x y hF0 hx hy.ne'
+  have hNormProdPos : 0 < ∏ l ∈ S, ((padicNorm l (x : ℚ) * padicNorm l (y : ℚ) : ℚ) : ℝ) :=
+    lt_of_lt_of_le (by positivity) hPlaceBound
+  have hLogProdLower : -(Real.log |(x : ℝ)| + Real.log y) ≤
       Real.log (∏ l ∈ S, ((padicNorm l (x : ℚ) * padicNorm l (y : ℚ) : ℚ) : ℝ)) := by
-    have := Real.log_le_log (by positivity) hPLower5
+    have := Real.log_le_log (by positivity) hPlaceBound
     rw [Real.log_div one_ne_zero (by positivity), Real.log_one, Real.log_mul hX.ne' (abs_pos.mpr hY.ne').ne',
       abs_of_pos hY] at this
     linarith
   have hEvalZero : (f.map (Int.castRingHom ℝ)).eval α = 0 := by
     rw [Polynomial.eval_map, ← algebraMap_int_eq, ← Polynomial.aeval_def]
     exact hα
-  have hAbsAlphaLeCoeffNorm : |α| ≤ polynomialCoeffNorm f := abs_root_le_coefficient_norm hfd (by omega) hfNe hLBound2 hEvalZero
-  have hWitness := cast_eval_homogenize_eq_mul_eval_div (K := ℝ) hfd.le x y hY.ne'
-  have hNonneg : 0 < |α - x / y| := by
+  have hAbsAlphaLeCoeffNorm : |α| ≤ integerPolynomialCoeffL1 f := abs_root_le_coefficient_norm hfd (by omega) hfNe hOneLeCoeffNorm hEvalZero
+  have hEvalBound := cast_eval_homogenize_eq_mul_eval_div (K := ℝ) hfd.le x y hY.ne'
+  have hDistPos : 0 < |α - x / y| := by
     refine abs_pos.mpr (sub_ne_zero.mpr fun heq => hF0 ?_)
-    have : ((evalBinary (homogenize5 d f) x y : ℤ) : ℝ) = 0 := by rw [hWitness, ← heq, hEvalZero, mul_zero]
+    have : ((evalBinary (homogenize5 d f) x y : ℤ) : ℝ) = 0 := by rw [hEvalBound, ← heq, hEvalZero, mul_zero]
     exact_mod_cast this
-  apply rpow_lt_of_log_mul_lt2 hY (mul_pos hNonneg hProdPos)
-  rw [Real.log_mul hNonneg.ne' hProdPos.ne']
+  apply rpow_lt_of_log_mul_lt2 hY (mul_pos hDistPos hNormProdPos)
+  rw [Real.log_mul hDistPos.ne' hNormProdPos.ne']
   by_cases h1 : |α - x / y| ≤ 1
   ·
     have hDegAux : Real.log y ≤ Real.log (pairHeight x y) :=
@@ -195,77 +195,77 @@ theorem truncated_bound_to_ridout_of (hF : AugmentedHomogenizationProperties) (h
     have hRidoutBound : (C (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) : ℝ) * (1 + Real.log (binaryCoeffNorm (augmentedHomogenization d f))) ≤
         Real.log (pairHeight x y) := by
       rw [hLc]
-      calc _ ≤ (ridoutHeightBound C d t : ℝ) * (1 + Real.log (polynomialCoeffNorm f) + logSum2 S) :=
-            mul_le_mul hCLogT hQLower (by linarith) (by linarith)
-        _ ≤ Real.log y := hPhiAux2
+      calc _ ≤ (ridoutHeightBound C d t : ℝ) * (1 + Real.log (integerPolynomialCoeffL1 f) + sumOfPrimeLogs S) :=
+            mul_le_mul hConstLe hLogLeLogSum (by linarith) (by linarith)
+        _ ≤ Real.log y := hApprox
         _ ≤ _ := hDegAux
-    have hGNe : evalBinary (augmentedHomogenization d f) x y ≠ 0 := by
+    have hFormNe : evalBinary (augmentedHomogenization d f) x y ≠ 0 := by
       rw [eval_form_eq_mul_xy]; exact mul_ne_zero (mul_ne_zero hF0 hx) hy.ne'
     have h2n : 2 ≤ chernoffDimensionParameter (d + 2) t := Nat.le_add_left 2 _
-    have hPairwise : SimpleOrSqrtKappa (chernoffDimensionParameter (d + 2) t) (d + 2) (2 + 2 / (3 * ((t : ℝ) + 1))) := simpleOrSqrt_approximationDepth (d + 2) t
+    have hDepthProp : SimpleOrSqrtKappa (chernoffDimensionParameter (d + 2) t) (d + 2) (2 + 2 / (3 * ((t : ℝ) + 1))) := simpleOrSqrt_approximationDepth (d + 2) t
     have hRidoutParams : SUnitSplitBound (chernoffDimensionParameter (d + 2) t) (d + 2) (2 + 2 / (3 * ((t : ℝ) + 1))) (1 / (((chernoffStepParameter t : ℕ) : ℝ) + 1))
         (C (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t)) (augmentedHomogenization d f) :=
-      hC (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) h2n (by omega) _ hPairwise _ hG
-    have hSB := hRidoutParams S hS x y hxy hGNe hRidoutBound
+      hC (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) h2n (by omega) _ hDepthProp _ hG
+    have hSB := hRidoutParams S hS x y hxy hFormNe hRidoutBound
     rw [eval_form_eq_mul_xy, hκ, hβ] at hSB
     push_cast at hSB
-    have hrR : |(x : ℝ) / y| ≤ polynomialCoeffNorm f + 1 := by
+    have hrR : |(x : ℝ) / y| ≤ integerPolynomialCoeffL1 f + 1 := by
       have h := abs_add_le α ((x : ℝ) / y - α)
       rw [show α + ((x : ℝ) / y - α) = x / y by ring, abs_sub_comm] at h
       linarith
-    have hlip := abs_eval_sub_eval_le_mul_abs_sub hfd (by linarith : (1 : ℝ) ≤ polynomialCoeffNorm f + 1) hrR (by linarith : |α| ≤ polynomialCoeffNorm f + 1)
+    have hlip := abs_eval_sub_eval_le_mul_abs_sub hfd (by linarith : (1 : ℝ) ≤ integerPolynomialCoeffL1 f + 1) hrR (by linarith : |α| ≤ integerPolynomialCoeffL1 f + 1)
     rw [hEvalZero, sub_zero, abs_sub_comm ((x : ℝ) / y) α] at hlip
     have hAbsFormEvalLe : |((evalBinary (homogenize5 d f) x y : ℤ) : ℝ)| ≤
-        (y : ℝ) ^ d * ((d : ℝ) * polynomialCoeffNorm f * (polynomialCoeffNorm f + 1) ^ d * |α - x / y|) := by
-      rw [hWitness, abs_mul, abs_pow, abs_of_pos hY]
+        (y : ℝ) ^ d * ((d : ℝ) * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d * |α - x / y|) := by
+      rw [hEvalBound, abs_mul, abs_pow, abs_of_pos hY]
       exact mul_le_mul_of_nonneg_left hlip (pow_nonneg hY.le d)
-    have hdPos : (0 : ℝ) < d := by linarith
+    have hDPos : (0 : ℝ) < d := by linarith
     have p1 : (0 : ℝ) < (y : ℝ) ^ d := pow_pos hY d
-    have p2 : (0 : ℝ) < (d : ℝ) * polynomialCoeffNorm f := mul_pos hdPos hLower2
-    have hStep16 : (0 : ℝ) < (polynomialCoeffNorm f + 1) ^ d := pow_pos (by linarith) d
-    have hlCast : Real.log |((evalBinary (homogenize5 d f) x y : ℤ) : ℝ)| ≤ (d : ℝ) * Real.log y +
-        (Real.log d + Real.log (polynomialCoeffNorm f) + (d : ℝ) * Real.log (polynomialCoeffNorm f + 1)) + Real.log |α - x / y| := by
+    have p2 : (0 : ℝ) < (d : ℝ) * integerPolynomialCoeffL1 f := mul_pos hDPos hCoeffNormPos
+    have hCoeffPowPos : (0 : ℝ) < (integerPolynomialCoeffL1 f + 1) ^ d := pow_pos (by linarith) d
+    have hLogFormUpper : Real.log |((evalBinary (homogenize5 d f) x y : ℤ) : ℝ)| ≤ (d : ℝ) * Real.log y +
+        (Real.log d + Real.log (integerPolynomialCoeffL1 f) + (d : ℝ) * Real.log (integerPolynomialCoeffL1 f + 1)) + Real.log |α - x / y| := by
       have := Real.log_le_log (abs_pos.mpr (by exact_mod_cast hF0)) hAbsFormEvalLe
-      rw [Real.log_mul p1.ne' (mul_pos (mul_pos p2 hStep16) hNonneg).ne', Real.log_mul (mul_pos p2 hStep16).ne' hNonneg.ne',
-        Real.log_mul p2.ne' hStep16.ne', Real.log_mul hdPos.ne' hLower2.ne', Real.log_pow, Real.log_pow] at this
+      rw [Real.log_mul p1.ne' (mul_pos (mul_pos p2 hCoeffPowPos) hDistPos).ne', Real.log_mul (mul_pos p2 hCoeffPowPos).ne' hDistPos.ne',
+        Real.log_mul p2.ne' hCoeffPowPos.ne', Real.log_mul hDPos.ne' hCoeffNormPos.ne', Real.log_pow, Real.log_pow] at this
       linarith
     have hN : (((chernoffDimensionParameter (d + 2) t - 1 : ℕ) : ℕ) : ℝ) ≤ (chernoffDimensionParameter (d + 2) t : ℝ) := by exact_mod_cast Nat.sub_le _ _
-    have hKBound5 : Real.log d + Real.log (polynomialCoeffNorm f) + (d : ℝ) * Real.log (polynomialCoeffNorm f + 1) +
-        (((chernoffDimensionParameter (d + 2) t - 1 : ℕ) : ℕ) : ℝ) * logSum2 S ≤ ε * Real.log y / 6 := by
-      have e1 : Real.log d ≤ d - 1 := Real.log_le_sub_one_of_pos hdPos
-      have e2 : Real.log (polynomialCoeffNorm f + 1) ≤ 1 + Real.log (polynomialCoeffNorm f) := by
-        have := Real.log_le_log (by linarith) (show polynomialCoeffNorm f + 1 ≤ 2 * polynomialCoeffNorm f by linarith)
-        rw [Real.log_mul two_ne_zero hLower2.ne'] at this
+    have hLogTermsBound : Real.log d + Real.log (integerPolynomialCoeffL1 f) + (d : ℝ) * Real.log (integerPolynomialCoeffL1 f + 1) +
+        (((chernoffDimensionParameter (d + 2) t - 1 : ℕ) : ℕ) : ℝ) * sumOfPrimeLogs S ≤ ε * Real.log y / 6 := by
+      have e1 : Real.log d ≤ d - 1 := Real.log_le_sub_one_of_pos hDPos
+      have e2 : Real.log (integerPolynomialCoeffL1 f + 1) ≤ 1 + Real.log (integerPolynomialCoeffL1 f) := by
+        have := Real.log_le_log (by linarith) (show integerPolynomialCoeffL1 f + 1 ≤ 2 * integerPolynomialCoeffL1 f by linarith)
+        rw [Real.log_mul two_ne_zero hCoeffNormPos.ne'] at this
         linarith
-      have e3 : (d : ℝ) * Real.log (polynomialCoeffNorm f + 1) ≤ d * (1 + Real.log (polynomialCoeffNorm f)) :=
-        mul_le_mul_of_nonneg_left e2 hdPos.le
-      have hEstimate12 : 12 * (d : ℝ) ≤ 8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) := by
-        linarith [sq_nonneg (d : ℝ), hdPos]
-      have hRelBound : 0 ≤ (8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) - 6 * ((d : ℝ) + 1)) * Real.log (polynomialCoeffNorm f) :=
-        mul_nonneg (by linarith [sq_nonneg (d : ℝ), hdPos]) hLogCoeffNormNonneg
-      have hSix2 : 0 ≤ 8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) * logSum2 S := by positivity
-      have hSeven : 0 ≤ (chernoffDimensionParameter (d + 2) t : ℝ) * Real.log (polynomialCoeffNorm f) := mul_nonneg hnNonneg hLogCoeffNormNonneg
-      have hProduct4 := mul_le_mul_of_nonneg_right hN hσ
+      have hDLogLe : (d : ℝ) * Real.log (integerPolynomialCoeffL1 f + 1) ≤ d * (1 + Real.log (integerPolynomialCoeffL1 f)) :=
+        mul_le_mul_of_nonneg_left e2 hDPos.le
+      have hTwelveDLe : 12 * (d : ℝ) ≤ 8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) := by
+        linarith [sq_nonneg (d : ℝ), hDPos]
+      have hLogCoeffNonneg : 0 ≤ (8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) - 6 * ((d : ℝ) + 1)) * Real.log (integerPolynomialCoeffL1 f) :=
+        mul_nonneg (by linarith [sq_nonneg (d : ℝ), hDPos]) hLogCoeffNormNonneg
+      have hLogSumTermNonneg : 0 ≤ 8 * ((d : ℝ) + 6) * ((d : ℝ) + 4) * sumOfPrimeLogs S := by positivity
+      have hDepthLogNonneg : 0 ≤ (chernoffDimensionParameter (d + 2) t : ℝ) * Real.log (integerPolynomialCoeffL1 f) := mul_nonneg hDepthNonneg hLogCoeffNormNonneg
+      have hMulLe := mul_le_mul_of_nonneg_right hN hσ
       linarith
     rw [abs_of_pos hY] at hoff
-    exact exponent_inequality_assembly hdNonneg hLeOne hDegAux hxh hSB hoff hlCast hKBound5
+    exact exponent_inequality_assembly hTwoLeD hLeOne hDegAux hxh hSB hoff hLogFormUpper hLogTermsBound
   ·
     push_neg at h1
-    have hlAux : 0 < Real.log |α - x / y| := Real.log_pos h1
-    have hIdentity : -(Real.log 2 + Real.log (polynomialCoeffNorm f)) - 2 * Real.log y ≤
+    have hLogDistPos : 0 < Real.log |α - x / y| := Real.log_pos h1
+    have hLogDistLower : -(Real.log 2 + Real.log (integerPolynomialCoeffL1 f)) - 2 * Real.log y ≤
         Real.log |α - x / y| + Real.log (∏ l ∈ S, ((padicNorm l (x : ℚ) * padicNorm l (y : ℚ) : ℚ) : ℝ)) := by
-      by_cases h2 : |(x : ℝ)| ≤ 2 * polynomialCoeffNorm f * y
+      by_cases h2 : |(x : ℝ)| ≤ 2 * integerPolynomialCoeffL1 f * y
       · have := Real.log_le_log hX h2
-        rw [Real.log_mul (by positivity) hY.ne', Real.log_mul two_ne_zero hLower2.ne'] at this
+        rw [Real.log_mul (by positivity) hY.ne', Real.log_mul two_ne_zero hCoeffNormPos.ne'] at this
         linarith
       · push_neg at h2
         have habs : |(x : ℝ) / y| - |α| ≤ |α - x / y| := by
           rw [abs_sub_comm α]; exact abs_sub_abs_le_abs_sub _ _
         rw [abs_div, abs_of_pos hY] at habs
-        have hL2 : polynomialCoeffNorm f ≤ |(x : ℝ)| / (2 * y) := by rw [le_div_iff₀ (by positivity)]; linarith
+        have hL2 : integerPolynomialCoeffL1 f ≤ |(x : ℝ)| / (2 * y) := by rw [le_div_iff₀ (by positivity)]; linarith
         have e : |(x : ℝ)| / y - |(x : ℝ)| / (2 * y) = |(x : ℝ)| / (2 * y) := by field_simp; ring
-        have hControl4 : |(x : ℝ)| / (2 * y) ≤ |α - x / y| := by linarith
-        have := Real.log_le_log (by positivity) hControl4
+        have hDistLower : |(x : ℝ)| / (2 * y) ≤ |α - x / y| := by linarith
+        have := Real.log_le_log (by positivity) hDistLower
         rw [Real.log_div hX.ne' (by positivity), Real.log_mul two_ne_zero hY.ne'] at this
         linarith
     linarith

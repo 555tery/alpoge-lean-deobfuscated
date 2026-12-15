@@ -17,7 +17,8 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Matrix FiltrationGeometry2
 
-theorem minima_gap_wedge_rigidity_of_product_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ : SuccessiveMinimaProductBound C₃) : MinimaGapImpliesWedgeRigidity (wedgeRigidityConstant C₃) := by
+theorem minima_gap_wedge_rigidity_of_product_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ : SuccessiveMinimaProductBound C₃) :
+    MinimaGapImpliesWedgeRigidity (wedgeRigidityConstant C₃) := by
   classical
   intro n R d K _ _ hd L h₁ hL hh₁ T fI fF hF a b x lam hMinima k hk hOneLeK hGapLe
   by_contra hNonzero
@@ -346,7 +347,8 @@ theorem minima_gap_wedge_rigidity_of_product_bound {C₃ : ℕ → ℕ → ℕ �
       ((∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) = γ),
           w (selectedRowMinors L (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) ⬝ᵥ ω) ^ w.mult) *
         ∏ v ∈ T.filter (fun v => (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) = γ),
-          v (selectedRowMinors L (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) ⬝ᵥ ω)) * (c₂ ^ d * relativeMultiplicativeHeight ω) := by
+          v (selectedRowMinors L (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) ⬝ᵥ ω)) * (c₂ ^ d *
+              relativeMultiplicativeHeight ω) := by
     intro γ
     by_cases hNonzero : (Finset.univ.filter fun w => (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) = γ).Nonempty ∨
         (T.filter fun v => (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) = γ).Nonempty
@@ -374,13 +376,15 @@ theorem minima_gap_wedge_rigidity_of_product_bound {C₃ : ℕ → ℕ → ℕ �
           (fun l => selectedRowMinors L γ l * ω l) (finiteNorm2 v ω) (finiteNorm_nonneg6 v ω) (fun l => by
             rw [map_mul]
             calc v.1 (selectedRowMinors L γ l) * v.1 (ω l) ≤ 1 * finiteNorm2 v ω :=
-                  mul_le_mul (finitePlace_le_one_of_isIntegral2 v ((hMemIffIntegral _).mp (hFormCoordsMemS γ l))) (finitePlace_apply_le_finiteNorm v ω l)
+                  mul_le_mul (finitePlace_le_one_of_isIntegral2 v ((hMemIffIntegral _).mp (hFormCoordsMemS γ l)))
+                      (finitePlace_apply_le_finiteNorm v ω l)
                     (apply_nonneg _ _) zero_le_one
               _ = finiteNorm2 v ω := one_mul _)
         calc v (selectedRowMinors L γ ⬝ᵥ ω) = v.1 (∑ l, selectedRowMinors L γ l * ω l) := rfl
           _ ≤ 1 * finiteNorm2 v ω := h
           _ = finiteNorm2 v ω := one_mul _
-      have h1 := partial_norm_prod_le_mul_relativeLogHeight hOmegaNeZero hFormDotOmegaNeZero (by linarith) hInfiniteDotBound hFiniteDotBound
+      have h1 := partial_norm_prod_le_mul_relativeLogHeight hOmegaNeZero hFormDotOmegaNeZero
+          (by linarith) hInfiniteDotBound hFiniteDotBound
         (Finset.univ.filter fun w => (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) = γ)
         (T.filter fun v => (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) = γ)
       have e1 : ∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) = γ),
@@ -429,9 +433,12 @@ theorem minima_gap_wedge_rigidity_of_product_bound {C₃ : ℕ → ℕ → ℕ �
       ∏ v ∈ T, v (Matrix.of fun i j => L (fF v i) j).det :=
     mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (apply_nonneg w _) _)
       (Finset.prod_nonneg fun v _ => apply_nonneg v _)
-  have hLamProdExpNonneg : 0 ≤ (∏ j, lam j) ^ d * Real.exp (placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI fF) a b) := by positivity
-  have hCombinedProdEstimate := log_product_bound_of_height_inequality hPolyRel hLamRatioPos hFactorialFactorPos hCoeffBoundPos hRhoNonneg hLamProdExpNonneg (Real.exp_pos _)
-    (by linarith : (0 : ℝ) < c₂) (by linarith : (0 : ℝ) < detBound) hDotPlaceProdNonneg hD0 hOmegaPlaceEstimate hFormProdGrouping hΔ hDetProdGrouping
+  have hLamProdExpNonneg : 0 ≤ (∏ j, lam j) ^ d * Real.exp (placeWeightSum (LocalFormMatrices.ofPlacewiseRows
+      L T fI fF) a b) := by positivity
+  have hCombinedProdEstimate := log_product_bound_of_height_inequality hPolyRel hLamRatioPos hFactorialFactorPos
+      hCoeffBoundPos hRhoNonneg hLamProdExpNonneg (Real.exp_pos _)
+    (by linarith : (0 : ℝ) < c₂) (by linarith : (0 : ℝ) < detBound) hDotPlaceProdNonneg hD0 hOmegaPlaceEstimate
+        hFormProdGrouping hΔ hDetProdGrouping
     (hPlaceProdEstimate.trans_eq hU) hLamProdExpBound hRhoMulRatioLeOne
   rw [Real.log_exp] at hCombinedProdEstimate
   simp only [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow] at hCombinedProdEstimate

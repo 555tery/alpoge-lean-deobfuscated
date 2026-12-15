@@ -11,7 +11,7 @@ import P.ExplicitBounds.T.ThetaLatticeTranslationsAndAnalyticity
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Matrix
@@ -25,12 +25,12 @@ def IsSignedThetaSection (Ω : Matrix n n ℂ) (L : AddSubgroup (RationalCoordin
 structure ArithmeticThetaData {M : AlgebraicIntermediateField} (E : ℚ → RationalAlgebraicClosure) (θ : RationalCoordinatePair n →
     RationalAlgebraicClosure) (Φ : absoluteFixingGroup M →* AddMonoid.End (RationalCoordinatePair n ⧸ integerLattice2 n)) :
     Prop where
-  twistMatrix : ∀ r, 2 ≤ r → RationalThetaLaws r E θ
+  hThetaRel2 : ∀ r, 2 ≤ r → RationalThetaLaws r E θ
   law : ∀ g (N : ℕ), N ≠ 0 → ∃ U, respectsThetaAndPairingOnTorsion E θ g.1 N U ∧ ∀ a : RationalCoordinatePair n,
     N • a ∈ integerLattice2 n → Φ g a = U a
   cont : ∀ N : ℕ, N ≠ 0 → ∃ S : Finset RationalAlgebraicClosure, ∀ g : absoluteFixingGroup M, (∀ z ∈ S, g.1 z = z) →
     ∀ y, N • y = 0 → Φ g y = y
-  exists_poly_derivation_extends : ∃ m, ∀ g : absoluteFixingGroup M, IsInertiaAboveBound m g.1 → ∀ (j : ℕ) y, 2 ^ j • y = 0 → Φ g y = y
+  hPointwise27 : ∃ m, ∀ g : absoluteFixingGroup M, IsInertiaAboveBound m g.1 → ∀ (j : ℕ) y, 2 ^ j • y = 0 → Φ g y = y
   hcLe2 : ∀ e : RationalAlgebraicClosure →+* ℂ, ∃ Ω F, IsPeriodMatrix Ω ∧ IsSignedThetaSection Ω (integerLattice2 n) F ∧
     ∀ N : ℕ, N ≠ 0 → ∃ U : RationalCoordinatePair n →ₗ[ℚ] RationalCoordinatePair n,
     (∀ l ∈ integerLattice2 n, U l ∈ integerLattice2 n) ∧ ∀ a, N • a ∈ integerLattice2 n →
@@ -42,7 +42,7 @@ structure ComplexThetaRealization (e : RationalAlgebraicClosure →+* ℂ) (Ω :
     RationalAlgebraicClosure) (θ : RationalCoordinatePair n → RationalAlgebraicClosure) : Prop where
   sg : IsPeriodMatrix Ω
   ex : ∀ t, e (E t) = expPiI t
-  exceptionRateNNReal : ∀ a, theta7 Ω (rationalToRealPair a) = c * e (θ a)
+  hFourier : ∀ a, theta7 Ω (rationalToRealPair a) = c * e (θ a)
 
 end ArithBounds.CoordinateBoundParameters
 
@@ -65,7 +65,7 @@ end
 end ArithBounds.CoordinateBoundParameters
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Matrix
@@ -95,7 +95,7 @@ end
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Matrix
@@ -288,7 +288,7 @@ end ArithBounds.CoordinateBoundParameters
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Matrix

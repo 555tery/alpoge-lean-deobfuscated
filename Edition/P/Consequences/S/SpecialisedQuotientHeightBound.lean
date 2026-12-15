@@ -124,8 +124,8 @@ private theorem eq_of_specialises {τ K L : Type} [CommRing K] [CommRing L] {w :
 end SpecialisedQuotientHeight
 
 open SpecialisedQuotientHeight CosetListReduction in
-theorem specialised_quotient_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hGAux3 : BoundedUniversalPoint G) (hApproximation : BoundedIntegralApproximation G)
-    (hTH : SpecialisedCoordinateHeightBound G) (S : ProductCompatibility) (hΛ : ∀ b, S.ω.Λ b = ∅) {m : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize m θ)
+theorem specialised_quotient_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hUnivPoint : BoundedUniversalPoint G) (hIntApprox : BoundedIntegralApproximation G)
+    (hSpecHeight : SpecialisedCoordinateHeightBound G) (S : ProductCompatibility) (hΛ : ∀ b, S.ω.Λ b = ∅) {m : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize m θ)
     (K : Type) [Field K] [Algebra S.k K] (o₁ : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K)
     (hgen : S.ω.IsGenericPoint2 o₁ ζ) {Ω : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → Ω}
@@ -133,12 +133,12 @@ theorem specialised_quotient_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : 
     [Algebra S.k F] (x : Fin (S.r + 1) → F)
     (hspec : Specialises2 (fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k Ω θ) ξ)
       fun i => i.elim (algebraMap S.k F θ) x)
-    (hActionAux : ∀ h : MvPolynomial (Option (Fin (S.r + 1))) ℤ, Bounded2 (G^[50] m) h →
+    (hNonvanish16 : ∀ h : MvPolynomial (Option (Fin (S.r + 1))) ℤ, Bounded2 (G^[50] m) h →
       aeval (fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k Ω θ) ξ) h ≠ 0 →
         aeval (fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k F θ) x) h ≠ 0)
     (t : Ω) (ht : t = algebraMap S.k Ω θ ∨ (∃ i, t = algebraMap C Ω (Γ.u i)) ∨ ∃ i b, t = algebraMap S.E Ω (Γ.lam i b))
     (a b : MvPolynomial (Option (Fin (S.r + 1))) ℤ) (ha : Bounded2 (G^[5] m) a) (hb : Bounded2 (G^[5] m) b)
-    (hProdNe3 : aeval (fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k Ω θ) ξ) b ≠ 0)
+    (hbEval : aeval (fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k Ω θ) ξ) b ≠ 0)
     (hEvalMul2 : aeval (fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k Ω θ) ξ) b * t =
       aeval (fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k Ω θ) ξ) a) :
     logHeight₁ (aeval (fun i : Option (Fin (S.r + 1)) => i.elim (algebraMap S.k F θ) x) a /
@@ -152,11 +152,11 @@ theorem specialised_quotient_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : 
   haveI : Algebra.IsAlgebraic ℚ S.E := Algebra.IsAlgebraic.trans ℚ S.k S.E
   letI : Algebra F Ω := (IsAlgClosed.lift (M := Ω) (R := ℚ) (S := F)).toRingHom.toAlgebra
   have hDataSize : S.DataAndLawsOfSize (G m) θ := dataAndLawsOfSize_mono (hlt m).le hS
-  obtain ⟨K₀, _, _, _, _, Z, pt0, zetaZero, T₀, hDataZ, hZNondeg⟩ := hGAux3 S m θ hS K o₁ ζ hgen
-  obtain ⟨N, n, oDoublePrime, y, hNLeMul, hy, hint⟩ := hApproximation S (G m) θ hDataSize K₀ Z pt0 zetaZero T₀ hDataZ hZNondeg Ω C P o ξ Γ
+  obtain ⟨K₀, _, _, _, _, Z, pt0, zetaZero, T₀, hDataZ, hZNondeg⟩ := hUnivPoint S m θ hS K o₁ ζ hgen
+  obtain ⟨N, n, oDoublePrime, y, hNLeMul, hy, hint⟩ := hIntApprox S (G m) θ hDataSize K₀ Z pt0 zetaZero T₀ hDataZ hZNondeg Ω C P o ξ Γ
   have hN : 0 < N := by
     obtain ⟨j, -⟩ := hint ⊤ (fun _ => ValuationSubring.mem_top _)
-      ⟨o, Γ.renameToChartVariables.1, by rw [Γ.renameToChartVariables.2.1]; exact one_ne_zero, fun _ => ValuationSubring.mem_top _⟩
+      ⟨o, Γ.inChart.1, by rw [Γ.inChart.2.1]; exact one_ne_zero, fun _ => ValuationSubring.mem_top _⟩
     exact j.pos
   obtain ⟨hAuxSpec2, hDiffSpec2, hDifferentialSpec⟩ := differential_data_of_compatible_values S C Γ hN n oDoublePrime y (fun j => (hy j).1) (fun j => (hy j).2.2.2.2)
   have h13 : G m ≤ G^[3] m := hIterate 1 3 m m (by norm_num) le_rfl
@@ -168,11 +168,11 @@ theorem specialised_quotient_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : 
   have hOneLeM3 : 1 ≤ G^[2] m := (Nat.zero_lt_of_lt (hlt m)).trans_le (hIterate 1 2 m m (by norm_num) le_rfl)
   have hIterateLe : G^[5] m ≤ G^[50] m := hIterate 5 50 m m (by norm_num) le_rfl
   have hr1 : S.r + 1 ≤ m := by
-    obtain ⟨_, hData4, -⟩ := hS
-    exact hData4.2.2.2.1
+    obtain ⟨_, hSpec80, -⟩ := hS
+    exact hSpec80.2.2.2.1
   have hg1 : S.ω.g ≤ m := by
-    obtain ⟨_, hData4, -⟩ := hS
-    exact hData4.2.2.2.2.2.1
+    obtain ⟨_, hSpec80, -⟩ := hS
+    exact hSpec80.2.2.2.2.2.1
   have hSumLeG3 : Γ.a + N + Γ.p ≤ G^[3] m := by
     have h1 : Γ.a + Γ.p ≤ G^[2] m := (by have := Γ.card; omega : Γ.a + Γ.p ≤ G m).trans
       (hIterate 1 2 m m (by norm_num) le_rfl)
@@ -181,7 +181,7 @@ theorem specialised_quotient_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : 
   have hu : AlgebraicIndependent ℚ Γ.u :=
     AlgebraicIndependent.of_comp (algebraMap C Ω).toRatAlgHom
       (Γ.basis.1.comp Sum.inl Sum.inl_injective)
-  obtain ⟨hh, hBoundAux5, hHeightEq6, coordFun⟩ := hTH S (G^[3] m) θ (dataAndLawsOfSize_mono ((hlt m).le.trans h13) hS) C Γ.a N Γ.p Γ.u n oDoublePrime
+  obtain ⟨hh, hBoundAux5, hHeightEq6, coordFun⟩ := hSpecHeight S (G^[3] m) θ (dataAndLawsOfSize_mono ((hlt m).le.trans h13) hS) C Γ.a N Γ.p Γ.u n oDoublePrime
     (fun i => y i.1 i.2) (fun i => Γ.lam i.1 i.2) _ hN hSumLeG3 hu
     (fun i => ((hy i.1).2.2.2.1 i.2).1.mono h23) (fun i => exceptional_mono h13 (Γ.lamSpec i.1 i.2).1)
     (fun j => ⟨(hy j).1, ((hy j).2.1).trans h23, (hy j).2.2.1, fun D i => hAuxSpec2 j D i⟩) hDiffSpec2
@@ -221,26 +221,26 @@ theorem specialised_quotient_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : 
     · exact quotOfSize_mono3 hPowerEstimate5 (hT.1.2.2.2.2.1 EB (G^[4] m) _ W _ hGradedG
         ((alg_of_size_algebra_map_sum_left _ ((hy j).2.2.2.1 l).1).mono hTwentyFour) ((hy j).2.2.2.1 l).2)
     · exact quotOfSize_mono3 hPowLe2 (Γ.quot i)
-  choose auxWidth hDegBound7 hqa hqb hqNe2 hqEq using hquot
+  choose numPoly2 denPoly2 hqa hqb hqNonvanish hNumBound2 using hquot
   let wt : Option (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ Fin Γ.a) → Ω :=
     fun q => q.elim t exists_homogeneous_form
   let composed_coordinate_bound_le_ack : Option (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ Fin Γ.a) →
-    MvPolynomial (Option (Fin (S.r + 1))) ℤ := fun q => q.elim a auxWidth
+    MvPolynomial (Option (Fin (S.r + 1))) ℤ := fun q => q.elim a numPoly2
   let dens : Option (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ Fin Γ.a) →
-    MvPolynomial (Option (Fin (S.r + 1))) ℤ := fun q => q.elim b hDegBound7
+    MvPolynomial (Option (Fin (S.r + 1))) ℤ := fun q => q.elim b denPoly2
   have hNumDenBounded : ∀ q, Bounded2 (G^[5] m) (composed_coordinate_bound_le_ack q) ∧ Bounded2 (G^[5] m) (dens q) := by
     rintro (_ | q)
     · exact ⟨ha, hb⟩
     · exact ⟨hqa q, hqb q⟩
   have hWAux9 : ∀ q, aeval W (dens q) ≠ 0 := by
     rintro (_ | q)
-    · exact hProdNe3
-    · exact hqNe2 q
+    · exact hbEval
+    · exact hqNonvanish q
   have hwt : ∀ q, aeval W (dens q) * wt q = aeval W (composed_coordinate_bound_le_ack q) := by
     rintro (_ | q)
     · exact hEvalMul2
-    · exact hqEq q
-  have hbx : ∀ q, aeval jInvariantFormula (dens q) ≠ 0 := fun q => hActionAux _ ((hNumDenBounded q).2.mono hIterateLe) (hWAux9 q)
+    · exact hNumBound2 q
+  have hbx : ∀ q, aeval jInvariantFormula (dens q) ≠ 0 := fun q => hNonvanish16 _ ((hNumDenBounded q).2.mono hIterateLe) (hWAux9 q)
   let pushForward : Option (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ Fin Γ.a) → F :=
     fun q => aeval jInvariantFormula (composed_coordinate_bound_le_ack q) / aeval jInvariantFormula (dens q)
   have hSpec27 : Specialises2 wt pushForward := specialises_quotients hspec composed_coordinate_bound_le_ack dens wt hbx hwt
@@ -254,8 +254,8 @@ theorem specialised_quotient_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : 
     have hp : Γ.p ≤ G m := by have := Γ.card; omega
     have hgAux16 : S.ω.g ≤ G m := hg1.trans (hlt m).le
     have h1 : Γ.p * S.ω.g ≤ G^[2] m := (hsum 1 m Γ.p S.ω.g hp hgAux16).2.1
-    have hR5 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hIterate 1 2 m m (by norm_num) le_rfl))
-    have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hNLeMul hR5).2.1
+    have hrLe10 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hIterate 1 2 m m (by norm_num) le_rfl))
+    have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hNLeMul hrLe10).2.1
     have h3 : Γ.p * S.ω.g + N * (S.r + 1) ≤ G^[4] m :=
       (hsum 3 m _ _ (h1.trans (hIterate 2 3 m m (by norm_num) le_rfl)) h2).1
     have ha' : Γ.a + (S.r + 1) + 1 ≤ G^[4] m := by
@@ -276,7 +276,7 @@ theorem specialised_quotient_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : 
       _ ≤ G^[50] m := hIterate 9 50 m m (by norm_num) le_rfl
   have hNonzero : ∀ (f : MvPolynomial (Option (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ Fin Γ.a)) ℤ)
       (g'' : ℕ), g'' ≤ G^[6] m → Bounded2 g'' f → aeval wt f ≠ 0 → aeval pushForward f ≠ 0 :=
-    fun f g'' hg hf hfw => specialise_quotients_aeval_ne_zero hG (hM g'' hg) W jInvariantFormula hActionAux composed_coordinate_bound_le_ack dens hNumDenBounded wt hWAux9 hwt f hf hfw
+    fun f g'' hg hf hfw => specialise_quotients_aeval_ne_zero hG (hM g'' hg) W jInvariantFormula hNonvanish16 composed_coordinate_bound_le_ack dens hNumDenBounded wt hWAux9 hwt f hf hfw
   let x' : Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) → F := fun i => pushForward (some (Sum.inl i))
   have hRegion2 : Specialises2 W' x' := by
     intro f hf
@@ -343,8 +343,8 @@ theorem specialised_quotient_height_bound {G : ℕ → ℕ} (hG : Good G) (hT : 
     let secondStandardForm : Fin N × Fin (S.r + 1) → Option (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ Fin Γ.a) :=
       fun q => some (Sum.inl (some (Sum.inr q)))
     have hCardBound8 : Γ.a + Fintype.card (Fin N × Fin (S.r + 1)) + 1 ≤ G^[4] m := by
-      have hR5 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hIterate 1 2 m m (by norm_num) le_rfl))
-      have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hNLeMul hR5).2.1
+      have hrLe10 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hIterate 1 2 m m (by norm_num) le_rfl))
+      have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hNLeMul hrLe10).2.1
       have hca := Γ.card
       have ha' : Γ.a + 1 ≤ G^[3] m :=
         ((hsum 1 m Γ.a 1 (show Γ.a ≤ G m by omega) (Nat.zero_lt_of_lt (hlt m))).1).trans

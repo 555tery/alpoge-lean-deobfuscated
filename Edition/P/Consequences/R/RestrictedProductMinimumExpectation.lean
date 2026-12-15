@@ -15,7 +15,8 @@ open scoped Classical
 
 variable {Ω₁ Ω₂ : Type}
 
-theorem expect_min_indicator_le_sqrt_prob (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₁ : μ₁.IsProbability) (h₂ : μ₂.IsProbability) (i : Ω₁ → ℝ)
+theorem expect_min_indicator_le_sqrt_prob (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₁ :
+    μ₁.IsProbability) (h₂ : μ₂.IsProbability) (i : Ω₁ → ℝ)
     (j : Ω₂ → ℝ) (hi : ∀ ω ∈ μ₁.supp, 0 < μ₁.w ω → 0 ≤ i ω) (hj : ∀ ω ∈ μ₂.supp, 0 < μ₂.w ω → 0 ≤ j ω)
     (E : Ω₁ × Ω₂ → Prop) :
     ∑ ω ∈ (μ₁.abelianProd μ₂).supp, (μ₁.abelianProd μ₂).w ω * (if E ω then min (i ω.1) (j ω.2) else 0) ≤

@@ -127,7 +127,7 @@ theorem riemannTheta_add_period (h : Ω.IsSymm) (z : n → ℂ) (l : (n → ℤ)
   have e2 : (fun i => (m i : ℂ)) ⬝ᵥ hcLe2 (localShiftPoint l).2 = ((m ⬝ᵥ l.2 : ℤ) : ℂ) := by
     simp [hcLe2, localShiftPoint, dotProduct]
   rw [e1]
-  have e3 : (fun i => (m i : ℂ)) ⬝ᵥ (Ω *ᵥ (fun i => (m i : ℂ)) + 2 • (z + remaining_condition Ω (localShiftPoint l))) =
+  have hDotExpand : (fun i => (m i : ℂ)) ⬝ᵥ (Ω *ᵥ (fun i => (m i : ℂ)) + 2 • (z + remaining_condition Ω (localShiftPoint l))) =
       (-(hcLe2 (localShiftPoint l).1 ⬝ᵥ (Ω *ᵥ hcLe2 (localShiftPoint l).1 + 2 • z)) +
       ((fun i => (m i : ℂ)) + hcLe2 (localShiftPoint l).1) ⬝ᵥ
         (Ω *ᵥ ((fun i => (m i : ℂ)) + hcLe2 (localShiftPoint l).1) + 2 • z)) + 2 * ((m ⬝ᵥ l.2 : ℤ) : ℂ) := by
@@ -135,7 +135,7 @@ theorem riemannTheta_add_period (h : Ω.IsSymm) (z : n → ℂ) (l : (n → ℤ)
     simp only [remaining_condition, two_smul, mulVec_add, dotProduct_add, add_dotProduct]
     rw [dotProduct_mulVec_symm h (hcLe2 (localShiftPoint l).1) (fun i => (m i : ℂ))]
     ring
-  rw [e3, ex_add2, ex_two_mul_int, mul_one]
+  rw [hDotExpand, ex_add2, ex_two_mul_int, mul_one]
 
 omit [DecidableEq n] in
 theorem riemannTheta_neg (z : n → ℂ) : doubleLowerThreshold Ω (-z) = doubleLowerThreshold Ω z := by
@@ -180,12 +180,12 @@ theorem exists_posDef_l1_lower_bound {Y : Matrix n n ℝ} (h : Y.PosDef) :
       have : x ≠ 0 := by rintro rfl; simp at hx
       simpa using h.dotProduct_mulVec_pos this
   set N : ℝ := Fintype.card n + 1 with hN
-  have hPos13 : 0 < N := by positivity
+  have hNPos : 0 < N := by positivity
   refine ⟨c / N ^ 2, by positivity, fun x => ?_⟩
   by_cases hx : x = 0
   · subst hx; simp
-  have hrZeroCond : 0 < ‖x‖ := norm_pos_iff.2 hx
-  have h1 := hc (‖x‖⁻¹ • x) (by simp [norm_smul, hrZeroCond.ne'])
+  have hNormPos : 0 < ‖x‖ := norm_pos_iff.2 hx
+  have h1 := hc (‖x‖⁻¹ • x) (by simp [norm_smul, hNormPos.ne'])
   simp only [mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul] at h1
   have h2 : c * ‖x‖ ^ 2 ≤ x ⬝ᵥ Y *ᵥ x := by
     have := mul_le_mul_of_nonneg_right h1 (sq_nonneg ‖x‖)

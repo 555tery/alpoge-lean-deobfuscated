@@ -40,6 +40,7 @@ def PrimeSelectionTransferFiveMulSq : Prop :=
 def importedKappa31 (B growthBound2 : ℕ → ℕ) (k : ℕ) : ℕ := (B (growthBound2 k) + 1) * (growthBound2 k + 1)
 
 def PrimeSelectionOfIntegerVanishing : Prop :=
-  ∀ B growthBound2 : ℕ → ℕ, uniformIntegerVanishing B → numberFieldVanishingReduction growthBound2 → UniformPrimeSelectionBound (importedKappa31 B growthBound2)
+  ∀ B growthBound2 : ℕ → ℕ, uniformIntegerVanishing B → numberFieldVanishingReduction growthBound2 →
+      UniformPrimeSelectionBound (importedKappa31 B growthBound2)
 
 end ArithmeticCore.Roth2.Subspace2

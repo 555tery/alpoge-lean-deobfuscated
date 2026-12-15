@@ -153,7 +153,8 @@ private lemma integral_eval_value_from_subfield (π : E) (K : Subfield E) (hπ :
     rw [map_mul, map_pow]
     exact (mul_le_mul (hmem _).2 (pow_le_one₀ (apply_nonneg v _) hθ) (by positivity) zero_le_one).trans
       (by simp)
-  have hUpper : ∀ f : (subfieldValuationRing v K)[X], (∀ i, v (f.coeff i : E) < 1) → v (f.eval₂ (subfieldValuationRing v K).subtype θ) < 1 := by
+  have hUpper : ∀ f : (subfieldValuationRing v K)[X], (∀ i, v (f.coeff i : E) < 1) →
+      v (f.eval₂ (subfieldValuationRing v K).subtype θ) < 1 := by
     intro f hf
     rw [eval₂_eq_sum_range]
     refine finite_place_sum_lt_one v _ _ fun i _ => ?_
@@ -165,17 +166,20 @@ private lemma integral_eval_value_from_subfield (π : E) (K : Subfield E) (hπ :
     rw [coeff_derivative]
     push_cast
     exact hmul _ _ (hf _) (by exact_mod_cast finite_place_nat_cast_le_one15 v (i + 1))
-  have hdvd : ∀ s : (subfieldValuationRing v K)[X], (∀ i, v (s.coeff i : E) < 1) → ∃ s₁ : (subfieldValuationRing v K)[X], s = C ⟨π, hπ⟩ * s₁ := by
+  have hdvd : ∀ s : (subfieldValuationRing v K)[X], (∀ i, v (s.coeff i : E) < 1) → ∃ s₁ : (subfieldValuationRing v K)[X],
+      s = C ⟨π, hπ⟩ * s₁ := by
     intro s hs
     rw [← dvd_def, C_dvd_iff_dvd_coeff]
     intro i
     obtain ⟨b, hb, hab⟩ := hDivEq2 _ (s.coeff i).2 (hs i)
     exact ⟨⟨b, hb⟩, Subtype.ext hab⟩
   have hEvalC2 : (C (⟨π, hπ⟩ : (subfieldValuationRing v K))).eval₂ (subfieldValuationRing v K).subtype θ = π := by rw [eval₂_C]; rfl
-  have hex : ∃ n, ∃ g : (subfieldValuationRing v K)[X], g.Monic ∧ g.natDegree = n ∧ v (g.eval₂ (subfieldValuationRing v K).subtype θ) < 1 :=
+  have hex : ∃ n, ∃ g : (subfieldValuationRing v K)[X], g.Monic ∧ g.natDegree = n ∧
+      v (g.eval₂ (subfieldValuationRing v K).subtype θ) < 1 :=
     ⟨_, P, hP, rfl, by rw [h0, map_zero]; exact zero_lt_one⟩
   obtain ⟨g, hgm, hgd, hgEq⟩ := Nat.find_spec hex
-  have hMin2 : ∀ q : (subfieldValuationRing v K)[X], q.Monic → q.natDegree < Nat.find hex → ¬ v (q.eval₂ (subfieldValuationRing v K).subtype θ) < 1 :=
+  have hMin2 : ∀ q : (subfieldValuationRing v K)[X], q.Monic → q.natDegree < Nat.find hex →
+      ¬ v (q.eval₂ (subfieldValuationRing v K).subtype θ) < 1 :=
     fun q hq hd hWitness => Nat.find_min hex hd ⟨q, hq, rfl, hWitness⟩
   have hReductionBound : ∀ m, ∀ r : (subfieldValuationRing v K)[X], r.natDegree = m → r.natDegree < Nat.find hex →
       v (r.eval₂ (subfieldValuationRing v K).subtype θ) < 1 → ∀ i, v (r.coeff i : E) < 1 := by
@@ -216,7 +220,8 @@ private lemma integral_eval_value_from_subfield (π : E) (K : Subfield E) (hπ :
     · rw [← eraseLead_coeff_of_ne i hi]; exact hE i
   have hg1 : g ≠ 1 := by
     rintro rfl; rw [eval₂_one, map_one] at hgEq; exact lt_irrefl _ hgEq
-  have hDiff3 : ∀ f : (subfieldValuationRing v K)[X], v (f.eval₂ (subfieldValuationRing v K).subtype θ) < 1 → ∀ i, v ((f %ₘ g).coeff i : E) < 1 := by
+  have hDiff3 : ∀ f : (subfieldValuationRing v K)[X], v (f.eval₂ (subfieldValuationRing v K).subtype θ) < 1 →
+      ∀ i, v ((f %ₘ g).coeff i : E) < 1 := by
     intro f hf
     refine hReductionBound _ _ rfl (hgd ▸ natDegree_modByMonic_lt f hgm hg1) ?_
     have : (f %ₘ g).eval₂ (subfieldValuationRing v K).subtype θ = f.eval₂ (subfieldValuationRing v K).subtype θ -
@@ -238,7 +243,8 @@ private lemma integral_eval_value_from_subfield (π : E) (K : Subfield E) (hπ :
     rw [h1] at hStrict3
     exact lt_irrefl _ hStrict3
   have hdesc : ∀ f : (subfieldValuationRing v K)[X], v (f.eval₂ (subfieldValuationRing v K).subtype θ) < 1 →
-      ∃ f₂ : (subfieldValuationRing v K)[X], f.eval₂ (subfieldValuationRing v K).subtype θ * (P /ₘ g).eval₂ (subfieldValuationRing v K).subtype θ = π * f₂.eval₂ (subfieldValuationRing v K).subtype θ := by
+      ∃ f₂ : (subfieldValuationRing v K)[X], f.eval₂ (subfieldValuationRing v K).subtype θ * (P /ₘ g).eval₂
+          (subfieldValuationRing v K).subtype θ = π * f₂.eval₂ (subfieldValuationRing v K).subtype θ := by
     intro f hf
     obtain ⟨r₁, hr₁⟩ := hdvd _ (hDiff3 f hf)
     obtain ⟨ρ₁, hRho6⟩ := hdvd _ hρ
@@ -249,9 +255,11 @@ private lemma integral_eval_value_from_subfield (π : E) (K : Subfield E) (hπ :
     have hComp3 := congrArg (fun q => q.eval₂ (subfieldValuationRing v K).subtype θ) hRho6
     simp only [eval₂_add, eval₂_mul, eval₂_sub, hEvalC2] at hf' hP' hr hComp3 ⊢
     rw [h0] at hP'
-    linear_combination (-(P /ₘ g).eval₂ (subfieldValuationRing v K).subtype θ) * hf' + ((f /ₘ g).eval₂ (subfieldValuationRing v K).subtype θ) * hP' +
+    linear_combination (-(P /ₘ g).eval₂ (subfieldValuationRing v K).subtype θ) * hf' + ((f /ₘ g).eval₂
+        (subfieldValuationRing v K).subtype θ) * hP' +
       ((P /ₘ g).eval₂ (subfieldValuationRing v K).subtype θ) * hr - ((f /ₘ g).eval₂ (subfieldValuationRing v K).subtype θ) * hComp3
-  have hind : ∀ k : ℕ, ∀ f : (subfieldValuationRing v K)[X], f.eval₂ (subfieldValuationRing v K).subtype θ ≠ 0 → v π ^ k < v (f.eval₂ (subfieldValuationRing v K).subtype θ) →
+  have hind : ∀ k : ℕ, ∀ f : (subfieldValuationRing v K)[X], f.eval₂ (subfieldValuationRing v K).subtype θ ≠ 0 →
+      v π ^ k < v (f.eval₂ (subfieldValuationRing v K).subtype θ) →
       ∃ a ∈ K, v (f.eval₂ (subfieldValuationRing v K).subtype θ) = v a := by
     intro k
     induction k with
@@ -301,7 +309,8 @@ private lemma exists_nonzero_subfield_mul_le_one (K : Subfield E) (c : ℕ → E
       · exact le_rfl
       · exact (hb i hi).trans hj1.le
 
-private lemma simple_root_eval_value_from_subfield (hR : UniformizerAndRestrictionFacts) (K : Subfield E) (θ : E) (P : E[X]) (hP : P.Monic)
+private lemma simple_root_eval_value_from_subfield (hR : UniformizerAndRestrictionFacts) (K : Subfield E) (θ :
+    E) (P : E[X]) (hP : P.Monic)
     (hc : ∀ i, P.coeff i ∈ K ∧ v (P.coeff i) ≤ 1) (h0 : P.eval θ = 0) (h1 : v (P.derivative.eval θ) = 1)
     (f : E[X]) (hf : ∀ i, f.coeff i ∈ K) (hNonzero : f.eval θ ≠ 0) : ∃ a ∈ K, v (f.eval θ) = v a := by
   obtain ⟨ϖ, hVarpiPos, hϖ, -, hGapLe⟩ := (hR E v).1

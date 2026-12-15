@@ -120,7 +120,8 @@ private theorem homogenize_witt_weighted_homogeneous {ζ : Type} (k : ℕ) (R : 
   set u := wittVariables p (fun _ : Option ζ => n) K
   have hz : ∀ (w : ζ) (j : ℕ), (u (some w) * teichmullerGeometricFactor n (u none)).coeff j ∈
       Φ.F ((n : ℤ) * (p : ℤ) ^ j) := fun w j => by
-    simpa using ((witt_variables_degree_bound3 p K _ (some w) j).mul (geometric_factor_witt_degree_bound n (witt_variables_degree_bound3 p K _ none j))) j
+    simpa using ((witt_variables_degree_bound3 p K _ (some w) j).mul (geometric_factor_witt_degree_bound n
+        (witt_variables_degree_bound3 p K _ none j))) j
       le_rfl
   have h0 : (u none).coeff 0 ∈ Φ.F 1 := by simpa using witt_variables_degree_bound3 p K _ none 0 0 le_rfl
   refine AddSubgroup.sum_mem _ fun a ha => Submodule.smul_mem (weightedHomogeneousSubmodule K _ _)

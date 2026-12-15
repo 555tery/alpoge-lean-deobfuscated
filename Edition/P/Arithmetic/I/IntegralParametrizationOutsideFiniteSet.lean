@@ -22,7 +22,8 @@ open scoped Polynomial
 
 theorem integral_parametrization_cofinite : RationalCurveParam := by
   intro G p q hG hpq hGAux11
-  obtain ⟨c, p₁, q₁, A, B, hc, rfl, rfl, hB, hAB⟩ := RationalCurveParam.PolynomialParametrization2.exists_common_right_factor_with_inverse hpq
+  obtain ⟨c, p₁, q₁, A, B, hc, rfl, rfl, hB, hAB⟩ :=
+      RationalCurveParam.PolynomialParametrization2.exists_common_right_factor_with_inverse hpq
   have hG₁ : aeval ![p₁, q₁] G = 0 := by
     apply RationalCurveParam.PolynomialParametrization2.eq_zero_of_comp_eq_zero hc
     rw [← RationalCurveParam.PolynomialParametrization2.aeval_comp_pair_eq_comp_aeval]

@@ -7,7 +7,7 @@ evaluation.
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace FieldClosureComparison.ConstructibleFieldLoci
+namespace Complexes.ConstructibleFieldLoci
 open MvPolynomial PrimeSpectrum Topology Set TensorProduct
 variable {R S K F : Type} [CommRing R] [CommRing S] [Field K] [Field F]
 def point2 (a : R →+* K) : PrimeSpectrum R := ⟨RingHom.ker a, RingHom.ker_isPrime a⟩
@@ -71,4 +71,4 @@ theorem exists_finite_support_constructible (T : Finset (Finset (MvPolynomial �
   have c : ∀ p : MvPolynomial ℕ ℤ, (∀ i ∈ p.vars, i < m) → ev e p = ev e' p := fun p hp =>
     hom_congr_vars (Subsingleton.elim _ _) (fun i hi _ => by rw [ev_X, ev_X, h i (hp i hi)]) rfl
   exact ⟨t, ht, fun p hp => (c p ((hm t ht).1 p hp)).symm.trans (h1 p hp), fun z => h2 ((c _ (hm t ht).2).trans z)⟩
-end FieldClosureComparison.ConstructibleFieldLoci
+end Complexes.ConstructibleFieldLoci

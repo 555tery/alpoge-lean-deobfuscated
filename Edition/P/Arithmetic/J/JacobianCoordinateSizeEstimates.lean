@@ -11,7 +11,7 @@ public import P.Arithmetic.C.ChartEvaluationAndJacobianRatios
 
 noncomputable section
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds.DeriveValuationJacobianWitness
-open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7.HeightTransfer2
 
 variable {G : ℕ → ℕ}
 

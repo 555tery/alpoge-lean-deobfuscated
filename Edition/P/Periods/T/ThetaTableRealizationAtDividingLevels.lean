@@ -8,11 +8,11 @@ import P.Periods.F.FiniteThetaTranslationIdentities
 import P.Periods.T.ThetaCriterionWithExponentialRoots
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization.PeriodEncodingEnumeration
+namespace Reduction24.PeriodEncodingEnumeration
 
 variable {g N M s k : ℕ}
 
-theorem congr_iff_exists_smul_shift {q : ℕ} {x y : (Fin g → ℤ) × (Fin g → ℤ)} : CompatibleOrder q x y ↔ ∃ t, x = y + q • t := by
+theorem congr_iff_exists_smul_shift {q : ℕ} {x y : (Fin g → ℤ) × (Fin g → ℤ)} : ModEqPair q x y ↔ ∃ t, x = y + q • t := by
   refine ⟨fun h => ?_, ?_⟩
   · choose t ht using fun i => (h i).1
     choose u hu using fun i => (h i).2
@@ -37,7 +37,7 @@ theorem theta_level_le_certificate_denom (g : ℕ) (hk : 2 ≤ k) : reductionCon
         rw [certificateDenominator, relationDegree2, mul_pow (g + 1)]
         ring
 
-theorem primitive_root_iff_exists_embedding [NeZero M] {ζ : AlgebraicClosureRat} :
+theorem isPrimitiveRoot_iff_exists_embedding2 [NeZero M] {ζ : AlgebraicClosureRat} :
     IsPrimitiveRoot ζ (2 * M ^ 2) ↔ ∃ e : AlgebraicClosureRat →+* ℂ, e ζ = expPiI (1 / M ^ 2) := by
   have M₂ : (M : ℂ) ≠ 0 := NeZero.ne _
   have p : IsPrimitiveRoot (expPiI (1 / M ^ 2)) (2 * M ^ 2) := by
@@ -55,46 +55,46 @@ theorem primitive_root_iff_exists_embedding [NeZero M] {ζ : AlgebraicClosureRat
         Polynomial.cyclotomic_eq_minpoly_rat p (NeZero.pos _), minpoly.aeval]⟩)
   exact ⟨e, he⟩
 
-theorem theta_value_eq_scaled_theta_sum (hM : M ≠ 0) (hN : N ∣ M) {Ω : Matrix (Fin g) (Fin g) ℂ}
+theorem torsionValue_eq_twistedThetaSum (hM : M ≠ 0) (hN : N ∣ M) {Ω : Matrix (Fin g) (Fin g) ℂ}
     (h : IsPeriodMatrix Ω)
     (l : (Fin g → ℤ) × (Fin g → ℤ)) (b : BoundedCoordinatePair (Fin g) N) :
-    trivialAbelianVariety N Ω (torsion_of_smooth_case M l) b = int_matrix_ext_of_mod_mul_vec (expPiI (1 / M ^ 2)) (thetaNullValue M Ω) l
+    thetaCoordinate2 N Ω (scaledLatticePoint M l) b = twistedThetaSum2 (expPiI (1 / M ^ 2)) (thetaNullValue M Ω) l
       ((M / N) • integerRepresentatives b) := by
   obtain ⟨j, rfl⟩ := hN
   have N₀ := left_ne_zero_of_mul hM
   have j₀ : (j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (right_ne_zero_of_mul hM)
-  rw [theta_sum_eq_translate_at_torsion _ _ hM h, theta_coord_eq_translate h, torsion_point_eq_inv_smul_lattice,
+  rw [twistedThetaSum_eq_translate _ _ hM h, theta_coord_eq_translate h, torsion_point_eq_inv_smul_lattice,
     Nat.mul_div_cancel_left _ N₀.bot_lt, ← natCast_zsmul,
-    torsion_of_smooth_case.eq_1 _ (_ • _), lattice_cast_zsmul, smul_smul, Nat.cast_mul, Int.cast_natCast, mul_inv,
+    scaledLatticePoint.eq_1 _ (_ • _), lattice_cast_zsmul, smul_smul, Nat.cast_mul, Int.cast_natCast, mul_inv,
       inv_mul_cancel_right₀ j₀]
 
-theorem ThetaInterpolationCriterion.is_theta_value_table (hL : reductionConstant g ≤ M) (h₄ : 4 ∣ M) (hN : N ∣ M) {R : Type} [CommRing R]
+theorem ThetaInterpolationCriterion.isThetaValueTable (hL : reductionConstant g ≤ M) (h₄ : 4 ∣ M) (hN : N ∣ M) {R : Type} [CommRing R]
     [DecidableEq R]
     {φ : R →+* AlgebraicClosureRat} (hφ : Function.Injective φ) {ζ : R} {y : BoundedCoordinatePair (Fin g) M →
       R} (h : ThetaInterpolationCriterion ζ y) :
-    IsThetaValueTable (N := N) (M := M) (s := s) fun l b =>
-      φ (int_matrix_ext_of_mod_mul_vec ζ y (integerRepresentatives l) ((M / N) • integerRepresentatives b)) := by
+    RealizesTorsionThetaTable (N := N) (M := M) (s := s) fun l b =>
+      φ (twistedThetaSum2 ζ y (integerRepresentatives l) ((M / N) • integerRepresentatives b)) := by
   have hM : M ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hL).ne'
   have := NeZero.mk hM
-  obtain ⟨e, he⟩ := primitive_root_iff_exists_embedding.1 ((h.isPrimitiveRoot hM).map_of_injective hφ)
-  obtain ⟨Ω, hOmegaPos, κ, kappa, hκ⟩ := (theta_criterion_iff_proportional_theta hL h₄ (e := e.comp φ) (e.injective.comp hφ) he).1 h
-  refine ⟨e, Ω, κ, hOmegaPos, kappa, fun l b => ?_⟩
-  rw [theta_value_eq_scaled_theta_sum hM hN hOmegaPos, hκ, support_weight_smul, ← he]
-  exact congrArg _ (map_option_laurent_eval _ _ (e.comp φ) ζ y).symm
+  obtain ⟨e, he⟩ := isPrimitiveRoot_iff_exists_embedding2.1 ((h.isPrimitiveRoot hM).map_of_injective hφ)
+  obtain ⟨Ω, hPeriod12, κ, hNonzero55, hκ⟩ := (thetaNull_iff_exists_periodMatrix hL h₄ (e := e.comp φ) (e.injective.comp hφ) he).1 h
+  refine ⟨e, Ω, κ, hPeriod12, hNonzero55, fun l b => ?_⟩
+  rw [torsionValue_eq_twistedThetaSum hM hN hPeriod12, hκ, twistedThetaSum_smul2, ← he]
+  exact congrArg _ (map_twistedThetaSum2 _ _ (e.comp φ) ζ y).symm
 
-theorem consequence_of_theta_value_table [DecidableEq AlgebraicClosureRat] (hL : reductionConstant g ≤ M) (h₄ : 4 ∣ M) (hN : N ∣ M)
+theorem isThetaValueTable_of_thetaNull [DecidableEq AlgebraicClosureRat] (hL : reductionConstant g ≤ M) (h₄ : 4 ∣ M) (hN : N ∣ M)
     (hs : M ≤ s)
-    {w : BoundedCoordinatePair (Fin g) s → BoundedCoordinatePair (Fin g) N → AlgebraicClosureRat} (h : IsThetaValueTable (M := M) w) :
+    {w : BoundedCoordinatePair (Fin g) s → BoundedCoordinatePair (Fin g) N → AlgebraicClosureRat} (h : RealizesTorsionThetaTable (M := M) w) :
       ∃ (ζ : AlgebraicClosureRat) (y : BoundedCoordinatePair (Fin g) M → AlgebraicClosureRat),
       ζ ^ (2 * M ^ 2) = 1 ∧ (∀ r, ∃ l b, y r = w l b) ∧ ThetaInterpolationCriterion ζ y ∧
-        ∀ l b, w l b = int_matrix_ext_of_mod_mul_vec ζ y (integerRepresentatives l) ((M / N) • integerRepresentatives b) := by
+        ∀ l b, w l b = twistedThetaSum2 ζ y (integerRepresentatives l) ((M / N) • integerRepresentatives b) := by
   have hM : M ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hL).ne'
   have := NeZero.mk hM
   have := NeZero.mk (ne_zero_of_dvd_ne_zero hM hN)
-  obtain ⟨e, Ω, κ, hOmegaPos, kappa, h⟩ := h
+  obtain ⟨e, Ω, κ, hPeriod12, hNonzero55, h⟩ := h
   obtain ⟨ζ, hζ⟩ : ∃ ζ, e ζ = expPiI (1 / M ^ 2) := by
     obtain ⟨η, hη⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot AlgebraicClosureRat (2 * M ^ 2)
-    obtain ⟨e', heBound2⟩ := primitive_root_iff_exists_embedding.1 hη
+    obtain ⟨e', heBound2⟩ := isPrimitiveRoot_iff_exists_embedding2.1 hη
     obtain ⟨n, -, hn⟩ := (hη.map_of_injective e.injective).eq_pow_of_pow_eq_one
       (heBound2 ▸ (hη.map_of_injective e'.injective).pow_eq_one)
     exact ⟨η ^ n, (map_pow _ _ _).trans hn⟩
@@ -102,13 +102,13 @@ theorem consequence_of_theta_value_table [DecidableEq AlgebraicClosureRat] (hL :
     w (fun i => (r.1 i).castLE hs, fun i => (r.2 i).castLE hs) 0
   have hy : thetaNullValue M Ω = κ • (e ∘ y) := funext fun r => by
     refine Eq.trans ?_ (h _ 0)
-    rw [theta_coord_eq_translate hOmegaPos, show boundedToRealPair (0 : BoundedCoordinatePair (Fin g) N) = 0 by
+    rw [theta_coord_eq_translate hPeriod12, show boundedToRealPair (0 : BoundedCoordinatePair (Fin g) N) = 0 by
       ext <;> simp [boundedToRealPair], twisted_translate_zero, thetaNullValue,
         torsion_point_eq_inv_smul_lattice]
     rfl
-  refine ⟨ζ, y, (primitive_root_iff_exists_embedding.2 ⟨e, hζ⟩).pow_eq_one, fun r => ⟨_, _, rfl⟩,
-    (theta_criterion_iff_proportional_theta hL h₄ e.injective hζ).2 ⟨Ω, hOmegaPos, κ, kappa, hy⟩, fun l b =>
-      e.injective (mul_left_cancel₀ kappa ?_)⟩
-  rw [← h, theta_value_eq_scaled_theta_sum hM hN hOmegaPos, hy, support_weight_smul, map_option_laurent_eval, hζ]
+  refine ⟨ζ, y, (isPrimitiveRoot_iff_exists_embedding2.2 ⟨e, hζ⟩).pow_eq_one, fun r => ⟨_, _, rfl⟩,
+    (thetaNull_iff_exists_periodMatrix hL h₄ e.injective hζ).2 ⟨Ω, hPeriod12, κ, hNonzero55, hy⟩, fun l b =>
+      e.injective (mul_left_cancel₀ hNonzero55 ?_)⟩
+  rw [← h, torsionValue_eq_twistedThetaSum hM hN hPeriod12, hy, twistedThetaSum_smul2, map_twistedThetaSum2, hζ]
 
-end PeriodLatticeRealization.PeriodEncodingEnumeration
+end Reduction24.PeriodEncodingEnumeration

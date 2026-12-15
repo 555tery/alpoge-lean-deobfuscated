@@ -99,14 +99,14 @@ theorem uniform_abc_reduction : UniformAbcReduction := by
     change ((1 : ℤ) : ℝ) * lK2 F P w + ((1 : ℤ) : ℝ) * onePlusLogAbsDiscriminant F P w + ((a : ℤ) : ℝ) * lA2 F P w + _ = _
     push_cast
     ring
-  choose scaledOrbitSet HasBoundedModelData hSizeBound19 hMs using hExistsExceptional
+  choose chosenSets multipliers3 hSizeBound19 hMs using hExistsExceptional
   obtain ⟨hStepLe2, hScaledSum4, hJoint3⟩ := hFamilyAux4 k (toVariety3 V)
   obtain ⟨blockTest, hZNondeg, hu⟩ := hStepLe2 ((Set.range fun i : {i // f i ≠ 0} => f i) ∪
       Set.range fun i => V.coord i / V.coord 0) ((Set.finite_range _).union (Set.finite_range _))
     (by
       rintro (⟨i, hi⟩ | ⟨i, hi⟩)
       · exact i.2 hi
-      · exact div_ne_zero (V.coord_ne_zero5 i) (V.coord_ne_zero5 0) hi)
+      · exact div_ne_zero (V.coordNeZero i) (V.coordNeZero 0) hi)
   obtain ⟨fieldExceptional, hCompact, hKs⟩ := hScaledSum4 K
   obtain ⟨MulGroupRing, hZBound9, hAs⟩ := hScaledSum4 A
   obtain ⟨definesPlaneCurve, RepSubgroupConjAndIndex, hZBound8, hB⟩ := hBReal k V D D' onePlusLogAbsDiscriminant hD hDPrime3 hLD
@@ -117,8 +117,8 @@ theorem uniform_abc_reduction : UniformAbcReduction := by
   have hCoordMulEqn : ∀ (x : V.X) (b i : Fin (V.M + 1)), V.coord i / V.coord 0 * A.eqn x =
       V.coord i / V.coord b * ((V.coord 0 / V.coord b) / A.eqn x)⁻¹ := by
     intro x b i
-    have := V.coord_ne_zero5 0
-    have := V.coord_ne_zero5 b
+    have := V.coordNeZero 0
+    have := V.coordNeZero b
     have := A.eqn_ne_zero x
     field_simp
   obtain ⟨ApproximationStatement, CanonicalThetaHeightBounds, BoundedFrobeniusPrime, hBase7, hH⟩ := hHG k (toVariety3 V) A lA2 (V.M + 1)
@@ -130,15 +130,15 @@ theorem uniform_abc_reduction : UniformAbcReduction := by
     (fun x => by
       obtain ⟨b, hb, hu⟩ := hAx x
       refine ⟨b, ?_⟩
-      rw [hCoordMulEqn x b b, div_self (V.coord_ne_zero5 b), one_mul]
+      rw [hCoordMulEqn x b b, div_self (V.coordNeZero b), one_mul]
       exact hu.inv2)
-  obtain ⟨jointExceptional, hJointProper, hJointBound⟩ := hJoint3 {i // f i ≠ 0} scaledOrbitSet hSizeBound19
+  obtain ⟨jointExceptional, hJointProper, hJointBound⟩ := hJoint3 {i // f i ≠ 0} chosenSets hSizeBound19
   obtain ⟨IsIntegerValued, hComapTop2, hProdBound7⟩ := hProdNe k (toVariety3 V) K A 1 (fun _ => D') ⟨sample, hK⟩ hEntropyEstimate
     (fun _ => hDPrimeBound) r ε hε
   obtain ⟨Z, hDataZ, hZLePow⟩ := hJoint3 (Fin 7) ![IsIntegerValued, jointExceptional, blockTest, fieldExceptional, MulGroupRing, definesPlaneCurve, ApproximationStatement]
     (by intro i; fin_cases i; exacts [hComapTop2, hJointProper, hZNondeg, hCompact, hZBound9, hZBound8, hBase7])
   obtain ⟨C₁, hC₁⟩ := hProdBound7 lK2 lA2 (fun _ => onePlusLogAbsDiscriminant) hLMem2 hlAux (fun _ => hLD)
-  refine ⟨Z, C₁ + 2 * finrank ℚ k * (Real.log ((∏ i, HasBoundedModelData i : ℕ+) : ℕ) + Real.log (RepSubgroupConjAndIndex : ℕ)) +
+  refine ⟨Z, C₁ + 2 * finrank ℚ k * (Real.log ((∏ i, multipliers3 i : ℕ+) : ℕ) + Real.log (RepSubgroupConjAndIndex : ℕ)) +
     (a + ε) * BoundedFrobeniusPrime, hDataZ, ?_⟩
   intro F _ _ _ hr P hPCast hPD y z hy hz
   have hnot : ∀ i, P.pt ∉ ![IsIntegerValued, jointExceptional, blockTest, fieldExceptional, MulGroupRing, definesPlaneCurve, ApproximationStatement] i := fun i h => hPCast (hZLePow i h)
@@ -151,11 +151,11 @@ theorem uniform_abc_reduction : UniformAbcReduction := by
   have hBControl : P'.pt ∉ definesPlaneCurve := hPointEq3 ▸ hnot 5
   have hPointMem2 : P'.pt ∉ ApproximationStatement := hPointEq3 ▸ hnot 6
   obtain ⟨c, hc, hyc⟩ := hP' (Fin (V.M + 1)) V.K (V.coord 0) (fun i => V.coord i / V.coord 0) y
-    (V.coord_ne_zero5 0) (fun i => Or.inr (hu _ (hnot 2) _ (Or.inr ⟨i, rfl⟩)))
+    (V.coordNeZero 0) (fun i => Or.inr (hu _ (hnot 2) _ (Or.inr ⟨i, rfl⟩)))
     (by
       convert hy using 1
       funext i
-      rw [smul_eq_mul, div_mul_cancel₀ _ (V.coord_ne_zero5 0)])
+      rw [smul_eq_mul, div_mul_cancel₀ _ (V.coordNeZero 0)])
   obtain ⟨c', hc', hInput5⟩ := hP' (Fin (N + 1)) _ sample f z hK.1
     (fun i => by
       by_cases h : f i = 0
@@ -177,20 +177,20 @@ theorem uniform_abc_reduction : UniformAbcReduction := by
   have hdPos : (0 : ℝ) < finrank k F := by
     have : Module.Finite k F := Module.Finite.of_restrictScalars_finite ℚ k F
     exact_mod_cast Module.finrank_pos
-  have hDvd2 : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by
+  have hFinrankMul : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by
     exact_mod_cast (Module.finrank_mul_finrank ℚ k F).symm
   have hsK := hScale3 k _ K lK2 hLMem2 F P' fun h => hPK (hKs h)
   have hD3 := hScale3 k _ D' onePlusLogAbsDiscriminant hLD F P' (by rw [hDPrimeCompat, hPointEq3]; exact hPD)
   have hsA := hScale3 k _ A lA2 hlAux F P' fun h => hA3 (hAs h)
   have hLocalEstimate7 : ∀ (w : IndexSet F) (j : {i // f i ≠ 0}),
-      Real.log (w.bound (HasBoundedModelData j)) ≤ Real.log (w.bound (∏ i, HasBoundedModelData i)) := by
+      Real.log (w.bound (multipliers3 j)) ≤ Real.log (w.bound (∏ i, multipliers3 i)) := by
     intro w j
-    rw [← Finset.mul_prod_erase Finset.univ HasBoundedModelData (Finset.mem_univ j), ((hPL F).2.1 w _ _).2.1]
-    have h1 := ((hPL F).2.1 w (HasBoundedModelData j) 1).1
-    have h2 := ((hPL F).2.1 w (∏ i ∈ Finset.univ.erase j, HasBoundedModelData i) 1).1
+    rw [← Finset.mul_prod_erase Finset.univ multipliers3 (Finset.mem_univ j), ((hPL F).2.1 w _ _).2.1]
+    have h1 := ((hPL F).2.1 w (multipliers3 j) 1).1
+    have h2 := ((hPL F).2.1 w (∏ i ∈ Finset.univ.erase j, multipliers3 i) 1).1
     exact Real.log_le_log (by linarith) (le_mul_of_one_le_right (by linarith) h2)
   have hKey2 : ∀ w : IndexSet F, Real.log (⨆ i, w.norm (P'.value2 (f i))) ≤
-      lK2 F P' w + onePlusLogAbsDiscriminant F P' w + a * lA2 F P' w + Real.log (w.bound (∏ i, HasBoundedModelData i)) := by
+      lK2 F P' w + onePlusLogAbsDiscriminant F P' w + a * lA2 F P' w + Real.log (w.bound (∏ i, multipliers3 i)) := by
     intro w
     obtain ⟨i, hi⟩ : ∃ i, w.norm (P'.value2 (f i)) = ⨆ j, w.norm (P'.value2 (f j)) :=
       exists_eq_ciSup_of_finite
@@ -208,14 +208,14 @@ theorem uniform_abc_reduction : UniformAbcReduction := by
     have hfi : f i ≠ 0 := fun h => hNormLe (by rw [h, hValZero])
     exact (hMs ⟨i, hfi⟩ F P' w fun h => hPExtra (hJointBound ⟨i, hfi⟩ h)).trans
       (by linarith [hLocalEstimate7 w ⟨i, hfi⟩])
-  have hsN := log_bound_finite_support hPL (F := F) (∏ i, HasBoundedModelData i)
+  have hsN := log_bound_finite_support hPL (F := F) (∏ i, multipliers3 i)
   have e1 : Height.logHeight z = ∑ᶠ w : IndexSet F, Real.log (⨆ i, w.norm (P'.value2 (f i))) := by
     rw [hInput5, Height.logHeight_smul_eq_logHeight _ hc']
     exact (hPL F).2.2.2.2 _ _ hx0
   have e2 : ∑ᶠ w : IndexSet F, Real.log (⨆ i, w.norm (P'.value2 (f i))) ≤ ∑ᶠ w, lK2 F P' w +
       ∑ᶠ w, onePlusLogAbsDiscriminant F P' w + a * ∑ᶠ w, lA2 F P' w +
-        2 * finrank ℚ F * Real.log ((∏ i, HasBoundedModelData i : ℕ+) : ℕ) := by
-    rw [← (hPL F).2.2.2.1 (∏ i, HasBoundedModelData i), ← finsum_add_four (a : ℝ) hsK hD3 hsA hsN]
+        2 * finrank ℚ F * Real.log ((∏ i, multipliers3 i : ℕ+) : ℕ) := by
+    rw [← (hPL F).2.2.2.1 (∏ i, multipliers3 i), ← finsum_add_four (a : ℝ) hsK hD3 hsA hsN]
     exact finsum_le_finsum (log_sup_norm_finite_support hPL fun i => P'.value2 (f i))
       (support_add_four_finite _ hsK hD3 hsA hsN) hKey2
   obtain ⟨hFiniteBound2, hGramLower⟩ := hB F P' c hBControl hc
@@ -273,10 +273,10 @@ theorem uniform_abc_reduction : UniformAbcReduction := by
   have key : (∑ᶠ w : IndexSet F, Real.log (⨆ i, w.norm (P'.value2 (f i)))) / finrank k F ≤
       (∑ᶠ w, lK2 F P' w) / finrank k F + (∑ w ∈ T, onePlusLogAbsDiscriminant F P' w) / finrank k F +
         a * ((∑ᶠ w, lA2 F P' w) / finrank k F) + 2 * finrank ℚ k *
-          (Real.log ((∏ i, HasBoundedModelData i : ℕ+) : ℕ) + Real.log (RepSubgroupConjAndIndex : ℕ)) := by
+          (Real.log ((∏ i, multipliers3 i : ℕ+) : ℕ) + Real.log (RepSubgroupConjAndIndex : ℕ)) := by
     rw [div_le_iff₀ hdPos, add_mul, add_mul, add_mul, div_mul_cancel₀ _ hdPos.ne',
       div_mul_cancel₀ _ hdPos.ne', mul_assoc (a : ℝ), div_mul_cancel₀ _ hdPos.ne']
-    rw [hDvd2] at e2 e3
+    rw [hFinrankMul] at e2 e3
     nlinarith
   have hSix2 : (a + ε) * ((∑ᶠ w, lA2 F P' w) / finrank k F) ≤
       (a + ε) * (Height.logHeight y / finrank k F) + (a + ε) * BoundedFrobeniusPrime := by

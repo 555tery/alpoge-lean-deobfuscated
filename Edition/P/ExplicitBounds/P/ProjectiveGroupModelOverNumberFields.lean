@@ -10,7 +10,7 @@ import P.ExplicitBounds.P.ProjectivePointLawsAndMorphismGluing
 import P.ExplicitBounds.G.GradedQuotientProjectiveCharts
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.ThetaAlgebraization
 
 open MvPolynomial
@@ -24,18 +24,18 @@ theorem hasMultihomogeneousLaws.congr {A Ω : Type} [CommRing A] [Field Ω] {e :
   intro b₀
   choose a h1 h2 using k
   choose c c0 hc using h1
-  obtain ⟨p, d, p1, p2, hStep16⟩ := h (a b₀)
+  obtain ⟨p, d, p1, p2, hDecomp44⟩ := h (a b₀)
   refine ⟨p, d, p1, fun e => p2 (funext fun i => ?_), fun b => ?_⟩
   · exact (mul_eq_zero.1 ((eval2_smul_multihomogeneous _ (p1 i) (hc b₀)).symm.trans
       (congrFun e i))).resolve_left
       (multidegree_prod_ne_zero d (c0 b₀))
-  · obtain ⟨u, hu⟩ := hStep16 (a b)
+  · obtain ⟨u, hu⟩ := hDecomp44 (a b)
     obtain ⟨v, hWitness⟩ := h2 b
     refine ⟨(d.prod fun j n => c b j ^ n) * (u * v), funext fun i => ?_⟩
     rw [eval2_smul_multihomogeneous _ (p1 i) (hc b), congrFun hu i, hWitness]
     simp [mul_assoc]
 
-theorem hasMultihomogeneousLaws.exists_factor_of_surjective (k : AlgebraicIntermediateField) {x : α → ∀ j, ι j → RationalAlgebraicClosure} {y : α → κ →
+theorem hasMultihomogeneousLaws.descend4 (k : AlgebraicIntermediateField) {x : α → ∀ j, ι j → RationalAlgebraicClosure} {y : α → κ →
     RationalAlgebraicClosure}
     (h : hasMultihomogeneousLaws (RingHom.id RationalAlgebraicClosure) x y) (hg : ∀ (g : absoluteFixingGroup k) a, ∃ b,
       (∀ j, ∃ c : RationalAlgebraicClosure, c ≠ 0 ∧ (fun i => g.1 (x b j i)) = c • x a j) ∧
@@ -43,7 +43,7 @@ theorem hasMultihomogeneousLaws.exists_factor_of_surjective (k : AlgebraicInterm
           hasMultihomogeneousLaws (algebraMap k RationalAlgebraicClosure) x y := by
   classical
   intro a₀
-  obtain ⟨p, d, p1, p2, hStep16⟩ := h a₀
+  obtain ⟨p, d, p1, p2, hDecomp44⟩ := h a₀
   have := Fintype.ofFinite κ
   obtain ⟨L, _, r, h₁, h₂⟩ := exists_finite_stable_field_restriction (Finset.univ.biUnion fun i => (p i).coeffs)
   have m : ∀ i m, (p i).coeff m ∈ L := fun i m => by
@@ -88,7 +88,7 @@ theorem hasMultihomogeneousLaws.exists_factor_of_surjective (k : AlgebraicInterm
   have law : ∀ q a, ∃ c : RationalAlgebraicClosure, V q a = c • y a := fun q a => by
     obtain ⟨b, h1, v, hWitness⟩ := hg (s q) a
     choose c c0 hc using h1
-    obtain ⟨u, hu⟩ := hStep16 b
+    obtain ⟨u, hu⟩ := hDecomp44 b
     refine ⟨(d.prod fun j n => c j ^ n)⁻¹ * ((s q).1 u * v), funext fun i => ?_⟩
     have e2 := eval₂_comp_left ((s q).1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure) (RingHom.id RationalAlgebraicClosure)
       (fun t => x b t.1 t.2) (p i)
@@ -110,7 +110,7 @@ end ArithBounds.ThetaAlgebraization
 end
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6
 namespace ArithBounds.ThetaAlgebraization
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial
@@ -333,7 +333,7 @@ end ArithBounds.ThetaAlgebraization
 end
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6
 namespace ArithBounds.ThetaAlgebraization
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial MonoidalCategory CartesianMonoidalCategory
@@ -358,7 +358,7 @@ theorem exists_rational_point_over_zero (h0 : x 0 ≠ 0)
   have a := h₁ (θ.symm 0)
   rw [Equiv.apply_symm_apply] at a
   obtain ⟨Q, -, hQ⟩ :=
-    ProjectiveCoordinateCover.HasProjectiveCoords.exists_factor_of_surjective c (RingHom.id k) (algebraMap k RationalAlgebraicClosure) (P := θ.symm 0)
+    ProjectiveCoordinateCover.HasProjectiveCoords.descend4 c (RingHom.id k) (algebraMap k RationalAlgebraicClosure) (P := θ.symm 0)
     (x := fun i => ⟨_, m i⟩) (a.coordinates_iff_unit_smul.2 ⟨(Units.mk0 _ hj)⁻¹, funext fun i => by
       simp [div_eq_inv_mul, Units.smul_def]⟩)
   have w : Q.left ≫ X.hom = 𝟙 _ := (Over.w Q).trans (Spec.map_id _)
@@ -368,7 +368,7 @@ theorem exists_rational_point_over_zero (h0 : x 0 ≠ 0)
 
 end
 
-theorem GaloisProjectiveImage.exists_projective_model_charts {k : AlgebraicIntermediateField} {G ι : Type} [Finite ι]
+theorem GaloisProjectiveImage.exists_abelianVariety {k : AlgebraicIntermediateField} {G ι : Type} [Finite ι]
     [AddCommGroup G] [DistribMulAction (absoluteFixingGroup k) G]
     {x : G → ι → RationalAlgebraicClosure} (h : GaloisProjectiveImage k x)
     (law : hasMultihomogeneousLaws (RingHom.id RationalAlgebraicClosure) (fun (a : G × G) (j : Fin 2) =>
@@ -398,7 +398,7 @@ theorem GaloisProjectiveImage.exists_projective_model_charts {k : AlgebraicInter
         fun T _ => by
     rw [Set.image_univ]
     exact geometric_points_meet_locally_closed _ T
-  have hJoint5 := law.exists_factor_of_surjective k fun g a => ⟨(g⁻¹ • a.1, g⁻¹ • a.2), fun j => by
+  have hJoint5 := law.descend4 k fun g a => ⟨(g⁻¹ • a.1, g⁻¹ • a.2), fun j => by
     fin_cases j
     · simpa using scaleChain g (g⁻¹ • a.1)
     · simpa using scaleChain g (g⁻¹ • a.2), by

@@ -36,8 +36,8 @@ theorem projectionBound_holds : ProjectionBoundReduction := by
   have hTransferInv : actOnSub A g (actOnSub A g⁻¹ S) = S := transfer_inv_cancel g S
   have hAdmissible : A.Generated (actOnSub A g⁻¹ S) := hS.act2 g⁻¹
   have zilber_pink_of_orthogonal_to_both := (hScaling.exact.zilber_pink_of_orthogonal_to_both A d q p S K hS hK).2
-  have hSup5 := hU (S ⊔ K) (Or.inl rfl)
-  have hInf2 := hU (S ⊓ K) (Or.inr rfl)
+  have hUSup := hU (S ⊔ K) (Or.inl rfl)
+  have hUInf := hU (S ⊓ K) (Or.inr rfl)
   have hLK := hL K
   have hLS := hL (actOnSub A g⁻¹ S)
   have hExactP := (hScaling.exact.t1 A d q g p).2.1 _ hAdmissible
@@ -45,15 +45,15 @@ theorem projectionBound_holds : ProjectionBoundReduction := by
   rw [hTransferInv] at hExactP hExactL
   have hgp : (A.pl q).volume3 (g • p) = 0 := by rw [(A.height_smul_origin_fixed q g p).1]; exact hp
   have t2 := (hScaling.exact.t2 A d q (g • p) p hgp hp).1 S
-  have hUpper20 := (abs_le.1 t2).2
+  have hLeOfAbs := (abs_le.1 t2).2
   have e1 : ∀ T : A.M.Sub Unit, pairing2 (Filtration2.indicator2 T).center2 x.center2 = pairing2 (Filtration2.indicator2 T) x - val T * x.mean2 := fun T => by
     rw [Filtration2.inner_truncation hm, Filtration2.degree_indicator]
   have hGramEq : pairing2 (Filtration2.indicator2 (actOnSub A g⁻¹ S)).center2 x.center2 = pairing2 (Filtration2.indicator2 S) (g • x) - val S * x.mean2 := by
     rw [← A.toEquivariantModel.inner_actOn g, modularAction_centered2, modularAction_centered2, modularAction_indicator, hTransferInv, Filtration2.inner_truncation hm, Filtration2.degree_indicator,
       A.toEquivariantModel.degree_actOn]
     rfl
-  have hSupStep := Filtration2.gram_diff_le_of_inf_step_le (le_sup_right : K ≤ S ⊔ K) hc
-  have hInfStep := Filtration2.le_gram_diff_of_le_step (inf_le_left : S ⊓ K ≤ S) hx'
+  have hMonoSup := Filtration2.gram_diff_le_of_inf_step_le (le_sup_right : K ≤ S ⊔ K) hc
+  have hMonoInf := Filtration2.le_gram_diff_of_le_step (inf_le_left : S ⊓ K ≤ S) hx'
   have n1 := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x' x
   have hInfInnerDist := inner_sub_le_norm_mul_dist (Filtration2.indicator2 (S ⊓ K)) x x'
   have hActionInnerDist := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x (g • x)

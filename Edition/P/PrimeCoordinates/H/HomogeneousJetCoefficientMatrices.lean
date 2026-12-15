@@ -47,9 +47,11 @@ theorem natDegree_jets_coeff_le (H : Matrix (Fin 3) (Fin 3) K) (F : TernaryPolyn
       exact natDegree_mul_le.trans (add_le_add (hF d) natDegree_linear_le)
 
 abbrev JetCoeffIndex (q : ℕ) : Type := Σ d : Fin q, Fin (d + 1)
-def jetCoeffMatrix {ι : Type} (H : Matrix (Fin 3) (Fin 3) K) (q : ℕ) (f : ι → TernaryPolynomial K) : Matrix (JetCoeffIndex q) ι K := fun a j =>
+def jetCoeffMatrix {ι : Type} (H : Matrix (Fin 3) (Fin 3) K) (q : ℕ) (f : ι → TernaryPolynomial K) :
+    Matrix (JetCoeffIndex q) ι K := fun a j =>
   ((jets H (f j)).coeff a.1).coeff a.2
-def monomialJetMatrix (H : Matrix (Fin 3) (Fin 3) K) (q n : ℕ) : Matrix (JetCoeffIndex q) (WittMultiIndex n) K := jetCoeffMatrix H q fun m => degree_le_of_bounded_shear K m.1
+def monomialJetMatrix (H : Matrix (Fin 3) (Fin 3) K) (q n : ℕ) : Matrix (JetCoeffIndex q) (WittMultiIndex n) K :=
+    jetCoeffMatrix H q fun m => degree_le_of_bounded_shear K m.1
 
 theorem monomialJetMatrix_mul_coeffMatrix {ι : Type} (H : Matrix (Fin 3) (Fin 3) K) (q : ℕ) {f : ι → TernaryPolynomial K}
     (hf : ∀ j, (f j).IsHomogeneous n) : monomialJetMatrix H q n * coefficientMatrix f n = jetCoeffMatrix H q f := by
@@ -88,18 +90,22 @@ theorem jets_coeff_linear_pow_factor {H : Matrix (Fin 3) (Fin 3) K} {l : Fin 3 �
 
 theorem map_monomialJetMatrix_le_jet_blocks {H g : Matrix (Fin 3) (Fin 3) K} {g' : Matrix (Fin 2) (Fin 2) K} (hg' : g'.det ≠ 0) {c : K}
     (hl : Matrix.vecMul (g 0) H = ![c * g' 0 0, c * g' 0 1, 0]) (z : M.F) (R q n : ℕ) :
-    (transformedStepSubmodule g z R n).map (monomialJetMatrix H q n) ≤ blockOfSubmodules q (PolynomialAction.transformedFamily g' fun j => z.step (R - j)) := by
-  rw [transformedStepSubmodule, SubmoduleModel.Sub.map_map2, symPow_eq_coefficientMatrix, monomialJetMatrix_mul_coeffMatrix H q (rowFormProduct_homogeneous g)]
+    (transformedStepSubmodule g z R n).map (monomialJetMatrix H q n) ≤ blockOfSubmodules q
+        (PolynomialAction.transformedFamily g' fun j => z.step (R - j)) := by
+  rw [transformedStepSubmodule, SubmoduleModel.Sub.map_map2, symPow_eq_coefficientMatrix,
+      monomialJetMatrix_mul_coeffMatrix H q (rowFormProduct_homogeneous g)]
   rintro _ ⟨x, hx, rfl⟩
   refine mem_jet_blocks_iff.2 fun d => ?_
   have e : (fun i => act2 M.W (jetCoeffMatrix H q fun m : WittMultiIndex n => rowFormProduct g m.1) x ⟨d, i⟩) =
-      ∑ m : WittMultiIndex n, PolynomialAction.mul_vec_eq_of_cm_fixed_torsion (d + 1) ((jets H (rowFormProduct g m.1)).coeff d) (x m) := by
+      ∑ m : WittMultiIndex n, PolynomialAction.mul_vec_eq_of_cm_fixed_torsion (d + 1)
+          ((jets H (rowFormProduct g m.1)).coeff d) (x m) := by
     funext i
     rw [arithmeticAction_apply, Finset.sum_apply]
     rfl
   rw [e]
   refine Submodule.sum_mem _ fun m _ => ?_
-  obtain ⟨f, hf, e⟩ := jets_coeff_linear_pow_factor hl (m.1 0) (ratio_scalar_descends (g 1) ^ m.1 1 * ratio_scalar_descends (g 2) ^ m.1 2) d
+  obtain ⟨f, hf, e⟩ := jets_coeff_linear_pow_factor hl (m.1 0) (ratio_scalar_descends (g 1) ^ m.1 1 *
+      ratio_scalar_descends (g 2) ^ m.1 2) d
   rw [rowFormProduct, Fin.prod_univ_three, mul_assoc, e]
   refine PolynomialAction.linear_form_pow_mul_mem hg' _ (fun r hr => z.anti ?_ ((mem_sigmaTensor_iff _ _).1 hx m)) hf
   exact sub_le_sub_left (Nat.cast_le.2 hr) _

@@ -17,7 +17,7 @@ namespace Vojta
 
 variable {F : Type} [Field F] [NumberField F]
 
-theorem FinitePlace4.abs_le_inv_norm_of_lt_one (w : FinitePlace F) {x : F} (hx : x ≠ 0) (h : w x < 1) :
+theorem FinitePlaceExt.abs_le_inv_norm_of_lt_one (w : FinitePlace F) {x : F} (hx : x ≠ 0) (h : w x < 1) :
     w x ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ)⁻¹ := by
   have hN : (1 : NNReal) < Ideal.absNorm w.maximalIdeal.asIdeal :=
     HeightOneSpectrum.one_lt_absNorm_nnreal _
@@ -36,28 +36,28 @@ theorem FinitePlace4.abs_le_inv_norm_of_lt_one (w : FinitePlace F) {x : F} (hx :
   rw [zpow_neg_one] at hle
   exact_mod_cast hle
 
-theorem FinitePlace4.log_norm_le_neg_log_of_lt_one (w : FinitePlace F) {x : F} (hx : x ≠ 0) (h : w x < 1) :
+theorem FinitePlaceExt.log_norm_le_neg_log_of_lt_one (w : FinitePlace F) {x : F} (hx : x ≠ 0) (h : w x < 1) :
     Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ -Real.log (w x) := by
   have hpos : 0 < w x := FinitePlace.pos_iff.mpr hx
-  have hl := Real.log_le_log hpos (FinitePlace4.abs_le_inv_norm_of_lt_one w hx h)
+  have hl := Real.log_le_log hpos (FinitePlaceExt.abs_le_inv_norm_of_lt_one w hx h)
   rw [Real.log_inv] at hl
   linarith
 
-theorem FinitePlace4.log_norm_le_log_of_one_lt (w : FinitePlace F) {x : F} (h : 1 < w x) :
+theorem FinitePlaceExt.log_norm_le_log_of_one_lt (w : FinitePlace F) {x : F} (h : 1 < w x) :
     Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ Real.log (w x) := by
   have hx : x ≠ 0 := fun h0 => by rw [h0, map_zero] at h; linarith
   have h' : w x⁻¹ < 1 := by rw [map_inv₀]; exact inv_lt_one_of_one_lt₀ h
-  have := FinitePlace4.log_norm_le_neg_log_of_lt_one w (inv_ne_zero hx) h'
+  have := FinitePlaceExt.log_norm_le_neg_log_of_lt_one w (inv_ne_zero hx) h'
   rwa [map_inv₀, Real.log_inv, neg_neg] at this
 
-theorem FinitePlace4.finite_support_log_abs (x : F) :
+theorem FinitePlaceExt.finite_support_log_abs (x : F) :
     (Function.support fun w : FinitePlace F => Real.log (w x)).Finite := by
   rcases eq_or_ne x 0 with rfl | hx
   · simp
   refine (FinitePlace.hasFiniteMulSupport hx).subset fun w hw h1 => hw ?_
   simp [show w x = 1 from h1]
 
-theorem FinitePlace4.finite_support_pos_log_abs (x : F) :
+theorem FinitePlaceExt.finite_support_pos_log_abs (x : F) :
     (Function.support fun w : FinitePlace F => Real.posLog (w x)).Finite := by
   rcases eq_or_ne x 0 with rfl | hx
   · simp
@@ -166,9 +166,9 @@ theorem log_norm_sum_le_support_add_pos_log {r : ℕ} (z : Fin (r + 1) → F) {t
   by_cases hfin : (Function.support fun w : FinitePlace F =>
       if T w then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0).Finite
   · rw [log_numerator_support_eq_finsum, ← finsum_add_distrib (finite_support_numerator_summand z ht e)
-      (FinitePlace4.finite_support_pos_log_abs θ)]
+      (FinitePlaceExt.finite_support_pos_log_abs θ)]
     refine finsum_le_finsum hfin ((finite_support_numerator_summand z ht e).union
-      (FinitePlace4.finite_support_pos_log_abs θ) |>.subset (Function.support_add _ _))
+      (FinitePlaceExt.finite_support_pos_log_abs θ) |>.subset (Function.support_add _ _))
       fun w => ?_
     have hp : 0 ≤ Real.posLog (w θ) := Real.posLog_nonneg
     by_cases hw : T w
@@ -176,7 +176,7 @@ theorem log_norm_sum_le_support_add_pos_log {r : ℕ} (z : Fin (r + 1) → F) {t
       rcases le_or_gt (w θ) 1 with h1 | h1
       · rw [ite_eq_left (hT w hw h1)]
         linarith
-      · have := FinitePlace4.log_norm_le_log_of_one_lt w h1
+      · have := FinitePlaceExt.log_norm_le_log_of_one_lt w h1
         rw [Real.posLog_eq_log (by rw [abs_of_nonneg (by positivity)]; exact h1.le)]
         split_ifs <;> linarith [hLogNormBound w]
     · rw [ite_eq_right hw]

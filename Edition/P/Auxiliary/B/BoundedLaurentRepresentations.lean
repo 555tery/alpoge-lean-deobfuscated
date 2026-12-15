@@ -22,9 +22,11 @@ lemma sum_unit_assignments (f : (Unit → F) → LaurentPoly) : ∑ b, f b = f (
   rw [← (Equiv.funUnique Unit F).symm.sum_comp]
   exact Fin.sum_univ_two _
 
-lemma auxiliary_space_not_indicator {p : (ι → F) → Prop} (h : hasSizeBound s fun x => indicator2 (p x)) : hasSizeBound (10 * s + 11) fun x => indicator2 (¬ p x) := by
+lemma auxiliary_space_not_indicator {p : (ι → F) → Prop} (h : hasSizeBound s fun x => indicator2 (p x)) :
+    hasSizeBound (10 * s + 11) fun x => indicator2 (¬ p x) := by
   have v : DependsOnOneCoord fun x : ι ⊕ Unit → F => x (.inr ()) := .coord3 _
-  refine (sum_aux_vars (circuit_ite v (representable_one (s := 0)) ((hasSizeBound.val v v v fun _ _ _ => -1).mul (reindex_vars h .inl)))).mono
+  refine (sum_aux_vars (circuit_ite v (representable_one (s := 0)) ((hasSizeBound.val v v v fun _ _ _ =>
+      -1).mul (reindex_vars h .inl)))).mono
     (by simp; omega) fun x => ?_
   rw [sum_unit_assignments]
   by_cases q : p x <;> simp [q]
@@ -53,7 +55,8 @@ lemma sum_one_hot_products [Fintype J] (f : J → LaurentPoly) :
 lemma auxiliary_space_finset_sum [Fintype J] {Φ : J → (ι → F) → LaurentPoly} (h : ∀ j, hasSizeBound s (Φ j)) :
     hasSizeBound (card J * (card J + 11 + 10 * s) + 11) fun x => ∑ j, Φ j x := by
   have v : ∀ j, DependsOnOneCoord fun x : ι ⊕ J → F => x (.inr j) := fun j => .coord3 _
-  refine (sum_aux_vars (((indicator_forall fun q : J × J => atom_relation (v q.1) (v q.2) (v q.2) fun a b _ => q.1 ≠ q.2 → a = 1 → b = 0).mul
+  refine (sum_aux_vars (((indicator_forall fun q : J × J => atom_relation (v q.1) (v q.2) (v q.2) fun a b _ =>
+      q.1 ≠ q.2 → a = 1 → b = 0).mul
     (auxiliary_space_not_indicator (indicator_forall fun j => atom_relation (v j) (v j) (v j) fun a _ _ => a = 0))).mul
     (prod_uniform fun j => conditional_rule _ _ _ _ (v j) (reindex_vars (h j) .inl)))).mono (le_of_eq (by simp; ring)) fun x => ?_
   exact sum_one_hot_products fun j => Φ j x
@@ -64,11 +67,13 @@ def BoundedRepresentation (D i s : ℕ) (Φ : (ι → F) → LaurentPoly) : Prop
 namespace BoundedRepresentation
 lemma mono (h : BoundedRepresentation D i s Φ) (hs : s ≤ s') (e : ∀ x, Φ x = Ψ x) : BoundedRepresentation D i s' Ψ :=
   ⟨h.1.mono hs e, fun y => e y ▸ ⟨(h.2 y).1, (h.2 y).2.trans (by gcongr; norm_num)⟩⟩
-lemma of_indicator {p : (ι → F) → Prop} (h : hasSizeBound s fun x => indicator2 (p x)) : BoundedRepresentation D i s fun x => indicator2 (p x) :=
+lemma of_indicator {p : (ι → F) → Prop} (h : hasSizeBound s fun x => indicator2 (p x)) :
+    BoundedRepresentation D i s fun x => indicator2 (p x) :=
   ⟨h, fun _ => ⟨(IsSign.indicator2 _).f670928, (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩⟩
 lemma comp {κ : Type} (h : BoundedRepresentation D i s Φ) {g : (κ → F) → ι → F} (hg : ∀ j, DependsOnOneCoord fun x => g x j) :
     BoundedRepresentation D i s fun x => Φ (g x) := ⟨h.1.comp hg, fun _ => h.2 _⟩
-lemma mul (h : BoundedRepresentation D i s Φ) (h' : BoundedRepresentation D i s' Ψ) : BoundedRepresentation D i (s + s') fun x => Φ x * Ψ x :=
+lemma mul (h : BoundedRepresentation D i s Φ) (h' : BoundedRepresentation D i s' Ψ) : BoundedRepresentation D i (s +
+    s') fun x => Φ x * Ψ x :=
   ⟨h.1.mul h'.1, fun y => ⟨(h.2 y).1.mul (h'.2 y).1, norm_mul_le2.trans (by
     rw [mul_add, pow_add]
     exact mul_le_mul (h.2 y).2 (h'.2 y).2 (normOf_nonneg ..) (by positivity))⟩⟩

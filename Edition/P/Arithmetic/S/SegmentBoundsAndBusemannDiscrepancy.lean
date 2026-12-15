@@ -32,13 +32,13 @@ structure SegmentOutputs : Prop where
   t2 : hMulLe17
   hEstimate13 : hBetaLe5
   zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds
-  all_statements_of_orthogonal_to_both : ComplexSubstitutionBounds
+  all_statements_of_orthogonal_to_both : StepDescentProperty
   both_finiteness_of_orthogonality : relationAxioms
   t8 : hTLarge2
   g1 : hOneLe11
   g2 : HodgeDecomposition
 
-theorem iterated_reduction_of_segment_bounds (c1 : PointMorphisms) (c2 : hTwoLeC) (widthFactor : LocalRelationBoundOfStepInclusion) (hPowerLower2 : IntervalBoundOfLocalAndGlobalBounds) (t1 : HeightSizeComparisons) (t2 : hMulLe17) (hEstimate13 : hBetaLe5) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (all_statements_of_orthogonal_to_both : ComplexSubstitutionBounds) (both_finiteness_of_orthogonality : relationAxioms)
+theorem iterated_reduction_of_segment_bounds (c1 : PointMorphisms) (c2 : hTwoLeC) (widthFactor : LocalRelationBoundOfStepInclusion) (hPowerLower2 : IntervalBoundOfLocalAndGlobalBounds) (t1 : HeightSizeComparisons) (t2 : hMulLe17) (hEstimate13 : hBetaLe5) (zilber_pink_of_orthogonal_to_both : ValuationMatrixBounds) (all_statements_of_orthogonal_to_both : StepDescentProperty) (both_finiteness_of_orthogonality : relationAxioms)
     (t8 : hTLarge2) (g1 : hOneLe11) (g2 : HodgeDecomposition) : SegmentOutputs :=
   ⟨hPowerLower2 c1 (widthFactor c2), t1, t2, hEstimate13, zilber_pink_of_orthogonal_to_both, all_statements_of_orthogonal_to_both, both_finiteness_of_orthogonality, t8, g1, g2⟩
 

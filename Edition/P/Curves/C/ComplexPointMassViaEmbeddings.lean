@@ -93,9 +93,9 @@ lemma eq_genericPoint_of_transcendental (g : ArithmeticPrerequisites) [NumberFie
     ext c
     exact algebraMap_baseToStalk C x c
   have hStepError : Transcendental F t := by
-    rintro ⟨p, hp, hPoint4⟩
+    rintro ⟨p, hp, hStalkEq4⟩
     have h1 := (hunit p hp).map (algebraMap (C.X.presheaf.stalk x) C.field)
-    rw [hRealization, hPoint4] at h1
+    rw [hRealization, hStalkEq4] at h1
     exact not_isUnit_zero h1
   obtain ⟨hBase4, e, he⟩ := g.hKernelInput F C
   have hfin : FiniteDimensional F⟮t⟯ C.field := (g.hExtension12 F C.field hBase4).1 t hStepError
@@ -140,11 +140,11 @@ lemma hasComplexValue_generic
     [IsLocalHom χ.hom] (f : C.field) :
     HasComplexValue (Spec.map χ ≫ C.X.fromSpecStalk (genericPoint C.X)) f (χ f) := by
   obtain ⟨U, hU, u, hu⟩ := C.X.presheaf.exists_germ_eq f
-  have hPoint4 := congrArg Sigma.fst ((SpecToEquivOfLocalRing C.X (CommRingCat.of ℂ)).apply_symm_apply
+  have hStalkEq4 := congrArg Sigma.fst ((SpecToEquivOfLocalRing C.X (CommRingCat.of ℂ)).apply_symm_apply
     ⟨genericPoint C.X, χ, inferInstance⟩)
   refine ⟨C.X.presheaf.germ U _ ?_ u, ?_, ?_⟩
   · convert hU using 1
-    exact hPoint4
+    exact hStalkEq4
   · change (C.X.presheaf.germ U _ _ ≫ C.X.presheaf.stalkSpecializes _).hom u = f
     rw [TopCat.Presheaf.germ_stalkSpecializes]
     exact hu

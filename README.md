@@ -4,17 +4,19 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** [Complete source trees for 21 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes elimination and uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 120 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 132 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
-**[Proof library drafts](Edition/)** · 66,243 of 100,481 original paths (65.93%) · 18,567 reading modules · 212,337 proposed names
+**[Proof library drafts](Edition/)** · 70,800 of 100,481 original paths (70.46%) · 20,919 reading modules · 242,949 proposed names
 
-![65.93% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
+![70.46% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
 
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
 
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
+
+**[Effective Roth](EffectiveRoth.lean#L84-L101)** · The standalone argument now derives the [positive-input bound](EffectiveRoth/PrimeContradiction.lean#L85) by contradiction. It needs two-stage prime selection, [parameters](EffectiveRoth/PointWeights.lean#L38) with a [nonvanishing witness](EffectiveRoth/PrimeContradiction.lean#L62-L72), and a comparison of the resulting cutoff with the published cutoff. [Follow the change of coordinates](EffectiveRoth/PositiveReduction.lean) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
 
 ## Rational abc progress
 
@@ -38,12 +40,12 @@ Each segment represents one row below. The remaining mathematical inputs may acc
 | 6. Combine the inputs using the same cutoff for both conclusions | Draft | [Large case](RationalAbc/LargeCase.lean) · [Prime selection](RationalAbc/PrimeSelection.lean) · [Final step](RationalAbc.lean) |
 | 7. Construct the homogeneous polynomial certificate | Open | The [auxiliary polynomial](RationalAbc/Auxiliary.lean) satisfies all three vanishing conditions. [Certificate construction](RationalAbc/Certificates.lean) now needs only [elimination](RationalAbc/Certificates/Construction.lean#L28-L37). See [polynomial dependence](RationalAbc/Elimination/PolynomialDependence.lean), [variable support of divisors](RationalAbc/Elimination/Support.lean) and [extremal weights in products](RationalAbc/Elimination/ProductWeights.lean). |
 | 8. Derive the radical bound from the certificate and prime selection | Draft | [Both membership stages](RationalAbc/Membership.lean) and the [contradiction at the selected prime](RationalAbc/WeightedPoint.lean) |
-| 9. Prove uniform prime selection with the original vanishing condition | Open | [The outer square](RationalAbc/UniformTransfer.md) follows from a preliminary prime estimate and a pointwise transfer. [Both inputs](RationalAbc/UniformTransfer.lean#L27-L71) remain open. The local argument now has [height and scale bounds](RationalAbc/LocalEstimate.md) and [Gaussian slab and box estimates](RationalAbc/LocalEstimate/Gaussian.md). |
+| 9. Prove uniform prime selection with the original vanishing condition | Open | [The outer square](RationalAbc/UniformTransfer.md) follows from a preliminary prime estimate and a pointwise transfer. [Both inputs](RationalAbc/UniformTransfer.lean#L27-L71) remain open. The local argument now has [height and scale bounds](RationalAbc/LocalEstimate.md), [Gaussian slab and box estimates](RationalAbc/LocalEstimate/Gaussian.md), [local division and congruence transfer](RationalAbc/LocalEstimate/Division.md) and the [translated span](RationalAbc/LocalEstimate/TranslatedSpan.md). The [lift and projection argument](RationalAbc/LocalEstimate/Projection.md) then rules out low-weight coefficients. [Grid shifts and units](RationalAbc/LocalEstimate/GridShifts.md) explains how the finite grid forces nilpotence. |
 | 10. Check the complete translated result against the public statement | Open | Compile, compare the statement and audit the axioms |
 
 The [entry theorem](RationalAbc.lean) `abc_and_logGap_of_elimination_and_selection` uses the original [homogeneous certificate](RationalAbc/Certificates/Construction.lean#L60-L67) and [vanishing test](RationalAbc/WeightedPoint/Vanishing.lean#L57-L65). Its two hypotheses are elimination (`eliminate`) and uniform prime selection (`uniform`).
 
-The [optional integration draft](Integration/) connects these two inputs to original project 11 lemmas. It still depends on 2,467 upstream modules. Its full build is pending.
+The [optional integration draft](Integration/) connects these two inputs to original project 11 lemmas. It still depends on 2,461 upstream modules. Its full build is pending.
 
 ## How do we find the auxiliary polynomial?
 
@@ -87,7 +89,7 @@ The lift of $(Y(X+Y))^{2\kappa+1}$ belongs to the second space, so the vanishing
 
 ## How much of elimination can I read on its own?
 
-The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. Nine now have standalone proofs. Their numbers below follow the order in the source.
+The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. 12 of 27 now have standalone proofs. Their numbers below follow the order in the source.
 
 | Input | What it gives |
 | --- | --- |
@@ -98,14 +100,17 @@ The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs t
 | [5. Divisor support](RationalAbc/Elimination/Support.lean) | A divisor of a nonzero polynomial introduces no new variables. |
 | [6. Eliminate a variable](RationalAbc/Elimination/EliminateVariable.lean) | From an irreducible polynomial and a second polynomial it does not divide, find a nonzero element of their ideal that omits a chosen variable. |
 | [9. Reduce ideal powers](RationalAbc/Elimination/IdealPowerReduction.lean) | For a polynomial ideal $J$ in $n$ variables over an infinite field, use inputs 1 and 2 to choose $n+1$ elements generating an ideal $I$ with $J^{s+j} ⊆ I^j$ for some fixed $s$ and every $j$. |
+| [10. Descend from an ideal power](RationalAbc/Elimination/IdealPowerDescent.lean) | From a nonzero polynomial in $J^r$ of weight at most $cr$, extract one in $J$ using the same variables and with weight at most $(n+2)c$ in $n$ variables. |
 | [14. Ideal powers](RationalAbc/Elimination/IdealPowerDerivative.lean) | The derivative weight budget grows in proportion to the power of the ideal. |
 | [15. Product weights](RationalAbc/Elimination/ProductWeights.lean) | The smallest and largest weights in the product bound the sum of any two factor weights. |
+| [16. Extract an irreducible factor](RationalAbc/Elimination/IrreducibleFactor.lean) | Use the two product weight bounds to find an irreducible factor that preserves the required derivative vanishing. |
+| [21. Vanishing on a one-slot grid](RationalAbc/Elimination/OneSlotGrid.lean) | Count root multiplicities in a single-variable polynomial to extend vanishing from the integers $0$ through $B$ when $B < p$. |
 
 Input 7 uses a [weighted filtration](RationalAbc/Elimination/WeightedFiltration.lean). Reducing high powers puts every element of the quotient into a bounded part of the filtration. This makes the quotient finite as a module, so the auxiliary variable satisfies a monic polynomial.
 
 The [remaining work](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/8) includes putting these inputs together to eliminate higher Witt coordinates and extend vanishing from a bounded grid.
 
-Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11. Add [`--all-weights`](CONTRIBUTING.md) to compare the 397 mapped declarations across the weighted-count, certificate, weighted-point, membership and local estimate proofs.
+Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11. Add [`--all-weights`](CONTRIBUTING.md) to compare the 408 mapped declarations across the weighted-count, certificate, weighted-point, membership and local estimate proofs.
 
 ## Where does the exponent come from?
 
@@ -142,8 +147,8 @@ The two helper lemmas and main reduction preserve the proof text after reversing
 
 ## Source indexes
 
-- [Name evidence](data/name-evidence.tsv) records 3,578 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
-- [The weighted-count index](data/weighted-count.tsv) maps 397 declarations in 41 project 11 modules to their reading names, files and lines. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked) to check all 397 types and the values of 72 definitions and abbreviations. The 27 new comparisons cover Gaussian densities, slabs and shifted boxes. Earlier runs covered [239 declarations in PR #5](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5), [307 in PR #11](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11), [326 in PR #14](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14), [360 in PR #21](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/21) and [370 in PR #24](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/24).
+- [Name evidence](data/name-evidence.tsv) records 3,712 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
+- [The weighted-count index](data/weighted-count.tsv) maps 408 declarations in 44 project 11 modules to their reading names, files and lines. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked) to check all 408 types and the values of 72 definitions and abbreviations. The three new comparisons cover the passage from common vanishing to a translated span. Earlier runs covered [239 declarations in PR #5](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5), [307 in PR #11](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11), [326 in PR #14](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14), [360 in PR #21](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/21), [370 in PR #24](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/24), [397 in PR #28](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/28) and [405 in PR #34](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/34).
 - [Name correspondences](data/names.tsv) lists 297 equalities written in the original proof files. Use the project and full declaration name for lookup. A local hypothesis and a global definition can share a short name.
 - [Proof entry points](data/targets.tsv) covers 56 files for 41 published statements. Each row counts the modules reachable through imports, including the entry point. Rows overlap.
 - [Rational abc imports](data/rational-abc-imports.tsv) lists 2,511 modules in project 11. A dash means there are no project-local imports. An imported module may contain many declarations unused by this result.

@@ -7,7 +7,7 @@ import P.Arithmetic.R.RecursiveTangentDescentHeightBounds
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields.PeriodBounds ArithmeticCore.UniformExplicitBoundsForm
+open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm
 open StatementData (ht)
 
 namespace HeightIterationEstimate
@@ -27,20 +27,20 @@ private theorem height_add_scaled_le (g d : ℕ) {h : ℝ} (hh : 0 ≤ h) :
   rw [pow_succ]
   nlinarith [mul_le_mul_of_nonneg_right h1 hh]
 
-private theorem double_exp_le_iteration_size (hComp2 : ProjectiveBoundDominatesInput) (d L : ℕ) : 2 ^ 2 ^ L ≤ descentProjectiveBound d L :=
+private theorem double_exp_le_iteration_size (hTowerBound6 : ProjectiveBoundDominatesInput) (d L : ℕ) : 2 ^ 2 ^ L ≤ descentProjectiveBound d L :=
   (Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) (by omega))).trans
-    (hComp2 d _)
+    (hTowerBound6 d _)
 
 end HeightIterationEstimate
 
 open HeightIterationEstimate in
 theorem height_iteration_component : HeightIterationEstimate := by
-  intro _ hnext hCompare2 hComp2 hDegTau hmono k F _ _ _ _ _ d n L s x₀ 𝓛 c hd h0 h1 hs hsize hCoeffCondition2 hL hErrorBound3 hPhiAux2
+  intro _ hnext hCompare hTowerBound6 hDegTau hmono k F _ _ _ _ _ d n L s x₀ 𝓛 c hd h0 h1 hs hsize hCoeffCondition hL hErrorBound hPhiAux
   have hrel : HasBoundedRelation (descentProjectiveBound d L) (descentProjectiveBound d L * height2 c) (lmulCharpolyCoeffs k d x₀ ∘ 𝓛.e) :=
-    hCompare2 k F d n L x₀ 𝓛 c hd h0 h1 hsize hCoeffCondition2 (by omega) hL hErrorBound3 hPhiAux2
-  obtain ⟨extendedSystem, c', hsz', hst', hs', hHeight⟩ :=
-    hnext k d _ 𝓛 c _ _ (hmono _ _ 𝓛 _ _ (double_exp_le_iteration_size hComp2 d L) hsize) hCoeffCondition2 hrel
-  refine ⟨extendedSystem, c', by omega, hmono _ _ extendedSystem _ _ (hDegTau d L) hsz', hst', ?_⟩
-  exact hHeight.trans (height_add_scaled_le _ d (family_height_nonneg c))
+    hCompare k F d n L x₀ 𝓛 c hd h0 h1 hsize hCoeffCondition (by omega) hL hErrorBound hPhiAux
+  obtain ⟨hNextSize, c', hsz', hst', hs', hNextSpec⟩ :=
+    hnext k d _ 𝓛 c _ _ (hmono _ _ 𝓛 _ _ (double_exp_le_iteration_size hTowerBound6 d L) hsize) hCoeffCondition hrel
+  refine ⟨hNextSize, c', by omega, hmono _ _ hNextSize _ _ (hDegTau d L) hsz', hst', ?_⟩
+  exact hNextSpec.trans (height_add_scaled_le _ d (family_height_nonneg c))
 
 end ArithmeticCore.FixedDegree2

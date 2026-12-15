@@ -49,11 +49,13 @@ theorem rel_map_map_of_left_inverse [DecidableEq ι] {t : Matrix κ ι R} {s : M
   M.rel_map_map_of_inf_kernel_eq_bot t (by rw [comap_bot_of_leftInverse h, inf_bot_eq])
 theorem rel_blockSum (A B : M.toSubmoduleModel.Sub ι) (A' B' : M.toSubmoduleModel.Sub κ) :
     M.rel (A.blockSum A') (B.blockSum B') = M.rel A B + M.rel A' B' := by
-  have hl : ∀ (X : M.toSubmoduleModel.Sub ι) (X' : M.toSubmoduleModel.Sub κ), (X.blockSum X').map (coordinateMatrix R Sum.inl) = X := fun X X' =>
+  have hl : ∀ (X : M.toSubmoduleModel.Sub ι) (X' : M.toSubmoduleModel.Sub κ),
+      (X.blockSum X').map (coordinateMatrix R Sum.inl) = X := fun X X' =>
     ext2 fun y => by
       simp only [mem_map2, mem_prod2, coordinateMatrix_action]
       exact ⟨fun ⟨x, hx, e⟩ => e ▸ hx.1, fun hy => ⟨Sum.elim y 0, ⟨hy, X'.1.zero_mem⟩, rfl⟩⟩
-  have hr : ∀ (X : M.toSubmoduleModel.Sub ι) (X' : M.toSubmoduleModel.Sub κ), (X.blockSum X').map (coordinateMatrix R Sum.inr) = X' := fun X X' =>
+  have hr : ∀ (X : M.toSubmoduleModel.Sub ι) (X' : M.toSubmoduleModel.Sub κ),
+      (X.blockSum X').map (coordinateMatrix R Sum.inr) = X' := fun X X' =>
     ext2 fun y => by
       simp only [mem_map2, mem_prod2, coordinateMatrix_action]
       exact ⟨fun ⟨x, hx, e⟩ => e ▸ hx.2, fun hy => ⟨Sum.elim 0 y, ⟨X.1.zero_mem, hy⟩, rfl⟩⟩
@@ -82,13 +84,15 @@ theorem rel_toReal_eq_dim_sub {A B : M.Sub ι} (h : B ≤ A) : (M.rel A B).toRea
 theorem valDist_of_le {A B : M.Sub ι} (h : B ≤ A) : ValuedLattice.dist2 A B = size2 A - size2 B := by
   rw [ValuedLattice.dist2, sup_eq_left.2 h, inf_eq_right.2 h, val_eq_dim, val_eq_dim]
 theorem dist_map_add_dist_kernel_le (t : Matrix κ ι R) (A B : M.Sub ι) :
-    ValuedLattice.dist2 (A.map t : M.Sub κ) (B.map t) + ValuedLattice.dist2 (A ⊓ SubmoduleModel.Sub.comap2 t ⊥) (B ⊓ SubmoduleModel.Sub.comap2 t ⊥) ≤
+    ValuedLattice.dist2 (A.map t : M.Sub κ) (B.map t) + ValuedLattice.dist2 (A ⊓ SubmoduleModel.Sub.comap2 t ⊥)
+        (B ⊓ SubmoduleModel.Sub.comap2 t ⊥) ≤
       ValuedLattice.dist2 A B := by
   simp only [ValuedLattice.dist2, val_eq_dim]
   have h₁ := dim_eq_map_add_ker t (A ⊔ B)
   have h₂ := dim_eq_map_add_ker t (A ⊓ B)
   have h₃ := dim_mono (M := M) (SubmoduleModel.Sub.map_inf_le2 t A B)
-  have h₄ : size2 (A ⊓ SubmoduleModel.Sub.comap2 t ⊥ ⊔ B ⊓ SubmoduleModel.Sub.comap2 t ⊥) ≤ size2 ((A ⊔ B) ⊓ SubmoduleModel.Sub.comap2 t ⊥) :=
+  have h₄ : size2 (A ⊓ SubmoduleModel.Sub.comap2 t ⊥ ⊔ B ⊓ SubmoduleModel.Sub.comap2 t ⊥) ≤ size2 ((A ⊔ B) ⊓
+      SubmoduleModel.Sub.comap2 t ⊥) :=
     dim_mono (sup_le (inf_le_inf_right _ le_sup_left) (inf_le_inf_right _ le_sup_right))
   rw [SubmoduleModel.Sub.map_sup2] at h₁
   rw [← inf_inf_distrib_right]

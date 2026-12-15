@@ -40,19 +40,19 @@ theorem coordinate_combination_bounds : PrimePowerCombinationApproximation := by
     (by rw [reduce_prime_pow_int_cast hn, reduce_prime_pow_int_cast hn, div_mul_cancel₀ _ hp])
   simp only [reduce_prime_pow_int_cast hn] at bound
   have hinj : Function.Injective fun v => residueProjectivePoint (((N v : ℤ) : ZMod p)) := residue_point_injective.comp hN
-  have hQuotient : ∀ v, Uniform2 fun ω δ =>
+  have hUpdate : ∀ v, Uniform2 fun ω δ =>
       Function.update E α (fun ω => E α ω + ((N v : ℤ) : ZMod (p ^ n)) * E γ ω) δ ω := fun v => by
     simpa only [one_mul] using nondegenerate_update_unimodular hE hNonzero isUnit_one ((N v : ℤ) : ZMod (p ^ n))
   have hUs := nondegenerate_update_unimodular hE hNonzero isUnit ((s₁ : ℤ) : ZMod (p ^ n))
-  have hFrameNorm := frame_norm_eq_of_nondegenerate hζ hUs hE a
+  have hBound := frame_norm_eq_of_nondegenerate hζ hUs hE a
   set z : Fin k → W.M.F := fun v =>
     ζ (Function.update E α fun ω => E α ω + ((N v : ℤ) : ZMod (p ^ n)) * E γ ω) a with hz
   set s := residueProjectivePoint (((s₁ : ℤ) : ZMod p) / ((s₂ : ℤ) : ZMod p)) with hs
   set h := perfectFieldFiltration (K := AlgebraicClosure (ZMod p)) p (fun v => residueProjectivePoint (((N v : ℤ) : ZMod p))) z s with hh
-  have profile_le_add_abs := dist_and_norm_charPGlued_le W.mass p hinj u z s
-  have norm_le_of_lt_one := dist_and_norm_charPGlued_le W.mass p hinj z z s
-  have hNormStep : MetricCone.norm2 h ≤ k * MetricCone.norm2 (ζ E a) := norm_le_of_lt_one.2.trans_eq (by
-    rw [Finset.sum_congr rfl fun v _ => frame_norm_eq_of_nondegenerate hζ (hQuotient v) hE a, Finset.sum_const,
+  have hDistPair := dist_and_norm_charPGlued_le W.mass p hinj u z s
+  have hDistSelf := dist_and_norm_charPGlued_le W.mass p hinj z z s
+  have hNormH : MetricCone.norm2 h ≤ k * MetricCone.norm2 (ζ E a) := hDistSelf.2.trans_eq (by
+    rw [Finset.sum_congr rfl fun v _ => frame_norm_eq_of_nondegenerate hζ (hUpdate v) hE a, Finset.sum_const,
         Finset.card_fin,
       nsmul_eq_mul])
   have hsum : ∑ v, dist (u v) (z v) ≤ k * e₀ := by
@@ -61,15 +61,15 @@ theorem coordinate_combination_bounds : PrimePowerCombinationApproximation := by
   have controlled_approx_of_same_point : dist x h ≤ k * e₀ + b := by
     have t := dist_triangle x (perfectFieldFiltration (K := AlgebraicClosure (ZMod p)) p
         (fun v => residueProjectivePoint (((N v : ℤ) : ZMod p))) u s) h
-    linarith [profile_le_add_abs.1]
+    linarith [hDistPair.1]
   have pairing2 : k * MetricCone.norm2 (ζ E a) ^ 2 -
       (mass2 n κ (fun j => a (α, j)) - mass2 n κ (fun j => a (γ, j)) + e) ≤
       MetricCone.pairing2 h (ζ (Function.update E α fun ω =>
           ((s₂ : ℤ) : ZMod (p ^ n)) * E α ω + ((s₁ : ℤ) : ZMod (p ^ n)) * E γ ω) a) := by
     have := bound
     linarith
-  have hNormHeight2 := gram_and_dist_of_near_multiple hk hNormStep hFrameNorm pairing2 controlled_approx_of_same_point
-  refine ⟨hNormHeight2.1, hNormHeight2.2, ?_⟩
+  have hResult := gram_and_dist_of_near_multiple hk hNormH hBound pairing2 controlled_approx_of_same_point
+  refine ⟨hResult.1, hResult.2, ?_⟩
   have t := dist_triangle x h 0
   change dist x 0 ≤ _
   have e1 : MetricCone.norm2 h = dist h 0 := rfl

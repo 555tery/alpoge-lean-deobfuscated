@@ -13,13 +13,16 @@ import P.ExplicitBounds.P.ProjectiveLevelAndSharpBoundAssembly
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
 open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta
 
-theorem projective_bound_le_discr_factor (additionLawsExistIff : GrowthProperties) (a : ℕ) {i j : ℕ} (h : i ≤ j) (b : ℕ) : importedProjectiveLevelBound a i b ≤
+theorem projective_bound_le_discr_factor (additionLawsExistIff : GrowthProperties) (a : ℕ) {i j : ℕ} (h :
+    i ≤ j) (b : ℕ) : importedProjectiveLevelBound a i b ≤
     importedProjectiveLevelBound a j b :=
   ((additionLawsExistIff a).2.2 _ (additionLawsExistIff a).1).1 _ _ b b (Nat.pow_le_pow_right (by norm_num) h) le_rfl
 
-theorem projective_bounds_of_level_ge_eight (s : ProjectiveEstimates.LevelBounds.ProofComponents) (span : WittChartReduction.filtrationLawsStatement)
+theorem projective_bounds_of_level_ge_eight (s : ProjectiveEstimates.LevelBounds.ProofComponents) (span :
+    WittChartReduction.filtrationLawsStatement)
     (bounded : PolynomialBoundProperties) (additionLawsExistIff : GrowthProperties)
-    (aux : weightedAuxiliaryPolynomialExistence) (hIntermediate7 : genericRelationPerturbationLifting) (tensor : adaptedBasisAuxiliaryFormula)
+    (aux : weightedAuxiliaryPolynomialExistence) (hIntermediate7 : genericRelationPerturbationLifting) (tensor :
+        adaptedBasisAuxiliaryFormula)
     (point : ∀ a, HoldsAbove (importedProjectiveLevelBound a 4) (EffectivePointModel a))
     (formula : ∀ a, HoldsAbove (importedProjectiveLevelBound a 7) (laurentFrameHeightRelation a)) {i : ℕ}
     (hi : 8 ≤ i) (a : ℕ) : tangentSystemHeightRelation a (importedProjectiveLevelBound a i) :=

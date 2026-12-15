@@ -15,7 +15,8 @@ variable (K : Type) {A ι κ : Type} [Field K] [CommRing A] [Algebra K A] [Finty
 def boundedMonomialSpan (X : ι → A) (d : ℕ) : Submodule K A := .span K {f | ∃ α : ι → ℕ, (∀ i, α i ≤ d) ∧ f = ∏ i, X i ^ α i}
 variable {K}
 
-lemma mul_mem_boundedMonomials_add {X : ι → A} {d d' : ℕ} {f g : A} (hf : f ∈ boundedMonomialSpan K X d) (hg : g ∈ boundedMonomialSpan K X d') : f * g ∈ boundedMonomialSpan K X (d + d') := by
+lemma mul_mem_boundedMonomials_add {X : ι → A} {d d' : ℕ} {f g : A} (hf : f ∈ boundedMonomialSpan K X d) (hg :
+    g ∈ boundedMonomialSpan K X d') : f * g ∈ boundedMonomialSpan K X (d + d') := by
   have h := Submodule.mul_mem_mul hf hg
   rw [boundedMonomialSpan, boundedMonomialSpan, Submodule.span_mul_span] at h
   refine Submodule.span_mono ?_ h
@@ -32,7 +33,8 @@ lemma var_mem_boundedMonomials_one (X : ι → A) (i : ι) : X i ∈ boundedMono
     split_ifs <;> simp
   · simp
 
-lemma prod_mem_boundedMonomials_mul {X : ι → A} {d : ℕ} (e : ℕ) (f : Fin e → A) (h : ∀ s, f s ∈ boundedMonomialSpan K X d) : ∏ s, f s ∈ boundedMonomialSpan K X (d * e) := by
+lemma prod_mem_boundedMonomials_mul {X : ι → A} {d : ℕ} (e : ℕ) (f : Fin e → A) (h : ∀ s,
+    f s ∈ boundedMonomialSpan K X d) : ∏ s, f s ∈ boundedMonomialSpan K X (d * e) := by
   induction e with
   | zero => exact Submodule.subset_span ⟨0, fun _ => le_rfl, by simp⟩
   | succ e ih =>
@@ -40,7 +42,8 @@ lemma prod_mem_boundedMonomials_mul {X : ι → A} {d : ℕ} (e : ℕ) (f : Fin 
     exact mul_mem_boundedMonomials_add (ih _ fun s => h _) (h _)
 
 theorem box (X : ι → A) (Y : κ → A) (d d' : ℕ) : ∃ U : Submodule K A, FiniteDimensional K U ∧
-    finrank K U ≤ (d + 1) ^ Fintype.card ι * (d' + 1) ^ Fintype.card κ ∧ ∀ f ∈ boundedMonomialSpan K X d, ∀ g ∈ boundedMonomialSpan K Y d', f * g ∈ U := by
+    finrank K U ≤ (d + 1) ^ Fintype.card ι * (d' + 1) ^ Fintype.card κ ∧ ∀ f ∈ boundedMonomialSpan K X d,
+        ∀ g ∈ boundedMonomialSpan K Y d', f * g ∈ U := by
   classical
   refine ⟨.span K (Set.range fun p : (ι → Fin (d + 1)) × (κ → Fin (d' + 1)) => (∏ i, X i ^ (p.1 i : ℕ)) * ∏ j, Y j ^ (p.2 j : ℕ)),
     FiniteDimensional.span_of_finite K (Set.finite_range _), (finrank_range_le_card _).trans (le_of_eq ?_), fun f hf g hg => ?_⟩
@@ -69,9 +72,11 @@ lemma quadratic_contraction_mem_monomial_span {T : Type} (x : T → ι → K) (c
     rw [Pi.smul_apply, Finset.prod_apply, smul_eq_mul]
     ring
   rw [e]
-  exact Submodule.sum_mem _ fun w _ => Submodule.smul_mem _ _ (prod_mem_boundedMonomials_mul (d := 1) 2 _ fun s => var_mem_boundedMonomials_one _ _)
+  exact Submodule.sum_mem _ fun w _ => Submodule.smul_mem _ _ (prod_mem_boundedMonomials_mul (d := 1) 2 _ fun s =>
+      var_mem_boundedMonomials_one _ _)
 
-lemma sum_mul_prod_mul_prod_mem {T : Type} {e e' : ℕ} (U : Submodule K (T → K)) (p : (Fin e → ι) × (Fin e' → κ) → K) (F : ι → T → K) (G : κ → T → K)
+lemma sum_mul_prod_mul_prod_mem {T : Type} {e e' : ℕ} (U : Submodule K (T → K)) (p : (Fin e → ι) × (Fin e' →
+    κ) → K) (F : ι → T → K) (G : κ → T → K)
     (h : ∀ w : (Fin e → ι) × (Fin e' → κ), (∏ s, F (w.1 s)) * ∏ s, G (w.2 s) ∈ U) :
     (fun a => ∑ w, p w * ((∏ s, F (w.1 s) a) * ∏ s, G (w.2 s) a)) ∈ U := by
   have e : (fun a => ∑ w, p w * ((∏ s, F (w.1 s) a) * ∏ s, G (w.2 s) a)) =

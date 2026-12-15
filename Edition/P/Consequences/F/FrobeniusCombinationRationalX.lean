@@ -301,7 +301,8 @@ theorem frobenius_combination_x_rational : FrobeniusActionRationalXRep := by
   have hComposite := (frobComb_map_comm W (frobeniusAlgHom2 _) φ (functionFieldEvalHom W h.1 hx)
     (algHom_comp_frobenius _ φ hφ) i j l (genericPoint2 W hΔ)).trans
       (congrArg (frobeniusQuadraticAction W φ i j l) (genericPoint_map_eq W hΔ h hx))
-  rw [← hComposite, affine_point_map_x_rep, affine_point_map_x_rep, ← functionFieldEvalHom_of_poly W h.1 hx, ← functionFieldEvalHom_of_poly W h.1 hx, ← map_mul,
+  rw [← hComposite, affine_point_map_x_rep, affine_point_map_x_rep, ← functionFieldEvalHom_of_poly W h.1 hx,
+      ← functionFieldEvalHom_of_poly W h.1 hx, ← map_mul,
     ← map_mul, hND]
 
 end ArithmeticResults

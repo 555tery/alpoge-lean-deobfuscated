@@ -18,8 +18,8 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
 variable {F K : Type} [Field F] [Field K] [Algebra F K] [Algebra F k] [Algebra K L] [Algebra F L]
   [IsScalarTower F K L] [IsScalarTower F k L]
   [Algebra.IsPushout F K k L]
@@ -160,12 +160,12 @@ theorem IsFrame2.exists_scalar_unit_valuation [hasGraphSizeBound k L]
     div_mul_eq_mul_div, h1, div_self hd]
 
 variable (F) in
-theorem IsGoodReductionOver.exists_scalar_unit_valuation [hasGraphSizeBound k L] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] (h : R.IsGoodReductionOver K) {f : K} (hf : f ≠ 0) :
+theorem IsGoodReductionOver.exists_scalar_unit_valuation [hasGraphSizeBound k L] [hasGraphSizeBound residueField6 boundedField] (h : R.IsGoodReductionOver K) {f : K} (hf : f ≠ 0) :
     ∃ c : F, R.valuation4 (algebraMap K L (c • f)) = 1 := by
   obtain ⟨x, n, y, hy⟩ := h.exists_frame2
   exact hy.exists_scalar_unit_valuation F hf
 
-theorem IsGoodReductionParameter.exists_scalar_unit_valuation [hasGraphSizeBound k L] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] {t : L} (h : R.IsGoodReductionParameter t) {f : L}
+theorem IsGoodReductionParameter.exists_scalar_unit_valuation [hasGraphSizeBound k L] [hasGraphSizeBound residueField6 boundedField] {t : L} (h : R.IsGoodReductionParameter t) {f : L}
     (hf : f ≠ 0) : ∃ c : k, R.valuation4 (c • f) = 1 := by
   obtain ⟨n, y, hy⟩ := h.exists_frame2
   have hy' : R.IsFrame2 (algebraMap L L t) fun j => algebraMap L L (y j) := hy

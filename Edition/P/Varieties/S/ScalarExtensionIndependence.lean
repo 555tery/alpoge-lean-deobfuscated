@@ -11,7 +11,7 @@ namespace ProjectiveVarieties2.ScalarExtensionIndependence
 open MvPolynomial
 open scoped TensorProduct
 variable {E Ω R R' σ : Type} [Field E] [Field Ω] [Field R] [Field R'] [Algebra E Ω] [Algebra E R] [Algebra E R'] [Algebra Ω R'] [IsScalarTower E Ω R']
-theorem ratio_scalar_descends (j : R →ₐ[E] R') (h : ∀ (ι : Type) (ψ : ι → R), LinearIndependent E ψ → LinearIndependent Ω (j ∘ ψ)) {α : Type} (s : Finset α) (c : α → Ω) (v : α → R)
+theorem sum_proj_smul_eq_zero (j : R →ₐ[E] R') (h : ∀ (ι : Type) (ψ : ι → R), LinearIndependent E ψ → LinearIndependent Ω (j ∘ ψ)) {α : Type} (s : Finset α) (c : α → Ω) (v : α → R)
     (z : ∑ a ∈ s, c a • j (v a) = 0) (π : Ω →ₗ[E] E) : ∑ a ∈ s, π (c a) • v a = 0 := by
   let b := Module.Free.chooseBasis E R
   have inj : Function.Injective (j.toLinearMap.liftBaseChange Ω) := LinearMap.injective_of_linearIndependent (b.baseChange Ω).span_eq (by
@@ -19,7 +19,7 @@ theorem ratio_scalar_descends (j : R →ₐ[E] R') (h : ∀ (ι : Type) (ψ : ι
     exact funext fun i => by simp)
   have e : ∑ a ∈ s, c a ⊗ₜ[E] v a = 0 := inj (by simpa using z)
   simpa using congrArg (fun t => TensorProduct.lid E R (π.rTensor R t)) e
-theorem dropUnit (j : R →ₐ[E] R') (h : ∀ (ι : Type) (ψ : ι → R), LinearIndependent E ψ → LinearIndependent Ω (j ∘ ψ)) (y : σ → R) (f : MvPolynomial σ Ω) (z : aeval (j ∘ y) f = 0)
+theorem mem_ideal_of_aeval_eq_zero (j : R →ₐ[E] R') (h : ∀ (ι : Type) (ψ : ι → R), LinearIndependent E ψ → LinearIndependent Ω (j ∘ ψ)) (y : σ → R) (f : MvPolynomial σ Ω) (z : aeval (j ∘ y) f = 0)
     (I : Ideal (MvPolynomial σ Ω)) (hI : ∀ g : MvPolynomial σ E, g.support ⊆ f.support → aeval y g = 0 → map (algebraMap E Ω) g ∈ I) : f ∈ I := by
   classical
   let b := Module.Free.chooseBasis E Ω
@@ -37,13 +37,13 @@ theorem dropUnit (j : R →ₐ[E] R') (h : ∀ (ι : Type) (ψ : ι → R), Line
     exact Finset.sum_congr rfl fun i _ => (Algebra.smul_def _ _).trans (mul_comm _ _)
   rw [e]
   refine I.sum_mem fun i _ => I.mul_mem_left _ (hI _ (fun α m => mem_support_iff.2 fun q => mem_support_iff.1 m (by rw [co, q]; simp)) ?_)
-  rw [map_sum, ← ratio_scalar_descends j h f.support f.coeff (fun β => β.prod fun s n => y s ^ n) ?_ (b.coord i)]
+  rw [map_sum, ← sum_proj_smul_eq_zero j h f.support f.coeff (fun β => β.prod fun s n => y s ^ n) ?_ (b.coord i)]
   · exact Finset.sum_congr rfl fun β _ => by rw [aeval_monomial, Algebra.smul_def]
   · rw [← z, aeval_def, eval₂_eq]
     exact Finset.sum_congr rfl fun β _ => by simp [Algebra.smul_def, Finsupp.prod]
-theorem x_transcendence_basis_of_generators (j : R →ₐ[E] R') (h : ∀ (ι : Type) (ψ : ι → R), LinearIndependent E ψ → LinearIndependent Ω (j ∘ ψ)) [Finite σ] {y : σ → R} (tb : IsTranscendenceBasis E y)
+theorem isTranscendenceBasis_comp_of_trdeg_eq (j : R →ₐ[E] R') (h : ∀ (ι : Type) (ψ : ι → R), LinearIndependent E ψ → LinearIndependent Ω (j ∘ ψ)) [Finite σ] {y : σ → R} (tb : IsTranscendenceBasis E y)
     (e : Algebra.trdeg Ω R' = Algebra.trdeg E R) : IsTranscendenceBasis Ω (j ∘ y) :=
-  (algebraicIndependent_iff.2 fun f z => dropUnit j h y f z ⊥ fun g _ q => by rw [tb.1.eq_zero_of_aeval_eq_zero g q, map_zero]; rfl).isTranscendenceBasis_of_trdeg_le_of_finite
+  (algebraicIndependent_iff.2 fun f z => mem_ideal_of_aeval_eq_zero j h y f z ⊥ fun g _ q => by rw [tb.1.eq_zero_of_aeval_eq_zero g q, map_zero]; rfl).isTranscendenceBasis_of_trdeg_le_of_finite
     (e.trans tb.cardinalMk_eq_trdeg.symm).le
 theorem top (j : R →ₐ[E] R') {y : σ → R} (t : IntermediateField.adjoin E (Set.range y) = ⊤) (t' : IntermediateField.adjoin Ω (Set.range j) = ⊤) :
     IntermediateField.adjoin Ω (Set.range (j ∘ y)) = ⊤ :=

@@ -33,7 +33,8 @@ theorem abs_homogenize_eval_le_root_error {d : ℕ} {f : Polynomial ℤ} (hfd : 
   have hEvalZero : (f.map (Int.castRingHom ℝ)).eval α = 0 := by
     rw [Polynomial.eval_map, ← algebraMap_int_eq, ← Polynomial.aeval_def]
     exact hα
-  have hRootAbsLeCoeffNorm : |α| ≤ univariateCoeffL1Norm f := WeightedRothBounds.abs_root_le_coeff_norm hfd (by omega) hfNe hNormOne2 hEvalZero
+  have hRootAbsLeCoeffNorm : |α| ≤ univariateCoeffL1Norm f := WeightedRothBounds.abs_root_le_coeff_norm hfd
+      (by omega) hfNe hNormOne2 hEvalZero
   have hrR : |(x : ℝ) / y| ≤ univariateCoeffL1Norm f + 1 := by
     have h := abs_add_le α ((x : ℝ) / y - α)
     rw [show α + ((x : ℝ) / y - α) = x / y by ring, abs_sub_comm] at h

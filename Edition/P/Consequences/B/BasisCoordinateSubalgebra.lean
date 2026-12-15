@@ -87,7 +87,7 @@ omit [Algebra k L] [IsScalarTower k L A] in
 theorem weightedGeneratorSum_single (q : L[X]) :
     trivial_of_quartic_vanish 𝓑 φ (fun l => if l = 0 then q else 0) = aeval (φ 𝓑.t) q := by
   rw [trivial_of_quartic_vanish, Finset.sum_eq_single 0 (fun b _ hb => by simp [hb]) (by simp)]
-  simp [𝓑.s_zero]
+  simp [𝓑.atZero]
 
 omit [Algebra k L] [IsScalarTower k L A] in
 theorem weightedGeneratorSum_const (c : L) :

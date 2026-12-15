@@ -190,7 +190,7 @@ theorem scale_bounds_of_power_size [Size2] {ι κ φ : Type} [Fintype ι] [Finty
     omega
   have hConstPos : (0 : ℝ) < ((960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1) : ℕ) : ℝ) :=
     Nat.cast_pos.2 (lt_of_lt_of_le two_pos (two_le_thetaDenom k s hk))
-  have hXFourth := (Nat.mul_le_mul_left 4 hX).trans (four _)
+  have hFourMulLe := (Nat.mul_le_mul_left 4 hX).trans (four _)
   refine ⟨hs, theta_pos2 k s hk, ?_, ?_, ?_, ?_, ?_⟩
   · have hB : (1 : ℝ) < ((2 * k + 2 : ℕ) : ℝ) := by exact_mod_cast (show 1 < 2 * k + 2 by omega)
     have hB0 : (0 : ℝ) < ((2 * k + 2 : ℕ) : ℝ) := one_pos.trans hB
@@ -198,7 +198,7 @@ theorem scale_bounds_of_power_size [Size2] {ι κ φ : Type} [Fintype ι] [Finty
       rw [theta_eq_inv_nat k s hk, div_div]
       refine one_div_le_one_div_of_le (mul_pos hConstPos two_pos) ?_
       have h4 : (4 : ℝ) * ((960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1) : ℕ) : ℝ) ≤
-          ((2 * k + 2 : ℕ) : ℝ) ^ (4 * s + 11 + 1) := by exact_mod_cast hXFourth
+          ((2 * k + 2 : ℕ) : ℝ) ^ (4 * s + 11 + 1) := by exact_mod_cast hFourMulLe
       linarith
     have hc := Nat.mul_le_mul_left (4 * s + 11 + 1) (card_witt_coord_idx_le (s := s) hι hκ hφ ha hnNonneg)
     refine lt_of_lt_of_le ?_ (pow_le_pow_left₀ (by positivity) hθ _)
@@ -209,7 +209,7 @@ theorem scale_bounds_of_power_size [Size2] {ι κ φ : Type} [Fintype ι] [Finty
     exact pow_lt_pow_right₀ hB (by omega)
   · rw [theta_eq_inv_nat k s hk, div_mul_eq_mul_div, one_mul, le_div_iff₀ hConstPos]
     have h3 : 3 * (960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1)) ≤ Size2.sz k :=
-      (Nat.mul_le_mul_right _ (by norm_num)).trans (hXFourth.trans (up (by omega)))
+      (Nat.mul_le_mul_right _ (by norm_num)).trans (hFourMulLe.trans (up (by omega)))
     exact_mod_cast h3
   · exact lt_of_lt_of_le (by omega) (hg1.trans (up (by omega)))
   · have hkOne : (1 : ℝ) ≤ k := by exact_mod_cast hk

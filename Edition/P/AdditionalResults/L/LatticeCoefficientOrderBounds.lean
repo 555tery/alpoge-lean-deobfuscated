@@ -11,7 +11,8 @@ import Mathlib.NumberTheory.ModularForms.EisensteinSeries.IsBoundedAtImInfty
 @[expose] public section
 
 namespace LargeGaloisImages.E
-open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail exponentSum2 normalizedProduct partialProduct
+open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail
+    exponentSum2 normalizedProduct partialProduct
   jExponent modularRatio firstCuspOrder secondCuspOrder truncatedSeries fourierTransformRow latticeCoeff summedCoeff AuxiliaryData
 
 open UpperHalfPlane Matrix Real Function.Periodic
@@ -64,7 +65,8 @@ theorem summable_weight_compatible (i : ℕ) {y : ℕ} (hy : 1 ≤ y) (U : Sub p
   · exact le_of_eq (by congr 2; ring)
   · positivity
 
-theorem IsAdmissibleData.latticeCoeff_le_scaled_weight (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) {X : EntrywiseBound} (h : 0 < X.det) :
+theorem IsAdmissibleData.latticeCoeff_le_scaled_weight (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t)
+    {X : EntrywiseBound} (h : 0 < X.det) :
     (latticeCoeff c ψ X : ℝ) ≤ 2 * N₀ * wt t.1 t.2 ψ (reduceMod p X) X.det := by
   have w := weight_nonneg3 t.1 t.2 ψ (reduceMod p X) X.det
   obtain ⟨-, -, -, hLow4, -, -, mem_closure_int, -⟩ := H.2.2 ψ hψ
@@ -77,7 +79,8 @@ theorem IsAdmissibleData.latticeCoeff_le_scaled_weight (H : IsAdmissibleData t N
     rwa [hm, Int.cast_natCast]
   · rw [hLow4 _ _ (by omega), Int.cast_zero]; positivity
 
-theorem IsAdmissibleData.le_latticeCoeff_of_small_matrix (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) (y2 : t.2 ≤ p ^ (4 - t.1)) {X : EntrywiseBound}
+theorem IsAdmissibleData.le_latticeCoeff_of_small_matrix (H : IsAdmissibleData t N₀ m₀ c F) (hψ :
+    ψ.IsAdmissible13 t) (y2 : t.2 ≤ p ^ (4 - t.1)) {X : EntrywiseBound}
     (h : 0 < X.det) (hWitness : IsSmallMatrix t.2 ψ X) : (N₀ : ℤ) ≤ 1200 * latticeCoeff c ψ X := by
   obtain ⟨-, -, -, -, -, -, mem_closure_int, -⟩ := H.2.2 ψ hψ
   obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le h.le
@@ -102,7 +105,8 @@ theorem IsAdmissibleData.le_latticeCoeff_of_small_matrix (H : IsAdmissibleData t
   push_cast
   nlinarith [mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) N₀)]
 
-theorem exists_order_between_lo_and_convolve (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) (one_le_y : 1 ≤ t.2) (y2 : t.2 ≤ p ^ (4 - t.1)) (τ₁ τ₂ : ℍ)
+theorem exists_order_between_lo_and_convolve (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t)
+    (one_le_y : 1 ≤ t.2) (y2 : t.2 ≤ p ^ (4 - t.1)) (τ₁ τ₂ : ℍ)
     (o : ℕ∞) (lo' : ∀ s : Finset EntrywiseBound, (∀ X ∈ s, IsMobiusTransform X τ₁ τ₂ ∧ -X ∉ s) →
       ((24 * ∑ X ∈ s, latticeCoeff c ψ X).toNat : ℕ∞) ≤ o)
     (hi : ∃ s : Finset EntrywiseBound, (∀ X ∈ s, IsMobiusTransform X τ₁ τ₂) ∧ o ≤ (24 * ∑ X ∈ s, latticeCoeff c ψ X).toNat) :

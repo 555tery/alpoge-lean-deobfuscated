@@ -1,0 +1,46 @@
+/- Reading edition
+Combines intermediate geometric and arithmetic estimates to prove the amplified log-height
+inequality with a cubic degree error term.
+-/
+
+import P.Arithmetic.T.TangentFormHeightBound
+import P.Arithmetic.Z.ZeroDimensionalTangentMinorHeight
+import P.Arithmetic.P.PositiveDimensionalTangentHeightBound
+import P.Arithmetic.T.TangentMinorLowerBoundAssembly
+import P.Arithmetic.L.LimitingWeightedHeightInequality
+import P.Arithmetic.E.EvaluationConstantLogBound
+import P.Arithmetic.H.HomogeneousNullstellensatzPower
+import P.Arithmetic.L.LogDerivativePairingHomogeneity
+import P.Arithmetic.L.LogDerivPairingNoCommonZero
+import P.Arithmetic.L.LogFormsSpanLinearForms
+import P.Arithmetic.N.NonsingularCoefficientSelectionPart2
+import P.Arithmetic.H.HeightBoundFromLocalEstimates
+import P.Arithmetic.L.LogDerivPairingLinearChange
+import P.Arithmetic.L.LogDerivPairingBaseIndependence
+import P.Arithmetic.W.WeightedAugmentedMinorNormalization
+import P.Arithmetic.N.NormalizedMinorDeterminantBound
+import P.Arithmetic.H.HomogeneousBasisAndSubstitutionDeterminant
+import P.Arithmetic.C.CoefficientMatrixDeterminantBounds
+import P.Arithmetic.C.CoefficientNormSubmultiplicativity
+import P.Arithmetic.L.LogDerivPairingCoefficientBound
+import P.Arithmetic.L.LogFormsCoefficientBound
+import P.Arithmetic.H.HomogeneousIdealProductSpanning
+import P.Arithmetic.S.SubstitutionDeterminantByInduction
+import P.Arithmetic.C.CompositionOfHomogeneousSubstitutions
+import P.Arithmetic.D.DiagonalSubstitutionDeterminants
+import P.Arithmetic.T.TransvectionSubstitutionDeterminants
+
+namespace ArithmeticCore.WeightedCopyFamily
+
+open tangentFormMinorLowerBound AmpleCotangent2.TangentHeightLowerBound
+
+theorem amplified_height_bound_holds : tangentFormMinorLowerBound :=
+  tangent_form_height_bound log_height_le_tangent_height_zero
+    (tangent_height_bound_of_local_bounds homogeneous_span_of_no_common_zero2 log_deriv_pairing_is_homogeneous log_deriv_pairing_no_common_zero log_forms_span_linear homogeneous_span_of_ideal_membership exists_selection_det_ne_zero
+      (tangent_minor_lower_bound_assembly log_deriv_pairing_is_homogeneous log_forms_span_linear log_deriv_pairing_linear_change log_deriv_pairing_base_independent weighted_tangent_normalization normalized_augmented_minor_bound
+        homogeneous_dim_and_det_subst (det_subst_pow_of_diagonal_transvection homogeneous_subst_mul det_subst_diagonal_pow det_subst_transvection) coeff_matrix_det_bounds coeff_norm_prod_submult log_deriv_pairing_coeff_bound
+        tangent_form_coeff_bound)
+      height_bound_of_local_product_bounds)
+    asymptotic_height_inequality log_factor_le_cubic
+
+end ArithmeticCore.WeightedCopyFamily

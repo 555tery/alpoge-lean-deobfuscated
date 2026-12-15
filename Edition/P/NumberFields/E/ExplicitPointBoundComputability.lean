@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittAuxiliaryGrowthParameters
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+open ArithmeticCore.Gadget ArithmeticCore.Gadget.LocalCertificateExistence
 
 def pointBoundInput (B : ℕ → ℕ) : ℕ → ℕ := rescaledRuleBound (E.constantH2 (E.importedConstantC B))
 

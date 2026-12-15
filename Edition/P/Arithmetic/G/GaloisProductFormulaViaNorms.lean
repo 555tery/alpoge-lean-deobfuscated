@@ -11,7 +11,7 @@ public import P.Arithmetic.P.PadicLogarithmSums
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
 variable {L : Type} [Field L] [NumberField L]
@@ -65,4 +65,4 @@ theorem product_formula2 : GaloisAverageProductFormula := by
   unfold galoisLocalAverage
   rw [finsum_congr hfin, hinf, hsum, add_neg_cancel, zero_div]
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

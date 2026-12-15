@@ -103,7 +103,7 @@ theorem distance_bound_holds {E : ℕ → ℕ} (hQ : QuotientMinorHeightBound E)
       (eventually_bounded (1 : MvPolynomial (Fin m ⊕ Empty) ℤ)))).exists
   obtain ⟨H, hHNonneg, hH⟩ := exists_nonzero_vanishing_on_exceptional (Fin m) (E g)
   refine ⟨H, E g, hHNonneg, fun F _ _ z z0 hOneLeZ2 topGram hz a b ha hb' => ?_⟩
-  have hPoint4 : ∀ j, aeval (Sum.elim (fun k => z (linear_combination_not_torsion k)) fun e : Empty => e.elim) (trivialAbelianVariety m j) = z j := fun j => by
+  have hEvalEq : ∀ j, aeval (Sum.elim (fun k => z (linear_combination_not_torsion k)) fun e : Empty => e.elim) (trivialAbelianVariety m j) = z j := fun j => by
     induction j using fin_add_three_cases with
     | h0 => rw [z0, index_zero, map_zero]
     | h1 => rw [hOneLeZ2, genericPoint_one, map_zero]
@@ -114,14 +114,14 @@ theorem distance_bound_holds {E : ℕ → ℕ} (hQ : QuotientMinorHeightBound E)
     F (Sum.elim (fun k => z (linear_combination_not_torsion k)) fun e => e.elim)
     (fun s => Sum.elim (fun t => if s = t then 1 else 0) fun e => e.elim) (fun q => z (linear_combination_not_torsion q.1) - z q.2) (residueRatio F)
     ⟨fun e => e.elim, by rw [Matrix.det_isEmpty]; exact one_ne_zero, fun s t => rfl, fun s e => e.elim⟩
-    (fun q => by simp [hPoint4])
+    (fun q => by simp [hEvalEq])
     (fun s q => by simp [residueRatio, Fintype.sum_sum_type, pderiv_genericPoint, apply_ite (aeval _)])
-  have hApprox11 := fun v => jacobian_det_eq_inv_prod (fun q => z (linear_combination_not_torsion q.1) - z q.2) (a v) fun k => (ha v k).1
-  have hbAux4 := fun w => jacobian_det_eq_inv_prod (fun q => z (linear_combination_not_torsion q.1) - z q.2) (b w) fun k => (hb' w k).1
+  have hJacA := fun v => jacobian_det_eq_inv_prod (fun q => z (linear_combination_not_torsion q.1) - z q.2) (a v) fun k => (ha v k).1
+  have hJacB := fun w => jacobian_det_eq_inv_prod (fun q => z (linear_combination_not_torsion q.1) - z q.2) (b w) fun k => (hb' w k).1
   have h := hQ'.resolve_left (fun h => hz (hH F _ h)) (fun v k => (k, a v k)) (fun w k => (k, b w k))
-    (fun v => by rw [hApprox11]; exact inv_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => (ha v k).2))
-    (fun w => by rw [hbAux4]; exact inv_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => (hb' w k).2))
-  simp only [placeLogSum, hApprox11, hbAux4, Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty,
+    (fun v => by rw [hJacA]; exact inv_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => (ha v k).2))
+    (fun w => by rw [hJacB]; exact inv_ne_zero (Finset.prod_ne_zero_iff.2 fun k _ => (hb' w k).2))
+  simp only [placeLogSum, hJacA, hJacB, Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty,
     add_zero] at h
   have hε : 1 / ((g : ℝ) + 1) ≤ 1 / (2 * m + 1) :=
     one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.succ_le_succ hg)

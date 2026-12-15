@@ -33,7 +33,8 @@ def ComplexTorsionProductLowerBound (C : ℕ) : Prop :=
       1 ≤ (C : ℝ) * (p : ℝ) ^ 12 * max 1 ‖W.c₄ ^ 3 / W.Δ‖ * ‖normalizedTorsionProduct W p T‖
 
 def ComplexProductBoundFromPeriods : Prop :=
-  CompatiblePeriodPairExists → CyclicTorsionDiscriminantIdentity → LatticeDiscriminantUpperBound latticeDiscriminantConstant → LatticePeriodLowerBound →
+  CompatiblePeriodPairExists → CyclicTorsionDiscriminantIdentity → LatticeDiscriminantUpperBound latticeDiscriminantConstant →
+      LatticePeriodLowerBound →
     ComplexTorsionProductLowerBound torsionProductConstant
 
 def EmbeddedTorsionProductLowerBound2 (C : ℕ) : Prop :=
@@ -51,7 +52,8 @@ def TorsionProductRadicalBound (B C : ℕ) : Prop :=
     (∀ σ : F →+* ℂ, 1 ≤ (B : ℝ) * (p : ℝ) ^ 12 * max 1 ‖σ j‖ * ‖σ ρ‖) →
       logDenominatorRadical j ≤ 2 / (p + 1) * ht j + C
 
-def TorsionRadicalFromHeightFormulas : Prop := NumberFieldOrderAndHeightFormulas → TorsionProductRadicalBound torsionProductConstant baseHeightConstant
+def TorsionRadicalFromHeightFormulas : Prop := NumberFieldOrderAndHeightFormulas →
+    TorsionProductRadicalBound torsionProductConstant baseHeightConstant
 
 def PoleOrderRadicalBound (C : ℕ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (p : ℕ) (j : F), p.Prime →
@@ -111,7 +113,8 @@ def LargeImageFromIntegralBounds : Prop :=
   ∀ M : ℕ, ExceptionalIntegralInvariantBound M → LargeRadicalGaloisImageBound (M + 1)
 
 def LargeImageFromInvariantPowerBound : Prop :=
-  ReducedRationalRadicalAndHeightBounds → ExceptionalJDenominatorRadicalBound baseHeightConstant → ∀ k : ℕ, 1 ≤ k → ExplicitInvariantPowerBound (1 / 83) k →
+  ReducedRationalRadicalAndHeightBounds → ExceptionalJDenominatorRadicalBound baseHeightConstant → ∀ k : ℕ,
+      1 ≤ k → ExplicitInvariantPowerBound (1 / 83) k →
     LargeRadicalGaloisImageBound (invariantPowerThreshold k + 1)
 
 end ArithmeticResults.EllipticArithmetic

@@ -214,7 +214,7 @@ theorem derive_height_bound_of_local_estimate : ValuationWitnessHeightReduction 
     intro f v hf μ hμ hc
     obtain rfl : f = ⇑v := funext hf
     obtain ⟨b, -, hbmax⟩ := Finset.exists_max_image Finset.univ (fun l => v (z.val (ξ l))) Finset.univ_nonempty
-    have hBase4 : v (z.val (ξ o)) = 1 := by rw [Φ.renameToChartVariables.2.1, z.val_one2, map_one]
+    have hBase4 : v (z.val (ξ o)) = 1 := by rw [Φ.inChart.2.1, z.val_one2, map_one]
     have hNonneg6 : z.val (ξ b) ≠ 0 := fun h => by
       have := hbmax o (Finset.mem_univ _)
       rw [hBase4, h, map_zero] at this

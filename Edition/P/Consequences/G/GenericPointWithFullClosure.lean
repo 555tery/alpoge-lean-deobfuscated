@@ -97,7 +97,8 @@ theorem exists_minpoly_power_decomposition {k E σ : Type} [Field k] [Field E] [
 
 end genericPointExtension
 
-theorem ProductCompatibility.exists_generic_point_full_closure (hC : ClosedSubgroupFiniteIndexModel) (S : ProductCompatibility) {K : Type} [Field K]
+theorem ProductCompatibility.exists_generic_point_full_closure (hC : ClosedSubgroupFiniteIndexModel) (S :
+    ProductCompatibility) {K : Type} [Field K]
     [Algebra S.k K] {o : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K} (hgen : S.ω.IsGenericPoint2 o ζ) :
     ∃ (K₀ : Type) (_ : Field K₀) (_ : Algebra S.k K₀) (_ : Algebra S.E K₀) (_ : IsScalarTower S.k S.E K₀)
       (Z : S.G.RationalPoint2 K₀), S.Generates2 Z ∧ S.specialisations Z = Set.univ := by

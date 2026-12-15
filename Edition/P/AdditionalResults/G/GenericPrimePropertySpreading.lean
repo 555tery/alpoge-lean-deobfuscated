@@ -33,12 +33,12 @@ private theorem exists_generic_good_above_ideal {A B : Type*} [CommRing A] [IsDo
   · exact ⟨1, one_ne_zero, fun q hq hIq _ => (hq.ne_top (top_le_iff.mp (htop ▸ hIq))).elim⟩
   by_cases hI : I.IsPrime
   · by_cases hc : I.comap (algebraMap A B) = ⊥
-    · obtain ⟨b, hb, hGood⟩ := h I hI hc
+    · obtain ⟨b, hb, hB⟩ := h I hI hc
       obtain ⟨a, ha, hqa⟩ := ih _ (lt_sup b hb)
       refine ⟨a, ha, fun q hq hIq haq => ?_⟩
       by_cases hbq : b ∈ q
       · exact hqa q hq (sup_le' hIq hbq) haq
-      · exact hGood q hq hIq hbq
+      · exact hB q hq hIq hbq
     · obtain ⟨a, haI, ha⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hc
       exact ⟨a, ha, fun q _ hIq haq => (haq (hIq haI)).elim⟩
   · obtain ⟨x, y, hxy, hx, hy⟩ : ∃ x y, x * y ∈ I ∧ x ∉ I ∧ y ∉ I := by
@@ -77,7 +77,7 @@ private theorem injective_of_algebraic_domain {S D M : Type*} [CommRing S] [Comm
   apply hS
   rw [map_zero, ← ψ.commutes, hc, map_mul, hd, zero_mul]
 
-theorem exists_point_ker_eq_maximal_ideal {A B : Type*} (Ω : Type*) [CommRing A] [CommRing B] [Countable B]
+theorem exists_algHom_ker_eq_of_comap_eq_bot {A B : Type*} (Ω : Type*) [CommRing A] [CommRing B] [Countable B]
     [Algebra A B] [Field Ω] [IsAlgClosed Ω] [Uncountable Ω] [Algebra A Ω] [FaithfulSMul A Ω]
     (q : Ideal B) [q.IsPrime] (hq : q.comap (algebraMap A B) = ⊥) :
     ∃ φ : B →ₐ[A] Ω, RingHom.ker φ = q := by
@@ -89,43 +89,43 @@ theorem exists_point_ker_eq_maximal_ideal {A B : Type*} (Ω : Type*) [CommRing A
       Ideal.Quotient.eq_zero_iff_mem] at ha
     have ha' : a ∈ q.comap (algebraMap A B) := ha
     rwa [hq, Ideal.mem_bot] at ha'
-  have hAlgInj : Function.Injective (algebraMap A Ω) := FaithfulSMul.algebraMap_injective A Ω
-  have : IsDomain A := hAlgInj.isDomain _
+  have hInj : Function.Injective (algebraMap A Ω) := FaithfulSMul.algebraMap_injective A Ω
+  have : IsDomain A := hInj.isDomain _
   have : Countable (B ⧸ q) := Ideal.Quotient.mk_surjective.countable
   have : Countable A := hAD.countable
   have : FaithfulSMul A (B ⧸ q) := (faithfulSMul_iff_algebraMap_injective A _).mpr hAD
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis A (B ⧸ q)
   obtain ⟨t, ht⟩ := exists_isTranscendenceBasis A Ω
-  have hCard11 := IsAlgClosed.cardinal_eq_cardinal_transcendence_basis_of_aleph0_lt _ ht
+  have hCard := IsAlgClosed.cardinal_eq_cardinal_transcendence_basis_of_aleph0_lt _ ht
     (Cardinal.mk_le_aleph0 (α := A)) (Cardinal.aleph0_lt_mk_iff.mpr inferInstance)
   have : Infinite t := by
     rw [Cardinal.infinite_iff]
     have : ℵ₀ < #t := by
-      simp only [Cardinal.lift_id] at hCard11
-      rw [← hCard11]
+      simp only [Cardinal.lift_id] at hCard
+      rw [← hCard]
       exact Cardinal.aleph0_lt_mk_iff.mpr inferInstance
     exact this.le
   obtain ⟨f, hf⟩ := Countable.exists_injective_nat s
   let e : s → t := fun x => Infinite.natEmbedding t (f x)
   have he : Function.Injective e := (Infinite.natEmbedding t).injective.comp hf
-  have hWitness : AlgebraicIndependent A (((↑) : t → Ω) ∘ e) := ht.1.comp e he
+  have hIndep : AlgebraicIndependent A (((↑) : t → Ω) ∘ e) := ht.1.comp e he
   let S := Algebra.adjoin A (Set.range ((↑) : s → B ⧸ q))
   let φ₀ : S →ₐ[A] Ω := (MvPolynomial.aeval (((↑) : t → Ω) ∘ e)).comp
     hs.1.aevalEquiv.symm.toAlgHom
   have hφ₀ : Function.Injective φ₀ :=
-    (algebraicIndependent_iff_injective_aeval.mp hWitness).comp hs.1.aevalEquiv.symm.injective
+    (algebraicIndependent_iff_injective_aeval.mp hIndep).comp hs.1.aevalEquiv.symm.injective
   let : Algebra S Ω := φ₀.toRingHom.toAlgebra
   have : Module.IsTorsionFree S Ω := Module.isTorsionFree_iff_algebraMap_injective.mpr hφ₀
   have : Algebra.IsAlgebraic S (B ⧸ q) := hs.isAlgebraic
   let ψ : (B ⧸ q) →ₐ[S] Ω := IsAlgClosed.lift
   have hψ : Function.Injective ψ := injective_of_algebraic_domain ψ hφ₀
-  let psiLift2 : (B ⧸ q) →ₐ[A] Ω :=
+  let quotHom : (B ⧸ q) →ₐ[A] Ω :=
     { ψ.toRingHom with
       commutes' := fun a => by
         change ψ (algebraMap A (B ⧸ q) a) = _
         rw [IsScalarTower.algebraMap_apply A S (B ⧸ q), ψ.commutes]
         exact φ₀.commutes a }
-  refine ⟨psiLift2.comp (Ideal.Quotient.mkₐ A q), ?_⟩
+  refine ⟨quotHom.comp (Ideal.Quotient.mkₐ A q), ?_⟩
   ext x
   rw [RingHom.mem_ker, AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk]
   change ψ (Ideal.Quotient.mk q x) = 0 ↔ x ∈ q

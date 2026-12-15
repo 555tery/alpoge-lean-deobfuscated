@@ -165,9 +165,11 @@ private theorem tvDist_box_uniformOn_le {z : ℝ} {B : Set ℤ} (hB : B.Finite) 
   gcongr
   exact exp_le_box_ncard z
 
-theorem tvDist_box_translate_le (z : ℝ) (m : ℤ) : totalVariationDistance ((box_estimate_of_components z).map (· + m)) (box_estimate_of_components z) ≤ 2 * |(m : ℝ)| / Real.exp z := by
+theorem tvDist_box_translate_le (z : ℝ) (m : ℤ) : totalVariationDistance ((box_estimate_of_components z).map (· +
+    m)) (box_estimate_of_components z) ≤ 2 * |(m : ℝ)| / Real.exp z := by
   have h0 := floor_exp_nonneg z
-  rw [total_variation_symm, box_estimate_of_components, map_uniformOn_of_injective (Set.finite_Icc _ _) (add_left_injective m), Set.image_add_const_Icc,
+  rw [total_variation_symm, box_estimate_of_components, map_uniformOn_of_injective (Set.finite_Icc _ _)
+      (add_left_injective m), Set.image_add_const_Icc,
     ← Int.cast_abs]
   refine tvDist_box_uniformOn_le (Set.finite_Icc _ _) ⟨m, by simp [h0]⟩ ?_ ?_
   · rcases le_total 0 m with hm | hm
@@ -192,7 +194,8 @@ theorem isProbabilityMeasure_quotRemModel (z : ℝ) {u : ℕ} (hu : 1 ≤ u) : I
   infer_instance
 
 private theorem exists_divMod_exact_approx (z : ℝ) {u : ℕ} (hu : 1 ≤ u) : ∃ ρ : Measure ℤ, IsProbabilityMeasure ρ ∧
-    ρ.map (fun x => (x / (u : ℤ), x % (u : ℤ))) = quotRemModel z u ∧ totalVariationDistance (box_estimate_of_components z) ρ ≤ 2 * u / Real.exp z := by
+    ρ.map (fun x => (x / (u : ℤ), x % (u : ℤ))) = quotRemModel z u ∧
+        totalVariationDistance (box_estimate_of_components z) ρ ≤ 2 * u / Real.exp z := by
   have h0 := floor_exp_nonneg z
   have hu' : (0 : ℤ) < u := by exact_mod_cast hu
   have hM : ⌊Real.exp (z - Real.log u)⌋ = ⌊Real.exp z⌋ / u := by
@@ -235,7 +238,8 @@ private theorem exists_divMod_exact_approx (z : ℝ) {u : ℕ} (hu : 1 ≤ u) : 
       omega
 
 theorem tvDist_box_divMod_le (z : ℝ) {u : ℕ} (hu : 1 ≤ u) :
-    totalVariationDistance ((box_estimate_of_components z).map fun x => (x / (u : ℤ), x % (u : ℤ))) (quotRemModel z u) ≤ 2 * u / Real.exp z := by
+    totalVariationDistance ((box_estimate_of_components z).map fun x => (x / (u : ℤ), x % (u : ℤ)))
+        (quotRemModel z u) ≤ 2 * u / Real.exp z := by
   obtain ⟨ρ, _, h₁, h₂⟩ := exists_divMod_exact_approx z hu
   rw [← h₁]
   exact (total_variation_map_le _ _ _).trans h₂
@@ -249,7 +253,8 @@ theorem tvDist_quotRemModel_reconstruct_le (z : ℝ) {u : ℕ} (hu : 1 ≤ u) :
   rwa [this, Measure.map_id]
 
 theorem tvDist_box_div_le (z : ℝ) {u : ℕ} (hu : 1 ≤ u) :
-    totalVariationDistance ((box_estimate_of_components z).map fun x => x / (u : ℤ)) (box_estimate_of_components (z - Real.log u)) ≤ 2 * u / Real.exp z := by
+    totalVariationDistance ((box_estimate_of_components z).map fun x => x / (u : ℤ)) (box_estimate_of_components (z -
+        Real.log u)) ≤ 2 * u / Real.exp z := by
   have := isProbabilityMeasure_uniformMod (u := u) (by exact_mod_cast hu)
   have h := (total_variation_map_le _ _ Prod.fst).trans (tvDist_box_divMod_le z hu)
   rwa [Measure.map_map Measurable.of_discrete Measurable.of_discrete, Measure.map_fst_prod, measure_univ,
@@ -271,7 +276,8 @@ theorem map_mod_one_eq_uniformMod_one (p : Measure ℤ) [IsProbabilityMeasure p]
   rfl
 
 theorem tvDist_pi_box_mod_le_sum {σ : Type} [Fintype σ] (z : σ → ℝ) (Q : σ → ℕ) (hQ : ∀ α, 1 ≤ Q α) :
-    totalVariationDistance ((Measure.pi fun α => box_estimate_of_components (z α)).map fun x α => x α % (Q α : ℤ)) (Measure.pi fun α => uniformMod (Q α)) ≤
+    totalVariationDistance ((Measure.pi fun α => box_estimate_of_components (z α)).map fun x α =>
+        x α % (Q α : ℤ)) (Measure.pi fun α => uniformMod (Q α)) ≤
       ∑ α, totalVariationDistance ((box_estimate_of_components (z α)).map fun x => x % (Q α : ℤ)) (uniformMod (Q α)) := by
   have := fun α => isProbabilityMeasure_uniformMod (u := Q α) (by exact_mod_cast hQ α)
   rw [Measure.pi_map_pi (f := fun α (x : ℤ) => x % (Q α : ℤ)) fun _ => Measurable.of_discrete.aemeasurable]

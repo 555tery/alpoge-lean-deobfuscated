@@ -25,20 +25,20 @@ def infinitePlaceSumFrameBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (m : ℕ), 2 ≤ m → ∀ y : Fin m → K, (∀ l, y l ≠ 0) →
     ∑ l, y l ≠ 0 → ∀ T : Finset (FinitePlace K),
       (∀ v : FinitePlace K, (∃ l l', v (y l) ≠ v (y l')) → v ∈ T) → ∀ w : InfinitePlace K,
-        ∃ (fI2 : InfinitePlace K → Fin m → Fin (m + 1)) (fF2 : FinitePlace K → Fin m → Fin (m + 1)),
-          PlacewiseLinearIndependent (sumAndCoordinateForms m) T fI2 fF2 ∧
+        ∃ (archIndex : InfinitePlace K → Fin m → Fin (m + 1)) (finiteIndex3 : FinitePlace K → Fin m → Fin (m + 1)),
+          PlacewiseLinearIndependent (sumAndCoordinateForms m) T archIndex finiteIndex3 ∧
             (m : ℝ) * absoluteLogProjectiveHeight y + (w.mult : ℝ) / (Module.finrank ℚ K : ℝ) * Real.log (infiniteNorm2 w y / w (∑ l, y l)) ≤
-              frameProximitySum (sumAndCoordinateForms m) T fI2 fF2 y
+              frameProximitySum (sumAndCoordinateForms m) T archIndex finiteIndex3 y
 
 open Classical in
 def finitePlaceSumFrameBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (m : ℕ), 2 ≤ m → ∀ y : Fin m → K, (∀ l, y l ≠ 0) →
     ∑ l, y l ≠ 0 → ∀ T : Finset (FinitePlace K),
       (∀ v : FinitePlace K, (∃ l l', v (y l) ≠ v (y l')) → v ∈ T) → ∀ v : FinitePlace K,
-        ∃ (fI2 : InfinitePlace K → Fin m → Fin (m + 1)) (fF2 : FinitePlace K → Fin m → Fin (m + 1)),
-          PlacewiseLinearIndependent (sumAndCoordinateForms m) (insert v T) fI2 fF2 ∧
+        ∃ (archIndex : InfinitePlace K → Fin m → Fin (m + 1)) (finiteIndex3 : FinitePlace K → Fin m → Fin (m + 1)),
+          PlacewiseLinearIndependent (sumAndCoordinateForms m) (insert v T) archIndex finiteIndex3 ∧
             (m : ℝ) * absoluteLogProjectiveHeight y + Real.log (finiteNorm2 v y / v (∑ l, y l)) / (Module.finrank ℚ K : ℝ) ≤
-              frameProximitySum (sumAndCoordinateForms m) (insert v T) fI2 fF2 y ∧
+              frameProximitySum (sumAndCoordinateForms m) (insert v T) archIndex finiteIndex3 y ∧
             Real.log (placesNormProduct (insert v T)) ≤
               Real.log (placesNormProduct T) + Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
 

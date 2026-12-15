@@ -23,7 +23,7 @@ def IsAffineCritical (c : σ → ℚ) : Prop := (∀ s, 0 ≤ c s) ∧ ∑ s, c 
 
 theorem dotProduct_self_nonneg (v : ι → ℚ) : 0 ≤ v ⬝ᵥ v := Finset.sum_nonneg fun _ _ => mul_self_nonneg _
 
-theorem exists_factor_of_surjective (n : ℕ) : ∀ c : σ → ℚ, (Finset.univ.filter fun s => c s ≠ 0).card = n → (∀ s, 0 ≤ c s) → ∑ s, c s = 1 →
+theorem exists_minimal_norm_combination (n : ℕ) : ∀ c : σ → ℚ, (Finset.univ.filter fun s => c s ≠ 0).card = n → (∀ s, 0 ≤ c s) → ∑ s, c s = 1 →
     ∃ c', IsAffineCritical L c' ∧ L c' ⬝ᵥ L c' ≤ L c ⬝ᵥ L c := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
@@ -55,11 +55,11 @@ theorem exists_factor_of_surjective (n : ℕ) : ∀ c : σ → ℚ, (Finset.univ
     · push Not at q
       obtain ⟨r, hr⟩ := q
       have hrZeroCond : 0 < a r := (c0 r).trans_lt hr
-      obtain ⟨m, hm, combinedGeneratorSystem⟩ := (Finset.univ.filter fun s => 0 < a s).exists_min_image (fun s => c s / a s) ⟨r, by simpa using hrZeroCond⟩
+      obtain ⟨m, hm, hMin9⟩ := (Finset.univ.filter fun s => 0 < a s).exists_min_image (fun s => c s / a s) ⟨r, by simpa using hrZeroCond⟩
       have m0 : 0 < a m := by simpa using hm
       have t0 : 0 ≤ c m / a m := div_nonneg (c0 m) m0.le
       refine (ih _ ((Finset.card_lt_card ?_).trans_eq hn) (c - (c m / a m) • a) rfl (fun s => ?_) (scaleChain _)).imp fun c' k =>
-        ⟨k.1, k.2.trans (line _ t0 ((combinedGeneratorSystem r (by simpa using hrZeroCond)).trans ((div_le_one hrZeroCond).2 hr.le)))⟩
+        ⟨k.1, k.2.trans (line _ t0 ((hMin9 r (by simpa using hrZeroCond)).trans ((div_le_one hrZeroCond).2 hr.le)))⟩
       · refine (Finset.ssubset_iff_of_subset fun s => ?_).2 ⟨m, ?_, ?_⟩
         · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
           exact fun h z => h (by simp [z, ha.2 s z])
@@ -68,10 +68,10 @@ theorem exists_factor_of_surjective (n : ℕ) : ∀ c : σ → ℚ, (Finset.univ
         · simp [m0.ne']
       · rw [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_nonneg]
         by_cases p : 0 < a s
-        · exact (le_div_iff₀ p).1 (combinedGeneratorSystem s (by simpa using p))
+        · exact (le_div_iff₀ p).1 (hMin9 s (by simpa using p))
         · exact (mul_nonpos_of_nonneg_of_nonpos t0 (not_lt.1 p)).trans (c0 s)
 
-theorem exists_local_minimal_denominator [Nonempty σ] : ∃ c : σ → ℚ, (∀ s, 0 ≤ c s) ∧ ∑ s, c s = 1 ∧
+theorem exists_norm_minimizer [Nonempty σ] : ∃ c : σ → ℚ, (∀ s, 0 ≤ c s) ∧ ∑ s, c s = 1 ∧
     ∀ d : σ → ℚ, (∀ s, 0 ≤ d s) → ∑ s, d s = 1 → L c ⬝ᵥ L c ≤ L d ⬝ᵥ L d := by
   classical
   have fin : ((fun c => L c ⬝ᵥ L c) '' {c | IsAffineCritical L c}).Finite := by
@@ -81,11 +81,11 @@ theorem exists_local_minimal_denominator [Nonempty σ] : ∃ c : σ → ℚ, (�
       rw [← k.2.2 c' k'.2.1 fun s h => (e.trans e'.symm).le h, ← k'.2.2 c k.2.1 fun s h => (e.trans e'.symm).ge h, dotProduct_comm]
     · rintro _ ⟨c, k, rfl⟩
       exact Set.mem_iUnion.2 ⟨_, c, k, rfl, rfl⟩
-  obtain ⟨c₀, k₀, -⟩ := exists_factor_of_surjective L _ (Pi.single (Classical.arbitrary σ) 1) rfl (fun s => by rw [Pi.single_apply]; positivity) (by simp)
-  obtain ⟨_, ⟨c, k, rfl⟩, combinedGeneratorSystem⟩ := Set.exists_min_image _ id fin ⟨_, c₀, k₀, rfl⟩
+  obtain ⟨c₀, k₀, -⟩ := exists_minimal_norm_combination L _ (Pi.single (Classical.arbitrary σ) 1) rfl (fun s => by rw [Pi.single_apply]; positivity) (by simp)
+  obtain ⟨_, ⟨c, k, rfl⟩, hMin9⟩ := Set.exists_min_image _ id fin ⟨_, c₀, k₀, rfl⟩
   refine ⟨c, k.1, k.2.1, fun d d0 d1 => ?_⟩
-  obtain ⟨d', k', le⟩ := exists_factor_of_surjective L _ d rfl d0 d1
-  exact (combinedGeneratorSystem _ ⟨d', k', rfl⟩).trans le
+  obtain ⟨d', k', le⟩ := exists_minimal_norm_combination L _ d rfl d0 d1
+  exact (hMin9 _ ⟨d', k', rfl⟩).trans le
 end ProjectiveVarieties2.K.HeightSizeComparisons
 
 namespace ProjectiveVarieties2.K
@@ -94,11 +94,11 @@ open HeightSizeComparisons
 theorem exists_min_norm_convex_combination : ConvexMinNormPoint := by
   intro ι σ _ _ _ w
   classical
-  obtain ⟨c, c0, c1, combinedGeneratorSystem⟩ := exists_local_minimal_denominator (Fintype.linearCombination ℚ w)
+  obtain ⟨c, c0, c1, hMin9⟩ := exists_norm_minimizer (Fintype.linearCombination ℚ w)
   refine ⟨c, c0, c1, fun t => ?_⟩
   have key : ∀ ε : ℚ, 0 ≤ ε → ε ≤ 1 → (∑ s, c s • w s) ⬝ᵥ (∑ s, c s • w s) ≤
       ((∑ s, c s • w s) + ε • (w t - ∑ s, c s • w s)) ⬝ᵥ ((∑ s, c s • w s) + ε • (w t - ∑ s, c s • w s)) := fun ε e0 e1 => by
-    have := combinedGeneratorSystem (c + ε • (Pi.single t 1 - c)) (fun s => by
+    have := hMin9 (c + ε • (Pi.single t 1 - c)) (fun s => by
       have : (0 : ℚ) ≤ (Pi.single t 1 : σ → ℚ) s := by rw [Pi.single_apply]; positivity
       simp only [Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
       nlinarith [mul_nonneg e0 this, mul_nonneg (sub_nonneg.2 e1) (c0 s)])

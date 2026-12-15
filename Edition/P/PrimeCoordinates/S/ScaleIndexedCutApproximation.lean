@@ -27,7 +27,7 @@ theorem _root_.ArithmeticCore.Scales.upperLevel_le_two_mul {s : Sc} (h : 0 ≤ s
   exact max_le (by nlinarith) (by positivity)
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {C₀ : ℕ}
 theorem _root_.ArithmeticCore.Scales.exists_rat_indexed_cut_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 6 * c + 27 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 6 * c + 27 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 6 * c + 27 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 6 * c + 27 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
     ∀ (y : Fin 3 → A.M.F) (R D : ℝ) (I : Finset CoordSlot) (θ : ℝ≥0), (∀ v, IsRat d (y v) R D) → R ≤ s.lam ^ c →
     D ≤ s.J → H (restrictTo I) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 → θ ≤ 2 * s.lam →
     ∃ w, IsRat d w (3 * R + 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 + 16) (3 * D + s.lam ^ C') ∧
@@ -50,7 +50,7 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_indexed_cut_approx (hA : DegreeE
     ArithmeticCore.Scales.eventually_lambda_power_absorption 2 1 (c + 1) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_lambda_power_absorption 2 0 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s hThreePointApprox neg box hl hTLeL hm hIndexJ hLeftEstimate hRightEstimate ⟨_, _, pos, anti⟩ y R D I θ hy hR hD hI hθ
-  clear hOffNe hApproxConst hNegConst hBoxConst
+  clear hBeLower2 hApproxConst hNegConst hBoxConst
   have h1 : 1 ≤ s.lam := by linarith
   have hLamPowMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := pow_le_pow_right₀ h1
   have hInvLambdaPowLeOne : ∀ a, s.invLambdaPow a ≤ 1 := fun a => by simpa [Sc.invLambdaPow] using anti (Nat.zero_le a)

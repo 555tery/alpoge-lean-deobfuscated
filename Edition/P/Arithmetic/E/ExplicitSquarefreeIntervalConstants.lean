@@ -52,7 +52,8 @@ theorem interval_bound_of_prime_sq_estimates : DyadicRunCountFromHyps := by
   have hxNonneg : (0 : ℝ) ≤ x := by positivity
   by_cases hTMul : gapMomentPowerBase k ≤ t
   · calc _ ≤ 5 * (20 * (60 * k : ℝ)) ^ k * x / (t : ℝ) ^ k :=
-          gap_starts_card_le_of_witnesses hBaseCondition hAuxiliaryBound hInv k (gapBaseConstant c k) (gapMomentPowerBase k) (hB k hk) x t hx hx1
+          gap_starts_card_le_of_witnesses hBaseCondition hAuxiliaryBound hInv k (gapBaseConstant c k)
+              (gapMomentPowerBase k) (hB k hk) x t hx hx1
             hTMul ((ten_le_gap_aux_scale k).trans hTMul)
       _ ≤ _ := by gcongr; exact five_scaled_pow_le_gap_constant k
   · have hc : ((squarefreeGapStarts x t).card : ℝ) ≤ 2 * x := by

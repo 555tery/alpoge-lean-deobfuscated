@@ -401,20 +401,20 @@ theorem frame_logHeight_le {F : Type} [Field F] [NumberField F] (n : ℕ) (Ψ : 
 theorem height_le_of_small_polynomial_root {F : Type} [Field F] [NumberField F] (n : ℕ) (hn : 1 ≤ n) (f : Polynomial ℤ)
     (hf : IsBoundedSeparablePolynomial n f) (x : F) (h0 : Polynomial.aeval x f = 0) : ht x ≤ auxDegreeBound3 n := by
   obtain ⟨hsep, hdeg, hCoeffBound⟩ := hf
-  have hfNeZero2 : f ≠ 0 := by
+  have hfNeZero : f ≠ 0 := by
     intro h
     rw [h, Polynomial.map_zero] at hsep
     exact Polynomial.not_separable_zero hsep
-  have hm := natDegree_pos_of_root f hfNeZero2 x h0
+  have hm := natDegree_pos_of_root f hfNeZero x h0
   have hlead : ((f.leadingCoeff).natAbs : ℝ) ≤
       ∑ i ∈ Finset.range (f.natDegree + 1), ((f.coeff i).natAbs : ℝ) :=
     Finset.single_le_sum (f := fun i ↦ ((f.coeff i).natAbs : ℝ)) (fun _ _ ↦ by positivity)
       (Finset.self_mem_range_succ _)
   have hS1 : (1 : ℝ) ≤ ∑ i ∈ Finset.range (f.natDegree + 1), ((f.coeff i).natAbs : ℝ) :=
-    le_trans (Nat.one_le_cast.mpr (Int.natAbs_pos.mpr (Polynomial.leadingCoeff_ne_zero.mpr hfNeZero2)))
+    le_trans (Nat.one_le_cast.mpr (Int.natAbs_pos.mpr (Polynomial.leadingCoeff_ne_zero.mpr hfNeZero)))
       hlead
   have hla : (f.leadingCoeff : F) ≠ 0 :=
-    Int.cast_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hfNeZero2)
+    Int.cast_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hfNeZero)
   have hBase4 : (![1] : Fin 1 → F) ≠ 0 := by
     intro h1
     have := congrFun h1 0

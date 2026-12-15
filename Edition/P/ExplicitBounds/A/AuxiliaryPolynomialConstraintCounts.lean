@@ -148,7 +148,8 @@ theorem auxiliary_polynomial_existence (p : ℕ) [Fact p.Prime] (K : Type) [Fiel
         Construction6.WittChartPoly R s m)).toLinearMap, fun _ _ _ => rfl⟩
   let supportCondition := fun u β => (∀ b ∈ (E β u).support, AdmissibleExponent p l c w₀ b) ∧
     ∀ b, (E β u).coeff b ∈ Φ.space (s * p ^ m + 𝒯.depth β * (25 * g * s * c * p ^ m))
-  have pre : ∀ u β, (∀ β', 𝒯.depth β' < 𝒯.depth β → supportCondition u β') → WeightedDegeneration (Construction6.chartLevelWeight p) w₀ (E β
+  have pre : ∀ u β, (∀ β', 𝒯.depth β' < 𝒯.depth β → supportCondition u β') →
+      WeightedDegeneration (Construction6.chartLevelWeight p) w₀ (E β
       u) ∧
       (∀ y ≥ c, ∀ b, AdmissibleExponent p l y w₀ b →
         (E β u).coeff b ∈ Φ.space (s * p ^ m + 25 * g * s ^ 2 * y * p ^ m)) ∧

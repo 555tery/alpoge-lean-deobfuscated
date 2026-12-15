@@ -82,7 +82,8 @@ open MvPolynomial importedLogForms
 theorem generic_point_translate_cover : GenericPointTranslateCover := by
   intro k _ _ r ι ρ hρ ω G E K _ _ _ _ _ _ _ o ξ P hξ hP hgen
   classical
-  obtain ⟨d, L, _, _, _, _, W, exponentialParameterOffset, isType_fin_arrow, hValid3, hWAt, hdSpec, hmax⟩ := GenericPointTranslateCover.exists_limit_of_approx G hρ E
+  obtain ⟨d, L, _, _, _, _, W, exponentialParameterOffset, isType_fin_arrow, hValid3, hWAt, hdSpec, hmax⟩ :=
+      GenericPointTranslateCover.exists_limit_of_approx G hρ E
   obtain ⟨K₂, _, _, _, _, i, i', hi⟩ := SpecialisationsClosedUnderSubAdd.exists_compositum_injective k E K L
   let Z : G.RationalPoint2 K₂ := G.map hρ (i.restrictScalars k) P - G.map hρ (i'.restrictScalars k) W
   obtain ⟨pt0, z, hz, hProductMap2⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ Z
@@ -127,9 +128,11 @@ theorem generic_point_translate_cover : GenericPointTranslateCover := by
       rw [sub_sub_cancel]; exact hWAt
     have ht : Algebra.trdeg E (IntermediateField.adjoin E (Set.range δ)) ≤
         Algebra.trdeg E (IntermediateField.adjoin E (Set.range x')) :=
-      (hmax K₂ Z b δ hDeltaAux11 hDeltaAux7).trans (hdSpec.trans (GenericPointTranslateCover.trdeg_sub_le_of_normalized G hρ hx' p hsub hValid3.2.1))
+      (hmax K₂ Z b δ hDeltaAux11 hDeltaAux7).trans (hdSpec.trans (GenericPointTranslateCover.trdeg_sub_le_of_normalized
+          G hρ hx' p hsub hValid3.2.1))
     have S' := S.reverse_of_trdeg_le hDeltaAux11 hx' hDeltaAux7.2.1 hxc.2.1 ht
-    have hEvalQNe : aeval Z.1.rep Q ≠ 0 := GenericPointTranslateCover.homogeneous_ne_zero_of_same_point hProductMap2 (importedLogForms.RationalPoint2.has_rep Z) hQ hQz
+    have hEvalQNe : aeval Z.1.rep Q ≠ 0 := GenericPointTranslateCover.homogeneous_ne_zero_of_same_point hProductMap2
+        (importedLogForms.RationalPoint2.has_rep Z) hQ hQz
     have hpW : aeval (hPlaceLPos - W).1.rep Q ≠ 0 := fun h0 => hEvalQNe (S' Q _ hQ h0)
     have hxL : hPlaceLPos.Has2 fun l => IsScalarTower.toAlgHom k E L (x l) := G.map_has_coords hρ _ hpx
     obtain ⟨j, relativeMass, hjl⟩ := G.complete L hPlaceLPos W _ _ hxL hWAt
@@ -163,7 +166,8 @@ theorem generic_point_translate_cover : GenericPointTranslateCover := by
     have hcb : c exponentialParameterOffset = 1 := by
       have : Y_eq_A exponentialParameterOffset = 1 := Subtype.ext hValid3.2.1
       simp [c, this]
-    obtain ⟨s, hs⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hCLe5 ⟨exponentialParameterOffset, hValid3.1, by rw [hcb]; exact one_ne_zero⟩
+    obtain ⟨s, hs⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω :=
+        ω) hρ hCLe5 ⟨exponentialParameterOffset, hValid3.1, by rw [hcb]; exact one_ne_zero⟩
     have hWs : W.Specialises2 E s :=
       importedLogForms.RationalPoint2.specialises_of_common_coordinates (A.val) Subtype.val_injective φ Y_eq_A hWAt hs
     refine ⟨s, c, j, hWs, hs, ?_⟩
@@ -171,8 +175,10 @@ theorem generic_point_translate_cover : GenericPointTranslateCover := by
     simp only [Algebra.algebraMap_self, RingHom.id_apply] at h2
     rw [← h2, ← hEvalCompat4]
     exact hφ
-  obtain ⟨BoxOutputIndex, hLAux2, hcov⟩ := GenericPointTranslateCover.exists_embedInterval_eq G hρ hP (fun s => W.Specialises2 E s) Q hQ (by omega) pairedRowProduct
-  refine ⟨BoxOutputIndex.length, fun j => (BoxOutputIndex.get j).1, fun j => ((BoxOutputIndex.get j).2 pt0)⁻¹ • (BoxOutputIndex.get j).2, fun j => ?_, ?_⟩
+  obtain ⟨BoxOutputIndex, hLAux2, hcov⟩ := GenericPointTranslateCover.exists_embedInterval_eq G hρ hP (fun s =>
+      W.Specialises2 E s) Q hQ (by omega) pairedRowProduct
+  refine ⟨BoxOutputIndex.length, fun j => (BoxOutputIndex.get j).1, fun j => ((BoxOutputIndex.get j).2 pt0)⁻¹ •
+      (BoxOutputIndex.get j).2, fun j => ?_, ?_⟩
   · obtain ⟨hWs, hHasPt, hQLe8⟩ := hLAux2 _ (List.get_mem BoxOutputIndex j)
     have hy0 : (BoxOutputIndex.get j).2 pt0 ≠ 0 := fun h0 => hQLe8 (hQNonneg _ h0)
     have hx1 : (((BoxOutputIndex.get j).2 pt0)⁻¹ • (BoxOutputIndex.get j).2) pt0 = 1 := by
@@ -180,7 +186,8 @@ theorem generic_point_translate_cover : GenericPointTranslateCover := by
     have hHx := hHasPt.smul (inv_ne_zero hy0)
     refine ⟨hHx, ?_, ?_⟩
     · have hP4 : P.Specialises2 E P := fun _ _ _ h => h
-      have WeightedMaximum := G.specialises_sub_map hρ i i' hi hP4 (GenericPointTranslateCover.specialises_map_base_change2 G hρ (L := K) hWs)
+      have WeightedMaximum := G.specialises_sub_map hρ i i' hi hP4
+          (GenericPointTranslateCover.specialises_map_base_change2 G hρ (L := K) hWs)
       have hCongr := (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval hProductMap2 hHx hz.2.1 hx1).1 WeightedMaximum
       intro q' hq'
       apply hCongr
@@ -195,11 +202,13 @@ theorem generic_point_translate_cover : GenericPointTranslateCover := by
     refine ⟨j, ?_⟩
     obtain ⟨-, -, hQLe8⟩ := hLAux2 _ ht
     have hy0 : (BoxOutputIndex.get j).2 pt0 ≠ 0 := fun h0 => hQLe8 (hQNonneg _ h0)
-    have hEvalQEq : aeval (BoxOutputIndex.get j).2 Q = (BoxOutputIndex.get j).2 pt0 * aeval (BoxOutputIndex.get j).2 paired_bounds_of_height_and_growth := by
+    have hEvalQEq : aeval (BoxOutputIndex.get j).2 Q = (BoxOutputIndex.get j).2 pt0 *
+        aeval (BoxOutputIndex.get j).2 paired_bounds_of_height_and_growth := by
       rw [hQDef, map_mul, aeval_X]
     have ha0 : aeval (BoxOutputIndex.get j).2 paired_bounds_of_height_and_growth ≠ 0 := fun h0 => hQLe8 (by rw [hEvalQEq, h0, mul_zero])
     have hinv : ((BoxOutputIndex.get j).2 pt0)⁻¹ ∈ O := by
-      have : ((BoxOutputIndex.get j).2 pt0)⁻¹ = aeval (BoxOutputIndex.get j).2 paired_bounds_of_height_and_growth * (aeval (BoxOutputIndex.get j).2 Q)⁻¹ := by
+      have : ((BoxOutputIndex.get j).2 pt0)⁻¹ = aeval (BoxOutputIndex.get j).2 paired_bounds_of_height_and_growth *
+          (aeval (BoxOutputIndex.get j).2 Q)⁻¹ := by
         rw [hEvalQEq, mul_inv, mul_left_comm, mul_inv_cancel₀ ha0, mul_one]
       rw [this]
       exact mul_mem (GenericPointTranslateCover.aeval_mem_valuation_subring4 O hE hY5 paired_bounds_of_height_and_growth) hInv12

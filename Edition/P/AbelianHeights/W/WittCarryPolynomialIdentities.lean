@@ -8,14 +8,14 @@ public import P.AbelianHeights.A.AlgebraicInputStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open MvPolynomial
 
 variable {p : ℕ} {R : Type*} [CommRing R] [IsDomain R] [CharZero R]
 
 private theorem floorMismatch_comm (hp : p.Prime) (a b : R) :
-    floorMismatchSet p a b = floorMismatchSet p b a := by
+    wittCarrySubtrahend p a b = wittCarrySubtrahend p b a := by
   refine mul_left_cancel₀ (Nat.cast_ne_zero.2 hp.ne_zero : (p : R) ≠ 0) ?_
   have h₁ := add_pow_eq_carry hp a b
   have h₂ := add_pow_eq_carry hp b a
@@ -23,7 +23,7 @@ private theorem floorMismatch_comm (hp : p.Prime) (a b : R) :
   linear_combination h₂ - h₁
 
 private theorem floorMismatch_cocycle (hp : p.Prime) (a b c : R) :
-    floorMismatchSet p a b + floorMismatchSet p (a + b) c = floorMismatchSet p b c + floorMismatchSet p a (b + c) := by
+    wittCarrySubtrahend p a b + wittCarrySubtrahend p (a + b) c = wittCarrySubtrahend p b c + wittCarrySubtrahend p a (b + c) := by
   refine mul_left_cancel₀ (Nat.cast_ne_zero.2 hp.ne_zero : (p : R) ≠ 0) ?_
   have h₁ := add_pow_eq_carry hp a b
   have h₂ := add_pow_eq_carry hp (a + b) c
@@ -33,7 +33,7 @@ private theorem floorMismatch_cocycle (hp : p.Prime) (a b c : R) :
   linear_combination h₃ + h₄ - h₁ - h₂
 
 private theorem floorMismatch_smul (hp : p.Prime) (a b c : R) :
-    floorMismatchSet p (c * a) (c * b) = c ^ p * floorMismatchSet p a b := by
+    wittCarrySubtrahend p (c * a) (c * b) = c ^ p * wittCarrySubtrahend p a b := by
   refine mul_left_cancel₀ (Nat.cast_ne_zero.2 hp.ne_zero : (p : R) ≠ 0) ?_
   have h₁ := add_pow_eq_carry hp (c * a) (c * b)
   have h₂ := add_pow_eq_carry hp a b
@@ -50,4 +50,4 @@ theorem floor_mismatch_properties : CarryCocycleIdentities := by
   simp only [map_add, map_mul, map_pow, map_carry, hX] at h₁ h₂ h₃
   exact ⟨h₁, h₂, h₃⟩
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

@@ -27,7 +27,7 @@ private theorem exists_uniformizer_regular_at_finite_places {Ω : Type} [Field �
     rw [hEEq2, map_nsmul, h1, nsmul_eq_mul]
     push_cast
     nlinarith
-  have h2 := FunctionFields.dim_sub_two_points_of_large_degree hE v v
+  have h2 := FunctionFields.dimension_sub_two_points hE v v
   have h3 := (coordinateData.V.dim_bounds_sub_place E v).2
   have hnle : ¬ coordinateData.V.combinedStageValue (E - coordinateData.V.point2 v) ≤ coordinateData.V.combinedStageValue (E - coordinateData.V.point2 v - coordinateData.V.point2 v) := fun h => by
     have := Submodule.finrank_mono h
@@ -48,7 +48,7 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
   classical
   have : coordinateData.V.hasGraphSizeBound AlgNumbers Ω := ⟨⟨transData.t, transData.transcendental, transData.finite⟩⟩
   have : FiniteDimensional AlgNumbers⟮transData.t⟯ Ω := transData.finite
-  have ht : FunctionFields.isSeparatingParameter AlgNumbers transData.t := ⟨transData.transcendental, inferInstance⟩
+  have ht : FunctionFields.IsSeparatingElement AlgNumbers transData.t := ⟨transData.transcendental, inferInstance⟩
   let w : coordinateData.V.Place2 AlgNumbers Ω := v
   set ψ : 𝓞 K →+* AlgNumbers := i.comp (algebraMap (𝓞 K) K) with hψ
   set ev : AlgNumbers[X][X] →+* Ω := eval₂RingHom (aeval transData.t).toRingHom y with hRealization
@@ -89,7 +89,7 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
       RingHom.ext fun q => by simp [ρ, aeval_subalgebra_coe]
     rw [eval₂_map, hρ]
     exact hg0
-  have hy := (FunctionFields.integral_iff_nonnegative_orders ht y).1 hYIntegral
+  have hy := (FunctionFields.isIntegral_adjoin_iff_valuation_nonneg ht y).1 hYIntegral
   have hvt : w.1 transData.t ≤ 1 := by
     have h1 : w.1 (transData.t - algebraMap AlgNumbers Ω b) ≤ 1 := by
       rw [show w.1 _ = v.1 _ from rfl, hOver.2, ← WithZero.exp_zero, WithZero.exp_le_exp]
@@ -118,7 +118,7 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
   have hgy : aeval y (derivative (minpoly L y)) = ev (derivative gPoly) := by
     rw [hMinpolyEq, hgt, derivative_map, aeval_def, eval₂_map, hcomp]
     rfl
-  have hE := FunctionFields.deriv_minpoly_mul_mem_adjoin ht hy hgen.2.1 T hIntegers
+  have hE := FunctionFields.derivative_minpoly_mul_mem_adjoin ht hy hgen.2.1 T hIntegers
   rw [hgy] at hE
   have hrep : ∀ f ∈ Algebra.adjoin AlgNumbers {transData.t, y}, ∃ F : AlgNumbers[X][X], ev F = f := by
     intro f hf
@@ -154,7 +154,7 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
   have hTNeZero : T ≠ 0 := fun h => by simp [h, coordinateData.V.Place2.ord2] at hOrderTEqOne
   have hDeltaRoot : deltaPoly.eval b = 0 := by
     by_contra hNonneg6
-    set hzPrimeBound := FunctionFields.derivWithRespectTo AlgNumbers w.u with hDz
+    set hzPrimeBound := FunctionFields.derivativeWrt AlgNumbers w.u with hDz
     have hDeltaValuationOne : w.1 deltaVal = 1 := by
       have hDeltaDivision := modByMonic_add_div deltaPoly (X - Polynomial.C b)
       rw [modByMonic_X_sub_C_eq_C_eval] at hDeltaDivision
@@ -173,7 +173,7 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
         have := hOver.2
         rw [h, map_zero] at this
         exact WithZero.exp_ne_zero this.symm
-      have := FunctionFields.valuation_uniformizer_deriv_le w h0
+      have := FunctionFields.valuation_derivative_le w h0
       rw [map_sub, Derivation.map_algebraMap, sub_zero, hOrderSubEq] at this
       refine this.trans_lt ?_
       rw [← WithZero.exp_zero, WithZero.exp_lt_exp]
@@ -216,7 +216,7 @@ theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepr
     have hDeltaMem : deltaVal ∈ S := by rw [hDeltaEq7, ← hEvConst]; exact hAdjoinLeS (hmem _)
     rw [← hP] at hEvProdMem
     have hDT : w.1 (hzPrimeBound T) = 1 := by
-      obtain ⟨h1, h2⟩ := FunctionFields.deriv_order_eq_order_sub_one w hTNeZero (by rw [hOrderTEqOne, Int.cast_one]; exact one_ne_zero)
+      obtain ⟨h1, h2⟩ := FunctionFields.valuation_derivative_eq_sub_one w hTNeZero (by rw [hOrderTEqOne, Int.cast_one]; exact one_ne_zero)
       rw [coordinateData.V.Place2.v_eq_sum_V w h1, h2, hOrderTEqOne, sub_self, neg_zero, WithZero.exp_zero]
     have hlt : w.1 (T * hzPrimeBound deltaVal) < w.1 (deltaVal * hzPrimeBound T) := by
       rw [map_mul, map_mul, hDeltaValuationOne, hDT, one_mul]

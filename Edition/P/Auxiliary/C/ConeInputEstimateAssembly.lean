@@ -32,7 +32,8 @@ theorem Elimination2.binomialRowFactor {g : Matrix κ ι ℤ} (hg : Function.Inj
     {a : ι → ℝ} {b : κ → ℝ} {a' : μ → ℝ} (hab : ∀ k i, g k i ≠ 0 → Real.log |(g k i : ℝ)| ≤ a i - b k) {X y}
     (h : A.Elimination2 (κ ⊕ μ) (blockSum2 (commutant_bound_of_pow_sub g S) S') (Sum.elim b a') 0 X y) :
     ∃ X' y', X + A.globalMapDefect g S ≤ X' ∧ y - logRowSupport g ≤ y' ∧
-      A.Elimination2 ((ι ⊕ κ) ⊕ μ) (blockSum2 (blockSum2 S ⊥) S') (Sum.elim (Sum.elim a b) a') 0 X' y' := SubmoduleMatrixLemmas.binomialRowFactor hg hab h
+      A.Elimination2 ((ι ⊕ κ) ⊕ μ) (blockSum2 (blockSum2 S ⊥) S') (Sum.elim (Sum.elim a b) a') 0 X' y' :=
+          SubmoduleMatrixLemmas.binomialRowFactor hg hab h
 
 end ArithmeticModel
 end AuxiliaryTheory

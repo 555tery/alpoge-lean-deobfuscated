@@ -16,7 +16,7 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.F
 
-theorem exists_integral_scaling_height_bound : CyclicIsogenyBounds.F.IntegralScalingHeightBound :=
+theorem main_theorem_F : CyclicIsogenyBounds.F.IntegralScalingHeightBound :=
   CyclicIsogenyBounds.F.order_or_j_height_reduction CyclicIsogenyBounds.F.two_torsion_field_degree_bound CyclicIsogenyBounds.G.weighted_radical_monotonicity CyclicIsogenyBounds.G.normalized_log_radical_formula CyclicIsogenyBounds.G.legendre_j_height_bound
 
 end CyclicIsogenyBounds.F

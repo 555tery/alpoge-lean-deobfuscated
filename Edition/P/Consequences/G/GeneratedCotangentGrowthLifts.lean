@@ -17,10 +17,10 @@ theorem effective_cotangent_of_four_lifts {G G' : ℕ → ℕ} (hIndexJ : Arithm
     (hL : ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Size2.BoxEstimates) (hGEstimate : ArithmeticCore.V.Vojta.Field.charZeroPolynomialStatement)
     (hELe6 : ArithmeticCore.V.Vojta.Field.JacobianStatement) (hTB : ArithmeticCore.V.Vojta.Field.CharZeroFieldReduction)
     (hPBound2 : ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Field.finiteFamilyBounds)
-    (hRRestrict : ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Field.LabelHeightStatement)
+    (hRLeB2 : ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Field.LabelHeightStatement)
     (hF : ArithmeticCore.V.Vojta.TangentMinorHeightBound G (ArithmeticCore.V.Vojta.growthValue G)) :
     UniformNumeratorSupportHeightBound G' (ArithmeticCore.V.Vojta.growthValue G') :=
-  effective_estimates_to_support_bound G G' hIndexJ hL hGEstimate hELe6 hTB hPBound2 hRRestrict hF
+  effective_estimates_to_support_bound G G' hIndexJ hL hGEstimate hELe6 hTB hPBound2 hRLeB2 hF
 
 theorem height_conductor_of_four_lifts {G G' : ℕ → ℕ} (hIndexJ : ArithmeticCore.V.Vojta.IteratedLift 4 G G')
     (hL : ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Size2.BoxEstimates) (hELe6 : ArithmeticCore.V.Vojta.Field.JacobianStatement)
@@ -32,9 +32,9 @@ theorem cotangent_corollary_of_four_lifts {G G' : ℕ → ℕ} (hIndexJ : Arithm
     (hL : ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Size2.BoxEstimates) (hGEstimate : ArithmeticCore.V.Vojta.Field.charZeroPolynomialStatement)
     (hELe6 : ArithmeticCore.V.Vojta.Field.JacobianStatement) (hTB : ArithmeticCore.V.Vojta.Field.CharZeroFieldReduction)
     (hPBound2 : ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Field.finiteFamilyBounds)
-    (hRRestrict : ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Field.LabelHeightStatement)
+    (hRLeB2 : ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Field.LabelHeightStatement)
     (hF : ArithmeticCore.V.Vojta.TangentMinorHeightBound G (ArithmeticCore.V.Vojta.growthValue G)) : HeightBoundOffDivisor :=
-  height_off_divisor_of_support_bound _ _ (effective_cotangent_of_four_lifts hIndexJ hL hGEstimate hELe6 hTB hPBound2 hRRestrict hF)
+  height_off_divisor_of_support_bound _ _ (effective_cotangent_of_four_lifts hIndexJ hL hGEstimate hELe6 hTB hPBound2 hRLeB2 hF)
 
 theorem height_corollary_of_four_lifts {G G' : ℕ → ℕ} (hIndexJ : ArithmeticCore.V.Vojta.IteratedLift 4 G G')
     (hL : ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Size2.BoxEstimates) (hELe6 : ArithmeticCore.V.Vojta.Field.JacobianStatement)

@@ -34,7 +34,8 @@ theorem cons_single_eq_vec {F : Type} (z : Fin 3 → F) (y : Fin 1 → Fin 3 →
   ext i : 1
   fin_cases i <;> rfl
 
-theorem homogeneous_height_error_factor_mono {q m m' : ℕ} (h : m ≤ m') : homogeneousHeightErrorFactor q m ≤ homogeneousHeightErrorFactor q m' := by
+theorem homogeneous_height_error_factor_mono {q m m' : ℕ} (h : m ≤ m') : homogeneousHeightErrorFactor q m ≤
+    homogeneousHeightErrorFactor q m' := by
   unfold homogeneousHeightErrorFactor nullstellensatzDegreeBound
   gcongr
 
@@ -51,7 +52,8 @@ theorem shear_height_error_le {F : Type} [Field F] [NumberField F] {N : ℕ} {Λ
     have := Λ.card_le_univ
     simp only [Fintype.card_fin] at this
     omega
-  have hm : (homogeneousHeightErrorFactor 3 (N - 1 + Λ.card) : ℝ) ≤ homogeneousHeightErrorFactor 3 (N + 2) := by exact_mod_cast homogeneous_height_error_factor_mono hcard
+  have hm : (homogeneousHeightErrorFactor 3 (N - 1 + Λ.card) : ℝ) ≤ homogeneousHeightErrorFactor 3 (N +
+      2) := by exact_mod_cast homogeneous_height_error_factor_mono hcard
   have h1 : coeffHeight2 (shearFamily Λ G) + finrank ℚ F ≤
       (N + 1) * (coeffHeight2 (fun _ : Unit => G) + finrank ℚ F) := by
     have : (finrank ℚ F : ℝ) * Real.log N ≤ finrank ℚ F * N := mul_le_mul_of_nonneg_left hlog hd

@@ -71,7 +71,8 @@ theorem monomial_mem_ideal_of_weight {p : ℕ} [Fact p.Prime] {n : ℕ} {K : Typ
       simp [hm u]
     · simp [firstSlotIndicator, hZero]
   have hb : t ≤ indexWeight p 1 b := by
-    have hWeightAdd : indexWeight p firstSlotIndicator ((a - m) + m) = indexWeight p firstSlotIndicator (a - m) + indexWeight p firstSlotIndicator m := by
+    have hWeightAdd : indexWeight p firstSlotIndicator ((a - m) + m) = indexWeight p firstSlotIndicator (a -
+        m) + indexWeight p firstSlotIndicator m := by
       simp only [indexWeight, map_add]
     rw [tsub_add_cancel_of_le hle] at hWeightAdd
     linarith
@@ -98,13 +99,17 @@ theorem mem_ideal_of_support_weight {p : ℕ} [Fact p.Prime] {n : ℕ} {K : Type
   rwa [C_mul_monomial, mul_one] at h
 
 theorem exists_common_aux_polynomial {p : ℕ} [Fact p.Prime] {n d e ν : ℕ} {K : Type} [Field K]
-    (σ : Fin d → CoordPolynomial K (constDepth n) →ₐ[K] CoordPolynomial K (constDepth n)) (l : Fin d → WittVector p (CoordPolynomial K (constDepth n)))
+    (σ : Fin d → CoordPolynomial K (constDepth n) →ₐ[K] CoordPolynomial K (constDepth n)) (l : Fin d →
+        WittVector p (CoordPolynomial K (constDepth n)))
     (hinj : ∀ i, Function.Injective (σ i))
-    (hIndexWeightEq : ∀ i (Q : CoordPolynomial K (constDepth n)), Q ∈ exactWeight p (constDepth n) K 1 e → σ i Q ∈ exactWeight p (constDepth n) K 1 e)
-    (hWittPolyCondition : ∀ i (Q : CoordPolynomial K (constDepth n)), Q ∈ approximationIdeal p K (constDepth n) n (wittVariables p (constDepth n) K 0) ν →
+    (hIndexWeightEq : ∀ i (Q : CoordPolynomial K (constDepth n)), Q ∈ exactWeight p (constDepth n) K 1 e →
+        σ i Q ∈ exactWeight p (constDepth n) K 1 e)
+    (hWittPolyCondition : ∀ i (Q : CoordPolynomial K (constDepth n)), Q ∈ approximationIdeal p K (constDepth n) n
+        (wittVariables p (constDepth n) K 0) ν →
       σ i Q ∈ approximationIdeal p K (constDepth n) n (l i) ν)
     (h : d * (exactWeightIndicesFirstSlotLt p n e ν).ncard < (indicesOfExactWeight p n e).ncard) :
-    ∃ Q : CoordPolynomial K (constDepth n), Q ≠ 0 ∧ Q ∈ exactWeight p (constDepth n) K 1 e ∧ ∀ i, Q ∈ approximationIdeal p K (constDepth n) n
+    ∃ Q : CoordPolynomial K (constDepth n), Q ≠ 0 ∧ Q ∈ exactWeight p (constDepth n) K 1 e ∧
+        ∀ i, Q ∈ approximationIdeal p K (constDepth n) n
         (l i) ν := by
   classical
   have hfin : (indicesOfExactWeight p n e).Finite := Set.finite_of_ncard_pos (by omega)
@@ -113,12 +118,15 @@ theorem exists_common_aux_polynomial {p : ℕ} [Fact p.Prime] {n d e ν : ℕ} {
     Module.Finite.of_basis (basisRestrictSupport K (indicesOfExactWeight p n e))
   have hWr : Module.finrank K ↥(exactWeight p (constDepth n) K 1 e) = (indicesOfExactWeight p n e).ncard :=
     finrank_restrictSupport (indicesOfExactWeight p n e)
-  have hcard : (indicesOfExactWeight p n e \ exactWeightIndicesFirstSlotLt p n e ν).ncard + (exactWeightIndicesFirstSlotLt p n e ν).ncard =
+  have hcard : (indicesOfExactWeight p n e \ exactWeightIndicesFirstSlotLt p n e ν).ncard +
+      (exactWeightIndicesFirstSlotLt p n e ν).ncard =
       (indicesOfExactWeight p n e).ncard :=
     Set.ncard_diff_add_ncard_of_subset (fun a ha => ha.1) hfin
-  have hRestrictLe : restrictSupport K (indicesOfExactWeight p n e \ exactWeightIndicesFirstSlotLt p n e ν) ≤ exactWeight p (constDepth n) K 1 e := by
+  have hRestrictLe : restrictSupport K (indicesOfExactWeight p n e \ exactWeightIndicesFirstSlotLt p n e ν) ≤
+      exactWeight p (constDepth n) K 1 e := by
     intro Q hQ
-    have hs : (↑Q.support : Set (WittMultiIndex (constDepth n))) ⊆ indicesOfExactWeight p n e \ exactWeightIndicesFirstSlotLt p n e ν := hQ
+    have hs : (↑Q.support : Set (WittMultiIndex (constDepth n))) ⊆ indicesOfExactWeight p n e \
+        exactWeightIndicesFirstSlotLt p n e ν := hQ
     exact (show (↑Q.support : Set (WittMultiIndex (constDepth n))) ⊆ indicesOfExactWeight p n e from hs.trans fun a ha => ha.1)
   let U : Fin d → Submodule K (CoordPolynomial K (constDepth n)) := fun i =>
     (restrictSupport K (indicesOfExactWeight p n e \ exactWeightIndicesFirstSlotLt p n e ν)).map (σ i).toLinearMap
@@ -130,7 +138,8 @@ theorem exists_common_aux_polynomial {p : ℕ} [Fact p.Prime] {n d e ν : ℕ} {
   have hUMem : ∀ i, ∀ Q ∈ U i, Q ∈ approximationIdeal p K (constDepth n) n (l i) ν := by
     rintro i _ ⟨Q, hQ, rfl⟩
     refine hWittPolyCondition i Q (mem_ideal_of_support_weight Q fun a ha => ?_)
-    have hs : (↑Q.support : Set (WittMultiIndex (constDepth n))) ⊆ indicesOfExactWeight p n e \ exactWeightIndicesFirstSlotLt p n e ν := hQ
+    have hs : (↑Q.support : Set (WittMultiIndex (constDepth n))) ⊆ indicesOfExactWeight p n e \
+        exactWeightIndicesFirstSlotLt p n e ν := hQ
     have ha' := hs (Finset.mem_coe.mpr ha)
     exact not_lt.mp fun hlt => ha'.2 ⟨ha'.1, hlt⟩
   have key : ∀ s : Finset (Fin d), Module.finrank K ↥(exactWeight p (constDepth n) K 1 e) ≤

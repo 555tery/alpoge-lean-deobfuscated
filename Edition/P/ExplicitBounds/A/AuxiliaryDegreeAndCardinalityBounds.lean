@@ -51,9 +51,11 @@ theorem totalDegree_relation_poly_le (B : Fin q → Matrix (Fin N) (Fin N) R) (m
     (x : MultiIndexRelationIndex N q d r₁) :
     (multiIndexRelations R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ e G shift11 x).totalDegree ≤
       Fintype.card (MatrixMultiIndex N q r₁) * degreeMax + e + r₁ + N + 3 := by
-  have hX : ∀ l : MultiIndexPresentationVariable N q d r₁, (X l : MvPolynomial (MultiIndexPresentationVariable N q d r₁) R).totalDegree ≤ 1 :=
+  have hX : ∀ l : MultiIndexPresentationVariable N q d r₁, (X l : MvPolynomial (MultiIndexPresentationVariable
+      N q d r₁) R).totalDegree ≤ 1 :=
     totalDegree_X_le
-  have hVarMulDegree : ∀ l l' : MultiIndexPresentationVariable N q d r₁, (X l * X l' : MvPolynomial (MultiIndexPresentationVariable N q d r₁)
+  have hVarMulDegree : ∀ l l' : MultiIndexPresentationVariable N q d r₁, (X l * X l' :
+      MvPolynomial (MultiIndexPresentationVariable N q d r₁)
       R).totalDegree ≤ 2 :=
     fun l l' => (totalDegree_mul _ _).trans (by have := hX l; have := hX l'; omega)
   have hC : ∀ a : R, (C a : MvPolynomial (MultiIndexPresentationVariable N q d r₁) R).totalDegree = 0 := fun a =>
@@ -66,15 +68,18 @@ theorem totalDegree_relation_poly_le (B : Fin q → Matrix (Fin N) (Fin N) R) (m
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
   · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
     refine (totalDegree_mul _ _).trans ?_
-    have := hX (MultiIndexPresentationVariable.f670928 ρ); have := row_combination_poly_eq (d := d) (r₁ := r₁) B (matrixIndex ρ) i b; omega
+    have := hX (MultiIndexPresentationVariable.f670928 ρ); have := row_combination_poly_eq (d := d) (r₁ :=
+        r₁) B (matrixIndex ρ) i b; omega
   · exact (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ((hVarMulDegree _ _).trans (by
       omega)))
   · fin_cases k
     · refine (totalDegree_sub _ _).trans (max_le ((hX _).trans (by omega)) ?_)
       refine (totalDegree_mul _ _).trans ?_
-      have hs : (∑ ρ : Fin d, (X (MultiIndexPresentationVariable.f670928 ρ) : MvPolynomial (MultiIndexPresentationVariable N q d r₁) R)).totalDegree ≤ 1 :=
+      have hs : (∑ ρ : Fin d, (X (MultiIndexPresentationVariable.f670928 ρ) :
+          MvPolynomial (MultiIndexPresentationVariable N q d r₁) R)).totalDegree ≤ 1 :=
         totalDegree_finsetSum_le fun ρ _ => hX _
-      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (MultiIndexPresentationVariable.f670928 ρ) : MvPolynomial (MultiIndexPresentationVariable N q d r₁) R))
+      have hp := (totalDegree_pow (∑ ρ : Fin d, (X (MultiIndexPresentationVariable.f670928 ρ) :
+          MvPolynomial (MultiIndexPresentationVariable N q d r₁) R))
           e).trans
         (Nat.mul_le_mul_left e hs)
       have := hX MultiIndexPresentationVariable.firstSingleton
@@ -90,7 +95,8 @@ theorem totalDegree_relation_poly_le (B : Fin q → Matrix (Fin N) (Fin N) R) (m
       have := hConstPowDegreeZero (M : R) r₁
       have := row_combination_poly_eq (d := d) (r₁ := r₁) B g.1 i b; omega
     · refine (totalDegree_mul _ _).trans ?_
-      have hp := (totalDegree_pow (X (MultiIndexPresentationVariable.u g) : MvPolynomial (MultiIndexPresentationVariable N q d r₁) R) (g.2 i : ℕ)).trans
+      have hp := (totalDegree_pow (X (MultiIndexPresentationVariable.u g) :
+          MvPolynomial (MultiIndexPresentationVariable N q d r₁) R) (g.2 i : ℕ)).trans
         (Nat.mul_le_mul_left (g.2 i : ℕ) (hX _))
       have := hX (MultiIndexPresentationVariable.y' g i b); omega
   · fin_cases k
@@ -114,7 +120,8 @@ theorem totalDegree_relation_poly_le (B : Fin q → Matrix (Fin N) (Fin N) R) (m
 
 end
 
-theorem importedKappa15_le (N q t : ℕ) (g : MatrixMultiIndex N q (importedKappa5 N t)) : multiIndexProductExponent N q t g ≤ importedKappa15 N q t := by
+theorem importedKappa15_le (N q t : ℕ) (g : MatrixMultiIndex N q (importedKappa5 N t)) :
+    multiIndexProductExponent N q t g ≤ importedKappa15 N q t := by
   have hs : ∑ i, (g.2 i : ℕ) ≤ N * importedKappa5 N t :=
     calc ∑ i, (g.2 i : ℕ) ≤ ∑ _i : Fin N, importedKappa5 N t :=
           Finset.sum_le_sum fun i _ => Nat.lt_succ_iff.1 (g.2 i).isLt
@@ -135,7 +142,8 @@ theorem kappa18_monotone (N q d t u : ℕ) : Monotone (importedKappa18 N q d t u
 
 theorem exists_eighth_root_dominating (N q d t u : ℕ) : ∃ S : ℕ, importedKappa22 N q d t u = S ^ 8 ∧ 10 ≤ S ∧ N ≤ S ∧ q ≤ S ∧ d ≤
     S ∧
-    importedKappa10 N q t ≤ S ∧ importedKappa5 N t ≤ S ∧ importedKappa12 N q d t ≤ S ∧ importedKappa13 N q d t ≤ S ∧ importedKappa15 N q t ≤ S ∧
+    importedKappa10 N q t ≤ S ∧ importedKappa5 N t ≤ S ∧ importedKappa12 N q d t ≤ S ∧ importedKappa13 N q d t ≤ S ∧
+        importedKappa15 N q t ≤ S ∧
     importedKappa20 N q t ≤ S ∧ importedKappa19 N q d t u (d + 1) ≤ S :=
   ⟨_, rfl, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by
       omega, by omega,

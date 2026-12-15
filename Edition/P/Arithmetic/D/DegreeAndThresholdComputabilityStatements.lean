@@ -13,8 +13,10 @@ namespace ArithmeticCore.E.AdmissibleBounds
 open ArithmeticCore.HeightElimination
 
 def requiredDegreeComputability : Prop :=
-  NatPowPrimrec → ComputableNatArithmetic → ∀ (s : ℕ) (estimates_of_tangent_lift kf : ℕ → ℕ), Computable estimates_of_tangent_lift → Computable kf →
-    Computable₂ fun d t => requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (estimates_of_tangent_lift (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t))
+  NatPowPrimrec → ComputableNatArithmetic → ∀ (s : ℕ) (estimates_of_tangent_lift kf : ℕ →
+      ℕ), Computable estimates_of_tangent_lift → Computable kf →
+    Computable₂ fun d t => requiredDegree d (exponentR d t) s (certificateScaleIndex s d t)
+        (estimates_of_tangent_lift (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t))
 
 def heightThresholdComputability : Prop :=
   NatPowPrimrec → ComputableNatArithmetic → ∀ cF J Q : ℕ → ℕ → ℕ, Computable₂ cF → Computable₂ J → Computable₂ Q →

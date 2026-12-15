@@ -81,7 +81,7 @@ theorem special_family_parametrised : QuadricRealizationFromCurveModels := by
     have h : γ ^ 2 = 0 := by rw [← hs']; ring
     simpa using h
   obtain ⟨κ, hκ⟩ : ∃ κ : k, 4 * s * κ = δ * γ := ⟨δ * γ / (4 * s), by field_simp⟩
-  have hKappaPos : κ ≠ 0 := by
+  have hKappaNe : κ ≠ 0 := by
     rintro rfl
     apply mul_ne_zero hDeltaNonneg hGamma
     rw [← hκ]; ring
@@ -97,7 +97,7 @@ theorem special_family_parametrised : QuadricRealizationFromCurveModels := by
   have hr' : r ^ 2 * β ^ 2 = δ * κ := by rw [hr]; field_simp
   have ha0 : a ≠ 0 := by
     rintro rfl
-    apply mul_ne_zero hKappaPos (pow_ne_zero 2 hBeta)
+    apply mul_ne_zero hKappaNe (pow_ne_zero 2 hBeta)
     linear_combination ha'
   have hBNeZero : b ≠ 0 := by
     rintro rfl
@@ -171,7 +171,7 @@ theorem special_family_parametrised : QuadricRealizationFromCurveModels := by
         * (Polynomial.X + Polynomial.C b)) - Polynomial.C (c ^ 2)
         * (Polynomial.C (β ^ 2) - Polynomial.C κ * Polynomial.X ^ 2) ^ 2 * Polynomial.X ^ 2
       with hP
-    apply special_family_parametrised.aeval_transcendental_ne_zero hp P (by simp [hP, ha0, hBNeZero, hDeltaNonneg, hKappaPos])
+    apply special_family_parametrised.aeval_transcendental_ne_zero hp P (by simp [hP, ha0, hBNeZero, hDeltaNonneg, hKappaNe])
     simp only [hP, map_sub, map_mul, map_add, map_pow, Polynomial.aeval_X, Polynomial.aeval_C]
     linear_combination (-y ^ 2) * realSquareMatrix - algebraMap k L δ * algebraMap k L κ * hy
       + (algebraMap k L β * (algebraMap k L r * y)

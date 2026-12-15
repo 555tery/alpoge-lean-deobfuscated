@@ -34,14 +34,16 @@ theorem dist_left_affine_combination (p q : EuclideanPlane) {r : ℝ} (hr : 0 �
   rw [dist_comm, dist_sq_affine_combination, dist_self, dist_comm q p]
   ring
 
-theorem dist_affine_combination_right (p q : EuclideanPlane) {r : ℝ} (hr : r ≤ 1) : dist ((1 - r) • p + r • q) q = (1 - r) * dist p q := by
+theorem dist_affine_combination_right (p q : EuclideanPlane) {r : ℝ} (hr : r ≤ 1) : dist ((1 - r) • p + r • q) q =
+    (1 - r) * dist p q := by
   refine (pow_left_inj₀ dist_nonneg (mul_nonneg (sub_nonneg.2 hr) dist_nonneg) two_ne_zero).1 ?_
   rw [dist_sq_affine_combination, dist_self]
   ring
 
 def isComparisonPoint (F : TensorValuation P) (γ : ℝ → P) (x : P) (X : EuclideanPlane) : Prop := ∀ t, F.d x (γ t) = dist X !₂[t, 0]
 
-theorem isComparisonPoint_of_le_of_eq (F : TensorValuation P) {γ : ℝ → P} (hγ : ∀ s t, F.d (γ s) (γ t) = |s - t|) {x : P} {X : EuclideanPlane}
+theorem isComparisonPoint_of_le_of_eq (F : TensorValuation P) {γ : ℝ → P} (hγ : ∀ s t, F.d (γ s) (γ t) =
+    |s - t|) {x : P} {X : EuclideanPlane}
     (hle : ∀ t, F.d x (γ t) ^ 2 ≤ dist X !₂[t, 0] ^ 2) (s : ℝ) (hs : F.d x (γ s) = dist X !₂[s, 0]) :
     isComparisonPoint F γ x X := fun t => by
   refine (pow_left_inj₀ (F.d_nonneg ..) dist_nonneg two_ne_zero).1 (le_antisymm (hle t) ?_)
@@ -57,7 +59,8 @@ theorem isComparisonPoint_of_le_of_eq (F : TensorValuation P) {γ : ℝ → P} (
 
 variable (G : GeodesicValuation P) {γ : ℝ → P}
 
-theorem isComparisonPoint.interp (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) {q : P} {Q : EuclideanPlane} (hq : isComparisonPoint G.toTensorValuation γ q Q) (s : ℝ)
+theorem isComparisonPoint.interp (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) {q : P} {Q : EuclideanPlane} (hq :
+    isComparisonPoint G.toTensorValuation γ q Q) (s : ℝ)
     {l : ℝ} (hl : l ∈ Set.Icc (0 : ℝ) 1) :
     isComparisonPoint G.toTensorValuation γ (G.interp (γ s) q l) ((1 - l) • !₂[s, 0] + l • Q) := by
   refine isComparisonPoint_of_le_of_eq _ hγ (fun t => ?_) s ?_
@@ -66,13 +69,15 @@ theorem isComparisonPoint.interp (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) {q
   · rw [G.d_comm, d_left_geodesic G _ _ hl, G.d_comm, hq, dist_comm _ !₂[s, 0], dist_comm _ !₂[s, 0],
       dist_left_affine_combination _ _ hl.1]
 
-theorem isComparisonPoint.dist_eq_of_on_axis {F : TensorValuation P} {x y : P} {X Y : EuclideanPlane} (hx : isComparisonPoint F γ x X) (hy : isComparisonPoint F γ y Y) (h0 : X 1 = 0) :
+theorem isComparisonPoint.dist_eq_of_on_axis {F : TensorValuation P} {x y : P} {X Y : EuclideanPlane} (hx :
+    isComparisonPoint F γ x X) (hy : isComparisonPoint F γ y Y) (h0 : X 1 = 0) :
     F.d x y = dist X Y := by
   have hX : X = !₂[X 0, 0] := by ext i; fin_cases i <;> simp [h0]
   have hz : F.d x (γ (X 0)) = 0 := by rw [hx, ← hX, dist_self]
   rw [d_eq_of_d_eq_zero_left F hz, F.d_comm, hy, ← hX, dist_comm]
 
-theorem isComparisonPoint.dist_le2 (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) {x y : P} {X Y : EuclideanPlane} (hx : isComparisonPoint G.toTensorValuation γ x X)
+theorem isComparisonPoint.dist_le2 (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) {x y : P} {X Y : EuclideanPlane} (hx :
+    isComparisonPoint G.toTensorValuation γ x X)
     (hy : isComparisonPoint G.toTensorValuation γ y Y) (hX : 0 ≤ X 1) (hY : 0 ≤ Y 1) : dist X Y ≤ G.d x y := by
   rcases hX.eq_or_lt with hX | hX
   · exact (hx.dist_eq_of_on_axis hy hX.symm).ge
@@ -93,7 +98,8 @@ theorem isComparisonPoint.dist_le2 (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) 
   rw [G.d_comm (γ 0), hx, hy, G.d_comm y x] at c1
   rw [hy, hy, hγ, ← dist_axis_points] at c2
   have e0 := dist_sq_affine_combination X !₂[u, 0] ((1 - (1 - σ)) • Y + (1 - σ) • (!₂[0, 0] : EuclideanPlane)) σ
-  rw [hComboEq, dist_self, dist_comm X, dist_comm !₂[u, 0], dist_sq_affine_combination, dist_sq_affine_combination, dist_comm Y X, dist_comm _ X] at e0
+  rw [hComboEq, dist_self, dist_comm X, dist_comm !₂[u, 0], dist_sq_affine_combination, dist_sq_affine_combination,
+      dist_comm Y X, dist_comm _ X] at e0
   have hDistDiffNonneg : 0 ≤ (1 - σ) * σ * (G.d x y ^ 2 - dist X Y ^ 2) := by
     have := sq_nonneg (G.d (G.interp x (γ u) σ) (G.interp y (γ 0) (1 - σ)))
     linarith
@@ -110,12 +116,14 @@ theorem dist_interp_eq_planar (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) {q : 
     (h1.dist_le2 G hγ h2 (by simpa using mul_nonneg hl.1 hQ) (by simpa using mul_nonneg hm.1 hQ))
   have hComparison5 := d_geodesic_sq_le G (γ s) q hl (G.interp (γ t) q m)
   rw [G.d_comm (γ s), h2, G.d_comm q, d_geodesic_right G _ _ hm, G.d_comm (γ t), G.d_comm (γ s), hq, hq] at hComparison5
-  rw [dist_sq_affine_combination, dist_comm Q, dist_affine_combination_right _ _ hm.2, dist_comm !₂[t, 0], dist_comm !₂[s, 0], dist_comm !₂[s, 0]]
+  rw [dist_sq_affine_combination, dist_comm Q, dist_affine_combination_right _ _ hm.2, dist_comm !₂[t, 0],
+      dist_comm !₂[s, 0], dist_comm !₂[s, 0]]
   exact hComparison5
 
 theorem exists_isometric_half_strip (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|) {q : P} {Q : EuclideanPlane} (hQ : 0 < Q 1)
     (hq : isComparisonPoint G.toTensorValuation γ q Q) : ∃ f : EuclideanPlane → P,
-      (∀ p ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < Q 1}, ∀ p' ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < Q 1}, G.d (f p) (f p') = dist p p') ∧
+      (∀ p ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < Q 1}, ∀ p' ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < Q 1},
+          G.d (f p) (f p') = dist p p') ∧
       ∀ s l, l < 1 → f ((1 - l) • !₂[s, 0] + l • Q) = G.interp (γ s) q l := by
   refine ⟨fun w => G.interp (γ ((w 0 - w 1 / Q 1 * Q 0) / (1 - w 1 / Q 1))) q (w 1 / Q 1), ?_, fun s l hl => ?_⟩
   · have key : ∀ w : EuclideanPlane, 0 ≤ w 1 ∧ w 1 < Q 1 → w 1 / Q 1 ∈ Set.Icc (0 : ℝ) 1 ∧
@@ -132,7 +140,8 @@ theorem exists_isometric_half_strip (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|)
     have h2 : ((1 - l) • !₂[s, 0] + l • Q : EuclideanPlane) 0 - l * Q 0 = (1 - l) * s := by simp
     simp only [h1, h2, mul_div_cancel_left₀ _ (sub_pos.2 hl).ne']
 
-theorem dist_sq_barycenter_le {ι : Type} [Fintype ι] (F : TensorValuation P) (f : EuclideanPlane → P) (H : Set EuclideanPlane) (hH : Convex ℝ H)
+theorem dist_sq_barycenter_le {ι : Type} [Fintype ι] (F : TensorValuation P) (f : EuclideanPlane →
+    P) (H : Set EuclideanPlane) (hH : Convex ℝ H)
     (hf : ∀ p ∈ H, ∀ q ∈ H, F.d (f p) (f q) = dist p q) (A : ι → EuclideanPlane) (hA : ∀ i, A i ∈ H) (l : ι → ℝ)
     (hl : ∀ i, 0 ≤ l i) (hOneLe23 : ∑ i, l i = 1) (p : P) :
     F.d p (f (∑ j, l j • A j)) ^ 2 ≤ ∑ i, l i * (F.d p (f (A i)) ^ 2 - dist (∑ j, l j • A j) (A i) ^ 2) := by

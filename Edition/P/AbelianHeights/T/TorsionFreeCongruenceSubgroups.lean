@@ -82,17 +82,17 @@ private theorem prime_power_lift_congruence {ι : Type} [Fintype ι] [DecidableE
     {δ : Matrix ι ι ℤ} {p l b : ℕ} (hp : p.Prime) (hl : l.Prime) (hδ : δ ^ l = 1) (hb : 1 ≤ b)
     (h2 : p = 2 → 2 ≤ b) (hdvd : ∀ i j, ((p ^ b : ℕ) : ℤ) ∣ (δ - 1) i j) :
     ∀ i j, ((p ^ (b + 1) : ℕ) : ℤ) ∣ (δ - 1) i j := by
-  obtain ⟨Z, hDataZ⟩ := (natCast_dvd_iff _ _).2 hdvd
-  have hDeltaPos : (((p ^ b : ℕ) : Matrix ι ι ℤ) * Z + 1) ^ l = 1 := by rw [← hDataZ, sub_add_cancel, hδ]
-  suffices hZPow : ∀ i j, (p : ℤ) ∣ Z i j by
+  obtain ⟨Z, hZEq⟩ := (natCast_dvd_iff _ _).2 hdvd
+  have hPowEqOne : (((p ^ b : ℕ) : Matrix ι ι ℤ) * Z + 1) ^ l = 1 := by rw [← hZEq, sub_add_cancel, hδ]
+  suffices hDvdEntries : ∀ i j, (p : ℤ) ∣ Z i j by
     intro i j
-    rw [hDataZ, natCast_mul_apply, pow_succ, Nat.cast_mul]
-    exact mul_dvd_mul_left _ (hZPow i j)
+    rw [hZEq, natCast_mul_apply, pow_succ, Nat.cast_mul]
+    exact mul_dvd_mul_left _ (hDvdEntries i j)
   have hpb : ((p : ℤ) ^ b) ≠ 0 := pow_ne_zero _ (by exact_mod_cast hp.ne_zero)
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  by_cases hLogHeight2 : l = p
-  · subst hLogHeight2
-    have hN := dvd_mul_of_pow_eq_one Z (l ^ b) l (l ^ (b + 2)) hDeltaPos ?_
+  by_cases hLEqP2 : l = p
+  · subst hLEqP2
+    have hN := dvd_mul_of_pow_eq_one Z (l ^ b) l (l ^ (b + 2)) hPowEqOne ?_
     · intro i j
       have hij := (natCast_dvd_iff _ _).1 hN i j
       rw [natCast_mul_apply] at hij
@@ -101,10 +101,10 @@ private theorem prime_power_lift_congruence {ι : Type} [Fintype ι] [DecidableE
         push_cast; ring
       rw [e1, e2, mul_dvd_mul_iff_left hpb, mul_dvd_mul_iff_left hp0] at hij
       exact hij
-    · intro m hHalfBound hml
+    · intro m hmPos4 hml
       rw [← pow_mul]
       rcases lt_or_eq_of_le hml with hlt | rfl
-      · have hSizeEq2 : b * 2 ≤ b * m := Nat.mul_le_mul_left b hHalfBound
+      · have hSizeEq2 : b * 2 ≤ b * m := Nat.mul_le_mul_left b hmPos4
         refine (pow_dvd_pow l (by omega : b + 2 ≤ b * m + 1)).trans ?_
         rw [pow_succ]
         exact mul_dvd_mul_left _ (hl.dvd_choose_self (by omega) hlt)
@@ -114,9 +114,9 @@ private theorem prime_power_lift_congruence {ι : Type} [Fintype ι] [DecidableE
         · subst hm
           have := h2 rfl
           omega
-        · have hCubeLe : b * 3 ≤ b * m := Nat.mul_le_mul_left b (by omega)
+        · have hMulLe : b * 3 ≤ b * m := Nat.mul_le_mul_left b (by omega)
           omega
-  · have hN := dvd_mul_of_pow_eq_one Z (p ^ b) l (p ^ (b + 1)) hDeltaPos ?_
+  · have hN := dvd_mul_of_pow_eq_one Z (p ^ b) l (p ^ (b + 1)) hPowEqOne ?_
     · intro i j
       have hij := (natCast_dvd_iff _ _).1 hN i j
       rw [natCast_mul_apply] at hij
@@ -124,13 +124,13 @@ private theorem prime_power_lift_congruence {ι : Type} [Fintype ι] [DecidableE
       have e2 : ((p ^ b * l : ℕ) : ℤ) * Z i j = (p : ℤ) ^ b * ((l : ℤ) * Z i j) := by
         push_cast; ring
       rw [e1, e2, mul_dvd_mul_iff_left hpb] at hij
-      rcases (Nat.prime_iff_prime_int.mp hp).dvd_or_dvd hij with hLabelBound | hpz
-      · exact absurd ((Nat.prime_dvd_prime_iff_eq hp hl).1 (Int.natCast_dvd_natCast.1 hLabelBound)).symm
-          hLogHeight2
+      rcases (Nat.prime_iff_prime_int.mp hp).dvd_or_dvd hij with hpDvd5 | hpz
+      · exact absurd ((Nat.prime_dvd_prime_iff_eq hp hl).1 (Int.natCast_dvd_natCast.1 hpDvd5)).symm
+          hLEqP2
       · exact hpz
-    · intro m hHalfBound _
+    · intro m hmPos4 _
       rw [← pow_mul]
-      have hSizeEq2 : b * 2 ≤ b * m := Nat.mul_le_mul_left b hHalfBound
+      have hSizeEq2 : b * 2 ≤ b * m := Nat.mul_le_mul_left b hmPos4
       exact (pow_dvd_pow p (by omega : b + 1 ≤ b * m)).trans (dvd_mul_right _ _)
 
 private theorem exists_prime_power_dvd {n : ℕ} (hn : 3 ≤ n) :
@@ -171,17 +171,17 @@ theorem finite_order_congruence_trivial : congruenceTorsionFree := by
   intro ι _ _ γ n k hn hk hγ hc
   induction k using Nat.strong_induction_on with
   | _ k ih =>
-    by_cases hkBound5 : k = 1
-    · subst hkBound5
+    by_cases hkOne3 : k = 1
+    · subst hkOne3
       simpa using hγ
-    obtain ⟨l, hl, m, rfl⟩ := Nat.exists_prime_and_dvd hkBound5
+    obtain ⟨l, hl, m, rfl⟩ := Nat.exists_prime_and_dvd hkOne3
     have hm : 0 < m := Nat.pos_of_ne_zero (by rintro rfl; simp at hk)
     have hδ : (γ ^ m) ^ l = 1 := by rw [← pow_mul, mul_comm, hγ]
-    have hExpFactor : IsCongruentToIdentity n (γ ^ m) :=
+    have hGammaPow : IsCongruentToIdentity n (γ ^ m) :=
       (congruence_iff_dvd _ _).2 (dvd_pow_sub_one _ _ ((congruence_iff_dvd _ _).1 hc) m)
     have hlt : m < l * m := by
       have := hl.two_le
       nlinarith
-    exact ih m hlt hm (eq_one_of_prime_order hn hl hδ hExpFactor)
+    exact ih m hlt hm (eq_one_of_prime_order hn hl hδ hGammaPow)
 
 end ArithmeticCore.AbelianHeights2

@@ -19,13 +19,15 @@ def RepresentsUpperLevels (g : Finset ι → ℝ) (f : ι → ℝ) (P : Finset �
   ∀ c, g (P.filter fun i => c ≤ f i) = ∑ i ∈ P.filter fun i => c ≤ f i, m i
 
 omit [DecidableEq ι] in
-theorem RepresentsUpperLevels.total_layout_size_le {g : Finset ι → ℝ} {f : ι → ℝ} {P : Finset ι} {m : ι → ℝ} (h : RepresentsUpperLevels g f P m) :
+theorem RepresentsUpperLevels.total_layout_size_le {g : Finset ι → ℝ} {f : ι → ℝ} {P : Finset ι} {m : ι →
+    ℝ} (h : RepresentsUpperLevels g f P m) :
     g P = ∑ i ∈ P, m i := by
   obtain ⟨c, hc⟩ := (P.finite_toSet.image f).bddBelow
   have e : (P.filter fun i => c ≤ f i) = P := Finset.filter_true_of_mem fun i hi => hc (mem_image_of_mem f hi)
   simpa only [e] using h c
 
-theorem RepresentsUpperLevels.insert2 {g : Finset ι → ℝ} {f : ι → ℝ} {P : Finset ι} {m : ι → ℝ} (h : RepresentsUpperLevels g f P m) {a : ι}
+theorem RepresentsUpperLevels.insert2 {g : Finset ι → ℝ} {f : ι → ℝ} {P : Finset ι} {m : ι →
+    ℝ} (h : RepresentsUpperLevels g f P m) {a : ι}
     (ha : a ∉ P) (least : ∀ i ∈ P, f a ≤ f i) :
     RepresentsUpperLevels g f (insert a P) (Function.update m a (g (insert a P) - g P)) := fun c => by
   have to_combined_input : ∀ D ⊆ P, ∑ i ∈ D, Function.update m a (g (Insert.insert a P) - g P) i = ∑ i ∈ D, m i :=
@@ -76,7 +78,8 @@ def centeredThreshold (g : Finset ι → ℝ) (f : ι → ℝ) (a : ℝ) : ℝ :
   g (Finset.univ.filter fun i => a ≤ f i) - if a ≤ 0 then g Finset.univ else 0
 
 omit [DecidableEq ι] in
-theorem centered_threshold_sum_eq_signed_tails (m f : ι → ℝ) : centeredThreshold (fun D => ∑ i ∈ D, m i) f = fun a => ∑ i, m i * cut2 (f i) a := by
+theorem centered_threshold_sum_eq_signed_tails (m f : ι → ℝ) : centeredThreshold (fun D => ∑ i ∈ D, m i) f =
+    fun a => ∑ i, m i * cut2 (f i) a := by
   funext a
   simp only [centeredThreshold, cut2, mul_sub, Finset.sum_sub_distrib, Finset.sum_filter, mul_ite, mul_one, mul_zero]
   split_ifs <;> simp
@@ -92,7 +95,8 @@ theorem integral_centered_threshold_sum (m f : ι → ℝ) : ∫ a, centeredThre
   simp only [integral_const_mul, integral_signedStep3]
 
 omit [DecidableEq ι] in
-theorem RepresentsUpperLevels.centered_threshold_eq_weighted {g : Finset ι → ℝ} {f m : ι → ℝ} (h : RepresentsUpperLevels g f Finset.univ m) :
+theorem RepresentsUpperLevels.centered_threshold_eq_weighted {g : Finset ι → ℝ} {f m : ι →
+    ℝ} (h : RepresentsUpperLevels g f Finset.univ m) :
     centeredThreshold g f = centeredThreshold (fun D => ∑ i ∈ D, m i) f := by
   funext a
   rw [centeredThreshold, centeredThreshold, h a, h.total_layout_size_le]

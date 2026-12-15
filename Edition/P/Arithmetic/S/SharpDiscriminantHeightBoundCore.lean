@@ -33,7 +33,7 @@ private theorem height_bound_of_zero_forms {G' : ℕ → ℕ} {g : ℕ} {P : Pai
 
 theorem exceptional_or_sharp_height_bound {G G' : ℕ → ℕ}
     (hL : Lift G G') (hEstimates : Size2.BoxEstimates G) (hAssume : Field.finiteFamilyBounds G) (hMinimalInput : BoundedGaussianCharts G)
-    (hFrames : HeightBounds3.Compatibility.AdmissiblePairPlaceSumBound G)
+    (hFrames : Main7.Compatibility.AdmissiblePairPlaceSumBound G)
     (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (m k N : ℕ) (f : Fin N → P.K)
     (p : Fin N → MvPolynomial (Fin (P.M + 1)) ℤ) (q : P.K) (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T)
     (hB : FormsBounded2 g P T m k f)
@@ -68,7 +68,7 @@ theorem exceptional_or_sharp_height_bound {G G' : ℕ → ℕ}
     rcases Finset.mem_union.mp ha with ha | ha
     · exact alg_of_size_mono2 (by omega) (hnAux3.2 a ha)
     · exact alg_of_size_mono2 (by omega) (hSecondAux7.2 a ha)
-  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily2) product_le_saturatedFamily P.adjoin_eq_top hFewOpt
+  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily2) product_le_saturatedFamily P.auxProof hFewOpt
   by_cases hyh : aeval y h = 0
   · have hg4 : g ≤ G (G g + G (G g + d)) :=
       (hg₁.trans (Nat.le_add_right _ _)).trans ((Nat.le_add_right _ 2).trans (add_two_le_growth hG _))
@@ -78,7 +78,7 @@ theorem exceptional_or_sharp_height_bound {G G' : ℕ → ℕ}
   obtain ⟨z, hzMem, hzx⟩ := hHSpec F y hy hyh
   have hzEval : (fun b => z.val (P.x b)) = y := funext fun b => (hzx b).2
   rcases hSecondSpec2 F z (Nat.le_add_left _ _) (fun a ha => hzMem a (Finset.mem_union_right _ ha))
-    with hE | hFAux
+    with hE | hSumBound39
   · refine Or.inl (exceptional_mono hb1 ?_)
     convert hE using 1
     funext i
@@ -109,7 +109,7 @@ theorem exceptional_or_sharp_height_bound {G G' : ℕ → ℕ}
         m * ((1 / ((G g + d : ℕ) + 1) : ℝ) * logHeight y + Real.log |(discr F : ℝ)| +
           (G (G g + d) : ℝ)) := by
     have := Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin m)) _ _
-      fun l _ => hFAux (archChart l) (hLoc2 l)
+      fun l _ => hSumBound39 (archChart l) (hLoc2 l)
     rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hzEval] at this
     exact_mod_cast this
   rw [(trunc_count_properties P F y).1]

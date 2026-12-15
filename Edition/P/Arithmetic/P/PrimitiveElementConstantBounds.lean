@@ -29,12 +29,12 @@ theorem linear_le_primitive_element_constant (d : ℕ) : 2 * ((d : ℝ) + 1) ≤
   linarith
 
 theorem primitive_element_data_of_auxiliary : primitiveElementAssembly := by
-  intro hSigmaIntegral hMin hzLarge hCAux7 F _ _ d hd
+  intro hExistsTheta hMin hDeltaStep hFinalBound F _ _ d hd
   have hX : 0 ≤ logDiscriminantScale F := zero_le_one.trans (one_le_log_discriminant_scale F)
-  obtain ⟨θ, hdeg, hθ⟩ := hSigmaIntegral F d hd
-  obtain ⟨f, hMon, hfd, hRoot5, hind, hCoeffHeight4⟩ := hMin F d θ hd hdeg hθ
-  obtain ⟨Δ, hNonzero, hBezout, hDeltaHeight, hCoord⟩ := hzLarge F d θ f hd hMon hfd hRoot5 hind hθ
-  choose c hc using hCoord
+  obtain ⟨θ, hThetaPos, hθ⟩ := hExistsTheta F d hd
+  obtain ⟨f, hMonic, hfd, hRootSpec, hind, hCoeffHeight4⟩ := hMin F d θ hd hThetaPos hθ
+  obtain ⟨Δ, hDeltaPos, hDeltaDeg, hDeltaRoot, hDeltaBound⟩ := hDeltaStep F d θ f hd hMonic hfd hRootSpec hind hθ
+  choose c hc using hDeltaBound
   have huniq : ∀ v w : Fin d → ℤ,
       ∑ a : Fin d, v a • θ ^ (a : ℕ) = ∑ a : Fin d, w a • θ ^ (a : ℕ) → v = w := by
     intro v w h
@@ -43,29 +43,29 @@ theorem primitive_element_data_of_auxiliary : primitiveElementAssembly := by
     funext a
     have := Fintype.linearIndependent_iff.1 hind (v - w) h0 a
     simpa [sub_eq_zero] using this
-  have hAdd2 : ∀ x y : 𝓞 F, c (x + y) = c x + c y := by
+  have hAdditive : ∀ x y : 𝓞 F, c (x + y) = c x + c y := by
     intro x y
     apply huniq
     rw [← hc (x + y)]
     simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
     rw [← hc x, ← hc y, mul_add]
-  let co : 𝓞 F →+ (Fin d → ℤ) := AddMonoidHom.mk' c hAdd2
-  have hSelection : ∀ x, co x = c x := fun _ => rfl
+  let co : 𝓞 F →+ (Fin d → ℤ) := AddMonoidHom.mk' c hAdditive
+  have hCoEqC : ∀ x, co x = c x := fun _ => rfl
   refine ⟨θ, f, Δ, co, ?_⟩
   exact
     { rank := hd
-      monic := hMon
+      monic := hMonic
       natDegree_eq2 := hfd
-      root := hRoot5
+      root := hRootSpec
       indep := hind
-      hBezout4 := hBezout
-      ne := hNonzero
-      discHeight3 := le_trans hDeltaHeight (mul_le_mul_of_nonneg_right (cubic_le_primitive_element_constant d) hX)
+      hBezout4 := hDeltaDeg
+      ne := hDeltaPos
+      discHeight3 := le_trans hDeltaRoot (mul_le_mul_of_nonneg_right (cubic_le_primitive_element_constant d) hX)
       coeffHeight4 := hCoeffHeight4
       hθ := le_trans hθ (mul_le_mul_of_nonneg_right (linear_le_primitive_element_constant d) hX)
-      coord := fun x => by rw [hSelection]; exact hc x
+      coord := fun x => by rw [hCoEqC]; exact hc x
       heightBound3 := fun x a => by
-        rw [hSelection]
-        exact hCAux7 F d θ f Δ hd hMon hfd hRoot5 hind hθ hNonzero hDeltaHeight x (c x) (hc x) a }
+        rw [hCoEqC]
+        exact hFinalBound F d θ f Δ hd hMonic hfd hRootSpec hind hθ hDeltaPos hDeltaRoot x (c x) (hc x) a }
 
 end ArithmeticCore

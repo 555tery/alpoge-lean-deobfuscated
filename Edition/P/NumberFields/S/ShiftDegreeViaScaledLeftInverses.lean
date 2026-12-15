@@ -13,11 +13,11 @@ import P.Auxiliary.L.LogarithmicPrimeFactorization
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
-namespace CoprimeRow
-open ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+namespace SlopeProof
+open ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 
 theorem natAbs_mul_le_pow {α β : ℤ} {M : ℕ} (hα : α.natAbs ≤ M) (hβ : β.natAbs ≤ M) (a b : ℕ) :
     ((-β) ^ a * α ^ b).natAbs ≤ M ^ (a + b) := by
@@ -110,13 +110,13 @@ theorem mul_le_mul_sub_pred_mul (e : ℕ) {L m : ℝ} (hL : e = 0 → L = 0) :
     push_cast
     linarith
 
-theorem deg_map_le_of_scaled_inverse (hEnergyAux : ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.MatrixMapDegreeBound) {e : ℕ} {l : Matrix (Fin (e + 1)) (Fin e) ℤ}
+theorem deg_map_le_of_scaled_inverse (hSlope : ArithmeticCore.NumberFields.BoxEstimates.Lengths.MatrixMapDegreeBound) {e : ℕ} {l : Matrix (Fin (e + 1)) (Fin e) ℤ}
     {s t : Matrix (Fin e) (Fin (e + 1)) ℤ} {c : ℤ} (hc : c ≠ 0) (hs : s * l = 1) (h : t * l = c ^ e • 1)
     (hb : ∀ k i, (t k i).natAbs ≤ c.natAbs ^ (e - 1)) {S : A.M.Sub (Fin e)} (hS : A.B.toEquivariantModel.Generated S) :
     A.dg.deg (S.map (intMatrixCast A.F l)) ≤ A.dg.deg S - FiniteRankModel.size2 S * Real.log (c.natAbs : ℝ) + 2 * sizeLogCost (2 * e + 1) := by
   have hX : A.B.toEquivariantModel.Generated (S.map (intMatrixCast A.F l)) := SubmoduleModel.Generated.map _ hS
   have hq : c ^ e ≠ 0 := pow_ne_zero e hc
-  have K := hEnergyAux A t (S.map (intMatrixCast A.F l)) (c.natAbs ^ (e - 1)) hX (pow_ne_zero _ (Int.natAbs_ne_zero.2 hc)) hb
+  have K := hSlope A t (S.map (intMatrixCast A.F l)) (c.natAbs ^ (e - 1)) hX (pow_ne_zero _ (Int.natAbs_ne_zero.2 hc)) hb
   rw [inf_endo_ker_eq_bot_of_injective A hq h, map_map_scaled_left_inverse A hq h, (deg_bot_top_zero A).1, Fintype.card_fin, Fintype.card_fin,
     Nat.cast_pow, Real.log_pow] at K
   have T := dim_mul_log_le_torsion A hq h hs hX
@@ -128,18 +128,18 @@ theorem deg_map_le_of_scaled_inverse (hEnergyAux : ArithmeticCore.NumberFields.B
   rw [card] at K
   nlinarith
 
-end CoprimeRow
+end SlopeProof
 
-open CoprimeRow in
-theorem coprime_eval_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.MatrixMapDegreeBound), ShiftDegreeUpperBound := by
-  intro hEnergyAux A p e S hcop hS
+open SlopeProof in
+theorem coprime_eval_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.BoxEstimates.Lengths.MatrixMapDegreeBound), ShiftDegreeUpperBound := by
+  intro hSlope A p e S hcop hS
   obtain ⟨s, hs⟩ := LocalModels.exists_leftInverse_shiftMatrix hcop.symm.neg_right e
   rcases le_total p.1.natAbs p.2.natAbs with h | h
   · have hc : p.2 ≠ 0 := fun h₀ => by
       have : p.1 = 0 := by rw [h₀] at h; omega
       rw [this, h₀] at hcop
       exact not_isCoprime_zero_zero hcop
-    have K := deg_map_le_of_scaled_inverse A hEnergyAux hc hs (LocalModels.alphaScaledLeftInverse_mul_shiftMatrix _ _ e)
+    have K := deg_map_le_of_scaled_inverse A hSlope hc hs (LocalModels.alphaScaledLeftInverse_mul_shiftMatrix _ _ e)
       (alpha_left_inverse_natAbs_le le_rfl (by rw [Int.natAbs_neg]; exact h) e) hS
     rw [ht, max_eq_right h]
     exact K
@@ -148,9 +148,9 @@ theorem coprime_eval_degree_bound_holds : ∀ (_ : ArithmeticCore.NumberFields.B
       have : p.2 = 0 := by rw [h₁] at h; omega
       rw [h₁, this] at hcop
       exact not_isCoprime_zero_zero hcop
-    have K := deg_map_le_of_scaled_inverse A hEnergyAux hc hs (LocalModels.betaScaledLeftInverse_mul_shiftMatrix _ _ e)
+    have K := deg_map_le_of_scaled_inverse A hSlope hc hs (LocalModels.betaScaledLeftInverse_mul_shiftMatrix _ _ e)
       (beta_left_inverse_natAbs_le (M := (-p.1).natAbs) (by rw [Int.natAbs_neg]; exact h) le_rfl e) hS
     rw [ht, max_eq_left h]
     rwa [Int.natAbs_neg] at K
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

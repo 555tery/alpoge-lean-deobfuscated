@@ -44,7 +44,7 @@ theorem baseSub_of_mem {x : PartitionPath N} (hx : Q x) : baseSub W x = W.U ⟨x
 
 theorem baseSub_topPath : baseSub W PartitionPath.topPath = W.C.o := (baseSub_of_mem W hQ.zero).trans W.origin2
 
-theorem generalPosition_baseSub : W.C.toMeasuredLattice.GeneralPosition2 fun p : {x // Q x} × ℝ => W.C.scale2 p.2 (baseSub W p.1.1) := by
+theorem generalPosition_baseSub : W.C.toMeasuredLattice.GeneratesByApproximation fun p : {x // Q x} × ℝ => W.C.scale2 p.2 (baseSub W p.1.1) := by
   refine ⟨fun p => Closed2.shift_mem_lattice _ (baseSub_of_mem W p.1.2 ▸ U_mem_closed W _), fun ι _ S hS ε hε => ?_⟩
   obtain ⟨e, he⟩ := W.gen.2 ι S hS ε hε
   obtain ⟨e', heSpec⟩ := BlockExpr.exists_eval_of_generator_substitution (V := fun p : {x // Q x} × ℝ => W.C.scale2 p.2 (baseSub W p.1.1))

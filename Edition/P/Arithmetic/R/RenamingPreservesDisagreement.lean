@@ -21,7 +21,8 @@ theorem disagreement_rename : disagreementRenaming := by
   have hP : pairConsistencyIndicator.map (renamingMeasurableEquiv g) = pairConsistencyIndicator := map_renaming_eq_self g⁻¹
   have hs : {ω | ∃ α, renameFamily2 g Z α ω ≠ renameFamily2 g Z' α ω} =
       (renamingMeasurableEquiv g) ⁻¹' {ω | ∃ α, Z α ω ≠ Z' α ω} := rfl
-  have he : pairConsistencyIndicator.real ((renamingMeasurableEquiv g) ⁻¹' {ω | ∃ α, Z α ω ≠ Z' α ω}) = pairConsistencyIndicator.real {ω | ∃ α, Z α ω ≠ Z' α ω} := by
+  have he : pairConsistencyIndicator.real ((renamingMeasurableEquiv g) ⁻¹' {ω | ∃ α, Z α ω ≠ Z' α ω}) =
+      pairConsistencyIndicator.real {ω | ∃ α, Z α ω ≠ Z' α ω} := by
     simp only [Measure.real]
     rw [← (renamingMeasurableEquiv g).map_apply, hP]
   unfold IsAdapted prob at h ⊢

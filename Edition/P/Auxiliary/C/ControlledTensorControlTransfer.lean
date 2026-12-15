@@ -23,7 +23,8 @@ theorem controlledTensor_move_control [∀ v, DecidableEq (X v)] {A : Type} [Fin
     (a₀ : A) : ∃ B : ∀ v, X v × A → (X v × A) × A → Bool,
       (∀ v, v ≠ u → v ≠ q → ∀ a b, B v a b = decide (b = ((a.1, a₀), a₀))) ∧
       ∀ G : A → (∀ v, X v) → ℚ,
-        controlledTensor q G = localApply (fun v a b => if B v a b then 1 else 0) (tensor2 (controlledTensor u G) (diagonalIndicator (A := A) {u, q})) := by
+        controlledTensor q G = localApply (fun v a b => if B v a b then 1 else 0) (tensor2 (controlledTensor u G)
+            (diagonalIndicator (A := A) {u, q})) := by
   refine ⟨fun v a b => decide (b.1.1 = a.1 ∧ if v = u then b.1.2 = b.2 else
     b.1.2 = a₀ ∧ b.2 = if v = q then a.2 else a₀), fun v hu hq a b => ?_, fun G => funext fun z => ?_⟩
   · simp [hu, hq, Prod.ext_iff, and_assoc]

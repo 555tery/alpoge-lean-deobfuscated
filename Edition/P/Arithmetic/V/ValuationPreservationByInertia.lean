@@ -10,7 +10,7 @@ public import P.Arithmetic.N.NormalizedValuationArithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open NumberField IsDedekindDomain ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Approximation3
 
 variable {L : Type} [Field L] [NumberField L]
@@ -76,9 +76,9 @@ theorem inertia_ord_eq_mul_uniformizer_ord {w : pairConsistencyIndicator L} {γ 
     rw [hn]
     linear_combination -h2
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms
 
-theorem ArithmeticCore.UniformSelection.HeightDescent.inertia_preserves_valuation2 : ArithmeticCore.UniformSelection.HeightDescent.InertiaPreservesValuation := by
+theorem ArithmeticCore.UniformSelection.PolyNorms.inertia_preserves_valuation2 : ArithmeticCore.UniformSelection.PolyNorms.InertiaPreservesValuation := by
   intro L _ _ w γ hγ y
   obtain ⟨π, hValPi⟩ := w.valuation_exists_uniformizer L
   have hπ : ArithmeticCore.UniformSelection.Core.ord2 w π = 1 := by
@@ -90,8 +90,8 @@ theorem ArithmeticCore.UniformSelection.HeightDescent.inertia_preserves_valuatio
     rw [h] at hπ
     simp [ArithmeticCore.UniformSelection.Core.ord2] at hπ
   have hk : 0 < ArithmeticCore.UniformSelection.Core.ord2 w (γ π) :=
-    ArithmeticCore.UniformSelection.HeightDescent.inertia_ord_pos hγ hPiNeZero (by rw [hπ]; exact one_pos)
-  have h1 := ArithmeticCore.UniformSelection.HeightDescent.inertia_ord_eq_mul_uniformizer_ord hγ hπ ((map_ne_zero γ.symm).2 hPiNeZero)
+    ArithmeticCore.UniformSelection.PolyNorms.inertia_ord_pos hγ hPiNeZero (by rw [hπ]; exact one_pos)
+  have h1 := ArithmeticCore.UniformSelection.PolyNorms.inertia_ord_eq_mul_uniformizer_ord hγ hπ ((map_ne_zero γ.symm).2 hPiNeZero)
   rw [AlgEquiv.apply_symm_apply, hπ] at h1
   have hkBound5 : ArithmeticCore.UniformSelection.Core.ord2 w (γ π) = 1 := by
     have ha : 1 ≤ ArithmeticCore.UniformSelection.Core.ord2 w (γ.symm π) := by
@@ -102,7 +102,7 @@ theorem ArithmeticCore.UniformSelection.HeightDescent.inertia_preserves_valuatio
     nlinarith [mul_nonneg (sub_nonneg.2 ha) (sub_nonneg.2 hk')]
   rcases eq_or_ne y 0 with rfl | hy
   · simp
-  · have h2 := ArithmeticCore.UniformSelection.HeightDescent.inertia_ord_eq_mul_uniformizer_ord hγ hπ hy
+  · have h2 := ArithmeticCore.UniformSelection.PolyNorms.inertia_ord_eq_mul_uniformizer_ord hγ hπ hy
     rw [hkBound5, mul_one] at h2
     unfold ArithmeticCore.UniformSelection.Core.ord2 at h2
     rw [← WithZero.exp_log ((Valuation.ne_zero_iff (w.valuation L)).2 ((map_ne_zero γ).2 hy)),

@@ -98,7 +98,8 @@ private theorem exists_weighted_monomial_decomp {Δ : MvPolynomial (Fin 2) K} {�
     ∃ a b : CoordPolynomial K fiveVariableWittDepth, X (wittCoordinateIndex 0 0) ^ i * X (wittCoordinateIndex 2 0) ^ j =
       a * aeval ![X (wittCoordinateIndex 0 0), X (wittCoordinateIndex 2 0)] Δ ^ (p * T) +
         b * wittFrobeniusSubstitution p fiveVariableWittDepth K (X 0) ^ (n + 1) ∧
-      a ∈ weightAtMost p fiveVariableWittDepth K 1 ((n + 1 : ℕ) : ℝ) ∧ b ∈ weightAtMost p fiveVariableWittDepth K 1 ((T * δ : ℕ) : ℝ) := by
+      a ∈ weightAtMost p fiveVariableWittDepth K 1 ((n + 1 : ℕ) : ℝ) ∧ b ∈ weightAtMost p fiveVariableWittDepth K 1 ((T *
+          δ : ℕ) : ℝ) := by
   have h1 : 1 ≤ p * (n + 1) := Nat.mul_pos (Fact.out : p.Prime).pos n.succ_pos
   have hF : (X 0 ^ i * X 1 ^ j : MvPolynomial (Fin 2) K).IsHomogeneous (p * (T * δ + n + 1)) :=
     hij ▸ (isHomogeneous_X_pow 0 i).mul (isHomogeneous_X_pow 1 j)
@@ -143,7 +144,8 @@ private theorem exists_weighted_bilinear_pow_decomp {Δ : MvPolynomial (Fin 2) K
   · intro i hi
     have hi' : i ≤ p * (T * δ + n + 1) := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
     obtain ⟨a, b, hab, ha, hb⟩ := exists_weighted_monomial_decomp (p := p) hΔ hPairZeroOne (Nat.add_sub_of_le hi')
-    have hch : (((p * (T * δ + n + 1)).choose i : ℕ) : CoordPolynomial K fiveVariableWittDepth) ∈ weightAtMost p fiveVariableWittDepth K 1 0 := by
+    have hch : (((p * (T * δ + n + 1)).choose i : ℕ) : CoordPolynomial K fiveVariableWittDepth) ∈
+        weightAtMost p fiveVariableWittDepth K 1 0 := by
       rw [← map_natCast (C : K →+* CoordPolynomial K fiveVariableWittDepth)]
       exact C_mem_weightAtMost2 1 _
     have hc := mul_mem_weightAtMost (mul_mem_weightAtMost hch (pow_mem_weight_le (zero_coord_weight_le_inv_p (p := p) (K := K) 3) i))
@@ -184,13 +186,15 @@ theorem mem_frobenius_span_sup_relations {p : ℕ} [Fact p.Prime] {K : Type} [Fi
         MvPolynomial.X (wittCoordinateIndex 2 0)))
     (hΔ : Δ.IsHomogeneous δ) (hPairZeroOne : MvPolynomial.eval ![0, 1] Δ ≠ 0)
     (hP : P ∈ weightAtMost p fiveVariableWittDepth K 1 n) (hA : A ∈ weightAtMost p fiveVariableWittDepth K 1 c)
-    (hFirstMem4 : hCastNonneg2 ∈ weightAtMost p fiveVariableWittDepth K 1 c) (hSecondMem2 : secondPoly2 ∈ weightAtMost p fiveVariableWittDepth K 1 c)
+    (hFirstMem4 : hCastNonneg2 ∈ weightAtMost p fiveVariableWittDepth K 1 c) (hSecondMem2 : secondPoly2 ∈
+        weightAtMost p fiveVariableWittDepth K 1 c)
     (heq : MvPolynomial.aeval ![MvPolynomial.X (wittCoordinateIndex 0 0),
         MvPolynomial.X (wittCoordinateIndex 2 0)] Δ ^ (p * T) * P =
       A * wittFrobeniusSubstitution p fiveVariableWittDepth K (MvPolynomial.X 0) ^ (n + 1) + hCastNonneg2 * (r 0).coeff 0 ^ p +
         secondPoly2 * (r 0).coeff 1)
     (hk : 1 ≤ k) (hkBound8 : 2 * T * δ + 3 * n + 2 + c ≤ k) :
-    P ∈ (Submodule.span K {wittFrobeniusSubstitution p fiveVariableWittDepth K (MvPolynomial.X 0) ^ (n + 1)} ⊔ ArithmeticCore.relationSpace p K 2
+    P ∈ (Submodule.span K {wittFrobeniusSubstitution p fiveVariableWittDepth K (MvPolynomial.X 0) ^ (n + 1)} ⊔
+        ArithmeticCore.relationSpace p K 2
         k r) *
       weightAtMost p fiveVariableWittDepth K 1 k := by
   obtain ⟨a, b, hη, ha, hb⟩ := exists_weighted_bilinear_pow_decomp (p := p) (K := K) (T := T) (n := n) hΔ hPairZeroOne

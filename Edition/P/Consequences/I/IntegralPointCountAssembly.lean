@@ -13,10 +13,13 @@ public import P.Consequences.F.FixedDegreeIntegralPointCount
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
+    ArithmeticResults.Curves2
 
-private theorem card_nonzero_points_le (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (hExplicitMassBounds : ExplicitWeightedMassHeightBounds)
-    (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (hG : Good G) (facts : DiscriminantAndHeightCountBound G) (fibre : BoundedDegreeDenseHeightBound G)
+private theorem card_nonzero_points_le (importedMixedShimuraHeightsProof : WeightedMassHeightProperties)
+    (hExplicitMassBounds : ExplicitWeightedMassHeightBounds)
+    (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (hG : Good G) (facts : DiscriminantAndHeightCountBound G)
+        (fibre : BoundedDegreeDenseHeightBound G)
     {F : Type} [Field F] [NumberField F] (a b c : F) (H : ℕ) (hc : c ≠ 0) (hcHAux : ht c ≤ H)
     (hΔ : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) (s : Finset (F × F))
     (hs : ∀ p ∈ s, p ∈ integralPointsAwayFrom a b c ∧ p.1 * p.2 ≠ 0) :
@@ -123,7 +126,8 @@ private theorem card_nonzero_points_le (importedMixedShimuraHeightsProof : Weigh
     exact h'
   have hcNe3 : totalWidth ≠ 0 := fun h => hc (congrArg Subtype.val h)
   have hWidthHeight : ht totalWidth ≤ H := by rw [weightedDegreeBudget]; exact hcHAux
-  have key := large_mass_points_encard_le hExplicitMassBounds sum hG facts fibre d H evalMap3 truncatedInversePow totalWidth (((↑) : K → F) ⁻¹' S i₀)
+  have key := large_mass_points_encard_le hExplicitMassBounds sum hG facts fibre d H evalMap3 truncatedInversePow
+      totalWidth (((↑) : K → F) ⁻¹' S i₀)
     (Set.range pt) W (Submodule.finrank_le K.toSubalgebra.toSubmodule) hcNe3 hWidthHeight hDiscriminantNe2
     (adjoin_preimage_generators_eq_top (S i₀)) hWNeZero ?_ hab ?_
   · rw [hinj.encard_range] at key
@@ -173,7 +177,9 @@ theorem integral_points_count_bound : LiftedIntegralPointBound := by
     push Not at hlt
     obtain ⟨t, htSpec, htc⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt hlt)
     have htf : t.Finite := Set.finite_of_encard_eq_coe htc
-    have hcard : htf.toFinset.card ≤ finrank ℚ F * (L + 1) := card_nonzero_points_le importedMixedShimuraHeightsProof hExplicitMassBounds sum hGG'.1 facts fibre a b c H hc hcHAux hΔ htf.toFinset
+    have hcard : htf.toFinset.card ≤ finrank ℚ F * (L + 1) :=
+        card_nonzero_points_le importedMixedShimuraHeightsProof hExplicitMassBounds sum hGG'.1 facts fibre a
+        b c H hc hcHAux hΔ htf.toFinset
       (fun p hp => htSpec ((Set.Finite.mem_toFinset htf).mp hp))
     have he : t.encard = (htf.toFinset.card : ℕ∞) := htf.encard_eq_coe_toFinset_card
     rw [htc] at he

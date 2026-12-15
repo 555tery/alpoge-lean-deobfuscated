@@ -6,10 +6,10 @@ evaluated polynomials by comparing their truncations through the required depths
 import P.NumberFields.W.WittPolynomialSubstitutionPropertiesPart2
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PrimeSelectionBound.PolynomialPullback
+namespace ArithmeticCore.NumberFields.PrimeSelectionBound.GridInterpolation
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-namespace WittCompose
+namespace Statement3
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [CommRing K]
 
@@ -31,9 +31,9 @@ theorem truncate_eval_congr {d n : ℕ} {x y : Fin d → WittVector p K} (h : �
   funext i
   exact h i
 
-end WittCompose
+end Statement3
 
-open WittCompose in
+open Statement3 in
 theorem eval_compose_compatible_holds : EvalComposeCompatible := by
   intro p _ K _ _ ι dep d n Ξ z R hn
   rw [ev_map_eq]
@@ -47,4 +47,4 @@ theorem eval_compose_compatible_holds : EvalComposeCompatible := by
   rw [WittVector.coeff_truncate, WittVector.coeff_truncate, CoordinateFamily.iterateFrobenius2, WittVector.iterate_frobenius_coeff, CoordinateFamily.map,
     WittVector.map_coeff, composedWittFamily, CoordinateFamily.iterateFrobenius2, WittVector.iterate_frobenius_coeff, map_pow, hj]
 
-end ArithmeticCore.NumberFields.PrimeSelectionBound.PolynomialPullback
+end ArithmeticCore.NumberFields.PrimeSelectionBound.GridInterpolation

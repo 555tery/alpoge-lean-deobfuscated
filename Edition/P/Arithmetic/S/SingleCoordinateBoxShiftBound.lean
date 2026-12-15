@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.E.CoordIndex
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
 
-namespace CoordinateShift
+namespace PowerSeriesLemmas
 variable {σ : Type} [Fintype σ] [DecidableEq σ]
 
 def shiftCoordinate (α : σ) (f : (σ → ℤ) → ℤ) (v : σ → ℤ) : σ → ℤ := Function.update v α (v α + f v)
@@ -74,8 +74,8 @@ theorem pi_box_outside_measure_zero {τ : Type} [Fintype τ] (w : τ → ℝ) :
     Measure.pi_eval_preimage_null (μ := fun b => box_estimate_of_components (w b)) (PiMeasureBox.box_measure_outside_zero (w b))]
   simp
 
-end CoordinateShift
-open CoordinateShift
+end PowerSeriesLemmas
+open PowerSeriesLemmas
 
 theorem box_approx_coordinate_shift : profileBoundedCoordinateShift := by
   intro σ _ _ Z z π h α f hf N hN

@@ -44,7 +44,8 @@ section tell
 variable {A B : Type} {Q : Type} [Fintype Q] {M : Q → Type} [∀ p, Fintype (M p)]
 
 private theorem attach_T (e : Compatibility A) (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) (ω z) :
-    (e.attach2 M component2 q).T ω z = ratIndicator (∀ p, z (.inr p) = component2 p ω) * e.T ω fun l => z (.inl l) := ite_eq_rat_indicator_mul _
+    (e.attach2 M component2 q).T ω z = ratIndicator (∀ p, z (.inr p) = component2 p ω) * e.T ω fun l =>
+        z (.inl l) := ite_eq_rat_indicator_mul _
 
 private theorem attach_weight (e : Compatibility A) (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) (z) :
     (e.attach2 M component2 q).UpperStack z = e.UpperStack fun l => z (.inl l) := by
@@ -57,7 +58,8 @@ private def extendAssignment (e : Compatibility A) (component2 : ∀ p, A → M 
 private theorem upperStack_extendAssignment (e : Compatibility A) (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) (ω y) :
     (e.attach2 M component2 q).UpperStack (extendAssignment e component2 q ω y) = e.UpperStack y := attach_weight ..
 
-private theorem HasPointExpansion.point_expansion_of_attach {P : A → Type} [∀ ω, Fintype (P ω)] {e : Compatibility A} {n c} (h : e.HasPointExpansion (P := P) n c)
+private theorem HasPointExpansion.point_expansion_of_attach {P : A → Type} [∀ ω, Fintype (P ω)] {e :
+    Compatibility A} {n c} (h : e.HasPointExpansion (P := P) n c)
     (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) :
     (e.attach2 M component2 q).HasPointExpansion (fun ω y => extendAssignment e component2 q ω (n ω y)) c := fun ω x => by
   refine (attach_T ..).trans ((congrArg _ (h ..)).trans ((mul_sum ..).trans ?_))
@@ -68,17 +70,22 @@ private theorem HasPointExpansion.point_expansion_of_attach {P : A → Type} [�
   · rintro rfl
     exact ⟨fun _ => rfl, rfl⟩
 
-private theorem reduces_attach (e : Compatibility A) (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) : e.Reaches (e.attach2 M component2 q) :=
-  ((HasPointExpansion.self e).compare_of_coordinate_dependence ((HasPointExpansion.self e).point_expansion_of_attach component2 q) (fun l _ _ _ _ h => h (.inl l) rfl)
+private theorem reduces_attach (e : Compatibility A) (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) :
+    e.Reaches (e.attach2 M component2 q) :=
+  ((HasPointExpansion.self e).compare_of_coordinate_dependence ((HasPointExpansion.self e).point_expansion_of_attach
+      component2 q) (fun l _ _ _ _ h => h (.inl l) rfl)
     fun _ _ => (upperStack_extendAssignment ..).ge).commutant_bound_of_pow_sub fun l => .inr ⟨.inl l, rfl⟩
 
 private theorem attach_mul {Q' : Type} [Fintype Q'] {M' : Q' → Type} [∀ p, Fintype (M' p)] (e : Compatibility A) (f : Compatibility B)
-    (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) (rightLabelMap : ∀ p, B → M' p) (q' : Q' → EuclideanPlane) {N : Q ⊕ Q' → Type} {_ : ∀ p, Fintype (N p)}
+    (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) (rightLabelMap : ∀ p, B → M' p) (q' : Q' →
+        EuclideanPlane) {N : Q ⊕ Q' → Type} {_ : ∀ p, Fintype (N p)}
     (lb : ∀ p, A × B → N p) (h : ∀ p ω ω', lb (.inl p) ω = lb (.inl p) ω' → component2 p ω.1 = component2 p ω'.1)
     (h' : ∀ p ω ω', lb (.inr p) ω = lb (.inr p) ω' → rightLabelMap p ω.2 = rightLabelMap p ω'.2) :
     ((e.attach2 M component2 q).mul (f.attach2 M' rightLabelMap q')).Reaches ((e.mul f).attach2 N lb (Sum.elim q q')) := by
-  refine ((((HasPointExpansion.self e).point_expansion_of_attach component2 q).mul ((HasPointExpansion.self f).point_expansion_of_attach rightLabelMap q')).compare_of_coordinate_dependence
-    (((HasPointExpansion.self e).mul (HasPointExpansion.self f)).point_expansion_of_attach lb _) ?_ fun ω y => le_of_eq ?_).commutant_bound_of_pow_sub ?_
+  refine ((((HasPointExpansion.self e).point_expansion_of_attach component2 q).mul ((HasPointExpansion.self
+      f).point_expansion_of_attach rightLabelMap q')).compare_of_coordinate_dependence
+    (((HasPointExpansion.self e).mul (HasPointExpansion.self f)).point_expansion_of_attach lb _) ?_ fun ω y =>
+        le_of_eq ?_).commutant_bound_of_pow_sub ?_
   · rintro ((l | p) | (l | p)) ω y ω' y' H
     exacts [H (.inl (.inl l)) rfl, h p ω ω' (H (.inr (.inl p)) rfl), H (.inl (.inr l)) rfl,
       h' p ω ω' (H (.inr (.inr p)) rfl)]
@@ -100,9 +107,12 @@ private theorem attach_matrixBlock (a : ι → Compatibility A) {Q : ι → Type
       exact (copy_index_same (a := a') _ _).trans (copy_index_same y l).symm
     · exact (copy_index_ne (a := a') _ hj _).trans (copy_index_ne y hj l).symm
   have new (i p ω) (y : ∀ l, (a i).X l) :
-      copyIndex a' i (extendAssignment (a i) (component2 i) (q i) ω y) (some ⟨i, .inr p⟩) = some (component2 i p ω) := copy_index_same (a := a') _ _
-  refine ((HasPointExpansion.matrixBlock fun i => (HasPointExpansion.self (a i)).point_expansion_of_attach (component2 i) (q i)).compare_of_coordinate_dependence
-    ((HasPointExpansion.matrixBlock fun i => HasPointExpansion.self (a i)).point_expansion_of_attach lb _) ?_ fun ω y => le_of_eq ?_).commutant_bound_of_pow_sub ?_
+      copyIndex a' i (extendAssignment (a i) (component2 i) (q i) ω y) (some ⟨i, .inr p⟩) = some (component2 i p ω) :=
+          copy_index_same (a := a') _ _
+  refine ((HasPointExpansion.matrixBlock fun i => (HasPointExpansion.self (a i)).point_expansion_of_attach
+      (component2 i) (q i)).compare_of_coordinate_dependence
+    ((HasPointExpansion.matrixBlock fun i => HasPointExpansion.self (a i)).point_expansion_of_attach lb _) ?_ fun ω y =>
+        le_of_eq ?_).commutant_bound_of_pow_sub ?_
   · rintro (_ | ⟨i, l | p⟩) ⟨j, ω⟩ y ⟨j', ω'⟩ y' H
     · exact H (.inl none) rfl
     · exact (hCopyIndex i l j ω y).trans ((H (.inl (some ⟨i, l⟩)) rfl).trans (hCopyIndex i l j' ω' y').symm)
@@ -114,7 +124,8 @@ private theorem attach_matrixBlock (a : ι → Compatibility A) {Q : ι → Type
         exact (new _ p ω y).trans ((congrArg some e).trans (new _ p ω' y').symm)
       · have hj' : j' ≠ i := fun hj' => hj (h i p _ _ H'.symm hj').1
         exact (copy_index_ne (a := a') _ (Ne.symm hj) _).trans (copy_index_ne (a := a') _ hj'.symm _).symm
-  · exact (upper_stack_copy_index (a := a') _).trans ((upperStack_extendAssignment ..).trans ((upperStack_extendAssignment ..).trans (upper_stack_copy_index y)).symm)
+  · exact (upper_stack_copy_index (a := a') _).trans ((upperStack_extendAssignment ..).trans
+      ((upperStack_extendAssignment ..).trans (upper_stack_copy_index y)).symm)
   · rintro (_ | ⟨i, l | p⟩)
     exacts [.inl rfl, .inr ⟨.inl (some ⟨i, l⟩), rfl⟩, .inr ⟨.inr ⟨i, p⟩, rfl⟩]
 
@@ -137,13 +148,16 @@ theorem Compatibility.Reaches.toAttachRefinement {e e' : Compatibility A} (h : e
     fun p => p.elim⟩
 theorem Compatibility.Reaches.toBoundedAttach {e e' : Compatibility A} (h : e'.Reaches e) (R : ℝ) : e'.IsBoundedAttach R e :=
   ⟨Empty, inferInstance, Empty.elim, fun p => p.elim, h.trans (Compatibility.reduces_attach ..)⟩
-theorem Compatibility.IsAttachRefinement.up {e e' : Compatibility A} (h : e'.IsAttachRefinement e) (c : ℝ) : (e'.up c).IsAttachRefinement (e.up c) :=
+theorem Compatibility.IsAttachRefinement.up {e e' : Compatibility A} (h : e'.IsAttachRefinement e) (c : ℝ) :
+    (e'.up c).IsAttachRefinement (e.up c) :=
   let ⟨Q, _, M, _, component2, q, h, hq⟩ := h
   ⟨Q, _, M, _, component2, q, h.up le_rfl, hq⟩
-theorem Compatibility.IsBoundedAttach.up {R : ℝ} {e e' : Compatibility A} (h : e'.IsBoundedAttach R e) (c : ℝ) : (e'.up c).IsBoundedAttach R (e.up c) :=
+theorem Compatibility.IsBoundedAttach.up {R : ℝ} {e e' : Compatibility A} (h : e'.IsBoundedAttach R e) (c :
+    ℝ) : (e'.up c).IsBoundedAttach R (e.up c) :=
   let ⟨Q, _, q, hq, h⟩ := h
   ⟨Q, _, q, hq, h.up le_rfl⟩
-theorem Compatibility.IsAttachRefinement.mul {e e' : Compatibility A} {f f' : Compatibility B} (h : e'.IsAttachRefinement e) (h' : f'.IsAttachRefinement f) :
+theorem Compatibility.IsAttachRefinement.mul {e e' : Compatibility A} {f f' : Compatibility B} (h :
+    e'.IsAttachRefinement e) (h' : f'.IsAttachRefinement f) :
     (e'.mul f').IsAttachRefinement (e.mul f) := by
   obtain ⟨Q, _, M, _, component2, q, h, hq⟩ := h
   obtain ⟨Q', _, M', _, rightLabelMap, q', h', hq'⟩ := h'
@@ -164,7 +178,8 @@ theorem Compatibility.IsAttachRefinement.mul {e e' : Compatibility A} {f f' : Co
       (Set.image_image (Compatibility.mul _ _).d _ S).symm ▸ hS, ?_⟩
     rintro ω x hx _ ⟨l, hl, rfl⟩
     exact congrArg some (hr _ _ (right_ne_zero_of_mul hx) l hl)
-theorem Compatibility.IsBoundedAttach.mul {R : ℝ} {e e' : Compatibility A} {f f' : Compatibility B} (h : e'.IsBoundedAttach R e) (h' : f'.IsBoundedAttach R f) :
+theorem Compatibility.IsBoundedAttach.mul {R : ℝ} {e e' : Compatibility A} {f f' : Compatibility B} (h :
+    e'.IsBoundedAttach R e) (h' : f'.IsBoundedAttach R f) :
     (e'.mul f').IsBoundedAttach R (e.mul f) := by
   obtain ⟨Q, _, q, hq, h⟩ := h
   obtain ⟨Q', _, q', hq', h'⟩ := h'
@@ -172,7 +187,8 @@ theorem Compatibility.IsBoundedAttach.mul {R : ℝ} {e e' : Compatibility A} {f 
     (Compatibility.attach_mul e f _ _ _ _ _ (fun _ _ _ _ => rfl) fun _ _ _ _ => rfl)⟩
 
 open Classical in
-private theorem Compatibility.matrixBlock2 {a a' : ι → Compatibility A} (h : ∀ i, (a' i).IsAttachRefinement (a i)) : (matrixBlock a').IsAttachRefinement (matrixBlock a) := by
+private theorem Compatibility.matrixBlock2 {a a' : ι → Compatibility A} (h : ∀ i, (a' i).IsAttachRefinement (a i)) :
+    (matrixBlock a').IsAttachRefinement (matrixBlock a) := by
   choose Q _ M _ component2 q h S r hS hr using h
   let lb (p : Σ i, Q i) (ω : ι × A) : Option (M p.1 p.2) := if ω.1 = p.1 then some (component2 p.1 p.2 ω.2) else none
   refine ⟨_, inferInstance, _, inferInstance, lb, fun p => q p.1 p.2, (matrix_block_mono2 h).trans
@@ -221,7 +237,8 @@ private theorem ex_attach_le {M Q : Type} [Fintype M] [Fintype Q] (component2 : 
     rintro ⟨⟨v, hWitness⟩, rfl⟩
     obtain ⟨l, hl, rfl⟩ := (mem_filter.1 hWitness).2
     exact ⟨l, hl, rfl⟩
-  have h₁ : (contract2 s t (u.attach2 (fun _ => M) (fun _ => component2) q) k).Reaches (a.extendAssignment (.inr l₀) (c (.inr l₀)) q) := by
+  have h₁ : (contract2 s t (u.attach2 (fun _ => M) (fun _ => component2) q) k).Reaches (a.extendAssignment (.inr l₀)
+      (c (.inr l₀)) q) := by
     refine WeightedTensor.Reaches.of_local_factorization (Sum.elim (Sum.map id .inl) fun p => .inr (.inr p)) ?_ (fun _ _ => 1)
       (fun | .inl (.inl _) => id | .inl (.inr _) => id | .inr _ => id) (fun z => ?_) fun z _ => ?_
     · rintro ((l | l) | p) <;> rfl
@@ -231,7 +248,8 @@ private theorem ex_attach_le {M Q : Type} [Fintype M] [Fintype Q] (component2 : 
       by_cases hα : u.T α (fun l => z (.inr (.inl l))) = 0
       · exact (mul_eq_zero_of_right _ hα).trans (mul_eq_zero_of_right _ hα).symm
       · exact congrArg (fun m => ratIndicator (∀ p, z (.inr (.inr p)) = m) * _) (hr α _ hα l₀ h₀)
-    · refine ((kernel_pair_upper_stack ..).trans (Eq.symm ((WeightedTensor.upper_stack_attach_copies ..).trans ((kernel_pair_upper_stack ..).trans ?_)))).le
+    · refine ((kernel_pair_upper_stack ..).trans (Eq.symm ((WeightedTensor.upper_stack_attach_copies ..).trans
+        ((kernel_pair_upper_stack ..).trans ?_)))).le
       exact congrArg₂ (· + ·) rfl (Compatibility.attach_weight u (fun _ => component2) q fun l => z (.inr l)).symm
   refine (h₁.ex_le F hG).trans ((WeightedTensor.ex_copy_label_le F a S' c hc (mem_filter.2 ⟨mem_univ _, l₀, h₀, rfl⟩) q hG).trans ?_)
   rw [halfSupport_eq_halfPerimeter, halfSupport_eq_halfPerimeter, Set.Sum.elim_range, hS']
@@ -240,7 +258,8 @@ private theorem ex_attach_le {M Q : Type} [Fintype M] [Fintype Q] (component2 : 
   gcongr
   linarith
 
-private theorem ex_le_of_attachRefinement {u' : Compatibility A} (h : u'.IsAttachRefinement u) : (contract2 s t u' k).ex F G ≤ (contract2 s t u k).ex F G := by
+private theorem ex_le_of_attachRefinement {u' : Compatibility A} (h : u'.IsAttachRefinement u) :
+    (contract2 s t u' k).ex F G ≤ (contract2 s t u k).ex F G := by
   classical
   obtain ⟨Q, _, M, _, component2, q, h, hq⟩ := h
   refine ((kernel_pair_mono (Compatibility.Reaches.refl2 t) h k).ex_le F hG).trans ?_
@@ -252,7 +271,8 @@ private theorem ex_le_of_attachRefinement {u' : Compatibility A} (h : u'.IsAttac
   intro D
   induction D using Finset.induction_on with
   | empty =>
-    refine (kernel_pair_forward_of_loc (Compatibility.Loc.refl2 t) (((Compatibility.HasPointExpansion.self u).point_expansion_of_attach _ q).compare_of_coordinate_dependence (Compatibility.HasPointExpansion.self u) ?_
+    refine (kernel_pair_forward_of_loc (Compatibility.Loc.refl2 t) (((Compatibility.HasPointExpansion.self
+        u).point_expansion_of_attach _ q).compare_of_coordinate_dependence (Compatibility.HasPointExpansion.self u) ?_
       fun _ _ => (Compatibility.upperStack_extendAssignment ..).le) k).commutant_bound_of_pow_sub.ex_le F hG
     rintro (l | p) ω y ω' y' H
     exacts [H l rfl, rfl]
@@ -270,8 +290,10 @@ private theorem ex_le_of_attachRefinement {u' : Compatibility A} (h : u'.IsAttac
         exact halfPerimeter_mono (Set.union_subset (subset_convexHull ..) (Set.range_subset_iff.2 fun _ => hS))
           (isBounded_convexHull.2 hBounded))
     rw [zero_mul, zero_div, Real.exp_zero, mul_one] at h₁
-    refine le_trans ((kernel_pair_forward_of_loc (Compatibility.Loc.refl2 t) (((Compatibility.HasPointExpansion.self u).point_expansion_of_attach _ q).compare_of_coordinate_dependence
-      (((Compatibility.HasPointExpansion.self u).point_expansion_of_attach lb q).point_expansion_of_attach _ _) ?_ fun _ _ => le_of_eq ?_) k).commutant_bound_of_pow_sub.ex_le F hG) (h₁.trans ih)
+    refine le_trans ((kernel_pair_forward_of_loc (Compatibility.Loc.refl2 t)
+        (((Compatibility.HasPointExpansion.self u).point_expansion_of_attach _ q).compare_of_coordinate_dependence
+      (((Compatibility.HasPointExpansion.self u).point_expansion_of_attach lb q).point_expansion_of_attach _ _) ?_ fun _ _ =>
+          le_of_eq ?_) k).commutant_bound_of_pow_sub.ex_le F hG) (h₁.trans ih)
     · rintro (l | p') ω y ω' y' H
       · exact H (.inl (.inl l)) rfl
       · change (insert p D).piecewise component2 (fun p _ => component2 p wordValues) p' ω =
@@ -288,7 +310,8 @@ private theorem ex_matrixBlock_bounded_le {R : ℝ} (hR : 0 ≤ R) {a a' : ι �
     (k : B → ι × A → ℚ) : (contract2 s t (Compatibility.matrixBlock a') k).ex F G ≤
       (contract2 s t (Compatibility.matrixBlock a) k).ex F G * Real.exp (7 * R * Real.log (Fintype.card ι) / G) := by
   choose Q _ q hq h using h
-  refine ((kernel_pair_mono (Compatibility.Reaches.refl2 t) ((Compatibility.matrix_block_mono2 h).trans (Compatibility.attach_matrixBlock a _ q (N := fun _ => ι)
+  refine ((kernel_pair_mono (Compatibility.Reaches.refl2 t) ((Compatibility.matrix_block_mono2 h).trans
+      (Compatibility.attach_matrixBlock a _ q (N := fun _ => ι)
     (fun _ => Prod.fst) fun i p ω ω' e hω => ⟨e.symm.trans hω, rfl⟩)) k).ex_le F hG).trans ?_
   rcases isEmpty_or_nonempty ι with hι | hι
   · rw [WeightedTensor.ex_eq_zero_of_tensor_eq_zero F G (funext fun z => sum_eq_zero fun _ _ => sum_of_isEmpty _)]
@@ -304,7 +327,8 @@ private theorem ex_matrixBlock_bounded_le {R : ℝ} (hR : 0 ≤ R) {a a' : ι �
     · exact ⟨0, ⟨none, rfl, rfl⟩, (dist_zero_right _).trans_le (hq p.1 p.2)⟩
 end link
 
-theorem ex_le_of_refines {s G : ℝ} (hG : 0 < G) {b b' : κ → Compatibility A} {a a' : ι → Compatibility A} (hb : ∀ k, (b' k).IsAttachRefinement (b k))
+theorem ex_le_of_refines {s G : ℝ} (hG : 0 < G) {b b' : κ → Compatibility A} {a a' : ι → Compatibility A} (hb : ∀ k,
+    (b' k).IsAttachRefinement (b k))
     (ha : ∀ i, (a' i).IsAttachRefinement (a i)) (m : Matrix κ ι ℚ) : (matrixPair s b' a' m).ex F G ≤ (matrixPair s b a m).ex F G := by
   rw [matrixPair, matrixPair, WeightedTensor.ex_up, WeightedTensor.ex_up]
   refine mul_le_mul_of_nonneg_left ((ex_le_of_attachRefinement hG _ _ _ (Compatibility.matrixBlock2 ha)).trans ?_) (Real.exp_pos _).le
@@ -315,7 +339,8 @@ theorem ex_le_of_bounded {s G R : ℝ} (hG : 0 < G) (hR : 0 ≤ R) {b b' : κ �
     (hb : ∀ k, (b' k).IsBoundedAttach R (b k)) (ha : ∀ i, (a' i).IsBoundedAttach R (a i)) (m : Matrix κ ι ℚ) :
     (matrixPair s b' a' m).ex F G ≤ (matrixPair s b a m).ex F G *
       Real.exp (7 * R * (Real.log (Fintype.card ι) + Real.log (Fintype.card κ)) / G) := by
-  rw [matrixPair, matrixPair, WeightedTensor.ex_up, WeightedTensor.ex_up, mul_assoc, add_comm (Real.log _), mul_add, add_div, Real.exp_add,
+  rw [matrixPair, matrixPair, WeightedTensor.ex_up, WeightedTensor.ex_up, mul_assoc, add_comm (Real.log _),
+      mul_add, add_div, Real.exp_add,
     ← mul_assoc (WeightedTensor.ex ..)]
   refine mul_le_mul_of_nonneg_left ((ex_matrixBlock_bounded_le hG _ hR ha _).trans
     (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)) (Real.exp_pos _).le
@@ -324,7 +349,8 @@ theorem ex_le_of_bounded {s G R : ℝ} (hG : 0 < G) (hR : 0 ≤ R) {b b' : κ �
 
 variable {I : Finset BinaryIndex} {j : ℕ} {x : PartitionPath BinaryIndex} {E E' : Finset ℝ}
 
-private def breakpointPoint (x : PartitionPath BinaryIndex) (E : Finset ℝ) (ω : CMFieldProperties2 I j) : ∀ l, (breakpointConfig I j x E).X l :=
+private def breakpointPoint (x : PartitionPath BinaryIndex) (E : Finset ℝ) (ω : CMFieldProperties2 I j) : ∀ l,
+    (breakpointConfig I j x E).X l :=
   Option.rec ω fun e => ω.component2 (x e)
 
 private theorem breakpointConfig_delta (x : PartitionPath BinaryIndex) (E : Finset ℝ) :
@@ -340,7 +366,8 @@ private theorem breakpointConfig_weight (z) : (breakpointConfig I j x E).UpperSt
   (congrArg (· + _) sum_const_zero).trans (zero_add _)
 
 theorem breakpointConfig_mono (h : E ⊆ E') : (breakpointConfig I j x E).Reaches (breakpointConfig I j x E') := by
-  refine ((breakpointConfig_delta x E).compare_of_coordinate_dependence (breakpointConfig_delta x E') ?_ fun _ _ => ((breakpointConfig_weight _).trans (breakpointConfig_weight _).symm).le).commutant_bound_of_pow_sub ?_
+  refine ((breakpointConfig_delta x E).compare_of_coordinate_dependence (breakpointConfig_delta x E') ?_ fun _ _ =>
+      ((breakpointConfig_weight _).trans (breakpointConfig_weight _).symm).le).commutant_bound_of_pow_sub ?_
   · rintro (_ | e) ω _ ω' _ H
     exacts [H none rfl, H (some ⟨e, h e.2⟩) rfl]
   · rintro (_ | e)
@@ -354,7 +381,8 @@ private theorem eq_top_of_breakpoints_lt (hx : x.IsAdapted2) (hE : IsBreakpointS
   · exact top_le_iff.1 (hu.ge.trans (hx.mono hut))
   · exact (hE.2 t u ht hut fun e he => .inl (h e he)).trans hu
 
-theorem exists_bounded_refinement (hx : x.IsAdapted2) (hE : IsBreakpointSet x E) (hRenamed : ∀ e ∈ E', 0 < e) {R : ℝ} (hR : ∀ e ∈ E', e * dyadicScale j ≤ R) :
+theorem exists_bounded_refinement (hx : x.IsAdapted2) (hE : IsBreakpointSet x E) (hRenamed : ∀ e ∈ E',
+    0 < e) {R : ℝ} (hR : ∀ e ∈ E', e * dyadicScale j ≤ R) :
     ∃ e, (breakpointConfig I j x E').IsBoundedAttach R e ∧ e.IsAttachRefinement (breakpointConfig I j x E) := by
   classical
   let Q := {t : E' // ∃ e ∈ E, (t : ℝ) ≤ e}
@@ -364,7 +392,9 @@ theorem exists_bounded_refinement (hx : x.IsAdapted2) (hE : IsBreakpointSet x E)
     Q, inferInstance, _, inferInstance, component2, _, Compatibility.Reaches.refl2 _, fun ⟨t, ht⟩ => ?_⟩
   · have h : 0 ≤ (t : ℝ) * dyadicScale j := mul_nonneg (hRenamed t t.2).le (Real.sqrt_nonneg _)
     simpa [q, EuclideanSpace.norm_eq, Real.sqrt_sq h] using hR t t.2
-  · refine ((breakpointConfig_delta x E').compare_of_coordinate_dependence (((breakpointConfig_delta x E).point_expansion_of_attach _ _).point_expansion_of_attach _ q) ?_ fun _ _ => le_of_eq ?_).commutant_bound_of_pow_sub ?_
+  · refine ((breakpointConfig_delta x E').compare_of_coordinate_dependence (((breakpointConfig_delta x
+      E).point_expansion_of_attach _ _).point_expansion_of_attach _ q) ?_ fun _ _ =>
+      le_of_eq ?_).commutant_bound_of_pow_sub ?_
     · rintro (_ | t) ω _ ω' _ H
       · exact H (.inl (.inl none)) rfl
       by_cases ht : ∃ e ∈ E, (t : ℝ) ≤ e
@@ -372,7 +402,8 @@ theorem exists_bounded_refinement (hx : x.IsAdapted2) (hE : IsBreakpointSet x E)
       · change ω.component2 (x t) = ω'.component2 (x t)
         rw [eq_top_of_breakpoints_lt hx hE (hRenamed t t.2) fun e he => lt_of_not_ge fun h => ht ⟨e, he, h⟩]
         exact funext fun i => filter_congr fun _ _ => iff_of_true trivial trivial
-    · rw [Compatibility.upperStack_extendAssignment, Compatibility.upperStack_extendAssignment, breakpointConfig_weight, breakpointConfig_weight]
+    · rw [Compatibility.upperStack_extendAssignment, Compatibility.upperStack_extendAssignment, breakpointConfig_weight,
+        breakpointConfig_weight]
     · rintro (_ | t)
       exacts [.inl rfl, .inr ⟨.inr t, rfl⟩]
   ·

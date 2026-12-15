@@ -51,7 +51,8 @@ theorem renaming_conj_of_move_agreement {s g : Equiv.Perm (Config CoordSlot)} {T
 theorem agree_on_antitone {I J : Finset CoordSlot} (h : I ⊆ J) : agreeOn J ≤ agreeOn I :=
   fun _ _ e => funext fun n => congrFun e ⟨n, h n.2⟩
 
-theorem stabilizer_mono {Z Z' : CoordIndex CoordSlot} (h : Z ≤ Z') : diagonal_equalizer_stable Z ≤ diagonal_equalizer_stable Z' := fun _ hg ω => h (hg ω)
+theorem stabilizer_mono {Z Z' : CoordIndex CoordSlot} (h : Z ≤ Z') : diagonal_equalizer_stable Z ≤
+    diagonal_equalizer_stable Z' := fun _ hg ω => h (hg ω)
 
 variable (I I' : Finset CoordSlot)
 
@@ -66,13 +67,15 @@ theorem mem_restricted_stabilizer_iff {S : Finset CoordSlot} {g : finiteRenaming
 theorem restricted_stabilizer_mono : Monotone (restrictedStabilizer I I') := fun _ _ h _ hg =>
   mem_restricted_stabilizer_iff.2 ⟨hg.1, (mem_restricted_stabilizer_iff.1 hg).2.mono (Finset.sdiff_subset_sdiff_left _ h)⟩
 
-theorem restricted_stabilizer_le_stabilizer (S : Finset CoordSlot) : restrictedStabilizer I I' S ≤ diagonal_equalizer_stable (agreeOn I) := fun g hg ω => funext fun n => by
+theorem restricted_stabilizer_le_stabilizer (S : Finset CoordSlot) : restrictedStabilizer I I' S ≤
+    diagonal_equalizer_stable (agreeOn I) := fun g hg ω => funext fun n => by
   obtain ⟨hstab, hStabAux⟩ := mem_restricted_stabilizer_iff.1 hg
   by_cases hn : n.1 ∈ I'
   · exact congrFun (hstab ω) ⟨n, Finset.mem_inter.2 ⟨n.2, hn⟩⟩
   · exact renaming_apply_of_notMem hStabAux ω fun hS => (Finset.mem_sdiff.1 hS).2 (Finset.mem_sdiff.2 ⟨n.2, hn⟩)
 
-theorem exists_centralizing_conjugator (S : Finset CoordSlot) {g : finiteRenamingGroup CoordSlot} (hg : g ∈ diagonal_equalizer_stable (agreeOn (I ∩ I'))) :
+theorem exists_centralizing_conjugator (S : Finset CoordSlot) {g : finiteRenamingGroup CoordSlot} (hg :
+    g ∈ diagonal_equalizer_stable (agreeOn (I ∩ I'))) :
     ∃ s : finiteRenamingGroup CoordSlot, s ∈ diagonal_equalizer_stable (agreeOn I') ∧ (∀ h ∈ restrictedStabilizer I I' S, s * h = h * s) ∧
       ∃ S', s * g * s⁻¹ ∈ restrictedStabilizer I I' S' := by
   obtain ⟨T, hT⟩ := g.2
@@ -80,11 +83,13 @@ theorem exists_centralizing_conjugator (S : Finset CoordSlot) {g : finiteRenamin
   obtain ⟨s, hs, -, hLiftSpec⟩ := exists_renaming_of_index_perm σ (fun n => congrArg (· + 2) (size n)) _ supp
   have hDisjImage : ∀ {B}, B ⊆ I' ∪ S ∪ T → Disjoint ((I \ I').image σ) B := fun hB =>
     hPermImage.mono_right (hB.trans Finset.subset_union_left)
-  have hLiftMem : (⟨s, _, hs⟩ : finiteRenamingGroup CoordSlot) ∈ diagonal_equalizer_stable (agreeOn I') := renaming_agree_on_disjoint hs <|
+  have hLiftMem : (⟨s, _, hs⟩ : finiteRenamingGroup CoordSlot) ∈ diagonal_equalizer_stable (agreeOn I') :=
+      renaming_agree_on_disjoint hs <|
     Finset.disjoint_union_left.2 ⟨Finset.sdiff_disjoint,
       hDisjImage (Finset.subset_union_left.trans Finset.subset_union_left)⟩
   refine ⟨⟨s, _, hs⟩, hLiftMem, fun h hh => Subtype.ext ?_, T.image σ, mem_restricted_stabilizer_iff.2 ⟨?_, ?_⟩⟩
-  · refine disjoint_renamings_commute hs (mem_restricted_stabilizer_iff.1 hh).2 (Finset.disjoint_union_left.2 ⟨Finset.disjoint_sdiff, hDisjImage ?_⟩)
+  · refine disjoint_renamings_commute hs (mem_restricted_stabilizer_iff.1 hh).2 (Finset.disjoint_union_left.2
+      ⟨Finset.disjoint_sdiff, hDisjImage ?_⟩)
     exact Finset.sdiff_subset.trans (Finset.subset_union_right.trans Finset.subset_union_left)
   · have hInterAux := stabilizer_mono (agree_on_antitone (Finset.inter_subset_right (s₁ := I))) hLiftMem
     exact mul_mem (mul_mem hInterAux hg) (inv_mem hInterAux)

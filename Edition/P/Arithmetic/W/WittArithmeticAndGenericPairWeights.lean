@@ -179,7 +179,8 @@ theorem witt_map_const_coeff_mem_weight_zero (c : WittVector p K) (j : ℕ) :
   rw [WittVector.map_coeff]
   exact C_mem_weight_at_most_zero2 _
 
-theorem X_mem_weight_at_most3 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω (ω v.1.1 * coordWeight p v) := by
+theorem X_mem_weight_at_most3 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω
+    (ω v.1.1 * coordWeight p v) := by
   classical
   refine mem_weightAtMost_iff.2 fun a ha => le_of_eq ?_
   rw [mem_support_iff, coeff_X] at ha
@@ -222,7 +223,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
+    ArithmeticCore.SquarefreeHomogeneousForm
 
 namespace LowWeightTaylorRemainderBound
 

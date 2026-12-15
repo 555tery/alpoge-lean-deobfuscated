@@ -109,9 +109,11 @@ private theorem models_orbit (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ)
     ((rep_update_integer_shear hE hNonzero (N v)).of_small_disagreement fun δ => (F.hApprox24 v δ).symm) w
 
 private theorem tendsto_sum_dist_reduce (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) {E} (hE : R.PrimePowerApproximation Z E) :
-    Tendsto (fun p => (∑ v, dist (S.A.restrictValue p.2 ((F.E p.1).z v)) (integerShearFrame S E α γ w (N v) p)) / S.lam p.1) R.indexedPrimeFilter
+    Tendsto (fun p => (∑ v, dist (S.A.restrictValue p.2 ((F.E p.1).z v)) (integerShearFrame S E α γ w (N v) p)) /
+        S.lam p.1) R.indexedPrimeFilter
       (𝓝 (k * dist (S.K Z w) (S.truncate2 a (S.K Z w)))) := by
-  have hSumEstimate4 : ∀ v, Tendsto (fun p => dist (S.A.restrictValue p.2 ((F.E p.1).z v)) (integerShearFrame S E α γ w (N v) p) / S.lam p.1)
+  have hSumEstimate4 : ∀ v, Tendsto (fun p => dist (S.A.restrictValue p.2 ((F.E p.1).z v))
+      (integerShearFrame S E α γ w (N v) p) / S.lam p.1)
       R.indexedPrimeFilter (𝓝 (dist (S.K Z w) (S.truncate2 a (S.K Z w)))) := fun v =>
     ((S.exists_geometric_base_change.dist_action_action (F.g v) _ _).trans (dist_comm _ _)) ▸
       (reduction_rep_of_representative (F.rep_orbit v)).tendsto_dist_ultraproduct (F.models_orbit hDataZ hNonzero hE v)
@@ -119,7 +121,8 @@ private theorem tendsto_sum_dist_reduce (hDataZ : R.JointBoxLaw Z z) (hNonzero :
     tendsto_finsetSum Finset.univ fun v _ => hSumEstimate4 v
 
 private theorem tendsto_sum_norm_reduce : Tendsto (fun p : ℕ × Nat.Primes =>
-    (∑ v, MetricCone.norm2 (S.A.restrictValue p.2 ((F.E p.1).z v))) / S.lam p.1) R.indexedPrimeFilter (𝓝 (k * norm2 (S.truncate2 a (S.K Z w)))) := by
+    (∑ v, MetricCone.norm2 (S.A.restrictValue p.2 ((F.E p.1).z v))) / S.lam p.1) R.indexedPrimeFilter (𝓝 (k *
+        norm2 (S.truncate2 a (S.K Z w)))) := by
   have hSumEstimate4 : ∀ v, Tendsto (fun p : ℕ × Nat.Primes => MetricCone.norm2 (S.A.restrictValue p.2 ((F.E p.1).z v)) / S.lam p.1)
       R.indexedPrimeFilter (𝓝 (norm2 (S.truncate2 a (S.K Z w)))) := fun v => by
     rw [norm2, ← S.exists_geometric_base_change.dist_action_action (F.g v), S.exists_geometric_base_change.action_zero]
@@ -146,12 +149,16 @@ theorem coprime_combination_bound (hn : 0 < R.n) (F : S.ShearSupportWitness Z α
   obtain ⟨E, hE⟩ := GrowthScale.exists_residue_witness hDataZ.1 hFibreProperties.2
   obtain ⟨x, y, rep, fibre⟩ := F.to_classWord.exists_point_of_approx h₁ h₂ hs
   have hx := F.to_classWord.reduce2 hN h₁ h₂ (hs.mono fun _ hi => ⟨hi.1, hi.2.2⟩) rep (fibre.mono fun _ hi => hi.1)
-  have hz : S.IntegralChangeOfBasis _ (linearUpdateFrame S E α γ w s₁ s₂) := S.combination_integralChange (hFibreProperties.shearMatrix hNonzero h₂ unit hL).1 (hE.shearMatrix hNonzero h₂ unit) w
+  have hz : S.IntegralChangeOfBasis _ (linearUpdateFrame S E α γ w s₁ s₂) := S.combination_integralChange
+      (hFibreProperties.shearMatrix hNonzero h₂ unit hL).1 (hE.shearMatrix hNonzero h₂ unit) w
   have norm : norm2 (S.K (Function.update Z α (s₂ • Z α + s₁ • Z γ)) w) = norm2 z₀ := by
     rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, GramCone.norm_sq_eq_weighted_step_sum, GramCone.norm_sq_eq_weighted_step_sum]
-    exact (S.exists_geometric_base_change.gram_combination_eq_sum (hFibreProperties.shearMatrix hNonzero h₂ unit hL) w w).trans (S.exists_geometric_base_change.gram_combination_eq_sum hFibreProperties w w).symm
-  have hPairEstimate := eventually_eval_dist_and_norm_le S hN (fun v p => S.A.restrictValue p.2 ((F.E p.1).z v)) (fun v => integerShearFrame S E α γ w (N v)) s₁ s₂
-  obtain ⟨lower, hUpper⟩ := exists_extension_preserving_asymp hk hx hz (hPairEstimate.mono fun _ hp => hp.1) (F.tendsto_sum_dist_reduce hDataZ hNonzero hE)
+    exact (S.exists_geometric_base_change.gram_combination_eq_sum (hFibreProperties.shearMatrix hNonzero h₂
+        unit hL) w w).trans (S.exists_geometric_base_change.gram_combination_eq_sum hFibreProperties w w).symm
+  have hPairEstimate := eventually_eval_dist_and_norm_le S hN (fun v p => S.A.restrictValue p.2 ((F.E p.1).z v)) (fun v =>
+      integerShearFrame S E α γ w (N v)) s₁ s₂
+  obtain ⟨lower, hUpper⟩ := exists_extension_preserving_asymp hk hx hz (hPairEstimate.mono fun _ hp =>
+      hp.1) (F.tendsto_sum_dist_reduce hDataZ hNonzero hE)
     (by simpa only [← sub_div] using (tendsto_mass S fun j => w (α, j)).sub (tendsto_mass S fun j => w (γ, j)))
     (eventually_shear_eval_norm_le S w hE hNonzero hN h₂ unit) (eventually_shear_eval_gram_lower S w hn hE hNonzero hN hw h₂ unit)
   refine ⟨x, y, rep, fibre, ?_, ?_, hUpper⟩

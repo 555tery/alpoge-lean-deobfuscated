@@ -11,7 +11,7 @@ public import P.Vojta.L.LogJacobianDeterminantSplitting
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+namespace ArithmeticCore.V.Main7.Main9
 open Matrix ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.Split2
 
 private theorem alg_of_size_mono2 {g g' : ℕ} {τ K : Type} [CommRing K] {y : τ → K} {x : K}
@@ -160,4 +160,4 @@ theorem determinant_bound_of_basis_expansion : JacobianComparisonStep := by
     rw [h1, h2, det_mul, h3, det_mul, h4]
     linear_combination (N.det ^ 2 * logJacobianDet (E ∘ B) τ ^ 2) * hQ
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

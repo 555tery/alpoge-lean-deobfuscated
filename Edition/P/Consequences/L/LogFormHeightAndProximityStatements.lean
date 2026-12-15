@@ -38,7 +38,8 @@ def PolynomialFamilyHeightBound (A : ℕ → ℕ) (B : ℕ → ℕ → ℕ) : Pr
     ω.Closed2 → DataOfSize2 g θ ρ ω →
     ∀ (K : Type) [Field K] [Algebra k K] (o : Fin (r + 1)) (ξ : Fin (r + 1) → K), ω.IsGenericPoint2 o ξ →
     ω.HasRegularRatioDerivatives o ξ → ∀ (ι' : Type) [Fintype ι'] (σ : ι' → MvPolynomial (Fin (r + 1)) k) (e : ℕ),
-    (∀ i, (σ i).IsHomogeneous e) → Fintype.card ι' ≤ g → (∀ i, Sized2 g θ (σ i)) → ω.BaseLocusCodimensionAtLeastTwo K σ → ω.HasValuationDerivativeWitness o ξ σ →
+    (∀ i, (σ i).IsHomogeneous e) → Fintype.card ι' ≤ g → (∀ i, Sized2 g θ (σ i)) → ω.BaseLocusCodimensionAtLeastTwo K σ →
+        ω.HasValuationDerivativeWitness o ξ σ →
     ∃ (q : MvPolynomial (Fin (r + 1)) k) (m : ℕ), Sized2 (A g) θ q ∧ q.IsHomogeneous m ∧ aeval ξ q ≠ 0 ∧
       ∀ (F E : Type) [Field F] [NumberField F] [Algebra k F] [Field E] [Algebra k E] [Algebra F E]
         [IsScalarTower k F E] [IsAlgClosure F E] (z : Fin (r + 1) → F) (P : G.RationalPoint2 E),

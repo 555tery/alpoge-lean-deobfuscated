@@ -6,7 +6,7 @@ height multiplier, together with input simplification and threshold monotonicity
 import P.Arithmetic.C.CoordinateDualGrowthParameters
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.E.TowerArith
+open ArithmeticCore.Gadget ArithmeticCore.E.TowerArith
 
 def CertificateDepthBound : Prop := ∀ d q t : ℕ, 3 ≤ q → 2 * specializedCertificateDepth q t ≤ 2 ^ (towerInput2 d q t + 6)
 

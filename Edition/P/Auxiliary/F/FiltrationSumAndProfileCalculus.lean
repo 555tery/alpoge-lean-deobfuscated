@@ -100,7 +100,8 @@ theorem discretize_eq_comp {δ θ : ℝ} (hδ : 0 < δ) (h : FrobeniusData fun a
   rw [step_discretize, step_comp_of_iff h x fun b => ?_]
   rw [← sub_le_iff_le_add', ← div_le_iff₀' hδ, ← Int.ceil_le, Int.le_floor, le_div_iff₀' hδ, le_sub_iff_add_le']
 
-theorem ae_fst_le_snd_add_of_le_translate {x y : Filtration2 L} {δ : ℝ} (h : x ≤ y.translate2 δ) : ∀ᵐ p ∂jointMeasure x y, p.1 ≤ p.2 + δ := by
+theorem ae_fst_le_snd_add_of_le_translate {x y : Filtration2 L} {δ : ℝ} (h : x ≤ y.translate2 δ) : ∀ᵐ p ∂jointMeasure x y,
+    p.1 ≤ p.2 + δ := by
   have null : ∀ a : ℚ, ∀ᵐ p ∂jointMeasure x y, p ∉ Ici (a : ℝ) ×ˢ univ \ Ici (a : ℝ) ×ˢ Ici (a - δ) := fun a => by
     refine measure_eq_zero_iff_ae_notMem.1 ((measureReal_eq_zero_iff).1 ?_)
     rw [measureReal_sdiff (prod_mono le_rfl (subset_univ _)) (measurableSet_Ici.prod measurableSet_Ici),
@@ -139,9 +140,11 @@ theorem degree_sum (x y : Filtration2 L) : (sum2 x y).mean2 = x.mean2 + y.mean2 
   rw [mean2, measure_sum, integral_map (by fun_prop) (by fun_prop),
     integral_add (integrable_fst x y) (integrable_snd x y), ← degree_eq_integral_fst, ← degree_eq_integral_snd]
 
-theorem distribution_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : (comp φ h x).extendedGroupLaw = x.extendedGroupLaw.map φ := by
+theorem distribution_comp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : (comp φ h x).extendedGroupLaw =
+    x.extendedGroupLaw.map φ := by
   have m := h.mono.measurable
-  rw [extendedGroupLaw, jointMeasure_comp, extendedGroupLaw, Measure.map_map measurable_fst (by fun_prop), Measure.map_map m measurable_fst]
+  rw [extendedGroupLaw, jointMeasure_comp, extendedGroupLaw, Measure.map_map measurable_fst (by fun_prop),
+      Measure.map_map m measurable_fst]
   rfl
 
 theorem integrable_profile {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : Integrable φ x.extendedGroupLaw := by

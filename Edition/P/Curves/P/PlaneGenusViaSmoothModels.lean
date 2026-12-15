@@ -10,7 +10,7 @@ import P.Arithmetic.E.ExplicitPlaneCurveHeightStatement
 namespace ArithmeticCore.SmoothCurveData
 open MilnorWood2 PlaneModel2 MvPolynomial IntermediateField
 
-def importedPlaneGenus : Prop := ∀ G : MvPolynomial (Fin 2) AlgNumbers, IsIrreduciblePlaneModelOfGenusAtLeastTwo G ↔ Irreducible G ∧
+def PlaneGenusModelEquivalence : Prop := ∀ G : MvPolynomial (Fin 2) AlgNumbers, IrreducibleWithGenusAtLeastTwo G ↔ Irreducible G ∧
   ∃ (C : SmoothCurveData AlgNumbers) (x y : C.field), Transcendental AlgNumbers x ∧ AlgNumbers⟮x, y⟯ = ⊤ ∧ aeval ![x, y] G = 0 ∧ 2 ≤ C.genus2
 
 theorem plane_model_genus_iff {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (g : ℕ) : PlaneModel2.Genus2 Ω g ↔ coordinateData.V.Genus2 AlgNumbers Ω g :=
@@ -37,14 +37,14 @@ theorem function_field_of_plane_equation {Ω : Type} [Field Ω] [Algebra AlgNumb
   have e : AlgNumbers⟮x⟯⟮y⟯ = ⊤ := restrictScalars_injective AlgNumbers (by rw [adjoin_simple_adjoin_simple, top]; rfl)
   exact ⟨x, tr, ((equivOfEq e).trans topEquiv).toLinearEquiv.finiteDimensional⟩
 
-theorem large_height_characterization_holds (T : ExplicitBoundsAndTwoVarietyInputs) : importedPlaneGenus := fun G => and_congr_right fun exists_torsion_mul_eval_ne_zero => by
+theorem plane_genus_of_curve_comparison (T : ExplicitBoundsAndTwoVarietyInputs) : PlaneGenusModelEquivalence := fun G => and_congr_right fun exists_torsion_mul_eval_ne_zero => by
   constructor
   · rintro ⟨Ω, _, _, x, y, g, tr, top, zero, two, gen⟩
     have fn : IsFunctionField2 AlgNumbers Ω := ⟨function_field_of_plane_equation exists_torsion_mul_eval_ne_zero.ne_zero tr top zero, fun a ha =>
       minpoly.mem_range_of_degree_eq_one AlgNumbers a
         (IsAlgClosed.degree_eq_one_of_irreducible AlgNumbers (minpoly.irreducible ha.isIntegral))⟩
     obtain ⟨C, ⟨e⟩⟩ := T.reduction_input AlgNumbers Ω fn
-    have h := (T.transport AlgNumbers _ _ e.symm _).1 (T.cmFieldPropertiesProof AlgNumbers C).2.2.1
+    have h := (T.transport AlgNumbers _ _ e.symm _).1 (T.curveFieldComparison AlgNumbers C).2.2.1
     have := function_field_of_has_genus h
     refine ⟨C, e.symm x, e.symm y, fun a => tr (by simpa using a.algHom (e : _ →ₐ[AlgNumbers] Ω)), ?_, e.injective ?_,
       two.trans (((plane_model_genus_iff g).1 gen).eq.trans (genus_eq_of_has_genus T.standard h)).le⟩
@@ -56,7 +56,7 @@ theorem large_height_characterization_holds (T : ExplicitBoundsAndTwoVarietyInpu
         fin_cases i <;> simp
       exact ((AlgHom.congr_fun this G).trans zero).trans (map_zero e).symm
   · rintro ⟨C, x, y, tr, top, zero, two⟩
-    have h := (T.cmFieldPropertiesProof AlgNumbers C).2.2.1
+    have h := (T.curveFieldComparison AlgNumbers C).2.2.1
     have := function_field_of_has_genus h
     exact ⟨_, _, _, x, y, _, tr, top, zero, two, (plane_model_genus_iff _).2 (genus_eq_of_has_genus T.standard h ▸ coordinateData.V.genus_spec)⟩
 

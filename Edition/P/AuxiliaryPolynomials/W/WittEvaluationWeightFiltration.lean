@@ -28,7 +28,8 @@ theorem eval_monomial_support_weight_le {u ω : CoordIndex (constantDepth 2 (m +
     (hz : ∀ v : CoordIndex (constantDepth 2 (m + 1)), (z v.1.1).coeff v.1.2 ∈ (WittAuxiliary.weightFiltration2 K u).F (ω v))
     (a : WittMultiIndex (constantDepth 2 (m + 1))) :
     ∀ b ∈ (ev K _ z (monomial a 1)).support, Finsupp.weight u b ≤ Finsupp.weight ω a := by
-  refine WittAuxiliary.mem_weightFiltration_iff.1 (WittAuxiliary.Filtration2.aeval_mem_of_homogeneous _ (fun r => ?_) ω _ _ _ (fun v _ => hz v) fun b hb => ?_)
+  refine WittAuxiliary.mem_weightFiltration_iff.1 (WittAuxiliary.Filtration2.aeval_mem_of_homogeneous _ (fun r =>
+      ?_) ω _ _ _ (fun v _ => hz v) fun b hb => ?_)
   · rw [algebraMap_eq]
     exact WittAuxiliary.C_mem_weightFiltration u r
   · rw [Finset.mem_singleton.1 (support_monomial_subset hb)]

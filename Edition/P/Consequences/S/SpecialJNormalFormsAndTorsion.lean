@@ -13,7 +13,7 @@ namespace ArithmeticResults
 
 open StatementData IsDedekindDomain NumberField WeierstrassCurve Polynomial
 
-section Approximation3
+section AuxLemmas8
 
 variable {K : Type} [Field K] [CharZero K]
 
@@ -79,7 +79,7 @@ private theorem exists_model_zero_of_sixth_root (W : WeierstrassCurve K) (v : K)
   simp only [Units.val_mk0]
   congr 1 <;> field_simp <;> ring
 
-end Approximation3
+end AuxLemmas8
 
 section PrimeUnder
 

@@ -20,7 +20,7 @@ theorem finite_chart_window_shell (y : ℕ) : {b : Fin s × Fin m →₀ ℕ | I
   (finite_weight_le_of_pos s m w₀).subset fun _ h => h.1.2.1
 
 theorem finite_chart_row_excess (e : (Fin s → ℤ) × Fin s) : {b : Fin s × Fin m →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
-    (l + c + ∑ i, (e.1 i).natAbs) * p ^ m < Finsupp.weight (hHeightLe8 p e.2) b}.Finite :=
+    (l + c + ∑ i, (e.1 i).natAbs) * p ^ m < Finsupp.weight (rowPrimePowerWeight p e.2) b}.Finite :=
   (finite_weight_le_of_pos s m w₀).subset fun _ h => h.1
 
 def windowShellFinset (s : ℕ) : Finset (Σ _ : ℕ, Fin s × Fin m →₀ ℕ) :=
@@ -34,7 +34,7 @@ def rowExcessFinset (s : ℕ) : Finset (Σ _ : (Fin s → ℤ) × Fin s, Fin s �
 variable {m l c w₀}
 
 theorem mem_box_of_weight_lt {e : Fin s → ℤ} {i₀ : Fin s} {b : Fin s × Fin m →₀ ℕ} (hb : Finsupp.weight (chartVariableWeight p) b ≤ w₀)
-    (h : (l + c + ∑ i, (e i).natAbs) * p ^ m < Finsupp.weight (hHeightLe8 p i₀) b) : e ∈ box s w₀ := by
+    (h : (l + c + ∑ i, (e i).natAbs) * p ^ m < Finsupp.weight (rowPrimePowerWeight p i₀) b) : e ∈ box s w₀ := by
   refine Fintype.mem_piFinset.2 fun i => Finset.mem_Icc.2 ?_
   have h₁ := (Nat.le_mul_of_pos_right _ (pow_pos (Fact.out : p.Prime).pos m)).trans_lt
     (h.trans_le ((weight_mono2 (chart_row_weight_le_total i₀) b).trans hb))
@@ -54,7 +54,7 @@ theorem sum_window_shells_eq_finsum (F : ℕ → ℕ) : ∑ x ∈ windowShellFin
 
 theorem sum_row_excess_eq_finsum (F : ℕ) : ∑ _x ∈ rowExcessFinset p m l c w₀ s, F =
     ∑ᶠ (e : Fin s → ℤ) (i₀ : Fin s), {b : Fin s × Fin m →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
-      (l + c + ∑ i, (e i).natAbs) * p ^ m < Finsupp.weight (hHeightLe8 p i₀) b}.ncard * F := by
+      (l + c + ∑ i, (e i).natAbs) * p ^ m < Finsupp.weight (rowPrimePowerWeight p i₀) b}.ncard * F := by
   simp only [finsum_eq_sum_of_fintype]
   rw [finsum_eq_sum_of_support_subset (s := box s w₀), rowExcessFinset, Finset.sum_sigma, Finset.sum_product]
   · exact Finset.sum_congr rfl fun e _ => Finset.sum_congr rfl fun i _ => by
@@ -77,9 +77,9 @@ theorem auxiliary_polynomials_of_inputs : ∀ (p : ℕ) [Fact p.Prime] (K : Type
     rw [h, pow_zero, Nat.lt_one_iff] at hc
     exact absurd hc (by positivity)
   have hPPowPos : 0 < p ^ m := pow_pos (Fact.out : p.Prime).pos m
-  choose baseMap hLogBound5 hInitial using fun β h => hInput s g H m R Φ _ _ (𝒯.E β h) hg
-  obtain ⟨η, hη⟩ : ∃ η : B → Fin m → ChartPolynomial R s m, ∀ β h, η β = baseMap β h :=
-    ⟨fun β => if h : β = 𝒯.root then 0 else baseMap β h, fun β h => dif_neg h⟩
+  choose chosenLift2 hLogBound5 hLiftSpec18 using fun β h => hInput s g H m R Φ _ _ (𝒯.E β h) hg
+  obtain ⟨η, hη⟩ : ∃ η : B → Fin m → ChartPolynomial R s m, ∀ β h, η β = chosenLift2 β h :=
+    ⟨fun β => if h : β = 𝒯.root then 0 else chosenLift2 β h, fun β h => dif_neg h⟩
   have hFiniteIndices : {b : Fin s × Fin m →₀ ℕ | InChartWeightWindow p l c w₀ b}.Finite := (finite_weight_le_of_pos s m w₀).subset fun _ h => h.2.1
   choose L hL using fun β => exists_linear_extension 𝒯 η (l * p ^ m) (𝒯.rk β) β
   obtain ⟨E, hE⟩ : ∃ E : B → (hFiniteIndices.toFinset × (Fin s → Fin (p ^ m + 1)) → K) →ₗ[K] ChartPolynomial R s m, ∀ β u, E β u =
@@ -104,7 +104,7 @@ theorem auxiliary_polynomials_of_inputs : ∀ (p : ℕ) [Fact p.Prime] (K : Type
       obtain ⟨e1, e2⟩ := pair_estimates s H m g l c w₀ _ R Φ (𝒯.pos β) _ _ (η β) _ (unit_mul_inv Φ (𝒯.E β h))
         (exchange_value_mem_space Φ _ hg) (exchange_coeff_mem_space Φ _ hg) (by simpa only [hη β h, hi] using hLogBound5 β h) (ih _ lt).1 (ih _ lt).2
       rw [hE, tree_poly_at_depth 𝒯 η _ _ h, ← hE]
-      refine ⟨e1, fun y hy b hb => Φ.mono (depth_degree_bound (lt.trans_le (𝒯.hRankLe3 β)) hy) (e2 y hy b hb),
+      refine ⟨e1, fun y hy b hb => Φ.mono (depth_degree_bound (lt.trans_le (𝒯.rank_le_s β)) hy) (e2 y hy b hb),
         fun b hb => Φ.mono ?_ (e2 c le_rfl b hb)⟩
       rw [add_assoc, ← Nat.succ_mul]
       exact Nat.add_le_add_left (Nat.mul_le_mul_right _ lt) _
@@ -128,7 +128,7 @@ theorem auxiliary_polynomials_of_inputs : ∀ (p : ℕ) [Fact p.Prime] (K : Type
   have twist := fun u β (h : supportCondition u β) => hLog s H m l c w₀ _ R Φ (𝒯.ξ β) (𝒯.compositeMap β) _ (𝒯.inv β) h.1 h.2
   have small : ∀ u β, supportCondition u β → ∀ b, (normalizeChartVariables p (𝒯.ξ β) (𝒯.compositeMap β) (l * p ^ m) (E β u)).coeff b ∈
       Φ.F (27 * g * s ^ 2 * c * p ^ m) := fun u β h b =>
-    Φ.mono (depth_bound_mono (𝒯.hRankLe3 β) hs hg c0) ((twist u β h).2.1 b)
+    Φ.mono (depth_bound_mono (𝒯.rank_le_s β) hs hg c0) ((twist u β h).2.1 b)
   obtain ⟨u, u0, hu⟩ := hCountAux _ R (B × (windowShellFinset p m l c w₀ s ⊕ rowExcessFinset p m l c w₀ s))
     (fun n => n.2.elim (fun _ => 𝒯.rk n.1) fun _ => s + 1)
     (fun n => n.2.elim (fun x => (lcoeff R x.1.2).restrictScalars K ∘ₗ E n.1)
@@ -140,7 +140,7 @@ theorem auxiliary_polynomials_of_inputs : ∀ (p : ℕ) [Fact p.Prime] (K : Type
       · obtain ⟨x1, hFiberMem⟩ := Finset.mem_sigma.1 x.2
         exact (pre u β fun β' h => good u _ β' h fun β'' h' x hx => hEarlier (β'', .inl ⟨x, hx⟩) h').2.1 _
           (Finset.mem_Ioc.1 x1).1.le _ ((Set.Finite.mem_toFinset _).1 hFiberMem).1
-      · have := (hDiscrAux s m R x.1.1.1 x.1.1.2 _).2.1 _ (small u β (good u (s + 1) β (Nat.lt_succ_of_le (𝒯.hRankLe3 β))
+      · have := (hDiscrAux s m R x.1.1.1 x.1.1.2 _).2.1 _ (small u β (good u (s + 1) β (Nat.lt_succ_of_le (𝒯.rank_le_s β))
           fun β'' h' x hx => hEarlier (β'', .inl ⟨x, hx⟩) h')) x.1.2
         rwa [← hZ] at this)
     (by
@@ -159,14 +159,14 @@ theorem auxiliary_polynomials_of_inputs : ∀ (p : ℕ) [Fact p.Prime] (K : Type
         change 27 * g * s ^ 2 * c * p ^ m + 1 ≤ 52 * g * s ^ 2 * c * p ^ m
         linarith)
   have all : ∀ β, supportCondition u β := fun β =>
-    good u (s + 1) β (Nat.lt_succ_of_le (𝒯.hRankLe3 β)) fun β' _ x hx => hu (β', .inl ⟨x, hx⟩)
+    good u (s + 1) β (Nat.lt_succ_of_le (𝒯.rank_le_s β)) fun β' _ x hx => hu (β', .inl ⟨x, hx⟩)
   obtain ⟨⟨a, -⟩, -⟩ := Function.ne_iff.1 u0
   have hw₀ := initial_weight_le p l (hFiniteIndices.mem_toFinset.1 a.2)
   refine ⟨wittMonomialLinearMap K _ _ u, fun β => normalizeChartVariables p (𝒯.ξ β) (𝒯.compositeMap β) (l * p ^ m) (E β u), auxiliary_polynomial_ne_zero K _ _ u0,
     frobenius_support_bound K p (fun b hb i => ?_) u,
     fun β => ⟨small u β (all β), fun b hb => ((twist u β (all β)).1 b hb).trans hw₀, fun e i₀ b hb => ?_⟩, fun A _ _ z β => ?_⟩
   · have h := (abs_le.1 ((hFiniteIndices.mem_toFinset.1 hb).1 i)).2
-    have : ((Finsupp.weight (hHeightLe8 p i) b : ℕ) : ℤ) ≤ (((l + c) * p ^ m : ℕ) : ℤ) := by
+    have : ((Finsupp.weight (rowPrimePowerWeight p i) b : ℕ) : ℤ) ≤ (((l + c) * p ^ m : ℕ) : ℤ) := by
       push_cast
       linarith
     exact_mod_cast this
@@ -176,7 +176,7 @@ theorem auxiliary_polynomials_of_inputs : ∀ (p : ℕ) [Fact p.Prime] (K : Type
       ⟨mem_box_of_weight_lt p h₁ (not_le.1 hlt), Finset.mem_univ _⟩, (Set.Finite.mem_toFinset _).2 ⟨h₁, not_le.1 hlt⟩⟩⟩)
     exact mem_support_iff.1 hb ((congrArg (·.coeff b) (hZ β (e, i₀) (E β u))).symm.trans h₂)
   · rw [witt_eval_coeff_zero K p _ _ (𝒯.ξ 𝒯.root) z.f _ (z.level2 𝒯.root),
-      hComp s g H m (l * p ^ m) B R Φ 𝒯 η (fun β h => by rw [hη β h]; exact hInitial β h) _ A z β, ← hE,
+      hComp s g H m (l * p ^ m) B R Φ 𝒯 η (fun β h => by rw [hη β h]; exact hLiftSpec18 β h) _ A z β, ← hE,
       (twist u β (all β)).2.2 A z.f.toRingHom, map_mul, mul_pow, mul_assoc]
     rfl
 

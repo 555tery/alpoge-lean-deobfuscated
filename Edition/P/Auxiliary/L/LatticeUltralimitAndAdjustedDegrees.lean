@@ -24,20 +24,24 @@ variable {R : GrowthScale} (S : FinitePlace2 R)
 
 abbrev SubmoduleSequence : Type := ℕ → S.A.M.Sub Unit
 
-theorem exists_ultraproduct_of_bdd : ∃ (N : Type) (_ : CompleteValuedLattice N), Nonempty (CompleteValuedLattice.UltraLimit R.U (fun _ => S.A.M.Sub Unit) N) :=
+theorem exists_ultraproduct_of_bdd : ∃ (N : Type) (_ : CompleteValuedLattice N),
+    Nonempty (CompleteValuedLattice.UltraLimit R.U (fun _ => S.A.M.Sub Unit) N) :=
   CompleteValuedLattice.exists_ultraproduct_of_bdd R.U _ 1 fun _ => S.A.mass.le
 
 def LimitLattice : Type := S.exists_ultraproduct_of_bdd.choose
 
 instance : CompleteValuedLattice S.LimitLattice := S.exists_ultraproduct_of_bdd.choose_spec.choose
 
-def latticeUltralimit : CompleteValuedLattice.UltraLimit R.U (fun _ => S.A.M.Sub Unit) S.LimitLattice := S.exists_ultraproduct_of_bdd.choose_spec.choose_spec.some
+def latticeUltralimit : CompleteValuedLattice.UltraLimit R.U (fun _ => S.A.M.Sub Unit) S.LimitLattice :=
+    S.exists_ultraproduct_of_bdd.choose_spec.choose_spec.some
 
 abbrev weightLevelSet : LatticeHom S.SubmoduleSequence S.LimitLattice := S.latticeUltralimit.cls
 
-theorem class_sup (T T' : S.SubmoduleSequence) : S.weightLevelSet (T ⊔ T') = S.weightLevelSet T ⊔ S.weightLevelSet T' := S.weightLevelSet.map_sup' _ _
+theorem class_sup (T T' : S.SubmoduleSequence) : S.weightLevelSet (T ⊔ T') = S.weightLevelSet T ⊔ S.weightLevelSet T' :=
+    S.weightLevelSet.map_sup' _ _
 
-theorem class_inf (T T' : S.SubmoduleSequence) : S.weightLevelSet (T ⊓ T') = S.weightLevelSet T ⊓ S.weightLevelSet T' := S.weightLevelSet.map_inf' _ _
+theorem class_inf (T T' : S.SubmoduleSequence) : S.weightLevelSet (T ⊓ T') = S.weightLevelSet T ⊓ S.weightLevelSet T' :=
+    S.weightLevelSet.map_inf' _ _
 
 def outputMatrix (T : S.LimitLattice) : S.SubmoduleSequence := (S.latticeUltralimit.surj T).choose
 
@@ -81,10 +85,12 @@ abbrev ResidueSubspaceFamily : Type := ∀ p : ℕ × Nat.Primes, (S.A.res p.2).
 
 structure RepresentsReduction (T : S.SubmoduleSequence) (V : S.ResidueSubspaceFamily) : Prop where
   tm : S.AdmissibleSubspaceSequence T
-  controlled_approx_of_same_point : Tendsto (fun p : ℕ × Nat.Primes => ValuedLattice.dist2 (S.A.red p.2 (T p.1)) (V p)) R.indexedPrimeFilter (𝓝 0)
+  controlled_approx_of_same_point : Tendsto (fun p : ℕ × Nat.Primes => ValuedLattice.dist2 (S.A.red p.2 (T p.1))
+      (V p)) R.indexedPrimeFilter (𝓝 0)
 
 end FinitePlace2
 
-def StepsComparable {L : Type*} [CompleteValuedLattice L] (y y' : Filtration2 L) : Prop := ∀ a b, y.step a ≤ y'.step b ∨ y'.step b ≤ y.step a
+def StepsComparable {L : Type*} [CompleteValuedLattice L] (y y' : Filtration2 L) : Prop := ∀ a b, y.step a ≤ y'.step b ∨
+    y'.step b ≤ y.step a
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm

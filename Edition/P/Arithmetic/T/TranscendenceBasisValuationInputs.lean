@@ -92,25 +92,33 @@ def ScalarExtensionEquiv : Prop := ∀ (g : ℕ) (K : Type) [Field K] [CharZero 
   AlgebraicIndependent ℚ z' → (∀ l, AlgOfSize2 g z (z' l)) → HasBoundedFieldGenerators (G g) z' ∧ ∀ h ≥ g, ∀ x,
     (AlgOfSize2 h z x → AlgOfSize2 (G h) z' x) ∧ (AlgOfSize2 h z' x → AlgOfSize2 (G h) z x)
 
-def BoundedGeneratorExistence : Prop := ∀ (g : ℕ) (K : Type) [Field K] [CharZero K] (n : ℕ) (z : Fin n → K), HasBoundedFieldGenerators g z →
+def BoundedGeneratorExistence : Prop := ∀ (g : ℕ) (K : Type) [Field K] [CharZero K] (n : ℕ) (z : Fin n →
+    K), HasBoundedFieldGenerators g z →
   ∃ y W, IsGenerator2 z y W ∧ UnivariateCoefficientBound (G g) W ∧ AlgOfSize2 (G g) z y
 
 def DerivationStableValuation : Prop := ∀ (g : ℕ) (K : Type) [Field K] [CharZero K] (O : ValuationSubring K) (n : ℕ) (z : Fin n → K)
-  (D : Fin n → Derivation ℚ K K) (i : Fin n), HasBoundedFieldGenerators g z → isDualDerivationBasis D z → ContainsCoords O z → O.valuation (z i) < 1 →
+  (D : Fin n → Derivation ℚ K K) (i : Fin n), HasBoundedFieldGenerators g z → isDualDerivationBasis D z →
+      ContainsCoords O z → O.valuation (z i) < 1 →
   (∀ x ∈ O, AlgOfSize2 (G g) z x → ∀ j, D j x ∈ O) → ∃ O', isDerivationStableRefinement g z D O O'
 
 def BoundedTensorSublattice : Prop := ∀ (g : ℕ) (K : Type) [Field K] [CharZero K] (O : ValuationSubring K) (n : ℕ) (z : Fin n → K)
-  (D : Fin n → Derivation ℚ K K) (c : K), HasBoundedFieldGenerators g z → isDualDerivationBasis D z → ContainsCoords O z → c ≠ 0 → AlgOfSize2 g z c →
+  (D : Fin n → Derivation ℚ K K) (c : K), HasBoundedFieldGenerators g z → isDualDerivationBasis D z →
+      ContainsCoords O z → c ≠ 0 → AlgOfSize2 g z c →
   O.valuation c < 1 → (∀ x ∈ O, AlgOfSize2 (G g) z x → ∀ j, D j x ∈ O) → ∃ O', isDerivationStableRefinement g z D O O'
 
-def LogDerivativeExtension : Prop := TensorValuationExtension.AlgebraicLogDerivativeControl → TensorValuationExtension.DerivationStatement → DivisorialDerivationGrowth
-def DerivationIntegrality : Prop := TranscendenceBasisAlgSize → ValuationIntegralityCriterion → ValuationPowerRelation → DivisorialDerivationGrowth → DerivativeClearsIntegralElements → DerivationIntegralityFromGenerator
+def LogDerivativeExtension : Prop := TensorValuationExtension.AlgebraicLogDerivativeControl →
+    TensorValuationExtension.DerivationStatement → DivisorialDerivationGrowth
+def DerivationIntegrality : Prop := TranscendenceBasisAlgSize → ValuationIntegralityCriterion → ValuationPowerRelation →
+    DivisorialDerivationGrowth → DerivativeClearsIntegralElements → DerivationIntegralityFromGenerator
 def ChangeOfTranscendenceBasis : Prop := TranscendenceBasisAlgSize → ∀ G G', Lift G G' → Size2.BoxEstimates G → ScalarExtensionEquiv G'
-def EffectiveMonicRelation : Prop := TranscendenceBasisAlgSize → DualDerivationsExist → ∀ G G', Lift G G' → Size2.BoxEstimates G → Field.ChartDescentStatement G →
+def EffectiveMonicRelation : Prop := TranscendenceBasisAlgSize → DualDerivationsExist → ∀ G G', Lift G G' →
+    Size2.BoxEstimates G → Field.ChartDescentStatement G →
   BoundedGeneratorExistence G'
-def IntegralityTransfer : Prop := TranscendenceBasisAlgSize → DerivativeUnitDrop → ValuationIntegralityCriterion → ValuationPowerRelation → ValuationDomination → CoordinateValuationProps → DerivationIntegralityFromGenerator →
+def IntegralityTransfer : Prop := TranscendenceBasisAlgSize → DerivativeUnitDrop → ValuationIntegralityCriterion →
+    ValuationPowerRelation → ValuationDomination → CoordinateValuationProps → DerivationIntegralityFromGenerator →
   IteratedDerivatives → ∀ G G', Lift G G' → Size2.BoxEstimates G → BoundedGeneratorExistence G → DerivationStableValuation G'
-def TrailingCoeffCriterion : Prop := DerivativeUnitDrop → DerivationDetCriterion → ∀ G G', Lift G G' → Size2.BoxEstimates G → ScalarExtensionEquiv G → DerivationStableValuation G →
+def TrailingCoeffCriterion : Prop := DerivativeUnitDrop → DerivationDetCriterion → ∀ G G', Lift G G' →
+    Size2.BoxEstimates G → ScalarExtensionEquiv G → DerivationStableValuation G →
   BoundedTensorSublattice G'
 
 end ArithmeticCore.ProofSteps

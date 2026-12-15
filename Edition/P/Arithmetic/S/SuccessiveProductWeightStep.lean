@@ -7,9 +7,9 @@ import P.Arithmetic.P.PointBoundStageStatements
 
 noncomputable section
 namespace ArithmeticCore.PointBounds2
-open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open MvPolynomial StatementData Height ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt IsTangentVectorAt height2)
 variable {F : Type} [Field F]
@@ -69,9 +69,9 @@ theorem successive_product_step_holds : SuccessiveProductStepStatement := by
   have hGGLeIter : G (G g) ≤ G^[3] g := hle _
   rcases hNF F σ r 𝓛 c₀ g x V A hCardPowLeA (fun i => (hρ i).imp fun f hf => hf.1) hSize hApprox with hE | hR | hN
   · exact Or.inl hE
-  · obtain ⟨extendedSystem, c', A', hS', hCoordRelation4, hs', hh', hRhoLeLam⟩ :=
+  · obtain ⟨extendedLattice, c', A', hS', hSubset42, hs', hh', hRhoLeLam⟩ :=
       hNLe F σ r (G g) 𝓛 c₀ x V A _ hcard (size_mono26 hSize (hle g)) hApprox hR
-    refine Or.inr ⟨extendedSystem, c', A', size_mono26 hS' hGGLeIter, hCoordRelation4, hs', hRhoLeLam, hh'.trans ?_⟩
+    refine Or.inr ⟨extendedLattice, c', A', size_mono26 hS' hGGLeIter, hSubset42, hs', hRhoLeLam, hh'.trans ?_⟩
     gcongr
     beta_reduce
     push_cast
@@ -89,9 +89,9 @@ theorem successive_product_step_holds : SuccessiveProductStepStatement := by
         push_cast
         exact mul_le_mul_of_nonneg_left (by linarith [mul_le_mul_of_nonneg_left e₁ (by positivity : (0 : ℝ) ≤ 2 ^ G g)])
           (by positivity)) hQ) hsum hAux
-    obtain ⟨extendedSystem, c', A', hS', hCoordRelation4, hs', hh', hRhoLeLam⟩ :=
+    obtain ⟨extendedLattice, c', A', hS', hSubset42, hs', hh', hRhoLeLam⟩ :=
       hNLe F σ r (G (G g)) 𝓛 c₀ x V A _ hcard (size_mono26 hSize ((hle g).trans (hle _))) hApprox hR
-    refine Or.inr ⟨extendedSystem, c', A', hS', hCoordRelation4, hs', hRhoLeLam, hh'.trans ?_⟩
+    refine Or.inr ⟨extendedLattice, c', A', hS', hSubset42, hs', hRhoLeLam, hh'.trans ?_⟩
     have : 0 ≤ H / ((Q : ℝ) + 1) := by positivity
     gcongr
     · exact le_rfl

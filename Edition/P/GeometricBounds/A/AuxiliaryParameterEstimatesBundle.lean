@@ -30,9 +30,13 @@ import P.GeometricBounds.N.NormalizedHeightBoundDerivation
 namespace ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm
 
 theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
-  ⟨derive_log_jac_bounds_at_coord_places, derive_residue_independent_subset, derive_uniformizer_log_jac_bound, derive_power_lift_unit_bound, derive_good_discriminant_exists, bounded_denominator_reduction,
-    bounded_integral_span_of_generator, derive_form_space_span_exists, derive_bounded_divisorial_witness, derive_bounded_divisorial_lift, derive_linear_relation_cutout, derive_non_divisorial_separation, unit_height_step2,
-    approx_unit_bound_of_iterated_step, derive_forward_step, bounded_witness_of_span_reduction, derive_auxiliary_form_exists, derive_truncated_height_bounds, tower_height_bound5,
+  ⟨derive_log_jac_bounds_at_coord_places, derive_residue_independent_subset, derive_uniformizer_log_jac_bound,
+      derive_power_lift_unit_bound, derive_good_discriminant_exists, bounded_denominator_reduction,
+    bounded_integral_span_of_generator, derive_form_space_span_exists, derive_bounded_divisorial_witness,
+        derive_bounded_divisorial_lift, derive_linear_relation_cutout, derive_non_divisorial_separation,
+        unit_height_step2,
+    approx_unit_bound_of_iterated_step, derive_forward_step, bounded_witness_of_span_reduction,
+        derive_auxiliary_form_exists, derive_truncated_height_bounds, tower_height_bound5,
     normalize_tuple_with_height_bound, height_bound_of_generic_descent, derive_normalized_height_bound⟩
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

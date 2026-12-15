@@ -45,7 +45,8 @@ theorem laurentStepColumn_entriesBoundedBy {x : ℚ} (hx : 1 ≤ |x|) (r : ℕ) 
 theorem laurentStepColumn_affineCompatible {z : A.M.F} {r : ℕ} (hz : LocalModels.IsIntegerStep z r) {x : ℚ} (hx : x ≠ 0) (a : ℝ) (N : ℚ)
     {S : A.M.Sub Unit} (hS : S ≤ z.step a) :
     AffineCompatible (laurentStepColumn x r a N) S (N • 1) (stepTensor z r) (laurentEvaluation x r) := fun w hw => by
-  have col : ∀ i, act2 A.M.W (laurentStepColumn x r a N) w i = laurentStepColumn x r a N i () • w () := fun i => by simp [arithmeticAction_apply]
+  have col : ∀ i, act2 A.M.W (laurentStepColumn x r a N) w i = laurentStepColumn x r a N i () • w () :=
+      fun i => by simp [arithmeticAction_apply]
   constructor
   · refine SubmoduleReindexing.mem_sigmaTensor_iff.2 fun i => ?_
     rw [col, laurentStepColumn, Matrix.of_apply]
@@ -63,7 +64,8 @@ theorem laurentStepColumn_affineCompatible {z : A.M.F} {r : ℕ} (hz : LocalMode
       let j : Fin (2 * r + 1) := ⟨(max ⌈a⌉ (-r) + r).toNat, by omega⟩
       have hj : ((j : ℕ) : ℤ) - r = max ⌈a⌉ (-r) := by simp only [j]; omega
       funext u
-      rw [arithmeticAction_smul_apply, arithmeticAction_one_apply, arithmeticAction_apply, Finset.sum_eq_single j (fun i _ hi => ?_) (by simp), col, smul_smul, laurentStepColumn,
+      rw [arithmeticAction_smul_apply, arithmeticAction_one_apply, arithmeticAction_apply,
+          Finset.sum_eq_single j (fun i _ hi => ?_) (by simp), col, smul_smul, laurentStepColumn,
         Matrix.of_apply, ite_eq_left hj, laurentEvaluation, mul_left_comm, ← zpow_add₀ hx, add_neg_cancel, zpow_zero, mul_one]
       · rfl
       · rw [col, laurentStepColumn, Matrix.of_apply, ite_eq_right fun e => hi (Fin.ext (by omega)), zero_smul, _root_.smul_zero]
@@ -102,11 +104,13 @@ namespace LaurentStageData
 variable (h : LaurentStageData σ lam c z r x ξ)
 def laurentRepresentative : StageRepresentative A σ :=
   ⟨fun J => 2 * r J + 1, fun J => stepTensor (z J) (r J), fun J => laurentEvaluation (x J) (r J),
-    fun J => generated_of_integral_steps (h.fin J) _, laurent_width_scale_bound h.hHeight12 h.range, eventually_laurentEvaluation_bounded h.range h.one_le h.lim⟩
+    fun J => generated_of_integral_steps (h.fin J) _, laurent_width_scale_bound h.hHeight12 h.range,
+        eventually_laurentEvaluation_bounded h.range h.one_le h.lim⟩
 
 theorem shift_sub_le_laurentRepresentative (b : ℝ) {S : ℕ → A.M.Sub Unit} (hS : ∀ J, A.Generated (S J))
     (le : ∀ J, S J ≤ (z J).step (b * lam J)) : shift2 (ξ * b) (sub2 S hS) ≤ h.laurentRepresentative := by
-  refine shift_sub_le_iff_importedBelow.2 ⟨fun J => laurentStepColumn (x J) (r J) (b * lam J) (rationalExp (σ.u J) (ξ * b)), fun ε hε => ?_,
+  refine shift_sub_le_iff_importedBelow.2 ⟨fun J => laurentStepColumn (x J) (r J) (b * lam J) (rationalExp (σ.u J)
+      (ξ * b)), fun ε hε => ?_,
     .of_forall fun J => laurentStepColumn_affineCompatible (h.int J) (abs_pos.1 (one_pos.trans_le (h.one_le J))) _ _ (le J)⟩
   have lim := (σ.tendsto_log_rationalExp_div (ξ * b)).sub (h.lim.const_mul b)
   rw [mul_comm b ξ, sub_self] at lim
@@ -119,7 +123,8 @@ theorem shift_origin_le_laurentRepresentative : shift2 (ξ * -c) o ≤ h.laurent
     rw [neg_mul, neg_le_neg_iff]
     exact_mod_cast h.range J)).ge
 
-theorem laurentRepresentative_boundedBelow : h.laurentRepresentative.BoundedBelowByShift := ⟨ξ * c, by simpa only [mul_neg] using h.shift_origin_le_laurentRepresentative⟩
+theorem laurentRepresentative_boundedBelow : h.laurentRepresentative.BoundedBelowByShift :=
+    ⟨ξ * c, by simpa only [mul_neg] using h.shift_origin_le_laurentRepresentative⟩
 
 theorem volume_le_image_dim_log_add_cost {d : DegreeTheory A} (R : (rankStructure d σ).Real) {μ : ℝ}
     (hμ : Tendsto (fun J => (z J).mean2 * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰 (𝓝 μ)) :

@@ -134,60 +134,60 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
     have := image_mem_map (m := fun p => m (p, p)) (ball_mem_nhds (0 : V) hr)
     rw [h4, show m (0, 0) = 0 from m0] at this
     filter_upwards [this] with y ⟨p, e1, e2⟩ using ⟨p, mem_ball_zero_iff.1 e1, e2⟩
-  obtain ⟨r₁, hr₁, hr₂, h6, h3⟩ : ∃ r₁, 0 < r₁ ∧ r₁ ≤ r ∧
+  obtain ⟨r₁, hr₁, hr₂, hr1Prop, h3⟩ : ∃ r₁, 0 < r₁ ∧ r₁ ≤ r ∧
       (∀ y : V, ‖y‖ < r₁ → ∃ p, ‖p‖ < r ∧ m (p, p) = y) ∧
       ∀ z : V × V, ‖z‖ < r₁ → m (m z, m z) = m (m (z.1, z.1), m (z.2, z.2)) := by
     obtain ⟨a, a1, a2⟩ := Metric.eventually_nhds_iff.1 h5
-    obtain ⟨b, b1, b2⟩ := Metric.eventually_nhds_iff.1 h3
-    simp only [dist_zero_right] at a2 b2
+    obtain ⟨b, hBase75, hNormSub3⟩ := Metric.eventually_nhds_iff.1 h3
+    simp only [dist_zero_right] at a2 hNormSub3
     exact ⟨min (min a b) r, by positivity, min_le_right _ _,
       fun y hy => a2 (lt_min_iff.1 (lt_min_iff.1 hy).1).1,
-      fun y hy => b2 (lt_min_iff.1 (lt_min_iff.1 hy).1).2⟩
-  choose! h h7 hAuxBound using h6
-  have hGrowth : ∀ x y, ‖x‖ < r₁ → ‖y‖ < r₁ → ‖h x - h y‖ ≤ 2 / 3 * ‖x - y‖ := fun x y hx hy => by
-    simpa only [hAuxBound x hx, hAuxBound y hy] using hi _ _ (h7 x hx) (h7 y hy)
-  have hAux2 : ∀ x, ‖x‖ < r₁ → ‖h x‖ ≤ 2 / 3 * ‖x‖ := fun x hx => by
-    simpa [hAuxBound x hx, show m (0, 0) = 0 from m0] using hi _ 0 (h7 x hx) (by simpa)
-  have hFirstProduct : ∀ k : ℕ, (2 / 3 : ℝ) ^ k ≤ 1 := fun k => pow_le_one₀ (by norm_num) (by norm_num)
-  have hEleven : ∀ k x, ‖x‖ < r₁ → ‖h^[k] x‖ ≤ (2 / 3) ^ k * ‖x‖ := fun k x hx => by
+      fun y hy => hNormSub3 (lt_min_iff.1 (lt_min_iff.1 hy).1).2⟩
+  choose! h h7 hBound104 using hr1Prop
+  have hContraction : ∀ x y, ‖x‖ < r₁ → ‖y‖ < r₁ → ‖h x - h y‖ ≤ 2 / 3 * ‖x - y‖ := fun x y hx hy => by
+    simpa only [hBound104 x hx, hBound104 y hy] using hi _ _ (h7 x hx) (h7 y hy)
+  have hNormHLe : ∀ x, ‖x‖ < r₁ → ‖h x‖ ≤ 2 / 3 * ‖x‖ := fun x hx => by
+    simpa [hBound104 x hx, show m (0, 0) = 0 from m0] using hi _ 0 (h7 x hx) (by simpa)
+  have hPowLeOne : ∀ k : ℕ, (2 / 3 : ℝ) ^ k ≤ 1 := fun k => pow_le_one₀ (by norm_num) (by norm_num)
+  have hIterNormLe : ∀ k x, ‖x‖ < r₁ → ‖h^[k] x‖ ≤ (2 / 3) ^ k * ‖x‖ := fun k x hx => by
     induction k with
     | zero => simp
     | succ k ih =>
       rw [Function.iterate_succ_apply', pow_succ', mul_assoc]
-      exact (hAux2 _ (ih.trans_lt ((mul_le_of_le_one_left (norm_nonneg _) (hFirstProduct k)).trans_lt hx))).trans
+      exact (hNormHLe _ (ih.trans_lt ((mul_le_of_le_one_left (norm_nonneg _) (hPowLeOne k)).trans_lt hx))).trans
         (by gcongr)
   have h12 : ∀ k x, ‖x‖ < r₁ → ‖h^[k] x‖ ≤ ‖x‖ := fun k x hx =>
-    (hEleven k x hx).trans (mul_le_of_le_one_left (norm_nonneg _) (hFirstProduct k))
+    (hIterNormLe k x hx).trans (mul_le_of_le_one_left (norm_nonneg _) (hPowLeOne k))
   have h13 : ∀ k x y, ‖x‖ < r₁ → ‖y‖ < r₁ → ‖h^[k] x - h^[k] y‖ ≤ (2 / 3) ^ k * ‖x - y‖ :=
     fun k x y hx hy => by
       induction k with
       | zero => simp
       | succ k ih =>
         rw [Function.iterate_succ_apply', Function.iterate_succ_apply', pow_succ', mul_assoc]
-        exact (hGrowth _ _ ((h12 k x hx).trans_lt hx) ((h12 k y hy).trans_lt hy)).trans (by gcongr)
+        exact (hContraction _ _ ((h12 k x hx).trans_lt hx) ((h12 k y hy).trans_lt hy)).trans (by gcongr)
   let a : ℕ → V → V := fun k x => (2 : ℝ) ^ k • h^[k] x
-  have hSecondProduct : ∀ (k : ℕ) (ρ t : ℝ), 2 ^ k * (C * ((2 / 3) ^ k * ρ) * ((2 / 3) ^ k * t)) =
+  have hScaleIdentity : ∀ (k : ℕ) (ρ t : ℝ), 2 ^ k * (C * ((2 / 3) ^ k * ρ) * ((2 / 3) ^ k * t)) =
       C * ρ * t * (8 / 9) ^ k := fun k ρ t => by
     rw [show (8 / 9 : ℝ) = 2 * (2 / 3) * (2 / 3) by norm_num, mul_pow, mul_pow]
     ring
-  have hFour : ∀ ρ < r₁, ∀ k x y, ‖x‖ ≤ ρ → ‖y‖ ≤ ρ →
+  have hIterDiffBound : ∀ ρ < r₁, ∀ k x y, ‖x‖ ≤ ρ → ‖y‖ ≤ ρ →
       ‖a (k + 1) x - a k x - (a (k + 1) y - a k y)‖ ≤ C * ρ * ‖x - y‖ * (8 / 9) ^ k := by
     intro ρ hρ k x y hx hy
     have e0 : 0 ≤ ρ := (norm_nonneg _).trans hx
     have e1 : ∀ x, ‖x‖ ≤ ρ → ‖h^[k + 1] x‖ ≤ (2 / 3) ^ k * ρ := fun x hx =>
-      (hEleven _ x (hx.trans_lt hρ)).trans (mul_le_mul
+      (hIterNormLe _ x (hx.trans_lt hρ)).trans (mul_le_mul
         (pow_le_pow_of_le_one (by norm_num) (by norm_num) k.le_succ) hx (norm_nonneg _)
         (by positivity))
-    have e2 := hs _ ((mul_le_of_le_one_left e0 (hFirstProduct k)).trans_lt (hρ.trans_le hr₂)) _ _
+    have e2 := hs _ ((mul_le_of_le_one_left e0 (hPowLeOne k)).trans_lt (hρ.trans_le hr₂)) _ _
       (e1 x hx) (e1 y hy)
     have e3 : ∀ x, ‖x‖ ≤ ρ → m (h^[k + 1] x, h^[k + 1] x) = h^[k] x := fun x hx => by
       rw [Function.iterate_succ_apply']
-      exact hAuxBound _ ((h12 k x (hx.trans_lt hρ)).trans_lt (hx.trans_lt hρ))
+      exact hBound104 _ ((h12 k x (hx.trans_lt hρ)).trans_lt (hx.trans_lt hρ))
     have hEstimate12 : ‖h^[k + 1] x - h^[k + 1] y‖ ≤ (2 / 3) ^ k * ‖x - y‖ :=
       (h13 _ x y (hx.trans_lt hρ) (hy.trans_lt hρ)).trans (mul_le_mul_of_nonneg_right
         (pow_le_pow_of_le_one (by norm_num) (by norm_num) k.le_succ) (norm_nonneg _))
     rw [e3 x hx, e3 y hy, norm_sub_rev] at e2
-    rw [← hSecondProduct, show a (k + 1) x - a k x - (a (k + 1) y - a k y) = (2 : ℝ) ^ k •
+    rw [← hScaleIdentity, show a (k + 1) x - a k x - (a (k + 1) y - a k y) = (2 : ℝ) ^ k •
       (h^[k + 1] x - h^[k + 1] y + (h^[k + 1] x - h^[k + 1] y) - (h^[k] x - h^[k] y)) by
         simp only [a, pow_succ]
         module, norm_smul, norm_pow, Real.norm_two]
@@ -196,58 +196,58 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
   have a0 : ∀ k, a k 0 = 0 := fun k => by
     have := h12 k 0 (by simpa)
     simpa [a] using this
-  have interp := hasSum_geometric_of_lt_one (r := 8 / 9) (by norm_num) (by norm_num)
-  have hPowLe2 : ∀ x, ‖x‖ < r₁ → Summable fun k => a (k + 1) x - a k x := fun x hx =>
-    .of_norm_bounded (interp.summable.mul_left (C * ‖x‖ * ‖x - 0‖)) fun k => by
-      simpa only [a0, sub_zero] using hFour _ hx k x 0 le_rfl (by simp)
-  have hSixteenLe : ∀ x, ‖x‖ < r₁ →
+  have hGeomSum := hasSum_geometric_of_lt_one (r := 8 / 9) (by norm_num) (by norm_num)
+  have hSummableDiff : ∀ x, ‖x‖ < r₁ → Summable fun k => a (k + 1) x - a k x := fun x hx =>
+    .of_norm_bounded (hGeomSum.summable.mul_left (C * ‖x‖ * ‖x - 0‖)) fun k => by
+      simpa only [a0, sub_zero] using hIterDiffBound _ hx k x 0 le_rfl (by simp)
+  have hTendsto : ∀ x, ‖x‖ < r₁ →
       Tendsto (a · x) atTop (𝓝 (x + ∑' k, (a (k + 1) x - a k x))) := fun x hx => by
-    refine ((hPowLe2 x hx).hasSum.tendsto_sum_nat.const_add x).congr fun n => ?_
+    refine ((hSummableDiff x hx).hasSum.tendsto_sum_nat.const_add x).congr fun n => ?_
     rw [Finset.sum_range_sub (a · x)]
     simp [a]
   refine ⟨fun x => x + ∑' k, (a (k + 1) x - a k x), by simp [a0],
     strict_deriv_of_remainder_bound (C := 9 * C) hr₁ (by positivity) fun ρ hρ x y hx hy => ?_, ?_⟩
   · rw [add_sub_add_comm, ContinuousLinearMap.id_apply, add_sub_cancel_left,
-      ← (hPowLe2 x (hx.trans_lt hρ)).tsum_sub (hPowLe2 y (hy.trans_lt hρ))]
-    refine (tsum_of_norm_bounded (interp.mul_left (C * ρ * ‖x - y‖))
-      fun k => hFour ρ hρ k x y hx hy).trans (le_of_eq (by ring))
+      ← (hSummableDiff x (hx.trans_lt hρ)).tsum_sub (hSummableDiff y (hy.trans_lt hρ))]
+    refine (tsum_of_norm_bounded (hGeomSum.mul_left (C * ρ * ‖x - y‖))
+      fun k => hIterDiffBound ρ hρ k x y hx hy).trans (le_of_eq (by ring))
   · filter_upwards [ball_mem_nhds (0 : V × V) (div_pos hr₁ three_pos)] with z hz
     rw [mem_ball_zero_iff] at hz
     have e0 := norm_nonneg z
     have e1 : ∀ w : V × V, ‖w‖ < r → ‖m w - (w.1 + w.2)‖ ≤ C * ‖w‖ * ‖w‖ := fun w hw => by
       simpa [m0] using hb _ hw w 0 le_rfl (by simp)
     have e2 : ∀ w : V × V, ‖w‖ ≤ ‖z‖ → ‖m w‖ < r₁ := fun w hw => by
-      have b1 := e1 w (by linarith)
-      have b2 := norm_sub_norm_le (m w) (w.1 + w.2)
-      have first_index_card_le_two_pow_T := norm_add_le w.1 w.2
-      have first_construction_cost_le_size := norm_fst_le w
-      have first_size_le_two_pow_T := norm_snd_le w
-      have hFirstBound : C * ‖w‖ * ‖w‖ ≤ 1 / 2 * ‖w‖ := by
+      have hBase75 := e1 w (by linarith)
+      have hNormSub3 := norm_sub_norm_le (m w) (w.1 + w.2)
+      have hNormAddLe := norm_add_le w.1 w.2
+      have hNormFstLe := norm_fst_le w
+      have hNormSndLe := norm_snd_le w
+      have hQuadLeHalf : C * ‖w‖ * ‖w‖ ≤ 1 / 2 * ‖w‖ := by
         gcongr
         exact (mul_le_mul_of_nonneg_left (by linarith) hC.le).trans hCAux2
       linarith
-    have hOneLeZ2 : ‖z.1‖ < r₁ := (norm_fst_le z).trans_lt (by linarith)
-    have topGram : ‖z.2‖ < r₁ := (norm_snd_le z).trans_lt (by linarith)
+    have hz1Lt : ‖z.1‖ < r₁ := (norm_fst_le z).trans_lt (by linarith)
+    have hz2Lt : ‖z.2‖ < r₁ := (norm_snd_le z).trans_lt (by linarith)
     have e3 : ∀ k, ‖(h^[k] z.1, h^[k] z.2)‖ ≤ (2 / 3) ^ k * ‖z‖ := fun k => max_le
-      ((hEleven k _ hOneLeZ2).trans (by gcongr; exact norm_fst_le z))
-      ((hEleven k _ topGram).trans (by gcongr; exact norm_snd_le z))
+      ((hIterNormLe k _ hz1Lt).trans (by gcongr; exact norm_fst_le z))
+      ((hIterNormLe k _ hz2Lt).trans (by gcongr; exact norm_snd_le z))
     have hEstimate12 : ∀ k, ‖(h^[k] z.1, h^[k] z.2)‖ ≤ ‖z‖ := fun k =>
-      (e3 k).trans (mul_le_of_le_one_left e0 (hFirstProduct k))
-    have hRelBound : ∀ k, h^[k] (m z) = m (h^[k] z.1, h^[k] z.2) := fun k => by
+      (e3 k).trans (mul_le_of_le_one_left e0 (hPowLeOne k))
+    have hIterComm : ∀ k, h^[k] (m z) = m (h^[k] z.1, h^[k] z.2) := fun k => by
       induction k with
       | zero => rfl
       | succ k ih =>
-        have b1 := hi _ _ (h7 _ (e2 _ (hEstimate12 k))) ((e2 _ (hEstimate12 (k + 1))).trans_le hr₂)
-        rw [hAuxBound _ (e2 _ (hEstimate12 k)), h3 _ ((hEstimate12 (k + 1)).trans_lt (by linarith))] at b1
-        simp only [Function.iterate_succ_apply', hAuxBound _ ((h12 k _ hOneLeZ2).trans_lt hOneLeZ2),
-          hAuxBound _ ((h12 k _ topGram).trans_lt topGram), sub_self, norm_zero, mul_zero, norm_le_zero_iff,
-          sub_eq_zero] at b1 ⊢
-        rw [ih, b1]
-    refine sub_eq_zero.1 (tendsto_nhds_unique ((hSixteenLe _ (e2 z le_rfl)).sub
-      ((hSixteenLe _ hOneLeZ2).add (hSixteenLe _ topGram))) (squeeze_zero_norm (a := fun k => C * ‖z‖ * ‖z‖ * (8 / 9) ^ k)
-        (fun k => ?_) (by simpa using interp.summable.tendsto_atTop_zero.const_mul (C * ‖z‖ * ‖z‖))))
+        have hBase75 := hi _ _ (h7 _ (e2 _ (hEstimate12 k))) ((e2 _ (hEstimate12 (k + 1))).trans_le hr₂)
+        rw [hBound104 _ (e2 _ (hEstimate12 k)), h3 _ ((hEstimate12 (k + 1)).trans_lt (by linarith))] at hBase75
+        simp only [Function.iterate_succ_apply', hBound104 _ ((h12 k _ hz1Lt).trans_lt hz1Lt),
+          hBound104 _ ((h12 k _ hz2Lt).trans_lt hz2Lt), sub_self, norm_zero, mul_zero, norm_le_zero_iff,
+          sub_eq_zero] at hBase75 ⊢
+        rw [ih, hBase75]
+    refine sub_eq_zero.1 (tendsto_nhds_unique ((hTendsto _ (e2 z le_rfl)).sub
+      ((hTendsto _ hz1Lt).add (hTendsto _ hz2Lt))) (squeeze_zero_norm (a := fun k => C * ‖z‖ * ‖z‖ * (8 / 9) ^ k)
+        (fun k => ?_) (by simpa using hGeomSum.summable.tendsto_atTop_zero.const_mul (C * ‖z‖ * ‖z‖))))
     simp only [a]
-    rw [← hSecondProduct, hRelBound, ← smul_add, ← smul_sub, norm_smul, norm_pow, Real.norm_two]
+    rw [← hScaleIdentity, hIterComm, ← smul_add, ← smul_sub, norm_smul, norm_pow, Real.norm_two]
     gcongr
     have := e3 k
     exact (e1 _ ((hEstimate12 k).trans_lt (by linarith))).trans (by gcongr)

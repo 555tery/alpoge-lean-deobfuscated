@@ -177,7 +177,7 @@ theorem transcendental_step_extension2 : EffectiveTranscendence.TranscendentalSt
     exact div_le_one_of_le₀ (hAlphaMin b hb) zero_le'
   have hsub : ∀ b ∈ B, AlgOfSize2 (G' g) y (α - b) := by
     intro b hb
-    have am := hT.arithmetic ⟨M, γ, y, hy⟩
+    have am := hT.independence3 ⟨M, γ, y, hy⟩
     have hα' : AlgOfSize2 (G (g + 1)) y α := alg_of_size_mono3 (by have := hT.val_add_le (g + 1); omega) hAlphaAux4
     have hnb : AlgOfSize2 (G (g + 1)) y (-b) := (am (g + 1) b b hb hb).2.2.1
     rw [sub_eq_add_neg]

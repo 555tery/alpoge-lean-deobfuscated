@@ -11,7 +11,7 @@ open scoped NNReal BigOperators OnePoint
 noncomputable section
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels AuxiliaryTheory.PrimeCoordinates
 
-namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.ThreePointModelBounds
+namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.hLift31
 
 section Omega
 variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ)
@@ -207,4 +207,4 @@ theorem model_degree_and_pairing_bounds
   exact norm_sq_le_pairing_away_zero_one X t h0 h1
 
 end Omega
-end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.ThreePointModelBounds
+end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.hLift31

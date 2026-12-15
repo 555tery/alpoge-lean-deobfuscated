@@ -25,10 +25,10 @@ abbrev ExtendedGridPoint (g d : ℕ) : Type := Fin 3 → Fin (gridDimension g d)
 def Datum3.HasReducedChartPair {g d : ℕ} (X : Datum3 g d) (e : Fin (gridDimension g d) → X.K) {l : HeightOneSpectrum (𝓞 X.F)}
     (r : GoodReductionWithPrimitiveCoord X.K X.closure2 X.L l) (la la' : ExtendedGridPoint g d) : Prop :=
   ∃ (e' : Fin (gridDimension g d) → r.functionField3) (G G' : r.derivationConstants[X][Y]),
-    (∀ a, e' a = r.reduction.localBallFamily (algebraMap X.K X.L (e a / derivWithRespectTo X.F X.x r.coord ^ 4))) ∧
-    IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor r.derivationConstants (r.reduction.localBallFamily (algebraMap X.K X.L r.coord)))
+    (∀ a, e' a = r.reduction.residueMap8 (algebraMap X.K X.L (e a / derivativeWrt X.F X.x r.coord ^ 4))) ∧
+    IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor r.derivationConstants (r.reduction.residueMap8 (algebraMap X.K X.L r.coord)))
       (evalLinearTriple e' la) G ∧
-    IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor r.derivationConstants (r.reduction.localBallFamily (algebraMap X.K X.L r.coord)))
+    IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor r.derivationConstants (r.reduction.residueMap8 (algebraMap X.K X.L r.coord)))
       (evalLinearTriple e' la') G' ∧
     ∀ P : Place2 r.derivationConstants r.functionField3,
       (P.1 (chartX (evalLinearTriple e' la)) ≤ 1 ∧ P.1 (aeval (chartX (evalLinearTriple e' la)) (derivativeResultant2 (8 * g - 8) G)) = 1) ∨
@@ -41,7 +41,7 @@ structure ChartFrameData (la : s.σ.Γ → ExtendedGridPoint s.σ.g d) (X : Datu
   π : X.F[X]
   a : Fin s.β.r → X.F
   pair : HeightOneSpectrum (𝓞 X.F) → s.σ.Γ × s.σ.Γ
-  isChart_ev_range : ∀ c, X.IsFourCanonicalChart e (la c) (G c)
+  localCharts : ∀ c, X.IsFourCanonicalChart e (la c) (G c)
   covers : X.IsChartPairCover e (la (s.σ.base 0)) (la (s.σ.base 1)) (G (s.σ.base 0)) (G (s.σ.base 1))
   simple : ∀ P : Place2 X.closure2 X.L,
     P.ord2 (algebraMap X.K X.L (evalLinearTriple e (la s.σ.baseChart) 0)) + X.fourCanonicalDivisor P ≤ 1
@@ -54,18 +54,18 @@ structure ChartFrameData (la : s.σ.Γ → ExtendedGridPoint s.σ.g d) (X : Datu
   agreeOn : ∀ l (hl : l ∉ X.S), X.HasReducedChartPair e (X.place l hl) (la (pair l).1) (la (pair l).2)
 
 private theorem Datum3.differential_change_mul_reverse {g d : ℕ} (X : Datum3 g d) {T : X.K} (hT : Transcendental X.F T) :
-    derivWithRespectTo X.F T X.x * derivWithRespectTo X.F X.x T = 1 := by
+    derivativeWrt X.F T X.x * derivativeWrt X.F X.x T = 1 := by
   apply (algebraMap X.K X.L).injective
   have hTs := separating_of_transcendental_map X.closure2 X.L hT
-  have h := normalized_deriv_chain_rule hTs (separating_of_transcendental_map X.closure2 X.L X.transcendental) (algebraMap X.K X.L T)
-  rw [deriv_self_of_separating hTs] at h
+  have h := derivative_chain_rule2 hTs (separating_of_transcendental_map X.closure2 X.L X.transcendental) (algebraMap X.K X.L T)
+  rw [derivative_self hTs] at h
   rw [map_mul, map_one, differential_base_change X.closure2 X.L hT, differential_base_change X.closure2 X.L X.transcendental]
   exact h.symm
 
 private theorem shift_polynomial_ne_zero {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] (r : IndexQuadruple ι → F)
     (v : MarkedBranchSet ι) : markedSetPolynomial r v ≠ 0 := by
   refine Finset.prod_ne_zero_iff.2 fun l _ => ?_
-  unfold FilteredChartTree.chartFactor
+  unfold Difference.chartFactor
   split_ifs
   · exact X_sub_C_ne_zero _
   · intro h
@@ -94,7 +94,7 @@ def lineParameter2 : s.LineIndex → X.K
 
 def lineMultiplier : s.LineIndex → X.K
   | .inl c => C.chartDerivative2 c ^ s.σ.chartDegree2
-  | .inr v => aeval (C.lineParameter2 (.inr v)) (markedSetPolynomial (FilteredChartTree.differenceRatio C.a) v)
+  | .inr v => aeval (C.lineParameter2 (.inr v)) (markedSetPolynomial (Difference.differenceRatio C.a) v)
 
 private theorem chart_degree_pos : 0 < s.σ.chartDegree2 := by
   have := s.σ.two_le
@@ -102,10 +102,10 @@ private theorem chart_degree_pos : 0 < s.σ.chartDegree2 := by
   omega
 
 private theorem chart_equation_monic_degree (c : s.σ.Γ) : MonicOfDegree s.σ.chartDegree2 (C.G c) := by
-  have e : (C.G c).natDegree = s.σ.chartDegree2 := (C.isChart_ev_range c).natDegree_eq3 s.σ.two_le
+  have e : (C.G c).natDegree = s.σ.chartDegree2 := (C.localCharts c).natDegree_eq3 s.σ.two_le
   refine ⟨?_, e.le⟩
   rw [← e]
-  exact (C.isChart_ev_range c).plane_model.monic.coeff_natDegree
+  exact (C.localCharts c).plane_model.monic.coeff_natDegree
 
 private theorem mapped_branch_difference_ne_zero (v : MarkedBranchSet (Fin s.β.r)) :
     algebraMap X.F X.K (C.a v.1.2.2 - C.a v.1.2.1) ≠ 0 :=
@@ -127,9 +127,9 @@ private theorem adjoin_line_eq_adjoin_branch_eval (v : MarkedBranchSet (Fin s.β
 
 theorem line_coord_transcendental (η : s.LineIndex) : Transcendental X.F (C.lineParameter2 η) := by
   cases η with
-  | inl c => exact (C.isChart_ev_range c).plane_model.transcendental
+  | inl c => exact (C.localCharts c).plane_model.transcendental
   | inr v =>
-    have H := (C.isChart_ev_range s.σ.baseChart).plane_model.transcendental_aeval_of_monic s.β.d_pos C.monic
+    have H := (C.localCharts s.σ.baseChart).plane_model.transcendental_aeval_of_monic s.β.d_pos C.monic
     rw [C.branch_eval_eq_affine_line_eval v] at H
     exact (transcendental_aeval_iff.1 H).1
 
@@ -137,12 +137,12 @@ theorem finrank_adjoin_line_coord (η : s.LineIndex) : finrank X.F⟮C.lineParam
   cases η with
   | inl c =>
     change finrank X.F⟮C.chartX3 c⟯ X.K = s.σ.chartDegree2 * 1
-    rw [mul_one, ← (C.isChart_ev_range c).plane_model.natDegree_eq]
-    exact (C.isChart_ev_range c).natDegree_eq3 s.σ.two_le
+    rw [mul_one, ← (C.localCharts c).plane_model.natDegree_eq]
+    exact (C.localCharts c).natDegree_eq3 s.σ.two_le
   | inr v =>
     change finrank X.F⟮C.lineParameter2 (.inr v)⟯ X.K = s.σ.chartDegree2 * s.β.d
     rw [C.adjoin_line_eq_adjoin_branch_eval v]
-    exact (C.isChart_ev_range s.σ.baseChart).plane_model.finrank_over_adjoin_aeval (C.chart_equation_monic_degree _) chart_degree_pos s.β.d_pos C.monic
+    exact (C.localCharts s.σ.baseChart).plane_model.finrank_over_adjoin_aeval (C.chart_equation_monic_degree _) chart_degree_pos s.β.d_pos C.monic
 
 theorem finiteDimensional_adjoin_line_coord (η : s.LineIndex) : FiniteDimensional X.F⟮C.lineParameter2 η⟯ X.K := by
   have hd : 0 < s.lineDegree η := by cases η <;> simp [WeightedBasisSetup.lineDegree, s.β.d_pos]
@@ -150,37 +150,37 @@ theorem finiteDimensional_adjoin_line_coord (η : s.LineIndex) : FiniteDimension
 
 theorem line_multiplier_ne_zero (η : s.LineIndex) : C.lineMultiplier η ≠ 0 := by
   cases η with
-  | inl c => exact pow_ne_zero _ (C.isChart_ev_range c).ne_zero_of_ne_zero.2.1
+  | inl c => exact pow_ne_zero _ (C.localCharts c).ne_zero_of_ne_zero.2.1
   | inr v => exact fun h => C.line_coord_transcendental (.inr v) ⟨_, shift_polynomial_ne_zero _ v, h⟩
 
 theorem line_differential_reciprocal (η : s.LineIndex) :
-    derivWithRespectTo X.F (C.lineParameter2 η) X.x ≠ 0 ∧ derivWithRespectTo X.F (C.lineParameter2 η) X.x * derivWithRespectTo X.F X.x (C.lineParameter2 η) = 1 := by
+    derivativeWrt X.F (C.lineParameter2 η) X.x ≠ 0 ∧ derivativeWrt X.F (C.lineParameter2 η) X.x * derivativeWrt X.F X.x (C.lineParameter2 η) = 1 := by
   have h := X.differential_change_mul_reverse (C.line_coord_transcendental η)
   exact ⟨left_ne_zero_of_mul_eq_one h, h⟩
 
 def eventual_base_mem (η : s.LineIndex) : Frame X.F X.K where
   T := C.lineParameter2 η
-  μ := C.lineMultiplier η * derivWithRespectTo X.F (C.lineParameter2 η) X.x
+  μ := C.lineMultiplier η * derivativeWrt X.F (C.lineParameter2 η) X.x
   transcendental := C.line_coord_transcendental η
   finite := C.finiteDimensional_adjoin_line_coord η
   hMuNe2 := mul_ne_zero (C.line_multiplier_ne_zero η) (C.line_differential_reciprocal η).1
 
 def finitePlaceQuadruples (l : HeightOneSpectrum (𝓞 X.F)) : Set (IndexQuadruple (Fin s.β.r)) :=
-  FilteredChartTree.boundedRatios (FinitePlace.mk l).1 C.a 1
+  Difference.boundedRatios (FinitePlace.mk l).1 C.a 1
 
 def infinitePlaceQuadruples (v : InfinitePlace X.F) : Set (IndexQuadruple (Fin s.β.r)) :=
-  FilteredChartTree.boundedRatios v.1 C.a (Fintype.card (Fin s.β.r) + 1)
+  Difference.boundedRatios v.1 C.a (Fintype.card (Fin s.β.r) + 1)
 
 def selectedBranchLines (Q : Set (IndexQuadruple (Fin s.β.r))) : Set s.LineIndex := Sum.inr '' {v | IsAdmissibleMarkedSet Q v}
 
 theorem finite_place_shift_chain (hT : ChartTreeHypotheses) (l : HeightOneSpectrum (𝓞 X.F)) (i : Fin s.β.r) :
-    FilteredChartTree.ShiftChainCondition (C.finitePlaceQuadruples l) Finset.univ i := by
+    Difference.ShiftChainCondition (C.finitePlaceQuadruples l) Finset.univ i := by
   have hna : IsNonarchimedean (FinitePlace.mk l).1 := fun x y => by
     simpa [FinitePlace.coe_apply] using (FinitePlace.mk l).add_le x y
   exact hT.injCase (Fin s.β.r) X.F _ C.a C.injective hna i
 
 theorem infinite_place_shift_chain (hT : ChartTreeHypotheses) (v : InfinitePlace X.F) (i : Fin s.β.r) :
-    FilteredChartTree.ShiftChainCondition (C.infinitePlaceQuadruples v) Finset.univ i :=
+    Difference.ShiftChainCondition (C.infinitePlaceQuadruples v) Finset.univ i :=
   hT.injEval (Fin s.β.r) X.F v.1 C.a C.injective i
 
 open Classical in
@@ -209,10 +209,10 @@ structure CompatibleBranchData (f : WeightedBasisIndex s.σ.g → X.K) (b : Char
   equation2 : ∀ c, b.equation2 c = C.G c
   poly : BranchSetup.branchPolynomial b.branch = C.π
   value : b.value2 = C.a
-  chartNumerator : ∀ c i, aevalAeval (C.chartX3 c) (C.chartY3 c) (b.chartNumerator c (s.basis i)) * derivWithRespectTo X.F X.x (C.chartX3 c) ^ i.1.1 =
+  chartNumerator : ∀ c i, aevalAeval (C.chartX3 c) (C.chartY3 c) (b.chartNumerator c (s.basis i)) * derivativeWrt X.F X.x (C.chartX3 c) ^ i.1.1 =
     f i * C.chartDerivative2 c ^ (i.1.1 * s.σ.chartDegree2)
   chart2 : ∃ t : X.F, t ≠ 0 ∧ ∀ c c' j,
-    aevalAeval (C.chartX3 c) (C.chartY3 c) (b.chartNumerator c (s.σ.s c' j)) * derivWithRespectTo X.F X.x (C.chartX3 c) ^ 4 =
+    aevalAeval (C.chartX3 c) (C.chartY3 c) (b.chartNumerator c (s.σ.s c' j)) * derivativeWrt X.F X.x (C.chartX3 c) ^ 4 =
       t • evalLinearTriple e (la c') j * C.chartDerivative2 c ^ (4 * s.σ.chartDegree2)
 
 end ChartFrameData

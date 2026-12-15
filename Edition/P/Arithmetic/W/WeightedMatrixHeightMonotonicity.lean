@@ -13,15 +13,15 @@ namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthB
 namespace MatrixHeightBoundMonotonicity
 
 theorem small_mono18 {ι B : Type} [DecidableEq B] {β : ι → B} {m n : ℕ} {G : MvPolynomial ι ℤ} (hmn : m ≤ n)
-    (h : WeightedHeightBounds.Small2 β m G) : WeightedHeightBounds.Small2 β n G :=
+    (h : HeightFunctions.Small2 β m G) : HeightFunctions.Small2 β n G :=
   ⟨h.1, h.2.1.trans hmn, fun α => (h.2.2 α).trans hmn⟩
 
 end MatrixHeightBoundMonotonicity
 
 theorem matrix_height_bound_mono : MatrixHeightBoundMonotonicity := by
-  intro d e C e' C' he hC h n σ ν B _ _ _ _ _ _ β ρ hcard hρ F _ _ hd x v hx hDetAux4 hWitness hvRho
-  rcases h n σ ν B β ρ hcard hρ F hd x v hx hDetAux4 hWitness hvRho with ⟨H, hNonzero, hs, hz⟩ | hle
-  · exact Or.inl ⟨H, hNonzero, MatrixHeightBoundMonotonicity.small_mono18 (he n) hs, hz⟩
+  intro d e C e' C' he hC h n σ ν B _ _ _ _ _ _ β ρ hcard hρ F _ _ hd x v hx hDetLe hv hvRho
+  rcases h n σ ν B β ρ hcard hρ F hd x v hx hDetLe hv hvRho with ⟨H, hH, hs, hz⟩ | hle
+  · exact Or.inl ⟨H, hH, MatrixHeightBoundMonotonicity.small_mono18 (he n) hs, hz⟩
   · refine Or.inr (hle.trans (add_le_add le_rfl (add_le_add le_rfl ?_)))
     exact_mod_cast hC n
 

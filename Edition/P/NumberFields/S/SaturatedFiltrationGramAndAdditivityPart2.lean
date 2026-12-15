@@ -56,25 +56,25 @@ theorem saturated_filtration_additivity : SaturatedFiltrationAdditivity := by
   intro p _ _ W n ξ κ ζ hR A σ B _ _ _ _ _ Z w top bot k N s a b₁ b₂ c₁ c₂ hDataZ hw hinj hN h₁ h₂
   have hfr : ∀ x, IsFrame2 (inverseBasisMatrix top bot x w) := fun x => SaturationOfEqualPairedWeights.isFrame_addScaledRows hinj x hw
   have hip := SaturatedFiltrationAdditivity.inner_eq_integral_mul hR hDataZ hw hinj h₁ h₂
-  have hProduct3 : ∀ t x, c₁.eval2 t = ξ Z (inverseBasisMatrix top bot x w) b₁ → c₂.eval2 t = ξ Z (inverseBasisMatrix top bot x w) b₂ →
+  have hFiberEq : ∀ t x, c₁.eval2 t = ξ Z (inverseBasisMatrix top bot x w) b₁ → c₂.eval2 t = ξ Z (inverseBasisMatrix top bot x w) b₂ →
       (c₁ ⊞₂ c₂).eval2 t = ξ Z (inverseBasisMatrix top bot x w) (b₁ + b₂) := by
     intro t x e₁ e₂
     rw [LocalModels.ProjectiveFiltration.genericFiber_box_of_gram_le c₁ c₂ t (le_of_eq (by rw [e₁, e₂, hip, hR.gram _ _ _ _ hDataZ (hfr x)])), e₁, e₂,
       hR.add _ _ _ _ hDataZ (hfr x)]
-  refine ⟨h₁.fin.box h₂.fin, hProduct3 _ _ h₁.fib h₂.fib, ?_, ?_⟩
-  · filter_upwards [h₁.generic2, h₂.generic2] with t e₁ e₂ using hProduct3 _ _ e₁ e₂
-  · have hPoint4 : Function.Injective fun v => residueProjectivePoint (N v : ZMod p) := fun u v h =>
+  refine ⟨h₁.fin.box h₂.fin, hFiberEq _ _ h₁.fib h₂.fib, ?_, ?_⟩
+  · filter_upwards [h₁.generic2, h₂.generic2] with t e₁ e₂ using hFiberEq _ _ e₁ e₂
+  · have hInj : Function.Injective fun v => residueProjectivePoint (N v : ZMod p) := fun u v h =>
       hN (RingHom.injective _ (OnePoint.coe_injective h))
     have hD : ∀ c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M,
-        LocalModels.ProjectiveFiltration.filtrationScore (Finset.univ.map ⟨_, hPoint4⟩)
+        LocalModels.ProjectiveFiltration.filtrationScore (Finset.univ.map ⟨_, hInj⟩)
           (Function.extend (fun v => residueProjectivePoint (N v : ZMod p))
             (fun v => ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) fun _ => 0) c =
         ∑ v, c.localPairing (residueProjectivePoint (N v : ZMod p)) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) - c.degree4 := by
       intro c
       rw [LocalModels.ProjectiveFiltration.filtrationScore, Finset.sum_map]
       refine congrArg (· - c.degree4) (Finset.sum_congr rfl fun v _ => ?_)
-      exact congrArg (fun y => LocalModels.ProjectiveFiltration.localPairing _ y c) (hPoint4.extend_apply _ (fun _ => 0) v)
-    have hsup := LocalModels.ProjectiveFiltration.finiteDegree_box_and_score_le (Finset.univ.map ⟨_, hPoint4⟩)
+      exact congrArg (fun y => LocalModels.ProjectiveFiltration.localPairing _ y c) (hInj.extend_apply _ (fun _ => 0) v)
+    have hsup := LocalModels.ProjectiveFiltration.finiteDegree_box_and_score_le (Finset.univ.map ⟨_, hInj⟩)
       (Function.extend (fun v => residueProjectivePoint (N v : ZMod p))
         (fun v => ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) fun _ => 0) h₁.fin h₂.fin
     rw [hD, hD, hD] at hsup

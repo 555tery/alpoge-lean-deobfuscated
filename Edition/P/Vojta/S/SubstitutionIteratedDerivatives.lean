@@ -12,10 +12,10 @@ public import P.Vojta.I.IntegerPolynomialBoundProperties
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AtlasAssembly.RationalExtensions
+namespace ArithmeticCore.V.AtlasAssembly.SubstMap
 open MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemDerivativeElimination)
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5)
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemDerivativeElimination)
 
 namespace CoordinateEliminationFromRegularity
 
@@ -120,4 +120,4 @@ theorem substitution_cut_holds : CoordinateEliminationFromRegularity := by
     rw [hUpdate]
     exact hSubstAux2
 
-end ArithmeticCore.V.AtlasAssembly.RationalExtensions
+end ArithmeticCore.V.AtlasAssembly.SubstMap

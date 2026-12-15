@@ -16,16 +16,16 @@ open Polynomial ArithmeticCore.V.Vojta
 private structure RingSize (R : Type) [CommRing R] where
   size : R → ℕ
   size_zero : size 0 = 0
-  bounded_neg3 : ∀ a, size (-a) = size a
-  bounded_add3 : ∀ a b, size (a + b) ≤ size a + size b
-  bounded_mul5 : ∀ a b, size (a * b) ≤ size a * size b
+  size_neg2 : ∀ a, size (-a) = size a
+  size_add2 : ∀ a b, size (a + b) ≤ size a + size b
+  size_mul4 : ∀ a b, size (a * b) ≤ size a * size b
   size_one : size 1 ≤ 1
 
 variable {R : Type} [CommRing R]
 
 private lemma RingSize.size_sub_le (N : RingSize R) (a b : R) : N.size (a - b) ≤ N.size a + N.size b
     := by
-  rw [sub_eq_add_neg, ← N.bounded_neg3 b]; exact N.bounded_add3 _ _
+  rw [sub_eq_add_neg, ← N.size_neg2 b]; exact N.size_add2 _ _
 
 private lemma RingSize.size_sum_le (N : RingSize R) {ι : Type} (s : Finset ι) (f : ι → R) :
     N.size (∑ i ∈ s, f i) ≤ ∑ i ∈ s, N.size (f i) := by
@@ -34,7 +34,7 @@ private lemma RingSize.size_sum_le (N : RingSize R) {ι : Type} (s : Finset ι) 
   | empty => simp [N.size_zero]
   | @insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (N.bounded_add3 _ _).trans (Nat.add_le_add_left ih _)
+    exact (N.size_add2 _ _).trans (Nat.add_le_add_left ih _)
 
 private lemma RingSize.size_prod_le (N : RingSize R) {ι : Type} (s : Finset ι) (f : ι → R) :
     N.size (∏ i ∈ s, f i) ≤ ∏ i ∈ s, N.size (f i) := by
@@ -43,20 +43,20 @@ private lemma RingSize.size_prod_le (N : RingSize R) {ι : Type} (s : Finset ι)
   | empty => simpa using N.size_one
   | @insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    exact (N.bounded_mul5 _ _).trans (Nat.mul_le_mul_left _ ih)
+    exact (N.size_mul4 _ _).trans (Nat.mul_le_mul_left _ ih)
 
 private lemma RingSize.size_int_unit_smul (N : RingSize R) (u : ℤˣ) (x : R) : N.size (u • x) =
     N.size x := by
   rcases Int.units_eq_one_or u with rfl | rfl
   · rw [one_smul]
-  · rw [Units.neg_smul, one_smul, N.bounded_neg3]
+  · rw [Units.neg_smul, one_smul, N.size_neg2]
 
 private def intRingSize : RingSize ℤ where
   size := Int.natAbs
   size_zero := rfl
-  bounded_neg3 := Int.natAbs_neg
-  bounded_add3 := Int.natAbs_add_le
-  bounded_mul5 a b := (Int.natAbs_mul a b).le
+  size_neg2 := Int.natAbs_neg
+  size_add2 := Int.natAbs_add_le
+  size_mul4 a b := (Int.natAbs_mul a b).le
   size_one := le_rfl
 
 private def weightedMvSize {σ : Type} (N : R → ℕ) (w : (σ →₀ ℕ) → ℕ) (P : MvPolynomial σ R) : ℕ :=
@@ -93,11 +93,11 @@ private lemma weighted_mv_size_add_le (N : RingSize R) (w : (σ →₀ ℕ) → 
     ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun a _ => ?_
   rw [← add_mul]
-  exact Nat.mul_le_mul_right _ (by simpa using N.bounded_add3 (P.coeff a) (Q.coeff a))
+  exact Nat.mul_le_mul_right _ (by simpa using N.size_add2 (P.coeff a) (Q.coeff a))
 
 private lemma weighted_mv_size_neg (N : RingSize R) (w : (σ →₀ ℕ) → ℕ) (P : MvPolynomial σ R) :
     weightedMvSize N.size w (-P) = weightedMvSize N.size w P := by
-  simp [weightedMvSize, N.bounded_neg3]
+  simp [weightedMvSize, N.size_neg2]
 
 private lemma weighted_mv_size_monomial_le (N : RingSize R) (w : (σ →₀ ℕ) → ℕ) (a : σ →₀ ℕ) (r : R) :
     weightedMvSize N.size w (MvPolynomial.monomial a r) ≤ N.size r * w a := by
@@ -132,7 +132,7 @@ private lemma weighted_mv_size_mul_le (N : RingSize R) (w : (σ →₀ ℕ) → 
   refine (weighted_mv_size_monomial_le N w _ _).trans ?_
   calc N.size (P.coeff a * Q.coeff b) * w (a + b)
       ≤ (N.size (P.coeff a) * N.size (Q.coeff b)) * (w a * w b) :=
-        Nat.mul_le_mul (N.bounded_mul5 _ _) (hw _ _)
+        Nat.mul_le_mul (N.size_mul4 _ _) (hw _ _)
     _ = _ := by ring
 
 private lemma weighted_mv_size_const_le (N : RingSize R) (w : (σ →₀ ℕ) → ℕ) (r : R) : weightedMvSize N.size w
@@ -144,9 +144,9 @@ private def RingSize.lift (N : RingSize R) (w : (σ →₀ ℕ) → ℕ) (w0 : w
     RingSize (MvPolynomial σ R) where
   size := weightedMvSize N.size w
   size_zero := by simp [weightedMvSize]
-  bounded_neg3 := weighted_mv_size_neg N w
-  bounded_add3 := weighted_mv_size_add_le N w
-  bounded_mul5 := weighted_mv_size_mul_le N w hw
+  size_neg2 := weighted_mv_size_neg N w
+  size_add2 := weighted_mv_size_add_le N w
+  size_mul4 := weighted_mv_size_mul_le N w hw
   size_one := by
     rw [← MvPolynomial.C_1]
     exact (weighted_mv_size_const_le N w 1).trans (by simpa using Nat.mul_le_mul N.size_one w0)
@@ -192,7 +192,7 @@ private lemma hasse_deriv_coeff_size_le {γ : Type} (t b : ℕ) (ht : 1 ≤ t) (
         := by
   rw [hasseDeriv_coeff]
   by_cases hk : k + m ≤ b
-  · refine ((polynomialSizeNorm t).bounded_mul5 _ _).trans ?_
+  · refine ((polynomialSizeNorm t).size_mul4 _ _).trans ?_
     have h1 : (polynomialSizeNorm t).size (((k + m).choose m : ℕ) : MvPolynomial γ ℤ) ≤ 2 ^ b :=
       (weighted_mv_size_natCast_le t _).trans ((Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by
           norm_num) hk))
@@ -208,7 +208,7 @@ private lemma RingSize.size_pow_le (N : RingSize R) (a : R) (k : ℕ) :
   | zero => simpa using N.size_one
   | succ k ih =>
     rw [pow_succ, pow_succ]
-    exact (N.bounded_mul5 _ _).trans (Nat.mul_le_mul_right _ ih)
+    exact (N.size_mul4 _ _).trans (Nat.mul_le_mul_right _ ih)
 
 private def weightedPolySize (N : R → ℕ) (s : ℕ) (p : R[X]) : ℕ := ∑ k ∈ p.support, N (p.coeff k) * s ^ k
 
@@ -233,11 +233,11 @@ private lemma weighted_poly_size_add_le (N : RingSize R) (s : ℕ) (p q : R[X]) 
     ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun k _ => ?_
   rw [← add_mul]
-  exact Nat.mul_le_mul_right _ (by simpa using N.bounded_add3 (p.coeff k) (q.coeff k))
+  exact Nat.mul_le_mul_right _ (by simpa using N.size_add2 (p.coeff k) (q.coeff k))
 
 private lemma weighted_poly_size_neg (N : RingSize R) (s : ℕ) (p : R[X]) :
     weightedPolySize N.size s (-p) = weightedPolySize N.size s p := by
-  simp [weightedPolySize, N.bounded_neg3]
+  simp [weightedPolySize, N.size_neg2]
 
 private lemma weighted_poly_size_monomial_le (N : RingSize R) (s k : ℕ) (r : R) :
     weightedPolySize N.size s (monomial k r) ≤ N.size r * s ^ k := by
@@ -269,15 +269,15 @@ private lemma weighted_poly_size_mul_le (N : RingSize R) (s : ℕ) (p q : R[X]) 
   refine (weighted_poly_size_monomial_le N s _ _).trans ?_
   calc N.size (p.coeff i * q.coeff j) * s ^ (i + j)
       ≤ (N.size (p.coeff i) * N.size (q.coeff j)) * (s ^ i * s ^ j) :=
-        Nat.mul_le_mul (N.bounded_mul5 _ _) (pow_add s i j).le
+        Nat.mul_le_mul (N.size_mul4 _ _) (pow_add s i j).le
     _ = _ := by ring
 
 private def RingSize.liftPolynomial (N : RingSize R) (s : ℕ) : RingSize R[X] where
   size := weightedPolySize N.size s
   size_zero := by simp [weightedPolySize]
-  bounded_neg3 := weighted_poly_size_neg N s
-  bounded_add3 := weighted_poly_size_add_le N s
-  bounded_mul5 := weighted_poly_size_mul_le N s
+  size_neg2 := weighted_poly_size_neg N s
+  size_add2 := weighted_poly_size_add_le N s
+  size_mul4 := weighted_poly_size_mul_le N s
   size_one := by
     rw [← monomial_zero_one]
     exact (weighted_poly_size_monomial_le N s 0 1).trans (by simpa using N.size_one)
@@ -291,31 +291,31 @@ private lemma lift_polynomial_size_X_le (N : RingSize R) (s : ℕ) : (N.liftPoly
   rw [← monomial_one_one_eq_X]
   exact (weighted_poly_size_monomial_le N s 1 1).trans (by simpa using Nat.mul_le_mul_right s N.size_one)
 
-private lemma resultant_size_le {A : Type} [CommRing A] (S : RingSize A) (f g : A[X]) (m n KernelContext TorsionUniformization : ℕ)
-    (hf : ∀ k, S.size (f.coeff k) ≤ KernelContext) (hg : ∀ k, S.size (g.coeff k) ≤ TorsionUniformization) :
-    S.size (resultant f g m n) ≤ (m + n).factorial * (TorsionUniformization ^ m * KernelContext ^ n) := by
-  have hPointwise : ∀ p : Equiv.Perm (Fin (m + n)),
-      S.size (Equiv.Perm.sign p • ∏ i, sylvester f g m n (p i) i) ≤ TorsionUniformization ^ m * KernelContext ^ n := by
+private lemma resultant_size_le {A : Type} [CommRing A] (S : RingSize A) (f g : A[X]) (m n fBound2 gBound4 : ℕ)
+    (hf : ∀ k, S.size (f.coeff k) ≤ fBound2) (hg : ∀ k, S.size (g.coeff k) ≤ gBound4) :
+    S.size (resultant f g m n) ≤ (m + n).factorial * (gBound4 ^ m * fBound2 ^ n) := by
+  have hTermBound : ∀ p : Equiv.Perm (Fin (m + n)),
+      S.size (Equiv.Perm.sign p • ∏ i, sylvester f g m n (p i) i) ≤ gBound4 ^ m * fBound2 ^ n := by
     intro p
     rw [S.size_int_unit_smul]
     refine (S.size_prod_le _ _).trans ?_
     rw [Fin.prod_univ_add]
     refine Nat.mul_le_mul ?_ ?_
-    · calc _ ≤ ∏ _i : Fin m, TorsionUniformization := Finset.prod_le_prod fun i _ => ?_
-        _ = TorsionUniformization ^ m := by simp
+    · calc _ ≤ ∏ _i : Fin m, gBound4 := Finset.prod_le_prod fun i _ => ?_
+        _ = gBound4 ^ m := by simp
       simp only [sylvester, Matrix.of_apply, Fin.addCases_left]
       split_ifs
       · exact hg _
       · rw [S.size_zero]; exact Nat.zero_le _
-    · calc _ ≤ ∏ _i : Fin n, KernelContext := Finset.prod_le_prod fun i _ => ?_
-        _ = KernelContext ^ n := by simp
+    · calc _ ≤ ∏ _i : Fin n, fBound2 := Finset.prod_le_prod fun i _ => ?_
+        _ = fBound2 ^ n := by simp
       simp only [sylvester, Matrix.of_apply, Fin.addCases_right]
       split_ifs
       · exact hf _
       · rw [S.size_zero]; exact Nat.zero_le _
   rw [resultant, Matrix.det_apply]
   refine (S.size_sum_le _ _).trans ?_
-  calc _ ≤ ∑ _p : Equiv.Perm (Fin (m + n)), TorsionUniformization ^ m * KernelContext ^ n := Finset.sum_le_sum fun p _ => hPointwise p
+  calc _ ≤ ∑ _p : Equiv.Perm (Fin (m + n)), gBound4 ^ m * fBound2 ^ n := Finset.sum_le_sum fun p _ => hTermBound p
     _ = _ := by simp [Finset.card_univ, Fintype.card_perm]
 
 private lemma hasse_product_natDegree_le {A : Type} [CommRing A] {n : ℕ} (g : A[X])
@@ -331,7 +331,7 @@ private lemma hasse_product_natDegree_le {A : Type} [CommRing A] {n : ℕ} (g : 
 private lemma hasse_resultant_eq_root_product {Ω : Type} [Field Ω] {n : ℕ} (b : ℕ) (a : Ω) (x : Fin n → Ω)
     (e : Fin n → ℕ) (hb : n * ∑ m, e m ≤ b) : hasseResultant b (splitPoly a x) e =
       C (a ^ b) * ∏ i, (1 - X * C (∏ m : Fin n, splitPolyHasseDerivEval a x m i ^ e m)) := by
-  have hdeg : (splitPoly a x).natDegree ≤ n := by
+  have hNatDegLe : (splitPoly a x).natDegree ≤ n := by
     refine (natDegree_C_mul_le _ _).trans ?_
     rw [natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C _]
     simp
@@ -339,19 +339,19 @@ private lemma hasse_resultant_eq_root_product {Ω : Type} [Field Ω] {n : ℕ} (
       (C : Ω →+* Polynomial Ω)).natDegree ≤ b := by
     refine (natDegree_sub_le _ _).trans (max_le (by simp) ?_)
     refine (natDegree_C_mul_le _ _).trans (natDegree_map_le.trans ?_)
-    exact (hasse_product_natDegree_le _ e hdeg).trans hb
+    exact (hasse_product_natDegree_le _ e hNatDegLe).trans hb
   unfold hasseResultant
   set h := (1 - C X * (∏ m : Fin n, hasseDeriv m (splitPoly a x) ^ e m).map
     (C : Ω →+* Polynomial Ω)) with hh
-  have hMapEq12 : (splitPoly a x).map (C : Ω →+* Polynomial Ω) = C (C a) * ∏ i, (X - C (C (x i))) := by
+  have hMapEq : (splitPoly a x).map (C : Ω →+* Polynomial Ω) = C (C a) * ∏ i, (X - C (C (x i))) := by
     simp [splitPoly, Polynomial.map_prod]
-  have hMon : (∏ i : Fin n, (X - C (C (x i) : Polynomial Ω))).natDegree = n := by
+  have hProdDeg : (∏ i : Fin n, (X - C (C (x i) : Polynomial Ω))).natDegree = n := by
     rw [natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C _]
     simp
-  have hProdBound := resultant_prod_left Finset.univ
+  have hResultant := resultant_prod_left Finset.univ
     (fun i : Fin n => X - C (C (x i) : Polynomial Ω)) h b (by simp) hn
-  rw [hMon] at hProdBound
-  rw [hMapEq12, resultant_C_mul_left, hProdBound, C_pow]
+  rw [hProdDeg] at hResultant
+  rw [hMapEq, resultant_C_mul_left, hResultant, C_pow]
   congr 1
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [natDegree_X_sub_C, resultant_X_sub_C_left _ _ _ hn, hh]
@@ -414,7 +414,7 @@ private lemma hasse_resultant_weighted_size_le {γ : Type} {n b : ℕ} (g : Poly
       · exact S.size_one
       · rw [S.size_zero]; exact Nat.zero_le _
     have h2 : S.size (X * C ((∏ m : Fin n, hasseDeriv m g ^ e m).coeff k)) ≤ s * A ^ b :=
-      (S.bounded_mul5 _ _).trans (Nat.mul_le_mul (lift_polynomial_size_X_le (polynomialSizeNorm t) s)
+      (S.size_mul4 _ _).trans (Nat.mul_le_mul (lift_polynomial_size_X_le (polynomialSizeNorm t) s)
         ((lift_polynomial_size_const_le (polynomialSizeNorm t) s _).trans (hasse_product_coeff_size_le t ht g e he hg k)))
     have hX : 1 ≤ s * A ^ b := Nat.mul_le_mul hs (Nat.one_le_pow _ _ hA)
     calc _ ≤ 1 + s * A ^ b := (S.size_sub_le _ _).trans (Nat.add_le_add h1 h2)
@@ -442,9 +442,9 @@ private lemma factorial_mul_bound_le_two_pow (n b : ℕ) (hn : n ≤ b) :
       subst this; simp
     · have e1 : n * n ≤ b * b := Nat.mul_le_mul hn hn
       have e2 : n * b ≤ b * b := Nat.mul_le_mul_right _ hn
-      have e3 : b * b * n ≤ b * b * b := Nat.mul_le_mul_left _ hn
-      have hEstimate12 : b * b ≤ b * b * b := Nat.le_mul_of_pos_right _ hb
-      have hRelBound : b ≤ b * b := Nat.le_mul_of_pos_right _ hb
+      have hMulLe64 : b * b * n ≤ b * b * b := Nat.mul_le_mul_left _ hn
+      have hSqLeCube6 : b * b ≤ b * b * b := Nat.le_mul_of_pos_right _ hb
+      have hbLeSq : b ≤ b * b := Nat.le_mul_of_pos_right _ hb
       nlinarith
   calc _ ≤ 2 ^ ((n + b) * (n + b)) * 2 ^ ((3 * b * b + 1) * n + b * b) := Nat.mul_le_mul h1 h3
     _ = 2 ^ ((n + b) * (n + b) + ((3 * b * b + 1) * n + b * b)) := (pow_add _ _ _).symm
@@ -496,7 +496,7 @@ private lemma hasse_resultant_coeff_bounded {γ : Type} {n b : ℕ} (g : Polynom
     have hw := weight_le_mv_size_of_mem_support intRingSize (totalDegreeWeight (K + 1)) int_size_pos_of_ne_zero hβ
     have h3 : (K + 1) ^ (β.sum fun _ e => e) ≤ K * (K + 1) ^ (b * b * n + b * b) :=
       hw.trans (hcoeff (K + 1) (by omega))
-    have h6 : (β.sum fun _ e => e) ≤ b * b * n + b * b := by
+    have hSumLe : (β.sum fun _ e => e) ≤ b * b * n + b * b := by
       by_contra hlt
       have h4 : (K + 1) ^ (b * b * n + b * b + 1) ≤ (K + 1) ^ (β.sum fun _ e => e) :=
         Nat.pow_le_pow_right (by omega) (by omega)
@@ -504,12 +504,12 @@ private lemma hasse_resultant_coeff_bounded {γ : Type} {n b : ℕ} (g : Polynom
         rw [pow_succ, mul_comm]
         exact Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_self K) (pow_pos (by omega) _)
       omega
-    have e3 : b * b * n ≤ b * b * b := Nat.mul_le_mul_left _ hn
-    have hEstimate12 : b * b ≤ b * b * b := by
+    have hMulLe64 : b * b * n ≤ b * b * b := Nat.mul_le_mul_left _ hn
+    have hSqLeCube6 : b * b ≤ b * b * b := by
       rcases Nat.eq_zero_or_pos b with hb | hb
       · simp [hb]
       · exact Nat.le_mul_of_pos_right _ hb
-    exact h6.trans (by nlinarith)
+    exact hSumLe.trans (by nlinarith)
   · have h := hcoeff 1 le_rfl
     have e2 : ∑ a ∈ ((hasseResultant b g e).coeff k).support,
         (((hasseResultant b g e).coeff k).coeff a).natAbs =

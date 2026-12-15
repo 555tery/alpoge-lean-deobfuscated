@@ -28,6 +28,7 @@ def ValuationCoverReduction : Prop := ∀ (k K U : Type) [Field k] [Field K] [Al
 
 def DifferentialChartConstruction : Prop := LocalDifferentialUnitBounds → ValuationCoverReduction → PeriodRepresentation
 
-def DerivationIntegrality2 : Prop := UniformizerExistence → UniformizerDifferentialGeneration → RegularDifferentialCriterion → CurveFieldIsOneVar → LocalDifferentialUnitBounds
+def DerivationIntegrality2 : Prop := UniformizerExistence → UniformizerDifferentialGeneration →
+    RegularDifferentialCriterion → CurveFieldIsOneVar → LocalDifferentialUnitBounds
 
 end ArithmeticCore.forAllCurveFunctionFields

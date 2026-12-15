@@ -8,7 +8,7 @@ import P.NumberFields.G.GrowthMajorantForWittVanishing
 import P.Arithmetic.P.ProjectiveHeightEstimateAssembly
 
 namespace ArithmeticCore.UniformExplicitBoundsForm
-open E E.TowerArith NumberFields NumberFields.ExplicitAbc NumberFields.PeriodBounds V.FourPointHypotheses
+open E E.TowerArith NumberFields NumberFields.ExplicitAbc NumberFields.Constants2 V.FourPointHypotheses
 open HasUniformCoordinateApproximation (below_absorb_offset)
 open TowerConstants2 (imported_below_pow_of_le_two_pow)
 
@@ -80,28 +80,28 @@ theorem factor_and_exponent_power_bounds {n y : ℕ} (h₀ : 0 < n) (hn : n ≤ 
   obtain ⟨j, hj, hj'⟩ : ∃ j, 2 ^ j ≤ i ∧ i < 2 ^ (j + 1) :=
     ⟨_, Nat.pow_log_le_self 2 i0, Nat.lt_pow_succ_log_self one_lt_two _⟩
   have hy : y ≤ 2 ^ (x + 20) := hx'.le.trans (Nat.pow_le_pow_right two_pos (by omega))
-  have hundred_le_lam : 2 ^ (x * 36 + 1180) ≤ (y + 2) ^ 10000 :=
+  have hTwoPowLeShiftPow : 2 ^ (x * 36 + 1180) ≤ (y + 2) ^ 10000 :=
     calc 2 ^ (x * 36 + 1180) = (2 ^ x) ^ 36 * 2 ^ 1180 := by rw [pow_add, pow_mul]
       _ ≤ (y + 2) ^ 36 * (y + 2) ^ 1180 :=
         Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) _) (Nat.pow_le_pow_left (by omega) _)
       _ = (y + 2) ^ (36 + 1180) := (pow_add _ _ _).symm
       _ ≤ _ := Nat.pow_le_pow_right (by omega) (by norm_num)
   have hk : ImportedBelow 0 (j + 1) 0 k := ((Nat.le_add_right k 2).trans hi'.le).trans (Nat.pow_le_pow_right two_pos hj')
-  refine ⟨?_, ((projective_exponent_le_pow h₀ (hn.trans hy)).trans (Nat.pow_le_pow_right two_pos (by omega))).trans hundred_le_lam⟩
+  refine ⟨?_, ((projective_exponent_le_pow h₀ (hn.trans hy)).trans (Nat.pow_le_pow_right two_pos (by omega))).trans hTwoPowLeShiftPow⟩
   calc nonzeroVanishingCoefficient n y k ≤ 2 ^ 2 ^ (j + (x * 36 + 1180)) :=
         below_absorb_offset (y' := j + (x * 36 + 1180))
           (imported_below_factor (j := j) (by omega) h₀ (hn.trans hy) hy (below_absorb_offset hk (by omega))) (by omega)
     _ = (2 ^ 2 ^ j) ^ 2 ^ (x * 36 + 1180) := by rw [pow_add, pow_mul]
     _ ≤ (k + 2) ^ 2 ^ (x * 36 + 1180) := Nat.pow_le_pow_left ((Nat.pow_le_pow_right two_pos hj).trans hi) _
-    _ ≤ _ := Nat.pow_le_pow_right (by omega) hundred_le_lam
+    _ ≤ _ := Nat.pow_le_pow_right (by omega) hTwoPowLeShiftPow
 
 theorem factor_exponent_growth_estimate : explicitToPrimeSelectionBound := by
-  intro prime_selection_bound_holds a G G' step F _ _ ι κ _ _ n s y k J hy hk hn hIndexJ
+  intro hInitialInput a G G' step F _ _ ι κ _ _ n s y k J hy hk hn hBound
   obtain ⟨factor, exponent⟩ := factor_and_exponent_power_bounds hn (show n ≤ y by omega) k
   have le := pow_ten_thousand_le_next_growth step y
   replace factor := factor.trans (Nat.pow_le_pow_right (by omega) le)
-  refine ExplicitInequalities2.PrimeSelectionGrowthOfVanishing.nonzero_witt_vanishing_mono (prime_selection_bound_holds n y hn (by omega) F ι κ s k J (by omega) (by omega) (by omega) hk ?_) factor
+  refine ExplicitInequalities2.PrimeSelectionGrowthOfVanishing.nonzero_witt_vanishing_mono (hInitialInput n y hn (by omega) F ι κ s k J (by omega) (by omega) (by omega) hk ?_) factor
   refine (((imported_projective_level_bound_properties _ F).2.1 _ _ factor).trans ((imported_projective_level_bound_properties _ F).2.2.2.1 _ _ (exponent.trans le))).trans ?_
-  simpa [ExplicitAbc.importedProjectiveLevelBound, logDegreeDiscScale] using hIndexJ
+  simpa [ExplicitAbc.importedProjectiveLevelBound, logDegreeDiscScale] using hBound
 
 end ArithmeticCore.UniformExplicitBoundsForm

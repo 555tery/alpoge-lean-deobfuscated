@@ -26,9 +26,9 @@ private theorem exists_point_vanishing_of_nonunit {B : Type} [CommRing B] [Algeb
   let e := AlgEquiv.ofBijective (Algebra.ofId ℂ (B ⧸ M))
     (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := ℂ) (K := B ⧸ M))
   refine ⟨e.symm.toAlgHom.comp (Ideal.Quotient.mkₐ ℂ M), ?_⟩
-  have hZeroTerm : Ideal.Quotient.mk M u = 0 :=
+  have hSumZero9 : Ideal.Quotient.mk M u = 0 :=
     Ideal.Quotient.eq_zero_iff_mem.2 (hle (Ideal.subset_span rfl))
-  simp [hZeroTerm]
+  simp [hSumZero9]
 
 theorem integrality_of_poly_bound_holds : integralityOfPolyBound := by
   intro hField hinv A _ _ _ _ m k s r h C hh hbound
@@ -93,14 +93,14 @@ theorem integrality_of_poly_bound_holds : integralityOfPolyBound := by
   let g : A →ₐ[ℂ] D := f.codRestrict D hfMem
   let φ : ℕ → A →ₐ[ℂ] ℂ := fun n => (x n).comp g
   have hPhiNe : ∀ n, φ n h ≠ 0 := by
-    intro n hZeroTerm
+    intro n hSumZero9
     have h1 : g h * (g r * ⟨w, hwMem⟩) = 1 :=
       Subtype.ext (show f h * (f r * w) = 1 by
         rw [← mul_assoc, ← map_mul]
         exact mul_inv_cancel₀ hMapMulNeZero)
     have h2 := congrArg (x n) h1
     rw [map_mul, map_one] at h2
-    rw [show x n (g h) = 0 from hZeroTerm, zero_mul] at h2
+    rw [show x n (g h) = 0 from hSumZero9, zero_mul] at h2
     exact zero_ne_one h2
   have hs : ∀ j, ∃ c : ℂ, Tendsto (fun n => φ n (s j)) atTop (𝓝 c) := fun j =>
     ⟨_, hx ⟨f (s j), Algebra.subset_adjoin (Or.inl ⟨j, rfl⟩)⟩⟩
@@ -117,8 +117,8 @@ theorem integrality_of_poly_bound_holds : integralityOfPolyBound := by
   have hPhiBound : ∀ᶠ n in atTop, ‖φ n r‖ ≤ C * (1 + ∑ j, ‖c j‖) ^ k + 1 :=
     (hlim.eventually (gt_mem_nhds (lt_add_one _))).mono fun n hn =>
       (hbound _ (hPhiNe n)).trans hn.le
-  have hZeroTerm := hu0.zero_mul_isBoundedUnder_le (isBoundedUnder_of_eventually_le hPhiBound)
-  simp only [hInvProd] at hZeroTerm
-  exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds hZeroTerm)
+  have hSumZero9 := hu0.zero_mul_isBoundedUnder_le (isBoundedUnder_of_eventually_le hPhiBound)
+  simp only [hInvProd] at hSumZero9
+  exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds hSumZero9)
 
 end ArithmeticCore.AbelianHeights2

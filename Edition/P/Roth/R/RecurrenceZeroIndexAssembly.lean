@@ -30,18 +30,18 @@ private theorem le_double_range_sum (f : ℕ → ℕ → ℕ) {n d N D : ℕ} (h
 
 theorem recurrence_zero_bound_of_inputs : ExpPolyResidueCollapseReduction := by
   intro A C hInt hH hSplit4 hA hC K _ _ N M n α P hd hn hinj hNonzero hα hgen hdeg hSelection r m hr hm hz m'
-  have hL : 0 < skolemPeriod2 N := Nat.factorial_pos _
+  have hL : 0 < skolemResiduePeriod N := Nat.factorial_pos _
   obtain ⟨Lt, hLtPos, hFamily, hVanish2⟩ := exists_bounded_torsion_exponent K
-  have hDivEq2 : Lt ∣ skolemPeriod2 N := Nat.dvd_factorial hLtPos (hFamily.trans (torsion_bound_mono hd))
-  have hRootPeriod : ∀ ζ : K, (∃ m : ℕ, 0 < m ∧ ζ ^ m = 1) → ζ ^ skolemPeriod2 N = 1 := by
+  have hDivEq2 : Lt ∣ skolemResiduePeriod N := Nat.dvd_factorial hLtPos (hFamily.trans (torsion_bound_mono hd))
+  have hRootPeriod : ∀ ζ : K, (∃ m : ℕ, 0 < m ∧ ζ ^ m = 1) → ζ ^ skolemResiduePeriod N = 1 := by
     intro ζ h
     obtain ⟨q, hq⟩ := hDivEq2
     rw [hq, pow_mul, hVanish2 ζ h, one_pow]
   obtain ⟨n', β, Q, hn', hβ, hQNonneg, hQAux, hBetaBound, hQb, heq⟩ :=
-    hSplit4 K N M (skolemPeriod2 N) (polyCoeffBound N M) n α P hn hinj hNonzero hα hdeg hSelection hL hRootPeriod r hr
+    hSplit4 K N M (skolemResiduePeriod N) (polyCoeffBound N M) n α P hn hinj hNonzero hα hdeg hSelection hL hRootPeriod r hr
   rw [heq] at hz ⊢
   rcases Nat.eq_zero_or_pos n' with rfl | hpos
-  · simp [expPolySum2]
+  · simp [exponentialPolynomialValue]
   exfalso
   have hN : 0 < N := by omega
   have hR1 : 1 ≤ zeroThreshold N M := by
@@ -55,14 +55,14 @@ theorem recurrence_zero_bound_of_inputs : ExpPolyResidueCollapseReduction := by
   by_cases imported_bound_spec : ∀ s, (Q s).eval (((m : ℤ)) : K) = 0
   · have := hInt K (zeroThreshold N M) (Q ⟨0, hpos⟩) (hQNonneg _) hRBound10 (hQb _) m (imported_bound_spec _)
     simp only [Int.cast_natCast, Nat.abs_cast] at this
-    have h0 : (0 : ℝ) ≤ (sumConstA A N : ℝ) * (1 + skolemPeriod2 N * (M + 1) + N * zeroThreshold N M +
+    have h0 : (0 : ℝ) ≤ (sumConstA A N : ℝ) * (1 + skolemResiduePeriod N * (M + 1) + N * zeroThreshold N M +
       sumConstC C N * (M + 2)) := by positivity
     linarith
   · push Not at imported_bound_spec
     have hb := hA n' N _ K rfl β Q hβ (fun i => (hQAux i).le) m
-      (by simpa [expPolySum2] using hz) imported_bound_spec
+      (by simpa [exponentialPolynomialValue] using hz) imported_bound_spec
     have hlog : ∀ x : ℝ, 0 < x → Real.log x ≤ x := fun x hx => (Real.log_le_sub_one_of_pos hx).trans (by linarith)
-    have h1 : formHeight2 β ≤ skolemPeriod2 N * (M + 1 : ℝ) := by
+    have h1 : formHeight2 β ≤ skolemResiduePeriod N * (M + 1 : ℝ) := by
       refine (hH K n' _ β (by exact_mod_cast Nat.one_le_pow _ _ (Nat.succ_pos M)) hBetaBound).trans ?_
       push_cast
       rw [Real.log_pow]
@@ -84,7 +84,7 @@ theorem recurrence_zero_bound_of_inputs : ExpPolyResidueCollapseReduction := by
     have ha : (A n' N (Module.finrank ℚ K) : ℝ) ≤ sumConstA A N := by
       exact_mod_cast le_double_range_sum (fun n d => A n N d) (hn'.trans hn) hd
     have h4 : (A n' N (Module.finrank ℚ K) : ℝ) * (1 + exponentialPolynomialHeight N β Q + Real.log |(discr K : ℝ)|) ≤
-        (sumConstA A N : ℝ) * (1 + skolemPeriod2 N * (M + 1) + N * zeroThreshold N M +
+        (sumConstA A N : ℝ) * (1 + skolemResiduePeriod N * (M + 1) + N * zeroThreshold N M +
       sumConstC C N * (M + 2)) :=
       (mul_le_mul_of_nonneg_left (by unfold exponentialPolynomialHeight; linarith) (by positivity)).trans
         (mul_le_mul_of_nonneg_right ha (by positivity))

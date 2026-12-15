@@ -101,7 +101,7 @@ theorem has_witt_degree_bound_eval_sub_eval2 (hm : Monotone Φ.F) (f : R →+* W
     exact ((hP.mul (hu0 i)).of_eq2 (add_zero γ)).add ((hEvalDegBound.mul (hu i)).of_eq2 (zero_add γ))
 end subst
 
-section tupleRuleSystem
+section ModPReduction2
 variable {ι κ : Type} [Fintype ι] [Fintype κ] {n s : ℕ} (p : ℕ) [Fact p.Prime]
 
 def pairedDepth2 (κ : Type) (n : ℕ) : Bool × κ → ℕ := fun _ => n
@@ -142,7 +142,7 @@ theorem paired_substitution_degree_bound {k : ℕ} (hk : 1 ≤ k) (ρ : κ → M
     rw [sub_eq_add_neg]
     exact (hr.of_eq2 (by ring)).add hy.neg2
   · exact hy
-end tupleRuleSystem
+end ModPReduction2
 
 section split
 variable {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq κ] {n s : ℕ} (p : ℕ) [Fact p.Prime]
@@ -262,7 +262,7 @@ theorem paired_coeff_mem_vanishing_filtration {k : ℕ} (z : ι → ResidueClosu
     rw [hw]; exact hE j (by have : j < n := hj; omega)
 end split
 
-section PowerEstimates
+section PrimeReduction3
 variable {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq κ] {n s : ℕ} (p : ℕ) [Fact p.Prime]
 
 variable (κ n) in
@@ -349,7 +349,7 @@ theorem ev_paired_sum_monomial_eq_copy (ρ : κ → MvPolynomial ι (ResidueClos
   have h := congrArg (TruncatedWittVector.coeff ⟨j, hj'⟩) hTruncateMap
   rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff, WittVector.map_coeff] at h
   exact h
-end PowerEstimates
+end PrimeReduction3
 
 section mono
 variable {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq κ] {n s : ℕ} (p : ℕ) [Fact p.Prime]
@@ -501,20 +501,20 @@ theorem copied_relation_monomial_estimate : CopiedRelationMonomialEstimate := by
     have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
     rw [add_zero] at h3
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
-  have hInitialBound : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
+  have hFilteredSum : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
       ∑ a ∈ G.support.filter (fun a => ¬ errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (falseCopies κ)) a),
         G.coeff a • σ (monomial a 1) * A ∈
         translatedWeightAbove (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) (y (.inr (.inr (i, g))))
           (indicatorWeight2 (stageSlots2 (ι := ι) (φ := Unit) κ i)) (2 * errorThreshold2 k s * N) := by
     intro g
     refine Submodule.sum_mem _ fun a ha => ?_
-    obtain ⟨hA7, haAux6⟩ := Finset.mem_filter.1 ha
+    obtain ⟨hMemSupport, haAux6⟩ := Finset.mem_filter.1 ha
     have hsplit : indexWeight p (indicatorWeight2 (Finset.univ : Finset (Bool × κ))) a =
         indexWeight p (indicatorWeight2 (falseCopies κ)) a + indexWeight p (indicatorWeight2 (trueCopies κ)) a := by
       rw [← index_weight_add4]; congr 1; funext quarterMin
       rcases quarterMin with ⟨b, c⟩; cases b <;> simp [indicatorWeight2, falseCopies, trueCopies]
     have hE : 2 * errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (trueCopies κ)) a := by
-      have := hIndexWeightEq a hA7; push Not at haAux6; linarith
+      have := hIndexWeightEq a hMemSupport; push Not at haAux6; linarith
     have h1 := translate_lifted_point_eval (p := p) (s := s) hn z ρ pl i g a
     have h2 : σ (monomial a 1) ∈ translatedWeightAbove (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) (y (.inr (.inr (i, g))))
         (indicatorWeight2 (stageSlots2 (ι := ι) (φ := Unit) κ i)) (2 * errorThreshold2 k s * N) :=
@@ -526,8 +526,8 @@ theorem copied_relation_monomial_estimate : CopiedRelationMonomialEstimate := by
   show _ ∈ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (product_le_sections κ n i) ⊔ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (baseConstraint κ n)
   refine Submodule.mem_sup.2 ⟨⟨_, hSubsetSupport _ (Finset.filter_subset _ _)⟩, ?_, ⟨_, hSubsetSupport _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
   unfold product_le_sections
-  refine mem_join_expressions2 p _ N y _ _ (hInitialBound _) fun x hx => ?_
+  refine mem_join_expressions2 p _ N y _ _ (hFilteredSum _) fun x hx => ?_
   obtain ⟨g, -, rfl⟩ := List.mem_map.1 hx
-  exact hInitialBound g
+  exact hFilteredSum g
 
 end ArithmeticCore.NumberFields.PrimeSelectionBound

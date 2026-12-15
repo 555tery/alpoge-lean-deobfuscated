@@ -43,12 +43,14 @@ def HigherGenusUniformIntegralBound : Prop := ∀ r : ℕ, ∃ B : ℕ, ∀ G : 
 
 def GenusZeroSubpolyCount : Prop := ∀ (r : ℕ) (A δ : ℝ), 0 < δ → ∃ J₀ : ℝ, ∀ J, J₀ ≤ J →
   ∀ (G : ℚ[X][X]) (K : Type) [Field K] [Algebra ℚ K] (t y : K), totalDegreeLe G r →
-    integerCoeffsBounded G (Real.exp (A * J)) → ArithmeticResults.Curves2.importedIsModel G t y → ArithmeticResults.Curves2.IsCurveFunctionField ℚ K →
+    integerCoeffsBounded G (Real.exp (A * J)) → ArithmeticResults.Curves2.importedIsModel G t y →
+        ArithmeticResults.Curves2.IsCurveFunctionField ℚ K →
       ArithmeticResults.Curves2.genus2 ℚ K = 0 → topFormNonvanishing G r → ((boxZeros G (Real.exp J)).ncard : ℝ) ≤ Real.exp (δ * J)
 
 def GenusOneSubpolyCount : Prop := ∀ (r : ℕ) (A δ : ℝ), 0 < δ → ∃ J₀ : ℝ, ∀ J, J₀ ≤ J →
   ∀ (G : ℚ[X][X]) (K : Type) [Field K] [Algebra ℚ K] (t y : K), totalDegreeLe G r →
-    integerCoeffsBounded G (Real.exp (A * J)) → ArithmeticResults.Curves2.importedIsModel G t y → ArithmeticResults.Curves2.IsCurveFunctionField ℚ K →
+    integerCoeffsBounded G (Real.exp (A * J)) → ArithmeticResults.Curves2.importedIsModel G t y →
+        ArithmeticResults.Curves2.IsCurveFunctionField ℚ K →
       ArithmeticResults.Curves2.genus2 ℚ K = 1 → ((boxZeros G (Real.exp J)).ncard : ℝ) ≤ Real.exp (δ * J)
 
 def ShiftEvalFormula : Prop := ∀ (G : ℚ[X][X]) (a b x y : ℚ), (shift G a b).evalEval x y = G.evalEval (x + a) (y + b)
@@ -74,10 +76,13 @@ def CoefficientDescentReduction2 : Prop := CommonZeroCubicBound → IntegerSiege
 
 def HigherGenusBoundReduction : Prop := ArithmeticResults.Curves2.PlaneModelZeroCountBound → HigherGenusUniformIntegralBound
 
-def NondegenerateEpsilonAssembly : Prop := AbsIrreducibleImpliesIrreducible → (∀ G : ℚ[X][X], absolutelyIrreducible G → 0 < G.natDegree → ∃ g, HasFunctionFieldGenus G g) →
-  CoefficientDescentOfManyBoxZeros → HigherGenusUniformIntegralBound → GenusZeroSubpolyCount → GenusOneSubpolyCount → BinaryProjectiveTriple
+def NondegenerateEpsilonAssembly : Prop := AbsIrreducibleImpliesIrreducible → (∀ G : ℚ[X][X], absolutelyIrreducible G →
+    0 < G.natDegree → ∃ g, HasFunctionFieldGenus G g) →
+  CoefficientDescentOfManyBoxZeros → HigherGenusUniformIntegralBound → GenusZeroSubpolyCount → GenusOneSubpolyCount →
+      BinaryProjectiveTriple
 
-def ShiftedBoxEpsilonAssembly : Prop := AbsIrreducibleImpliesIrreducible → ShiftEvalFormula → ShiftPreservesDegreeBound → ShiftPreservesAbsIrreducible → ShiftPreservesGenus →
+def ShiftedBoxEpsilonAssembly : Prop := AbsIrreducibleImpliesIrreducible → ShiftEvalFormula → ShiftPreservesDegreeBound →
+    ShiftPreservesAbsIrreducible → ShiftPreservesGenus →
   CoefficientDescentOfManyBoxZeros → HigherGenusUniformIntegralBound → GenusOneSubpolyCount → ShiftedBoxEpsilonBound
 
 end ArithmeticCore.IntegralPointCounting2.SaturatedFiltration

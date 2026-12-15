@@ -19,10 +19,10 @@ open MvPolynomial
 
 abbrev hFirstProduct2 : Type := MvPolynomial (Fin 5) ℤ
 
-theorem diff_eq_coeff_addition_pullback (f : hFirstProduct2) : CyclicIsogenyBounds.D ℤ f = pderiv 0 f - (2 * CyclicIsogenyBounds.aVar ℤ ^ 2 * (2 * CyclicIsogenyBounds.lambdaVar ℤ - 1)) * pderiv 1 f +
+theorem D_eq_pderiv (f : hFirstProduct2) : CyclicIsogenyBounds.D ℤ f = pderiv 0 f - (2 * CyclicIsogenyBounds.aVar ℤ ^ 2 * (2 * CyclicIsogenyBounds.lambdaVar ℤ - 1)) * pderiv 1 f +
     CyclicIsogenyBounds.aVar ℤ * ((CyclicIsogenyBounds.pVar ℤ ^ 2 - CyclicIsogenyBounds.qVar ℤ) * pderiv 2 f + (4 * (CyclicIsogenyBounds.pVar ℤ * CyclicIsogenyBounds.qVar ℤ - CyclicIsogenyBounds.rVar ℤ)) * pderiv 3 f +
-      (6 * (CyclicIsogenyBounds.pVar ℤ * CyclicIsogenyBounds.rVar ℤ - CyclicIsogenyBounds.qVar ℤ ^ 2)) * pderiv 4 f) + CyclicIsogenyBounds.hFixedCone ℤ * pderiv 2 f := by
-  simp only [CyclicIsogenyBounds.D, CyclicIsogenyBounds.e, CyclicIsogenyBounds.thetaPowerProducts, Derivation.add_apply, Derivation.sub_apply, Derivation.smul_apply,
+      (6 * (CyclicIsogenyBounds.pVar ℤ * CyclicIsogenyBounds.rVar ℤ - CyclicIsogenyBounds.qVar ℤ ^ 2)) * pderiv 4 f) + CyclicIsogenyBounds.aLambdaTimesLambdaSubOne ℤ * pderiv 2 f := by
+  simp only [CyclicIsogenyBounds.D, CyclicIsogenyBounds.e, CyclicIsogenyBounds.pCoordinateDerivation, Derivation.add_apply, Derivation.sub_apply, Derivation.smul_apply,
     smul_eq_mul]
 
 theorem total_degree_add_le_of_le2 {a b : hFirstProduct2} {n : ℕ} (ha : a.totalDegree ≤ n) (hb : b.totalDegree ≤ n) :
@@ -81,7 +81,7 @@ theorem total_degree_derivation_le_add_two (f : hFirstProduct2) : (CyclicIsogeny
     exact Nat.zero_le _
   · have hp : ∀ k : Fin 5, (pderiv k f).totalDegree ≤ f.totalDegree - 1 := fun k => total_degree_pderiv_le_sub_one2 k f
     have key : (CyclicIsogenyBounds.D ℤ f).totalDegree ≤ 3 + (f.totalDegree - 1) := by
-      rw [diff_eq_coeff_addition_pullback]
+      rw [D_eq_pderiv]
       refine total_degree_add_le_of_le2 (total_degree_add_le_of_le2 (total_degree_sub_le_of_le2 ?_ ?_) ?_) ?_
       · exact (hp 0).trans (by omega)
       · refine (total_degree_mul_le_of_le (total_degree_mul_le_of_le (total_degree_mul_le_of_le (total_degree_of_nat_le_zero2 2) (total_degree_pow_le_of_le 2 (total_degree_var_le_one 1)))
@@ -112,7 +112,7 @@ theorem coeff_norm_neg6 (f : hFirstProduct2) : mvPolynomialCoeffNorm (-f) = mvPo
 
 theorem coeff_norm_sub_le2 (f g : hFirstProduct2) : mvPolynomialCoeffNorm (f - g) ≤ mvPolynomialCoeffNorm f + mvPolynomialCoeffNorm g := by
   rw [sub_eq_add_neg, ← coeff_norm_neg6 g]
-  exact Bounds20.mv_coeff_norm_add_le _ _
+  exact Bounds20.coeffNorm_add_le9 _ _
 
 theorem coeff_norm_of_nat (n : ℕ) [n.AtLeastTwo] : mvPolynomialCoeffNorm (OfNat.ofNat n : hFirstProduct2) = n := by
   rw [← map_ofNat C n, Bounds20.coeff_norm_const]
@@ -124,7 +124,7 @@ theorem coeff_norm_mul_le_of_le2 {a b : hFirstProduct2} {p q : ℕ} (ha : mvPoly
 
 theorem coeff_norm_add_le_of_le2 {a b : hFirstProduct2} {p q : ℕ} (ha : mvPolynomialCoeffNorm a ≤ p) (hb : mvPolynomialCoeffNorm b ≤ q) :
     mvPolynomialCoeffNorm (a + b) ≤ p + q :=
-  (Bounds20.mv_coeff_norm_add_le a b).trans (Nat.add_le_add ha hb)
+  (Bounds20.coeffNorm_add_le9 a b).trans (Nat.add_le_add ha hb)
 
 theorem coeff_norm_sub_le_of_le2 {a b : hFirstProduct2} {p q : ℕ} (ha : mvPolynomialCoeffNorm a ≤ p) (hb : mvPolynomialCoeffNorm b ≤ q) :
     mvPolynomialCoeffNorm (a - b) ≤ p + q :=
@@ -140,21 +140,21 @@ theorem coeff_norm_of_nat_le (n : ℕ) [n.AtLeastTwo] : mvPolynomialCoeffNorm (O
 theorem coeff_norm_derivation_le (f : hFirstProduct2) : mvPolynomialCoeffNorm (CyclicIsogenyBounds.D ℤ f) ≤ 31 * (f.totalDegree * mvPolynomialCoeffNorm f) := by
   have hp : ∀ k : Fin 5, mvPolynomialCoeffNorm (pderiv k f) ≤ f.totalDegree * mvPolynomialCoeffNorm f :=
     fun k => (polynomial_partial_derivative_bounds (Fin 5) k f).1
-  rw [diff_eq_coeff_addition_pullback]
+  rw [D_eq_pderiv]
   have c1 : mvPolynomialCoeffNorm (2 * CyclicIsogenyBounds.aVar ℤ ^ 2 * (2 * CyclicIsogenyBounds.lambdaVar ℤ - 1) : hFirstProduct2) ≤ 2 * 1 ^ 2 * (2 * 1 + 1) :=
     coeff_norm_mul_le_of_le2 (coeff_norm_mul_le_of_le2 (coeff_norm_of_nat_le 2) (coeff_norm_pow_le_of_le2 2 (coeff_norm_var_le_one 1)))
       (coeff_norm_sub_le_of_le2 (coeff_norm_mul_le_of_le2 (coeff_norm_of_nat_le 2) (coeff_norm_var_le_one 0)) Bounds20.coeff_norm_one_le2)
   have c2 : mvPolynomialCoeffNorm (CyclicIsogenyBounds.pVar ℤ ^ 2 - CyclicIsogenyBounds.qVar ℤ : hFirstProduct2) ≤ 1 ^ 2 + 1 :=
     coeff_norm_sub_le_of_le2 (coeff_norm_pow_le_of_le2 2 (coeff_norm_var_le_one 2)) (coeff_norm_var_le_one 3)
-  have finiteness_branch_of_auxiliary_results : mvPolynomialCoeffNorm (4 * (CyclicIsogenyBounds.pVar ℤ * CyclicIsogenyBounds.qVar ℤ - CyclicIsogenyBounds.rVar ℤ) : hFirstProduct2) ≤ 4 * (1 * 1 + 1) :=
+  have hCoeffA : mvPolynomialCoeffNorm (4 * (CyclicIsogenyBounds.pVar ℤ * CyclicIsogenyBounds.qVar ℤ - CyclicIsogenyBounds.rVar ℤ) : hFirstProduct2) ≤ 4 * (1 * 1 + 1) :=
     coeff_norm_mul_le_of_le2 (coeff_norm_of_nat_le 4) (coeff_norm_sub_le_of_le2 (coeff_norm_mul_le_of_le2 (coeff_norm_var_le_one 2) (coeff_norm_var_le_one 3)) (coeff_norm_var_le_one 4))
-  have slotLabels : mvPolynomialCoeffNorm (6 * (CyclicIsogenyBounds.pVar ℤ * CyclicIsogenyBounds.rVar ℤ - CyclicIsogenyBounds.qVar ℤ ^ 2) : hFirstProduct2) ≤ 6 * (1 * 1 + 1 ^ 2) :=
+  have hCoeffB : mvPolynomialCoeffNorm (6 * (CyclicIsogenyBounds.pVar ℤ * CyclicIsogenyBounds.rVar ℤ - CyclicIsogenyBounds.qVar ℤ ^ 2) : hFirstProduct2) ≤ 6 * (1 * 1 + 1 ^ 2) :=
     coeff_norm_mul_le_of_le2 (coeff_norm_of_nat_le 6) (coeff_norm_sub_le_of_le2 (coeff_norm_mul_le_of_le2 (coeff_norm_var_le_one 2) (coeff_norm_var_le_one 4)) (coeff_norm_pow_le_of_le2 2 (coeff_norm_var_le_one 3)))
-  have widthFactor : mvPolynomialCoeffNorm (CyclicIsogenyBounds.hFixedCone ℤ : hFirstProduct2) ≤ 1 * 1 * (1 + 1) :=
+  have hCoeffC : mvPolynomialCoeffNorm (CyclicIsogenyBounds.aLambdaTimesLambdaSubOne ℤ : hFirstProduct2) ≤ 1 * 1 * (1 + 1) :=
     coeff_norm_mul_le_of_le2 (coeff_norm_mul_le_of_le2 (coeff_norm_var_le_one 1) (coeff_norm_var_le_one 0)) (coeff_norm_sub_le_of_le2 (coeff_norm_var_le_one 0) Bounds20.coeff_norm_one_le2)
   refine (coeff_norm_add_le_of_le2 (coeff_norm_add_le_of_le2 (coeff_norm_sub_le_of_le2 (hp 0) (coeff_norm_mul_le_of_le2 c1 (hp 1)))
-    (coeff_norm_mul_le_of_le2 (coeff_norm_var_le_one 1) (coeff_norm_add_le_of_le2 (coeff_norm_add_le_of_le2 (coeff_norm_mul_le_of_le2 c2 (hp 2)) (coeff_norm_mul_le_of_le2 finiteness_branch_of_auxiliary_results (hp 3)))
-      (coeff_norm_mul_le_of_le2 slotLabels (hp 4))))) (coeff_norm_mul_le_of_le2 widthFactor (hp 2))).trans ?_
+    (coeff_norm_mul_le_of_le2 (coeff_norm_var_le_one 1) (coeff_norm_add_le_of_le2 (coeff_norm_add_le_of_le2 (coeff_norm_mul_le_of_le2 c2 (hp 2)) (coeff_norm_mul_le_of_le2 hCoeffA (hp 3)))
+      (coeff_norm_mul_le_of_le2 hCoeffB (hp 4))))) (coeff_norm_mul_le_of_le2 hCoeffC (hp 2))).trans ?_
   apply Nat.le_of_eq
   ring
 

@@ -10,7 +10,8 @@ import P.Arithmetic.S.SquarefreeFormHeightAndShearStatements
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
+    ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
 
 def GraphWittFamilyMap : Prop :=
   ∀ (R S : Type) [CommRing R] [CommRing S] (f : R →+* S) (r K : ℕ) (G : MvPolynomial (Fin 2) R)
@@ -30,7 +31,8 @@ def LogHouseProductAndNormBounds : Prop :=
 def FrobeniusPowerNonvanishing : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] {ι : Type} (n : ℕ) (z : ι → ResidueClosureWittVectors p) (a : ι) (E : ℕ), 0 < n →
       IsUnit (z a) →
-    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) z (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X a ^ E)) ≠ 0
+    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) z (wittFrobeniusSubstitution p (fun _ : ι =>
+        n) (PrimeCoordinates.PrimeFieldClosure p) (X a ^ E)) ≠ 0
 
 def BoundedShearBezout : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (q j : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F)) (B : ℝ), 1 ≤ q →

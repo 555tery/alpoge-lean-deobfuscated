@@ -10,7 +10,7 @@ import P.Vojta.B.BoundedIntegerPolynomialClosure
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open StatementData (ht)
 
 namespace ZeroDimensionalHeightBound
@@ -71,7 +71,7 @@ theorem le_growth_iterate {b : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction b G
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply']; exact ih.trans (growth_dominates_linear hG _).1
 
-theorem coordinate_height_of_no_free_vars [NumberField k] {b : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction b G) (hRoot5 : Lang2.ImplicitDerivativeHeightBound G)
+theorem coordinate_height_of_no_free_vars [NumberField k] {b : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction b G) (hEvalZero41 : Lang2.ImplicitDerivativeHeightBound G)
     (growthLabelVertex : boundedAlgebraicRelation b G) {d g : ℕ} {𝓛 : RationalPolynomialData (Fin d) 0} {c : 𝓛.γ → k} {a : Fin d → k} (hd : d ≤ b)
     (hsize : 𝓛.Size2 g) (hst : isRegularAtPoint 𝓛 c a) (hs : 𝓛.s = 0) (l : Fin d) :
     ht (a l) ≤ G (G (G g)) * height2 c := by
@@ -99,7 +99,7 @@ theorem coordinate_height_of_no_free_vars [NumberField k] {b : ℕ} {G : ℕ →
     rw [eval_option_equiv_left, aeval_rename, hcomp]
   have hsub : ∀ f : Option T → k, aeval f (subst c P) = aeval (Sum.elim c fun _ => f none) P := by
     intro f; rw [aeval_subst]; conv_lhs => rw [hunique f]
-  have hbound := hRoot5 (G (G g)) k 𝓛.γ c (a l) _ (univariate_bound_of_option_polynomial (polynomial_bound_rename hPb e))
+  have hbound := hEvalZero41 (G (G g)) k 𝓛.γ c (a l) _ (univariate_bound_of_option_polynomial (polynomial_bound_rename hPb e))
     (by
       by_contra imported_bound_spec
       push Not at imported_bound_spec
@@ -115,13 +115,13 @@ end ZeroDimensionalHeightBound
 
 open ZeroDimensionalHeightBound in
 theorem zero_dimensional_height_bound : ZeroDimensionalHeightBound := by
-  intro b G G' hGMono hRoot5 growthLabelVertex k _ _ d g 𝓛 c a hd hsize hst hs
+  intro b G G' hGMono hEvalZero41 growthLabelVertex k _ _ d g 𝓛 c a hd hsize hst hs
   have hG := hGMono.1
   set N := G (G (G g))
   have hH := one_le_height2 c
   have hHeightSum : ∑ l, ht (a l) ≤ d * (N * height2 c) := by
     calc ∑ l, ht (a l) ≤ ∑ _l : Fin d, N * height2 c :=
-          Finset.sum_le_sum fun l _ => coordinate_height_of_no_free_vars hG hRoot5 growthLabelVertex hd hsize hst hs l
+          Finset.sum_le_sum fun l _ => coordinate_height_of_no_free_vars hG hEvalZero41 growthLabelVertex hd hsize hst hs l
       _ = d * (N * height2 c) := by simp [Finset.sum_const]
   have hconst : d * (N + 1) < G' g := by
     have h1 : d * (N + 1) < G N := ((Nat.mul_le_mul_right _ hd).trans_lt (growth_dominates_linear hG N).2)

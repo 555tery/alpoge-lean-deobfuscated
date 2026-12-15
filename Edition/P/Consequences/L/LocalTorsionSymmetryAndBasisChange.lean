@@ -357,7 +357,8 @@ theorem local_torsion_bound_of_symmetries : BadReductionLineReduction := by
         truncatedXSize v ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)) (e' (g a)) =
         truncatedXSize v ((curveWithJInvariant2 (jInv2 W)).baseChange (AlgebraicClosure F)) (e' a) := fun a => by
       change truncatedXSize _ _ (φ (e (g a))) = truncatedXSize _ _ (φ (e a))
-      rw [hg, hPhiSpec, local_point_size_sign_invariant _ _ hs, local_point_size_galois_invariant (curveWithJInvariant2 (jInv2 W)) v σ hValSigma]
+      rw [hg, hPhiSpec, local_point_size_sign_invariant _ _ hs, local_point_size_galois_invariant (curveWithJInvariant2
+          (jInv2 W)) v σ hValSigma]
     obtain ⟨s', hs', hG⟩ := exists_uniform_sign_mod_span (by omega) G u (fun a => hAgreement (g a) a (hpos a))
     refine ⟨s', hs', fun a => ?_⟩
     obtain ⟨c, hc⟩ := hG a

@@ -23,7 +23,7 @@ theorem finite_dual_of_dual_derivations (h : DualDerivationsExist2) : DualDeriva
 theorem point_bounds_of_specialization_bounds (h : LogJacobianSpecializationBound) : ArithmeticCore.V.JacobianContractionBound := by
   classical
   intro X K₀ _ _ hFG ι n shiftDerivation T₀ hT B _ u _ hBound
-  obtain ⟨ψ, S, G, N, hψ, hS, hSLeG, H⟩ := h X.K X.κ K₀ hFG X.fg2 X.fg ι n X.s shiftDerivation T₀ X.D (hT ▸ X.basis)
+  obtain ⟨ψ, S, G, N, hψ, hS, hSLeG, H⟩ := h X.K X.κ K₀ hFG X.finiteSet X.fg ι n X.s shiftDerivation T₀ X.D (hT ▸ X.basis)
     (hT ▸ ⟨X.vertical, X.dual⟩) B u
   refine ⟨ψ, S, insert ψ (insert ψ⁻¹ (G ∪ Finset.univ.image fun a => ι (logJacobianDet shiftDerivation (u a)))), N, hS,
     fun c hc => by simp [hSLeG hc], by simp, fun F _ z hG => ?_⟩

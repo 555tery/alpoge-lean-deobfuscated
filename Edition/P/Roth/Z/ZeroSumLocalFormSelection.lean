@@ -144,12 +144,12 @@ theorem zero_sum_frame_proximity_bound : zeroSumFrameProximityBound := by
   have hU : (⋃ r, Function.mulSupport fun v : FinitePlace K => v (x r)).Finite :=
     Set.finite_iUnion fun r => FinitePlace.hasFiniteMulSupport (hx0 r)
   set U := hU.toFinset
-  have hSupport8 : ∀ r, Function.mulSupport (fun v : FinitePlace K => v (x r)) ⊆ (U : Set (FinitePlace K)) :=
+  have hSupportSub : ∀ r, Function.mulSupport (fun v : FinitePlace K => v (x r)) ⊆ (U : Set (FinitePlace K)) :=
     fun r v hWitness => Finset.mem_coe.mpr (hU.mem_toFinset.mpr (Set.mem_iUnion.mpr ⟨r, hWitness⟩))
   have hCoordEqOneOffU : ∀ v, v ∉ U → ∀ r, v (x r) = 1 := by
     intro v hWitness r
     by_contra h
-    exact hWitness (Finset.mem_coe.mp (hSupport8 r (Function.mem_mulSupport.mpr h)))
+    exact hWitness (Finset.mem_coe.mp (hSupportSub r (Function.mem_mulSupport.mpr h)))
   set P : FinitePlace K → Prop := fun v => ∃ i j, v (x i) ≠ v (x j) with hPEq
   have hFiniteNormEqCoord : ∀ v, ¬ P v → ∀ r, finiteNorm2 v x = v (x r) := by
     intro v hWitness r
@@ -182,7 +182,7 @@ theorem zero_sum_frame_proximity_bound : zeroSumFrameProximityBound := by
     have hdPos : 0 < d := by rw [hd]; exact_mod_cast Module.finrank_pos
     have hSumMultEqD : ∑ w : InfinitePlace K, (w.mult : ℝ) = d := by
       rw [hd]; exact_mod_cast InfinitePlace.sum_mult_eq
-    have hMulSupp : Function.mulSupport (fun v : FinitePlace K => finiteNorm2 v x) ⊆ (U : Set (FinitePlace K)) := by
+    have hProdSupportSub : Function.mulSupport (fun v : FinitePlace K => finiteNorm2 v x) ⊆ (U : Set (FinitePlace K)) := by
       intro v hWitness
       by_contra h
       apply Function.mem_mulSupport.mp hWitness
@@ -191,7 +191,7 @@ theorem zero_sum_frame_proximity_bound : zeroSumFrameProximityBound := by
     have hLogHeightEq : Real.log (relativeMultiplicativeHeight x) = ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) +
         ∑ v ∈ U, Real.log (finiteNorm2 v x) := by
       unfold relativeMultiplicativeHeight
-      rw [finprod_eq_prod_of_mulSupport_subset _ hMulSupp]
+      rw [finprod_eq_prod_of_mulSupport_subset _ hProdSupportSub]
       rw [Real.log_mul (Finset.prod_ne_zero_iff.mpr fun w _ => (pow_pos (hInfiniteNormPos w) _).ne')
         (Finset.prod_ne_zero_iff.mpr fun v _ => (hFiniteNormPos v).ne'),
         Real.log_prod fun w _ => (pow_pos (hInfiniteNormPos w) _).ne', Real.log_prod fun v _ => (hFiniteNormPos v).ne']
@@ -200,7 +200,7 @@ theorem zero_sum_frame_proximity_bound : zeroSumFrameProximityBound := by
         ∑ v ∈ U, Real.log (v (x r)) = 0 := by
       intro r
       have h := prod_abs_eq_one (hx0 r)
-      rw [finprod_eq_prod_of_mulSupport_subset _ (hSupport8 r)] at h
+      rw [finprod_eq_prod_of_mulSupport_subset _ (hSupportSub r)] at h
       have h' := congrArg Real.log h
       rw [Real.log_one, Real.log_mul (Finset.prod_ne_zero_iff.mpr fun w _ =>
           (pow_pos (InfinitePlace.pos_iff.mpr (hx0 r)) _).ne')

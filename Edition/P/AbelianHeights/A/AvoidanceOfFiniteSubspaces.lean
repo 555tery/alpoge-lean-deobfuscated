@@ -9,7 +9,7 @@ public import P.AbelianHeights.A.AssociatedPrimesRegularPairs
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 theorem exists_vector_avoiding_subspaces : SubspaceAvoidance := by
   intro k E _ _ _ _ V F hV hF
@@ -29,4 +29,4 @@ theorem exists_vector_avoiding_subspaces : SubspaceAvoidance := by
   | some U =>
     exact hF U.1 U.2 fun x hx => hi.ge (Submodule.mem_top (x := (⟨x, hx⟩ : V)))
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

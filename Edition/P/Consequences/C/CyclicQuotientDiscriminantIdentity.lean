@@ -220,7 +220,8 @@ private lemma twoCubic_xRep_ne_zero {K : Type} [Field K] (W : WeierstrassCurve K
     exact neg_add_cancel _
 
 open Classical in
-private lemma cyclic_quotient_discr_mul_prod_complex (hU : CompatiblePeriodPairExists) (hA : ComplexUniformization3) (hD : LatticeDiscriminantProduct)
+private lemma cyclic_quotient_discr_mul_prod_complex (hU : CompatiblePeriodPairExists) (hA : ComplexUniformization3)
+    (hD : LatticeDiscriminantProduct)
     (W : WeierstrassCurve ℂ) (p : ℕ) (T : W.toAffine.Point) (hΔ : W.Δ ≠ 0) (hp : p.Prime)
     (hFifth : 5 ≤ p) (hT : addOrderOf T = p) :
     (cyclicQuotientCurve W p T).Δ * (∏ k ∈ Finset.Ico 1 p, importedTwoCubic W ((k • T).xRep 0)) ^ 2 =

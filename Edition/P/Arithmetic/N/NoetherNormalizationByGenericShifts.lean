@@ -9,7 +9,7 @@ public import P.Arithmetic.E.EffectiveNullstellensatzStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Nullstellensatz2
+namespace ArithmeticCore.HeightGrowth
 namespace NoetherNormalization2
 open scoped Polynomial
 
@@ -38,8 +38,8 @@ theorem natDegree_eval_line_le_and_leading_coeff {σ K : Type*} [Fintype σ] [Co
         f (MvPolynomial.eval μ (MvPolynomial.homogeneousComponent P.totalDegree P)) := by
   set L : σ → B[X] := fun i => Polynomial.C (f (μ i)) * Polynomial.X + Polynomial.C (w i)
   have hL : ∀ i, (L i).natDegree ≤ 1 := fun i => by simp only [L]; compute_degree
-  have hLBound2 : ∀ i, (L i).coeff 1 = f (μ i) := fun i => by simp [L]
-  have hMon : ∀ m : σ →₀ ℕ, (∏ i, L i ^ m i).natDegree ≤ m.degree ∧
+  have hCoeffOne : ∀ i, (L i).coeff 1 = f (μ i) := fun i => by simp [L]
+  have hProdDeg : ∀ m : σ →₀ ℕ, (∏ i, L i ^ m i).natDegree ≤ m.degree ∧
       (∏ i, L i ^ m i).coeff m.degree = ∏ i, f (μ i) ^ m i := by
     intro m
     have hb : ∀ i ∈ Finset.univ, (L i ^ m i).natDegree ≤ m i * 1 :=
@@ -51,20 +51,20 @@ theorem natDegree_eval_line_le_and_leading_coeff {σ K : Type*} [Fintype σ] [Co
     rw [h2]
     refine Finset.prod_congr rfl fun i _ => ?_
     have h3 := Polynomial.coeff_pow_of_natDegree_le (m := m i) (hL i)
-    rwa [mul_one, hLBound2] at h3
+    rwa [mul_one, hCoeffOne] at h3
   have hIndexWeightEq : ∀ m ∈ P.support, m.degree ≤ P.totalDegree := fun m hm => by
     rw [Finsupp.degree_apply]; exact MvPolynomial.le_totalDegree hm
   rw [MvPolynomial.eval₂_eq']
   refine ⟨Polynomial.natDegree_sum_le_of_forall_le _ _ fun m hm =>
-    (Polynomial.natDegree_C_mul_le _ _).trans ((hMon m).1.trans (hIndexWeightEq m hm)), ?_⟩
+    (Polynomial.natDegree_C_mul_le _ _).trans ((hProdDeg m).1.trans (hIndexWeightEq m hm)), ?_⟩
   rw [MvPolynomial.homogeneousComponent_apply, map_sum, map_sum, Finset.sum_filter, Polynomial.finsetSum_coeff]
   refine Finset.sum_congr rfl fun m hm => ?_
   rw [RingHom.comp_apply, Polynomial.coeff_C_mul]
   split_ifs with hd
-  · rw [← hd, (hMon m).2, MvPolynomial.eval_monomial, map_mul, Finsupp.prod_fintype _ _ (by simp), map_prod]
+  · rw [← hd, (hProdDeg m).2, MvPolynomial.eval_monomial, map_mul, Finsupp.prod_fintype _ _ (by simp), map_prod]
     simp [map_pow]
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt, mul_zero]
-    exact (hMon m).1.trans_lt (lt_of_le_of_ne (hIndexWeightEq m hm) hd)
+    exact (hProdDeg m).1.trans_lt (lt_of_le_of_ne (hIndexWeightEq m hm) hd)
 
 end Poly
 
@@ -144,11 +144,11 @@ theorem exists_noether_normalization_fin [Infinite K] [Nontrivial A] (n : ℕ) :
     obtain ⟨μ, hμ, hlast⟩ := exists_eval_ne_zero_and_coord_ne_zero (homogeneousComponent_totalDegree_ne_zero2 hP0) (Fin.last k)
     set t := (μ (Fin.last k))⁻¹ • z (Fin.last k) with htDef
     set z' : Fin k → A := fun i => z i.castSucc - μ i.castSucc • t
-    obtain ⟨m, ψ, hind, hSpan, hint⟩ := ih z'
-    have hzPrimeMemSpan : ∀ i, z' i ∈ Submodule.span K (Set.range z) := fun i =>
+    obtain ⟨m, ψ, hind, hMem101, hint⟩ := ih z'
+    have hzSpan : ∀ i, z' i ∈ Submodule.span K (Set.range z) := fun i =>
       Submodule.sub_mem _ (Submodule.subset_span ⟨_, rfl⟩)
         (Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)))
-    refine ⟨m, ψ, hind, fun i => Submodule.span_le.mpr (Set.range_subset_iff.mpr hzPrimeMemSpan) (hSpan i), ?_⟩
+    refine ⟨m, ψ, hind, fun i => Submodule.span_le.mpr (Set.range_subset_iff.mpr hzSpan) (hMem101 i), ?_⟩
     set R := Algebra.adjoin K (Set.range z')
     have hw : ∀ i, z i - μ i • t ∈ R := by
       intro i
@@ -160,13 +160,13 @@ theorem exists_noether_normalization_fin [Infinite K] [Nontrivial A] (n : ℕ) :
     have ht : IsIntegral R t := by
       refine isIntegral_of_aeval_shift_eq_zero R (fun i => ⟨_, hw i⟩) μ t P ?_ hμ
       simpa only [sub_add_cancel] using hP
-    have hzStep : ∀ x ∈ Algebra.adjoin K (Set.range z), IsIntegral R x := by
+    have hIntegral : ∀ x ∈ Algebra.adjoin K (Set.range z), IsIntegral R x := by
       intro x hx
       refine (Algebra.adjoin_le (S := (integralClosure R A).restrictScalars K)
         (Set.range_subset_iff.mpr fun i => ?_) hx : x ∈ integralClosure R A)
       rw [SetLike.mem_coe, Subalgebra.mem_restrictScalars, mem_integralClosure_iff, ← sub_add_cancel (z i) (μ i • t)]
       exact (isIntegral_of_mem2 (hw i)).add (ht.smul _)
-    exact fun x hx => isIntegral_trans_subalgebra2 hint (hzStep x hx)
+    exact fun x hx => isIntegral_trans_subalgebra2 hint (hIntegral x hx)
 
 end NoetherNormalization2
 
@@ -174,9 +174,9 @@ theorem noether_normalization_holds : NoetherNormalization2 := by
   intro K A ι _ _ _ _ _ _ z hz
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin ι
   have hr : Set.range (z ∘ e.symm) = Set.range z := e.symm.surjective.range_comp z
-  obtain ⟨m, ψ, hind, hSpan, hint⟩ := NoetherNormalization2.exists_noether_normalization_fin (K := K) n (z ∘ e.symm)
-  refine ⟨m, ψ, hind, fun i => hr ▸ hSpan i, ⟨fun x => hint x ?_⟩⟩
+  obtain ⟨m, ψ, hind, hMem101, hint⟩ := NoetherNormalization2.exists_noether_normalization_fin (K := K) n (z ∘ e.symm)
+  refine ⟨m, ψ, hind, fun i => hr ▸ hMem101 i, ⟨fun x => hint x ?_⟩⟩
   rw [hr, hz]
   exact Algebra.mem_top
 
-end ArithmeticCore.Nullstellensatz2
+end ArithmeticCore.HeightGrowth

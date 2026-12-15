@@ -11,8 +11,8 @@ public import P.Vojta.M.MaximalMinorBlockPivot
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open Matrix Module ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.RationalPlaces.BlockPivot
+namespace ArithmeticCore.V.Main7.stages2
+open Matrix Module ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.stages2.BlockPivot
 
 private theorem pivot_normalization_explicit (ι κ μ : Type) [Fintype ι] [Fintype κ] [Fintype μ] [DecidableEq κ]
     [DecidableEq μ] (F : Type) [Field F] (w : AbsoluteValue F ℝ) (A : ι → κ ⊕ μ → F)
@@ -147,4 +147,4 @@ theorem pivot_normalization_holds : PivotNormalizationStatement := by
   have hk : Fintype.card κ + 1 ≤ G' (Fintype.card ι + Fintype.card κ + Fintype.card μ) := by omega
   exact_mod_cast hk
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

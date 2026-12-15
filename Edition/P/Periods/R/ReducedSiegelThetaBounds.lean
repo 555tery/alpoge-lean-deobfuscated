@@ -10,28 +10,28 @@ import P.Periods.F.FourierExtractionAndThetaWronskianBounds
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
 variable {g : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
-theorem jet_norm_le_of_reduced : HasZeroEstimate2 := by
+theorem jet_norm_le_of_reduced : JetBound := by
   intro g R Ω hR h a j
-  have hSizeBound8 : (1 : ℝ) ≤ R := Nat.one_le_cast.2 hR.bot_lt
+  have hOneLeR : (1 : ℝ) ≤ R := Nat.one_le_cast.2 hR.bot_lt
   obtain ⟨s, b⟩ := summable_exp_neg_mul_l1_shift (t := 2 / R) (by positivity) a.1
   refine (tsum_of_norm_bounded (s.mul_left (R * Real.exp g)).hasSum fun l => ?_).trans ?_
-  · change ‖j.elim 1 (parameterTimesShear a l) * term Ω a l‖ ≤ _
+  · change ‖j.elim 1 (shiftedIndex3 a l) * term Ω a l‖ ≤ _
     have q := h fun i => l i + a.1 i
-    have e : ∀ i, parameterTimesShear a l i = ((l i + a.1 i : ℝ) : ℂ) := fun i => by simp [parameterTimesShear]
+    have e : ∀ i, shiftedIndex3 a l i = ((l i + a.1 i : ℝ) : ℂ) := fun i => by simp [shiftedIndex3]
     simp only [add_comm (a.1 _)]
-    rw [norm_mul, norm_term_eq2]
+    rw [norm_mul, norm_term]
     obtain ⟨x, hx⟩ : ∃ x : Fin g → ℝ, ∀ i, l i + a.1 i = x i := ⟨_, fun _ => rfl⟩
     simp only [hx] at q e ⊢
     have n : 0 ≤ 1 / R * ∑ i, |x i| := by positivity
-    have w : ‖j.elim 1 (parameterTimesShear a l)‖ ≤ R * Real.exp (1 / R * ∑ i, |x i|) := by
+    have w : ‖j.elim 1 (shiftedIndex3 a l)‖ ≤ R * Real.exp (1 / R * ∑ i, |x i|) := by
       cases j with
-      | none => exact norm_one.trans_le (one_le_mul_of_one_le_of_one_le hSizeBound8 (Real.one_le_exp n))
+      | none => exact norm_one.trans_le (one_le_mul_of_one_le_of_one_le hOneLeR (Real.one_le_exp n))
       | some i =>
         rw [Option.elim_some, e, norm_real, Real.norm_eq_abs, ← inv_mul_le_iff₀ (by
           positivity), inv_eq_one_div]
@@ -45,7 +45,7 @@ theorem jet_norm_le_of_reduced : HasZeroEstimate2 := by
     have z : 0 ≤ 1 / R * (x ⬝ᵥ x) :=
       mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ => mul_self_nonneg _)
     have u : 1 / R * (g : ℝ) ≤ g :=
-      mul_le_of_le_one_left g.cast_nonneg (div_le_one_of_le₀ hSizeBound8 (by positivity))
+      mul_le_of_le_one_left g.cast_nonneg (div_le_one_of_le₀ hOneLeR (by positivity))
     refine (mul_le_mul_of_nonneg_right w (Real.exp_pos _).le).trans ?_
     rw [mul_assoc, mul_assoc, ← Real.exp_add, ← Real.exp_add, div_eq_mul_one_div 2]
     refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) R.cast_nonneg
@@ -59,14 +59,14 @@ theorem jet_norm_le_of_reduced : HasZeroEstimate2 := by
     exact mul_le_mul (by linarith) (pow_le_pow_left₀ (by positivity)
       (by nlinarith [Real.exp_one_lt_three, Real.exp_pos 1]) g) (by positivity) (by positivity)
 
-theorem LatticeBasisCoordinateBound.norm_theta_le_exp_decay (h : LatticeBasisCoordinateBound Ω) {a : RealCoordinatePair (Fin g)}
-    (ha : reducesTo2 2 a (torsion_of_smooth_case 4 (1, 0))) :
+theorem IsSiegelReduced3.norm_theta_le_exp_decay (h : IsSiegelReduced3 Ω) {a : RealCoordinatePair (Fin g)}
+    (ha : TorsionCongruent 2 a (scaledLatticePoint 4 (1, 0))) :
     ‖theta7 Ω a‖ ≤ 12 ^ (2 * (g + 1).factorial * g) *
       Real.exp (-(Real.pi / (32 * (g + 1).factorial) * imaginaryTrace2 Ω)) := by
   obtain ⟨k, hk⟩ := ha
-  have := h.four_point_height_bound.monomial_growth_bound (exp_bound_option_coord none) a fun l => h.trace_div_le_quadratic fun i => by
+  have := h.four_point_height_bound.norm_le_exp_bound2 (exp_bound_option_coord none) a fun l => h.trace_div_le_quadratic fun i => by
     have e := congrFun (congrArg Prod.fst hk) i
-    simp only [torsion_of_smooth_case, integerToRealPair, Prod.fst_sub, Prod.smul_fst, Pi.sub_apply, Pi.smul_apply,
+    simp only [scaledLatticePoint, integerToRealPair, Prod.fst_sub, Prod.smul_fst, Pi.sub_apply, Pi.smul_apply,
       smul_eq_mul, Pi.one_apply,
       Int.cast_one, Nat.cast_ofNat] at e
     rcases le_or_gt 0 (k.1 i + 2 * l i) with c | c
@@ -78,14 +78,14 @@ theorem LatticeBasisCoordinateBound.norm_theta_le_exp_decay (h : LatticeBasisCoo
   convert this using 4
   ring
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex MeasureTheory Relation
 
@@ -106,12 +106,12 @@ private theorem one_le_of_theta_norm_bound (h : IsPeriodMatrix Ω) {t : ℝ} (k 
 
 private theorem exists_theta_norm_bound (h : IsPeriodMatrix Ω) :
     ∃ t : ℝ, ∀ a, ‖theta7 Ω a‖ ≤ t := by
-  obtain ⟨K, k⟩ := exists_rational_pair_above_le h.2
+  obtain ⟨K, k⟩ := exists_rationalPairAbove_of_posDef h.2
   simp only [← jets_none_eq_theta_char h.1, first_jet_eq_weighted_theta]
-  exact ⟨_, fun a => k.monomial_growth_bound (exp_bound_option_coord none) a (m := 0) fun l => by
+  exact ⟨_, fun a => k.norm_le_exp_bound2 (exp_bound_option_coord none) a (m := 0) fun l => by
     simpa [imaginaryQuadForm] using h.2.posSemidef.dotProduct_mulVec_nonneg _⟩
 
-theorem exists_gaussian_limit_joint (h : IsPeriodMatrix Ω) :
+theorem exists_reduced_equivalent (h : IsPeriodMatrix Ω) :
     ∃ W, ReflTransGen ForwardStep Ω W ∧ IsPeriodMatrix W ∧ (∀ i j, |(W i j).re| ≤ 1 / 2) ∧
     IsHermiteReduced (W.map im) ∧ ∀ c, ∃ a, ‖theta7 W c‖ = ‖theta7 Ω a‖ := by
   obtain ⟨U, hU⟩ := exists_reduced_conjugate h.2
@@ -126,10 +126,10 @@ theorem exists_gaussian_limit_joint (h : IsPeriodMatrix Ω) :
   generalize (((U : Matrix (Fin g) (Fin g) ℤ).map (↑))ᵀ * Ω * (U : Matrix (Fin g) (Fin g) ℤ).map
     (↑) :
     Matrix _ _ ℂ) = W at s₁ n₁ hU
-  have h₁ := s₁.siegelProof h
+  have h₁ := s₁.isPeriodMatrix h
   have hS : (of fun i j => -round (W i j).re).IsSymm := IsSymm.ext fun i j => by simp [h₁.1.apply]
   have s₂ := ForwardStep.translate W _ hS
-  refine ⟨_, (ReflTransGen.single s₁).tail s₂, s₂.siegelProof h₁, fun i j => ?_, ?_, fun c => ?_⟩
+  refine ⟨_, (ReflTransGen.single s₁).tail s₂, s₂.isPeriodMatrix h₁, fun i j => ?_, ?_, fun c => ?_⟩
   · simpa [← sub_eq_add_neg] using abs_sub_round (W i j).re
   · convert hU using 1
     ext i j
@@ -137,7 +137,7 @@ theorem exists_gaussian_limit_joint (h : IsPeriodMatrix Ω) :
   · obtain ⟨a, ha⟩ := exists_theta_norm_translate2 h₁ _ hS c
     exact (n₁ a).imp fun _ => ha.trans
 
-theorem exists_poly_coeff_zero_ne_zero (h : IsPeriodMatrix Ω) : ∃ W, LatticeBasisCoordinateBound W ∧ ReflTransGen ForwardStep Ω W := by
+theorem exists_forwardStep_reduced (h : IsPeriodMatrix Ω) : ∃ W, IsSiegelReduced3 W ∧ ReflTransGen ForwardStep Ω W := by
   obtain ⟨t, ht⟩ := exists_theta_norm_bound h
   obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (2 * t ^ 4) (one_lt_two (α := ℝ))
   replace hk : ∀ a, 2 * ‖theta7 Ω a‖ ^ 4 ≤ 2 ^ k :=
@@ -149,27 +149,27 @@ theorem exists_poly_coeff_zero_ne_zero (h : IsPeriodMatrix Ω) : ∃ W, LatticeB
       le_of_pow_le_pow_left₀ four_ne_zero (by norm_num) (by linarith [hk a])
     norm_num at this
   | succ k ih =>
-    obtain ⟨W, s, hW, re, preliminary_input_proof, n⟩ := exists_gaussian_limit_joint h
+    obtain ⟨W, s, hW, re, hWCondition, n⟩ := exists_reduced_equivalent h
     by_cases d : ∀ i, 1 / 2 ≤ (W i i).im
-    · exact ⟨W, ⟨hW.1, re, d, preliminary_input_proof⟩, s⟩
+    · exact ⟨W, ⟨hW.1, re, d, hWCondition⟩, s⟩
     obtain ⟨i, d⟩ := not_forall.1 d
-    obtain ⟨W', r, s'⟩ := ih ((ForwardStep.invert W i).siegelProof hW) fun c => by
+    obtain ⟨W', r, s'⟩ := ih ((ForwardStep.invert W i).isPeriodMatrix hW) fun c => by
       obtain ⟨a, ha⟩ := exists_theta_norm_sq_partial_inv2 hW i c
       obtain ⟨b, hb⟩ := n a
       have small : ‖W i i‖ ^ 2 ≤ 1 / 2 := by
         rw [Complex.sq_norm, normSq_apply]
         nlinarith [abs_le.1 (re i i), diagonal_im_pos hW i]
       have := hk b
-      rw [show ‖theta7 (partialInversionMatrix i W) c‖ ^ 4 = ‖W i i‖ ^ 2 * ‖theta7 Ω b‖ ^ 4 by
+      rw [show ‖theta7 (partialInversion i W) c‖ ^ 4 = ‖W i i‖ ^ 2 * ‖theta7 Ω b‖ ^ 4 by
         rw [show 4 = 2 * 2 from rfl, pow_mul, ha, hb, mul_pow, ← pow_mul]]
       nlinarith [pow_nonneg (norm_nonneg (theta7 Ω b)) 4, pow_succ (2 : ℝ) k]
     exact ⟨W', r, (s.tail (ForwardStep.invert W i)).trans s'⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -185,22 +185,22 @@ theorem theta_level_error_lt_factorial_bound (g : ℕ) :
   rw [e, Fintype.card_fin, ← mul_div_assoc, mul_div_mul_left _ _ (by
     positivity), div_lt_div_iff₀ (by positivity) (by positivity)]
   generalize ((g + 1).factorial : ℝ) = K at k
-  have hStepAux5 : (0 : ℝ) ≤ g := by positivity
+  have hgNonneg : (0 : ℝ) ≤ g := by positivity
   have K0 : 0 < K := by linarith
   calc 4 * Real.pi * (g + 1) * g ^ 2 * (32 * K) ≤ 4 * Real.pi * K * (g + 2) ^ 2 * (32 * K) := by
         gcongr
         linarith
     _ < _ := by nlinarith [show 0 < Real.pi * ((g + 2) ^ 2 * K ^ 2) by positivity]
 
-theorem theta_reduction_domain_explicit (g : ℕ) : ThetaReductionDomain (reductionConstant g) (4 * (g + 1).factorial)
-    {Ω : Matrix (Fin g) (Fin g) ℂ | LatticeBasisCoordinateBound Ω} := by
+theorem theta_reduction_domain_explicit (g : ℕ) : IsFundamentalDomain2 (reductionConstant g) (4 * (g + 1).factorial)
+    {Ω : Matrix (Fin g) (Fin g) ℂ | IsSiegelReduced3 Ω} := by
   have tr (Ω : Matrix (Fin g) (Fin g) ℂ) : Ω.trace.im = imaginaryTrace2 Ω := by simp [trace, imaginaryTrace2]
-  refine ⟨fun Ω h => h.siegelProof, fun Ω h => exists_poly_coeff_zero_ne_zero h, fun Ω h x => ?_, fun r =>
-    ⟨_, isCompact_siegelSet g r, fun Ω h => h.1.siegelProof, fun Ω h k => ⟨h, tr Ω ▸ k⟩⟩,
+  refine ⟨fun Ω h => h.isPeriodMatrix, fun Ω h => exists_forwardStep_reduced h, fun Ω h x => ?_, fun r =>
+    ⟨_, isCompact_reduced_bounded_trace g r, fun Ω h => h.1.isPeriodMatrix, fun Ω h k => ⟨h, tr Ω ▸ k⟩⟩,
     fun Ω h => h.exists_theta_norm_ge_half le_rfl, ⟨1 / (2 * (reductionConstant g : ℝ) ^ g), _, _, _, ?_,
-      theta_level_error_lt_factorial_bound g, fun Ω h => ⟨fun a => ?_, torsion_of_smooth_case 4 (1, 0), ⟨_, sub_zero _⟩,
+      theta_level_error_lt_factorial_bound g, fun Ω h => ⟨fun a => ?_, scaledLatticePoint 4 (1, 0), ⟨_, sub_zero _⟩,
         fun a ha => (h.norm_theta_le_exp_decay ha).trans_eq (by rw [tr, ← neg_mul])⟩⟩,
-    fun Ω h c Z hDataZ k => h.eq_zero_of_product_deriv_proportional le_rfl hDataZ k⟩
+    fun Ω h c Z hZ k => h.eq_zero_of_hasDerivAt_eq_smul le_rfl hZ k⟩
   · have := h.four_point_height_bound x
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     simp only [imaginaryQuadForm, sq] at this
@@ -212,11 +212,11 @@ theorem theta_reduction_domain_explicit (g : ℕ) : ThetaReductionDomain (reduct
   · refine (h.exists_shifted_wronskian_lower_bound le_rfl a).imp fun I k => ?_
     rwa [tr, neg_mul, one_div, inv_mul_le_iff₀ (by unfold reductionConstant; positivity)]
 
-theorem residueEmbed : FrobeniusPointReduction :=
+theorem exists_computable_reduction_domain : ExistsComputableReductionDomain :=
   ⟨reductionConstant, fun g => 4 * (g + 1).factorial, by
     unfold reductionConstant; fun_prop, by fun_prop, fun g =>
     ⟨by unfold reductionConstant; positivity, Dvd.dvd.mul_right (pow_dvd_pow 2 (show 3 ≤ g + 4 by
       omega)) _, by positivity,
       _, theta_reduction_domain_explicit g⟩⟩
 
-end PeriodLatticeRealization
+end Reduction24

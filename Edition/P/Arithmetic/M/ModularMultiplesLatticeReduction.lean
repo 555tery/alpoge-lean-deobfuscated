@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LatticeApproximationAndBasisStatements
 
 open scoped BigOperators
 
-namespace ArithmeticCore.UniformSelection.ScaledPeriods
+namespace ArithmeticCore.UniformSelection.Assembly4
 
 open ArithmeticCore.UniformSelection.Core
 
@@ -114,4 +114,4 @@ theorem modular_approx_of_independence : basisImpliesScaledBasis := by
       linarith
     exact_mod_cast h2
 
-end ArithmeticCore.UniformSelection.ScaledPeriods
+end ArithmeticCore.UniformSelection.Assembly4

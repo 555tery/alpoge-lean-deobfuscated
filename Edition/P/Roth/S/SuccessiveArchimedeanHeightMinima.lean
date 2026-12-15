@@ -190,7 +190,7 @@ theorem linear_forms_estimate : SuccessiveMinimaExist := by
   have hex : ∀ U : Submodule K (Fin n → K), U ≠ ⊤ → ∃ y ∈ locallyAdmissibleVectors A a, y ∉ U ∧
       ∀ z ∈ locallyAdmissibleVectors A a, z ∉ U → weightedArchimedeanSup A b y ≤ weightedArchimedeanSup A b z :=
     fun U hU => exists_vector_outside_subspace A hA a b hU
-  choose! g hgl hgU hRoot4 using hex
+  choose! g hgl hgU hgSpec13 using hex
   set x : Fin n → Fin n → K := fun i => g (successiveSpan g i.val)
   have hrank := finrank_chain_ge g hgU
   have hGAux := initial_span_eq_successive_span g
@@ -214,6 +214,6 @@ theorem linear_forms_estimate : SuccessiveMinimaExist := by
   · have hk := hNonzero k.val k.isLt
     refine ⟨hgl _ hk, rfl, fun z hz hzf => ?_⟩
     rw [hGAux k.val k.isLt.le] at hzf
-    exact hRoot4 _ hk z hz hzf
+    exact hgSpec13 _ hk z hz hzf
 
 end ArithmeticCore.Roth2.Subspace2

@@ -9,7 +9,8 @@ import P.CoordinateModels.R.ReindexingAndWeightFiltrations
 noncomputable section
 namespace ArithmeticCore.AbcCriteria
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
-open AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding (mapCoordIndex ev_genericWitt_eq_rename wittMap_rename_genericWitt rename_mem_weightedSubmodule)
+open AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding (mapCoordIndex ev_genericWitt_eq_rename
+    wittMap_rename_genericWitt rename_mem_weightedSubmodule)
 
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ)

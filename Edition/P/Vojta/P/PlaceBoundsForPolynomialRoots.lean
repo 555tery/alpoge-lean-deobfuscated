@@ -11,7 +11,7 @@ import P.Vojta.S.SpecializedPolynomialRootEstimates
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial NumberField ArithmeticCore.Complete2
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 SmallUnivariate coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 SmallUnivariate coeffNatAbsSum5)
 
 namespace ValuationTransferReduction
 variable {F μ : Type} [Field F] (v : AbsoluteValue F ℝ) {x : μ → F} {M : ℝ} {e : ℕ}
@@ -74,7 +74,7 @@ theorem place_norm_root_le_transfer_bound [NumberField F] (additionLawsExistIff 
       (fun f B hB h => ((w.1.sum_le _ _).trans (Finset.sum_le_card_nsmul _ _ B h)).trans (by
         rw [Finset.card_range, nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 small.1) hB)) hβ
-    have eventually_sizeParams_of_large_radius : e * (2 ^ e * (N : ℕ) ^ e) ≤ N ^ S * (2 ^ S).factorial ^ S := by
+    have hFactBound : e * (2 ^ e * (N : ℕ) ^ e) ≤ N ^ S * (2 ^ S).factorial ^ S := by
       rw [← mul_assoc, mul_comm]
       refine Nat.mul_le_mul (Nat.pow_le_pow_right N.pos (by omega)) (le_trans ?_ ((Nat.self_le_factorial _).trans
         (Nat.le_self_pow (by omega) _)))
@@ -82,7 +82,7 @@ theorem place_norm_root_le_transfer_bound [NumberField F] (additionLawsExistIff 
         (Nat.pow_le_pow_right two_pos (by omega)))
     refine le_max_of_le_left (pow_le_pow_left₀ (apply_nonneg _ _) ?_ _)
     rw [InfinitePlace.map_natCast, value]
-    refine ((le_mul_of_one_le_left (apply_nonneg _ _) ?_).trans key).trans (by exact_mod_cast eventually_sizeParams_of_large_radius)
+    refine ((le_mul_of_one_le_left (apply_nonneg _ _) ?_).trans key).trans (by exact_mod_cast hFactBound)
     exact (Nat.one_le_cast.2 hN).trans (InfinitePlace.map_natCast w N').ge
   · refine (le_or_gt (w β) 1).elim (fun h => h.trans (one _)) fun hβ => ?_
     have non : IsNonarchimedean w.1 := FinitePlace.add_le w
@@ -97,10 +97,10 @@ theorem place_norm_root_le_transfer_bound [NumberField F] (additionLawsExistIff 
         (mul_le_of_le_one_left (by positivity) (int _)))
       (fun f B hB h => (val_sum_le_log_card w.1 non _ f hB h).trans (one_mul B).ge) hβ
     obtain ⟨k, hk⟩ := (Nat.dvd_factorial hN hN').trans (dvd_pow_self _ (by omega : S ≠ 0))
-    have hK6 : 0 < k := Nat.pos_of_mul_pos_left (hk ▸ pow_pos (Nat.factorial_pos _) S)
+    have hkPos : 0 < k := Nat.pos_of_mul_pos_left (hk ▸ pow_pos (Nat.factorial_pos _) S)
     refine le_max_of_le_right (show w.1 β ≤ (w.1 ((transferCost N S : ℕ+) : ℕ))⁻¹ from ?_)
     rw [value, hk, Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, w.1.map_mul, w.1.map_mul, w.1.map_pow, mul_inv, ← inv_pow,
-      le_mul_inv_iff₀ (mul_pos (pos _ hN) (pos _ hK6)), ← mul_assoc, mul_comm (w.1 β)]
+      le_mul_inv_iff₀ (mul_pos (pos _ hN) (pos _ hkPos)), ← mul_assoc, mul_comm (w.1 β)]
     exact (mul_le_of_le_one_right (by positivity) (nat k)).trans (key.trans ((one_mul _).trans_le
       (pow_le_pow_right₀ hNPos4 (by omega))))
 
@@ -108,7 +108,7 @@ end ValuationTransferReduction
 
 open ValuationTransferReduction in
 theorem assemble_constraint_reduction : ValuationTransferReduction := by
-  intro additionLawsExistIff reg equation2 F α β _ _ _ _ 𝒢 a L y b ready card hy hb cover w N hw
+  intro additionLawsExistIff reg hBounds F α β _ _ _ _ 𝒢 a L y b ready card hy hb cover w N hw
   have norm := (additionLawsExistIff F).1 w
   have unit := fun j => (reg F 𝒢 a 2 L).2.2.2.2.1 (b j) ready (hb j)
   obtain ⟨j₁, h₁⟩ := cover ⊤ ⟨fun _ => trivial, fun _ => trivial⟩
@@ -140,10 +140,10 @@ theorem assemble_constraint_reduction : ValuationTransferReduction := by
       exact (O.1.valuation_le_one_iff _).1 ((le_mul_of_one_le_left' hj).trans ((map_mul _ _ _).ge.trans this))
     rw [Subring.closure_eq] at mem
     exact mem
-  obtain ⟨P, N', hN', lc, small, root⟩ := equation2 a 2 _ 𝒢.s 𝒢.K _ 𝒢.T _ _ 𝒢.basis ready.1 (ready.2.1.trans (by omega)) le_rfl
+  obtain ⟨P, N', hN', lc, small, root⟩ := hBounds a 2 _ 𝒢.s 𝒢.K _ 𝒢.T _ _ 𝒢.basis ready.1 (ready.2.1.trans (by omega)) le_rfl
     (Fintype.card_sum.trans_le card) (fun m => (gen m).2) (𝒢.weightedSimplex_mono2 one_le_two le_rfl (Nat.le_add_right _ _) (unit j₀).2).2
     integral
-  have width_params_exist : 2 * size (L + 1 + endpointCutWeight a 1 + endpointCutWeight a 3) ≤ size (L + endpointCutWeight a 4) := by
+  have hSizeDouble : 2 * size (L + 1 + endpointCutWeight a 1 + endpointCutWeight a 3) ≤ size (L + endpointCutWeight a 4) := by
     have : 2 * endpointCutWeight a 3 ≤ endpointCutWeight a 4 := two_mul_endpointCutWeight_le_succ a 3
     have : 2 * endpointCutWeight a 2 ≤ endpointCutWeight a 3 := two_mul_endpointCutWeight_le_succ a 2
     have : 2 * endpointCutWeight a 1 ≤ endpointCutWeight a 2 := two_mul_endpointCutWeight_le_succ a 1
@@ -152,7 +152,7 @@ theorem assemble_constraint_reduction : ValuationTransferReduction := by
       (size_mono10 (show L + 1 + endpointCutWeight a 1 + endpointCutWeight a 3 + 1 ≤ L + endpointCutWeight a 4 by omega)))
     unfold size
     rw [pow_succ, pow_mul, sq]
-  have key := place_norm_root_le_transfer_bound additionLawsExistIff w hN' lc small (size_pos _) width_params_exist
+  have key := place_norm_root_le_transfer_bound additionLawsExistIff w hN' lc small (size_pos _) hSizeDouble
     (IntegralValueBoundReduction.eval_mem_closure 𝒢.z _ (fun m => (gen m).1) (unit j₀).2.1 P root) (Sum.rec hw fun j => by
       refine le_trans (show w.norm (𝒢.z.val (b j * (b j₀)⁻¹)) ≤ 1 from ?_) ((additionLawsExistIff F).2.1 w N 1).1
       rw [mem_and_val_mul _ (hb j).1 (unit j₀).2.1, inv, (norm _ _).1, (norm _ 0).2.1, mul_inv_le_iff₀ pos, one_mul]

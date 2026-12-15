@@ -25,7 +25,8 @@ structure IsShortWeierstrassModel {G L : Type} [AddCommGroup G] [Field L] (x y :
     P + Q ≠ 0 ∧ x (P + Q) = l ^ 2 - x P - x Q ∧ y (P + Q) = -(l * (x (P + Q) - x P) + y P)
 
 open WeierstrassCurve WeierstrassCurve.Affine in
-theorem is_short_weierstrass_model_of_affine {L : Type} [Field L] [DecidableEq L] (W : Affine L) (h2 : (2 : L) ≠ 0) (h1 : W.a₁ = 0) (h2' : W.a₂ = 0)
+theorem is_short_weierstrass_model_of_affine {L : Type} [Field L] [DecidableEq L] (W : Affine L) (h2 : (2 :
+    L) ≠ 0) (h1 : W.a₁ = 0) (h2' : W.a₂ = 0)
     (h3 : W.a₃ = 0) (hd : 4 * W.a₄ ^ 3 + 27 * W.a₆ ^ 2 ≠ 0) (x y : W.Point → L) (x0 : x 0 = 0) (hyPos : y 0 = 0)
     (hx : ∀ u v h, x (.some u v h) = u) (hy : ∀ u v h, y (.some u v h) = v) : IsShortWeierstrassModel x y W.a₄ W.a₆ := by
   have hΔ : W.Δ ≠ 0 := by
@@ -76,18 +77,21 @@ theorem is_short_weierstrass_model_of_affine {L : Type} [Field L] [DecidableEq L
 
 variable {G L : Type} [AddCommGroup G] [Field L] {x y : G → L} {a b : L}
 
-theorem cubic_derivative_ne_zero_of_root {u : L} (hd : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) (h : u ^ 3 + a * u + b = 0) : 3 * u ^ 2 + a ≠ 0 := fun h' => hd <| by
+theorem cubic_derivative_ne_zero_of_root {u : L} (hd : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) (h : u ^ 3 + a * u + b =
+    0) : 3 * u ^ 2 + a ≠ 0 := fun h' => hd <| by
   have ha : a = -3 * u ^ 2 := by linear_combination h'
   have hb : b = 2 * u ^ 3 := by rw [ha] at h; linear_combination h
   rw [ha, hb]; ring
 
-theorem IsShortWeierstrassModel.pm (C : IsShortWeierstrassModel x y a b) {P Q : G} (hP : P ≠ 0) (hQ : Q ≠ 0) (h : x P = x Q) : P = Q ∨ P = -Q := by
+theorem IsShortWeierstrassModel.pm (C : IsShortWeierstrassModel x y a b) {P Q : G} (hP : P ≠ 0) (hQ : Q ≠ 0) (h : x P =
+    x Q) : P = Q ∨ P = -Q := by
   have : (y P - y Q) * (y P + y Q) = 0 := by linear_combination C.eqn P hP - C.eqn Q hQ + (x P ^ 2 + x P * x Q + x Q ^ 2 + a) * h
   rcases mul_eq_zero.1 this with e | e
   · exact Or.inl (C.ext _ _ hP hQ h (sub_eq_zero.1 e))
   · exact Or.inr (C.ext _ _ hP (neg_ne_zero.2 hQ) (by rw [C.xNeg, h]) (by rw [C.yNeg]; linear_combination e))
 
-theorem IsShortWeierstrassModel.cases (C : IsShortWeierstrassModel x y a b) (P Q : G) : P = 0 ∨ Q = 0 ∨ P = -Q ∨ (P ≠ 0 ∧ Q ≠ 0 ∧ (x P ≠ x Q ∨ (P = Q ∧ y P ≠ 0))) := by
+theorem IsShortWeierstrassModel.cases (C : IsShortWeierstrassModel x y a b) (P Q : G) : P = 0 ∨ Q = 0 ∨ P = -Q ∨
+    (P ≠ 0 ∧ Q ≠ 0 ∧ (x P ≠ x Q ∨ (P = Q ∧ y P ≠ 0))) := by
   by_cases hP : P = 0
   · exact Or.inl hP
   by_cases hQ : Q = 0
@@ -100,7 +104,8 @@ theorem IsShortWeierstrassModel.cases (C : IsShortWeierstrassModel x y a b) (P Q
     exact Or.inr ⟨rfl, fun h => hn (C.ext _ _ hP (neg_ne_zero.2 hP) (C.xNeg P).symm (by rw [C.yNeg, h, neg_zero]))⟩
   · exact Or.inl hx
 
-theorem IsShortWeierstrassModel.exists_two_nsmul_eq [IsAlgClosed L] (C : IsShortWeierstrassModel x y a b) (P : G) : ∃ R : G, 2 • R = P := by
+theorem IsShortWeierstrassModel.exists_two_nsmul_eq [IsAlgClosed L] (C : IsShortWeierstrassModel x y a b) (P :
+    G) : ∃ R : G, 2 • R = P := by
   by_cases hP : P = 0
   · exact ⟨0, by simp [hP]⟩
   obtain ⟨u, hu⟩ := IsAlgClosed.exists_root (Polynomial.X ^ 4 + Polynomial.C (-4 * x P) * Polynomial.X ^ 3 +
@@ -117,7 +122,8 @@ theorem IsShortWeierstrassModel.exists_two_nsmul_eq [IsAlgClosed L] (C : IsShort
   have h4 : (3 * x R ^ 2 + a) ^ 2 = (2 * x R + x P) * (2 * y R) ^ 2 := by linear_combination hu - 4 * (2 * x R + x P) * hWitness
   have hy : y R ≠ 0 := fun h => by
     rw [h] at h4 hWitness
-    exact cubic_derivative_ne_zero_of_root C.additional_joint_input_proof (u := x R) (by linear_combination -hWitness) (pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination h4))
+    exact cubic_derivative_ne_zero_of_root C.additional_joint_input_proof (u := x R) (by linear_combination -hWitness)
+        (pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination h4))
   have h2 := mul_ne_zero C.two hy
   obtain ⟨n0, e1, -⟩ := C.add R R ((3 * x R ^ 2 + a) / (2 * y R)) hR hR (Or.inr ⟨rfl, hy, div_mul_cancel₀ _ h2⟩)
   rw [div_pow, h4, mul_div_assoc, div_self (pow_ne_zero _ h2)] at e1
@@ -125,7 +131,8 @@ theorem IsShortWeierstrassModel.exists_two_nsmul_eq [IsAlgClosed L] (C : IsShort
   · exact ⟨R, by rw [two_nsmul, e]⟩
   · exact ⟨-R, by rw [two_nsmul, ← neg_add, e, neg_neg]⟩
 
-theorem IsShortWeierstrassModel.add_coords_mem_subfield (C : IsShortWeierstrassModel x y a b) (E : Subfield L) (ha : a ∈ E) {P Q : G} (h1 : x P ∈ E) (h2 : y P ∈ E) (h3 : x Q ∈ E)
+theorem IsShortWeierstrassModel.add_coords_mem_subfield (C : IsShortWeierstrassModel x y a b) (E : Subfield L)
+    (ha : a ∈ E) {P Q : G} (h1 : x P ∈ E) (h2 : y P ∈ E) (h3 : x Q ∈ E)
     (h4 : y Q ∈ E) : x (P + Q) ∈ E ∧ y (P + Q) ∈ E := by
   have key : ∀ l ∈ E, (P + Q ≠ 0 ∧ x (P + Q) = l ^ 2 - x P - x Q ∧ y (P + Q) = -(l * (x (P + Q) - x P) + y P)) →
       x (P + Q) ∈ E ∧ y (P + Q) ∈ E := by
@@ -144,7 +151,8 @@ theorem IsShortWeierstrassModel.add_coords_mem_subfield (C : IsShortWeierstrassM
 section
 variable {k : Type} [CommRing k] [Algebra k L] (δ : Derivation k L L)
 
-theorem IsShortWeierstrassModel.deriv_coords_eq_differential_mul (C : IsShortWeierstrassModel x y a b) (ha : δ a = 0) (hb : δ b = 0) {P : G} (hP : P ≠ 0) :
+theorem IsShortWeierstrassModel.deriv_coords_eq_differential_mul (C : IsShortWeierstrassModel x y a b) (ha : δ a =
+    0) (hb : δ b = 0) {P : G} (hP : P ≠ 0) :
     δ (x P) = 2 * y P * (δ (x P) / (2 * y P)) ∧ δ (y P) = (3 * x P ^ 2 + a) * (δ (x P) / (2 * y P)) := by
   have e := C.eqn P hP
   have e' := congrArg δ e
@@ -153,24 +161,28 @@ theorem IsShortWeierstrassModel.deriv_coords_eq_differential_mul (C : IsShortWei
   by_cases hy : y P = 0
   · have h0 : δ (x P) = 0 := by
       rw [hy] at e e'
-      exact (mul_eq_zero.1 (by linear_combination -e')).resolve_left (cubic_derivative_ne_zero_of_root C.additional_joint_input_proof (u := x P) (by linear_combination -e))
+      exact (mul_eq_zero.1 (by linear_combination -e')).resolve_left (cubic_derivative_ne_zero_of_root
+          C.additional_joint_input_proof (u := x P) (by linear_combination -e))
     rw [h0, hy]; simp
   · have h2 := mul_ne_zero C.two hy
     refine ⟨(mul_div_cancel₀ _ h2).symm, ?_⟩
     rw [← mul_div_assoc, eq_div_iff h2]
     linear_combination e'
 
-theorem IsShortWeierstrassModel.differential_eq_of_deriv_coords (C : IsShortWeierstrassModel x y a b) {P : G} (hP : P ≠ 0) {w : L} (h1 : δ (x P) = 2 * y P * w)
+theorem IsShortWeierstrassModel.differential_eq_of_deriv_coords (C : IsShortWeierstrassModel x y a b) {P :
+    G} (hP : P ≠ 0) {w : L} (h1 : δ (x P) = 2 * y P * w)
     (h2 : δ (y P) = (3 * x P ^ 2 + a) * w) : δ (x P) / (2 * y P) = w := by
   by_cases hy : y P = 0
   · have e := C.eqn P hP
     rw [hy] at e h2
     rw [hy, mul_zero, div_zero]
     rw [map_zero] at h2
-    exact ((mul_eq_zero.1 h2.symm).resolve_left (cubic_derivative_ne_zero_of_root C.additional_joint_input_proof (u := x P) (by linear_combination -e))).symm
+    exact ((mul_eq_zero.1 h2.symm).resolve_left (cubic_derivative_ne_zero_of_root C.additional_joint_input_proof (u :=
+        x P) (by linear_combination -e))).symm
   · rw [h1, mul_div_cancel_left₀ _ (mul_ne_zero C.two hy)]
 
-theorem IsShortWeierstrassModel.differential_eq_zero_iff_deriv_x (C : IsShortWeierstrassModel x y a b) (ha : δ a = 0) (hb : δ b = 0) (P : G) : δ (x P) / (2 * y P) = 0 ↔ δ (x P) = 0 := by
+theorem IsShortWeierstrassModel.differential_eq_zero_iff_deriv_x (C : IsShortWeierstrassModel x y a b) (ha : δ a =
+    0) (hb : δ b = 0) (P : G) : δ (x P) / (2 * y P) = 0 ↔ δ (x P) = 0 := by
   refine ⟨fun h => ?_, fun h => by rw [h, zero_div]⟩
   by_cases hP : P = 0
   · rw [hP, C.x0, map_zero]
@@ -195,7 +207,8 @@ theorem IsShortWeierstrassModel.deriv_x_div_two_mul_y_add (C : IsShortWeierstras
       simp only [map_sub, Derivation.leibniz_pow, smul_eq_mul, nsmul_eq_mul, p1, hFirstProduct, hl]
       rw [hy]; push_cast; ring
     · rw [e2, e1]
-      simp only [map_sub, map_add, map_neg, Derivation.leibniz_pow, Derivation.leibniz, smul_eq_mul, nsmul_eq_mul, p1, p2, hFirstProduct, hl]
+      simp only [map_sub, map_add, map_neg, Derivation.leibniz_pow, Derivation.leibniz, smul_eq_mul, nsmul_eq_mul,
+          p1, p2, hFirstProduct, hl]
       rw [hy, hA]; push_cast; ring
   have hParam3 := C.eqn P hP
   have ratIntegersEquivInt := C.eqn Q hQ
@@ -226,8 +239,10 @@ theorem IsShortWeierstrassModel.deriv_x_div_two_mul_y_add (C : IsShortWeierstras
     linear_combination d + 2 * l * w * hl
 end
 
-theorem IsShortWeierstrassModel.exists_add_hom_of_ultrafilter {G' M I : Type} [AddCommGroup G'] [Field M] {x' y' : G' → M} (U : Ultrafilter I) (γ : (I → L) →+* M)
-    (hγ : ∀ s, γ s = 0 ↔ ∀ᶠ t in U, s t = 0) (C : IsShortWeierstrassModel x y a b) (C' : IsShortWeierstrassModel x' y' (γ fun _ => a) (γ fun _ => b)) :
+theorem IsShortWeierstrassModel.exists_add_hom_of_ultrafilter {G' M I : Type} [AddCommGroup G'] [Field M] {x' y' : G' →
+    M} (U : Ultrafilter I) (γ : (I → L) →+* M)
+    (hγ : ∀ s, γ s = 0 ↔ ∀ᶠ t in U, s t = 0) (C : IsShortWeierstrassModel x y a b) (C' :
+        IsShortWeierstrassModel x' y' (γ fun _ => a) (γ fun _ => b)) :
     ∃ g : (I → G) →+ G', ∀ P, x' (g P) = γ (fun t => x (P t)) ∧ y' (g P) = γ (fun t => y (P t)) ∧
       (g P = 0 ↔ ∀ᶠ t in U, P t = 0) := by
   have he : ∀ s s' : I → L, γ s = γ s' ↔ ∀ᶠ t in U, s t = s' t := fun s s' => by

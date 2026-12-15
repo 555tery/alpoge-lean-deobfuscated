@@ -101,7 +101,7 @@ theorem scale_error_bounds_of_growth : frobeniusParameterErrorBounds := by
         have : w ^ 8 ≤ w ^ 24 := pow_le_pow_right₀ hw1 (by norm_num)
         linarith
       calc Real.log q⁻¹ ≤ Real.log J := Real.log_le_log (inv_pos.mpr hQPos) hqInvLe
-        _ ≤ t := hB.log_two_le
+        _ ≤ t := hB.hLogLe46
     have hB' : (1 - q) * Real.log (1 - q)⁻¹ ≤ q := by
       have h1 := Real.one_sub_inv_le_log_of_pos hOneSubQPos
       have h2 : (1 - q) * (1 - (1 - q)⁻¹) ≤ (1 - q) * Real.log (1 - q) :=
@@ -112,8 +112,8 @@ theorem scale_error_bounds_of_growth : frobeniusParameterErrorBounds := by
       linarith
     have hA' : q * Real.log q⁻¹ ≤ q * t := mul_le_mul_of_nonneg_left hA hQPos.le
     linarith
-  have hX : Real.binEntropy p + p * (n * S.linearTerm) ≤ 2 * t ^ 2 * (w ^ 8)⁻¹ := by
-    rw [hN.linearTerm]
+  have hX : Real.binEntropy p + p * (n * S.logP2) ≤ 2 * t ^ 2 * (w ^ 8)⁻¹ := by
+    rw [hN.logP2]
     have hpn : p * (n * (11 * t)) ≤ q * (n * (11 * t)) :=
         mul_le_mul_of_nonneg_right hp (by positivity)
     have hTMulLe : t * (11 * (n : ℝ) + 20) ≤ t * t := mul_le_mul_of_nonneg_left hLinLeT hTPos.le
@@ -122,7 +122,7 @@ theorem scale_error_bounds_of_growth : frobeniusParameterErrorBounds := by
     have hTwoTSqEq : 2 * t ^ 2 * (w ^ 8)⁻¹ = q * t ^ 2 := by rw [hq]; ring
     rw [hTwoTSqEq]
     nlinarith
-  have hsq : Real.sqrt (Real.binEntropy p + p * (n * S.linearTerm)) ≤ 1 / (4 * t ^ 6) := by
+  have hsq : Real.sqrt (Real.binEntropy p + p * (n * S.logP2)) ≤ 1 / (4 * t ^ 6) := by
     apply Real.sqrt_le_iff.mpr
     refine ⟨by positivity, ?_⟩
     have e1 : 2 * t ^ 2 * (w ^ 8)⁻¹ = (2 * t ^ 2) / w ^ 8 := by ring
@@ -133,9 +133,9 @@ theorem scale_error_bounds_of_growth : frobeniusParameterErrorBounds := by
         calc 2 * t ^ 2 * (16 * t ^ 12) = 32 * t ^ 14 := by ring
           _ ≤ w ^ 8 := hwt
           _ = 1 * w ^ 8 := by ring
-  show 4 * (S.lam : ℝ) * Real.sqrt (Real.binEntropy p + p * (n * S.linearTerm)) ≤ S.lam / t ^ 6
+  show 4 * (S.lam : ℝ) * Real.sqrt (Real.binEntropy p + p * (n * S.logP2)) ≤ S.lam / t ^ 6
   have hLamNonneg : (0:ℝ) ≤ S.lam := S.lam.2
-  calc 4 * (S.lam : ℝ) * Real.sqrt (Real.binEntropy p + p * (n * S.linearTerm))
+  calc 4 * (S.lam : ℝ) * Real.sqrt (Real.binEntropy p + p * (n * S.logP2))
       ≤ 4 * S.lam * (1 / (4 * t ^ 6)) := by gcongr
     _ = S.lam / t ^ 6 := by ring
 

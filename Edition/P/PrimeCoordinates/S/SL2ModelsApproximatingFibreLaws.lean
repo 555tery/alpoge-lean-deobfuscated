@@ -23,7 +23,8 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prim
 section Branching
 omit [CharP K p] [IsAlgClosed K]
 theorem projective_embedding_zero : embed2 (K := K) p (0 : ZMod p) = (0 : K) := congrArg OnePoint.some (map_zero (algebraMap (ZMod p) K))
-theorem primeFieldProjectiveEmbedding_one : embed2 (K := K) p (1 : ZMod p) = (1 : K) := congrArg OnePoint.some (map_one (algebraMap (ZMod p) K))
+theorem primeFieldProjectiveEmbedding_one : embed2 (K := K) p (1 : ZMod p) = (1 : K) :=
+    congrArg OnePoint.some (map_one (algebraMap (ZMod p) K))
 theorem projective_embedding_infty : embed2 (K := K) p OnePoint.infty = OnePoint.infty := rfl
 
 open Classical in
@@ -42,7 +43,8 @@ theorem map_three_points : (threeBranchMatrices p).map (embed2 (K := K) p) =
     projective_embedding_zero, primeFieldProjectiveEmbedding_one, projective_embedding_infty, eq_comm]
 end Branching
 
-theorem exists_graded_sl2_filtrations {L : OnePoint K → TriBits M} (hL : IsProjectiveTripleExtension p L) (ha : hasAtomlessProjectiveLaws p L) (j : ℕ) :
+theorem exists_graded_sl2_filtrations {L : OnePoint K → TriBits M} (hL : IsProjectiveTripleExtension p L) (ha :
+    hasAtomlessProjectiveLaws p L) (j : ℕ) :
     ∃ S : SL2GradedModel M, (∀ y, cancelsOnTriple L y → ∀ a, S.BoundedTensorSublattice (y.step a)) ∧
       (∀ i : ℤ, S.toIntegerGrading.upperTail i = (L (0 : K)).step (i / p ^ j)) ∧
       (∀ i : ℤ, (S.toIntegerGrading.upperTail i).mapEnd (S.u 1) = (L (1 : K)).step (i / p ^ j)) ∧
@@ -64,7 +66,8 @@ theorem exists_graded_sl2_filtrations {L : OnePoint K → TriBits M} (hL : IsPro
   obtain ⟨k₁, k₂⟩ := binomial_step_bounds_extend G P anti fun n i => by
     simpa only [P, Int.cast_sub, Int.cast_natCast, sub_div] using
       hL.localPairScore p ha j G (fun i => ⟨ge i, lt i⟩) n (i / p ^ j)
-  obtain ⟨S, rfl, flag, bounded_images_form_sublattice⟩ := exists_grading_extension_of_complements G P anti (fun i => lt i ▸ o₁.isCompl_step_of_no_atom (a₁ _))
+  obtain ⟨S, rfl, flag, bounded_images_form_sublattice⟩ := exists_grading_extension_of_complements G P anti (fun i =>
+      lt i ▸ o₁.isCompl_step_of_no_atom (a₁ _))
     (fun i => ge' i ▸ o₂.isCompl_step_of_no_atom (a₁ _)) k₁ k₂
   obtain ⟨S, rfl⟩ := S.exists_sl_two_representation
   refine ⟨S, fun y hy a => bounded_images_form_sublattice _ (hGSpec _ (hy.2.1 a)) (fun i => ?_) fun i => ?_, ge, flag, lt⟩
@@ -94,14 +97,17 @@ theorem zero_step_compatible (S : GradedSL2Data M) (a : ℝ) : S.BoundedTensorSu
   rw [Filtration2.zero_step]
   split_ifs
   · exact ⟨fun _ => le_top, fun _ => ⟨le_top, le_top⟩⟩
-  · exact ⟨fun _ => (SubmoduleModel.Sub.endoMap_bot _).le, fun _ => ⟨(SubmoduleModel.Sub.endoMap_bot _).le, (SubmoduleModel.Sub.endoMap_bot _).le⟩⟩
+  · exact ⟨fun _ => (SubmoduleModel.Sub.endoMap_bot _).le, fun _ => ⟨(SubmoduleModel.Sub.endoMap_bot _).le,
+      (SubmoduleModel.Sub.endoMap_bot _).le⟩⟩
 
 theorem supportFiberLimit_three_points (S : SL2GradedModel M) (s : OnePoint (ZMod p)) :
     supportFiberLimit p ((threeBranchMatrices p).map (embed2 p)) S.pointFiltration (embed2 p s) = S.pointFiltration (embed2 p s) := by
   obtain ⟨lineWitness, line⟩ := constant_weight_formula_le_one (threeBranchMatrices p) 1 (by norm_num [card_prime_projective_line]) le_rfl
   have one : uniformLimitDensity (threeBranchMatrices p) 1 = 1 := NNReal.eq (by rw [lineWitness, card_prime_projective_line]; norm_num)
-  have := S.supportFiberLimit_add_weighted p (threeBranchMatrices p) (fun _ => 0) (fun _ _ => zero_step_compatible _) (fun _ => 1) (fun _ => 1) (fun _ _ => rfl) s
-  rw [show limitDensity _ _ = 1 from one, show limitSlopeMap _ _ = id from line (one_pos.trans_eq one.symm), supportFiberLimit_zero] at this
+  have := S.supportFiberLimit_add_weighted p (threeBranchMatrices p) (fun _ => 0) (fun _ _ =>
+      zero_step_compatible _) (fun _ => 1) (fun _ => 1) (fun _ _ => rfl) s
+  rw [show limitDensity _ _ = 1 from one, show limitSlopeMap _ _ = id from line (one_pos.trans_eq one.symm),
+      supportFiberLimit_zero] at this
   simpa using this
 
 theorem supportFiberLimit_three_points_scaled (S : SL2GradedModel M) (j : ℕ) (s : OnePoint (ZMod p)) :
@@ -112,7 +118,8 @@ theorem supportFiberLimit_three_points_scaled (S : SL2GradedModel M) (j : ℕ) (
   simp only [(frobenius_fixes_prime_points p j s).1, smul_smul, mul_inv_cancel₀ ne, one_smul] at this
   rw [← supportFiberLimit_three_points p S s, this, smul_smul, inv_mul_cancel₀ ne, one_smul]
 
-theorem exists_sl_two_representation {L : OnePoint K → TriBits M} (hL : IsProjectiveTripleExtension p L) (ha : hasAtomlessProjectiveLaws p L) (j : ℕ) :
+theorem exists_sl_two_representation {L : OnePoint K → TriBits M} (hL : IsProjectiveTripleExtension p L) (ha :
+    hasAtomlessProjectiveLaws p L) (j : ℕ) :
     ∃ S : SL2GradedModel M, (∀ y, cancelsOnTriple L y → ∀ a, S.BoundedTensorSublattice (y.step a)) ∧
       ∀ s, dist (((p : ℝ≥0) ^ j)⁻¹ • S.pointFiltration (embed2 p s)) (L (embed2 p s)) ≤ 3 / 2 * √M.mass2 / p ^ j := by
   obtain ⟨S, bounded_images_form_sublattice, f₀, f₁, f₂⟩ := exists_graded_sl2_filtrations p hL ha j

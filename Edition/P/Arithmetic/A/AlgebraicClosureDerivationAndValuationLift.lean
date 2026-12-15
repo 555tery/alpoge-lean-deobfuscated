@@ -53,7 +53,7 @@ theorem is_algebraic_over_adjoin_mapped_coords (P : TwoVariableDifferentialCoord
       algebraMap K (AlgebraicClosure K) P.y⟯ z := by
   let F := ℚ⟮P.x, P.y⟯
   let φ := IsScalarTower.toAlgHom ℚ K (AlgebraicClosure K)
-  have : Algebra.IsAlgebraic F K := ⟨P.hAlgebraic2⟩
+  have : Algebra.IsAlgebraic F K := ⟨P.logDeriv6⟩
   have : Algebra.IsAlgebraic F (AlgebraicClosure K) := Algebra.IsAlgebraic.trans F K _
   obtain ⟨p, hp, hpz⟩ := Algebra.IsAlgebraic.isAlgebraic (R := F) z
   have hmem : ∀ a : F, φ a ∈ ℚ⟮φ P.x, φ P.y⟯ := by
@@ -74,7 +74,7 @@ def liftPlaneCurveData (P : TwoVariableDifferentialCoordinates K) : TwoVariableD
     convert P.independent.map' (f := IsScalarTower.toAlgHom ℚ K (AlgebraicClosure K))
       (algebraMap K (AlgebraicClosure K)).injective using 1
     ext i; fin_cases i <;> rfl
-  hAlgebraic2 := is_algebraic_over_adjoin_mapped_coords P
+  logDeriv6 := is_algebraic_over_adjoin_mapped_coords P
   dual := by
     obtain ⟨h1, h2, h3, h4⟩ := P.dual
     simp [lift_derivation_algebra_map, h1, h2, h3, h4]

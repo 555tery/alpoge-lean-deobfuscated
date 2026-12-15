@@ -40,7 +40,8 @@ theorem exists_dist_le_related (a : L) : ∃ c : L', ∀ x x', P x x' → dist2 
   obtain ⟨c, hc⟩ := exists_limit_of_cauchy b' fun ε hε => by
     obtain ⟨k, hk⟩ := eventually_atTop.1 (lim.eventually_lt_const (half_pos hε))
     refine ⟨k, fun m hm n hn => ?_⟩
-    linarith [dist_le_of_related short (hb' m) (hb' n), valDist_triangle (b m) a (b n), valDist_comm (b m) a, controlled_approx_of_same_point m, controlled_approx_of_same_point n,
+    linarith [dist_le_of_related short (hb' m) (hb' n), valDist_triangle (b m) a (b n), valDist_comm (b m) a,
+        controlled_approx_of_same_point m, controlled_approx_of_same_point n,
       hk m hm, hk n hn]
   refine ⟨c, fun x x' hx => ?_⟩
   have lim' := (hc.add lim).add_const (dist2 a x)

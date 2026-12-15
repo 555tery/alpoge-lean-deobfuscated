@@ -9,8 +9,8 @@ import P.Arithmetic.G.GenericWittPairWeightBounds
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (lowWeightTaylorSum)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.LowWeightTaylorRemainderBound (AuxVar3 auxVarWeight tailVarWeight genericRhoWitt genericTailWitt genericPair leftExponent genericPair_hasWittDegreeBound
+open ArithmeticCore.Gadget.MonicPolynomialData (lowWeightTaylorSum)
+open ArithmeticCore.Gadget.MonicPolynomialData.LowWeightTaylorRemainderBound (AuxVar3 auxVarWeight tailVarWeight genericRhoWitt genericTailWitt genericPair leftExponent genericPair_hasWittDegreeBound
   generic_pair_support_weight_bound indexWeight_leftExponent_eq mem_weight_le_of_le prod_mem_weightAtMost3 ev_mem_degreeSubmodule)
 
 namespace LowWeightTaylorRemainderBound
@@ -67,7 +67,7 @@ theorem prod_coeff_pow_mem_weight {Γ : ℝ} (hw : ∀ j ≤ m, w.coeff j ∈ we
 
 end auxEvalHom
 
-section combine4
+section PrimeCharacteristic
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m k : ℕ}
   {ρ : Fin 5 → MvPolynomial (Constraint r) (WittVector p K)} {w : WittVector p (CoordPolynomial K (auxVarDepth r m))} {c' : WittVector p K}
   {j₀ : Fin 5}
@@ -106,7 +106,7 @@ theorem ev_monomial_mem_relation_mul_weight {Λ Γ D' : ℝ} (hΛ : 0 ≤ Λ) (h
     (mem_weight_le_of_le ?_ (mul_mem_weightAtMost hWeightBound hQ)))
   nlinarith [indexWeight_nonneg (p := p) (ω := (1 : Fin 2 → ℝ)) (fun _ => zero_le_one) I]
 
-end combine4
+end PrimeCharacteristic
 
 end LowWeightTaylorRemainderBound
 

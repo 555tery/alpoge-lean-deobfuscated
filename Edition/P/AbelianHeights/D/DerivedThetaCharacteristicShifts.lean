@@ -106,7 +106,7 @@ theorem exists_level_char_representative {M : ℕ} (hM : 0 < M) (a b : Fin g →
   · rw [modFin_coe_eq_emod]
     exact Int.mod_modEq _ _
   have hMr : (M : ℝ) ≠ 0 := by positivity
-  have hPowerBound : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
+  have hMNeZero : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
   have hres : ∀ x : ℤ, ((intModFin hM x : ℕ) : ℂ) = ((x % M : ℤ) : ℂ) := fun x => by
     rw [← modFin_coe_eq_emod hM x]
     simp
@@ -129,7 +129,7 @@ theorem exists_level_char_representative {M : ℕ} (hM : 0 < M) (a b : Fin g →
     field_simp
     ring
   have hk : (((N % M).toNat : ℕ) : ℤ) = N % M := Int.toNat_of_nonneg (Int.emod_nonneg _ (by omega))
-  have hContN : ((N : ℤ) : ℂ) = (((N % M).toNat : ℕ) : ℂ) + M * ((N / M : ℤ) : ℂ) := by
+  have hNDecomp : ((N : ℤ) : ℂ) = (((N % M).toNat : ℕ) : ℂ) + M * ((N / M : ℤ) : ℂ) := by
     have h := Int.emod_add_mul_ediv N M
     rw [← hk] at h
     exact_mod_cast h.symm
@@ -140,11 +140,11 @@ theorem exists_level_char_representative {M : ℕ} (hM : 0 < M) (a b : Fin g →
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [hres]
     field_simp
-  have hExp : exp (2 * Real.pi * I * ∑ j, ((((intModFin hM (a j) : ℕ) : ℝ) / M : ℝ) : ℂ) * ((b j / M : ℤ) : ℂ)) =
+  have hExpEq : exp (2 * Real.pi * I * ∑ j, ((((intModFin hM (a j) : ℕ) : ℝ) / M : ℝ) : ℂ) * ((b j / M : ℤ) : ℂ)) =
       exp (2 * Real.pi * I / M) ^ (N % M).toNat := by
     have h : 2 * (Real.pi : ℂ) * I * ∑ j, ((((intModFin hM (a j) : ℕ) : ℝ) / M : ℝ) : ℂ) * ((b j / M : ℤ) : ℂ) =
         ((N % M).toNat : ℂ) * (2 * Real.pi * I / M) + ((N / M : ℤ) : ℂ) * (2 * Real.pi * I) := by
-      rw [hS, hContN]
+      rw [hS, hNDecomp]
       field_simp
     rw [h, Complex.exp_add, Complex.exp_nat_mul, Complex.exp_int_mul_two_pi_mul_I, mul_one]
   calc weightedShiftedThetaSum s τ (fun j => (a j : ℝ) / M) (fun j => z j + (b j : ℂ) / M)
@@ -154,7 +154,7 @@ theorem exists_level_char_representative {M : ℕ} (hM : 0 < M) (a b : Fin g →
         exact derivedTheta_char_add_int _ _ _ (fun j => a j / M) _
     _ = _ := derivedTheta_arg_add_int _ _ _ _ _
     _ = _ := by
-        rw [hExp]
+        rw [hExpEq]
         rfl
 
 end ArithmeticCore.AbelianHeights2

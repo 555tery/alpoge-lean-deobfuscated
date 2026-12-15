@@ -8,4 +8,4 @@ import Statements.VojtaConjectureDefinitions
 import P.Arithmetic.E.EffectiveHeightInequalityAssembly
 
 theorem VojtaConjectureProof.published_result : VojtaConjecture.Statement :=
-  SharpForm2.iff.mpr ⟨ArithmeticCore.VarietyHeights.importedVojtaExplicitProof, ArithmeticCore.VarietyHeights.importedVojtaBothDegreesProof⟩
+  VojtaStatementTransport.iff.mpr ⟨ArithmeticCore.VarietyHeights.importedVojtaExplicitProof, ArithmeticCore.VarietyHeights.importedVojtaBothDegreesProof⟩

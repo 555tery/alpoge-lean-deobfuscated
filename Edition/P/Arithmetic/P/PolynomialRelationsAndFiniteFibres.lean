@@ -21,7 +21,7 @@ theorem exists_common_coordinate_denominator {k K : Type} [Field k] [Field K] [A
       a i * MvPolynomial.aeval Y.x Q = MvPolynomial.aeval Y.x P := by
     intro i
     have hi : a i ∈ IntermediateField.adjoin k (Set.range Y.x) := by
-      rw [Y.adjoin_eq_top]
+      rw [Y.auxProof]
       exact IntermediateField.mem_top
     obtain ⟨r, hr, s, hs, hrs⟩ := IntermediateField.mem_adjoin_iff_div.mp hi
     rw [Algebra.adjoin_range_eq_range_aeval] at hr hs

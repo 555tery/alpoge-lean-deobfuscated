@@ -9,7 +9,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.AdaptedRescalingRepresentation
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
+    ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 open Fintype (card)
@@ -355,7 +356,8 @@ lemma linearSubstitution_identity {ι S : Type} [Fintype ι] [DecidableEq ι] [C
   rw [h]
   rfl
 
-lemma adapted_substitution_ne_zero_of_ne_zero (hInv : CoordinateSubmoduleTranslationInvariance) {K Ω σ κ : Type} [Field K] [CharP K p] [Field Ω]
+lemma adapted_substitution_ne_zero_of_ne_zero (hInv : CoordinateSubmoduleTranslationInvariance) {K Ω σ κ :
+    Type} [Field K] [CharP K p] [Field Ω]
     [Algebra K Ω] [Finite σ] [DecidableEq σ] [Fintype κ] {r' r : ℕ}
     (Q : JetCoeffIndex K (m + 1) (σ ⊕ Fin r)) (x : CoordinateFamily p (σ ⊕ Fin r) Ω) (A : σ ⊕ Fin r → κ → Ω)
     (ν : (σ ⊕ Fin r) × Fin r' → WittVector p Ω) (w : ℕ) (hx : ∀ l, (x l).coeff 0 ≠ 0)
@@ -405,7 +407,8 @@ lemma adapted_substitution_ne_zero_of_ne_zero (hInv : CoordinateSubmoduleTransla
       fun l k => if l = k then (1 : Ω) else 0 := by
     funext l a
     exact (hDeltaEqSum l a).symm
-  rw [hBlockProductEq, Algebra.algebraMap_self, MvPolynomial.map_id, linearSubstitution_identity, ← linearSubstitution_comp, hT, map_zero] at key
+  rw [hBlockProductEq, Algebra.algebraMap_self, MvPolynomial.map_id, linearSubstitution_identity,
+      ← linearSubstitution_comp, hT, map_zero] at key
   exact key
 end Section
 

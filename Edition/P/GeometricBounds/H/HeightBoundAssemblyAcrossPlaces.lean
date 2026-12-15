@@ -29,11 +29,13 @@ private theorem algOfSize_mono55 {g g' : ℕ} {ι K : Type} [CommRing K] {y : ι
   obtain ⟨H, hH, ⟨hd, hc⟩, hz⟩ := hx
   exact ⟨H, hH, ⟨hd.trans h, hc.trans (Nat.pow_le_pow_right (by norm_num) h)⟩, hz⟩
 
-private theorem forGenericSequence_antitone2 {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] {z : ScaledPoint X.K E} {e e' : ℕ} (h : e ≤ e')
+private theorem forGenericSequence_antitone2 {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] {z :
+    ScaledPoint X.K E} {e e' : ℕ} (h : e ≤ e')
     (hz : X.ContainsElementsOfSize z e') : X.ContainsElementsOfSize z e :=
   fun f hf => hz f (algOfSize_mono55 h hf)
 
-private theorem graded_family_mono10 {n r : ℕ} {X : DifferentialField n} {s s' : ℕ} {e : Fin r → X.K} (h : s ≤ s') (he : X.StructuralData s e) :
+private theorem graded_family_mono10 {n r : ℕ} {X : DifferentialField n} {s s' : ℕ} {e : Fin r →
+    X.K} (h : s ≤ s') (he : X.StructuralData s e) :
     X.StructuralData s' e :=
   ⟨he.1.trans h, fun i => algOfSize_mono55 h (he.2 i)⟩
 
@@ -42,7 +44,8 @@ private theorem over_mono {n : ℕ} {X : DifferentialField n} {F E : Type} [Fiel
   obtain ⟨hn, hτ, r, w, hw, hgen, hadj⟩ := hz
   exact ⟨hn.trans h, hτ, r, w, graded_family_mono10 h hw, hgen, hadj⟩
 
-private theorem point_expansion_of_over {n : ℕ} {X : DifferentialField n} {F E : Type} [Field F] [Field E] [Algebra F E] {z : ScaledPoint X.K E}
+private theorem point_expansion_of_over {n : ℕ} {X : DifferentialField n} {F E : Type} [Field F] [Field E]
+    [Algebra F E] {z : ScaledPoint X.K E}
     {s s' : ℕ} (h : s ≤ s') (hz : X.Over z F s) : HasBoundedFieldGenerators s' X.τ := by
   obtain ⟨hn, -, r, w, ⟨hr, hw⟩, hgen, -⟩ := hz
   exact ⟨X.basis.1, hn.trans h, r, hr.trans h, w, fun l => algOfSize_mono55 h (hw l), hgen⟩
@@ -59,7 +62,8 @@ private theorem regular_at_mono {n : ℕ} {X : DifferentialField n} {F E : Type}
   obtain ⟨Y, ι, r, w, b', hι, hw, hgen, hAgreement, hb', hat⟩ := hb
   exact ⟨Y, ι, r, w, b', hι, graded_family_mono10 h hw, hgen, hAgreement, hb', bounded_local_witness_mono h hat⟩
 
-private theorem alg_of_size_of_regular_at (hM : CoordinateFieldEmbeddingFacts) {n : ℕ} {X : DifferentialField n} {F E : Type} [Field F] [Field E]
+private theorem alg_of_size_of_regular_at (hM : CoordinateFieldEmbeddingFacts) {n : ℕ} {X : DifferentialField n}
+    {F E : Type} [Field F] [Field E]
     [NumberField E] [Algebra F E] {z : ScaledPoint X.K E} {v : FinitePlace E} {s m : ℕ} {b : X.K}
     (hb : X.HasFinitePlaceModel z F v s m b) : AlgOfSize2 s X.τ b := by
   obtain ⟨Y, ι, -, -, b', hι, -, -, -, rfl, hat⟩ := hb
@@ -77,7 +81,8 @@ private theorem alg_of_size_two_param {n : ℕ} (X : DifferentialField n) (l : F
 private theorem place_norm_one3 {E : Type} [Field E] [NumberField E] (w : IndexSet E) : w.norm 1 = 1 := by
   cases w <;> simp [IndexSet.norm]
 
-private theorem parameter_log_height_nonneg (hP : ProductFormulaProperties) {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] [NumberField E]
+private theorem parameter_log_height_nonneg (hP : ProductFormulaProperties) {n : ℕ} {X : DifferentialField n}
+    {E : Type} [Field E] [NumberField E]
     (z : ScaledPoint X.K E) : 0 ≤ X.parameterLogHeight z := by
   have hx1 : (Fin.cons 1 (z.val ∘ X.τ) : Fin (n + 1) → E) ≠ 0 := fun h => by
     have := congrFun h 0
@@ -89,7 +94,8 @@ private theorem parameter_log_height_nonneg (hP : ProductFormulaProperties) {n :
   exact h0 ▸ le_ciSup (f := fun i => w.norm ((Fin.cons 1 (z.val ∘ X.τ) : Fin (n + 1) → E) i))
     (Set.finite_range _).bddAbove 0
 
-private theorem unit_edge_nonneg_and_le {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] [NumberField E] {z : ScaledPoint X.K E} {w : IndexSet E}
+private theorem unit_edge_nonneg_and_le {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] [NumberField E]
+    {z : ScaledPoint X.K E} {w : IndexSet E}
     {m : ℕ} {b : X.K} {c : ℝ} (hc0 : 0 ≤ c) (hb : log (w.norm (z.val b)) ≤ c)
     (hτ : ∀ l, log (w.norm (z.val (X.τ l))) ≤ c) : 0 ≤ X.unitEdge z w m b ∧ X.unitEdge z w m b ≤ (1 + 2 * m * n) * c := by
   have hpos : ∀ x : ℝ, log x ≤ c → log⁺ x ≤ c := fun x hx => by
@@ -158,7 +164,8 @@ theorem height_bound_assembly3 : GlobalSumFromLocalFrameBounds := by
   have hSqLeG : s * s ≤ G a₆ := (Nat.mul_le_mul hsa hsa).trans h₆.2
   have hEight4 : s * s * ((G s₂).factorial + s) ≤ G a₇ := (Nat.mul_le_mul hSqLeG (by omega)).trans h₇.2
   have hStep2 : s * G s₃ + s * s * ((G s₂).factorial + s) + s ≤ G a₈ := by omega
-  have hC : s * G s₃ + s * s * ((G s₂).factorial + s) + s ≤ G' s := hStep2.trans (iterate_le_lift_of_le_ninety_nine6 hL (k := 9) (by norm_num) s)
+  have hC : s * G s₃ + s * s * ((G s₂).factorial + s) + s ≤ G' s := hStep2.trans (iterate_le_lift_of_le_ninety_nine6 hL (k :=
+      9) (by norm_num) s)
   have hGsOneLe : G s₁ ≤ G' s := e2.trans (iterate_le_lift_of_le_ninety_nine6 hL (k := 2) (by norm_num) s)
   have hGsTwo : G s₂ ≤ G' s := overflow_le_bucket_capacity.trans (iterate_le_lift_of_le_ninety_nine6 hL (k := 5) (by norm_num) s)
   have hGsThreeLe : G s₃ ≤ G' s := H_succ_le_two_pow_b.trans (iterate_le_lift_of_le_ninety_nine6 hL (k := 6) (by norm_num) s)

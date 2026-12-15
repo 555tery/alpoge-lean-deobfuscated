@@ -313,7 +313,8 @@ theorem indexWeight_mul_pow_eq_tupleExpWeight (hn : 1 ≤ n) (a : WittMultiIndex
   field_simp
   ring
 
-theorem approximationIdeal_eq_weightedCoeffIdeal {ι : Type} {K : Type} [Field K] {dep : ι → ℕ} (hn : 1 ≤ n) (f : WittVector p (CoordPolynomial K dep))
+theorem approximationIdeal_eq_weightedCoeffIdeal {ι : Type} {K : Type} [Field K] {dep : ι →
+    ℕ} (hn : 1 ≤ n) (f : WittVector p (CoordPolynomial K dep))
     (t : ℕ) : weightIdeal2 p K dep n f t = weightIdeal3 n f (t * p ^ (n - 1)) := by
   classical
   have hpos : (0 : ℝ) < (p : ℝ) ^ (n - 1) :=
@@ -334,7 +335,8 @@ theorem approximationIdeal_eq_weightedCoeffIdeal {ι : Type} {K : Type} [Field K
       have hw' : ((t * p ^ (n - 1) : ℕ) : ℝ) ≤ wittWeight p n a := by exact_mod_cast hw
       push_cast at hw'
       linarith
-  have hRealization : ∀ a : WittMultiIndex (fun _ : Unit => n), ev K (fun _ : Unit => n) (fun _ => f) (monomial a 1) = coeffMonomial n f a := by
+  have hRealization : ∀ a : WittMultiIndex (fun _ : Unit => n), ev K (fun _ : Unit => n) (fun _ =>
+      f) (monomial a 1) = coeffMonomial n f a := by
     intro a
     rw [ev, aeval_monomial, map_one, one_mul]
     rfl

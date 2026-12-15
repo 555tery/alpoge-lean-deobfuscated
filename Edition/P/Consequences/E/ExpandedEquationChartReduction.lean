@@ -10,7 +10,7 @@ public import P.Consequences.G.GenericDifferentialsAndChartTangents
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2
-open MvPolynomial ArithmeticCore.AmpleCotangent2
+open MvPolynomial ArithmeticCore.Specialization16
 
 theorem chart_reduction_via_algebraic_closure : GenericRelationsOnTangentsReduction := by
   intro hC _ S hΛ K _ _ o ζ hgen ι ρ₁ _ hExpansion L _ _ x y b hxy hxb hyb c hc

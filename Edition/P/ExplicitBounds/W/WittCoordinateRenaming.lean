@@ -141,7 +141,8 @@ theorem witt_reindex_derivative {e : σ → ι} (he : Function.Injective e) (I :
     Construction6.renameWittVariables p K n e (D p K I A) = D p K (Finsupp.mapDomain (renameWittCoord n e) I)
         (Construction6.renameWittVariables p K n e A) := by
   rw [witt_reindex_eq_rename]
-  change rename (renameWittCoord n e) ((wittAdditionPullback p _ K A).coeff I) = (wittAdditionPullback p _ K (rename (renameWittCoord n e) A)).coeff _
+  change rename (renameWittCoord n e) ((wittAdditionPullback p _ K A).coeff I) = (wittAdditionPullback p _ K
+      (rename (renameWittCoord n e) A)).coeff _
   rw [witt_addition_pullback_rename]
   simp only [renameBothWittFactors, RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
   rw [coeff_rename_mapDomain _ (rename_witt_coord_injective he), coeff_map]

@@ -15,14 +15,14 @@ namespace AuxiliaryTheory.CoordinateModels.GradedWeightFamilies
 open MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {n j j' : ℕ}
 
-inductive GeneralPosition2 (D : WeightedSupportSystem W) (E : SampleDomain → ZMod (p ^ n)) : W.M.F → W.M.F → Prop
+inductive WindowGeneratorRelation (D : WeightedSupportSystem W) (E : SampleDomain → ZMod (p ^ n)) : W.M.F → W.M.F → Prop
   | jets {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleWindow p) (L : OrderedLevels D η l) {j : ℕ} (hj : j ≤ n) :
-      GeneralPosition2 D E ((L.G j).up n E) (low D n (windowIndicator η l) j E)
-  | top : GeneralPosition2 D E (partitionValue W E) (partitionValue W E)
+      WindowGeneratorRelation D E ((L.G j).up n E) (low D n (windowIndicator η l) j E)
+  | top : WindowGeneratorRelation D E (partitionValue W E) (partitionValue W E)
 
 structure StructuralData (D : WeightedSupportSystem W) (γ : ℝ → ℝ≥0) (X : ∀ j, LevelFunction W j) : Prop where
   weight3 : isAdmissibleWeight p γ
-  span : ∀ ⦃n j : ℕ⦄, j ≤ n → ∀ ⦃E : SampleDomain → ZMod (p ^ n)⦄, Uniform2 E → Span (GeneralPosition2 D E) ((X j).up n E) (low D n γ j E)
+  span : ∀ ⦃n j : ℕ⦄, j ≤ n → ∀ ⦃E : SampleDomain → ZMod (p ^ n)⦄, Uniform2 E → Span (WindowGeneratorRelation D E) ((X j).up n E) (low D n γ j E)
   eqv : ∀ j, Eqv (X j)
   unit : ∀ j (β : (ZMod (p ^ j))ˣ) E, Uniform2 E → X j (fun ω => β * E ω) = X j E
   sh : ∀ (n j j' : ℕ) (i : Fin 2), j ≤ n → j' ≤ n → j ≤ j' + i →
@@ -42,7 +42,7 @@ theorem gram_partition_low (hp : 7 ≤ p) (hE : Uniform2 E) (h : isAdmissibleWei
   simp [logInner, logIntegral]
 
 variable (D) in
-theorem exists_controlled_span_data (hp : 7 ≤ p) (hE : Uniform2 E) : ∃ targetFiltration, ControlledSpanData (prefixPartitionSum W n E) targetFiltration (DigitCombination.digitSumSet D E) (GeneralPosition2 D E) := by
+theorem exists_controlled_span_data (hp : 7 ≤ p) (hE : Uniform2 E) : ∃ targetFiltration, ControlledSpanData (prefixPartitionSum W n E) targetFiltration (DigitCombination.digitSumSet D E) (WindowGeneratorRelation D E) := by
   obtain ⟨targetFiltration, hOppositeOn, hPairingCancels⟩ := exists_opposite_orthogonal_on D hE
   have mass : ∀ {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) {j : ℕ} (hj : j ≤ n),
       pairing2 (partitionValue W E) (low D n (windowIndicator η l) j E) = pairing2 (partitionValue W E) ((L.G j).up n E) := fun h L j hj => by
@@ -85,7 +85,7 @@ theorem dist_eq2 (F' : StructuralData D γ' X') (hj : j ≤ n) (hE : Uniform2 E)
 end StructuralData
 
 theorem in_fixed_polar_of_controlled_digit_sum (hp : 7 ≤ p) (hE : Uniform2 E) {δ : ℕ → ℝ → ℝ≥0} (hδ : ∀ i, isAdmissibleWeight p (δ i)) {x : W.M.F}
-    (h : ControlledApprox (prefixPartitionSum W n E) x (weighted_digit_sum_mem D n δ E)) : InFixedPolar x := by
+    (h : ControlledApprox (prefixPartitionSum W n E) x (weightedDigitConeSum D n δ E)) : InFixedPolar x := by
   simpa using (ControlledApprox.slotCompression hE (by omega) hδ h).1 0
 
 theorem StructuralData.symmetric2 (hp : 7 ≤ p) (F : StructuralData D γ X) (hj : j ≤ n) : EquivariantPolarFamily ((X j).up n) :=
@@ -134,7 +134,7 @@ theorem tagged_slot_index_add {κ : ZMod (p ^ n)} {x x' y y' : LevelFunction W n
 
 theorem StructuralData.box (hp : 7 ≤ p) (F : StructuralData D γ X) (F' : StructuralData D γ' X') : StructuralData D (γ + γ') fun j E => X j E ⊞₂ X' j E := by
   have span : ∀ ⦃n j : ℕ⦄, j ≤ n → ∀ ⦃E : SampleDomain → ZMod (p ^ n)⦄, Uniform2 E →
-      Span (GeneralPosition2 D E) ((X j).up n E ⊞₂ (X' j).up n E) (low D n (γ + γ') j E) := fun n j hj E hE => by
+      Span (WindowGeneratorRelation D E) ((X j).up n E ⊞₂ (X' j).up n E) (low D n (γ + γ') j E) := fun n j hj E hE => by
     have : low D n (γ + γ') j E = low D n γ j E ⊞₂ low D n γ' j E := by
       rw [low, low, low, ← (weighted_digit_sum_linear_and_gram (initial_digit_weights_admissible F.weight3 j) (initial_digit_weights_admissible F'.weight3 j) 1 hE).1]
       exact DigitCombination.weighted_digit_sum_congr (fun i _ => by by_cases hi : i < j <;> simp [initialDigitWeights, hi]) E

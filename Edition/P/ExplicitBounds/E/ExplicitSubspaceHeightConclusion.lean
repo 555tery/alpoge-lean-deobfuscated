@@ -20,7 +20,8 @@ theorem explicit_split_subspace_bound : ExplicitSplitSubspaceGap :=
 
 theorem effective_subspace_annihilator (r R n : ℕ) (K : Type) [Field K] [NumberField K]
     (L : Fin R → Fin r → K) (T : Finset (FinitePlace K)) (infiniteRowIndex : InfinitePlace K → Fin r → Fin R)
-    (finiteRowIndex : FinitePlace K → Fin r → Fin R) (hr : 2 ≤ r) (hF : PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex) (x : Fin r → K)
+    (finiteRowIndex : FinitePlace K → Fin r → Fin R) (hr : 2 ≤ r) (hF :
+        PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex) (x : Fin r → K)
     (hx : x ≠ 0)
     (hle : lhs L T infiniteRowIndex finiteRowIndex x ≤ Real.exp (-(r + 1 / ((n : ℝ) + 1)) * finrank ℚ K * absoluteLogProjectiveHeight x))
     (hlt : subspaceHeightThresholdFactor r R (finrank ℚ K) n * (1 + listHeight2 L + Real.log |(discr K : ℝ)| +

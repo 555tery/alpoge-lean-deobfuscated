@@ -8,9 +8,9 @@ import P.AdditionalResults.T.ThetaTorsionActionCompatibility
 import P.AdditionalResults.T.ThetaDataAndBihomogeneousAddition
 import P.AdditionalResults.E.EtaleIdentityChartsAndDimension
 
-namespace BoundedRepresentation.J
+namespace Jacobian2.J
 
-open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T flagWeightsSatisfy Transcendence.K Filter Topology
+open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T Torsion5 Transcendence.K Filter Topology
 open scoped ComplexOrder
 variable {g : ℕ} {Ω H : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {σ : RingAut ℂ} {M : ComplexSubfield}
   {e : AlgNumbers →+* ℂ} {A : Type} [AddCommGroup A] {K : AddSubgroup (V (Fin g))}
@@ -47,4 +47,4 @@ structure paddedTensor {n : Type} [Fintype n] [DecidableEq n] (E : ℚ → AlgNu
   cont : ∀ N : ℕ, N ≠ 0 → ∃ S : Finset AlgNumbers, ∀ g : absoluteGaloisGroup M, (∀ z ∈ S, g.1 z = z) →
     ∀ y, N • y = 0 → Φ g y = y
 
-end BoundedRepresentation.J
+end Jacobian2.J

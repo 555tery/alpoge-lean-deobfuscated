@@ -78,7 +78,8 @@ theorem someIdx_injective {ζ : Type} (n : ℕ) : Function.Injective (someIdx (�
   rfl
 
 theorem rename_some_mem_weightAtMost (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ζ : Type} {n : ℕ} {k : ℝ}
-    {R : CoordPolynomial K fun _ : ζ => n} (hR : R ∈ weightAtMost p _ K 1 k) : MvPolynomial.rename (someIdx n) R ∈ weightAtMost p _ K 1 k := by
+    {R : CoordPolynomial K fun _ : ζ => n} (hR : R ∈ weightAtMost p _ K 1 k) : MvPolynomial.rename (someIdx n) R ∈
+        weightAtMost p _ K 1 k := by
   classical
   refine mem_weightAtMost_iff.2 fun b hb => ?_
   rw [MvPolynomial.support_rename_of_injective (someIdx_injective n), Finset.mem_image] at hb
@@ -102,7 +103,8 @@ theorem X_pow_mem_weightAtMost_one2 (p : ℕ) [Fact p.Prime] (K : Type) [Field K
   have := pow_mem_weight_le h1 (p ^ (n - 1))
   rwa [pow_pred_mul_div_pow p hn] at this
 
-theorem pow_mem_evaluatedFiltration_of_laws (additionLawsExistIff : weightedSpanLawsStatement) (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
+theorem pow_mem_evaluatedFiltration_of_laws (additionLawsExistIff : weightedSpanLawsStatement) (p :
+    ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ)
     {η S : Type} [CommRing S] [Algebra K S] (x : η → WittVector p S) {a : ℝ} {s : S}
     (hs : s ∈ evalSpace p K n x a) (m : ℕ) : s ^ m ∈ evalSpace p K n x (m * a) := by
   obtain ⟨-, h1, hmul, -⟩ := additionLawsExistIff p K n η S x
@@ -248,7 +250,8 @@ theorem auxiliary_chart_representation : auxiliaryChartRepresentationReduction :
     · exact MvPolynomial.aeval_rename _ _ _
     · exact congrArg (· ^ p ^ (n - 1)) (MvPolynomial.aeval_X _ _)
   have hEvalQZero : ∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ =
-      cc (↑dUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ i)) ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (normalizedZ i) R := fun i => by
+      cc (↑dUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ i)) ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
+          (normalizedZ i) R := fun i => by
     have h3 := hDMulNormalizedBeta i
     have h2 := hDMulNormalizedZ i
     have h1 := hEvalW2 i
@@ -270,7 +273,8 @@ theorem auxiliary_chart_representation : auxiliaryChartRepresentationReduction :
     | some w =>
       exact scaled_expansion_div_unit dUnit (ε i) _ _ _
         (hExpansionSpec M ((𝒜.z f w).map χ) i (Polynomial.natDegree_map_le.trans ((hM f).2 w))) (hDeg w)
-  have key := tr p (PrimeCoordinates.PrimeFieldClosure p) (Base 𝒜.W.natDegree M ζ) (Option ζ) Ω coeffs ε Z' (fun w j => .inr (.inl (w, j)))
+  have key := tr p (PrimeCoordinates.PrimeFieldClosure p) (Base 𝒜.W.natDegree M ζ) (Option ζ) Ω coeffs ε Z' (fun w j =>
+      .inr (.inl (w, j)))
     R' _ hwt (fun j hj => ⟨.inl ⟨j, hj⟩, hProductCoeff ⟨j, hj⟩⟩) hEpsilonPowMulZ hRWeight hy
   have hTU : cc (∑ i, lossWeight ε i ^ E) * cc (coeffs (.inr (.inr ()))) = 1 := by
     rw [← map_mul, ← hτ (WittVector p Ω) ε]

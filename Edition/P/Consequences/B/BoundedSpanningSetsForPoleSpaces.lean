@@ -13,7 +13,8 @@ import P.Consequences.I.IntegralityAtInfinityByCoefficientBounds
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 open ArithmeticResults.Curves2.IntegralityAtInfinity
 
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
@@ -55,7 +56,8 @@ private theorem exists_bounded_spanning_set {P : F[X][X]} {t y : K} {e g : ℕ} 
     pow_le_pow_right₀ (by linarith) (by nlinarith)
   have hCZeroNonneg4 : 0 ≤ C0 := by positivity
   choose A B hB0 hADegree hBDegree hHtLe4 hHeightBound32 hAB using fun i => (hf i).2
-  choose Q R hPolyDecomp hRStep2 hDegR hPointwiseBound3 using fun i => exists_div_mod_monic_height_bound hPm hgPower hPointMem2 (hADegree i) (hHtLe4 i) hH hH
+  choose Q R hPolyDecomp hRStep2 hDegR hPointwiseBound3 using fun i =>
+      exists_div_mod_monic_height_bound hPm hgPower hPointMem2 (hADegree i) (hHtLe4 i) hH hH
   set Reduction4 : F[X] := ∏ i, B i with hBc
   have hReductionPos2 : Reduction4 ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => hB0 i
   obtain ⟨hProdDegree, hProdHeight⟩ := nat_degree_and_coeff_ht_prod_le Finset.univ B hH hBDegree hHeightBound32
@@ -236,7 +238,8 @@ private theorem exists_bounded_spanning_set {P : F[X][X]} {t y : K} {e g : ℕ} 
       (∀ j : Fin n, ∀ m, d + Reduction4.natDegree < m + e * (j : ℕ) → (SingleStepContraction v j).coeff m = 0) →
       ∑ c, v c • E c ∈ riemannRochSpace F t d := by
     intro v hWitness
-    refine ⟨hIntAux4 v, (integral_at_infinity_iff_coeff_eq_zero hM e d hw hinf Reduction4 hReductionPos2 _ _ (hIntAux4 v) (auxiliaryBlockCompatibility v)).mpr ?_⟩
+    refine ⟨hIntAux4 v, (integral_at_infinity_iff_coeff_eq_zero hM e d hw hinf Reduction4 hReductionPos2 _ _
+        (hIntAux4 v) (auxiliaryBlockCompatibility v)).mpr ?_⟩
     intro j hj m hm
     rw [dite_eq_left hj]
     exact hWitness ⟨j, hj⟩ m hm
@@ -278,7 +281,8 @@ private theorem exists_bounded_spanning_set {P : F[X][X]} {t y : K} {e g : ℕ} 
           (fun h => absurd (Finset.mem_univ _) h), ite_eq_left rfl]
       · left
         exact Finset.sum_eq_zero fun j _ => ite_eq_right fun (h : i = (j : ℕ)) => hi (h ▸ j.isLt)
-    have hPowLe : C0 * (1 + H) ≤ (levelPowerOperator : ℝ) * (C0 + levelPowerOperator.factorial * (levelPowerOperator * C0 + 1) + 1) * (1 + H) := by
+    have hPowLe : C0 * (1 + H) ≤ (levelPowerOperator : ℝ) * (C0 + levelPowerOperator.factorial * (levelPowerOperator *
+        C0 + 1) + 1) * (1 + H) := by
       have h1 : (1 : ℝ) ≤ levelPowerOperator := by exact_mod_cast hOneLeScale5
       have h2 : C0 ≤ (levelPowerOperator : ℝ) * (C0 + levelPowerOperator.factorial * (levelPowerOperator * C0 + 1) + 1) := by
         have : C0 ≤ C0 + levelPowerOperator.factorial * (levelPowerOperator * C0 + 1) + 1 := by

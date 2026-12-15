@@ -186,7 +186,7 @@ lemma weighted_norm_aeval_le_sum (ℓ : ℝ) (R : MvPolynomial (Fin r) F) (g : F
     (fun i _ => weighted_norm_pow_le2 ℓ _ _))
 end Norm
 
-section CombinationSystem
+section RingSections
 variable {R : Type} [CommRing R] {r : ℕ}
 
 def binomialCutoff (m : ℕ) (x : R) : R :=
@@ -243,9 +243,9 @@ lemma cutoff_mul_vanishes_of_const_zero (m : ℕ) {x : MvPolynomial (Fin r) R} (
   rw [binomialCutoff, Finset.sum_mul]
   apply vanishes_below_sum2
   intro k hk
-  have hAuxBound6 : m ≤ k := (Finset.mem_Ico.mp hk).1
-  have hPowBound8 : x ^ k = x ^ m * x ^ (k - m) := by rw [← pow_add, Nat.add_sub_cancel' hAuxBound6]
-  rw [hPowBound8]
+  have hmLek : m ≤ k := (Finset.mem_Ico.mp hk).1
+  have hPowSplit8 : x ^ k = x ^ m * x ^ (k - m) := by rw [← pow_add, Nat.add_sub_cancel' hmLek]
+  rw [hPowSplit8]
   have : x ^ m * x ^ (k - m) * (1 - x) ^ (2 * m - 1 - k) * ((2 * m - 1).choose k : MvPolynomial
       (Fin r) R) * g =
       x ^ m * (x ^ (k - m) * (1 - x) ^ (2 * m - 1 - k) * ((2 * m - 1).choose k : MvPolynomial (Fin
@@ -267,16 +267,16 @@ lemma cutoff_mul_agrees_of_const_one (m : ℕ) (hm : 1 ≤ m) {x : MvPolynomial 
       (by omega : m ≤ 2 * m)]
     exact h
   have hy : constantCoeff (1 - x) = 0 := by rw [map_sub, map_one, hx, sub_self]
-  have hLow4 : congrBelowDegree m ((∑ k ∈ Finset.range m,
+  have hDegreeAux : congrBelowDegree m ((∑ k ∈ Finset.range m,
       x ^ k * (1 - x) ^ (2 * m - 1 - k) * ((2 * m - 1).choose k : MvPolynomial (Fin r) R)) * g) 0
           := by
     rw [Finset.sum_mul]
     apply vanishes_below_sum2
     intro k hk
     have hk' : k < m := Finset.mem_range.mp hk
-    have hPowBound8 : (1 - x) ^ (2 * m - 1 - k) = (1 - x) ^ m * (1 - x) ^ (2 * m - 1 - k - m) := by
+    have hPowSplit8 : (1 - x) ^ (2 * m - 1 - k) = (1 - x) ^ m * (1 - x) ^ (2 * m - 1 - k - m) := by
       rw [← pow_add]; congr 1; omega
-    rw [hPowBound8]
+    rw [hPowSplit8]
     have : x ^ k * ((1 - x) ^ m * (1 - x) ^ (2 * m - 1 - k - m)) *
         ((2 * m - 1).choose k : MvPolynomial (Fin r) R) * g = (1 - x) ^ m * (x ^ k *
         (1 - x) ^ (2 * m - 1 - k - m) * ((2 * m - 1).choose k : MvPolynomial (Fin r) R) * g) := by
@@ -284,7 +284,7 @@ lemma cutoff_mul_agrees_of_const_one (m : ℕ) (hm : 1 ≤ m) {x : MvPolynomial 
     rw [this]
     exact vanishes_below_mul_right (pow_vanishes_below_of_const_zero hy m) _
   intro μ hμ
-  have h := hLow4 μ hμ
+  have h := hDegreeAux μ hμ
   have hg : g = (∑ k ∈ Finset.range m,
       x ^ k * (1 - x) ^ (2 * m - 1 - k) * ((2 * m - 1).choose k : MvPolynomial (Fin r) R)) * g +
       binomialCutoff m x * g := by
@@ -311,9 +311,9 @@ lemma degreeOf_binomialCutoff_le (m : ℕ) {x : MvPolynomial (Fin r) R} (i : Fin
     omega
   rw [binomialCutoff, degreeOf_le_iff]
   intro μ hμ
-  obtain ⟨k, hk, hKAux8⟩ := Finset.mem_biUnion.mp (support_sum hμ)
-  have hkBound6 : k < 2 * m := (Finset.mem_Ico.mp hk).2
-  have hPointwise : (x ^ k * (1 - x) ^ (2 * m - 1 - k) * ((2 * m - 1).choose k : MvPolynomial (Fin r)
+  obtain ⟨k, hk, hSupport⟩ := Finset.mem_biUnion.mp (support_sum hμ)
+  have hkLt : k < 2 * m := (Finset.mem_Ico.mp hk).2
+  have hTermEq : (x ^ k * (1 - x) ^ (2 * m - 1 - k) * ((2 * m - 1).choose k : MvPolynomial (Fin r)
       R)).degreeOf i
       ≤ 2 * m - 1 := by
     refine (degreeOf_mul_le _ _ _).trans ?_
@@ -322,8 +322,8 @@ lemma degreeOf_binomialCutoff_le (m : ℕ) {x : MvPolynomial (Fin r) R} (i : Fin
     have h1 := (degreeOf_pow_le i x k).trans (Nat.mul_le_mul_left k hx)
     have h2 := (degreeOf_pow_le i (1 - x) (2 * m - 1 - k)).trans (Nat.mul_le_mul_left _ hsub)
     omega
-  exact (monomial_le_degreeOf i hKAux8).trans hPointwise
-end CombinationSystem
+  exact (monomial_le_degreeOf i hSupport).trans hTermEq
+end RingSections
 
 section Trace
 variable {F : Type} [Field F] [NumberField F]

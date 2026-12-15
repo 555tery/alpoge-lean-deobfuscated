@@ -38,13 +38,13 @@ theorem exists_galois_model_with_minpoly_relation (k M : Type) [Field k] [Algebr
     (AlgEquiv.restrictScalarsHom k).comp (galRestrict k[X] (RatFunc k) M B).toMonoidHom
   have hρ : ∀ g (b : B), algebraMap B M (ρ g b) = g (algebraMap B M b) := fun g b => algebraMap_galRestrict_apply k[X] g b
   have inj : Function.Injective (algebraMap B M) := Subtype.val_injective
-  have slotDegree : ∀ p : k[X], algebraMap B M (algebraMap k[X] B p) = algebraMap (RatFunc k) M (algebraMap k[X] (RatFunc k) p) :=
+  have hAlgMapComm : ∀ p : k[X], algebraMap B M (algebraMap k[X] B p) = algebraMap (RatFunc k) M (algebraMap k[X] (RatFunc k) p) :=
     fun p => IsScalarTower.algebraMap_apply k[X] (RatFunc k) M p
   have inj' : Function.Injective (algebraMap k[X] B) := fun p q h => IsFractionRing.injective k[X] (RatFunc k)
-    ((algebraMap (RatFunc k) M).injective (by rw [← slotDegree, ← slotDegree, h]))
+    ((algebraMap (RatFunc k) M).injective (by rw [← hAlgMapComm, ← hAlgMapComm, h]))
   have ae : ∀ p : k[X], aeval (algebraMap k[X] B X) p = algebraMap k[X] B p := fun p => by
     rw [aeval_algebraMap_apply, aeval_X_left_apply]
-  have hEvalComp2 : ∀ (φ : B →ₐ[k] ℂ) (p : k[X]), aeval (φ (algebraMap k[X] B X)) p = φ (algebraMap k[X] B p) := fun φ p => by
+  have hAevalComm : ∀ (φ : B →ₐ[k] ℂ) (p : k[X]), aeval (φ (algebraMap k[X] B X)) p = φ (algebraMap k[X] B p) := fun φ p => by
     rw [aeval_algHom_apply, ae]
   have : IsDedekindDomain B := integralClosure.isDedekindDomain k[X] (RatFunc k) M
   have : IsFractionRing B M := integralClosure.isFractionRing_of_finite_extension (RatFunc k) M
@@ -58,18 +58,18 @@ theorem exists_galois_model_with_minpoly_relation (k M : Type) [Field k] [Algebr
       exact ⟨p, (ae p).trans hp⟩
     · rintro ⟨p, rfl⟩ g
       refine inj ?_
-      rw [hρ, show (aeval (algebraMap k[X] B X) : k[X] →ₐ[k] B).toRingHom p = _ from ae p, slotDegree, AlgEquiv.commutes]
+      rw [hρ, show (aeval (algebraMap k[X] B X) : k[X] →ₐ[k] B).toRingHom p = _ from ae p, hAlgMapComm, AlgEquiv.commutes]
   · by_cases h0 : RingHom.ker φ = ⊥
     · refine Or.inl ((galRestrict k[X] (RatFunc k) M B).injective (AlgEquiv.ext fun b => ?_))
       rw [map_one]
       exact (RingHom.injective_iff_ker_eq_bot φ).2 h0 (h b)
-    obtain ⟨O, one_le_I_one, three_le_two_pow_I_one⟩ := exists_valuation_subring_at_prime2 (M := M) (RingHom.ker φ) (RingHom.ker_isPrime φ) h0
-    refine Or.inr ⟨O, fun t ht => (one_le_I_one _ (algebraMap k[X] B t.denom) (algebraMap k[X] B t.num) (by rwa [hEvalComp2] at ht) ?_).1, fun y hy => ?_⟩
-    · rw [slotDegree, slotDegree, ← map_mul]
+    obtain ⟨O, hOLocal, hOProp⟩ := exists_valuation_subring_at_prime2 (M := M) (RingHom.ker φ) (RingHom.ker_isPrime φ) h0
+    refine Or.inr ⟨O, fun t ht => (hOLocal _ (algebraMap k[X] B t.denom) (algebraMap k[X] B t.num) (by rwa [hAevalComm] at ht) ?_).1, fun y hy => ?_⟩
+    · rw [hAlgMapComm, hAlgMapComm, ← map_mul]
       exact congrArg _ ((eq_div_iff (RatFunc.algebraMap_ne_zero t.denom_ne_zero)).1 t.num_div_denom.symm)
-    · obtain ⟨d, n, hd, e⟩ := three_le_two_pow_I_one y hy
+    · obtain ⟨d, n, hd, e⟩ := hOProp y hy
       have e' : g y * g (algebraMap B M d) = g (algebraMap B M n) := by rw [← map_mul, e]
-      refine (one_le_I_one _ (d * ρ g d) (ρ g n * d - n * ρ g d) ?_ ?_).2 ?_
+      refine (hOLocal _ (d * ρ g d) (ρ g n * d - n * ρ g d) ?_ ?_).2 ?_
       · rw [RingHom.mem_ker, map_mul, h]
         exact mul_ne_zero hd hd
       · rw [map_sub, map_mul, map_mul, map_mul, hρ, hρ, ← e', ← e]; ring
@@ -83,7 +83,7 @@ theorem exists_galois_model_with_minpoly_relation (k M : Type) [Field k] [Algebr
     · rw [← e]; exact minpoly.isIntegrallyClosed_eq_field_fractions (RatFunc k) M hb
     · rw [hρ, e, map_smul, hg]
     · have h1 : (aeval (φ (algebraMap k[X] B X)) : k[X] →ₐ[k] ℂ).toRingHom = φ.toRingHom.comp (algebraMap k[X] B) :=
-        RingHom.ext (hEvalComp2 φ)
+        RingHom.ext (hAevalComm φ)
       rw [h1]
       refine (hom_eval₂ _ (algebraMap k[X] B) φ.toRingHom _).symm.trans ?_
       rw [← aeval_def, minpoly.aeval, map_zero]

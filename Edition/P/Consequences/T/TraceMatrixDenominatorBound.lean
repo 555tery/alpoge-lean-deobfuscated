@@ -23,7 +23,7 @@ private lemma basis_isIntegral2 (l : Fin (𝓑.m + 1)) :
     (Submodule.span (Algebra.adjoin k {𝓑.t}) (Set.range 𝓑.ω)) ?_
     (Submodule.fg_span (Set.finite_range _)) (𝓑.ω l) fun n hn => ?_
   · rw [ne_eq, Submodule.span_eq_bot]
-    exact fun h => one_ne_zero (h 1 ⟨0, 𝓑.s_zero⟩)
+    exact fun h => one_ne_zero (h 1 ⟨0, 𝓑.atZero⟩)
   induction hn using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨a, rfl⟩ := hx
@@ -50,12 +50,12 @@ private lemma trace_mul_basis_eq_aeval (l l' : Fin (𝓑.m + 1)) :
       aeval (AdjoinSimple.gen k 𝓑.t) (traceMatrix3 𝓑 l l') := by
   have := Module.Free.of_basis 𝓑.ω
   have := Module.Finite.of_basis 𝓑.ω
-  have hPointwise : ∀ a, aeval 𝓑.t (𝓑.table l l' a) * 𝓑.ω a =
+  have hTableMul : ∀ a, aeval 𝓑.t (𝓑.table l l' a) * 𝓑.ω a =
       aeval (AdjoinSimple.gen k 𝓑.t) (𝓑.table l l' a) • 𝓑.ω a := fun a => by
     rw [Algebra.smul_def, algebraMap_aeval_gen]
-  simp_rw [𝓑.mul_eq, hPointwise, map_sum, map_smul, smul_eq_mul]
+  simp_rw [𝓑.mul_eq, hTableMul, map_sum, map_smul, smul_eq_mul]
   rw [Finset.sum_eq_single 0 (fun a _ ha => by rw [𝓑.trace_pow_eq a ha, mul_zero])
-    (by simp), 𝓑.s_zero, ← map_one (algebraMap k⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
+    (by simp), 𝓑.atZero, ← map_one (algebraMap k⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
     finrank_eq_card_basis 𝓑.ω]
   simp [traceMatrix3, mul_comm]
 
@@ -91,15 +91,15 @@ theorem trace_dual_denominator_bound : IntegralBasisTraceDenominatorBound := by
   intro k K _ _ _ 𝓑
   refine ⟨basis_isIntegral2 𝓑, (traceMatrix3 𝓑).det, ?_, det_nat_degree_le_card_mul 𝓑, fun s hs => ?_⟩
   · intro h
-    have hMapEq12 := RingHom.map_det (aeval (AdjoinSimple.gen k 𝓑.t)).toRingHom (traceMatrix3 𝓑)
-    rw [h, map_zero, RingHom.mapMatrix_apply] at hMapEq12
-    exact Matrix.det_ne_zero_of_right_inverse (trace_matrix_mul_dual_eq_one 𝓑) hMapEq12.symm
+    have hDetMap := RingHom.map_det (aeval (AdjoinSimple.gen k 𝓑.t)).toRingHom (traceMatrix3 𝓑)
+    rw [h, map_zero, RingHom.mapMatrix_apply] at hDetMap
+    exact Matrix.det_ne_zero_of_right_inverse (trace_matrix_mul_dual_eq_one 𝓑) hDetMap.symm
   have hp : ∀ l, ∃ q : k[X], aeval 𝓑.t q = (Algebra.trace k⟮𝓑.t⟯ K (s * 𝓑.ω l) : K) :=
     fun l => by simpa [Algebra.adjoin_singleton_eq_range_aeval] using hs l
   choose p hp using hp
   have hp' : ∀ l, aeval (AdjoinSimple.gen k 𝓑.t) (p l) = Algebra.trace k⟮𝓑.t⟯ K (s * 𝓑.ω l) :=
     fun l => (algebraMap k⟮𝓑.t⟯ K).injective (by rw [algebraMap_aeval_gen, hp]; rfl)
-  have hAux7 : (traceMatrix3 𝓑).map (aeval (AdjoinSimple.gen k 𝓑.t)) *ᵥ ⇑(𝓑.ω.repr s) =
+  have hMulVecRepr : (traceMatrix3 𝓑).map (aeval (AdjoinSimple.gen k 𝓑.t)) *ᵥ ⇑(𝓑.ω.repr s) =
       fun l => aeval (AdjoinSimple.gen k 𝓑.t) (p l) := by
     funext l
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, hp', mul_comm s]
@@ -107,13 +107,13 @@ theorem trace_dual_denominator_bound : IntegralBasisTraceDenominatorBound := by
     rw [Finset.mul_sum, map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [mul_smul_comm, map_smul, trace_mul_basis_eq_aeval, smul_eq_mul, mul_comm]
-  have hDetAux4 := RingHom.map_det (aeval (AdjoinSimple.gen k 𝓑.t)).toRingHom (traceMatrix3 𝓑)
+  have hDetMap2 := RingHom.map_det (aeval (AdjoinSimple.gen k 𝓑.t)).toRingHom (traceMatrix3 𝓑)
   have hadj := RingHom.map_adjugate (aeval (AdjoinSimple.gen k 𝓑.t)).toRingHom (traceMatrix3 𝓑)
-  simp only [RingHom.mapMatrix_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at hDetAux4 hadj
+  simp only [RingHom.mapMatrix_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at hDetMap2 hadj
   have key : aeval (AdjoinSimple.gen k 𝓑.t) (traceMatrix3 𝓑).det • ⇑(𝓑.ω.repr s) =
       fun l => aeval (AdjoinSimple.gen k 𝓑.t) (((traceMatrix3 𝓑).adjugate *ᵥ p) l) := by
-    rw [hDetAux4, ← Matrix.one_mulVec (⇑(𝓑.ω.repr s)), ← Matrix.smul_mulVec,
-      ← Matrix.adjugate_mul, ← Matrix.mulVec_mulVec, hAux7, ← hadj]
+    rw [hDetMap2, ← Matrix.one_mulVec (⇑(𝓑.ω.repr s)), ← Matrix.smul_mulVec,
+      ← Matrix.adjugate_mul, ← Matrix.mulVec_mulVec, hMulVecRepr, ← hadj]
     funext l
     simp [Matrix.mulVec, dotProduct, map_sum]
   refine ⟨(traceMatrix3 𝓑).adjugate *ᵥ p, ?_⟩

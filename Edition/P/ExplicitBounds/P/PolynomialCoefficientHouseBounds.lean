@@ -217,7 +217,8 @@ theorem log_house_zero : HeightElimination.logHouse (0 : 𝓞 F) = 0 := by
   unfold HeightElimination.logHouse
   rw [house_zero3, max_eq_left zero_le_one, Real.log_one]
 
-theorem log_house_mul_le (x y : 𝓞 F) : HeightElimination.logHouse (x * y) ≤ HeightElimination.logHouse x + HeightElimination.logHouse y := by
+theorem log_house_mul_le (x y : 𝓞 F) : HeightElimination.logHouse (x * y) ≤ HeightElimination.logHouse x +
+    HeightElimination.logHouse y := by
   refine log_house_le_of_house_le_exp _ (add_nonneg (log_house_nonneg2 x) (log_house_nonneg2 y)) ?_
   rw [Real.exp_add]
   exact (house_mul_le3 x y).trans (mul_le_mul (house_le_exp_log_house x) (house_le_exp_log_house y)
@@ -253,7 +254,8 @@ theorem log_abs_le_integer_log_height (M : ℤ) : Real.log |(M : ℝ)| ≤ Arith
   · simpa using integer_log_height_nonneg2 0
   · exact Real.log_le_log (abs_pos.2 (by exact_mod_cast hM)) (le_max_right _ _)
 
-theorem integer_log_height_mul_le2 (M M' : ℤ) : ArithmeticCore.integerLogHeight (M * M') ≤ ArithmeticCore.integerLogHeight M + ArithmeticCore.integerLogHeight M' := by
+theorem integer_log_height_mul_le2 (M M' : ℤ) : ArithmeticCore.integerLogHeight (M * M') ≤
+    ArithmeticCore.integerLogHeight M + ArithmeticCore.integerLogHeight M' := by
   unfold ArithmeticCore.integerLogHeight
   rw [← Real.log_mul (lt_of_lt_of_le one_pos (le_max_left _ _)).ne'
     (lt_of_lt_of_le one_pos (le_max_left _ _)).ne']

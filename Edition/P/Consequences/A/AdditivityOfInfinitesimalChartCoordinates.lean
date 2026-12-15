@@ -37,19 +37,19 @@ theorem additive_at_identity_of_zero_chart {o : Fin (r + 1)} {e : Fin (r + 1) �
   have hZPos : T.map (fstHom k (DualNumber R) (DualNumber R)) Z = Q := by
     rw [map_add, map_map_of_comp_eq T (inlAlgHom k (DualNumber R) (DualNumber R)) _ (AlgHom.id k _) (fun u => rfl), T.map_id,
       map_map_of_comp_eq T (outerDualNumberHom R) _ ((inlAlgHom k R R).comp (fstHom k R R)) (fun u => by ext <;> simp [outer_dual_inclusion_apply])]
-    rw [eq_zero_of_constant_identity_coords T h0 (chart_coords_congr T (T.map_ratio_witness_iff _ hP) (by funext a; simp [algebraMap_eq_inl'])), zero_add]
+    rw [eq_zero_of_constant_identity_coords T h0 (chart_coords_congr T (T.mapsTo3 _ hP) (by funext a; simp [algebraMap_eq_inl'])), zero_add]
   obtain ⟨z, hz⟩ := exists_chart_lift_of_nil_kernel T (fstHom k (DualNumber R) (DualNumber R)) (fun u => ⟨inl u, rfl⟩)
     (fun s hs => is_nilpotent_of_fst_eq_zero hs) Z ⟨_, hZPos ▸ hQ⟩
-  have h1 := chart_coords_unique T (hZPos ▸ T.map_ratio_witness_iff _ hz) hQ
+  have h1 := chart_coords_unique T (hZPos ▸ T.mapsTo3 _ hz) hQ
   have hOneLeZ : T.map (outerDualProjection R) Z = P := by
     rw [map_add, map_map_of_comp_eq T _ _ (AlgHom.id k _) (fun u => by ext <;> simp [outer_dual_inclusion_apply, outer_dual_projection_apply]),
       T.map_id, map_map_of_comp_eq T _ _ ((inlAlgHom k R R).comp (fstHom k R R)) (fun u => by ext <;> simp [outer_dual_projection_apply])]
-    rw [eq_zero_of_constant_identity_coords T h0 (chart_coords_congr T (T.map_ratio_witness_iff _ hQ) (by funext a; simp [algebraMap_eq_inl'])), add_zero]
-  have h2 := chart_coords_unique T (hOneLeZ ▸ T.map_ratio_witness_iff _ hz) hP
+    rw [eq_zero_of_constant_identity_coords T h0 (chart_coords_congr T (T.mapsTo3 _ hQ) (by funext a; simp [algebraMap_eq_inl'])), add_zero]
+  have h2 := chart_coords_unique T (hOneLeZ ▸ T.mapsTo3 _ hz) hP
   have hZ2 : T.map (mergeDualNumbers R) Z = P + Q := by
     rw [map_add, map_map_of_comp_eq T _ _ (AlgHom.id k _) (fun u => by ext <;> simp [outer_dual_inclusion_apply, add_infinitesimals_apply]),
       map_map_of_comp_eq T _ _ (AlgHom.id k _) (fun u => by ext <;> simp [add_infinitesimals_apply]), T.map_id, T.map_id]
-  refine chart_coords_congr T (hZ2 ▸ T.map_ratio_witness_iff _ hz) (funext fun a => ?_)
+  refine chart_coords_congr T (hZ2 ▸ T.mapsTo3 _ hz) (funext fun a => ?_)
   have e1 := congrFun h1 a
   have e2 := congrFun h2 a
   have hAtZero3 : (z a).fst.fst = algebraMap k R (e a) := by

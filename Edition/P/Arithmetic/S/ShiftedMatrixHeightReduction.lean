@@ -12,7 +12,7 @@ public import P.AdditionalResults.J.JacobianMinorHeightBound
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.MatrixHeightBoundExists
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.Vojta
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.Vojta
 
 def ShiftedMatrixHeightReduction : Prop := UniformBoundsOfCompatibleLeads2 → ∀ (G : ℕ → ℕ) (d : ℕ), Good G → UniformLeadGrowthBound G →
   MatrixHeightBound d (fun n => G (n + d)) (fun n => G (n + d))

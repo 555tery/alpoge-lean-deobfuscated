@@ -28,11 +28,13 @@ variable {ι : Type} [DecidableEq ι] (V : JacobianPresentation ι)
 def IsPoint2 {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] (x : CoordinateFamily p ι S) : Prop :=
   (∀ i, aeval x (V.eqn i) = 0) ∧ IsUnit ((aeval x V.Δ).coeff 0)
 
-def differenceChartEquations (p : ℕ) [Fact p.Prime] : CoordinateFamily p V.dependent (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => 2) :=
+def differenceChartEquations (p : ℕ) [Fact p.Prime] : CoordinateFamily p V.dependent (CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => 2) :=
   fun i => aeval (wittVariables p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p)) (V.eqn i)
 
 def frobeniusDelta (p : ℕ) [Fact p.Prime] : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => 2 :=
-  wittFrobeniusSubstitution p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) V.Δ)
+  wittFrobeniusSubstitution p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom
+      (PrimeCoordinates.PrimeFieldClosure p)) V.Δ)
 
 end JacobianPresentation
 
@@ -63,7 +65,8 @@ def WeightedFrobeniusPowerCertificates : Prop :=
         (P R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => 2))
         (B : V.dependent → Fin 2 → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => 2)),
         P ∈ weightAtMost p _ _ 1 k → R ∈ weightAtMost p _ _ 1 k → P ∈ weightAtMost p _ _ τ γ → (∀ i j, B i j ∈ weightAtMost p _ _ 1 k₁) →
-        V.frobeniusDelta p ^ T * (P - wittFrobeniusSubstitution p _ _ (X u) * R) = ∑ i, ∑ j, B i j * (V.differenceChartEquations p i).coeff j →
+        V.frobeniusDelta p ^ T * (P - wittFrobeniusSubstitution p _ _ (X u) * R) = ∑ i, ∑ j,
+            B i j * (V.differenceChartEquations p i).coeff j →
         ∀ z : ι → ℤ, (∀ i, eval z (V.eqn i) = 0) → ¬ (p : ℤ) ∣ eval z V.Δ →
         ev (PrimeCoordinates.PrimeFieldClosure p) _ (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) P ≠ 0 →
         ∃ P' ∈ null p (PrimeCoordinates.PrimeFieldClosure p) 2 k' (V.differenceChartEquations p) τ (fun _ => a * γ + C₀)
@@ -80,10 +83,12 @@ def WittChartCoordinateHeightBound : Prop :=
           P ∈ weightAtMost p _ _ 1 k ∧ R ∈ weightAtMost p _ _ 1 k ∧ P ∈ weightAtMost p _ _ τ γ ∧
           ev (PrimeCoordinates.PrimeFieldClosure p) _ (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) P ≠ 0 ∧
           ∀ (S : Type) [Field S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p ι S), V.IsPoint2 x →
-            ev (PrimeCoordinates.PrimeFieldClosure p) _ x P = ev (PrimeCoordinates.PrimeFieldClosure p) _ x (wittFrobeniusSubstitution p _ _ (X u) * R)) →
+            ev (PrimeCoordinates.PrimeFieldClosure p) _ x P = ev (PrimeCoordinates.PrimeFieldClosure p) _ x
+                (wittFrobeniusSubstitution p _ _ (X u) * R)) →
       integerLogHeight (z u) ≤ (γ + η) * J
 
 def WittCertificatesImplyHeightBound : Prop :=
-  ArithmeticCore.UniformSelection.Core.ExistsSelectionBound → UniformWittChartIdealMembership → WeightedFrobeniusPowerCertificates → WittChartCoordinateHeightBound
+  ArithmeticCore.UniformSelection.Core.ExistsSelectionBound → UniformWittChartIdealMembership →
+      WeightedFrobeniusPowerCertificates → WittChartCoordinateHeightBound
 
 end ArithmeticCore.AbelianHeights2

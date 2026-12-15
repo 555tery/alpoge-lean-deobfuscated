@@ -20,7 +20,8 @@ def ImportedKappa30Computable : Prop :=
 
 theorem computable_four_pow_mul_self_mul_succ : Computable rigidExponentConstant :=
   show Computable fun n : ℕ => 4 ^ n * n * (n + 1) from
-    computable_nat_mul (computable_nat_mul (computable_nat_pow (computable_nat_const 4) Computable.id) Computable.id) (computable_nat_add Computable.id (computable_nat_const 1))
+    computable_nat_mul (computable_nat_mul (computable_nat_pow (computable_nat_const 4) Computable.id) Computable.id)
+        (computable_nat_add Computable.id (computable_nat_const 1))
 
 theorem explicit_bound_of_ring_aux
     (hGrowthComp : Computable fun p : ℕ × ℕ × ℕ × ℕ × ℕ => growthFn p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2)
@@ -53,9 +54,11 @@ theorem explicit_bound_of_auxiliary_estimates
         RigidSubspaceHeightStatement) (hn : OrthogonalVectorSmallHeight)
     (hs : IntegralRowScalingExists Cₛ) (hp : IntegralRescalingWithNormBounds exponentFn) (hF :
         HeightBasicFacts) : ComputableSubspaceBound :=
-  ⟨fun p => max (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2) (rigidExponentConstant p.1),
+  ⟨fun p => max (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2)
+      (rigidExponentConstant p.1),
     Primrec.nat_max.to_comp.comp
-      (computable_bound_with_degree_bound hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp Computable.fst (Computable.fst.comp Computable.snd)
+      (computable_bound_with_degree_bound hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp Computable.fst
+          (Computable.fst.comp Computable.snd)
         (Computable.fst.comp (Computable.snd.comp Computable.snd))
         (Computable.snd.comp (Computable.snd.comp Computable.snd)))
       (computable_four_pow_mul_self_mul_succ.comp Computable.fst),

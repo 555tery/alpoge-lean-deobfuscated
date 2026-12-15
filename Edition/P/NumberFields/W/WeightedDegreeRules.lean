@@ -9,7 +9,8 @@ import P.NumberFields.E.ExtendedRelationArithmeticRequirements
 noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open MvPolynomial
-open ArithmeticCore.E.PositivelyHomogeneous (hQBound8 stageCount smallSlack ackermannBound2 weightDenominator baseWeight3 variableWeights weightedDegree2)
+open ArithmeticCore.E.PositivelyHomogeneous (hQBound8 stageCount smallSlack ackermannBound2 weightDenominator
+    baseWeight3 variableWeights weightedDegree2)
 
 namespace WeightedDegreeRuleProofs
 
@@ -75,7 +76,8 @@ theorem mul_sq_mul_base_weight_le_quarter (n k : ℕ) (hk : 1 ≤ k) (hnk : n �
   simpa [weightDenominator] using this.2
 
 theorem rounded_weight_mul_base_weight_le_quarter {ι : Type} (n k : ℕ) (hk : 1 ≤ k) (hnk : n ≤ k) (τ : ι → ℝ) (l : ι)
-    (h : τ l ≤ 1 / 4) : 0 ≤ (ackermannBound2 n k τ l : ℝ) * baseWeight3 n k ∧ (ackermannBound2 n k τ l : ℝ) * baseWeight3 n k ≤ 1 / 4 := by
+    (h : τ l ≤ 1 / 4) : 0 ≤ (ackermannBound2 n k τ l : ℝ) * baseWeight3 n k ∧ (ackermannBound2 n k τ l :
+        ℝ) * baseWeight3 n k ≤ 1 / 4 := by
   have ht := base_weight_nonneg_le_quarter n k hk
   have hκ : (ackermannBound2 n k τ l : ℝ) ≤ ((n : ℝ) + 1) * (k : ℝ) ^ 2 := by exact_mod_cast hLamSqBound n k τ l h
   refine ⟨mul_nonneg (Nat.cast_nonneg _) ht.1, ?_⟩
@@ -104,7 +106,8 @@ theorem weighted_degree_rules_holds : ScaleAndWeightBounds := by
       · exact inv_le_one_of_one_le₀ (by linarith [four_le_weight_denominator k hk])
       · simpa [one_div] using rounded_weight_mul_base_weight_le_quarter n k hk hnk τ (u j) (hτ (u j)).2
       · simpa [one_div] using div_weight_denominator_mem_quarter k hk (a := 1 / 4 + smallSlack k) (by linarith) (by linarith)
-      · simpa [one_div] using div_weight_denominator_mem_quarter k hk (a := 1 / (stageCount n k : ℝ) + 2 * smallSlack k) (by linarith) (by linarith)
+      · simpa [one_div] using div_weight_denominator_mem_quarter k hk (a := 1 / (stageCount n k : ℝ) + 2 *
+          smallSlack k) (by linarith) (by linarith)
   · simp [extendedVariableWeights, variableWeights, hQBound8, selectedVariableFamily, weighted_degree_X3]
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous

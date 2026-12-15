@@ -11,7 +11,7 @@ open MvPolynomial NumberField Module Matrix ArithmeticCore.V.AtlasAssembly
 
 theorem assemble_germ_matrix_transfer (dim : CoordinateCountBound) (coord : CoordinateRowIndependence) (basis : SurjectiveLiftExpansion) (ext : DerivativeMatrixExtension)
     (val : PolynomialEvalCompatibility) (importedMixedShimuraHeightsProof : PairHeightBudget) (ready : SpecializationReadiness) (lift : LiftedRealizationPackage) (level : SpecializedRowsTransfer)
-    (short : RecursiveStepGapBound) (unitEdge : TangentPlaceBoundExistence) (reindex : BijectiveRowSelectionTransfer) (mono : TangentPlaceBoundMono) (composed_coordinate_bound_le_ack : BudgetLogInequalities) :
+    (short : RecursiveStepGapBound) (unitEdge : TangentPlaceBoundExistence) (reindex : BijectiveRowSelectionTransfer) (mono : TangentPlaceBoundMono) (hReduction52 : BudgetLogInequalities) :
     SpecializationDenominatorAssembly := by
   intro hreg hLimit4 hMult hph hra hll hfb hpr F σ _ _ _ a β X L r J 𝒢 𝒢' ε c ξ hcard hEvent hT hc hsurj hUnitAux6 halg
   obtain ⟨hs, hγ⟩ := dim ℚ 𝒢 σ (finrank ℚ F) a c hcard hT
@@ -20,7 +20,7 @@ theorem assemble_germ_matrix_transfer (dim : CoordinateCountBound) (coord : Coor
   have hX : 2 ≤ X := hEvent.2.2.2.1
   have hAL : towerBudget a β ≤ L := hEvent.2.1
   obtain ⟨m, hm, -⟩ := hEvent.2.2.2.2
-  obtain ⟨hIndexJ, hLogNormBound, hΛ⟩ := composed_coordinate_bound_le_ack hMult a β X L m (finrank ℚ F) J ha (by omega) hX hAL hm
+  obtain ⟨hIndexJ, hLogNormBound, hΛ⟩ := hReduction52 hMult a β X L m (finrank ℚ F) J ha (by omega) hX hAL hm
   obtain ⟨hReady2, hRealizable3⟩ := ready hreg hMult 𝒢 a β X L J hs hEvent
   obtain ⟨N, τ, hτ, hU, hli, hlifts⟩ := lift hll hra hreg hLimit4 coord basis F σ a β X L r 𝒢 𝒢' ε c ξ hX hs hγ
     hReady2 hT (fun k => (hc k).1) hsurj hUnitAux6 halg

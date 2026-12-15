@@ -365,7 +365,7 @@ theorem beta_discounted_approximation : BetaDiscountedApproximation := by
       rw [← map_pow, ← map_mul, hc', map_one]
     rw [eval_split_graph_relation_zero, hY]
     linear_combination (-evalAuxiliaryBinaryForm p K r m (C g₀ * ∏ u, (X 1 - C (θ u) * X 0))) * h1
-  choose w hw1 hWeightAux4 hPowBound using fun v => exists_stage_representative_of_log (r := r) (m := m) hInv
+  choose w hw1 hWeightAux4 hwSpec9 using fun v => exists_stage_representative_of_log (r := r) (m := m) hInv
       (rootCofactor p K r m g₀ θ v)
   have hVectorMem : ∀ v, rootCofactor p K r m g₀ θ v ∈ wittVectorsAvoidingBetaZero p K r m := fun v =>
     Subring.mul_mem _ (map_const_mem_avoiding_beta_zero g₀) (Subring.prod_mem _ fun u _ => Subring.sub_mem _
@@ -393,7 +393,7 @@ theorem beta_discounted_approximation : BetaDiscountedApproximation := by
       (l := Constraint.denominatorVar) (by simp))
     have hU := Subring.mul_mem _ (Subring.mul_mem _ (map_const_mem_avoiding_beta_zero c')
         (witt_var_mem_avoiding_beta_zero (p := p) (K := K)
-      (r := r) (m := m) (l := Constraint.middleVar) (by simp))) (hPowBound v (hVectorMem v))
+      (r := r) (m := m) (l := Constraint.middleVar) (by simp))) (hwSpec9 v (hVectorMem v))
     exact hSetAux p K r m (θ v) r _ P Constraint.beta _ _ _ (betaWeightDiscount r s l m) (hframe v) (beta_discount_le_vanishing_bound hr hl)
       fun j _ => ⟨beta_zero_not_mem_coeff_vars hL j, beta_zero_not_mem_coeff_vars hU j⟩
   choose R hR using hDivEq2

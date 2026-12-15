@@ -9,7 +9,7 @@ import Mathlib
 namespace Transcendence.K
 
 open MvPolynomial Filter Topology
-namespace IsMonotoneSubadditive
+namespace MonicRoots
 
 theorem polynomial_of_entire_polyGrowth (e : ℕ) : ∀ {h : ℂ → ℂ}, Differentiable ℂ h →
     (∃ C : ℝ, ∀ s, 1 ≤ ‖s‖ → ‖h s‖ ≤ C * ‖s‖ ^ e) →
@@ -228,7 +228,7 @@ theorem differentiableAt_rootProduct (hm : Q.Monic) {p : (ι → ℂ) × ℂ →
     exact t.eventually (hp r ((mem_roots_toFinset_iff hm).1 hr))
   have hEstimate12 := (contDiff_eval D).continuous.continuousAt.eventually_ne hD
   have hRelBound : ∀ᶠ z in 𝓝 x.1, ∀ t, G Q p (z, t) = ∏ r ∈ R with p (x.1, r), (t - φ r z) := by
-    filter_upwards [e1, e2, e3, hEstimate12] with z a1 a2 a3 hMulLeftLe t
+    filter_upwards [e1, e2, e3, hEstimate12] with z a1 a2 a3 hzGood2 t
     have i : Set.InjOn (φ · z) R := fun r hr r' hr' => not_imp_not.1 (a2 r hr r' hr')
     have k : R.image (φ · z) = (Q.map (eval z)).roots.toFinset :=
       Finset.eq_of_subset_of_card_le (fun w hw => by
@@ -239,7 +239,7 @@ theorem differentiableAt_rootProduct (hm : Q.Monic) {p : (ι → ℂ) × ℂ →
     rw [G]
     dsimp only
     rw [Finset.prod_filter, Finset.prod_filter, ← k, Finset.prod_image i]
-    exact Finset.prod_congr rfl fun r hr => by simp only [a3 r hr hMulLeftLe (a1 r hr)]
+    exact Finset.prod_congr rfl fun r hr => by simp only [a3 r hr hzGood2 (a1 r hr)]
   refine DifferentiableAt.congr_of_eventuallyEq
     (f := fun z => ∏ r ∈ R with p (x.1, r), (z.2 - φ r z.1)) ?_
     ((continuous_fst.tendsto x).eventually hRelBound |>.mono fun z hz => hz z.2)
@@ -320,9 +320,9 @@ theorem rootProduct_ne_zero {p : (ι → ℂ) × ℂ → Prop} {x} (h : ¬ p x) 
   have := (Finset.mem_filter.1 hr).2
   rwa [← sub_eq_zero.1 e] at this
 
-end IsMonotoneSubadditive
+end MonicRoots
 
-open IsMonotoneSubadditive in
+open MonicRoots in
 theorem isPreconnected_regular_roots {κ : Type} [Fintype κ] {Q : Polynomial (MvPolynomial κ ℂ)} (hm : Q.Monic)
     (hi : Irreducible Q) {D : MvPolynomial κ ℂ}
     (hs : ∀ y, eval y D ≠ 0 → (Q.map (eval y)).Separable) :
@@ -337,11 +337,11 @@ theorem isPreconnected_regular_roots {κ : Type} [Fintype κ] {Q : Polynomial (M
     fun x h1 h2 => by
       rcases h ⟨h1, h2⟩ with e | e
       · exact (hu.eventually_mem e).mono fun z hz _ _ => iff_of_true hz e
-      · exact (hWitness.eventually_mem e).mono fun z hz hOneLeZ2 topGram =>
-          iff_of_false (disjoint_center z hOneLeZ2 topGram hz) (disjoint_center x h1 h2 e)
+      · exact (hWitness.eventually_mem e).mono fun z hz hzMem14 hMulVec8 =>
+          iff_of_false (disjoint_center z hzMem14 hMulVec8 hz) (disjoint_center x h1 h2 e)
   obtain ⟨P, hP⟩ := exists_polynomial_of_rootProduct hm hs (p := (· ∈ u)) hp
   obtain ⟨P', hP'⟩ := exists_polynomial_of_rootProduct hm hs (p := (· ∉ u)) fun x h1 h2 =>
-    (hp x h1 h2).mono fun z hz hOneLeZ2 topGram => (hz hOneLeZ2 topGram).not
+    (hp x h1 h2).mono fun z hz hzMem14 hMulVec8 => (hz hzMem14 hMulVec8).not
   have e : P * P' = Q * .C (D ^ 2) := Polynomial.ext fun n => MvPolynomial.funext fun y => by
     rw [← Polynomial.coeff_map (eval y), ← Polynomial.coeff_map (eval y)]
     refine congrArg (Polynomial.coeff · n) (Polynomial.funext fun t => ?_)

@@ -32,10 +32,10 @@ theorem aeval_etale_of_tower (f : ι → B) (x : σ → C)
   let e : MvPolynomial σ (MvPolynomial ι k) ≃+* MvPolynomial (ι ⊕ σ) k :=
     ((MvPolynomial.sumAlgEquiv k σ ι).symm.trans
       (MvPolynomial.renameEquiv k (Equiv.sumComm σ ι))).toRingEquiv
-  let mapAux : MvPolynomial (ι ⊕ σ) k →+* C :=
+  let evalHom : MvPolynomial (ι ⊕ σ) k →+* C :=
     (MvPolynomial.aeval (Sum.elim (fun i ↦ algebraMap B C (f i)) x) :
       MvPolynomial (ι ⊕ σ) k →ₐ[k] C).toRingHom
-  have hg : mapAux.comp e.toRingHom =
+  have hg : evalHom.comp e.toRingHom =
       (MvPolynomial.aeval x : MvPolynomial σ B →ₐ[B] C).toRingHom.comp
         (algebraMap (MvPolynomial σ (MvPolynomial ι k)) (MvPolynomial σ B)) := by
     apply MvPolynomial.ringHom_ext
@@ -45,17 +45,17 @@ theorem aeval_etale_of_tower (f : ι → B) (x : σ → C)
         rw [AlgEquiv.symm_apply_eq]
         exact (congrArg (fun φ : MvPolynomial ι k →ₐ[k] _ ↦ φ r)
           (MvPolynomial.sumAlgEquiv_comp_rename_inr k σ ι)).symm
-      simp [mapAux, e, this, MvPolynomial.aeval_rename, Function.comp_def,
+      simp [evalHom, e, this, MvPolynomial.aeval_rename, Function.comp_def,
         RingHom.algebraMap_toAlgebra]
       clear this
       induction r using MvPolynomial.induction_on <;>
         simp_all [← IsScalarTower.algebraMap_apply]
     · intro j
-      simp [mapAux, e, MvPolynomial.sumAlgEquiv_symm_X]
+      simp [evalHom, e, MvPolynomial.sumAlgEquiv_symm_X]
   let : Algebra (MvPolynomial σ (MvPolynomial ι k)) (MvPolynomial (ι ⊕ σ) k) :=
     e.toRingHom.toAlgebra
-  let : Algebra (MvPolynomial (ι ⊕ σ) k) C := mapAux.toAlgebra
-  let : Algebra (MvPolynomial σ (MvPolynomial ι k)) C := (mapAux.comp e.toRingHom).toAlgebra
+  let : Algebra (MvPolynomial (ι ⊕ σ) k) C := evalHom.toAlgebra
+  let : Algebra (MvPolynomial σ (MvPolynomial ι k)) C := (evalHom.comp e.toRingHom).toAlgebra
   have : Algebra.Etale (MvPolynomial σ (MvPolynomial ι k)) (MvPolynomial (ι ⊕ σ) k) :=
     RingHom.Etale.of_bijective e.bijective
   have : Algebra.Etale (MvPolynomial (ι ⊕ σ) k) C := hC

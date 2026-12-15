@@ -67,11 +67,11 @@ theorem finite_places_of_nonzero_eval (P : Pair) (y : Fin (P.M + 1) → F) (h : 
       exact absurd hlt (by norm_num)
     · exact (FinitePlace.hasFiniteMulSupport hb).subset fun w hw => ne_of_gt hw
   refine ((FinitePlace.hasFiniteMulSupport hj).union (Set.finite_iUnion hy)).subset fun w hw => ?_
-  have hInf : IsBadFinitePlace P y w := hw
+  have hwProp : IsBadFinitePlace P y w := hw
   by_contra hn
   simp only [Set.mem_union, Function.mem_mulSupport, Set.mem_iUnion, Set.mem_ofPred_eq, not_or, not_exists,
     not_lt, not_not] at hn
-  obtain ⟨b, hb⟩ := hInf j
+  obtain ⟨b, hb⟩ := hwProp j
   rw [hn.1] at hb
   exact hb.not_ge (pow_le_one₀ (finite_place_nonneg w (y b)) (hn.2 b))
 

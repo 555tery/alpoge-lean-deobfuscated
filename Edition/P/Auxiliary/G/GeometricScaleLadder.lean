@@ -38,14 +38,16 @@ def geometricGrid (θ η L : ℝ) : Finset ℝ := (Finset.range (count2 θ η)).
 
 variable {θ η L : ℝ}
 
-theorem ratio_bounds (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) : 1 < ratio_const_of_sq_eq η ∧ ratio_const_of_sq_eq η ≤ 1 + η ∧ η / 2 ≤ PrimeCoordinates.dyadicScale η := by
+theorem ratio_bounds (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) : 1 < ratio_const_of_sq_eq η ∧
+    ratio_const_of_sq_eq η ≤ 1 + η ∧ η / 2 ≤ PrimeCoordinates.dyadicScale η := by
   have pos : 0 < 1 - η / 4 := by linarith
   refine ⟨(one_lt_div pos).2 (by linarith), (div_le_iff₀ pos).2 (by nlinarith), ?_⟩
   refine le_trans ?_ (Real.one_sub_inv_le_log_of_pos (by positivity))
   rw [inv_div, le_sub_comm, div_le_iff₀ (by positivity)]
   nlinarith
 
-theorem lo_centre (eta_le_one_div_fifty : η < 1 / 4) (k : ℕ) : PrimeCoordinates.lo η (gridPoint2 θ η L k) = θ * L * ratio_const_of_sq_eq η ^ k :=
+theorem lo_centre (eta_le_one_div_fifty : η < 1 / 4) (k : ℕ) : PrimeCoordinates.lo η (gridPoint2 θ η L k) =
+    θ * L * ratio_const_of_sq_eq η ^ k :=
   div_mul_cancel₀ _ (by linarith)
 
 theorem upper_centre (k : ℕ) : PrimeCoordinates.upperWindow η (gridPoint2 θ η L k) = θ * L * ratio_const_of_sq_eq η ^ (k + 1) := by
@@ -97,7 +99,8 @@ theorem mem_scales_bounds : ∀ l ∈ geometricGrid θ η L, L / 2 ≤ l ∧ Pri
     linarith [mul_le_mul_of_nonneg_right (count_bounds h0 h1 hη eta_le_one_div_fifty).1 hL.le]
 
 omit h1 in
-theorem scales_separated : ∀ l ∈ geometricGrid θ η L, ∀ l' ∈ geometricGrid θ η L, l < l' → PrimeCoordinates.upperWindow η l ≤ PrimeCoordinates.lo η l' := by
+theorem scales_separated : ∀ l ∈ geometricGrid θ η L, ∀ l' ∈ geometricGrid θ η L, l < l' →
+    PrimeCoordinates.upperWindow η l ≤ PrimeCoordinates.lo η l' := by
   intro l hl l' hl' h
   obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hl
   obtain ⟨k', -, rfl⟩ := Finset.mem_image.1 hl'
@@ -116,7 +119,8 @@ theorem sum_scales_lo_eq (f : ℝ → ℝ) :
   rw [geometricGrid, Finset.sum_image (centre_strict_mono h0 hη eta_le_one_div_fifty hL).injective.injOn]
   simp only [lo_centre eta_le_one_div_fifty]
 
-theorem linear_scale_sum_approx : |∑ l ∈ geometricGrid θ η L, PrimeCoordinates.lo η l * PrimeCoordinates.dyadicScale η - (1 - θ) * L| ≤ 3 * η * L := by
+theorem linear_scale_sum_approx : |∑ l ∈ geometricGrid θ η L, PrimeCoordinates.lo η l * PrimeCoordinates.dyadicScale η -
+    (1 - θ) * L| ≤ 3 * η * L := by
   obtain ⟨r₁, r₂, w⟩ := ratio_bounds hη eta_le_one_div_fifty
   obtain ⟨c₁, c₂, -⟩ := count_bounds h0 h1 hη eta_le_one_div_fifty
   obtain ⟨s₁, s₂⟩ := geometric_sum_log_bounds (mul_pos (by linarith : 0 < θ) hL).le (one_pos.trans r₁) (count2 θ η)
@@ -132,13 +136,15 @@ theorem linear_scale_sum_approx : |∑ l ∈ geometricGrid θ η L, PrimeCoordin
   constructor <;> nlinarith
 
 theorem quadratic_scale_sum_approx :
-    |∑ l ∈ geometricGrid θ η L, PrimeCoordinates.lo η l ^ 2 * PrimeCoordinates.dyadicScale η - (1 - θ ^ 2) / 2 * L ^ 2| ≤ 3 * η * L ^ 2 := by
+    |∑ l ∈ geometricGrid θ η L, PrimeCoordinates.lo η l ^ 2 * PrimeCoordinates.dyadicScale η - (1 - θ ^ 2) /
+        2 * L ^ 2| ≤ 3 * η * L ^ 2 := by
   obtain ⟨r₁, r₂, w⟩ := ratio_bounds hη eta_le_one_div_fifty
   obtain ⟨c₁, c₂, -⟩ := count_bounds h0 h1 hη eta_le_one_div_fifty
   obtain ⟨s₁, s₂⟩ := geometric_sum_log_bounds (sq_nonneg (θ * L)) (pow_pos (one_pos.trans r₁) 2) (count2 θ η)
   rw [sum_scales_lo_eq h0 hη eta_le_one_div_fifty hL (· ^ 2 * PrimeCoordinates.dyadicScale η)]
   set S := ∑ k ∈ Finset.range (count2 θ η), (θ * L * ratio_const_of_sq_eq η ^ k) ^ 2 * PrimeCoordinates.dyadicScale η
-  have hGeomSum : ∑ k ∈ Finset.range (count2 θ η), (θ * L) ^ 2 * (ratio_const_of_sq_eq η ^ 2) ^ k * Real.log (ratio_const_of_sq_eq η ^ 2) = 2 * S := by
+  have hGeomSum : ∑ k ∈ Finset.range (count2 θ η), (θ * L) ^ 2 * (ratio_const_of_sq_eq η ^ 2) ^ k * Real.log
+      (ratio_const_of_sq_eq η ^ 2) = 2 * S := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Real.log_pow, pow_right_comm]

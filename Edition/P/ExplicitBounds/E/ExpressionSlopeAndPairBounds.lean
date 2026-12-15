@@ -14,7 +14,8 @@ open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
 variable {T : ArithmeticCore.RuleSystem} {s : InfiniteDepthScaling} {m : ℕ} {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}
 
-private theorem _root_.AuxiliaryTheory.CoordinateModels.LatticeExpression.everyAtom.prelimValid_of_everyAtom_and {v : Option T.V} {x : LatticeExpression (StageAtom T)}
+private theorem _root_.AuxiliaryTheory.CoordinateModels.LatticeExpression.everyAtom.prelimValid_of_everyAtom_and {v :
+    Option T.V} {x : LatticeExpression (StageAtom T)}
     (hx : x.everyAtom (fun a => StageAtom.IsBounded2 T m a ∧ StageAtom.matchesSlot T v a)) :
     x.everyAtom (StageAtom.IsBounded2 T m) :=
   hx.mono fun _ h => h.1

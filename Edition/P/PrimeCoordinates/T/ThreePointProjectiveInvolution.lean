@@ -20,7 +20,8 @@ variable {k : Type} [Field k] [DecidableEq k]
 
 theorem projectivePairEval_involution (γ : GL (Fin 2) k) {N : Finset (OnePoint k)} (hN : ∀ v ∈ N, γ • v ∈ N)
     (hγ : ∀ v ∈ N, γ • γ • v = v) {a : ℕ} (ha : Even a) {f g : k[X]} (h : IsCoprime f g)
-    (hpos : 0 < diagonalPairScore (fun _ => a) N f g) (s : OnePoint k) : γ • projectivePairEval f g (γ • s) = projectivePairEval f g s := by
+    (hpos : 0 < diagonalPairScore (fun _ => a) N f g) (s : OnePoint k) : γ • projectivePairEval f g (γ • s) =
+        projectivePairEval f g s := by
   obtain ⟨h₁, e₁, v₁⟩ := pairScore_mobius_points γ (fun _ => a) N id (fun v => γ • v) h
   obtain ⟨h₂, e₂, v₂⟩ := pairScore_mobius_labels γ (fun _ => a) N id (fun v => γ • v) h₁
   set f₁ := homogenizedMobius γ (pairDegree f g) f
@@ -103,10 +104,13 @@ theorem projectivePairEval_six_eq_six_or_two (hp : 7 ≤ p) {a : ℕ} (ha : Even
     projectivePairEval f g ((6 : ZMod p) : OnePoint _) = (6 : ZMod p) ∨
       projectivePairEval f g ((6 : ZMod p) : OnePoint _) = (2 : ZMod p) := by
   have h2 := two_ne_zero_of_seven_le hp
-  have hN : ∀ v ∈ zeroTwoThreePoints p, traceZeroMatrix h2 • v ∈ zeroTwoThreePoints p ∧ traceZeroMatrix h2 • traceZeroMatrix h2 • v = v := by
+  have hN : ∀ v ∈ zeroTwoThreePoints p, traceZeroMatrix h2 • v ∈ zeroTwoThreePoints p ∧ traceZeroMatrix h2 •
+      traceZeroMatrix h2 • v = v := by
     intro v hWitness
-    rcases mem_zeroTwoThreePoints_iff.1 hWitness with rfl | rfl | rfl <;> simp [mem_zeroTwoThreePoints_iff, sigma_smul_zero, sigma_smul_two, sigma_smul_three]
-  have := projectivePairEval_involution (traceZeroMatrix h2) (fun v hWitness => (hN v hWitness).1) (fun v hWitness => (hN v hWitness).2) ha h hpos (6 : ZMod p)
+    rcases mem_zeroTwoThreePoints_iff.1 hWitness with rfl | rfl | rfl <;> simp [mem_zeroTwoThreePoints_iff,
+        sigma_smul_zero, sigma_smul_two, sigma_smul_three]
+  have := projectivePairEval_involution (traceZeroMatrix h2) (fun v hWitness => (hN v hWitness).1) (fun v hWitness =>
+      (hN v hWitness).2) ha h hpos (6 : ZMod p)
   rw [sigma_smul_six] at this
   exact eq_six_or_two_of_sigma_fixed h2 this
 

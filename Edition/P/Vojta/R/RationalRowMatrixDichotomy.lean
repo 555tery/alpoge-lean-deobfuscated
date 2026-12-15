@@ -10,8 +10,8 @@ public import P.Vojta.R.RationalHeightExponentialGrowth
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.SmallCombinationOrRowTransform
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces ArithmeticCore.V.AbcCriteria.RationalPlaces.RationalHeightGrowth
+namespace ArithmeticCore.V.AbcCriteria.stages2.SmallCombinationOrRowTransform
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2 ArithmeticCore.V.AbcCriteria.stages2.RationalHeightGrowth
 
 section Local
 variable {ι : Type} [Fintype ι] {r : ℕ}
@@ -270,11 +270,11 @@ theorem bounded_row_or_matrix_transform (slot_optional_label_card_le : ProductFo
 
 end Local
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.SmallCombinationOrRowTransform
+end ArithmeticCore.V.AbcCriteria.stages2.SmallCombinationOrRowTransform
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces.SmallCombinationOrRowTransform
-  ArithmeticCore.V.AbcCriteria.RationalPlaces.RationalHeightGrowth Matrix
+namespace ArithmeticCore.V.AbcCriteria.stages2
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2.SmallCombinationOrRowTransform
+  ArithmeticCore.V.AbcCriteria.stages2.RationalHeightGrowth Matrix
 
 theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransformReduction := by
   intro values importedMixedShimuraHeightsProof slot_optional_label_card_le limit short 𝒮 X Φ r v μ hΦ hWitness ε hε
@@ -438,4 +438,4 @@ theorem small_combination_or_row_transform_holds : SmallCombinationOrRowTransfor
         exact mul_le_mul_of_nonneg_right hGeomLe (Real.exp_pos _).le
       · exact le_rfl
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

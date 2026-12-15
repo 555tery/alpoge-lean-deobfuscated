@@ -12,7 +12,8 @@ noncomputable section
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
 open ArithmeticCore ArithmeticCore.V AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
-open ArithmeticCore.V.QuotientAndDeterminantSizeBounds ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2 ArithmeticCore.V.QuotientAndDeterminantSizeBounds.PeriodEstimates2
+open ArithmeticCore.V.QuotientAndDeterminantSizeBounds ArithmeticCore.V.QuotientAndDeterminantSizeBounds.AuxiliaryPolynomials2
+    ArithmeticCore.V.QuotientAndDeterminantSizeBounds.PeriodEstimates2
 open ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -23,7 +24,8 @@ private theorem vanishing_form_mono_bound {σ F : Type} [Field F] [NumberField F
   exact ⟨H, h0, hh, fun a => (hc a).trans hR, he⟩
 
 set_option maxHeartbeats 700000 in
-theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndDeterminantSizeBounds.IdealLogApproximationStatement) {G : ℕ → ℕ}
+theorem number_field_vanishing_of_bounds (hImported2 :
+    PeriodBounds.QuotientAndDeterminantSizeBounds.IdealLogApproximationStatement) {G : ℕ → ℕ}
     (hG : ∀ b, b < G b) (wide : numberFieldWittVanishingBound G) (algebra : EffectiveChain.multiPointWittVanishing G)
     (short : EffectiveChain.smallDeterminantBasis G)
     (bound : EffectiveChain.specializationHeightBound G) {γ α β σ : Type} [Fintype α] [Fintype β]
@@ -55,7 +57,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
       (∀ (p : ℕ) [Fact p.Prime], k < p → ¬ (p : ℤ) ∣ M →
         ∀ s : 𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p),
         Construction6.denominatorPower p _ n (β := β) (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) den) ≠ 0 →
-        PeriodBounds.QuotientAndDeterminantSizeBounds.BoundedFrobeniusLiftReduction p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) den)
+        PeriodBounds.QuotientAndDeterminantSizeBounds.BoundedFrobeniusLiftReduction p _ n
+            (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) den)
             (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) (num l)) e u τ γ' a
           a' κ E k) →
       PeriodBounds.QuotientAndDeterminantSizeBounds.HasSmallHomogeneousRelation κ (r₁ * J) fun i => z (.inl (e i)) := by
@@ -74,10 +77,12 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
   obtain ⟨-, hC⟩ := (short d (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ)).choose_spec
   generalize (short d (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ)).choose = shortIndex at hShortLe hC
   obtain ⟨hOneLeMulRho, hWideBound⟩ :=
-    (wide d (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ))
+    (wide d (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β
+        (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ))
       (β ⊕ Bool ⊕ (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ) ×
           (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ)) n (d + 1) k' hn hkPos2).choose_spec
-  generalize (wide d (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ))
+  generalize (wide d (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β
+      (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ))
     (β ⊕ Bool ⊕ (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ) ×
         (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ)) n (d + 1) k' hn hkPos2).choose = ρ'
     at hRhoLeWide2 hOneLeMulRho hWideBound
@@ -95,7 +100,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
   have hRhoMulJLeJ : ρ * J ≤ J := mul_le_of_le_one_left hJPos.le hRhoLeOne3
   have hJ1 : 1 ≤ J := hOneLeRhoMulJ.trans hRhoMulJLeJ
   have hDiscrLeJ : onePlusLogAbsDiscriminant F ≤ J := hMSpec.discr.trans hRhoMulJLeJ
-  have hNoRestrictedRelation : ¬ PeriodBounds.QuotientAndDeterminantSizeBounds.HasSmallHomogeneousRelation κ (r * J) fun i => z (.inl (e i)) := fun h =>
+  have hNoRestrictedRelation : ¬ PeriodBounds.QuotientAndDeterminantSizeBounds.HasSmallHomogeneousRelation κ (r *
+      J) fun i => z (.inl (e i)) := fun h =>
     hContra2 (vanishing_form_mono_bound h (mul_le_mul_of_nonneg_right hrLe2 hJPos.le))
   have hOneLeD : 1 ≤ d := by
     have : 0 < finrank ℚ F := Module.finrank_pos
@@ -108,13 +114,15 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
   have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => le_of_mul_le_mul_right
     (by rw [zero_mul]; exact (log_house_nonneg4 hPeriodBound (z l)).trans (hMSpec.size l).1) hJPos
   set D : 𝓞 F := evalParamsAndVars c (z ∘ Sum.inl) den with hD
-  have hEvalSpecialize : eval (z ∘ Sum.inl) (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c den) = D := eval_specialize2 c _ den
+  have hEvalSpecialize : eval (z ∘ Sum.inl) (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c den) = D :=
+      eval_specialize2 c _ den
   have hD0 : D ≠ 0 := hMSpec.den_ne_zero6
   have hLogHouseD : logHouse D ≤ G g * ((k + 1) * J) :=
     have hKJNonneg : (0 : ℝ) ≤ k * J := by positivity
     (hN₀ F c ((k + 1) * J) (by linarith) (fun j => by have := hMSpec.small j; linarith)).2
       (z ∘ Sum.inl) (fun l => by have := hSizeLeKMulJ (.inl l); simp only [Function.comp]; linarith)
-  obtain ⟨ζ, hZetaNeZero, hZetaBound, hZetaEstimate⟩ := EffectiveChain.HomogeneousIndices.exists_mul_log_house_norm_height_bounds hImported2 D hD0
+  obtain ⟨ζ, hZetaNeZero, hZetaBound, hZetaEstimate⟩ :=
+      EffectiveChain.HomogeneousIndices.exists_mul_log_house_norm_height_bounds hImported2 D hD0
   rw [hd] at hZetaBound hZetaEstimate
   set zetaD : 𝓞 F := ζ * D with hGAux5
   have hProdNeZero : zetaD ≠ 0 := mul_ne_zero hZetaNeZero hD0
@@ -151,7 +159,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
     rw [abs_of_nonneg (by positivity), max_eq_right (by exact_mod_cast hw1)]
   have hmm : ∀ b i, logHouse (mm b i) ≤ Real.log w - r * J / 4 := fun b i => by
     have h1 := (hVProp b i).1
-    have h2 : shortIndex * onePlusLogAbsDiscriminant F ≤ shortBound * onePlusLogAbsDiscriminant F := mul_le_mul_of_nonneg_right hShortLe (by linarith)
+    have h2 : shortIndex * onePlusLogAbsDiscriminant F ≤ shortBound * onePlusLogAbsDiscriminant F :=
+        mul_le_mul_of_nonneg_right hShortLe (by linarith)
     change logHouse (t b * y i + (w : 𝓞 F) * v b i) ≤ _
     linarith
   have hW0Eq : (W₀ : ℝ) = κ * k + shortBound + 2 := by rw [hMonic10]; push_cast; ring
@@ -159,7 +168,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
     rw [hW0Eq]
     have := mul_le_of_le_one_left hJPos.le hr1
     linarith
-  have hSmulLeJ : (shortBound : ℝ) * onePlusLogAbsDiscriminant F ≤ shortBound * J := mul_le_mul_of_nonneg_left hDiscrLeJ (Nat.cast_nonneg _)
+  have hSmulLeJ : (shortBound : ℝ) * onePlusLogAbsDiscriminant F ≤ shortBound * J :=
+      mul_le_mul_of_nonneg_left hDiscrLeJ (Nat.cast_nonneg _)
   have hLogWUpper : Real.log w ≤ W₀ * J := by linarith
   have hLogWLower : r * J ≤ Real.log w := by
     have : 0 ≤ κ * k * J + shortBound * onePlusLogAbsDiscriminant F := by positivity
@@ -219,7 +229,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
     · change logHouse (mm b i) ≤ T * J
       have := hLogHouseMm b i
       linarith [hnn.1, hnn.2.1, hnn.2.2.1, hnn.2.2.2.1, hnn.2.2.2.2.1, hnn.2.2.2.2.2]
-  set tauExt : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ) → ℝ :=
+  set tauExt : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β
+      (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ) → ℝ :=
     Sum.elim τ (fun x => logHouse (combinedPoint (.inr x)) / J) with hTauEstimate
   have hTauLogW : tauExt (.inr (.inl 3)) = Real.log w / J := by
     change logHouse (w : 𝓞 F) / J = _
@@ -249,7 +260,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
         (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c (num l)) e u a E
         Subtype.val z ζ (w : 𝓞 F) t v hEvalMulZ q
       rw [hEvalSpecialize] at this
-      change eval combinedPoint (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c (parametricAuxiliaryEquation den num e u a E Subtype.val q)) = 0
+      change eval combinedPoint (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c
+          (parametricAuxiliaryEquation den num e u a E Subtype.val q)) = 0
       rw [specialize_parametric_auxiliary_equation]
       exact this
   set P : 𝓞 F := zetaD * D * (w : 𝓞 F) * (Matrix.of mm).det with hP
@@ -274,7 +286,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
     have h3 := logHouse_mul_le hPeriodBound (zetaD * D * (w : 𝓞 F)) (Matrix.of mm).det
     have h4 := logHouse_mul_le hPeriodBound (zetaD * D) (w : 𝓞 F)
     have h5 := logHouse_mul_le hPeriodBound zetaD D
-    have hGrowthEstimate5 := log_house_det_le_card_mul_add_factorial hPeriodBound (Matrix.of mm) (W₀ * J) (by positivity) (fun b i => hLogHouseMm b i)
+    have hGrowthEstimate5 := log_house_det_le_card_mul_add_factorial hPeriodBound (Matrix.of mm) (W₀ * J)
+        (by positivity) (fun b i => hLogHouseMm b i)
     rw [← hm] at hGrowthEstimate5
     have h7 : logHouse P ≤ 2 * degreeBound10 * J + W₀ * J + m * (W₀ * J) + m.factorial := by
       rw [hLogHouseW] at h4
@@ -304,7 +317,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
   have hDegreeBounds : ∀ j < d + 1, (fun j => if j = 0 then 1 else Γ (j - 1)) j ≤ k' ∧ 0 ≤ degreeBound j ∧
       degreeBound j + 1 / k' ≤ (fun j => if j = 0 then 1 else Γ (j - 1)) j *
         (ArithmeticCore.integerLogHeight (Algebra.norm ℤ (combinedPoint ((fun j => (Sum.inr (Sum.inl (if j = 0 then 2 else 3)) :
-          PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ))) j))) /
+          PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β
+              (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ))) j))) /
               J) := by
     intro j hj
     rcases j with _ | j
@@ -322,7 +336,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
         linarith
       have hNormProdNeZero : Algebra.norm ℤ zetaD ≠ 0 := Algebra.norm_ne_zero_iff.mpr hProdNeZero
       have hLogHeightNormU : ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) =
-          a * ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (.inl u))) + E * ArithmeticCore.integerLogHeight (Algebra.norm ℤ zetaD) := by
+          a * ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (.inl u))) + E * ArithmeticCore.integerLogHeight
+              (Algebra.norm ℤ zetaD) := by
         rw [hU, map_mul, map_pow, map_pow, integer_log_height_mul_of_ne_zero (pow_ne_zero _ hNormZNeZero) (pow_ne_zero _ hNormProdNeZero),
           integer_log_height_pow hNormZNeZero, integer_log_height_pow hNormProdNeZero]
       rw [hLogHeightNormU, le_div_iff₀ hJPos]
@@ -332,7 +347,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
       rw [hScaledEq]
       have h1 : (d : ℝ) * E * logHouse zetaD ≤ d * E * (logHouse D + 2 * d * onePlusLogAbsDiscriminant F) :=
         mul_le_mul_of_nonneg_left hZetaBound (by positivity)
-      have h2 : (E : ℝ) * (d * (logHouse D - 2 * d * onePlusLogAbsDiscriminant F)) ≤ E * ArithmeticCore.integerLogHeight (Algebra.norm ℤ zetaD) :=
+      have h2 : (E : ℝ) * (d * (logHouse D - 2 * d * onePlusLogAbsDiscriminant F)) ≤ E * ArithmeticCore.integerLogHeight
+          (Algebra.norm ℤ zetaD) :=
         mul_le_mul_of_nonneg_left hZetaEstimate (by positivity)
       have h3 : (d : ℝ) ^ 2 * E * onePlusLogAbsDiscriminant F ≤ d ^ 2 * E * (ρ * J) :=
         mul_le_mul_of_nonneg_left hMSpec.discr (by positivity)
@@ -402,7 +418,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
     rw [hP, map_mul, map_mul, map_mul, map_mul, map_mul, map_mul] at this
     exact right_ne_zero_of_mul (left_ne_zero_of_mul (left_ne_zero_of_mul this))
   have heval : ∀ i, eval
-      (fun l => sigmaEquiv i (z (.inl l))) (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (sigmaEquiv i ∘ c) den) = sigmaEquiv i D :=
+      (fun l => sigmaEquiv i (z (.inl l))) (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (sigmaEquiv i ∘
+          c) den) = sigmaEquiv i D :=
     fun i => by
       rw [eval_specialize2, hD, map_joint_eval]
       rfl
@@ -430,7 +447,8 @@ theorem number_field_vanishing_of_bounds (hImported2 : PeriodBounds.QuotientAndD
         (fun l => wittVariables p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β
             (EffectiveChain.HomogeneousIndices.ExponentsOfDegree σ κ) × Fin d => n)
           (PrimeCoordinates.PrimeFieldClosure p) (l, q.2))
-        (PeriodBounds.QuotientAndDeterminantSizeBounds.auxiliaryRelations2 (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (sigmaEquiv q.2 ∘ c) den)
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.auxiliaryRelations2
+            (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (sigmaEquiv q.2 ∘ c) den)
             (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (sigmaEquiv q.2 ∘ c) (num l))
           e u a E Subtype.val q.1) := by
     funext q

@@ -12,7 +12,7 @@ theorem action_estimate_of_coordinate_laws : UniformRenamingApproxReduction := b
   intro hV _ A d n S σ _ _ Z w y e p m h hw hL
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hVComponent, _⟩ := hV
   obtain ⟨B, hB, hT⟩ := h
-  refine ⟨B, hB, fun P hP hBControl g E hE => ?_⟩
+  refine ⟨B, hB, fun P hP hNotMem31 g E hE => ?_⟩
   have hRenameInv : renameFamily2 g⁻¹ (renameFamily2 g Z) = Z := funext fun α => PrimeCoordinates.RenamingInvariance.rename_inv_rename g (Z α)
   have hTransported : ModApprox ((P : ℕ) ^ n) Z (fun α => rename2 g⁻¹ (E α)) p := by
     have := hVComponent _ (renameFamily2 g Z) E p hE (fun α => (hL α).rename2 g) g⁻¹
@@ -23,11 +23,11 @@ theorem action_estimate_of_coordinate_laws : UniformRenamingApproxReduction := b
   rw [hRenameInverseCancel] at key
   have hReduceEquiv : A.restrictValue P (g • y) = g • A.restrictValue P y := ArithmeticModel.reduce_action P g y
   rw [← key, hReduceEquiv, dist_smul]
-  exact hT P hP hBControl _ hTransported
+  exact hT P hP hNotMem31 _ hTransported
 
 theorem action_transfer_of_estimate : ActionTransferReduction := by
   intro _ _ hA A d n S σ _ _ Z w y e p m g h hw hL
   obtain ⟨B, hB, h'⟩ := hA S Z w y e p m h hw hL
-  exact ⟨B, hB, fun P hP hBControl E hE => h' P hP hBControl g E hE⟩
+  exact ⟨B, hB, fun P hP hNotMem31 E hE => h' P hP hNotMem31 g E hE⟩
 
 end ArithmeticCore.E.DegreeCompatible.isWindowWeight.ActionTransfer

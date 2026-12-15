@@ -26,7 +26,7 @@ private lemma nat_add_one_le_const_mul_pow {r : ℝ} (hr : 1 < r) (e : ℕ) :
 
 private lemma one_add_inv_two_mul_le_two_rpow {k : ℕ} (hk : 1 ≤ k) :
     1 + 1 / (2 * (k : ℝ)) ≤ (2 : ℝ) ^ (1 / (k : ℝ)) := by
-  have hkReal : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkPos12 : (0 : ℝ) < k := by exact_mod_cast hk
   rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2)]
   have hlog : (1 : ℝ) / 2 < Real.log 2 := by
     have := Real.log_two_gt_d9
@@ -49,7 +49,7 @@ private lemma max_one_inv_two_rpow_sub_one_le {k : ℕ} (hk : 1 ≤ k) :
 
 private lemma prime_pow_divisor_factor_bound {k : ℕ} (hk : 1 ≤ k) {p : ℕ} (hp : p.Prime) (e : ℕ) :
     (e + 1 : ℝ) ≤ (if p < 2 ^ k then 2 * (k : ℝ) else 1) * ((p : ℝ) ^ e) ^ (1 / (k : ℝ)) := by
-  have hkReal : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkPos12 : (0 : ℝ) < k := by exact_mod_cast hk
   have hδ : (0 : ℝ) < 1 / (k : ℝ) := by positivity
   have hp0 : (0 : ℝ) ≤ p := Nat.cast_nonneg p
   have h2p : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
@@ -68,7 +68,7 @@ private lemma prime_pow_divisor_factor_bound {k : ℕ} (hk : 1 ≤ k) {p : ℕ} 
     have h2 : (2 : ℝ) ≤ (p : ℝ) ^ (1 / (k : ℝ)) := by
       have hle : ((2 : ℝ) ^ k) ≤ p := by exact_mod_cast h
       calc (2 : ℝ) = ((2 : ℝ) ^ k) ^ (1 / (k : ℝ)) := by
-            rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num), mul_one_div_cancel hkReal.ne',
+            rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num), mul_one_div_cancel hkPos12.ne',
               Real.rpow_one]
         _ ≤ (p : ℝ) ^ (1 / (k : ℝ)) := Real.rpow_le_rpow (by positivity) hle hδ.le
     have he : e + 1 ≤ 2 ^ e := Nat.lt_two_pow_self
@@ -78,7 +78,7 @@ private lemma prime_pow_divisor_factor_bound {k : ℕ} (hk : 1 ≤ k) {p : ℕ} 
 
 theorem divisor_count_root_bound : ExplicitDivisorCountBound := by
   intro k n hk
-  have hkReal : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkPos12 : (0 : ℝ) < k := by exact_mod_cast hk
   have hδ : (0 : ℝ) < 1 / (k : ℝ) := by positivity
   have hK : (1 : ℝ) ≤ 2 * (k : ℝ) := by
     have : (1 : ℝ) ≤ k := by exact_mod_cast hk

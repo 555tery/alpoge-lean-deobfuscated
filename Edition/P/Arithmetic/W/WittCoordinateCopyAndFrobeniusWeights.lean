@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.ConstantTuple2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-section AuxLemmas
+section Weighted2
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s : ℕ} {p : ℕ} [Fact p.Prime]
 
 omit [Fintype ι] [Fintype κ] [Fintype φ] in
@@ -37,9 +37,9 @@ theorem frobeniusLift_mem_weightAtMost3 (hn : 0 < n) {k : ℕ} (P : MvPolynomial
     (homogeneousComponent_isHomogeneous δ P)
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   rw [mem_exactWeight_iff.1 h a ha]
-  have hkAux2 : δ ≤ k := Nat.le_trans (Nat.lt_succ_iff.1 (Finset.mem_range.1 hδ)) hP
-  exact_mod_cast hkAux2
+  have hDeltaLeK : δ ≤ k := Nat.le_trans (Nat.lt_succ_iff.1 (Finset.mem_range.1 hδ)) hP
+  exact_mod_cast hDeltaLeK
 
-end AuxLemmas
+end Weighted2
 
 end ArithmeticCore.ConstantTuple2

@@ -140,8 +140,10 @@ theorem bounded_universal_relation {m : ℕ} {P : Polynomial (MvPolynomial (Fin 
       refine Nat.mul_le_mul_right _ ((Finset.card_le_univ _).trans ?_)
       simpa using hr
     have hInitialBound : Bounded2 (m * (2 * m + 1)) (weightedLinearForm (r := r) t ^ k) :=
-      BoundedSpecialisation.bounded_mono91 (Nat.mul_le_mul_right _ hk') (AlgebraicRootSizeReduction.bounded_pow (bounded_weighted_linear_form hι ht) k)
-    exact AlgebraicRootSizeReduction.bounded_mul46 (AlgebraicRootSizeReduction.bounded_mul46 (BoundedSpecialisation.bounded_X _) hProdBound) hInitialBound
+      BoundedSpecialisation.bounded_mono91 (Nat.mul_le_mul_right _ hk') (AlgebraicRootSizeReduction.bounded_pow
+          (bounded_weighted_linear_form hι ht) k)
+    exact AlgebraicRootSizeReduction.bounded_mul46 (AlgebraicRootSizeReduction.bounded_mul46
+        (BoundedSpecialisation.bounded_X _) hProdBound) hInitialBound
   have hinner : ∀ k ∈ Finset.range (P.natDegree + 1),
       Bounded2 (1 + m * (m * (m + 2)) + m * (2 * m + 1) + (m + 1) ^ m) (∑ α ∈ (P.coeff k).support,
         X (.inr (.inl (k, α))) * (∏ j ∈ α.support, universalLinearForm (ι := ι) j ^ α j) * weightedLinearForm t ^ k) :=
@@ -191,9 +193,11 @@ theorem relation_degree_and_coeff_size {G : ℕ → ℕ} (hG : Size2.QuotientClo
     rintro (⟨k, α⟩ | ⟨j, i⟩)
     · exact alg_of_size_mono2 hProductBound3 (hPs k α)
     · exact alg_of_size_mono2 hProductBound3 (hℓ j i)
-  refine (hG B _ (RelationParameterIndex r ι)).1 _ _ hw ⟨(sumAlgEquiv ℤ ι (RelationParameterIndex r ι) (universalRelation P t)).coeff β, 1,
+  refine (hG B _ (RelationParameterIndex r ι)).1 _ _ hw ⟨(sumAlgEquiv ℤ ι (RelationParameterIndex r ι)
+      (universalRelation P t)).coeff β, 1,
     BoundedSpecialisation.bounded_coeff_sum_alg_equiv6 (bounded_universal_relation hr hι ht hNatDegEq hPc) β, ?_, by simp, ?_⟩
-  · simpa using BoundedSpecialisation.bounded_C (σ := RelationParameterIndex r ι) (g := (m + 2) ^ (m + 4)) 1 (by simp [Nat.one_le_two_pow])
+  · simpa using BoundedSpecialisation.bounded_C (σ := RelationParameterIndex r ι) (g :=
+      (m + 2) ^ (m + 4)) 1 (by simp [Nat.one_le_two_pow])
   · rw [map_one, one_mul, relation_coeff_eq_aeval, ← aeval_algebraMap_apply]
     rfl
 

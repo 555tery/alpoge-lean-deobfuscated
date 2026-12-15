@@ -33,6 +33,6 @@ def AbcCurveFaltingsHeightBound : Prop :=
 
 def PeriodBoundsToCurveFaltingsBound : Prop := MinimalAbcCurveBounds → ComplexPeriodLowerBound → ComplexPeriodUpperBound → AbcCurveFaltingsHeightBound
 
-def CurveFaltingsBoundToAbc : Prop := AbcCurveFaltingsHeightBound → IntegralFaltingsConductorBound → AbcConjecture
+def CurveFaltingsBoundToAbc : Prop := AbcCurveFaltingsHeightBound → IntegralFaltingsConductorBound → ExplicitEstimateStatements
 
 end ArithmeticResults

@@ -36,13 +36,15 @@ theorem MidpointBound.exists_sharpApproxMaximizer (h : MidpointBound 𝓕 π Λ 
   obtain ⟨u, hu, mid⟩ := h.mid y hy z hz
   linarith [le u hu]
 
-theorem SharpApproxMaximizer.dist_le_of_equal_value (h : SharpApproxMaximizer 𝓕 π Λ ε Ψ y) (hΛ : 0 < Λ) {z : F} (hz : z ∈ 𝓕) (e : Ψ z = Ψ y) :
+theorem SharpApproxMaximizer.dist_le_of_equal_value (h : SharpApproxMaximizer 𝓕 π Λ ε Ψ y) (hΛ : 0 < Λ) {z :
+    F} (hz : z ∈ 𝓕) (e : Ψ z = Ψ y) :
     dist (π y) (π z) ≤ 4 * √(ε / Λ) := by
   have sharp_inequalities_and_all_degrees := h.sharp_inequalities_and_all_degrees z hz
   have : (dist (π y) (π z) / 4) ^ 2 ≤ ε / Λ := by rw [le_div_iff₀ hΛ]; linarith
   linarith [Real.le_sqrt_of_sq_le this]
 
-theorem SharpApproxMaximizer.dist_le2 (h : SharpApproxMaximizer 𝓕 π Λ ε Ψ y) (h' : SharpApproxMaximizer 𝓕 π Λ ε otherObjective y') (hΛ : 0 < Λ) (hε : 0 ≤ ε)
+theorem SharpApproxMaximizer.dist_le2 (h : SharpApproxMaximizer 𝓕 π Λ ε Ψ y) (h' :
+    SharpApproxMaximizer 𝓕 π Λ ε otherObjective y') (hΛ : 0 < Λ) (hε : 0 ≤ ε)
     (ha : 0 ≤ a) (distBound2 : (Ψ y - otherObjective y) - (Ψ y' - otherObjective y') ≤ a * dist (π y) (π y')) :
     dist (π y) (π y') ≤ 2 * a / Λ + 4 * √(ε / Λ) := by
   have s₁ := h.sharp_inequalities_and_all_degrees y' h'.mem
@@ -64,7 +66,8 @@ theorem SharpApproxMaximizer.dist_le2 (h : SharpApproxMaximizer 𝓕 π Λ ε Ψ
   nlinarith [mul_pos (sub_pos.2 hundred_le_lam) (show 0 < t + 4 * e by linarith), mul_nonneg α0 e0]
 end Metric
 
-variable {X : Type} [MetricSpace X] [CompleteCATZeroSpace X] [MulAction (finiteRenamingGroup CoordSlot) X] [IsIsometricSMul (finiteRenamingGroup CoordSlot) X]
+variable {X : Type} [MetricSpace X] [CompleteCATZeroSpace X] [MulAction (finiteRenamingGroup CoordSlot) X]
+    [IsIsometricSMul (finiteRenamingGroup CoordSlot) X]
   (fix : (MulAction.fixedPoints (finiteRenamingGroup CoordSlot) X).Nonempty)
 include fix
 
@@ -73,12 +76,14 @@ theorem proj_fixedPoints_mem (Z : CoordIndex CoordSlot) (p : X) : proj (renaming
 
 theorem dist_proj_fixedPoints_le_add (Z : CoordIndex CoordSlot) (p q : X) :
     dist p (proj (renamingFixedPoints X Z) p) ≤ dist p q + dist q (proj (renamingFixedPoints X Z) q) := by
-  have controlled_approx_of_same_point := ((exists_projection _ p).choose_spec (renamingFixedPoints_closed_convex fix Z)).2 _ (proj_fixedPoints_mem fix Z q)
+  have controlled_approx_of_same_point := ((exists_projection _ p).choose_spec (renamingFixedPoints_closed_convex
+      fix Z)).2 _ (proj_fixedPoints_mem fix Z q)
   refine le_trans ((sq_le_sq₀ dist_nonneg dist_nonneg).1 ?_) (dist_triangle p q _)
   exact le_trans (le_add_of_nonneg_right (sq_nonneg _)) controlled_approx_of_same_point
 
 theorem dist_sq_proj_agreeOn_inf_le_sum {β : Type} (J : β → Finset CoordSlot) (p : X) {s : Finset β} (hs : s.Nonempty) :
-    dist p (proj (renamingFixedPoints X (agreeOn (s.inf' hs J))) p) ^ 2 ≤ ∑ i ∈ s, dist p (proj (renamingFixedPoints X (agreeOn (J i))) p) ^ 2 := by
+    dist p (proj (renamingFixedPoints X (agreeOn (s.inf' hs J))) p) ^ 2 ≤ ∑ i ∈ s,
+        dist p (proj (renamingFixedPoints X (agreeOn (J i))) p) ^ 2 := by
   induction hs using Finset.Nonempty.cons_induction with
   | singleton i => simp
   | cons i s hi hs ih =>
@@ -98,7 +103,8 @@ theorem inf_biUnion_erase_eq_empty {β : Type} [Fintype β] [DecidableEq β] [No
 
 theorem exists_near_maximizer_near_fixedPoint {β : Type} [Fintype β] [DecidableEq β] [Nonempty β] {I : β → Finset CoordSlot}
     (hI : Pairwise fun i j => Disjoint (I i) (I j)) {𝓕 : Set X} (ne : 𝓕.Nonempty) {π : X → X}
-    (smul_mem : ∀ g : finiteRenamingGroup CoordSlot, ∀ y ∈ 𝓕, g • y ∈ 𝓕) (hPiEquivariant : ∀ (g : finiteRenamingGroup CoordSlot) y, π (g • y) = g • π y)
+    (smul_mem : ∀ g : finiteRenamingGroup CoordSlot, ∀ y ∈ 𝓕, g • y ∈ 𝓕) (hPiEquivariant : ∀ (g :
+        finiteRenamingGroup CoordSlot) y, π (g • y) = g • π y)
     {Λ ε a : ℝ} (hΛ : 0 < Λ) (hε : 0 < ε) (ha : 0 ≤ a) {Ψ : Finset β → X → ℝ}
     (hObjective : ∀ s, MidpointBound 𝓕 π Λ ε (Ψ s))
     (inv : ∀ s, ∀ g ∈ diagonal_equalizer_stable (agreeOn (s.biUnion I)), ∀ y ∈ 𝓕, Ψ s (g • y) = Ψ s y)
@@ -115,7 +121,8 @@ theorem exists_near_maximizer_near_fixedPoint {β : Type} [Fintype β] [Decidabl
     renamingFixedPoints_agreeOn_empty (X := X) ▸ proj_fixedPoints_mem fix _ _, ?_⟩
   rw [← inf_biUnion_erase_eq_empty hI, ← Finset.card_univ, ← nsmul_eq_mul, ← Finset.sum_const]
   refine (dist_sq_proj_agreeOn_inf_le_sum fix _ _ _).trans (Finset.sum_le_sum fun i _ => pow_le_pow_left₀ dist_nonneg ?_ 2)
-  have controlled_approx_of_same_point := (hy .univ).dist_le2 (hy (Finset.univ.erase i)) hΛ hε.le ha (distBound2 i _ (hy _).mem _ (hy _).mem)
+  have controlled_approx_of_same_point := (hy .univ).dist_le2 (hy (Finset.univ.erase i)) hΛ hε.le ha (distBound2 i _
+      (hy _).mem _ (hy _).mem)
   linarith [dist_proj_fixedPoints_le_add fix (agreeOn ((Finset.univ.erase i).biUnion I)) (π (y .univ))
     (π (y (Finset.univ.erase i))), orbit (Finset.univ.erase i)]
 

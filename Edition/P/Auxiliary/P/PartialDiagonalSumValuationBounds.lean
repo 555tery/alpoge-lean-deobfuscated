@@ -51,7 +51,8 @@ theorem partial_diagonal_sum_of_ne {S : Finset V} (T : M → (∀ v, X v) → �
 
 theorem val_partial_sum_insert_le (T : M → (∀ v, X v) → ℚ) (y : V → P) {S : Finset V} (hS : S.Nonempty) (q : V) :
     F.val (mkLabeled (partialDiagonalSum (insert q S) T) y) ≤
-      F.val (mkLabeled (partialDiagonalSum S T) y) + (restrictedGrade F y (insert q S) - restrictedGrade F y S) * Real.log (Fintype.card M) := by
+      F.val (mkLabeled (partialDiagonalSum S T) y) + (restrictedGrade F y (insert q S) - restrictedGrade F y S) *
+          Real.log (Fintype.card M) := by
   have hc : ∀ z : ∀ v, X v × M, partialDiagonalSum S T z ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, (z u).2 = (z v).2 :=
     fun z hz u hu v hWitness => by_contra fun h => hz (partial_diagonal_sum_of_ne T hu hWitness h)
   refine le_trans (F.upper_companion (RatRestricts.sub' (fun _ a => (a, a.2)) fun z => ?_) y)
@@ -65,7 +66,8 @@ theorem val_partial_sum_insert_le (T : M → (∀ v, X v) → ℚ) (y : V → P)
 
 theorem val_partial_sum_union_le (T : M → (∀ v, X v) → ℚ) (y : V → P) {S : Finset V} (hS : S.Nonempty) (B : Finset V) :
     F.val (mkLabeled (partialDiagonalSum (B ∪ S) T) y) ≤
-      F.val (mkLabeled (partialDiagonalSum S T) y) + (restrictedGrade F y (B ∪ S) - restrictedGrade F y S) * Real.log (Fintype.card M) := by
+      F.val (mkLabeled (partialDiagonalSum S T) y) + (restrictedGrade F y (B ∪ S) - restrictedGrade F y S) *
+          Real.log (Fintype.card M) := by
   induction B using Finset.induction_on with
   | empty => simp
   | insert q B _ ih =>

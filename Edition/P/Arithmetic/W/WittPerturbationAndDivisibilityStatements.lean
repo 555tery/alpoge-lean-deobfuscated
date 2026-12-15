@@ -10,8 +10,8 @@ public import P.Arithmetic.C.CopiedWittRelationPolynomials
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 def frobeniusWeight2 (p : ℕ) {ι : Type} (dep : ι → ℕ) : CoordIndex dep → ℕ := fun v => p ^ v.1.2
 
@@ -153,4 +153,4 @@ def LowWeightTaylorWeightBound : Prop :=
       (e i).coeff j ∈ weightAtMost p dep K ω (Λ * p ^ j / p ^ m)) →
     P ∈ weightAtMost p _ K 1 D' → lowWeightTaylorSum p K m P x e ∈ weightAtMost p dep K ω (Λ * D')
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

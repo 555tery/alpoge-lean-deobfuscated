@@ -17,17 +17,17 @@ namespace DeriveImportedGroupLaw
 variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k} (T : ProjectiveGroupFunctor ρ)
   {L : Type} [Field L] [Algebra k L] {ω : importedLogForms ρ}
 
-theorem exists_point_of_bounded (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.IsChart2 b) (P : T.CoordinateFamily L) :
+theorem exists_point_of_bounded (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.degreeBound30 b) (P : T.CoordinateFamily L) :
     ∃ (P' : ω.RationalPoint2 L) (x : Fin (r + 1) → L), P'.Has2 x ∧ T.Has2 P x := by
   obtain ⟨j, x, hx⟩ := T.cover P
-  have h1 := T.eq_of_heightBound hx
-  obtain ⟨P', hP'⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ h1.2 ⟨j, (hΛ j).mpr (T.isChart_ev_range hx), by simp [h1.1]⟩
+  have h1 := T.pointLift hx
+  obtain ⟨P', hP'⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ h1.2 ⟨j, (hΛ j).mpr (T.chartOf2 hx), by simp [h1.1]⟩
   exact ⟨P', x, hP', CotangentRealizationReduction.has_of_chart_coordinates T hx⟩
 
-def toRationalPoint2 (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.IsChart2 b) (P : T.CoordinateFamily L) : ω.RationalPoint2 L :=
+def toRationalPoint2 (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.degreeBound30 b) (P : T.CoordinateFamily L) : ω.RationalPoint2 L :=
   (exists_point_of_bounded T hρ hΛ P).choose
 
-theorem to_points_has_iff (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.IsChart2 b) (P : T.CoordinateFamily L)
+theorem to_points_has_iff (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.degreeBound30 b) (P : T.CoordinateFamily L)
     (x : Fin (r + 1) → L) : (toRationalPoint2 T hρ hΛ P).Has2 x ↔ T.Has2 P x := by
   obtain ⟨x₀, h1, h2⟩ := (exists_point_of_bounded T hρ hΛ P).choose_spec
   refine ⟨fun h => ?_, fun h => ?_⟩
@@ -36,7 +36,7 @@ theorem to_points_has_iff (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ �
   · obtain ⟨u, hu, rfl⟩ := CotangentRealizationReduction.exists_smul_of_has_coordinates T h2 h
     exact h1.smul hu
 
-theorem to_points_bijective (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.IsChart2 b) :
+theorem to_points_bijective (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.degreeBound30 b) :
     Function.Bijective (toRationalPoint2 (L := L) T hρ hΛ) := by
   refine ⟨fun P Q hPQ => ?_, fun P' => ?_⟩
   · obtain ⟨x, h1, h2⟩ := (exists_point_of_bounded T hρ hΛ P).choose_spec
@@ -48,7 +48,7 @@ theorem to_points_bijective (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ 
     obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution ((hΛ j).mp hj) (by simp [hj']) (hWitness.satisfies_equations hρ)
     exact ⟨P, importedLogForms.RationalPoint2.Has2.ext ((to_points_has_iff T hρ hΛ P _).mpr (CotangentRealizationReduction.has_of_chart_coordinates T hP)) hWitness⟩
 
-def pointsEquiv (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.IsChart2 b) : T.CoordinateFamily L ≃ ω.RationalPoint2 L :=
+def pointsEquiv (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅ ↔ T.degreeBound30 b) : T.CoordinateFamily L ≃ ω.RationalPoint2 L :=
   Equiv.ofBijective _ (to_points_bijective T hρ hΛ)
 
 end DeriveImportedGroupLaw

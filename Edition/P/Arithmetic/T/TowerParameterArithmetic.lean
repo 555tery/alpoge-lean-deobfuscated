@@ -9,7 +9,8 @@ import P.Arithmetic.E.ExponentialTowerArithmetic
 
 noncomputable section
 namespace ArithmeticCore.ExplicitTowerBounds
-open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly ArithmeticCore.EffectiveTranscendence.TowerBounds4
+open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly
+    ArithmeticCore.EffectiveTranscendence.TowerBounds4
 
 namespace TowerParameterBounds
 
@@ -75,7 +76,8 @@ theorem pnat_combo_le_two_pow {A B C D : ℕ+} {a b c d : ℕ} (n : ℕ) (hA : (
   rw [pow_add, pow_add, pow_add, pow_mul]
   exact Nat.mul_le_mul (Nat.mul_le_mul hA (Nat.mul_le_mul (Nat.pow_le_pow_left hB n) hC)) hD
 
-theorem base_eq_quadratic (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) : x = (10 ^ 10 + 10 ^ 6) * (g + 2) ^ 2 := by
+theorem base_eq_quadratic (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) : x =
+    (10 ^ 10 + 10 ^ 6) * (g + 2) ^ 2 := by
   rw [← hX, importedProjectiveLevelBound, endpointCutWeight]
   ring
 
@@ -98,7 +100,8 @@ theorem tower_two_lower_bounds (hX : importedProjectiveLevelBound g + endpointCu
   exact ⟨le_tower_of_height_and_base_le (h := 1) ((by norm_num : 10 ^ 15 ≤ 2 ^ 64).trans hMulLe15) (by norm_num) le_rfl,
     le_tower_of_height_and_base_le (h := 1) ((by norm_num : (0 + 11) ^ (2 * 9) ≤ 2 ^ 64).trans hMulLe15) (by norm_num) le_rfl⟩
 
-theorem shifted_weight_le_tower_one (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) : g + 1 + endpointCutWeight (g + 1) 5 ≤ expTower 1 x := by
+theorem shifted_weight_le_tower_one (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 =
+    x) : g + 1 + endpointCutWeight (g + 1) 5 ≤ expTower 1 x := by
   have e := base_eq_quadratic hX
   have hm : g + 2 < 2 ^ (g + 2) := Nat.lt_two_pow_self
   have h1 : 1000 * (g + 2) ≤ 2 ^ (10 + (g + 2)) := by
@@ -115,14 +118,17 @@ theorem shifted_weight_le_tower_one (hX : importedProjectiveLevelBound g + endpo
   change g + 1 + (1000 * (g + 1 + 1)) ^ 5 ≤ 2 ^ x
   exact hsum.trans (Nat.pow_le_pow_right (by norm_num) hx)
 
-theorem size_le_tower_three (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) : size (g + 1 + endpointCutWeight (g + 1) 5) ≤ expTower 3 x :=
+theorem size_le_tower_three (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 =
+    x) : size (g + 1 + endpointCutWeight (g + 1) 5) ≤ expTower 3 x :=
   (tower_mono 2 (shifted_weight_le_tower_one hX)).trans_eq (tower_tower_eq_tower_add 1 x 2)
 
-theorem level_eq_tower_two (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) : projectiveSizeBound g = expTower 2 x := by
+theorem level_eq_tower_two (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 =
+    x) : projectiveSizeBound g = expTower 2 x := by
   rw [projectiveSizeBound, hX]
   rfl
 
-theorem basisBound_le_tower (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) : exists_basis_rank_le_card_sq g ≤ expTower 3 (x + 1) := by
+theorem basisBound_le_tower (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 =
+    x) : exists_basis_rank_le_card_sq g ≤ expTower 3 (x + 1) := by
   rw [exists_basis_rank_le_card_sq, level_eq_tower_two hX]
   exact two_pow_le_tower_succ (succ_le_tower_of_succ_le le_rfl le_rfl)
 
@@ -145,7 +151,8 @@ theorem size_cut_le_tower_five (hX : importedProjectiveLevelBound g + endpointCu
   have hs : R + (1000 * (R + 1)) ^ k ≤ expTower 3 (x + 7) := add_le_tower hR hAuxBound6 (by omega) (by omega)
   exact (tower_mono 2 hs).trans_eq (tower_tower_eq_tower_add 3 (x + 7) 2)
 
-theorem prime_bound_le_tower_four (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) : ((initialTransferCost g : ℕ+) : ℕ) ≤ 2 ^ expTower 4 (x + 2) := by
+theorem prime_bound_le_tower_four (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 =
+    x) : ((initialTransferCost g : ℕ+) : ℕ) ≤ 2 ^ expTower 4 (x + 2) := by
   rw [initialTransferCost]
   refine (degree_factor_le_exp_log_sq (e := 0) (by simp) _).trans (Nat.pow_le_pow_right (by norm_num) ?_)
   have hS := size_le_tower_three hX
@@ -155,14 +162,16 @@ theorem prime_bound_le_tower_four (hX : importedProjectiveLevelBound g + endpoin
   rw [Nat.zero_add]
   exact mul_le_tower (mul_le_tower (z := x + 1) hSFour h2 (by omega) (by omega)) hSFour (by omega) (by omega)
 
-theorem transfer_exponent_le_tower {e S y : ℕ} (he : e ≤ expTower 6 y) (hS : S ≤ expTower 5 y) : (e + S * 2 ^ S) * S ≤ expTower 6 (y + 3) := by
+theorem transfer_exponent_le_tower {e S y : ℕ} (he : e ≤ expTower 6 y) (hS : S ≤ expTower 5 y) : (e + S *
+    2 ^ S) * S ≤ expTower 6 (y + 3) := by
   have hLeSix : S ≤ expTower 6 y := le_tower_of_height_and_base_le hS (by norm_num) le_rfl
   have h2 : 2 ^ S ≤ expTower 6 y := two_pow_le_tower_succ hS
   have h3 : S * 2 ^ S ≤ expTower 6 (y + 1) := mul_le_tower hLeSix h2 (by omega) (by omega)
   have h4 : e + S * 2 ^ S ≤ expTower 6 (y + 2) := add_le_tower he h3 (by omega) (by omega)
   exact mul_le_tower h4 hLeSix (by omega) (by omega)
 
-theorem log_cost_le_tower_six (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) : Nat.log 2 (combinedTransferCost g : ℕ) ≤ expTower 6 (x + 13) := by
+theorem log_cost_le_tower_six (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 =
+    x) : Nat.log 2 (combinedTransferCost g : ℕ) ≤ expTower 6 (x + 13) := by
   have hC := prime_bound_le_tower_four hX
   have hg := (adjustedLevel_bounds hX).2.1
   have hSFour := size_cut_le_tower_five hX (k := 4) (by norm_num)
@@ -172,7 +181,8 @@ theorem log_cost_le_tower_six (hX : importedProjectiveLevelBound g + endpointCut
   have hSixLe : expTower 4 (x + 2) ≤ expTower 6 (x + 7) := le_tower_of_height_and_base_le le_rfl (by norm_num) (by omega)
   apply log_two_le_of_le_pow
   rw [combinedTransferCost]
-  refine (pnat_combo_le_two_pow (g + 1) (degree_factor_le_exp_log_sq hC _) hC (degree_factor_le_exp_log_sq hC _) (degree_factor_le_exp_log_sq hC _)).trans
+  refine (pnat_combo_le_two_pow (g + 1) (degree_factor_le_exp_log_sq hC _) hC (degree_factor_le_exp_log_sq hC _)
+      (degree_factor_le_exp_log_sq hC _)).trans
     (Nat.pow_le_pow_right (by norm_num) ?_)
   have hEstimate12 := transfer_exponent_le_tower hSixLe hSFour
   have hRelBound := transfer_exponent_le_tower hSixLe hS5Lower
@@ -183,7 +193,8 @@ theorem log_cost_le_tower_six (hX : importedProjectiveLevelBound g + endpointCut
     (by omega) (by omega)) e0 (by omega) (by omega)
 
 theorem size_le_tower_six (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) :
-    size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3) + 2 * Nat.log 2 (combinedTransferCost g : ℕ) + 4 ≤ expTower 6 (x + 16) := by
+    size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3) + 2 *
+        Nat.log 2 (combinedTransferCost g : ℕ) + 4 ≤ expTower 6 (x + 16) := by
   have h6 := (adjustedLevel_bounds hX).1
   have h1 : size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3) ≤ expTower 6 (x + 7) :=
     le_tower_of_height_and_base_le (size_cut_le_tower_five hX (k := 3) (by norm_num)) (by norm_num) le_rfl
@@ -205,8 +216,10 @@ theorem two_pow_level_le_tower (hX : importedProjectiveLevelBound g + endpointCu
   rw [← pow_add]
   exact Nat.pow_le_pow_right (by omega) (add_le_tower (h := 1) le_rfl (le_tower_of_le hx) le_rfl le_rfl)
 
-theorem growth_power_le_tower (hF : FourPointHypotheses.GrowthIterationProperties) (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) (n : ℕ) :
-    10 ^ 15 * (powerDegreeBound (FourPointHypotheses.baseGrowth 0)^[9] g (adjustedLevel g n) + 1) ^ 5 ≤ (n + 2) ^ expTower 2 (x + 10) := by
+theorem growth_power_le_tower (hF : FourPointHypotheses.GrowthIterationProperties) (hX : importedProjectiveLevelBound g +
+    endpointCutWeight (g + 1) 2 = x) (n : ℕ) :
+    10 ^ 15 * (powerDegreeBound (FourPointHypotheses.baseGrowth 0)^[9] g (adjustedLevel g n) + 1) ^ 5 ≤ (n +
+        2) ^ expTower 2 (x + 10) := by
   obtain ⟨h6, hg, -⟩ := adjustedLevel_bounds hX
   obtain ⟨hPowLe2, hE⟩ := tower_two_lower_bounds hX
   have hP : 2 ≤ n + 2 := by omega

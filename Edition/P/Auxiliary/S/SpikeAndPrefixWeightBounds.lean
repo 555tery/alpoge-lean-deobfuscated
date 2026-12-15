@@ -32,7 +32,8 @@ theorem tail_sum_prefix_eq_zero_of_lt (i : ℕ) {l : ℕ} (h : (o : ℕ) < l) : 
   simp only [prefixWeight, Fin.ext_iff, Fin.lt_def]
   split_ifs <;> first | omega | rfl
 
-theorem prefix_sub_spike_eq_indicator (i : ℕ) (j : Fin n) : (prefixWeight o i j : ℝ) - levelWeight o i j = if (j : ℕ) < o then 1 else 0 := by
+theorem prefix_sub_spike_eq_indicator (i : ℕ) (j : Fin n) : (prefixWeight o i j : ℝ) - levelWeight o i j =
+    if (j : ℕ) < o then 1 else 0 := by
   simp only [prefixWeight, levelWeight, Fin.ext_iff, Fin.lt_def]
   split_ifs <;> first | omega | simp
 
@@ -45,7 +46,8 @@ private theorem sum_fin_lt_eq_sum_range (f : ℕ → ℝ) :
   omega
 
 theorem prefix_sub_spike_quadratic_le (i : ℕ) : ∑ j : Fin n, ∑ j' : Fin n,
-    ((prefixWeight o i j : ℝ) - levelWeight o i j) * (prefixWeight o i j' - levelWeight o i j') * (min (j : ℕ) j' + 1) ≤ (o : ℕ) ^ 2 * n / 2 := by
+    ((prefixWeight o i j : ℝ) - levelWeight o i j) * (prefixWeight o i j' - levelWeight o i j') * (min (j :
+        ℕ) j' + 1) ≤ (o : ℕ) ^ 2 * n / 2 := by
   have inner : ∀ j : Fin n, ∑ j' : Fin n,
       ((prefixWeight o i j : ℝ) - levelWeight o i j) * (prefixWeight o i j' - levelWeight o i j') * (min (j : ℕ) j' + 1) =
       if (j : ℕ) < o then ∑ j' ∈ Finset.range o, ((min (j : ℕ) j' : ℕ) + 1 : ℝ) else 0 := fun j => by

@@ -71,9 +71,9 @@ noncomputable instance (A : AbelianVariety3 K) : DistribMulAction (absoluteGaloi
   smul_zero g := map_zero (CoordinateFamily.map A _ (galois_comp_algebra_map g))
   smul_add g := map_add (CoordinateFamily.map A _ (galois_comp_algebra_map g))
 
-abbrev RulePiece (K : ComplexSubfield) := HeightOneSpectrum (𝓞 K)
+abbrev FinitePlace6 (K : ComplexSubfield) := HeightOneSpectrum (𝓞 K)
 
-structure CoordinateRankEmbedding (w : RulePiece K) where
+structure CoordinateRankEmbedding (w : FinitePlace6 K) where
   p : ℕ
   [prime : Fact p.Prime]
   e : AlgNumbers →+* PadicAlgCl p
@@ -81,11 +81,11 @@ structure CoordinateRankEmbedding (w : RulePiece K) where
 
 attribute [instance] CoordinateRankEmbedding.prime
 
-def placeDividesInt (w : RulePiece K) (n : ℤ) : Prop := (n : 𝓞 K) ∈ w.asIdeal
+def placeDividesInt (w : FinitePlace6 K) (n : ℤ) : Prop := (n : 𝓞 K) ∈ w.asIdeal
 
-noncomputable def residueFieldCard (w : RulePiece K) : ℕ := Nat.card (𝓞 K ⧸ w.asIdeal)
+noncomputable def residueFieldCard (w : FinitePlace6 K) : ℕ := Nat.card (𝓞 K ⧸ w.asIdeal)
 
-def isInertiaAt (w : RulePiece K) (g : absoluteGaloisGroup K) : Prop := ∃ E : CoordinateRankEmbedding w, ActsByResiduePower E.e 1 g.1
+def isInertiaAt (w : FinitePlace6 K) (g : absoluteGaloisGroup K) : Prop := ∃ E : CoordinateRankEmbedding w, ActsByResiduePower E.e 1 g.1
 
 variable [NumberField K]
 end Hypotheses

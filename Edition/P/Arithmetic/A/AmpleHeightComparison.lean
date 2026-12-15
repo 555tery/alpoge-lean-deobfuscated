@@ -297,8 +297,8 @@ private theorem weil_sum_sub_height_le (hPL : ProductFormulaProperties) {k : Typ
     have h1 : (⨆ j, w.norm (x j)) = 1 := le_antisymm (Real.iSup_le hle zero_le_one)
       (le_ciSup_of_le (f := fun j => w.norm (x j)) (Set.finite_range _).bddAbove hInvJNonneg (hno hInvJNonneg hj0).ge)
     exact hw (by simp only [h1, Real.log_one])
-  have hNBound : ((N : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.2 N.ne_zero
-  have hB := (additionLawsExistIff.2.2.1 _ hNBound).1
+  have hNCastNeZero : ((N : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.2 N.ne_zero
+  have hB := (additionLawsExistIff.2.2.1 _ hNCastNeZero).1
   have hBAux5 : ∀ w : IndexSet F, w ∉ {w : IndexSet F | w.norm ((N : ℕ) : F) ≠ 1} → Real.log (w.bound N) = 0 := by
     intro w hw
     simp only [Set.mem_setOf_eq, not_not] at hw

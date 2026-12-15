@@ -41,20 +41,20 @@ def genericFiberProjection : D.ring D.φ.1 →+* D.V :=
 
 def reduce2 : D.ring D.φ.1 →+* D.L := D.ρ.comp D.genericFiberProjection
 
-theorem is_noetherian_ring (hFlatRep : LocalAlgebraProperties) : IsNoetherianRing (D.ring D.φ.1) := by
+theorem is_noetherian_ring (hRegular51 : LocalAlgebraProperties) : IsNoetherianRing (D.ring D.φ.1) := by
   have : Algebra.FiniteType D.O (Algebra.adjoin D.O {D.φ.1}) := .adjoin_of_finite (Set.finite_singleton _)
   have := Algebra.FiniteType.isNoetherianRing D.O (Algebra.adjoin D.O {D.φ.1})
-  have := ((hFlatRep F K g D).2.2.2 D.φ.1 (by simp)).1
+  have := ((hRegular51 F K g D).2.2.2 D.φ.1 (by simp)).1
   exact IsNoetherianRing.of_finite (Algebra.adjoin D.O {D.φ.1}) (integralClosure (Algebra.adjoin D.O {D.φ.1}) K)
 
-theorem exists_div_of_mem_ring (cl : IntegralClosureProperties) (hFlatRep : LocalAlgebraProperties) (y : K) :
+theorem exists_div_of_mem_ring (cl : IntegralClosureProperties) (hRegular51 : LocalAlgebraProperties) (y : K) :
     ∃ a ∈ D.ring D.φ.1, ∃ b ∈ D.ring D.φ.1, b ≠ 0 ∧ y = a / b := by
   have clear {f : K} (hf : IsIntegral (Algebra.adjoin F {D.φ.1}) f) :
       ∃ e : D.O, algebraMap F K e ≠ 0 ∧ algebraMap F K e * f ∈ D.ring D.φ.1 := by
-    obtain ⟨a, ha⟩ := (hFlatRep F K g D).2.2.1 f
+    obtain ⟨a, ha⟩ := (hRegular51 F K g D).2.2.1 f
     obtain ⟨p, q, hq, rfl⟩ := IsFractionRing.div_surjective (A := D.O) a
     have h0 : (q : F) ≠ 0 := by simpa using nonZeroDivisors.ne_zero hq
-    refine ⟨q, (map_ne_zero _).2 h0, (((hFlatRep F K g D).2.2.2 D.φ.1 (by simp)).2 _).2 ⟨(D.V.valuation_le_one_iff _).1 ?_,
+    refine ⟨q, (map_ne_zero _).2 h0, (((hRegular51 F K g D).2.2.2 D.φ.1 (by simp)).2 _).2 ⟨(D.V.valuation_le_one_iff _).1 ?_,
       .mul (isIntegral_algebraMap (x := algebraMap F (Algebra.adjoin F {D.φ.1}) q)) hf⟩⟩
     rw [map_mul, ha, ← map_mul, ← map_mul, show q * (algebraMap D.O F p / algebraMap D.O F q) = p from
       mul_div_cancel₀ _ h0]
@@ -67,9 +67,9 @@ theorem exists_div_of_mem_ring (cl : IntegralClosureProperties) (hFlatRep : Loca
   change y = _ / (_ * (_ * c))
   field_simp
 
-theorem reduction_range_dedekind (cl : IntegralClosureProperties) (hFlatRep : LocalAlgebraProperties) (on : IntegralClosureReductionSurjective) :
+theorem reduction_range_dedekind (cl : IntegralClosureProperties) (hRegular51 : LocalAlgebraProperties) (on : IntegralClosureReductionSurjective) :
     IsDedekindDomain D.reduce2.range ∧ ∀ y : D.L, ∃ a b, D.reduce2 b ≠ 0 ∧ y = D.reduce2 a / D.reduce2 b := by
-  have := (hFlatRep F K g D).1
+  have := (hRegular51 F K g D).1
   obtain ⟨-, hD, hc, -⟩ := cl D.κ D.L _ D.reduce_phi_transcendental_and_finite.1 D.reduce_phi_transcendental_and_finite.2
   have h (y : D.L) : y ∈ D.reduce2.range ↔ IsIntegral (Algebra.adjoin D.κ {D.ρ D.φ}) y :=
     ⟨fun ⟨f, hf⟩ => (on F K g D y).2 ⟨D.genericFiberProjection f, f.2, hf⟩, fun hy =>
@@ -82,13 +82,13 @@ theorem reduction_range_dedekind (cl : IntegralClosureProperties) (hFlatRep : Lo
     obtain ⟨b, rfl⟩ := (h c).2 (isIntegral_algebraMap (x := (⟨c, hc⟩ : Algebra.adjoin D.κ {D.ρ D.φ})))
     exact ⟨a, b, h0, by rw [ha, mul_div_cancel_left₀ _ h0]⟩
 
-theorem ker_reduction_eq_span_uniformizer (hFlatRep : LocalAlgebraProperties) {π : D.O} (hπ : Irreducible π) :
+theorem ker_reduction_eq_span_uniformizer (hRegular51 : LocalAlgebraProperties) {π : D.O} (hπ : Irreducible π) :
     RingHom.ker D.reduce2 = Ideal.span {⟨algebraMap F K π, (D.mem_ring_generator_and_constants _).2 π⟩} := by
   have hk (a : D.O) : D.ρ (D.const a) = 0 ↔ π ∣ a := by
     rw [← D.algebraMap_tau_eq_reduce_const, map_eq_zero, ← not_ne_iff, map_ne_zero_iff_isUnit D.tau_surjective, ← Ideal.mem_span_singleton,
       ← hπ.maximalIdeal_eq, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
   refine le_antisymm (fun f hf => ?_) ((Ideal.span_singleton_le_iff_mem _).2 ((hk π).2 dvd_rfl))
-  obtain ⟨-, h1, h2, h3⟩ := hFlatRep F K g D
+  obtain ⟨-, h1, h2, h3⟩ := hRegular51 F K g D
   have h3 := (h3 D.φ.1 (by simp)).2
   have hf := (h1 (D.genericFiberProjection f)).1 hf
   obtain ⟨a, ha⟩ := h2 f

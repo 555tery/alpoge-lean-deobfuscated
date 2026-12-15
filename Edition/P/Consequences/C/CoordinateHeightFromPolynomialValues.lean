@@ -48,14 +48,14 @@ private theorem aeval_algebra_map_int2 {ι R K : Type} [CommRing R] [Algebra ℤ
 theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (hEstimates : Size2.BoxEstimates G) {k : Type}
     [Field k] [NumberField k] {r : ℕ} {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
     (ω : CotangentGenerators ρ) {F : Type} [Field F] [NumberField F] [Algebra k F] (z : Fin (r + 1) → F)
-    {ι : Type} [Fintype ι] (T : Finset ι) (residueMap : ι → MvPolynomial ι ℤ) (x : ι → F)
-    (hx : IsRegularSystemAt T residueMap x) (m : ℕ) (hm : ∀ i ∉ T, Bounded2 m (residueMap i)) (hcard : Fintype.card ι ≤ m)
+    {ι : Type} [Fintype ι] (T : Finset ι) (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F)
+    (hx : IsRegularSystemAt T polys5 x) (m : ℕ) (hm : ∀ i ∉ T, Bounded2 m (polys5 i)) (hcard : Fintype.card ι ≤ m)
     (indexedWittVariables : Fin (r + 1) → ι) (hxc : ∀ l, x (indexedWittVariables l) = z l) (w : ι → MvPowerSeries T F)
     (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) (Z : NormalizedFunctionField k r)
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (Z : NormalizedFunctionField k r)
     (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F))
-    (hXiCoords : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l))) (I₀ : Fin Z.n → Fin ω.g)
+    (hEmbedXi : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l))) (I₀ : Fin Z.n → Fin ω.g)
     (hCardBound5 : Fintype.card (Fin Z.n → Fin ω.g) ≤ Vojta.shiftedPowerTower m) (leftKer : MvPolynomial ι ℤ)
     (hDEstimate2 : aeval x leftKer ≠ 0) (P : (Fin Z.n → Fin ω.g) → MvPolynomial ι ℤ)
     (hP : ∀ I, Bounded2 (Vojta.shiftedPowerTower m) (P I))
@@ -102,10 +102,10 @@ theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (
         convert algebraicIndependent_shifted_vars (T := T) (F := F) (fun t => x t) using 1
         all_goals first
           | exact Subsingleton.elim _ _
-          | (funext t; simp only [hCast2, hTEstimate]) }
+          | (funext t; simp only [hCast2, hShiftX3]) }
   have hGAuxiliary2 : ∀ l, AlgOfSize2 (G m) E.y (W l) :=
-    hLimit m ι (FractionRing (MvPowerSeries T F)) T residueMap W hcard hm (by
-      convert regular_at_formal_fraction_point T residueMap x hx w hw0 hw using 1
+    hLimit m ι (FractionRing (MvPowerSeries T F)) T polys5 W hcard hm (by
+      convert regular_at_formal_fraction_point T polys5 x hx w hw0 hw using 1
       exact Subsingleton.elim _ _)
   have hAlgebraic20 : IsAlgebraic (IntermediateField.adjoin ℚ (Set.range a)) (W (indexedWittVariables l)) := by
     let φ := e.toRingHom.toRatAlgHom
@@ -118,7 +118,7 @@ theorem coordinate_height_le_eval_height {G : ℕ → ℕ} (hGrowth9 : Good G) (
     have h := (halg l).ringHom_of_comp_eq
       ((IntermediateField.adjoin ℚ (Set.range fun I => M I / M I₀)).equivMap φ) e
       (AlgEquiv.injective _) (RingHom.ext fun _ => rfl)
-    rw [hMapEq12, hXiCoords l] at h
+    rw [hMapEq12, hEmbedXi l] at h
     exact h
   have hτ : Fintype.card E.τ ≤ m :=
     (Fintype.card_le_of_injective (Subtype.val : T → ι) Subtype.val_injective).trans hcard

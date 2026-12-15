@@ -13,11 +13,11 @@ public import P.AdditionalResults.T.TotientLowerBoundViaPrimeFactors
 namespace SL2LiftCounting
 
 theorem inversePairCount_lower_bound_of_large_prime {p l T : ℕ} (hp : p.Prime) (hl : l.Prime) (hLabelBound : 2 * p < l)
-    {c₀ : ZMod p} (hc₀ : c₀ ≠ 0) (hT : deflatedFiber p c₀ l * l ≤ T)
+    {c₀ : ZMod p} (hc₀ : c₀ ≠ 0) (hT : liftedQuotient p c₀ l * l ≤ T)
     (hEstimate4 : 10 * (p : ℝ) ^ 2 * (Nat.log 2 p + 2) * (2 + Real.log T) ^ 2 ≤ (l : ℝ) ^ ((1 : ℝ) / 4))
     (a₀ d₀ : ZMod p) :
-    (l : ℝ) / (3 * p * (Nat.log 2 p + 2)) ≤ inversePairCount p (deflatedFiber p c₀ l * l) a₀ d₀ := by
-  set c₁ := deflatedFiber p c₀ l with hCOneDef2
+    (l : ℝ) / (3 * p * (Nat.log 2 p + 2)) ≤ inversePairCount p (liftedQuotient p c₀ l * l) a₀ d₀ := by
+  set c₁ := liftedQuotient p c₀ l with hCOneDef2
   have : NeZero p := ⟨hp.ne_zero⟩
   have hp2 := hp.two_le
   have hLogTwo3 := hl.two_le

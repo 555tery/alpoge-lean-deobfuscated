@@ -10,7 +10,7 @@ import P.ExplicitBounds.C.ConeProjectionsAndRationalCoordinates
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6
 namespace ArithBounds.ThetaAlgebraization
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial
@@ -237,7 +237,7 @@ theorem eventually_exists_nearby_cone_lift2 (h : AnalyticConeFamily U g)
     (h₁ : hasLocalProjectiveLifts U fun _ : Unit => g) {u₀ : E} (hu : u₀ ∈ U)
     {N : Set (ℂ × E)} (hN : N ∈ 𝓝 (1, u₀)) :
     ∀ᶠ z in 𝓝 (g u₀), z ∈ coneSet U g → ∃ w ∈ N, w.1 • g w.2 = z := by
-  obtain ⟨K, hK, KU, hc⟩ := h.hCompact2
+  obtain ⟨K, hK, KU, hc⟩ := h.exists_compact
   obtain ⟨i, hi⟩ := Function.ne_iff.1 (h.ne u₀ hu)
   have c1 : ContinuousAt (fun p : (ι → ℂ) × E => g p.2 i) (g u₀, u₀) :=
     (continuous_apply i).continuousAt.comp ((h.hAnalytic2 u₀ hu).continuousAt.comp_of_eq continuousAt_snd
@@ -256,14 +256,14 @@ theorem eventually_exists_nearby_cone_lift2 (h : AnalyticConeFamily U g)
     have c0 : c ≠ 0 := by
       rintro rfl
       exact h.ne u₀ hu (e.trans (zero_smul _ _))
-    obtain ⟨w, hWidthBound, w', two_mul_dist_le_of_geodesics, hMul7⟩ := ((mem_closure_iff_frequently.1 hk).and_eventually
+    obtain ⟨w, hWidthBound, w', hNotMemRange, hNear9⟩ := ((mem_closure_iff_frequently.1 hk).and_eventually
       (h₁ u₀ hu k (KU (legendreConnectionMatrix hk)) (fun _ => ⟨c⁻¹, (eq_inv_smul_iff₀ c0).2 e.symm⟩) _ b)).exists
-    exact hWidthBound.2 ⟨w', two_mul_dist_le_of_geodesics, hMul7 ()⟩
-  filter_upwards [a, cl.isOpen_compl.mem_nhds n] with z hOneLeZ2 topGram
+    exact hWidthBound.2 ⟨w', hNotMemRange, hNear9 ()⟩
+  filter_upwards [a, cl.isOpen_compl.mem_nhds n] with z hOneLeZ2 hMulVec8
   rintro ⟨u, hu, c, rfl⟩
   obtain ⟨k, hk, c', e₁⟩ := hc u hu
-  rw [e₁, smul_smul] at hOneLeZ2 topGram ⊢
-  obtain ⟨w, hWidthBound, c'', e₂⟩ := not_not.1 fun d => topGram ⟨k, subset_closure ⟨hk, d⟩, _, rfl⟩
+  rw [e₁, smul_smul] at hOneLeZ2 hMulVec8 ⊢
+  obtain ⟨w, hWidthBound, c'', e₂⟩ := not_not.1 fun d => hMulVec8 ⟨k, subset_closure ⟨hk, d⟩, _, rfl⟩
   rw [e₂, smul_smul] at hOneLeZ2 ⊢
   obtain ⟨e3, hEstimate12⟩ := e hOneLeZ2 hWidthBound
   exact ⟨_, hEstimate12, by simp [mul_div_cancel_right₀ _ (show g w i ≠ 0 from e3)]⟩
@@ -299,7 +299,7 @@ theorem derivative_ne_zero_of_separated_roots {κ : Type} [Fintype κ]
 theorem eventually_uniform_fiber_separation (h : AnalyticConeFamily U g)
     (h₁ : hasLocalProjectiveLifts U fun _ : Unit => g) {u₀ : E} (hu : u₀ ∈ U) {κ : Type}
     [Fintype κ] (L : (ι → ℂ) →L[ℂ] κ → ℂ) {Γ : (ℂ × E) ≃L[ℂ] κ → ℂ}
-    (hPsiStrictDeriv : HasStrictFDerivAt (fun w : ℂ × E => L (w.1 • g w.2)) (Γ : ℂ × E →L[ℂ] _) (1, u₀))
+    (hStrictDeriv : HasStrictFDerivAt (fun w : ℂ × E => L (w.1 • g w.2)) (Γ : ℂ × E →L[ℂ] _) (1, u₀))
     (k : MvPolynomial ι ℂ) {Q : ι → Polynomial (MvPolynomial κ ℂ)} (hPowLe14 : ∀ i, (Q i).Monic)
     (mem_roots_map_of_eval_eq_zero : ∀ i, ∀ z ∈ coneSet U g, (Q i).eval₂ (eval (L z)) (z i) = 0)
     (t2 : ∀ z ∈ coneSet U g, L z = L (g u₀) → z ≠ g u₀ → eval z k ≠ eval (g u₀) k) :
@@ -308,7 +308,7 @@ theorem eventually_uniform_fiber_separation (h : AnalyticConeFamily U g)
   have := FiniteDimensional.complete ℂ E
   obtain ⟨W, hWLe3, hPowDiv2, hDivMulLe⟩ :=
     eventually_nhds_iff.1 (eventually_exists_nearby_cone_lift2 h h₁ hu
-    hPsiStrictDeriv.eventually_left_inverse)
+    hStrictDeriv.eventually_left_inverse)
   have c1_2 := L.continuous
   have cp : IsCompact ((coneSet U g ∩ L ⁻¹' Metric.closedBall (L (g u₀)) 1) \ W) := by
     choose C hC using fun i => exists_root_bound_monic_near (hPowLe14 i) (L (g u₀))
@@ -320,26 +320,26 @@ theorem eventually_uniform_fiber_separation (h : AnalyticConeFamily U g)
     (L (g u₀), eval (g u₀) k) (by
       rintro ⟨z, hz, e⟩
       exact t2 z hz.1.1 (congrArg Prod.fst e) (fun c => hz.2 (c ▸ hDivMulLe)) (congrArg Prod.snd e))
-  have hTendstoF : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
+  have hTendsto23 : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
     simpa using (analyticAt_smul_family h (w := (1, u₀)) hu).continuousAt.tendsto
   refine ⟨_, half_pos ε0, ?_⟩
-  filter_upwards [hPsiStrictDeriv.eventually_left_inverse, ((c1_2.tendsto _).comp hTendstoF).eventually
+  filter_upwards [hStrictDeriv.eventually_left_inverse, ((c1_2.tendsto _).comp hTendsto23).eventually
     (Metric.ball_mem_nhds _ (lt_min ε0 one_pos)),
-    (((MvPolynomial.continuous_eval k).tendsto _).comp hTendstoF).eventually
-      (Metric.ball_mem_nhds _ (half_pos ε0))] with w hMul7 hScaleLe4 hAddBound z hOneLeZ2 topGram hr
+    (((MvPolynomial.continuous_eval k).tendsto _).comp hTendsto23).eventually
+      (Metric.ball_mem_nhds _ (half_pos ε0))] with w hNear9 hDist25 hDistSmall2 z hOneLeZ2 hMulVec8 hr
   have derivativeFourthPowerValue : z ∉ W := fun c => by
     obtain ⟨w', a1, a2⟩ := hWLe3 z c hOneLeZ2
-    have a3 : hPsiStrictDeriv.localInverse _ _ _ (L (w'.1 • g w'.2)) = w' := a1
-    rw [a2, topGram, hMul7] at a3
+    have a3 : hStrictDeriv.localInverse _ _ _ (L (w'.1 • g w'.2)) = w' := a1
+    rw [a2, hMulVec8, hNear9] at a3
     exact hr (by rw [← a2, a3])
   by_contra c
-  replace hScaleLe4 : dist (L (w.1 • g w.2)) (L (g u₀)) < min ε 1 := hScaleLe4
-  rw [lt_min_iff, ← topGram] at hScaleLe4
-  refine hε (a := (L z, eval z k)) ?_ ⟨z, ⟨⟨hOneLeZ2, hScaleLe4.2.le⟩, derivativeFourthPowerValue⟩, rfl⟩
+  replace hDist25 : dist (L (w.1 • g w.2)) (L (g u₀)) < min ε 1 := hDist25
+  rw [lt_min_iff, ← hMulVec8] at hDist25
+  refine hε (a := (L z, eval z k)) ?_ ⟨z, ⟨⟨hOneLeZ2, hDist25.2.le⟩, derivativeFourthPowerValue⟩, rfl⟩
   rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff]
-  refine ⟨hScaleLe4.1, (dist_triangle_left _ _ (eval (w.1 • g w.2) k)).trans_lt ?_⟩
+  refine ⟨hDist25.1, (dist_triangle_left _ _ (eval (w.1 • g w.2) k)).trans_lt ?_⟩
   rw [← add_halves ε]
-  exact add_lt_add ((dist_eq_norm _ _).trans_lt (not_le.1 c)) hAddBound
+  exact add_lt_add ((dist_eq_norm _ _).trans_lt (not_le.1 c)) hDistSmall2
 
 set_option maxHeartbeats 600000 in
 theorem exists_cone_projection_with_deriv (h : AnalyticConeFamily U g)
@@ -385,25 +385,25 @@ theorem exists_cone_projection_with_deriv (h : AnalyticConeFamily U g)
   have A_le_next_scale := analyticAt_smul_family h (w := (1, u₀)) hu
   have hSplitBound := ((hasFDerivAt_fst (𝕜 := ℂ) (p := ((1 : ℂ), u₀))).smul
     ((h.hAnalytic2 u₀ hu).differentiableAt.hasFDerivAt.comp ((1 : ℂ), u₀) hasFDerivAt_snd)).fderiv
-  have hPsiStrictDeriv := paddedTensor.hasStrictFDerivAt.comp ((1 : ℂ), u₀) A_le_next_scale.hasStrictFDerivAt
+  have hStrictDeriv := paddedTensor.hasStrictFDerivAt.comp ((1 : ℂ), u₀) A_le_next_scale.hasStrictFDerivAt
   have ap : ∀ w : ℂ × E, paddedTensor.comp (fderiv ℂ (fun w : ℂ × E => w.1 • g w.2) (1, u₀)) w =
       L.mulVec (fderiv ℂ g u₀ w.2 + w.1 • g u₀) := fun w => by
     erw [hSplitBound]
     simp [paddedTensor, Matrix.mulVec_add, Matrix.mulVec_smul]
-  generalize paddedTensor.comp (fderiv ℂ (fun w : ℂ × E => w.1 • g w.2) (1, u₀)) = Γ at hPsiStrictDeriv ap
+  generalize paddedTensor.comp (fderiv ℂ (fun w : ℂ × E => w.1 • g w.2) (1, u₀)) = Γ at hStrictDeriv ap
   have inj : Function.Injective Γ.toLinearMap := (injective_iff_map_eq_zero _).2 fun w e =>
     Prod.ext (L1 _ _ ((ap w).symm.trans e)).2 (L1 _ _ ((ap w).symm.trans e)).1
   have sj := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     (by simp [add_comm])).1 inj
   let Γ' := (LinearEquiv.ofBijective _ ⟨inj, sj⟩).toContinuousLinearEquiv
-  replace hPsiStrictDeriv : HasStrictFDerivAt (fun w : ℂ × E => L.mulVec (w.1 • g w.2))
-    (Γ' : ℂ × E →L[ℂ] _) (1, u₀) := hPsiStrictDeriv
+  replace hStrictDeriv : HasStrictFDerivAt (fun w : ℂ × E => L.mulVec (w.1 • g w.2))
+    (Γ' : ℂ × E →L[ℂ] _) (1, u₀) := hStrictDeriv
   have hUControl : ∀ᶠ w : ℂ × E in 𝓝 (1, u₀), w.2 ∈ U :=
     continuousAt_snd.eventually (h.isOpen.mem_nhds hu)
   have fr : ∀ D : MvPolynomial _ ℂ, D ≠ 0 →
       ∃ᶠ w : ℂ × E in 𝓝 (1, u₀), eval (L.mulVec (w.1 • g w.2)) D ≠ 0 := fun D hD => by
     have := frequently_eval_ne_zero2 hD (L.mulVec ((1 : ℂ) • g u₀))
-    rwa [← hPsiStrictDeriv.map_nhds_eq_of_equiv, frequently_map] at this
+    rwa [← hStrictDeriv.map_nhds_eq_of_equiv, frequently_map] at this
 
   obtain ⟨R, _, _, _, π, hπ, z0⟩ : ∃ (R : Type) (_ : CommRing R) (_ : IsDomain R) (_ : Algebra ℂ R)
       (π : MvPolynomial ι ℂ →ₐ[ℂ] R), Function.Surjective π ∧ ∀ P, π P = 0 ↔ P ∈ I :=
@@ -417,8 +417,8 @@ theorem exists_cone_projection_with_deriv (h : AnalyticConeFamily U g)
   have : FaithfulSMul (MvPolynomial (Fin (Module.finrank ℂ E + 1)) ℂ) R :=
     (faithfulSMul_iff_algebraMap_injective _ _).2 ((injective_iff_map_eq_zero _).2 fun P hP => by
       by_contra c
-      obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := ((fr P c).and_eventually hUControl).exists
-      exact hWidthBound (hScale8 _ P ▸ (hI _).1 ((z0 _).1 hP) _ ⟨_, two_mul_dist_le_of_geodesics, _, rfl⟩))
+      obtain ⟨w, hWidthBound, hNotMemRange⟩ := ((fr P c).and_eventually hUControl).exists
+      exact hWidthBound (hScale8 _ P ▸ (hI _).1 ((z0 _).1 hP) _ ⟨_, hNotMemRange, _, rfl⟩))
   have : IsScalarTower ℂ (MvPolynomial (Fin (Module.finrank ℂ E + 1)) ℂ) R :=
     .of_algHom (π.comp (aeval y))
   have : Algebra.IsIntegral (MvPolynomial (Fin (Module.finrank ℂ E + 1)) ℂ)
@@ -490,19 +490,19 @@ theorem exists_cone_projection_with_deriv (h : AnalyticConeFamily U g)
   obtain ⟨D, D_one_pos, sp⟩ :=
     exists_discriminant_separable_specialization (minpoly.monic int) (minpoly.irreducible int)
   obtain ⟨δ, δ0, hδ⟩ :=
-    eventually_uniform_fiber_separation h h₁ hu paddedTensor hPsiStrictDeriv k hPowLe14 mem_roots_map_of_eval_eq_zero fun z hOneLeZ2 topGram three_term_ratio_bound =>
-    t2 ⟨z, fin.mem_toFinset.2 ⟨hOneLeZ2, topGram, three_term_ratio_bound⟩⟩
-  have hTendstoF : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
+    eventually_uniform_fiber_separation h h₁ hu paddedTensor hStrictDeriv k hPowLe14 mem_roots_map_of_eval_eq_zero fun z hOneLeZ2 hMulVec8 three_term_ratio_bound =>
+    t2 ⟨z, fin.mem_toFinset.2 ⟨hOneLeZ2, hMulVec8, three_term_ratio_bound⟩⟩
+  have hTendsto23 : Tendsto (fun w : ℂ × E => w.1 • g w.2) (𝓝 (1, u₀)) (𝓝 (g u₀)) := by
     simpa using A_le_next_scale.continuousAt.tendsto
   rw [ey']
   refine derivative_ne_zero_of_separated_roots (η := fun w : ℂ × E =>
     L.mulVec (w.1 • g w.2))
     (t := fun w => eval (w.1 • g w.2) k) (p := (L.mulVec (g u₀), eval (g u₀) k)) (minpoly.monic int)
-    (((paddedTensor.continuous.tendsto _).comp hTendstoF).prodMk_nhds
-      (((MvPolynomial.continuous_eval k).tendsto _).comp hTendstoF)) δ0
+    (((paddedTensor.continuous.tendsto _).comp hTendsto23).prodMk_nhds
+      (((MvPolynomial.continuous_eval k).tendsto _).comp hTendsto23)) δ0
     (((fr D D_one_pos).and_eventually (hUControl.and hδ)).mono ?_)
-  rintro w ⟨hWidthBound, two_mul_dist_le_of_geodesics, hMul7⟩
-  refine ⟨sp _ hWidthBound, (ey' _ _ _).symm.trans (P0 _ ⟨_, two_mul_dist_le_of_geodesics, _, rfl⟩), fun r hr e => ?_⟩
+  rintro w ⟨hWidthBound, hNotMemRange, hNear9⟩
+  refine ⟨sp _ hWidthBound, (ey' _ _ _).symm.trans (P0 _ ⟨_, hNotMemRange, _, rfl⟩), fun r hr e => ?_⟩
   obtain ⟨ψ, h1, h2⟩ := exists_lift_with_root_value _ _ e
   have e' : ∀ P, eval (fun i => ψ (π (X i))) P = ψ (π P) := fun P => DFunLike.congr_fun
     (ringHom_ext (f := eval fun i => ψ (π (X i))) (g := ψ.comp π.toRingHom) (fun c => by
@@ -515,11 +515,11 @@ theorem exists_cone_projection_with_deriv (h : AnalyticConeFamily U g)
     · exact ⟨u₀, hu, 0, c.trans (zero_smul _ _).symm⟩
     · exact h.exists_point_of_zariski_closure c fun P hP => (e' P).trans (by
         rw [(z0 P).2 ((hI P).2 (by rintro _ ⟨u, hu, c, rfl⟩; exact hP u hu c)), map_zero])
-  have topGram : L.mulVec z = L.mulVec (w.1 • g w.2) := _root_.funext fun i => by
+  have hMulVec8 : L.mulVec z = L.mulVec (w.1 • g w.2) := _root_.funext fun i => by
     have := (hScale8 z (X i)).symm.trans ((e' _).trans (h1 (X i)))
     rwa [eval_X, eval_X] at this
   obtain rfl : eval z k = r := (e' k).trans h2
-  exact hMul7 z hOneLeZ2 topGram hr
+  exact hNear9 z hOneLeZ2 hMulVec8 hr
 
 theorem exists_local_fraction_of_integral (h : AnalyticConeFamily U g)
     (h₁ : hasLocalProjectiveLifts U fun _ : Unit => g) {u₀ : E} (hu : u₀ ∈ U)

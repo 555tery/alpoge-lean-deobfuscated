@@ -99,8 +99,10 @@ theorem derive_divisor_height_bound : DifferenceHeightToRootsHeight := by
   intro G G' hL hP g d hd
   have hG := hL.1
   have hPairSumEq2 := finite_place_facts
-  have hAdditionEstimate := discriminant_ramification_bound (AbelianHeights2.different_exponent_bound AbelianHeights2.trace_congruence_local
-    AbelianHeights2.trace_divisible_of_different AbelianHeights2.comap_pow_le_under_pow AbelianHeights2.exists_local_uniformizer_elem) hPairSumEq2
+  have hAdditionEstimate := discriminant_ramification_bound (AbelianHeights2.different_exponent_bound
+      AbelianHeights2.trace_congruence_local
+    AbelianHeights2.trace_divisible_of_different AbelianHeights2.comap_pow_le_under_pow
+        AbelianHeights2.exists_local_uniformizer_elem) hPairSumEq2
   have hGood := good_reduction_reduction discr_root_formula hPairSumEq2
   have hUnramified4 := unramified_of_integral_roots
   have hLimit4 := height_base_change
@@ -154,7 +156,8 @@ theorem derive_divisor_height_bound : DifferenceHeightToRootsHeight := by
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
     change IntermediateField.adjoin F (Set.range α) = K
     rw [← hRoot5]
-  have hMainBound := ArithmeticModel.difference_height_bound.diffHeight_div_finrank_le hPairSumEq2 hAdditionEstimate hGood hUnramified4 hε'0 hB' hF f β hBetaInj
+  have hMainBound := ArithmeticModel.difference_height_bound.diffHeight_div_finrank_le hPairSumEq2 hAdditionEstimate
+      hGood hUnramified4 hε'0 hB' hF f β hBetaInj
     hPoly6 htop
   have hh : diffHeight2 α = finrank K E * diffHeight2 β := by
     unfold diffHeight2

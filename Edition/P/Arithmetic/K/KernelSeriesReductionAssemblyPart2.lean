@@ -13,8 +13,8 @@ public import P.Vojta.P.PolynomialNormAndCoefficientBounds
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.LogJacobianRatios
-open NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3
-  ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.AbcCriteria.Compatibility.ExpansionOfTensorValuationBound
+open NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7
+  ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.AbcCriteria.Compatibility.ExpansionOfTensorValuationBound
 open Fintype (card)
 
 namespace KernelSeriesReductionOfRatios
@@ -55,13 +55,13 @@ theorem alg_of_size_map_iff {τ K L : Type} [CommRing K] [CommRing L] (ι : K �
 
 theorem is_algebraic_adjoin_of_alg_of_size11 {K ι : Type} [Field K] [CharZero K] {g : ℕ} {y : ι → K}
     (hy : AlgebraicIndependent ℚ y) {a : K} (ha : AlgOfSize2 g y a) : IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) a := by
-  obtain ⟨H, hHNonneg, -, hH⟩ := ha
+  obtain ⟨H, hHNeZero, -, hH⟩ := ha
   by_contra hna
   have hind : AlgebraicIndependent ℚ fun o : Option ι => o.elim a y :=
     AlgebraicIndependent.option_iff.2 ⟨hy, hna⟩
   have hMapEq12 : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 :=
     (algebraicIndependent_iff.1 hind) _ (by rw [MvPolynomial.aeval_map_algebraMap]; exact hH)
-  exact hHNonneg (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using hMapEq12))
+  exact hHNeZero (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using hMapEq12))
 
 theorem exists_preimage_of_mem_gen_map {K L ι : Type} [Field K] [CharZero K] [Field L] [CharZero L] [Algebra K L] (w : ι → K)
     {x : L} (hx : x ∈ gen (algebraMap K L ∘ w)) : ∃ f ∈ gen w, algebraMap K L f = x := by
@@ -271,7 +271,7 @@ theorem kernel_series_reduction_of_ratios : KernelSeriesReductionOfRatios := by
   ·
     obtain ⟨γ, hγ, hγ'⟩ := hKey2 v.1
     refine ⟨γ, hγ, fun φ => ?_⟩
-    rcases hγ' φ with h0 | ⟨⟨n, hnNonneg, -, hn⟩, -⟩
+    rcases hγ' φ with h0 | ⟨⟨n, hnPos8, -, hn⟩, -⟩
     · show v.1 (γ φ) ≤ _
       rw [h0, map_zero]
       positivity
@@ -279,11 +279,11 @@ theorem kernel_series_reduction_of_ratios : KernelSeriesReductionOfRatios := by
       have hvSpec : v.1 (n : F) = n := by
         show v (n : F) = n
         rw [← v.norm_embedding_eq, map_natCast, Complex.norm_natCast]
-      have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hnNonneg
+      have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hnPos8
       have hM1 : (1 : ℝ) ≤ (G^[12] g : ℕ) := by
         have := hG.add_le_iterate 12 g
         exact_mod_cast (show 1 ≤ G^[12] g by omega)
-      have hsAux7 : archimedeanFactor2 v.1 (G^[12] g) ≤ (G^[12] g : ℕ) := by
+      have hEntropyLe6 : archimedeanFactor2 v.1 (G^[12] g) ≤ (G^[12] g : ℕ) := by
         unfold archimedeanFactor2
         split_ifs
         · exact hM1
@@ -292,12 +292,12 @@ theorem kernel_series_reduction_of_ratios : KernelSeriesReductionOfRatios := by
         exact_mod_cast Nat.self_le_factorial _
       rw [hvSpec] at hn
       calc v.1 (γ φ) ≤ n * v.1 (γ φ) := le_mul_of_one_le_left (v.1.nonneg _) hn1
-        _ ≤ _ := hn.trans (hsAux7.trans hfac)
+        _ ≤ _ := hn.trans (hEntropyLe6.trans hfac)
   ·
     have hw : IsNonarchimedean v.1 := fun a b => v.add_le a b
     obtain ⟨γ, hγ, hγ'⟩ := hKey2 v.1
     refine ⟨γ, hγ, fun φ => ?_⟩
-    rcases hγ' φ with h0 | ⟨⟨n, hnNonneg, hnle, hn⟩, hstrict⟩
+    rcases hγ' φ with h0 | ⟨⟨n, hnPos8, hnle, hn⟩, hstrict⟩
     · refine ⟨?_, fun _ _ => Or.inr ?_⟩
       · show v.1 (_ * γ φ) ≤ 1
         rw [h0, mul_zero, map_zero]
@@ -305,8 +305,8 @@ theorem kernel_series_reduction_of_ratios : KernelSeriesReductionOfRatios := by
       · show v.1 (γ φ) < 1
         rw [h0, map_zero]
         exact zero_lt_one
-    · have hsAux7 : archimedeanFactor2 v.1 (G^[12] g) = 1 := by simp [archimedeanFactor2, hw]
-      obtain ⟨k, hk⟩ := Nat.dvd_factorial hnNonneg hnle
+    · have hEntropyLe6 : archimedeanFactor2 v.1 (G^[12] g) = 1 := by simp [archimedeanFactor2, hw]
+      obtain ⟨k, hk⟩ := Nat.dvd_factorial hnPos8 hnle
       have hNLeMul : v.1 ((G^[12] g).factorial : F)    ≤ v.1 (n : F) := by
         rw [hk, Nat.cast_mul, map_mul]
         exact mul_le_of_le_one_right (v.1.nonneg       _) (hw.apply_natCast_le_one (by simp) (by simp))
@@ -314,7 +314,7 @@ theorem kernel_series_reduction_of_ratios : KernelSeriesReductionOfRatios := by
       · show v.1 (_ * γ φ) ≤ 1
         rw [map_mul]
         calc v.1 _ * v.1 (γ φ) ≤ v.1 (n : F) * v.1     (γ φ) := mul_le_mul_of_nonneg_right hNLeMul (v.1.nonneg _)
-          _ ≤ 1 := hsAux7 ▸ hn
+          _ ≤ 1 := hEntropyLe6 ▸ hn
       · by_cases hf : v (z.val (algebraMap X.K K₁      φ)) = 1
         · exact Or.inl hf
         · exact Or.inr (hstrict hw hN1 hx1 hf)

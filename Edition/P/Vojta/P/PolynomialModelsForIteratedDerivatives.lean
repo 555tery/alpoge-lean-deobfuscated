@@ -11,7 +11,7 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 
 noncomputable section
 
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.DegreeTheory
+namespace ArithmeticCore.V.AbcCriteria.Main9.DegreeTheory
 
 open MvPolynomial
 
@@ -170,12 +170,12 @@ theorem monomial_derivative_model_of_fg (hfg : (⊤ : IntermediateField κ K).FG
     ext i
     simp
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.DegreeTheory
+end ArithmeticCore.V.AbcCriteria.Main9.DegreeTheory
 
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+namespace ArithmeticCore.V.AbcCriteria.Main9
 
 theorem derivative_monomial_polynomial_model : DerivativeMonomialPolynomialModel := by
   intro 𝒮 X r n v t hWitness
   exact DegreeTheory.monomial_derivative_model_of_fg X.fg v (fun a c => hWitness.1 a c c.2) t
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+end ArithmeticCore.V.AbcCriteria.Main9

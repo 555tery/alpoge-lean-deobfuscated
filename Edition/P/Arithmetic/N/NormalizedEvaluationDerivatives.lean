@@ -24,7 +24,8 @@ theorem pd_coordinate_other {i l : M} (h : l ≠ i) (u : K) : P.pd (.inr i) (P.x
 theorem pd_parameter_difference {i l : M} (h : l ≠ i) : P.pd (.inr i) (P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t) = 1 := by
   rw [map_sub, pd_coordinate_self, pd_coordinate_other P h, 𝓑.hTrans4, map_one, sub_zero]
 
-theorem pd_inverse_evaluation_entry_eq_zero {i : M} (hi : i ∉ Set.range j) (a b : 𝓑.Index2) : P.pd (.inr i) (inverseEvaluationEntry P j a b) = 0 := by
+theorem pd_inverse_evaluation_entry_eq_zero {i : M} (hi : i ∉ Set.range j) (a b : 𝓑.Index2) : P.pd (.inr i)
+    (inverseEvaluationEntry P j a b) = 0 := by
   classical
   set A : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b' c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b' with hADef
   have hA : ∀ b' c, P.pd (.inr i) (A b' c) = 0 := fun b' c =>
@@ -51,21 +52,25 @@ theorem pd_inverse_evaluation_entry_eq_zero {i : M} (hi : i ∉ Set.range j) (a 
 
 theorem pd_normalized_eval_other {i l : M} (hi : i ∉ Set.range j) (h : l ≠ i) (a : 𝓑.Index2) :
     P.pd (.inr i) (normalizedEvaluation P j a l) = 0 := by
-  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, pd_coordinate_other P h, smul_zero, add_zero,
+  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi,
+      mul_vec_eq_of_cm_fixed_torsion, pd_coordinate_other P h, smul_zero, add_zero,
     Finset.sum_const_zero]
 
 theorem pd_normalized_evaluation {i : M} (hi : i ∉ Set.range j) (a : 𝓑.Index2) :
     P.pd (.inr i) (normalizedEvaluation P j a i) = ∑ b, inverseEvaluationEntry P j a b * P.x (.inr i) (𝓑.D (𝓑.s b)) := by
-  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, pd_coordinate_self, smul_eq_mul, mul_zero,
+  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi,
+      mul_vec_eq_of_cm_fixed_torsion, pd_coordinate_self, smul_eq_mul, mul_zero,
     add_zero]
 
 theorem residue_ratio_eq_derivative_quotient {o i : M} (a₀ a₁ : 𝓑.Index2) (hi : i ∉ Set.range j) (hSup2 : o ≠ i)
-    (hZeroBound2 : normalizedEvaluation P j a₀ i ≠ 0) (hWeightA0 : normalizedEvaluation P j a₀ o ≠ 0) (hOrder9 : normalizedEvaluation P j a₁ o ≠ 0) :
+    (hZeroBound2 : normalizedEvaluation P j a₀ i ≠ 0) (hWeightA0 : normalizedEvaluation P j a₀ o ≠ 0) (hOrder9 :
+        normalizedEvaluation P j a₁ o ≠ 0) :
     ArithmeticResults.Curves2.normalizedFactor2 P j o a₀ a₁ i = normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o *
       (normalizedEvaluation P j a₀ i * P.pd (.inr i) (normalizedEvaluation P j a₁ i) -
         normalizedEvaluation P j a₁ i * P.pd (.inr i) (normalizedEvaluation P j a₀ i)) / normalizedEvaluation P j a₀ i ^ 3 := by
   have hr : ratio_const_of_sq_eq P j o a₀ a₁ i =
-      normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o * (normalizedEvaluation P j a₁ i / normalizedEvaluation P j a₀ i) := by
+      normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o * (normalizedEvaluation P j a₁ i /
+          normalizedEvaluation P j a₀ i) := by
     unfold ratio_const_of_sq_eq
     field_simp
   have hc : P.pd (.inr i) (normalizedEvaluation P j a₀ o / normalizedEvaluation P j a₁ o) = 0 := by

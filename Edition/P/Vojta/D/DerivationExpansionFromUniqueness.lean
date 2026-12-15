@@ -9,7 +9,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open LogJacobianBounds
 
 private lemma basis_expansion_of_uniqueness (ext : DerivationBasisExtensionality) : DerivationBasisExpansion := by
@@ -38,4 +38,4 @@ private lemma embedding_compatibility_of_uniqueness (ext : DerivationBasisExtens
 
 theorem derivation_consequences_of_uniqueness : ArithmeticTransferStatement := fun ext => ⟨basis_expansion_of_uniqueness ext, embedding_compatibility_of_uniqueness ext⟩
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

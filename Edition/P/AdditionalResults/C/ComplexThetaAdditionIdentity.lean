@@ -7,7 +7,7 @@ for admissible complex matrices, and transfers those axioms across ring homomorp
 import P.AdditionalResults.R.RationalThetaAxiomsAndCoords
 import P.AdditionalResults.T.ThetaAnalyticityAndTranslations
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open Matrix MvPolynomial Transcendence.K
 variable {n : Type} [Fintype n] [DecidableEq n] {Ω : Matrix n n ℂ}
@@ -86,7 +86,7 @@ theorem sum_theta_exponent_involution {r : ℕ} (hr : r ≠ 0) (m y x : Fin (2 *
 theorem sum_characters_eq_ite_dvd {r : ℕ} (hr : r ≠ 0) (w : n → ℤ) :
     ∑ b : n → Fin r, ex (∑ j, 2 * (w j : ℂ) / r * (b j : ℕ)) =
       if ∀ j, (r : ℤ) ∣ w j then (r : ℂ) ^ Fintype.card n else 0 := by
-  have hrZeroCond : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
+  have hRNe7 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
   have scale2 : ∀ (t : ℂ) (k : ℕ), ex (t * k) = ex t ^ k := fun t k => by
     rw [ex, ex, ← Complex.exp_nat_mul]; congr 1; ring
   simp only [ex_sum, scale2]
@@ -100,7 +100,7 @@ theorem sum_characters_eq_ite_dvd {r : ℕ} (hr : r ≠ 0) (w : n → ℤ) :
   · obtain ⟨j, hj⟩ := not_forall.1 H
     refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
     rw [Fin.sum_univ_eq_sum_range (fun k => ex (2 * (w j : ℂ) / r) ^ k), geom_sum_eq, ← scale2,
-      div_mul_cancel₀ _ hrZeroCond, ex_two_mul_int, sub_self, zero_div]
+      div_mul_cancel₀ _ hRNe7, ex_two_mul_int, sub_self, zero_div]
     intro e
     obtain ⟨u, hu⟩ := Complex.exp_eq_one_iff.1 e
     refine hj ⟨u, Int.cast_injective (α := ℂ) ?_⟩
@@ -114,7 +114,7 @@ end ComplexThetaFormula
 theorem complex_theta_system (h : CellAssignment Ω) {r : ℕ} (hr : r ≠ 0) :
     AbstractTheta r (fun t => ex t) fun a => thetaChar Ω (withTensor a) := by
   have := NeZero.mk hr
-  have hrZeroCond : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
+  have hRNe7 : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hr
   refine ⟨fun s t => by rw [Rat.cast_add, ex_add2], by simpa using ex_intCast2 1,
     fun a => ?_, fun a l hl => ?_, 0, fun a => ?_⟩
   · rw [← thetaChar_neg]
@@ -255,4 +255,4 @@ theorem AbstractTheta.transfer5 {R k k' : Type} [CommRing R] [Field k] [Field k'
         simpa only [map_mul, map_pow, map_natCast, map_prod, map_sum] using this))
     simpa only [map_mul, map_pow, map_natCast, map_prod, map_sum] using congrArg g this
 
-end flagWeightsSatisfy
+end Torsion5

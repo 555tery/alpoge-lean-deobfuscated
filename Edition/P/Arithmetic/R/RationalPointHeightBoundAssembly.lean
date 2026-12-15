@@ -101,7 +101,7 @@ theorem combined_exponent_le_two_pow {g g' : ℕ} (h : 14 + g = g') : 14 * (59 +
   rw [← h, pow_add]
   omega
 
-theorem rational_height_bound_of_witt (hC : uniformWittVanishing) : sourceMordell := by
+theorem all_degrees_mordell_of_witt (hC : uniformWittVanishing) : sourceMordell := by
   intro δ K _ _ i G H hdeg hHigh hH P hP j
   obtain ⟨N, hN, G', α, β, lam, hData4, hDerivAux, hPeriod⟩ := auxiliary_bound_of_extension_data exists_plane_model_with_height_bounds ramified_place_uniformizer_representation
     (adapted_generator_reduction finite_place_bounds_and_integrality local_derivative_estimate (pole_clearing_from_local_derivative local_derivative_estimate) ramified_place_uniformizer_representation iterated_derivative_numerator_bound) bounded_integral_generator_equation

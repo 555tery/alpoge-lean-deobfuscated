@@ -7,7 +7,7 @@ import P.NumberFields.A.AuxiliaryRelationReductionInterfaces
 import P.Vojta.L.LocalUnitBoundAssemblyPart2
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField StatementData ArithmeticCore.V ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.Vojta.TransferCertificate.AllDegreesTransferOfDegreeOne
 open Fintype (card)
 
@@ -66,4 +66,4 @@ theorem all_degrees_transfer_of_degree_one : AllDegreesTransferOfDegreeOne := by
   exact ⟨ρ, one_le_mul_of_le_left h₈ hρ,
     lift γ σ ν ζ φ 𝒜 I g E τ ℬ e (G' g) δ C r ρ hE intervalProjection2 hτ hℬ (period_small_aux_polynomial_bound_mono additionLawsExistIff h₈ hConcavity)⟩
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

@@ -38,7 +38,7 @@ private theorem localized_differential_basis {k A O K : Type} [Field k] [CommRin
       refine (map_ne_zero_iff _ (IsFractionRing.injective A K)).mpr fun h => s.2 ?_
       rw [h]; exact p.zero_mem
     set o := IsLocalization.mk' O f s with ho
-    have toHeightOne : algebraMap O K o * algebraMap A K s = algebraMap A K f := by
+    have hMulEq : algebraMap O K o * algebraMap A K s = algebraMap A K f := by
       rw [IsScalarTower.algebraMap_apply A O K s, IsScalarTower.algebraMap_apply A O K f,
         ← map_mul, ho, IsLocalization.mk'_spec]
     refine ⟨fun i => (algebraMap A O (β.repr (D k A f) i) - o * algebraMap A O
@@ -49,7 +49,7 @@ private theorem localized_differential_basis {k A O K : Type} [Field k] [CommRin
         map_one]
     have hf := map_differential_eq_basis_sum (K := K) β a hβ f
     have hD3 := map_differential_eq_basis_sum (K := K) β a hβ s
-    rw [← toHeightOne, Derivation.leibniz] at hf
+    rw [← hMulEq, Derivation.leibniz] at hf
     have key : algebraMap A K s • D k K (algebraMap O K o) =
         ∑ i, (algebraMap A K (β.repr (D k A f) i) - algebraMap O K o *
           algebraMap A K (β.repr (D k A s) i)) • D k K (algebraMap A K (a i)) := by
@@ -75,7 +75,7 @@ private theorem field_spec_open_eq_top_of_mem {k : Type} [Field k] {U : (Spec (C
 
 theorem stalk_differential_basis : StalkDifferentialBasis := by
   intro k _ V x
-  obtain ⟨U, -, W, hW, hx, e, hOff2⟩ :=
+  obtain ⟨U, -, W, hW, hx, e, hStdSmooth⟩ :=
     SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := V.dim)
       (f := V.toBase) x
   obtain rfl := field_spec_open_eq_top_of_mem (e hx)
@@ -83,9 +83,9 @@ theorem stalk_differential_basis : StalkDifferentialBasis := by
     (V.toBase.appLE ⊤ W e).hom.comp (Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom
   have hφ : φ.IsStandardSmoothOfRelativeDimension V.dim :=
     (RingHom.isStandardSmoothOfRelativeDimension_respectsIso (n := V.dim)).right _
-      (Scheme.ΓSpecIso (CommRingCat.of k)).symm.commRingCatIsoToRingEquiv hOff2
+      (Scheme.ΓSpecIso (CommRingCat.of k)).symm.commRingCatIsoToRingEquiv hStdSmooth
   let := φ.toAlgebra
-  have hStep3 : Algebra.IsStandardSmoothOfRelativeDimension V.dim k Γ(V.X, W) := hφ
+  have hSmooth : Algebra.IsStandardSmoothOfRelativeDimension V.dim k Γ(V.X, W) := hφ
   have : Nonempty W := ⟨⟨x, hx⟩⟩
   have : IsScalarTower k Γ(V.X, W) V.K := by
     refine IsScalarTower.of_algebraMap_eq' ?_
@@ -99,7 +99,7 @@ theorem stalk_differential_basis : StalkDifferentialBasis := by
   let := TopCat.Presheaf.algebra_section_stalk V.X.presheaf (⟨x, hx⟩ : W)
   have := functionField_isScalarTower V.X W ⟨x, hx⟩
   have := hW.isLocalization_stalk ⟨x, hx⟩
-  obtain ⟨ι, σ, _, _, P, hP⟩ := hStep3.out
+  obtain ⟨ι, σ, _, _, P, hP⟩ := hSmooth.out
   have hcard : Cardinal.mk ((Set.range P.map)ᶜ : Set ι) = Cardinal.mk (Fin V.dim) := by
     rw [Cardinal.mk_fin, P.basisKaehler.mk_eq_rank'', P.rank_kaehlerDifferential, hP]
   obtain ⟨eqv⟩ := Cardinal.eq.mp hcard

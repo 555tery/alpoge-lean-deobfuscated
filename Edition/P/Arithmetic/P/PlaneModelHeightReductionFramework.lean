@@ -16,7 +16,7 @@ structure SaturatedFiltration (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] whe
   transcendental : Transcendental AlgNumbers t
   finite : FiniteDimensional AlgNumbers⟮t⟯ Ω
   d : Derivation AlgNumbers Ω Ω
-  leadCoeff_eq_one : d t = 1
+  hDOne5 : d t = 1
 
 namespace SaturatedFiltration
 variable {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω)
@@ -92,7 +92,7 @@ def DehomogenizedEquationBounds : Prop := ∀ (K : Type) [Field K] [NumberField 
     WeightedCurveData a C.coveringDegree G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1))
 
 def BoundedPlaneModelExists : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)
-  (H : ℝ), G.totalDegree ≤ δ → IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
+  (H : ℝ), G.totalDegree ≤ δ → IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∃ (M : ImportedModel K δ ((δ * finrank ℚ K + 2) ^ 14 * (H + 1))) (Ω : Type) (_ : Field Ω) (_ : Algebra AlgNumbers Ω) (C : SaturatedFiltration Ω)
       (y : Ω) (g : ℕ), M.ForGenericSequence i C y ∧ C.SimplePolesOfT ∧ 2 ≤ g ∧ Genus2 Ω g ∧
       ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤ (δ + 2) ^ 6 * (H + 1) ∨
@@ -122,7 +122,7 @@ def BoundedIntegralGeneratorEquation : Prop := ∀ (K : Type) [Field K] [NumberF
         StatementData.ht t₀ ≤ Λ + 1 ∨ ∃ s₀ : K, G.eval₂ (MvPolynomial.eval ![1, t₀]) s₀ = 0
 
 def BoundedHomogeneousPlaneModelExists : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)
-  (H : ℝ), G.totalDegree ≤ δ → IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
+  (H : ℝ), G.totalDegree ≤ δ → IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∃ N ≤ δ, ∃ (G' : (BinaryPolynomial K)[X]) (α β : K) (lam : BinaryPolynomial K), WeightedCurveData (28 * δ ^ 9) N G' α β lam ∧
       nestedCoeffHeightSum G' + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam ≤ (δ * finrank ℚ K + 2) ^ 200 * (H + 1) ∧
       ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤ (δ * finrank ℚ K + 2) ^ 200 * (H + 1) ∨

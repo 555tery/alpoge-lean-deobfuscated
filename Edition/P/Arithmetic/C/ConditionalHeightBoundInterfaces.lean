@@ -12,7 +12,7 @@ public import P.Consequences.I.IntegralPointCountingInputs
 
 namespace ArithmeticCore.Deduction2.BinaryValues2
 
-def JacobianEstimate : Prop := ∀ (e : ℕ → ℕ) (C : ℕ → ℕ → ℕ), ArithmeticCore.V.Vojta.TangentMinorHeightBound e C → jacobianMatrix2
+def JacobianEstimate : Prop := ∀ (e : ℕ → ℕ) (C : ℕ → ℕ → ℕ), ArithmeticCore.V.Vojta.TangentMinorHeightBound e C → BinaryJacobianDeterminantBound
 
 def WeightedHeightOfIntegralPointBound : Prop := ∀ K : ℕ → ℕ, ArithmeticResults.IntegralPointCounting.IntegralPointBound K → IntegralPointBoundOffPolynomialCurves
 

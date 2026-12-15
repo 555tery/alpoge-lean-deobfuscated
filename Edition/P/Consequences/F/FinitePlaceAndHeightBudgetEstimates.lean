@@ -166,7 +166,8 @@ end FinitePlaceHeightBound
 open FinitePlaceHeightBound in
 theorem finite_place_height_bound_holds : FinitePlaceHeightBound := by
   classical
-  intro G G' hIndexJ hT hLocalAux2 codim_bound_aux g γ k _ _ _ c r ι ρ hρ ω K _ _ _ o ξ Φ U T hΦ b hb hXiAux2 s hs hs0 hMemRadical F _ _ z hz V hV
+  intro G G' hIndexJ hT hLocalAux2 codim_bound_aux g γ k _ _ _ c r ι ρ hρ ω K _ _ _ o ξ Φ U T hΦ b hb hXiAux2
+      s hs hs0 hMemRadical F _ _ z hz V hV
   have hG : Good G := hIndexJ.1
   obtain ⟨hBSq, hB1, hTwoLe, hProbBound⟩ := iterate_bounds_of_lift (g := g) hIndexJ (finrank ℚ F)
   set x : Fin (r + 1) → K := fun l => ξ l / ξ b
@@ -211,7 +212,8 @@ theorem finite_place_height_bound_holds : FinitePlaceHeightBound := by
   have hcodim : ∀ (L : Type) [Field L] [Algebra k L] (x' : Fin (r + 1) → L), SpecializesPolynomialRelations k x x' →
       (∀ j, aeval x' (τ j) = 0) → Algebra.trdeg k (IntermediateField.adjoin k (Set.range x')) + 2 ≤ Φ.n :=
     fun L _ _ x' hx' h0 =>
-      LocalReducedDivisorReduction.trdeg_add_two_le_of_derivatives_vanish hρ Φ hb hXiAux2 hh hs0 hMemRadical L x' hx' (h0 none) fun i => h0 (some i)
+      LocalReducedDivisorReduction.trdeg_add_two_le_of_derivatives_vanish hρ Φ hb hXiAux2 hh hs0 hMemRadical L x' hx'
+          (h0 none) fun i => h0 (some i)
   have hτ : ∀ j, aeval x (τ j) = j.elim f fun i => Φ.D i f := by
     intro j
     cases j with

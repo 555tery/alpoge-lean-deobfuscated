@@ -13,7 +13,7 @@ variable {𝔽 : Type} [Field 𝔽] [NumberField 𝔽]
 
 omit [NumberField 𝔽] in
 theorem residue_hom_ext_of_generator (P : Nat.Primes) (φ ψ : 𝓞 𝔽 →+* algClosureZMod P) (J : Ideal (𝓞 𝔽)) (θ : 𝓞 𝔽)
-    (hIndexJ : Ideal.span {((P : ℕ) : 𝓞 𝔽)} = RingHom.ker ψ * J) (hθ : θ ∈ J) (hThetaMap : ψ θ ≠ 0)
+    (hIndexJ : Ideal.span {((P : ℕ) : 𝓞 𝔽)} = RingHom.ker ψ * J) (hθ : θ ∈ J) (hPsiThetaNe : ψ θ ≠ 0)
     (hgen : ∀ x, ∃ q : ℤ[X], ψ x = ψ (aeval θ q)) (h : φ θ = ψ θ) : φ = ψ := by
   have hP : φ ((P : ℕ) : 𝓞 𝔽) = 0 := by
     rw [map_natCast]
@@ -26,7 +26,7 @@ theorem residue_hom_ext_of_generator (P : Nat.Primes) (φ ψ : 𝓞 𝔽 →+* a
   have hle : RingHom.ker ψ ≤ RingHom.ker φ := by
     rcases hSpanLe with h1 | h2
     · exact h1
-    · exact absurd (h ▸ (RingHom.mem_ker).1 (h2 hθ)).symm (Ne.symm hThetaMap)
+    · exact absurd (h ▸ (RingHom.mem_ker).1 (h2 hθ)).symm (Ne.symm hPsiThetaNe)
   have hcomm : ∀ q : ℤ[X], φ (aeval θ q) = ψ (aeval θ q) := by
     intro q
     rw [show φ (aeval θ q) = φ.toIntAlgHom (aeval θ q) from rfl,

@@ -57,13 +57,13 @@ private theorem exists_common_monic_denominator2 (hy : Submodule.span k⟮x⟯ (
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [← hr (a, j), Algebra.smul_def, IntermediateField.algebraMap_apply, mul_assoc]
 
-variable {hFirstCoord2 ExtendedLabel : Type} [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel] {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
+variable {residueField6 boundedField : Type} [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField] {R : FrobeniusPointReduction k L residueField6 boundedField}
 
 private theorem aeval_mem_of_coeff_mem3 (hx : x ∈ R.W) {p : k[X]} (hp : ∀ i, p.coeff i ∈ R.baseValuationSubring) : aeval x p ∈ R.W := by
   rw [aeval_eq_sum_range]
   exact R.W.sum_mem fun i _ => (smul_mem_and_reduce_smul (hp i) (pow_mem hx i)).1
 
-private theorem one_le_val_aeval_monic (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) {B : k[X]} (hB : B.Monic) :
+private theorem one_le_val_aeval_monic (hx : Transcendental residueField6 (R.residueMap8 x)) {B : k[X]} (hB : B.Monic) :
     1 ≤ R.valuation4 (aeval x B) := by
   have h := (valuation_aeval_eq_max_coeff hx B).1 B.natDegree
   rwa [hB.coeff_natDegree, map_one, Valuation.map_one] at h
@@ -89,23 +89,23 @@ private theorem mem_of_monic_denominator_expansion (h : R.IsFrame2 x y) {B : k[X
     _ ≤ 1 := h1
 
 theorem exists_finite_coeffs_for_mem (hy : Submodule.span k⟮x⟯ (Set.range y) = ⊤) (s : Finset L) :
-    ∃ T : Finset k, ∀ (hFirstCoord2 ExtendedLabel : Type) [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel] (R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel),
+    ∃ T : Finset k, ∀ (residueField6 boundedField : Type) [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField] (R : FrobeniusPointReduction k L residueField6 boundedField),
       R.IsFrame2 x y → (∀ a ∈ T, a ∈ R.baseValuationSubring) → ∀ f ∈ s, f ∈ R.W := by
   classical
   choose B hB c hc using fun f : L => exists_common_monic_denominator2 (x := x) hy fun _ : Unit => f
   refine ⟨s.biUnion fun f => Finset.univ.biUnion fun j => (c f () j).coeffs, ?_⟩
-  intro hFirstCoord2 ExtendedLabel _ _ _ R h hT f hf
+  intro residueField6 boundedField _ _ _ R h hT f hf
   refine mem_of_monic_denominator_expansion h (hB f) (fun j i => coeff_mem_of_coeffs_subset hT (fun a ha => ?_) i) (hc f ())
   exact Finset.mem_biUnion.mpr ⟨f, hf, Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _, ha⟩⟩
 
 theorem exists_finite_coeffs_for_independence (hy : Submodule.span k⟮x⟯ (Set.range y) = ⊤) {κ : Type} [Finite κ]
     {u : κ → L} (hu : LinearIndependent k u) :
-    ∃ T : Finset k, ∀ (hFirstCoord2 ExtendedLabel : Type) [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel] (R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel),
+    ∃ T : Finset k, ∀ (residueField6 boundedField : Type) [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField] (R : FrobeniusPointReduction k L residueField6 boundedField),
       R.IsFrame2 x y → (∀ a ∈ T, a ∈ R.baseValuationSubring) → R.HasIndependentReductions u := by
   classical
   by_cases hx : Transcendental k x
   swap
-  · exact ⟨∅, fun hFirstCoord2 ExtendedLabel _ _ _ R h _ => (hx (transcendental_of_residue_transcendental h.regular4.transcendental)).elim⟩
+  · exact ⟨∅, fun residueField6 boundedField _ _ _ R h _ => (hx (transcendental_of_residue_transcendental h.regular4.transcendental)).elim⟩
   cases nonempty_fintype κ
   obtain ⟨B, hB, c, hc⟩ := exists_common_monic_denominator2 (x := x) hy u
   obtain ⟨D, hD⟩ : ∃ D, ∀ a j, (c a j).natDegree ≤ D :=
@@ -168,7 +168,7 @@ theorem exists_finite_coeffs_for_independence (hy : Submodule.span k⟮x⟯ (Set
     exact (congrFun e b).symm
   refine ⟨(B.coeffs ∪ Finset.univ.biUnion fun p : κ × ι => (c p.1 p.2).coeffs) ∪
     Finset.univ.image fun p : κ × (Fin (D + 1) × ι) => LinearMap.toMatrix' Ψ p.1 p.2, ?_⟩
-  intro hFirstCoord2 ExtendedLabel _ _ _ R h hT
+  intro residueField6 boundedField _ _ _ R h hT
   have hWMem : ∀ i, B.coeff i ∈ R.baseValuationSubring := coeff_mem_of_coeffs_subset hT fun z hz =>
     Finset.mem_union_left _ (Finset.mem_union_left _ hz)
   have hCoeff4 : ∀ a j i, (c a j).coeff i ∈ R.baseValuationSubring := fun a j => coeff_mem_of_coeffs_subset hT fun z hz =>
@@ -182,7 +182,7 @@ theorem exists_finite_coeffs_for_independence (hy : Submodule.span k⟮x⟯ (Set
       (one_le_val_aeval_monic h.regular4.transcendental hB)
   refine ⟨hMemW3, Fintype.linearIndependent_iff.mpr fun μ hμ b => ?_⟩
   choose l hl hlProp using fun a => R.reduceBase_surjective (μ a)
-  have hSmulCompat : ∀ a, l a • u a ∈ R.W ∧ R.localBallFamily (l a • u a) = R.reduceBase (l a) • R.localBallFamily (u a) :=
+  have hSmulCompat : ∀ a, l a • u a ∈ R.W ∧ R.residueMap8 (l a • u a) = R.reduceBase (l a) • R.residueMap8 (u a) :=
     fun a => smul_mem_and_reduce_smul (hl a) (hMemW3 a)
   have hsAux3 : ∑ a, l a • u a ∈ R.W := R.W.sum_mem fun a _ => (hSmulCompat a).1
   have hlt : R.valuation4 (∑ j, aeval x (P l j) * y j) < 1 := by

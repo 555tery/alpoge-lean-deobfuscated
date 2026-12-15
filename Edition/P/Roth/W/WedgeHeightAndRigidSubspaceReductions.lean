@@ -19,20 +19,20 @@ variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 def InitialWedgeHeightBound (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (n R d s u : ℕ), 2 ≤ n → ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (h₁ : ℝ), IntegralEntryBound L h₁ → 0 ≤ h₁ →
-    ∀ (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin R)
-      (fF2 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T fI2 fF2 →
+    ∀ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R)
+      (finiteIndex3 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex3 →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T fI2 fF2) a b x lam →
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) a b x lam →
     ∀ (h S₀ : ℝ), 0 ≤ S₀ → (∀ w i, b w i ≤ h + S₀) →
-      -placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI2 fF2) a b ≤ (d : ℝ) * ((R : ℝ) * h + S₀) →
+      -placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) a b ≤ (d : ℝ) * ((R : ℝ) * h + S₀) →
     ∀ (k : ℕ) (hk : k < n), 1 ≤ k →
       Real.log (placesNormProduct T) / d + h / ((s : ℝ) + 1) ≤ Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) →
       (G n R d s u : ℝ) * (discriminantHeight K h₁ + S₀) ≤ h →
       absoluteLogProjectiveHeight (wedge2 (initialRows x k hk.le)) ≤ ((n : ℝ) + R + 1) * h / ((u : ℝ) + 1)
 
 def InitialWedgeHeightFromHypotheses : Prop :=
-  ∀ (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 : ℕ → ℕ → ℕ → ℕ), IntegralNormalHeightBound boundFn → SuccessiveMinimaProductBound C₃ →
-    TriangularMinimaBasisBound degreeBound9 → CompoundMatrixIdentities → DeterminantMinProductBound → UltrametricDeterminantBound → ComplementaryWedgeNormal → InitialWedgeHeightBound (wedgeHeightBoundConstant boundFn C₃ degreeBound9)
+  ∀ (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 : ℕ → ℕ → ℕ → ℕ), IntegralNormalHeightBound boundFun → SuccessiveMinimaProductBound C₃ →
+    TriangularMinimaBasisBound degreeBound9 → CompoundMatrixIdentities → DeterminantMinProductBound → UltrametricDeterminantBound → ComplementaryWedgeNormal → InitialWedgeHeightBound (wedgeHeightBoundConstant boundFun C₃ degreeBound9)
 
 def splitSubspaceCountBound (n : ℕ) : ℕ := 4 ^ n * n * (n + 1)
 

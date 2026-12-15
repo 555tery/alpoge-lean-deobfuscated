@@ -33,7 +33,7 @@ theorem vanishing_of_specialization (S : ProductCompatibility) {ι' : Type} {σ 
   have hE : Homogeneous2 fun i => map (algebraMap S.k S.E) (σ i) := fun i =>
     ⟨(hσ i).choose, (hσ i).choose_spec.map _⟩
   have h1 : aeval P₀.1.rep (map (algebraMap S.k S.E) (σ i)) = 0 :=
-    ((importedLogForms.RationalPoint2.Has2.on_iff_fixed_by_preserving_maps hE h₀).2 fun j => by rw [aeval_map_algebraMap]; exact hSigmaZero j) i
+    ((importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates hE h₀).2 fun j => by rw [aeval_map_algebraMap]; exact hSigmaZero j) i
   have h2 := hp _ e hMapEq12 h1
   rwa [aeval_map_algebraMap] at h2
 
@@ -226,7 +226,7 @@ theorem specialization_result_of_inputs : SpecializationStatement := by
     funext l
     simp [hxField, x, div_eq_inv_mul]
   have hCoordOne2 : hxField o = 1 := by simp [hxField, x, hzoNe]
-  have hSigmaEval4 : ∀ i, aeval hxField (σ i) = 0 := (importedLogForms.RationalPoint2.Has2.on_iff_fixed_by_preserving_maps hσ hxE).1 hSigmaAction3
+  have hSigmaEval4 : ∀ i, aeval hxField (σ i) = 0 := (importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates hσ hxE).1 hSigmaAction3
   have hLeIterThirty : ∀ {e}, e ≤ m → e ≤ G^[30] m := fun he => he.trans (by simpa using hmono 0 30 m m (by norm_num) le_rfl)
   have hLogEq : S.r ≤ g := by omega
   have hbu : ∀ i, Bounded2 m (Lemmas2 π i) := fun i =>

@@ -151,7 +151,8 @@ def DeterminantHeightInequality : Prop :=
           ((4 ^ j : ℝ) - 1) * ∑ b, canonicalHeight4 (P b) + C * 4 ^ j * j * shortCurveHeight A B
 
 def DeterminantHeightReduction : Prop :=
-  CanonicalHeightConvergence → DuplicationXRepFormula → DuplicationGcdDivisibility → DuplicationLogNormBound → DuplicationDeterminantNonzero →
+  CanonicalHeightConvergence → DuplicationXRepFormula → DuplicationGcdDivisibility → DuplicationLogNormBound →
+      DuplicationDeterminantNonzero →
     BadPrimeDeterminantDivisibility → NonsingularDuplicationGcdUnit → DeterminantHeightInequality
 
 def NonsingularReductionClosedUnderSub : Prop :=
@@ -182,7 +183,8 @@ def LargeCurveCanonicalHeightBound : Prop :=
     ∀ P : ShortCurvePoint A B, ¬ IsOfFinAddOrder P → c * shortCurveHeight A B ≤ canonicalHeight4 P
 
 def LargeCurveHeightReduction : Prop :=
-  CanonicalHeightQuadraticity → DeterminantHeightInequality → NonsingularReductionClosedUnderSub → FactorialMultipleNonsingular → TwelveMultipleNonsingular →
+  CanonicalHeightQuadraticity → DeterminantHeightInequality → NonsingularReductionClosedUnderSub →
+      FactorialMultipleNonsingular → TwelveMultipleNonsingular →
     BadPrimeLogSumLowerBound → LargeCurveCanonicalHeightBound
 
 def ExtendLargeCurveHeightBound : Prop :=
@@ -195,7 +197,8 @@ def PrimitiveTorsionOrderBound : Prop :=
     ∀ P : ShortCurvePoint A B, IsOfFinAddOrder P → addOrderOf P ≤ N
 
 def PrimitiveTorsionOrderReduction : Prop :=
-  CanonicalHeightZeroIffTorsion → DeterminantHeightInequality → NonsingularReductionClosedUnderSub → FactorialMultipleNonsingular → TwelveMultipleNonsingular →
+  CanonicalHeightZeroIffTorsion → DeterminantHeightInequality → NonsingularReductionClosedUnderSub →
+      FactorialMultipleNonsingular → TwelveMultipleNonsingular →
     BadPrimeLogSumLowerBound → CanonicalNaiveHeightComparison → PrimitiveTorsionOrderBound
 
 def ScalingPointEquivalence : Prop :=
@@ -213,15 +216,19 @@ def TorsionOrderToCardinality : Prop :=
   DuplicationXRepFormula → UniformTorsionOrderBound → UniformTorsionCardBound
 
 def IntegralPointRankReduction : Prop :=
-  IntegralEllipticPointBound → CanonicalHeightLowerBound2 → CanonicalNaiveHeightComparison → CanonicalHeightParallelogram → CanonicalHeightQuadraticity →
+  IntegralEllipticPointBound → CanonicalHeightLowerBound2 → CanonicalNaiveHeightComparison →
+      CanonicalHeightParallelogram → CanonicalHeightQuadraticity →
     UniformTorsionCardBound → IntegralPointRankBound
 
-theorem assemble_determinant_height_bound (hH : CanonicalHeightProperties3) (hF : DuplicationXRepFormula) (hC : DuplicationGcdDivisibility)
+theorem assemble_determinant_height_bound (hH : CanonicalHeightProperties3) (hF : DuplicationXRepFormula) (hC :
+    DuplicationGcdDivisibility)
     (hA : DuplicationLogNormBound) (hI : DuplicationProductsIndependent) (hBoundD : IndependenceToNonzeroDeterminant)
-    (hDLower : BadPrimeDeterminantDivisibility) (hN : NonsingularDuplicationGcdUnit) (hPowLe16 : DeterminantHeightReduction) : DeterminantHeightInequality :=
+    (hDLower : BadPrimeDeterminantDivisibility) (hN : NonsingularDuplicationGcdUnit) (hPowLe16 :
+        DeterminantHeightReduction) : DeterminantHeightInequality :=
   hPowLe16 hH.1 hF hC hA (hBoundD hI) hDLower hN
 
-theorem assemble_radical_to_canonical_height (hH : CanonicalHeightProperties3) (hComparison13 : CanonicalNaiveHeightComparison) (hEstimate50 : DeterminantHeightInequality)
+theorem assemble_radical_to_canonical_height (hH : CanonicalHeightProperties3) (hComparison13 :
+    CanonicalNaiveHeightComparison) (hEstimate50 : DeterminantHeightInequality)
     (hLBound : NonsingularReductionClosedUnderSub) (hLBound2 : FactorialMultipleNonsingular) (hL2 : TwelveMultipleNonsingular)
     (hS : RadicalToBadPrimeLogSum) (hE : LargeCurveHeightReduction) (hEPrime : ExtendLargeCurveHeightBound) :
     RadicalToCanonicalHeightBound :=

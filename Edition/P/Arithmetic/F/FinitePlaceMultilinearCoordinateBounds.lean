@@ -7,7 +7,7 @@ import P.Arithmetic.T.TangentBoundsPipelineStatements
 
 noncomputable section
 
-namespace ArithmeticCore.TangentBounds.OrthonormalTensorBasis
+namespace ArithmeticCore.TangentBounds.Gluing
 
 open NumberField Matrix
 
@@ -164,4 +164,4 @@ theorem finite_place_multilinear_bound {σ ι : Type} [Fintype σ] [DecidableEq 
   rw [hβ]
   exact finite_place_sum_le3 w _ _ (mul_nonneg (pow_nonneg (zero_le_one.trans hQLower) _) hExp.le) fun S _ => hPointwise S
 
-end ArithmeticCore.TangentBounds.OrthonormalTensorBasis
+end ArithmeticCore.TangentBounds.Gluing

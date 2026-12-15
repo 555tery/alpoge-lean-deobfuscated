@@ -63,8 +63,8 @@ private theorem computable_torsion_bound {d : α → ℕ} (hd : Computable d) :
   exact computable_nat_pow2 (computable_nat_mul2 (.const 2) hd) (computable_nat_add2 hd (.const 1))
 
 private theorem computable_skolem_period {N : α → ℕ} (hN : Computable N) :
-    Computable fun a => skolemPeriod2 (N a) := by
-  unfold skolemPeriod2
+    Computable fun a => skolemResiduePeriod (N a) := by
+  unfold skolemResiduePeriod
   exact computable_nat_factorial6 (computable_torsion_bound (computable_nat_factorial6 hN))
 
 private theorem computable_skolem_aux_factor {N M : α → ℕ} (hN : Computable N)
@@ -126,19 +126,19 @@ private theorem computable_zero_set_aux {A : ℕ → ℕ → ℕ → ℕ} {C : �
 private theorem computable_zero_set_bound {A : ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ}
     (hA : Computable fun q : ℕ × ℕ × ℕ => A q.1 q.2.1 q.2.2)
     (hC : Computable fun q : ℕ × ℕ => C q.1 q.2) {N M : α → ℕ} (hN : Computable N)
-    (hM : Computable M) : Computable fun a => cumulativeBound A C (N a) (M a) := by
+    (hM : Computable M) : Computable fun a => zeroPeriodicityCutoff A C (N a) (M a) := by
   have term : Computable fun p : α × ℕ =>
-      skolemPeriod2 p.2 * (levelBound A C p.2 (M p.1) + 1) :=
+      skolemResiduePeriod p.2 * (levelBound A C p.2 (M p.1) + 1) :=
     computable_nat_mul2 (computable_skolem_period .snd)
       (computable_nat_add2 (computable_zero_set_aux hA hC .snd (hM.comp .fst)) (.const 1))
-  unfold cumulativeBound
+  unfold zeroPeriodicityCutoff
   exact computable_nat_add2 (computable_sum_range9 (computable_nat_add2 hN (.const 1)) term) hN
 
 private theorem computable_skolem_bound_of {A : ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ}
     (hA : Computable fun q : ℕ × ℕ × ℕ => A q.1 q.2.1 q.2.2)
     (hC : Computable fun q : ℕ × ℕ => C q.1 q.2) {N M : α → ℕ} (hN : Computable N)
-    (hM : Computable M) : Computable fun a => finalZeroBound A C (N a) (M a) := by
-  unfold finalZeroBound
+    (hM : Computable M) : Computable fun a => zeroSearchCutoff A C (N a) (M a) := by
+  unfold zeroSearchCutoff
   exact computable_nat_add2 (computable_zero_set_bound hA hC hN hM) (computable_skolem_period hN)
 
 theorem computable_skolem_period_and_bounds : SkolemBoundsComputableSpec := by

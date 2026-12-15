@@ -39,14 +39,16 @@ omit [Fact p.Prime] in
 private theorem X_sub_one_mem_E : Polynomial.X - 1 ∈ augmentationModPrimeIdeal p m := Ideal.subset_span (by simp)
 
 omit [Fact p.Prime] in
-private theorem prime_mem_augmentation_mod_prime_ideal : (p : (ZMod (p ^ (m + 1)))[X]) ∈ augmentationModPrimeIdeal p m := Ideal.subset_span (by simp)
+private theorem prime_mem_augmentation_mod_prime_ideal : (p : (ZMod (p ^ (m + 1)))[X]) ∈ augmentationModPrimeIdeal p m :=
+    Ideal.subset_span (by simp)
 
 omit [Fact p.Prime] in
 private theorem X_pow_prime_power_sub_one_mem_E_pow : Polynomial.X ^ p ^ m - 1 ∈ augmentationModPrimeIdeal p m ^ (m + 1) := by
   simpa using SModEq.sub_mem.1 (SModEq.pow_pow_add_one prime_mem_augmentation_mod_prime_ideal (SModEq.sub_mem.2 X_sub_one_mem_E) m)
 
 omit [Fact p.Prime] in
-private theorem eval_one_eq_zero_of_mem_E_pow {f : (ZMod (p ^ (m + 1)))[X]} (h : f ∈ augmentationModPrimeIdeal p m ^ (m + 1)) : f.eval 1 = 0 := by
+private theorem eval_one_eq_zero_of_mem_E_pow {f : (ZMod (p ^ (m + 1)))[X]} (h : f ∈ augmentationModPrimeIdeal p m ^ (m +
+    1)) : f.eval 1 = 0 := by
   have le : (augmentationModPrimeIdeal p m).map (evalRingHom 1) ≤ Ideal.span {(p : ZMod (p ^ (m + 1)))} := by
     rw [augmentationModPrimeIdeal, Ideal.map_span, Ideal.span_le]
     rintro _ ⟨_, rfl | rfl, rfl⟩ <;> simp
@@ -56,7 +58,8 @@ private theorem eval_one_eq_zero_of_mem_E_pow {f : (ZMod (p ^ (m + 1)))[X]} (h :
   rwa [Ideal.span_singleton_pow, ← Nat.cast_pow, ZMod.natCast_self, Ideal.span_singleton_zero, Ideal.mem_bot] at h0
 
 private theorem exists_lattice_expr_in_ideal_power (n : ℕ) {f : (ZMod (p ^ (m + 1)))[X]} (hf : f ∈ augmentationModPrimeIdeal p m ^ n) :
-    ∃ G : Condition p m, X.LatticeExpr Nat.cast G ∧ polynomialLevelEquiv p m f ∈ G ∧ ∀ v ∈ G, (polynomialLevelEquiv p m).symm v ∈ augmentationModPrimeIdeal p m ^ n := by
+    ∃ G : Condition p m, X.LatticeExpr Nat.cast G ∧ polynomialLevelEquiv p m f ∈ G ∧ ∀ v ∈ G,
+        (polynomialLevelEquiv p m).symm v ∈ augmentationModPrimeIdeal p m ^ n := by
   induction n generalizing f with
   | zero =>
     exact ⟨_, .supported_finset (polynomialLevelEquiv p m f).support, (Finsupp.mem_supported _ _).2 subset_rfl, fun _ _ => by simp⟩
@@ -88,7 +91,8 @@ private theorem exists_lattice_expr_in_ideal_power (n : ℕ) {f : (ZMod (p ^ (m 
 
 private theorem lattice_expr_prime_power_difference : X.LatticeExpr Nat.cast (toFamily2 (basisVector (p ^ m) - basisVector 0)) := by
   have hq : p ^ m ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero
-  have h0 : (polynomialLevelEquiv p m).symm (basisVector 0) = 1 := by rw [← polynomial_level_equiv_X_pow, LinearEquiv.symm_apply_apply, pow_zero]
+  have h0 : (polynomialLevelEquiv p m).symm (basisVector 0) = 1 := by rw [← polynomial_level_equiv_X_pow,
+      LinearEquiv.symm_apply_apply, pow_zero]
   have h1 : (polynomialLevelEquiv p m).symm (basisVector (p ^ m)) = Polynomial.X ^ p ^ m := by
     rw [← polynomial_level_equiv_X_pow, LinearEquiv.symm_apply_apply]
   obtain ⟨G, hG, mem, sub⟩ := exists_lattice_expr_in_ideal_power X (m + 1) X_pow_prime_power_sub_one_mem_E_pow
@@ -105,7 +109,8 @@ private theorem lattice_expr_prime_power_difference : X.LatticeExpr Nat.cast (to
     simpa using h
   exact Submodule.mem_span_singleton.2 ⟨b, by rw [eq_neg_of_add_eq_zero_right e, smul_sub, neg_smul, sub_eq_add_neg]⟩
 
-theorem TorusOrbits.single_weight_line_of_coord_eq_one {a : ℕ} {v : LevelVector p m} (h : v a = 1) : X.levelCompatible (Finsupp.single a 1) (toFamily2 v) := by
+theorem TorusOrbits.single_weight_line_of_coord_eq_one {a : ℕ} {v : LevelVector p m} (h : v a =
+    1) : X.levelCompatible (Finsupp.single a 1) (toFamily2 v) := by
   have hq : p ^ m ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero
   have h₁ : X.levelCompatible (Finsupp.single (p ^ m) 1) (toFamily2 (basisVector (p ^ m) - basisVector 0)) := by
     refine .of_scalar m ((lattice_expr_prime_power_difference X).2 _ ((Submodule.span_singleton_le_iff_mem _ _).2 (sub_mem ?_ ?_)))

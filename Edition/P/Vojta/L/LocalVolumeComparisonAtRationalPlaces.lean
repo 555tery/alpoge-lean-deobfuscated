@@ -10,7 +10,7 @@ public import P.Vojta.F.FirstIntegralVolumeExcessAssembly
 
 noncomputable section
 namespace ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound
-open NumberField Filter TensorValuationExtension ArithmeticFoundations
+open NumberField Filter TensorValuationExtension Assumptions2
 
 namespace Local2
 

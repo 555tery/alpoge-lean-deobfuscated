@@ -6,9 +6,9 @@ adjustment estimates, including an explicit ceiling constant quadratic in the in
 import P.NumberFields.I.IntegralPresentationReductionCriteria
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination ArithmeticCore.NumberFields
-  ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.ExtendedVars.Arithmetic7
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.SplitGadget HeightElimination ArithmeticCore.NumberFields
+  ArithmeticCore.NumberFields.Constants2
 open StatementData (ht)
 open ArithmeticCore.V.QuotientClosure (IsLiftData)
 
@@ -54,4 +54,4 @@ def IntegralApproximationOfRemainder : Prop := differentDenominatorBound → bou
 def productChainToMultipointVanishing : Prop := QuantitativeInputs → WittDeterminantVanishing
 def residueToUnitAdjustment : Prop := AuxiliaryBounds4 → dominatingIntegralCombination → integralChartClearing → MultipointApproximationBound
 
-end ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
+end ArithmeticCore.ExtendedVars.Arithmetic7

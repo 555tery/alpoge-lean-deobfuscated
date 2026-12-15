@@ -9,7 +9,7 @@ namespace PeriodLatticeRealization
 
 open Transcendence.K Matrix Complex ArithmeticCore.AbelianHeights2
 
-variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {P Q : ThetaEvaluationPoint g} {s : ThetaJetTransformation g M} {c d : ℂ}
+variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {P Q : ThetaEvaluationPoint g} {s : ThetaTransformation2 g M} {c d : ℂ}
 
 private theorem det_option_upper_triangular (X : Fin g → ℂ) (A : Matrix (Fin g) (Fin g) ℂ) :
     (of fun j k : Option (Fin g) => j.elim (k.elim 1 X) fun j => k.elim 0 (A j)).det = A.det := by
@@ -18,14 +18,14 @@ private theorem det_option_upper_triangular (X : Fin g → ℂ) (A : Matrix (Fin
   · ext (i | i) (j | j) <;> simp
   · simp
 
-theorem ThetaJetTransformation.HasTriangularJetRelation.value2 (h : s.HasTriangularJetRelation c d P Q) (r : ThetaRowIndex g M) (e : Bool) :
+theorem ThetaTransformation2.HasTriangularJetRelation.value2 (h : s.HasTriangularJetRelation c d P Q) (r : ThetaRowIndex g M) (e : Bool) :
     thetaJetEntry M P r (.inl (.inl e)) = (if r.isRight then d else c) * s.importedIteratedJumpAckermannBound Q r (.inl (.inl e)) := by
   obtain ⟨_, ⟨X, A, Y, Z, rfl, -, -⟩, h⟩ := h
   rw [h r, Pi.smul_apply, smul_eq_mul]
   congr 1
   cases e <;> simp [vecMul, dotProduct, Fintype.sum_sum_type]
 
-theorem ThetaJetTransformation.HasTriangularJetRelation.gridContraction (h : s.HasTriangularJetRelation c d P Q) (f : ThetaColumnIndex g → ThetaRowIndex g M) :
+theorem ThetaTransformation2.HasTriangularJetRelation.thetaJetDeterminant_pow_four_eq (h : s.HasTriangularJetRelation c d P Q) (f : ThetaColumnIndex g → ThetaRowIndex g M) :
     thetaJetDeterminant M f P ^ 4 = c ^ (4 * (Finset.univ.filter fun i => ¬ (f i).isRight).card + 8 * (g + 2)) *
       d ^ (4 * (Finset.univ.filter fun i => (f i).isRight).card) * (of fun i => s.importedIteratedJumpAckermannBound Q (f i)).det ^ 4 := by
   obtain ⟨B, ⟨X, A, Y, Z, hB, hA, hDataZ⟩, h⟩ := h
@@ -41,7 +41,7 @@ theorem ThetaJetTransformation.HasTriangularJetRelation.gridContraction (h : s.H
     mul_pow, mul_pow, hDetAux4]
   ring
 
-theorem ThetaJetTransformation.HasTriangularJetRelation.stableLead (h : s.HasTriangularJetRelation c d P Q) (f : Option (Fin g) → LayeredIndex (Fin g) M) :
+theorem ThetaTransformation2.HasTriangularJetRelation.stableLead (h : s.HasTriangularJetRelation c d P Q) (f : Option (Fin g) → LayeredIndex (Fin g) M) :
     thetaFibreDeterminant M f P ^ 4 = c ^ 8 * d ^ (4 * (g + 1)) *
       (of fun i t : Option (Fin g) => s.importedIteratedJumpAckermannBound Q (.inr (f i)) (.inl (t.elim (.inl true) .inr))).det ^ 4 := by
   obtain ⟨_, ⟨X, A, Y, Z, rfl, hA, -⟩, h⟩ := h
@@ -50,7 +50,7 @@ theorem ThetaJetTransformation.HasTriangularJetRelation.stableLead (h : s.HasTri
         of fun j k : Option (Fin g) => j.elim (k.elim 1 (X true)) fun j => k.elim 0 (A j)) := by
     ext i t
     have zero : s.importedIteratedJumpAckermannBound Q (.inr (f i)) (.inl (.inl false)) = 0 := by
-      simp [ThetaJetTransformation.importedIteratedJumpAckermannBound, thetaJetEntry]
+      simp [ThetaTransformation2.importedIteratedJumpAckermannBound, thetaJetEntry]
     rw [of_apply, h]
     cases t <;> simp [vecMul, dotProduct, Fintype.sum_sum_type, Matrix.mul_apply, Fintype.sum_option, zero]
   rw [thetaFibreDeterminant, e, det_smul, det_mul, det_option_upper_triangular, mul_pow, mul_pow, hA, Fintype.card_option, Fintype.card_fin]

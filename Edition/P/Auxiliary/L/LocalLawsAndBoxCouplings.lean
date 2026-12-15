@@ -33,7 +33,8 @@ theorem map_renaming_eq_self (g : finiteRenamingGroup) : pairConsistencyIndicato
   have hl : Loc fun ω : SampleDomain => ω ∈ (s : Set CoordSlot).pi t :=
     ⟨s, fun ω ω' h => propext (forall₂_congr fun n hn => by rw [h n hn])⟩
   have hm : MeasurableSet ((s : Set CoordSlot).pi t) := MeasurableSet.pi s.countable_toSet fun n _ => ht n
-  have h : pairConsistencyIndicator.real (g.1 ⁻¹' (s : Set CoordSlot).pi t) = pairConsistencyIndicator.real ((s : Set CoordSlot).pi t) := PrimeCoordinates.prob_rename g⁻¹ hl
+  have h : pairConsistencyIndicator.real (g.1 ⁻¹' (s : Set CoordSlot).pi t) = pairConsistencyIndicator.real ((s :
+      Set CoordSlot).pi t) := PrimeCoordinates.prob_rename g⁻¹ hl
   rw [Measure.map_apply (measurable_renaming g) hm,
     (measureReal_eq_measureReal_iff (measure_ne_top _ _) (measure_ne_top _ _)).1 h]
   exact Measure.infinitePi_pi _ fun n _ => ht n
@@ -43,7 +44,8 @@ instance (z : ℝ) : IsProbabilityMeasure (box_estimate_of_components z) := PiMe
 section Discrete2
 variable {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α] [DiscreteMeasurableSpace β]
 theorem total_variation_nonneg (p q : Measure α) : 0 ≤ totalVariationDistance p q := Real.iSup_nonneg fun _ => abs_nonneg _
-theorem total_variation_symm (p q : Measure α) : totalVariationDistance p q = totalVariationDistance q p := by simp only [totalVariationDistance, abs_sub_comm]
+theorem total_variation_symm (p q : Measure α) : totalVariationDistance p q =
+    totalVariationDistance q p := by simp only [totalVariationDistance, abs_sub_comm]
 @[simp] theorem total_variation_self (p : Measure α) : totalVariationDistance p p = 0 := by simp [totalVariationDistance]
 variable (p q r : Measure α) [IsProbabilityMeasure p] [IsProbabilityMeasure q] [IsProbabilityMeasure r]
 theorem abs_sub_le_total_variation (A : Set α) : |p.real A - q.real A| ≤ totalVariationDistance p q := by
@@ -69,7 +71,8 @@ private theorem measure_le_add_total_variation (A : Set α) : p A ≤ q A + ENNR
   rwa [ENNReal.ofReal_add measureReal_nonneg (total_variation_nonneg p q), ofReal_measureReal, ofReal_measureReal] at h₂
 
 private theorem prod_real_le_add_total_variations (p' q' : Measure β) [IsProbabilityMeasure p'] [IsProbabilityMeasure q']
-    {A : Set (α × β)} (hA : MeasurableSet A) : (p.prod p').real A ≤ (q.prod q').real A + (totalVariationDistance p q + totalVariationDistance p' q') := by
+    {A : Set (α × β)} (hA : MeasurableSet A) : (p.prod p').real A ≤ (q.prod q').real A + (totalVariationDistance p q +
+        totalVariationDistance p' q') := by
   have h₁ : (p.prod p') A ≤ (q.prod p') A + ENNReal.ofReal (totalVariationDistance p q) := by
     rw [Measure.prod_apply_symm hA, Measure.prod_apply_symm hA]
     refine (lintegral_mono fun y => measure_le_add_total_variation p q _).trans ?_
@@ -101,10 +104,12 @@ theorem total_variation_prod_le [Countable β] (p' q' : Measure β) [IsProbabili
   exact abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
 
 theorem total_variation_pi_le_sum [Countable α] {σ : Type} [Fintype σ] (μ ν : σ → Measure α) [∀ a, IsProbabilityMeasure (μ a)]
-    [∀ a, IsProbabilityMeasure (ν a)] : totalVariationDistance (Measure.pi μ) (Measure.pi ν) ≤ ∑ a, totalVariationDistance (μ a) (ν a) := by
+    [∀ a, IsProbabilityMeasure (ν a)] : totalVariationDistance (Measure.pi μ) (Measure.pi ν) ≤ ∑ a,
+        totalVariationDistance (μ a) (ν a) := by
   revert μ ν
   refine Fintype.induction_empty_option (P := fun σ _ => ∀ (μ ν : σ → Measure α) [∀ a, IsProbabilityMeasure (μ a)]
-    [∀ a, IsProbabilityMeasure (ν a)], totalVariationDistance (Measure.pi μ) (Measure.pi ν) ≤ ∑ a, totalVariationDistance (μ a) (ν a)) ?_ ?_ ?_ σ
+    [∀ a, IsProbabilityMeasure (ν a)], totalVariationDistance (Measure.pi μ) (Measure.pi ν) ≤ ∑ a,
+        totalVariationDistance (μ a) (ν a)) ?_ ?_ ?_ σ
   · intro σ τ _ e ih μ ν _ _
     let : Fintype σ := Fintype.ofEquiv τ e.symm
     have h := total_variation_map_le (Measure.pi fun a => μ (e a)) (Measure.pi fun a => ν (e a))
@@ -124,8 +129,10 @@ theorem total_variation_pi_le_sum [Countable α] {σ : Type} [Fintype σ] (μ ν
     exact h.trans ((total_variation_prod_le _ _ _ _).trans (add_le_add le_rfl (ih _ _)))
 
 theorem total_variation_le_disagreement {f g : SampleDomain → α} (hf : Loc f) (hg : Loc g) :
-    totalVariationDistance (pairConsistencyIndicator.map f) (pairConsistencyIndicator.map g) ≤ pairConsistencyIndicator.real {ω | f ω ≠ g ω} := by
-  have key : ∀ (f g : SampleDomain → α) (A : Set α), pairConsistencyIndicator.real (f ⁻¹' A) ≤ pairConsistencyIndicator.real (g ⁻¹' A) + pairConsistencyIndicator.real {ω | f ω ≠ g ω} := by
+    totalVariationDistance (pairConsistencyIndicator.map f) (pairConsistencyIndicator.map g) ≤
+        pairConsistencyIndicator.real {ω | f ω ≠ g ω} := by
+  have key : ∀ (f g : SampleDomain → α) (A : Set α), pairConsistencyIndicator.real (f ⁻¹' A) ≤
+      pairConsistencyIndicator.real (g ⁻¹' A) + pairConsistencyIndicator.real {ω | f ω ≠ g ω} := by
     intro f g A
     refine (measureReal_mono fun ω hω => ?_).trans (measureReal_union_le _ _)
     by_cases h : f ω = g ω
@@ -161,7 +168,8 @@ theorem indepFun_of_indep {α β : Type} [MeasurableSpace α] [MeasurableSpace �
   exact h.2.2 c.1 c.2
 
 open Classical in
-private theorem map_box_values_eq_pi {τ : Type} [Fintype τ] {w : τ → ℝ} {E : SampleDomain → ∀ β, PiMeasureBox.box (w β)} (hE : Uniform2 E) :
+private theorem map_box_values_eq_pi {τ : Type} [Fintype τ] {w : τ → ℝ} {E : SampleDomain →
+    ∀ β, PiMeasureBox.box (w β)} (hE : Uniform2 E) :
     pairConsistencyIndicator.map (fun ω β => (E ω β : ℤ)) = Measure.pi fun β => box_estimate_of_components (w β) := by
   have hm : Measurable fun ω β => (E ω β : ℤ) := measurable_of_local (hE.1.comp fun x β => (x β : ℤ))
   refine Measure.ext_of_singleton fun x => ?_
@@ -181,7 +189,8 @@ private theorem map_box_values_eq_pi {τ : Type} [Fintype τ] {w : τ → ℝ} {
     rw [e, measure_empty, Finset.prod_eq_zero (Finset.mem_univ β) (by simp [hβ])]
 
 private theorem exists_independent_box_family {σ τ : Type} [Fintype σ] [Fintype τ] {Z : SampleDomain → σ → ℤ} (h : Loc Z) (w : τ → ℝ) :
-    ∃ W : τ → SampleDomain → ℤ, (∀ β, Loc (W β)) ∧ (pairConsistencyIndicator.map (fun ω β => W β ω) = Measure.pi fun β => box_estimate_of_components (w β)) ∧
+    ∃ W : τ → SampleDomain → ℤ, (∀ β, Loc (W β)) ∧ (pairConsistencyIndicator.map (fun ω β => W β ω) =
+        Measure.pi fun β => box_estimate_of_components (w β)) ∧
       ProbabilityTheory.IndepFun (fun ω β => W β ω) Z pairConsistencyIndicator := by
   classical
   have : Nonempty (∀ β, PiMeasureBox.box (w β)) := ⟨fun β => ⟨0, PiMeasureBox.zero_mem_box _⟩⟩
@@ -190,11 +199,13 @@ private theorem exists_independent_box_family {σ τ : Type} [Fintype σ] [Finty
   exact hi.mono (fun ω ω' e => by simp only [e]) fun _ _ e => e
 
 theorem exists_renaming_coupling {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] {f f' : SampleDomain → α} (h : Loc f)
-    (h' : Loc f') : ∃ g : finiteRenamingGroup, pairConsistencyIndicator.real {ω | rename2 g f ω ≠ f' ω} ≤ totalVariationDistance (pairConsistencyIndicator.map f) (pairConsistencyIndicator.map f') := by
+    (h' : Loc f') : ∃ g : finiteRenamingGroup, pairConsistencyIndicator.real {ω | rename2 g f ω ≠ f' ω} ≤
+        totalVariationDistance (pairConsistencyIndicator.map f) (pairConsistencyIndicator.map f') := by
   obtain ⟨I, hI⟩ := h.pair2 h'
   have d : DependsOn f (I : Set CoordSlot) := fun _ _ e => congrArg Prod.fst (hI e)
   have d' : DependsOn f' (I : Set CoordSlot) := fun _ _ e => congrArg Prod.snd (hI e)
-  obtain ⟨g, -, hg⟩ := PrimeCoordinates.exists_renaming_mismatch_le d d' (ε := totalVariationDistance (pairConsistencyIndicator.map f) (pairConsistencyIndicator.map f')) fun A => by
+  obtain ⟨g, -, hg⟩ := PrimeCoordinates.exists_renaming_mismatch_le d d' (ε :=
+      totalVariationDistance (pairConsistencyIndicator.map f) (pairConsistencyIndicator.map f')) fun A => by
     have := abs_sub_le_total_variation (pairConsistencyIndicator.map f) (pairConsistencyIndicator.map f') A
     rw [map_measureReal_apply (measurable_of_local h) MeasurableSet.of_discrete,
       map_measureReal_apply (measurable_of_local h') MeasurableSet.of_discrete] at this
@@ -210,7 +221,8 @@ theorem tendsto_ultralimit_of_bounded {f : ℕ → ℝ} {C : ℝ} (h : ∀ᶠ i 
   obtain ⟨x, -, hx⟩ := (isCompact_Icc (a := -C) (b := C)).ultrafilter_le_nhds (R.U.map f)
     (le_principal_iff.2 (h.mono fun i hi => abs_le.1 hi))
   exact tendsto_nhds_limUnder ⟨x, hx⟩
-theorem ultralimit_eq_of_tendsto {f : ℕ → ℝ} {x : ℝ} (h : Tendsto f (R.U : Filter ℕ) (𝓝 x)) : R.ultralimitFiltration f = x := h.limUnder_eq
+theorem ultralimit_eq_of_tendsto {f : ℕ → ℝ} {x : ℝ} (h : Tendsto f (R.U : Filter ℕ) (𝓝 x)) : R.ultralimitFiltration f =
+    x := h.limUnder_eq
 
 private theorem tendsto_div_scale_and_budget_bounds {z : ℕ → ℝ} {c : ℝ} (h0 : ∀ᶠ i in (R.U : Filter ℕ), 0 ≤ z i)
     (h1 : ∀ᶠ i in (R.U : Filter ℕ), z i ≤ c * R.J i) :
@@ -224,7 +236,8 @@ private theorem tendsto_div_scale_and_budget_bounds {z : ℕ → ℝ} {c : ℝ} 
 
 theorem AdmissibleLogWidth.nonneg2 {z} (h : R.AdmissibleLogWidth z) : ∀ᶠ i in (R.U : Filter ℕ), 0 ≤ z i :=
   h.1.mono fun _ hi => (sq_nonneg _).trans hi
-theorem AdmissibleLogWidth.tendsto_pairing {z} (h : R.AdmissibleLogWidth z) : Tendsto (fun i => z i / R.J i) (R.U : Filter ℕ) (𝓝 (R.budget z)) :=
+theorem AdmissibleLogWidth.tendsto_pairing {z} (h : R.AdmissibleLogWidth z) : Tendsto (fun i =>
+    z i / R.J i) (R.U : Filter ℕ) (𝓝 (R.budget z)) :=
   (tendsto_div_scale_and_budget_bounds h.nonneg2 h.2.choose_spec.2).1
 theorem AdmissibleLogWidth.budget_mem_Ico {z} (h : R.AdmissibleLogWidth z) : 0 ≤ R.budget z ∧ R.budget z < 2 :=
   ⟨(tendsto_div_scale_and_budget_bounds h.nonneg2 h.2.choose_spec.2).2.1,
@@ -282,8 +295,10 @@ theorem exponential_bound_const (c : ℤ) : R.ExpBounded fun _ => c := by
   linarith [Real.add_one_le_exp (R.J i)]
 
 theorem zero_is_small : R.IsInverseScaleError fun _ => 0 := isBigO_zero _ _
-theorem IsInverseScaleError.add {δ δ' : ℕ → ℝ} (h : R.IsInverseScaleError δ) (h' : R.IsInverseScaleError δ') : R.IsInverseScaleError fun i => δ i + δ' i := IsBigO.add h h'
-theorem IsInverseScaleError.const_mul2 {δ : ℕ → ℝ} (h : R.IsInverseScaleError δ) (c : ℝ) : R.IsInverseScaleError fun i => c * δ i := IsBigO.const_mul_left h c
+theorem IsInverseScaleError.add {δ δ' : ℕ → ℝ} (h : R.IsInverseScaleError δ) (h' : R.IsInverseScaleError δ') :
+    R.IsInverseScaleError fun i => δ i + δ' i := IsBigO.add h h'
+theorem IsInverseScaleError.const_mul2 {δ : ℕ → ℝ} (h : R.IsInverseScaleError δ) (c : ℝ) : R.IsInverseScaleError fun i =>
+    c * δ i := IsBigO.const_mul_left h c
 theorem IsInverseScaleError.sum2 {δ : σ → ℕ → ℝ} (h : ∀ α, R.IsInverseScaleError (δ α)) : R.IsInverseScaleError fun i => ∑ α, δ α i :=
   IsBigO.fun_sum fun α _ => h α
 theorem IsInverseScaleError.mono' {δ δ' : ℕ → ℝ} (h : R.IsInverseScaleError δ') (h0 : ∀ᶠ i in (R.U : Filter ℕ), 0 ≤ δ i)
@@ -291,13 +306,17 @@ theorem IsInverseScaleError.mono' {δ δ' : ℕ → ℝ} (h : R.IsInverseScaleEr
   refine (IsBigO.of_norm_eventuallyLE ?_).trans h
   filter_upwards [h0, hle] with i a b
   exact (Real.norm_of_nonneg a).trans_le b
-theorem IsInverseScaleError.mono {δ δ' : ℕ → ℝ} (h : R.IsInverseScaleError δ') (h0 : ∀ i, 0 ≤ δ i) (hle : ∀ i, δ i ≤ δ' i) : R.IsInverseScaleError δ :=
+theorem IsInverseScaleError.mono {δ δ' : ℕ → ℝ} (h : R.IsInverseScaleError δ') (h0 : ∀ i, 0 ≤ δ i) (hle : ∀ i,
+    δ i ≤ δ' i) : R.IsInverseScaleError δ :=
   h.mono' (Eventually.of_forall h0) (Eventually.of_forall hle)
-theorem IsInverseScaleError.congr' {δ δ' : ℕ → ℝ} (h : R.IsInverseScaleError δ) (e : ∀ᶠ i in (R.U : Filter ℕ), δ i = δ' i) : R.IsInverseScaleError δ' :=
+theorem IsInverseScaleError.congr' {δ δ' : ℕ → ℝ} (h : R.IsInverseScaleError δ) (e : ∀ᶠ i in (R.U : Filter ℕ),
+    δ i = δ' i) : R.IsInverseScaleError δ' :=
   IsBigO.congr' h e EventuallyEq.rfl
 
-theorem ApproxEqualProcesses.refl2 (Z : IntegerProcess) : R.ApproxEqualProcesses Z Z := by simpa [ApproxEqualProcesses] using zero_is_small
-theorem ApproxEqualProcesses.symm {Z Z'} (h : R.ApproxEqualProcesses Z Z') : R.ApproxEqualProcesses Z' Z := by simpa only [ApproxEqualProcesses, ne_comm] using h
+theorem ApproxEqualProcesses.refl2 (Z : IntegerProcess) : R.ApproxEqualProcesses Z Z := by simpa
+    [ApproxEqualProcesses] using zero_is_small
+theorem ApproxEqualProcesses.symm {Z Z'} (h : R.ApproxEqualProcesses Z Z') : R.ApproxEqualProcesses Z' Z := by simpa only
+    [ApproxEqualProcesses, ne_comm] using h
 theorem ApproxEqualProcesses.comp {Z Z' : σ → IntegerProcess} (h : ∀ α, R.ApproxEqualProcesses (Z α) (Z' α)) (f : ℕ → (σ → ℤ) → ℤ) :
     R.ApproxEqualProcesses (fun i ω => f i fun α => Z α i ω) fun i ω => f i fun α => Z' α i ω :=
   (IsInverseScaleError.sum2 h).mono (fun _ => measureReal_nonneg) fun i =>
@@ -308,8 +327,10 @@ theorem ApproxEqualJointLaws.symm {Z Z' : σ → IntegerProcess} (h : R.ApproxEq
 theorem close_laws_of_small_disagreement {Z Z' : σ → IntegerProcess} (l : ∀ α i, Loc (Z α i)) (l' : ∀ α i, Loc (Z' α i))
     (h : ∀ α, R.ApproxEqualProcesses (Z α) (Z' α)) : R.ApproxEqualJointLaws Z Z' :=
   (IsInverseScaleError.sum2 h).mono (fun _ => total_variation_nonneg _ _) fun i =>
-    (total_variation_le_disagreement (PrimeCoordinates.Loc.stack (l · i)) (PrimeCoordinates.Loc.stack (l' · i))).trans (disagreement_family_le_sum (Z · i) (Z' · i))
-theorem close_laws_renaming {Z : σ → IntegerProcess} (l : ∀ α i, Loc (Z α i)) (g : ProjectiveVarieties2) : R.ApproxEqualJointLaws (fun α => g • Z α) Z := by
+    (total_variation_le_disagreement (PrimeCoordinates.Loc.stack (l · i)) (PrimeCoordinates.Loc.stack
+        (l' · i))).trans (disagreement_family_le_sum (Z · i) (Z' · i))
+theorem close_laws_renaming {Z : σ → IntegerProcess} (l : ∀ α i, Loc (Z α i)) (g : ProjectiveVarieties2) :
+    R.ApproxEqualJointLaws (fun α => g • Z α) Z := by
   refine zero_is_small.congr' (Eventually.of_forall fun i => ?_)
   have h := Measure.map_map (μ := pairConsistencyIndicator) (measurable_local_family (l · i)) (measurable_renaming (g i)⁻¹)
   rw [map_renaming_eq_self] at h
@@ -319,17 +340,21 @@ theorem close_laws_renaming {Z : σ → IntegerProcess} (l : ∀ α i, Loc (Z α
 theorem JointBoxLaw.of_close_laws {Z Z' : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (l' : ∀ α i, Loc (Z' α i))
     (hl : R.ApproxEqualJointLaws Z Z') : R.JointBoxLaw Z' z :=
   ⟨l', h.2.1, (IsInverseScaleError.add hl.symm h.2.2).mono (fun _ => total_variation_nonneg _ _) fun _ => total_variation_triangle _ _ _⟩
-theorem JointBoxLaw.close_laws {Z Z' : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (h' : R.JointBoxLaw Z' z) : R.ApproxEqualJointLaws Z Z' :=
+theorem JointBoxLaw.close_laws {Z Z' : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (h' : R.JointBoxLaw Z' z) :
+    R.ApproxEqualJointLaws Z Z' :=
   (IsInverseScaleError.add h.2.2 h'.2.2).mono (fun _ => total_variation_nonneg _ _) fun _ =>
     (total_variation_triangle _ _ _).trans_eq (congrArg _ (total_variation_symm _ _))
-theorem JointBoxLaw.smul {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (g : ProjectiveVarieties2) : R.JointBoxLaw (fun α => g • Z α) z :=
+theorem JointBoxLaw.smul {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (g : ProjectiveVarieties2) :
+    R.JointBoxLaw (fun α => g • Z α) z :=
   h.of_close_laws (fun α i => (h.1 α i).rename2 (g i)) (close_laws_renaming h.1 g).symm
 
 theorem JointBoxLaw.map_total_variation_is_small {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) {β : Type} [MeasurableSpace β]
     [DiscreteMeasurableSpace β] (F : ℕ → (σ → ℤ) → β) :
-    R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => F i fun α => Z α i ω) ((Measure.pi fun α => box_estimate_of_components (z α i)).map (F i)) := by
+    R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => F i fun α =>
+        Z α i ω) ((Measure.pi fun α => box_estimate_of_components (z α i)).map (F i)) := by
   refine IsInverseScaleError.mono h.2.2 (fun _ => total_variation_nonneg _ _) fun i => ?_
-  have := total_variation_map_le (pairConsistencyIndicator.map fun ω α => Z α i ω) (Measure.pi fun α => box_estimate_of_components (z α i)) (F i)
+  have := total_variation_map_le (pairConsistencyIndicator.map fun ω α => Z α i ω) (Measure.pi fun α =>
+      box_estimate_of_components (z α i)) (F i)
   rwa [Measure.map_map Measurable.of_discrete (measurable_local_family (h.1 · i))] at this
 
 theorem JointBoxLaw.comp {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (e : τ ↪ σ) : R.JointBoxLaw (Z ∘ e) (z ∘ e) :=
@@ -338,34 +363,41 @@ theorem JointBoxLaw.comp {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z)
 theorem JointBoxLaw.coordinate2 {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (α : σ) : R.BoxLaw (Z α) (z α) :=
   h.comp ⟨fun _ : Unit => α, fun _ _ _ => rfl⟩
 
-theorem BoxLaw.box_total_variation_is_small {Z z} (h : R.BoxLaw Z z) : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) := by
+theorem BoxLaw.box_total_variation_is_small {Z z} (h : R.BoxLaw Z z) : R.IsInverseScaleError fun i =>
+    totalVariationDistance (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) := by
   simpa only [PiMeasureBox.map_pi_unit_eval] using JointBoxLaw.map_total_variation_is_small h fun _ x => x ()
 
 theorem box_law_of_small_total_variation {Z : IntegerProcess} {z} (l : ∀ i, Loc (Z i)) (hz : R.AdmissibleLogWidth z)
-    (h : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i))) : R.BoxLaw Z z := by
+    (h : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map (Z i))
+        (box_estimate_of_components (z i))) : R.BoxLaw Z z := by
   refine ⟨fun _ => l, fun _ => hz, h.mono (fun _ => total_variation_nonneg _ _) fun i => ?_⟩
   have := total_variation_map_le (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) fun x (_ : Unit) => x
   rwa [Measure.map_map Measurable.of_discrete (measurable_of_local (l i)), PiMeasureBox.map_const_unit_pi] at this
 
 theorem BoxLaw.le_ack_five_factorial_add {Z z} (h : R.BoxLaw Z z) : R.ImportedBelow Z fun i => Real.exp (z i) := by
   refine h.box_total_variation_is_small.mono (fun _ => measureReal_nonneg) fun i => ?_
-  have := abs_sub_le_total_variation (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i)) {x | Real.exp (z i) < |(x : ℝ)|}
+  have := abs_sub_le_total_variation (pairConsistencyIndicator.map (Z i)) (box_estimate_of_components (z i))
+      {x | Real.exp (z i) < |(x : ℝ)|}
   rw [map_measureReal_apply (measurable_of_local (h.1 () i)) MeasurableSet.of_discrete, measureReal_def (box_estimate_of_components _),
     PiMeasureBox.box_measure_outside_zero, ENNReal.toReal_zero, sub_zero] at this
   exact (le_abs_self _).trans this
 
-theorem JointBoxLaw.approx_indep_of_other_coords {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (α : σ) (e : τ → σ) (he : ∀ β, e β ≠ α) :
+theorem JointBoxLaw.approx_indep_of_other_coords {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (α : σ) (e : τ →
+    σ) (he : ∀ β, e β ≠ α) :
     R.ApproxIndependent (Z α) (Z ∘ e) := by
   have h₀ := h.map_total_variation_is_small fun _ x => (x α, fun β => x (e β))
   have h₁ := h.map_total_variation_is_small fun _ x => x α
   have h₂ := h.map_total_variation_is_small fun _ x β => x (e β)
-  refine (h₀.add (h₁.add h₂)).mono (fun _ => total_variation_nonneg _ _) fun i => (total_variation_triangle _ _ _).trans (add_le_add le_rfl ?_)
+  refine (h₀.add (h₁.add h₂)).mono (fun _ => total_variation_nonneg _ _) fun i =>
+      (total_variation_triangle _ _ _).trans (add_le_add le_rfl ?_)
   rw [PiMeasureBox.map_pi_eval_prod_eq _ α e he, total_variation_symm]
   exact total_variation_prod_le _ _ _ _
-theorem ApproxIndependent.comp {Z : IntegerProcess} {V : σ → IntegerProcess} (l : ∀ i, Loc (Z i)) (l' : ∀ α i, Loc (V α i)) (h : R.ApproxIndependent Z V)
+theorem ApproxIndependent.comp {Z : IntegerProcess} {V : σ → IntegerProcess} (l : ∀ i, Loc (Z i)) (l' : ∀ α i,
+    Loc (V α i)) (h : R.ApproxIndependent Z V)
     (f : τ → ℕ → (σ → ℤ) → ℤ) : R.ApproxIndependent Z fun β i ω => f β i fun α => V α i ω := by
   refine IsInverseScaleError.mono h (fun _ => total_variation_nonneg _ _) fun i => ?_
-  have := total_variation_map_le (pairConsistencyIndicator.map fun ω => (Z i ω, fun α => V α i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map fun ω α => V α i ω))
+  have := total_variation_map_le (pairConsistencyIndicator.map fun ω => (Z i ω, fun α =>
+      V α i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map fun ω α => V α i ω))
     (Prod.map id fun x β => f β i x)
   rwa [Measure.map_map Measurable.of_discrete ((measurable_of_local (l i)).prodMk (measurable_local_family (l' · i))),
     ← Measure.map_prod_map _ _ measurable_id Measurable.of_discrete, Measure.map_id,
@@ -375,15 +407,18 @@ theorem approx_indep_of_indepFun {Z : IntegerProcess} {V : σ → IntegerProcess
   refine zero_is_small.congr' (Eventually.of_forall fun i => ?_)
   rw [(ProbabilityTheory.indepFun_iff_map_prod_eq_prod_map_map (measurable_of_local (l i)).aemeasurable
     (measurable_local_family (l' · i)).aemeasurable).1 (h i), total_variation_self]
-theorem JointBoxLaw.option {V : σ → IntegerProcess} {v} (h : R.JointBoxLaw V v) {Z z} (hDataZ : R.BoxLaw Z z) (hi : R.ApproxIndependent Z V) :
+theorem JointBoxLaw.option {V : σ → IntegerProcess} {v} (h : R.JointBoxLaw V v) {Z z} (hDataZ : R.BoxLaw Z z)
+    (hi : R.ApproxIndependent Z V) :
     R.JointBoxLaw (fun o : Option σ => o.elim Z V) fun o => o.elim z v := by
-  refine ⟨?_, ?_, (IsInverseScaleError.add hi (hDataZ.box_total_variation_is_small.add h.2.2)).mono (fun _ => total_variation_nonneg _ _) fun i => ?_⟩
+  refine ⟨?_, ?_, (IsInverseScaleError.add hi (hDataZ.box_total_variation_is_small.add h.2.2)).mono (fun _ =>
+      total_variation_nonneg _ _) fun i => ?_⟩
   · rintro (_ | α)
     exacts [hDataZ.1 (), h.1 α]
   · rintro (_ | α)
     exacts [hDataZ.2.1 (), h.2.1 α]
   have h₁ := total_variation_map_le (pairConsistencyIndicator.map fun ω => (Z i ω, fun α => V α i ω))
-    ((box_estimate_of_components (z i)).prod (Measure.pi fun α => box_estimate_of_components (v α i))) fun c (o : Option σ) => o.elim c.1 c.2
+    ((box_estimate_of_components (z i)).prod (Measure.pi fun α => box_estimate_of_components (v α i))) fun c (o :
+        Option σ) => o.elim c.1 c.2
   rw [Measure.map_map Measurable.of_discrete ((measurable_of_local (hDataZ.1 () i)).prodMk (measurable_local_family (h.1 · i))),
     PiMeasureBox.map_option_elim_pi] at h₁
   refine le_trans (le_of_eq ?_) (h₁.trans ((total_variation_triangle _ _ _).trans (add_le_add le_rfl (total_variation_prod_le _ _ _ _))))
@@ -399,8 +434,10 @@ theorem exists_renaming_of_close_laws {Z Z' : σ → IntegerProcess} (h : ∀ α
   refine ⟨g, fun α => IsInverseScaleError.mono hl (fun _ => measureReal_nonneg) fun i => le_trans ?_ (hg i)⟩
   exact measureReal_mono fun ω hω hc => hω (congrFun hc α)
 
-private theorem exists_exact_independent_boxes {Z : σ → IntegerProcess} (h : ∀ α i, Loc (Z α i)) {w : τ → ℕ → ℝ} (hw : ∀ β, R.AdmissibleLogWidth (w β)) :
-    ∃ W : τ → IntegerProcess, R.JointBoxLaw W w ∧ (∀ i, pairConsistencyIndicator.map (fun ω β => W β i ω) = Measure.pi fun β => box_estimate_of_components (w β i)) ∧
+private theorem exists_exact_independent_boxes {Z : σ → IntegerProcess} (h : ∀ α i, Loc (Z α i)) {w : τ → ℕ →
+    ℝ} (hw : ∀ β, R.AdmissibleLogWidth (w β)) :
+    ∃ W : τ → IntegerProcess, R.JointBoxLaw W w ∧ (∀ i, pairConsistencyIndicator.map (fun ω β => W β i ω) =
+        Measure.pi fun β => box_estimate_of_components (w β i)) ∧
       ∀ i, ProbabilityTheory.IndepFun (fun ω β => W β i ω) (fun ω α => Z α i ω) pairConsistencyIndicator := by
   choose W hl hEq17 hi using fun i => exists_independent_box_family (PrimeCoordinates.Loc.stack (h · i)) (w · i)
   refine ⟨fun β i => W i β, ⟨fun β i => hl i β, hw, ?_⟩, hEq17, hi⟩
@@ -410,7 +447,8 @@ theorem remove_basic_tensor {Z : σ → IntegerProcess} (h : ∀ α i, Loc (Z α
     ∃ W : IntegerProcess, R.BoxLaw W w ∧ ∀ i, ProbabilityTheory.IndepFun (W i) (fun ω α => Z α i ω) pairConsistencyIndicator := by
   obtain ⟨W, hW, -, hi⟩ := exists_exact_independent_boxes h (w := fun _ : Unit => w) fun _ => hw
   exact ⟨W (), hW.coordinate2 (), fun i => (hi i).comp (measurable_pi_apply ()) measurable_id⟩
-theorem exists_independent_box_extension {Z : σ → IntegerProcess} (h : ∀ α i, Loc (Z α i)) {w : τ → ℕ → ℝ} (hw : ∀ β, R.AdmissibleLogWidth (w β)) :
+theorem exists_independent_box_extension {Z : σ → IntegerProcess} (h : ∀ α i, Loc (Z α i)) {w : τ → ℕ →
+    ℝ} (hw : ∀ β, R.AdmissibleLogWidth (w β)) :
     ∃ W : τ → IntegerProcess, R.JointBoxLaw W w ∧
       (∀ i, ProbabilityTheory.IndepFun (fun ω β => W β i ω) (fun ω α => Z α i ω) pairConsistencyIndicator) ∧
       ∀ {ρ : Type} [Fintype ρ] (f : ρ → ℕ → (σ → ℤ) → ℤ) (y : ρ → ℕ → ℝ),
@@ -427,7 +465,8 @@ theorem exists_independent_box_extension {Z : σ → IntegerProcess} (h : ∀ α
   have hind : ProbabilityTheory.IndepFun (fun ω γ => f γ i fun α => Z α i ω) (fun ω β => W β i ω) pairConsistencyIndicator :=
     (hi i).symm.comp (φ := fun x γ => f γ i x) Measurable.of_discrete measurable_id
   have h₁ := total_variation_map_le (pairConsistencyIndicator.map fun ω => (fun γ => f γ i fun α => Z α i ω, fun β => W β i ω))
-    ((Measure.pi fun γ => box_estimate_of_components (y γ i)).prod (Measure.pi fun β => box_estimate_of_components (w β i))) fun c => Sum.elim c.1 c.2
+    ((Measure.pi fun γ => box_estimate_of_components (y γ i)).prod (Measure.pi fun β =>
+        box_estimate_of_components (w β i))) fun c => Sum.elim c.1 c.2
   rw [Measure.map_map Measurable.of_discrete (hMeasurableY.prodMk hMeasurableW), PiMeasureBox.map_sum_elim_pi,
     (ProbabilityTheory.indepFun_iff_map_prod_eq_prod_map_map hMeasurableY.aemeasurable hMeasurableW.aemeasurable).1 hind, hEq17] at h₁
   refine le_trans (le_of_eq ?_) (h₁.trans ((total_variation_prod_le _ _ _ _).trans_eq (by rw [total_variation_self, add_zero])))
@@ -443,7 +482,8 @@ private def coordinateStabilizer (I : Finset CoordSlot) : Subgroup finiteRenamin
   mul_mem' {_ k'} hk hk' ω m hm := (hk (k'.1 ω) m hm).trans (hk' ω m hm)
   inv_mem' {k} hk ω m hm := (hk (k.1.symm ω) m hm).symm.trans (congrFun (k.1.apply_symm_apply ω) m)
 
-theorem DisjointCoordinateStabilizers.exists_subgroup {ι : Type} {H : ι → Set ProjectiveVarieties2} (h : DisjointCoordinateStabilizers H) (a : ι) :
+theorem DisjointCoordinateStabilizers.exists_subgroup {ι : Type} {H : ι → Set ProjectiveVarieties2} (h :
+    DisjointCoordinateStabilizers H) (a : ι) :
     ∃ K : Subgroup ProjectiveVarieties2, (K : Set ProjectiveVarieties2) = H a := by
   obtain ⟨g, I, -, hH⟩ := h
   refine ⟨(Subgroup.pi Set.univ fun i => coordinateStabilizer (I a i)).comap (MulAut.conj g⁻¹).toMonoidHom, ?_⟩

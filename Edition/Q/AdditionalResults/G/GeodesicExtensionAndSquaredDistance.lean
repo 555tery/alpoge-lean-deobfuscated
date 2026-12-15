@@ -30,7 +30,8 @@ lemma hom_isSaturated (h : Spec K Z D) : ∃ (Y : Type) (E : Y → Y → ℝ) (i
   have a1 := (m1 x v r hr).1; have a2 := (m1 x v r' hr').1
   rw [hi] at a1 a2
   rw [← abs_of_nonneg (I.o153732 h x v), ← abs_mul, abs_le]
-  constructor <;> linarith [I.degree_blockSum_ge hSpace (i x) (m x v r) (m x v r'), I.degree_blockSum_ge hSpace (i x) (m x v r') (m x v r),
+  constructor <;> linarith [I.degree_blockSum_ge hSpace (i x) (m x v r) (m x v r'), I.degree_blockSum_ge hSpace (i x)
+      (m x v r') (m x v r),
     I.comm hSpace (m x v r) (m x v r')]
 
 lemma cat (h : Spec K Z D) {x v r c} (hr : r ∈ Set.Icc (0:ℝ) 1) (e : M.IsBetweenAt D x v r c) (z) :
@@ -44,7 +45,8 @@ lemma cat (h : Spec K Z D) {x v r c} (hr : r ∈ Set.Icc (0:ℝ) 1) (e : M.IsBet
   obtain ⟨Y, E, i, m, hY, hi, m1, hComparisonLe⟩ := hom_isSaturated h
   have eq : ∀ s ∈ Set.Icc (0:ℝ) 1, ∀ c, M.IsBetweenAt D x v s c → E (m x v s) (i z) = D c z := fun s hs c e => by
     have := I.dist_eq_zero_of_is_between_at hY (c := i c) (by simpa only [M.IsBetweenAt, hi] using e) (m1 x v s hs)
-    linarith [hi c z, I.degree_blockSum_ge hY (i c) (m x v s) (i z), I.degree_blockSum_ge hY (m x v s) (i c) (i z), I.comm hY (i c) (m x v s)]
+    linarith [hi c z, I.degree_blockSum_ge hY (i c) (m x v s) (i z), I.degree_blockSum_ge hY (m x v s) (i c) (i z),
+        I.comm hY (i c) (m x v s)]
   have hDistContinuous : ContinuousOn (fun s => E (m x v s) (i z)) (Set.Icc 0 1) :=
     (LipschitzOnWith.of_le_add_mul' (D x v) fun s a t b => by
       rw [Real.dist_eq, mul_comm, ← hComparisonLe x v s a t b, add_comm]; exact I.degree_blockSum_ge hY ..).continuousOn

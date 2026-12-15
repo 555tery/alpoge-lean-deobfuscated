@@ -86,7 +86,8 @@ theorem exists_stable_geometric_torsion (hΔ : W.Δ ≠ 0) (σ : F →+* ℂ) (f
   rw [map_zsmul, hk, map_geometric_point_galois (W.map f) ι hρ g (τ : ℂ →+* ℂ) hW
     (fun x => hτ x)]
 
-theorem stable_complex_torsion_order_le {B : ℕ → ℕ} (hB : stableCyclicTorsionBound B) (hΔ : W.Δ ≠ 0) (hExpFactor : NoComplexMultiplication W)
+theorem stable_complex_torsion_order_le {B : ℕ → ℕ} (hB : stableCyclicTorsionBound B) (hΔ : W.Δ ≠ 0) (hExpFactor :
+    NoComplexMultiplication W)
     (σ : F →+* ℂ) (f : F →+* K) (κ : K →+* ℂ) (hf : κ.comp f = σ) {m : ℕ} (hm : finrank ℚ K ≤ m)
     (P : (W.map σ).toAffine.Point) (hP : 0 < addOrderOf P)
     (hstab : ∀ (τ : ℂ ≃+* ℂ) (h : (W.map σ).map (τ : ℂ →+* ℂ) = W.map σ), (∀ x, τ (κ x) = κ x) →

@@ -95,8 +95,8 @@ theorem valuation_logJacDet_coords_eq_one {d : ℕ} (X : DifferentialFieldPresen
   rw [logJacDet_coords_eq_prod_inv, map_prod]
   exact Finset.prod_eq_one fun i _ => by rw [map_inv₀, valuation_coord_eq_one X hO i, inv_one]
 
-theorem exists_strict_factor_for_succ_pow {K : Type} [Field K] {O : ValuationSubring K} {k : ℕ} {π a a' : K} (hPiNeZero : π ≠ 0)
-    (hPiValue : O.valuation π ≤ 1) (hPiPowNe : 0 < k → O.valuation π < 1) (hk : 1 ≤ O.valuation (π ^ k * a))
+theorem exists_strict_factor_for_succ_pow {K : Type} [Field K] {O : ValuationSubring K} {k : ℕ} {π a a' : K} (hPiNe19 : π ≠ 0)
+    (hPiLe2 : O.valuation π ≤ 1) (hPiLt : 0 < k → O.valuation π < 1) (hk : 1 ≤ O.valuation (π ^ k * a))
     (ha' : a' ≠ 0) (hlt : O.valuation a < O.valuation a') :
     ∃ π' : K, π' ≠ 0 ∧ O.valuation π' ≤ 1 ∧ O.valuation π' < 1 ∧
       1 ≤ O.valuation (π' ^ (k + 1) * a') := by
@@ -126,7 +126,7 @@ theorem exists_strict_factor_for_succ_pow {K : Type} [Field K] {O : ValuationSub
       _ ≤ O.valuation ρ ^ k * (O.valuation ρ * O.valuation a') := by gcongr
       _ = O.valuation ρ ^ k * O.valuation ρ * O.valuation a' := by rw [mul_assoc]
   · rw [not_or, not_le] at hc
-    refine ⟨π, hPiNeZero, hPiValue, hPiPowNe (Nat.pos_of_ne_zero hc.1), ?_⟩
+    refine ⟨π, hPiNe19, hPiLe2, hPiLt (Nat.pos_of_ne_zero hc.1), ?_⟩
     rw [map_mul, map_pow, pow_succ]
     calc (1 : _) ≤ O.valuation π ^ k * (O.valuation ρ * O.valuation a') := hk
       _ ≤ O.valuation π ^ k * (O.valuation π * O.valuation a') := by gcongr; exact hc.2.le
@@ -155,12 +155,12 @@ theorem approx_unit_bound_of_iterated_step : DeriveApproxUnitBoundOrSep := by
       rw [h, map_zero] at hWitness
       exact zero_ne_one hWitness
     | succ k ih =>
-      rcases ih (by omega) with h | h | ⟨u, hu, hu1, hu0, π, hPiNeZero, hPiValue, hPiPowNe, hπ⟩
+      rcases ih (by omega) with h | h | ⟨u, hu, hu1, hu0, π, hPiNe19, hPiLe2, hPiLt, hπ⟩
       · exact Or.inl h
       · exact Or.inr (Or.inl h)
       have hsk : s ≤ G^[k] s := hG.le_growth_iterate k s
       rcases hR (G^[k] s) d m X b O u (graded_family_mono18 X hsk hy) (hms.trans hsk) (alg_of_size_mono2 hsk hb)
-          hO hu hu1 hu0 with hle | ⟨u', hu', hUnitAlg, hlt⟩ | hsep
+          hO hu hu1 hu0 with hle | ⟨u', hu', hUnitLe, hlt⟩ | hsep
       · left
         unfold DifferentialFieldPresentation.HasApproximateUnitBound
         exact ⟨u, hu1, Or.inl hle⟩
@@ -168,18 +168,18 @@ theorem approx_unit_bound_of_iterated_step : DeriveApproxUnitBoundOrSep := by
           intro h
           rw [h, map_zero] at hlt
           exact (not_lt.mpr zero_le) hlt
-        obtain ⟨π', h0, h1, h2, h3⟩ := exists_strict_factor_for_succ_pow hPiNeZero hPiValue hPiPowNe hπ hMeanZero hlt
-        refine Or.inr (Or.inr ⟨u', ?_, hUnitAlg, hMeanZero, π', h0, h1, fun _ => h2, h3⟩)
+        obtain ⟨π', h0, h1, h2, h3⟩ := exists_strict_factor_for_succ_pow hPiNe19 hPiLe2 hPiLt hπ hMeanZero hlt
+        refine Or.inr (Or.inr ⟨u', ?_, hUnitLe, hMeanZero, π', h0, h1, fun _ => h2, h3⟩)
         rw [Function.iterate_succ_apply']
         exact hu'
       · refine Or.inr (Or.inl (bounded_valuation_separation_mono X ?_ hsep))
         rw [← Function.iterate_succ_apply' G k s]
         exact hsG _ hk
-  rcases key L le_rfl with h | h | ⟨u, -, hu1, -, π, hPiNeZero, -, hPiPowNe, hπ⟩
+  rcases key L le_rfl with h | h | ⟨u, -, hu1, -, π, hPiNe19, -, hPiLt, hπ⟩
   · exact Or.inl h
   · exact Or.inr h
   · left
     unfold DifferentialFieldPresentation.HasApproximateUnitBound
-    exact ⟨u, hu1, Or.inr ⟨π, hPiNeZero, hPiPowNe hL, hπ⟩⟩
+    exact ⟨u, hu1, Or.inr ⟨π, hPiNe19, hPiLt hL, hπ⟩⟩
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

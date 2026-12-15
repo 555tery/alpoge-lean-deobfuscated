@@ -10,8 +10,8 @@ import P.Arithmetic.W.WittPerturbationAndDivisibilityStatements
 noncomputable section
 namespace ArithmeticCore.Flat.One
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (lowWeightTaylorSum)
+open ArithmeticCore.Gadget
+open ArithmeticCore.Gadget.MonicPolynomialData (lowWeightTaylorSum)
 
 namespace RootConstraintExpansion
 

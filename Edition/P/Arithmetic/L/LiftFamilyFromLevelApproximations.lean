@@ -52,8 +52,10 @@ theorem conclude_lift_family : densityApproxOfAllLevels := by
   have : Scales.Control (n : ℝ) := ⟨Nat.cast_le.2 m₁⟩
   have : Scales.Control ((10 : ℕ) : ℝ) := ⟨Nat.cast_le.2 m₃⟩
   have : Scales.Control (2000 : ℝ) := ⟨by exact_mod_cast m₂⟩
-  have all := eventually_scale_iff.1 ((ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := 10) (by omega)).and (ArithmeticCore.Scales.eventually_scale_pos.and
-    (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1 (le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))))
+  have all := eventually_scale_iff.1 ((ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ :=
+      10) (by omega)).and (ArithmeticCore.Scales.eventually_scale_pos.and
+    (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1 (le_T_of_le_million (by norm_num))
+        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))))
   have hSevenLeT : (7 : ℝ) ≤ t := (le_T_of_le_million (by norm_num)).trans hT
   have ht : (3 : ℝ) ≤ t := by linarith
   have hSevenLeJ : (7 : ℝ) ≤ J :=

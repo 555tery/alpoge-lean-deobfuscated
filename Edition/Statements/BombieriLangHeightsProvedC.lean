@@ -23,12 +23,12 @@ def toPair (P : BombieriLangHeights.AbcStatement.Pair) : _root_.StatementData.Pa
   @_root_.StatementData.Pair.mk P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.adjoin_x P.n P.der P.r P.g P.deg P.homogeneous P.proper
 
 def ofPair (P : _root_.StatementData.Pair) : BombieriLangHeights.AbcStatement.Pair :=
-  @BombieriLangHeights.AbcStatement.Pair.mk P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.adjoin_eq_top P.n P.shiftDerivation P.r P.g P.deg P.homogeneous P.proper
+  @BombieriLangHeights.AbcStatement.Pair.mk P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.auxProof P.n P.shiftDerivation P.r P.g P.deg P.homogeneous P.proper
 
 theorem inverse : (∀ P, ofPair (toPair P) = P) ∧ ∀ P, toPair (ofPair P) = P :=
   ⟨fun _ => rfl, fun _ => rfl⟩
 
-theorem bombieriLangWithIffImported (G : ℕ → ℕ) : BombieriLangHeights.Arithmetic.DivisorialModels.LangVojtaWith G ↔ _root_.ArithmeticCore.ProofSteps.ImportedLangVojtaWith G :=
+theorem lang_vojta_with_iff (G : ℕ → ℕ) : BombieriLangHeights.Arithmetic.DivisorialModels.LangVojtaWith G ↔ _root_.ArithmeticCore.ProofSteps.ImportedLangVojtaWith G :=
   ⟨fun h g P => h g (ofPair P), fun h g P => h g (toPair P)⟩
 
 theorem logFormsAreDivisorialIffImported : BombieriLangHeights.LogFormsAreDivisorial ↔ (type_of% @ArithmeticCore.ProofSteps.importedLogFormsAreDivisorialProof) :=
@@ -36,7 +36,7 @@ theorem logFormsAreDivisorialIffImported : BombieriLangHeights.LogFormsAreDiviso
 
 theorem iff : BombieriLangHeights.WithForms ↔ ((type_of% @ArithmeticCore.ProofSteps.importedQuantitativeLangVojtaProof) ∧
     (type_of% @ArithmeticCore.ProofSteps.importedLogFormsAreDivisorialProof)) :=
-  and_congr (bombieriLangWithIffImported _) logFormsAreDivisorialIffImported
+  and_congr (lang_vojta_with_iff _) logFormsAreDivisorialIffImported
 
 theorem published_result : BombieriLangHeights.WithForms :=
   iff.2 ⟨ArithmeticCore.ProofSteps.importedQuantitativeLangVojtaProof, @ArithmeticCore.ProofSteps.importedLogFormsAreDivisorialProof⟩

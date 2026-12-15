@@ -26,7 +26,7 @@ private theorem endpointCutWeight_succ_bounds (a k : ℕ) :
       _ = (1000 * (a + 1)) ^ k * (1000 * (a + 1)) := mul_comm _ _
 
 private theorem small_mono_right {X b b' : ℕ} {σ : Type} {P : MvPolynomial σ ℤ} (hX : 1 ≤ X)
-    (hb : b ≤ b') (h : ArithmeticCore.UniformSelection.HeightDescent.Small2 X b P) : ArithmeticCore.UniformSelection.HeightDescent.Small2 X b' P := by
+    (hb : b ≤ b') (h : ArithmeticCore.UniformSelection.PolyNorms.Small2 X b P) : ArithmeticCore.UniformSelection.PolyNorms.Small2 X b' P := by
   obtain ⟨h₁, h₂⟩ := h
   exact ⟨h₁.trans hb, h₂.trans (Nat.pow_le_pow_right hX hb)⟩
 
@@ -39,20 +39,20 @@ private theorem locallyRealizable_mono {F : Type} [Field F] {𝒢 : Germ F} {a X
   exact Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) hc)
 
 private theorem weightedSimplex_iterateDerivList (hR : GermBasicProperties) {𝒢 : Germ ℚ} {a X L : ℕ} {κ : Type}
-    {v : κ → Derivation ℚ 𝒢.K 𝒢.K} (hStageBound : 𝒢.Admissible4 a X L 4) (hWitness : 𝒢.GridBoundary X L v) {f : 𝒢.K}
+    {v : κ → Derivation ℚ 𝒢.K 𝒢.K} (hRealizable5 : 𝒢.Admissible4 a X L 4) (hWitness : 𝒢.GridBoundary X L v) {f : 𝒢.K}
     (hf : 𝒢.weightedSimplex X L f) :
     ∀ ℓ : List κ, ℓ.length ≤ a → 𝒢.weightedSimplex X (L + ℓ.length * endpointCutWeight a 2) (iteratedDeriv2 v ℓ f)
   | [], _ => by simpa [iteratedDeriv2] using hf
   | i :: ℓ, hlen => by
     have hlen' : ℓ.length + 1 ≤ a := by simpa using hlen
-    have ih := weightedSimplex_iterateDerivList hR hStageBound hWitness hf ℓ (by omega)
-    have hX : 1 ≤ X := by have := hStageBound.2.2.1; omega
+    have ih := weightedSimplex_iterateDerivList hR hRealizable5 hWitness hf ℓ (by omega)
+    have hX : 1 ≤ X := by have := hRealizable5.2.2.1; omega
     have h23 : a * endpointCutWeight a 2 ≤ endpointCutWeight a 3 ∧ 2 * endpointCutWeight a 2 ≤ endpointCutWeight a 3 := endpointCutWeight_succ_bounds a 2
-    have hThreeLtFour : a * endpointCutWeight a 3 ≤ endpointCutWeight a 4 ∧ 2 * endpointCutWeight a 3 ≤ endpointCutWeight a 4 := endpointCutWeight_succ_bounds a 3
+    have hCutWeight3 : a * endpointCutWeight a 3 ≤ endpointCutWeight a 4 ∧ 2 * endpointCutWeight a 3 ≤ endpointCutWeight a 4 := endpointCutWeight_succ_bounds a 3
     have hmul : (ℓ.length + 1) * endpointCutWeight a 2 ≤ a * endpointCutWeight a 2 := Nat.mul_le_mul_right _ hlen'
     rw [add_mul, one_mul] at hmul
     have hr : 𝒢.Admissible4 a X (L + ℓ.length * endpointCutWeight a 2) 2 :=
-      locallyRealizable_mono hStageBound (by omega) (by omega)
+      locallyRealizable_mono hRealizable5 (by omega) (by omega)
     have hVZero : ∀ k, 𝒢.weightedSimplex X (L + ℓ.length * endpointCutWeight a 2) (v i (𝒢.T k)) := fun k =>
       (hR ℚ 𝒢 a X L).1 X _ _ hX le_rfl (by omega) (hWitness.2 i k)
     have h := (hR ℚ 𝒢 a X (L + ℓ.length * endpointCutWeight a 2)).2.2.2.2.2.1 _ (v i) hr ih hVZero
@@ -62,18 +62,18 @@ private theorem weightedSimplex_iterateDerivList (hR : GermBasicProperties) {�
     exact h
 
 theorem iterated_derivation_weight_bound : DerivativeBasisAssembly := by
-  intro hR hHoms 𝒢 a X L j κ ν _ _ v Ψ hStageBound hν hj hWitness hΨ
-  have hX : 1 ≤ X := by have := hStageBound.2.2.1; omega
+  intro hR hHoms 𝒢 a X L j κ ν _ _ v Ψ hRealizable5 hν hj hWitness hΨ
+  have hX : 1 ≤ X := by have := hRealizable5.2.2.1; omega
   have h23 : a * endpointCutWeight a 2 ≤ endpointCutWeight a 3 ∧ 2 * endpointCutWeight a 2 ≤ endpointCutWeight a 3 := endpointCutWeight_succ_bounds a 2
-  have hThreeLtFour : a * endpointCutWeight a 3 ≤ endpointCutWeight a 4 ∧ 2 * endpointCutWeight a 3 ≤ endpointCutWeight a 4 := endpointCutWeight_succ_bounds a 3
+  have hCutWeight3 : a * endpointCutWeight a 3 ≤ endpointCutWeight a 4 ∧ 2 * endpointCutWeight a 3 ≤ endpointCutWeight a 4 := endpointCutWeight_succ_bounds a 3
   have hreg : ∀ ℓ : List κ, ℓ.length ≤ j → ∀ l,
       𝒢.weightedSimplex X (L + endpointCutWeight a 3) (iteratedDeriv2 v ℓ (Ψ l)) := by
     intro ℓ hℓ l
     have hmul : ℓ.length * endpointCutWeight a 2 ≤ a * endpointCutWeight a 2 := Nat.mul_le_mul_right _ (hℓ.trans hj)
     exact (hR ℚ 𝒢 a X _).1 X _ _ hX le_rfl (by omega)
-      (weightedSimplex_iterateDerivList hR hStageBound hWitness (hΨ l) ℓ (by omega))
+      (weightedSimplex_iterateDerivList hR hRealizable5 hWitness (hΨ l) ℓ (by omega))
   refine ⟨hreg, ?_⟩
-  have hRealizable : 𝒢.Admissible4 a X (L + endpointCutWeight a 3) 2 := locallyRealizable_mono hStageBound (by omega) (by omega)
+  have hRealizable : 𝒢.Admissible4 a X (L + endpointCutWeight a 3) 2 := locallyRealizable_mono hRealizable5 (by omega) (by omega)
   classical
   let S : Set (List κ) := {ℓ | ℓ.length < j}
   let _ : Fintype S := (List.finite_length_lt κ j).fintype

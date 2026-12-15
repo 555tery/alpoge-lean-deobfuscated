@@ -106,7 +106,7 @@ theorem PrimeClassIndex.scaling_exponent_le (l c W : ℕ) (f : PrimeClassIndex B
   unfold PrimeClassIndex.scalingExponent
   split_ifs <;> omega
 
-def buildAuxiliaryModel [Fintype B] (𝓜 : ImportedModel γ s Φ B) (A l c W D₀ : ℕ) (bounds_pull : PrimeClassIndex B s A) :
+def buildAuxiliaryModel [Fintype B] (𝓜 : ImportedModel γ s Φ B) (A l c W D₀ : ℕ) (stage4 : PrimeClassIndex B s A) :
     AuxiliaryModel γ Φ B s A where
   D := commonDenominator5 𝓜 A l (A + W + D₀ + 1)
   W := 𝓜.W.map (extendVariables2 γ B s A)
@@ -119,20 +119,20 @@ def buildAuxiliaryModel [Fintype B] (𝓜 : ImportedModel γ s Φ B) (A l c W D�
   be f := Polynomial.C (denominatorComplement 𝓜 A l (A + W + D₀ + 1) f l (f.scalingExponent l c W) D₀) *
     (𝓜.el (𝓜.twistedBlock f.1)).map (extendVariables2 γ B s A) ^ l
   exceptionRateNNReal f o := o.elim 0 fun i => (𝓜.el (𝓜.fr f.1 i)).map (extendVariables2 γ B s A)
-  hMemSet f o := o.elim Polynomial.X fun i => (𝓜.mp (𝓜.fr f.1 i)).map (extendVariables2 γ B s A)
-  traceOrthogonalCenter f o := o.elim (Polynomial.C (commonDenominator5 𝓜 A l (A + W + D₀ + 1) * primeClassVariable f)) fun i =>
+  secondaryRate f o := o.elim Polynomial.X fun i => (𝓜.mp (𝓜.fr f.1 i)).map (extendVariables2 γ B s A)
+  extraSets f o := o.elim (Polynomial.C (commonDenominator5 𝓜 A l (A + W + D₀ + 1) * primeClassVariable f)) fun i =>
     Polynomial.C (denominatorComplement 𝓜 A l (A + W + D₀ + 1) f 1 (f.exponent17 i).toNat 0 * primeClassVariable f ^ (-f.exponent17 i).toNat) *
       Polynomial.X
-  badPrime f := !decide (f.2.1 = 0)
-  inf := bounds_pull
+  isActive2 f := !decide (f.2.1 = 0)
+  inf := stage4
   monic := ⟨𝓜.monic.1.map _, fun f o => by
     cases o with
     | none => exact Polynomial.monic_X
     | some i => exact (𝓜.monic.2 _).map _⟩
 
 theorem auxiliary_model_exists : AuxiliaryModelExists := by
-  intro γ Φ B _ s A l c W D₀ 𝓜 bounds_pull
-  refine ⟨buildAuxiliaryModel 𝓜 A l c W D₀ bounds_pull, rfl, ?_⟩
+  intro γ Φ B _ s A l c W D₀ 𝓜 stage4
+  refine ⟨buildAuxiliaryModel 𝓜 A l c W D₀ stage4, rfl, ?_⟩
   unfold IsAuxiliaryModel
   dsimp only
   refine ⟨fun f => by simp [buildAuxiliaryModel], rfl, fun f => ⟨rfl, rfl⟩, fun f i => ⟨rfl, rfl⟩,

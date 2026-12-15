@@ -144,7 +144,8 @@ theorem kernel (σ : F →+* ℂ) (t y : K) (Q : F[X][X]) (hQNonneg : Q ≠ 0) (
 theorem eval_zero_of_complex_eval_zero (σ : F →+* ℂ) (t y : K) (Q : F[X][X]) (hQNonneg : Q ≠ 0) (hQ : evalBivariate6 t y Q = 0)
     (hMin2 : ∀ h : F[X][X], h ≠ 0 → evalBivariate6 t y h = 0 → Q.natDegree ≤ h.natDegree)
     (hint : ∀ v : K, IsIntegral (IntermediateField.adjoin F {t}) v) (z w : ℂ)
-    (hz : ModelValuationProperties σ z) (hPowNonnegQ : evalBivariateComplex σ z w Q = 0) (h : F[X][X]) (he : evalBivariateComplex σ z w h = 0) :
+    (hz : ModelValuationProperties σ z) (hPowNonnegQ : evalBivariateComplex σ z w Q = 0) (h : F[X][X]) (he :
+        evalBivariateComplex σ z w h = 0) :
     evalBivariate6 t y h = 0 := by
   by_contra hNonzero
   obtain ⟨R, -, hR, hRBound⟩ := exists_nonzero_bivariate_relation2 t (evalBivariate6 t y h) (hint _)
@@ -479,7 +480,8 @@ theorem complex_branches_of_jacobian : ComplexBranchesOfJacobian := by
     IsIntegral.of_finite _ v
   obtain ⟨Q, hQNonneg, hQ, hMin2⟩ := complex_branches_of_jacobian.exists_bivariate_relation_min_nat_degree t y (hint y)
   have hEventuallyLower : ∀ χ : embeddingsOver K σ, ∀ h,
-      complex_branches_of_jacobian.evalBivariateComplex σ (χ.1 t) (χ.1 y) h = χ.1 (complex_branches_of_jacobian.evalBivariate6 t y h) := by
+      complex_branches_of_jacobian.evalBivariateComplex σ (χ.1 t) (χ.1 y) h =
+          χ.1 (complex_branches_of_jacobian.evalBivariate6 t y h) := by
     intro χ h
     rw [← complex_branches_of_jacobian.comp_eval_bivariate σ χ.1 χ.2 t y]
     rfl
@@ -497,7 +499,8 @@ theorem complex_branches_of_jacobian : ComplexBranchesOfJacobian := by
     huniq _ h1 _ h2 (by rw [hEventuallyLower, hQ, map_zero])
   have hBounded3 := complex_branches_of_jacobian.differentiableOn_eval_graph σ b g U₀ hg
   set U := U₀ ∩ (fun z => complex_branches_of_jacobian.evalBivariateComplex σ z (g z) b) ⁻¹' {0}ᶜ with hUDef2
-  refine ⟨U, V, fun z => complex_branches_of_jacobian.evalBivariateComplex σ z (g z) a / complex_branches_of_jacobian.evalBivariateComplex σ z (g z) b,
+  refine ⟨U, V, fun z => complex_branches_of_jacobian.evalBivariateComplex σ z (g z) a /
+      complex_branches_of_jacobian.evalBivariateComplex σ z (g z) b,
     hBounded3.continuousOn.isOpen_inter_preimage hU₀ isOpen_compl_singleton, hV, ⟨hz₀, ?_⟩, hw₀,
     ?_, ?_, ?_⟩
   · show complex_branches_of_jacobian.evalBivariateComplex σ (χ₀.1 t) (g (χ₀.1 t)) b ≠ 0
@@ -514,22 +517,26 @@ theorem complex_branches_of_jacobian : ComplexBranchesOfJacobian := by
     rw [← hy, hEventuallyLower, hEventuallyLower, ← map_div₀, ← hu]
   · intro z hz hgen
     have hzSpec3 := hgU z hz.1
-    obtain ⟨χ, hχ⟩ := complex_branches_of_jacobian.exists_extension_of_eval_kernel_eq t y hadj (complex_branches_of_jacobian.evalBivariateComplex σ z (g z)) fun h =>
+    obtain ⟨χ, hχ⟩ := complex_branches_of_jacobian.exists_extension_of_eval_kernel_eq t y hadj
+        (complex_branches_of_jacobian.evalBivariateComplex σ z (g z)) fun h =>
       ⟨complex_branches_of_jacobian.kernel σ t y Q hQNonneg hQ hMin2 z (g z) hgen hzSpec3.2 h,
         complex_branches_of_jacobian.eval_zero_of_complex_eval_zero σ t y Q hQNonneg hQ hMin2 hint z (g z) hgen hzSpec3.2 h⟩
-    have happ : ∀ h, χ (complex_branches_of_jacobian.evalBivariate6 t y h) = complex_branches_of_jacobian.evalBivariateComplex σ z (g z) h := fun h =>
+    have happ : ∀ h, χ (complex_branches_of_jacobian.evalBivariate6 t y h) =
+        complex_branches_of_jacobian.evalBivariateComplex σ z (g z) h := fun h =>
       RingHom.congr_fun hχ h
     have hσ : χ.comp (algebraMap F K) = σ := by
       refine RingHom.ext fun c => ?_
       have := happ (Polynomial.C (Polynomial.C c))
-      simp only [complex_branches_of_jacobian.evalBivariate6, complex_branches_of_jacobian.evalBivariateComplex, Polynomial.coe_eval₂RingHom,
+      simp only [complex_branches_of_jacobian.evalBivariate6, complex_branches_of_jacobian.evalBivariateComplex,
+          Polynomial.coe_eval₂RingHom,
         Polynomial.eval₂_C] at this
       exact this
     refine ⟨⟨χ, hσ⟩, ?_, ?_⟩
     · have := happ (Polynomial.C Polynomial.X)
       simpa [complex_branches_of_jacobian.evalBivariate6, complex_branches_of_jacobian.evalBivariateComplex] using this
     · have := happ Polynomial.X
-      simp only [complex_branches_of_jacobian.evalBivariate6, complex_branches_of_jacobian.evalBivariateComplex, Polynomial.coe_eval₂RingHom,
+      simp only [complex_branches_of_jacobian.evalBivariate6, complex_branches_of_jacobian.evalBivariateComplex,
+          Polynomial.coe_eval₂RingHom,
         Polynomial.eval₂_X] at this
       show χ y ∈ V
       rw [this]

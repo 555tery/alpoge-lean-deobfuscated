@@ -30,7 +30,8 @@ def nz (c : SearchProcedure2) : SearchProcedure2 := ((doubleVariableIndices c).m
 
 def productCode (l : List SearchProcedure2) : SearchProcedure2 := l.foldr SearchProcedure2.mul [(false, [])]
 
-theorem val_liftIndex {R : Type} [CommRing R] (c : SearchProcedure2) (v : ℕ → R) : (doubleVariableIndices c).val v = c.val fun j => v (2 * j) := by
+theorem val_liftIndex {R : Type} [CommRing R] (c : SearchProcedure2) (v : ℕ → R) : (doubleVariableIndices c).val v =
+    c.val fun j => v (2 * j) := by
   simp [doubleVariableIndices, SearchProcedure2.val, List.map_map, Function.comp_def]
 
 theorem val_nz {R : Type} [CommRing R] (c : SearchProcedure2) (v : ℕ → R) : (nz c).val v = v 1 * (doubleVariableIndices c).val v - 1 := by

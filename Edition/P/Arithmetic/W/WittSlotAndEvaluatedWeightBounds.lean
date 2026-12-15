@@ -322,7 +322,7 @@ theorem coeff_mem_coord_filtration (hSL : PeriodRepresentation.weightedSpanLawsS
   classical
   have hΦ : IsMultiplicativeFiltration (scaledEvaluatedFiltration p m K (μ := ν × A) w c) := rescaledEvaluatedFiltration_laws hSL w c
   obtain ⟨hmono, h1, -⟩ := hSL p K (m + 1) η S w
-  have hWittMul : ∀ {γ γ' δ : ℤ} {a b : WittVector p (AuxiliaryWittPolynomial2 m S ν κ A)}, δ ≤ γ + γ' →
+  have hMulVal : ∀ {γ γ' δ : ℤ} {a b : WittVector p (AuxiliaryWittPolynomial2 m S ν κ A)}, δ ≤ γ + γ' →
       GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 γ a →
       GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 γ' b →
       GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 δ (a * b) :=
@@ -359,7 +359,7 @@ theorem coeff_mem_coord_filtration (hSL : PeriodRepresentation.weightedSpanLawsS
       have : (0 : ℤ) ≤ (p : ℤ) ^ j * j := by positivity
       nlinarith
   have hfr : ∀ l, GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 (-1) (liftedLinearIncrement (m := m) v A l) :=
-    fun l => GroundRelation.sum2 hSub hΦ _ _ fun a _ => hWittMul (by norm_num) (hV l a) (hu a)
+    fun l => GroundRelation.sum2 hSub hΦ _ _ fun a _ => hMulVal (by norm_num) (hV l a) (hu a)
   have hE : ∀ z : σ ⊕ ν → WittVector p (AuxiliaryWittPolynomial2 m S ν κ A),
       (∀ l, GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 (-1) (z l)) →
       ∀ F : MvPolynomial (σ ⊕ ν) (WittVector p K), F.totalDegree ≤ k →
@@ -369,7 +369,7 @@ theorem coeff_mem_coord_filtration (hSL : PeriodRepresentation.weightedSpanLawsS
   have hsum : ∀ l, GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 (-1)
       (WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (x l) + liftedLinearIncrement (m := m) v A l) :=
     fun l => (GroundRelation.add hSub hΦ (hX l) (hfr l)).1
-  have hPoint4 : ∀ l, GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 (-((k : ℤ) + 1))
+  have hGround : ∀ l, GroundRelation p m (scaledEvaluatedFiltration p m K (μ := ν × A) w c) 0 (-((k : ℤ) + 1))
       (formalWittSubstitution ρ x v A l) := by
     intro l
     cases l with
@@ -382,14 +382,14 @@ theorem coeff_mem_coord_filtration (hSL : PeriodRepresentation.weightedSpanLawsS
       · exact GroundRelation.mono hΦ (by linarith) (hE _ hsum _ (hρ i))
       · exact GroundRelation.mono hΦ (by linarith) (hE _ hX _ (hρ i))
       · exact GroundRelation.sum2 hSub hΦ _ _ fun l _ =>
-          hWittMul (by linarith) (hE _ hX _ ((total_degree_pderiv_le _ _).trans (hρ i))) (hfr l)
-      · exact GroundRelation.sum2 hSub hΦ _ _ fun a _ => hWittMul (δ := -((k : ℤ) + 1)) (by linarith)
-          (GroundRelation.sum2 hSub hΦ _ _ fun l _ => hWittMul (δ := -((k : ℤ) + 1)) (by linarith)
+          hMulVal (by linarith) (hE _ hX _ ((total_degree_pderiv_le _ _).trans (hρ i))) (hfr l)
+      · exact GroundRelation.sum2 hSub hΦ _ _ fun a _ => hMulVal (δ := -((k : ℤ) + 1)) (by linarith)
+          (GroundRelation.sum2 hSub hΦ _ _ fun l _ => hMulVal (δ := -((k : ℤ) + 1)) (by linarith)
             (hE _ hX _ ((total_degree_pderiv_le _ _).trans (hρ i))) (hV l a)) (hu a)
-      · exact GroundRelation.sum2 hSub hΦ _ _ fun a _ => hWittMul (by linarith) (hT _) (hu a)
-  have hMon := GroundRelation.ev_monomial_coeff_mem hSub hΦ (fun _ => -((k : ℤ) + 1)) (formalWittSubstitution ρ x v A) hPoint4 I' I
-  rw [mem_rescaledEvaluatedFiltration_iff] at hMon
-  refine hmono ?_ (hMon d)
+      · exact GroundRelation.sum2 hSub hΦ _ _ fun a _ => hMulVal (by linarith) (hT _) (hu a)
+  have hSubst := GroundRelation.ev_monomial_coeff_mem hSub hΦ (fun _ => -((k : ℤ) + 1)) (formalWittSubstitution ρ x v A) hGround I' I
+  rw [mem_rescaledEvaluatedFiltration_iff] at hSubst
+  refine hmono ?_ (hSubst d)
   beta_reduce
   have h0 : Finsupp.weight (0 : (CoordIndex fun _ : κ => m + 1) → ℤ) I = 0 := by
     simp [Finsupp.weight_apply]
@@ -405,7 +405,7 @@ theorem coeff_mem_coord_filtration (hSL : PeriodRepresentation.weightedSpanLawsS
     nlinarith [mul_nonneg hIP (sub_nonneg.mpr hq)]
   have hW : ((Finsupp.weight (fun q : CoordIndex fun _ : σ ⊕ ν => m + 1 => p ^ q.1.2) I' : ℕ) : ℤ) ≤
       k * p ^ m := by exact_mod_cast hI
-  have hPolyBound4 : c * (k + 1 + 2 * m) * k ≤ (c + k + 2) ^ 4 := by
+  have hArith : c * (k + 1 + 2 * m) * k ≤ (c + k + 2) ^ 4 := by
     have e1 : c * (k + 1 + 2 * m) * k ≤ (c + k + 2) * (3 * (c + k + 2)) * (c + k + 2) := by
       gcongr <;> omega
     have h3 : 3 ≤ c + k + 2 := by omega
@@ -413,25 +413,25 @@ theorem coeff_mem_coord_filtration (hSL : PeriodRepresentation.weightedSpanLawsS
       _ = 3 * ((c + k + 2) * (c + k + 2) * (c + k + 2)) := by ring
       _ ≤ (c + k + 2) * ((c + k + 2) * (c + k + 2) * (c + k + 2)) := Nat.mul_le_mul_right _ h3
       _ = (c + k + 2) ^ 4 := by ring
-  have hDataZ : (c : ℤ) * (Finsupp.weight (0 : (CoordIndex fun _ : κ => m + 1) → ℤ) I -
+  have hWeightEq : (c : ℤ) * (Finsupp.weight (0 : (CoordIndex fun _ : κ => m + 1) → ℤ) I -
       Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 =>
         (p : ℤ) ^ v.1.2 * (-((k : ℤ) + 1) - 2 * v.1.2)) I') ≤
       (((c + k + 2) ^ 4 : ℕ) : ℤ) * (p : ℤ) ^ m := by
     rw [h0, zero_sub]
     have hc : (0 : ℤ) ≤ c := by positivity
-    have hkReal : (0 : ℤ) ≤ (k : ℤ) + 1 + 2 * m := by positivity
-    have hProductBound18 : (c : ℤ) * (k + 1 + 2 * m) * k ≤ (((c + k + 2) ^ 4 : ℕ) : ℤ) := by
-      exact_mod_cast hPolyBound4
-    have hpPow : (0 : ℤ) ≤ (p : ℤ) ^ m := by positivity
+    have hNonneg : (0 : ℤ) ≤ (k : ℤ) + 1 + 2 * m := by positivity
+    have hArithInt : (c : ℤ) * (k + 1 + 2 * m) * k ≤ (((c + k + 2) ^ 4 : ℕ) : ℤ) := by
+      exact_mod_cast hArith
+    have hPowNonneg : (0 : ℤ) ≤ (p : ℤ) ^ m := by positivity
     calc (c : ℤ) * -Finsupp.weight (fun v : CoordIndex fun _ : σ ⊕ ν => m + 1 =>
           (p : ℤ) ^ v.1.2 * (-((k : ℤ) + 1) - 2 * v.1.2)) I'
         ≤ c * (((k : ℤ) + 1 + 2 * m) * (k * p ^ m)) :=
-          mul_le_mul_of_nonneg_left (hN.trans (mul_le_mul_of_nonneg_left hW hkReal)) hc
+          mul_le_mul_of_nonneg_left (hN.trans (mul_le_mul_of_nonneg_left hW hNonneg)) hc
       _ = (c * (k + 1 + 2 * m) * k) * p ^ m := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right hProductBound18 hpPow
+      _ ≤ _ := mul_le_mul_of_nonneg_right hArithInt hPowNonneg
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) _
   rw [div_le_iff₀ hp]
-  have := (Int.cast_le (R := ℝ)).mpr hDataZ
+  have := (Int.cast_le (R := ℝ)).mpr hWeightEq
   push_cast at this ⊢
   linarith
 

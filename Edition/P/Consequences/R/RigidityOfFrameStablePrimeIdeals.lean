@@ -79,7 +79,7 @@ theorem aeval_frame_pairing_sub_eq_zero (hρ : Homogeneous2 ρ) (Φ : ω.Generic
     (hXiAux2 : ξ b ≠ 0) {d : Fin Φ.n → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k}
     (hd : ∀ i l, Φ.D i (ξ l / ξ b) = aeval (fun j => ξ j / ξ b) (d i l)) (i : Fin Φ.n) (a : Fin ω.g) :
     aeval (fun j => ξ j / ξ b) (∑ l, ω.c a b l * d i l - C (Φ.e i a)) = 0 := by
-  have h := (importedLogForms.value_eq_sum_chart_derivatives hρ Φ.renameToChartVariables hXiAux2 a (Φ.D i)).symm.trans (Φ.wordTerm_eq_sum_extensions i a)
+  have h := (importedLogForms.value_eq_sum_chart_derivatives hρ Φ.inChart hXiAux2 a (Φ.D i)).symm.trans (Φ.coeffEq i a)
   simp only [hb, Finset.notMem_empty, if_false, hd] at h
   simp [map_sub, map_sum, map_mul, h]
 
@@ -139,7 +139,7 @@ theorem stable_prime_le_chart_kernel [CharZero k] (hρ : Homogeneous2 ρ) (Φ : 
   have htBound6 : t = Φ.n := by
     have := (Module.finrank_eq_card_basis b').symm.trans (Module.finrank_eq_card_basis Φ.D)
     simpa using this
-  have hXiBase : ξ o = 1 := Φ.renameToChartVariables.2.1
+  have hXiBase : ξ o = 1 := Φ.inChart.2.1
   have hAdjoinTop20 : IntermediateField.adjoin k (Set.range fun j => ξ j / ξ b) = ⊤ := by
     refine eq_top_iff.2 (Φ.adjoin ▸ IntermediateField.adjoin_le_iff.2 ?_)
     rintro _ ⟨l, rfl⟩

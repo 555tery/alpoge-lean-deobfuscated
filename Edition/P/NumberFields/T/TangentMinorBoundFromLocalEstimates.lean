@@ -6,7 +6,7 @@ control logarithmic tangent minor sums outside the exceptional locus.
 import P.NumberFields.E.ExplicitHeightReductionStatements
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open NumberField Height MvPolynomial Module ArithmeticCore.V
 open StatementData (ht)
 open ArithmeticCore.V.Vojta (Good Lift Bounded2 Exceptional2 QuotientHeightBound TangentUniquenessAndQuotientBounds tangentLogMinor)
@@ -57,18 +57,18 @@ theorem tangent_bound_of_local_estimates : TangentBoundOfLocalEstimates := by
   have hGG' : G g ≤ G' g := (iterate_le_iterate_of_le40 hL.1 (by norm_num : 1 ≤ 99) g).trans (hL.2 g)
   obtain ⟨-, hmono, hGrowthLe3, -, hmul⟩ := hT F
   set d := finrank ℚ F with hd
-  have hdNonneg : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
+  have hdPos : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
   set T : ℝ := parameterBound4 (G g) F with hTDef
   have hGOne : (1 : ℝ) ≤ G g := by
     have : 1 ≤ G g := le_trans (Nat.one_le_pow _ _ (by omega)) (hL.1.2 g)
     exact_mod_cast this
   have hT1 : 1 ≤ T := hGOne.trans (hGrowthLe3 (G g))
   set S : ℝ := ∑ l, ht (x l)
-  have hS0 : 0 ≤ S := Finset.sum_nonneg fun l _ => div_nonneg (zero_le_logHeight₁ _) hdNonneg.le
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun l _ => div_nonneg (zero_le_logHeight₁ _) hdPos.le
   have hSum : 0 ≤ (1 / (g + 1) : ℝ) * ∑ l, logHeight₁ (x l) :=
     mul_nonneg (by positivity) (Finset.sum_nonneg fun l _ => zero_le_logHeight₁ _)
   have hTPos : (0 : ℝ) ≤ d * parameterBound4 (G' g) F :=
-    mul_nonneg hdNonneg.le ((Nat.cast_nonneg _).trans (hGrowthLe3 (G' g)))
+    mul_nonneg hdPos.le ((Nat.cast_nonneg _).trans (hGrowthLe3 (G' g)))
   by_cases hWitness : Vojta.IsExceptionalPoint g x v
   · by_cases hPowLe : T ≤ S
     · exact .inl (exceptional_mono hGG' (hNormV g σ ν ρ hcard hρ F x v htan hWitness hPowLe))
@@ -82,7 +82,7 @@ theorem tangent_bound_of_local_estimates : TangentBoundOfLocalEstimates := by
         have : logHeight₁ (tangentLogMinor x v I) = d * ht (tangentLogMinor x v I) := by
           simp only [ht, ← hd]; field_simp
         rw [this]
-        exact mul_le_mul_of_nonneg_left h hdNonneg.le
+        exact mul_le_mul_of_nonneg_left h hdPos.le
       have hFrameEstimate := hle F (σ → σ ⊕ ν) σ (tangentLogMinor x v) (fun I s => x (I s)) a b
       have hCard9 : (card (σ → σ ⊕ ν) : ℝ) ≤ ((g + 1) ^ g : ℕ) := by
         rw [Fintype.card_fun]
@@ -100,7 +100,7 @@ theorem tangent_bound_of_local_estimates : TangentBoundOfLocalEstimates := by
           gcongr
           linarith
         _ = d * (((2 * (g + 1) ^ g * G (G g) : ℕ) : ℝ) * T) := by push_cast; ring
-        _ ≤ d * parameterBound4 (G' g) F := mul_le_mul_of_nonneg_left hc hdNonneg.le
+        _ ≤ d * parameterBound4 (G' g) F := mul_le_mul_of_nonneg_left hc hdPos.le
         _ ≤ (1 / (g + 1) : ℝ) * ∑ l, logHeight₁ (x l) + d * parameterBound4 (G' g) F := by linarith
   · right
     intro a b ha hb
@@ -109,4 +109,4 @@ theorem tangent_bound_of_local_estimates : TangentBoundOfLocalEstimates := by
     push Not at hnot
     linarith
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

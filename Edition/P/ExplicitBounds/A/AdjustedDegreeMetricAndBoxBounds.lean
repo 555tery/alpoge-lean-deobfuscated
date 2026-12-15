@@ -53,7 +53,8 @@ theorem local_lipschitz_bounds : LocalLipschitzBounds := by
     simp only [adjustedFiltrationDegree]
     rw [sub_sub_sub_cancel_left, ← mul_sub, abs_mul, abs_of_nonneg hLogBound28, abs_sub_comm]
     exact mul_le_mul_of_nonneg_left h hLogBound28
-  · have h := ((A.pl q).center_properties (Filtration2.indicator2 S) (Filtration2.indicator2 T)).2.2.2.2 n ImportedChain.o hn (A.pl q).height_origin
+  · have h := ((A.pl q).center_properties (Filtration2.indicator2 S) (Filtration2.indicator2 T)).2.2.2.2 n
+      ImportedChain.o hn (A.pl q).height_origin
     rw [(A.pl q).busemann_origin, (A.pl q).busemann_origin, sub_zero, sub_zero, busemann_indicator_eq_local_height q S hn,
       busemann_indicator_eq_local_height q T hn] at h
     have hc : dist (Filtration2.indicator2 S).center2 (Filtration2.indicator2 T).center2 ≤ √(ValuedLattice.dist2 S T) := by

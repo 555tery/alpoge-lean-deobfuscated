@@ -48,23 +48,23 @@ private lemma exists_weighted_homogeneous_nat {wt : V → ℕ} {φ : MvPolynomia
 
 omit [Fintype V] in
 private lemma jacobian_det_weighted_homogeneous (wt : V → ℕ) {b : Finset V}
-    (eqn : b → MvPolynomial V A) (hVPrimeSq : ∀ i, ∃ m, (eqn i).IsWeightedHomogeneous wt m) :
+    (eqn : b → MvPolynomial V A) (hEqnMem3 : ∀ i, ∃ m, (eqn i).IsWeightedHomogeneous wt m) :
     ∃ m, (Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i)).det.IsWeightedHomogeneous wt m := by
-  choose m hm using hVPrimeSq
+  choose m hm using hEqnMem3
   refine exists_weighted_homogeneous_nat (D := ∑ i, (m i : ℤ) - ∑ i : b, (wt i : ℤ)) ?_
   rw [Matrix.det_apply]
   refine IsWeightedHomogeneous.sum _ _ _ fun σ _ ↦ ?_
-  have hProdBound : (∏ i : b, pderiv (i : V) (eqn (σ i))).IsWeightedHomogeneous (fun v ↦ (wt v : ℤ))
+  have hHomog : (∏ i : b, pderiv (i : V) (eqn (σ i))).IsWeightedHomogeneous (fun v ↦ (wt v : ℤ))
       (∑ i, ((m (σ i) : ℤ) - wt i)) :=
     IsWeightedHomogeneous.prod _ _ _ fun i _ ↦
       IsWeightedHomogeneous.pderiv (weighted_homogeneous_cast_int (hm (σ i))) (sub_add_cancel _ _)
-  rw [Finset.sum_sub_distrib, Equiv.sum_comp σ (fun i ↦ (m i : ℤ))] at hProdBound
+  rw [Finset.sum_sub_distrib, Equiv.sum_comp σ (fun i ↦ (m i : ℤ))] at hHomog
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hs | hs <;> rw [hs]
-  · rw [one_smul]; exact hProdBound
-  · rw [Units.neg_smul, one_smul]; exact hProdBound.neg
+  · rw [one_smul]; exact hHomog
+  · rw [Units.neg_smul, one_smul]; exact hHomog.neg
 
 omit [Fintype V] [DecidableEq V] in
-private lemma weightedComponent_mul_homogeneous (wt : V → ℕ) {G : MvPolynomial V A} {k : ℕ}
+private lemma weightedHomogeneousComponent_add_mul (wt : V → ℕ) {G : MvPolynomial V A} {k : ℕ}
     (hG : G.IsWeightedHomogeneous wt k) (u : MvPolynomial V A) (m : ℕ) :
     weightedHomogeneousComponent wt (m + k) (u * G) = weightedHomogeneousComponent wt m u * G := by
   have := DirectSum.coe_decompose_mul_of_right_mem_of_le (𝒜 := weightedHomogeneousSubmodule A wt)
@@ -102,17 +102,17 @@ theorem exists_homogeneous_jacobian_cover [IsNoetherianRing A] (wt : V → ℕ)
       (Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i)).det ∣ Δ ∧
       (∀ G ∈ I, Δ * G ∈ Ideal.span (Set.range eqn)) ∧ t ∣ Δ}
   have hlocal : ∀ q : Ideal (MvPolynomial V A), q.IsPrime → I ≤ q → t ∉ q → ∃ Δ ∈ S, Δ ∉ q := by
-    intro q hq hIq hCeilLtSize
+    intro q hq hIq hNotMem
     obtain ⟨eqn, heqs, hDetOne5⟩ :=
-      exists_jacobian_minor_not_mem I s hs b t h.formallyUnramified q hIq hCeilLtSize
+      exists_jacobian_minor_not_mem I s hs b t h.formallyUnramified q hIq hNotMem
     have hEqnMem : ∀ i, eqn i ∈ I := fun i ↦ (heqs i).1
-    obtain ⟨u, huPrime, hu⟩ :=
-      exists_mul_mem_span_of_etale_jacobian I b t h q hIq hCeilLtSize eqn hEqnMem hDetOne5
-    have hIndexJ : (Ideal.span (Set.range eqn)).IsHomogeneous (weightedHomogeneousSubmodule A wt) :=
+    obtain ⟨u, hU, hu⟩ :=
+      exists_mul_mem_span_of_etale_jacobian I b t h q hIq hNotMem eqn hEqnMem hDetOne5
+    have hSpanHomog : (Ideal.span (Set.range eqn)).IsHomogeneous (weightedHomogeneousSubmodule A wt) :=
       Ideal.homogeneous_span _ _ (by rintro _ ⟨i, rfl⟩; exact (heqs i).2)
-    obtain ⟨m, hRatioBound5⟩ : ∃ m, weightedHomogeneousComponent wt m u ∉ q := by
+    obtain ⟨m, hCompNotMem⟩ : ∃ m, weightedHomogeneousComponent wt m u ∉ q := by
       by_contra! imported_bound_spec
-      apply huPrime
+      apply hU
       have hsum := sum_weightedHomogeneousComponent wt u
       rw [finsum_eq_sum _ (weightedHomogeneousComponent_finsupp u)] at hsum
       rw [← hsum]
@@ -121,9 +121,9 @@ theorem exists_homogeneous_jacobian_cover [IsNoetherianRing A] (wt : V → ℕ)
       intro G hG
       rw [← hs] at hG
       refine Submodule.span_induction ?_ ?_ ?_ ?_ hG
-      · rintro G ⟨hIdealMem, k, hk⟩
-        rw [← weightedComponent_mul_homogeneous wt hk]
-        exact weightedHomogeneousComponent_mem_of_mem A wt hIndexJ (hu G hIdealMem) _
+      · rintro G ⟨hG2, k, hk⟩
+        rw [← weightedHomogeneousComponent_add_mul wt hk]
+        exact weightedHomogeneousComponent_mem_of_mem A wt hSpanHomog (hu G hG2) _
       · simp
       · intro x y _ _ hx hy
         rw [mul_add]
@@ -131,10 +131,10 @@ theorem exists_homogeneous_jacobian_cover [IsNoetherianRing A] (wt : V → ℕ)
       · intro a x _ hx
         rw [smul_eq_mul, mul_left_comm]
         exact Ideal.mul_mem_left _ _ hx
-    obtain ⟨d0, hdNonneg⟩ := jacobian_det_weighted_homogeneous wt eqn fun i ↦ (heqs i).2
+    obtain ⟨d0, hD⟩ := jacobian_det_weighted_homogeneous wt eqn fun i ↦ (heqs i).2
     refine ⟨(Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i)).det *
       weightedHomogeneousComponent wt m u * t, ⟨eqn, hEqnMem,
-        ⟨_, (hdNonneg.mul (weightedHomogeneousComponent_isWeightedHomogeneous m u)).mul ht⟩,
+        ⟨_, (hD.mul (weightedHomogeneousComponent_isWeightedHomogeneous m u)).mul ht⟩,
         dvd_mul_of_dvd_left (dvd_mul_right _ _) _, fun G hG ↦ ?_, dvd_mul_left _ _⟩, ?_⟩
     · have := Ideal.mul_mem_left _ (Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i)).det
         (hum (t * G) (I.mul_mem_left t hG))
@@ -144,23 +144,23 @@ theorem exists_homogeneous_jacobian_cover [IsNoetherianRing A] (wt : V → ℕ)
       rcases hq.mem_or_mem hmem with h1 | h1
       · rcases hq.mem_or_mem h1 with h2 | h2
         · exact hDetOne5 h2
-        · exact hRatioBound5 h2
-      · exact hCeilLtSize h1
-  have hMemRadical : t ∈ (I ⊔ Ideal.span S).radical := by
+        · exact hCompNotMem h2
+      · exact hNotMem h1
+  have hRadical : t ∈ (I ⊔ Ideal.span S).radical := by
     rw [Ideal.radical_eq_sInf, Ideal.mem_sInf]
-    rintro q ⟨hKAux5, hq⟩
-    by_contra hCeilLtSize
-    obtain ⟨Δ, hΔ, hDiscrRatNe⟩ := hlocal q hq (le_sup_left.trans hKAux5) hCeilLtSize
-    exact hDiscrRatNe (hKAux5 (Ideal.mem_sup_right (Ideal.subset_span hΔ)))
-  obtain ⟨k, hk⟩ := hMemRadical
+    rintro q ⟨hLe, hq⟩
+    by_contra hNotMem
+    obtain ⟨Δ, hΔ, hDelta⟩ := hlocal q hq (le_sup_left.trans hLe) hNotMem
+    exact hDelta (hLe (Ideal.mem_sup_right (Ideal.subset_span hΔ)))
+  obtain ⟨k, hk⟩ := hRadical
   obtain ⟨a, ha, c, hc, hac⟩ := Submodule.mem_sup.1 hk
-  obtain ⟨T, hTS, hCLogT⟩ := Submodule.mem_span_finite_of_mem_span hc
-  have hGood : ∀ α : Fin T.card, (T.equivFin.symm α : MvPolynomial V A) ∈ S :=
+  obtain ⟨T, hTS, hSpan2⟩ := Submodule.mem_span_finite_of_mem_span hc
+  have hMemS : ∀ α : Fin T.card, (T.equivFin.symm α : MvPolynomial V A) ∈ S :=
     fun α ↦ hTS (T.equivFin.symm α).2
-  choose eqn hVPrimeSq hhom hDetOne5 hSpan hEqnSpec using hGood
-  refine ⟨T.card, eqn, fun α ↦ T.equivFin.symm α, hVPrimeSq, hhom, hDetOne5, hSpan, hEqnSpec, k, ?_⟩
+  choose eqn hEqnMem3 hhom hDetOne5 hSpanTop8 hEqnSpec using hMemS
+  refine ⟨T.card, eqn, fun α ↦ T.equivFin.symm α, hEqnMem3, hhom, hDetOne5, hSpanTop8, hEqnSpec, k, ?_⟩
   rw [← hac]
-  refine Submodule.add_mem_sup ha (Submodule.span_mono ?_ hCLogT)
+  refine Submodule.add_mem_sup ha (Submodule.span_mono ?_ hSpan2)
   intro x hx
   exact ⟨T.equivFin ⟨x, hx⟩, by simp⟩
 

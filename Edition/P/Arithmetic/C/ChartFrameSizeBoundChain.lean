@@ -30,13 +30,13 @@ private theorem size_le_of_lowDegreeRep_iterate {H : ℕ → ℕ} (hH : Good H) 
     (hE : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (C.G A) ≤ H^[i] b) (hN : C.IsLowDegreeRep A N u)
     (hu : C.HasBoundedChartExpression J A (H^[i] b) u) : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size N ≤ H^[i + 60] b := by
   have hdeg : N.degree < (C.G A).natDegree := by
-    rw [(C.isChart_ev_range A).natDegree_eq3 s.σ.two_le]
+    rw [(C.localCharts A).natDegree_eq3 s.σ.two_le]
     exact hN.degree_lt
   have hu' : HasBoundedRationalExpression2 X.F J (C.chartX3 A) (C.chartY3 A) (H^[i] b)
       (aevalAeval (C.chartX3 A) (C.chartY3 A) N) := by
     rw [hN.eq]
     exact hu
-  exact IsPlaneModel.size_le_of_bounded_eval_of_degree_lt hH (C.isChart_ev_range A).plane_model hE hdeg hu'
+  exact IsPlaneModel.size_le_of_bounded_eval_of_degree_lt hH (C.localCharts A).plane_model hE hdeg hu'
 
 variable (hG : Good G) (hs : s.PolynomialSizeBound b) (h : C.ChartExpressionBounds J b)
   {A B : s.σ.Γ} {P : RationalEquationData X.F} (hP : C.IsCoverCertificate A B P)

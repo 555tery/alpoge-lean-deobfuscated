@@ -51,8 +51,10 @@ theorem approximation_constants_of_primitive (hP : smallPrimitiveElement) (hR : 
   · exact hc (finrank ℚ K) _ hD
 
 theorem reduced_basis_fixed_dimension (hRBound2 : minkowskiIdealPoint) (hRAux : approximationConstantsExist) (hCD : boundedDenominators)
-    (hSAux3 : ApproximateShortestVectorPrinciple) (hConeMeasurable : coefficientIdealExists) (hPartition4 : minimalVectorIdealBound) (hNUpper : quotientNormExists)
-    (hQEq : offsetLowerBound) (hBAux7 : BoundedQuotientBasisLifting) (hHeightSum : liftedCoordinateBound) (hIntAux : liftedDenominatorBound)
+    (hSAux3 : ApproximateShortestVectorPrinciple) (hConeMeasurable : coefficientIdealExists) (hPartition4 :
+        minimalVectorIdealBound) (hNUpper : quotientNormExists)
+    (hQEq : offsetLowerBound) (hBAux7 : BoundedQuotientBasisLifting) (hHeightSum : liftedCoordinateBound)
+        (hIntAux : liftedDenominatorBound)
     (hCS : finalConstantBound) (m : ℕ) : ∀ d : ℕ, ∃ c : ℕ, ∀ (K : Type) [Field K] [NumberField K],
       finrank ℚ K = d → ∀ (E : Type) [AddCommGroup E] [Module K E] [FiniteDimensional K E]
       [Module (𝓞 K) E] [IsScalarTower (𝓞 K) K E], finrank K E = m →
@@ -213,11 +215,15 @@ theorem reduced_basis_fixed_dimension (hRBound2 : minkowskiIdealPoint) (hRAux : 
         hOutputSpec2).1
       exact h
 
-theorem reduced_basis_of_auxiliary_bounds (hRBound2 : minkowskiIdealPoint) (hRAux : approximationConstantsExist) (hCD : boundedDenominators)
-    (hSAux3 : ApproximateShortestVectorPrinciple) (hConeMeasurable : coefficientIdealExists) (hPartition4 : minimalVectorIdealBound) (hNUpper : quotientNormExists)
-    (hQEq : offsetLowerBound) (hBAux7 : BoundedQuotientBasisLifting) (hHeightSum : liftedCoordinateBound) (hIntAux : liftedDenominatorBound)
+theorem reduced_basis_of_auxiliary_bounds (hRBound2 : minkowskiIdealPoint) (hRAux : approximationConstantsExist)
+    (hCD : boundedDenominators)
+    (hSAux3 : ApproximateShortestVectorPrinciple) (hConeMeasurable : coefficientIdealExists) (hPartition4 :
+        minimalVectorIdealBound) (hNUpper : quotientNormExists)
+    (hQEq : offsetLowerBound) (hBAux7 : BoundedQuotientBasisLifting) (hHeightSum : liftedCoordinateBound)
+        (hIntAux : liftedDenominatorBound)
     (hCS : finalConstantBound) : DiscriminantBoundedLatticeBasis := by
-  have hClosed4 := reduced_basis_fixed_dimension hRBound2 hRAux hCD hSAux3 hConeMeasurable hPartition4 hNUpper hQEq hBAux7 hHeightSum hIntAux hCS
+  have hClosed4 := reduced_basis_fixed_dimension hRBound2 hRAux hCD hSAux3 hConeMeasurable hPartition4 hNUpper
+      hQEq hBAux7 hHeightSum hIntAux hCS
   choose c hc using hClosed4
   refine ⟨fun m d => c m d ^ 2 + 2 * c m d, fun K _ _ E _ _ _ _ _ N M hFG hSpan => ?_⟩
   have hD := one_le_abs_discr2 K

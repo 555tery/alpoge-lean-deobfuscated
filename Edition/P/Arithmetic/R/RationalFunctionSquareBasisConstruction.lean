@@ -139,7 +139,8 @@ theorem sq_sum_max_of_order_generator (w : Valuation (RatFunc K) Γ) (t : RatFun
   · omega
 
 omit [IsAlgClosed K] in
-theorem exists_bounded_away_from_constants (S : DirectionalValuationSystem 2 K (RatFunc K) D) (hR : S.HasGaussParameterWithApproximation) :
+theorem exists_bounded_away_from_constants (S : DirectionalValuationSystem 2 K (RatFunc K) D) (hR :
+    S.HasGaussParameterWithApproximation) :
     ∃ s : RatFunc K, S.projectedUnitValuation s ≤ 1 ∧ ∀ c : K, 1 ≤ S.projectedUnitValuation (s - algebraMap K (RatFunc K) c) := by
   obtain ⟨s, hs, -⟩ := hR
   refine ⟨s, ?_, fun c => ?_⟩
@@ -293,7 +294,8 @@ theorem sq_sum_max_of_derivative_bound (w : Valuation (RatFunc K) Γ) (h2 : w 2 
     · exact absurd h (not_le.mpr hlt)
   · rw [Valuation.map_add_of_distinct_val w (by rwa [e1, e2]), e1, e2]
 
-theorem exists_direction_square_basis (S : DirectionalValuationSystem 2 K (RatFunc K) D) (hR : S.HasGaussParameterWithApproximation) (d : S.Dir) :
+theorem exists_direction_square_basis (S : DirectionalValuationSystem 2 K (RatFunc K) D) (hR :
+    S.HasGaussParameterWithApproximation) (d : S.Dir) :
     ∃ t, IsApproximateSquareBasis (S.w d) t := by
   obtain ⟨s, hs1, hFourK⟩ := exists_bounded_away_from_constants S hR
   set w := S.w d
@@ -361,7 +363,8 @@ theorem ratfunc_square_basis_existence : RatFuncSquareBasisExistence := by
   have hb := ratfunc_square_basis_existence.deriv_mul_minimizing_shift_le S.projectedUnitValuation hD a ha
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   refine ⟨RatFunc.X - algebraMap K (RatFunc K) a,
-    ⟨?_, ratfunc_square_basis_existence.sq_sum_max_of_derivative_bound S.projectedUnitValuation h2 _ hDNe hb, ratfunc_square_basis_existence.exists_sq_decomposition_le S.projectedUnitValuation a⟩, fun g => ?_⟩
+    ⟨?_, ratfunc_square_basis_existence.sq_sum_max_of_derivative_bound S.projectedUnitValuation h2 _ hDNe hb,
+        ratfunc_square_basis_existence.exists_sq_decomposition_le S.projectedUnitValuation a⟩, fun g => ?_⟩
   · intro h
     rw [h, map_zero] at hDNe
     exact zero_ne_one hDNe

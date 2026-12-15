@@ -8,35 +8,35 @@ import P.ExplicitBounds.B.BlockPeriodsAndSymplecticLatticeBases
 
 section
 
-namespace ArithBounds.CoordinateBoundParameters.ImportedEmbedding
+namespace ArithBounds.CoordinateBoundParameters.torsionInput
 
 open NumberField Matrix Complex MvPolynomial
 
 def IsProportional2 {ι : Type} (x y : ι → ℂ) : Prop := ∃ c : ℂ, c ≠ 0 ∧ x = c • y
 
-end ArithBounds.CoordinateBoundParameters.ImportedEmbedding
+end ArithBounds.CoordinateBoundParameters.torsionInput
 
-namespace ArithBounds.CoordinateBoundParameters.ImportedEmbedding
+namespace ArithBounds.CoordinateBoundParameters.torsionInput
 
 open Matrix Complex Filter Topology Polynomial
 
 variable {ν ι A : Type} [Fintype ν] [Fintype ι] [AddCommGroup A]
 
 structure IsProjectiveUniformization (π : (ν → ℂ) →+ A) (f : (ν → ℂ) → ι → ℂ) : Prop where
-  jet_block_map_eq_top : Function.Surjective π
+  hSurj28 : Function.Surjective π
   diff : Differentiable ℂ f
   ne : ∀ z, f z ≠ 0
   inj : ∀ z w, IsProportional2 (f z) (f w) ↔ π z = π w
-  theta_tangent_eq_zero_of_proportional : ∀ z t (c : ℂ), fderiv ℂ f z t = c • f z → t = 0
-  hCompact2 : ∃ K, IsCompact K ∧ ∀ z, ∃ w ∈ K, π z = π w
+  vanishing4 : ∀ z t (c : ℂ), fderiv ℂ f z t = c • f z → t = 0
+  exists_compact : ∃ K, IsCompact K ∧ ∀ z, ∃ w ∈ K, π z = π w
 
 def HasIsolatedKernel (π : (ν → ℂ) →+ A) : Prop := ∀ᶠ z in 𝓝[≠] 0, π z ≠ 0
 
-end ArithBounds.CoordinateBoundParameters.ImportedEmbedding
+end ArithBounds.CoordinateBoundParameters.torsionInput
 
 section
 open ArithBounds.HolomorphicDivision
-namespace ArithBounds.CoordinateBoundParameters.ImportedEmbedding
+namespace ArithBounds.CoordinateBoundParameters.torsionInput
 
 open Matrix Complex Filter Topology Polynomial
 
@@ -83,7 +83,7 @@ theorem exists_local_analytic_left_inverse (h : IsProjectiveUniformization π f)
     rw [LinearMap.ker_eq_bot']
     intro t ht
     replace ht : fderiv ℂ ch z₀ t = 0 := ht
-    refine h.theta_tangent_eq_zero_of_proportional z₀ t (fderiv ℂ (fun z => f z i) z₀ t * (f z₀ i)⁻¹) ?_
+    refine h.vanishing4 z₀ t (fderiv ℂ (fun z => f z i) z₀ t * (f z₀ i)⁻¹) ?_
     rw [d.fderiv]
     simp only [_root_.add_apply, _root_.smul_apply, ht, smul_zero, zero_add,
       ContinuousLinearMap.smulRight_apply]
@@ -113,7 +113,7 @@ theorem IsProjectiveUniformization.isolated_kernel (h : IsProjectiveUniformizati
   rw [normalized_eq_of_proportional2 ((h.inj z 0).2 (by rw [p, map_zero])) i, e.self_of_nhds] at hz
   exact hz.symm
 
-end ArithBounds.CoordinateBoundParameters.ImportedEmbedding
+end ArithBounds.CoordinateBoundParameters.torsionInput
 
 end
 
@@ -143,12 +143,12 @@ theorem exists_line_lift [NormedSpace ℝ E] [NormedSpace ℝ E'] [FiniteDimensi
   have t0 : Tendsto (fun n : ℕ => (1 / ((n : ℝ) + 1)) • a) atTop (𝓝 0) := by
     simpa only [zero_smul] using
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).smul_const a
-  choose b₀ k1_2 k2 using fun n : ℕ => o ((1 / ((n : ℝ) + 1)) • a)
-  obtain ⟨y, -, φ, hφ, b2⟩ := k.tendsto_subseq k1_2
+  choose b₀ hEval65 hApplied8 using fun n : ℕ => o ((1 / ((n : ℝ) + 1)) • a)
+  obtain ⟨y, -, φ, hφ, b2⟩ := k.tendsto_subseq hEval65
   have first_index_card_le_two_pow_T : ((0 : E), y) ∈ S := c.mem_of_tendsto
-    ((t0.comp hφ.tendsto_atTop).prodMk_nhds b2) (Eventually.of_forall fun n => k2 _)
+    ((t0.comp hφ.tendsto_atTop).prodMk_nhds b2) (Eventually.of_forall fun n => hApplied8 _)
   let g : ℕ → E × E' := fun n => ((1 / ((φ n : ℝ) + 1)) • a, b₀ (φ n) - y)
-  have g1 (n) : g n ∈ S := by simpa [g] using S.sub_mem (k2 (φ n)) first_index_card_le_two_pow_T
+  have g1 (n) : g n ∈ S := by simpa [g] using S.sub_mem (hApplied8 (φ n)) first_index_card_le_two_pow_T
   have g2 : Tendsto g atTop (𝓝 0) :=
     (t0.comp hφ.tendsto_atTop).prodMk_nhds (tendsto_sub_nhds_zero_iff.2 b2)
   have hComp10 (n) : g n ≠ 0 := fun e =>
@@ -160,7 +160,7 @@ theorem exists_line_lift [NormedSpace ℝ E] [NormedSpace ℝ E'] [FiniteDimensi
   obtain ⟨w, ⟨hWidthBound, two_mul_dist_le_of_geodesics⟩, ψ, hψ, hw⟩ := hK.tendsto_subseq (x := fun n => ‖g n‖⁻¹ • g n) fun n =>
     ⟨mem_sphere_zero_iff_norm.2 (norm_smul_inv_norm (hComp10 n)), Submodule.smul_mem _ _
       (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self a))⟩
-  have key := ImportedEmbedding.smul_mem_of_rescaled_limit2 c (fun n => g1 (ψ n)) (fun n =>
+  have key := torsionInput.smul_mem_of_rescaled_limit2 c (fun n => g1 (ψ n)) (fun n =>
     norm_pos_iff.2 (hComp10 (ψ n)))
     (tendsto_zero_iff_norm_tendsto_zero.1 (g2.comp hψ.tendsto_atTop)) hw
   obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.1 two_mul_dist_le_of_geodesics
@@ -191,35 +191,35 @@ theorem exists_linear_graph_in_subgroup [NormedSpace ℝ E] [NormedSpace ℝ E']
   · have := hT a 1
     rwa [one_smul] at this
 
-theorem analytic_zero_of_real_interval {f : ℂ → ℂ} {r : ℝ} (hrZeroCond : 0 < r) (h : AnalyticOnNhd ℂ f
+theorem analytic_zero_of_real_interval {f : ℂ → ℂ} {r : ℝ} (hDivNe : 0 < r) (h : AnalyticOnNhd ℂ f
     (Metric.ball 0 r))
     (z : ∀ t : ℝ, |t| < r → f t = 0) : ∀ s ∈ Metric.ball (0 : ℂ) r, f s = 0 := by
   refine h.eqOn_zero_of_preconnected_of_frequently_eq_zero (convex_ball _ _).isPreconnected
-    (Metric.mem_ball_self hrZeroCond) ?_
+    (Metric.mem_ball_self hDivNe) ?_
   have t : Tendsto ((↑) : ℝ → ℂ) (𝓝[≠] 0) (𝓝[≠] 0) :=
     tendsto_nhdsWithin_iff.2 ⟨(Complex.continuous_ofReal.tendsto' 0 0 rfl).mono_left
       nhdsWithin_le_nhds,
       eventually_mem_nhdsWithin.mono fun x hx => by simpa using hx⟩
   refine t.frequently (Eventually.frequently (Eventually.filter_mono nhdsWithin_le_nhds ?_))
-  filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hrZeroCond] with x hx
+  filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hDivNe] with x hx
   exact z x (by simpa using hx)
 
 theorem analytic_zero_of_real_pair_germ {F : ℂ × ℂ → ℂ} (h : AnalyticAt ℂ F 0)
     (z : ∀ᶠ p : ℝ × ℝ in 𝓝 0, F (p.1, p.2) = 0) : ∀ᶠ p in 𝓝 0, F p = 0 := by
   obtain ⟨r₁, a₁, h₁⟩ := Metric.eventually_nhds_iff_ball.1 h.eventually_analyticAt
   obtain ⟨r₂, a₂, h₂⟩ := Metric.eventually_nhds_iff_ball.1 z
-  have hrZeroCond : 0 < min r₁ r₂ := lt_min a₁ a₂
+  have hDivNe : 0 < min r₁ r₂ := lt_min a₁ a₂
   have hAnalytic2 (s t : ℂ) (hs : s ∈ Metric.ball (0 : ℂ) (min r₁ r₂)) (ht : t ∈ Metric.ball (0 : ℂ)
     (min r₁ r₂)) :
       AnalyticAt ℂ F (s, t) := h₁ _ (by
     rw [mem_ball_zero_iff] at hs ht ⊢
     exact max_lt (hs.trans_le (min_le_left _ _)) (ht.trans_le (min_le_left _ _)))
-  filter_upwards [Metric.ball_mem_nhds (0 : ℂ × ℂ) hrZeroCond] with p hp
+  filter_upwards [Metric.ball_mem_nhds (0 : ℂ × ℂ) hDivNe] with p hp
   rw [mem_ball_zero_iff, Prod.norm_def, max_lt_iff, ← mem_ball_zero_iff, ← mem_ball_zero_iff] at hp
-  refine analytic_zero_of_real_interval (f := fun s => F (s, p.2)) hrZeroCond
+  refine analytic_zero_of_real_interval (f := fun s => F (s, p.2)) hDivNe
     (fun s hs => (hAnalytic2 s p.2 hs hp.2).comp_of_eq (analyticAt_id.prod analyticAt_const) rfl)
     (fun s hs => ?_) p.1 hp.1
-  refine analytic_zero_of_real_interval (f := fun t => F (s, t)) hrZeroCond
+  refine analytic_zero_of_real_interval (f := fun t => F (s, t)) hDivNe
     (fun t ht => (hAnalytic2 s t (by
       simpa using hs) ht).comp_of_eq (analyticAt_const.prod analyticAt_id) rfl)
     (fun t ht => h₂ (s, t) ?_) p.2 hp.2
@@ -290,7 +290,7 @@ variable {I ν ι A : Type} [Fintype I] [Fintype ν] [Fintype ι] [AddCommGroup 
   {f : (ν → ℂ) → ι → ℂ}
 
 omit [Fintype ι] in
-theorem countable_preimage_of_finite2 (d : ImportedEmbedding.HasIsolatedKernel π) {T : Set A} (t : T.Finite) :
+theorem countable_preimage_of_finite2 (d : torsionInput.HasIsolatedKernel π) {T : Set A} (t : T.Finite) :
     (π ⁻¹' T).Countable := by
   rw [← Set.biUnion_preimage_singleton]
   refine t.countable.biUnion fun y _ => ?_
@@ -303,15 +303,15 @@ theorem countable_preimage_of_finite2 (d : ImportedEmbedding.HasIsolatedKernel �
     exact a (by rw [map_sub, show π z = y from b, show π x = y from m, sub_self])
   exact Set.countable_coe_iff.1 (TopologicalSpace.separableSpace_iff_countable.1 inferInstance)
 
-theorem finite_image_of_finite_ratios2 (e : ImportedEmbedding.IsProjectiveUniformization π f) {R : Set ℂ} (r : R.Finite)
+theorem finite_image_of_finite_ratios2 (e : torsionInput.IsProjectiveUniformization π f) {R : Set ℂ} (r : R.Finite)
     (j : ι) :
     (π '' {w | f w j ≠ 0 ∧ ∀ i, f w i / f w j ∈ R}).Finite := by
-  choose! g hg using fun y (h : ∃ w, ImportedEmbedding.IsProportional2 y (f w)) => h
+  choose! g hg using fun y (h : ∃ w, torsionInput.IsProportional2 y (f w)) => h
   refine ((Set.Finite.pi' fun _ : ι => r).image fun y => π (g y)).subset ?_
   rintro _ ⟨w, ⟨a, b⟩, rfl⟩
-  have p : ImportedEmbedding.IsProportional2 (fun i => f w i / f w j) (f w) :=
+  have p : torsionInput.IsProportional2 (fun i => f w i / f w j) (f w) :=
     ⟨(f w j)⁻¹, inv_ne_zero a, funext fun i => div_eq_inv_mul ..⟩
-  exact ⟨_, b, (e.inj _ _).1 (ImportedEmbedding.proportional_trans5 (ImportedEmbedding.proportional_symm6 (hg _ ⟨w,
+  exact ⟨_, b, (e.inj _ _).1 (torsionInput.proportional_trans5 (torsionInput.proportional_symm6 (hg _ ⟨w,
     p⟩)) p)⟩
 
 omit [Fintype I] in
@@ -337,7 +337,7 @@ theorem add_hom_eq_zero_of_finite_range (δ : (I → ℂ) →+ A) (h : (Set.rang
   rw [← map_nsmul, ← Nat.cast_smul_eq_nsmul ℂ, smul_inv_smul₀ n] at this
   exact this
 
-theorem exists_matrix_lift_of_ratio_relation2 (e : ImportedEmbedding.IsProjectiveUniformization π f) (μ : (I → ℂ) →+ A) {τ : (I →
+theorem exists_matrix_lift_of_ratio_relation2 (e : torsionInput.IsProjectiveUniformization π f) (μ : (I → ℂ) →+ A) {τ : (I →
     ℂ) → I → ℂ} (a : AnalyticAt ℂ τ 0)
     (d : HasFDerivAt τ (ContinuousLinearMap.id ℂ _) 0) {P : MvPolynomial (Option I) ℂ} (n : P ≠ 0)
     (h : ∀ᶠ x in 𝓝 0, ∀ w i j, π w = μ x → f w j ≠ 0 →
@@ -347,16 +347,16 @@ theorem exists_matrix_lift_of_ratio_relation2 (e : ImportedEmbedding.IsProjectiv
   have st : HasStrictFDerivAt τ (ContinuousLinearEquiv.refl ℂ (I → ℂ) : (I → ℂ) →L[ℂ] I → ℂ) 0 := by
     have := a.hasStrictFDerivAt
     rwa [d.fderiv] at this
-  obtain ⟨r, hrZeroCond, hr⟩ :=
+  obtain ⟨r, hDivNe, hr⟩ :=
     Metric.mem_nhds_iff.1 (st.map_nhds_eq_of_equiv ▸ image_mem_map (hO2.mem_nhds Package))
   obtain ⟨x₀, m₀, z, hz⟩ : ∃ x ∈ O, ∃ z, eval (fun o => o.elim z (τ x)) P ≠ 0 := by
     by_contra! k
     refine n (funext_set (fun o => o.elim Set.univ fun i => Metric.ball (τ 0 i) r) (fun o =>
       ?_) fun y m => ?_)
     · cases o
-      exacts [Set.infinite_univ, infinite_of_mem_nhds _ (Metric.ball_mem_nhds _ hrZeroCond)]
+      exacts [Set.infinite_univ, infinite_of_mem_nhds _ (Metric.ball_mem_nhds _ hDivNe)]
     obtain ⟨x, p, q⟩ :=
-      hr ((dist_pi_lt_iff hrZeroCond).2 fun i => m (some i) trivial : y ∘ some ∈ Metric.ball _ _)
+      hr ((dist_pi_lt_iff hDivNe).2 fun i => m (some i) trivial : y ∘ some ∈ Metric.ball _ _)
     have := k x p (y none)
     rw [q, show (fun o : Option I => o.elim (y none) (y ∘ some)) = y from funext fun o => by
       cases o <;> rfl]
@@ -373,7 +373,7 @@ theorem exists_matrix_lift_of_ratio_relation2 (e : ImportedEmbedding.IsProjectiv
     · exact (analyticAt_pi_iff.1 extendProfiles i).div (analyticAt_pi_iff.1 extendProfiles j) k
     · exact analyticAt_pi_iff.1 ((hO x m).2.comp (x := (x, w)) analyticAt_fst) _
   let S₀ := (π.comp (AddMonoidHom.snd (I → ℂ) _)).eqLocus (μ.comp (AddMonoidHom.fst _ (ν → ℂ)))
-  obtain ⟨w₀, hw⟩ := e.jet_block_map_eq_top (μ x₀)
+  obtain ⟨w₀, hw⟩ := e.hSurj28 (μ x₀)
   obtain ⟨T, hUSpec3, hT⟩ : ∃ T : Set A, T.Finite ∧ ∀ b, (0, b) ∈ S₀.topologicalClosure → π b ∈ T := by
     refine ⟨_, (Set.finite_iUnion (finite_image_of_finite_ratios2 e isFormula_satisfaction)).image (· - π w₀), fun b m =>
       ⟨π (b + w₀), ?_, by simp⟩⟩
@@ -388,9 +388,9 @@ theorem exists_matrix_lift_of_ratio_relation2 (e : ImportedEmbedding.IsProjectiv
     exact tendsto_nhds_unique_of_frequently_eq (hAnalytic2 i j x₀ m₀ _ hj).continuousAt tendsto_const_nhds
       (((mem_closure_iff_frequently.1 m').and_eventually ev).mono fun p k =>
         (hO _ k.2.1).1 _ i j k.1 k.2.2)
-  obtain ⟨K, totalWidth, hK⟩ := e.hCompact2
+  obtain ⟨K, totalWidth, hK⟩ := e.exists_compact
   obtain ⟨L, hL⟩ := exists_linear_graph_in_subgroup S₀.isClosed_topologicalClosure totalWidth (fun x => by
-    obtain ⟨w, p⟩ := e.jet_block_map_eq_top (μ x)
+    obtain ⟨w, p⟩ := e.hSurj28 (μ x)
     obtain ⟨b, m, q⟩ := hK w
     exact ⟨b, m, S₀.le_topologicalClosure (q.symm.trans p)⟩)
       ((countable_preimage_of_finite2 e.isolated_kernel hUSpec3).mono hT)
@@ -398,7 +398,7 @@ theorem exists_matrix_lift_of_ratio_relation2 (e : ImportedEmbedding.IsProjectiv
     fun x => sub_eq_zero.1 (add_hom_eq_zero_of_finite_range (π.comp L.toAddMonoidHom - μ)
     (hUSpec3.subset (by
       rintro _ ⟨x, rfl⟩
-      obtain ⟨w, p⟩ := e.jet_block_map_eq_top (μ x)
+      obtain ⟨w, p⟩ := e.hSurj28 (μ x)
       have := sub_mem (hL x) (S₀.le_topologicalClosure (show (x, w) ∈ S₀ from p))
       rw [Prod.mk_sub_mk, sub_self] at this
       have := hT _ this

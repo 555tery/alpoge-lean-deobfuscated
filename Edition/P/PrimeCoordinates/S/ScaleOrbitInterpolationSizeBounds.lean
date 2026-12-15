@@ -15,21 +15,28 @@ open scoped NNReal
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.ForwardStep
 variable [ArithmeticCore.Scales.logT]
-theorem _root_.ArithmeticCore.Scales.upperScaleNN_le_two_mul {s : Sc} (h : 0 ≤ s.lam) (ht : 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)) : (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) ≤ 2 * s.lam := by
+theorem _root_.ArithmeticCore.Scales.upperScaleNN_le_two_mul {s : Sc} (h : 0 ≤ s.lam) (ht :
+    1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)) : (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam :
+    ℝ) ≤ 2 * s.lam := by
   have η₁ : (ArithmeticCore.Scales.etaOfScale s) ≤ 1 := pow_le_one₀ (inv_nonneg.2 (zero_le_one.trans ht)) (inv_le_one_of_one_le₀ ht)
   rw [upperScaleNN, Real.coe_toNNReal', max_le_iff, upperWindow]
   exact ⟨by nlinarith, by positivity⟩
 theorem _root_.ArithmeticCore.Scales.eventually_orbit_interpolation_bounds {C₀ : ℕ} (h₀ : 10 ≤ C₀)
-    [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ r : ℕ, (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
+    [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ r : ℕ,
+        (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
     (r : ℝ) ≤ s.lam ^ 20 ∧ Real.log (2 * (s.floorJPower C₀ + 1) * (2 * r)) ≤ s.lam ∧ 80 * (r : ℝ) ^ 3 ≤ s.floorJPower C₀ + 1 ∧
       ∀ p : PowerOfTwoConstraints C₀ s.J, 16 * s.lam ^ 52 ≤ (p.1 : ℕ) ∧ 4 * (p.1 : ℕ) ≤ s.floorJPower C₀ + 1 := by
   filter_upwards [ArithmeticCore.Scales.eventually_log_J_le,
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 80 60 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 16 52 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 8 20 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 80 60 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
+        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 16 52 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
+        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 8 20 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
+        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 8 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda (3 * C₀ + 1) 1 (ArithmeticCore.Scales.three_mul_add_one_le_T (C₀ : ℝ)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))]
+    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda (3 * C₀ + 1) 1 (ArithmeticCore.Scales.three_mul_add_one_le_T
+        (C₀ : ℝ)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))]
     with s hScaleCondition2 hl h₁ h₂ h₃ hIndexJ hLogBound28 r hr
   have pos : 0 < s.lam := one_pos.trans_le hl
   have J₁ : 1 ≤ s.J := by linarith

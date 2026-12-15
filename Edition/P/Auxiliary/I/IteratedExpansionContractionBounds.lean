@@ -113,7 +113,8 @@ lemma move (s' : ℕ) : StepBudget 𝒜 c nR K level4 (s + s') ((c + 8) * B) x w
     refine le_trans (Nat.cast_le.2 (Nat.mul_le_mul_right _ ?_)) sd.activeBoolBitCount
     exact ((Nat.le_add_right _ _).trans hc.val_add_le).trans (Nat.le_mul_of_pos_right _ (by positivity))
 
-lemma exists_power_series_correction : IterationBounds ((𝒜.next e).up q) C e I (nR + c * ((c + 8) * B) * 𝒜.z) (c * (K + 1)) (c * level4) s B (x / 2) where
+lemma exists_power_series_correction : IterationBounds ((𝒜.next e).up q) C e I (nR + c * ((c + 8) * B) * 𝒜.z)
+    (c * (K + 1)) (c * level4) s B (x / 2) where
   hLe13 := by simpa only [mul_add_one, add_assoc, add_comm e] using sd.hLe13
   load := next_load_le (𝒜 := 𝒜) hc sd
   first_effective_companion := (scaled_parameter_step_le hc).trans_lt sd.first_effective_companion
@@ -142,10 +143,14 @@ private lemma quadratic_bound_halving {c : ℕ} {l x : ℝ} (hl : l ≤ 1 / 8) :
         nlinarith [sq_nonneg (c : ℝ)]
     _ = ((c + 8) * (x / 2)) ^ 2 := by ring
 
-lemma transferStep.next_permutation_expansion {c q C e f I : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2)
-    (hc : IterationConstants c q C) {𝒜 : ExpansionContext} {nR N K level4 s s' B : ℕ} {x : ℝ} (ok : 𝒜.withinBounds) (hy : 𝒜.satisfiesStageHypotheses hyp)
-    (sd : IterationBounds 𝒜 C e (I + 1) nR K level4 s B x) (H : HasPermutationExpansion 𝒜 0 D nR N K level4 (s + s' + f) x (((c + 8) * x) ^ 2)) :
-    HasPermutationExpansion ((𝒜.next e).up q) 0 D (nR + c * ((c + 8) * B) * 𝒜.z) (N + c * ((c + 8) * B)) (c * (K + 1)) (c * level4) (s + s')
+lemma transferStep.next_permutation_expansion {c q C e f I : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f)
+    (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2)
+    (hc : IterationConstants c q C) {𝒜 : ExpansionContext} {nR N K level4 s s' B : ℕ} {x : ℝ} (ok :
+        𝒜.withinBounds) (hy : 𝒜.satisfiesStageHypotheses hyp)
+    (sd : IterationBounds 𝒜 C e (I + 1) nR K level4 s B x) (H : HasPermutationExpansion 𝒜 0 D nR N K level4 (s +
+        s' + f) x (((c + 8) * x) ^ 2)) :
+    HasPermutationExpansion ((𝒜.next e).up q) 0 D (nR + c * ((c + 8) * B) * 𝒜.z) (N + c * ((c + 8) * B)) (c *
+        (K + 1)) (c * level4) (s + s')
       (x / 2) (((c + 8) * (x / 2)) ^ 2) := by
   have hx := H.state_weight_nonneg
   have hLe13 : 𝒜.k + e ≤ 𝒜.km := le_trans (by rw [mul_add_one]; omega) sd.hLe13
@@ -157,8 +162,10 @@ lemma transferStep.next_permutation_expansion {c q C e f I : ℕ} {l w : ℝ} (h
   exact (hStep.up (sd.move hc s').load hc.reset).mono le_rfl le_rfl le_rfl le_rfl le_rfl (by nlinarith) (quadratic_bound_halving hl)
 
 lemma transferStep.iterate2 {c q C e f : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2)
-    (hc : IterationConstants c q C) (I : ℕ) : ∀ (𝒜 : ExpansionContext) (nR N K level4 s B k' : ℕ) (x : ℝ), 𝒜.withinBounds → 𝒜.satisfiesStageHypotheses hyp →
-    k' = 𝒜.k + e * I → IterationBounds 𝒜 C e I nR K level4 s B x → HasPermutationExpansion 𝒜 0 D nR N K level4 (s + f * I) x (((c + 8) * x) ^ 2) →
+    (hc : IterationConstants c q C) (I : ℕ) : ∀ (𝒜 : ExpansionContext) (nR N K level4 s B k' : ℕ) (x : ℝ),
+        𝒜.withinBounds → 𝒜.satisfiesStageHypotheses hyp →
+    k' = 𝒜.k + e * I → IterationBounds 𝒜 C e I nR K level4 s B x → HasPermutationExpansion 𝒜 0 D nR N K level4 (s +
+        f * I) x (((c + 8) * x) ^ 2) →
     ∃ Γ : ValueContext (Fin 𝒜.z) 𝒜.z, Γ.S ≤ C ^ I * (𝒜.Γ.S + 𝒜.z ^ C) ∧
       HasPermutationExpansion { 𝒜 with k := k', Γ := Γ } 0 D (nR + C * I * B * 𝒜.z) (N + C * I * B) (𝒜.z - 1) (C ^ I * level4) s
         (x / 2 ^ I) (((c + 8) * x / 2 ^ I) ^ 2) := by
@@ -174,13 +181,15 @@ lemma transferStep.iterate2 {c q C e f : ℕ} {l w : ℝ} (h : transferStep hyp 
     obtain ⟨Γ, hΓ, H'⟩ := ih ((𝒜.next e).up q) _ _ _ _ s B k' (x / 2) ok hy
       (by simp only [hk, mul_add_one, add_assoc, add_comm e]) (sd.exists_power_series_correction hc)
       (h.next_permutation_expansion hl hw hc ok hy sd (by rwa [add_assoc]))
-    refine ⟨Γ, hΓ.trans ?_, H'.mono le_rfl (IterationBounds.index_budget_step hc _) ?_ le_rfl (IterationBounds.scaled_parameter_step_le hc)
+    refine ⟨Γ, hΓ.trans ?_, H'.mono le_rfl (IterationBounds.index_budget_step hc _) ?_ le_rfl
+        (IterationBounds.scaled_parameter_step_le hc)
       (le_of_eq (by ring)) (le_of_eq (by ring))⟩
     · rw [pow_succ, mul_assoc]
       exact Nat.mul_le_mul_left _ (hc.raised_context_size_le _)
     · simpa only [mul_one] using IterationBounds.index_budget_step (nR := N) (I := I) (B := B) hc 1
 
-lemma transferStep.exists_iterated_contraction {c e f : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl : l ≤ 1 / 8) (hw : w ≤ 1 / 2) :
+lemma transferStep.exists_iterated_contraction {c e f : ℕ} {l w : ℝ} (h : transferStep hyp D D e l w 0 c f) (hl :
+    l ≤ 1 / 8) (hw : w ≤ 1 / 2) :
     ∃ C, IteratedContraction hyp D C f e := by
   obtain ⟨C, hc⟩ : ∃ C, IterationConstants c (2 * c + 412) C := ⟨_, le_rfl, rfl⟩
   refine ⟨C, fun I 𝒜 nR N K level4 s B ok hy hLe13 load first_effective_companion index size activeBoolBitCount H => ?_⟩

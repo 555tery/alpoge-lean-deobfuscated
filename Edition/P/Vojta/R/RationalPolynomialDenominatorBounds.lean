@@ -12,7 +12,7 @@ public import P.Arithmetic.S.SmallPolynomialClosure
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 SmallUnivariate coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 SmallUnivariate coeffNatAbsSum5)
 open Fintype (card)
 
 namespace RationalPolynomialBounds
@@ -33,7 +33,7 @@ theorem support_card_le_of_degree_sum_le {ι R : Type} [Fintype ι] [CommSemirin
     (hW : W.totalDegree ≤ D) : W.support.card ≤ (D + 1) ^ card ι := by
   classical
   have hle : ∀ α ∈ W.support, ∀ i, α i < D + 1 := fun α hα i =>
-    Nat.lt_succ_of_le (((ArithmeticCore.UniformSelection.HeightDescent.exponent_le_sum α i).trans (le_totalDegree hα)).trans hW)
+    Nat.lt_succ_of_le (((ArithmeticCore.UniformSelection.PolyNorms.exponent_le_sum α i).trans (le_totalDegree hα)).trans hW)
   calc W.support.card ≤ (Finset.univ : Finset (ι → Fin (D + 1))).card := by
         refine Finset.card_le_card_of_injOn (fun α i => if h : α i < D + 1 then ⟨α i, h⟩ else 0)
           (fun _ _ => Finset.mem_univ _) ?_
@@ -51,9 +51,9 @@ theorem ht_int_cast_le_log_of_nat_abs_le (n : ℤ) (B : ℕ) (hB : 1 ≤ B) (hn 
   exact Real.log_le_log hpos (by exact_mod_cast hmax)
 
 theorem exists_clear_denominators_with_norm_bound {ι : Type} [Fintype ι] (W : MvPolynomial ι ℚ) (n D : ℕ) (H : ℝ) (hH : 0 ≤ H)
-    (hι : card ι ≤ n) (hW : W.totalDegree ≤ D) (hHeight : ∀ α, StatementData.ht (W.coeff α) ≤ H) :
-    ∃ (N : ℕ) (liftedPartial : MvPolynomial ι ℤ), 0 < N ∧ MvPolynomial.map (Int.castRingHom ℚ) liftedPartial = C (N : ℚ) * W ∧
-      liftedPartial.totalDegree ≤ D ∧ (coeffNatAbsSum5 liftedPartial : ℝ) ≤ Real.exp (((D + 1) ^ n + 1) * (H + 1)) := by
+    (hι : card ι ≤ n) (hW : W.totalDegree ≤ D) (hCoeffHeight9 : ∀ α, StatementData.ht (W.coeff α) ≤ H) :
+    ∃ (N : ℕ) (intPoly2 : MvPolynomial ι ℤ), 0 < N ∧ MvPolynomial.map (Int.castRingHom ℚ) intPoly2 = C (N : ℚ) * W ∧
+      intPoly2.totalDegree ≤ D ∧ (coeffNatAbsSum5 intPoly2 : ℝ) ≤ Real.exp (((D + 1) ^ n + 1) * (H + 1)) := by
   classical
   set N : ℕ := ∏ α ∈ W.support, (W.coeff α).den with hN
   have hNPos : 0 < N := Finset.prod_pos fun α _ => (W.coeff α).den_pos
@@ -73,11 +73,11 @@ theorem exists_clear_denominators_with_norm_bound {ι : Type} [Fintype ι] (W : 
     calc ((c α).natAbs : ℝ) ≤ ((N * (W.coeff α).num.natAbs : ℕ) : ℝ) := by exact_mod_cast h1
       _ ≤ N * Real.exp H := by
         push_cast
-        exact mul_le_mul_of_nonneg_left (num_den_le_exp_of_height_le _ (hHeight α)).1 (Nat.cast_nonneg _)
+        exact mul_le_mul_of_nonneg_left (num_den_le_exp_of_height_le _ (hCoeffHeight9 α)).1 (Nat.cast_nonneg _)
   set S := W.support.card with hS
   have hNLeMul : (N : ℝ) ≤ Real.exp (S * H) := by
     rw [hN, Nat.cast_prod, Real.exp_nat_mul, ← Finset.prod_const]
-    exact Finset.prod_le_prod₀ (fun _ _ => Nat.cast_nonneg _) fun α _ => (num_den_le_exp_of_height_le _ (hHeight α)).2
+    exact Finset.prod_le_prod₀ (fun _ _ => Nat.cast_nonneg _) fun α _ => (num_den_le_exp_of_height_le _ (hCoeffHeight9 α)).2
   have hSP : (S : ℝ) ≤ ((D : ℝ) + 1) ^ n := by
     have h1 : S ≤ (D + 1) ^ n :=
       (support_card_le_of_degree_sum_le W hW).trans (Nat.pow_le_pow_right (Nat.succ_pos _) hι)
@@ -89,12 +89,12 @@ theorem exists_clear_denominators_with_norm_bound {ι : Type} [Fintype ι] (W : 
     rw [map_monomial, C_mul_monomial, eq_intCast, hc α hα]
   · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun α hα => ?_)
     exact (totalDegree_monomial_le _ _).trans ((le_totalDegree hα).trans hW)
-  · have hLamBound2 : (coeffNatAbsSum5 (∑ α ∈ W.support, monomial α (c α)) : ℝ) ≤ ∑ α ∈ W.support, ((c α).natAbs : ℝ) := by
-      have := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_sum_le W.support fun α => monomial α (c α)
-      simp only [ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_monomial] at this
+  · have hNormLe46 : (coeffNatAbsSum5 (∑ α ∈ W.support, monomial α (c α)) : ℝ) ≤ ∑ α ∈ W.support, ((c α).natAbs : ℝ) := by
+      have := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_sum_le W.support fun α => monomial α (c α)
+      simp only [ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_monomial] at this
       exact_mod_cast this
     set P : ℝ := ((D : ℝ) + 1) ^ n with hP
-    calc (coeffNatAbsSum5 (∑ α ∈ W.support, monomial α (c α)) : ℝ) ≤ ∑ α ∈ W.support, ((c α).natAbs : ℝ) := hLamBound2
+    calc (coeffNatAbsSum5 (∑ α ∈ W.support, monomial α (c α)) : ℝ) ≤ ∑ α ∈ W.support, ((c α).natAbs : ℝ) := hNormLe46
       _ ≤ ∑ α ∈ W.support, (N : ℝ) * Real.exp H := Finset.sum_le_sum hCoeffBound28
       _ = S * (N * Real.exp H) := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ Real.exp P * (Real.exp (P * H) * Real.exp H) := by
@@ -114,7 +114,7 @@ theorem exp_height_bound_le_pow {X : ℕ} (hX : 2 ≤ X) (S g D : ℕ) (H : ℝ)
   have hPos3 : (0 : ℝ) < X := by linarith
   set l := Real.log (X : ℝ) with hl
   have hLogTwo3 : Real.log 2 ≤ l := Real.log_le_log (by norm_num) hX'
-  have hLamBound2 : (1 : ℝ) ≤ 2 * l := by linarith [Real.log_two_gt_d9]
+  have hNormLe46 : (1 : ℝ) ≤ 2 * l := by linarith [Real.log_two_gt_d9]
   have hLowerBound : (0 : ℝ) ≤ l := by linarith
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have hD : (0 : ℝ) ≤ D := Nat.cast_nonneg D
@@ -153,57 +153,57 @@ theorem two_pow_le_size_of_le_two_pow {k L : ℕ} (h : k ≤ 2 ^ L) : 2 ^ k ≤ 
 
 theorem mul_shifted_size_pow_le_pow_size {a L X n : ℕ} (hX : 2 ≤ X) (hn : n ≤ a) :
     n * (size (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 1) + 1) ^ n ≤ X ^ size (L + endpointCutWeight a 2) := by
-  obtain ⟨hc1, hcBound3, -⟩ := endpoint_cut_weight_first_powers a
+  obtain ⟨hc1, hSecondPow2, -⟩ := endpoint_cut_weight_first_powers a
   set c1 := endpointCutWeight a 1
   set c2 := endpointCutWeight a 2
-  set hNonneg2 := L + c2
-  set U := 2 ^ (hNonneg2 + c1 + c1) with hU
+  set shiftExp := L + c2
+  set U := 2 ^ (shiftExp + c1 + c1) with hU
   have hStepLe2 : 2 ≤ U := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ U := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have h1 : size (hNonneg2 + c1 + c1) + 1 ≤ 2 ^ (U + 1) := by
+  have h1 : size (shiftExp + c1 + c1) + 1 ≤ 2 ^ (U + 1) := by
     show 2 ^ U + 1 ≤ 2 ^ (U + 1)
     rw [pow_succ]; have h0 := @Nat.one_le_two_pow U; omega
-  have h2 : n * (size (hNonneg2 + c1 + c1) + 1) ^ n ≤ 2 ^ n * (2 ^ (U + 1)) ^ n :=
+  have h2 : n * (size (shiftExp + c1 + c1) + 1) ^ n ≤ 2 ^ n * (2 ^ (U + 1)) ^ n :=
     Nat.mul_le_mul Nat.lt_two_pow_self.le (Nat.pow_le_pow_left h1 n)
   have h3 : 2 ^ n * (2 ^ (U + 1)) ^ n = 2 ^ ((U + 2) * n) := by
     rw [← pow_mul, ← pow_add, show n + (U + 1) * n = (U + 2) * n by ring]
-  have hScaledSum4 : U + 2 ≤ 2 ^ (hNonneg2 + c1 + c1 + 1) := by rw [pow_succ]; omega
-  have h4 : (U + 2) * n ≤ 2 ^ (hNonneg2 + c1 + c1 + 1 + a) := by
-    rw [pow_add]; exact Nat.mul_le_mul hScaledSum4 (hn.trans Nat.lt_two_pow_self.le)
-  have hLBound : hNonneg2 + c1 + c1 + 1 + a ≤ 2 ^ hNonneg2 := by
-    have h5 := two_mul_le_two_pow3 hNonneg2
-    have : c1 + c1 + 1 + a ≤ c2 := by rw [hcBound3]; nlinarith
+  have hULe10 : U + 2 ≤ 2 ^ (shiftExp + c1 + c1 + 1) := by rw [pow_succ]; omega
+  have h4 : (U + 2) * n ≤ 2 ^ (shiftExp + c1 + c1 + 1 + a) := by
+    rw [pow_add]; exact Nat.mul_le_mul hULe10 (hn.trans Nat.lt_two_pow_self.le)
+  have hLBound : shiftExp + c1 + c1 + 1 + a ≤ 2 ^ shiftExp := by
+    have h5 := two_mul_le_two_pow3 shiftExp
+    have : c1 + c1 + 1 + a ≤ c2 := by rw [hSecondPow2]; nlinarith
     omega
-  calc n * (size (hNonneg2 + c1 + c1) + 1) ^ n ≤ 2 ^ ((U + 2) * n) := h2.trans_eq h3
-    _ ≤ 2 ^ size hNonneg2 := Nat.pow_le_pow_right (by norm_num)
+  calc n * (size (shiftExp + c1 + c1) + 1) ^ n ≤ 2 ^ ((U + 2) * n) := h2.trans_eq h3
+    _ ≤ 2 ^ size shiftExp := Nat.pow_le_pow_right (by norm_num)
         (h4.trans (two_pow_le_size_of_le_two_pow hLBound))
-    _ ≤ X ^ size hNonneg2 := Nat.pow_le_pow_left hX (size hNonneg2)
+    _ ≤ X ^ size shiftExp := Nat.pow_le_pow_left hX (size shiftExp)
 
 theorem add_one_le_two_pow_succ3 {x k : ℕ} (h : x ≤ 2 ^ k) : x + 1 ≤ 2 ^ (k + 1) := by
   rw [pow_succ]; have := @Nat.one_le_two_pow k; omega
 
-theorem bound_of_polynomial_growth {a L : ℕ} (G : ℕ → ℕ) (hLimitEq : a ≤ L) (hG : ∀ b, G b ≤ (a + b + 2) ^ (a + 11) ^ (2 * 81)) :
+theorem bound_of_polynomial_growth {a L : ℕ} (G : ℕ → ℕ) (hLe36 : a ≤ L) (hG : ∀ b, G b ≤ (a + b + 2) ^ (a + 11) ^ (2 * 81)) :
     let D := size (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 1)
     let e := ((D + 1) ^ (a + 1) + 1) * (G D + 1) * (D + 2)
     D ≤ e ∧ e + e * size (L + endpointCutWeight a 2) ≤ size (L + endpointCutWeight a 3) := by
   intro D e
-  obtain ⟨hc1, hcBound3, hc3⟩ := endpoint_cut_weight_first_powers a
+  obtain ⟨hc1, hSecondPow2, hc3⟩ := endpoint_cut_weight_first_powers a
   set c1 := endpointCutWeight a 1
   set c2 := endpointCutWeight a 2
   set finiteness_branch_of_auxiliary_results := endpointCutWeight a 3
-  set hNonneg2 := L + c2
-  generalize hEEq : (a + 11) ^ (2 * 81) = E at hG
-  set U := 2 ^ (hNonneg2 + c1 + c1) with hU
+  set shiftExp := L + c2
+  generalize hEDef20 : (a + 11) ^ (2 * 81) = E at hG
+  set U := 2 ^ (shiftExp + c1 + c1) with hU
   have hUProp : D = 2 ^ U := rfl
-  have hU5 : hNonneg2 + c1 + c1 ≤ U := Nat.lt_two_pow_self.le
-  have hScaledSum4 : 2 ≤ U := by
+  have hU5 : shiftExp + c1 + c1 ≤ U := Nat.lt_two_pow_self.le
+  have hULe10 : 2 ≤ U := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ U := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hOutside4 : U ≤ D := hUProp ▸ Nat.lt_two_pow_self.le
   have hD1 : D + 2 ≤ 2 ^ (U + 1) := by
     rw [hUProp, pow_succ]
-    have : 2 ≤ 2 ^ U := hUProp ▸ (hScaledSum4.trans hOutside4)
+    have : 2 ≤ 2 ^ U := hUProp ▸ (hULe10.trans hOutside4)
     omega
   have hOneLeF : (D + 1) ^ (a + 1) + 1 ≤ 2 ^ ((U + 1) * (a + 1) + 1) := by
     refine add_one_le_two_pow_succ3 ?_
@@ -217,28 +217,28 @@ theorem bound_of_polynomial_growth {a L : ℕ} (G : ℕ → ℕ) (hLimitEq : a �
     refine add_one_le_two_pow_succ3 ((hG D).trans ?_)
     rw [pow_mul]
     exact Nat.pow_le_pow_left hE _
-  have hS : 1 + size hNonneg2 ≤ 2 ^ (U + 1) := by
+  have hS : 1 + size shiftExp ≤ 2 ^ (U + 1) := by
     rw [add_comm]
     refine add_one_le_two_pow_succ3 (Nat.pow_le_pow_right (by norm_num) ?_)
     exact (Nat.pow_le_pow_right (by norm_num) (by omega)).trans hU.ge
   have hExtra : a + E + 5 ≤ 2 ^ (162 * (a + 11) + 1) := by
     have h1 : E ≤ 2 ^ (162 * (a + 11)) := by
-      rw [← hEEq]
+      rw [← hEDef20]
       calc (a + 11) ^ (2 * 81) ≤ (2 ^ (a + 11)) ^ (2 * 81) := Nat.pow_le_pow_left Nat.lt_two_pow_self.le _
         _ = 2 ^ (162 * (a + 11)) := by rw [← pow_mul, show (a + 11) * (2 * 81) = 162 * (a + 11) by ring]
-    clear hEEq
+    clear hEDef20
     have h2 : a + 5 ≤ 2 ^ (162 * (a + 11)) := by
       refine le_trans ?_ (Nat.pow_le_pow_right (by norm_num) (by omega : a + 11 ≤ 162 * (a + 11)))
       exact (by omega : a + 5 ≤ a + 11).trans Nat.lt_two_pow_self.le
     rw [pow_succ]; omega
   have hQ : (U + 1) * (a + E + 5) ≤ 2 ^ (L + finiteness_branch_of_auxiliary_results) := by
-    have h1 : U + 1 ≤ 2 ^ (hNonneg2 + c1 + c1 + 1) := add_one_le_two_pow_succ3 hU.le
-    have h2 : hNonneg2 + c1 + c1 + 1 + (162 * (a + 11) + 1) ≤ L + finiteness_branch_of_auxiliary_results := by
+    have h1 : U + 1 ≤ 2 ^ (shiftExp + c1 + c1 + 1) := add_one_le_two_pow_succ3 hU.le
+    have h2 : shiftExp + c1 + c1 + 1 + (162 * (a + 11) + 1) ≤ L + finiteness_branch_of_auxiliary_results := by
       have : c2 + c1 + c1 + 1 + (162 * (a + 11) + 1) ≤ finiteness_branch_of_auxiliary_results := by
-        rw [hc3, hcBound3]; nlinarith
-      simp only [hNonneg2]; linarith
-    calc (U + 1) * (a + E + 5) ≤ 2 ^ (hNonneg2 + c1 + c1 + 1) * 2 ^ (162 * (a + 11) + 1) := Nat.mul_le_mul h1 hExtra
-      _ = 2 ^ (hNonneg2 + c1 + c1 + 1 + (162 * (a + 11) + 1)) := (pow_add _ _ _).symm
+        rw [hc3, hSecondPow2]; nlinarith
+      simp only [shiftExp]; linarith
+    calc (U + 1) * (a + E + 5) ≤ 2 ^ (shiftExp + c1 + c1 + 1) * 2 ^ (162 * (a + 11) + 1) := Nat.mul_le_mul h1 hExtra
+      _ = 2 ^ (shiftExp + c1 + c1 + 1 + (162 * (a + 11) + 1)) := (pow_add _ _ _).symm
       _ ≤ 2 ^ (L + finiteness_branch_of_auxiliary_results) := Nat.pow_le_pow_right (by norm_num) h2
   have he : e ≤ 2 ^ ((U + 1) * (a + 1) + 1) * 2 ^ ((U + 1) * E + 1) * 2 ^ (U + 1) :=
     Nat.mul_le_mul (Nat.mul_le_mul hOneLeF hNormSq) hD1
@@ -247,7 +247,7 @@ theorem bound_of_polynomial_growth {a L : ℕ} (G : ℕ → ℕ) (hLimitEq : a �
     have h2 : 1 ≤ G D + 1 := by omega
     calc D ≤ 1 * 1 * (D + 2) := by omega
       _ ≤ e := Nat.mul_le_mul (Nat.mul_le_mul h1 h2) le_rfl
-  · calc e + e * size hNonneg2 = e * (1 + size hNonneg2) := by ring
+  · calc e + e * size shiftExp = e * (1 + size shiftExp) := by ring
       _ ≤ 2 ^ ((U + 1) * (a + 1) + 1) * 2 ^ ((U + 1)          * E + 1) * 2 ^ (U + 1) * 2 ^ (U + 1) :=
           Nat.mul_le_mul he hS
       _ = 2 ^ ((U + 1) * (a + E + 3) + 2) := by

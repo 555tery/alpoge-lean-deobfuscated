@@ -17,7 +17,7 @@ open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 structure TowerSandwichLaws {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n) : Prop where
   low : ∀ c y, K.HasScaledBounds c y → c ≤ K.Q ^ 200 → K.S.ActiveKeysBounded y
   mid : ∀ c y, K.HasScaledBounds c y → c ≤ K.Q ^ 10 → K.TowerSandwichBounds y
-  activeKeysBounded : ∀ y, K.TowerSandwichBounds y → K.S.ActiveKeysBounded y
+  regular7 : ∀ y, K.TowerSandwichBounds y → K.S.ActiveKeysBounded y
   mono : ∀ c c' y, K.HasScaledBounds c y → c ≤ c' → K.HasScaledBounds c' y
   mv : ∀ (g : finiteRenamingGroup) y, A.isFiniteBasic y → A.D (g • y) = A.D y ∧ norm2 (g • y).center2 = norm2 y.center2 ∧
       (∀ c, K.HasScaledBounds c y → K.HasScaledBounds c (g • y)) ∧
@@ -54,7 +54,7 @@ structure RepresentationLaws {A : LocalExpansionData} {n : ℕ} (K : ValueContex
       SeparatedByPoints top bot →
     (∀ β, c β = 0 ∨ ∀ l, level2 (fun j => a (top β, j)) l ≤ level2 (fun j => a (bot β, j)) l) →
     (K.WittRepresentable Z (addRowsWithCoefficients top bot c w) a y e i m ↔ K.WittRepresentable Z w a y e i m)
-  to_frame_control : ∀ a y e i c, K.WittRepresentable Z w a y e i c → K.S.HasModApproxInvariantApprox Z y e (i * K.π) (c * K.μ)
+  shift_compat : ∀ a y e i c, K.WittRepresentable Z w a y e i c → K.S.HasModApproxInvariantApprox Z y e (i * K.π) (c * K.μ)
 def ValueRepresentation : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 →
     ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial), RepresentationLaws K Z w
@@ -176,15 +176,15 @@ def upperLengthBound : Prop := ∀ {A : LocalExpansionData} (C J δ X Y : ℝ) (
   -A.localFiltrationValue q Λ (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) ≤ X → A.localFiltrationValue q Λ x ≤ Y →
   k * A.constrainedValue q p T ≤ X + Y + C * R * Real.log (2 * R) +
     J * (k * pairing2 (Filtration2.indicator2 T).center2 x.center2 + (k : ℝ) ^ 2 / 2 + δ * (2 * norm2 x.center2 + k))
-def localLiouvilleInequality : Prop := ∀ {A : LocalExpansionData} (C J c coordValue eL eg : ℝ) (q : Nat.Primes) (Λ p : A.X q) (g : finiteRenamingGroup)
+def localLiouvilleInequality : Prop := ∀ {A : LocalExpansionData} (C J c errorTerm21 eL eg : ℝ) (q : Nat.Primes) (Λ p : A.X q) (g : finiteRenamingGroup)
   (x x' : A.M.F) (S K : A.M.Sub Unit), LocalFiltrationValueLaws A C → A.Generated S → A.Generated K → (A.bracket2 q).volume3 p =
       0 → 0 ≤ J →
   (S ⊔ K) ⊓ x.step c ≤ K → S ≤ x'.step 0 →
-  (∀ T, T = S ⊔ K ∨ T = S ⊓ K → A.constrainedValue q p T ≤ J * pairing2 (Filtration2.indicator2 T).center2 x.center2 + coordValue) →
+  (∀ T, T = S ⊔ K ∨ T = S ⊓ K → A.constrainedValue q p T ≤ J * pairing2 (Filtration2.indicator2 T).center2 x.center2 + errorTerm21) →
   (∀ T, A.constrainedValue q Λ T + J * pairing2 (Filtration2.indicator2 T).center2 x.center2 - eL ≤ A.constrainedValue q p T) →
       Real.log (q : ℕ) * dist (g • p) p ≤ eg →
   A.B.joinDefectAwayFrom q S K ≤ J * c * ValuedLattice.rel S K - A.constrainedValue q
-      (g • Λ) S - A.constrainedValue q Λ K + 4 + 2 * coordValue + 2 * eL + eg +
+      (g • Λ) S - A.constrainedValue q Λ K + 4 + 2 * errorTerm21 + 2 * eL + eg +
     J * (dist (g • x) x + 2 * dist x x')
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

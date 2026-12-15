@@ -12,7 +12,7 @@ public import P.Vojta.L.LogDerivApproxAndTransferStatements
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 
 namespace DerivationLiftStatement
@@ -157,9 +157,9 @@ private lemma lift (hF : SingleVarElimApproxStatement) {Ω γ : Type} [Field Ω]
     · intro s' hs'
       obtain ⟨s, hs, rfl⟩ := Finset.mem_image.1 hs'
       exact bounded_rename_of_injective8 hinj (hb s hs)
-    · intro O N 𝒲 D _ _ hSZero
+    · intro O N 𝒲 D _ _ hSZeroSpec4
       refine ⟨Fin.elim0, fun s hs => ?_⟩
-      have := hSZero _ (Finset.mem_image_of_mem _ hs)
+      have := hSZeroSpec4 _ (Finset.mem_image_of_mem _ hs)
       rw [aeval_rename, hy0] at this
       simpa only [Finset.univ_eq_empty, Finset.sum_empty, add_zero] using this
   | succ j ih =>
@@ -169,11 +169,11 @@ private lemma lift (hF : SingleVarElimApproxStatement) {Ω γ : Type} [Field Ω]
     have hm : 6 ≤ m := by
       have : 1 ≤ 32 ^ k := Nat.one_le_pow _ _ (by norm_num)
       nlinarith
-    have hTwoM : 32 ^ (k + 1) * A = 32 * m := by rw [pow_succ]; ring
+    have hPowMulEq : 32 ^ (k + 1) * A = 32 * m := by rw [pow_succ]; ring
     have hkj : k + (j + 1) = k + 1 + j := by omega
     set M := 32 ^ (k + 1 + j) * A with hMDef
-    have hMLe3 : 32 * m ≤ M := by
-      rw [← hTwoM]
+    have hMulLeM : 32 * m ≤ M := by
+      rw [← hPowMulEq]
       exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (by omega))
     let f : γ ⊕ Fin (j + 1) → Option (γ ⊕ Fin j) :=
       Sum.elim (fun k => some (Sum.inl k)) fun i => (finSuccEquiv j i).map Sum.inr
@@ -198,8 +198,8 @@ private lemma lift (hF : SingleVarElimApproxStatement) {Ω γ : Type} [Field Ω]
     have hyg : Sum.elim y t ∘ g = y' := by
       funext o
       rcases o with _ | a | a <;> rfl
-    have hNonneg6 : (0 : ℕ) < 2 ^ m := by positivity
-    obtain ⟨S', hSPrimeBound2, hSPrimeAux3, hS'⟩ := hF Ω (γ ⊕ Fin j) y' (v 0) (2 ^ m) (S.image (rename f)) hNonneg6
+    have hPowPos : (0 : ℕ) < 2 ^ m := by positivity
+    obtain ⟨S', hSPrimeBound2, hSPrimeAux3, hS'⟩ := hF Ω (γ ⊕ Fin j) y' (v 0) (2 ^ m) (S.image (rename f)) hPowPos
       (fun h => (hWitness 0 0).1 h rfl)
       (by
         rintro (a | i)
@@ -209,23 +209,23 @@ private lemma lift (hF : SingleVarElimApproxStatement) {Ω γ : Type} [Field Ω]
         intro s' hs'
         obtain ⟨s, hs, rfl⟩ := Finset.mem_image.1 hs'
         exact bounded_rename_of_injective8 hgf.injective (hb s hs))
-    have hSRel : (S.image (rename f)).card ≤ 2 ^ m := (Finset.card_image_le).trans hS
-    obtain ⟨S₀, hSZeroBound2, hSZeroLift, hSZero⟩ := ih (t ∘ Fin.succ) (v ∘ Fin.succ)
+    have hCardLe : (S.image (rename f)).card ≤ 2 ^ m := (Finset.card_image_le).trans hS
+    obtain ⟨S₀, hSZeroBound2, hSZeroLift, hSZeroSpec4⟩ := ih (t ∘ Fin.succ) (v ∘ Fin.succ)
       (fun i k => by simpa using hWitness i.succ k.succ) (fun i k => hy i.succ k) (k + 1) S'
-      (hTwoM ▸ hSPrimeBound2.trans (mul_pow_nineteen_le hm (pow_succ' 2 m).ge (Nat.pow_le_pow_left hSRel 2)))
-      (fun s hs => hTwoM ▸ bounded_mono45 (const_mul_pow_nine_le hm (pow_succ' 2 m).ge) (hSPrimeAux3 s hs))
+      (hPowMulEq ▸ hSPrimeBound2.trans (mul_pow_nineteen_le hm (pow_succ' 2 m).ge (Nat.pow_le_pow_left hCardLe 2)))
+      (fun s hs => hPowMulEq ▸ bounded_mono45 (const_mul_pow_nine_le hm (pow_succ' 2 m).ge) (hSPrimeAux3 s hs))
     rw [hkj]
     refine ⟨S₀, hSZeroBound2, hSZeroLift, ?_⟩
     intro O N 𝒲 D hN hH hRename3
-    obtain ⟨c', hc'⟩ := hSZero O N 𝒲 D hN
+    obtain ⟨c', hc'⟩ := hSZeroSpec4 O N 𝒲 D hN
       (fun P hP => by
         have := hH _
           (bounded_rename_of_injective8 (Sum.map_injective.2 ⟨Function.injective_id, Fin.succ_injective _⟩) hP)
         rwa [aeval_rename, Sum.elim_comp_map] at this) hRename3
     obtain ⟨c, hc⟩ := hS' O N 𝒲 (D + ∑ i, c' i • (v ∘ Fin.succ) i)
-      ((two_mul_two_pow_le m _ hm hMLe3).trans hN)
+      ((two_mul_two_pow_le m _ hm hMulLeM).trans hN)
       (fun P hP => by
-        have := hH _ (bounded_mono45 (two_mul_two_pow_le m _ hm hMLe3)
+        have := hH _ (bounded_mono45 (two_mul_two_pow_le m _ hm hMulLeM)
           (bounded_rename_of_injective8 hg hP))
         rwa [aeval_rename, hyg] at this) hc'
     refine ⟨Fin.cons c c', fun s hs => ?_⟩
@@ -243,7 +243,7 @@ end DerivationLiftStatement
 
 open DerivationLiftStatement in
 theorem derivation_lift_assembly : DerivationLiftStatement := by
-  intro hCAux6 hRS hF Ω γ ι _ _ _ _ r a y t ξ v hι hWitness hy hξ
+  intro hBase hRS hF Ω γ ι _ _ _ _ r a y t ξ v hι hWitness hy hξ
   classical
   choose G hCoeffBound2 hGNonneg hGξ using hξ
   set A := Nat.log 2 a + 6 with hADef
@@ -252,67 +252,67 @@ theorem derivation_lift_assembly : DerivationLiftStatement := by
     (rename optionSumEmbed (G l))
   have hPb : ∀ l k, Bounded2 a ((P l).coeff k) := fun l k =>
     bounded_coeff_option_equiv_left2 (bounded_rename_of_injective8 optionSumEmbed_injective (hCoeffBound2 l)) k
-  have hNatDegEq : ∀ l, (P l).natDegree ≤ a := fun l => by
+  have hNatDegLe : ∀ l, (P l).natDegree ≤ a := fun l => by
     simp only [P, natDegree_optionEquivLeft]
     exact (degreeOf_le_totalDegree _ _).trans
       ((totalDegree_rename_le _ _).trans (hCoeffBound2 l).1)
   have hgb : ∀ l, UnivariateCoefficientBound (a + 1) (Polynomial.X * P l) := fun l => by
     refine ⟨(Polynomial.natDegree_mul_le).trans ?_, fun k => ?_⟩
     · have := Polynomial.natDegree_X_le (R := MvPolynomial (γ ⊕ Fin r) ℤ)
-      have := hNatDegEq l
+      have := hNatDegLe l
       omega
     · rcases k with _ | k
       · rw [Polynomial.coeff_X_mul_zero]
         exact ⟨by simp, by simp⟩
       · rw [Polynomial.coeff_X_mul]
         exact bounded_mono45 (Nat.le_succ a) (hPb l k)
-  choose T hCountBound hBoundAux4 hT using fun l =>
+  choose T hTCard2 hBoundAux4 hT using fun l =>
     hRS Ω (γ ⊕ Fin r) (Sum.elim y t) (a + 1) (Polynomial.X * P l) (Nat.succ_pos a) (hgb l)
-  have hAbsLe : a + 1 ≤ 2 ^ A := succ_le_two_pow_log_add_six a
-  have hAAux8 : a + 1 ≤ 2 ^ (A + 1) := hAbsLe.trans (Nat.pow_le_pow_right (by norm_num) (by omega))
-  obtain ⟨S₀, hSZeroBound2, hSZeroLift, hSZero⟩ := lift hF A hA y r t v hWitness hy 1 (Finset.univ.biUnion T)
+  have hSuccLePow : a + 1 ≤ 2 ^ A := succ_le_two_pow_log_add_six a
+  have hSuccLePowSucc : a + 1 ≤ 2 ^ (A + 1) := hSuccLePow.trans (Nat.pow_le_pow_right (by norm_num) (by omega))
+  obtain ⟨S₀, hSZeroBound2, hSZeroLift, hSZeroSpec4⟩ := lift hF A hA y r t v hWitness hy 1 (Finset.univ.biUnion T)
     (by
       refine (Finset.card_biUnion_le).trans
-        ((Finset.sum_le_card_nsmul _ _ _ fun l _ => hCountBound l).trans ?_)
+        ((Finset.sum_le_card_nsmul _ _ _ fun l _ => hTCard2 l).trans ?_)
       rw [smul_eq_mul, Finset.card_univ]
       rw [pow_one]
-      exact mul_pow_nineteen_le hA hAAux8 ((hι.trans (Nat.le_succ a)).trans (hAbsLe.trans (Nat.le_self_pow two_ne_zero _))))
+      exact mul_pow_nineteen_le hA hSuccLePowSucc ((hι.trans (Nat.le_succ a)).trans (hSuccLePow.trans (Nat.le_self_pow two_ne_zero _))))
     (fun s hs => by
       obtain ⟨l, -, hl⟩ := Finset.mem_biUnion.1 hs
       rw [pow_one]
-      exact bounded_mono45 (const_mul_pow_nine_le hA hAAux8) (hBoundAux4 l s hl))
+      exact bounded_mono45 (const_mul_pow_nine_le hA hSuccLePowSucc) (hBoundAux4 l s hl))
   have hsize : 2 ^ (32 ^ (1 + r) * A) ≤ elimSizeBound r a :=
     Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (by omega)))
   refine ⟨S₀, hSZeroBound2.trans hsize,
     fun s hs => bounded_mono45 hsize (hSZeroLift s hs), ?_⟩
   intro O 𝒲 D hH hS
-  obtain ⟨c, hc⟩ := hSZero O (elimSizeBound r a) 𝒲 D hsize (fun P hP => hH P (bounded_mono45 hsize hP)) hS
+  obtain ⟨c, hc⟩ := hSZeroSpec4 O (elimSizeBound r a) 𝒲 D hsize (fun P hP => hH P (bounded_mono45 hsize hP)) hS
   refine ⟨c, fun l => ?_⟩
   have hab : a + 1 ≤ elimSizeBound r a :=
-    hAbsLe.trans (Nat.pow_le_pow_right (by norm_num) (Nat.le_mul_of_pos_left _ (by positivity)))
+    hSuccLePow.trans (Nat.pow_le_pow_right (by norm_num) (Nat.le_mul_of_pos_left _ (by positivity)))
   have hroots := (hT l O (elimSizeBound r a) 𝒲 (D + ∑ i, c i • v i) hab
     (fun s hs => hc s (Finset.mem_biUnion.2 ⟨l, Finset.mem_univ _, hs⟩))).2
   let Q := (P l).map (aeval (Sum.elim y t)).toRingHom
   have hQ : Q ≠ 0 := by
-    intro hQNonneg
+    intro hVanish
     apply hGNonneg l
     have hR : ∀ k,
         (aeval (Sum.elim (fun k => C (y k)) X) ((P l).coeff k) : MvPolynomial (Fin r) Ω) = 0 :=
-      fun k => hCAux6 Ω (Fin r) t v _ hWitness
+      fun k => hBase Ω (Fin r) t v _ hWitness
         (fun i α => derivation_coeff_aeval_eq_zero (v i) y (hy i) _ α)
         (by
           rw [eval_aeval_sumElim]
-          have := congrArg (fun p => Polynomial.coeff p k) hQNonneg
+          have := congrArg (fun p => Polynomial.coeff p k) hVanish
           simpa [Q, Polynomial.coeff_map] using this)
     have h0 : optionEquivLeft Ω (Fin r) (subst y (G l)) = 0 := by
       rw [optionEquivLeft_subst]
       ext k : 1
       simpa [Polynomial.coeff_map] using hR k
     exact (optionEquivLeft Ω (Fin r)).injective (h0.trans (map_zero _).symm)
-  have hMapEq12 : (Polynomial.X * P l).map (aeval (Sum.elim y t)).toRingHom = Polynomial.X * Q := by
+  have hMapEq : (Polynomial.X * P l).map (aeval (Sum.elim y t)).toRingHom = Polynomial.X * Q := by
     simp only [Q, Polynomial.map_mul, Polynomial.map_X]
-  have hNonzero : Polynomial.X * Q ≠ 0 := mul_ne_zero Polynomial.X_ne_zero hQ
-  have hRootQ : Q.eval (ξ l) = 0 := by
+  have hXQNeZero : Polynomial.X * Q ≠ 0 := mul_ne_zero Polynomial.X_ne_zero hQ
+  have hQEvalZero : Q.eval (ξ l) = 0 := by
     simp only [Q, P]
     rw [eval_map_option_equiv_left, aeval_rename]
     convert hGξ l using 2
@@ -320,11 +320,11 @@ theorem derivation_lift_assembly : DerivationLiftStatement := by
     funext x
     rcases x with k | _ | i <;> rfl
   have h1 : ξ l ∈ (Polynomial.X * Q).roots := by
-    rw [Polynomial.mem_roots hNonzero, Polynomial.IsRoot, Polynomial.eval_mul, hRootQ, mul_zero]
+    rw [Polynomial.mem_roots hXQNeZero, Polynomial.IsRoot, Polynomial.eval_mul, hQEvalZero, mul_zero]
   have h2 : (0 : Ω) ∈ (Polynomial.X * Q).roots := by
-    rw [Polynomial.mem_roots hNonzero, Polynomial.IsRoot, Polynomial.eval_mul, Polynomial.eval_X,
+    rw [Polynomial.mem_roots hXQNeZero, Polynomial.IsRoot, Polynomial.eval_mul, Polynomial.eval_X,
       zero_mul]
-  rw [hMapEq12] at hroots
+  rw [hMapEq] at hroots
   simpa using hroots (ξ l) h1 0 h2
 
 end ArithmeticCore.V.AtlasAssembly

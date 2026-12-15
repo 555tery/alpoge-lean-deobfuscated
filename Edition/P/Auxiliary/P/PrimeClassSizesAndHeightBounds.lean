@@ -34,25 +34,31 @@ theorem size_move (g : finiteRenamingGroup CoordSlot) (i : Fin B) : size (move �
 
 theorem restrict_univ2 : coordinateSubmodule ν c .univ = ν := by simp [coordinateSubmodule]
 
-theorem height_move_modular_action (g : finiteRenamingGroup CoordSlot) (hy : A.isFiniteBasic y) : d.adjustedD (move ν g) (A.toEquivariantModel.modularAction g y) = d.adjustedD ν y := by
+theorem height_move_modular_action (g : finiteRenamingGroup CoordSlot) (hy : A.isFiniteBasic y) :
+    d.adjustedD (move ν g) (A.toEquivariantModel.modularAction g y) = d.adjustedD ν y := by
   rw [DegreeTheory.adjustedD, DegreeTheory.adjustedD, d.D_modularAction g hy]
   exact congrArg _ (Finset.sum_congr rfl fun ℓ _ => congrArg _ (A.placeData_actOn ℓ g y y _).2)
 
-theorem height_modular_action_of_fixed {g : finiteRenamingGroup CoordSlot} (h : ∀ ℓ ∈ ν.supp, g • ν.n ℓ = ν.n ℓ) (hy : A.isFiniteBasic y) :
+theorem height_modular_action_of_fixed {g : finiteRenamingGroup CoordSlot} (h : ∀ ℓ ∈ ν.supp, g • ν.n ℓ =
+    ν.n ℓ) (hy : A.isFiniteBasic y) :
     d.adjustedD ν (A.toEquivariantModel.modularAction g y) = d.adjustedD ν y := by
   rw [← height_move_modular_action d ν g hy]
   exact congrArg _ (Finset.sum_congr rfl fun ℓ hℓ => congrArg _ (congrArg _ (h ℓ hℓ).symm))
 
-theorem bounds_modular_action (g : finiteRenamingGroup CoordSlot) {δ R : ℝ} (h : GridBounded y δ R) : GridBounded (A.toEquivariantModel.modularAction g y) δ R :=
+theorem bounds_modular_action (g : finiteRenamingGroup CoordSlot) {δ R : ℝ} (h : GridBounded y δ R) :
+    GridBounded (A.toEquivariantModel.modularAction g y) δ R :=
   ⟨fun a => congrArg ((A.act.hom g).app Unit) (h.1 a),
     (congrArg ((A.act.hom g).app Unit) h.2.1).trans (map_top _),
     fun a ha => (congrArg ((A.act.hom g).app Unit) (h.2.2 a ha)).trans (map_bot _)⟩
 
-theorem truncation_modular_action (g : finiteRenamingGroup CoordSlot) (y : A.M.F) : (A.toEquivariantModel.modularAction g y).center2 = A.toEquivariantModel.modularAction g y.center2 := by
+theorem truncation_modular_action (g : finiteRenamingGroup CoordSlot) (y : A.M.F) :
+    (A.toEquivariantModel.modularAction g y).center2 = A.toEquivariantModel.modularAction g y.center2 := by
   rw [Filtration2.center2, A.toEquivariantModel.degree_actOn]; rfl
 
-theorem norm_truncation_modular_action (g : finiteRenamingGroup CoordSlot) (y : A.M.F) : norm2 (A.toEquivariantModel.modularAction g y).center2 = norm2 y.center2 := by
-  rw [truncation_modular_action, norm2, norm2, ← (A.toEquivariantModel.isometry_actOn g).dist_eq y.center2 0, A.toEquivariantModel.actOn_zero]
+theorem norm_truncation_modular_action (g : finiteRenamingGroup CoordSlot) (y : A.M.F) :
+    norm2 (A.toEquivariantModel.modularAction g y).center2 = norm2 y.center2 := by
+  rw [truncation_modular_action, norm2, norm2, ← (A.toEquivariantModel.isometry_actOn g).dist_eq y.center2 0,
+      A.toEquivariantModel.actOn_zero]
 
 theorem local_pairing_sub_le_dist_mul (ℓ : Nat.Primes) (y z : A.M.F) :
     (A.pl ℓ).b y (ν.n ℓ) - (A.pl ℓ).b z (ν.n ℓ) ≤ dist y.center2 z.center2 * dist (ν.n ℓ) ImportedChain.o := by
@@ -88,7 +94,8 @@ theorem objective_sub_erase_eq_sum (Λ : ℝ) (i : Fin B) (y : A.M.F) :
 
 theorem objective_erase_difference_le (ha : ∀ i, size ν c i ≤ a) (Λ : ℝ) (i : Fin B) (y z : A.M.F) :
     (energy d (coordinateSubmodule ν c .univ) Λ y - energy d (coordinateSubmodule ν c (Finset.univ.erase i)) Λ y) -
-      (energy d (coordinateSubmodule ν c .univ) Λ z - energy d (coordinateSubmodule ν c (Finset.univ.erase i)) Λ z) ≤ a * dist y.center2 z.center2 := by
+      (energy d (coordinateSubmodule ν c .univ) Λ z - energy d (coordinateSubmodule ν c (Finset.univ.erase i)) Λ z) ≤
+          a * dist y.center2 z.center2 := by
   rw [objective_sub_erase_eq_sum, objective_sub_erase_eq_sum, ← Finset.sum_sub_distrib]
   refine le_trans ?_ (mul_le_mul_of_nonneg_right (ha i) dist_nonneg)
   rw [size, Finset.sum_mul]
@@ -96,11 +103,14 @@ theorem objective_erase_difference_le (ha : ∀ i, size ν c i ≤ a) (Λ : ℝ)
   have := mul_le_mul_of_nonneg_left (local_pairing_sub_le_dist_mul ν ℓ y z) (log_prime_nonneg ℓ)
   linarith
 
-theorem stabilizer_antitone {I J : Finset CoordSlot} (h : I ⊆ J) : diagonal_equalizer_stable (agreeOn J) ≤ diagonal_equalizer_stable (agreeOn I) :=
+theorem stabilizer_antitone {I J : Finset CoordSlot} (h : I ⊆ J) : diagonal_equalizer_stable (agreeOn J) ≤
+    diagonal_equalizer_stable (agreeOn I) :=
   fun _ hg ω => funext fun n => congrFun (hg ω) ⟨n, h n.2⟩
 
-theorem objective_restrict_modular_action {I : Fin B → Finset CoordSlot} (fixed : ∀ ℓ ∈ ν.supp, ∀ h ∈ diagonal_equalizer_stable (agreeOn (I (c ℓ))), h • ν.n ℓ = ν.n ℓ)
-    (Λ : ℝ) (s : Finset (Fin B)) {g : finiteRenamingGroup CoordSlot} (hg : g ∈ diagonal_equalizer_stable (agreeOn (s.biUnion I))) (hy : A.isFiniteBasic y) :
+theorem objective_restrict_modular_action {I : Fin B → Finset CoordSlot} (fixed : ∀ ℓ ∈ ν.supp,
+    ∀ h ∈ diagonal_equalizer_stable (agreeOn (I (c ℓ))), h • ν.n ℓ = ν.n ℓ)
+    (Λ : ℝ) (s : Finset (Fin B)) {g : finiteRenamingGroup CoordSlot} (hg : g ∈ diagonal_equalizer_stable
+        (agreeOn (s.biUnion I))) (hy : A.isFiniteBasic y) :
     energy d (coordinateSubmodule ν c s) Λ (A.toEquivariantModel.modularAction g y) = energy d (coordinateSubmodule ν c s) Λ y := by
   rw [energy, energy, norm_truncation_modular_action, height_modular_action_of_fixed d _ (fun ℓ hℓ => ?_) hy]
   obtain ⟨mem, hs⟩ := Finset.mem_filter.1 hℓ
@@ -113,9 +123,11 @@ theorem finite_bddAbove [NeZero B] {I : Fin B → Finset CoordSlot} (hI : Pairwi
     (hz : z ∈ ExtendedGridPoint A δ (r * δ)) :
     ∃ t, t ^ 2 ≤ B * (2 * a / Λ + 8 * √(ε / Λ)) ^ 2 ∧ -d.adjustedD ν z ≤ Λ / 2 * norm2 z.center2 ^ 2 + ε + B * a * t := by
   have a0 : 0 ≤ a := (size_nonneg ν c 0).trans (ha 0)
-  have psi_le : ∀ s, ∀ y ∈ ExtendedGridPoint A δ (r * δ), energy d (coordinateSubmodule ν c s) Λ y ≤ B * a * norm2 y.center2 := fun s y hy =>
+  have psi_le : ∀ s, ∀ y ∈ ExtendedGridPoint A δ (r * δ), energy d (coordinateSubmodule ν c s) Λ y ≤ B * a *
+      norm2 y.center2 := fun s y hy =>
     (sub_le_self _ (by positivity)).trans (neg_height_restrict_le d ν c ha s hy.1)
-  have hFilteredEstimate : ∀ s, MidpointBound (ExtendedGridPoint A δ (r * δ)) Filtration2.center2 Λ ε (energy d (coordinateSubmodule ν c s) Λ) := fun s =>
+  have hFilteredEstimate : ∀ s, MidpointBound (ExtendedGridPoint A δ (r * δ)) Filtration2.center2 Λ ε (energy d
+      (coordinateSubmodule ν c s) Λ) := fun s =>
     { bdd := ⟨B * a * (r * δ), Set.forall_mem_image.2 fun y hy => (psi_le s y hy).trans
         (mul_le_mul_of_nonneg_left (norm_truncation_le2 (mass_eq_one A) (hδ.le.trans hr) hy.2) (by positivity))⟩
       mid := fun y hy z hz => by
@@ -123,7 +135,8 @@ theorem finite_bddAbove [NeZero B] {I : Fin B → Finset CoordSlot} (hI : Pairwi
         exact ⟨u, hu, by linarith⟩ }
   obtain ⟨y, hy, max, q, hq, hQSpec⟩ := exists_near_maximizer_near_fixedPoint (X := A.M.F) ⟨0, A.toEquivariantModel.actOn_zero⟩ hI
     ⟨z, hz⟩ (fun g y hy => ⟨hy.1.modularAction g, bounds_modular_action g hy.2⟩) truncation_modular_action hΛ hε a0 hFilteredEstimate
-    (fun s g hg y hy => objective_restrict_modular_action d ν c fixed Λ s hg hy.1) fun i y _ z _ => objective_erase_difference_le d ν c ha Λ i y z
+    (fun s g hg y hy => objective_restrict_modular_action d ν c fixed Λ s hg hy.1) fun i y _ z _ =>
+        objective_erase_difference_le d ν c ha Λ i y z
   have small : norm2 y.center2 ≤ dist y.center2 q := by
     have := Filtration2.dist_truncation_le (mass_eq_one A) y.center2 q
     rwa [Filtration2.truncation_idempotent (mass_eq_one A), A.truncation_eq_zero_of_invariant q hq] at this

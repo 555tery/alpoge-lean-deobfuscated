@@ -102,7 +102,8 @@ theorem exists_approx_right_triangle (a b q q' : P) {δ : ℝ} (hδ : 0 < δ) (h
   obtain ⟨k, hk⟩ := exists_has_deriv_at_neg_mul_dist G hab hd
   obtain ⟨h1, h2⟩ := geodesic_deriv_endpoint_bounds G a b q hrIoo hk
   have hX : |G.d q (G.interp a b r) * k| ≤ 7 * δ :=
-    abs_le.2 ⟨neg_le.1 (cross_term_factor_le_seven_delta hδ.le hδ1 hDistLower hβ' (by linarith)), cross_term_factor_le_seven_delta hδ.le hδ1 hDistLower hα' (by linarith)⟩
+    abs_le.2 ⟨neg_le.1 (cross_term_factor_le_seven_delta hδ.le hδ1 hDistLower hβ' (by linarith)),
+        cross_term_factor_le_seven_delta hδ.le hδ1 hDistLower hα' (by linarith)⟩
   have hAbsKLt : |k| < 1 := by
     rw [abs_mul, abs_of_pos hPos19] at hX
     exact lt_of_mul_lt_mul_left (by linarith) hPos19.le
@@ -125,7 +126,8 @@ theorem dist_weighted_sums_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : �
         exact mul_le_mul_of_nonneg_left (h i) (hl i)
     _ = η := by rw [← sum_mul, hOneLe23, one_mul]
 
-theorem weighted_sq_dist_difference_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hOneLe23 : ∑ i, l i = 1) {A B : ι → EuclideanPlane}
+theorem weighted_sq_dist_difference_le {ι : Type} [Fintype ι] {l : ι → ℝ} (hl : ∀ i, 0 ≤ l i) (hOneLe23 : ∑ i,
+    l i = 1) {A B : ι → EuclideanPlane}
     {η R : ℝ} (h : ∀ i, dist (A i) (B i) ≤ η) {x : ι → ℝ} (hx0 : ∀ i, 0 ≤ x i)
     (hx : ∀ i, x i ≤ dist (∑ j, l j • B j) (B i)) (hR : ∀ i, dist (∑ j, l j • B j) (B i) ≤ R) :
     ∑ i, l i * (x i ^ 2 - dist (∑ j, l j • A j) (A i) ^ 2) ≤ 4 * R * η := by

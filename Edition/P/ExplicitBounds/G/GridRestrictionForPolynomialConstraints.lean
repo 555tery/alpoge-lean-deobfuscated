@@ -16,9 +16,11 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 
 private theorem mem_satisfying_joinExpressions_iff {ι V : Type} [Fintype ι] [DecidableEq ι] {p : ℕ}
     [Fact p.Prime] {dep : ι → ℕ} {N : ℝ}
-    {y : V → ι → ℤ} {q : truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N} (x₀ : LatticeExpression (Constraint ι V)) (l : List (LatticeExpression
+    {y : V → ι → ℤ} {q : truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N} (x₀ :
+        LatticeExpression (Constraint ι V)) (l : List (LatticeExpression
         (Constraint ι V))) :
-    q ∈ expressionSubmodule p dep N y (LatticeExpression.joinExpressions x₀ l) ↔ q ∈ expressionSubmodule p dep N y x₀ ∧ ∀ w ∈ l, q ∈ expressionSubmodule p dep N y w := by
+    q ∈ expressionSubmodule p dep N y (LatticeExpression.joinExpressions x₀ l) ↔ q ∈ expressionSubmodule p dep N y x₀ ∧
+        ∀ w ∈ l, q ∈ expressionSubmodule p dep N y w := by
   induction l with
   | nil => exact ⟨fun h => ⟨h, fun _ hw => absurd hw List.not_mem_nil⟩, fun h => h.1⟩
   | cons a l ih =>

@@ -9,7 +9,7 @@ public import P.Arithmetic.E.EliminationTreeFrameworkStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial IntermediateField
 
 private def partialSumBound (f : ℕ → ℕ) (n : ℕ) : ℕ := ∑ k ∈ Finset.range (n + 1), f k
@@ -131,10 +131,10 @@ theorem orbit_base_and_val_small_quotient (hH : ComplexGrowthBoundProperties) (h
   · rw [← hDerivAux5.2]
     exact hPartitionAux.2.2 _ _ P' hcard hargs (small_of_small_two hX hP' hValueBound2)
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms
 
-open ArithmeticCore.UniformSelection.HeightDescent in
-theorem ArithmeticCore.UniformSelection.HeightDescent.orbit_bounds_of_field_and_block_bounds : ArithmeticCore.UniformSelection.HeightDescent.FrameSmallnessReduction := by
+open ArithmeticCore.UniformSelection.PolyNorms in
+theorem ArithmeticCore.UniformSelection.PolyNorms.orbit_bounds_of_field_and_block_bounds : ArithmeticCore.UniformSelection.PolyNorms.FrameSmallnessReduction := by
   rintro hH hG ⟨PartialHomomorphisms, hGBound2⟩ ⟨AnalyticDeformation, hGAux3⟩
   refine ⟨orbitQuotientBound (partialSumBound PartialHomomorphisms) (partialSumBound AnalyticDeformation), fun G _ hGLe => ?_⟩
   have hF := hGBound2 _ (partial_sum_bound_monotone PartialHomomorphisms) (le_partial_sum_bound PartialHomomorphisms)

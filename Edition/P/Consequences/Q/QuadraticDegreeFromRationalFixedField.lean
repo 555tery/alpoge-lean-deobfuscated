@@ -41,11 +41,11 @@ theorem finrank_two_of_rational_fixed_field : QuadraticFieldOfInvolution := by
   intro K _ _ σ hInvol4 hfix ⟨x, hx⟩
   have hθ : x - σ x ≠ 0 := sub_ne_zero.2 hx.symm
   have hSigmaSub2 : σ (x - σ x) = -(x - σ x) := by rw [map_sub, hInvol4, neg_sub]
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span ℚ (Set.range ![1, x - σ x]) := by
+  have hSpanTop : ⊤ ≤ Submodule.span ℚ (Set.range ![1, x - σ x]) := by
     rintro y -
     rw [Matrix.range_cons_cons_empty, Submodule.mem_span_pair]
     obtain ⟨a, b, h⟩ := exists_rational_basis_expansion hInvol4 hfix hθ hSigmaSub2 y
     exact ⟨a, b, by simpa [Rat.smul_def] using h⟩
-  simpa using finrank_eq_card_basis (Basis.mk (linear_independent_one_anti_invariant hθ hSigmaSub2) homogeneous_eq_span_variable_pow)
+  simpa using finrank_eq_card_basis (Basis.mk (linear_independent_one_anti_invariant hθ hSigmaSub2) hSpanTop)
 
 end ArithmeticResults.HyperellipticHeights

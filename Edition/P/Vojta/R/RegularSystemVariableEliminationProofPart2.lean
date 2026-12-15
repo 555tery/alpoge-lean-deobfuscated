@@ -10,14 +10,14 @@ import P.Vojta.E.EndpointWeightAndGermBasicsPart2
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 open ArithmeticCore.V.Vojta (IsTangentData IsRegularSystemAt)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 
 namespace VariableEliminationStep
 
-section PolynomialDecomposition
+section GermSection
 
 theorem boundedStructure_zero {α : Type} {X b : ℕ} : Small2 X b (0 : MvPolynomial α ℤ) :=
   ⟨by simp, by simp [coeffNatAbsSum5]⟩
@@ -67,7 +67,7 @@ theorem derivation_aeval_eq_sum_pderiv8 {ι K : Type} [Fintype ι] [Field K] [Ch
     congr 1
     exact Finset.sum_congr rfl fun l _ => by ring
 
-end PolynomialDecomposition
+end GermSection
 
 section System
 variable {σ : Type} {s r : ℕ} (e : Fin s ↪ σ)

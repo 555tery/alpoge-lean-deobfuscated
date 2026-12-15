@@ -24,12 +24,14 @@ private theorem basis_control_factor_le_iterate {G : ℕ → ℕ} (hG : Good G) 
   unfold basisControlFactor
   have hn1 : n + 1 ≤ G^[i + 1] b := hG.add_one_le_iterate_succ hn
   have h2 : n.factorial ^ (n + 1) ≤ G^[i + 2] b := hG.twice_pow_le (hG.factorial_le_growth hn) hn1
-  have hc : ⌈lagrangeCoeffConstant B⌉₊ + 1 ≤ G^[i + 11] b := hG.add_one_le_iterate_succ (hG.eventually_ceil_mul_lambda_le (lagrange_coeff_constant_le_iterate hG hB))
+  have hc : ⌈lagrangeCoeffConstant B⌉₊ + 1 ≤ G^[i + 11] b := hG.add_one_le_iterate_succ (hG.eventually_ceil_mul_lambda_le
+      (lagrange_coeff_constant_le_iterate hG hB))
   have h3 : (m + 1) * (⌈lagrangeCoeffConstant B⌉₊ + 1) * (n + 1) ≤ G^[i + 13] b :=
     hG.val_prod_le_add (hG.val_prod_le_add (hG.up (hG.add_one_le_iterate_succ hm) (by omega)) hc) (hG.up hn1 (by omega))
   have hsq : n ^ 2 ≤ G^[i + 1] b := by rw [sq]; exact hG.val_prod_le_add hn hn
   have h4 : n ^ 2 * 2 ^ n * (n * D + 1) + 1 ≤ G^[i + 4] b :=
-    hG.add_one_le_iterate_succ (hG.val_prod_le_add (hG.val_prod_le_add hsq (hG.two_pow_le_growth hn)) (hG.up (hG.add_one_le_iterate_succ (hNormComparison.trans hB)) (by omega)))
+    hG.add_one_le_iterate_succ (hG.val_prod_le_add (hG.val_prod_le_add hsq (hG.two_pow_le_growth hn))
+        (hG.up (hG.add_one_le_iterate_succ (hNormComparison.trans hB)) (by omega)))
   have h5 : (n ^ 2 * 2 ^ n * (n * D + 1) + 1) ^ (n + 1) ≤ G^[i + 5] b := hG.twice_pow_le h4 (hG.up hn1 (by omega))
   exact hG.up (hG.val_prod_le_add (hG.up h2 (by omega)) (hG.val_prod_le_add h3 (hG.up h5 (by omega)))) (by omega)
 
@@ -58,9 +60,11 @@ theorem FrameSystem.exists_bounded_lattice_basis_of_traces {G : ℕ → ℕ} (hG
       ((Nat.mul_le_mul_right D hj).trans_lt hi))
   have hCardBound6 : Nat.card (Φ × Fin m × Fin n × Fin (n * D + 1)) ≤ G^[i + 4] b :=
     hG.card_prod_le_iterate_succ (hG.up hΦ (by omega)) (hG.card_prod_le_iterate_succ (hG.up (hG.natCard_fin_le_iterate hm) (by omega))
-      (hG.card_prod_le_iterate_succ (hG.up (hG.natCard_fin_le_iterate hn) (by omega)) (hG.natCard_fin_le_iterate (hG.add_one_le_iterate_succ (hNormComparison.trans hB)))))
+      (hG.card_prod_le_iterate_succ (hG.up (hG.natCard_fin_le_iterate hn) (by omega)) (hG.natCard_fin_le_iterate
+          (hG.add_one_le_iterate_succ (hNormComparison.trans hB)))))
   have hCardLe46 : Nat.card (Φ × Fin m × Fin m) ≤ G^[i + 5] b :=
-    hG.up (hG.card_prod_le_iterate_succ (hG.up hΦ (by omega)) (hG.card_prod_le_iterate_succ (hG.natCard_fin_le_iterate hm) (hG.natCard_fin_le_iterate hm))) (by omega)
+    hG.up (hG.card_prod_le_iterate_succ (hG.up hΦ (by omega)) (hG.card_prod_le_iterate_succ (hG.natCard_fin_le_iterate hm)
+        (hG.natCard_fin_le_iterate hm))) (by omega)
   obtain ⟨N₁, hN₁, hLogFirst, hval₁, hFirstSpec4⟩ := exists_bounded_common_denominator3 (i := i + 4) hG
     (fun q : Φ × Fin m × Fin n × Fin (n * D + 1) =>
       ((S.frame q.1).tracePoly ((S.frame q.1).triv k (u q.2.1) ^ ((q.2.2.1 : ℕ) + 1))).coeff q.2.2.2)
@@ -74,7 +78,8 @@ theorem FrameSystem.exists_bounded_lattice_basis_of_traces {G : ℕ → ℕ} (hG
   refine ⟨basisControlFactor m n D B * N₁ ^ (n + 1) * N₂, ?_, basis_control_of_trace_and_inverse hNormComparison hE hu hSpan hγ hx hN₁ hN₂
     (fun l c a j i hj => ?_) (fun v c a j i hj => ?_) (fun l c a r => hval₂ l (c, a, r)) fun v c a r => hSecondSpec3 v (c, a, r)⟩
   · have hT : G^[i + 25] b + (n + 1) * G^[i + 4 + 5] b + G^[i + 5 + 5] b ≤ G^[i + 40] b :=
-      hG.up (hG.val_add_le (hG.val_add_le le_rfl (hG.up (hG.val_prod_le_add (hG.up (hG.add_one_le_iterate_succ hn) (by omega)) le_rfl) (by omega)))
+      hG.up (hG.val_add_le (hG.val_add_le le_rfl (hG.up (hG.val_prod_le_add (hG.up (hG.add_one_le_iterate_succ hn)
+          (by omega)) le_rfl) (by omega)))
         (hG.up le_rfl (by omega))) (by omega)
     have hT' : ((G^[i + 25] b : ℕ) : ℝ) + (n + 1) * (G^[i + 4 + 5] b : ℕ) + (G^[i + 5 + 5] b : ℕ) ≤
         (G^[i + 40] b : ℕ) := by exact_mod_cast hT

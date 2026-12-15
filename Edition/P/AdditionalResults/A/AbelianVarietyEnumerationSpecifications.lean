@@ -94,22 +94,22 @@ def IsWeightedPerturbation (c : ℕ × ℕ × ℕ → ℕ) : Prop := ∀ (K : Gr
     let H := D * (∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal) + Real.log |(discr K : ℝ)| + 1)
     (∃ Ω : sourceSiegel (8 * A.dim2), IsPeriodLatticeRetract Λ Ω ∧ ThetaHeightBounded Ω D H) ∧ ∀ Ω, IsCommensurableWithPeriodLattice Λ Ω k → ThetaHeightBounded Ω D H
 
-def Torsion2 (t : ℕ → ℕ → ℕ) : Prop := ∀ (g d : ℕ) (F : Type) [Field F] [NumberField F] (A : AbelianVariety2 F),
+def TorsionCountBound (t : ℕ → ℕ → ℕ) : Prop := ∀ (g d : ℕ) (F : Type) [Field F] [NumberField F] (A : AbelianVariety2 F),
   topologicalKrullDim A.X.left ≤ g → finrank ℚ F ≤ d → {P : A.Points3 (RingHom.id F) | IsOfFinOrder P}.encard ≤ t g d
 
 def Count2 (H : ℕ → ℕ → ℕ) : Prop := ∀ b n (K : Ground2) [NumberField K], finrank ℚ K ≤ min b n → (discr K).natAbs ≤ n →
   ∃ l : List (AbelianVariety2 K), l.length ≤ H b n ∧
     ∀ A : AbelianVariety2 K, A.GoodReductionAwayFrom b n.factorial → ∃ B ∈ l, Nonempty (A.toGrp ≅ B.toGrp)
 
-abbrev SearchProcedure2 (X : Type) := List X × List (List (X × List ℕ))
+abbrev EquationEncoding (X : Type) := List X × List (List (X × List ℕ))
 
-def QuotientRepresentation {X : Type} (v : X → Algebraic2) (x : SearchProcedure2 X) (A : AbelianVariety2 K) : Prop := A.TangentRealization (x.1.map v).get
+def QuotientRepresentation {X : Type} (v : X → Algebraic2) (x : EquationEncoding X) (A : AbelianVariety2 K) : Prop := A.TangentRealization (x.1.map v).get
   {y | ∀ Q ∈ x.2, (Q.map fun t => v t.1 * (t.2.map ((List.ofFn y).getD · 0)).prod).sum = 0}
 
 def IsIntegralMultiplicationTable (β : Basis (Fin n) ℚ K) (T : Fin n → Matrix (Fin n) (Fin n) ℤ) : Prop :=
   ∀ i j, β i * β j = ∑ k, T i k j • β k
 
-def EnumerationSpecification (Φ : ∀ {n}, (Fin n → Matrix (Fin n) (Fin n) ℤ) → (Fin n → ℚ) → ℕ → Part (Finset (SearchProcedure2 (Fin n → ℚ)))) : Prop :=
+def EnumerationSpecification (Φ : ∀ {n}, (Fin n → Matrix (Fin n) (Fin n) ℤ) → (Fin n → ℚ) → ℕ → Part (Finset (EquationEncoding (Fin n → ℚ)))) : Prop :=
   ∀ (K : Ground2) n (β : Basis (Fin n) ℚ K) T (δ : 𝓞 K) b, IsIntegralMultiplicationTable β T → δ ≠ 0 → ∃ out ∈ Φ T (β.equivFun δ) b,
     (∀ x ∈ out, ∃ A : AbelianVariety2 K, QuotientRepresentation (β.equivFun.symm ·) x A) ∧
       ∀ A : AbelianVariety2 K, A.GoodReductionAwayFrom b δ ↔ ∃ x ∈ out, QuotientRepresentation (β.equivFun.symm ·) x A
@@ -135,7 +135,7 @@ def CMFieldProperties2 : Prop := (∀ (K : Ground2) [NumberField K], GroundField
 def GoodReductionImpliesSmoothProperAway (r : ℕ) : Prop := ∀ (K : Ground2) [NumberField K] (A : AbelianVariety2 K) w, (r : 𝓞 K) ∉ w.asIdeal →
   A.GoodReduction3 w → A.HasLocalGroupModel (@IsProper ⊓ @Smooth) w
 
-def IsIrredundantEnumeration (L : (Algebraic2 × Algebraic2) × ℕ → List (SearchProcedure2 Algebraic2)) (b : ℕ) : Prop := ∀ α (δ : 𝓞 ℚ⟮α⟯),
+def IsIrredundantEnumeration (L : (Algebraic2 × Algebraic2) × ℕ → List (EquationEncoding Algebraic2)) (b : ℕ) : Prop := ∀ α (δ : 𝓞 ℚ⟮α⟯),
   finrank ℚ ℚ⟮α⟯ ≤ b → δ ≠ 0 → (∀ x ∈ L ((α, (δ : ℚ⟮α⟯)), b), ∃ A : AbelianVariety2 ℚ⟮α⟯, QuotientRepresentation id x A) ∧
     (∀ A : AbelianVariety2 ℚ⟮α⟯, A.GoodReductionAwayFrom b δ ↔ ∃ x ∈ L ((α, (δ : ℚ⟮α⟯)), b), QuotientRepresentation id x A) ∧
       (L ((α, (δ : ℚ⟮α⟯)), b)).Pairwise fun x y => ∀ A : AbelianVariety2 ℚ⟮α⟯, QuotientRepresentation id x A → ¬ QuotientRepresentation id y A

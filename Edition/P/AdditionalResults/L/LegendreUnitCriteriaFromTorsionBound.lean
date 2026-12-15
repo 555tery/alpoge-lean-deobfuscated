@@ -10,7 +10,7 @@ import P.AdditionalResults.L.LegendrePointCoordinateIdentities
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace CyclicIsogenyBounds.C.Main6
+namespace CyclicIsogenyBounds.C.Comparison5
 
 theorem torsion_integral_of_val_bound (h3 : torsionXValuationBound) : torsionCoordinatesIntegral := coordinates_integral_of_x_bound h3
 
@@ -18,4 +18,4 @@ theorem torsion_y_unit_of_val_bound (h3 : torsionXValuationBound) : torsionYUnit
 
 theorem torsion_x_sub_unit_of_val_bound (h3 : torsionXValuationBound) : torsionXDifferenceUnit := x_sub_unit_of_bound_and_identities h3 legendre_doubling_formula legendre_add_sub_identities
 
-end CyclicIsogenyBounds.C.Main6
+end CyclicIsogenyBounds.C.Comparison5

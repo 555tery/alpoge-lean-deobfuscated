@@ -285,7 +285,8 @@ theorem linear_subst_var2 {ι κ S : Type} [Fintype κ] [CommRing S] (J : ι →
 
 theorem base_supplement_add_of_zero_base (hSupport21 : weightedPerturbationChainRule) {ι κ S : Type} [CommRing S] [CharP S p] [Finite ι]
     [Fintype κ] (x : CoordinateFamily p ι S) (J₀ J₁ : ι → κ → S) (x₁ y : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1))
-    (h₁ : IsWeightedPerturbation p m x J₀ x₁) (h₂ : IsWeightedPerturbation p m 0 J₁ y) : IsWeightedPerturbation p m x (J₀ + J₁) (x₁ + y) := by
+    (h₁ : IsWeightedPerturbation p m x J₀ x₁) (h₂ : IsWeightedPerturbation p m 0 J₁ y) :
+        IsWeightedPerturbation p m x (J₀ + J₁) (x₁ + y) := by
   classical
   have := Fintype.ofFinite ι
   have hz : IsWeightedPerturbation p m (Sum.elim x 0) (Sum.elim J₀ J₁) (Sum.elim x₁ y) := by
@@ -316,7 +317,8 @@ theorem base_supplement_add_of_zero_base (hSupport21 : weightedPerturbationChain
   exact h
 
 theorem constant_coeff_eval_perturbation_zero {K ι κ Ω : Type} [Field K] [Field Ω] [Algebra K Ω] [Fintype κ]
-    (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω) (x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ => m + 1)) (h : IsWeightedPerturbation p m x J x')
+    (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω) (x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ =>
+        m + 1)) (h : IsWeightedPerturbation p m x J x')
     (f : MvPolynomial ι (WittVector p K)) :
     constantCoeff ((Construction6.wittEval p K x' f).coeff 0) = (Construction6.wittEval p K x f).coeff 0 :=
         by

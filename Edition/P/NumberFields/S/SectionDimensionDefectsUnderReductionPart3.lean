@@ -27,7 +27,7 @@ theorem univariateOver_intMatrixCast2 (t : Matrix κ ι ℤ) : toFieldMatrix (in
 
 theorem red_map_le_red_map (π : Pair F) (t : Matrix κ ι ℤ) (S : B.M.Sub ι) :
     (B.red π S).map (intMatrixCast _ t) ≤ B.red π (S.map (intMatrixCast F t)) := by
-  simpa only [intMatrixCast_map_reduction, univariateOver_intMatrixCast2] using B.pairMatrixCompat π (intMatrixCast (𝓞 F) t) S
+  simpa only [intMatrixCast_map_reduction, univariateOver_intMatrixCast2] using B.red_sub2 π (intMatrixCast (𝓞 F) t) S
 
 theorem red_top (π : Pair F) : B.red π (⊤ : B.M.Sub ι) = ⊤ :=
   FiniteRankModel.eq_of_le_of_dim_le le_top (by rw [B.dim_red, FiniteRankModel.dim_top, FiniteRankModel.dim_top, B.mass, (A₀.res π.1).mass])

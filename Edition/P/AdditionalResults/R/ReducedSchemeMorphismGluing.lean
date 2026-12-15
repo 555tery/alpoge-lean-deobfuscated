@@ -6,11 +6,11 @@ locally coherent homogeneous coordinate descriptions on a dense point set.
 
 import P.AdditionalResults.S.SchemeSectionEvalAndCoords
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses
 variable {K Ω : Type} [Field K] [Field Ω] {X T : Over (Spec (.of K))} {e : K →+* Ω} {S : Set (spec e ⟶ T)}
-namespace HomogeneousSelfMap
+namespace EndoMap
 
 section
 variable {R R' : Type} [CommRing R] [CommRing R'] {Y : Scheme.{0}} {U V : Y.Opens} {P : Spec (.of R) ⟶ Y}
@@ -124,7 +124,7 @@ theorem exists_local_morphism_of_coordinates [IsReduced T.left] {ι : Type} (c :
     exact (congrArg (fun f => IsUnit (f.hom (s j))) (T.left.presheaf.map_comp
       (homOfLE (T.left.basicOpen_le (s j))).op (homOfLE hLocalBound8).op)).mpr this
   let requiredDegree := Spec.preimage (hW.fromSpec ≫ T.hom)
-  let hB10 := Spec.preimage ((c.hSegment j).fromSpec ≫ X.hom)
+  let hB10 := Spec.preimage ((c.isAffineOpen_chart j).fromSpec ≫ X.hom)
   have inj : ∀ {a a' : Γ(T.left, W)}, (∀ (Q : S) (h : ⊤ ≤ Q.1.left ⁻¹ᵁ W),
       evalHom3 Q.1.left h a = evalHom3 Q.1.left h a') → a = a' := fun H =>
     sub_eq_zero.1 (eq_zero_of_vanishing_at_finite_set hS (by
@@ -153,22 +153,22 @@ theorem exists_local_morphism_of_coordinates [IsReduced T.left] {ι : Type} (c :
       map_add' := fun a b => inj fun Q h => by rw [map_add, key, key, key, map_add] }
   have hKey7 : ∀ (Q : S) h, ψ ≫ evalHom3 Q.1.left h = evalHom3 _ (ch Q h).1 := fun Q h =>
     CommRingCat.hom_ext (RingHom.ext (key Q h))
-  refine ⟨W, hW, Spec.map ψ ≫ (c.hSegment j).fromSpec, top_le_preimage_iff_default_mem.2 hWidthBound, ?_, fun Q q e' => ?_⟩
+  refine ⟨W, hW, Spec.map ψ ≫ (c.isAffineOpen_chart j).fromSpec, top_le_preimage_iff_default_mem.2 hWidthBound, ?_, fun Q q e' => ?_⟩
   · have : hB10 ≫ ψ = requiredDegree := CommRingCat.hom_ext (RingHom.ext fun a => inj fun Q h => by
       have : (hB10 ≫ ψ) ≫ evalHom3 Q.1.left h = requiredDegree ≫ evalHom3 Q.1.left h := by
         rw [Category.assoc, hKey7, base_proof (Spec.map_preimage _) h (Over.w Q.1),
           base_proof (Spec.map_preimage _) _ (Over.w (φ Q))]
       exact congrArg (fun f => f.hom a) this)
-    rw [Category.assoc, ← Spec.map_preimage ((c.hSegment j).fromSpec ≫ X.hom), ← Spec.map_comp, this,
+    rw [Category.assoc, ← Spec.map_preimage ((c.isAffineOpen_chart j).fromSpec ≫ X.hom), ← Spec.map_comp, this,
       Spec.map_preimage]
   · have h : ⊤ ≤ Q.1.left ⁻¹ᵁ W := fun x _ => by
       rw [← e']
       exact hW.range_fromSpec.le ⟨_, rfl⟩
     rw [(cancel_mono hW.fromSpec).1 (e'.trans (factorial_mem_prime_of_log_norm_bound hW h).symm), ← Spec.map_comp_assoc, hKey7, factorial_mem_prime_of_log_norm_bound]
 
-end HomogeneousSelfMap
+end EndoMap
 
-open HomogeneousSelfMap
+open EndoMap
 
 theorem ext4 [IsReduced T.left] [IsSeparated X.hom] (hS : HitsLocallyClosed ((·.left) '' S)) {f g : T ⟶ X}
     (h : ∀ P ∈ S, P ≫ f = P ≫ g) : f = g := by
@@ -178,7 +178,7 @@ theorem ext4 [IsReduced T.left] [IsSeparated X.hom] (hS : HitsLocallyClosed ((·
   rw [← e]
   exact congrArg (·.left) (h P a)
 
-theorem exists_complex_curve_evaluation [IsReduced T.left] [IsSeparated X.hom] {ι : Type} (c : ProjectiveCoordCover X ι)
+theorem exists_hom_of_points [IsReduced T.left] [IsSeparated X.hom] {ι : Type} (c : ProjectiveCoordCover X ι)
     (hS : HitsLocallyClosed ((·.left) '' S)) (φ : S → (spec e ⟶ X))
     (h : ∀ P : S, ∃ (V : T.left.Opens) (s : ι → Γ(T.left, V)), ⊤ ≤ P.1.left ⁻¹ᵁ V ∧
       ∀ Q : S, ⊤ ≤ Q.1.left ⁻¹ᵁ V → c.FieldInequalityAt (φ Q).left fun i => ev Q.1.left V (s i)) :
@@ -201,4 +201,4 @@ theorem exists_complex_curve_evaluation [IsReduced T.left] [IsSeparated X.hom] {
   rw [Over.comp_left]
   exact e₂
 
-end flagWeightsSatisfy
+end Torsion5

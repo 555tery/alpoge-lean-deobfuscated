@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SpecializationHomomorphismRules
 
 noncomputable section
 namespace ArithmeticCore.Complete2.ParameterHeightAssembly
-open StatementData MvPolynomial NumberField Module Height ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open StatementData MvPolynomial NumberField Module Height ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 private def independentFamilyOfPair (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (h : AlgebraicIndependent ℚ (P.x ∘ T)) : IndependentParameterField where
   K := P.K
@@ -71,7 +71,7 @@ theorem exceptional_or_height_le_sections {G : ℕ → ℕ} (hG : Good G) (hS : 
       exact hM.trans (hG.le_growth_iterate 2 g)
   have hgen : ∀ c : P.K, c ∈ gen P.x := fun c => by
     show c ∈ IntermediateField.adjoin ℚ (Set.range P.x)
-    rw [P.adjoin_eq_top]
+    rw [P.auxProof]
     exact IntermediateField.mem_top
   have hquot : ∀ l, QuotOfSize2 (G (G (G g))) P.x (σ l / σ 0) := fun l =>
     hS.2.2.2.2.1 (independentFamilyOfPair P T hP.2.1) (G (G g)) (Fin (P.M + 1)) P.x (σ l / σ 0) hFrameCond (hDivBound l) (hgen _)

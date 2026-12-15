@@ -110,7 +110,7 @@ private lemma isIntegral_iff_exists_basis_repr (𝓑 : IntegralBasisData F K)
       ∃ c : Fin (𝓑.m + 1) → F[X], f = ∑ l, aeval 𝓑.t (c l) * 𝓑.ω l) (f : K) :
     IsIntegral (Algebra.adjoin F {𝓑.t}) f ↔
       ∃ c : Fin (𝓑.m + 1) → F[X], f = ∑ l, aeval 𝓑.t (c l) * 𝓑.ω l :=
-  ⟨h f, isIntegral_of_mul_closed_expansion 𝓑.t (⇑𝓑.ω) 𝓑.s_zero 𝓑.table 𝓑.mul_eq f⟩
+  ⟨h f, isIntegral_of_mul_closed_expansion 𝓑.t (⇑𝓑.ω) 𝓑.atZero 𝓑.table 𝓑.mul_eq f⟩
 
 private lemma isIntegral_inv_iff_expansion (𝓑 : IntegralBasisData F K)
     (h : ∀ f : K, IsIntegral (Algebra.adjoin F {𝓑.t⁻¹}) f →
@@ -118,7 +118,7 @@ private lemma isIntegral_inv_iff_expansion (𝓑 : IntegralBasisData F K)
     IsIntegral (Algebra.adjoin F {𝓑.t⁻¹}) f ↔
       ∃ c : Fin (𝓑.m + 1) → F[X], f = ∑ l, aeval 𝓑.t⁻¹ (c l) * (𝓑.ω l / 𝓑.t ^ 𝓑.d l) :=
   ⟨h f, isIntegral_of_mul_closed_expansion 𝓑.t⁻¹ (fun l => 𝓑.ω l / 𝓑.t ^ 𝓑.d l)
-    (by simp [𝓑.s_zero, 𝓑.d_zero]) _ (scaled_basis_mul_eq_reflected_sum 𝓑) f⟩
+    (by simp [𝓑.atZero, 𝓑.d_zero]) _ (scaled_basis_mul_eq_reflected_sum 𝓑) f⟩
 
 private lemma regular_coeff_inv_parameter {t s : K} (ht : t ≠ 0) (h : IsRegularDifferentialCoeff F t s) :
     IsRegularDifferentialCoeff F t⁻¹ (-(t ^ 2) * s) := by

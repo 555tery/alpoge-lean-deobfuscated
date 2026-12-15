@@ -9,10 +9,10 @@ public import P.Vojta.G.GermSizeAndExtensionStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AtlasAssembly.RationalExtensions
+namespace ArithmeticCore.V.AtlasAssembly.SubstMap
 open MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemDerivativeElimination)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemDerivativeElimination)
 open Fintype (card)
 
 def importedProjectiveLevelBound (a A L : ℕ) : ℕ → ℕ
@@ -78,4 +78,4 @@ def ForwardStepReduction2 : Prop := BaseRelationFromZeroSubstitution → Regular
 def RatioConstraintReduction : Prop := ExtensionLevelGrowth → TerminalExtensionLevelBound → RatioConstraintStatement
 def ExtensionSelectionFromForwardStep : Prop := ForwardStep → ExtensionLevelGrowth → RatioConstraintStatement → RegularExtensionSelection
 
-end ArithmeticCore.V.AtlasAssembly.RationalExtensions
+end ArithmeticCore.V.AtlasAssembly.SubstMap

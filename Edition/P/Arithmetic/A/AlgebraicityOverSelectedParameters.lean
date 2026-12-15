@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RegularLiftExtensionCriteria
 @[expose] public section
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.RationalExtensions
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.SubstMap
 
 private theorem not_independent_of_exceptional {e : ℕ} {σ K : Type} [Field K] [CharZero K] {t : σ → K}
     (h : Exceptional2 e t) : ¬ AlgebraicIndependent ℚ t := by

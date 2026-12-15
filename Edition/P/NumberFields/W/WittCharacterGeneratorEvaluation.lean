@@ -23,7 +23,8 @@ theorem character_generator_evaluation (h : BranchSelectorEvaluation) : Characte
   have : CharP A p := charP_of_injective_algebraMap (algebraMap K A).injective p
   have hp : (p : A) = 0 := CharP.cast_eq_zero A p
   simp only [map_prod, h p dep c A hp]
-  rw [← prod_index_eq_prod_range (fun l i => wittCharacterSeries c (dep l) (iterateWittFrobenius p i (CoordinateFamily.map (algebraMap K A) y l)) (ν l i))
+  rw [← prod_index_eq_prod_range (fun l i => wittCharacterSeries c (dep l) (iterateWittFrobenius p i
+      (CoordinateFamily.map (algebraMap K A) y l)) (ν l i))
     (fun l i hi => by rw [hν l i hi, truncExp_apply_zero hc]) hM, wittCharacterProduct, map_prod]
   refine Finset.prod_congr rfl fun β _ => (map_witt_character_series c _ (gen dep K ν : CoordPolynomial K dep →+* A) _ _).trans ?_
   have hC : ((gen dep K ν : CoordPolynomial K dep →+* A).comp (C : K →+* CoordPolynomial K dep)) = algebraMap K A :=

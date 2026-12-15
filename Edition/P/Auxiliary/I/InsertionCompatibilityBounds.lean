@@ -54,9 +54,11 @@ theorem insertion_value_le (hδ : 0 ≤ δ) (hh : 0 ≤ h) (hc : ∃ ω, c.T ω 
   have h₀ := pair_value_add_log_card F 0 (selectionConfig c n δ h) (Compatibility.basis2 A)
   have h₁ := sym_value_le_of_move_index F n (δ + h) !₂[0, δ + h] hc hu !₂[0, δ]
   have h₂ := sym_top_value_le F n (δ + h) hc hu
-  have hDiagonalTNeZero : (diagonalPair 0 (selectionConfig c n δ h) (Compatibility.basis2 A)).T ≠ 0 := sym_tensor_ne_zero n 0 0 hc exists_identity_tensor_ne_zero
+  have hDiagonalTNeZero : (diagonalPair 0 (selectionConfig c n δ h) (Compatibility.basis2 A)).T ≠ 0 :=
+      sym_tensor_ne_zero n 0 0 hc exists_identity_tensor_ne_zero
   rw [← shift_diagonal_pair_eq_sym, WeightedTensor.value_shift F _ hDiagonalTNeZero, hd] at h₁
-  rw [hShiftedDiagonalEq, WeightedTensor.value_shift F _ (identity_diagonal_tensor_ne_zero h exists_identity_tensor_ne_zero), identity_diagonal_value F hh] at h₂
+  rw [hShiftedDiagonalEq, WeightedTensor.value_shift F _ (identity_diagonal_tensor_ne_zero h exists_identity_tensor_ne_zero),
+      identity_diagonal_value F hh] at h₂
   rw [pair_value_add_log_card, Compatibility.auxiliary_structure_of_components]
   linarith
 

@@ -11,7 +11,7 @@ public import P.Arithmetic.W.WeightedWittPowerSubstitution
 
 noncomputable section
 namespace ArithmeticCore.UniformSelection.Approximation3.UnitShift
-open MvPolynomial WittAuxiliary ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.AuxVar.WittPowerSubstitution
+open MvPolynomial WittAuxiliary ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.AuxVar.WeightedFiltration3
 
 variable (p : ℕ) [Fact p.Prime]
 
@@ -207,7 +207,7 @@ theorem normalizing_factor_eq_shift_mul_inv {A : Type} [CommRing A] {x₀ x' u�
   linear_combination (-(x' * u₀ ^ k₂ * a ^ k₁)) * ha - x' * u₀ ^ k₂ * a ^ k₁ * a * ht -
     t * a * x' * a ^ k₁ * h0 + t * a * a ^ k₁ * u₀ ^ k₁ * hx + t * a * haux
 
-theorem normalized_product_coeff_eq {A : Type} [CommRing A] [CharP A p] (hNormAux : TruncatedWittNormalization p) {s m : ℕ} (e : Fin s → ℤ)
+theorem normalized_product_coeff_eq {A : Type} [CommRing A] [CharP A p] (hPrime21 : TruncatedWittNormalization p) {s m : ℕ} (e : Fin s → ℤ)
     (x u' : Fin s → WittVector p A) (u : WittVector p A) (x' t : Fin s → A) (a : A)
     (hx : ∀ i, (x i).coeff 0 * x' i = 1) (ha : u.coeff 0 * a = 1)
     (ht : ∀ i, t i * (u' i).coeff 0 = u.coeff 0 ^ 1)
@@ -245,7 +245,7 @@ theorem normalized_product_coeff_eq {A : Type} [CommRing A] [CharP A p] (hNormAu
     have h := hrel i 0 (Nat.zero_le _)
     rwa [WittVector.mul_coeff_zero, WittVector.mul_coeff_zero, witt_pow_coeff_zero3, witt_pow_coeff_zero3] at h
   have hc : x' i * u.coeff 0 ^ (e i).toNat * a ^ (-e i).toNat = t i * a := normalizing_factor_eq_shift_mul_inv (hx i) ha (ht i) h0
-  rw [WittAuxiliary.truncate_eq_iff_coeff.1 hTruncateEq n hn, ← hc, ← hNormAux A m (e i) (x i) u (u' i) (x' i) a (hx i) ha (hrel i) n hn,
+  rw [WittAuxiliary.truncate_eq_iff_coeff.1 hTruncateEq n hn, ← hc, ← hPrime21 A m (e i) (x i) u (u' i) (x' i) a (hx i) ha (hrel i) n hn,
     WittAuxiliary.teichmuller_mul_coeff2]
 
 theorem eval_homogenizing_factor {R A : Type} [CommRing R] [CommRing A] (f : R →+* A) {s m : ℕ} (u : WittVector p A)
@@ -267,7 +267,7 @@ end ArithmeticCore.UniformSelection.Approximation3.UnitShift
 open MvPolynomial ArithmeticCore.UniformSelection.Approximation3.UnitShift in
 theorem ArithmeticCore.UniformSelection.Approximation3.prime_characteristic_approximation_property : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
     ArithmeticCore.UniformSelection.Approximation3.ShiftReductionOfNormalization p K := by
-  intro p _ K _ _ hNormAux hNormInput R _ _ s m W V q hV hW e
+  intro p _ K _ _ hPrime21 hNormInput R _ _ s m W V q hV hW e
   unfold ArithmeticCore.UniformSelection.Approximation3.HasWittReduction
   refine ⟨unitShiftPolynomial p R W e q, unit_shift_polynomial_coeff_mem p e q V hV, unit_shift_polynomial_weight_bound p K e q hW, ?_⟩
   intro A _ _ f x u' u x' t hx hu ht hrel
@@ -287,4 +287,4 @@ theorem ArithmeticCore.UniformSelection.Approximation3.prime_characteristic_appr
   rw [eval_normalized_power_substitution]
   congr 2
   funext v
-  rw [normalized_product_coeff_eq p hNormAux e x u' u x' t a hx ha ht hrel v.1 (Nat.succ_le_of_lt v.2.isLt), mul_comm]
+  rw [normalized_product_coeff_eq p hPrime21 e x u' u x' t a hx ha ht hrel v.1 (Nat.succ_le_of_lt v.2.isLt), mul_comm]

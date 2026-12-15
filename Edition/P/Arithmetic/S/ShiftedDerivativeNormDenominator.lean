@@ -38,7 +38,7 @@ theorem exists_shift_large_norm_denominator : ShiftedDerivativeNormDenominatorBo
   have : hasGraphSizeBound AlgNumbers Ω := ⟨⟨fieldData.t, fieldData.transcendental, fieldData.finite⟩⟩
   have := fieldData.finite
   set t := fieldData.t with htDef
-  have hsep : isSeparatingParameter AlgNumbers t := ⟨fieldData.transcendental, inferInstance⟩
+  have hsep : IsSeparatingElement AlgNumbers t := ⟨fieldData.transcendental, inferInstance⟩
   have htne : ∀ b : AlgNumbers, t - algebraMap AlgNumbers Ω b ≠ 0 := fun b h => fieldData.transcendental (by
     rw [show fieldData.t = algebraMap AlgNumbers Ω b from sub_eq_zero.1 h]
     exact isAlgebraic_algebraMap b)
@@ -70,8 +70,8 @@ theorem exists_shift_large_norm_denominator : ShiftedDerivativeNormDenominatorBo
     have h2 : Q.ord2 t = -1 := by
       rw [Place2.ord2, hUpperEstimate Q h1, WithZero.log_exp]
     have hDistanceAux : t ≠ 0 := fun e => by simp [e, Place2.ord2] at h2
-    obtain ⟨-, h3⟩ := deriv_order_eq_order_sub_one Q hDistanceAux (by rw [h2]; norm_num)
-    rw [hR, Finsupp.add_apply, Finsupp.smul_apply, differential_divisor_apply hsep, differentialOrder, h3,
+    obtain ⟨-, h3⟩ := valuation_derivative_eq_sub_one Q hDistanceAux (by rw [h2]; norm_num)
+    rw [hR, Finsupp.add_apply, Finsupp.smul_apply, differentialDivisor_apply hsep, differentialOrder, h3,
       show (principalDivisorOfFunction AlgNumbers t)⁻ Q = (principalDivisorOfFunction AlgNumbers t Q)⁻ from rfl, principal_divisor_apply, h2]
     simp
   have hOrderPosAux : ∀ (Q : Place2 AlgNumbers Ω) (b : AlgNumbers), 0 < Q.ord2 (t - algebraMap AlgNumbers Ω b) →
@@ -82,14 +82,14 @@ theorem exists_shift_large_norm_denominator : ShiftedDerivativeNormDenominatorBo
       have := ((Q.order_pos_iff_valuation_lt_one (htne b)).1 hQ).le
       rw [← sub_add_cancel t (algebraMap AlgNumbers Ω b)]
       exact Q.1.map_add_le this (valuation_constant_le_one Q b)
-    obtain ⟨-, h3⟩ := deriv_order_eq_order_sub_one Q (htne b) (Int.cast_ne_zero.2 hQ.ne')
-    have hd : derivWithRespectTo AlgNumbers Q.u (t - algebraMap AlgNumbers Ω b) = derivWithRespectTo AlgNumbers Q.u t := by
+    obtain ⟨-, h3⟩ := valuation_derivative_eq_sub_one Q (htne b) (Int.cast_ne_zero.2 hQ.ne')
+    have hd : derivativeWrt AlgNumbers Q.u (t - algebraMap AlgNumbers Ω b) = derivativeWrt AlgNumbers Q.u t := by
       rw [map_sub, Derivation.map_algebraMap, sub_zero]
-    rw [hR, Finsupp.add_apply, Finsupp.smul_apply, differential_divisor_apply hsep, differentialOrder, ← hd, h3,
+    rw [hR, Finsupp.add_apply, Finsupp.smul_apply, differentialDivisor_apply hsep, differentialOrder, ← hd, h3,
       show (principalDivisorOfFunction AlgNumbers t)⁻ Q = (principalDivisorOfFunction AlgNumbers t Q)⁻ from rfl, principal_divisor_apply, negPart_eq_zero.2 hOrderTNonneg]
     simp
   have hDegreeR : R.degree = 2 * (g : ℤ) - 2 + 2 * fieldData.coveringDegree := by
-    rw [hR, map_add, map_zsmul, (canonical_degree_and_dimension hsep).1, degree_pole_divisor_eq_finrank fieldData.transcendental, hgg,
+    rw [hR, map_add, map_zsmul, (degree_and_dimension_differentialDivisor hsep).1, degree_pole_divisor_eq_finrank fieldData.transcendental, hgg,
       smul_eq_mul]
     rfl
   have hfin : ∀ Q : Place2 AlgNumbers Ω, 0 ≤ Q.ord2 t → 0 < Q.ord2 (t - algebraMap AlgNumbers Ω (Q.ev t)) := fun Q hQ =>
@@ -165,11 +165,11 @@ theorem exists_shift_large_norm_denominator : ShiftedDerivativeNormDenominatorBo
     rw [h, map_zero] at hxv
     exact (zero_lt_one.trans hv1).ne hxv
   intro A B hB hAB
-  have := simple_subfield_is_function_field hsep
-  set m := simpleSubfieldInclusion (k := AlgNumbers) t with hm
+  have := functionField_adjoin_simple hsep
+  set m := placeRestriction (k := AlgNumbers) t with hm
   set y := AdjoinSimple.gen AlgNumbers t with hy
   have hex : ∀ b : AlgNumbers, ∃ P : Place2 AlgNumbers AlgNumbers⟮t⟯, P.ord2 (y - algebraMap AlgNumbers AlgNumbers⟮t⟯ b) = 1 := fun b => by
-    obtain ⟨P, ⟨-, hP⟩, -⟩ := exists_unique_generator_sub_const_zero hsep b
+    obtain ⟨P, ⟨-, hP⟩, -⟩ := existsUnique_zero_place hsep b
     exact ⟨P, hP⟩
   choose P' hP' using hex
   have hYSubNeZero : ∀ b, y - algebraMap AlgNumbers AlgNumbers⟮t⟯ b ≠ 0 := fun b h => by
@@ -183,7 +183,7 @@ theorem exists_shift_large_norm_denominator : ShiftedDerivativeNormDenominatorBo
   have hFiberMemIff : ∀ b (Q : Place2 AlgNumbers Ω), Q ∈ (m.finite_preimage (P' b)).toFinset ↔
       0 < Q.ord2 (t - algebraMap AlgNumbers Ω b) := fun b Q =>
     (Set.Finite.mem_toFinset _).trans
-      (generator_sub_const_zero_fiber_order hsep b Q (P' b) (by rw [hP' b]; norm_num))
+      (residue_over_zero_place hsep b Q (P' b) (by rw [hP' b]; norm_num))
   have hPushNonneg : ∀ b, 0 ≤ m.push R (P' b) := fun b => by
     rw [push_apply_eq_sum_fiber]
     refine Finset.sum_nonneg fun Q hQ => ?_
@@ -218,10 +218,10 @@ theorem exists_shift_large_norm_denominator : ShiftedDerivativeNormDenominatorBo
       AdjoinSimple.algebraMap_gen]
     exact hAB
   have hNormXNeZero : m.digitIndex x ≠ 0 := norm_ne_zero m hx0
-  have hB0 : aeval y B ≠ 0 := fun h => hB ((transcendental_iff.1 (adjoin_simple_gen_is_separating hsep).1) B h)
+  have hB0 : aeval y B ≠ 0 := fun h => hB ((transcendental_iff.1 (gen_isSeparating hsep).1) B h)
   have hdvd : ∀ b ∈ S, (X - C b) ^ (m.push R (P' b)).toNat ∣ B := by
     intro b hb
-    refine linear_pow_dvd_of_valuation_bound (hyv b) hB ?_
+    refine pow_dvd_of_valuation_le (hyv b) hB ?_
     have hValYLeOne : (P' b).1 y ≤ 1 := by
       rw [← sub_add_cancel y (algebraMap AlgNumbers AlgNumbers⟮t⟯ b)]
       exact (P' b).1.map_add_le (hylt b).le (valuation_constant_le_one _ b)
@@ -250,7 +250,7 @@ theorem exists_shift_large_norm_denominator : ShiftedDerivativeNormDenominatorBo
     have hres := (Set.Finite.mem_toFinset _).1 hQ
     refine Finset.mem_image.2 ⟨Q.ev t, (hOrderGeTwoAux2 Q _ h3).1, ?_⟩
     rw [← hres]
-    exact ((generator_sub_const_zero_fiber_order hsep (Q.ev t) Q (P' (Q.ev t)) (by rw [hP' _]; norm_num)).2 h1).symm
+    exact ((residue_over_zero_place hsep (Q.ev t) Q (P' (Q.ev t)) (by rw [hP' _]; norm_num)).2 h1).symm
   have hsum : (m.push R).degree = ∑ b ∈ S, m.push R (P' b) := by
     rw [Finsupp.degree_apply, Finset.sum_subset hsupp fun P _ hP => Finsupp.notMem_support_iff.1 hP,
       Finset.sum_image hinj]

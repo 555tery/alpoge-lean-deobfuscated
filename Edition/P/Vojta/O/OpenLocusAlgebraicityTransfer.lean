@@ -103,15 +103,15 @@ private theorem isAlgebraic_of_integer_poly {L σ : Type} [Field L] [CharZero L]
     exact hy
 
 theorem open_locus_algebraicity_transfer : OpenLocusAlgebraicityTransfer := by
-  intro K _ _ τ τ' _ v T hWitness
+  intro K _ _ τ τ' _ v T hT
   classical
   have := Fintype.ofFinite τ
-  choose n g hg hrel using fun i => exists_integer_poly_of_isAlgebraic (v ∘ T) (hWitness i)
+  choose n g hg hrel using fun i => exists_integer_poly_of_isAlgebraic (v ∘ T) (hT i)
   refine ⟨∏ i, rename T (g i (n i)), ?_, ?_⟩
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.mpr fun i _ => by rw [aeval_rename]; exact hg i
-  · intro L _ _ v' hSumZero3 hh i
-    have hf := hSumZero3 (∑ k ∈ Finset.range (n i + 1), rename T (g i k) * X i ^ k)
+  · intro L _ _ v' hEval hh i
+    have hf := hEval (∑ k ∈ Finset.range (n i + 1), rename T (g i k) * X i ^ k)
       (by simpa [map_sum, aeval_rename] using hrel i)
     have hh' : aeval (v' ∘ T) (g i (n i)) ≠ 0 := by
       rw [map_prod] at hh

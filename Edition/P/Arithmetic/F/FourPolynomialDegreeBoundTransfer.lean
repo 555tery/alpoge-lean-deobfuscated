@@ -203,7 +203,8 @@ theorem padic_to_char_zero_degree_reduction : PadicToCharZeroDegreeReduction := 
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap k Ω).injective
   have hOmegaPos : padic_to_char_zero_degree_reduction.AdmissiblePolynomialQuadruple Ω (fun i => (u i).map (algebraMap k Ω))
       (m.map (algebraMap k Ω)) d r :=
-    padic_to_char_zero_degree_reduction.stage_hypotheses_map (algebraMap k Ω) (fun h2 hGrowth => padic_to_char_zero_degree_reduction.seventh_power_dvd_map _ u m h2 hGrowth) h
+    padic_to_char_zero_degree_reduction.stage_hypotheses_map (algebraMap k Ω) (fun h2 hGrowth =>
+        padic_to_char_zero_degree_reduction.seventh_power_dvd_map _ u m h2 hGrowth) h
   let S : Set Ω := Set.range fun p : Option (Fin 4) × ℕ =>
     algebraMap k Ω ((p.1.elim m u).coeff p.2)
   let E := IntermediateField.adjoin ℚ S
@@ -246,7 +247,8 @@ theorem padic_to_char_zero_degree_reduction : PadicToCharZeroDegreeReduction := 
       Module.isTorsionFree_iff_algebraMap_injective.mpr (algebraMap E F).injective
     exact (Algebra.IsAlgebraic.cardinalMk_le_max E F).trans (max_le hE le_rfl)
   obtain ⟨ψ⟩ := padic_to_char_zero_degree_reduction.exists_embedding_countable_padicAlgCl F hcard
-  have hKLe14 := padic_to_char_zero_degree_reduction.stage_hypotheses_map ψ (fun h2 hGrowth => padic_to_char_zero_degree_reduction.seventh_power_dvd_map ψ w m0 h2 hGrowth) hF
+  have hKLe14 := padic_to_char_zero_degree_reduction.stage_hypotheses_map ψ (fun h2 hGrowth =>
+      padic_to_char_zero_degree_reduction.seventh_power_dvd_map ψ w m0 h2 hGrowth) hF
   have hfin := hK _ _ _ _ hKLe14
   have e1 : m.natDegree = m0.natDegree := by
     rw [← Polynomial.natDegree_map (algebraMap k Ω) (p := m), ← hm0, Polynomial.natDegree_map]

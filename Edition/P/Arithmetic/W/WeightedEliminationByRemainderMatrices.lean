@@ -98,9 +98,9 @@ private theorem elimination_matrix_degree_le (h : Polynomial (MvPolynomial (β �
 variable {R : Type} [CommRing R] {E : ℕ}
   (hr : ∀ b j, j ≤ E → ∃ q,
     Polynomial.C (ν b).leadingCoeff ^ E * Polynomial.X ^ j = q * ν b + r b j)
-  (hdeg : ∀ b j, (r b j).natDegree < (ν b).natDegree)
+  (hDegLt9 : ∀ b j, (r b j).natDegree < (ν b).natDegree)
   {w : τ → R} {x : β → R} (hx : ∀ b, evalNested w (x b) (ν b) = 0)
-include hr hdeg hx
+include hr hDegLt9 hx
 
 omit [Fintype β] in
 private theorem scaled_power_eq_remainder_sum (b : β) {j : ℕ} (hj : j ≤ E) :
@@ -110,7 +110,7 @@ private theorem scaled_power_eq_remainder_sum (b : β) {j : ℕ} (hj : j ≤ E) 
   have := congrArg (Polynomial.eval₂ (aeval w : MvPolynomial τ ℤ →ₐ[ℤ] R).toRingHom (x b)) hq
   rw [Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_mul,
     show Polynomial.eval₂ _ (x b) (ν b) = 0 from hx b, mul_zero, zero_add,
-    Polynomial.eval₂_eq_sum_range' _ (hdeg b j)] at this
+    Polynomial.eval₂_eq_sum_range' _ (hDegLt9 b j)] at this
   rw [Fin.sum_univ_eq_sum_range (fun i => aeval w ((r b j).coeff i) * x b ^ i)]
   simpa [Polynomial.eval₂_pow] using this
 
@@ -120,7 +120,7 @@ private theorem scaled_monomial_eq_remainder_sum (γ : β → ℕ) (hγ : ∀ b,
     aeval w (∏ b, (ν b).leadingCoeff ^ E) * ∏ b, x b ^ γ b =
       ∑ γ' : RemainderIndex ν, aeval w (remainderCoeffProduct ν r γ γ') * ∏ b, x b ^ (γ' b : ℕ) := by
   rw [map_prod, ← prod_mul_distrib]
-  simp_rw [map_pow, scaled_power_eq_remainder_sum hr hdeg hx _ (hγ _)]
+  simp_rw [map_pow, scaled_power_eq_remainder_sum hr hDegLt9 hx _ (hγ _)]
   rw [prod_univ_sum, Fintype.piFinset_univ]
   simp [remainderCoeffProduct, map_prod, prod_mul_distrib]
 
@@ -143,7 +143,7 @@ private theorem scaled_eval_eq_lattice_sum (P : MvPolynomial (β ⊕ τ) ℤ)
         simp only [pow_add, prod_mul_distrib, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
         ring
     _ = _ := by
-      rw [scaled_monomial_eq_remainder_sum hr hdeg hx _ hle, mul_sum]
+      rw [scaled_monomial_eq_remainder_sum hr hDegLt9 hx _ hle, mul_sum]
       simp only [mul_assoc]
 
 end Reduction
@@ -251,7 +251,7 @@ theorem weighted_elimination_of_remainders : MonicEliminationOfPseudoDivision :=
   have hr (b : β) (j : ℕ) (hj : j ≤ 2 * g) : ∃ q, Polynomial.C (ν b).leadingCoeff ^ (2 * g) *
       Polynomial.X ^ j = q * ν b + r b j :=
     ⟨q b j, by simpa [min_eq_left hj] using (hqr b j).1⟩
-  have hdeg (b : β) (j : ℕ) : (r b j).natDegree < (ν b).natDegree := (hqr b j).2.1
+  have hDegLt9 (b : β) (j : ℕ) : (r b j).natDegree < (ν b).natDegree := (hqr b j).2.1
   have hLow4 (b : β) (j : ℕ) (hj : j < (ν b).natDegree) :
       r b j = Polynomial.C ((ν b).leadingCoeff ^ (2 * g)) * Polynomial.X ^ j := by
     have hjBound : j ≤ 2 * g := by have := (hν b).1.1; omega
@@ -320,7 +320,7 @@ theorem weighted_elimination_of_remainders : MonicEliminationOfPseudoDivision :=
       calc _ = ∑ k ∈ range (h.natDegree + 1), (aeval w A * aeval (Sum.elim x w) (h.coeff k) *
             v γ) * z ^ k := by
             refine sum_congr rfl fun k _ => ?_
-            rw [scaled_eval_eq_lattice_sum hr hdeg hx _ (hP k), sum_mul]
+            rw [scaled_eval_eq_lattice_sum hr hDegLt9 hx _ (hP k), sum_mul]
             exact sum_congr rfl fun γ' _ => by ring
         _ = aeval w A * v γ * evalNested (Sum.elim x w) z h := by
             rw [evalNested, Polynomial.eval₂_eq_sum_range, mul_sum]

@@ -51,7 +51,8 @@ theorem projective_growth_imported_below {x n b k : ℕ} (hx : 20 ≤ x) (h₀ :
     (((c₁ 20).mul (T.pow 4)).mono (c' := 6) (by decide)).absorb_shift
   have m := ((below_absorb_offset (((c₁ 2).mul T).mono (c' := 2) (by decide)) (by omega)).mul D).mono (c' := 2) (by decide)
   have Q := ((below_absorb_offset (c₁ 200) (by omega)).mul (m.pow 3)).mono (c' := 7) (by decide)
-  have M := below_absorb_offset (imported_below_pow_of_le_two_pow Q (cubic_bound_le_two_pow_of_le_two_pow h₀ hn)) (show _ ≤ 36 * x + 420 by omega)
+  have M := below_absorb_offset (imported_below_pow_of_le_two_pow Q (cubic_bound_le_two_pow_of_le_two_pow h₀ hn))
+      (show _ ≤ 36 * x + 420 by omega)
   have u := @tower_bound_of_le_two_pow_twenty 0 (36 * x + 420) (by omega) 1
   exact below_absorb_offset (((M.add u).mul (below_absorb_offset T (by omega))).mono (c' := 10) (by decide)) (by omega)
 

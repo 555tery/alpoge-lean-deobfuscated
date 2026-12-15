@@ -20,10 +20,10 @@ theorem lead [IsDomain A] (m : MonomialOrder (Fin N)) (I : Ideal (MvPolynomial (
   obtain ⟨P, hP⟩ : ∃ P : (Fin N →₀ ℕ) → Prop, ∀ α, P α ↔ ∃ f ∈ I, f ≠ 0 ∧ m.degree f = α := ⟨_, fun _ => Iff.rfl⟩
   have fin : {α | Minimal P α}.Finite :=
     (setOfPred_minimal_antichain P).finite_of_partiallyWellOrderedOn (Set.isPWO_of_wellQuasiOrderedLE _)
-  choose! b b1 b2 first_index_card_le_two_pow_T using fun α => (hP α).1
+  choose! b b1 hCoeffNe17 first_index_card_le_two_pow_T using fun α => (hP α).1
   refine ⟨∏ t ∈ fin.toFinset, (b t).coeff t, Finset.prod_ne_zero_iff.2 fun t ht => ?_, fun α h => ?_⟩
   · have p := (fin.mem_toFinset.1 ht).prop
-    have := (m.coeff_degree_ne_zero_iff (f := b t)).2 (b2 t p)
+    have := (m.coeff_degree_ne_zero_iff (f := b t)).2 (hCoeffNe17 t p)
     rwa [first_index_card_le_two_pow_T t p] at this
   obtain ⟨t, le, ht⟩ := exists_minimal_le_of_wellFoundedLT P α ((hP α).2 h)
   obtain ⟨s, rfl⟩ := exists_add_of_le le
@@ -38,7 +38,7 @@ theorem lead [IsDomain A] (m : MonomialOrder (Fin N)) (I : Ideal (MvPolynomial (
     rw [first_index_card_le_two_pow_T t ht.prop, map_add, map_add]
     exact add_le_add le_rfl (m.degree_monomial_le _)
 
-theorem degree_blockSum_ge {L ι : Type} [Field L] (m : MonomialOrder (Fin N)) (a : ι → Fin N →₀ ℕ) (ha : Function.Injective a)
+theorem linearIndependent_of_leading_monomials {L ι : Type} [Field L] (m : MonomialOrder (Fin N)) (a : ι → Fin N →₀ ℕ) (ha : Function.Injective a)
     (v : ι → MvPolynomial (Fin N) L) (h0 : ∀ i, (v i).coeff (a i) ≠ 0)
     (h1 : ∀ i, ∀ β ∈ (v i).support, m.toSyn β ≤ m.toSyn (a i)) : LinearIndependent L v := by
   classical
@@ -75,21 +75,21 @@ theorem ext {L : Type} [Field L] (φ : A →+* L) (I : Ideal (MvPolynomial (Fin 
     · rw [smul_eq_mul, ← mul_assoc]; exact hx _
   simpa using b 1
 
-theorem reduction_main [IsDomain A] (I : Ideal (MvPolynomial (Fin N) A)) (hI : ∀ f ∈ I, ∀ k, homogeneousComponent k f ∈ I) :
+theorem exists_generic_hilbertFunction [IsDomain A] (I : Ideal (MvPolynomial (Fin N) A)) (hI : ∀ f ∈ I, ∀ k, homogeneousComponent k f ∈ I) :
     ∃ (u : A) (n : ℕ → ℕ), u ≠ 0 ∧ ∀ (L : Type) [Field L] (φ : A →+* L), φ u ≠ 0 → ∀ k,
       finrank L ↥((I.map (map φ)).restrictScalars L ⊓ homogeneousSubmodule (Fin N) L k) = n k := by
   classical
   obtain ⟨m⟩ : Nonempty (MonomialOrder (Fin N)) := ⟨MonomialOrder.lex⟩
   obtain ⟨u, u0, h⟩ := lead m I hI
   obtain ⟨P, hP⟩ : ∃ P : (Fin N →₀ ℕ) → Prop, ∀ α, P α ↔ ∃ f ∈ I, f ≠ 0 ∧ m.degree f = α := ⟨_, fun _ => Iff.rfl⟩
-  choose! g g1 g2 hComp10 hComp11 using fun α (p : P α) => h α ((hP α).1 p)
+  choose! g g1 g2 hDvd33 hSupport41 using fun α (p : P α) => h α ((hP α).1 p)
   refine ⟨u, fun k => Nat.card {α // P α ∧ α.degree = k}, u0, fun L _ φ hφ k => ?_⟩
   have c0 : ∀ α, P α → φ ((g α).coeff α) ≠ 0 := fun α h z => by
-    obtain ⟨c, hc⟩ := hComp10 α h
+    obtain ⟨c, hc⟩ := hDvd33 α h
     exact hφ (by rw [hc, map_mul, z, zero_mul])
   have li : LinearIndependent L fun α : {α // P α ∧ α.degree = k} => map φ (g α.1) :=
-    degree_blockSum_ge m _ Subtype.val_injective _ (fun α => by rw [coeff_map]; exact c0 _ α.2.1)
-      fun α β b => hComp11 _ α.2.1 β (support_map_subset _ _ b)
+    linearIndependent_of_leading_monomials m _ Subtype.val_injective _ (fun α => by rw [coeff_map]; exact c0 _ α.2.1)
+      fun α β b => hSupport41 _ α.2.1 β (support_map_subset _ _ b)
   show _ = Nat.card {α // P α ∧ α.degree = k}
   rw [← finrank_eq_nat_card_basis (Basis.span li)]
   generalize hW : Submodule.span L (Set.range fun α : {α // P α ∧ α.degree = k} => map φ (g α.1)) = W
@@ -97,12 +97,12 @@ theorem reduction_main [IsDomain A] (I : Ideal (MvPolynomial (Fin N) A)) (hI : �
     induction a using WellFoundedLT.induction with
     | ind a ih =>
     rintro f hf hk rfl
-    by_cases hAtZero3 : f = 0
-    · rw [hAtZero3, map_zero]; exact W.zero_mem
+    by_cases hFZero7 : f = 0
+    · rw [hFZero7, map_zero]; exact W.zero_mem
     obtain ⟨α, hα⟩ : ∃ α, m.degree f = α := ⟨_, rfl⟩
-    have p : P α := (hP α).2 ⟨f, hf, hAtZero3, hα⟩
+    have p : P α := (hP α).2 ⟨f, hf, hFZero7, hα⟩
     have chainDim : α.degree = k := by_contra fun z =>
-      (m.coeff_degree_ne_zero_iff (f := f)).2 hAtZero3 (by rw [hα]; exact hk.coeff_eq_zero z)
+      (m.coeff_degree_ne_zero_iff (f := f)).2 hFZero7 (by rw [hα]; exact hk.coeff_eq_zero z)
     have gamma3 : map φ (g α) ∈ W := hW ▸ Submodule.subset_span ⟨⟨α, p, chainDim⟩, rfl⟩
     obtain ⟨f', e⟩ : ∃ f', f' = C ((g α).coeff α) * f - C (f.coeff α) * g α := ⟨_, rfl⟩
     have w : map φ f' ∈ W := by
@@ -114,7 +114,7 @@ theorem reduction_main [IsDomain A] (I : Ideal (MvPolynomial (Fin N) A)) (hI : �
       generalize m.degree f' = β at nz
       rw [e, coeff_sub, coeff_C_mul, coeff_C_mul] at nz
       refine lt_of_le_of_ne (by_contra fun y => nz ?_) fun y => nz ?_
-      · rw [notMem_support_iff.1 fun x => y (m.le_degree x), notMem_support_iff.1 fun x => y (hα ▸ hComp11 α p β x),
+      · rw [notMem_support_iff.1 fun x => y (m.le_degree x), notMem_support_iff.1 fun x => y (hα ▸ hSupport41 α p β x),
           mul_zero, mul_zero, sub_zero]
       · rw [m.toSyn.injective y, hα, mul_comm, sub_self]
     rw [e, map_sub, map_mul, map_mul, map_C, map_C, C_mul', C_mul'] at w

@@ -117,8 +117,10 @@ private theorem chart_exceptional_or_height_bound {k K : Type} [Field k] [Number
   have hProd8 : ∏ l, t l ≠ 0 := Finset.prod_ne_zero_iff.2 fun l _ => htne l
   have hEvalEq6 : ∀ i, f' i / P.logJacobian2 (P.x ∘ T') ^ m = f i * (∏ l, t l) ^ m := by
     intro i
-    rw [log_jacobian_eq_det_div_prod2, show jacobianDet3 P.shiftDerivation (P.x ∘ T') = jacobianDet3 shiftDerivation t from congrArg (jacobianDet3 shiftDerivation) hPLe]
-    change f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation t / ∏ l, prependOneToSelectedCoords w w (T' l)) ^ m = _
+    rw [log_jacobian_eq_det_div_prod2, show jacobianDet3 P.shiftDerivation (P.x ∘ T') =
+        jacobianDet3 shiftDerivation t from congrArg (jacobianDet3 shiftDerivation) hPLe]
+    change f i * jacobianDet3 shiftDerivation t ^ m / (jacobianDet3 shiftDerivation t / ∏ l,
+        prependOneToSelectedCoords w w (T' l)) ^ m = _
     simp only [hLiftCoordinates]
     exact mul_pow_div_jacobian_pow hjAux
   have hQuotSize3 : ∀ i, QuotOfSize2 hFrame6 P.x (f' i / P.logJacobian2 (P.x ∘ T') ^ m) := by
@@ -153,7 +155,8 @@ private theorem chart_exceptional_or_height_bound {k K : Type} [Field k] [Number
       hfb⟩
   have hDivBound : AlgebraicIndependent ℚ fun i : Fin P.n => f' i.succ / f' 0 :=
     algebraicIndependent_ratios_of_big_divisorial hPowLe (pow_ne_zero m hjAux)
-  rcases hLocV hFrame6 P T' m f' hPartitionAux hGaussRank hDivBound F (prependOneToSelectedCoords w w') (specialises_restrictCoordinates hspec) with
+  rcases hLocV hFrame6 P T' m f' hPartitionAux hGaussRank hDivBound F (prependOneToSelectedCoords w w')
+      (specialises_restrictCoordinates hspec) with
     hE | hH
   · left
     exact exceptional_congr (fun l => coord_bound F w' l) hE

@@ -47,15 +47,18 @@ private theorem prelim_prime_scale_bounds [hn : Scales.Control (n : ℝ)] (h : S
       (2 * s.J ^ 10) ^ (n + 3) * s.J ^ 20 ≤ s.base_proof n 10 := by
   have ev {q : Sc → Prop} (hq : ∀ᶠ s' in Scales.scaleFilter, q s') : q s := Scales.eventually_scale_iff.1 hq s h.ok
   refine ⟨ev (Scales.eventually_le_log _ (Scales.le_T_of_le_mul (by linarith [hn.le, K.m.cast_nonneg (α := ℝ)]))), ?_,
-    ev (Scales.eventually_mul_lambda_pow_le_J 768 2 (Scales.le_T_of_le_million (by norm_num)) (Scales.affineLineGrading (by intro _ _; omega))),
+    ev (Scales.eventually_mul_lambda_pow_le_J 768 2 (Scales.le_T_of_le_million (by norm_num))
+        (Scales.affineLineGrading (by intro _ _; omega))),
     (ev (Scales.eventually_size_and_log_bounds n (C₀ := 10) (by norm_num))).2.2⟩
-  simpa using ev (Scales.eventually_mul_log_pow_le_lambda 1 2 (Scales.le_T_of_le_million (by norm_num)) (Scales.affineLineGrading (by intro _ _; omega)))
+  simpa using ev (Scales.eventually_mul_log_pow_le_lambda 1 2 (Scales.le_T_of_le_million (by norm_num))
+      (Scales.affineLineGrading (by intro _ _; omega)))
 
 private theorem shifted_eta_pos_lt_quarter (h : ScaleAssumptions n a s) (ht : 4 ≤ encoding_of_combined_input s) :
     0 < enlargedWidth n a s ∧ enlargedWidth n a s < 1 / 4 := by
   have hOneLeEncoding : 1 ≤ encoding_of_combined_input s := by linarith
   have hn : (1 : ℝ) ≤ n := by exact_mod_cast h.order
-  have hEncodingSqLePow : encoding_of_combined_input s ^ 2 ≤ encoding_of_combined_input s ^ (2 * a) := pow_le_pow_right₀ hOneLeEncoding (by linarith [h.accuracy])
+  have hEncodingSqLePow : encoding_of_combined_input s ^ 2 ≤ encoding_of_combined_input s ^ (2 * a) :=
+      pow_le_pow_right₀ hOneLeEncoding (by linarith [h.accuracy])
   have hScaleCoeEq : (widthDenominator n a s : ℝ) = 8 * n * encoding_of_combined_input s ^ (2 * a) := Real.coe_toNNReal _ (by positivity)
   have hSixteenLeEncodingSq : 16 ≤ encoding_of_combined_input s ^ 2 := by nlinarith
   have hA : 8 * encoding_of_combined_input s ^ 2 ≤ (widthDenominator n a s : ℝ) := by rw [hScaleCoeEq]; nlinarith
@@ -87,7 +90,8 @@ theorem prime_parameter_bounds : PrimeParameterBounds := by
   have hR : (upperScaleNN (enlargedWidth n a s) s.lam : ℝ) = s.lam * (1 + enlargedWidth n a s / 2) :=
     Real.coe_toNNReal _ (mul_nonneg (by linarith) (by linarith))
   rw [hLamCoeEq]
-  refine ⟨⟨hP.hScaledBound8, ?_, ?_, ⟨?_, hFourLeEncoding, ?_⟩, scaled_entropy_sqrt_le_one hl hIndexJ⟩, orthogonal_of_prime_lower_bound he0 hEtaLtQuarter hl hIndexJ hp1, hP, ?_⟩
+  refine ⟨⟨hP.hScaledBound8, ?_, ?_, ⟨?_, hFourLeEncoding, ?_⟩, scaled_entropy_sqrt_le_one hl hIndexJ⟩,
+      orthogonal_of_prime_lower_bound he0 hEtaLtQuarter hl hIndexJ hp1, hP, ?_⟩
   · apply NNReal.eq
     rw [NNReal.coe_add, NNReal.coe_mul, hθ, hR, hLamCoeEq]
     push_cast; ring

@@ -12,10 +12,10 @@ noncomputable section
 namespace ArithmeticCore.Deduction2.RationalValues2
 open Polynomial IntermediateField
 
-def NoRatPairing2 : Prop := ∀ f : MvPolynomial (Fin 2) ℚ,
+def NoPolynomialRationalPairing : Prop := ∀ f : MvPolynomial (Fin 2) ℚ,
   ¬ Function.Bijective fun z : ℚ × ℚ => MvPolynomial.eval ![z.1, z.2] f
 
-def RatInjective2 (N : ℕ) : Prop := ∀ n : ℕ, Odd n → N < n → Function.Injective fun z : ℚ × ℚ => z.1 ^ n + 3 * z.2 ^ n
+def OddPowerInjectionAbove (N : ℕ) : Prop := ∀ n : ℕ, Odd n → N < n → Function.Injective fun z : ℚ × ℚ => z.1 ^ n + 3 * z.2 ^ n
 
 abbrev BivariateRatPolynomial : Type := ℚ[X][X]
 
@@ -27,7 +27,7 @@ structure TwoVariableDifferentialCoordinates (K : Type) [Field K] [CharZero K] w
   D₁ : Derivation ℚ K K
   D₂ : Derivation ℚ K K
   independent : AlgebraicIndependent ℚ ![x, y]
-  hAlgebraic2 : ∀ z : K, IsAlgebraic ℚ⟮x, y⟯ z
+  logDeriv6 : ∀ z : K, IsAlgebraic ℚ⟮x, y⟯ z
   dual : D₁ x = 1 ∧ D₁ y = 0 ∧ D₂ x = 0 ∧ D₂ y = 1
 
 section Defs
@@ -98,7 +98,7 @@ def PrimitiveSumRadicalBound (A : ℕ) : Prop := ∀ (r : ℕ) (x : Fin r → �
   (∀ I : Finset (Fin r), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, x i ≠ 0) → Finset.univ.gcd x = 1 →
     ∀ i, |(x i : ℝ)| ≤ Real.exp A * (∏ p ∈ (∏ j, x j).natAbs.primeFactors, (p : ℝ)) ^ 4
 
-def RadicalToPowerInjectivity : Prop := ∀ A : ℕ, PrimitiveSumRadicalBound A → RatInjective2 (24 + 2 * A)
+def RadicalToPowerInjectivity : Prop := ∀ A : ℕ, PrimitiveSumRadicalBound A → OddPowerInjectionAbove (24 + 2 * A)
 
 def Estimates5 : Prop := ∀ f : MvPolynomial (Fin 2) ℚ, (Function.Bijective fun z : ℚ × ℚ => MvPolynomial.eval ![z.1, z.2] f) →
   ∃ g : BivariateRatPolynomial, g.Monic ∧ 2 ≤ g.natDegree ∧ Function.Bijective (ev g)
@@ -265,7 +265,7 @@ structure RationalValuesReductionInputs : Prop where
   cubic_substitution_rigidity : CubicSubstitutionRigidity
   nonbijectivity_reduction : CubeTwistObstructionReduction
 
-theorem RationalValuesReductionInputs.top (h : RationalValuesReductionInputs) (L : RegularFormsPointFiniteness) (I : LogDerivativeIntegralityUnderAlgebraicity) (R : FunctionFieldIntegralDichotomy) : NoRatPairing2 := by
+theorem RationalValuesReductionInputs.top (h : RationalValuesReductionInputs) (L : RegularFormsPointFiniteness) (I : LogDerivativeIntegralityUnderAlgebraicity) (R : FunctionFieldIntegralDichotomy) : NoPolynomialRationalPairing := by
   intro f hf
   obtain ⟨g, hm, hd, hb⟩ := h.monic_bijection_reduction f hf
   have hd' : 1 ≤ g.natDegree := by omega

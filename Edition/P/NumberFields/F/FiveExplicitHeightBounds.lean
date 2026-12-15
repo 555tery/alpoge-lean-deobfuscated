@@ -7,7 +7,7 @@ import P.Vojta.A.ArithmeticHeightConjectureForms
 import P.NumberFields.U.UniformHeightAndBinaryFormRadicals
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open NumberField Height MvPolynomial Module ArithmeticCore.V
 open ArithmeticCore.V.Vojta (Bounded2 Exceptional2 Specialises2 IsTangentData tangentLogMinor PairBounded2 PeriodRepresentationSized)
 
@@ -24,11 +24,11 @@ def TangentMinorHeightBound : Prop :=
 
 def EliminationBound : Prop :=
   ∀ (n : ℕ) (σ ν B : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Fintype B] [DecidableEq B]
-    (β : σ ⊕ ν → B) (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ), Fintype.card (σ ⊕ ν) ≤ n → (∀ i, WeightedHeightBounds.Small2 β n (ρ i)) →
+    (β : σ ⊕ ν → B) (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ), Fintype.card (σ ⊕ ν) ≤ n → (∀ i, HeightFunctions.Small2 β n (ρ i)) →
     ∀ (F : Type) [Field F] [NumberField F] (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F), IsTangentData ρ x v →
-      (∃ H : MvPolynomial σ ℤ, H ≠ 0 ∧ WeightedHeightBounds.Small2 (β ∘ .inl) (G n) H ∧ aeval (x ∘ .inl) H = 0) ∨
+      (∃ H : MvPolynomial σ ℤ, H ≠ 0 ∧ HeightFunctions.Small2 (β ∘ .inl) (G n) H ∧ aeval (x ∘ .inl) H = 0) ∨
         logHeight (fun I : {I : σ → σ ⊕ ν // β ∘ I = β ∘ .inl} => (Matrix.of fun s t => v s (I.1 t)).det) ≤
-          ∑ s, WeightedHeightBounds.blockLogHeight β x (β (.inl s)) + (1 / (n + 1) : ℝ) * ∑ b, WeightedHeightBounds.blockLogHeight β x b +
+          ∑ s, HeightFunctions.blockLogHeight β x (β (.inl s)) + (1 / (n + 1) : ℝ) * ∑ b, HeightFunctions.blockLogHeight β x b +
             finrank ℚ F * parameterBound4 (G n) F
 
 def TupleHeightConductorBound : Prop :=
@@ -54,4 +54,4 @@ def PeriodHeightTruncatedCountBound : Prop :=
 
 def EffectiveHeightBounds2 : Prop := TangentMinorHeightBound G ∧ EliminationBound G ∧ TupleHeightConductorBound G ∧ HomogeneousHypersurfaceHeightBound G ∧ PeriodHeightTruncatedCountBound G
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

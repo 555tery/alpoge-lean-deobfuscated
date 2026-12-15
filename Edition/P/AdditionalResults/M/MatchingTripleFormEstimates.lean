@@ -103,7 +103,7 @@ theorem pair_weight_functional_le_four_mul_sq (hr : 1 ≤ r) (τ₀ τ : Fin r �
   nlinarith
 
 theorem three_mul_pair_count_le {a b : ℕ} (hr : 5 ≤ r) (hab : a ≤ b + 1) (hba : b ≤ a + 1) (hs : a + b + 1 ≤ r + r) {M T P : ℝ}
-    (hMBound : 0 ≤ M) (hM : (a : ℝ) + b - r ≤ M) (hT0 : 0 ≤ T) (hT : (a : ℝ) + b - 1 ≤ T) (hP1 : P ≤ 1)
+    (hMNonneg29 : 0 ≤ M) (hM : (a : ℝ) + b - r ≤ M) (hSumNonneg35 : 0 ≤ T) (hT : (a : ℝ) + b - 1 ≤ T) (hP1 : P ≤ 1)
     (hP : P ≤ 0 ∨ (2 ≤ a + b ∧ a + b + 2 ≤ r + r)) :
     3 * (((a : ℝ) ^ 2 - a + (b ^ 2 - b)) / 2) ≤ (r - 1) * (M + T - P) := by
   wlog h : a ≤ b generalizing a b
@@ -179,7 +179,7 @@ theorem triple_form_indicator_nonpos (hr : 5 ≤ r) (τ₀ τ : Fin r ⊕ Fin r 
       sum_le_sum fun k _ => by nlinarith [h1 (τ (.inl k)), h1 (τ (.inr k))]
     rwa [sum_sub_distrib, sum_add_distrib, sum_left_add_sum_right_eq, hS, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
       mul_one] at this
-  have hT0 : 0 ≤ ∑ k : Fin (m + 2), χ k.succ * χ (p k) := sum_nonneg fun k _ => mul_nonneg (h0 _) (h0 _)
+  have hSumNonneg35 : 0 ≤ ∑ k : Fin (m + 2), χ k.succ * χ (p k) := sum_nonneg fun k _ => mul_nonneg (h0 _) (h0 _)
   have hT : (S.card : ℝ) - 1 ≤ ∑ k : Fin (m + 2), χ k.succ * χ (p k) := by
     rcases S.eq_empty_or_nonempty with hE | hNonzero
     · rw [hE, card_empty, Nat.cast_zero]
@@ -194,10 +194,10 @@ theorem triple_form_indicator_nonpos (hr : 5 ≤ r) (τ₀ τ : Fin r ⊕ Fin r 
       have hk : ∀ k : Fin (m + 2), (χ k.succ - if k.succ = S.min' hNonzero then 1 else 0) ≤ χ k.succ * χ (p k) := fun k => by
         by_cases h : k.succ = S.min' hNonzero
         · rw [if_pos h]; linarith [h1 k.succ, mul_nonneg (h0 k.succ) (h0 (p k))]
-        · by_cases hSPow : k.succ ∈ S
-          · have := par k hSPow _ (S.min'_mem hNonzero) (lt_of_le_of_ne (S.min'_le _ hSPow) (Ne.symm h))
+        · by_cases hSuccMem : k.succ ∈ S
+          · have := par k hSuccMem _ (S.min'_mem hNonzero) (lt_of_le_of_ne (S.min'_le _ hSuccMem) (Ne.symm h))
             simp [hχ, h, this]
-          · simp [hχ, h, hSPow]
+          · simp [hχ, h, hSuccMem]
       rw [← hsum, Fin.sum_univ_succ]
       linarith [sum_le_sum fun k (_ : k ∈ univ) => hk k]
   have hP : χ lo.1 * χ lo.2 - χ hi.1 * χ hi.2 ≤ 0 ∨ (2 ≤ A.card + B.card ∧ A.card + B.card + 2 ≤ r + r) := by
@@ -219,7 +219,7 @@ theorem triple_form_indicator_nonpos (hr : 5 ≤ r) (τ₀ τ : Fin r ⊕ Fin r 
       have : χ lo.1 * χ lo.2 = 0 := by
         rcases not_and_or.1 hl with h | h <;> simp [hχ, h]
       linarith [mul_nonneg (h0 hi.1) (h0 hi.2)]
-  have hUniform2 := three_mul_pair_count_le hr hab hba (by omega) (sum_nonneg fun k _ => mul_nonneg (h0 _) (h0 _)) (hs ▸ hM) hT0 (hs ▸ hT)
+  have hUniform2 := three_mul_pair_count_le hr hab hba (by omega) (sum_nonneg fun k _ => mul_nonneg (h0 _) (h0 _)) (hs ▸ hM) hSumNonneg35 (hs ▸ hT)
     (by nlinarith [mul_nonneg (h0 hi.1) (h0 hi.2), h0 lo.1, h1 lo.1, h0 lo.2, h1 lo.2]) hP
   have hl := sum_pairs_idempotent (fun k => χ (τ₀ (.inl k))) fun _ => hsq _
   have hr' := sum_pairs_idempotent (fun k => χ (τ₀ (.inr k))) fun _ => hsq _

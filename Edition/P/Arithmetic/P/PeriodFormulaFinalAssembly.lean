@@ -42,8 +42,8 @@ theorem final_assembly2 : FinalAssembly2 := by
   have htJ : t * J = c.θ := div_mul_cancel₀ _ hJPos.ne'
   have ht' : t = 1 / k' := by rw [ht, hIndexJ]; field_simp
   have hPos12 : 0 ≤ t := by rw [ht']; positivity
-  have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hX1 : (1 : ℝ) ≤ (1 + Real.log (finrank ℚ F)) ^ E := one_le_pow₀ (by linarith [Real.log_nonneg hBasicBound])
+  have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hX1 : (1 : ℝ) ≤ (1 + Real.log (finrank ℚ F)) ^ E := one_le_pow₀ (by linarith [Real.log_nonneg hOneLeFinrank])
   have hEvalZero27 : ((constantFromBound B k : ℕ) : ℝ) ≤ c.θ :=
     le_trans (le_mul_of_one_le_right (Nat.cast_nonneg _) hX1) hθ
   have hBTau : B k' ≤ constantFromBound B k := by

@@ -22,7 +22,7 @@ open FiniteRankModel SubmoduleModel
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 
 def AffineWeightedSystem.Pair (S : AffineWeightedSystem dep) (Z : S.Ω.Sub Unit) (b : Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N)) : Prop :=
-  (∃ z T θ, (four_point_height_bound dep T).Nonempty ∧ Z = S.translatedThresholdSub z T θ ∧ b = S.translatedWeightAnnihilator z T θ) ∨
+  (∃ z T θ, (coordinatesOverSlots dep T).Nonempty ∧ Z = S.translatedThresholdSub z T θ ∧ b = S.translatedWeightAnnihilator z T θ) ∨
   ∃ (ω : ι → ℝ≥0) (γ : ℝ), (∀ l, ω l ≤ 1) ∧ (∃ β : WittPolynomials.CoordIndex dep, 1 / 2 ≤ ω β.1.1) ∧ Z = S.weightedThresholdSub ω γ ∧ b = S.lowerWeightAnnihilator ω γ
 private theorem eval_map_of_sup_inf {L L' α : Type} [Lattice L] [Lattice L'] {g : L → L'} (sup : ∀ a b, g (a ⊔ b) = g a ⊔ g b)
     (inf : ∀ a b, g (a ⊓ b) = g a ⊓ g b) (b : α → L) (x : LatticeExpression α) : (x.eval fun a => g (b a)) = g (x.eval b) := by
@@ -86,7 +86,7 @@ private theorem AffineWeightedSystem.scaled_error_mono (S : AffineWeightedSystem
   gcongr
   exacts [S.relativeMass_pos.le, S.ok.ε_pos.le]
 
-private theorem uniform_pair_bounds (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ Z b, S.Pair Z b →
+private theorem uniform_pair_bounds (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GoodDegreeBlock t C₀ → ∀ Z b, S.Pair Z b →
     (S.X.CoordPolynomial S.P ≤ Z ∧ Z ≤ S.X.M S.P) ∧ ValuedLattice.dist2 (S.blockRelationSpace t Z) (S.partner t b) ≤ C * S.P.ε * S.X.relativeMass S.P := by
   obtain ⟨C, ε₀, hC, hε, h⟩ := (uniform_shift_partner_dist dep C₀).and3 (uniform_weight_partner_dist dep C₀)
     (fun S _ _ le h t ht z T θ hT => (h t ht z T θ hT).trans (S.scaled_error_mono le))
@@ -100,7 +100,7 @@ theorem uniform_rel_eval_approx (dep : ι → ℕ) : UniformForSmallEpsilon dep 
     (x.everyAtom fun a => S.Pair (Z a) (b a)) → (y.everyAtom fun a => S.Pair (Z a) (b a)) →
     |ValuedLattice.rel (x.eval Z) (y.eval Z) - S.X.relativeMass S.P * (dimensionGain (x.eval b) (y.eval b) /
       Module.finrank (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N))| ≤ C * (atomCount x + atomCount y) * S.P.ε * S.X.relativeMass S.P := by
-  obtain ⟨C₀, ε₀, -, hε₀, gen⟩ := exists_restricted_action dep
+  obtain ⟨C₀, ε₀, -, hε₀, gen⟩ := exists_good_degree_block_for_small_epsilon dep
   obtain ⟨C, ε₁, hC, hε₁, h⟩ := (((uniform_pair_bounds dep C₀).and3 (uniform_slice_dim_error dep C₀)
     (fun S _ _ le h t ht Z b pair => ⟨(h t ht Z b pair).1, (h t ht Z b pair).2.trans (S.scaled_error_mono le)⟩)
     fun S _ _ le h t ht Z h₁ h₂ => (h t ht Z h₁ h₂).trans (S.scaled_error_mono le)).and3 (total_layout_size_le dep C₀)

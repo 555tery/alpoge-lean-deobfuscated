@@ -122,23 +122,23 @@ private theorem eval_defect_bound_with_atom_limit (hMLe5 : extendLie) (hI : degr
       change ((atomCount3 y + atomCount3 z : ℕ) : ℝ) = _
       push_cast; rfl
     have hN' : (atomCount3 y : ℝ) + atomCount3 z ≤ N := en ▸ hN
-    have hCastNonneg6 : (0 : ℝ) ≤ atomCount3 y := Nat.cast_nonneg _
+    have hAtomNonneg : (0 : ℝ) ≤ atomCount3 y := Nat.cast_nonneg _
     have hNonneg35 : (0 : ℝ) ≤ atomCount3 z := Nat.cast_nonneg _
-    obtain ⟨bad2, hBAuxiliary, hy⟩ := ih hx.1 (by linarith)
+    obtain ⟨badHead, hHeadCard, hy⟩ := ih hx.1 (by linarith)
     obtain ⟨badTail, hBAux5, hz⟩ := ih' hx.2 (by linarith)
     obtain ⟨copyTailWeight, hDegY4⟩ := hW A d α f D y hx.1
     obtain ⟨wz, hDist7⟩ := hW A d α f D z hx.2
     obtain ⟨-, hi, -, -⟩ := hI A d _ _ copyTailWeight wz
     unfold globalJoinDefect at hi
-    have hND : ((atomCount3 y : ℝ) + atomCount3 z) * (D + 4) ≤ N * (D + 4) := mul_le_mul_of_nonneg_right hN' hD
-    obtain ⟨badPair, hOpenAux, ho⟩ := hMLe5 (fun P => A.localJoinDefect P (y.eval f) (z.eval f)) (4 + N * (D + 4)) η
+    have hSumMulLe : ((atomCount3 y : ℝ) + atomCount3 z) * (D + 4) ≤ N * (D + 4) := mul_le_mul_of_nonneg_right hN' hD
+    obtain ⟨extraBad, hCardBound20, ho⟩ := hMLe5 (fun P => A.localJoinDefect P (y.eval f) (z.eval f)) (4 + N * (D + 4)) η
       (fun P => ENNReal.toReal_nonneg) (LocalRelations.summable_log_mul_join_defect d copyTailWeight wz) (by
         show ∑' P : Nat.Primes, Real.log (P : ℕ) * A.localJoinDefect P (y.eval f) (z.eval f) ≤ _
         linarith) hη
-    refine ⟨bad2 ∪ badTail ∪ badPair, ?_, fun P hP => ?_⟩
-    · have c1 := Finset.card_union_le (bad2 ∪ badTail) badPair
-      have c2 := Finset.card_union_le bad2 badTail
-      have hc : ((bad2 ∪ badTail ∪ badPair).card : ℝ) ≤ bad2.card + badTail.card + badPair.card := by
+    refine ⟨badHead ∪ badTail ∪ extraBad, ?_, fun P hP => ?_⟩
+    · have c1 := Finset.card_union_le (badHead ∪ badTail) extraBad
+      have c2 := Finset.card_union_le badHead badTail
+      have hc : ((badHead ∪ badTail ∪ extraBad).card : ℝ) ≤ badHead.card + badTail.card + extraBad.card := by
         exact_mod_cast c1.trans (Nat.add_le_add_right c2 _)
       rw [en]
       linarith
@@ -154,23 +154,23 @@ private theorem eval_defect_bound_with_atom_limit (hMLe5 : extendLie) (hI : degr
       change ((atomCount3 y + atomCount3 z : ℕ) : ℝ) = _
       push_cast; rfl
     have hN' : (atomCount3 y : ℝ) + atomCount3 z ≤ N := en ▸ hN
-    have hCastNonneg6 : (0 : ℝ) ≤ atomCount3 y := Nat.cast_nonneg _
+    have hAtomNonneg : (0 : ℝ) ≤ atomCount3 y := Nat.cast_nonneg _
     have hNonneg35 : (0 : ℝ) ≤ atomCount3 z := Nat.cast_nonneg _
-    obtain ⟨bad2, hBAuxiliary, hy⟩ := ih hx.1 (by linarith)
+    obtain ⟨badHead, hHeadCard, hy⟩ := ih hx.1 (by linarith)
     obtain ⟨badTail, hBAux5, hz⟩ := ih' hx.2 (by linarith)
     obtain ⟨copyTailWeight, hDegY4⟩ := hW A d α f D y hx.1
     obtain ⟨wz, hDist7⟩ := hW A d α f D z hx.2
     obtain ⟨-, hi, -, -⟩ := hI A d _ _ copyTailWeight wz
     unfold globalJoinDefect at hi
-    have hND : ((atomCount3 y : ℝ) + atomCount3 z) * (D + 4) ≤ N * (D + 4) := mul_le_mul_of_nonneg_right hN' hD
-    obtain ⟨badPair, hOpenAux, ho⟩ := hMLe5 (fun P => A.localJoinDefect P (y.eval f) (z.eval f)) (4 + N * (D + 4)) η
+    have hSumMulLe : ((atomCount3 y : ℝ) + atomCount3 z) * (D + 4) ≤ N * (D + 4) := mul_le_mul_of_nonneg_right hN' hD
+    obtain ⟨extraBad, hCardBound20, ho⟩ := hMLe5 (fun P => A.localJoinDefect P (y.eval f) (z.eval f)) (4 + N * (D + 4)) η
       (fun P => ENNReal.toReal_nonneg) (LocalRelations.summable_log_mul_join_defect d copyTailWeight wz) (by
         show ∑' P : Nat.Primes, Real.log (P : ℕ) * A.localJoinDefect P (y.eval f) (z.eval f) ≤ _
         linarith) hη
-    refine ⟨bad2 ∪ badTail ∪ badPair, ?_, fun P hP => ?_⟩
-    · have c1 := Finset.card_union_le (bad2 ∪ badTail) badPair
-      have c2 := Finset.card_union_le bad2 badTail
-      have hc : ((bad2 ∪ badTail ∪ badPair).card : ℝ) ≤ bad2.card + badTail.card + badPair.card := by
+    refine ⟨badHead ∪ badTail ∪ extraBad, ?_, fun P hP => ?_⟩
+    · have c1 := Finset.card_union_le (badHead ∪ badTail) extraBad
+      have c2 := Finset.card_union_le badHead badTail
+      have hc : ((badHead ∪ badTail ∪ extraBad).card : ℝ) ≤ badHead.card + badTail.card + extraBad.card := by
         exact_mod_cast c1.trans (Nat.add_le_add_right c2 _)
       rw [en]
       linarith

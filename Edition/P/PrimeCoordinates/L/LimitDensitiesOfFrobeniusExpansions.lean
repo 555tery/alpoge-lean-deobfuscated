@@ -41,7 +41,8 @@ theorem limitDensity_spec (f g : ℕ → (ZMod p)[X]) (h : ∀ e, IsMaximizingPa
     Tendsto (fun e => (diagonalPairScore (wt p ω e) N (f e) (g e) : ℝ) / p ^ e) atTop (𝓝 (limitDensity N ω)) ∧
       (0 < limitDensity N ω → ∀ᶠ e in atTop, projectivePairEval (f e) (g e) = limitSlopeMap N ω) :=
   (exists_limit_density N ω).choose_spec.choose_spec f g h
-private theorem tendsto_minCount_limitDensity : Tendsto (fun e => (DiagonalPairOptimization.maxDiagonalScore (wt p ω e) N : ℝ) / p ^ e) atTop (𝓝 (limitDensity N ω)) := by
+private theorem tendsto_minCount_limitDensity : Tendsto (fun e => (DiagonalPairOptimization.maxDiagonalScore
+    (wt p ω e) N : ℝ) / p ^ e) atTop (𝓝 (limitDensity N ω)) := by
   obtain ⟨F, G, h⟩ := DiagonalPairOptimization.exists_maximizing_pair_seq ω N
   exact (limitDensity_spec N ω F G h).1.congr fun e => by rw [DiagonalPairOptimization.maxDiagonalScore_eq_of_maximizing (h e)]
 theorem limitDensity_of_coprime {f g : (ZMod p)[X]} (h : IsCoprime f g) {δ : ℝ} (hδ : 0 < δ)
@@ -55,15 +56,19 @@ theorem limitDensity_of_coprime {f g : (ZMod p)[X]} (h : IsCoprime f g) {δ : �
   have hLimitEq : (limitDensity N ω : ℝ) = δ := by
     refine tendsto_nhds_unique_of_eventuallyEq (tendsto_minCount_limitDensity N ω) hl ?_
     filter_upwards [hp] with e he
-    rw [DiagonalPairOptimization.maxDiagonalScore_eq_of_maximizing (DiagonalPairOptimization.maximizingPair_of_score_pos (DiagonalPairOptimization.even_wt ω e) (hc e) he)]
+    rw [DiagonalPairOptimization.maxDiagonalScore_eq_of_maximizing (DiagonalPairOptimization.maximizingPair_of_score_pos
+        (DiagonalPairOptimization.even_wt ω e) (hc e) he)]
   refine ⟨hLimitEq, ?_⟩
   obtain ⟨F, G, hFG⟩ := DiagonalPairOptimization.exists_maximizing_pair_seq ω N
   have h0 : 0 < limitDensity N ω := NNReal.coe_pos.1 (hLimitEq ▸ hδ)
   obtain ⟨e, h1, h2⟩ := (((limitDensity_spec N ω F G hFG).2 h0).and hp).exists
-  rw [← h1, DiagonalPairOptimization.eval_eq_of_positive_score (DiagonalPairOptimization.even_wt ω e) (hFG e) (hc e) h2, DiagonalPairOptimization.projectivePairEval_expand_prime_pow]
+  rw [← h1, DiagonalPairOptimization.eval_eq_of_positive_score (DiagonalPairOptimization.even_wt ω e) (hFG e) (hc e) h2,
+      DiagonalPairOptimization.projectivePairEval_expand_prime_pow]
 theorem limitDensity_lipschitz : |(limitDensity N ω : ℝ) - limitDensity N ω'| ≤ ∑ v ∈ N, |(ω v : ℝ) - ω' v| :=
-  le_of_tendsto_of_tendsto' ((tendsto_minCount_limitDensity N ω).sub (tendsto_minCount_limitDensity N ω')).abs (DiagonalPairOptimization.tendsto_sum_abs_normalized_wt_diff ω ω')
-    fun e => DiagonalPairOptimization.normalized_max_score_diff_le (DiagonalPairOptimization.even_wt ω' e) (DiagonalPairOptimization.even_wt ω e) e 0
+  le_of_tendsto_of_tendsto' ((tendsto_minCount_limitDensity N ω).sub (tendsto_minCount_limitDensity N ω')).abs
+      (DiagonalPairOptimization.tendsto_sum_abs_normalized_wt_diff ω ω')
+    fun e => DiagonalPairOptimization.normalized_max_score_diff_le (DiagonalPairOptimization.even_wt ω' e)
+        (DiagonalPairOptimization.even_wt ω e) e 0
 theorem limitDensity_of_slope_ne (h : limitSlopeMap N ω ≠ limitSlopeMap N ω') :
     min (limitDensity N ω) (limitDensity N ω') = 0 ∨ (limitDensity N ω : ℝ) + limitDensity N ω' ≤ ∑ v ∈ N, |(ω v : ℝ) - ω' v| := by
   refine or_iff_not_imp_left.2 fun h0 => ?_
@@ -74,7 +79,8 @@ theorem limitDensity_of_slope_ne (h : limitSlopeMap N ω ≠ limitSlopeMap N ω'
   obtain ⟨t', hφ'⟩ := limitDensity_spec N ω' F' G' hFGSpec
   refine le_of_tendsto_of_tendsto (t.add t') (DiagonalPairOptimization.tendsto_sum_abs_normalized_wt_diff ω ω') ?_
   filter_upwards [hφ h1, hφ' h2] with e he hOneLeE4
-  have hle := (DiagonalPairOptimization.eval_eq_or_score_le_neg_max (DiagonalPairOptimization.even_wt ω' e) (hFGSpec e) (hFG e).1).resolve_left
+  have hle := (DiagonalPairOptimization.eval_eq_or_score_le_neg_max (DiagonalPairOptimization.even_wt ω' e)
+      (hFGSpec e) (hFG e).1).resolve_left
     fun hEq => h (he.symm.trans (hEq.symm.trans hOneLeE4))
   have hle' : (diagonalPairScore (wt p ω' e) N (F e) (G e) : ℝ) / p ^ e ≤ -(diagonalPairScore (wt p ω' e) N (F' e) (G' e) / p ^ e) := by
     rw [← neg_div]

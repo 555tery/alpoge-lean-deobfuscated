@@ -71,7 +71,8 @@ def existsAtypicalCoverBound : Prop := ∀ a N d : ℕ, ∃ A : ℝ, UniformPoin
 def computableAtypicalCoverBound : Prop :=
   ∃ A : ℕ × ℕ × ℕ → ℕ, Computable A ∧ ∀ a N d, UniformPointHeightBound a N d (A (a, N, d))
 
-theorem atypical_bound_of_explicit {a N d : ℕ} {A : ℝ} (h : ArithmeticCore.D.weightedCurveHeightBound a N d A) : UniformPointHeightBound a N d A :=
+theorem atypical_bound_of_explicit {a N d : ℕ} {A : ℝ} (h : ArithmeticCore.D.weightedCurveHeightBound a N d A) :
+    UniformPointHeightBound a N d A :=
   fun F _ _ hd G α β lm hD ↦
     h F hd G α β lm
       ⟨hD.a1, hD.N2, ⟨hD.form.monic, hD.form.deg, hD.form.hom⟩, hD.lam, hD.geometricallyIrreducible, hD.R⟩

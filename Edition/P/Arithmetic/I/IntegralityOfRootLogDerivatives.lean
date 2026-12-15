@@ -10,7 +10,7 @@ public import P.Arithmetic.E.EffectiveHeightBoundFrameworkPart2
 
 noncomputable section
 namespace ArithmeticCore.EffectiveDerivationBounds.Algebraic2
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.EffectiveHeights
 
 section Integral

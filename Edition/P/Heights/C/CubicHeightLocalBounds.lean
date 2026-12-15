@@ -9,17 +9,17 @@ set_option autoImplicit false
 
 namespace CanonicalHeights2.P.CubicHeightLocalBounds
 
-theorem cube_bound_of_duplication_and_finite_range {D : Type} [AddCommGroup D] (m : D → ℝ) (d W : ℝ) (m0 : ∀ a, 0 ≤ m a) (d0 : 0 ≤ d) (hExponentPos : 0 ≤ W)
+theorem cube_bound_of_duplication_and_finite_range {D : Type} [AddCommGroup D] (m : D → ℝ) (d W : ℝ) (m0 : ∀ a, 0 ≤ m a) (d0 : 0 ≤ d) (hWNonneg24 : 0 ≤ W)
     (fin : ∀ a, (Set.range fun n : ℕ => m (n • a)).Finite) (h : ∀ a, d * m a ^ 4 ≤ W * m (2 • a)) (a : D) : d * m a ^ 3 ≤ W := by
   obtain ⟨_, ⟨n, rfl⟩, hn⟩ := Set.exists_max_image _ id (fin a) ⟨_, 0, rfl⟩
   have h1 : m a ≤ m (n • a) := hn _ ⟨1, by simp⟩
   have h2 : m (2 • n • a) ≤ m (n • a) := hn _ ⟨2 * n, by simp [mul_smul]⟩
   refine le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (m0 a) h1 3) d0) ?_
   rcases (m0 (n • a)).eq_or_lt with e | p
-  · rw [← e]; simpa using hExponentPos
+  · rw [← e]; simpa using hWNonneg24
   · refine le_of_mul_le_mul_right ?_ p
     rw [mul_assoc, ← pow_succ]
-    exact (h _).trans (mul_le_mul_of_nonneg_left h2 hExponentPos)
+    exact (h _).trans (mul_le_mul_of_nonneg_left h2 hWNonneg24)
 
 variable {K : Type} [Field K] (v : AbsoluteValue K ℝ)
 theorem abs_eq_one_of_isOfFinOrder {ζ : K} (h : IsOfFinOrder ζ) : v ζ = 1 := by
@@ -28,15 +28,15 @@ theorem abs_eq_one_of_isOfFinOrder {ζ : K} (h : IsOfFinOrder ζ) : v ζ = 1 := 
 
 open Classical in
 theorem abs_sum_fin_le_card_mul {n : ℕ} (f : Fin n → K) (M : ℝ) (M0 : 0 ≤ M) (h : ∀ j, v (f j) ≤ M) : v (∑ j, f j) ≤ (if IsNonarchimedean v then (1 : ℝ) else n) * M := by
-  split_ifs with hAtom
+  split_ifs with hUltra5
   · rw [one_mul]
-    exact Finset.sum_induction f (fun s => v s ≤ M) (fun a b ha hb => (hAtom a b).trans (max_le ha hb)) (by simpa using M0) fun j _ => h j
+    exact Finset.sum_induction f (fun s => v s ≤ M) (fun a b ha hb => (hUltra5 a b).trans (max_le ha hb)) (by simpa using M0) fun j _ => h j
   · refine (v.sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ M fun j _ => h j).trans_eq ?_)
     simp
 
-theorem mul_cube_iSup_le {ι : Type} [Finite ι] (X : ι → K) (d W : ℝ) (hExponentPos : 0 ≤ W) (h : ∀ i, d * v (X i) ^ 3 ≤ W) : d * (⨆ i, v (X i)) ^ 3 ≤ W := by
+theorem mul_cube_iSup_le {ι : Type} [Finite ι] (X : ι → K) (d W : ℝ) (hWNonneg24 : 0 ≤ W) (h : ∀ i, d * v (X i) ^ 3 ≤ W) : d * (⨆ i, v (X i)) ^ 3 ≤ W := by
   cases isEmpty_or_nonempty ι with
-  | inl _ => simpa using hExponentPos
+  | inl _ => simpa using hWNonneg24
   | inr _ =>
     obtain ⟨i, hi⟩ := exists_eq_ciSup_of_finite (f := fun j => v (X j))
     rw [← hi]

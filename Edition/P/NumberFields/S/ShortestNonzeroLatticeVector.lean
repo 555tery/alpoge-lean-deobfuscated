@@ -42,11 +42,11 @@ theorem exists_shortest_lattice_vector {d : ℕ} (b : Fin d → E) (hb : LinearI
         _ ≤ N := Nat.le_ceil _
     have h3 : |c i| ≤ (N : ℤ) := by exact_mod_cast h2
     exact Finset.mem_Icc.mpr (abs_le.mp h3)
-  have hNonzero : T.Nonempty := ⟨b ⟨0, hd⟩, subset_span ⟨_, rfl⟩, hb.ne_zero _, le_rfl⟩
-  obtain ⟨v, ⟨hWitness, hNz2, hvAux3⟩, hMin2⟩ := Set.exists_min_image T (fun x => ‖x‖) hT hNonzero
-  refine ⟨v, hWitness, hNz2, fun x hx hx0 => ?_⟩
+  have hTNonempty : T.Nonempty := ⟨b ⟨0, hd⟩, subset_span ⟨_, rfl⟩, hb.ne_zero _, le_rfl⟩
+  obtain ⟨v, ⟨hVMemSpan, hVNeZero, hNormVLe⟩, hNormMinimal⟩ := Set.exists_min_image T (fun x => ‖x‖) hT hTNonempty
+  refine ⟨v, hVMemSpan, hVNeZero, fun x hx hx0 => ?_⟩
   by_cases hxR : ‖x‖ ≤ R
-  · exact hMin2 x ⟨hx, hx0, hxR⟩
-  · exact hvAux3.trans (le_of_not_ge hxR)
+  · exact hNormMinimal x ⟨hx, hx0, hxR⟩
+  · exact hNormVLe.trans (le_of_not_ge hxR)
 
 end ArithmeticCore.NumberFields

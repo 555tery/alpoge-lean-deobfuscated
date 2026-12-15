@@ -15,7 +15,8 @@ open scoped Classical
 
 variable {p : ℕ} [Fact p.Prime] {J : Matrix (Fin 2) (Fin 2) (ZMod p)}
 
-theorem IsAnisotropicTraceless.exists_linear_combination_of_commute (hIndexJ : IsAnisotropicTraceless J) {α : Matrix (Fin 2) (Fin 2) (ZMod p)} (h : α * J = J * α) :
+theorem IsAnisotropicTraceless.exists_linear_combination_of_commute (hIndexJ : IsAnisotropicTraceless J) {α :
+    Matrix (Fin 2) (Fin 2) (ZMod p)} (h : α * J = J * α) :
     ∃ x y : ZMod p, α = x • 1 + y • J := by
   have hb : J 0 1 ≠ 0 := left_ne_zero_of_mul (IsAnisotropicTraceless.offdiag_mul_ne_zero hIndexJ)
   have hd : J 1 1 = -J 0 0 := by

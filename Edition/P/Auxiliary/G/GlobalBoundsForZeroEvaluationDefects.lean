@@ -29,9 +29,11 @@ theorem select_succ_mul_zero_shift (e : ℕ) : coordinateMatrix ℤ (Fin.succ : 
   simp [shiftMatrix, Matrix.one_apply, Fin.ext_iff]
 
 theorem ker_eval_zero_sections_eq_shift (h₀ : E.IsAdapted (0, 1)) (e : ℕ) :
-    nsmul_eq_zero_of_mem_kernel (ev 0 (e + 1)) (E.product_le_sections (e + 1)) = commutant_bound_of_pow_sub (zeroShift e) (E.product_le_sections e) := by
+    nsmul_eq_zero_of_mem_kernel (ev 0 (e + 1)) (E.product_le_sections (e + 1)) = commutant_bound_of_pow_sub
+        (zeroShift e) (E.product_le_sections e) := by
   have off : E.IsAdapted (0, -1) := ⟨by simp, fun v => by simpa [Data2.ratio_scalar_descends] using h₀.2 v⟩
-  rw [nsmul_eq_zero_of_mem_kernel, commutant_bound_of_pow_sub, cast_ev, cast_zero_shift, comap_evalRow_bot_eq_map_shiftMatrix (by simp), ← E.sections_comap_linear off e, map_comap_eq2, inf_comm]
+  rw [nsmul_eq_zero_of_mem_kernel, commutant_bound_of_pow_sub, cast_ev, cast_zero_shift,
+      comap_evalRow_bot_eq_map_shiftMatrix (by simp), ← E.sections_comap_linear off e, map_comap_eq2, inf_comm]
   simp
 
 theorem degree_zero_shift_le {e : ℕ} {S : A.M.Sub (Fin e)} (hS : A.Generated S) :
@@ -89,12 +91,14 @@ theorem tower_error_le {R H : ℕ} (hR : 1 ≤ R) (hH : 1 ≤ H) :
   push_cast at this ⊢
   linarith
 
-def totalLocalDefect (ℓ : Nat.Primes) : ℝ := ∑ e ∈ Finset.range (2 * E.degree2), A.localDefect ℓ (ev 0 (e + 1)) (E.product_le_sections (e + 1))
+def totalLocalDefect (ℓ : Nat.Primes) : ℝ := ∑ e ∈ Finset.range (2 * E.degree2), A.localDefect ℓ (ev 0 (e + 1))
+    (E.product_le_sections (e + 1))
 
 theorem total_local_defect_nonneg (ℓ : Nat.Primes) : 0 ≤ totalLocalDefect E ℓ := Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
 
 theorem sum_defect_log_le_neg_degree (h₀ : E.IsAdapted (0, 1)) (s : Finset Nat.Primes) :
-    ∑ ℓ ∈ s, totalLocalDefect E ℓ * Real.log ℓ ≤ -d.deg (E.product_le_sections (2 * E.degree2)) + 2 * E.degree2 * (4 * sizeLogCost (4 * E.degree2)) := by
+    ∑ ℓ ∈ s, totalLocalDefect E ℓ * Real.log ℓ ≤ -d.deg (E.product_le_sections (2 * E.degree2)) + 2 * E.degree2 *
+        (4 * sizeLogCost (4 * E.degree2)) := by
   have word := generated_sections_of_finite_basic E.toData2 E.fin
   have one : ∀ e ∈ Finset.range (2 * E.degree2), ∑ ℓ ∈ s, A.localDefect ℓ (ev 0 (e + 1)) (E.product_le_sections (e + 1)) * Real.log ℓ ≤
       d.deg (E.product_le_sections e) - d.deg (E.product_le_sections (e + 1)) + 4 * sizeLogCost (4 * E.degree2) := fun e he => by

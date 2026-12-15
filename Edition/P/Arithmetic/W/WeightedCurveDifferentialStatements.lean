@@ -25,17 +25,17 @@ structure CurveDifferentialHypotheses (p a N : ℕ) (G b c : K[X][X]) (Δ : K[X]
   ternaryWittCoeff : LaurentPoly a (a * N) G
   exists_torsion_mul_eval_ne_zero : Irreducible G
   norm : Δ = Algebra.norm K[X] (AdjoinRoot.mk G (derivative G))
-  hDeltaDegree3 : Δ.natDegree = a * N * (N - 1)
-  slack : LaurentPoly a (a * (N - 1) * (N - 1)) b
+  hDegEq7 : Δ.natDegree = a * N * (N - 1)
+  hShape3 : LaurentPoly a (a * (N - 1) * (N - 1)) b
   hb : G ∣ C Δ - b * derivative G
-  weight_const_eq_mul_sum : LaurentPoly a (p * a * N) c
+  laurentBound : LaurentPoly a (p * a * N) c
   cs : derivative c = derivative G ^ p * X ^ (p - 1) - G ^ (p - 1) * derivative G
   height_bound_of_offdiag : coeffwiseDerivative2 c = coeffwiseDerivative2 G ^ p * htPos2 p - G ^ (p - 1) * coeffwiseDerivative2 G
   R : ∃ u v : K[X][X], ∀ h : K[X], h ∣ Δ → h ∣ Algebra.norm K[X] (AdjoinRoot.mk G (u * derivative G + v * coeffwiseDerivative2 G)) →
     h.natDegree + 2 * N < a * N * (N - 1)
 
-def DegreeCompatible (p : ℕ) (G b c : K[X][X]) (Δ : K[X]) (q qs exists_subgroup_transfer_data R R' : K[X][X]) : Prop :=
-  G ∣ C (Δ ^ p) * q - b ^ p * c * qs - R ∧ G ∣ C (Δ ^ p) * exists_subgroup_transfer_data - b ^ p * coeffwiseDerivative2 G ^ p * qs - R'
+def DegreeCompatible (p : ℕ) (G b c : K[X][X]) (Δ : K[X]) (q qs qDouble R R' : K[X][X]) : Prop :=
+  G ∣ C (Δ ^ p) * q - b ^ p * c * qs - R ∧ G ∣ C (Δ ^ p) * qDouble - b ^ p * coeffwiseDerivative2 G ^ p * qs - R'
 
 def Condition (p a N : ℕ) (k : ℤ) (R R' : K[X][X]) : Prop :=
   LaurentPoly a ((p * (a * N * (N - 1)) : ℕ) - k) R ∧ LaurentPoly a ((p * (a * N * (N - 1)) : ℕ) - k - 2 * p) R'
@@ -56,12 +56,12 @@ def WeightedMulStatement : Prop := ∀ (K : Type) [Field K] (a : ℕ),
 
 def pairedCongruenceClosure : Prop := ∀ (K : Type) [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ) (G b c : K[X][X]) (Δ : K[X]),
   CurveDifferentialHypotheses p a N G b c Δ →
-  (∀ q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' →
-    DegreeCompatible p G b c Δ (cast_finrank_pos G q - derivative G * htPos2 p * exists_subgroup_transfer_data + coeffwiseDerivative2 G * X ^ (p - 1) * qs) (cast_finrank_pos G qs) (cast_finrank_pos G exists_subgroup_transfer_data)
+  (∀ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' →
+    DegreeCompatible p G b c Δ (cast_finrank_pos G q - derivative G * htPos2 p * qDouble + coeffwiseDerivative2 G * X ^ (p - 1) * qs) (cast_finrank_pos G qs) (cast_finrank_pos G qDouble)
       (cast_finrank_pos G R - derivative G * htPos2 p * R') (cast_finrank_pos G R')) ∧
-  (∀ w q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' → DegreeCompatible p G b c Δ (w * q) (w * qs) (w * exists_subgroup_transfer_data) (w * R) (w * R')) ∧
-  (∀ q qs exists_subgroup_transfer_data R R' q₂ qsTwo hRTwo R₂ R₂' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' → DegreeCompatible p G b c Δ q₂ qsTwo hRTwo R₂ R₂' →
-    DegreeCompatible p G b c Δ (q + q₂) (qs + qsTwo) (exists_subgroup_transfer_data + hRTwo) (R + R₂) (R' + R₂')) ∧
+  (∀ w q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → DegreeCompatible p G b c Δ (w * q) (w * qs) (w * qDouble) (w * R) (w * R')) ∧
+  (∀ q qs qDouble R R' q₂ qsTwo hRTwo R₂ R₂' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → DegreeCompatible p G b c Δ q₂ qsTwo hRTwo R₂ R₂' →
+    DegreeCompatible p G b c Δ (q + q₂) (qs + qsTwo) (qDouble + hRTwo) (R + R₂) (R' + R₂')) ∧
   DegreeCompatible p G b c Δ 1 0 0 (C (Δ ^ p)) 0
 
 def differentialNondivisibility : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)

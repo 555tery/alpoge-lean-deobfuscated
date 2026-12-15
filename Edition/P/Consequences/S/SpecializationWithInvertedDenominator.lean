@@ -15,7 +15,8 @@ open MvPolynomial
 theorem exists_point_of_specialization_ne {k K F n : Type} [Field k] [Field K] [Field F] [Algebra k K] [Algebra k F]
     (ξ : n → K) (x : n → F) (hx : ∀ p : MvPolynomial n k, aeval ξ p = 0 → aeval x p = 0)
     (q : MvPolynomial n k) (hq : aeval x q ≠ 0) :
-    ∃ z : ArithmeticCore.V.RationalPoint2 K F, (aeval ξ q)⁻¹ ∈ z.A ∧ ∀ p : MvPolynomial n k, aeval ξ p ∈ z.A ∧ z.val (aeval ξ p) = aeval x p := by
+    ∃ z : ArithmeticCore.V.RationalPoint2 K F, (aeval ξ q)⁻¹ ∈ z.A ∧ ∀ p : MvPolynomial n k, aeval ξ p ∈ z.A ∧
+        z.val (aeval ξ p) = aeval x p := by
   classical
   have hEvalQNe2 : aeval ξ q ≠ 0 := fun h => hq (hx q h)
   let L := Localization.Away q

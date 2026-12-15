@@ -242,7 +242,8 @@ theorem subspace_height_step : NormalHeightFromBoundedWeights := by
       have h := sum_update_exponent_swap T (fun _ n => n) a' hvMem2 r
       rw [← ha''] at h
       omega
-    have hVolumeAddLogNorm : finiteExponentExcessSum T a'' + Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) = finiteExponentExcessSum T a'
+    have hVolumeAddLogNorm : finiteExponentExcessSum T a'' + Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) =
+        finiteExponentExcessSum T a'
         := by
       have h := sum_update_exponent_swap T
         (fun x n => (((n - 1 : ℕ) : ℝ)) * Real.log (Ideal.absNorm x.maximalIdeal.asIdeal)) a' hvMem2 r

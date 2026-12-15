@@ -36,7 +36,8 @@ noncomputable def singularOrthogonalVector (q : ℚ) (ψ : Matrix (Fin 2) (Fin 2
   ∑ X ∈ Finset.univ.filter (fun X : Matrix (Fin 2) (Fin 2) (ZMod p) => X.det = 0 ∧ traceAdjugatePairing X ψ = 0),
       Finsupp.single (0, X) 1 + q • Finsupp.single (0, 0) 1
 
-noncomputable def truncatedWeightedVector (q : ℚ) (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (n : ℕ) (w' : ℕ → ℚ) : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ :=
+noncomputable def truncatedWeightedVector (q : ℚ) (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (n : ℕ) (w' : ℕ →
+    ℚ) : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ :=
   singularOrthogonalVector q ψ + ∑ i ∈ Finset.range n, w' i • optMatrixSum ψ i
 
 end ArithmeticResults

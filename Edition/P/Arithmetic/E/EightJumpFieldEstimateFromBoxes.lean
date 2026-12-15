@@ -29,7 +29,8 @@ end EightJumpFieldEstimate
 
 theorem of_three_jump_box2 : ∀ (hAssumption : ThreeJumpBoxEstimates), EightJumpFieldEstimate := by
   intro size G hG hC G' hG'
-  exact ExplicitBoundsAndTwoVarietyInputs.homogeneous_relations_of_box_bounds (jump2^[3] G) G' (EightJumpFieldEstimate.lift_three_jumps_of_eight hG hG')
+  exact ExplicitBoundsAndTwoVarietyInputs.homogeneous_relations_of_box_bounds (jump2^[3] G) G'
+      (EightJumpFieldEstimate.lift_three_jumps_of_eight hG hG')
     (size G hG hC (jump2^[3] G) fun _ => le_rfl)
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

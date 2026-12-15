@@ -13,7 +13,7 @@ public import P.Vojta.I.IntegerPolynomialBoundProperties
 
 noncomputable section
 namespace ArithmeticCore.ProofSteps
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights Real
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights Real
 open ArithmeticCore.V.Vojta.PolynomialBoundProperties
 open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 quot_of_size_mono val_eq_phi_of_mem23 mem_and_val_mul aeval_mem_and_val_eq5 add_two_le_growth
   iterate_mono_in_count arithmetic_bounds_le_next_iterate)

@@ -65,13 +65,15 @@ variable (d : DegreeTheory A)
 
 include d in
 theorem dim_sections_jump_le_localDefect {P : Nat.Primes} {E' : Data2 (A.res P).M k} (h : E.IsReduction P E') (e : ℕ) :
-    FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) ≤ A.localDefect P (jointJetMatrix E e) (jointJetDomain E e) := by
+    FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) ≤
+        A.localDefect P (jointJetMatrix E e) (jointJetDomain E e) := by
   rw [eq_comap, reduced_sections_eq_joint_jet_comap E h]
   exact dim_comap_red_sub_le_localDefect _ d (generated_lam E) P
 
 theorem adjustedDegree_sections_lower_bound (ν : LocalPointData A) {e m : ℕ} (hR : 1 ≤ E.degree2) (he : e ≤ 3 * m) (hm : E.degree2 ≤ m)
     (s : Finset Nat.Primes) (hs : Disjoint s ν.supp) :
-    ∑ v, -d.adjustedD ν (E.z v) - d.adjustedDegree2 ν (commutant_bound_of_pow_sub (jointJetMatrix E e) (jointJetDomain E e)) + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (jointJetMatrix E e) (jointJetDomain E e) -
+    ∑ v, -d.adjustedD ν (E.z v) - d.adjustedDegree2 ν (commutant_bound_of_pow_sub (jointJetMatrix E e)
+        (jointJetDomain E e)) + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (jointJetMatrix E e) (jointJetDomain E e) -
       90 * m ^ 2 * Real.log (2 * E.H * m) ≤ d.adjustedDegree2 ν (E.product_le_sections e) := by
   have hH := one_le_height_of_totalRadius_pos E hR
   have one : (1 : ℝ) ≤ (2 * E.H) ^ (e - 1) := one_le_pow₀ (by linarith [(Nat.one_le_cast (α := ℝ)).2 hH])
@@ -88,13 +90,15 @@ theorem adjustedDegree_sections_large_degree (ν : LocalPointData A) {e : ℕ} (
     rw [← adjustedDegree_lam, eq_comap, top, comap_top2, d.adjustedDegree_top, d.adjustedDegree_top, zero_sub, neg_nonpos]
     positivity
   · have law := adjustedDegree_sections_lower_bound E d ν (e := e) (m := e) hR (by omega) (by omega) ∅ (Finset.disjoint_empty_left _)
-    rwa [commutant_bound_of_pow_sub, cast_graph_matrix, map_graph_matrix_eq_top _ _ (map_co_top_eq_top E.toData2 E.cast E.one he), d.adjustedDegree_top, sub_zero,
+    rwa [commutant_bound_of_pow_sub, cast_graph_matrix, map_graph_matrix_eq_top _ _
+        (map_co_top_eq_top E.toData2 E.cast E.one he), d.adjustedDegree_top, sub_zero,
       Finset.sum_empty, add_zero] at law
 
 theorem degree_sections_lower_with_defects (hR : 1 ≤ E.degree2) {e : ℕ} (he : e ≤ 2 * E.degree2 + 1) (s : Finset Nat.Primes) :
     ∑ v, -d.D (E.z v) + ∑ P ∈ s, A.localDefect P (jointJetMatrix E e) (jointJetDomain E e) * Real.log P -
       90 * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ d.deg (E.product_le_sections e) := by
-  have law := adjustedDegree_sections_lower_bound E d (LocalPointData.triv A) (e := e) hR (by omega) le_rfl s (Finset.disjoint_empty_right _)
+  have law := adjustedDegree_sections_lower_bound E d (LocalPointData.triv A) (e :=
+      e) hR (by omega) le_rfl s (Finset.disjoint_empty_right _)
   simp only [d.adjustedDegree_triv, d.adjustedD_triv, mul_comm (Real.log _) (A.localDefect _ _ _)] at law
   linarith [d.nonpos _ (generated_map (intMatrixCast ℚ (jointJetMatrix E e)) (generated_direct_sum generated_top (generated_lam E)))]
 

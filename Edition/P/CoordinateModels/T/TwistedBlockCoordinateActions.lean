@@ -28,7 +28,8 @@ theorem levelSet_selectedPoint_one (h : a ≠ b) : levelSet p m (selectedPoint a
 theorem toFamily_neg (v : LevelVector p m) : toFamily2 (-v) = toFamily2 v := by
   rw [← neg_one_smul (ZMod (p ^ (m + 1))) v]
   exact Submodule.span_singleton_smul_eq isUnit_neg_one v
-theorem toFamily_nsmul_unit_smul {u : ZMod (p ^ (m + 1))} (hu : IsUnit u) (n : ℕ) (v : LevelVector p m) : toFamily2 (n • u • v) = toFamily2 (n • v) := by
+theorem toFamily_nsmul_unit_smul {u : ZMod (p ^ (m + 1))} (hu : IsUnit u) (n : ℕ) (v : LevelVector p m) :
+    toFamily2 (n • u • v) = toFamily2 (n • v) := by
   rw [smul_comm]
   exact Submodule.span_singleton_smul_eq hu _
 theorem slopeBlock_fg (i : ℕ) (s : ZMod (p ^ (m + 1))) : (twistedBlock i a b s).FG :=
@@ -39,14 +40,16 @@ theorem twistedBlock_le_span_pair (i : ℕ) (s : ZMod (p ^ (m + 1))) : twistedBl
   have hb : basisVector b ∈ (.span _ {basisVector a, basisVector b} : Condition p m) := Submodule.subset_span (by simp)
   exact sup_le ((Submodule.span_singleton_le_iff_mem ..).2 (nsmul_mem (add_mem ha (Submodule.smul_mem _ _ hb)) _))
     ((Submodule.span_singleton_le_iff_mem ..).2 (nsmul_mem hb _))
-theorem skewLattice_eq_twistedBlock {g : LinearGroup p m} (h₀ : PrimeCoordinates.survives g 0 = basisVector a) (h₁ : PrimeCoordinates.survives g 1 = basisVector b) (s : ZMod (p ^ (m + 1))) :
+theorem skewLattice_eq_twistedBlock {g : LinearGroup p m} (h₀ : PrimeCoordinates.survives g 0 =
+    basisVector a) (h₁ : PrimeCoordinates.survives g 1 = basisVector b) (s : ZMod (p ^ (m + 1))) :
     skewLattice g s = twistedBlock 0 a b s := by
   rw [skewLattice, twistedBlock, h₀, h₁, Submodule.span_insert, pow_zero, one_smul, zero_add, pow_one, Nat.cast_smul_eq_nsmul]
 
 theorem hyp_sup_span_pair_eq_top [Fact p.Prime] : hyp 1 a ⊔ .span _ {basisVector a, basisVector b} = (⊤ : Condition p m) :=
   top_le_iff.1 ((isCompl_span_hyp (1 : LinearGroup p m) a).symm.sup_eq_top.ge.trans
     (sup_le_sup_left (Submodule.span_mono (by simp [survives_one])) _))
-theorem hyp_inf_span_pair [Fact p.Prime] (h : a ≠ b) : hyp 1 a ⊓ .span _ {basisVector a, basisVector b} = (toFamily2 (basisVector b) : Condition p m) := by
+theorem hyp_inf_span_pair [Fact p.Prime] (h : a ≠ b) : hyp 1 a ⊓ .span _ {basisVector a, basisVector b} =
+    (toFamily2 (basisVector b) : Condition p m) := by
   have le : (toFamily2 (basisVector b) : Condition p m) ≤ hyp 1 a :=
     (Submodule.span_singleton_le_iff_mem ..).2 (mem_hyp_one_iff.2 (Finsupp.single_eq_of_ne h))
   rw [Submodule.span_insert, sup_comm, inf_comm, sup_inf_assoc_of_le _ le,
@@ -54,16 +57,22 @@ theorem hyp_inf_span_pair [Fact p.Prime] (h : a ≠ b) : hyp 1 a ⊓ .span _ {ba
 
 theorem scaleCoordinate_twistedBlock (h : a ≠ b) (u : (ZMod (p ^ (m + 1)))ˣ) (i : ℕ) (s : ZMod (p ^ (m + 1))) :
     modularAction (scaleCoordinate b u) (twistedBlock i a b s) = twistedBlock i a b (s * u.1) := by
-  rw [twistedBlock, twistedBlock, modularAction, Submodule.map_sup, ← modularAction, ← modularAction, modularAction_span_singleton, modularAction_span_singleton, map_nsmul, map_nsmul, map_add, map_smul, scaleCoordinate_basis_self,
+  rw [twistedBlock, twistedBlock, modularAction, Submodule.map_sup, ← modularAction, ← modularAction,
+      modularAction_span_singleton, modularAction_span_singleton, map_nsmul, map_nsmul, map_add, map_smul,
+      scaleCoordinate_basis_self,
     scaleCoordinate_basis_of_ne u h, toFamily_nsmul_unit_smul u.isUnit, smul_smul]
 
 def pairReflection (p m a b : ℕ) : LinearGroup p m := transvectionElem a (basisVector b) * scaleCoordinate b (-1)
 theorem pairReflection_basis_left (h : a ≠ b) : (pairReflection p m a b).1 (basisVector a) = basisVector a + basisVector b := by
   rw [pairReflection, LinearGroup.mul_apply2, scaleCoordinate_basis_of_ne _ h, shear_basis_self, Finsupp.erase_single_ne h]
 theorem pairReflection_basis_right (h : a ≠ b) : (pairReflection p m a b).1 (basisVector b) = -basisVector b := by
-  rw [pairReflection, LinearGroup.mul_apply2, scaleCoordinate_basis_self, map_smul, shear_basis_of_ne _ h.symm, Units.val_neg, Units.val_one, neg_one_smul]
-theorem pairReflection_twistedBlock_one (h : a ≠ b) : modularAction (pairReflection p m a b) (twistedBlock 0 a b 1) = twistedBlock 0 a b 0 := by
-  rw [twistedBlock, twistedBlock, modularAction, Submodule.map_sup, ← modularAction, ← modularAction, modularAction_span_singleton, modularAction_span_singleton, map_nsmul, map_nsmul, map_add, map_smul, pairReflection_basis_left h,
+  rw [pairReflection, LinearGroup.mul_apply2, scaleCoordinate_basis_self, map_smul, shear_basis_of_ne _ h.symm,
+      Units.val_neg, Units.val_one, neg_one_smul]
+theorem pairReflection_twistedBlock_one (h : a ≠ b) : modularAction (pairReflection p m a b) (twistedBlock 0 a b 1) =
+    twistedBlock 0 a b 0 := by
+  rw [twistedBlock, twistedBlock, modularAction, Submodule.map_sup, ← modularAction, ← modularAction,
+      modularAction_span_singleton, modularAction_span_singleton, map_nsmul, map_nsmul, map_add, map_smul,
+      pairReflection_basis_left h,
     pairReflection_basis_right h, smul_neg (p ^ (0 + 1)), toFamily_neg, one_smul, zero_smul, add_neg_cancel_right, add_zero]
 theorem pairReflection_mapsLevels (h : a ≠ b) : mapsLevels (pairReflection p m a b) (selectedPoint a b) (selectedPoint a b) := by
   refine (shear_preserves_grading ?_).mul (scaleCoordinate_preserves_grading _ b _)

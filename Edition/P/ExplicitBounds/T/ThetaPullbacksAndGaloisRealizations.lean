@@ -8,7 +8,7 @@ import P.ExplicitBounds.C.ConjugateThetaFunctionsAndPairings
 
 section
 
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Matrix
@@ -65,7 +65,7 @@ theorem half_theta_translate_double_period (h : IsPeriodMatrix Ω) {u l : Ration
   push_cast
   ring
 
-theorem exists_periodic_theta_pullback_prod (h : PeriodCompatiblePairingFamily Ω Ω' φ N) (hOmegaPos : IsPeriodMatrix Ω)
+theorem exists_periodic_theta_pullback_prod (h : PeriodCompatiblePairingFamily Ω Ω' φ N) (hPeriod12 : IsPeriodMatrix Ω)
     (hPeriodLower : IsPeriodMatrix Ω') : ∃ T : ι → RealCoordinatePair n → RealCoordinatePair n',
     (∀ i a, T i (rationalToRealPair a) = rationalToRealPair (φ i a)) ∧ ∀ u : ι → RationalCoordinatePair n',
       (∀ i, 2 • u i ∈ integerLattice2 n') →
@@ -82,7 +82,7 @@ theorem exists_periodic_theta_pullback_prod (h : PeriodCompatiblePairingFamily �
       unfold symplecticPairing3; fun_prop)) (fun a b => by
       simp only [hT, symplectic_real_pair_cast]
       exact_mod_cast h.sum a b) x y
-  refine ⟨fun i => T i, hT, fun u hu => ⟨IsThetaForm.abelianProd hOmegaPos (l := fun _ => 1) (fun _ =>
+  refine ⟨fun i => T i, hT, fun u hu => ⟨IsThetaForm.abelianProd hPeriod12 (l := fun _ => 1) (fun _ =>
     hPeriodLower)
     (fun _ => hPeriodLower.theta_is_theta_form.twisted_translate hPeriodLower _) (fun i =>
       (T i).toLinearMap) A (fun i x => denseRange_real_pair_cast.induction_on
@@ -108,7 +108,7 @@ omit [DecidableEq n] in
 theorem theta_translate_eq_algebraic2 (k : ComplexThetaRealization e Ω c E θ) (b a : RationalCoordinatePair n) :
     twisted_translate 1 (rationalToRealPair b) (theta7 Ω) (rationalToRealPair a) = c * e
       (algebraicThetaTranslate2 E θ b a) := by
-  rw [twisted_translate, ← real_pair_cast_add, k.exceptionRateNNReal, algebraicThetaTranslate2, map_mul, k.ex,
+  rw [twisted_translate, ← real_pair_cast_add, k.hFourier, algebraicThetaTranslate2, map_mul, k.ex,
     symplectic_real_pair_cast, Complex.ofReal_one, one_mul,
     Complex.ofReal_ratCast, mul_left_comm]
 
@@ -125,7 +125,7 @@ theorem exists_nonzero_half_theta_translate (k : ComplexThetaRealization e Ω c 
   (Function.ne_iff.1 (k.sg.theta_coordinates_ne_zero even_two two_ne_zero _)).imp fun b h =>
     theta_two_half_eq_algebraic_translate k a b ▸ h
 
-theorem PeriodCompatiblePairingFamily.exists_theta_pullback_sum (h : PeriodCompatiblePairingFamily Ω Ω' φ N) (hOmegaPos : IsPeriodMatrix Ω)
+theorem PeriodCompatiblePairingFamily.exists_theta_pullback_sum (h : PeriodCompatiblePairingFamily Ω Ω' φ N) (hPeriod12 : IsPeriodMatrix Ω)
     (k' : ComplexThetaRealization e Ω' c' E θ') :
     ∃ (y : RationalCoordinatePair n) (u : RationalCoordinatePair n') (d : ℂ), (2 * N) • y ∈ integerLattice2 n ∧
       2 • u ∈ integerLattice2 n' ∧
@@ -135,7 +135,7 @@ theorem PeriodCompatiblePairingFamily.exists_theta_pullback_sum (h : PeriodCompa
           ∏ i, E (rationalSymplecticPairing u (φ i (a + x + y))) * θ' (φ i (a + x + y) + u)) := by
   have N2 : 2 * N ≠ 0 := mul_ne_zero two_ne_zero h.ne
   have := NeZero.mk N2
-  obtain ⟨T, t1, t2⟩ := exists_periodic_theta_pullback_prod h hOmegaPos k'.sg
+  obtain ⟨T, t1, t2⟩ := exists_periodic_theta_pullback_prod h hPeriod12 k'.sg
   obtain ⟨β, hβ⟩ := exists_nonzero_half_theta_translate k' 0
   obtain ⟨s1, s2⟩ :=
     t2 (fun _ => boundedToRationalPair β) fun i => nsmul_bounded_pair_mem_lattice two_ne_zero _
@@ -149,7 +149,7 @@ theorem PeriodCompatiblePairingFamily.exists_theta_pullback_sum (h : PeriodCompa
     (fun a => ∏ i, twisted_translate 1 (rationalToRealPair (boundedToRationalPair β)) (theta7 Ω') (T i a)) =
     F at s1 s2
   replace v : ∀ a, F (rationalToRealPair a) = _ := fun a => (congrFun hF _).symm.trans (v a)
-  choose κ hκ using torsion_fourier_sum_eq_smul_theta hOmegaPos (even_two_mul N) s1 s2
+  choose κ hκ using torsion_fourier_sum_eq_smul_theta hPeriod12 (even_two_mul N) s1 s2
   obtain ⟨b, hb⟩ : ∃ b, κ b ≠ 0 := by
     by_contra! z
     have := congrFun (sum_torsion_fourier_sum (m := 2 * N) (F := F)) (rationalToRealPair 0)
@@ -199,7 +199,7 @@ end
 
 section
 
-open ArithBounds.importedTwoVarietyStatement ArithBounds.NumberFieldHeights3
+open ArithBounds.Embedding6 ArithBounds.NumberFieldHeights3
 open Module Matrix
 
 open scoped InnerProductSpace
@@ -310,7 +310,7 @@ theorem exists_conjugate_theta_realization (h : IsPeriodMatrix Ω) (σ : RingAut
           σ (expPiI (rationalSymplecticPairing a b : ℚ)) = expPiI (rationalSymplecticPairing (U a) (U b) : ℚ) := by
   let q := Fintype.equivFin n
   obtain ⟨Ω', F, s, f, k⟩ :=
-    QuadraticPackingNormalForm.exists_rational_conjugate_theta_lifts (siegel_reindex2 q.symm h) σ
+    Torsion7.exists_rational_conjugate_theta_lifts (siegel_reindex2 q.symm h) σ
   refine ⟨_, _, siegel_reindex2 q s, signed_theta_section_reindex q f, fun N hN => ?_⟩
   obtain ⟨U, u1, hLeMul3⟩ := k N hN
   have m : ∀ a, N • a ∈ integerLattice2 n → N • reindexRatPair q.symm a ∈ integerLattice2 _ :=
@@ -333,7 +333,7 @@ theorem theta_model_of_action_and_inertia {c : ℂ} {θ : RationalCoordinatePair
     ArithmeticThetaData ε θ Φ := by
   have hc : c ≠ 0 := left_ne_zero_of_mul (exists_nonzero_half_theta_translate h 0).choose_spec
   refine ⟨fun r hr => RationalThetaLaws.map_of_injective_and_smul e.injective (RingHom.id _) hc (by
-    simpa only [h.ex, ← h.exceptionRateNNReal] using theta_satisfies_addition_law h.sg (r := r) (by
+    simpa only [h.ex, ← h.hFourier] using theta_satisfies_addition_law h.sg (r := r) (by
       omega)), k.law, k.cont, u,
     fun e' => ?_⟩
   have : Countable QBar := Cardinal.mk_le_aleph0_iff.1 (by
@@ -347,7 +347,7 @@ theorem theta_model_of_action_and_inertia {c : ℂ} {θ : RationalCoordinatePair
     simp only [twisted_translate, Pi.smul_apply, smul_eq_mul] at this ⊢
     linear_combination (σ c)⁻¹ * this⟩⟩, fun N hN => (hCombined3 N hN).imp fun U q => ⟨q.1, fun a ha =>
       ⟨?_, fun b hb => by rw [← hσ, h.ex, (q.2 a ha).2 b hb]⟩⟩⟩
-  rw [Pi.smul_apply, ← (q.2 a ha).1, h.exceptionRateNNReal, map_mul, hσ, smul_eq_mul,
+  rw [Pi.smul_apply, ← (q.2 a ha).1, h.hFourier, map_mul, hσ, smul_eq_mul,
     inv_mul_cancel_left₀ ((map_ne_zero σ).2 hc)]
 
 end ArithBounds.CoordinateBoundParameters

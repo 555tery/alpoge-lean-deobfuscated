@@ -221,7 +221,8 @@ private theorem factor_chain_lowers_pole_order [CharZero K] {O : ValuationSubrin
     rcases Nat.lt_or_ge n e with hNonzero | hNonzero
     · have heq : n + 1 = e := by omega
       have hBounds2 : iteratedWeightedDerivative2 D t r i n g ∈ {x : K | O.valuation x ≤ O.valuation π ^ (-(i : ℤ))} :=
-        factor_chain_mem_of_factor_mem (fun e' x         hx => (valuation_differential_factor_le (D := D) hc ht he0 hPiNeZero hPiValue hdisc hlead
+        factor_chain_mem_of_factor_mem (fun e' x         hx => (valuation_differential_factor_le (D :=
+            D) hc ht he0 hPiNeZero hPiValue hdisc hlead
           e' i _ x hx).1) n g hg
       exact (hfac _ _ hBounds2).2 heq (by ring)
     · exact (hfac _ _ (factor_chain_lowers_pole_order hc ht he0 hPiNeZero hPiValue hdisc hlead i n hNonzero g hg)).1

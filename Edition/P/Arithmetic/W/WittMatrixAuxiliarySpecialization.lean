@@ -9,7 +9,7 @@ import P.CoordinateModels.S.SectorMatrixVanishingOrder
 open MvPolynomial
 open scoped ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.LocalCertificateExistence.isWindowWeight
+namespace ArithmeticCore.E.LocalCertificateExistence.Induction2
 open ArithmeticCore.E.LocalCertificateExistence
 
 open WittAuxiliary WittAuxiliary.AuxPolyConstruction in
@@ -67,4 +67,4 @@ theorem size_bounded_of_matrix_auxiliary : SizeBoundedOfMatrixAuxiliary := by
     push_cast
     nlinarith
 
-end ArithmeticCore.E.LocalCertificateExistence.isWindowWeight
+end ArithmeticCore.E.LocalCertificateExistence.Induction2

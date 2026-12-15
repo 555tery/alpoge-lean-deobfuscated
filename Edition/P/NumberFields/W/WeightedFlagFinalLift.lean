@@ -157,7 +157,7 @@ private theorem swap_outer_orders (j : ℕ) :
 
 end Flag
 
-private theorem prime_selection_step2 (field_estimates : LogNormAndHouseBounds) (hTate : DecrementOrderLift) {A : LocalExpansionData} {n : ℕ}
+private theorem prime_selection_step2 (hLogHouse2 : LogNormAndHouseBounds) (hTate : DecrementOrderLift) {A : LocalExpansionData} {n : ℕ}
     (L : LiftParameters A n) (hU : L.ParameterConditions) {H T : ℝ} (G : WeightedIntegralPresentation A.F n (L.U ^ 13) H T)
     (hbase : L.Base (3 * L.x)) {m : ℕ} (Φ : WeightedPresentationData G.s m G.ℓ H T) {C : Type} [Fintype C]
     [DecidableEq C] (ω : C → A.CoordPolynomial) (z : C → ℝ) (D : ℝ) (c j : ℕ)
@@ -175,7 +175,7 @@ private theorem prime_selection_step2 (field_estimates : LogNormAndHouseBounds) 
       (Sum.elim (Sum.elim (fun _ : Unit => j - k) (flagRowOrder Φ)) fun _ : Unit => j + 1)
       (D - k * (L.J - 5 * L.x)) (c + 7 * k) := by
   have hHouseOne2 : logHouse (1 : A.CoordPolynomial) ≤ L.J := by
-    have h1 := (field_estimates (1 : A.CoordPolynomial) 1).2.2.2.2.2.2.1 1 0 le_rfl (by simp)
+    have h1 := (hLogHouse2 (1 : A.CoordPolynomial) 1).2.2.2.2.2.2.1 1 0 le_rfl (by simp)
     simp only [Int.cast_one] at h1
     linarith
   have hCardEq : Fintype.card (Finset (Fin G.r) ⊕ C) = 2 ^ G.r + Fintype.card C := by
@@ -274,7 +274,7 @@ private theorem four_mul_abs_le_of_le_div_twentyfive {a c : ℝ} (h0 : 0 ≤ a) 
 private theorem final_lift_parameter_bounds {A : LocalExpansionData} {n : ℕ} (L : LiftParameters A n) (hU : L.ParameterConditions) :
     (100 : ℝ) ≤ L.U ∧ (1 : ℝ) ≤ n ∧ 10 * (n : ℝ) ≤ L.U ∧ (L.U : ℝ) ≤ L.x ∧
       100 * ((L.U : ℝ) ^ 15 * L.x) ≤ L.J ∧ (L.U : ℝ) * L.x ≤ (L.U : ℝ) ^ 15 * L.x := by
-  have hHundredLeU : (100 : ℝ) ≤ L.U := by exact_mod_cast hU.hundred_le_scale.1
+  have hUGe : (100 : ℝ) ≤ L.U := by exact_mod_cast hU.sizes2.1
   have hUx : (L.U : ℝ) ≤ L.x := hU.size.2.2.2
   have hx0 : 0 ≤ L.x := by linarith
   have h1 : 100 * (L.U : ℝ) ^ 15 ≤ (L.U : ℝ) ^ 36 := by
@@ -285,16 +285,16 @@ private theorem final_lift_parameter_bounds {A : LocalExpansionData} {n : ℕ} (
   have h4 := mul_le_mul_of_nonneg_right h1 hx0
   have h5 : 0 ≤ (L.U : ℝ) ^ 36 * L.H := mul_nonneg (by positivity) (by linarith [hU.size.2.2.1])
   have hOneLePow : (1 : ℝ) ≤ (L.U : ℝ) ^ 15 := one_le_pow₀ (by linarith)
-  refine ⟨hHundredLeU, by exact_mod_cast hU.hundred_le_scale.2.1, by exact_mod_cast hU.hundred_le_scale.2.2, hUx, ?_, ?_⟩
+  refine ⟨hUGe, by exact_mod_cast hU.sizes2.2.1, by exact_mod_cast hU.sizes2.2.2, hUx, ?_, ?_⟩
   · nlinarith [hU.size.1]
   · have h7 : (L.U : ℝ) ≤ (L.U : ℝ) ^ 15 := le_self_pow₀ (by linarith) (by norm_num)
     exact mul_le_mul_of_nonneg_right h7 hx0
 
 set_option maxHeartbeats 1000000 in
 theorem lift_final_step : chainPrimeSelectionReduction := by
-  intro hFlat10 field_estimates hOrder2 move_blocks hAnalytic4 hTate hRelation24 flag_step_estimate hMain6 A n L hU H T G c₀ hSizeParams3 C _ _
+  intro hFlat10 hLogHouse2 hOrder2 move_blocks hAnalytic4 hTate hRelation24 flag_step_estimate hMain6 A n L hU H T G c₀ hSizeParams3 C _ _
     ω z z₀ hBase4 hω hxz hcard hzJ
-  obtain ⟨hHundredLeU, hn1, hUpperBound, hUx, hJx, hWitnessSpec⟩ := final_lift_parameter_bounds L hU
+  obtain ⟨hUGe, hn1, hUpperBound, hUx, hJx, hWitnessSpec⟩ := final_lift_parameter_bounds L hU
   have hx0 : 0 ≤ L.x := by linarith
   have hx1 : 1 ≤ L.x := by linarith
   have hUxNonneg : 0 ≤ (L.U : ℝ) ^ 15 * L.x := mul_nonneg (by positivity) hx0
@@ -306,8 +306,8 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
   have hFourHLeJ : 4 * H ≤ L.J := hSizeParams3.size.1
   have hT0 : 0 ≤ T := hSizeParams3.size.2.1
   have hTNegEight : 8 * T ≤ L.J := hSizeParams3.size.2.2
-  have hnNonneg : 0 < n := hU.hundred_le_scale.2.1
-  have hHouseNonneg2 : ∀ b, 0 ≤ logHouse (ω b) := fun b => (field_estimates (ω b) 1).1.trans (field_estimates (ω b) 1).2.1
+  have hnNonneg : 0 < n := hU.sizes2.2.1
+  have hHouseNonneg2 : ∀ b, 0 ≤ logHouse (ω b) := fun b => (hLogHouse2 (ω b) 1).1.trans (hLogHouse2 (ω b) 1).2.1
   obtain ⟨b₀, hb₀⟩ := hBase4
   have hz₀ : L.x ≤ z₀ := by linarith [(hxz b₀).1, (hxz b₀).2, hHouseNonneg2 b₀]
   obtain ⟨P, hP⟩ : ∃ P, (G.r + 1) ^ n = P := ⟨_, rfl⟩
@@ -442,7 +442,7 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
             _ = _ := by field_simp
         have hk := mul_le_mul_of_nonneg_right hκ hTotalNonneg3
         have hk' := mul_le_mul_of_nonneg_left hBoundD (show 0 ≤ (L.S.lam : ℝ) ^ 2 by positivity)
-        have hStepLe2 := mul_le_mul_of_nonneg_right hHundredLeU hΛ
+        have hStepLe2 := mul_le_mul_of_nonneg_right hUGe hΛ
         unfold LiftParameters.top
         linarith
     have hEBound3 : ((j : ℝ) + 1) * (z₀ + T) + (4 * (G.r : ℝ) + 3 + 5 * j) * L.x ≤ n * L.J := by
@@ -508,8 +508,8 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
         refine ⟨c, fun I => ?_, fun α => ?_⟩
         · have hlh : logHouse ((N : A.CoordPolynomial) * ω b) ≤ (L.J - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x) + logHouse (ω b)
             := by
-            have h1 := (field_estimates (N : A.CoordPolynomial) (ω b)).2.2.1
-            have h2 := (field_estimates (1 : A.CoordPolynomial) 1).2.2.2.2.2.2.1 N _ (hUxNonneg.trans hSlackLower) hN
+            have h1 := (hLogHouse2 (N : A.CoordPolynomial) (ω b)).2.2.1
+            have h2 := (hLogHouse2 (1 : A.CoordPolynomial) 1).2.2.2.2.2.2.1 N _ (hUxNonneg.trans hSlackLower) hN
             exact h1.trans (add_le_add h2 le_rfl)
           exact mul_exp_le_exp_sub (hwt I) ((house_le_exp_log_house _).trans (Real.exp_le_exp.mpr hlh)) (hNegQuotNe b)
             (hEstimate11 b) hx1 (hCardLeR I)
@@ -544,7 +544,7 @@ theorem lift_final_step : chainPrimeSelectionReduction := by
       ⟨hR1, hEventually17, hRadiusPrime, hRAux3, hRFour, hRFiveBound⟩
       hBlockInv hExchangeWeightedLe hSlackLower hSlackUpper hsum
     rw [swap_outer_orders (G.flag j hj') j] at hAux5
-    have hLow4 := prime_selection_step2 field_estimates hTate L hU G hSizeParams3.base.1 (G.flag j hj') ω z ((((j : ℝ) + 1) *
+    have hLow4 := prime_selection_step2 hLogHouse2 hTate L hU G hSizeParams3.base.1 (G.flag j hj') ω z ((((j : ℝ) + 1) *
         L.J + flagRowWeightedCost (G.flag j hj') (blockOfSubmodules L.J (G.ℓ + 4 * L.x)) + (j : ℝ) * (z₀ + T)) - (L.J
         - z₀ - T - (4 * (G.r : ℝ) + 3) * L.x)) ((12 * M + j * (35 * M) + 2) + 1) j
       hcard hEventually17 hEachLeN hj hs1 hSqrtLe4 hSixBound hx0 hXLe4 hDNonneg hFourTotalLe hAux5 j le_rfl

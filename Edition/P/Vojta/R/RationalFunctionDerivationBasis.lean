@@ -37,14 +37,14 @@ theorem quotient_derivative_congr {p q p₁ q₁ : ℚ[X]} (hq : q ≠ 0) (hq₁
   have e2 : derivative p * q₁ + p * derivative q₁ = derivative p₁ * q + p₁ * derivative q := by
     have := congrArg derivative h
     rwa [derivative_mul, derivative_mul] at this
-  have hKPow := congrArg (algebraMap ℚ[X] (RatFunc ℚ)) h
+  have hMapEq := congrArg (algebraMap ℚ[X] (RatFunc ℚ)) h
   have E2 := congrArg (algebraMap ℚ[X] (RatFunc ℚ)) e2
-  simp only [map_mul, map_add] at hKPow E2
+  simp only [map_mul, map_add] at hMapEq E2
   unfold quotientDerivative
   rw [div_eq_div_iff (pow_ne_zero _ (algebra_map_rat_func_ne_zero hq)) (pow_ne_zero _ (algebra_map_rat_func_ne_zero hq₁))]
   linear_combination (algebraMap ℚ[X] (RatFunc ℚ) q * algebraMap ℚ[X] (RatFunc ℚ) q₁) * E2 -
     (algebraMap ℚ[X] (RatFunc ℚ) (derivative q₁) * algebraMap ℚ[X] (RatFunc ℚ) q +
-      algebraMap ℚ[X] (RatFunc ℚ) (derivative q) * algebraMap ℚ[X] (RatFunc ℚ) q₁) * hKPow
+      algebraMap ℚ[X] (RatFunc ℚ) (derivative q) * algebraMap ℚ[X] (RatFunc ℚ) q₁) * hMapEq
 
 theorem rat_func_derivative_div (p : ℚ[X]) {q : ℚ[X]} (hq : q ≠ 0) :
     ratFuncDerivative2 (algebraMap ℚ[X] (RatFunc ℚ) p / algebraMap ℚ[X] (RatFunc ℚ) q) = quotientDerivative p q := by
@@ -61,7 +61,7 @@ theorem rat_func_derivative_eq_num_denom (f : RatFunc ℚ) :
 theorem quotient_derivative_add (a b c e : ℚ[X]) (hb : b ≠ 0) (he : e ≠ 0) :
     quotientDerivative (a * e + b * c) (b * e) = quotientDerivative a b + quotientDerivative c e := by
   have hb' := algebra_map_rat_func_ne_zero hb
-  have heBound2 := algebra_map_rat_func_ne_zero he
+  have hAux64 := algebra_map_rat_func_ne_zero he
   unfold quotientDerivative
   simp only [map_mul, map_add, derivative_mul, derivative_add]
   field_simp
@@ -72,7 +72,7 @@ theorem quotient_derivative_mul (a b c e : ℚ[X]) (hb : b ≠ 0) (he : e ≠ 0)
       algebraMap ℚ[X] (RatFunc ℚ) a / algebraMap ℚ[X] (RatFunc ℚ) b * quotientDerivative c e +
         algebraMap ℚ[X] (RatFunc ℚ) c / algebraMap ℚ[X] (RatFunc ℚ) e * quotientDerivative a b := by
   have hb' := algebra_map_rat_func_ne_zero hb
-  have heBound2 := algebra_map_rat_func_ne_zero he
+  have hAux64 := algebra_map_rat_func_ne_zero he
   unfold quotientDerivative
   simp only [map_mul, map_add, derivative_mul]
   field_simp
@@ -95,11 +95,11 @@ theorem rat_func_derivative_mul (f g : RatFunc ℚ) :
     ratFuncDerivative2 (f * g) = f * ratFuncDerivative2 g + g * ratFuncDerivative2 f := by
   have hf := RatFunc.num_div_denom f
   have hg := RatFunc.num_div_denom g
-  have hProdBound : f * g = algebraMap ℚ[X] (RatFunc ℚ) (f.num * g.num) /
+  have hMulEq : f * g = algebraMap ℚ[X] (RatFunc ℚ) (f.num * g.num) /
       algebraMap ℚ[X] (RatFunc ℚ) (f.denom * g.denom) := by
     conv_lhs => rw [← hf, ← hg]
     rw [div_mul_div_comm, map_mul, map_mul]
-  rw [hProdBound, rat_func_derivative_div _ (mul_ne_zero (RatFunc.denom_ne_zero f) (RatFunc.denom_ne_zero g)),
+  rw [hMulEq, rat_func_derivative_div _ (mul_ne_zero (RatFunc.denom_ne_zero f) (RatFunc.denom_ne_zero g)),
     quotient_derivative_mul _ _ _ _ (RatFunc.denom_ne_zero f) (RatFunc.denom_ne_zero g), hf, hg]
   rfl
 

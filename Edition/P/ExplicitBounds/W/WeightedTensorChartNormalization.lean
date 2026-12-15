@@ -138,7 +138,8 @@ private lemma mem_weightAtMost_mono {ι : Type} {K : Type} [Field K] {dep : ι �
   rw [mem_weightAtMost_iff] at h ⊢
   exact fun a ha => (h a ha).trans hγ
 
-private lemma solve_field_identity {F : Type} [Field F] {chartValue b U E invE n1 nFactor nProduct X normalizedP pDenominator pProduct rhsFactor chartMultiplier : F}
+private lemma solve_field_identity {F : Type} [Field F] {chartValue b U E invE n1 nFactor nProduct X normalizedP
+    pDenominator pProduct rhsFactor chartMultiplier : F}
     (hR : U * (chartMultiplier * chartValue) = X * rhsFactor) (hMp : chartMultiplier * pProduct = E * nFactor) (hEMulInv : E * invE = 1)
     (h12 : n1 * nFactor = nProduct) (hP : normalizedP * pDenominator = pProduct) (hβ : b * nProduct * U = X * pDenominator)
     (hNonzero : U * E * nFactor * pDenominator ≠ 0) : chartValue = b * (invE * n1 * normalizedP * rhsFactor) := by

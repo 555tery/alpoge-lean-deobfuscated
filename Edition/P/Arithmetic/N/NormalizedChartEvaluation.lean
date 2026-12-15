@@ -6,7 +6,7 @@ inverse leading value times the original form evaluated at the sheared point.
 import P.Arithmetic.P.PlaneCurveShearChart
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -30,4 +30,4 @@ theorem value_lift_masked_pushforward (L : Type) [Field L] [Algebra F L] (G : Mv
   rw [Polynomial.map_mul, Polynomial.eval₂_mul, eval_map_chart, Polynomial.map_C, Polynomial.eval₂_C,
     MvPolynomial.map_C, MvPolynomial.eval_C, map_inv₀]
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

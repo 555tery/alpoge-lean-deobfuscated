@@ -50,7 +50,8 @@ def SIntegralHeightBound : Prop :=
 def SIntegralHeightFromSuperelliptic : Prop := SuperellipticHeightBounds → SIntegralHeightBound
 
 def SIntegralMultipleFromHeights : Prop :=
-  CanonicalHeightProperties3 → CanonicalNaiveHeightComparison → SIntegralHeightBound → CanonicalHeightLowerBound2 → SIntegralMultipleBound2
+  CanonicalHeightProperties3 → CanonicalNaiveHeightComparison → SIntegralHeightBound → CanonicalHeightLowerBound2 →
+      SIntegralMultipleBound2
 
 def DenominatorIsSquare : Prop :=
   ∀ (A B : ℤ) (x y : ℚ), y ^ 2 = x ^ 3 + A * x + B →
@@ -77,7 +78,8 @@ def PrimeFactorSumBounds : Prop :=
     (n.primeFactors.card : ℝ) ≤ Real.logb 2 n
 
 def PrimitiveDivisorFromHeights : Prop :=
-  CanonicalHeightProperties3 → CanonicalNaiveHeightComparison → RadicalDenominatorHeightBound → RadicalSquareDividesProduct → PrimeFactorSumBounds →
+  CanonicalHeightProperties3 → CanonicalNaiveHeightComparison → RadicalDenominatorHeightBound →
+      RadicalSquareDividesProduct → PrimeFactorSumBounds →
     CanonicalHeightLowerBound2 → UniformPrimitiveDivisorExists
 
 end ArithmeticResults

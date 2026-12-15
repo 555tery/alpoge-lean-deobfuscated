@@ -12,14 +12,14 @@ open Set TopologicalSpace
 
 theorem mem_irreducible_components_of_open_subset {X : Type*} [TopologicalSpace X]
     {T V : Set X} (hT : IsIrreducible T) (hComponentClosed : IsClosed T) (hV : IsOpen V)
-    (hVNontrivial : V.Nonempty) (hWeightEq3 : V ⊆ T) : T ∈ irreducibleComponents X := by
+    (hVNonempty : V.Nonempty) (hVT : V ⊆ T) : T ∈ irreducibleComponents X := by
   refine ⟨hT, ?_⟩
   intro S hS hTS
   show S ⊆ T
   intro s hs
   have hSumAux2 : (S ∩ V).Nonempty := by
-    obtain ⟨w, hw⟩ := hVNontrivial
-    exact ⟨w, hTS (hWeightEq3 hw), hw⟩
+    obtain ⟨w, hw⟩ := hVNonempty
+    exact ⟨w, hTS (hVT hw), hw⟩
   have hFourK : s ∈ closure V := by
     rw [mem_closure_iff]
     intro o ho hso
@@ -27,14 +27,14 @@ theorem mem_irreducible_components_of_open_subset {X : Type*} [TopologicalSpace 
     exact ⟨z, hz⟩
   have hsub : closure V ⊆ T := by
     rw [← hComponentClosed.closure_eq]
-    exact closure_mono hWeightEq3
+    exact closure_mono hVT
   exact hsub hFourK
 
 theorem preimage_irreducible_of_inducing {X W : Type*} [TopologicalSpace X]
     [TopologicalSpace W] {f : X → W} (hf : Topology.IsInducing f) {T : Set W}
-    (hT : IsIrreducible T) (hTRpow : T ⊆ Set.range f) : IsIrreducible (f ⁻¹' T) := by
+    (hT : IsIrreducible T) (hRange30 : T ⊆ Set.range f) : IsIrreducible (f ⁻¹' T) := by
   obtain ⟨t, ht⟩ := hT.nonempty
-  obtain ⟨x0, hx0⟩ := hTRpow ht
+  obtain ⟨x0, hx0⟩ := hRange30 ht
   subst hx0
   refine ⟨⟨x0, ht⟩, ?_⟩
   intro u v hu hWitness hu' hv'
@@ -43,7 +43,7 @@ theorem preimage_irreducible_of_inducing {X W : Type*} [TopologicalSpace X]
   obtain ⟨a, hA7, haAux6⟩ := hu'
   obtain ⟨b, hb1, hb2⟩ := hv'
   obtain ⟨w, hw1, hWeightAux4⟩ := hT.2 U V hU hV ⟨f a, hA7, haAux6⟩ ⟨f b, hb1, hb2⟩
-  obtain ⟨y, rfl⟩ := hTRpow hw1
+  obtain ⟨y, rfl⟩ := hRange30 hw1
   exact ⟨y, hw1, hWeightAux4⟩
 
 theorem sUnion_components_closed {X : Type*} [TopologicalSpace X]

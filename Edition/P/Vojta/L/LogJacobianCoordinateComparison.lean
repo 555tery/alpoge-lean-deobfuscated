@@ -97,7 +97,7 @@ theorem log_jacobian_comparison_of_chain_rule : LogJacobianComparisonStatement :
     have := derivation_aeval_eq_sum_pderiv16 (X.D a) (Sum.elim c z) P
     rw [hP0, map_zero, Fintype.sum_sum_type] at this
     simpa [hc0] using this.symm
-  obtain ⟨auxiliaryBlockCompatibility, hZeroTerm⟩ := FrameSpecialization.logDerivDet_exchange_relation X.D η η' i₀ hη hHalf heq _ chain
+  obtain ⟨auxiliaryBlockCompatibility, hZeroTerm⟩ := Derivations2.logDerivDet_exchange_relation X.D η η' i₀ hη hHalf heq _ chain
   have hnone : aeval (Sum.elim c z) (pderiv (.inr none) P) ≠ 0 := fun h0 => hj (hZeroTerm h0 j)
   have hsome : aeval (Sum.elim c z) (pderiv (.inr (some i₀)) P) ≠ 0 := by
     intro h0

@@ -9,7 +9,7 @@ import P.Vojta.T.TowerWittPolynomialsAndSelectedLogs
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open AuxiliaryTheory NumberField Module StatementData Height ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
 
@@ -100,11 +100,11 @@ private theorem polynomial_size_mono2 {Φ η ψ ζ : Type} [Fintype η] [Fintype
   ⟨h.1.trans hg, fun f j => ⟨(h.2 f j).1.trans hg, fun i μ hμ => ((h.2 f j).2 i μ hμ).trans hg⟩⟩
 
 theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.LaurentFrameAuxiliaryReduction := by
-  intro transferCost sizes a G G' step family cover product γ Φ η ψ ζ _ _ _ _ _ s 𝓜 I 𝒞 n g Q hvalid hsize
-    hs hn hns hgen F _ _ J c t ϑ v u f₀ f₁ hIndexJ hCoeffBound3 hI hCoeffBound15 hWitness hu hinf hfin horder
+  intro baseLemma sizes a G G' step family cover product γ Φ η ψ ζ _ _ _ _ _ s 𝓜 I 𝒞 n g Q hvalid hsize
+    hs hn hns hgen F _ _ J c t ϑ v u f₀ f₁ hIndexJ hBound75 hI hCoeffBound15 hWitness hu hinf hfin horder
   have hStepFirst := step.1
   set d := finrank ℚ F with hdDef
-  obtain ⟨D, hGEq3, hD⟩ := family γ Φ η ψ ζ s 𝓜 I 𝒞 n g hvalid hn hns
+  obtain ⟨D, hDMem, hD⟩ := family γ Φ η ψ ζ s 𝓜 I 𝒞 n g hvalid hn hns
   set b : ℕ := g * (D * g ^ 2 + 1) with hbDef2
   obtain ⟨hValidFirst, -⟩ := hvalid.2.2
   have hSizeFirst := hsize.1
@@ -112,7 +112,7 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
   have hGLeN : g ≤ N := (by omega : g ≤ a + g + 2).trans (param_add_input_add_two_le_growth hStepFirst g)
   have haN : a ≤ N := (by omega : a ≤ a + g + 2).trans (param_add_input_add_two_le_growth hStepFirst g)
   have hSuccLePow : N + 1 ≤ (N + 1) ^ 6 := Nat.le_self_pow (by norm_num) _
-  have hbAux : b ≤ 2 * (N + 1) ^ 6 := by
+  have hBLe : b ≤ 2 * (N + 1) ^ 6 := by
     have hg1 : g ≤ N + 1 := by omega
     have hD1 : D ≤ N + 1 := by omega
     have h1 : b ≤ (N + 1) * ((N + 1) * (N + 1) ^ 2 + 1) := by
@@ -150,16 +150,16 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
   obtain ⟨𝒜, hcov, hLimit, hCoverCard, hPeriod⟩ := cover γ Φ η ψ ζ s 𝓜 𝒞 b D (g + b + D)
     (imported_model_bound_mono hvalid.2.2 (by omega)) (polynomial_size_mono2 hsize (by omega)) (by omega)
   have hcov' : periodRepresentationBound g' 𝒜 := period_representation_bound_mono6 hcov ((hStepFirst.1 hg₁).trans (by omega))
-  have hLarge4 : ∀ (p : ℕ) [Fact p.Prime], E < p → ∀ c', VanishesOnIdeal I c' → HasWeightedPeriodRepresentation 𝒜 p n E E c' :=
+  have hReduction : ∀ (p : ℕ) [Fact p.Prime], E < p → ∀ c', VanishesOnIdeal I c' → HasWeightedPeriodRepresentation 𝒜 p n E E c' :=
     fun p _ hp c' hc' => hCoverCard p n E c' (hD b p hp c' hc' (hgen p (hGLtE.trans hp) c' hc'))
   set C : ℝ := 2 * g + 1 with hgEq3
   have hC : C ≤ (g' : ℝ) := by
     have : 2 * g + 1 ≤ g' := by omega
     rw [hgEq3]; exact_mod_cast this
   have hQAddOnePos : (0 : ℝ) < (Q : ℝ) + 1 := by positivity
-  obtain ⟨ρ, hρ, hConcavity⟩ :=
+  obtain ⟨ρ, hρ, hRhoSpec⟩ :=
     product γ (Fin s) η (ζ ⊕ Option Φ) (ψ × Φ) 𝒜 I n E E g' Q 1 C ((Q : ℝ) + 1)⁻¹
-    trivial hn (by rw [Fintype.card_fin]; omega) (hLimit I hvalid.1) hLarge4 hSumLe hcov'
+    trivial hn (by rw [Fintype.card_fin]; omega) (hLimit I hvalid.1) hReduction hSumLe hcov'
     (by rw [mul_one]; exact_mod_cast (by omega : 1 ≤ g')) hC
     (le_of_eq (mul_inv_cancel₀ hQAddOnePos.ne').symm)
   obtain ⟨-, hinv, hValidThird, -, -⟩ := hvalid.1 F c t ϑ v hI hCoeffBound15.1 hCoeffBound15.2.1 hCoeffBound15.2.2
@@ -180,13 +180,13 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
   choose y₁ hy₁ using fun w : FinitePlace F => hmax w
   let a' : InfinitePlace F → ψ × Φ := fun w => (f₀ w, y₀ w)
   let b' : FinitePlace F → ψ × Φ := fun w => (f₁ w, y₁ w)
-  obtain ⟨-, hTotalBound2⟩ := transferCost F
-  have hLBound2 : 1 ≤ logDegreeDiscScale (G' g) F := (hTotalBound2 (G' g)).1
-  have hMonoLe : logDegreeDiscScale (G g') F ≤ logDegreeDiscScale (G' g) F := (hTotalBound2 (G g')).2.2 _ hGIterLe
+  obtain ⟨-, hTotalBound⟩ := baseLemma F
+  have hOneLeScale : 1 ≤ logDegreeDiscScale (G' g) F := (hTotalBound (G' g)).1
+  have hScaleLe : logDegreeDiscScale (G g') F ≤ logDegreeDiscScale (G' g) F := (hTotalBound (G g')).2.2 _ hGIterLe
   have hOneLeQAdd : (1 : ℝ) ≤ (Q : ℝ) + 2 := by linarith [(Nat.cast_nonneg Q : (0 : ℝ) ≤ Q)]
   have hOneLePow : (1 : ℝ) ≤ ((Q : ℝ) + 2) ^ G' g := one_le_pow₀ hOneLeQAdd
   have hJ1 : 1 ≤ J := by
-    have := one_le_mul_of_one_le_of_one_le hOneLePow hLBound2
+    have := one_le_mul_of_one_le_of_one_le hOneLePow hOneLeScale
     linarith
   have hJNonneg : 0 ≤ J := by linarith
   have hPowPos : (0 : ℝ) < ((Q : ℝ) + 2) ^ G g' := by positivity
@@ -194,11 +194,11 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
   have hDPos : (0 : ℝ) < d := by rw [hdDef]; exact_mod_cast Module.finrank_pos
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have hGJLe : (g : ℝ) * J ≤ C * J := mul_le_mul_of_nonneg_right (by rw [hgEq3]; linarith) hJNonneg
-  have hJLowerBound : 1 * (d : ℝ) * J ≤
+  have hLowerProd : 1 * (d : ℝ) * J ≤
       negLogPlaceSum (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evalParamsVars c x 𝒜.D) a' b' := by
-    have hFun : (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evalParamsVars c x 𝒜.D) =
+    have hFunEq : (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evalParamsVars c x 𝒜.D) =
         fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1 ^ b * v f.2 ^ D := funext fun f => by rw [hβ f]; rfl
-    rw [hFun, AuxiliaryTower.negative_local_log_sum_pow_mul_pow (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) (fun f => v f.2)
+    rw [hFunEq, AuxiliaryTower.negative_local_log_sum_pow_mul_pow (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) (fun f => v f.2)
       (fun f => hScaledNeZero _) (fun f => hVNeZero _) b D a' b']
     have hS : negLogPlaceSum (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) a' b' = negLogPlaceSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := rfl
     have hT : -(∑ f, logHeight₁ (v f)) ≤ negLogPlaceSum (fun f : ψ × Φ => v f.2) a' b' := by
@@ -218,10 +218,10 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
           have : (card Φ : ℝ) ≤ g := by exact_mod_cast (by omega : card Φ ≤ g)
           exact mul_le_mul_of_nonneg_right this (by positivity)
     rw [hS]
-    have hbAux2 : (b : ℝ) = g * (D * g ^ 2 + 1) := by rw [hbDef2]; push_cast; ring
+    have hBEq : (b : ℝ) = g * (D * g ^ 2 + 1) := by rw [hbDef2]; push_cast; ring
     have hK : (0 : ℝ) ≤ D * g ^ 2 := by positivity
     have h1 : (D * g ^ 2 + 1) * (d * J) ≤ (b : ℝ) * negLogPlaceSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := by
-      rw [hbAux2]
+      rw [hBEq]
       calc ((D : ℝ) * g ^ 2 + 1) * (d * J)
           ≤ (D * g ^ 2 + 1) * (g * negLogPlaceSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁) :=
             mul_le_mul_of_nonneg_left horder (by linarith)
@@ -234,10 +234,10 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
     have h5 : 1 * (d : ℝ) * J = d * J := by ring
     linarith
   have hdisc : logDegreeDiscScale (G g') F ≤ ρ * J :=
-    le_mul_of_reciprocal_bound hPowPos hXY hρ (by linarith [(hTotalBound2 (G g')).1])
-      ((mul_le_mul_of_nonneg_left hMonoLe (by positivity)).trans hIndexJ)
+    le_mul_of_reciprocal_bound hPowPos hXY hρ (by linarith [(hTotalBound (G g')).1])
+      ((mul_le_mul_of_nonneg_left hScaleLe (by positivity)).trans hIndexJ)
   have hHtBound : ∀ j, StatementData.ht (c j) ≤ ρ * J :=
-    fun j => le_mul_of_reciprocal_bound hPowPos hXY hρ (ht_nonneg _) (hCoeffBound3 j)
+    fun j => le_mul_of_reciprocal_bound hPowPos hXY hρ (ht_nonneg _) (hBound75 j)
   have hxC : ∀ l, StatementData.ht (x l) ≤ C * J := by
     rintro (i | j)
     · change StatementData.ht (t i) ≤ C * J
@@ -254,19 +254,19 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
     have h4 := hWitness a₂
     rw [hgEq3]
     linarith
-  have hBeta : ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) ≠ 0 := by
+  have hEvalNeZero : ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) ≠ 0 := by
     intro f h0
     have h1 := hβ f
     rw [h0, zero_div] at h1
     exact mul_ne_zero (pow_ne_zero _ (hScaledNeZero f.1)) (pow_ne_zero _ (hVNeZero f.2)) h1.symm
-  have hFinite : ∀ (w : FinitePlace F) i, w (evalCoeffPoly c x ϑ (𝒜.z (b' w) i) / evalParamsVars c x 𝒜.D) ≤ 1 := by
+  have hFinitePlaceLe : ∀ (w : FinitePlace F) i, w (evalCoeffPoly c x ϑ (𝒜.z (b' w) i) / evalParamsVars c x 𝒜.D) ≤ 1 := by
     intro w i
     rw [hz (b' w) i]
     rcases i with i | o
     · exact hfin w i
     · exact normalized_option_abs_le_one (fun z => w z) (map_mul w) (apply_nonneg w) (map_one w) v 𝓜.inv
         hinv (y₁ w) (hy₁ w) o
-  have hArchBound :
+  have hInfinitePlaceLe :
       ∀ (w : InfinitePlace F) i, w (evalCoeffPoly c x ϑ (𝒜.z (a' w) i) / evalParamsVars c x 𝒜.D) ≤ 1 := by
     intro w i
     rw [hz (a' w) i]
@@ -274,8 +274,8 @@ theorem imported_model_estimates : ArithmeticCore.UniformExplicitBoundsForm.Laur
     · exact hinf w i
     · exact normalized_option_abs_le_one (fun z => w z) (map_mul w) (apply_nonneg w) (map_one w) v 𝓜.inv
         hinv (y₀ w) (hy₀ w) o
-  obtain ⟨H, hHNonneg, hdeg, hCoeffBound, hRealization⟩ :=
-    hConcavity F J c x ϑ a' b' hdisc hI hHtBound hxC hThetaHtLe hD0 hWNeZero hBeta hFinite hArchBound hJLowerBound
-  exact ⟨H, hHNonneg, hdeg.trans hELeG, fun α => (hCoeffBound α).trans_eq (inv_mul_eq_div _ _), hRealization⟩
+  obtain ⟨H, hHNonneg, hHomogMonic, hCoeffBound, hEval⟩ :=
+    hRhoSpec F J c x ϑ a' b' hdisc hI hHtBound hxC hThetaHtLe hD0 hWNeZero hEvalNeZero hFinitePlaceLe hInfinitePlaceLe hLowerProd
+  exact ⟨H, hHNonneg, hHomogMonic.trans hELeG, fun α => (hCoeffBound α).trans_eq (inv_mul_eq_div _ _), hEval⟩
 
 end ArithmeticCore.UniformExplicitBoundsForm

@@ -28,8 +28,10 @@ structure UnipotentFlag (G : IntegerGrading M) (P : ℤ → M.Sub Unit) (u w : M
   lowerZero : ∀ a b, b < a → G.π a * w * G.π b = 0
   diag : ∀ a, G.π a * u * G.π a = G.π a
 
-def binomialConjugate (G : IntegerGrading M) (u : M.toSubmoduleModel.endomorphismAlgebra) (n : ℕ) : M.toSubmoduleModel.endomorphismAlgebra :=
-  ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n, G.subst_computed_inputs (binomialSequence K (-1) 0 p.1) * u * G.subst_computed_inputs (binomialSequence K 1 0 p.2)
+def binomialConjugate (G : IntegerGrading M) (u : M.toSubmoduleModel.endomorphismAlgebra) (n : ℕ) :
+    M.toSubmoduleModel.endomorphismAlgebra :=
+  ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n, G.subst_computed_inputs (binomialSequence K (-1) 0 p.1) * u *
+      G.subst_computed_inputs (binomialSequence K 1 0 p.2)
 
 variable {G : IntegerGrading M} {P : ℤ → M.Sub Unit} {u w : M.toSubmoduleModel.endomorphismAlgebra}
 
@@ -50,17 +52,20 @@ theorem block_binomialConjugate_eq_zero (n : ℕ) {a b : ℤ} (hab : b - n < a) 
     rw [hm, Ring.choose_natCast, Nat.choose_eq_zero_of_lt (by omega)]
     simp
 
-theorem upperTail_map_binomialConjugate_le (n : ℕ) (j : ℤ) : (G.upperTail j).mapEnd (w * binomialConjugate G u n) ≤ G.upperTail (j - n) := by
+theorem upperTail_map_binomialConjugate_le (n : ℕ) (j : ℤ) : (G.upperTail j).mapEnd (w * binomialConjugate G u n) ≤
+    G.upperTail (j - n) := by
   have le : (G.upperTail j).mapEnd (binomialConjugate G u n) ≤ P (j - n) := SubmoduleModel.Sub.endoMap_sum_le fun p hp => by
     rw [SubmoduleModel.Sub.mapEnd_mul, SubmoduleModel.Sub.mapEnd_mul]
-    refine (SubmoduleModel.Sub.map_end_mono _ ((SubmoduleModel.Sub.map_end_mono _ (stab_diagonal_upperTail G _ j)).trans (h.flag j).le)).trans ?_
+    refine (SubmoduleModel.Sub.map_end_mono _ ((SubmoduleModel.Sub.map_end_mono _ (stab_diagonal_upperTail G _ j)).trans
+        (h.flag j).le)).trans ?_
     exact (h.localPairScore p.1 j).trans (h.anti
       (by have := Finset.HasAntidiagonal.mem_antidiagonal.1 hp; omega))
   rw [SubmoduleModel.Sub.mapEnd_mul]
   refine (SubmoduleModel.Sub.map_end_mono w le).trans ?_
   rw [← h.flag, ← SubmoduleModel.Sub.mapEnd_mul, h.inv_mul, SubmoduleModel.Sub.mapEnd_one]
 
-theorem block_inv_mul_binomialConjugate_eq_zero (n : ℕ) {a b : ℤ} (hab : a ≠ b - n) : G.π a * (w * binomialConjugate G u n * G.π b) = 0 := by
+theorem block_inv_mul_binomialConjugate_eq_zero (n : ℕ) {a b : ℤ} (hab : a ≠ b - n) : G.π a * (w *
+    binomialConjugate G u n * G.π b) = 0 := by
   rcases lt_or_gt_of_ne hab with hab | hab
   · refine proj_mul_eq_zero_of_upperTail G ?_ hab
     rw [endoRange_mul]
@@ -73,7 +78,8 @@ theorem block_inv_mul_binomialConjugate_eq_zero (n : ℕ) {a b : ℤ} (hab : a �
 
 theorem block_u_proj_u (n : ℕ) (a b : ℤ) : G.π a * u * G.π (b - n) * u * G.π b =
     ((Ring.choose (b - a) n : ℤ) : K) • (G.π a * u * G.π b) := by
-  have hConjugateFactorization : ∀ c, G.π c * binomialConjugate G u n * G.π b = G.π c * u * G.π (b - n) * (w * binomialConjugate G u n * G.π b) := fun c => by
+  have hConjugateFactorization : ∀ c, G.π c * binomialConjugate G u n * G.π b = G.π c * u * G.π (b - n) * (w *
+      binomialConjugate G u n * G.π b) := fun c => by
     rw [← mul_eq_proj_mul_of_single G (b - n) fun d hd => by rw [mul_assoc, h.block_inv_mul_binomialConjugate_eq_zero n hd, mul_zero]]
     calc G.π c * binomialConjugate G u n * G.π b = G.π c * (u * w) * binomialConjugate G u n * G.π b := by rw [h.mul_inv, mul_one]
       _ = _ := by noncomm_ring
@@ -129,7 +135,8 @@ theorem map_add_eq_mul_of_graded_blocks {f : K → M.toSubmoduleModel.endomorphi
     exact hc (Finset.mem_image.2 ⟨(c - a).toNat, Finset.mem_range.2 (by omega), by omega⟩)
 end UnipotentFlag
 
-structure VectorFiltrationSystem (G : IntegerGrading M) (P : ℤ → M.Sub Unit) (U : ℕ → M.toSubmoduleModel.endomorphismAlgebra) (u : K → M.toSubmoduleModel.endomorphismAlgebra) : Prop where
+structure VectorFiltrationSystem (G : IntegerGrading M) (P : ℤ → M.Sub Unit) (U : ℕ →
+    M.toSubmoduleModel.endomorphismAlgebra) (u : K → M.toSubmoduleModel.endomorphismAlgebra) : Prop where
   zero : U 0 = 1
   deg : ∀ i (l : ℕ), G.π i * U l = U l * G.π (i + l)
   low : ∀ α i (l : ℕ), G.π i * u α * G.π (i + l) = α ^ l • (U l * G.π (i + l))
@@ -139,7 +146,8 @@ structure VectorFiltrationSystem (G : IntegerGrading M) (P : ℤ → M.Sub Unit)
   diagonal_equalizer_stable : ∀ T, (∀ i, Stab (G.π i) T) → (∀ i, IsSplitAlong (P i) (G.lowerTail i) T) → ∀ l, Stab (U l) T
 
 theorem exists_rounded_family (G : IntegerGrading M) {P : ℤ → M.Sub Unit} (anti : Antitone P) (c : ∀ i, IsCompl (P i) (G.lowerTail i))
-    (k : ∀ (n : ℕ) j, (P j).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) 0 n)) ≤ P (j - n)) : ∃ U u, VectorFiltrationSystem G P U u := by
+    (k : ∀ (n : ℕ) j, (P j).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) 0 n)) ≤ P (j - n)) : ∃ U u,
+        VectorFiltrationSystem G P U u := by
   obtain ⟨G', ge, lt⟩ := exists_grading_with_upperTails G anti c
   obtain ⟨u, hu⟩ := G.exists_compatible_realization G'.π
   obtain ⟨w, hw⟩ := G'.exists_compatible_realization G.π

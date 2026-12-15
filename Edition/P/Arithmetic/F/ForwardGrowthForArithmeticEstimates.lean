@@ -20,7 +20,7 @@ import P.Arithmetic.Q.QuarticHeightConstantBoundsProof
 
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
-open ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 
 namespace PolynomialGrowthBound
 
@@ -70,7 +70,7 @@ theorem twenty_mul_succ_le_next_growth {a : ℕ} {G G' : ℕ → ℕ} (hs : Forw
 
 end PolynomialGrowthBound
 
-open PolynomialGrowthBound ExtendedVars.ArithmeticHeightEstimates ExtendedVars.ArithmeticHeightEstimates.ProductChainReduction ExtendedVars.ArithmeticHeightEstimates.ResidueAdjustmentReduction in
+open PolynomialGrowthBound ExtendedVars.Arithmetic7 ExtendedVars.Arithmetic7.ProductChainReduction ExtendedVars.Arithmetic7.ResidueAdjustmentReduction in
 theorem assemble_polynomial_growth_bound : PolynomialGrowthBound := by
   have short := torsion_coordinates_of_lattice_bounds (different_denominator_holds small_ideal_element_of_approximation) principal_ideal_approximation
   have hBound2 := witt_vanishing_holds V.witt_polynomial_inputs_hold

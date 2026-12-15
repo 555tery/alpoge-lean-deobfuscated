@@ -23,7 +23,8 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 variable {Γ : ℕ → ℕ} {hT : ChartTreeHypotheses} {s : WeightedBasisSetup} {d b : ℕ}
 
-theorem LocalTraceScalingData.height_lt_iterated_jump_mul_size2 (hΓ : IsWittGluingLogBound Γ) (hs : s.Admissible5) (hb : s.PolynomialSizeBound b) (hd : d ≤ b)
+theorem LocalTraceScalingData.height_lt_iterated_jump_mul_size2 (hΓ : IsWittGluingLogBound Γ) (hs :
+    s.Admissible5) (hb : s.PolynomialSizeBound b) (hd : d ≤ b)
     {V : ReducedBasisFamily hT s d Unit} (hV : V.PolynomialSizeBound b) {m : ℕ} (hm : 0 < m) (hmb : m ≤ b)
     {pivot : Fin (weightSpaceDimension s.σ.g 4)} {A : ℕ} (hA : A ≤ b) {c : ℝ} (hc : c ≤ b)
     (h : LocalTraceScalingData V pivot A c (m : ℝ)⁻¹ ()) :
@@ -43,10 +44,12 @@ theorem LocalTraceScalingData.height_lt_iterated_jump_mul_size2 (hΓ : IsWittGlu
   have hj : ∀ {k x}, k ≤ 7 → x ≤ jump2^[k] Γ b → x ≤ (jump2^[7] Γ)^[3] b :=
     fun hk hx => (hG.le_jump_iterate_of_le_count hx hk).trans h7
   have hbb' : b ≤ (jump2^[7] Γ)^[3] b := hH.le_growth_iterate 3 b
-  have hEightMul2 : 8 * m ≤ (jump2^[7] Γ)^[3] b := hH.val_prod_le_add (show 8 ≤ (jump2^[7] Γ)^[2] b from hH.le_iterate_add_two_of_le_thousand2 (by norm_num)) (hH.of_le2 2 hmb)
+  have hEightMul2 : 8 * m ≤ (jump2^[7] Γ)^[3] b := hH.val_prod_le_add (show 8 ≤
+      (jump2^[7] Γ)^[2] b from hH.le_iterate_add_two_of_le_thousand2 (by norm_num)) (hH.of_le2 2 hmb)
   have h3 : jump2^[3] Γ ((jump2^[7] Γ)^[3] b) ≤ (jump2^[7] Γ)^[4] b := hG.le_succ_iterate_of_le_jump_level (by norm_num) le_rfl
   have h5 : jump2^[5] Γ b ≤ (jump2^[7] Γ)^[4] b :=
-    hH.up (i := 1) (hG.le_succ_iterate_of_le_jump_level (k := 5) (i := 0) (by norm_num) (by rw [Function.iterate_zero_apply])) (by norm_num)
+    hH.up (i := 1) (hG.le_succ_iterate_of_le_jump_level (k := 5) (i :=
+        0) (by norm_num) (by rw [Function.iterate_zero_apply])) (by norm_num)
   have hThreePow : jump2^[3] Γ ((jump2^[7] Γ)^[3] b) ≤ (jump2^[7] Γ)^[100] b := hH.up h3 (by norm_num)
   have hLevelBound10 : ((jump2^[3] Γ ((jump2^[7] Γ)^[3] b) : ℕ) : ℝ) ≤ ((jump2^[7] Γ)^[100] b : ℕ) := Nat.cast_le.2 hThreePow
   have hJumpProd : ((jump2^[5] Γ b : ℕ) : ℝ) * (jump2^[3] Γ ((jump2^[7] Γ)^[3] b) : ℕ) ≤ ((jump2^[7] Γ)^[100] b : ℕ) := by

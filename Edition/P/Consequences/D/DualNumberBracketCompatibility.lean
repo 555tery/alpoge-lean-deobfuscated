@@ -43,27 +43,27 @@ theorem bracket_relation_holds : InfinitesimalFormClosedness := by
   obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution hb hxb hRhoEvalZero
   have hDist8 : ∀ D : Derivation k L L, T.FieldInequalityAt (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P) o
       fun a => inl (algebraMap k L (e a)) + inr (∑ l, aeval x (c a b l) * D (x l)) := fun D =>
-    hc L b x (fun l => D (x l)) _ _ (T.map_ratio_witness_iff _ hP) (T.map_ratio_witness_iff _ hP)
+    hc L b x (fun l => D (x l)) _ _ (T.mapsTo3 _ hP) (T.mapsTo3 _ hP)
   have hQ' : T.FieldInequalityAt (T.map (inlAlgHom k (DualNumber L) (DualNumber L)) (T.map (derivationDualHom D') P)) b
-      fun l => inl (derivationDualHom D' (x l)) := T.map_ratio_witness_iff _ (T.map_ratio_witness_iff _ hP)
+      fun l => inl (derivationDualHom D' (x l)) := T.mapsTo3 _ (T.mapsTo3 _ hP)
   have hP1 : T.FieldInequalityAt (T.map (dualDoubleOuter D) (T.map (derivationDualHom D') P)) b
       fun l => inl (derivationDualHom D' (x l)) + inr (inl (D (x l)) + inr (D (D' (x l)))) :=
-    chart_coords_congr T (T.map_ratio_witness_iff _ (T.map_ratio_witness_iff _ hP)) (by funext l; ext <;> simp [dualDoubleOuter, dual_number_hom_apply, derivation_dual_hom_apply])
+    chart_coords_congr T (T.mapsTo3 _ (T.mapsTo3 _ hP)) (by funext l; ext <;> simp [dualDoubleOuter, dual_number_hom_apply, derivation_dual_hom_apply])
   have hP2 : T.FieldInequalityAt (T.map (dualDoubleInner D') (T.map (derivationDualHom D) P)) b
       fun l => inl (derivationDualHom D' (x l)) + inr (derivationDualHom D' (D (x l))) :=
-    chart_coords_congr T (T.map_ratio_witness_iff _ (T.map_ratio_witness_iff _ hP)) (by funext l; ext <;> simp [dualDoubleInner, dual_number_hom_apply, derivation_dual_hom_apply])
+    chart_coords_congr T (T.mapsTo3 _ (T.mapsTo3 _ hP)) (by funext l; ext <;> simp [dualDoubleInner, dual_number_hom_apply, derivation_dual_hom_apply])
   have h12 := identity_chart_sub_of_additive T h0 ht (hc _ b _ _ _ _ hP1 hQ') (hc _ b _ _ _ _ hP2 hQ')
   rw [sub_sub_sub_cancel_right] at h12
   have hX1 : T.FieldInequalityAt (T.map (swap L) (T.map (dualDoubleOuter D) (T.map (derivationDualHom D') P - T.map (inlAlgHom k L L) P))) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) +
         inr (inl (∑ l, aeval x (c a b l) * D' (x l)) + inr (D (∑ l, aeval x (c a b l) * D' (x l)))) :=
-    chart_coords_congr T (T.map_ratio_witness_iff _ (T.map_ratio_witness_iff _ (hDist8 D')))
+    chart_coords_congr T (T.mapsTo3 _ (T.mapsTo3 _ (hDist8 D')))
       (by funext a; ext <;> simp [swap_apply2, dualDoubleOuter, dual_number_hom_apply, algebraMap_eq_inl'])
   have hX2 : T.FieldInequalityAt (T.map (swap L) (T.map (inlAlgHom k (DualNumber L) (DualNumber L))
       (T.map (derivationDualHom D') P - T.map (inlAlgHom k L L) P))) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) + inr (inl (∑ l, aeval x (c a b l) * D' (x l))) :=
-    chart_coords_congr T (T.map_ratio_witness_iff _ (T.map_ratio_witness_iff _ (hDist8 D'))) (by funext a; ext <;> simp [swap_apply2, algebraMap_eq_inl'])
-  have hFirstSum := chart_coords_congr T (T.map_ratio_witness_iff (swap L) (identity_chart_sub_of_additive T h0 ht hX1 hX2))
+    chart_coords_congr T (T.mapsTo3 _ (T.mapsTo3 _ (hDist8 D'))) (by funext a; ext <;> simp [swap_apply2, algebraMap_eq_inl'])
+  have hFirstSum := chart_coords_congr T (T.mapsTo3 (swap L) (identity_chart_sub_of_additive T h0 ht hX1 hX2))
     (show _ = fun a => inl (algebraMap k (DualNumber L) (e a)) +
       inr (inr (D (∑ l, aeval x (c a b l) * D' (x l)))) by
         funext a; ext <;> simp [swap_apply2, algebraMap_eq_inl'])
@@ -73,11 +73,11 @@ theorem bracket_relation_holds : InfinitesimalFormClosedness := by
   have hCubeMono : T.FieldInequalityAt (T.map (dualDoubleInner D') (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) +
         inr (inl (∑ l, aeval x (c a b l) * D (x l)) + inr (D' (∑ l, aeval x (c a b l) * D (x l)))) :=
-    chart_coords_congr T (T.map_ratio_witness_iff _ (hDist8 D))
+    chart_coords_congr T (T.mapsTo3 _ (hDist8 D))
       (by funext a; ext <;> simp [dualDoubleInner, dual_number_hom_apply, derivation_dual_hom_apply, algebraMap_eq_inl'])
   have hXFourth : T.FieldInequalityAt (T.map (outerDualNumberHom L) (T.map (derivationDualHom D) P - T.map (inlAlgHom k L L) P)) o
       fun a => inl (algebraMap k (DualNumber L) (e a)) + inr (inl (∑ l, aeval x (c a b l) * D (x l))) :=
-    chart_coords_congr T (T.map_ratio_witness_iff _ (hDist8 D)) (by funext a; ext <;> simp [outer_dual_inclusion_apply, algebraMap_eq_inl'])
+    chart_coords_congr T (T.mapsTo3 _ (hDist8 D)) (by funext a; ext <;> simp [outer_dual_inclusion_apply, algebraMap_eq_inl'])
   have hV := identity_chart_sub_of_additive T h0 ht hFirstSum (identity_chart_sub_of_additive T h0 ht hCubeMono hXFourth)
   have e1 : T.map (dualDoubleOuter D) (T.map (inlAlgHom k L L) P) = T.map (outerDualNumberHom L) (T.map (derivationDualHom D) P) := by
     rw [T.map_map, T.map_map, outer_comp_inl]

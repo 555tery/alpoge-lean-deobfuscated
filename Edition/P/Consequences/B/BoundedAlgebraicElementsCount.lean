@@ -59,8 +59,10 @@ private theorem card_bounded_polynomials_le :
       ≤ (Fintype.piFinset fun _ : σ → Fin (e + 1) => Finset.Icc (-(2 ^ e : ℤ)) (2 ^ e)).card := by
         refine Finset.card_le_card_of_injOn (fun H v => H.coeff (boundedExponent2 v)) (fun H hH => ?_)
           (fun H hH H' hHReal h => ?_)
-        · exact Fintype.mem_piFinset.2 fun v => coeff_mem_icc_of_bounded ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hH) v
-        · exact eq_of_bounded_coeff_eq ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hH) ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hHReal)
+        · exact Fintype.mem_piFinset.2 fun v => coeff_mem_icc_of_bounded ((Set.Finite.mem_toFinset
+            (finite_bounded_polynomials3 σ e)).1 hH) v
+        · exact eq_of_bounded_coeff_eq ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hH)
+            ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 σ e)).1 hHReal)
             (congrFun h)
     _ = (2 * 2 ^ e + 1) ^ (e + 1) ^ Fintype.card σ := by
         rw [Fintype.card_piFinset, Finset.prod_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
@@ -133,7 +135,8 @@ theorem finite_algOfSize_card_le {G : ℕ → ℕ} (hG : Good G) {τ K : Type} [
         ≤ ∑ H ∈ B, (specializedPolynomial2 y H).roots.toFinset.card := Finset.card_biUnion_le
       _ ≤ ∑ _H ∈ B, m := Finset.sum_le_sum fun H hH =>
           (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans
-            ((nat_degree_specialized_polynomial_le y H).trans ((Set.Finite.mem_toFinset (finite_bounded_polynomials3 (Option τ) m)).1 hH).1))
+            ((nat_degree_specialized_polynomial_le y H).trans ((Set.Finite.mem_toFinset (finite_bounded_polynomials3
+                (Option τ) m)).1 hH).1))
       _ = B.card * m := by rw [Finset.sum_const, smul_eq_mul]
       _ ≤ (2 * 2 ^ m + 1) ^ (m + 1) ^ (Fintype.card τ + 1) * m := by
           refine Nat.mul_le_mul_right _ ?_

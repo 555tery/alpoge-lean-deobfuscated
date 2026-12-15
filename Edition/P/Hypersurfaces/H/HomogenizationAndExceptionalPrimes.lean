@@ -37,14 +37,14 @@ theorem exists_geometric_base_change {K ι : Type} [Field K] [CharZero K] [Finit
   · simp [ρ, h]
 section
 variable {F : Type} [Field F] {M D s : ℕ} (z : Fin (M + 1) → F)
-theorem val [CharZero F] (O : ValuationSubring F) (valuation_condition_algebraic_iff : ∀ a : ℚ, algebraMap ℚ F a ∈ O) (z0 : z 0 = 1) (E : Fin s → MvPolynomial (Fin (M + 1)) ℚ) (h : ∀ l, (E l).IsHomogeneous D) (l₀ : Fin s) :
+theorem val [CharZero F] (O : ValuationSubring F) (hRatMem4 : ∀ a : ℚ, algebraMap ℚ F a ∈ O) (z0 : z 0 = 1) (E : Fin s → MvPolynomial (Fin (M + 1)) ℚ) (h : ∀ l, (E l).IsHomogeneous D) (l₀ : Fin s) :
     ((∀ b, z b ∈ O) ∧ ∃ l, O.valuation (aeval z (X 0 * E l)) = 1) ∨ ∃ b l, (∀ i, z i / z b ∈ O) ∧ O.valuation (aeval z (X 0 * E l) / z b ^ (1 + D)) < 1 ∧
       ∀ l', O.valuation (aeval z (X 0 * E l')) ≤ O.valuation (aeval z (X 0 * E l)) := by
   have : Nonempty (Fin s) := ⟨l₀⟩
   obtain ⟨b, hb⟩ := Finite.exists_max fun b => O.valuation (z b)
   obtain ⟨l, hl⟩ := Finite.exists_max fun l => O.valuation (aeval z (X 0 * E l))
   have m : ∀ i, z i / z b ∈ O := fun i => O.mem_of_valuation_le_one _ (by rw [map_div₀]; exact div_le_one_of_le₀ (hb i) zero_le)
-  have e : O.valuation (aeval (fun i => z i / z b) (E l)) ≤ 1 := (O.valuation_le_one_iff _).2 (eval₂_mem (fun _ _ => valuation_condition_algebraic_iff _) m)
+  have e : O.valuation (aeval (fun i => z i / z b) (E l)) ≤ 1 := (O.valuation_le_one_iff _).2 (eval₂_mem (fun _ _ => hRatMem4 _) m)
   refine or_iff_not_imp_right.2 fun c => ?_
   have u := not_lt.1 fun q => c ⟨b, l, m, q, hl⟩
   have u' := u
@@ -54,7 +54,7 @@ theorem val [CharZero F] (O : ValuationSubring F) (valuation_condition_algebraic
     rwa [z0, one_div, map_inv₀, inv_eq_one] at this
   have i : ∀ i, z i ∈ O := fun i => O.mem_of_valuation_le_one _ ((hb i).trans_eq w)
   rw [map_div₀, map_pow, w, one_pow, div_one] at u
-  exact ⟨i, l, le_antisymm ((O.valuation_le_one_iff _).2 (eval₂_mem (fun _ _ => valuation_condition_algebraic_iff _) i)) u⟩
+  exact ⟨i, l, le_antisymm ((O.valuation_le_one_iff _).2 (eval₂_mem (fun _ _ => hRatMem4 _) i)) u⟩
 theorem one_le_valuation_unit_div_pow (O : ValuationSubring F) {a c : F} (h : O.valuation a = 1) (m : c ∈ O) (n : c ≠ 0) (D : ℕ) : 1 ≤ O.valuation (a / c ^ D) := by
   rw [map_div₀, h, map_pow, one_div]
   exact (one_le_inv₀ (pow_pos (zero_lt_iff.2 ((map_ne_zero _).2 n)) D)).2 (pow_le_one' ((O.valuation_le_one_iff c).2 m) D)
@@ -74,10 +74,10 @@ theorem badLocus (z0 : z 0 = 1) (a : Fin s → F) {N : ℕ} (h : ∀ O : Valuati
   rw [show ⨆ b, w (z b) = 1 from le_antisymm (ciSup_le fun b => valuation_le_one_of_mem_valuationSubring w (m b)) ((z0 ▸ map_one w : w (z 0) = 1).ge.trans
     (le_ciSup (f := fun b => w (z b)) (Set.finite_range _).bddAbove 0)), one_pow, div_one] at k
   exact k.not_ge (u.trans (le_ciSup (f := fun l => w (a l)) (Set.finite_range _).bddAbove l))
-theorem sum_log_absNorm_le_finrank_mul_log {N : ℕ} (hPos13 : 0 < N) (S : Set (FinitePlace F)) (h : ∀ w ∈ S, (N : 𝓞 F) ∈ w.maximalIdeal.asIdeal) :
+theorem sum_log_absNorm_le_finrank_mul_log {N : ℕ} (hNPos30 : 0 < N) (S : Set (FinitePlace F)) (h : ∀ w ∈ S, (N : 𝓞 F) ∈ w.maximalIdeal.asIdeal) :
     ∑ᶠ w ∈ S, Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ Module.finrank ℚ F * Real.log N := by
   replace h : ∀ w ∈ S, w.maximalIdeal.asIdeal ∣ Ideal.span {(N : 𝓞 F)} := fun w q => Ideal.dvd_span_singleton.2 (h w q)
-  have n0 : Ideal.span {(N : 𝓞 F)} ≠ 0 := fun z => Nat.cast_ne_zero.2 hPos13.ne' (Ideal.span_singleton_eq_bot.1 z)
+  have n0 : Ideal.span {(N : 𝓞 F)} ≠ 0 := fun z => Nat.cast_ne_zero.2 hNPos30.ne' (Ideal.span_singleton_eq_bot.1 z)
   have f : S.Finite := ((Ideal.finite_factors n0).preimage (f := fun w : FinitePlace F => w.maximalIdeal) FinitePlace.maximalIdeal_injective.injOn).subset fun w q => h w q
   have d0 : ∏ w ∈ f.toFinset, w.maximalIdeal.asIdeal ∣ Ideal.span {(N : 𝓞 F)} := Finset.prod_dvd_of_coprime
     (fun w _ w' _ n => HeightOneSpectrum.isCoprime_of_ne w.maximalIdeal w'.maximalIdeal fun e => n (FinitePlace.maximalIdeal_injective e)) fun w q => h w (f.mem_toFinset.1 q)
@@ -85,6 +85,6 @@ theorem sum_log_absNorm_le_finrank_mul_log {N : ℕ} (hPos13 : 0 < N) (S : Set (
   have p : ∀ w : FinitePlace F, (0 : ℝ) < Ideal.absNorm w.maximalIdeal.asIdeal := fun w => Nat.cast_pos.2 (Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.2 w.maximalIdeal.ne_bot))
   rw [map_prod, Ideal.absNorm_span_natCast, RingOfIntegers.rank] at d
   rw [finsum_mem_eq_finite_toFinset_sum _ f, ← Real.log_prod fun w _ => (p w).ne', ← Real.log_pow]
-  exact Real.log_le_log (Finset.prod_pos fun w _ => p w) (by exact_mod_cast Nat.le_of_dvd (pow_pos hPos13 _) d)
+  exact Real.log_le_log (Finset.prod_pos fun w _ => p w) (by exact_mod_cast Nat.le_of_dvd (pow_pos hNPos30 _) d)
 end
 end SmoothHypersurfaces2.HomogenizationAndValuations

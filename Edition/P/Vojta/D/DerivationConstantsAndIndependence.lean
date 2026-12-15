@@ -10,8 +10,8 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.DerivationConstants
-open Cardinal Algebra ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Main9.DerivationConstants
+open Cardinal Algebra ArithmeticCore.V.AbcCriteria.Assumptions2
 
 variable {K : Type} [Field K] [CharZero K]
 
@@ -104,4 +104,4 @@ theorem const_independence_of_expansion : IndependentMonomialsStep := by
     have ht := hy.1.comp e e.injective
     exact ⟨y ∘ e, fun j => ht.ne_zero j, monomials_const_linear_independent v hWitness.1 ht⟩
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+end ArithmeticCore.V.AbcCriteria.Main9

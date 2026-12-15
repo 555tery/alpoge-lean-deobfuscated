@@ -54,7 +54,8 @@ private def wittRootCorrection (g : Polynomial (WittVector p A)) (j : ℕ) (θ :
 private theorem witt_root_correction_spec [CharP A p] (g : Polynomial (WittVector p A)) {j : ℕ} (hj : 0 < j)
     {θ : WittVector p A} (h0 : Construction6.coeffsAgreeBelow j (g.eval θ) 0)
     (hu : IsUnit (((Polynomial.derivative g).eval θ).coeff 0)) :
-    Construction6.coeffsAgreeBelow (j + 1) (g.eval (wittRootCorrection g j θ)) 0 ∧ Construction6.coeffsAgreeBelow j (wittRootCorrection g j θ)
+    Construction6.coeffsAgreeBelow (j + 1) (g.eval (wittRootCorrection g j θ)) 0 ∧
+        Construction6.coeffsAgreeBelow j (wittRootCorrection g j θ)
         θ := by
   refine ⟨fun i hi => ?_, add_verschiebung_iterate_congr _ _⟩
   rcases Nat.lt_or_ge i j with hij | hij
@@ -102,7 +103,8 @@ theorem witt_root_lifting : WittRootLifting2 := by
   have hSuccessorProperty (m : ℕ) : Construction6.coeffsAgreeBelow (m + 1) θ' (wittRootIterate g n θ (m + 1)) := fun i hi =>
     (witt_root_iterates_congr g hn h0 hu (k := i + 1) (by omega) i (by omega)).symm
   refine ⟨θ', WittVector.ext fun i => ?_, fun i hi => ?_⟩
-  · rw [eval_preserves_witt_congruence g (hSuccessorProperty i) i i.lt_succ_self, (witt_root_iterate_spec g hn h0 hu (i + 1)).1 i (by omega)]
+  · rw [eval_preserves_witt_congruence g (hSuccessorProperty i) i i.lt_succ_self,
+      (witt_root_iterate_spec g hn h0 hu (i + 1)).1 i (by omega)]
   · exact (witt_root_iterate_spec g hn h0 hu (i + 1)).2.1 i hi
 
 end ArithBounds.WittPerturbations

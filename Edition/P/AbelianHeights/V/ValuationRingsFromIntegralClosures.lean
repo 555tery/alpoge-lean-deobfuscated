@@ -179,7 +179,8 @@ theorem ratfunc_mem_parameter_field (u : algClosureRatFunc k) (hu : u = rational
   exact div_mem (hPolyBound4 _) (hPolyBound4 _)
 
 open IntermediateField.algebraAdjoinAdjoin in
-theorem algebraic_over_parameter_algebra (u : algClosureRatFunc k) (hu : u = rationalVariable k ∨ u = (rationalVariable k)⁻¹) (x : algClosureRatFunc k) :
+theorem algebraic_over_parameter_algebra (u : algClosureRatFunc k) (hu : u = rationalVariable k ∨
+    u = (rationalVariable k)⁻¹) (x : algClosureRatFunc k) :
     IsAlgebraic (Algebra.adjoin k {u}) x := by
   let φ : RatFunc k →+* IntermediateField.adjoin k {u} :=
     (algebraMap (RatFunc k) (algClosureRatFunc k)).codRestrict _ (ratfunc_mem_parameter_field u hu)
@@ -191,7 +192,8 @@ theorem algebraic_over_parameter_algebra (u : algClosureRatFunc k) (hu : u = rat
   exact (IsFractionRing.isAlgebraic_iff (Algebra.adjoin k {u}) (IntermediateField.adjoin k {u})
     (algClosureRatFunc k)).mpr hE
 
-theorem exists_poly_coeff_not_mem (u : algClosureRatFunc k) (hu : u = rationalVariable k ∨ u = (rationalVariable k)⁻¹) (P : Ideal (integralClosureOver u))
+theorem exists_poly_coeff_not_mem (u : algClosureRatFunc k) (hu : u = rationalVariable k ∨
+    u = (rationalVariable k)⁻¹) (P : Ideal (integralClosureOver u))
     (hP : P.IsMaximal) (x : algClosureRatFunc k) :
     ∃ g : (integralClosureOver u)[X], aeval x g = 0 ∧ ∃ j, g.coeff j ∉ P := by
   classical
@@ -317,6 +319,7 @@ end residue_lifts_and_valuation_rings
 theorem residue_lifts_and_valuation_rings : ValuationAtMaximalIdeal := by
   intro k _ u P hu hP
   exact ⟨residue_lifts_and_valuation_rings.exists_algebraic_residue_lift u P,
-    residue_lifts_and_valuation_rings.exists_valuation_of_local_relations u P hP (residue_lifts_and_valuation_rings.exists_poly_coeff_not_mem u hu P hP)⟩
+    residue_lifts_and_valuation_rings.exists_valuation_of_local_relations u P hP
+        (residue_lifts_and_valuation_rings.exists_poly_coeff_not_mem u hu P hP)⟩
 
 end ArithmeticCore.AbelianHeights2.ArtinSchreier

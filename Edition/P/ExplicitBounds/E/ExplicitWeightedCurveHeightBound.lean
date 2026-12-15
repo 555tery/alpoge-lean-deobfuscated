@@ -19,13 +19,15 @@ namespace ArithBounds.Curves2
 
 open ArithmeticCore ArithmeticCore.D
 
-theorem bound_of_prime_selection {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hF : LargeHeightReductionStatement boundFn2) (hA : SingleWittWitnessStatement)
+theorem bound_of_prime_selection {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hF : LargeHeightReductionStatement boundFn2) (hA :
+    SingleWittWitnessStatement)
     (hP : ProductWittWitnessStatement) {a N d J₀ Q : ℕ}
     (hO : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (curveSelectionDegreeBound a N d) J₀ Q) :
     weightedCurveHeightBound a N d ((boundFn2 a N d * (J₀ + Q + 1) : ℕ) : ℝ) := by
   intro F _ _ hd G α β lam hD s t hst
   by_contra hlt
-  obtain ⟨J, integralModel, m0, z, weightScale, M, hJLe, hDiscriminantTermLeJ, hTauNonneg, hz, hρ, hnx, hγ, hExcludedIntegerNe, hMk, hp⟩ :=
+  obtain ⟨J, integralModel, m0, z, weightScale, M, hJLe, hDiscriminantTermLeJ, hTauNonneg, hz, hρ, hnx, hγ,
+      hExcludedIntegerNe, hMk, hp⟩ :=
     hF a N d J₀ Q F hd G α β lam hD s t hst (lt_of_not_ge hlt)
   obtain ⟨p, _, σ, hPrimeAvoidsExcluded, hkp, -, hUniversalVanishing⟩ := hO F hd J z (curveRelations integralModel m0) (fun _ => 0)
     (fun _ => witnessWeightBound a N + 1) (fun l => weightScale * fiveVariableWeights a l)
@@ -34,9 +36,11 @@ theorem bound_of_prime_selection {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hF : 
       (D.size_le_selection_size a N d), hnx, by positivity, hγ⟩) hExcludedIntegerNe hMk
   have hk : relationWeightCutoff a N < p :=
     (D.size_le_selection_size a N d).trans_lt hkp
-  obtain ⟨productWitness, hProductInNull, hProductEvaluationNe⟩ := hP a N d (curveSelectionDegreeBound a N d) p σ integralModel m0 z weightScale hTauNonneg
+  obtain ⟨productWitness, hProductInNull, hProductEvaluationNe⟩ :=
+      hP a N d (curveSelectionDegreeBound a N d) p σ integralModel m0 z weightScale hTauNonneg
     (D.two_mul_degree_mul_size_le_selection_size a N d) fun i => by
-      obtain ⟨α', β', reducedLambda, hWittRingAdmissible, hReducedCurveData, hDerivativeNormAtInfinityNe, hxz, hx, hm, hLiftedRelationsVanish⟩ := hp p (σ i) hPrimeAvoidsExcluded hkp
+      obtain ⟨α', β', reducedLambda, hWittRingAdmissible, hReducedCurveData, hDerivativeNormAtInfinityNe, hxz,
+          hx, hm, hLiftedRelationsVanish⟩ := hp p (σ i) hPrimeAvoidsExcluded hkp
       exact hA a N p hk (integralModel.map (MvPolynomial.map (σ i))) (σ i m0) (fun l => σ i (z l)) α' β'
         reducedLambda hWittRingAdmissible hReducedCurveData hDerivativeNormAtInfinityNe hxz hx hm hLiftedRelationsVanish
   exact hProductEvaluationNe (hUniversalVanishing productWitness hProductInNull)
@@ -71,7 +75,8 @@ def curveHeightBoundFromCoordinates (baseBound5 : ℕ → ℕ → ℕ → ℕ) :
 def explicitCurveHeightBound : ℕ → ℕ → ℕ → ℕ := curveHeightBoundFromCoordinates cubicConstant
 
 theorem coordinate_update_gram_bound : WeightedCurveHeightBoundFamily explicitCurveHeightBound :=
-  coordinate_update_gram_bound_of_vanishing uniformIntegerVanishing_selectionBound IntegralCoordinateTransfer.code_size_satisfies_reduction large_height_integral_reduction
+  coordinate_update_gram_bound_of_vanishing uniformIntegerVanishing_selectionBound
+      IntegralCoordinateTransfer.code_size_satisfies_reduction large_height_integral_reduction
     single_witt_witness combine_witt_witnesses
 
 theorem auxiliary_arithmetic_input : weightedCurveHeightBoundExists :=

@@ -7,7 +7,7 @@ import P.AdditionalResults.P.PairedModuleImportsPart2
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open ArithmeticCore.NumberFields
 
 namespace SectionDegreeLowerBound
@@ -22,7 +22,7 @@ theorem log_two_mul_height_radius_nonneg (H R : ℕ) (hR : 1 ≤ R) : 0 ≤ Real
 
 end SectionDegreeLowerBound
 
-theorem section_degree_bound_of_empty_primes (indicatorWeight : GenericFiberDegreeEstimates.SectionDegreeWithDefectsLowerBound) : SectionDegreeLowerBound := by
+theorem section_degree_bound_of_empty_primes (indicatorWeight : Lengths.SectionDegreeWithDefectsLowerBound) : SectionDegreeLowerBound := by
   intro A k E e he hR
   have h := indicatorWeight A E e ∅ hR he
   rw [Finset.sum_empty] at h
@@ -30,4 +30,4 @@ theorem section_degree_bound_of_empty_primes (indicatorWeight : GenericFiberDegr
   have hsq : 0 ≤ (E.degree2 : ℝ) ^ 2 := sq_nonneg _
   nlinarith [mul_nonneg hsq hL]
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

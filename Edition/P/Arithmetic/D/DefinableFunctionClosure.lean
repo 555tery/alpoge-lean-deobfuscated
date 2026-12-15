@@ -31,51 +31,51 @@ theorem definable_unop {φ : α → (ℕ → ℂ) → ℂ} {op : α → ℂ → 
   simp only [hQIff, mixRows_zero, mixRows_one]
   exact (exists_unit_value_iff (G := fun u => x 0 = op a u)).symm
 
-theorem definable_add (hCMul : SignedPolynomialCorrectness) {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
+theorem definable_add (correctness : SignedPolynomialCorrectness) {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
     HasDefinableGraph fun a x => φ a x + ψ a x :=
-  definable_binop D (op := (· + ·)) (representable_aeval_eq_zero D hCMul (X 0 - (X 3 + X 1))) (fun z => by simp [sub_eq_zero]) hφ hψ
+  definable_binop D (op := (· + ·)) (representable_aeval_eq_zero D correctness (X 0 - (X 3 + X 1))) (fun z => by simp [sub_eq_zero]) hφ hψ
 
-theorem definable_sub (hCMul : SignedPolynomialCorrectness) {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
+theorem definable_sub (correctness : SignedPolynomialCorrectness) {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
     HasDefinableGraph fun a x => φ a x - ψ a x :=
-  definable_binop D (op := (· - ·)) (representable_aeval_eq_zero D hCMul (X 0 - (X 3 - X 1))) (fun z => by simp [sub_eq_zero]) hφ hψ
+  definable_binop D (op := (· - ·)) (representable_aeval_eq_zero D correctness (X 0 - (X 3 - X 1))) (fun z => by simp [sub_eq_zero]) hφ hψ
 
-theorem definable_mul (hCMul : SignedPolynomialCorrectness) {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
+theorem definable_mul (correctness : SignedPolynomialCorrectness) {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
     HasDefinableGraph fun a x => φ a x * ψ a x :=
-  definable_binop D (op := (· * ·)) (representable_aeval_eq_zero D hCMul (X 0 - X 3 * X 1)) (fun z => by simp [sub_eq_zero]) hφ hψ
+  definable_binop D (op := (· * ·)) (representable_aeval_eq_zero D correctness (X 0 - X 3 * X 1)) (fun z => by simp [sub_eq_zero]) hφ hψ
 
-theorem definable_div (hCMul : SignedPolynomialCorrectness) {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
+theorem definable_div (correctness : SignedPolynomialCorrectness) {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
     HasDefinableGraph fun a x => φ a x / ψ a x := by
   have hQ : IsDiophantineRel fun (_ : α) (z : ℕ → ℂ) => (z 1 = 0 ∧ z 0 = 0) ∨ (¬ z 1 = 0 ∧ z 0 * z 1 = z 3) :=
-    diophantine_congr (D.or (D.and (representable_aeval_eq_zero D hCMul (X 1)) (representable_aeval_eq_zero D hCMul (X 0)))
-      (D.and (representable_aeval_ne_zero D hCMul (X 1)) (representable_aeval_eq_zero D hCMul (X 0 * X 1 - X 3)))) fun _ z => by
+    diophantine_congr (D.or (D.and (representable_aeval_eq_zero D correctness (X 1)) (representable_aeval_eq_zero D correctness (X 0)))
+      (D.and (representable_aeval_ne_zero D correctness (X 1)) (representable_aeval_eq_zero D correctness (X 0 * X 1 - X 3)))) fun _ z => by
         simp [sub_eq_zero]
   refine definable_binop D (op := (· / ·)) hQ (fun z => ?_) hφ hψ
   by_cases h : z 1 = 0
   · simp [h]
   · simp [h, eq_div_iff h]
 
-theorem definable_var (uniformThetaSelfBound : PolyFamilyClosure) {f : α → ℕ} (hf : Computable f) : HasDefinableGraph fun a x => x (f a) :=
-  diophantine_congr (D.zero (uniformThetaSelfBound.sub (uniformThetaSelfBound.var (f := fun _ : α => 0) (Computable.const 0))
-    (uniformThetaSelfBound.var (f := fun a => f a + 1) (by fun_prop)))).1 fun a x => by simp [sub_eq_zero]
+theorem definable_var (closure7 : PolyFamilyClosure) {f : α → ℕ} (hf : Computable f) : HasDefinableGraph fun a x => x (f a) :=
+  diophantine_congr (D.zero (closure7.sub (closure7.var (f := fun _ : α => 0) (Computable.const 0))
+    (closure7.var (f := fun a => f a + 1) (by fun_prop)))).1 fun a x => by simp [sub_eq_zero]
 
-theorem definable_int_cast (uniformThetaSelfBound : PolyFamilyClosure) {f : α → ℤ} (hf : Computable f) : HasDefinableGraph fun a (_ : ℕ → ℂ) => (f a : ℂ) :=
-  diophantine_congr (D.zero (uniformThetaSelfBound.sub (uniformThetaSelfBound.var (f := fun _ : α => 0) (Computable.const 0)) (uniformThetaSelfBound.int hf))).1
+theorem definable_int_cast (closure7 : PolyFamilyClosure) {f : α → ℤ} (hf : Computable f) : HasDefinableGraph fun a (_ : ℕ → ℂ) => (f a : ℂ) :=
+  diophantine_congr (D.zero (closure7.sub (closure7.var (f := fun _ : α => 0) (Computable.const 0)) (closure7.int hf))).1
     fun a x => by simp [sub_eq_zero]
 
-theorem definable_pow (uniformThetaSelfBound : PolyFamilyClosure) {φ : α → (ℕ → ℂ) → ℂ} {n : α → ℕ} (hφ : HasDefinableGraph φ) (hn : Computable n) :
+theorem definable_pow (closure7 : PolyFamilyClosure) {φ : α → (ℕ → ℂ) → ℂ} {n : α → ℕ} (hφ : HasDefinableGraph φ) (hn : Computable n) :
     HasDefinableGraph fun a x => φ a x ^ n a := by
   have hP : IsComputablePolyFamily fun a => (X 0 - ∏ _i ∈ Finset.range (n a), X 1 : MvPolynomial ℕ ℤ) :=
-    uniformThetaSelfBound.sub (uniformThetaSelfBound.var (f := fun _ : α => 0) (Computable.const 0))
-      (uniformThetaSelfBound.prod (p := fun _ : α × ℕ => (X 1 : MvPolynomial ℕ ℤ)) hn
-        (uniformThetaSelfBound.var (f := fun _ : α × ℕ => 1) (Computable.const 1)))
+    closure7.sub (closure7.var (f := fun _ : α => 0) (Computable.const 0))
+      (closure7.prod (p := fun _ : α × ℕ => (X 1 : MvPolynomial ℕ ℤ)) hn
+        (closure7.var (f := fun _ : α × ℕ => 1) (Computable.const 1)))
   exact definable_unop D (op := fun a u => u ^ n a) (D.zero hP).1 (fun a z => by simp [sub_eq_zero]) hφ
 
-theorem definable_poly_eval (uniformThetaSelfBound : PolyFamilyClosure) {c : α → SearchProcedure2} {φ : α × ℕ → (ℕ → ℂ) → ℂ} (hc : Computable c) (hφ : HasDefinableGraph φ) :
+theorem definable_poly_eval (closure7 : PolyFamilyClosure) {c : α → SearchProcedure2} {φ : α × ℕ → (ℕ → ℂ) → ℂ} (hc : Computable c) (hφ : HasDefinableGraph φ) :
     HasDefinableGraph fun a x => (c a).val fun i => φ (a, i) x := by
   have h0 : IsComputablePolyFamily fun a => (c a).val (X : ℕ → MvPolynomial ℕ ℤ) := ⟨c, hc, fun _ => rfl⟩
-  have h1 : IsComputablePolyFamily fun q : α × ℕ => (X (2 * q.2 + 1) : MvPolynomial ℕ ℤ) := uniformThetaSelfBound.var (by fun_prop)
-  have hP := uniformThetaSelfBound.sub (uniformThetaSelfBound.var (f := fun _ : α => 0) (Computable.const 0)) (uniformThetaSelfBound.subst h0 h1)
-  refine interp_tree_of_auxiliary_values D hφ (l := fun a => List.range (bound (c a))) (squareSlot.tailComplementSum.range_bound (computable_bound2 hc))
+  have h1 : IsComputablePolyFamily fun q : α × ℕ => (X (2 * q.2 + 1) : MvPolynomial ℕ ℤ) := closure7.var (by fun_prop)
+  have hP := closure7.sub (closure7.var (f := fun _ : α => 0) (Computable.const 0)) (closure7.subst h0 h1)
+  refine interp_tree_of_auxiliary_values D hφ (l := fun a => List.range (bound (c a))) (Computable2.tailComplementSum.computable_list_range4 (computable_bound2 hc))
     (D.zero hP).1 fun a x => ?_
   simp only [map_sub, aeval_X, aeval_odd_substitution, mixRows_zero, mixRows_odd, encode_nat2, List.mem_range, sub_eq_zero]
   constructor
@@ -117,12 +117,12 @@ theorem definable_list_prod {φ : α × β → (ℕ → ℂ) → ℂ} {l : α �
     congr 1
     exact List.map_congr_left hy
 
-theorem interp_det (uniformThetaSelfBound : PolyFamilyClosure) {n : α → ℕ} {φ : α × ℕ × ℕ → (ℕ → ℂ) → ℂ} (hn : Computable n) (hφ : HasDefinableGraph φ) :
+theorem interp_det (closure7 : PolyFamilyClosure) {n : α → ℕ} {φ : α × ℕ × ℕ → (ℕ → ℂ) → ℂ} (hn : Computable n) (hφ : HasDefinableGraph φ) :
     HasDefinableGraph fun a x => (Matrix.of fun i j : Fin (n a) => φ (a, i, j) x).det := by
   have hP : IsComputablePolyFamily fun a => (X 0 - (Matrix.of fun i j : Fin (n a) =>
       (X (2 * encode ((i : ℕ), (j : ℕ)) + 1) : MvPolynomial ℕ ℤ)).det) :=
-    uniformThetaSelfBound.sub (uniformThetaSelfBound.var (f := fun _ : α => 0) (Computable.const 0))
-      (uniformThetaSelfBound.det hn (uniformThetaSelfBound.var (f := fun q : α × ℕ × ℕ => 2 * encode (q.2.1, q.2.2) + 1) (by fun_prop)))
+    closure7.sub (closure7.var (f := fun _ : α => 0) (Computable.const 0))
+      (closure7.det hn (closure7.var (f := fun q : α × ℕ × ℕ => 2 * encode (q.2.1, q.2.2) + 1) (by fun_prop)))
   refine interp_tree_of_auxiliary_values D hφ (l := fun a => pairsBelow (n a)) (computable_square_index_pairs hn) (D.zero hP).1 fun a x => ?_
   simp only [map_sub, aeval_X, eval_det, mixRows_zero, mixRows_odd, sub_eq_zero]
   constructor
@@ -153,20 +153,20 @@ theorem definable_fintype_sum_and_prod {ι : α → Type} [∀ a, Fintype (ι a)
 
 theorem definable_prepend {φ : α → (ℕ → ℂ) → ℂ} {ψ : α × ℕ → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
     HasDefinableGraph fun (p : α × ℕ) x => prepend (φ p.1 x) (fun i => ψ (p.1, i) x) p.2 := by
-  refine interp_congr2 (interp_tree_ite D (b := fun p : α × ℕ => p.2 = 0) (squareSlot.tailComplementSum.pred_eq Computable.snd (Computable.const 0))
+  refine interp_congr2 (interp_tree_ite D (b := fun p : α × ℕ => p.2 = 0) (Computable2.tailComplementSum.pred_eq Computable.snd (Computable.const 0))
     (interp_tree_reindex D (f := (Prod.fst : α × ℕ → α)) (v := Prod.snd) hφ Computable.fst Computable.snd)
     (interp_tree_reindex D (f := fun p : α × ℕ => (p.1, p.2 - 1)) (v := Prod.snd) hψ (by fun_prop) Computable.snd))
     fun p x => ?_
   obtain ⟨a, _ | k⟩ := p <;> rfl
 
-theorem definable_select_coords (uniformThetaSelfBound : PolyFamilyClosure) {T : α → List ℕ} {ψ : α × ℕ → (ℕ → ℂ) → ℂ} (hT : Computable T) (hψ : HasDefinableGraph ψ) :
+theorem definable_select_coords (closure7 : PolyFamilyClosure) {T : α → List ℕ} {ψ : α × ℕ → (ℕ → ℂ) → ℂ} (hT : Computable T) (hψ : HasDefinableGraph ψ) :
     HasDefinableGraph fun (p : α × ℕ) x => selectCoordinates (T p.1) (fun i => ψ (p.1, i) x) p.2 := by
   have hg : Computable fun p : α × ℕ => (p.1, (T p.1).getD p.2 0) :=
-    Computable.fst.pair (squareSlot.tailComplementSum.list_get_default (hT.comp Computable.fst) Computable.snd (Computable.const 0))
+    Computable.fst.pair (Computable2.tailComplementSum.list_get_default (hT.comp Computable.fst) Computable.snd (Computable.const 0))
   refine interp_congr2 (interp_tree_ite D (b := fun p : α × ℕ => p.2 < (T p.1).length)
-    (squareSlot.tailComplementSum.pred_nat_lt Computable.snd (squareSlot.tailComplementSum.list_length2 (hT.comp Computable.fst)))
+    (Computable2.tailComplementSum.pred_nat_lt Computable.snd (Computable2.tailComplementSum.list_length2 (hT.comp Computable.fst)))
     (interp_tree_reindex D (f := fun p : α × ℕ => (p.1, (T p.1).getD p.2 0)) (v := Prod.snd) hψ hg Computable.snd)
-    (definable_int_cast D uniformThetaSelfBound (f := fun _ : α × ℕ => (0 : ℤ)) (Computable.const 0))) fun p x => ?_
+    (definable_int_cast D closure7 (f := fun _ : α × ℕ => (0 : ℤ)) (Computable.const 0))) fun p x => ?_
   simp only [SearchHeights2.selectCoordinates, getD_map_zero]
   split_ifs <;> simp
 

@@ -77,8 +77,8 @@ theorem logHeight_le_of_local_place_bounds {F B κ η : Type} [Field F] [NumberF
       ∑ w ∈ T, Real.log (⨆ i, w (y i)) := by
     rw [logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hy0,
       finprod_eq_prod_of_mulSupport_subset (s := T) _ (fun w hw => by
-        by_contra hTEstimate
-        exact hw (hout w hTEstimate))]
+        by_contra hShiftX3
+        exact hw (hout w hShiftX3))]
     have h1 : 0 < ∏ v : InfinitePlace F, (⨆ i, v (y i)) ^ v.mult :=
       Finset.prod_pos fun v _ => pow_pos (hInfiniteSupPos v) _
     have h2 : 0 < ∏ w ∈ T, ⨆ i, w (y i) := Finset.prod_pos fun w _ => hFiniteSupPos w
@@ -91,12 +91,12 @@ theorem logHeight_le_of_local_place_bounds {F B κ η : Type} [Field F] [NumberF
         Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) = 0 := fun w => by simp [hunit w]
     simp only [placeLogSum, hz, sub_zero]
     rw [finsum_eq_sum_of_support_subset (s := T) _ (fun w hw => by
-      by_contra hTEstimate
-      exact hw (by simp only [hValJOne w hTEstimate, Real.log_one]))]
+      by_contra hShiftX3
+      exact hw (by simp only [hValJOne w hShiftX3, Real.log_one]))]
   have hK : ∑ᶠ w, Real.log (PrimeFieldClosure w) = ∑ w ∈ T, Real.log (PrimeFieldClosure w) :=
     finsum_eq_sum_of_support_subset (s := T) _ (fun w hw => by
-      by_contra hTEstimate
-      exact hw (by simp only [hOutsideT w hTEstimate, Real.log_one]))
+      by_contra hShiftX3
+      exact hw (by simp only [hOutsideT w hShiftX3, Real.log_one]))
   have hA := Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) => hinf v
   have hB := Finset.sum_le_sum fun w (_ : w ∈ T) => hfin w
   rw [Finset.sum_add_distrib] at hA hB

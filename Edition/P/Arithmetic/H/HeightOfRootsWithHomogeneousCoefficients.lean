@@ -13,7 +13,7 @@ namespace ArithmeticCore.HeightUnderFieldExtension
 
 open Height Module MvPolynomial
 
-theorem pow_mul_pow_le_mul_pow {R y : ℝ} (hR : 0 ≤ R) (hR3 : R ≤ y) {m j : ℕ} (hj : j < m) :
+theorem pow_mul_pow_le_mul_pow {R y : ℝ} (hR : 0 ≤ R) (hRLe25 : R ≤ y) {m j : ℕ} (hj : j < m) :
     R ^ (m - j) * y ^ j ≤ R * y ^ (m - 1) := by
   have e1 : m - j = (m - j - 1) + 1 := by omega
   have e2 : m - 1 = (m - j - 1) + j := by omega
@@ -21,7 +21,7 @@ theorem pow_mul_pow_le_mul_pow {R y : ℝ} (hR : 0 ≤ R) (hR3 : R ≤ y) {m j :
   calc R ^ (m - j - 1) * R * y ^ j = R * (R ^ (m - j - 1) * y ^ j) := by ring
     _ ≤ R * (y ^ (m - j - 1) * y ^ j) :=
       mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hR hR3 _) (pow_nonneg (hR.trans hR3) _)) hR
+        (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hR hRLe25 _) (pow_nonneg (hR.trans hRLe25) _)) hR
 
 theorem abv_root_le_of_coeff_bound {L : Type*} [Field L] (v : AbsoluteValue L ℝ) {m : ℕ} {x : L} {a : ℕ → L}
     {A R : ℝ} (hA : 0 ≤ A) (hR : 0 ≤ R) (ha : ∀ j < m, v (a j) ≤ A * R ^ (m - j))
@@ -29,7 +29,7 @@ theorem abv_root_le_of_coeff_bound {L : Type*} [Field L] (v : AbsoluteValue L �
     v x ≤ (1 + m * A) * R ∧ (IsNonarchimedean v → v x ≤ max 1 A * R) := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · simp at hx
-  rcases eq_or_lt_of_le hR with hRBound | hPos2
+  rcases eq_or_lt_of_le hR with hRBound | hRPos28
   · have ha0 : ∀ j < m, a j = 0 := fun j hj ↦ by
       have h := ha j hj
       rw [← hRBound, zero_pow (by omega), mul_zero] at h
@@ -41,11 +41,11 @@ theorem abv_root_le_of_coeff_bound {L : Type*} [Field L] (v : AbsoluteValue L �
     simp [← hRBound]
   have hxm : v x ^ m = v (∑ j ∈ Finset.range m, a j * x ^ j) := by
     rw [← v.map_pow, eq_neg_of_add_eq_zero_left hx, v.map_neg]
-  have hPointwise : ∀ j < m, R ≤ v x → v (a j * x ^ j) ≤ A * R * v x ^ (m - 1) := fun j hj hR3 ↦ by
+  have hTermLe13 : ∀ j < m, R ≤ v x → v (a j * x ^ j) ≤ A * R * v x ^ (m - 1) := fun j hj hRLe25 ↦ by
     rw [v.map_mul, v.map_pow]
     calc v (a j) * v x ^ j ≤ A * R ^ (m - j) * v x ^ j := by gcongr; exact ha j hj
       _ = A * (R ^ (m - j) * v x ^ j) := by ring
-      _ ≤ A * (R * v x ^ (m - 1)) := mul_le_mul_of_nonneg_left (pow_mul_pow_le_mul_pow hR hR3 hj) hA
+      _ ≤ A * (R * v x ^ (m - 1)) := mul_le_mul_of_nonneg_left (pow_mul_pow_le_mul_pow hR hRLe25 hj) hA
       _ = A * R * v x ^ (m - 1) := by ring
   have hPowBound8 : v x ^ m = v x * v x ^ (m - 1) := by
     rw [← pow_succ']
@@ -57,12 +57,12 @@ theorem abv_root_le_of_coeff_bound {L : Type*} [Field L] (v : AbsoluteValue L �
     have e : (1 + m * A) * R = R + m * (A * R) := by ring
     rw [e] at hlt
     have hMARNonneg : 0 ≤ (m : ℝ) * (A * R) := by positivity
-    have hR3 : R ≤ v x := by linarith
-    have hpos : 0 < v x ^ (m - 1) := pow_pos (hPos2.trans_le hR3) _
+    have hRLe25 : R ≤ v x := by linarith
+    have hpos : 0 < v x ^ (m - 1) := pow_pos (hRPos28.trans_le hRLe25) _
     have h1 : v x * v x ^ (m - 1) ≤ m * (A * R) * v x ^ (m - 1) := by
       rw [← hPowBound8, hxm]
       refine (v.sum_le _ _).trans ?_
-      refine (Finset.sum_le_sum fun j hj ↦ hPointwise j (Finset.mem_range.mp hj) hR3).trans ?_
+      refine (Finset.sum_le_sum fun j hj ↦ hTermLe13 j (Finset.mem_range.mp hj) hRLe25).trans ?_
       rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
       ring_nf
       rfl
@@ -71,13 +71,13 @@ theorem abv_root_le_of_coeff_bound {L : Type*} [Field L] (v : AbsoluteValue L �
   · intro hna
     by_contra hlt
     push Not at hlt
-    have hR3 : R ≤ v x := le_trans (by nlinarith [le_max_left 1 A]) hlt.le
-    have hpos : 0 < v x ^ (m - 1) := pow_pos (hPos2.trans_le hR3) _
+    have hRLe25 : R ≤ v x := le_trans (by nlinarith [le_max_left 1 A]) hlt.le
+    have hpos : 0 < v x ^ (m - 1) := pow_pos (hRPos28.trans_le hRLe25) _
     obtain ⟨j, hj, hle⟩ := hna.finset_image_add_of_nonempty (g := fun j ↦ a j * x ^ j)
       (Finset.nonempty_range_iff.mpr hm.ne')
     have h1 : v x * v x ^ (m - 1) ≤ A * R * v x ^ (m - 1) := by
       rw [← hPowBound8, hxm]
-      exact hle.trans (hPointwise j (Finset.mem_range.mp hj) hR3)
+      exact hle.trans (hTermLe13 j (Finset.mem_range.mp hj) hRLe25)
     have h2 := le_of_mul_le_mul_right h1 hpos
     have h3 : A * R ≤ max 1 A * R := mul_le_mul_of_nonneg_right (le_max_right _ _) hR
     linarith
@@ -150,7 +150,7 @@ theorem nonarch_mulSupport_finite {K : Type*} [Field K] [AdmissibleAbsValues K]
 open AdmissibleAbsValues in
 theorem mul_height_le_of_local_bounds4 {K : Type*} [Field K] [AdmissibleAbsValues K] {ι κ : Type*}
     [Finite ι] [Finite κ] {y : ι → K} {w : κ → K} (hw : w ≠ 0) {T : ℕ} {D : ℝ} (hD : 1 ≤ D)
-    (hSup4 : ∀ v : AbsoluteValue K ℝ, ∀ i, v (y i) ≤ D * (⨆ k, v (w k)) ^ T)
+    (hAbsBound12 : ∀ v : AbsoluteValue K ℝ, ∀ i, v (y i) ≤ D * (⨆ k, v (w k)) ^ T)
     (hnon : ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v → ∀ i, v (y i) ≤ (⨆ k, v (w k)) ^ T) :
     mulHeight y ≤ D ^ totalWeight K * mulHeight w ^ T := by
   rcases eq_or_ne y 0 with rfl | hy
@@ -166,7 +166,7 @@ theorem mul_height_le_of_local_bounds4 {K : Type*} [Field K] [AdmissibleAbsValue
         rw [Multiset.map_const', Multiset.prod_replicate]; rfl,
       ← Multiset.prod_map_pow, ← Multiset.prod_map_mul]
     exact Multiset.prod_map_le_prod_map₀ _ _ (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _)
-      fun v _ ↦ Real.iSup_le (hSup4 v) (mul_nonneg hD0 (pow_nonneg (hS v) _))
+      fun v _ ↦ Real.iSup_le (hAbsBound12 v) (mul_nonneg hD0 (pow_nonneg (hS v) _))
   · rw [finprod_pow (nonarch_mulSupport_finite hw)]
     exact finprod_le_finprod₀ (nonarch_mulSupport_finite hy)
       (fun _ ↦ Real.iSup_nonneg_of_nonnegHomClass ..)
@@ -238,7 +238,7 @@ theorem logHeight_root_le_of_homogeneous_coeffs {ι κ : Type*} [Finite ι] [Fin
   have hPowBound10 : ∀ (v : AbsoluteValue L ℝ) (k : ℕ),
       (⨆ k, v (w k)) ^ (k * T) = ((⨆ k, v (w k)) ^ T) ^ k := fun v k ↦ by
     rw [← pow_mul, mul_comm]
-  have hSup4 : ∀ (v : AbsoluteValue L ℝ) i, ∀ j < m i,
+  have hAbsBound12 : ∀ (v : AbsoluteValue L ℝ) i, ∀ j < m i,
       v (b i j) ≤ A * ((⨆ k, v (w k)) ^ T) ^ (m i - j) := by
     intro v i j hj
     refine (abv_aeval_homogeneous_le v (hQ i (m i - j)) _ w
@@ -265,7 +265,7 @@ theorem logHeight_root_le_of_homogeneous_coeffs {ι κ : Type*} [Finite ι] [Fin
     rw [hz, map_intCast]
     exact hWitness.apply_intCast_le_one (by simp) v.map_one (fun a ↦ v.map_neg a)
   have hH := mul_height_le_of_local_bounds4 (K := L) (y := y) hw hD
-    (fun v i ↦ (abv_root_le_of_coeff_bound v hNonneg (pow_nonneg (hS v) T) (hSup4 v i) (hy i)).1.trans
+    (fun v i ↦ (abv_root_le_of_coeff_bound v hNonneg (pow_nonneg (hS v) T) (hAbsBound12 v i) (hy i)).1.trans
       (mul_le_mul_of_nonneg_right (by
         gcongr
         exact_mod_cast Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i))

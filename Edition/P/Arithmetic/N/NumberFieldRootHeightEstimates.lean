@@ -167,8 +167,8 @@ theorem root_bounds_from_height_inputs : rootBoundsFromHeightInputs := by
   obtain ⟨hDEq2, hD⟩ := hLocalIdeal γ (σ ⊕ ν) 𝒜.W (C 𝒜.D) k 𝒜.monic.1
   obtain ⟨eB, hB⟩ := hLocalIdeal γ (σ ⊕ ν) 𝒜.W (𝒜.be g) k 𝒜.monic.1
   choose secondStandardForm hY using fun j => hLocalIdeal γ (σ ⊕ ν) 𝒜.W (𝒜.y g j) k 𝒜.monic.1
-  choose inverseStageScale hR using fun i => hLocalIdeal γ (σ ⊕ ν) (𝒜.hMemSet g i) X k (𝒜.monic.2 g i)
-  choose eZ hDataZ using fun i => hLocalIdeal γ (σ ⊕ ν) (𝒜.hMemSet g i) (𝒜.traceOrthogonalCenter g i) k (𝒜.monic.2 g i)
+  choose inverseStageScale hR using fun i => hLocalIdeal γ (σ ⊕ ν) (𝒜.secondaryRate g i) X k (𝒜.monic.2 g i)
+  choose eZ hDataZ using fun i => hLocalIdeal γ (σ ⊕ ν) (𝒜.secondaryRate g i) (𝒜.extraSets g i) k (𝒜.monic.2 g i)
   obtain ⟨E, hE⟩ : ∃ E : ℕ, E = firstStandardForm + hDEq2 + eB + ∑ j, secondStandardForm j + ∑ i, inverseStageScale i + ∑ i, eZ i := ⟨_, rfl⟩
   obtain ⟨e, he⟩ : ∃ e : ℕ, e = E + (3 + δ ^ 2 + Fintype.card ζ * δ ^ 2) * δ * (E + 1) := ⟨_, rfl⟩
   refine ⟨e, ?_⟩
@@ -191,7 +191,7 @@ theorem root_bounds_from_height_inputs : rootBoundsFromHeightInputs := by
     intro y hy
     have h := hIndepAux3 L y hy
     rwa [show evalConstraintExpr c (fun l => (t l : L)) y (X : (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)[X]) = y from eval₂_X _ _] at h
-  have iR : ∀ i (y : L), evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.hMemSet g i) = 0 →
+  have iR : ∀ i (y : L), evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.secondaryRate g i) = 0 →
       IsIntegral ℤ ((vol i : L) * y) ∧ house ((vol i : L) * y) ≤ Real.exp (inverseStageScale i * J) := by
     intro i y hy
     have h := hLocal26 i L y hy
@@ -202,14 +202,14 @@ theorem root_bounds_from_height_inputs : rootBoundsFromHeightInputs := by
     rwa [show evalConstraintExpr c (fun l => (t l : L)) ϑ (C 𝒜.D) = ((evalParameters c t 𝒜.D : ℚ) : L) from
       (eval₂_C _ _).trans (eval_specialize_rat_cast c t 𝒜.D)] at h
   obtain ⟨hasCubeInputSize, hPBound2⟩ : ∃ P : L[X], P = 𝒜.W.map (evalParameters c (MonicPolynomialData.point2 t L)) := ⟨_, rfl⟩
-  obtain ⟨BoundedEntries, hTwoPLe⟩ : ∃ P : ζ → L[X], P = fun i => (𝒜.hMemSet g i).map (evalParameters c (MonicPolynomialData.point2 t L)) := ⟨_, rfl⟩
+  obtain ⟨BoundedEntries, hTwoPLe⟩ : ∃ P : ζ → L[X], P = fun i => (𝒜.secondaryRate g i).map (evalParameters c (MonicPolynomialData.point2 t L)) := ⟨_, rfl⟩
   have hMonic16 : hasCubeInputSize.Monic := by rw [hPBound2]; exact 𝒜.monic.1.map _
   have hMappedMonic3 : ∀ i, (BoundedEntries i).Monic := fun i => by rw [hTwoPLe]; exact (𝒜.monic.2 g i).map _
   have hWSplits : hasCubeInputSize.Splits := by rw [hPBound2]; exact hWs
   have hMappedSplits : ∀ i, (BoundedEntries i).Splits := fun i => by rw [hTwoPLe]; exact hFamilySplits g i
   have hMemRootsW : ∀ y, y ∈ hasCubeInputSize.roots ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y 𝒜.W = 0 := by
     intro y; rw [mem_roots hMonic16.ne_zero, IsRoot.def, hPBound2, eval_map]; rfl
-  have hMemRootsFamily : ∀ i y, y ∈ (BoundedEntries i).roots ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.hMemSet g i) = 0 := by
+  have hMemRootsFamily : ∀ i y, y ∈ (BoundedEntries i).roots ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.secondaryRate g i) = 0 := by
     intro i y; rw [mem_roots (hMappedMonic3 i).ne_zero, IsRoot.def, hTwoPLe, eval_map]; rfl
   have hEvalDUnit : IsUnit (evalParameters c (MonicPolynomialData.point2 t L) 𝒜.D) := by rw [hDegreeBound]; exact isUnit_iff_ne_zero.2 hdAux5
   have hRootsWNodup : hasCubeInputSize.roots.Nodup := by
@@ -227,7 +227,7 @@ theorem root_bounds_from_height_inputs : rootBoundsFromHeightInputs := by
   obtain ⟨updatedFamily2, hSpecialized⟩ : ∃ s : ζ → Finset L, s = fun i => (BoundedEntries i).roots.toFinset := ⟨_, rfl⟩
   have hMemAlgebra : ∀ y, y ∈ A ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y 𝒜.W = 0 := by
     intro y; simp only [hA, Multiset.mem_toFinset, hMemRootsW]
-  have hMemE2 : ∀ i y, y ∈ updatedFamily2 i ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.hMemSet g i) = 0 := by
+  have hMemE2 : ∀ i y, y ∈ updatedFamily2 i ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.secondaryRate g i) = 0 := by
     intro i y; simp only [hSpecialized, Multiset.mem_toFinset, hMemRootsFamily]
   have hCard15 : Fintype.card A ≤ δ := by
     rw [Fintype.card_coe, hA]
@@ -246,7 +246,7 @@ theorem root_bounds_from_height_inputs : rootBoundsFromHeightInputs := by
       ⟨Subtype.val_injective, fun i => Subtype.val_injective⟩, ⟨?_, fun i => ?_⟩,
       (fun i a => eval_map_eval_parameters2 c t (𝒜.exceptionRateNNReal g i) (a : L))⟩, fun _ => rfl, fun _ _ => rfl⟩
     · exact ((map_specialize_rat_cast c t 𝒜.W).trans hPBound2.symm).trans (by subst hA; exact eq_prod_roots_of_monic_split_nodup hMonic16 hWSplits hRootsWNodup)
-    · exact ((map_specialize_rat_cast c t (𝒜.hMemSet g i)).trans (congrFun hTwoPLe i).symm).trans
+    · exact ((map_specialize_rat_cast c t (𝒜.secondaryRate g i)).trans (congrFun hTwoPLe i).symm).trans
         (by subst hSpecialized; exact eq_prod_roots_of_monic_split_nodup (hMappedMonic3 i) (hMappedSplits i) (hRootsFamilyNodup i))
   obtain ⟨H, hH⟩ : ∃ H : ℝ, H = ((E : ℝ) + 1) * J := ⟨_, rfl⟩
   have hHNonneg : 0 ≤ H := by rw [hH]; exact mul_nonneg (by positivity) hJNonneg

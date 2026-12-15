@@ -31,7 +31,9 @@ private lemma upper_triangular_of_signed_unipotent_commute {p : ℕ} [Fact p.Pri
   have hEntry01 := congrFun (congrFun h 0) 1
   have hEntry2 := congrFun (congrFun h 1) 0
   have hPowEq := congrFun (congrFun h 1) 1
-  simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at hTopLeft hEntry01 hEntry2 hPowEq
+  simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val',
+      Matrix.cons_val_fin_one] at hTopLeft hEntry01 hEntry2 hPowEq
   rw [Matrix.det_fin_two] at hP
   have target_matches : ε₂ = ε₁ → ε₁ ≠ 0 → P 1 0 = 0 ∧ P 0 0 * n₁ = P 1 1 * n₂ := by
     intro hEpsLe6 hε0
@@ -77,7 +79,9 @@ private lemma upper_triangular_scalar_diag_of_commute {p : ℕ} [Fact p.Prime]
   have hEntry01 := congrFun (congrFun h 0) 1
   have hEntry2 := congrFun (congrFun h 1) 0
   have hPowEq := congrFun (congrFun h 1) 1
-  simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at hTopLeft hEntry01 hEntry2 hPowEq
+  simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val',
+      Matrix.cons_val_fin_one] at hTopLeft hEntry01 hEntry2 hPowEq
   have basis_none : A 0 0 + r * A 1 0 = c * A 0 0 := mul_left_cancel₀ hε (by linear_combination hTopLeft)
   have zmod2_eq_zero_or_one : A 0 1 + r * A 1 1 = c * (A 0 0 * r + A 0 1) :=
     mul_left_cancel₀ hε (by linear_combination hEntry01)

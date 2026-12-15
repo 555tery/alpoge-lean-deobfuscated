@@ -63,7 +63,7 @@ private lemma card_filter_ge_le (N j : ℕ) :
     _ = N - j := Nat.card_Ico _ _
 
 private lemma diag_entry_lower_bound {N j : ℕ} (t : Fin N → Fin N → ℕ) (P y' : ℕ)
-    (ht : ∀ r k, k < r → t r k = 0) (hAction4 : ∀ r, ∑ k, t r k ≤ P)
+    (ht : ∀ r k, k < r → t r k = 0) (hRowSum2 : ∀ r, ∑ k, t r k ≤ P)
     (hcol : ∀ k, ∑ r, t r k ≤ P)
     (hUpperZero : (N - j) * P ≤ ∑ r : Fin N with j ≤ r.val, ∑ k, t r k + y')
     (i : Fin N) (hi : j ≤ i.val) : P ≤ t i i + y' := by
@@ -112,7 +112,7 @@ private lemma diag_entry_lower_bound {N j : ℕ} (t : Fin N → Fin N → ℕ) (
       _ ≤ ∑ _k ∈ approxShiftWithLevel, P := sum_le_sum fun k _ => hcol k
       _ = approxShiftWithLevel.card * P := by rw [sum_const, smul_eq_mul]
   have hlo : ∑ r ∈ Lower, ∑ k, t r k ≤ Lower.card * P := by
-    calc ∑ r ∈ Lower, ∑ k, t r k ≤ ∑ _r ∈ Lower, P := sum_le_sum fun r _ => hAction4 r
+    calc ∑ r ∈ Lower, ∑ k, t r k ≤ ∑ _r ∈ Lower, P := sum_le_sum fun r _ => hRowSum2 r
       _ = Lower.card * P := by rw [sum_const, smul_eq_mul]
   have hsplit : ∑ r ∈ S, ∑ k, t r k =
       ∑ k, t i k + (∑ r ∈ Lower, ∑ k, t r k + ∑ r ∈ approxShiftWithLevel, ∑ k, t r k) := by
@@ -128,10 +128,10 @@ private lemma diag_entry_lower_bound {N j : ℕ} (t : Fin N → Fin N → ℕ) (
   nlinarith
 
 theorem diagonal_weight_bound : TriangularDiagonalExponentBound := by
-  intro p _ m N j T y I hsupp hW hAction4 hcol hUpperZero i hi
+  intro p _ m N j T y I hsupp hW hRowSum2 hcol hUpperZero i hi
   have key : T * p ^ m ≤ slotDegree p I (i, i) + y * p ^ m :=
     diag_entry_lower_bound (fun r k => slotDegree p I (r, k)) (T * p ^ m) (y * p ^ m)
-    (fun r k h => slotDegree_below_diag_eq_zero I hsupp h) hAction4 hcol (by rw [← mul_assoc]; exact hUpperZero) i hi
+    (fun r k h => slotDegree_below_diag_eq_zero I hsupp h) hRowSum2 hcol (by rw [← mul_assoc]; exact hUpperZero) i hi
   have hd := slotDegree_diag_le (p := p) I i
   rw [Nat.sub_mul, Nat.sub_mul, one_mul, mul_assoc]
   omega

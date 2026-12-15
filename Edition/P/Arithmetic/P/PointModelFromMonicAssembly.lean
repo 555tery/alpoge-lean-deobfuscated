@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.WittConstruction ArithmeticCore.V.FrameSpecialization
   ArithmeticCore.V.Vojta.PolynomialBoundProperties
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst RegularSystemExtension)
 open ArithmeticCore.V.HeightBounds3 (InvMemOfValNeZero)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
@@ -363,7 +363,7 @@ theorem ht_nonneg2 [NumberField F] (y : F) : 0 ≤ ht y :=
 theorem eval_element_relation {γ ι : Type} {s N : ℕ} (c : γ → F) (x : ι → F) (e : Fin s ↪ ι)
     (θ : MvPolynomial (γ ⊕ ι) ℤ) (el : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ))
     (dl : MvPolynomial (γ ⊕ Fin s) ℤ)
-    (hθ : Bounded2 N θ) (heAux : UnivariateCoefficientBound N el) (hdl : Bounded2 N dl) {v : F}
+    (hθ : Bounded2 N θ) (hEl2 : UnivariateCoefficientBound N el) (hdl : Bounded2 N dl) {v : F}
     (hD : evalParamsVars c (x ∘ e) dl ≠ 0)
     (hWitness : evalParamsVars c (x ∘ e) dl * v = evalCoeffPoly c (x ∘ e) (evalParamsVars c x θ) el) :
     QuotOfSize2 ((N + 1) ^ 2) (Sum.elim c x) v := by
@@ -375,12 +375,12 @@ theorem eval_element_relation {γ ι : Type} {s N : ℕ} (c : γ → F) (x : ι 
   have hcomp : (aeval (Sum.elim c x)).toRingHom.comp (rename (Sum.map id e)).toRingHom =
       evalParamsVars c (x ∘ e) :=
     RingHom.ext fun P => by simpa using hRename P
-  have hIndexWeightEq := heAux.1
+  have hIndexWeightEq := hEl2.1
   refine ⟨el.eval₂ (rename (Sum.map id e)).toRingHom θ, rename (Sum.map id e) dl, ?_, ?_, ?_, ?_⟩
   · rw [Polynomial.eval₂_eq_sum_range]
     refine polynomial_bound_mono ?_ (bounded_sum15 _ _ fun i hi =>
       polynomial_bound_mono (?_ : N + i * N ≤ N + N * N)
-          (bounded_mul35 (bounded_rename20 (heAux.2 i) _) (bounded_pow hθ i)))
+          (bounded_mul35 (bounded_rename20 (hEl2.2 i) _) (bounded_pow hθ i)))
     · rw [Finset.card_range]
       nlinarith
     · have := Finset.mem_range.1 hi
@@ -403,7 +403,7 @@ end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.WittConstruction ArithmeticCore.V.FrameSpecialization
   ArithmeticCore.V.Vojta.PolynomialBoundProperties ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.AuxiliaryLemmas4
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst RegularSystemExtension)
 open Fintype (card)
 
 theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (relation : RelationStatement)
@@ -482,7 +482,7 @@ theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (rel
       _ = card γ' * ((G g : ℝ) * (1 + ∑ k, ht (c k))) := by simp [Finset.card_univ]
       _ ≤ (G g : ℝ) * (G g * (1 + ∑ k, ht (c k))) :=
           mul_le_mul_of_nonneg_right (by exact_mod_cast hEBound.2.1) (by positivity)
-  by_cases hDEstimate2 : evalParamsVars c' (x ∘ e) 𝓜.dl = 0
+  by_cases hDenZero : evalParamsVars c' (x ∘ e) 𝓜.dl = 0
   · left
     have hsub : subst c' 𝓜.dl ≠ 0 := by
       intro h0
@@ -490,7 +490,7 @@ theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (rel
       rw [← aeval_subst, h0, map_zero]
     have hAevalZero : aeval (x ∘ e) (subst c' 𝓜.dl) = 0 := by
       rw [aeval_subst_eq_eval_params]
-      exact hDEstimate2
+      exact hDenZero
     have hrel := relation N s F γ' c' 𝓜.dl (x ∘ e) hModelUniv.2.2.2.1 hsub hAevalZero
     have hM : (N + 1) * (1 + G g * G g) ≤ G' g :=
       (growth_mul_bound hGrowth3 (by omega) (hGLeN.trans hNLeIterateSix)).trans hIterateSevenLeGPrime
@@ -500,23 +500,23 @@ theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (rel
   have hGLeGPrime : G g ≤ G' g := by
     have h := hIterLe2 1 (by omega)
     rwa [Function.iterate_one] at h
-  by_cases hExistsVanishing : ∃ h : MvPolynomial (γ ⊕ ι) ℤ, Bounded2 g h ∧ evalParamsVars c x h = 0 ∧
+  by_cases hExists19 : ∃ h : MvPolynomial (γ ⊕ ι) ℤ, Bounded2 g h ∧ evalParamsVars c x h = 0 ∧
       evalParamsVars (algebraMap F K ∘ c) x' h ≠ 0
   · left
-    obtain ⟨h, hh, hhNonneg2, hh'⟩ := hExistsVanishing
+    obtain ⟨h, hh, hEvalZero45, hh'⟩ := hExists19
     have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
     obtain ⟨P, hP, hP0, hPRegular⟩ := hRegular g F K γ ι c (Finset.univ.map e) ρ h x'
         (by omega) hρ hh hAux2
     rw [aeval_subst c x' h] at hPRegular
     have hrel := specialize_relation relation z hF e c P hP hP0 x' x hx (hspec h).1 hh'
-      (by rw [(hspec h).2, hhNonneg2]) hPRegular
+      (by rw [(hspec h).2, hEvalZero45]) hPRegular
     have h2 : G g + 1 ≤ G' g := le_trans
         (show G g + 1 ≤ G (G g) by have := le_growth_of_admissible hGrowth3 (G g); omega)
       (hIterLe2 2 (by omega))
     refine has_small_aux_polynomial_mono9 hrel hGLeGPrime (mul_le_mul_of_nonneg_right (by exact_mod_cast h2)
         (by positivity))
   · right
-    push Not at hExistsVanishing
+    push Not at hExists19
     obtain ⟨hMem, hVal⟩ := exists_eval_mem_of_integral z hF c' (x' ∘ e) (fun i => hxA _) 𝓜.dl
     rw [hValCompEq] at hVal
     obtain ⟨hRingMem, hValEq⟩ := exists_eval_mem_of_integral z hF c' x' hxA θ
@@ -527,7 +527,7 @@ theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (rel
       obtain ⟨hCoeffMem, hCoeffVal⟩ := specialize_parameter_eval z hF c' (x' ∘ e) (fun i => hxA _) hRingMem (𝓜.el f)
       rw [hValCompEq, hValEq] at hCoeffVal
       have hinv : (evalParamsVars (algebraMap F K ∘ c') (x' ∘ e) 𝓜.dl)⁻¹ ∈ z.A :=
-        hloc _ hMem (by rw [hVal]; exact hDEstimate2)
+        hloc _ hMem (by rw [hVal]; exact hDenZero)
       have hmem : modelMap f ∈ z.A := by
         have h := hPoint.2.2 f
         have hq : modelMap f = (evalParamsVars (algebraMap F K ∘ c') (x' ∘ e) 𝓜.dl)⁻¹ *
@@ -547,7 +547,7 @@ theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (rel
       ⟨hEBound.1, hEBound.2.1.trans hGLeGPrime, fun k => (hEBound.2.2 k).trans
         (mul_le_mul_of_nonneg_right (by exact_mod_cast hGLeGPrime) (by positivity))⟩,
       is_standard_mono (hNLeIterateSix.trans (hIterLe2 6 (by omega))) hModelUniv,
-          ⟨isUnit_iff_ne_zero.mpr hDEstimate2, hWx, fun f => (hModelEval f).2⟩,
+          ⟨isUnit_iff_ne_zero.mpr hDenZero, hWx, fun f => (hModelEval f).2⟩,
       ?_, ?_, ?_⟩
     · funext l
       simp only [Function.comp_apply]
@@ -555,7 +555,7 @@ theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (rel
     · intro f
       have hq := eval_element_relation c' x e θ (𝓜.el f) 𝓜.dl (polynomial_bound_mono hGLeN hθ)
           (hModelUniv.2.2.2.2.2.1 f)
-        hModelUniv.2.2.2.1 hDEstimate2 (hModelEval f).2
+        hModelUniv.2.2.2.1 hDenZero (hModelEval f).2
       have hQuotientBound := hquot ((N + 1) ^ 2) F (γ' ⊕ ι) (Sum.elim c' x) _ hq
       rw [Fintype.sum_sum_type] at hQuotientBound
       simp only [Sum.elim_inl, Sum.elim_inr] at hQuotientBound
@@ -580,9 +580,9 @@ theorem point_model_from_monic_generator (generic2 : relationLiftStatement) (rel
       exact hQuotientBound.trans (mul_one_sub_pow_le_of_le hS hX hC hM)
     · intro S _ c'' T Θ v' hVPrime hVPrimeCondition
       obtain ⟨h1, h2, h3⟩ := huniv S c'' T Θ v' hVPrime hVPrimeCondition
-      refine ⟨h1, fun f => ?_, fun h hh hhNonneg2 => ?_⟩
+      refine ⟨h1, fun f => ?_, fun h hh hEvalZero45 => ?_⟩
       · simpa only [subst_comp_eval] using h2 f
-      · have h4 := h3 (rename (Sum.map j id) h) (by rw [hRename]; exact hExistsVanishing h hh hhNonneg2)
+      · have h4 := h3 (rename (Sum.map j id) h) (by rw [hRename]; exact hExists19 h hh hEvalZero45)
         rwa [subst_comp_eval] at h4
 
 end ArithmeticCore.V.FourPointHypotheses

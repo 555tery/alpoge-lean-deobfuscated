@@ -24,7 +24,8 @@ def EllipticRationalPointCountBound (K : ℕ → ℕ) : Prop := ∀ n : ℕ, ∀
       (T.card : ℝ) ≤ K n * X ^ (1 / (n + 1) : ℝ)
 
 def HigherGenusRationalPointBound (U : ℕ → ℕ) : Prop := ∀ (n : ℕ) (K : Type) [Field K] [Algebra ℚ K] (P : Polynomial (Polynomial ℚ))
-  (t y : K), ArithmeticResults.Curves2.IsCurveFunctionField ℚ K → 2 ≤ ArithmeticResults.Curves2.genus2 ℚ K → ArithmeticResults.Curves2.importedIsModel P t y →
+  (t y : K), ArithmeticResults.Curves2.IsCurveFunctionField ℚ K → 2 ≤ ArithmeticResults.Curves2.genus2 ℚ K →
+      ArithmeticResults.Curves2.importedIsModel P t y →
     ArithmeticResults.Curves2.DegreeLe2 P n → P.IsPrimitive → {p : ℚ × ℚ | P.evalEval p.1 p.2 = 0}.encard ≤ U n
 
 section HasWeightedChartVolume
@@ -46,7 +47,8 @@ def EllipticCurvePiece (N : ℕ) (X : ℝ) (S : Finset (Fin m → ℤ)) : Prop :
 
 def HigherGenusPiece (N : ℕ) (S : Finset (Fin m → ℤ)) : Prop :=
   ∃ (K : Type) (_ : Field K) (_ : Algebra ℚ K) (P : Polynomial (Polynomial ℚ)) (t y : K) (φ : (Fin m → ℤ) → ℚ × ℚ),
-    ArithmeticResults.Curves2.IsCurveFunctionField ℚ K ∧ 2 ≤ ArithmeticResults.Curves2.genus2 ℚ K ∧ ArithmeticResults.Curves2.importedIsModel P t y ∧
+    ArithmeticResults.Curves2.IsCurveFunctionField ℚ K ∧ 2 ≤ ArithmeticResults.Curves2.genus2 ℚ K ∧
+        ArithmeticResults.Curves2.importedIsModel P t y ∧
     ArithmeticResults.Curves2.DegreeLe2 P N ∧ P.IsPrimitive ∧ (∀ x ∈ S, P.evalEval (φ x).1 (φ x).2 = 0) ∧
     ∀ w, (S.filter fun x => φ x = w).card ≤ N
 
@@ -58,7 +60,8 @@ def IntegralPointCover (M : ℕ → ℕ) : Prop := ∀ n m : ℕ, m ≤ n → �
     (∀ x ∈ T, (∀ i, |(x i : ℝ)| ≤ X) ∧ (∀ F ∈ I, aeval (fun i => (x i : ℚ)) F = 0) ∧
       ¬ CellDecomposition.LiesOnPolynomialCurve I x) →
     ∃ P : Fin (M n) → Finset (Fin m → ℤ), T ⊆ Finset.univ.biUnion P ∧ ∀ j,
-      SmallCardinalityPiece (M n) (P j) ∨ BinaryFormPiece (M n) n X (P j) ∨ EllipticCurvePiece (M n) X (P j) ∨ HigherGenusPiece (M n) (P j)
+      SmallCardinalityPiece (M n) (P j) ∨ BinaryFormPiece (M n) n X (P j) ∨ EllipticCurvePiece (M n) X (P j) ∨
+          HigherGenusPiece (M n) (P j)
 
 def coverCaseBound (M K₀ K₁ U : ℕ → ℕ) (n : ℕ) : ℕ :=
   M n * (M n + M n * (M n * K₀ (2 * (n + 1) * M n)) + M n * K₁ ((n + 1) * M n) + M n * U (M n))

@@ -35,7 +35,7 @@ theorem abc_implies_invariant_bound : AbcImpliesInvariantBound :=
 theorem abc_implies_szpiro : AbcImpliesSzpiro :=
   abc_implies_szpiro2 abc_implies_invariant_bound invariant_bound_implies_discriminant_bound
 
-theorem abc_implies_bounded_radical_finite : StatementData.AbcConjecture → BoundedRadicalInvariantFiniteness :=
+theorem abc_implies_bounded_radical_finite : StatementData.ExplicitEstimateStatements → BoundedRadicalInvariantFiniteness :=
   abc_implies_bounded_radical_finiteness abc_implies_invariant_bound invariant_bound_implies_finiteness
 
 end ArithmeticResults

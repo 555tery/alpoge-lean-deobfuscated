@@ -19,7 +19,7 @@ namespace ArithmeticResults
 
 namespace PolynomialLinearSystemHeight
 
-open NumberField Height IsDedekindDomain Real Module MvPolynomial StatementData LevelBounds ArithmeticCore.V.Vojta
+open NumberField Height IsDedekindDomain Real Module MvPolynomial StatementData Heights7 ArithmeticCore.V.Vojta
 
 def coefficientTableCount (E m : ℕ) : ℕ := (2 ^ (E + 1) + 1) ^ ((m + 1) ^ E)
 

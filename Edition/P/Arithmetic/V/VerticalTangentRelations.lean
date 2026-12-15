@@ -29,7 +29,8 @@ theorem tangent_eq_zero_of_vanish_off_domain (S : NonsingularRelationSystem β x
   · exact hoff l hl
 
 omit [Fintype τ] in
-theorem pderiv_eq_zero_of_fiber_var (S : NonsingularRelationSystem β x n) {i l : τ} (hi : i ∈ S.D) (hBetaAux3 : β i = true) (hBetaAux4 : β l = false) :
+theorem pderiv_eq_zero_of_fiber_var (S : NonsingularRelationSystem β x n) {i l : τ} (hi : i ∈ S.D) (hBetaAux3 : β i =
+    true) (hBetaAux4 : β l = false) :
     pderiv l (S.R i) = 0 :=
   pderiv_eq_zero_of_notMem_vars fun h => by simpa [hBetaAux4] using S.base i hi hBetaAux3 l h
 

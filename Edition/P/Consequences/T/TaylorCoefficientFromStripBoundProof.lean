@@ -53,7 +53,8 @@ end TaylorCoefficientBoundAssembly
 
 open TaylorCoefficientBoundAssembly in
 theorem taylor_coefficient_bound_assembly : TaylorCoefficientBoundAssembly := by
-  intro hAn hOpenInter hCSpec p _ Λ c S S' Φ a k n r R E σ hp hReductionBound hn hR hσ hrn hrFourth hpAux3 hS hΦ auxiliaryBlockCompatibility
+  intro hAn hOpenInter hCSpec p _ Λ c S S' Φ a k n r R E σ hp hReductionBound hn hR hσ hrn hrFourth hpAux3 hS
+      hΦ auxiliaryBlockCompatibility
   set F : ℂ → ℂ := fun ζ => weightedWeierstrassPProductSum Λ c (![Λ.ω₁ / 2, Λ.ω₂ / 2] + ζ • ![1, ((a : ℕ) : ℂ)])
     with hF
   have hUpper : ∀ ζ ∈ Metric.closedBall (0 : ℂ) R,

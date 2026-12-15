@@ -116,13 +116,15 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
       ∀ l, w (lam * (z.ν l a + ∑ k, z.A l k * c k)) ≤ 1) :
     ∃ τ, let κ : GaussianRayAgreement σ s s' r := {integerShift with τ := τ}
       (∀ i, κ.leadingMinor z i ≠ 0) ∧
-      (∀ i, w ((κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 * u ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.1 *
+      (∀ i, w ((κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 *
+          u ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.1 *
           lam ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.2) ≤ 1) ∧
       ∃ C : Matrix (Fin s) (Fin s) L, u ^ κ.kindOneTerm s * κ.leadingMinor z ⟨s, by omega⟩ * C.det = 1 ∧ ∀ a,
           ∃ ρ : L,
         w (u * ρ) ≤ 1 ∧ (integerShift.kind ≠ 1 → ρ = 0) ∧ ∀ l, w (∑ b, C a b * z.V l b - ρ * integerShift.e l) ≤ 1 := by
   classical
-  obtain ⟨τ, ne, hτ⟩ := leading_minor_pivot_bounds L _ w _ (of fun l c => integerShift.rowScale u l * integerShift.forms2 z l c) integerShift.τ (by
+  obtain ⟨τ, ne, hτ⟩ := leading_minor_pivot_bounds L _ w _ (of fun l c => integerShift.rowScale u l *
+      integerShift.forms2 z l c) integerShift.τ (by
     rw [GaussianRayAgreement.lead_row_scale2]
     exact mul_ne_zero (zpow_ne_zero _ u0) (w.ne_zero_iff.1 (left_ne_zero_of_mul_eq_one
       (integerShift.abs_last_lead_mul_abs_prod_eq_one z w ε (fun h => (hk h).1) hV))))
@@ -229,7 +231,8 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
           · have := key l
             rw [GaussianRayAgreement.rowScale, if_neg fun h => e h.2, if_pos ⟨h, e⟩, one_mul] at this
             rwa [show Y l - Y integerShift.i₀ / integerShift.e integerShift.i₀ * integerShift.e l =
-                (integerShift.e integerShift.i₀ * Y l - integerShift.e l * Y integerShift.i₀) / integerShift.e integerShift.i₀ by field_simp,
+                (integerShift.e integerShift.i₀ * Y l - integerShift.e l * Y integerShift.i₀) /
+                    integerShift.e integerShift.i₀ by field_simp,
               map_div₀, (hk h).1, div_one]
       · exact ⟨0, by simp, fun _ => rfl, fun l => by simpa [GaussianRayAgreement.rowScale, h] using key l⟩
 
@@ -243,7 +246,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.One
-open MvPolynomial NumberField AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
+open MvPolynomial NumberField AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V
+    ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
 
 theorem exists_adjusted_length_with_bounds {r K k l y : ℕ} (hr : 0 < r) (hK : r ≤ K) (hk : 0 < k)
     (hl : 100 * k * (K + 1) ^ 2 * (y + K + 1) ≤ l) :

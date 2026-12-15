@@ -22,7 +22,8 @@ def minimalBreakpoints (x : PartitionPath BinaryIndex) : Finset ℝ :=
   if h : ∃ E, IsBreakpointSet x E then h.choose.filter fun e => ∀ E, IsBreakpointSet x E → e ∈ E else ∅
 
 open Classical in
-def breakpointConfig (I : Finset BinaryIndex) (j : ℕ) (x : PartitionPath BinaryIndex) (E : Finset ℝ) : Compatibility (CMFieldProperties2 I j) where
+def breakpointConfig (I : Finset BinaryIndex) (j : ℕ) (x : PartitionPath BinaryIndex) (E : Finset ℝ) :
+    Compatibility (CMFieldProperties2 I j) where
   L := Option E
   X := Option.rec (CMFieldProperties2 I j) fun _ => ClassWord I j
   coordinateInstance := Option.rec inferInstance fun _ => inferInstance
@@ -31,12 +32,14 @@ def breakpointConfig (I : Finset BinaryIndex) (j : ℕ) (x : PartitionPath Binar
   wt _ _ := 0
   w0 := -scaledPathLogCount x I j
 
-def canonicalConfig (I : Finset BinaryIndex) (j : ℕ) (x : PartitionPath BinaryIndex) : Compatibility (CMFieldProperties2 I j) := breakpointConfig I j x (minimalBreakpoints x)
+def canonicalConfig (I : Finset BinaryIndex) (j : ℕ) (x : PartitionPath BinaryIndex) :
+    Compatibility (CMFieldProperties2 I j) := breakpointConfig I j x (minimalBreakpoints x)
 
 abbrev hyperUltrafilter : Ultrafilter ℕ := hyperfilter ℕ
 
 def IsLimitRelation (F : Flat) (r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)) : Prop :=
-  ∀ (I : Finset BinaryIndex) {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag (PartitionPath BinaryIndex)) (a : ι → Tag (PartitionPath BinaryIndex))
+  ∀ (I : Finset BinaryIndex) {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag (PartitionPath BinaryIndex)) (a : ι →
+      Tag (PartitionPath BinaryIndex))
     (m : Matrix κ ι ℚ), (∀ k, IsAdmissible I (b k).c) → (∀ i, IsAdmissible I (a i).c) →
     Tendsto (fun j => (matrixPair 1 (fun k => (canonicalConfig I j (b k).c).up (-(b k).h))
       (fun i => (canonicalConfig I j (a i).c).up (a i).h) m).ex F 1) hyperUltrafilter (𝓝 (r.N b a m))
@@ -64,15 +67,18 @@ def selectionConfig {A : Type} [Fintype A] (c : Compatibility A) (n : ℕ) (δ h
   wt := Sum.rec (fun _ _ => 0) fun p => c.wt p.2
   w0 := n * c.w0
 
-def boostedConfig (F : Flat) (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) (b ε : ℝ) (Ξ j : ℕ) : Compatibility (CMFieldProperties2 I j) :=
-  let τ := selectionConfig ((canonicalConfig I j x).scale_transfer_props (Ξ * (1 + ε))) ⌊Real.exp (Ξ ^ 2 * quantileNorm I x ^ 2 / 2 - Ξ * b) / Ξ⌋₊ 1 ε
+def boostedConfig (F : Flat) (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) (b ε : ℝ) (Ξ j : ℕ) :
+    Compatibility (CMFieldProperties2 I j) :=
+  let τ := selectionConfig ((canonicalConfig I j x).scale_transfer_props (Ξ * (1 + ε))) ⌊Real.exp (Ξ ^ 2 *
+      quantileNorm I x ^ 2 / 2 - Ξ * b) / Ξ⌋₊ 1 ε
   τ.up (-τ.auxiliary_structure_of_components F)
 
 structure GaussianMomentLimits (F : Flat) (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : Prop where
   one : ∀ y ≥ (0 : ℝ), Tendsto (fun j => (pair2 1 (Compatibility.basis2 _) (canonicalConfig I j (shift3 x y))).ex F 1) hyperUltrafilter
     (𝓝 (Real.exp (y ^ 2 * quantileNorm I x ^ 2 / 2)))
   two : ∀ y ≥ (0 : ℝ), ∀ β, Tendsto (fun j => (matrixPair 1 (fun _ : Unit => Compatibility.basis2 _)
-      (fun o : Bool => if o then (canonicalConfig I j (shift3 x y)).up β else Compatibility.basis2 _) fun _ _ => 1).ex F 1) hyperUltrafilter
+      (fun o : Bool => if o then (canonicalConfig I j (shift3 x y)).up β else Compatibility.basis2 _) fun _ _ =>
+          1).ex F 1) hyperUltrafilter
     (𝓝 (gaussianExpMax (y * quantileNorm I x) β 0))
 
 def ultrafilterProd {D S : Type} (𝒟 : Ultrafilter D) (𝒱 : Ultrafilter S) : Ultrafilter (D × S) :=

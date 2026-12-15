@@ -7,7 +7,7 @@ import P.AdditionalResults.S.SymplecticTorsionDoubleAnnihilator
 import P.AdditionalResults.S.SymplecticFramesInSelfDualLattices
 import P.AdditionalResults.B.BlockDecompositionOfPeriodSpaces
 
-open AbelianVarietyArithmetic Hypotheses ThetaArithmetic.T Transcendence.K flagWeightsSatisfy BoundedRepresentation Matrix Module
+open AbelianVarietyArithmetic Hypotheses ThetaArithmetic.T Transcendence.K Torsion5 Jacobian2 Matrix Module
 noncomputable section
 namespace diagonalEqualizer.stepFiber
 

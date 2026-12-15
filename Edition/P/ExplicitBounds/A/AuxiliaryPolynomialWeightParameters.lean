@@ -13,7 +13,8 @@ open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 def orderScale (N t : ℕ) : ℕ := 64 * N * (t + 1)
 def wittOrder (N q t : ℕ) : ℕ := orderScale N t ^ 2 * (2 * importedKappa6 N q) - 1
 def substitutionPower (N q t : ℕ) : ℕ := 48 * N * (wittOrder N q t + 1) * (t + 1)
-def initialExponent (N q d t : ℕ) : ℕ := (4 * wittOrder N q t + 4) * (wittOrder N q t + 1) * (substitutionPower N q t + 1) + 8 * importedKappa11 N
+def initialExponent (N q d t : ℕ) : ℕ := (4 * wittOrder N q t + 4) * (wittOrder N q t + 1) * (substitutionPower N q t +
+    1) + 8 * importedKappa11 N
     q d t + 5
 def hDEq2 (N q d t : ℕ) : ℕ := d * ((wittOrder N q t + 1) * N * (importedKappa9 N q t + importedKappa8 N q) + 1)
 def baseWeightBound (N q d t : ℕ) : ℕ := N * (importedKappa9 N q t + importedKappa8 N q) * initialExponent N q d t
@@ -21,7 +22,8 @@ def hRenameD (N q t : ℕ) : ℕ := (substitutionPower N q t - wittOrder N q t) 
 def scalarExponent (N q t : ℕ) : ℕ := importedKappa9 N q t * N * substitutionPower N q t
 def stageIncrement (N q d t : ℕ) : ℕ := homogeneousDegreeBound (wittOrder N q t) (baseWeightBound N q d t)
 def stageOverhead (N q d t u : ℕ) : ℕ :=
-  d * N * (u + 1) * (2 * initialExponent N q d t * (2 * importedKappa11 N q d t * hDEq2 N q d t + 2 * importedKappa11 N q d t) + initialExponent
+  d * N * (u + 1) * (2 * initialExponent N q d t * (2 * importedKappa11 N q d t * hDEq2 N q d t + 2 *
+      importedKappa11 N q d t) + initialExponent
       N q d t +
     2 * stageIncrement N q d t * N)
 def stageCost2 (N q d t u : ℕ) : ℕ → ℕ
@@ -39,8 +41,10 @@ def defaultVariableWeight (N q d t : ℕ) : ℕ :=
   4 * importedKappa11 N q d t * hDEq2 N q d t + 4 * importedKappa11 N q d t + scalarExponent N q t * typeCount N q t * (8 * d * N + 8) +
       4 * N + 4
 def complexityBound (N q d t u : ℕ) : ℕ :=
-  (N + q + d + t + u + wittOrder N q t + substitutionPower N q t + importedKappa11 N q d t + initialExponent N q d t + hDEq2 N q d t + scalarExponent N q t +
-    baseWeightBound N q d t + stageIncrement N q d t + stageOverhead N q d t u + stageCost2 N q d t u (d + 1) + stageExponent3 N q d t u (d + 1) +
+  (N + q + d + t + u + wittOrder N q t + substitutionPower N q t + importedKappa11 N q d t + initialExponent N q d t +
+      hDEq2 N q d t + scalarExponent N q t +
+    baseWeightBound N q d t + stageIncrement N q d t + stageOverhead N q d t u + stageCost2 N q d t u (d +
+        1) + stageExponent3 N q d t u (d + 1) +
     defaultVariableWeight N q d t + typeCount N q t + 10) ^ 8
 
 def variableWeight (N q d t : ℕ) (c : Fin d → Fin N → ℝ) (h' : ℝ) : PresentationVariable N q d → ℝ
@@ -52,13 +56,15 @@ def variableWeight (N q d t : ℕ) (c : Fin d → Fin N → ℝ) (h' : ℝ) : Pr
   | .inr (.inr (.inr (.inr (.inr (.inr (.inr k)))))) =>
     (![(2 * importedKappa11 N q d t : ℝ), (2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) * hDEq2 N q d t + 2 * importedKappa11
         N q d t,
-      defaultVariableWeight N q d t, (1 + 1 / (4 * d)) * h', (1 + 1 / (4 * d)) * h', N, defaultVariableWeight N q d t, defaultVariableWeight N q d t] :
+      defaultVariableWeight N q d t, (1 + 1 / (4 * d)) * h', (1 + 1 / (4 * d)) * h', N, defaultVariableWeight N q d t,
+          defaultVariableWeight N q d t] :
               Fin 8 → ℝ) k
   | _ => defaultVariableWeight N q d t
 
 def nullWeightThreshold (N q d t u : ℕ) (h' : ℝ) : ℕ → ℝ
   | 0 => d * (2 * importedKappa11 N q d t * hDEq2 N q d t + importedKappa11 N q d t + 1) * initialExponent N q d t
-  | j + 1 => d * (initialExponent N q d t * ((2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) * hDEq2 N q d t + 2 * importedKappa11 N
+  | j + 1 => d * (initialExponent N q d t * ((2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) *
+      hDEq2 N q d t + 2 * importedKappa11 N
       q d t) +
       stageIncrement N q d t * N) + (1 + 1 / (4 * d)) * h' * stageCost2 N q d t u (j + 2)
 

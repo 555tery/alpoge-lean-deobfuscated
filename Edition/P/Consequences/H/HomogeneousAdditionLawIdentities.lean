@@ -59,22 +59,22 @@ private theorem law_family_homogeneous {ι₁ : Type} {m g : ℕ} {o : Fin (r + 
 private theorem exists_law_family_eval_ne_zero (S : ProductCompatibility) {m : ℕ} {σ : Fin m → MvPolynomial (Fin (S.r + 1)) S.k}
     {ι₁ : Type} {law : ι₁ → Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Fin (S.r + 1)) S.k}
     (hσ : Homogeneous2 σ) (hDataZ : ZerosArePoints S σ) (hL : LawRepresentsDifference S σ law) {e : Fin (S.r + 1) → S.E}
-    {pt0 : Fin (S.r + 1)} (he : (0 : S.G.RationalPoint2 S.E).Has2 e) (he₀ : e pt0 = 1) (g : ℕ) {x : Fin (S.r + 1) → S.E}
-    (hx : x ≠ 0) : ∃ κ, aeval x (paddedGenerators g pt0 law σ κ) ≠ 0 := by
+    {chartIndex4 : Fin (S.r + 1)} (he : (0 : S.G.RationalPoint2 S.E).Has2 e) (he₀ : e chartIndex4 = 1) (g : ℕ) {x : Fin (S.r + 1) → S.E}
+    (hx : x ≠ 0) : ∃ κ, aeval x (paddedGenerators g chartIndex4 law σ κ) ≠ 0 := by
   obtain ⟨l, hl⟩ : ∃ l, x l ≠ 0 := by
     by_contra h
     push Not at h
     exact hx (funext h)
   by_cases hSigmaEq2 : ∀ i, aeval x (σ i) = 0
   · obtain ⟨P, hP⟩ := hDataZ x hx hSigmaEq2
-    have hSigmaAction3 : P.On2 σ := (importedLogForms.RationalPoint2.Has2.on_iff_fixed_by_preserving_maps hσ hP).2 hSigmaEq2
+    have hSigmaAction3 : P.On2 σ := (importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates hσ hP).2 hSigmaEq2
     obtain ⟨⟨j, l', hjl⟩, hs⟩ := hL P P x x hSigmaAction3 hSigmaAction3 hP hP
     have h0 := hs j l' hjl
     rw [sub_self] at h0
     obtain ⟨u, hu, huAux2⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul he h0
-    have hg : aeval x (diagonal2 (law j pt0)) = u := by
+    have hg : aeval x (diagonal2 (law j chartIndex4)) = u := by
       rw [aeval_diagonal]
-      have := congrFun huAux2 pt0
+      have := congrFun huAux2 chartIndex4
       simpa [he₀] using this
     refine ⟨.inl (j, l), ?_⟩
     simp [paddedGenerators, hg, hu, hl]
@@ -124,16 +124,16 @@ theorem addition_law_result_of_identities : AdditionLawIdentitiesStatement := by
     exact hs (eq.symm J) l hIndexJ
   have hbIntegrable : ∀ J l, IsBihomogeneous (hJoint5 J l) (eq.symm J).2.1 (eq.symm J).2.2 :=
     fun J l => bihomComponent_isBihomogeneous _ _ _
-  obtain ⟨pt0, e, heC, he⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous (0 : S.G.RationalPoint2 S.E)
-  have he₀ : e pt0 = 1 := heC.2.1
+  obtain ⟨chartIndex4, e, heC, he⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous (0 : S.G.RationalPoint2 S.E)
+  have he₀ : e chartIndex4 = 1 := heC.2.1
   have hDegBound : ∀ J l, (hJoint5 J l).totalDegree ≤ g := fun J l => by
     refine le_trans ?_ (hLawDeg (eq.symm J).1 l)
     unfold totalDegree
     exact Finset.sup_mono (support_bihomComponent_subset _ _ _)
-  have hDiagonalDegree : ∀ J, (diagonal2 (hJoint5 J pt0)).totalDegree ≤ g := fun J => (totalDegree_diagonal_le _).trans (hDegBound J pt0)
-  let f := paddedGenerators g pt0 hJoint5 σ
+  have hDiagonalDegree : ∀ J, (diagonal2 (hJoint5 J chartIndex4)).totalDegree ≤ g := fun J => (totalDegree_diagonal_le _).trans (hDegBound J chartIndex4)
+  let f := paddedGenerators g chartIndex4 hJoint5 σ
   have hhom : ∀ κ, (f κ).IsHomogeneous (2 * g) :=
-    law_family_homogeneous (fun J => ⟨_, (hbIntegrable J pt0).diagonal_isHomogeneous⟩) hDiagonalDegree hσ hmBound4
+    law_family_homogeneous (fun J => ⟨_, (hbIntegrable J chartIndex4).diagonal_isHomogeneous⟩) hDiagonalDegree hσ hmBound4
   have hZeroTerm : ∀ y : Fin (S.r + 1) → AlgebraicClosure S.k, (∀ κ, aeval y (f κ) = 0) → y = 0 := by
     intro y hy
     let φ : AlgebraicClosure S.k →ₐ[S.k] S.E := (IsAlgClosure.equiv S.k (AlgebraicClosure S.k) S.E).toAlgHom
@@ -154,20 +154,20 @@ theorem addition_law_result_of_identities : AdditionLawIdentitiesStatement := by
     nlinarith [h1, h2]
   have hC := fun b => hDecompose3 ((g + 2) ^ 4) (2 * g) S.k (Fin (S.r + 1)) _ f hcard hhom hZeroTerm b
   choose N a ha using hC
-  refine ⟨fun i b l => weightedCrossSum g pt0 hJoint5 (a b) i l, ⟨fun a' i => aeval e (S.ω.c a' pt0 i), ?_⟩, ?_⟩
+  refine ⟨fun i b l => weightedCrossSum g chartIndex4 hJoint5 (a b) i l, ⟨fun a' i => aeval e (S.ω.c a' chartIndex4 i), ?_⟩, ?_⟩
   · intro L _ _ _ _ o x hLambdaEmpty hxo hSigmaEq2
     have hx0 : x ≠ 0 := fun h => by simp [h] at hxo
     have hW : ∀ b (y : Fin (S.r + 1) → L), y b = 1 → (∀ i, aeval y (σ i) = 0) →
-        ∑ J, aeval y (lossWeight g pt0 hJoint5 (a b) J) * aeval y (diagonal2 (hJoint5 J pt0)) ^ 2 = 1 :=
+        ∑ J, aeval y (lossWeight g chartIndex4 hJoint5 (a b) J) * aeval y (diagonal2 (hJoint5 J chartIndex4)) ^ 2 = 1 :=
       fun b y hyb hSigmaY3 => weighted_law_squares_eq_one (ha b).1 hyb hSigmaY3
     refine ⟨⟨hLambdaEmpty, hxo, aeval_rho_eq_zero_of_sigma S hσ hDataZ hx0 hSigmaEq2⟩, fun D => ⟨fun a' => ?_, fun i b hxb => ?_⟩⟩
     · rw [← mul_one (S.ω.value2 a' o x D), ← hW o x hxo hSigmaEq2, Finset.mul_sum]
       simp only [Algebra.smul_def, differential_sum_eq_weighted_laws]
-      calc ∑ J, S.ω.value2 a' o x D * (aeval x (lossWeight g pt0 hJoint5 (a o) J) * aeval x (diagonal2 (hJoint5 J pt0)) ^ 2)
-          = ∑ J, aeval x (lossWeight g pt0 hJoint5 (a o) J) * (aeval x (diagonal2 (hJoint5 J pt0)) ^ 2 * S.ω.value2 a' o x D) :=
+      calc ∑ J, S.ω.value2 a' o x D * (aeval x (lossWeight g chartIndex4 hJoint5 (a o) J) * aeval x (diagonal2 (hJoint5 J chartIndex4)) ^ 2)
+          = ∑ J, aeval x (lossWeight g chartIndex4 hJoint5 (a o) J) * (aeval x (diagonal2 (hJoint5 J chartIndex4)) ^ 2 * S.ω.value2 a' o x D) :=
             Finset.sum_congr rfl fun J _ => by ring
-        _ = ∑ J, aeval x (lossWeight g pt0 hJoint5 (a o) J) *
-              ∑ i, algebraMap S.E L (aeval e (S.ω.c a' pt0 i)) * cotangentPairing (hJoint5 J) pt0 i x D := by
+        _ = ∑ J, aeval x (lossWeight g chartIndex4 hJoint5 (a o) J) *
+              ∑ i, algebraMap S.E L (aeval e (S.ω.c a' chartIndex4 i)) * cotangentPairing (hJoint5 J) chartIndex4 i x D := by
             refine Finset.sum_congr rfl fun J _ => ?_
             rw [logForm_eq_law_pairing S hΛ hσ hDataZ hL' he he₀ hxo hSigmaEq2 D J a']
         _ = _ := by
@@ -184,29 +184,29 @@ theorem addition_law_result_of_identities : AdditionLawIdentitiesStatement := by
         rw [hDenom2, AdditionLawIdentities.aeval_smul_of_homogeneous hd, hSigmaEq2 i, mul_zero]
       rw [hΛ b]
       simp only [chartLogDifferential, Finset.notMem_empty, if_false]
-      change _ = ∑ l, aeval y (weightedCrossSum g pt0 hJoint5 (a b) i l) * D (y l)
+      change _ = ∑ l, aeval y (weightedCrossSum g chartIndex4 hJoint5 (a b) i l) * D (y l)
       rw [differential_sum_eq_weighted_laws, differential_sum_eq_weighted_laws]
       set t := (x b)⁻¹
       let carryDifference : Fin (Fintype.card ι₁) → ℕ := fun J => ((eq.symm J).2.1 : ℕ) + (eq.symm J).2.2
-      have hgy : ∀ J, aeval y (diagonal2 (hJoint5 J pt0)) = t ^ carryDifference J * aeval x (diagonal2 (hJoint5 J pt0)) := fun J => by
+      have hgy : ∀ J, aeval y (diagonal2 (hJoint5 J chartIndex4)) = t ^ carryDifference J * aeval x (diagonal2 (hJoint5 J chartIndex4)) := fun J => by
         rw [hDenom2]
-        exact aeval_smul_diagonal (hbIntegrable J pt0) t x
-      have hEvalY : ∀ J, cotangentPairing (hJoint5 J) pt0 i y D = t ^ (2 * carryDifference J) * cotangentPairing (hJoint5 J) pt0 i x D := fun J => by
+        exact aeval_smul_diagonal (hbIntegrable J chartIndex4) t x
+      have hEvalY : ∀ J, cotangentPairing (hJoint5 J) chartIndex4 i y D = t ^ (2 * carryDifference J) * cotangentPairing (hJoint5 J) chartIndex4 i x D := fun J => by
         rw [hDenom2]
-        exact cotangentPairing_smul (hbIntegrable J) D pt0 i t x
+        exact cotangentPairing_smul (hbIntegrable J) D chartIndex4 i t x
       have hK := fun J J' => pairing_cross_eq S hσ hDataZ hL' he he₀ hx0 hSigmaEq2 D J J' i
       have hWx := hW o x hxo hSigmaEq2
       have hWAt := hW b y hyb hSigmaY3
-      calc ∑ J, aeval x (lossWeight g pt0 hJoint5 (a o) J) * cotangentPairing (hJoint5 J) pt0 i x D
-          = (∑ J, aeval x (lossWeight g pt0 hJoint5 (a o) J) * cotangentPairing (hJoint5 J) pt0 i x D) *
-              ∑ J', aeval y (lossWeight g pt0 hJoint5 (a b) J') * aeval y (diagonal2 (hJoint5 J' pt0)) ^ 2 := by
+      calc ∑ J, aeval x (lossWeight g chartIndex4 hJoint5 (a o) J) * cotangentPairing (hJoint5 J) chartIndex4 i x D
+          = (∑ J, aeval x (lossWeight g chartIndex4 hJoint5 (a o) J) * cotangentPairing (hJoint5 J) chartIndex4 i x D) *
+              ∑ J', aeval y (lossWeight g chartIndex4 hJoint5 (a b) J') * aeval y (diagonal2 (hJoint5 J' chartIndex4)) ^ 2 := by
             rw [hWAt, mul_one]
-        _ = (∑ J, aeval x (lossWeight g pt0 hJoint5 (a o) J) * aeval x (diagonal2 (hJoint5 J pt0)) ^ 2) *
-              ∑ J', aeval y (lossWeight g pt0 hJoint5 (a b) J') * cotangentPairing (hJoint5 J') pt0 i y D := by
+        _ = (∑ J, aeval x (lossWeight g chartIndex4 hJoint5 (a o) J) * aeval x (diagonal2 (hJoint5 J chartIndex4)) ^ 2) *
+              ∑ J', aeval y (lossWeight g chartIndex4 hJoint5 (a b) J') * cotangentPairing (hJoint5 J') chartIndex4 i y D := by
             rw [Finset.sum_mul_sum, Finset.sum_mul_sum]
             refine Finset.sum_congr rfl fun J _ => Finset.sum_congr rfl fun J' _ => ?_
             rw [hgy J', hEvalY J']
-            linear_combination (aeval x (lossWeight g pt0 hJoint5 (a o) J) * aeval y (lossWeight g pt0 hJoint5 (a b) J') *
+            linear_combination (aeval x (lossWeight g chartIndex4 hJoint5 (a o) J) * aeval y (lossWeight g chartIndex4 hJoint5 (a b) J') *
               t ^ (2 * carryDifference J')) * hK J J'
         _ = _ := by rw [hWx, one_mul]
   · intro i b l
@@ -245,7 +245,7 @@ theorem addition_law_result_of_identities : AdditionLawIdentitiesStatement := by
     obtain ⟨C1, hOneLe2⟩ : ∃ C1, C1 = ((C0 + 1) ^ 2 + 1) ^ 2 := ⟨_, rfl⟩
     have hCOneBound : (C0 + 1) ^ 2 ≤ C1 := by rw [hOneLe2]; nlinarith
     have hCZeroLeOne3 : C0 ≤ C1 := le_trans (by nlinarith) hCOneBound
-    have hDLe4 : ∀ J, IsSizeBounded C1 s (diagonal2 (hJoint5 J pt0)) := fun J => ((hComponentSize J pt0).diagonal2 hs).mono hCOneBound hs0
+    have hDLe4 : ∀ J, IsSizeBounded C1 s (diagonal2 (hJoint5 J chartIndex4)) := fun J => ((hComponentSize J chartIndex4).diagonal2 hs).mono hCOneBound hs0
     have hpS : ∀ J i l, IsSizeBounded C1 s (diagonal2 (pderiv (Sum.inl l) (hJoint5 J i))) := fun J i l => by
       have := (((hComponentSize J i).pderiv2 hs (Sum.inl l)).diagonal2 hs)
       rw [hOneLe2]
@@ -256,14 +256,14 @@ theorem addition_law_result_of_identities : AdditionLawIdentitiesStatement := by
       rw [hCTwoLe]
       exact le_trans (by omega) (Nat.le_self_pow (by norm_num) _)
     obtain ⟨FieldEmbeddingTransfer, hCLe⟩ : ∃ FieldEmbeddingTransfer, FieldEmbeddingTransfer = 2 * (hTwoLeC + hTwoLeC) := ⟨_, rfl⟩
-    have hq2 : ∀ J i l, IsSizeBounded FieldEmbeddingTransfer s (crossDerivTerm (hJoint5 J) pt0 i l) := fun J i l => by
-      have := ((hpS J i l).mul hs (hDLe4 J)).sub2 hs ((hSizeAux13 J i).mul hs (hpS J pt0 l))
+    have hq2 : ∀ J i l, IsSizeBounded FieldEmbeddingTransfer s (crossDerivTerm (hJoint5 J) chartIndex4 i l) := fun J i l => by
+      have := ((hpS J i l).mul hs (hDLe4 J)).sub2 hs ((hSizeAux13 J i).mul hs (hpS J chartIndex4 l))
       rw [hCLe, hCTwoLe]
       exact this
     obtain ⟨DiagonalAbsoluteValueEstimates, hCPowBound⟩ : ∃ DiagonalAbsoluteValueEstimates, DiagonalAbsoluteValueEstimates = hTwoLeC + 2 * g := ⟨_, rfl⟩
     have hMapLe2 : ∀ κ, IsSizeBounded DiagonalAbsoluteValueEstimates s (f κ) := by
       rintro (⟨J, b'⟩ | ⟨i', l'⟩)
-      · have h := ((hDLe4 J).mul hs (hDLe4 J)).x_pow_mul b' (2 * g - 2 * (diagonal2 (hJoint5 J pt0)).totalDegree) hs0
+      · have h := ((hDLe4 J).mul hs (hDLe4 J)).x_pow_mul b' (2 * g - 2 * (diagonal2 (hJoint5 J chartIndex4)).totalDegree) hs0
         rw [← pow_two, mul_comm (X b' ^ _) _, ← hCTwoLe] at h
         exact h.mono (C' := DiagonalAbsoluteValueEstimates) (by rw [hCPowBound]; omega) hs0
       · have h := (hLeS i').x_pow_mul l' (2 * g - (σ i').totalDegree) hs0
@@ -293,20 +293,20 @@ theorem addition_law_result_of_identities : AdditionLawIdentitiesStatement := by
       rw [hDBound5]
       simpa [Fintype.card_fin] using this
     obtain ⟨growthStatement, hSixLe⟩ : ∃ growthStatement, growthStatement = 2 * (S.r + 1 + 1) ^ 2 * (ValuativeCertificate + 2 * g) := ⟨_, rfl⟩
-    have hwAux4 : ∀ b J, IsSizeBounded growthStatement s (lossWeight g pt0 hJoint5 (a b) J) := fun b J => by
+    have hwAux4 : ∀ b J, IsSizeBounded growthStatement s (lossWeight g chartIndex4 hJoint5 (a b) J) := fun b J => by
       have := IsSizeBounded.sum2 hs Finset.univ
-        (f := fun b' => a b (.inl (J, b')) * X b' ^ (2 * g - 2 * (diagonal2 (hJoint5 J pt0)).totalDegree)) (C := ValuativeCertificate + 2 * g)
+        (f := fun b' => a b (.inl (J, b')) * X b' ^ (2 * g - 2 * (diagonal2 (hJoint5 J chartIndex4)).totalDegree)) (C := ValuativeCertificate + 2 * g)
         fun b' _ => by
-          have h := (haS b (.inl (J, b'))).x_pow_mul b' (2 * g - 2 * (diagonal2 (hJoint5 J pt0)).totalDegree) hs0
+          have h := (haS b (.inl (J, b'))).x_pow_mul b' (2 * g - 2 * (diagonal2 (hJoint5 J chartIndex4)).totalDegree) hs0
           rw [mul_comm (X b' ^ _) _] at h
           exact h.mono (C' := ValuativeCertificate + 2 * g) (by omega) hs0
       rw [Finset.card_univ, Fintype.card_fin, ← hSixLe] at this
       exact this
     obtain ⟨SupportingConditions, hPowerBound17⟩ : ∃ SupportingConditions, SupportingConditions = (growthStatement + FieldEmbeddingTransfer + 1) ^ 4 := ⟨_, rfl⟩
     obtain ⟨EventualFormRepresentation, hEightLeMax⟩ : ∃ EventualFormRepresentation, EventualFormRepresentation = 2 * (Fintype.card ι₁ + 1) ^ 2 * SupportingConditions := ⟨_, rfl⟩
-    have hEraseSumLe : IsSizeBounded EventualFormRepresentation s (weightedCrossSum g pt0 hJoint5 (a b) i l) := by
+    have hEraseSumLe : IsSizeBounded EventualFormRepresentation s (weightedCrossSum g chartIndex4 hJoint5 (a b) i l) := by
       have := IsSizeBounded.sum2 hs Finset.univ
-        (f := fun J => lossWeight g pt0 hJoint5 (a b) J * crossDerivTerm (hJoint5 J) pt0 i l) (C := SupportingConditions) fun J _ => by
+        (f := fun J => lossWeight g chartIndex4 hJoint5 (a b) J * crossDerivTerm (hJoint5 J) chartIndex4 i l) (C := SupportingConditions) fun J _ => by
           rw [hPowerBound17]
           exact (hwAux4 b J).mul hs (hq2 J i l)
       rw [Finset.card_univ, Fintype.card_fin, ← hEightLeMax] at this

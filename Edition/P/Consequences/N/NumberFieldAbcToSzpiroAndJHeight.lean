@@ -21,21 +21,21 @@ namespace ArithmeticResults
 
 open StatementData
 
-private theorem uniform_field_bounds_of_abc_aux (hScale2 : LocalMinimalScaleBound)
-    (hCount4 : LocalScaleImpliesRadicalOrderBound) (hSumSpec3 : GlobalInvariantHeightComparisons) (hEstimateAux8 : ExceptionalJDiscriminantBound)
-    (hApprox : UniformAbcImpliesJointEstimate) (hImpliesBounds : UniformJointEstimatesImplyBounds) (hU : Uniform3) :
+private theorem uniform_field_bounds_of_abc_aux (hLocalMinScale : LocalMinimalScaleBound)
+    (hLocalScaleRadical : LocalScaleImpliesRadicalOrderBound) (hHeightComparisons2 : GlobalInvariantHeightComparisons) (hExceptionalJ : ExceptionalJDiscriminantBound)
+    (hHeightLe40 : UniformAbcImpliesJointEstimate) (hJointToBounds : UniformJointEstimatesImplyBounds) (hU : Uniform3) :
     UniformFieldSzpiroBound ∧ UniformFieldJHeightBound :=
-  hImpliesBounds fun ε hε hε' d ↦
+  hJointToBounds fun ε hε hε' d ↦
     let ⟨A, hA⟩ := hU ε hε d
-    ⟨A, hApprox d ε A hε hε' hA (hCount4 hScale2) hSumSpec3 hEstimateAux8⟩
+    ⟨A, hHeightLe40 d ε A hε hε' hA (hLocalScaleRadical hLocalMinScale) hHeightComparisons2 hExceptionalJ⟩
 
-private theorem sharp_field_bounds_of_abc_aux (hScale2 : LocalMinimalScaleBound)
-    (hCount4 : LocalScaleImpliesRadicalOrderBound) (hSumSpec3 : GlobalInvariantHeightComparisons) (hEstimateAux8 : ExceptionalJDiscriminantBound)
-    (hApprox : SharpAbcImpliesJointEstimate) (hImpliesBounds : SharpJointEstimatesImplyBounds) (hU : UniformNumberFieldAbc) :
+private theorem sharp_field_bounds_of_abc_aux (hLocalMinScale : LocalMinimalScaleBound)
+    (hLocalScaleRadical : LocalScaleImpliesRadicalOrderBound) (hHeightComparisons2 : GlobalInvariantHeightComparisons) (hExceptionalJ : ExceptionalJDiscriminantBound)
+    (hHeightLe40 : SharpAbcImpliesJointEstimate) (hJointToBounds : SharpJointEstimatesImplyBounds) (hU : UniformNumberFieldAbc) :
     SharpFieldSzpiroBound ∧ SharpFieldJHeightBound :=
-  hImpliesBounds fun ε hε hε' d ↦
+  hJointToBounds fun ε hε hε' d ↦
     let ⟨C, hC⟩ := hU ε hε d
-    ⟨C, hApprox d ε C hε hε' hC (hCount4 hScale2) hSumSpec3 hEstimateAux8⟩
+    ⟨C, hHeightLe40 d ε C hε hε' hC (hLocalScaleRadical hLocalMinScale) hHeightComparisons2 hExceptionalJ⟩
 
 theorem uniform_field_szpiro_of_abc : UniformAbcImpliesFieldSzpiro := fun hU ↦
   (uniform_field_bounds_of_abc_aux divAt_six_of_minimal_invariants local_bound_of_minimal_model_bound

@@ -69,10 +69,10 @@ theorem exists_plane_model_with_first_coord {x : K} (hx : Transcendental F x) :
     IsIntegral.map_of_comp_eq
       (((algebraMap K L).comp (Algebra.adjoin F {x}).val.toRingHom).codRestrict
         (Algebra.adjoin k {algebraMap K L x}) hmem) (algebraMap K L) (by ext; rfl) hint
-  have hreg := (integral_iff_nonnegative_orders hsep _).1 hIntegral41
+  have hreg := (isIntegral_adjoin_iff_valuation_nonneg hsep _).1 hIntegral41
   have hm : (minpoly k⟮algebraMap K L x⟯ (algebraMap K L (c • y₀))).Monic :=
     minpoly.monic (Algebra.IsIntegral.isIntegral _)
-  choose q hq using fun i : ℕ => minpoly_coeff_eq_aeval_of_orders hsep _ hreg i
+  choose q hq using fun i : ℕ => exists_minpoly_coeff_eq_aeval hsep _ hreg i
   set m := minpoly k⟮algebraMap K L x⟯ (algebraMap K L (c • y₀)) with hValMul
   set φ := (aeval (AdjoinSimple.gen k (algebraMap K L x)) :
     k[X] →ₐ[k] k⟮algebraMap K L x⟯).toRingHom with hφ

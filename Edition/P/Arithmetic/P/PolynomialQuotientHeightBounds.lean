@@ -12,7 +12,8 @@ public import P.Vojta.L.LogHeightSubadditivity
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Bounded2 StatementData NumberField Height MvPolynomial Module
+open ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Bounded2 StatementData
+    NumberField Height MvPolynomial Module
 
 private def coeffAbsSum7 {σ : Type} (P : MvPolynomial σ ℤ) : ℝ := ∑ t ∈ P.support, |(P.coeff t : ℝ)|
 

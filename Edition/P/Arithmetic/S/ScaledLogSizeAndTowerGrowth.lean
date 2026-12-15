@@ -20,7 +20,7 @@ theorem imported_below_pow_of_le_two_pow {y c a b j : ℕ} (ha : ImportedBelow 0
 
 theorem base_power_four_add_one_bounds (l : ℕ) : l ≤ LocalCertificateExistence.basePowerFourBound l + 1 ∧ LocalCertificateExistence.basePowerFourBound l + 1 ≤ 2 ^ (l + 7) := by
   have e : LocalCertificateExistence.basePowerFourBound l + 1 = 2 ^ (2 * ((l + 6 + 1) / 2)) := by
-    rw [LocalCertificateExistence.basePowerFourBound, LocalCertificateExistence.powerFourBound, LocalCertificateExistence.baseOffset, pow_mul, Nat.sub_add_cancel (Nat.one_le_pow _ _ (by norm_num)),
+    rw [LocalCertificateExistence.basePowerFourBound, LocalCertificateExistence.powerFourBound, LocalCertificateExistence.bounded_C_of_natAbs_le2, pow_mul, Nat.sub_add_cancel (Nat.one_le_pow _ _ (by norm_num)),
       show 4 = 2 ^ 2 from rfl]
   rw [e]
   exact ⟨Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_right two_pos (by omega)), Nat.pow_le_pow_right two_pos (by omega)⟩
@@ -35,17 +35,17 @@ theorem quadratic_mul_degree_le_two_pow {d r : ℕ} (hr : 1 ≤ r) (hd : d ≤ r
 
 theorem growth_bound_below_triple_scale {d r l S : ℕ} (hl : 20 ≤ l) (hr : r ≤ l) (hd : d ≤ l) (hS : LocalCertificateExistence.basePowerFourBound l + 1 = S) :
     ImportedBelow 0 (S + 2 * S) 40 (requiredDegree d r LocalCertificateExistence.mul_integer_log_height_zero_le2 l (LocalCertificateExistence.basePowerFourBound l) (LocalCertificateExistence.auxiliaryDegreeBound l)) := by
-  have hLogS : l ≤ S := hS ▸ (base_power_four_add_one_bounds l).1
+  have hLLeS : l ≤ S := hS ▸ (base_power_four_add_one_bounds l).1
   have small : ∀ {y a : ℕ}, a ≤ y → ImportedBelow 0 y 0 a := fun h => tower_bound_of_le_two_pow (h.trans Nat.lt_two_pow_self.le)
   have n₀ := @tower_bound_of_le_two_pow_twenty 0 S (by omega)
   have n := @tower_bound_of_le_two_pow_twenty 0 (S + 2 * S) (by omega)
   have N := ((n₀ 2).mul (((n₀ 8).mul ((small hS.le).pow 2)).mul
-    ((small hLogS).add (n₀ (LocalCertificateExistence.growthBound5 + 2) (by decide))))).add (n₀ 1)
+    ((small hLLeS).add (n₀ (LocalCertificateExistence.growthBound5 + 2) (by decide))))).add (n₀ 1)
   have κ : ImportedBelow 0 (S + 2 * S) 20 (LocalCertificateExistence.auxiliaryDegreeBound l + 1) :=
     ((imported_below_pow_of_le_two_pow N (Nat.pow_le_pow_right two_pos (show 2 * LocalCertificateExistence.basePowerFourBound l ≤ 2 * S by omega))).of_le2
       (iterated_quadratic_step_add_one_le_pow _ _)).mono (by decide)
   have P : ImportedBelow 0 (S + 2 * S) 2 ((8 * d) ^ (d + 1)) :=
-    imported_below_pow_of_le_two_pow ((n₀ 8).mul (small (hd.trans hLogS)))
+    imported_below_pow_of_le_two_pow ((n₀ 8).mul (small (hd.trans hLLeS)))
       ((show d + 1 ≤ 2 * S by omega).trans Nat.lt_two_pow_self.le)
   have D : ImportedBelow 0 (S + 2 * S) 0 d := small (by omega)
   have R : ImportedBelow 0 (S + 2 * S) 0 r := small (by omega)

@@ -36,10 +36,10 @@ private theorem shear_linear_map_injective (x : mixedSpace F) {ε : ℝ} (hε : 
   simp only [shearLinearMap, LinearMap.coe_mk, AddHom.coe_mk, WithLp.ofLp_toLp, Prod.mk.injEq,
     EmbeddingLike.apply_eq_iff_eq] at h'
   obtain ⟨h1, h2⟩ := h'
-  have hFirst : q.1 = r.1 := smul_right_injective _ hε h1
+  have hFst : q.1 = r.1 := smul_right_injective _ hε h1
   have h2' : q.2 + x * q.1 = r.2 + x * r.1 := smul_right_injective _ (inv_ne_zero hε) h2
-  rw [hFirst] at h2'
-  exact Prod.ext hFirst (add_right_cancel h2')
+  rw [hFst] at h2'
+  exact Prod.ext hFst (add_right_cancel h2')
 
 private theorem mem_span_basis_image_iff {N M : Type*} [AddCommGroup N] [AddCommGroup M] {ι : Type*}
     (v : Basis ι ℤ N) (Ψ : N →+ M) (z : M) :
@@ -61,7 +61,7 @@ theorem linear_independent_mixed_basis_image (x : mixedSpace F) {ε : ℝ} (hε 
     AddMonoidHom.prodMap (mixedEmbedding F).toAddMonoidHom (mixedEmbedding F).toAddMonoidHom |>.comp integralPairEmbedding
   have hw : LinearIndependent ℝ fun i => Φ (v i) := by
     refine linearIndependent_of_top_le_span_of_card_eq_finrank ?_ ?_
-    · have hDataZ : ∀ p, Φ p ∈ Submodule.span ℝ (Set.range fun i => Φ (v i)) := fun p =>
+    · have hSpan : ∀ p, Φ p ∈ Submodule.span ℝ (Set.range fun i => Φ (v i)) := fun p =>
         Submodule.span_le_restrictScalars ℤ ℝ _ ((mem_span_basis_image_iff v Φ _).mpr ⟨p, rfl⟩)
       let B := (latticeBasis F).prod (latticeBasis F)
       rw [← B.span_eq, Submodule.span_le]
@@ -70,11 +70,11 @@ theorem linear_independent_mixed_basis_image (x : mixedSpace F) {ε : ℝ} (hε 
       · have hj : B (Sum.inl j) = Φ (RingOfIntegers.basis F j, 0) := by
           simp [B, Φ, integralPairEmbedding, integralBasis_apply]
         rw [hj]
-        exact hDataZ _
+        exact hSpan _
       · have hj : B (Sum.inr j) = Φ (0, RingOfIntegers.basis F j) := by
           simp [B, Φ, integralPairEmbedding, integralBasis_apply]
         rw [hj]
-        exact hDataZ _
+        exact hSpan _
     · rw [← Module.finrank_eq_card_basis v, Module.finrank_prod, Module.finrank_prod,
         RingOfIntegers.rank, mixedEmbedding.finrank]
   exact hw.map' (shearLinearMap x ε) (LinearMap.ker_eq_bot.mpr (shear_linear_map_injective x hε))

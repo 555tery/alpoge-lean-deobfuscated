@@ -7,8 +7,8 @@ quantifiers, membership, set inclusion, equality and images.
 import P.AdditionalResults.C.ComplexDefinabilityClosureAxioms
 set_option autoImplicit false
 noncomputable section
-namespace FieldClosureComparison.FormulaClosureLemmas
-open MvPolynomial FieldClosureComparison.complementDigitSum
+namespace Complexes.FormulaClosureLemmas
+open MvPolynomial Complexes.FirstOrder3
 variable {Γ Δ Θ : EncodedContext} {σ : Δ.α → Γ.α} {τ : Θ.α → Δ.α} {P Q : Γ.α → Prop} {ι κ : Γ.α → Type} [∀ a, NatCoded (ι a)] [∀ a, NatCoded (κ a)] {N : Γ.α → ℕ}
 theorem isFormula_of_iff2 (h : IsFormula Γ P) (e : ∀ a, P a ↔ Q a) : IsFormula Γ Q := h.imp fun _ k => ⟨k.1, fun a => (e a).symm.trans (k.2 a)⟩
 theorem bound_const (c : ℕ) : bigN Γ fun _ => c := ⟨fun _ => c, Primrec.const c, fun _ => rfl⟩
@@ -62,4 +62,4 @@ theorem constructible_image [∀ a, Fintype (κ a)] (t' : IsPrimrecBoundedIndex 
     DefinableSetFamily Γ fun a => φ a '' S a :=
   ex K (Γ := Γ.flattenMatrix κ) (sort_comp2 K (morphism_sigma_fst2 K) t) (R := fun z x => x ∈ S z.1 ∧ φ z.1 x = z.2) (isFormula_and2 K (constructible_comp K (morphism_sigma_fst2 K) h)
     (isFormula_family_eq2 K (sort_comp2 K (morphism_comp3 K (morphism_sigma_fst2 K) (morphism_sigma_fst2 K)) t') (flattenMatrix K ((K.mor Γ ι).2.2.2.2.2 (Γ.flattenMatrix κ) _ (morphism_sigma_fst2 K)).2.2.1 v) (flattenMatrix K (morphism_sigma_fst2 K) (family_snd K))))
-end FieldClosureComparison.FormulaClosureLemmas
+end Complexes.FormulaClosureLemmas

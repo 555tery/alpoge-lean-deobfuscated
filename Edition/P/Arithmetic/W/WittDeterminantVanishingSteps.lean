@@ -11,7 +11,7 @@ public import P.Vojta.I.IndependentSectionsFromPeriodBounds
 
 noncomputable section
 namespace ArithmeticCore.Variants2.PeriodBounds.wittDeterminantVanishingCriterion
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure
 
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {α β σ μ : Type} {d : ℕ}

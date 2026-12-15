@@ -17,7 +17,7 @@ variable {K : Ground2} {A : AbelianVariety2 K} {r : ℕ}
 theorem exists_closed_locus_of_homogeneous (c : A.importedCharts (r + 1)) (q : MvPolynomial (Fin (r + 1)) K) (m : ℕ) (hq : q.IsHomogeneous m) :
     ∃ Z : Set A.X.left, IsClosed Z ∧ ∀ P y, c.RepresentsPoint P y → (Set.range P.left ⊆ Z ↔ aeval y q = 0) := by
   classical
-  let V : A.X.left.Opens := ⨆ j, A.X.left.basicOpen (c.residueAlgHom j q)
+  let V : A.X.left.Opens := ⨆ j, A.X.left.basicOpen (c.chartEvalHom3 j q)
   refine ⟨(V : Set A.X.left)ᶜ, V.isOpen.isClosed_compl, ?_⟩
   rintro P y ⟨j₀, h₀, hAux4, hy⟩
   obtain ⟨x₀⟩ : Nonempty (Spec (.of Algebraic2)) := inferInstanceAs (Nonempty (PrimeSpectrum Algebraic2))
@@ -27,13 +27,13 @@ theorem exists_closed_locus_of_homogeneous (c : A.importedCharts (r + 1)) (q : M
   have hrange : Set.range P.left ⊆ (V : Set A.X.left)ᶜ ↔ P.left x₀ ∉ V :=
     ⟨fun H => H ⟨x₀, rfl⟩, fun H _ ⟨x, hx⟩ => hx ▸ Subsingleton.elim x₀ x ▸ H⟩
   have hVal2 : ∀ j (h : ⊤ ≤ P.left ⁻¹ᵁ c.domain j),
-      aeval y q = y j ^ m * value2 P.left _ (c.residueAlgHom j q) := by
+      aeval y q = y j ^ m * value2 P.left _ (c.chartEvalHom3 j q) := by
     intro j h
     have hyw : y = fun i => y j * value2 P.left _ (c.ratio j i) := funext fun i => by
       rw [hy i, hy j, c.ratio_mul Algebraic2 P.left j j₀ i h h₀, _root_.mul_assoc]
     rw [c.value_residue_alg_hom P h]
     conv_lhs => rw [hyw]
-    rw [aeval_def, ClosedSetHomogeneousCuts.eval2_smul_of_homogeneous3 _ hq]
+    rw [aeval_def, ClosedSetHomogeneousCuts.eval_smul_of_isHomogeneous16 _ hq]
   rw [hrange]
   simp only [V, TopologicalSpace.Opens.mem_iSup, not_exists]
   constructor

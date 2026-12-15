@@ -63,7 +63,8 @@ theorem generated_meetKernel (l l' : StageRepresentative A σ) (J : ℕ) : A.Gen
   generated_inf (generated_direct_sum (l.word J) (l'.word J)) (generated_comap _ generated_bot)
 
 def meet2 (l l' : StageRepresentative A σ) : StageRepresentative A σ :=
-  of_dist_le2 (meetKernel l l') (fun J => Matrix.fromCols 0 (l'.t J)) (generated_meetKernel l l') (eventually_sum_card_cube_le l l') (eventually_zero_left_entries_bounded l l')
+  of_dist_le2 (meetKernel l l') (fun J => Matrix.fromCols 0 (l'.t J)) (generated_meetKernel l l')
+      (eventually_sum_card_cube_le l l') (eventually_zero_left_entries_bounded l l')
 
 theorem le_join_left (l l' : StageRepresentative A σ) : l ≤ append2 l l' :=
   le_mk_iff.2 ⟨_, (boundedStructure_ofFun fun _ => id).fromRows2 boundedStructure_zero, .of_forall fun J x hx => by
@@ -77,7 +78,8 @@ theorem le_join_right2 (l l' : StageRepresentative A σ) : l' ≤ append2 l l' :
 
 theorem meet_le_left (l l' : StageRepresentative A σ) : meet2 l l' ≤ l :=
   mk_le_iff.2 ⟨_, (boundedStructure_ofFun fun _ => .inl).neg2, .of_forall fun J x hx => by
-    rw [arithmeticAction_neg_apply, arithmeticAction_selection_apply, arithmeticAction_fromCols, arithmeticAction_zero_apply, zero_add, map_neg]
+    rw [arithmeticAction_neg_apply, arithmeticAction_selection_apply, arithmeticAction_fromCols,
+        arithmeticAction_zero_apply, zero_add, map_neg]
     exact ⟨(l.S J).1.neg_mem (mem_meetKernel_iff.1 hx).1.1, eq_neg_of_add_eq_zero_right (mem_meetKernel_iff.1 hx).2⟩⟩
 
 theorem meet_le_right (l l' : StageRepresentative A σ) : meet2 l l' ≤ l' :=
@@ -93,14 +95,16 @@ theorem unit_boundedBelowByShift : (o : StageRepresentative A σ).BoundedBelowBy
 theorem shift_mono2 (l : StageRepresentative A σ) {ϑ outerShift : ℝ} (h : ϑ ≤ outerShift) : shift2 ϑ l ≤ shift2 outerShift l :=
   (le_shift_of_nonneg (outerShift - ϑ) (sub_nonneg.2 h) _).trans (by simpa using (shift_shift_equiv_shift_add ϑ (outerShift - ϑ) l).1)
 
-theorem BoundedBelowByShift.meet2 {l l' : StageRepresentative A σ} (h : l.BoundedBelowByShift) (h' : l'.BoundedBelowByShift) : (meet2 l l').BoundedBelowByShift := by
+theorem BoundedBelowByShift.meet2 {l l' : StageRepresentative A σ} (h : l.BoundedBelowByShift) (h' :
+    l'.BoundedBelowByShift) : (meet2 l l').BoundedBelowByShift := by
   obtain ⟨φ, hφ⟩ := h
   obtain ⟨φ', hφ'⟩ := h'
   obtain ⟨g, hg, e⟩ := const_le_iff.1 ((shift_mono2 o (neg_le_neg (le_max_left φ φ'))).trans hφ)
   obtain ⟨g', hg', e'⟩ := const_le_iff.1 ((shift_mono2 o (neg_le_neg (le_max_right φ φ'))).trans hφ')
   refine ⟨max φ φ', const_le_mk_iff.2 ⟨_, hg.neg2.fromRows2 hg', ?_⟩⟩
   filter_upwards [e, e'] with J e e' x hx
-  rw [arithmeticAction_fromRows, arithmeticAction_neg_apply, mem_meetKernel_iff, arithmeticAction_fromCols, arithmeticAction_zero_apply, zero_add, Sum.elim_comp_inl, Sum.elim_comp_inr,
+  rw [arithmeticAction_fromRows, arithmeticAction_neg_apply, mem_meetKernel_iff, arithmeticAction_fromCols,
+      arithmeticAction_zero_apply, zero_add, Sum.elim_comp_inl, Sum.elim_comp_inr,
     map_neg, ← (e x hx).2, ← (e' x hx).2]
   exact ⟨⟨⟨(l.S J).1.neg_mem (e x hx).1, (e' x hx).1⟩, neg_add_cancel _⟩, (e' x hx).2⟩
 
@@ -124,20 +128,24 @@ theorem rationalVolume_meetKernel (d : DegreeTheory A) {ι ι' : Type} [Fintype 
       refine ⟨Sum.elim x y, ⟨⟨hx, hy⟩, SubmoduleModel.Sub.mem_comap2.2 (SubmoduleModel.Sub.mem_bot2.2 ?_)⟩, hProjRight _⟩
       rw [arithmeticAction_fromCols]
       exact add_eq_zero_iff_eq_neg.2 e
-  have ker : K ⊓ SubmoduleModel.Sub.comap2 (t' * pr) ⊥ = blockSum2 (S ⊓ SubmoduleModel.Sub.comap2 t ⊥) (S' ⊓ SubmoduleModel.Sub.comap2 t' ⊥) := by
+  have ker : K ⊓ SubmoduleModel.Sub.comap2 (t' * pr) ⊥ = blockSum2 (S ⊓ SubmoduleModel.Sub.comap2 t ⊥) (S' ⊓
+      SubmoduleModel.Sub.comap2 t' ⊥) := by
     refine SubmoduleModel.Sub.ext fun x => ?_
-    simp only [hK, SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.mem_comap2, SubmoduleModel.Sub.mem_bot2, arithmeticAction_fromCols, arithmeticAction_mul_apply, hProjRight]
+    simp only [hK, SubmoduleModel.Sub.mem_inf2, SubmoduleModel.Sub.mem_prod2, SubmoduleModel.Sub.mem_comap2,
+        SubmoduleModel.Sub.mem_bot2, arithmeticAction_fromCols, arithmeticAction_mul_apply, hProjRight]
     exact ⟨fun ⟨⟨h, e⟩, e'⟩ => ⟨⟨h.1, by simpa [e'] using e⟩, h.2, e'⟩,
       fun ⟨h, h'⟩ => ⟨⟨⟨h.1, h'.1⟩, by rw [h.2, h'.2, add_zero]⟩, h'.2⟩⟩
   have zero : ∀ {X : A.M.Sub ι} {X' : A.M.Sub ι'}, A.Generated X → A.Generated X' → d.rationalVolume (blockSum2 X X') pr = 0 := by
     intro X X' hX hX'
     have := d.rationalVolume_fromCols_of_map_le hX hX' (0 : Matrix Unit ι ℚ) 0 (by simp)
-    rw [Matrix.fromCols_zero, d.rationalVolume_eq_zero_of_map_bot hX (by simp), d.rationalVolume_eq_zero_of_map_bot (generated_direct_sum hX hX') (by simp),
+    rw [Matrix.fromCols_zero, d.rationalVolume_eq_zero_of_map_bot hX (by simp),
+        d.rationalVolume_eq_zero_of_map_bot (generated_direct_sum hX hX') (by simp),
       SubmoduleModel.Sub.comap_zero2, inf_top_eq] at this
     linarith
   have h₁ := d.rationalVolume_fromCols_of_map_le hS hS' t t' (ht ▸ le_top)
   have h₂ := d.rationalVolume_mul_add_kernel wK t' pr
-  rw [ker, zero (generated_inf hS (generated_comap _ generated_bot)) (generated_inf hS' (generated_comap _ generated_bot)), hMapPrEq, mul] at h₂
+  rw [ker, zero (generated_inf hS (generated_comap _ generated_bot)) (generated_inf hS' (generated_comap _ generated_bot)),
+      hMapPrEq, mul] at h₂
   linarith
 
 variable {d : DegreeTheory A} (R : (rankStructure d σ).Real)
@@ -152,7 +160,8 @@ theorem realize_join (l l' : StageRepresentative A σ) : R.U (append2 l l') = R.
   exact congrArg Subtype.val (ValuedLattice.eq_of_le_of_val_le (L := R.C.L Unit)
     (a := ⟨_, R.C.supShiftedOriginMem φ _ mem⟩) (b := ⟨_, R.C.supShiftedOriginMem φ _ (R.mem _)⟩) (sup_le_sup_right le _) volume3.ge)
 
-theorem realize_meet {l l' : StageRepresentative A σ} (h : l.BoundedBelowByShift) (h' : l'.BoundedBelowByShift) : R.U (meet2 l l') = R.U l ⊓ R.U l' := by
+theorem realize_meet {l l' : StageRepresentative A σ} (h : l.BoundedBelowByShift) (h' : l'.BoundedBelowByShift) :
+    R.U (meet2 l l') = R.U l ⊓ R.U l' := by
   have le : R.U (meet2 l l') ≤ R.U l ⊓ R.U l' := le_inf (R.mono (meet_le_left l l')) (R.mono (meet_le_right l l'))
   obtain ⟨mem, -, lim⟩ := h.U R
   obtain ⟨mem', -, lim'⟩ := h'.U R
@@ -167,7 +176,8 @@ theorem realize_meet {l l' : StageRepresentative A σ} (h : l.BoundedBelowByShif
   · filter_upwards [h.eventually_map_eq_top] with J hIndexJ
     rw [meet2, append2, height_mk, height_mk, meetKernel, rationalVolume_meetKernel d (l.word J) (l'.word J) _ hIndexJ, sub_div, add_div]
 
-theorem modularAction_mono (g : ℕ → finiteRenamingGroup CoordSlot) {l l' : StageRepresentative A σ} (h : l ≤ l') : modularAction g l ≤ modularAction g l' := by
+theorem modularAction_mono (g : ℕ → finiteRenamingGroup CoordSlot) {l l' : StageRepresentative A σ} (h :
+    l ≤ l') : modularAction g l ≤ modularAction g l' := by
   obtain ⟨k, hk, e⟩ := h
   refine ⟨k, hk, e.mono fun J hIndexJ => ⟨?_, ?_⟩⟩
   · exact ((A.act.hom (g J)).mapComm _ _).ge.trans ((A.act.hom (g J)).mono hIndexJ.1)
@@ -176,7 +186,8 @@ theorem modularAction_mono (g : ℕ → finiteRenamingGroup CoordSlot) {l l' : S
     rfl
 
 theorem modularAction_one (g : ℕ → finiteRenamingGroup CoordSlot) {S : ℕ → A.M.Sub Unit} (h : ∀ J, A.Generated (S J)) :
-    (modularAction g (sub2 S h) : StageRepresentative A σ) = sub2 (fun J => (A.act.hom (g J)).app Unit (S J)) fun J => generated_action _ (h J) := by
+    (modularAction g (sub2 S h) : StageRepresentative A σ) = sub2 (fun J => (A.act.hom (g J)).app Unit (S J)) fun J =>
+        generated_action _ (h J) := by
   simp only [modularAction, sub2, of_dist_le2]
   congr
   exact funext fun J => (A.act.hom (g J)).mapComm _ _

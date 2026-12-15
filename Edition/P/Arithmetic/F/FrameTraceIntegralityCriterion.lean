@@ -37,7 +37,7 @@ private theorem IntegralPlaneModel.plane_coeffs_valuation_le_one (h : η.Integra
         (by rw [hP.monic.leadingCoeff, leadingCoeff_X_pow])
   have hW : aevalAeval η.T y (G - X ^ G.natDegree) ∈ W := by
     rw [map_sub, hP.aeval_eq_zero, map_pow, aevalAeval_Y, zero_sub]
-    exact neg_mem (pow_mem h.y_mem_point_ring _)
+    exact neg_mem (pow_mem h.yMem _)
   have hc := h.hCoeffsMem4 _ hlt hW j
   by_cases hj : j = G.natDegree
   · intro i
@@ -64,7 +64,7 @@ theorem IntegralPlaneModel.mem_of_trace_coeffs_integral (h : η.IntegralPlaneMod
     | succ k ih =>
       intro i hi
       rw [coeff_minpolyDiv, hP.minpoly_eq_map_aeval, coeff_map]
-      refine add_mem ?_ (mul_mem (ih (i + 1) (by omega)) h.y_mem_point_ring)
+      refine add_mem ?_ (mul_mem (ih (i + 1) (by omega)) h.yMem)
       rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, ← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
       exact h.aeval_mem_of_degree_bound (h.plane_coeffs_valuation_le_one _)
   rw [← pb.basis.traceDual.sum_repr u]

@@ -164,9 +164,9 @@ theorem theta_form_lift : ThetaFormLift := by
       (fun i => algebraMap k V.K u *
         (V.coord i / V.coord ⟨j / 2, by have := j.isLt; omega⟩)) := by
     funext i
-    have h0 := V.coord_ne_zero5 0
-    have h1 := V.coord_ne_zero5 ⟨j / 2, by have := j.isLt; omega⟩
-    have h2 := V.coord_ne_zero5 ⟨i / 2, by have := i.isLt; omega⟩
+    have h0 := V.coordNeZero 0
+    have h1 := V.coordNeZero ⟨j / 2, by have := j.isLt; omega⟩
+    have h2 := V.coordNeZero ⟨i / 2, by have := i.isLt; omega⟩
     simp only [thetaInterleavedCoords, interleaveWithTheta, u, map_inv₀, map_pow]
     field_simp
   have hmem : (N : V.K) * (algebraMap k V.K u *

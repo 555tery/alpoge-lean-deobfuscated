@@ -43,11 +43,13 @@ theorem integral_transvection_symmetry : IntegralTransvectionSymmetry := by
     rw [key]
     exact Locality.nondegenerate_comp_equiv hX _
   have hMapEqSelf : ∀ y, CoordinateModels.mapFilt (FiniteRankModel.PreservesDim.id2 W.M) y = y := fun y => rfl
-  refine ⟨_, hE, fun ε hε => ⟨SubmoduleModel.Hom.id2 _, SubmoduleModel.Hom.id2 _, FiniteRankModel.PreservesDim.id2 _, FiniteRankModel.PreservesDim.id2 _,
+  refine ⟨_, hE, fun ε hε => ⟨SubmoduleModel.Hom.id2 _, SubmoduleModel.Hom.id2 _, FiniteRankModel.PreservesDim.id2 _,
+      FiniteRankModel.PreservesDim.id2 _,
     fun y => by rw [hMapEqSelf, hMapEqSelf], fun i => ?_⟩⟩
   have hp := hξ.pull Z _ (L i) (x i) hX hE (hL i)
   rw [map_intCast_transvection] at hp
   rw [hMapEqSelf]
-  convert CoordinateModels.ControlledApprox.refl2 (ξ Z (L i * Matrix.transvection a b (c : ResidueClosureWittVectors p)) (x i)) hε.le using 2
+  convert CoordinateModels.ControlledApprox.refl2 (ξ Z (L i * Matrix.transvection a b (c : ResidueClosureWittVectors p))
+      (x i)) hε.le using 2
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2

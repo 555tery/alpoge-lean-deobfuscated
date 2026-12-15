@@ -31,7 +31,7 @@ end size_and_grid_log_bounds
 def b_le_T2 (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ := hRename2 (Fintype.card ι) n k s
 
 abbrev AuxiliaryBounds (ι κ φ : Type) (s : ℕ) : Type := ι ⊕ κ ⊕ (Fin s × φ) ⊕ (Fin s × ι) ⊕ Unit
-noncomputable instance (priority := high) instDecidableEqFieldConstruction (ι κ φ : Type) (s : ℕ) : DecidableEq (AuxiliaryBounds ι κ φ s) := Classical.decEq _
+noncomputable instance (priority := high) instDecidableEq8 (ι κ φ : Type) (s : ℕ) : DecidableEq (AuxiliaryBounds ι κ φ s) := Classical.decEq _
 
 abbrev VertexInputIndex (ι : Type) (s B : ℕ) : Type := Unit ⊕ Fin s ⊕ (Fin s × (ι → Fin (B + 1)))
 
@@ -103,7 +103,7 @@ def ruleSystem (x : RuleParameters ι φ s k) : RuleSystem where
   ι := AuxiliaryBounds ι κ φ s
   V := VertexInputIndex ι s (b_le_T2 ι n s k)
   fin := inferInstance
-  dec := instDecidableEqFieldConstruction ι κ φ s
+  dec := instDecidableEq8 ι κ φ s
   k := importedConstantSizeC k
   n := n
   dep := coordinateDepth ι κ φ n s
@@ -116,7 +116,7 @@ open Classical in
 def tupleRuleSystems : List RuleSystem := (Finset.univ : Finset (RuleParameters ι φ s k)).toList.map (ruleSystem ι κ φ n s k)
 end ruleSystem
 
-section extensionCandidates
+section NullstellensatzBounds
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 open Classical in
 def vertexInput (n : ℕ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) :
@@ -138,6 +138,6 @@ def vertexInput (n : ℕ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u 
 def includeWittCoord (n : ℕ) (v : CoordIndex (fun _ : ι => n)) : CoordIndex (coordinateDepth ι κ φ n s) := ⟨(.inl v.1.1, v.1.2), v.2⟩
 def copyIndex (p : ℕ) [Fact p.Prime] (n : ℕ) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s) :=
   rename (includeWittCoord (κ := κ) (φ := φ) (s := s) n)
-end extensionCandidates
+end NullstellensatzBounds
 
 end ArithmeticCore.ConstantTuple2

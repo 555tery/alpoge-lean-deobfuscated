@@ -202,7 +202,8 @@ theorem vanishing_order_prime_le_finrank (w : HeightOneSpectrum (𝓞 F)) (p : �
     projectiveVanishingOrder w (p : F) ≤ finrank ℚ F := by
   rcases le_or_gt (projectiveVanishingOrder w (p : F)) 0 with h0 | h0
   · exact h0.trans (Nat.cast_nonneg _)
-  obtain ⟨m, hm⟩ : ∃ m : ℕ, projectiveVanishingOrder w (p : F) = m := ⟨(projectiveVanishingOrder w (p : F)).toNat, (Int.toNat_of_nonneg h0.le).symm⟩
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, projectiveVanishingOrder w (p : F) = m := ⟨(projectiveVanishingOrder w (p : F)).toNat,
+      (Int.toNat_of_nonneg h0.le).symm⟩
   have hPlace6 : (p : 𝓞 F) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   have hcast : (p : F) = ((p : 𝓞 F) : F) := by simp
   have h1 : w.valuation F (p : F) ≠ 0 := by

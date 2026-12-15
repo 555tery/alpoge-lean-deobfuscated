@@ -31,13 +31,15 @@ private theorem dyadic_scale_le_self {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1) 
 section Bounds
 variable [K : logT] {n a : ℕ} {s : Sc}
 
-private theorem million_mul_order_cube_le_scale [hn : Scales.Control (n : ℝ)] (h : ScaleAssumptions n a s) : 10 ^ 6 * ((n : ℝ) + 1) ^ 3 ≤ encoding_of_combined_input s := by
+private theorem million_mul_order_cube_le_scale [hn : Scales.Control (n : ℝ)] (h : ScaleAssumptions n a s) :
+    10 ^ 6 * ((n : ℝ) + 1) ^ 3 ≤ encoding_of_combined_input s := by
   refine le_trans ?_ h.ok.1
   have := hn.le
   unfold logT.T
   gcongr
 
-private theorem million_mul_order_le_scale [Scales.Control (n : ℝ)] (h : ScaleAssumptions n a s) : 10 ^ 6 * ((n : ℝ) + 1) ≤ encoding_of_combined_input s := by
+private theorem million_mul_order_le_scale [Scales.Control (n : ℝ)] (h : ScaleAssumptions n a s) : 10 ^ 6 * ((n :
+    ℝ) + 1) ≤ encoding_of_combined_input s := by
   have h1 : (1 : ℝ) ≤ (n : ℝ) + 1 := by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
   have : (n : ℝ) + 1 ≤ ((n : ℝ) + 1) ^ 3 := le_self_pow₀ h1 (by norm_num)
   linarith [million_mul_order_cube_le_scale h]
@@ -49,11 +51,13 @@ private theorem scale_le_J [Scales.Control (n : ℝ)] (h : ScaleAssumptions n a 
   have hbe : K.be ≠ 0 := by have := K.be_lower_bound; omega
   exact hl.trans ((le_self_pow₀ (ht.trans hl) hbe).trans h.ok.2.2.1)
 
-private theorem coe_comparison_factor (h : 0 ≤ encoding_of_combined_input s) : (widthDenominator n a s : ℝ) = 8 * n * encoding_of_combined_input s ^ (2 * a) :=
+private theorem coe_comparison_factor (h : 0 ≤ encoding_of_combined_input s) : (widthDenominator n a s : ℝ) =
+    8 * n * encoding_of_combined_input s ^ (2 * a) :=
   Real.coe_toNNReal _ (by positivity)
 
 omit K in
-private theorem twice_budget_mul_pow_le_next (hIndexJ : 6 ≤ s.J) (k : ℕ) : 2 * (s.budget n 10 k : ℝ) * s.J ^ 45 ≤ s.budget n 10 (k + 1) := by
+private theorem twice_budget_mul_pow_le_next (hIndexJ : 6 ≤ s.J) (k : ℕ) : 2 * (s.budget n 10 k :
+    ℝ) * s.J ^ 45 ≤ s.budget n 10 (k + 1) := by
   simp only [Sc.budget]
   push_cast
   have hJ1 : 1 ≤ s.J := by linarith
@@ -125,7 +129,8 @@ theorem scale_bounds : ScaleBounds := by
     rw [inv_pow, ← div_eq_mul_inv, div_le_iff₀ (by positivity)]
     nlinarith
   have hP : (4 * a + 4) * (n + 1) + 1 = 2 * ((2 * a + 2) * (n + 1)) + 1 := by ring
-  have hEncodingProdEq : encoding_of_combined_input s * firstErrorBound n a s = ((encoding_of_combined_input s)⁻¹ ^ ((2 * a + 2) * (n + 1))) ^ 2 := by
+  have hEncodingProdEq : encoding_of_combined_input s * firstErrorBound n a s = ((encoding_of_combined_input s)⁻¹ ^ ((2 *
+      a + 2) * (n + 1))) ^ 2 := by
     rw [firstErrorBound]; unfold ArithmeticCore.Scales.invLogPow; rw [hP]; simp only [inv_pow]; field_simp; ring
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, fun k => twice_budget_mul_pow_le_next (by linarith) k, ?_⟩
   · rw [← NNReal.coe_le_coe, NNReal.coe_one, hScaleEstimate]; nlinarith
@@ -134,11 +139,13 @@ theorem scale_bounds : ScaleBounds := by
       (show (0 : ℝ) ≤ encoding_of_combined_input s ^ (2 * a) by positivity)]
   · have hl : encoding_of_combined_input s ^ ((12 * a + 12) * (n + 1) + 9) ≤ s.lam :=
       (pow_le_pow_right₀ hOneLeEncoding h.exponent).trans h.ok.2.1
-    have he : encoding_of_combined_input s ^ 6 = firstErrorBound n a s ^ 3 * encoding_of_combined_input s ^ ((12 * a + 12) * (n + 1) + 9) := by
+    have he : encoding_of_combined_input s ^ 6 = firstErrorBound n a s ^ 3 * encoding_of_combined_input s ^ ((12 *
+        a + 12) * (n + 1) + 9) := by
       rw [firstErrorBound]; unfold ArithmeticCore.Scales.invLogPow; simp only [inv_pow]; field_simp; ring
     rw [he]
     exact mul_le_mul_of_nonneg_left hl (by rw [firstErrorBound]; unfold ArithmeticCore.Scales.invLogPow; positivity)
-  · rw [hEncodingProdEq, Real.sqrt_sq (by positivity), auxiliary_structure_of_components, ← pow_mul, ← mul_pow, mul_inv_cancel₀ hEncodingPos.ne', one_pow]
+  · rw [hEncodingProdEq, Real.sqrt_sq (by positivity), auxiliary_structure_of_components, ← pow_mul, ← mul_pow,
+      mul_inv_cancel₀ hEncodingPos.ne', one_pow]
   · rw [← hWidthGapEq]
     exact mul_le_mul_of_nonneg_left (variance_sub_le_sub hEtaNonneg (by linarith) (by linarith)) (by linarith)
   · have h1 := dyadic_scale_le_self (η := enlargedWidth n a s) (by linarith) (by linarith)

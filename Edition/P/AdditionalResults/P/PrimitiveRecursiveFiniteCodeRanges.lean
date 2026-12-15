@@ -6,7 +6,7 @@ tests and proves closure under standard finite type constructions.
 import Mathlib
 
 set_option autoImplicit false
-namespace FieldClosureComparison.FiniteTypeCoding
+namespace Complexes.FiniteTypeCoding
 open Primrec Encodable
 variable {α : Type} {e n : α → ℕ} {ι κ : α → Type} {c : ∀ a, ι a → ℕ} {c' : ∀ a, κ a → ℕ}
 def EncodesRange (e : α → ℕ) (c : ∀ a, ι a → ℕ) : Prop := ∃ l : ℕ → List ℕ, Primrec l ∧ ∀ a m, m ∈ l (e a) ↔ ∃ i, c a i = m
@@ -64,4 +64,4 @@ theorem primrec_encode_inl : Primrec fun x : ℕ => encode (Sum.inl x : ℕ ⊕ 
 theorem prob : Primrec fun x : ℕ => encode (Sum.inr x : ℕ ⊕ ℕ) := Primrec.encode.comp sumInr
 theorem primrec_encode_getD : Primrec₂ fun A i => encode ((Denumerable.ofNat (List ℤ) A).getD i 0) := Primrec.encode.comp (primrec_decode_list_getD 0)
 
-end FieldClosureComparison.FiniteTypeCoding
+end Complexes.FiniteTypeCoding

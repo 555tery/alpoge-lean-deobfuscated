@@ -21,10 +21,10 @@ theorem scaled_bound_le {A : LocalExpansionData} {n : ℕ} {K : ValueContext A n
     {q x : ℝ} (hq : 0 < q) (e : ℕ) (h : (Q' : ℝ) * (x - e * Real.log q) ≤ K.J) :
     Real.exp (K.J / (K.Q : ℝ) ^ 13 + x) ≤ q ^ e * Real.exp (K.J / (K.Q : ℝ) ^ 12) := by
   have hQR : (K.Q : ℝ) ^ 13 ≤ (Q' : ℝ) := by exact_mod_cast hQ
-  have hQPrimePos : (0 : ℝ) < (Q' : ℝ) := (hK.prime_pow_real_pos 13).trans_le hQR
+  have hQCastPos : (0 : ℝ) < (Q' : ℝ) := (hK.prime_pow_real_pos 13).trans_le hQR
   have h13 : 0 ≤ K.J / (K.Q : ℝ) ^ 13 := (div_pos hK.j_pos (hK.prime_pow_real_pos 13)).le
   have h1 : x - e * Real.log q ≤ K.J / (K.Q : ℝ) ^ 13 :=
-    ((le_div_iff₀' hQPrimePos).2 h).trans (div_le_div_of_nonneg_left hK.j_pos.le (hK.prime_pow_real_pos 13) hQR)
+    ((le_div_iff₀' hQCastPos).2 h).trans (div_le_div_of_nonneg_left hK.j_pos.le (hK.prime_pow_real_pos 13) hQR)
   have h2 : 100 * (K.J / (K.Q : ℝ) ^ 13) ≤ K.J / (K.Q : ℝ) ^ 12 :=
     hK.hundred_mul_div_pow_le hK.j_pos.le (by norm_num)
   calc Real.exp (K.J / (K.Q : ℝ) ^ 13 + x) ≤ Real.exp (e * Real.log q + K.J / (K.Q : ℝ) ^ 12) :=
@@ -36,17 +36,17 @@ end EvaluationInput
 
 theorem evaluation_input_reduction : constantValuationStatement := by
   classical
-  intro A T K a Q' M vertexAtPlace y e hK hQ hComapSpec hι hV
+  intro A T K a Q' M embedding y e hK hQ hM hι hV
   have hN := hK.num
-  have hqPos2 : (0 : ℝ) < ((a.q : ℕ) : ℝ) := by exact_mod_cast a.q.2.pos
-  have hlog : 0 < Real.log ((a.q : ℕ) : ℝ) := Real.log_pos (by exact_mod_cast a.q.2.one_lt)
+  have hQNatCastPos : (0 : ℝ) < ((a.q : ℕ) : ℝ) := by exact_mod_cast a.q.2.pos
+  have hLogQPos : 0 < Real.log ((a.q : ℕ) : ℝ) := Real.log_pos (by exact_mod_cast a.q.2.one_lt)
   obtain ⟨m, c', hm0, hm, hc'⟩ :=
-    hK.coeffRepresentation (Fin vertexAtPlace.length × T.ι) (fun p => y (vertexAtPlace.get p.1) p.2) (by
+    hK.coeffRepresentation (Fin embedding.length × T.ι) (fun p => y (embedding.get p.1) p.2) (by
     rw [Fintype.card_prod, Fintype.card_fin, sq]
-    exact Nat.mul_le_mul hComapSpec hι)
+    exact Nat.mul_le_mul hM hι)
   let d : T.V → T.ι → K.C → ℤ := fun v l =>
-    if h : v ∈ vertexAtPlace then c' ((List.mem_iff_get.1 h).choose, l) else 0
-  have hd : ∀ v ∈ vertexAtPlace, ∀ l, m * y v l = K.val (d v l) ∧ (y v l = 0 → d v l = 0) ∧
+    if h : v ∈ embedding then c' ((List.mem_iff_get.1 h).choose, l) else 0
+  have hd : ∀ v ∈ embedding, ∀ l, m * y v l = K.val (d v l) ∧ (y v l = 0 → d v l = 0) ∧
       ∀ I, |(d v l I : ℝ)| ≤ Real.exp (K.J / (K.Q : ℝ) ^ 13 + logHouse (y v l)) := by
     intro v hWitness l
     have hs := (List.mem_iff_get.1 hWitness).choose_spec
@@ -57,35 +57,35 @@ theorem evaluation_input_reduction : constantValuationStatement := by
   have hb : ∀ v l I,
       |(d v l I : ℝ)| ≤ ((a.q : ℕ) : ℝ) ^ e v l * Real.exp (K.J / (K.Q : ℝ) ^ 12) := by
     intro v l I
-    have hx := EvaluationInput.scaled_bound_le hN hQ hqPos2 (e v l) (hV.adm v l).2
-    by_cases hWitness : v ∈ vertexAtPlace
+    have hx := EvaluationInput.scaled_bound_le hN hQ hQNatCastPos (e v l) (hV.adm v l).2
+    by_cases hWitness : v ∈ embedding
     · exact ((hd v hWitness l).2.2 I).trans hx
     · simp only [d, hWitness, ↓reduceDIte, Pi.zero_apply, Int.cast_zero, abs_zero]
       positivity
-  have he : ∀ v l, e v l ≤ a.weights5 l := by
+  have he : ∀ v l, e v l ≤ a.SubmodulesInCoordinateSpan l := by
     intro v l
     have h1 := (hV.adm v l).1
     have h2 := (a.hMax2 l).1
     have hk : 0 ≤ 1 / (T.k : ℝ) * K.J := mul_nonneg (by positivity) hN.j_pos.le
-    have h3 : (e v l : ℝ) * Real.log ((a.q : ℕ) : ℝ) ≤ (a.weights5 l : ℝ) * Real.log ((a.q : ℕ) : ℝ) := by
+    have h3 : (e v l : ℝ) * Real.log ((a.q : ℕ) : ℝ) ≤ (a.SubmodulesInCoordinateSpan l : ℝ) * Real.log ((a.q : ℕ) : ℝ) := by
       nlinarith
-    exact_mod_cast le_of_mul_le_mul_right h3 hlog
-  refine ⟨m, fun v l I => ((a.q : ℕ) : ℤ) ^ (a.weights5 l - e v l) * d v l I,
+    exact_mod_cast le_of_mul_le_mul_right h3 hLogQPos
+  refine ⟨m, fun v l I => ((a.q : ℕ) : ℤ) ^ (a.SubmodulesInCoordinateSpan l - e v l) * d v l I,
     ⟨⟨hm0, hm⟩, he, fun v l I => ?_, fun v l hy => ?_, fun v hWitness => ?_, fun v hWitness l => ?_⟩⟩
   ·
-    show |(((((a.q : ℕ) : ℤ) ^ (a.weights5 l - e v l) * d v l I : ℤ)) : ℝ)| ≤
-      ((1 : ℕ) : ℝ) * (((a.q : ℕ) : ℝ) ^ a.weights5 l * Real.exp (K.J / (K.Q : ℝ) ^ 12))
+    show |(((((a.q : ℕ) : ℤ) ^ (a.SubmodulesInCoordinateSpan l - e v l) * d v l I : ℤ)) : ℝ)| ≤
+      ((1 : ℕ) : ℝ) * (((a.q : ℕ) : ℝ) ^ a.SubmodulesInCoordinateSpan l * Real.exp (K.J / (K.Q : ℝ) ^ 12))
     push_cast
-    rw [one_mul, abs_mul, abs_of_nonneg (pow_nonneg hqPos2.le _)]
-    calc ((a.q : ℕ) : ℝ) ^ (a.weights5 l - e v l) * |(d v l I : ℝ)|
-        ≤ ((a.q : ℕ) : ℝ) ^ (a.weights5 l - e v l) *
+    rw [one_mul, abs_mul, abs_of_nonneg (pow_nonneg hQNatCastPos.le _)]
+    calc ((a.q : ℕ) : ℝ) ^ (a.SubmodulesInCoordinateSpan l - e v l) * |(d v l I : ℝ)|
+        ≤ ((a.q : ℕ) : ℝ) ^ (a.SubmodulesInCoordinateSpan l - e v l) *
             (((a.q : ℕ) : ℝ) ^ e v l * Real.exp (K.J / (K.Q : ℝ) ^ 12)) :=
-          mul_le_mul_of_nonneg_left (hb v l I) (pow_nonneg hqPos2.le _)
-      _ = ((a.q : ℕ) : ℝ) ^ a.weights5 l * Real.exp (K.J / (K.Q : ℝ) ^ 12) := by
+          mul_le_mul_of_nonneg_left (hb v l I) (pow_nonneg hQNatCastPos.le _)
+      _ = ((a.q : ℕ) : ℝ) ^ a.SubmodulesInCoordinateSpan l * Real.exp (K.J / (K.Q : ℝ) ^ 12) := by
           rw [← mul_assoc, pow_sub_mul_pow _ (he v l)]
   ·
     have h0 : d v l = 0 := by
-      by_cases hWitness : v ∈ vertexAtPlace
+      by_cases hWitness : v ∈ embedding
       · exact (hd v hWitness l).2.1 hy
       · funext I
         simp only [d, hWitness, ↓reduceDIte, Pi.zero_apply]

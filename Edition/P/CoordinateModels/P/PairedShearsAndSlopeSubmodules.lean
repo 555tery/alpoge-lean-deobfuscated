@@ -23,7 +23,8 @@ theorem mul_apply2 (g g' : LinearGroup p m) (v : LevelVector p m) : (g * g').1 v
 theorem modularAction_span_singleton (g : LinearGroup p m) (v : LevelVector p m) : modularAction g (toFamily2 v) = toFamily2 (g.1 v) := by
   rw [toFamily2, act_span, Set.image_singleton]
 
-theorem shear_apply_of_coord_eq_zero (u : LevelVector p m) (h : v a = 0) : (transvectionElem a u).1 v = v := by rw [transvectionElem_apply, h, zero_smul, add_zero]
+theorem shear_apply_of_coord_eq_zero (u : LevelVector p m) (h : v a = 0) : (transvectionElem a u).1 v =
+    v := by rw [transvectionElem_apply, h, zero_smul, add_zero]
 
 theorem shear_fix_of_le_hyp (u : LevelVector p m) (h : N ≤ hyp 1 a) : modularAction (transvectionElem a u) N = N := by
   ext v
@@ -66,13 +67,15 @@ theorem homogeneous_single_of_le_hyp (h : N ≤ hyp 1 a) : PositivelyHomogeneous
   obtain rfl : a = l := by_contra fun e => hl (Finsupp.single_eq_of_ne (Ne.symm e))
   exact mem_hyp_one_iff.1 (h hWitness)
 
-theorem homogeneous_scaled_basisLine (k : ℕ →₀ ℤ) (q : ZMod (p ^ (m + 1))) (a : ℕ) : PositivelyHomogeneous k (toFamily2 (q • basisVector a : LevelVector p m)) := by
+theorem homogeneous_scaled_basisLine (k : ℕ →₀ ℤ) (q : ZMod (p ^ (m + 1))) (a : ℕ) : PositivelyHomogeneous k
+    (toFamily2 (q • basisVector a : LevelVector p m)) := by
   refine homogeneous_of_le_grade (w := k a) ((Submodule.span_singleton_le_iff_mem _ _).2 (mem_grade_iff.2 fun l hl => ?_))
   have : l ≠ a := fun e => hl (by rw [e])
   simp [this]
 
 theorem slopeBlock_eq_sup_lines (i a b : ℕ) (s : ZMod (p ^ (m + 1))) : twistedBlock i a b s =
-    toFamily2 ((p : ZMod (p ^ (m + 1))) ^ i • (basisVector a + s • basisVector b)) ⊔ toFamily2 ((p : ZMod (p ^ (m + 1))) ^ (i + 1) • basisVector b) := by
+    toFamily2 ((p : ZMod (p ^ (m + 1))) ^ i • (basisVector a + s • basisVector b)) ⊔ toFamily2 ((p :
+        ZMod (p ^ (m + 1))) ^ (i + 1) • basisVector b) := by
   simp only [twistedBlock, ← Nat.cast_pow, Nat.cast_smul_eq_nsmul]
 
 theorem span_singleton_fg (v : LevelVector p m) : (toFamily2 v).FG := Submodule.fg_span_singleton v
@@ -88,13 +91,16 @@ theorem homogeneous_slopeBlock_zero (k : ℕ →₀ ℤ) : PositivelyHomogeneous
 theorem shear_slopeBlock (h : a ≠ b) (s q : ZMod (p ^ (m + 1))) :
     modularAction (transvectionElem a (q • basisVector b)) (twistedBlock i a b s) = twistedBlock i a b (s + q) := by
   have e : (basisVector a + s • basisVector b : LevelVector p m) a = 1 := by simp [h]
-  rw [slopeBlock_eq_sup_lines, slopeBlock_eq_sup_lines, act_sup, modularAction_span_singleton, modularAction_span_singleton, map_smul, map_smul, shear_apply_of_coord_eq_zero (v := basisVector b) _ (by simp [h]), transvectionElem_apply, e,
+  rw [slopeBlock_eq_sup_lines, slopeBlock_eq_sup_lines, act_sup, modularAction_span_singleton,
+      modularAction_span_singleton, map_smul, map_smul, shear_apply_of_coord_eq_zero (v :=
+      basisVector b) _ (by simp [h]), transvectionElem_apply, e,
     one_smul, Finsupp.erase_of_notMem_support (by simp [h]), add_smul, add_assoc]
 
 def bracket2 (q : ZMod (p ^ (m + 1))) (c d : ℕ) : Condition p m := toFamily2 (q • basisVector c) ⊔ toFamily2 (q • basisVector d)
 
 theorem scaledPlane_fg : (bracket2 q c d).FG := (span_singleton_fg _).sup (span_singleton_fg _)
-theorem homogeneous_scaledPlane (k : ℕ →₀ ℤ) : PositivelyHomogeneous k (bracket2 q c d) := homogeneous_sup (homogeneous_scaled_basisLine _ _ _) (homogeneous_scaled_basisLine _ _ _)
+theorem homogeneous_scaledPlane (k : ℕ →₀ ℤ) : PositivelyHomogeneous k (bracket2 q c d) :=
+    homogeneous_sup (homogeneous_scaled_basisLine _ _ _) (homogeneous_scaled_basisLine _ _ _)
 theorem scaledPlane_le_hyp (hc : a ≠ c) (hd : a ≠ d) : bracket2 q c d ≤ hyp 1 a :=
   sup_le (basisLine_le_hyp_of_ne (by simp [hc])) (basisLine_le_hyp_of_ne (by simp [hd]))
 theorem mem_sup_lines_iff {w : LevelVector p m} : w ∈ toFamily2 u ⊔ toFamily2 v ↔ ∃ x y : ZMod (p ^ (m + 1)), x • u + y • v = w := by
@@ -112,7 +118,8 @@ theorem mem_plane_iff_coord_sum (h : c ≠ d) : v ∈ bracket2 1 c d ↔ v c •
 theorem isCompl_plane_inf_hyp (h : c ≠ d) : IsCompl (bracket2 1 c d : Condition p m) (hyp 1 c ⊓ hyp 1 d) := by
   refine ⟨Submodule.disjoint_def.2 fun v hWitness hv' => ?_, codisjoint_iff_le_sup.2 fun v _ => ?_⟩
   · rw [← (mem_plane_iff_coord_sum h).1 hWitness, mem_hyp_one_iff.1 hv'.1, mem_hyp_one_iff.1 hv'.2, zero_smul, zero_smul, add_zero]
-  · refine Submodule.mem_sup.2 ⟨v c • basisVector c + v d • basisVector d, ?_, v - (v c • basisVector c + v d • basisVector d), ⟨?_, ?_⟩, by abel⟩
+  · refine Submodule.mem_sup.2 ⟨v c • basisVector c + v d • basisVector d, ?_, v - (v c • basisVector c + v d •
+      basisVector d), ⟨?_, ?_⟩, by abel⟩
     · exact (mem_plane_iff_coord_sum h).2 (by simp [h, h.symm])
     · exact mem_hyp_one_iff.2 (by simp [h])
     · exact mem_hyp_one_iff.2 (by simp [h.symm])
@@ -134,22 +141,26 @@ structure FourPointHypotheses (a b c d : ℕ) : Prop where
   rowSchedule : b ≠ d
   cd : c ≠ d
 
-theorem FourPointHypotheses.symm (h : FourPointHypotheses a b c d) : FourPointHypotheses c d a b := ⟨h.cd, h.ac.symm, h.quarterMin.symm, h.ad.symm, h.rowSchedule.symm, h.selectedCoordinates⟩
+theorem FourPointHypotheses.symm (h : FourPointHypotheses a b c d) : FourPointHypotheses c d a b := ⟨h.cd,
+    h.ac.symm, h.quarterMin.symm, h.ad.symm, h.rowSchedule.symm, h.selectedCoordinates⟩
 theorem exists_four_distinct (h : a ≠ b) : ∃ c d, FourPointHypotheses a b c d :=
   ⟨a + b + 1, a + b + 2, h, by omega, by omega, by omega, by omega, by omega⟩
 
-def pairedShear (q : ZMod (p ^ (m + 1))) (a b c d : ℕ) : LinearGroup p m := transvectionElem c (q • basisVector a) * transvectionElem d (q • basisVector b)
+def pairedShear (q : ZMod (p ^ (m + 1))) (a b c d : ℕ) : LinearGroup p m := transvectionElem c (q • basisVector a) *
+    transvectionElem d (q • basisVector b)
 
 theorem pairedShear_apply (h : FourPointHypotheses a b c d) (v : LevelVector p m) :
     (pairedShear q a b c d).1 v = v + (v c * q) • basisVector a + (v d * q) • basisVector b := by
   obtain ⟨selectedCoordinates, ac, ad, quarterMin, rowSchedule, cd⟩ := h
-  rw [pairedShear, mul_apply2, transvectionElem_apply, transvectionElem_apply, Finsupp.erase_of_notMem_support (by simp [rowSchedule.symm]),
+  rw [pairedShear, mul_apply2, transvectionElem_apply, transvectionElem_apply, Finsupp.erase_of_notMem_support
+      (by simp [rowSchedule.symm]),
     Finsupp.erase_of_notMem_support (by simp [ac.symm])]
   have e : (v + v d • q • basisVector b : LevelVector p m) c = v c := by simp [quarterMin.symm]
   rw [e, mul_smul, mul_smul, add_right_comm]
 
 theorem simultaneous_shears_commute (h : FourPointHypotheses a b c d) :
-    transvectionElem a (basisVector b) * transvectionElem c (basisVector d) * pairedShear q a b c d = pairedShear q a b c d * (transvectionElem a (basisVector b) * transvectionElem c (basisVector d)) := by
+    transvectionElem a (basisVector b) * transvectionElem c (basisVector d) * pairedShear q a b c d =
+        pairedShear q a b c d * (transvectionElem a (basisVector b) * transvectionElem c (basisVector d)) := by
   refine Subtype.ext (LinearEquiv.ext fun v => ?_)
   simp only [mul_apply2, pairedShear_apply h, transvectionElem_apply]
   obtain ⟨selectedCoordinates, ac, ad, quarterMin, rowSchedule, cd⟩ := h
@@ -159,16 +170,19 @@ theorem simultaneous_shears_commute (h : FourPointHypotheses a b c d) :
     ad.symm, cd.symm, ite_true, ite_false, smul_eq_mul]
   module
 
-theorem pairedShear_slopeBlock (h : FourPointHypotheses a b c d) : modularAction (pairedShear ((p : ZMod (p ^ (m + 1))) ^ i) a b c d) (twistedBlock 0 c d s) =
+theorem pairedShear_slopeBlock (h : FourPointHypotheses a b c d) : modularAction (pairedShear ((p :
+    ZMod (p ^ (m + 1))) ^ i) a b c d) (twistedBlock 0 c d s) =
     toFamily2 ((p : ZMod (p ^ (m + 1))) ^ i • (basisVector a + s • basisVector b) + (basisVector c + s • basisVector d)) ⊔
       toFamily2 ((p : ZMod (p ^ (m + 1))) ^ (i + 1) • basisVector b + (p : ZMod (p ^ (m + 1))) • basisVector d) := by
-  rw [slopeBlock_eq_sup_lines, act_sup, modularAction_span_singleton, modularAction_span_singleton, pairedShear_apply h, pairedShear_apply h]
+  rw [slopeBlock_eq_sup_lines, act_sup, modularAction_span_singleton, modularAction_span_singleton,
+      pairedShear_apply h, pairedShear_apply h]
   simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, h.cd, h.cd.symm, ite_true, ite_false,
     smul_eq_mul]
   congr 2 <;> module
 
 theorem erase_pair_pairedShear_slopeBlock (h : FourPointHypotheses a b c d) :
-    ((modularAction (pairedShear ((p : ZMod (p ^ (m + 1))) ^ i) a b c d) (twistedBlock 0 c d s)).map (consequence_of_common_and_shared c)).map (consequence_of_common_and_shared d) = twistedBlock i a b s := by
+    ((modularAction (pairedShear ((p : ZMod (p ^ (m + 1))) ^ i) a b c d) (twistedBlock 0 c d s)).map
+        (consequence_of_common_and_shared c)).map (consequence_of_common_and_shared d) = twistedBlock i a b s := by
   rw [pairedShear_slopeBlock h, slopeBlock_eq_sup_lines]
   simp only [Submodule.map_sup, toFamily2, Submodule.map_span, Set.image_singleton]
   obtain ⟨selectedCoordinates, ac, ad, quarterMin, rowSchedule, cd⟩ := h
@@ -182,8 +196,10 @@ theorem span_add_sup_eq_of_mem (h : v ∈ N) : toFamily2 (u + v) ⊔ N = toFamil
   · simpa using Submodule.add_mem_sup (Submodule.mem_span_singleton_self (u + v)) (N.neg_mem h)
 
 theorem pairedShear_slopeBlock_sup_plane (h : FourPointHypotheses a b c d) :
-    modularAction (pairedShear ((p : ZMod (p ^ (m + 1))) ^ i) a b c d) (twistedBlock 0 c d s) ⊔ bracket2 1 c d = twistedBlock i a b s ⊔ bracket2 1 c d := by
-  rw [pairedShear_slopeBlock h, slopeBlock_eq_sup_lines, sup_sup_distrib_right, sup_sup_distrib_right (c := bracket2 1 c d), span_add_sup_eq_of_mem, span_add_sup_eq_of_mem]
+    modularAction (pairedShear ((p : ZMod (p ^ (m + 1))) ^ i) a b c d) (twistedBlock 0 c d s) ⊔ bracket2 1 c d =
+        twistedBlock i a b s ⊔ bracket2 1 c d := by
+  rw [pairedShear_slopeBlock h, slopeBlock_eq_sup_lines, sup_sup_distrib_right, sup_sup_distrib_right (c :=
+      bracket2 1 c d), span_add_sup_eq_of_mem, span_add_sup_eq_of_mem]
   · exact mem_sup_lines_iff.2 ⟨0, p, by simp⟩
   · exact mem_sup_lines_iff.2 ⟨1, s, by simp⟩
 
@@ -225,7 +241,8 @@ theorem pairedShear_slopeBlock_inf_plane (h : FourPointHypotheses a b c d) (hi :
     rw [e] at z ⊢
     linear_combination (norm := module) z • basisVector b
 
-theorem slopeBlock_sup_scaledPlane_inf_plane (h : FourPointHypotheses a b c d) : (twistedBlock i a b s ⊔ bracket2 q c d) ⊓ bracket2 1 c d = bracket2 q c d := by
+theorem slopeBlock_sup_scaledPlane_inf_plane (h : FourPointHypotheses a b c d) : (twistedBlock i a b s ⊔
+    bracket2 q c d) ⊓ bracket2 1 c d = bracket2 q c d := by
   have e : twistedBlock i a b s ⊓ bracket2 1 c d = ⊥ := ((isCompl_plane_inf_hyp h.cd).disjoint.symm.mono_left
     (le_inf (slopeBlock_le_hyp h.ac.symm h.quarterMin.symm) (slopeBlock_le_hyp h.ad.symm h.rowSchedule.symm))).eq_bot
   rw [sup_comm, sup_inf_assoc_of_le _ scaledPlane_le_plane, e, sup_bot_eq]

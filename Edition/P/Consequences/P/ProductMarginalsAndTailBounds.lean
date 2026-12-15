@@ -49,7 +49,8 @@ theorem prod_prob_snd2 (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistrib
   simp only [true_and] at h
   rw [h, prob_true2 μ₁ h₁, one_mul]
 
-theorem prod_is_probability (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₁ : μ₁.IsProbability) (h₂ : μ₂.IsProbability) : (μ₁.abelianProd μ₂).IsProbability := by
+theorem prod_is_probability (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₁ : μ₁.IsProbability)
+    (h₂ : μ₂.IsProbability) : (μ₁.abelianProd μ₂).IsProbability := by
   refine ⟨fun ω => mul_nonneg (h₁.1 ω.1) (h₂.1 ω.2), ?_⟩
   simp only [FiniteDistribution.abelianProd]
   rw [Finset.sum_product, ← Finset.sum_mul_sum, h₁.2, h₂.2, one_mul]
@@ -76,14 +77,16 @@ private theorem image_prod_snd {δ : Type} (s : Finset Ω₁) (t : Finset Ω₂)
     obtain ⟨a, ha⟩ := hs
     exact ⟨a, b, ⟨ha, hb⟩, rfl⟩
 
-private theorem partitionEntropy_prod_fst (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₂ : μ₂.IsProbability) {δ : Type} (h : Ω₁ → δ) :
+private theorem partitionEntropy_prod_fst (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₂ :
+    μ₂.IsProbability) {δ : Type} (h : Ω₁ → δ) :
     (μ₁.abelianProd μ₂).partitionEntropy (fun ω => h ω.1) = μ₁.partitionEntropy h := by
   have hsupp : (μ₁.abelianProd μ₂).supp = μ₁.supp ×ˢ μ₂.supp := rfl
   simp only [FiniteDistribution.partitionEntropy]
   rw [hsupp, image_prod_fst _ _ (support_nonempty3 μ₂ h₂)]
   exact Finset.sum_congr rfl fun x _ => congrArg negMulLog (prod_prob_fst μ₁ μ₂ h₂ (fun a => h a = x))
 
-private theorem partitionEntropy_prod_snd (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₁ : μ₁.IsProbability) {δ : Type} (h : Ω₂ → δ) :
+private theorem partitionEntropy_prod_snd (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₁ :
+    μ₁.IsProbability) {δ : Type} (h : Ω₂ → δ) :
     (μ₁.abelianProd μ₂).partitionEntropy (fun ω => h ω.2) = μ₂.partitionEntropy h := by
   have hsupp : (μ₁.abelianProd μ₂).supp = μ₁.supp ×ˢ μ₂.supp := rfl
   simp only [FiniteDistribution.partitionEntropy]
@@ -100,7 +103,8 @@ theorem condEntropy_prod_snd (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteD
   unfold FiniteDistribution.condEntropy
   exact congrArg₂ (· - ·) (partitionEntropy_prod_snd μ₁ μ₂ h₁ (fun x => (f x, g x))) (partitionEntropy_prod_snd μ₁ μ₂ h₁ g)
 
-theorem tailFunctional_prod_fst (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₂ : μ₂.IsProbability) (Z : Ω₁ → ℤ) (lam : Ω₁ → α)
+theorem tailFunctional_prod_fst (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₂ : μ₂.IsProbability)
+    (Z : Ω₁ → ℤ) (lam : Ω₁ → α)
     (t : ℝ) : tailFunctional (μ₁.abelianProd μ₂) (fun ω => Z ω.1) (fun ω => lam ω.1) t = tailFunctional μ₁ Z lam t := by
   have hsupp : (μ₁.abelianProd μ₂).supp = μ₁.supp ×ˢ μ₂.supp := rfl
   unfold tailFunctional
@@ -111,7 +115,8 @@ theorem tailFunctional_prod_fst (μ₁ : FiniteDistribution Ω₁) (μ₂ : Fini
     show ((μ₁.abelianProd μ₂).hProb2 fun ω => lam ω.1 = l ∧ t < (Z ω.1 : ℝ)) = μ₁.hProb2 fun ω => lam ω = l ∧ t < (Z ω : ℝ)
       from prod_prob_fst μ₁ μ₂ h₂ (fun a => lam a = l ∧ t < (Z a : ℝ))]
 
-theorem tailFunctional_prod_snd (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₁ : μ₁.IsProbability) (Z : Ω₂ → ℤ) (lam : Ω₂ → α)
+theorem tailFunctional_prod_snd (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₁ : μ₁.IsProbability)
+    (Z : Ω₂ → ℤ) (lam : Ω₂ → α)
     (t : ℝ) : tailFunctional (μ₁.abelianProd μ₂) (fun ω => Z ω.2) (fun ω => lam ω.2) t = tailFunctional μ₂ Z lam t := by
   have hsupp : (μ₁.abelianProd μ₂).supp = μ₁.supp ×ˢ μ₂.supp := rfl
   unfold tailFunctional

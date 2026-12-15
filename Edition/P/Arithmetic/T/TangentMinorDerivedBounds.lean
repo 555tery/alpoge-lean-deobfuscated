@@ -8,7 +8,8 @@ import P.Arithmetic.E.ExponentialTowerArithmetic
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps ExplicitPeriodBounds
+open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly
+    ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps ExplicitPeriodBounds
 
 namespace TangentMinorDerivedBounds
 variable {S C N E E' : ℕ → ℕ} {T : ℕ → ℕ → ℕ}
@@ -44,7 +45,8 @@ theorem projectiveBound_mono_constant (mono : Monotone E) (hE : ∀ g, E ((g + 2
   have le : ∀ g d, E ((g + 2) ^ 2 + d) ≤ E' (g + d) := fun g d =>
     (mono (by nlinarith [Nat.zero_le (g * d), Nat.zero_le (d * d)])).trans (hE (g + d))
   intro g k _ _ θ V b hb n m T f w t h1 h2 h3 h4 h5 h6 F _ _ _ x hx hxb
-  exact (h g k θ V b hb n m T f h1 h2 h3 h4 h5 h6 F x hx hxb).imp (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono (le g _))
+  exact (h g k θ V b hb n m T f h1 h2 h3 h4 h5 h6 F x hx hxb).imp
+      (ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds.exceptional_mono (le g _))
     fun hH => hH.trans (add_le_add (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (hE g))
       (div_nonneg (LangVojtaReduction.log_abs_discr_nonneg35 F) (Nat.cast_nonneg _))) (Nat.cast_le.2 (le g _)))
 
@@ -52,16 +54,19 @@ end TangentMinorDerivedBounds
 
 theorem tangent_minor_derived_bounds : EffectiveTranscendence.TangentMinorDerivedBounds := by
   intro hT
-  have hB : ∀ a β, 1 ≤ tangentMinorTowerBound a β := fun a β => by unfold tangentMinorTowerBound; exact one_le_tower_of_pos _ (by norm_num)
+  have hB : ∀ a β, 1 ≤ tangentMinorTowerBound a β :=
+      fun a β => by unfold tangentMinorTowerBound; exact one_le_tower_of_pos _ (by norm_num)
   have mono : Monotone mainExponent := fun a b hab => by
     unfold mainExponent
     exact TowerBounds4.tower_mono _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.succ_le_succ hab) 2))
   unfold MainPeriodSpecializationBound MainSharpLangVojta MainDegreeAdjustedBound
   dsimp only
-  exact ⟨sharp_inequalities_and_all_degrees (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N := fun g => specializationTransferCost g)
+  exact ⟨sharp_inequalities_and_all_degrees (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N :=
+      fun g => specializationTransferCost g)
       (T := fun g d => tangentMinorTowerBound (g + 1 + d) (auxiliarySizeBound2 g)) (fun _ _ => hB _ _) (fun g => (hT g 0).2.2.1)
       fun g d => (hT g d).2.1,
-    TangentMinorDerivedBounds.lang_bound_of_dominating_bound (S := fun g => size (depth g)) (C := fun g => size (count2 g + 1)) (N := fun g => specializationTransferCost g)
+    TangentMinorDerivedBounds.lang_bound_of_dominating_bound (S := fun g => size (depth g)) (C := fun g =>
+        size (count2 g + 1)) (N := fun g => specializationTransferCost g)
       (T := fun g d => tangentMinorTowerBound (g + 1 + d) (auxiliarySizeBound2 g)) (fun _ _ => hB _ _) (fun g => (hT g 0).2.2.1)
       fun g d => (hT g d).2.1,
     TangentMinorDerivedBounds.projectiveBound_mono_constant mono fun g => (hT g 0).2.2.2⟩

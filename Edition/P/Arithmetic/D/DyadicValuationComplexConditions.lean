@@ -13,8 +13,10 @@ open ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D)
 
-def IsDerivativeControlParameter2 (t : F) : Prop := IsApproximateSquareBasis S.projectedUnitValuation t ∧ ∀ g, S.projectedUnitValuation (D g * t) ≤ S.projectedUnitValuation g * S.projectedUnitValuation (D t)
-def HasAdaptedDerivativeParameter (X : Set S.Dir) : Prop := ∃ t, IsDerivativeControlParameter2 S t ∧ D t ≠ 0 ∧ ∀ g, g ≠ 0 → S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g * S.projectedUnitValuation (D t) →
+def IsDerivativeControlParameter2 (t : F) : Prop := IsApproximateSquareBasis S.projectedUnitValuation t ∧
+    ∀ g, S.projectedUnitValuation (D g * t) ≤ S.projectedUnitValuation g * S.projectedUnitValuation (D t)
+def HasAdaptedDerivativeParameter (X : Set S.Dir) : Prop := ∃ t, IsDerivativeControlParameter2 S t ∧ D t ≠ 0 ∧
+    ∀ g, g ≠ 0 → S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g * S.projectedUnitValuation (D t) →
   ∀ d, secondaryOrder (S.w d g) - 1 ≤ secondaryOrder (S.w d (D g)) ∧ (0 ≤ secondaryOrder (S.w d g) → 0 ≤ secondaryOrder (S.w d (D g))) ∧
     (d ∈ X → secondaryOrder (S.w d g) ≤ secondaryOrder (S.w d (D g)))
 def HasStableBoundarySubalgebra (q : F → F) (base : Set F) (d : S.Dir) : Prop :=
@@ -55,6 +57,7 @@ variable (D) in
 def DyadicComplexExistence : Prop := ∀ (base : Set F) (T : (F → F) → (F → F) → Set F), base.Finite → (∀ δ q, (T δ q).Finite) →
   Nonempty (SquareStepGraph D base T)
 
-def DyadicFlowAndComplexTransfer : Prop := PadicModelTransfer fun p _ _ _ _ D => p = 2 → RegularDerivationWithConstantKernel D ∧ DyadicComplexExistence D
+def DyadicFlowAndComplexTransfer : Prop := PadicModelTransfer fun p _ _ _ _ D => p = 2 →
+    RegularDerivationWithConstantKernel D ∧ DyadicComplexExistence D
 
 end ArithmeticCore.DiophantineExamples

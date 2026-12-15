@@ -51,7 +51,8 @@ private theorem stage_indicatorWeight_mono {i j : Fin s} (h : j ≤ i) (l : Prim
   split_ifs with h1 h2
   exacts [le_rfl, absurd (sub h1) h2, zero_le_one, le_rfl]
 
-private theorem stage_submodule_le_later_prefix {N : ℝ} {y : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) →
+private theorem stage_submodule_le_later_prefix {N : ℝ} {y : PrimeDefectBounds.PointBounds2 ι s
+    (PrimeDefectBounds.tupleGridBound ι n s k) →
     PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ}
     (x : ParameterTuple ι φ s k) (j : Fin s) {i : ℕ}
     (h : (j : ℕ) < i) : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y (stageExpression κ n x j)
@@ -71,7 +72,8 @@ end ModularReduction
 
 
 theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction := by
-  intro h1f hGeneralEstimate hRhoSpec hYEstimate hPiEstimate hCopyEstimate ι κ φ _ _ _ n s k c1 c2 hConstThree slotLabels widthFactor hLocalBound z ρ u g τ γ x p _ N y' hA hρ
+  intro h1f hGeneralEstimate hRhoSpec hYEstimate hPiEstimate hCopyEstimate ι κ φ _ _ _ n s k c1 c2 hConstThree
+      slotLabels widthFactor hLocalBound z ρ u g τ γ x p _ N y' hA hρ
       hu _ hN _ hy
   have hLocalLe := hLocalBound.le
   have hk : 1 ≤ k := by omega
@@ -95,14 +97,16 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
   have hm : ∀ j, (PrimeDefectBounds.stageExponent2 k s (j + 1) N : ℝ) ≤ PrimeDefectBounds.stageScale k s (j + 1) * N :=
       fun j =>
     Nat.floor_le (mul_pos (PrimeDefectBounds.stageScale_succ_pos hk j) hNPos).le
-  have hInduct : ∀ (j : ℕ) (P : Fin (PrimeDefectBounds.stageExponent2 k s (j + 1) N) → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+  have hInduct : ∀ (j : ℕ) (P : Fin (PrimeDefectBounds.stageExponent2 k s (j + 1) N) →
+      CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
       fun _ : ι => n),
       (∀ a, P a ∈ PrimeDefectBounds.nullStage p n k r τ γ U j) →
       ∏ a, PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n (P a) ∈ weightAtMost p (PrimeDefectBounds.defectDepth
           ι κ φ n s) _ 1 (N / 4) :=
           fun j P hP => by
     rw [← map_prod, rename_mem_unit_weight_iff]
-    refine PrimeDefectBounds.weightAtMost_mono3 ?_ (PrimeDefectBounds.pow_le_weightAtMost (PrimeDefectBounds.nullStage_le_weightAtMost j) _ (prod_mem_pow
+    refine PrimeDefectBounds.weightAtMost_mono3 ?_ (PrimeDefectBounds.pow_le_weightAtMost
+        (PrimeDefectBounds.nullStage_le_weightAtMost j) _ (prod_mem_pow
         hP))
     have h1 := mul_le_mul_of_nonneg_right (PrimeDefectBounds.degreeFactor_mul_stageScale_le_quarter (s := s) hk (j + 1))
         hNPos.le
@@ -117,9 +121,11 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
         (rename_mem_unit_weight_iff.1 (hRhoSecond a))
     exact mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hB.2 a ha) (by linarith)
   suffices H : ∀ (j : ℕ) (i : Fin s), (i : ℕ) = j →
-      ∀ P : Fin (PrimeDefectBounds.stageExponent2 k s (i + 1) N) → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n, (∀ a,
+      ∀ P : Fin (PrimeDefectBounds.stageExponent2 k s (i + 1) N) →
+          CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n, (∀ a,
           P a ∈ PrimeDefectBounds.nullStage p n k r τ γ U i) →
-      ∀ R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s), R ∈ weightAtMost p _ _ (indicatorWeight2
+      ∀ R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s),
+          R ∈ weightAtMost p _ _ (indicatorWeight2
           (PrimeDefectBounds.stageSlots κ i)) (PrimeDefectBounds.stageMargin k s
           (i + 1) * N) →
         R ∈ weightAtMost p _ _ 1 (PrimeDefectBounds.tailBudget k s (i + 1) * N) →
@@ -145,7 +151,8 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
       (PrimeDefectBounds.defectDepth ι κ φ n s)
       (PrimeCoordinates.PrimeFieldClosure p) N :=
     SevenSlotEmbedding.mem_weightBelow_of_atMost (mul_mem_weightAtMost (hInduct i P hP) hR2) (by linarith)
-  refine PrimeDefectBounds.mem_satisfyingPolynomials_join (PrimeDefectBounds.mem_satisfyingPolynomials_iff.2 ⟨hProdMem, hEstimate i _ P (hm i)
+  refine PrimeDefectBounds.mem_satisfyingPolynomials_join (PrimeDefectBounds.mem_satisfyingPolynomials_iff.2 ⟨hProdMem,
+      hEstimate i _ P (hm i)
       (fun a => (hP a).1) R hR1⟩) fun w hw => ?_
   obtain ⟨pl, hPlMem, rfl⟩ := List.mem_map.1 hw
   obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hPlMem
@@ -157,7 +164,8 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
       gridConstraint κ n i) ⊓ PrimeDefectBounds.relationConstraint κ n) ⊓
     .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (PrimeDefectBounds.weightGain k s (i + 1) (x.2.2.1 i
         f) + PrimeDefectBounds.baseMargin k s)))
-  rw [PrimeDefectBounds.satisfyingPolynomials_inf, PrimeDefectBounds.satisfyingPolynomials_inf, PrimeDefectBounds.satisfyingPolynomials_inf, hgEq]
+  rw [PrimeDefectBounds.satisfyingPolynomials_inf, PrimeDefectBounds.satisfyingPolynomials_inf,
+      PrimeDefectBounds.satisfyingPolynomials_inf, hgEq]
   obtain ⟨Z₀, hZ0⟩ : ∃ Z₀, Z₀ = PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
       (prefixExpression κ n x i) ⊔ PrimeDefectBounds.satisfyingPolynomials p
       (PrimeDefectBounds.defectDepth ι κ φ n s) N y' (gridConstraint κ n i) ⊔
@@ -168,16 +176,19 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
           rfl⟩
   have hLeZ0 : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y' (prefixExpression κ n x i) ≤ Z₀ :=
     hZ0 ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_left)
-  have hLeZ0Aux : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y' (gridConstraint κ n i) ≤ Z₀ := hZ0 ▸
+  have hLeZ0Aux : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
+      (gridConstraint κ n i) ≤ Z₀ := hZ0 ▸
       le_sup_of_le_left
       (le_sup_of_le_left le_sup_right)
-  have hBaseLe : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y' (PrimeDefectBounds.relationConstraint κ n) ≤
+  have hBaseLe : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
+      (PrimeDefectBounds.relationConstraint κ n) ≤
       Z₀ := hZ0 ▸ le_sup_of_le_left le_sup_right
   have hLe : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (PrimeDefectBounds.weightGain k s (i + 1)
           (g i f) + PrimeDefectBounds.baseMargin k s))) ≤ Z₀ := hZ0 ▸ le_sup_right
   rw [← hZ0]
-  obtain ⟨Z, hZSpec⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n),
+  obtain ⟨Z, hZSpec⟩ : ∃ Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n),
       ∀ X, X ∈ Z ↔ PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n X * R ∈ Z₀ :=
     ⟨Z₀.comap (LinearMap.mulRight _ R ∘ₗ (PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p
         n).toLinearMap),
@@ -278,7 +289,8 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
       have hjs : j < s := hj.trans i.2
       rw [mul_left_comm]
       refine hLeZ0 (stage_submodule_le_later_prefix x ⟨j, hjs⟩ hj (ih j hj ⟨j, hjs⟩ rfl P' hP' _ ?_ ?_))
-      · have h1 : R ∈ weightAtMost p _ _ (indicatorWeight2 (PrimeDefectBounds.stageSlots κ (⟨j, hjs⟩ : Fin s))) (PrimeDefectBounds.stageMargin
+      · have h1 : R ∈ weightAtMost p _ _ (indicatorWeight2 (PrimeDefectBounds.stageSlots κ (⟨j,
+          hjs⟩ : Fin s))) (PrimeDefectBounds.stageMargin
           k s (i + 1) * N) :=
           mem_weightAtMost_iff.2 fun a ha =>
           (indexWeight_mono (stage_indicatorWeight_mono (show (⟨j, hjs⟩ : Fin s) ≤ i from hj.le)) a).trans

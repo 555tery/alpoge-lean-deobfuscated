@@ -28,13 +28,15 @@ theorem mem_iff_of_reindex_eq {S : A.M.Sub ι} {S' : A.M.Sub κ} {e : ι ≃ κ}
 
 theorem EquivariantBasisChanges.refl2 (S : A.M.Sub ι) : EquivariantBasisChanges S S := ⟨.refl ι, reindex_eq_of_mem_iff _ fun _ => Iff.rfl⟩
 
-theorem EquivariantBasisChanges.symm {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : EquivariantBasisChanges S S') : EquivariantBasisChanges S' S := by
+theorem EquivariantBasisChanges.symm {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : EquivariantBasisChanges S S') :
+    EquivariantBasisChanges S' S := by
   obtain ⟨e, h⟩ := h
   refine ⟨e.symm, reindex_eq_of_mem_iff _ fun x => ?_⟩
   rw [← mem_iff_of_reindex_eq h]
   simp
 
-theorem EquivariantBasisChanges.trans {S : A.M.Sub ι} {S' : A.M.Sub κ} {S'' : A.M.Sub μ} (h : EquivariantBasisChanges S S') (h' : EquivariantBasisChanges S' S'') :
+theorem EquivariantBasisChanges.trans {S : A.M.Sub ι} {S' : A.M.Sub κ} {S'' : A.M.Sub μ} (h :
+    EquivariantBasisChanges S S') (h' : EquivariantBasisChanges S' S'') :
     EquivariantBasisChanges S S'' := by
   obtain ⟨e, h⟩ := h
   obtain ⟨e', h'⟩ := h'
@@ -42,7 +44,8 @@ theorem EquivariantBasisChanges.trans {S : A.M.Sub ι} {S' : A.M.Sub κ} {S'' : 
   rw [← mem_iff_of_reindex_eq h', ← mem_iff_of_reindex_eq h]
   rfl
 
-theorem EquivariantBasisChanges.blockSum2 {S : A.M.Sub ι} {S' : A.M.Sub κ} {T : A.M.Sub μ} {T' : A.M.Sub ν} (h : EquivariantBasisChanges S S') (h' : EquivariantBasisChanges T T') :
+theorem EquivariantBasisChanges.blockSum2 {S : A.M.Sub ι} {S' : A.M.Sub κ} {T : A.M.Sub μ} {T' : A.M.Sub ν} (h :
+    EquivariantBasisChanges S S') (h' : EquivariantBasisChanges T T') :
     EquivariantBasisChanges (blockSum2 S T) (blockSum2 S' T') := by
   obtain ⟨e, h⟩ := h
   obtain ⟨e', h'⟩ := h'
@@ -50,7 +53,8 @@ theorem EquivariantBasisChanges.blockSum2 {S : A.M.Sub ι} {S' : A.M.Sub κ} {T 
   rw [mem_blockSum, mem_blockSum, ← mem_iff_of_reindex_eq h', ← mem_iff_of_reindex_eq h]
   rfl
 
-theorem EquivariantBasisChanges.replicate2 {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : EquivariantBasisChanges S S') (n : ℕ) : EquivariantBasisChanges (replicate2 n S) (replicate2 n S') := by
+theorem EquivariantBasisChanges.replicate2 {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : EquivariantBasisChanges S S')
+    (n : ℕ) : EquivariantBasisChanges (replicate2 n S) (replicate2 n S') := by
   obtain ⟨e, h⟩ := h
   refine ⟨e.prodCongr (.refl _), reindex_eq_of_mem_iff _ fun x => ?_⟩
   rw [mem_pi2, mem_pi2]
@@ -80,7 +84,8 @@ theorem copies_sigmaTensor (n : ℕ) (U : ι → A.M.Sub Unit) :
     simp only [mem_pi2, mem_sigmaTensor_iff, Prod.forall]
     exact forall_comm
 
-theorem copies_copies_reindex (m n : ℕ) (S : A.M.Sub ι) : EquivariantBasisChanges (replicate2 m (replicate2 n S)) (replicate2 (n * m) S) := by
+theorem copies_copies_reindex (m n : ℕ) (S : A.M.Sub ι) : EquivariantBasisChanges (replicate2 m (replicate2 n S))
+    (replicate2 (n * m) S) := by
   refine ⟨(Equiv.prodAssoc _ _ _).trans ((Equiv.refl ι).prodCongr finProdFinEquiv), reindex_eq_of_mem_iff _ fun x => ?_⟩
   simp only [mem_pi2]
   rw [forall_comm, ← finProdFinEquiv.forall_congr_right, Prod.forall]
@@ -95,12 +100,14 @@ def sumProdFinSuccEquiv (ι : Type) (n : ℕ) : ι ⊕ ι × Fin n ≃ ι × Fin
     induction j using Fin.cases <;> simp
 
 theorem reindex_blockSum_stack_succ {n : ℕ} (S : Fin (n + 1) → A.M.Sub ι) :
-    perm_matrix (sumProdFinSuccEquiv ι n) (blockSum2 (S 0) (SubmoduleModel.Sub.stack fun j : Fin n => S j.succ)) = SubmoduleModel.Sub.stack S :=
+    perm_matrix (sumProdFinSuccEquiv ι n) (blockSum2 (S 0) (SubmoduleModel.Sub.stack fun j : Fin n =>
+        S j.succ)) = SubmoduleModel.Sub.stack S :=
   reindex_eq_of_mem_iff _ fun x => by
     rw [mem_blockSum, mem_pi2, mem_pi2, Fin.forall_fin_succ]
     rfl
 
-theorem blockSum_copies_reindex_succ (n : ℕ) (S : A.M.Sub ι) : EquivariantBasisChanges (blockSum2 S (replicate2 n S)) (replicate2 (n + 1) S) :=
+theorem blockSum_copies_reindex_succ (n : ℕ) (S : A.M.Sub ι) : EquivariantBasisChanges (blockSum2 S (replicate2 n S))
+    (replicate2 (n + 1) S) :=
   ⟨sumProdFinSuccEquiv ι n, reindex_blockSum_stack_succ fun _ => S⟩
 
 theorem mass_map_of_injective {t : Matrix κ ι ℚ} (ht : Function.Injective (act2 A.M.W t)) (S : A.M.Sub ι) :
@@ -110,7 +117,8 @@ theorem mass_map_of_injective {t : Matrix κ ι ℚ} (ht : Function.Injective (a
     exact and_iff_right_of_imp fun h => h ▸ S.1.zero_mem
   rw [FiniteRankModel.dim_eq_map_add_ker t S, hk, FiniteRankModel.dim_bot, add_zero]
 
-theorem EquivariantBasisChanges.mass_eq {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : EquivariantBasisChanges S S') : FiniteRankModel.size2 S = FiniteRankModel.size2 S' := by
+theorem EquivariantBasisChanges.mass_eq {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : EquivariantBasisChanges S S') :
+    FiniteRankModel.size2 S = FiniteRankModel.size2 S' := by
   obtain ⟨e, rfl⟩ := h
   refine (mass_map_of_injective (fun x y h => ?_) S).symm
   rw [arithmeticAction_permMatrix, arithmeticAction_permMatrix] at h
@@ -132,7 +140,8 @@ theorem mass_stack {n : ℕ} (S : Fin n → A.M.Sub ι) :
 theorem mass_copies (n : ℕ) (S : A.M.Sub ι) : FiniteRankModel.size2 (replicate2 n S) = n * FiniteRankModel.size2 S := by
   simp [mass_stack]
 
-theorem rank_sigmaTensor (U : ι → A.M.Sub Unit) : FiniteRankModel.size2 (LocalModels.productSub U) = ∑ j, FiniteRankModel.size2 (U j) := by
+theorem rank_sigmaTensor (U : ι → A.M.Sub Unit) : FiniteRankModel.size2 (LocalModels.productSub U) = ∑ j,
+    FiniteRankModel.size2 (U j) := by
   let e := (Fintype.equivFin ι).symm
   have : EquivariantBasisChanges (SubmoduleModel.Sub.stack (fun j => U (e j)) : A.M.Sub (Unit × Fin _)) (LocalModels.productSub U) :=
     ⟨(Equiv.uniqueProd _ _).trans e, reindex_eq_of_mem_iff _ fun x => by
@@ -140,8 +149,10 @@ theorem rank_sigmaTensor (U : ι → A.M.Sub Unit) : FiniteRankModel.size2 (Loca
       rfl⟩
   rw [← this.mass_eq, mass_stack, e.sum_comp fun j => FiniteRankModel.size2 (U j)]
 
-theorem mass_flat_add_mass_complement (S : A.M.Sub (ι ⊕ κ)) : FiniteRankModel.size2 (flat S) + FiniteRankModel.size2 (sharp_inequalities_and_all_degrees S) = FiniteRankModel.size2 S := by
-  have hk : S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ (projLeft ι κ)) ⊥ = commutant_bound_of_pow_sub (inclRight ι κ) (flat S) := sub_ext fun x => by
+theorem mass_flat_add_mass_complement (S : A.M.Sub (ι ⊕ κ)) : FiniteRankModel.size2 (flat S) +
+    FiniteRankModel.size2 (sharp_inequalities_and_all_degrees S) = FiniteRankModel.size2 S := by
+  have hk : S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ (projLeft ι κ)) ⊥ = commutant_bound_of_pow_sub (inclRight ι κ)
+      (flat S) := sub_ext fun x => by
     rw [mem_inf2, mem_comap2, mem_bot2, mem_map2, arithmeticAction_fstProjection]
     constructor
     · rintro ⟨hx, h0⟩
@@ -187,7 +198,8 @@ theorem injective_cast_arithmeticAction {g : Matrix κ ι ℤ} (hg : Function.In
   exact Function.LeftInverse.injective h2
 
 theorem mass_intMap_of_injective {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) (S : A.M.Sub ι) :
-    FiniteRankModel.size2 (commutant_bound_of_pow_sub g S) = FiniteRankModel.size2 S := mass_map_of_injective (injective_cast_arithmeticAction hg) S
+    FiniteRankModel.size2 (commutant_bound_of_pow_sub g S) = FiniteRankModel.size2 S :=
+        mass_map_of_injective (injective_cast_arithmeticAction hg) S
 
 theorem binEntropy_mass_nonneg (U : A.M.Sub Unit) : 0 ≤ Real.binEntropy (FiniteRankModel.size2 U) :=
   Real.binEntropy_nonneg ENNReal.toReal_nonneg ((FiniteRankModel.dim_strictMono.monotone le_top).trans A.mass.le)

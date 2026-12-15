@@ -98,7 +98,8 @@ theorem cond_entropy_le_disagreement_bound (μ : FiniteDistribution Ω) (hμ : �
         · rw [← h]; simp
         · field_simp
 
-theorem copy_prob_true_eq_one (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (W : Ω → γ) : (μ.copyFiltration W).hProb2 (fun _ => True) = 1 := by
+theorem copy_prob_true_eq_one (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (W : Ω →
+    γ) : (μ.copyFiltration W).hProb2 (fun _ => True) = 1 := by
   rw [conditional_copy_prob_eq_sum_over_fibres, ← hμ.2]
   have hs := sum_prob_event_fibers μ (fun _ => True) W
   simp only [true_and] at hs

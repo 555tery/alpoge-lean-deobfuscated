@@ -19,14 +19,14 @@ theorem combined_bound_of_log_wronskian (p : AuxiliaryParameterEstimates) (s : P
     (c.rightInput3 discr_root_formula) c.comparisonData5) forms2 (G := ProofSteps.heightThreshold5)
     (ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds.combined_computable_growth_bound.1.jump_iterate_step_bounded 3) fun _ => le_rfl).1 ProofSteps.explicit_inequalities_hold.2.2.1
   have eq : ackermannBound3 = jump2^[11] ProofSteps.heightThreshold5 := by
-    rw [ackermannBound3, ProofSteps.heightThreshold5, V.HeightBounds3.strongAckermannBound, ← Function.iterate_add_apply,
+    rw [ackermannBound3, ProofSteps.heightThreshold5, V.Main7.strongAckermannBound, ← Function.iterate_add_apply,
       ← Function.iterate_add_apply]
   have all : ∀ G : ℕ → ℕ, Computable G → ∀ i, Computable (jump2^[i] G) := fun G hG i => by
     induction i with
     | zero => exact hG
     | succ i ih =>
       rw [Function.iterate_succ_apply']
-      exact ExplicitBoundAssembly.readCoordinate.computablePred_of_effective _ ih
+      exact ExplicitBoundAssembly.readCoordinate.hRegular41 _ ih
   rw [ComputableUniformBound, eq]
   exact ⟨all _ ProofSteps.explicit_inequalities_hold.2.1 11, h _ fun _ => le_rfl⟩
 

@@ -130,7 +130,7 @@ theorem canonical_of_heightWith
     (G : ArithmeticPrerequisites) (gatherAt : RationalPointEnumerationCriterion) (netParams : CurveBaseChangeProperties2) (swapLabel : SectionHeightIffPolarForms)
     {g r : ℕ} {a b B : ℝ}
     (hw : HeightWith2 g r a b B) : CanonicalHeightWith2 g 0 r a b B := by
-  intro F E _ _ _ _ _ P C' p x' S hr hg hcard hdeg hbc hx hS m hm
+  intro F E _ _ _ _ _ P C' p x' S hr hg hcard hDegEq22 hbc hx hS m hm
   have hΔ : P.Δ = ∅ := Finset.card_eq_zero.mp hcard
   obtain ⟨j, hj⟩ := (G.hSectionAux3 F P.C).1 P.x
   obtain ⟨-, e, hpe, hExp⟩ := (netParams F E P.C).2 C' p hbc
@@ -180,8 +180,8 @@ theorem canonical_of_poleHeight
     (G : ArithmeticPrerequisites) (gatherAt : RationalPointEnumerationCriterion) (netParams : CurveBaseChangeProperties2) (swapLabel : SectionHeightIffPolarForms)
     {g r : ℕ} {n : ℕ} {a B : ℝ}
     (hp : PoleHeightAt2 g n r a B) : CanonicalHeightWith2 g n r (1 + a) (1 + a) B := by
-  intro F E _ _ _ _ _ P C' p x' S hr hg hcard hdeg hbc hx hS m hm
-  obtain ⟨y, hYInj, hΔ⟩ := ((gatherAt F P n).2).mp ⟨hcard, hdeg⟩
+  intro F E _ _ _ _ _ P C' p x' S hr hg hcard hDegEq22 hbc hx hS m hm
+  obtain ⟨y, hYInj, hΔ⟩ := ((gatherAt F P n).2).mp ⟨hcard, hDegEq22⟩
   obtain ⟨j, hj⟩ := (G.hSectionAux3 F P.C).1 P.x
   obtain ⟨ev, hRealization⟩ := G.values F P.C P.x j hj
   have hNonzero : ∀ i, y i ≠ P.x := by

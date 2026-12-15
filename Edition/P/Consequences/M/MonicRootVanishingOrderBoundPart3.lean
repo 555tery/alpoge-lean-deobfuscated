@@ -18,7 +18,8 @@ private lemma order_zero5 {L : Type} [Field L] [NumberField L] (w : HeightOneSpe
   simp [projectiveVanishingOrder]
 
 private lemma order_mul10 {L : Type} [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L))
-    {a b : L} (ha : a ≠ 0) (hb : b ≠ 0) : projectiveVanishingOrder w (a * b) = projectiveVanishingOrder w a + projectiveVanishingOrder w b := by
+    {a b : L} (ha : a ≠ 0) (hb : b ≠ 0) : projectiveVanishingOrder w (a * b) = projectiveVanishingOrder w a +
+        projectiveVanishingOrder w b := by
   have ha' : w.valuation L a ≠ 0 := (Valuation.ne_zero_iff _).2 ha
   have hb' : w.valuation L b ≠ 0 := (Valuation.ne_zero_iff _).2 hb
   simp only [projectiveVanishingOrder, map_mul, WithZero.log_mul ha' hb']

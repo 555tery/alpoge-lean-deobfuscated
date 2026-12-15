@@ -27,9 +27,9 @@ theorem ramification_power_not_dvd_different : DifferentExponentLtRamification :
   have hPQ : ¬ P ∣ Q := by
     rintro ⟨R, rfl⟩
     exact hNotDvd12 ⟨R, by rw [hQ, pow_succ, mul_assoc]⟩
-  have hPrime2 : Prime P := (Ideal.prime_iff_isPrime hPBot).mpr inferInstance
+  have hPPrime : Prime P := (Ideal.prime_iff_isPrime hPBot).mpr inferInstance
   have hcop : IsCoprime (P ^ e) Q := by
-    rw [← hPrime2.irreducible.gcd_eq_one_iff, ← Ideal.isCoprime_iff_gcd] at hPQ
+    rw [← hPPrime.irreducible.gcd_eq_one_iff, ← Ideal.isCoprime_iff_gcd] at hPQ
     exact hPQ.pow_left
   have : CharZero A := algebraRat.charZero A
   have : CharZero (FractionRing A) :=

@@ -115,7 +115,7 @@ theorem curve_bound_of_iterate_bounds : AssembleLocalAuxiliaryBounds := by
   have rω : ∀ l, DegreeCompatible F 𝓑.t y g H (𝓑.ω l) := fun l => (hS.basis l).1
   have r1 : DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) 1 := by
     have := (hS.basis 0).1
-    rw [𝓑.s_zero] at this
+    rw [𝓑.atZero] at this
     exact degree_compatible_mono this hgGrowth hHG
   have hInvCompatible : DegreeCompatible F 𝓑.t y g H 𝓑.t⁻¹ := by simpa using degree_compatible_inv_pow (y := y) hPos12 (n := 1) hg1 hH
   have hRF : ∀ i, DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) (generatorFamily i) := by

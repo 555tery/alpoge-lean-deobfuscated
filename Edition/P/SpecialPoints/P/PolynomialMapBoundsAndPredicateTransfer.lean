@@ -130,7 +130,7 @@ theorem complex_eval_as_real_map {P : MvPolynomial (FiniteCoords.ι ℂ α) ℂ}
 theorem realPeriodCoords [FiniteCoords ℂ β] [FiniteCoords ℝ β] [v : ComplexRealCoordsCompat β] {f : α → β} (h : ArithmeticCompatibleForms ℂ R f) : ArithmeticCompatibleForms ℝ (scale2^[48] R) f := fun k =>
   let ⟨j, c, e⟩ := v.b k; let ⟨_, p, q⟩ := h j
   (complex_eval_as_real_map b n' n p c).imp fun _ r => ⟨r.1, fun a => ((e _).symm.trans (congrArg (FiniteCoords.e (K := ℝ) · c) (q a))).trans (r.2 a)⟩
-theorem real_predicate_of_complex {S : α → Prop} (h : coeffBound2 R S) : productIndex (scale2^[48] R) S := fun _ a _ a' e => h () a () a' fun P Q p q => by
+theorem real_predicate_of_complex {S : α → Prop} (h : coeffBound2 R S) : PointedDifferentialAlgebra (scale2^[48] R) S := fun _ a _ a' e => h () a () a' fun P Q p q => by
   have k : ∀ {a a' : α}, Eqv realOrder (scale2^[48] R) () a () a' → ev a P = ev a Q → ev a' P = ev a' Q := fun e r => (FiniteCoords.e (K := ℝ)).injective
     (_root_.funext fun c => le_antisymm (rel (T := realOrder) (co (complex_eval_as_real_map b n' n p) c) (co (complex_eval_as_real_map b n' n q) c) _ _ _ _ e (congrArg (FiniteCoords.e · c) r).le)
       (rel (T := realOrder) (co (complex_eval_as_real_map b n' n q) c) (co (complex_eval_as_real_map b n' n p) c) _ _ _ _ e (congrArg (FiniteCoords.e · c) r).ge))
@@ -154,8 +154,8 @@ theorem le_ack_iterate2 (k R : ℕ) : R ≤ A k R := Function.id_le_iterate_of_i
 theorem exists_normalized_annihilator_matrix (output : complexFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) : boundedSubspaceSpanning := fun σ _ R U b n h => by
   classical
   have n' : lexKey ℂ (σ → ℂ) ≤ R := (Fintype.card_prod σ Unit).trans_le (by simpa using n)
-  have hCount5 : ArithmeticCompatibleForms ℂ R (Prod.snd : Unit × (σ → ℂ) → _) := fun j => identity_bound (K := ℂ) (α := Unit × (σ → ℂ)) (eq_zero_of_zsmul_eq_zero b) (Sum.inr j)
-  have mkLabeled : ∀ i (c : ℤ), |c| ≤ 1 → coeffBound2 (A 1 R) fun p : Unit × (σ → ℂ) => p.2 i = c := fun i c u => predicate_bound_mono (rel (T := complexEquality) (co hCount5 (i, ()))
+  have hSnd : ArithmeticCompatibleForms ℂ R (Prod.snd : Unit × (σ → ℂ) → _) := fun j => identity_bound (K := ℂ) (α := Unit × (σ → ℂ)) (eq_zero_of_zsmul_eq_zero b) (Sum.inr j)
+  have hCoordRel : ∀ i (c : ℤ), |c| ≤ 1 → coeffBound2 (A 1 R) fun p : Unit × (σ → ℂ) => p.2 i = c := fun i c u => predicate_bound_mono (rel (T := complexEquality) (co hSnd (i, ()))
     (constantLift fun _ => of_int_cast_abs_le (u.trans (by exact_mod_cast eq_zero_of_zsmul_eq_zero b (k := 1))) (eq_zero_of_zsmul_eq_zero b))) (le_ack_iterate2 1 R)
   refine le_antisymm (fun x m => ?_) (Submodule.span_le.2 fun _ k => k.1)
   induction hs : (univ.filter (x · ≠ 0)) using Finset.strongInduction generalizing x with | _ s ih
@@ -164,8 +164,8 @@ theorem exists_normalized_annihilator_matrix (output : complexFiberWitnesses) (m
   obtain ⟨i, z⟩ := Function.ne_iff.1 z
   obtain ⟨y, ⟨u, v, w⟩, r⟩ := (output Unit (σ → ℂ) _ (b.trans (le_ack_iterate2 1 R)) (Nat.zero_le _) (n'.trans (le_ack_iterate2 1 R))
     (fun _ p => p.2 ∈ U ∧ p.2 i = (1 : ℤ) ∧ ∀ j, x j = 0 → p.2 j = (0 : ℤ)) (fun _ _ _ _ e k => ⟨predicate_bound_mono (predicate_comp
-      ((Fintype.card_sum (α := Empty)).trans_le ((zero_add _).trans_le n')) n' (eq_zero_of_zsmul_eq_zero b) hCount5 h) (iterate_le_A_one_of_large b) _ _ _ _ e k.1,
-      mkLabeled i 1 le_rfl _ _ _ _ e k.2.1, fun j o => mkLabeled j 0 zero_le_one _ _ _ _ e (k.2.2 j o)⟩) () () ((x i)⁻¹ • x)
+      ((Fintype.card_sum (α := Empty)).trans_le ((zero_add _).trans_le n')) n' (eq_zero_of_zsmul_eq_zero b) hSnd h) (iterate_le_A_one_of_large b) _ _ _ _ e k.1,
+      hCoordRel i 1 le_rfl _ _ _ _ e k.2.1, fun j o => hCoordRel j 0 zero_le_one _ _ _ _ e (k.2.2 j o)⟩) () () ((x i)⁻¹ • x)
         ⟨U.smul_mem _ m, by simpa using inv_mul_cancel₀ z, fun j o => by simp [o]⟩).1
   have l := (le_ack_iterate2 1 R).trans (le_ack_iterate2 2 _)
   rw [← sub_add_cancel x (x i • y)]

@@ -25,7 +25,8 @@ def ResultantHeightBound : Prop :=
 
 def KroneckerSubstitutionProps : Prop :=
   ∀ (n D : ℕ) (f : MvPolynomial (Fin n) ℤ), (∀ i, f.degreeOf i ≤ D) →
-    maxCoeffNatAbs (radixSubstitution n D f) = mvMaxCoeffNatAbs f ∧ (radixSubstitution n D f).natDegree ≤ (D + 1) ^ n ∧ (radixSubstitution n D f = 0 → f = 0)
+    maxCoeffNatAbs (radixSubstitution n D f) = mvMaxCoeffNatAbs f ∧ (radixSubstitution n D f).natDegree ≤ (D + 1) ^ n ∧
+        (radixSubstitution n D f = 0 → f = 0)
 
 def MvFactorHeightBound : Prop :=
   ∀ (n D : ℕ) (f g k : MvPolynomial (Fin n) ℤ), f = g * k → f ≠ 0 → (∀ i, f.degreeOf i ≤ D) →

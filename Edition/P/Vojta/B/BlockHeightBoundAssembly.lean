@@ -12,23 +12,23 @@ public import P.Vojta.P.PairHeightConjectureReduction
 
 noncomputable section
 namespace ArithmeticCore.V.CenteredGaussianCombinations
-open WeightedHeightBounds StatementData NumberField Height MvPolynomial Module
+open HeightFunctions StatementData NumberField Height MvPolynomial Module
 
 structure System : Type 1 where
   σ : Type
   ν : Type
   B : Type
-  [instBase : Fintype σ]
-  [instRing2 : DecidableEq σ]
-  [instModule3 : Fintype ν]
-  [instAlgebra2 : DecidableEq ν]
-  [instFinite : Fintype B]
-  [instDecidableEq3 : DecidableEq B]
+  [fintypeSigma : Fintype σ]
+  [decEqSigma : DecidableEq σ]
+  [fintypeNu2 : Fintype ν]
+  [decEqNu : DecidableEq ν]
+  [fintypeB : Fintype B]
+  [decEqB : DecidableEq B]
   β : σ ⊕ ν → B
   ρ : ν → MvPolynomial (σ ⊕ ν) ℤ
   homogeneous : ∀ i, ∃ k : B → ℕ, (ρ i).IsWeightedHomogeneous (fun l => Pi.single (β l) 1) k
 
-attribute [instance] System.instBase System.instRing2 System.instModule3 System.instAlgebra2 System.instFinite System.instDecidableEq3
+attribute [instance] System.fintypeSigma System.decEqSigma System.fintypeNu2 System.decEqNu System.fintypeB System.decEqB
 
 namespace System
 variable (S : System)
@@ -79,8 +79,8 @@ structure ImportedModel (lead : S.B → S.σ) : Type 1 where
   X : S.σ ⊕ S.ν → P.K
   zero : ∀ i, aeval X (S.ρ i) = 0
   jacobian : (Matrix.of fun i j => aeval X (pderiv (.inr j) (S.ρ i))).det ≠ 0
-  lead_eq_det_mul_diag_prod : ∀ s, X (.inl (lead (S.β (.inl s)))) = 1
-  hCoordOrOne : ∀ b, P.x b = 1 ∨ ∃ l, P.x b = X l
+  hLeadOne3 : ∀ s, X (.inl (lead (S.β (.inl s)))) = 1
+  hXOneOrVar : ∀ b, P.x b = 1 ∨ ∃ l, P.x b = X l
   coord : ∀ l, X l = 0 ∨ ∃ b, P.x b = X l
   free : Fin P.n ≃ S.GridBoundary lead
   dual : ∀ j s, P.shiftDerivation j (X (.inl s)) = if (free j).1 = s then 1 else 0
@@ -150,12 +150,12 @@ def normalizedBoundFromFrameEstimates : Prop := (∀ (S : System) (lead : S.B �
     ∀ (S : System) (lead : S.B → S.σ), S.IsCompatibleLead lead → ∀ ε > (0 : ℝ), ∃ (e : ℕ) (C : ℕ → ℝ),
       S.SystemHeightBound lead ε e C
 
-theorem of_system_height_estimates (prime_selection_bound_holds : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferAllDegreesGate)
+theorem of_system_height_estimates (hBase47 : PrimeSelectionBoundExists) (dual : DualDerivationsExist) (contraction : JacobianContractionBound) (gate : TransferAllDegreesGate)
     (sectionFamily_exists : TowerHeightBound) (uniform_bounds_of_system_bounds : UniformBoundsImplyCenteredGaussian) (normal : normalizationReduction) (euler : IsCenteredGaussian)
     (components : FiniteImportedModelCover) (exit : ImportedModelPointExtension) (covering : specializationCoverFromModels) (slot_optional_label_card_le : leadingSystemBound)
     (frames : frameBoundFromLogJacobian) (importedMixedShimuraHeightsProof : FiniteSystemBound) (bound : normalizedBoundFromFrameEstimates) : CenteredGaussianCombinations :=
   uniform_bounds_of_system_bounds fun S ε hε => normal S ε hε fun lead hl =>
-    bound (covering components exit) slot_optional_label_card_le (frames (sectionFamily_exists dual contraction _ (gate prime_selection_bound_holds))) importedMixedShimuraHeightsProof euler
+    bound (covering components exit) slot_optional_label_card_le (frames (sectionFamily_exists dual contraction _ (gate hBase47))) importedMixedShimuraHeightsProof euler
       S lead hl ε hε
 
 end ArithmeticCore.V.CenteredGaussianCombinations

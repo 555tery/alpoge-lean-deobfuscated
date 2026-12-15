@@ -19,19 +19,23 @@ variable (p : ℕ) [Fact p.Prime] (N q d t : ℕ) {R : Type} [CommRing R]
 def wittRelationFamily2 (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
     (B : Fin q → Matrix (Fin N) (Fin N) R)
     (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (m : ℕ) :
-    CoordinateFamily p (PresentationEquation N q d × Fin d) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => m) :=
+    CoordinateFamily p (PresentationEquation N q d × Fin d) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+        PresentationVariable N q d × Fin d => m) :=
   fun x => eval₂ ((WittVector.map C).comp (σ x.2))
     (fun l => wittVariables p (fun _ : PresentationVariable N q d × Fin d => m) (PrimeCoordinates.PrimeFieldClosure p) (l, x.2))
     (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x.1)
 
 def wittLinearCombination (m : ℕ) (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) :
     CoordinateFamily p (Fin N) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => m) :=
-  fun j => ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+  fun j => ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) fun _ :
       PresentationVariable N q d × Fin d => m)
-    (a b) * wittVariables p (fun _ : PresentationVariable N q d × Fin d => m) (PrimeCoordinates.PrimeFieldClosure p) (PresentationVariable.y b j, i)
+    (a b) * wittVariables p (fun _ : PresentationVariable N q d × Fin d => m) (PrimeCoordinates.PrimeFieldClosure p)
+        (PresentationVariable.y b j, i)
 
 def energyWeightedEvaluation (m : ℕ) (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
-    (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => m) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+    (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N =>
+        m) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
         PresentationVariable N q d × Fin d => m :=
   wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.energy, i)) ^ initialExponent N q d t *
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => m) (wittLinearCombination p N q d m i a) P
@@ -44,12 +48,14 @@ end
 
 def liftedEnergyGProduct (p : ℕ) [Fact p.Prime] (N q d t : ℕ) :
     CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1 :=
-  wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i : Fin d, X (PresentationVariable.energy, i) ^ initialExponent N q d t * X (PresentationVariable.g, i) ^ stageIncrement N q d t)
+  wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i : Fin d, X (PresentationVariable.energy,
+      i) ^ initialExponent N q d t * X (PresentationVariable.g, i) ^ stageIncrement N q d t)
 
 def liftedBinaryFormProduct2 (p : ℕ) [Fact p.Prime] (N q d t : ℕ)
     (h : Fin d → MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) :
     CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1 :=
-  wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i : Fin d, aeval ![X (PresentationVariable.a, i), X (PresentationVariable.fifthSingleton, i)] (h i))
+  wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i : Fin d, aeval ![X (PresentationVariable.a,
+      i), X (PresentationVariable.fifthSingleton, i)] (h i))
 
 def localWeightBudget (N q d t : ℕ) : ℕ :=
   (initialExponent N q d t * (hDEq2 N q d t + 1) + baseWeightBound N q d t + scalarExponent N q t + typeCount N q t + 4) ^ 4
@@ -73,7 +79,8 @@ def WeightedEvaluationReduction2 : Prop :=
           (nullWeightThreshold N q d t u h' 0 / d) ∧
       energyWeightedEvaluation p N q d t (wittOrder N q t + 1) i a P - R' ∈
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
-          (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)) * weightAtMost p _ _ 1 (localWeightBudget N q d t)
+          (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)) *
+              weightAtMost p _ _ 1 (localWeightBudget N q d t)
 
 def EvaluationDivisibilityReduction : Prop :=
   WittSubstitutionFactorization → DerivativePreservesLowerWeight → ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d → ∀ (p : ℕ) [Fact p.Prime],
@@ -88,9 +95,11 @@ def EvaluationDivisibilityReduction : Prop :=
         (inverseWittMatrix p N q d σ B i f)) P ∈
       weightAtLeast p _ _ (indicatorWeight2 {j}) (importedKappa9 N q t * initialExponent N q d t + 1)) →
     energyWeightedEvaluation p N q d t (wittOrder N q t + 1) i a P ∈
-      (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} ⊔
+      (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p _
+          (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
-          (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1))) * weightAtMost p _ _ 1 (localWeightBudget N q d t)
+          (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1))) *
+              weightAtMost p _ _ 1 (localWeightBudget N q d t)
 
 def BinaryFormProductReduction : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d → ∀ (p : ℕ) [Fact p.Prime], complexityBound N q d t u < p →
@@ -101,7 +110,8 @@ def BinaryFormProductReduction : Prop :=
   ∃ (h : Fin d → MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) (δ : Fin d → ℕ),
     (∀ i, h i ≠ 0 ∧ (h i).IsHomogeneous (δ i) ∧ δ i ≤ stageIncrement N q d t) ∧
     liftedEnergyGProduct p N q d t * liftedBinaryFormProduct2 p N q d t h ∈
-      (auxiliaryNullSpace p N q d σ (wittOrder N q t + 1) (complexityBound N q d t u) (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂)
+      (auxiliaryNullSpace p N q d σ (wittOrder N q t + 1) (complexityBound N q d t u)
+          (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂)
           (variableWeight N q d t c h') (nullWeightThreshold N q d t u h') (nullExponent N q d t u) 1 ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
           (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1))) *
@@ -120,7 +130,8 @@ def LiftedRelationMembership : Prop :=
         (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1))
 
 def BinaryFormReductionAssembly : Prop :=
-  ExactWeightPolynomialExistence → WittSubstitutionFactorization → DerivativePreservesLowerWeight → SignedMinorReductionStatement → LiftedRelationMembership → WeightedEvaluationReduction2 →
+  ExactWeightPolynomialExistence → WittSubstitutionFactorization → DerivativePreservesLowerWeight →
+      SignedMinorReductionStatement → LiftedRelationMembership → WeightedEvaluationReduction2 →
       EvaluationDivisibilityReduction → BinaryFormProductReduction
 
 def HalfWeightBudgetBounds : Prop :=
@@ -129,6 +140,7 @@ def HalfWeightBudgetBounds : Prop :=
         4 * (stageCost2 N q d t u (d + 1) + stageExponent3 N q d t u (d + 1) + stageIncrement N q d t + 2) ≤ halfWeightBudget N q d t u ∧
       2 * halfWeightBudget N q d t u ≤ complexityBound N q d t u
 
-def ProductClosureAssembly : Prop := BinaryFormProductReduction → ProductNullSpaceClosure → HalfWeightBudgetBounds → LiftedRelationMembership → AuxiliaryNullMembership
+def ProductClosureAssembly : Prop := BinaryFormProductReduction → ProductNullSpaceClosure → HalfWeightBudgetBounds →
+    LiftedRelationMembership → AuxiliaryNullMembership
 
 end ArithBounds.SubspaceTheorem2.AuxiliaryPolynomial

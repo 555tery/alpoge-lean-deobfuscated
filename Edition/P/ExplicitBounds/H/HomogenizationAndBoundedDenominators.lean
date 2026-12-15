@@ -94,7 +94,8 @@ theorem bounded_homogenize_to_degree {σ : Type} {g : ℕ} {Q : MvPolynomial σ 
     (g := g + g) fun k _ => DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (by omega)
       (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pow
           (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable none) (g - k))
-          (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_rename (bounded_homogeneous_component hQ k) some))
+          (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_rename
+              (bounded_homogeneous_component hQ k) some))
   rw [Finset.card_range] at h
   exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (by omega) h
 
@@ -145,7 +146,8 @@ theorem aeval_rename_some {γ ι S : Type} [CommRing S] (c : γ → S) (x : ι �
 theorem bounded_option_equiv_left_symm2 {σ : Type} {N : ℕ} {p : Polynomial (MvPolynomial σ ℤ)}
     (hp : UnivariateCoefficientBound N p) :
     Bounded2 (2 * N + 1) ((optionEquivLeft ℤ σ).symm p) :=
-  DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_of_univariate_coeff_bound (by rwa [AlgEquiv.apply_symm_apply])
+  DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_of_univariate_coeff_bound
+      (by rwa [AlgEquiv.apply_symm_apply])
 
 theorem univariate_coefficient_bound_derivative {σ : Type} {g : ℕ} {W : Polynomial (MvPolynomial σ ℤ)}
     (hW : UnivariateCoefficientBound g W) :
@@ -204,7 +206,8 @@ theorem exists_bounded_quotient_of_inverse_bound {G : ℕ → ℕ} (inverse : Bo
     (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.univariate_coeff_bound_of_bounded h₂) hWZero3 hBelowFind
         (by rwa [eval_option_equiv_left3])
   refine ⟨q, (optionEquivLeft ℤ _).symm b' * b₁, hq,
-      DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (bounded_option_equiv_left_symm2 hb') h₁, hInverseRelation, ?_⟩
+      DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
+          (bounded_option_equiv_left_symm2 hb') h₁, hInverseRelation, ?_⟩
   rw [map_mul, aeval_option_equiv_left_symm, hInverseBound, eval_option_equiv_left3, mul_assoc, hy]
 
 def clearDenominatorsSubst {γ ι : Type} {s : ℕ} (B : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ))
@@ -230,9 +233,11 @@ theorem bounded_and_eval_clear_denominators {K γ ι : Type} [CommRing K] {s g :
         (g' := 2 * g + 2) fun o => ?_)
     · nlinarith
     rcases o with _ | j | l
-    · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (by omega) (bounded_option_equiv_left_symm2 hB)
+    · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (by omega)
+        (bounded_option_equiv_left_symm2 hB)
     · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
-        (by omega) (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (bounded_option_equiv_left_symm2 hB)
+        (by omega) (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
+            (bounded_option_equiv_left_symm2 hB)
             (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable _))
     · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
         (by omega) (bounded_option_equiv_left_symm2 (hA l))

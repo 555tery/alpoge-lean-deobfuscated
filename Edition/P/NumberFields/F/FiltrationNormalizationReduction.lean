@@ -34,7 +34,8 @@ private theorem tendsto_measure_real_ici_sub_inv_succ (μ : Measure ℝ) [IsFini
   rw [inter] at lim
   exact (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp lim
 
-private theorem measure_eq_of_controlled_approx {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} {G : Measure ℝ} [IsFiniteMeasure G]
+private theorem measure_eq_of_controlled_approx {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} {G :
+    Measure ℝ} [IsFiniteMeasure G]
     (h : ∀ δ > 0, ∃ x : Filtration2 L, x.extendedGroupLaw = G ∧ ControlledApprox x y δ) : y.extendedGroupLaw = G := by
   have pos : ∀ k : ℕ, (0 : ℝ) < 1 / ((k : ℝ) + 1) := fun k => by positivity
   refine Filtration2.extendedGroupLaw_eq_of_tail y fun a => le_antisymm ?_ ?_
@@ -54,7 +55,8 @@ private theorem norm_eq_of_controlled_approx {L : Type} [CompleteValuedLattice L
   have root : (0 : ℝ) < √(mass2 L) + 1 := by positivity
   obtain ⟨x, hx, controlled_approx_of_same_point⟩ := h (ε / (√(mass2 L) + 1)) (div_pos hε root)
   have close : dist x y ≤ ε / (√(mass2 L) + 1) * √(mass2 L) :=
-    Filtration2.dist_le_of_le_translate (div_pos hε root).le (fun a => controlled_approx_of_same_point.1 a) fun a => controlled_approx_of_same_point.2 a
+    Filtration2.dist_le_of_le_translate (div_pos hε root).le (fun a => controlled_approx_of_same_point.1 a) fun a =>
+        controlled_approx_of_same_point.2 a
   have small : ε / (√(mass2 L) + 1) * √(mass2 L) ≤ ε := by
     rw [div_mul_eq_mul_div, div_le_iff₀ root]
     nlinarith [Real.sqrt_nonneg (mass2 L)]

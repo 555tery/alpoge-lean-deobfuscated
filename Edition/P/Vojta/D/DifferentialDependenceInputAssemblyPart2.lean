@@ -17,6 +17,7 @@ public import P.Vojta.R.RelationTransferParameterEstimates
 namespace ArithmeticCore.V.AtlasAssembly
 
 theorem assemble_differential_dependence_step : TransferPerDegreeGate :=
-  assemble_transfer_per_degree germ_derivation_evaluation tangent_translation_bound_reindex implicit_system_reduction residueRelation transfer_specialized_relation relation_transfer_parameter_bounds
+  assemble_transfer_per_degree germ_derivation_evaluation tangent_translation_bound_reindex implicit_system_reduction
+      residueRelation transfer_specialized_relation relation_transfer_parameter_bounds
 
 end ArithmeticCore.V.AtlasAssembly

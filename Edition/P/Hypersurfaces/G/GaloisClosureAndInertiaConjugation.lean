@@ -7,7 +7,7 @@ inheritance for the splitting field of a finite set of algebraic elements.
 import Mathlib
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.hVolumeBound
+namespace SmoothHypersurfaces2.InertiaFixed
 open Polynomial IntermediateField
 variable {K Ω : Type} [Field K] [Field Ω] [Algebra K Ω]
 theorem comap_valuation_lt_one_iff {E : Type} [Field E] (O : ValuationSubring Ω) (φ : E →+* Ω) (a : E) : (O.comap φ).valuation a < 1 ↔ O.valuation (φ a) < 1 := by
@@ -53,4 +53,4 @@ theorem finrank_adjoin_roots_le_prod_factorial : Module.finrank K (adjoin K (⋃
     exact Finset.prod_le_prod fun y _ => Nat.card_perm.trans_le (Nat.factorial_le (ncard_rootSet_le _ _))
 omit [CharZero K] in
 theorem is_alg_closure_intermediate_field (M : IntermediateField K Ω) : IsAlgClosure M Ω := ⟨IsAlgClosure.isAlgClosed K, Algebra.IsAlgebraic.tower_top (K := K) M⟩
-end SmoothHypersurfaces2.hVolumeBound
+end SmoothHypersurfaces2.InertiaFixed

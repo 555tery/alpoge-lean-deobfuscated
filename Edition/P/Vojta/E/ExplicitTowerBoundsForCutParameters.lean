@@ -76,13 +76,13 @@ private theorem four_mul_endpoint_cut_weight_le_two_pow {g a : ℕ} (ha : a = g 
     rw [pow_mul, pow_mul]
     exact Nat.pow_le_pow_left (Nat.pow_le_pow_left (le_two_pow_self3 _) _) _
   have h2 : 1000 * (a + 1) ≤ 2 ^ ((g + 2) * (2 * g + 3) * g + (g + 2) + 11) := by
-    have b1 := le_two_pow_self3 (g + 2)
-    have b2 : 1 ≤ 2 ^ ((g + 2) * (2 * g + 3) * g) := Nat.one_le_two_pow
+    have hPowBound41 := le_two_pow_self3 (g + 2)
+    have hPowLe65 : 1 ≤ 2 ^ ((g + 2) * (2 * g + 3) * g) := Nat.one_le_two_pow
     rw [pow_add, pow_add, ha]
     generalize ((g + 2) ^ (2 * g + 3)) ^ g = M at h1
-    generalize 2 ^ ((g + 2) * (2 * g + 3) * g) = u at h1 b2
-    generalize 2 ^ (g + 2) = v at b1
-    nlinarith [Nat.mul_le_mul b2 b1, Nat.mul_le_mul h1 (show 1 ≤ v by omega)]
+    generalize 2 ^ ((g + 2) * (2 * g + 3) * g) = u at h1 hPowLe65
+    generalize 2 ^ (g + 2) = v at hPowBound41
+    nlinarith [Nat.mul_le_mul hPowLe65 hPowBound41, Nat.mul_le_mul h1 (show 1 ≤ v by omega)]
   have h3 : 2 + ((g + 2) * (2 * g + 3) * g + (g + 2) + 11) * 5 ≤ endpointCutWeight g 3 := by
     rw [endpointCutWeight, mul_pow]
     nlinarith [Nat.zero_le (g ^ 3), Nat.zero_le (g ^ 2)]
@@ -139,21 +139,21 @@ theorem exists_explicit_cut_parameters {g j x : ℕ} (hx : j + 1 ≤ (g + 1) * 2
   · exact (Nat.pow_le_pow_right two_pos (by omega)).trans (Nat.le_add_right _ _)
   · have hM : g + 2 ≤ (g + 2) ^ (2 * g + 3) := Nat.le_self_pow (by omega) _
     generalize (g + 2) ^ (2 * g + 3) = M at ha hy hM
-    have b1 := (Nat.pow_le_pow_left hy n).trans (Nat.pow_le_pow_right (by omega) hn)
-    have b2 := (Nat.pow_le_pow_left (show s ≤ M by omega) n).trans (Nat.pow_le_pow_right (by omega) hn)
+    have hPowBound41 := (Nat.pow_le_pow_left hy n).trans (Nat.pow_le_pow_right (by omega) hn)
+    have hPowLe65 := (Nat.pow_le_pow_left (show s ≤ M by omega) n).trans (Nat.pow_le_pow_right (by omega) hn)
     omega
-  · have b1 : g + 1 ≤ size (g + 1 + endpointCutWeight (g + 1) 3) := (Nat.le_add_right _ _).trans (le_size _)
-    have b2 : size (g + 1 + endpointCutWeight (g + 1) 3 + 1) ≤ size (endpointCutWeight g 5) := size_mono10 (by omega)
-    rw [hsq] at b2
+  · have hPowBound41 : g + 1 ≤ size (g + 1 + endpointCutWeight (g + 1) 3) := (Nat.le_add_right _ _).trans (le_size _)
+    have hPowLe65 : size (g + 1 + endpointCutWeight (g + 1) 3 + 1) ≤ size (endpointCutWeight g 5) := size_mono10 (by omega)
+    rw [hsq] at hPowLe65
     rw [pow_add]
     change _ ≤ size (endpointCutWeight g 5) * 2 ^ x
-    generalize size (g + 1 + endpointCutWeight (g + 1) 3) = S at b1 b2
-    calc (j + 1) * S ≤ S * 2 ^ x * S := Nat.mul_le_mul_right _ (hx.trans (Nat.mul_le_mul_right _ b1))
+    generalize size (g + 1 + endpointCutWeight (g + 1) 3) = S at hPowBound41 hPowLe65
+    calc (j + 1) * S ≤ S * 2 ^ x * S := Nat.mul_le_mul_right _ (hx.trans (Nat.mul_le_mul_right _ hPowBound41))
       _ = S * S * 2 ^ x := by ring
-      _ ≤ _ := Nat.mul_le_mul_right _ b2
-  · have b1 := le_size p
-    have b2 : size (p + 1) ≤ size p' := size_mono10 hThreeLtFour
-    rw [hsq] at b2
+      _ ≤ _ := Nat.mul_le_mul_right _ hPowLe65
+  · have hPowBound41 := le_size p
+    have hPowLe65 : size (p + 1) ≤ size p' := size_mono10 hThreeLtFour
+    rw [hsq] at hPowLe65
     exact log_transfer_cost_sum_le_two_pow (W := size p) (by omega) (size_mono10 (by omega)) (size_mono10 (by omega)) (by omega)
       (by nlinarith [show 5 ≤ size p by omega])
 

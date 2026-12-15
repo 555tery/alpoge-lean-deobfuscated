@@ -147,11 +147,11 @@ theorem signed_minor_auxiliary_exists (hMN : SignedMinorProportionality) (hSepar
     linarith
   obtain ⟨Y, hY⟩ : ∃ Y : ℝ, Y = (1 + 1 / (8 * (N : ℝ))) * J := ⟨_, rfl⟩
   have hYNonneg : 0 ≤ Y := by rw [hY]; exact mul_nonneg (by positivity) hJPos.le
-  obtain ⟨hNonneg2, hLBound⟩ : ∃ hNonneg2 : ℝ, hNonneg2 = Real.log ((N - 1).factorial : ℝ) + ((N - 1 : ℕ) : ℝ) * Y := ⟨_, rfl⟩
+  obtain ⟨logBound, hLogBoundDef⟩ : ∃ logBound : ℝ, logBound = Real.log ((N - 1).factorial : ℝ) + ((N - 1 : ℕ) : ℝ) * Y := ⟨_, rfl⟩
   have hOneLeFactorial : (1 : ℝ) ≤ ((N - 1).factorial : ℝ) := by
     exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero _)
-  have hLogBoundNonneg : 0 ≤ hNonneg2 := by
-    rw [hLBound]; exact add_nonneg (Real.log_nonneg hOneLeFactorial) (mul_nonneg (Nat.cast_nonneg _) hYNonneg)
+  have hLogBoundNonneg : 0 ≤ logBound := by
+    rw [hLogBoundDef]; exact add_nonneg (Real.log_nonneg hOneLeFactorial) (mul_nonneg (Nat.cast_nonneg _) hYNonneg)
   have hHouseYBound : ∀ b i, house (((y b i : 𝓞 F) : F)) ≤ Real.exp Y := fun b i => by
     have h1 := hJAux b i
     rw [← hY] at h1
@@ -160,19 +160,19 @@ theorem signed_minor_auxiliary_exists (hMN : SignedMinorProportionality) (hSepar
       _ = Real.exp (Real.log (max 1 (house (((y b i : 𝓞 F) : F))))) :=
           (Real.exp_log (lt_of_lt_of_le one_pos (le_max_left _ _))).symm
       _ ≤ Real.exp Y := Real.exp_le_exp.2 h1
-  have hHouseXBound : ∀ j, house (X j) ≤ Real.exp hNonneg2 := fun j => by
+  have hHouseXBound : ∀ j, house (X j) ≤ Real.exp logBound := fun j => by
     rw [hX]
     refine (house_familyResidueSum_le _ _ hHouseYBound j).trans (le_of_eq ?_)
-    rw [hLBound, Real.exp_add, Real.exp_log (by linarith), ← Real.exp_nat_mul]
-  have hlh : ∀ j, HeightElimination.logHouse (signedMinor y j) ≤ hNonneg2 := fun j => by
+    rw [hLogBoundDef, Real.exp_add, Real.exp_log (by linarith), ← Real.exp_nat_mul]
+  have hlh : ∀ j, HeightElimination.logHouse (signedMinor y j) ≤ logBound := fun j => by
     unfold HeightElimination.logHouse
     rw [hCoeEqX]
-    calc Real.log (max 1 (house (X j))) ≤ Real.log (max 1 (Real.exp hNonneg2)) :=
+    calc Real.log (max 1 (house (X j))) ≤ Real.log (max 1 (Real.exp logBound)) :=
           Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) (max_le_max le_rfl (hHouseXBound j))
-      _ = hNonneg2 := by rw [max_eq_right (Real.one_le_exp hLogBoundNonneg), Real.log_exp]
-  have hHLeLogBound : H ≤ hNonneg2 := by
+      _ = logBound := by rw [max_eq_right (Real.one_le_exp hLogBoundNonneg), Real.log_exp]
+  have hHLeLogBound : H ≤ logBound := by
     rw [hH]
-    refine hint F 2 _ hNonneg2 (fun h => hX1 (by simpa using congrFun h 0)) ?_ ?_
+    refine hint F 2 _ logBound (fun h => hX1 (by simpa using congrFun h 0)) ?_ ?_
     · intro k
       fin_cases k
       · show IsIntegral ℤ (X j₁)
@@ -183,7 +183,7 @@ theorem signed_minor_auxiliary_exists (hMN : SignedMinorProportionality) (hSepar
       fin_cases k
       · exact hHouseXBound j₁
       · exact hHouseXBound j₂
-  have E2 : hNonneg2 + S ≤ N * J := by
+  have E2 : logBound + S ≤ N * J := by
     have h1 : Real.log ((N - 1).factorial : ℝ) ≤ N.factorial := by
       have := Real.log_le_sub_one_of_pos (lt_of_lt_of_le one_pos hOneLeFactorial)
       have h2 : ((N - 1).factorial : ℝ) ≤ N.factorial := by
@@ -205,14 +205,14 @@ theorem signed_minor_auxiliary_exists (hMN : SignedMinorProportionality) (hSepar
       have hFactorialMulNonneg : 0 ≤ (N.factorial : ℝ) * matrixDiscriminantHeight B := by positivity
       have h7 : 0 ≤ P * matrixDiscriminantHeight B := mul_nonneg hP0 (by linarith)
       linarith
-    rw [hLBound]
+    rw [hLogBoundDef]
     linarith
   have hJStrictUpper : J < ((u : ℝ) + 1) * ((N : ℝ) - 1) * H := by
     rw [hHeightXEq.symm] at hXiAux
     have h1 : J / ((u : ℝ) + 1) < ((N : ℝ) - 1) * H := lt_of_lt_of_le hXiAux hPairProp
     rw [div_lt_iff₀ (by linarith)] at h1
     linarith
-  have hSizeLe2 : 4 * d * S ≤ H := by
+  have hFourDSLeH : 4 * d * S ≤ H := by
     have h1 : 4 * d * S * (((u : ℝ) + 1) * ((N : ℝ) - 1)) < H * (((u : ℝ) + 1) * ((N : ℝ) - 1)) := by
       linarith
     exact le_of_lt (lt_of_mul_lt_mul_right h1 (by positivity))

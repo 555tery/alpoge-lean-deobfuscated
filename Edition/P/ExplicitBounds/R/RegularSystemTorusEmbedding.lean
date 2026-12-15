@@ -394,7 +394,8 @@ end System
 end ArithBounds.CountingFieldsBounds2.TowerConstants2.RegularSystemFrameConstruction
 
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity CountingFieldsBounds2.TowerConstants2.RegularSystemFrameConstruction
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity
+    CountingFieldsBounds2.TowerConstants2.RegularSystemFrameConstruction
 
 theorem regular_system_torus_embedding : RegularSystemFrameConstruction := by
   intro N b c s ι Φ _ _ e ρ y ξ hN hρ hT hξ hy
@@ -404,7 +405,8 @@ theorem regular_system_torus_embedding : RegularSystemFrameConstruction := by
     augmentedIdentityMatrix e y ξ E v, fun i => .inr (E.symm (.inr (.inr i))), linear_independent_of_identity_minor e hVSpec,
     Fintype.card_pos_iff.mpr ⟨.inr (.inl ())⟩, ?_,
     fun k => ⟨small_auxiliary_equation e y ξ E ρ hN hρ hξ (E k), aeval_auxiliary_equation_eq_zero e y ξ E ρ hy hT (E k)⟩,
-    aeval_jacobian_det_ne_zero e y ξ E ρ hy hT, extended_coord_ne_zero e y ξ E hy, tangent_satisfies_auxiliary_system e y ξ E ρ hy hVSpec hvRho,
+    aeval_jacobian_det_ne_zero e y ξ E ρ hy hT, extended_coord_ne_zero e y ξ E hy,
+        tangent_satisfies_auxiliary_system e y ξ E ρ hy hVSpec hvRho,
     fun a => rfl, fun i => ⟨by simp [trivialAbelianVariety, value2], fun a => by simp [augmentedIdentityMatrix, auxiliaryTangent2]⟩,
     exists_bounded_polynomial_eval_eq_coordinate e y ξ E hξ⟩
   have h1 := card_eq_add_card_complement e

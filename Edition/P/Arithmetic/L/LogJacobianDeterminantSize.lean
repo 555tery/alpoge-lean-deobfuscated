@@ -21,7 +21,8 @@ theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g
   obtain ⟨H, hH, ⟨hdeg, hsum⟩, hVal2⟩ := hx
   exact ⟨H, hH, ⟨hdeg.trans hg, hsum.trans (Nat.pow_le_pow_right (by norm_num) hg)⟩, hVal2⟩
 
-theorem alg_of_size_log_deriv {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (E : IndependentParameterField) (g : ℕ) (D : Derivation ℚ E.K E.K) (x : E.K)
+theorem alg_of_size_log_deriv {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (E : IndependentParameterField) (g :
+    ℕ) (D : Derivation ℚ E.K E.K) (x : E.K)
     (hτ : card E.τ ≤ g) (hD : ∀ i, AlgOfSize2 g E.y (D (E.y i))) (hx : AlgOfSize2 g E.y x) :
     AlgOfSize2 (G (G g)) E.y (D x / x) := by
   obtain ⟨hAlgSizeOf, -, -, -, -, -, -, hSizeG, -⟩ := hL

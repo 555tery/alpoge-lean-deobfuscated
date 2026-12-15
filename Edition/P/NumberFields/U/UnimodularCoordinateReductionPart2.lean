@@ -98,7 +98,7 @@ private theorem reduced_matrix_eq_mul {A : LocalExpansionData} (P : A.pairConsis
 
 theorem coordinate_change_holds : RepresentationTransportReduction := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hIncident, -, -, -, -, -, -, incidentLineFiber, hMove, hHomog, -, -, hExtensionStep,
-    hLocal4, -, hMono, -, -, -, -⟩ := ArithmeticCore.E.witt_coordinate_laws
+    hOffDiag6, -, hDistBound24, -, -, -, -⟩ := ArithmeticCore.E.witt_coordinate_laws
   intro A n S P 𝒜 σ _ _ _ _ Z w a y e p hP hR
   obtain ⟨hF, hR⟩ := hR
   have hc := S.cont P hP
@@ -107,7 +107,7 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro y' e' p' he hp'
     refine ⟨hF, fun E hE => ?_⟩
-    have h1 := hR E (hMono _ Z E p' p hE hp')
+    have h1 := hR E (hDistBound24 _ Z E p' p hE hp')
     have h2 : dist (A.restrictValue P y') (A.restrictValue P y) ≤ dist y' y := by
       simpa using (LocalExpansionData.lipschitz_reduce P).dist_le_mul y' y
     linarith [dist_triangle (A.restrictValue P y') (A.restrictValue P y) (S.point2 w a P E)]
@@ -127,12 +127,12 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
     set v := S.ξ P.1 E (Matrix.of fun α l => P.2 (w α l)) b
     have h3 := dist_box_eq_of_compatible (A.restrictValue P y) (A.restrictValue P y') u v
     linarith [dist_triangle (A.restrictValue P (y ⊞₂ y')) (A.restrictValue P y ⊞₂ A.restrictValue P y') (u ⊞₂ v)]
-  · intro 𝒜' _ _ Z' φ w' g p' hDataZ hoff hWeightPreserved
-    obtain ⟨L, R, hProdAux, hL⟩ := exists_matrix_of_rightInvertible hWeightPreserved.1
-    have hW := reduced_matrix_eq_mul P hWeightPreserved hL
+  · intro 𝒜' _ _ Z' φ w' g p' hDataZ hoff hReduced14
+    obtain ⟨L, R, hLeft14, hL⟩ := exists_matrix_of_rightInvertible hReduced14.1
+    have hW := reduced_matrix_eq_mul P hReduced14 hL
     have hF' : IsFrameAtPrime P w' := by
       refine isFrame_of_mul _ (R.map (Int.cast : ℤ → ResidueClosureWittVectors P.1)) ?_
-      rw [hW, Matrix.mul_assoc, map_int_cast_mul_eq_one2 hProdAux, Matrix.mul_one]
+      rw [hW, Matrix.mul_assoc, map_int_cast_mul_eq_one2 hLeft14, Matrix.mul_one]
       exact hF
     refine ⟨hF', fun E' hRenamed => ?_⟩
     have hq : ∀ ω, zmodMulVecHom _ L (fun l => (Z' l ω : ZMod ((P.1 : ℕ) ^ n))) =
@@ -141,8 +141,8 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
       rw [intervalProjection_intCast]
       ext β
       simp [map_mem2, hL]
-    have h1 := hHomog _ Z' E' (p - p') (map_mem2 φ Z') (zmodMulVecHom _ L) hRenamed (intervalProjection_surjective _ hProdAux) hq
-    have h2 := incidentLineFiber _ _ _ _ _ _ h1 (hLocal4 _ _ _ hoff)
+    have h1 := hHomog _ Z' E' (p - p') (map_mem2 φ Z') (zmodMulVecHom _ L) hRenamed (intervalProjection_surjective _ hLeft14) hq
+    have h2 := incidentLineFiber _ _ _ _ _ _ h1 (hOffDiag6 _ _ _ hoff)
     rw [sub_add_cancel] at h2
     have h3 := hMove _ _ _ _ h2 (fun α => (hDataZ α).rename2 g) g⁻¹
     have hInvActionCancel : renameFamily2 g⁻¹ (renameFamily2 g Z) = Z := by
@@ -166,9 +166,9 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
     rw [hW, ← hc.spanningFamily.pull E' L _ a hRenamed.1 hU hF, ← hΦ, ← hRenameInvCancel, ← hc.spanningFamily.hEquivariant _ _ a g h3.1 hF,
       hReductionEquivariant, _root_.dist_smul]
     exact h4
-  · intro 𝒜' _ _ Z' φ w' g p' p'' hDataZ ⟨E₀, hESpec⟩ hoff hWeightPreserved hs
-    obtain ⟨L, R, hProdAux, hL⟩ := exists_matrix_of_rightInvertible hWeightPreserved.1
-    have hW := reduced_matrix_eq_mul P hWeightPreserved hL
+  · intro 𝒜' _ _ Z' φ w' g p' p'' hDataZ ⟨E₀, hESpec⟩ hoff hReduced14 hs
+    obtain ⟨L, R, hLeft14, hL⟩ := exists_matrix_of_rightInvertible hReduced14.1
+    have hW := reduced_matrix_eq_mul P hReduced14 hL
     have hF' : IsFrameAtPrime P w' := isFrame_of_mul _ (L.map (Int.cast : ℤ → ResidueClosureWittVectors P.1)) (hW ▸ hF)
     refine ⟨hF', fun E' hRenamed => ?_⟩
     have hq : ∀ ω, zmodMulVecHom _ L (fun l => (Z l ω : ZMod ((P.1 : ℕ) ^ n))) =
@@ -177,7 +177,7 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
       rw [intervalProjection_intCast]
       ext β
       simp [map_mem2, hL]
-    have h1 := hHomog _ Z E₀ p (map_mem2 φ Z) (zmodMulVecHom _ L) hESpec (intervalProjection_surjective _ hProdAux) hq
+    have h1 := hHomog _ Z E₀ p (map_mem2 φ Z) (zmodMulVecHom _ L) hESpec (intervalProjection_surjective _ hLeft14) hq
     have h2 := hMove _ _ _ _ h1 (fun β => (PrimeCoordinates.Loc.stack hDataZ).comp fun v => φ v β) g
     have h3 := incidentLineFiber _ _ _ _ _ _ h2 hoff
     have hΦ : (fun α ω => zmodMulVecHom _ L (fun l => E₀ l ω) α) =
@@ -195,12 +195,12 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
     have hModEstimate := hc.mod _ _ (Matrix.of fun α l => P.2 (w' α l)) a h3.1 hRenamed.1 hF'
     have hp : 0 ≤ p + p' := le_trans MeasureTheory.measureReal_nonneg h3.2
     have hp'' : 0 ≤ p'' := le_trans MeasureTheory.measureReal_nonneg hRenamed.2
-    have hLogPrimePowLe : Real.log (((P.1 : ℕ) ^ n : ℕ) : ℝ) ≤ n * S.linearTerm := by
+    have hLogPrimePowLe : Real.log (((P.1 : ℕ) ^ n : ℕ) : ℝ) ≤ n * S.logP2 := by
       rw [Nat.cast_pow, Real.log_pow]
       exact mul_le_mul_of_nonneg_left (S.hP P hP).2 (Nat.cast_nonneg n)
     have hH : ∀ α, √(PrimeCoordinates.H fun ω =>
         PrimeCoordinates.rename2 g (fun ω => zmodMulVecHom _ L (fun l => E₀ l ω) α) ω - E' α ω) ≤
-        √(Real.binEntropy (p + p' + p'') + (p + p' + p'') * (n * S.linearTerm)) := by
+        √(Real.binEntropy (p + p' + p'') + (p + p' + p'') * (n * S.logP2)) := by
       intro α
       refine Real.sqrt_le_sqrt ?_
       have h5 := hExtensionStep _ Z' _ E' (p + p') p'' h3 hRenamed hs α

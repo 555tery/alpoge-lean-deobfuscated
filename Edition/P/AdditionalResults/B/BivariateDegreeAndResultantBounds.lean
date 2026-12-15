@@ -71,9 +71,9 @@ theorem det_swapDegree_le {k d : ℕ} (M : Matrix (Fin k) (Fin k) L[X][X])
         Finset.sum_le_sum (fun i _ => hM _ _)
     _ = k * d := by simp
 
-theorem sylvester_entry_swapDegree_le {m1 rho_inv_mul_rho : ℕ} (F G : L[X][X][X]) (d : ℕ)
-    (hF : ∀ k, degreeInX (F.coeff k) ≤ d) (hG : ∀ k, degreeInX (G.coeff k) ≤ d) (i j : Fin (m1 + rho_inv_mul_rho)) :
-    degreeInX (sylvester F G m1 rho_inv_mul_rho i j) ≤ d := by
+theorem sylvester_entry_swapDegree_le {m1 hStepBound27 : ℕ} (F G : L[X][X][X]) (d : ℕ)
+    (hF : ∀ k, degreeInX (F.coeff k) ≤ d) (hG : ∀ k, degreeInX (G.coeff k) ≤ d) (i j : Fin (m1 + hStepBound27)) :
+    degreeInX (sylvester F G m1 hStepBound27 i j) ≤ d := by
   induction j using Fin.addCases with
   | left j =>
     simp only [sylvester, Matrix.of_apply, Fin.addCases_left]
@@ -93,12 +93,12 @@ theorem exists_rational_fiber_discrepancy {m : ℕ} {polyP polyQ : L[X][X]} (h1 
       ∀ x : L, Full2 polyP polyQ x → Q.eval x ≠ 0 ∧ P.eval x = Q.eval x * fiberDiscrepancy polyP polyQ x := by
   classical
   obtain ⟨F, hFDef⟩ : ∃ F : L[X][X][X], F = polyP.map (Polynomial.C : L[X] →+* L[X][X]) := ⟨_, rfl⟩
-  obtain ⟨G, hGEq2⟩ : ∃ G : L[X][X][X],
+  obtain ⟨G, hGDef⟩ : ∃ G : L[X][X][X],
       G = polyQ.map (Polynomial.mapRingHom (Polynomial.C : L →+* L[X])) := ⟨_, rfl⟩
   obtain ⟨R, hRDef⟩ : ∃ R : L[X][X], R = resultant F G (yDegree polyP) (yDegree polyQ) := ⟨_, rfl⟩
   obtain ⟨n, hnEq2⟩ : ∃ n : ℕ, n = yDegree polyP * degreeInX polyQ := ⟨_, rfl⟩
   have hm : 1 ≤ m := le_trans h1.2.1 h1.2.2.1
-  have hHalfBound : 1 ≤ m ^ 2 := Nat.one_le_pow _ _ hm
+  have hOneLeSq : 1 ≤ m ^ 2 := Nat.one_le_pow _ _ hm
   have hnpos : 0 < n := hnEq2 ▸ Nat.mul_pos h1.2.2.2.1 h2.2.1
   have hF : ∀ k, degreeInX (F.coeff k) ≤ degreeInX polyP := by
     intro k
@@ -108,7 +108,7 @@ theorem exists_rational_fiber_discrepancy {m : ℕ} {polyP polyQ : L[X][X]} (h1 
     exact (C.xDegree_le_iff.mp le_rfl) k
   have hG : ∀ k, degreeInX (G.coeff k) ≤ degreeInX polyP := by
     intro k
-    rw [hGEq2, coeff_map, coe_mapRingHom]
+    rw [hGDef, coeff_map, coe_mapRingHom]
     unfold degreeInX
     rw [Bivariate.swap_map_C, natDegree_C]
     exact Nat.zero_le _
@@ -130,59 +130,59 @@ theorem exists_rational_fiber_discrepancy {m : ℕ} {polyP polyQ : L[X][X]} (h1 
     omega
   intro x hx
   obtain ⟨hx1, hx2⟩ := hx
-  obtain ⟨hAtZero3, hfNeZero2⟩ : ∃ hAtZero3 : L[X], hAtZero3 = eval2 polyP x := ⟨_, rfl⟩
-  have hProdNe2 : hAtZero3 ≠ 0 := hfNeZero2 ▸ C.map_eval_ne_zero h1 x
+  obtain ⟨fiberPoly, hFiberDef⟩ : ∃ fiberPoly : L[X], fiberPoly = eval2 polyP x := ⟨_, rfl⟩
+  have hFiberNe : fiberPoly ≠ 0 := hFiberDef ▸ C.map_eval_ne_zero h1 x
   obtain ⟨S1, hSOneEq⟩ : ∃ S1 : Finset L, S1 = periodPoints2 polyP x := ⟨_, rfl⟩
-  have hS1 : ∀ y, y ∈ S1 ↔ hAtZero3.eval y = 0 := fun y => by
-    rw [hSOneEq, hfNeZero2]
+  have hS1 : ∀ y, y ∈ S1 ↔ fiberPoly.eval y = 0 := fun y => by
+    rw [hSOneEq, hFiberDef]
     unfold periodPoints2
-    rw [Multiset.mem_toFinset, mem_roots (hfNeZero2 ▸ hProdNe2), IsRoot.def]
-  have hOneLeCard2 : S1.card = yDegree polyP := hSOneEq ▸ hx1
-  obtain ⟨-, hValFactorial⟩ := C.eq_prod_roots_of_card_ge hProdNe2 hS1
-    (by rw [hOneLeCard2, hfNeZero2]; unfold eval2; exact natDegree_map_le)
+    rw [Multiset.mem_toFinset, mem_roots (hFiberDef ▸ hFiberNe), IsRoot.def]
+  have hS1Card : S1.card = yDegree polyP := hSOneEq ▸ hx1
+  obtain ⟨-, hFiberProd⟩ := C.eq_prod_roots_of_card_ge hFiberNe hS1
+    (by rw [hS1Card, hFiberDef]; unfold eval2; exact natDegree_map_le)
   obtain ⟨g, hg⟩ : ∃ g : L → L[X], ∀ y, g y = eval2 (Bivariate.swap polyQ) y := ⟨_, fun _ => rfl⟩
   have hgne : ∀ y, g y ≠ 0 := fun y => (hg y) ▸ C.map_eval_ne_zero (C.isCurve_swap_iff.mpr h2) y
-  obtain ⟨WeightedMaximum, hSEq⟩ : ∃ WeightedMaximum : L → Finset L, ∀ y, WeightedMaximum y = periodPoints2 (Bivariate.swap polyQ) y :=
+  obtain ⟨rootSets, hRootsDef⟩ : ∃ rootSets : L → Finset L, ∀ y, rootSets y = periodPoints2 (Bivariate.swap polyQ) y :=
     ⟨_, fun _ => rfl⟩
-  have hS2 : ∀ y x', x' ∈ WeightedMaximum y ↔ (g y).eval x' = 0 := fun y x' => by
-    rw [hSEq, hg]
+  have hS2 : ∀ y x', x' ∈ rootSets y ↔ (g y).eval x' = 0 := fun y x' => by
+    rw [hRootsDef, hg]
     unfold periodPoints2
     rw [Multiset.mem_toFinset, mem_roots (hg y ▸ hgne y), IsRoot.def]
-  have hCardSum2 : ∀ y ∈ S1, (WeightedMaximum y).card = degreeInX polyQ := by
+  have hRootsCard : ∀ y ∈ S1, (rootSets y).card = degreeInX polyQ := by
     intro y hy
-    rw [hSEq]
+    rw [hRootsDef]
     exact hx2 y (hSOneEq ▸ hy)
-  have hProdFact : ∀ y ∈ S1,
-      g y = Polynomial.C (g y).leadingCoeff * ∏ a ∈ WeightedMaximum y, (X - Polynomial.C a) := fun y hy =>
+  have hgProd : ∀ y ∈ S1,
+      g y = Polynomial.C (g y).leadingCoeff * ∏ a ∈ rootSets y, (X - Polynomial.C a) := fun y hy =>
     (C.eq_prod_roots_of_card_ge (hgne y) (hS2 y)
-      (by rw [hCardSum2 y hy, hg]; unfold eval2; exact natDegree_map_le)).2
+      (by rw [hRootsCard y hy, hg]; unfold eval2; exact natDegree_map_le)).2
   have hc : (evalRingHom x).comp (Polynomial.C : L →+* L[X]) = RingHom.id L :=
     RingHom.ext fun a => by simp
-  have hF' : F.map (Polynomial.mapRingHom (evalRingHom x)) = hAtZero3.map Polynomial.C := by
-    rw [hFDef, hfNeZero2]
+  have hF' : F.map (Polynomial.mapRingHom (evalRingHom x)) = fiberPoly.map Polynomial.C := by
+    rw [hFDef, hFiberDef]
     unfold eval2
     rw [Polynomial.map_map, Polynomial.map_map]
     congr 1
     exact RingHom.ext fun a => by simp
   have hG' : G.map (Polynomial.mapRingHom (evalRingHom x)) = polyQ := by
-    rw [hGEq2, Polynomial.map_map]
+    rw [hGDef, Polynomial.map_map]
     have : (Polynomial.mapRingHom (evalRingHom x)).comp
         (Polynomial.mapRingHom (Polynomial.C : L →+* L[X])) = RingHom.id L[X] :=
       RingHom.ext fun c => by simp [hc]
     rw [this, Polynomial.map_id]
-  have hNormMul : R.map (evalRingHom x) = resultant (hAtZero3.map Polynomial.C) polyQ (yDegree polyP) (yDegree polyQ) := by
+  have hResEval : R.map (evalRingHom x) = resultant (fiberPoly.map Polynomial.C) polyQ (yDegree polyP) (yDegree polyQ) := by
     have h := resultant_map_map F G (yDegree polyP) (yDegree polyQ) (Polynomial.mapRingHom (evalRingHom x))
     rw [hF', hG', coe_mapRingHom] at h
     rw [h, hRDef]
-  have hMapFactorization : hAtZero3.map Polynomial.C = Polynomial.C (Polynomial.C hAtZero3.leadingCoeff) *
+  have hMapFactorization : fiberPoly.map Polynomial.C = Polynomial.C (Polynomial.C fiberPoly.leadingCoeff) *
       ∏ a ∈ S1, (X - Polynomial.C (Polynomial.C a)) := by
-    conv_lhs => rw [hValFactorial]
+    conv_lhs => rw [hFiberProd]
     simp [Polynomial.map_prod]
   have hProdNatDegree : (∏ a ∈ S1, (X - Polynomial.C (Polynomial.C a) : L[X][X])).natDegree = yDegree polyP := by
-    rw [natDegree_finsetProd_X_sub_C_eq_card, hOneLeCard2]
-  have hCApply2 : R.map (evalRingHom x) =
-      Polynomial.C (hAtZero3.leadingCoeff ^ yDegree polyQ) * ∏ a ∈ S1, g a := by
-    rw [hNormMul, hMapFactorization, resultant_C_mul_left]
+    rw [natDegree_finsetProd_X_sub_C_eq_card, hS1Card]
+  have hResProd : R.map (evalRingHom x) =
+      Polynomial.C (fiberPoly.leadingCoeff ^ yDegree polyQ) * ∏ a ∈ S1, g a := by
+    rw [hResEval, hMapFactorization, resultant_C_mul_left]
     conv_lhs => rw [← hProdNatDegree]
     rw [resultant_prod_left S1 (fun a => (X - Polynomial.C (Polynomial.C a) : L[X][X])) polyQ (yDegree polyQ)
       (by simp) le_rfl, map_pow]
@@ -192,46 +192,46 @@ theorem exists_rational_fiber_discrepancy {m : ℕ} {polyP polyQ : L[X][X]} (h1 
       C.eval_C_eq_swap_map]
     rfl
   obtain ⟨T, hTDef⟩ : ∃ T : Finset (L × L),
-      T = (S1 ×ˢ S1.biUnion WeightedMaximum).filter (fun p => p.2 ∈ WeightedMaximum p.1) := ⟨_, rfl⟩
-  have hT : ∀ p, p ∈ T ↔ p.1 ∈ S1 ∧ p.2 ∈ WeightedMaximum p.1 := by
+      T = (S1 ×ˢ S1.biUnion rootSets).filter (fun p => p.2 ∈ rootSets p.1) := ⟨_, rfl⟩
+  have hT : ∀ p, p ∈ T ↔ p.1 ∈ S1 ∧ p.2 ∈ rootSets p.1 := by
     intro p
     rw [hTDef, Finset.mem_filter, Finset.mem_product]
     constructor
-    · rintro ⟨⟨hFirst, _⟩, h2'⟩
-      exact ⟨hFirst, h2'⟩
-    · rintro ⟨hFirst, h2'⟩
-      exact ⟨⟨hFirst, Finset.mem_biUnion.2 ⟨_, hFirst, h2'⟩⟩, h2'⟩
-  obtain ⟨c, hcEq⟩ : ∃ c : L, c = hAtZero3.leadingCoeff ^ yDegree polyQ * ∏ a ∈ S1, (g a).leadingCoeff :=
+    · rintro ⟨⟨hMem146, _⟩, h2'⟩
+      exact ⟨hMem146, h2'⟩
+    · rintro ⟨hMem146, h2'⟩
+      exact ⟨⟨hMem146, Finset.mem_biUnion.2 ⟨_, hMem146, h2'⟩⟩, h2'⟩
+  obtain ⟨c, hcDef⟩ : ∃ c : L, c = fiberPoly.leadingCoeff ^ yDegree polyQ * ∏ a ∈ S1, (g a).leadingCoeff :=
     ⟨_, rfl⟩
-  have hcNeZero : c ≠ 0 := by
-    rw [hcEq]
-    exact mul_ne_zero (pow_ne_zero _ (leadingCoeff_ne_zero.2 hProdNe2))
+  have hcNe : c ≠ 0 := by
+    rw [hcDef]
+    exact mul_ne_zero (pow_ne_zero _ (leadingCoeff_ne_zero.2 hFiberNe))
       (Finset.prod_ne_zero_iff.2 fun a _ => leadingCoeff_ne_zero.2 (hgne a))
   have hres : R.map (evalRingHom x) = Polynomial.C c * ∏ p ∈ T, (X - Polynomial.C p.2) := by
-    rw [hCApply2, Finset.prod_congr rfl hProdFact, Finset.prod_mul_distrib,
-      Finset.prod_finset_product T S1 WeightedMaximum hT (f := fun p => X - Polynomial.C p.2), hcEq,
+    rw [hResProd, Finset.prod_congr rfl hgProd, Finset.prod_mul_distrib,
+      Finset.prod_finset_product T S1 rootSets hT (f := fun p => X - Polynomial.C p.2), hcDef,
       map_mul, map_prod, mul_assoc]
   have hTcard : T.card = n := by
-    rw [Finset.card_eq_sum_ones, Finset.sum_finset_product T S1 WeightedMaximum hT]
+    rw [Finset.card_eq_sum_ones, Finset.sum_finset_product T S1 rootSets hT]
     simp only [Finset.sum_const, smul_eq_mul, mul_one]
-    rw [Finset.sum_congr rfl hCardSum2, Finset.sum_const, smul_eq_mul, hOneLeCard2, hnEq2]
-  have hMon : (∏ p ∈ T, (X - Polynomial.C p.2) : L[X]).Monic :=
+    rw [Finset.sum_congr rfl hRootsCard, Finset.sum_const, smul_eq_mul, hS1Card, hnEq2]
+  have hProdMonic : (∏ p ∈ T, (X - Polynomial.C p.2) : L[X]).Monic :=
     monic_prod_of_monic _ _ (fun p _ => monic_X_sub_C _)
   have hdeg : (∏ p ∈ T, (X - Polynomial.C p.2) : L[X]).natDegree = n := by
     rw [natDegree_finsetProd_X_sub_C_eq_card, hTcard]
   have hnext : (∏ p ∈ T, (X - Polynomial.C p.2) : L[X]).nextCoeff = -∑ p ∈ T, p.2 :=
     prod_X_sub_C_nextCoeff (s := T) (fun p => p.2)
-  have hCoeffBound : ∀ k, (R.coeff k).eval x = (R.map (evalRingHom x)).coeff k := fun k => by
+  have hCoeffEval : ∀ k, (R.coeff k).eval x = (R.map (evalRingHom x)).coeff k := fun k => by
     rw [coeff_map, coe_evalRingHom]
   have hQx : (R.coeff n).eval x = c := by
-    rw [hCoeffBound, hres, coeff_C_mul, ← hdeg, hMon.coeff_natDegree, mul_one]
+    rw [hCoeffEval, hres, coeff_C_mul, ← hdeg, hProdMonic.coeff_natDegree, mul_one]
   have hPx : (R.coeff (n - 1)).eval x = c * (-∑ p ∈ T, p.2) := by
-    rw [hCoeffBound, hres, coeff_C_mul, ← hnext, nextCoeff_of_natDegree_pos (by omega), hdeg]
+    rw [hCoeffEval, hres, coeff_C_mul, ← hnext, nextCoeff_of_natDegree_pos (by omega), hdeg]
   have hsum : ∑ p ∈ T, p.2 = ∑ y ∈ periodPoints2 polyP x, ∑ x' ∈ periodPoints2 (Bivariate.swap polyQ) y, x' := by
-    rw [Finset.sum_finset_product T S1 WeightedMaximum hT, hSOneEq]
+    rw [Finset.sum_finset_product T S1 rootSets hT, hSOneEq]
     refine Finset.sum_congr rfl (fun y _ => ?_)
-    rw [hSEq]
-  refine ⟨by rw [hQx]; exact hcNeZero, ?_⟩
+    rw [hRootsDef]
+  refine ⟨by rw [hQx]; exact hcNe, ?_⟩
   rw [fiberDiscrepancy, ← hsum, ← hnEq2]
   simp only [eval_add, eval_mul, eval_C, eval_X]
   rw [hQx, hPx]

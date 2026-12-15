@@ -33,16 +33,16 @@ theorem IsSumOfRootsOfUnity.int_cast2 (k : ℤ) : IsSumOfRootsOfUnity k.natAbs (
 
 theorem IsSumOfRootsOfUnity.add (hz : IsSumOfRootsOfUnity m z) (hw : IsSumOfRootsOfUnity n w) : IsSumOfRootsOfUnity (m + n) (z + w) := by
   obtain ⟨l, h1, h2, h3⟩ := hz
-  obtain ⟨l', hFirst, h2', hListSumEq⟩ := hw
-  refine ⟨l + l', by simpa using Nat.add_le_add h1 hFirst, fun ζ hζ => ?_, by simp [h3, hListSumEq]⟩
+  obtain ⟨l', hLengthLe3, h2', hListSumEq⟩ := hw
+  refine ⟨l + l', by simpa using Nat.add_le_add h1 hLengthLe3, fun ζ hζ => ?_, by simp [h3, hListSumEq]⟩
   rcases Multiset.mem_add.1 hζ with h | h
   exacts [h2 ζ h, h2' ζ h]
 
 theorem IsSumOfRootsOfUnity.mul (hz : IsSumOfRootsOfUnity m z) (hw : IsSumOfRootsOfUnity n w) : IsSumOfRootsOfUnity (m * n) (z * w) := by
   obtain ⟨l, h1, h2, rfl⟩ := hz
-  obtain ⟨l', hFirst, h2', rfl⟩ := hw
+  obtain ⟨l', hLengthLe3, h2', rfl⟩ := hw
   refine ⟨l.bind fun x => l'.map fun y => x * y, ?_, fun ζ hζ => ?_, ?_⟩
-  · simpa [Multiset.card_bind] using Nat.mul_le_mul h1 hFirst
+  · simpa [Multiset.card_bind] using Nat.mul_le_mul h1 hLengthLe3
   · obtain ⟨x, hx, hζ⟩ := Multiset.mem_bind.1 hζ
     obtain ⟨y, hy, rfl⟩ := Multiset.mem_map.1 hζ
     exact (h2 x hx).mul (h2' y hy)
@@ -109,14 +109,14 @@ theorem coeff_mul_root_sum_bound {a b : MvPowerSeries σ ℂ}
     IsSumOfRootsOfUnity ((d.degree + 2) ^ (A + B + Fintype.card σ)) (MvPowerSeries.coeff d (a * b)) := by
   classical
   rw [MvPowerSeries.coeff_mul]
-  have hPointwise : ∀ p ∈ Finset.HasAntidiagonal.antidiagonal d, IsSumOfRootsOfUnity ((d.degree + 2) ^ (A + B))
+  have hTermBound15 : ∀ p ∈ Finset.HasAntidiagonal.antidiagonal d, IsSumOfRootsOfUnity ((d.degree + 2) ^ (A + B))
       (MvPowerSeries.coeff p.1 a * MvPowerSeries.coeff p.2 b) := fun p hp => by
     have hd : p.1.degree + p.2.degree = d.degree := by
       rw [← map_add, Finset.HasAntidiagonal.mem_antidiagonal.1 hp]
     refine ((ha p.1).mul (hb p.2)).mono ?_
     rw [pow_add]
     exact Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) _) (Nat.pow_le_pow_left (by omega) _)
-  refine (IsSumOfRootsOfUnity.finset_sum2 hPointwise).mono ?_
+  refine (IsSumOfRootsOfUnity.finset_sum2 hTermBound15).mono ?_
   rw [pow_add _ (A + B), mul_comm]
   exact Nat.mul_le_mul_left _ (card_antidiagonal_le_degree_pow d)
 
@@ -236,7 +236,7 @@ theorem HasBoundedFourierExpansion.det {ι : Type} [Fintype ι] [DecidableEq ι]
     (h : ∀ i j, HasBoundedFourierExpansion H A fun ξ => F ξ i j) :
     HasBoundedFourierExpansion H (Fintype.card ι * (A + Fintype.card σ) + (Fintype.card ι).factorial) fun ξ =>
       (F ξ).det := by
-  have hPointwise : ∀ p ∈ (Finset.univ : Finset (Equiv.Perm ι)),
+  have hTermBound15 : ∀ p ∈ (Finset.univ : Finset (Equiv.Perm ι)),
       HasBoundedFourierExpansion H (Fintype.card ι * (A + Fintype.card σ)) fun ξ => Equiv.Perm.sign p • ∏ i,
         F ξ (p i) i := by
     intro p _
@@ -245,7 +245,7 @@ theorem HasBoundedFourierExpansion.det {ι : Type} [Fintype ι] [DecidableEq ι]
     rcases Int.units_eq_one_or (Equiv.Perm.sign p) with e | e
     · exact hp.congr fun ξ _ => by rw [e, one_smul]
     · exact hp.neg2.congr fun ξ _ => by rw [e, Units.neg_smul, one_smul]
-  have hs := HasBoundedFourierExpansion.finset_sum2 hPointwise
+  have hs := HasBoundedFourierExpansion.finset_sum2 hTermBound15
   rw [Finset.card_univ, Fintype.card_perm] at hs
   exact hs.congr fun ξ _ => (Matrix.det_apply (F ξ)).symm
 
@@ -310,12 +310,12 @@ theorem homogeneous_linear_image_relation : HomogeneousLinearImageRelation := by
       (aeval (Y.expansion2 r.1)).toLinearMap ∘ₗ (aeval l).toLinearMap
   obtain ⟨P, P0, hP, hT⟩ :=
     exists_homogeneous_mem_ker (e := B * (B ^ 2 * (B + 1) + 1) ^ B + 1) (D := relationDegreeBound2 B)
-    (Nat.mul_le_mul_right _ (by simpa using Y.card_sym2_le))
+    (Nat.mul_le_mul_right _ (by simpa using Y.hCard19))
     (by
       rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_option]
-      exact large_prime_curve_bound Y.card_sym2_le Y.hCardFinite (Nat.lt_succ_self _)) T
+      exact large_prime_curve_bound Y.hCard19 Y.cardBound3 (Nat.lt_succ_self _)) T
   refine ⟨P, P0, hP, fun p hp => ?_⟩
-  have h := Y.hEvalZero7 (P := aeval l P) (k := relationDegreeBound2 B) (by simpa using hP.aeval l hl)
+  have h := Y.eval_eq_zero (P := aeval l P) (k := relationDegreeBound2 B) (by simpa using hP.aeval l hl)
     (fun s d hd => by
       have := congrFun hT (s, fun j => ⟨d j, Nat.lt_succ_of_le ((Finsupp.le_degree j d).trans hd)⟩)
       simpa [T] using this) p hp
@@ -328,7 +328,7 @@ end BoundedFourierSystems
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix BoundedFourierSystems
 
@@ -356,27 +356,27 @@ theorem bounded_expansion_of_finite_fibres {σ Λ : Type} [Fintype σ] {H : Set 
 section
 variable {ν : Type} [Fintype ν] [DecidableEq ν]
 
-noncomputable def stageExponent (v : ν → ℤ) : Sym2 ν →₀ ℕ := Finsupp.equivFunOnFinite.symm
+noncomputable def sym2SumSquares (v : ν → ℤ) : Sym2 ν →₀ ℕ := Finsupp.equivFunOnFinite.symm
   (Sym2.lift ⟨fun i j => (v i + v j).natAbs ^ 2, fun i j => by simp only [add_comm]⟩)
 
 omit [DecidableEq ν] in
-private theorem stageExponent_apply (v : ν → ℤ) (i j : ν) :
-    stageExponent v s(i, j) = (v i + v j).natAbs ^ 2 := rfl
+private theorem pairSquare_apply (v : ν → ℤ) (i j : ν) :
+    sym2SumSquares v s(i, j) = (v i + v j).natAbs ^ 2 := rfl
 
 omit [DecidableEq ν] in
-private theorem nat_abs_le_stage_exponent_degree (v : ν → ℤ) (i : ν) : (v i).natAbs ≤ (stageExponent v).degree := by
+private theorem nat_abs_le_stage_exponent_degree (v : ν → ℤ) (i : ν) : (v i).natAbs ≤ (sym2SumSquares v).degree := by
   refine le_trans ?_ (Finsupp.le_degree s(i, i) _)
-  rw [stageExponent_apply]
+  rw [pairSquare_apply]
   exact le_trans (by omega) (Nat.le_self_pow two_ne_zero _)
 
 theorem quadratic_form_eq_exponent_sum {M : ℕ} {x : ν → ℂ} {v : ν → ℤ} (h : ∀ i, M * x i = v i) (ξ : Sym2 ν → ℂ) :
-    x ⬝ᵥ imported_bound_variant M ξ *ᵥ x = ∑ s, stageExponent v s * ξ s := by
+    x ⬝ᵥ periodMatrixOfCoords M ξ *ᵥ x = ∑ s, sym2SumSquares v s * ξ s := by
   let a : ν × ν → ℂ :=
     fun p => v p.1 * v p.2 + v p.1 ^ 2 + if p.1 = p.2 then 2 * (v p.1 : ℂ) ^ 2 else 0
-  have h1 : x ⬝ᵥ imported_bound_variant M ξ *ᵥ x = ∑ p : ν × ν, a p * ξ s(p.1, p.2) := by
+  have h1 : x ⬝ᵥ periodMatrixOfCoords M ξ *ᵥ x = ∑ p : ν × ν, a p * ξ s(p.1, p.2) := by
     rw [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun i _ => ?_
-    simp only [imported_bound_variant, mulVec, dotProduct, of_apply, a, mul_add, add_mul, Finset.sum_add_distrib,
+    simp only [periodMatrixOfCoords, mulVec, dotProduct, of_apply, a, mul_add, add_mul, Finset.sum_add_distrib,
       ite_mul, mul_ite,
       zero_mul, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ← h, Finset.mul_sum,
         Finset.sum_mul]
@@ -392,8 +392,8 @@ theorem quadratic_form_eq_exponent_sum {M : ℕ} {x : ν → ℂ} {v : ν → �
     have h2 : (Finset.univ.filter fun p : ν × ν => s(p.1, p.2) = s(i, j)) = {(i, j), (j, i)} := by
       ext p
       simp [Prod.ext_iff]
-    have h3 : ((stageExponent v s(i, j) : ℕ) : ℂ) = (v i + v j) ^ 2 := by
-      rw [stageExponent_apply, ← Int.cast_natCast, Nat.cast_pow, Int.natAbs_sq]
+    have h3 : ((sym2SumSquares v s(i, j) : ℕ) : ℂ) = (v i + v j) ^ 2 := by
+      rw [pairSquare_apply, ← Int.cast_natCast, Nat.cast_pow, Int.natAbs_sq]
       push_cast
       rfl
     rw [h2, h3]
@@ -447,37 +447,37 @@ theorem exists_finset_covering_lattice_box {g M : ℕ} (b : BoundedCoordinatePai
 theorem bounded_weighted_theta_expansion {g M A : ℕ} (b : BoundedCoordinatePair (Fin g) M) {p : (Fin g → ℤ) →
     ℤ} {w : (Fin g → ℤ) → ℂ}
     (hp : ∀ v n, (∀ i, (v i).natAbs ≤ n) → (p v).natAbs ≤ (n + 2) ^ A)
-    (hw : ∀ (v : Fin g → ℤ) l, (∀ i, M * parameterTimesShear (boundedToRealPair b) l i = v i) → w l = p v)
+    (hw : ∀ (v : Fin g → ℤ) l, (∀ i, M * shiftedIndex3 (boundedToRealPair b) l i = v i) → w l = p v)
     (hs : ∀ Ω, IsPeriodMatrix Ω → Summable fun l => w l * term Ω (boundedToRealPair b) l) :
-    HasBoundedFourierExpansion {ξ | IsPeriodMatrix (imported_bound_variant M ξ)} (A + 2 * g) fun ξ => ∑' l,
-      w l * term (imported_bound_variant M ξ) (boundedToRealPair b) l := by
+    HasBoundedFourierExpansion {ξ | IsPeriodMatrix (periodMatrixOfCoords M ξ)} (A + 2 * g) fun ξ => ∑' l,
+      w l * term (periodMatrixOfCoords M ξ) (boundedToRealPair b) l := by
   have hM : ∀ i : Fin g, (M : ℂ) ≠ 0 := fun i => Nat.cast_ne_zero.2 (b.1 i).pos.ne'
   let v : (Fin g → ℤ) → Fin g → ℤ := fun l i => M * l i + (b.1 i : ℕ)
   let c : (Fin g → ℤ) → ℂ :=
     fun l => p (v l) * expPiI ((fun i =>
     2 * (l i : ℂ) + (boundedToRealPair b).1 i) ⬝ᵥ complexifyVector (boundedToRealPair b).2)
-  have hWitness : ∀ l i, (M : ℂ) * parameterTimesShear (boundedToRealPair b) l i = v l i := fun l i => by
+  have hWitness : ∀ l i, (M : ℂ) * shiftedIndex3 (boundedToRealPair b) l i = v l i := fun l i => by
     have := hM i
-    simp only [parameterTimesShear, boundedToRealPair, v]
+    simp only [shiftedIndex3, boundedToRealPair, v]
     push_cast
     field_simp
-  have hPointwise : ∀ ξ l, w l * term (imported_bound_variant M ξ) (boundedToRealPair b) l = c l * fourierMonomial
-    (stageExponent (v l)) ξ := fun ξ l => by
+  have hTermBound15 : ∀ ξ l, w l * term (periodMatrixOfCoords M ξ) (boundedToRealPair b) l = c l * fourierMonomial
+    (sym2SumSquares (v l)) ξ := fun ξ l => by
     rw [hw _ l (hWitness l), term, quadratic_form_eq_exponent_sum (hWitness l), fourierMonomial, expPiI, mul_add, Complex.exp_add]
     simp only [c, expPiI]
     ring
-  simp only [hPointwise]
+  simp only [hTermBound15]
   refine bounded_expansion_of_finite_fibres (fun l => ?_) (fun d => ?_) fun ξ hξ => ?_
   · refine ((IsSumOfRootsOfUnity.int_cast2 (p (v l))).mul (.of_finite_order (theta_phase_of_finite_order b l))).mono ?_
     exact (mul_one _).trans_le (hp _ _ (nat_abs_le_stage_exponent_degree (v l)))
   · obtain ⟨s, hs, hl⟩ := exists_finset_covering_lattice_box b d.degree
     exact ⟨s, hs, fun l e => hl l fun i => e ▸ nat_abs_le_stage_exponent_degree (v l) i⟩
-  · simpa only [hPointwise] using hs _ hξ
+  · simpa only [hTermBound15] using hs _ hξ
 
 theorem bounded_theta_coordinate_expansion : JetsHolomorphic := by
   intro g M b j
   have key := bounded_weighted_theta_expansion (A := 2) b (p := fun v => j.elim 1 v)
-    (w := fun l => j.elim 1 (fun _ => (M : ℂ)) * j.elim 1 (parameterTimesShear (boundedToRealPair b) l))
+    (w := fun l => j.elim 1 (fun _ => (M : ℂ)) * j.elim 1 (shiftedIndex3 (boundedToRealPair b) l))
       (fun v n h => ?_)
     (fun v l h => by cases j <;> simp [h]) fun Ω h => ?_
   · rw [add_comm] at key
@@ -489,6 +489,6 @@ theorem bounded_theta_coordinate_expansion : JetsHolomorphic := by
       (summable_norm_jet_terms h.2 (boundedToRealPair b) j).of_norm.mul_left (j.elim 1 fun _ =>
         (M : ℂ))
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

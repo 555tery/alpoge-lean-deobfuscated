@@ -6,7 +6,7 @@ partial derivative.
 
 import Mathlib
 
-namespace PeriodLatticeRealization.LocalPoleEquationProperties
+namespace PeriodLatticeRealization.PolyIntegerPoints
 
 open MvPolynomial Matrix
 
@@ -15,7 +15,7 @@ variable {A ι κ : Type}
 def HasSimultaneousNonvanishing (p : A → ι → ℂ) : Prop := ∀ (τ : Type) [Finite τ] (H : τ → MvPolynomial ι ℂ),
   (∀ t, (∃ n, (H t).IsHomogeneous n) ∧ ∃ a, eval (p a) (H t) ≠ 0) → ∃ a, ∀ t, eval (p a) (H t) ≠ 0
 
-theorem directional_deriv_rename_injective [Fintype ι] [Fintype κ] (f : κ → ι) (x v : ι → ℂ) (Q : MvPolynomial κ ℂ) :
+theorem sum_pderiv_rename2 [Fintype ι] [Fintype κ] (f : κ → ι) (x v : ι → ℂ) (Q : MvPolynomial κ ℂ) :
     ∑ b, eval x (pderiv b (rename f Q)) * v b = ∑ i, eval (x ∘ f) (pderiv i Q) * v (f i) := by
   classical
   induction Q using MvPolynomial.induction_on with
@@ -31,7 +31,7 @@ theorem directional_deriv_rename_injective [Fintype ι] [Fintype κ] (f : κ →
 private theorem exists_eq_C_of_homogeneous_zero {Q : MvPolynomial κ ℂ} (hQ : Q.IsHomogeneous 0) : ∃ c, Q = C c :=
   ⟨_, totalDegree_eq_zero_iff_eq_C.1 ((totalDegree_zero_iff_isHomogeneous _).2 hQ)⟩
 
-private theorem exists_pderiv_ne_zero_of_degree_ne_zero [Fintype κ] [Nonempty A] (q : A → κ → ℂ) (n : ℕ) :
+private theorem exists_vanishing_with_nonzero_derivative [Fintype κ] [Nonempty A] (q : A → κ → ℂ) (n : ℕ) :
     ∀ Q : MvPolynomial κ ℂ, Q ≠ 0 → Q.IsHomogeneous n → (∀ a, eval (q a) Q = 0) →
       ∃ (R : MvPolynomial κ ℂ) (m : ℕ) (i : κ), R.IsHomogeneous m ∧ (∀ a, eval (q a) R = 0) ∧
         ∃ a, eval (q a) (pderiv i R) ≠ 0 := by
@@ -53,7 +53,7 @@ private theorem exists_pderiv_ne_zero_of_degree_ne_zero [Fintype κ] [Nonempty A
     · exact ih _ hi hQ.pderiv h
     · exact ⟨Q, _, i, hQ, hWitness, not_forall.1 h⟩
 
-theorem exists_gridBoundary [Fintype ι] [Fintype κ] [DecidableEq κ] {p : A → ι → ℂ} (F : A → Matrix ι κ ℂ) (hp : HasSimultaneousNonvanishing p)
+theorem exists_algebraically_independent_selection [Fintype ι] [Fintype κ] [DecidableEq κ] {p : A → ι → ℂ} (F : A → Matrix ι κ ℂ) (hp : HasSimultaneousNonvanishing p)
     (kernel : ∀ n (Q : MvPolynomial ι ℂ), Q.IsHomogeneous n → (∀ a, eval (p a) Q = 0) →
       ∀ a j, ∑ b, eval (p a) (pderiv b Q) * F a b j = 0)
     (rank : ∀ a, ∃ f : κ → ι, ((F a).submatrix f id).det ≠ 0) :
@@ -61,7 +61,7 @@ theorem exists_gridBoundary [Fintype ι] [Fintype κ] [DecidableEq κ] {p : A �
   by_contra! h
   have : Nonempty A := (hp Empty (fun t => t.elim) fun t => t.elim).nonempty
   choose Q n h1 h2 h3 using h
-  choose R m i hR hWitness hd using fun f => exists_pderiv_ne_zero_of_degree_ne_zero (fun a => p a ∘ f) _ _ (h3 f) (h1 f) (h2 f)
+  choose R m i hR hWitness hd using fun f => exists_vanishing_with_nonzero_derivative (fun a => p a ∘ f) _ _ (h3 f) (h1 f) (h2 f)
   obtain ⟨a, ha⟩ := hp (κ → ι) (fun f => rename f (pderiv (i f) (R f))) fun f =>
     ⟨⟨_, (hR f).pderiv.rename_isHomogeneous⟩, by simpa only [eval_rename] using hd f⟩
   obtain ⟨f, hf⟩ := rank a
@@ -70,7 +70,7 @@ theorem exists_gridBoundary [Fintype ι] [Fintype κ] [DecidableEq κ] {p : A �
   · rw [eval_rename]
     exact congrFun e (i f)
   · have e := kernel _ _ (hR f).rename_isHomogeneous (fun a => by rw [eval_rename]; exact hWitness f a) a j
-    rw [directional_deriv_rename_injective f (p a) fun b => F a b j] at e
+    rw [sum_pderiv_rename2 f (p a) fun b => F a b j] at e
     exact e
 
 private theorem exists_rename_some_of_pderiv_none_zero {Q : MvPolynomial (Option κ) ℂ} (h : pderiv none Q = 0) :
@@ -138,7 +138,7 @@ theorem exists_relation_of_dependent_evals {τ : Type} [Fintype τ] (q : A → �
     IsHomogeneous.sum _ _ _ fun u _ => (homogeneousSubmodule κ ℂ n).smul_mem _ (hP u), fun a => ?_⟩
   simpa using congrFun hc a
 
-theorem homogeneous_expansion2 [Fintype κ] (d : ℕ) : ∀ Q : MvPolynomial κ ℂ, Q.IsHomogeneous d →
+theorem exists_monomial_expansion4 [Fintype κ] (d : ℕ) : ∀ Q : MvPolynomial κ ℂ, Q.IsHomogeneous d →
     ∃ ρ : (Fin d → κ) → ℂ, Q = ∑ m, C (ρ m) * ∏ j, X (m j) := by
   induction d with
   | zero =>
@@ -160,4 +160,4 @@ theorem homogeneous_expansion2 [Fintype κ] (d : ℕ) : ∀ Q : MvPolynomial κ 
     change _ = C _ * C (ρ i m) * _
     ring
 
-end PeriodLatticeRealization.LocalPoleEquationProperties
+end PeriodLatticeRealization.PolyIntegerPoints

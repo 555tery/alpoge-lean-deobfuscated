@@ -86,11 +86,13 @@ def NormalizedReducedPeriodBounds : Prop :=
     ‖Λ.ω₂ / Λ.ω₁‖ ≤ 100 + 2 * Real.log (1 + ‖Λ.g₂‖) ∧ ‖Λ.ω₁‖⁻¹ ≤ 20 * (1 + ‖Λ.g₂‖) ^ (1 / 4 : ℝ)
 
 def PeriodRatioBoundAssembly : Prop :=
-  LatticePeriodLowerBound → HalfPeriodSecondDerivativeBounds → ComplexTorsionXBound → TorsionPointFromLattice → HalfPeriodSecondDerivProduct →
+  LatticePeriodLowerBound → HalfPeriodSecondDerivativeBounds → ComplexTorsionXBound → TorsionPointFromLattice →
+      HalfPeriodSecondDerivProduct →
     NormalizedReducedPeriodBounds
 
 def EllipticHeightAssembly : Prop :=
-  ComplexEmbeddingHeightBound → PolynomialEvalHeightBound3 → LocalToGlobalHeightBound2 → TorsionCoordinatePlaceBounds → NormalizedReducedPeriodBounds →
+  ComplexEmbeddingHeightBound → PolynomialEvalHeightBound3 → LocalToGlobalHeightBound2 → TorsionCoordinatePlaceBounds →
+      NormalizedReducedPeriodBounds →
     PeriodAndPolynomialValueBounds
 
 end ArithmeticResults.EllipticTorsionTheory.EllipticHeightBounds

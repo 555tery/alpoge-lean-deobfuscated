@@ -21,7 +21,7 @@ theorem tendsto_prod_const_snd (y₀ : Y) (s : B) : Tendsto (fun q : Y × B => (
   rw [← nhds_prod_eq]
   exact Continuous.tendsto' (by fun_prop) _ _ rfl
 
-theorem exists_uniform_multiplier_of_lifts {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : Y × B → F} {y₀ : Y} {s : B}
+theorem eventually_norm_taylor_remainder_le {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : Y × B → F} {y₀ : Y} {s : B}
     (hf : ContDiffAt ℝ 1 f (y₀, s)) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ q in 𝓝 y₀ ×ˢ 𝓝 s,
       ‖f q - f (q.1, s) - fderiv ℝ f (q.1, s) (0, q.2 - s)‖ ≤ ε * ‖q.2 - s‖ := by
   have h1 : HasStrictFDerivAt f (fderiv ℝ f (y₀, s)) (y₀, s) := hf.hasStrictFDerivAt (by simp)
@@ -79,7 +79,7 @@ theorem fderiv_conjugate_by_inverse {A : Y → R} {p : Y} (hA : DifferentiableAt
   rw [e]
   noncomm_ring
 
-theorem exists_rename_of_nondegenerate {A : Y × B → R} {D : Set (Y × B)} (hD : IsOpen D) (hA : ContDiffOn ℝ ∞ A D)
+theorem eventually_conj_inv_taylor_bound {A : Y × B → R} {D : Set (Y × B)} (hD : IsOpen D) (hA : ContDiffOn ℝ ∞ A D)
     (hu : ∀ q ∈ D, IsUnit (A q)) (J : R) {y₀ : Y} {s : B} (h0 : (y₀, s) ∈ D) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ q in 𝓝 y₀ ×ˢ 𝓝 s, q ∈ D ∧ (q.1, s) ∈ D ∧ ∀ P P' X : R, P * A q = 1 → P' * A (q.1, s) = 1 →
       X * A (q.1, s) = fderiv ℝ A (q.1, s) (0, q.2 - s) →
@@ -94,7 +94,7 @@ theorem exists_rename_of_nondegenerate {A : Y × B → R} {D : Set (Y × B)} (hD
     rw [← nhds_prod_eq]
     exact hD.mem_nhds h0
   have h2 : ∀ᶠ q in 𝓝 y₀ ×ˢ 𝓝 s, (q.1, s) ∈ D := (tendsto_prod_const_snd y₀ s).eventually (hD.mem_nhds h0)
-  filter_upwards [h1, h2, exists_uniform_multiplier_of_lifts hF hε] with q hq hq' hb
+  filter_upwards [h1, h2, eventually_norm_taylor_remainder_le hF hε] with q hq hq' hb
   refine ⟨hq, hq', fun P P' X hP hP' hX => ?_⟩
   have hd : DifferentiableAt ℝ A (q.1, s) := (hA.contDiffAt (hD.mem_nhds hq')).differentiableAt (by simp)
   rw [fderiv_conjugate_by_inverse hd (hu _ hq') J _ hP' hX, ring_inverse_eq_of_mul_eq_one (hu _ hq) hP, ring_inverse_eq_of_mul_eq_one (hu _ hq') hP'] at hb

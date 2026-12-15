@@ -272,11 +272,11 @@ private theorem single_row_combination_extend_zero (hρ : WittFrameCombinationLa
     (hWitness : IsFrame2 (Matrix.of fun _ : Unit => v)) (q : Unit × Fin n → ℝ≥0) :
     ρ Z (Matrix.of fun _ : Unit => v) q = ρ E (Matrix.of fun _ : Unit => Sum.elim v 0) q := by
   let L : Matrix A (A ⊕ B) ℤ := Matrix.of fun α β => if β = .inl α then 1 else 0
-  have weightedColumnBlocks : ∀ α ω, ∑ β, (L α β : ZMod (p ^ n)) * E β ω = Z α ω := fun α ω => by
+  have hLinComb : ∀ α ω, ∑ β, (L α β : ZMod (p ^ n)) * E β ω = Z α ω := fun α ω => by
     simp [L, hEZ]
-  have hZ' : Uniform2 fun ω α => ∑ β, (L α β : ZMod (p ^ n)) * E β ω := by simpa only [weightedColumnBlocks] using hDataZ
+  have hZ' : Uniform2 fun ω α => ∑ β, (L α β : ZMod (p ^ n)) * E β ω := by simpa only [hLinComb] using hDataZ
   have h := hρ.pull E L (Matrix.of fun _ : Unit => v) q hE hZ' hWitness
-  simp only [weightedColumnBlocks] at h
+  simp only [hLinComb] at h
   rw [h]
   congr 1
   funext u β
@@ -307,7 +307,7 @@ private theorem integral_row_combination_eq_zeta (hρ : WittFrameCombinationLaws
   rfl
 end Rule
 
-section Preliminaries2
+section ResidualRepresentation
 variable [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {ρ : WittFrameCombination W n} {κ : ℝ}
   {A J : Type} [Fintype A] [DecidableEq A] [Fintype J] [DecidableEq J] {N : ℕ} {a : A} {k : J → A}
   {s : J → ResidueClosureWittVectors p}
@@ -386,10 +386,10 @@ private theorem averaged_frame_dist_sq (hρ : WittFrameCombinationLaws ζ ρ κ)
   rw [Fintype.sum_option]
   simp [averagedBlockWeights]
   field_simp
-end Preliminaries2
+end ResidualRepresentation
 
 theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
-  intro p _ _ W _ D S U lam m hU hI ok hVanish9 o ho ξ combined hξ hXi A _ _ Z w hDataZ hw _
+  intro p _ _ W _ D S U lam m hU hI ok hOk o ho ξ hCombined hξ hXiAux A _ _ Z w hDataZ hw _
   have hZ' : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (o + 1) (Z α ω) := nondegenerate_coord_reduction hDataZ fun _ => by omega
   obtain ⟨a, ha⟩ : ∃ a, (w () a).coeff 0 ≠ 0 := by
     by_contra h
@@ -398,7 +398,7 @@ theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
   obtain ⟨u, hu⟩ := WittVector.isUnit_of_coeff_zero_ne_zero _ ha
   let w₀ : A → ResidueClosureWittVectors p := fun l => ((u⁻¹ : (ResidueClosureWittVectors p)ˣ) : ResidueClosureWittVectors p) * w () l
   have hw₀ : w₀ a = 1 := by simp [w₀, ← hu]
-  have hScaledMatrix : IsFrame2 (Matrix.of fun (α : Unit) l => ((u⁻¹ : (ResidueClosureWittVectors p)ˣ) : ResidueClosureWittVectors p) * w α l) :=
+  have hUnitScaled : IsFrame2 (Matrix.of fun (α : Unit) l => ((u⁻¹ : (ResidueClosureWittVectors p)ˣ) : ResidueClosureWittVectors p) * w α l) :=
     isFrame_single_of_coeff_zero_ne w₀ a (by rw [hw₀]; simp)
   choose t ht using fun l => exists_teichmuller_sum_mod_pow (m + 1) (w₀ l)
   let t' : A → ℕ → PrimeFieldClosure p := fun l c => if l = a then 0 else t l c
@@ -406,7 +406,7 @@ theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
   let s : A × Fin (m + 1) → ResidueClosureWittVectors p := fun j =>
       (p : ResidueClosureWittVectors p) ^ (j.2 : ℕ) * WittVector.teichmuller p (t' j.1 j.2)
   have hka : ∀ j, k j = a → s j = 0 := fun j h => by simp [k, s, t', h]
-  have hLiftCongr : ∀ l, (p : ResidueClosureWittVectors p) ^ (m + 1) ∣ w₀ l - normalizedWittRow a k s l := fun l => by
+  have hDvd : ∀ l, (p : ResidueClosureWittVectors p) ^ (m + 1) ∣ w₀ l - normalizedWittRow a k s l := fun l => by
     by_cases hl : l = a
     · rw [hl, hw₀, normalizedWittRow_pivot hka, sub_self]
       exact dvd_zero _
@@ -421,16 +421,16 @@ theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
       ξ Z (Matrix.of fun _ : Unit => normalizedWittRow a k s) (Pi.single ((), ⟨o, ho⟩) 1) := by
     exact (hξ.2.unit Z w _ (fun _ => ((u⁻¹ : (ResidueClosureWittVectors p)ˣ) : ResidueClosureWittVectors p)) hDataZ hw fun _ =>
         Units.isUnit _).symm.trans
-      (hξ.1.1.congr Z _ _ _ hDataZ hScaledMatrix fun _ l => hLiftCongr l)
-  have hUpAE : combined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω)) w (Pi.single ((), Fin.last o) 1) =
-      combined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω)) (Matrix.of fun _ : Unit => normalizedWittRow a k s)
+      (hξ.1.1.congr Z _ _ _ hDataZ hUnitScaled fun _ l => hDvd l)
+  have hCombinedEq : hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω)) w (Pi.single ((), Fin.last o) 1) =
+      hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω)) (Matrix.of fun _ : Unit => normalizedWittRow a k s)
         (Pi.single ((), Fin.last o) 1) := by
-    exact (hXi.2.unit _ w _ (fun _ => ((u⁻¹ : (ResidueClosureWittVectors p)ˣ) : ResidueClosureWittVectors p)) hZ' hw fun _ =>
+    exact (hXiAux.2.unit _ w _ (fun _ => ((u⁻¹ : (ResidueClosureWittVectors p)ˣ) : ResidueClosureWittVectors p)) hZ' hw fun _ =>
         Units.isUnit _).symm.trans
-      (hXi.1.1.congr _ _ _ _ hZ' hScaledMatrix fun _ l => (pow_dvd_pow _ (by omega)).trans (hLiftCongr l))
-  rw [hXiEq, hUpAE]
+      (hXiAux.1.1.congr _ _ _ _ hZ' hUnitScaled fun _ l => (pow_dvd_pow _ (by omega)).trans (hDvd l))
+  rw [hXiEq, hCombinedEq]
 
-  have key : ∀ N : ℕ, dist (combined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
+  have key : ∀ N : ℕ, dist (hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
       (Matrix.of fun _ : Unit => normalizedWittRow a k s)
       (Pi.single ((), Fin.last o) 1)) (ξ Z (Matrix.of fun _ : Unit => normalizedWittRow a k s)
           (Pi.single ((), ⟨o, ho⟩) 1)) ^ 2 ≤
@@ -439,45 +439,45 @@ theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
     obtain ⟨V, hY, -, -⟩ := hξ.1.1.remove_basic_tensor (B := Fin (N + 1) × (A × Fin (m + 1))) Z Z hDataZ hDataZ
     have hY' : Uniform2 fun ω α => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω) :=
         nondegenerate_coord_reduction hY fun _ => by omega
-    have hundred_le_lam := expandedWittFrame_isFrame (N := N + 1) hka
+    have hKa := expandedWittFrame_isFrame (N := N + 1) hka
     have d₁ := averaged_frame_dist_sq hξ.2 Z (Sum.elim Z V) (fun _ => rfl) hDataZ hY hka ⟨o, ho⟩
-    have d₂ := averaged_frame_dist_sq hXi.2 (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
+    have d₂ := averaged_frame_dist_sq hXiAux.2 (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
       (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω)) (fun _ => rfl) hZ' hY' hka
           (Fin.last o)
     beta_reduce at d₁ d₂
     simp only [Fin.val_last] at d₁ d₂
     have m₁ := rho_averaged_block_weights hξ.2 _ hY hka ⟨o, ho⟩
-    have m₂ := rho_averaged_block_weights hXi.2 _ hY' hka (Fin.last o)
+    have m₂ := rho_averaged_block_weights hXiAux.2 _ hY' hka (Fin.last o)
     beta_reduce at m₁ m₂
-    have target_matches : ξ (Sum.elim Z V) (expandedWittFrame a k s) (weightsAtLevel ⟨o, ho⟩ (averagedBlockWeights (N + 1))) =
-        combined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω)) (expandedWittFrame a k s)
+    have hXiSumElim : ξ (Sum.elim Z V) (expandedWittFrame a k s) (weightsAtLevel ⟨o, ho⟩ (averagedBlockWeights (N + 1))) =
+        hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω)) (expandedWittFrame a k s)
           (weightsAtLevel (Fin.last o) (averagedBlockWeights (N + 1))) := by
       rw [m₁, m₂]
       congr 1
-      have z₁ := frameCombination_zero hξ.2 _ _ hY hundred_le_lam
-      have z₂ := frameCombination_zero hXi.2 _ _ hY' hundred_le_lam
+      have z₁ := frameCombination_zero hξ.2 _ _ hY hKa
+      have z₂ := frameCombination_zero hXiAux.2 _ _ hY' hKa
       beta_reduce at z₁ z₂
       refine map_sum_eq_of_add_of_eq_on_terms (fun b => ξ (Sum.elim Z V) (expandedWittFrame a k s) b)
-        (fun b => combined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω)) (expandedWittFrame a k s) b)
-        (fun b b' => hξ.2.add _ _ b b' hY hundred_le_lam) (fun b b' => hXi.2.add _ _ b b' hY' hundred_le_lam)
+        (fun b => hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω)) (expandedWittFrame a k s) b)
+        (fun b b' => hξ.2.add _ _ b b' hY hKa) (fun b b' => hXiAux.2.add _ _ b b' hY' hKa)
             (z₁.trans z₂.symm) _ _
         (fun i => ?_) Finset.univ
       have c₁ := blockWeights_eq_reduced_combination hξ.2 _ hY hka ⟨o, ho⟩ i
-      have c₂ := blockWeights_eq_reduced_combination hXi.2 _ hY' hka (Fin.last o) i
+      have c₂ := blockWeights_eq_reduced_combination hXiAux.2 _ hY' hka (Fin.last o) i
       beta_reduce at c₁ c₂
       rw [c₁, c₂, weightsAtLevel_one_eq_sum_single, weightsAtLevel_one_eq_sum_single]
       have cf := reducedBlockFrame_isFrame hka i (Finset.univ : Finset (A × Fin (m + 1)))
       have y₁ := frameCombination_zero hξ.2 _ _ hY cf
-      have y₂ := frameCombination_zero hXi.2 _ _ hY' cf
+      have y₂ := frameCombination_zero hXiAux.2 _ _ hY' cf
       beta_reduce at y₁ y₂
       refine map_sum_eq_of_add_of_eq_on_terms (fun b => ξ (Sum.elim Z V) (reducedBlockFrame a k s i Finset.univ) b)
-        (fun b => combined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω))
+        (fun b => hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω))
             (reducedBlockFrame a k s i Finset.univ) b)
-        (fun b b' => hξ.2.add _ _ b b' hY cf) (fun b b' => hXi.2.add _ _ b b' hY' cf)
+        (fun b b' => hξ.2.add _ _ b b' hY cf) (fun b b' => hXiAux.2.add _ _ b b' hY' cf)
             (y₁.trans y₂.symm) _ _
         (fun α => ?_) Finset.univ
       have r₁ := frameCombination_single_row hξ.2 _ _ hY cf α ⟨o, ho⟩
-      have r₂ := frameCombination_single_row hXi.2 _ _ hY' cf α (Fin.last o)
+      have r₂ := frameCombination_single_row hXiAux.2 _ _ hY' cf α (Fin.last o)
       beta_reduce at r₁ r₂
       rw [r₁, r₂]
       cases α with
@@ -485,7 +485,7 @@ theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
         rw [reducedBlockFrame_univ_pivot_row]
         have i₁ := integral_row_combination_eq_zeta hξ.2 (Sum.elim Z V) hY (integralBlockRow a i) (.inl a) (by simp [integralBlockRow])
           (Pi.single ((), ⟨o, ho⟩) 1)
-        have i₂ := integral_row_combination_eq_zeta hXi.2 _ hY' (integralBlockRow a i) (.inl a) (by simp [integralBlockRow])
+        have i₂ := integral_row_combination_eq_zeta hXiAux.2 _ hY' (integralBlockRow a i) (.inl a) (by simp [integralBlockRow])
             (Pi.single ((), Fin.last o) 1)
         beta_reduce at i₁ i₂
         rw [i₁.2, i₂.2, S.weightedGeneratorSum_single ok.pf i₁.1 () ⟨o, ho⟩,
@@ -507,31 +507,31 @@ theorem row_compatibility_of_two_coord : RowCompatibilityOfTwoCoordinate := by
           | inr b =>
             have : b ≠ (i, j) := fun e => h₁ (by rw [e])
             simp [auxiliaryWittRow, this]
-        exact (hVanish9 o ho ξ combined hξ hXi (Sum.elim Z V)
+        exact (hOk o ho ξ hCombined hξ hXiAux (Sum.elim Z V)
             (Matrix.of fun _ : Unit => auxiliaryWittRow k s (i, j)) hY
           (isFrame_single_of_coeff_zero_ne _ (.inr (i, j)) (by simp [auxiliaryWittRow])) leaf).symm
-    rw [target_matches] at d₁
+    rw [hXiSumElim] at d₁
     set x := ξ Z (Matrix.of fun _ : Unit => normalizedWittRow a k s) (Pi.single ((), ⟨o, ho⟩) 1)
-    set x' := combined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
+    set x' := hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
         (Matrix.of fun _ : Unit => normalizedWittRow a k s)
       (Pi.single ((), Fin.last o) 1)
-    set M := combined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω)) (expandedWittFrame a k s)
+    set M := hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Sum.elim Z V α ω)) (expandedWittFrame a k s)
       (weightsAtLevel (Fin.last o) (averagedBlockWeights (N + 1)))
-    have degree_blockSum_ge : dist x' x ≤ dist x' M + dist x M :=
+    have hDistTriangle : dist x' x ≤ dist x' M + dist x M :=
         (dist_triangle x' M x).trans_eq (by rw [dist_comm M x])
     have two : ∀ d d₁ d₂ C : ℝ, 0 ≤ d → 0 ≤ d₁ → 0 ≤ d₂ → d ≤ d₁ + d₂ → d₁ ^ 2 = C → d₂ ^ 2 = C →
         d ^ 2 ≤ 4 * C :=
       fun d d₁ d₂ C h h₁ h₂ h₃ e₁ e₂ => by nlinarith [sq_nonneg (d₁ - d₂)]
-    exact two _ _ _ _ dist_nonneg dist_nonneg dist_nonneg degree_blockSum_ge d₂ d₁
+    exact two _ _ _ _ dist_nonneg dist_nonneg dist_nonneg hDistTriangle d₂ d₁
   by_contra hNonzero
-  have hd : 0 < dist (combined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
+  have hd : 0 < dist (hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
       (Matrix.of fun _ : Unit => normalizedWittRow a k s)
       (Pi.single ((), Fin.last o) 1)) (ξ Z (Matrix.of fun _ : Unit => normalizedWittRow a k s)
           (Pi.single ((), ⟨o, ho⟩) 1)) ^ 2 :=
     pow_pos (dist_pos.2 hNonzero) 2
   obtain ⟨N, hN⟩ := exists_nat_gt
     (4 * (((o : ℝ) + 1) * logInner p (indicatorWeight U) (indicatorWeight U) * Fintype.card (A × Fin (m + 1))) /
-      dist (combined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
+      dist (hCombined (fun α ω => PrimeCoordinates.reduce2 p (o + 1) (Z α ω))
           (Matrix.of fun _ : Unit => normalizedWittRow a k s)
         (Pi.single ((), Fin.last o) 1)) (ξ Z (Matrix.of fun _ : Unit => normalizedWittRow a k s)
             (Pi.single ((), ⟨o, ho⟩) 1)) ^ 2)

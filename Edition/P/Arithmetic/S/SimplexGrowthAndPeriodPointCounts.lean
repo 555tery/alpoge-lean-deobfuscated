@@ -98,17 +98,17 @@ theorem period_count_of_simplex_growth : periodCountFromSimplexGrowth := by
   refine ⟨scaled_volume_le_ncard_points (LatticePointCounting.one_le_prime_pow S) (fun _ => le_rfl) 0 _, ?_⟩
   have hN := S.N_pos
   have hΔ : 8 ≤ S.P.ε * S.P.N := S.ok.delta_eq_eps_mul_N ▸ S.eight_le_delta
-  have hbAux : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) / S.P.N ≤
+  have hCardRatio : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) / S.P.N ≤
       (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * S.P.ε := by
     rw [div_le_iff₀ hN]
     nlinarith
-  have hCardN : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) ≤ S.P.N := by
-    have := (div_le_iff₀ hN).1 (hbAux.trans (LatticePointCounting.card_mul_epsilon_le_hundredth S))
+  have hCardLe : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) ≤ S.P.N := by
+    have := (div_le_iff₀ hN).1 (hCardRatio.trans (LatticePointCounting.card_mul_epsilon_le_hundredth S))
     linarith
   refine (ncard_points_le_scaled_volume (LatticePointCounting.one_le_prime_pow S) (τ := 0) (fun _ => ⟨le_rfl, zero_le_one⟩) 0 _).trans ?_
   rw [LatticePointCounting.region_zero_weights_eq_base (by positivity)]
   refine mul_le_mul_of_nonneg_left
-    ((distBound2 (WittPolynomials.CoordIndex dep) _ _ hN hNonneg6 hCardN).1.trans ?_) S.degreeScale_pos.le
+    ((distBound2 (WittPolynomials.CoordIndex dep) _ _ hN hNonneg6 hCardLe).1.trans ?_) S.degreeScale_pos.le
   unfold growthBound5
   rw [mul_assoc]
   gcongr
@@ -174,7 +174,7 @@ theorem weighted_count_of_region_growth : weightedCountFromRegionGrowth := by
     (s := weightedSimplex τ (c + Fintype.card (WittPolynomials.CoordIndex dep)) (S.P.N + Fintype.card (WittPolynomials.CoordIndex dep))))
   have wide : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * 1 ≤ Fintype.card (WittPolynomials.CoordIndex dep) * (4 * S.P.Δ) :=
     mul_le_mul_of_nonneg_left (by linarith [S.eight_le_delta]) (Nat.cast_nonneg _)
-  have controlled_approx_of_same_point := (WeightedRegionComparison.region_mass_mono S τ hc (N₁ := S.P.N + Fintype.card (WittPolynomials.CoordIndex dep)) (by linarith)).trans
+  have hTrans := (WeightedRegionComparison.region_mass_mono S τ hc (N₁ := S.P.N + Fintype.card (WittPolynomials.CoordIndex dep)) (by linarith)).trans
     (tensorPowBinomTerm dep S τ c' hτ)
   have small : eightBTimesGrowth (o097893 dep) * S.P.ε * S.X.relativeMass S.P ≤ eightBTimesGrowth (o097893 dep) * 1 * S.X.relativeMass S.P := by
     gcongr; exact WeightedRegionComparison.epsilon_le_one S

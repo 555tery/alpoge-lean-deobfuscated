@@ -11,7 +11,8 @@ public import P.Arithmetic.L.LocalRingsAndPointEvaluation
 
 noncomputable section
 namespace ArithmeticCore.Complete2.AtlasMainInequalityReduction
-open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 Variety2
+open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2
+    ArithmeticCore.Complete2 Variety2
 
 private lemma log_bound_support_and_sum (hL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F] (N : ℕ+) :
     (∀ w : IndexSet F, 0 ≤ Real.log (w.bound N)) ∧ (Function.support fun w : IndexSet F => Real.log (w.bound N)).Finite ∧
@@ -33,7 +34,8 @@ theorem sum_log_bound_le (hL : ProductFormulaProperties) {F : Type} [Field F] [N
     rw [Finset.mem_coe, Finset.mem_union]; exact Or.inr (hfin.mem_toFinset.mpr hw))]
   exact Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun w _ _ => h0 w
 
-theorem finite_support_and_finsum_error (hL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F] (N : ℕ+) (l f : IndexSet F → ℝ)
+theorem finite_support_and_finsum_error (hL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F]
+    (N : ℕ+) (l f : IndexSet F → ℝ)
     (hf : f.support.Finite) (h : ∀ w, |l w - f w| ≤ Real.log (w.bound N)) :
     l.support.Finite ∧ |∑ᶠ w, l w - ∑ᶠ w, f w| ≤ 2 * finrank ℚ F * Real.log (N : ℕ) := by
   classical

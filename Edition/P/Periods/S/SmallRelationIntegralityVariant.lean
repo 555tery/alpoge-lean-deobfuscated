@@ -7,7 +7,7 @@ generator power.
 import P.Periods.T.ThetaProductIdentitiesAndGenerators
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -16,10 +16,10 @@ variable {g h k j n r s t t' : ℕ} {W : Matrix (Fin h) (Fin h) ℂ} {κ ν ν' 
   {B B' : RealCoordinatePair (Fin h) → RealCoordinatePair (Fin h) → ℝ} {F G : RealCoordinatePair (Fin h) →
     ℂ} {v w : RealCoordinatePair (Fin h) →ₗ[ℝ] RealCoordinatePair (Fin h)}
 
-theorem hasSmallHomogeneousRelation.div_mem_regularSubalgebra [IsLocalRing R] (hF : hasSmallHomogeneousRelation W R r t B F) (hW : IsPeriodMatrix W)
-    (b : hasControlledLatticePair r W κ R) (hr : 2 ≤ r)
+theorem IntegralQuasiPeriodicFunction.div_mem_regularSubalgebra [IsLocalRing R] (hF : IntegralQuasiPeriodicFunction W R r t B F) (hW : IsPeriodMatrix W)
+    (b : HasIntegralThetaValues2 r W κ R) (hr : 2 ≤ r)
     (ht : Even (t + r)) (hB : ∀ a c, B a c = ((r ^ j) ^ 2 : ℕ) * symplecticPairing3 a c)
-    (hz : Generates2 R (scaledThetaTranslate W κ (r ^ 2) z) ν) : F z / ν ^ (r ^ j) ^ 2 ∈ R := by
+    (hz : IsProjectiveNormalizer R (scaledTwistedTheta W κ (r ^ 2) z) ν) : F z / ν ^ (r ^ j) ^ 2 ∈ R := by
   have r₀ : r ≠ 0 := by omega
   have r₁ : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.2 r₀
   have r₂ : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 r₀
@@ -28,7 +28,7 @@ theorem hasSmallHomogeneousRelation.div_mem_regularSubalgebra [IsLocalRing R] (h
   obtain ⟨G, hG⟩ : ∃ G : RealCoordinatePair (Fin h) → ℂ, G = fun x => F (((r ^ j : ℕ) : ℝ)⁻¹ • x) :=
     ⟨_, rfl⟩
   have holomorphic : IsThetaForm W 1 G := by
-    obtain ⟨f, f₁, f₂⟩ := hF.holomorphic_of_form_multiple hW hB
+    obtain ⟨f, f₁, f₂⟩ := hF.isThetaForm hW hB
     refine ⟨fun w => f (((r ^ j : ℕ) : ℂ)⁻¹ • w), by fun_prop, fun x => ?_⟩
     simp only [hG, f₂, period_map_smul, Prod.smul_fst, complexify_vector_smul, smul_dotProduct,
       dotProduct_smul, smul_eq_mul,
@@ -71,10 +71,10 @@ theorem hasSmallHomogeneousRelation.div_mem_regularSubalgebra [IsLocalRing R] (h
   refine R.mul_mem (by
     simpa [mul_comm, mul_pow] using R.mul_mem (R.pow_mem inv h) (R.pow_mem inv h))
     (R.sum_mem fun c _ => ?_)
-  obtain ⟨a, ha⟩ := projection_eq_smul_theta_translate hW holomorphic period c
-  obtain ⟨l, y, hy, one⟩ := b.exists_scalar_eq (torsion_point_is_torsion c)
-  have u : isTorsionPair (torsion_of_smooth_case r l) := isRat_inv_nat_smul (lattice_cast_is_torsion l) r₀
-  have h₁ : torsionFourierSum c G (torsion_of_smooth_case r l) ∈ R := by
+  obtain ⟨a, ha⟩ := exists_eq_smul_translate hW holomorphic period c
+  obtain ⟨l, y, hy, one⟩ := b.exists_inverse_theta_translate2 (torsion_point_is_torsion c)
+  have u : isTorsionPair (scaledLatticePoint r l) := isTorsionPair_inv_smul (lattice_cast_is_torsion l) r₀
+  have h₁ : torsionFourierSum c G (scaledLatticePoint r l) ∈ R := by
     rw [torsionFourierSum, Finset.sum_apply]
     refine R.sum_mem fun d _ => R.mul_mem (by
       simpa using b.expPi_sym_rational_mem (torsion_point_is_torsion c)
@@ -84,23 +84,23 @@ theorem hasSmallHomogeneousRelation.div_mem_regularSubalgebra [IsLocalRing R] (h
           simpa using b.expPi_sym_rational_mem (lattice_cast_is_torsion _) u 1) ?_))
     rw [hG]
     convert hF.value (j + 1) (l + (r : ℤ) • integerRepresentatives d) using 2
-    rw [torsion_of_smooth_case, torsion_of_smooth_case, lattice_cast_add, lattice_cast_zsmul, Int.cast_natCast, pow_succ r j,
+    rw [scaledLatticePoint, scaledLatticePoint, lattice_cast_add, lattice_cast_zsmul, Int.cast_natCast, pow_succ r j,
       Nat.cast_mul, mul_inv, mul_smul,
       smul_add (r : ℝ)⁻¹, inv_smul_smul₀ r₁]
   convert R.mul_mem
     (R.mul_mem (R.mul_mem hy (b.expPi_sym_rational_mem (torsion_point_is_torsion c) u
     (-1))) h₁)
-    (b.scaled_theta_pow_div_mem hW hr hz j (integerRepresentatives c)) using 1
-  have h₂ : expPiI ((-1 : ℤ) * symplecticPairing3 (boundedToRealPair c) (torsion_of_smooth_case r l)) * expPiI
-    ((1 : ℝ) * symplecticPairing3 (boundedToRealPair c) (torsion_of_smooth_case r l)) = 1 := by
+    (b.div_mem_of_generates_pow hW hr hz j (integerRepresentatives c)) using 1
+  have h₂ : expPiI ((-1 : ℤ) * symplecticPairing3 (boundedToRealPair c) (scaledLatticePoint r l)) * expPiI
+    ((1 : ℝ) * symplecticPairing3 (boundedToRealPair c) (scaledLatticePoint r l)) = 1 := by
     simp [← exp_pi_i_add, exp_pi_i_zero]
-  rw [ha, scaledThetaTranslate,
-    show torsion_of_smooth_case (r ^ 2 * r ^ j) (integerRepresentatives c) = boundedToRealPair c
+  rw [ha, scaledTwistedTheta,
+    show scaledLatticePoint (r ^ 2 * r ^ j) (integerRepresentatives c) = boundedToRealPair c
     from (torsion_point_eq_inv_smul_lattice c).symm]
   simp only [Pi.smul_apply, smul_eq_mul]
   generalize twisted_translate 1 (boundedToRealPair c) (theta7 W) (r ^ j • z) = T
   rw [twisted_translate, add_comm _ (boundedToRealPair c)]
   linear_combination (-a * T / ν ^ (r ^ j) ^ 2) * (one + y * κ * theta7 W
-    (boundedToRealPair c + torsion_of_smooth_case r l) * h₂)
+    (boundedToRealPair c + scaledLatticePoint r l) * h₂)
 
-end PeriodLatticeRealization
+end Reduction24

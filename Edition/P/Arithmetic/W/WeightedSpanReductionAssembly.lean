@@ -15,7 +15,8 @@ namespace ArithmeticCore.FixedDegree2
 
 theorem split_component : RescaledChartAssembly := fun span sub lin =>
   combine_split_span_bounds span
-    (assemble_linear_change_estimates span lin (weighted_rescaling_of_substitution sub) (pole_filtered_coefficient_estimate span sub (witt_unit_inverse_bound span sub)))
+    (assemble_linear_change_estimates span lin (weighted_rescaling_of_substitution sub)
+        (pole_filtered_coefficient_estimate span sub (witt_unit_inverse_bound span sub)))
     (shifted_coefficient_estimate span sub) (zero_coeff_span_estimate span sub)
 
 end ArithmeticCore.FixedDegree2

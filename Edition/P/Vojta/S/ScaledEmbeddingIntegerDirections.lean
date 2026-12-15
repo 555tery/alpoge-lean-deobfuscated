@@ -29,7 +29,7 @@ theorem integer_directions_of_scaled_witnesses : GenericSpanningTransfer := by
   have hEvalBound4 : evalCoeffPoly (algebraMap ℚ K ∘ combinedCoeffs) t ϑ W' = 0 := by
     rw [hMapComp K, eval_coeff_poly_rename_extra_params]
     exact hreg.1
-  have hMapTheta2 : FrameSpecialization.IsMinimalForEvaluation (algebraMap ℚ K ∘ combinedCoeffs) t ϑ W' := by
+  have hMapTheta2 : Derivations2.IsMinimalForEvaluation (algebraMap ℚ K ∘ combinedCoeffs) t ϑ W' := by
     rw [hMapComp K]
     exact minimal_at_root_add_int_params z 𝒮.monic hMin2
   have hEvalZeroE : evalCoeffPoly (algebraMap ℚ E ∘ combinedCoeffs) t₀ theta2 W' = 0 := by

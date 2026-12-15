@@ -9,7 +9,7 @@ import Mathlib
 set_option autoImplicit false
 noncomputable section
 open Polynomial Filter Topology Finset
-namespace SmoothHypersurfaces2.admitsBoundedChart
+namespace SmoothHypersurfaces2.SubstitutionLaws3
 
 theorem exists_extension_of_integral_injective {A B : Type} [CommRing A] [CommRing B] (j : A →+* B) (hj : j.IsIntegral) (inj : Function.Injective j) (f : A →+* ℂ) :
     ∃ g : B →+* ℂ, ∀ a, g (j a) = f a := by
@@ -106,7 +106,7 @@ theorem exists_local_section_of_free_fiber (hx : Transcendental k x) (hf : ∀ b
   obtain ⟨b, hb⟩ := exists_simultaneously_separating_element (fun g : {g : G // g ≠ 1} => φ.comp (ρ g : B →ₐ[k] B)) (fun _ => φ) fun g hg => g.2 (fr φ g rfl hg)
   have d0 : ∏ u ∈ univ.erase 1, (φ b - φ (ρ u b)) ≠ 0 := prod_ne_zero_iff.2 fun u hu => sub_ne_zero.2 (hb ⟨u, ne_of_mem_erase hu⟩).symm
   obtain ⟨F, h1, h2⟩ := norm hf b
-  choose Q hFirstProduct hSecondProduct using exists_cont_diff_weighted_orbit_product hf b
+  choose Q hFirstProduct hLeibniz5 using exists_cont_diff_weighted_orbit_product hf b
   have hd : HasDerivAt (fun y => F (φ x, y)) (∏ u ∈ univ.erase 1, (φ b - φ (ρ u b))) (φ b) := by
     have r : DifferentiableAt ℂ (fun y => ∏ u ∈ univ.erase 1, (y - φ (ρ u b))) (φ b) := by fun_prop
     have := ((hasDerivAt_id' (φ b)).sub_const (φ b)).fun_mul r.hasDerivAt
@@ -114,11 +114,11 @@ theorem exists_local_section_of_free_fiber (hx : Transcendental k x) (hf : ∀ b
     convert this using 2 with y
     rw [h2, ← mul_prod_erase univ _ (mem_univ 1), map_one]
     rfl
-  obtain ⟨Y, hyPos, hY⟩ := exists_local_differentiable_level_section h1 hd d0
+  obtain ⟨Y, hYDiff, hY⟩ := exists_local_differentiable_level_section h1 hd d0
   have dq : ∀ a s, DifferentiableAt ℂ Y s → DifferentiableAt ℂ (fun s => Q a (s, Y s)) s := fun a s h =>
     ((hFirstProduct a).differentiable one_ne_zero _).comp s (differentiableAt_id.prodMk h)
   have n0 : ∀ᶠ s in 𝓝 (φ x), Q 1 (s, Y s) ≠ 0 := (dq 1 _ hY.self_of_nhds.1).continuousAt.eventually_ne (by
-    rw [hyPos, hSecondProduct, map_one, one_mul]; exact d0)
+    rw [hYDiff, hLeibniz5, map_one, one_mul]; exact d0)
   obtain ⟨U, hU, op, mem⟩ := eventually_nhds_iff.1 (hY.and n0)
   have ex : ∀ s, ∃ ψ : B →ₐ[k] ℂ, s ∈ U → ψ x = s ∧ ψ b = Y s := fun s => by
     by_cases hs : s ∈ U
@@ -132,8 +132,8 @@ theorem exists_local_section_of_free_fiber (hx : Transcendental k x) (hf : ∀ b
   choose Φ hΦ using ex
   refine ⟨U, Φ, op, mem, fun s hs => (hΦ s hs).1, fun a => DifferentiableOn.congr (f := fun s => Q a (s, Y s) / Q 1 (s, Y s))
     (fun s hs => ((dq a s (hU s hs).1.1).div (dq 1 s (hU s hs).1.1) (hU s hs).2).differentiableWithinAt) fun s hs => ?_⟩
-  have e := fun a => hSecondProduct a (Φ s)
+  have e := fun a => hLeibniz5 a (Φ s)
   rw [(hΦ s hs).1] at e
   rw [eq_div_iff (hU s hs).2, ← (hΦ s hs).2, e, e, map_one, one_mul]
 
-end SmoothHypersurfaces2.admitsBoundedChart
+end SmoothHypersurfaces2.SubstitutionLaws3

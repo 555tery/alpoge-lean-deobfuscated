@@ -145,7 +145,7 @@ theorem affine_normal_crossing_reduction : AffineNormalCrossingReduction := by
     split_ifs <;> simp
   have hunit : IsUnit (jacobianDet4 d' p) := by
     choose e he hed using fun i => hpRegular (t (I i)) (htRegular (I i))
-    choose e' heBound2 using fun i l => (he i l : ∃ a, ρ a = e i l)
+    choose e' hRewrite31 using fun i l => (he i l : ∃ a, ρ a = e i l)
     have hAction4 : ∀ i j, ∑ l, e i l * d j (ρ (p l)) = if i = j then 1 else 0 := by
       intro i j
       rw [← hdt i j]
@@ -160,15 +160,15 @@ theorem affine_normal_crossing_reduction : AffineNormalCrossingReduction := by
       simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.mul_apply, Matrix.of_apply,
         map_mul, hd']
       rw [Matrix.one_apply]
-      simp only [← heBound2] at hAction4
+      simp only [← hRewrite31] at hAction4
       exact hAction4 i j
     have h1 := hρ (hMLe2.trans (map_one ρ).symm)
     exact IsUnit.of_mul_eq_one_right _ h1
-  obtain ⟨hNonzero, ⟨e, he⟩, ⟨e', heBound2⟩⟩ := hh x hxU
+  obtain ⟨hNonzero, ⟨e, he⟩, ⟨e', hRewrite31⟩⟩ := hh x hxU
   obtain ⟨hNonzero15, hDenNe3⟩ := div_ne_zero_iff.1 hNonzero
   have hUnitE : IsUnit e := by
     refine IsUnit.of_mul_eq_one e' (hρ ?_)
-    rw [map_mul, he, heBound2, mul_inv_cancel₀ hNonzero, map_one]
+    rw [map_mul, he, hRewrite31, mul_inv_cancel₀ hNonzero, map_one]
   have hRhoHeight : ρ (e * hx0) = h := by
     rw [map_mul, he, hxZero, div_mul_cancel₀ _ hDenNe3]
   obtain ⟨u, hu, hJac, hVal2⟩ := hLocal8 (V.X.presheaf.stalk x) V.K ρ O' V.dim d' y p (e * hx0)

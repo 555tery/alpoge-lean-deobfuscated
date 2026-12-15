@@ -124,7 +124,7 @@ theorem finrank_restricted_line {p q : ℕ} (A : Finset L) (hA : p < A.card) (y 
 
 end Helpers
 
-theorem box_closure_properties : TwoEmbeddingInterpolation.HasLocalProductExpansion.BoxPolynomialBasics := by
+theorem box_closure_properties : TwoEmbeddingInterpolation.Resultant3.BoxPolynomialBasics := by
   intro L _ p q p' q' G H
   refine ⟨fun hG hH => mul_mem_box hG hH, fun hG hH => (boxSubmodule p q).add_mem hG hH,
     fun c hG => (boxSubmodule p q).smul_mem c hG, swap_mem_box_iff.symm,
@@ -136,10 +136,10 @@ theorem box_closure_properties : TwoEmbeddingInterpolation.HasLocalProductExpans
     Submodule.span_eq (boxSubmodule p q)
   rw [this, TwoEmbeddingInterpolation.finrank_bidegree_space]
 
-theorem generic_fiber_properties : TwoEmbeddingInterpolation.HasLocalProductExpansion.CurveFiberRootFacts := by
-  intro L _ m SampleDomain x hMeas3
+theorem generic_fiber_properties : TwoEmbeddingInterpolation.Resultant3.CurveFiberRootFacts := by
+  intro L _ m SampleDomain x hPointProp
   classical
-  have hNonzero : TwoEmbeddingInterpolation.eval2 SampleDomain x ≠ 0 := map_eval_ne_zero hMeas3 x
+  have hNonzero : TwoEmbeddingInterpolation.eval2 SampleDomain x ≠ 0 := map_eval_ne_zero hPointProp x
   refine ⟨hNonzero, ?_, ?_⟩
   · unfold TwoEmbeddingInterpolation.periodPoints2
     exact (Multiset.toFinset_card_le _).trans ((card_roots' _).trans natDegree_map_le)
@@ -149,7 +149,7 @@ theorem generic_fiber_properties : TwoEmbeddingInterpolation.HasLocalProductExpa
     rw [mem_roots hNonzero, IsRoot.def]
     exact eval_map_eq_eval_eval x y SampleDomain ▸ Iff.rfl
 
-theorem grid_interpolation_properties : TwoEmbeddingInterpolation.HasLocalProductExpansion.ProductGridVanishing := by
+theorem grid_interpolation_properties : TwoEmbeddingInterpolation.Resultant3.ProductGridVanishing := by
   intro L _ p q A B hA
   refine ⟨fun hB => ⟨?_, ?_⟩, fun y => ⟨?_, ?_⟩⟩
   · intro G hG h
@@ -174,7 +174,7 @@ theorem grid_interpolation_properties : TwoEmbeddingInterpolation.HasLocalProduc
     show G.evalEval x y = 0
     rw [evalEval_eq_swap_eval, hg, eval_zero]
 
-theorem product_basis_span_eq_box : TwoEmbeddingInterpolation.HasLocalProductExpansion.ProductBasisSpansBox := by
+theorem product_basis_span_eq_box : TwoEmbeddingInterpolation.Resultant3.ProductBasisSpansBox := by
   intro L ι _ k g g' hg hg'
   rw [boxEvalSpan_eq_map, ← span_product_basis_eq_box g g' hg hg', Submodule.map_span, ← Set.range_comp]
   congr 2
@@ -183,9 +183,9 @@ theorem product_basis_span_eq_box : TwoEmbeddingInterpolation.HasLocalProductExp
 
 end C
 
-theorem C.exists_ne_zero_dvd_of_finrank_lt : TwoEmbeddingInterpolation.HasLocalProductExpansion.exists_ne_zero_dvd_of_finrank_lt2 := by
-  intro L W _ _ _ _ SampleDomain p q ψ hMeas3 hp hq hps hW
-  refine TwoEmbeddingInterpolation.exists_ne_zero_dvd_of_finrank_lt2 hMeas3 hp hq ψ hps ?_
+theorem C.exists_ne_zero_dvd_of_finrank_lt : TwoEmbeddingInterpolation.Resultant3.exists_ne_zero_dvd_of_finrank_lt2 := by
+  intro L W _ _ _ _ SampleDomain p q ψ hPointProp hp hq hps hW
+  refine TwoEmbeddingInterpolation.exists_ne_zero_dvd_of_finrank_lt2 hPointProp hp hq ψ hps ?_
   have hYX : (p + 1 - degreeInX SampleDomain) * (q + 1 - yDegree SampleDomain) ≤ (p + 1) * (q + 1) :=
     Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _)
   generalize (p + 1) * (q + 1) = X at hW hYX ⊢
@@ -193,15 +193,15 @@ theorem C.exists_ne_zero_dvd_of_finrank_lt : TwoEmbeddingInterpolation.HasLocalP
   generalize Module.finrank L W = F at hW ⊢
   omega
 
-theorem C.curve_intersection_count_bound : TwoEmbeddingInterpolation.HasLocalProductExpansion.card_common_zeros_le_of_not_dvd := by
-  intro L _ m p q SampleDomain G Z hMeas3 hG hdvd hDataZ
-  exact TwoEmbeddingInterpolation.card_common_zeros_le_of_not_dvd hMeas3 hG hdvd Z hDataZ
+theorem C.curve_intersection_count_bound : TwoEmbeddingInterpolation.Resultant3.card_common_zeros_le_of_not_dvd := by
+  intro L _ m p q SampleDomain G Z hPointProp hG hdvd hDataZ
+  exact TwoEmbeddingInterpolation.card_common_zeros_le_of_not_dvd hPointProp hG hdvd Z hDataZ
 
-theorem C.fibre_interpolation_transfer : TwoEmbeddingInterpolation.HasLocalProductExpansion.curve_evaluation_finrank := by
-  intro L _ m k SampleDomain Z hMeas3 hk hDataZ hcard
-  have h := (TwoEmbeddingInterpolation.curve_evaluation_finrank hMeas3 (Z := (Z : Set (L × L))) (fun z hz => hDataZ z hz) Z subset_rfl hcard hk).2
+theorem C.fibre_interpolation_transfer : TwoEmbeddingInterpolation.Resultant3.curve_evaluation_finrank := by
+  intro L _ m k SampleDomain Z hPointProp hk hDataZ hcard
+  have h := (TwoEmbeddingInterpolation.curve_evaluation_finrank hPointProp (Z := (Z : Set (L × L))) (fun z hz => hDataZ z hz) Z subset_rfl hcard hk).2
   have hab : degreeInX SampleDomain * yDegree SampleDomain ≤ (degreeInX SampleDomain + yDegree SampleDomain) * (k + 1) :=
-    Nat.mul_le_mul (Nat.le_add_right _ _) (by have := hMeas3.2.2.2.2; omega)
+    Nat.mul_le_mul (Nat.le_add_right _ _) (by have := hPointProp.2.2.2.2; omega)
   rw [C.growthRate_eq_finrank_restricted, h]
   exact Nat.sub_add_cancel hab
 

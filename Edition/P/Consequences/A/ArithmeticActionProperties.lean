@@ -57,7 +57,8 @@ theorem arithmeticAction_one_apply : S.act2 1 = 1 := by
   ext p
   change S.G.map S.homogeneous ((1 : S.E ≃ₐ[S.k] S.E) : S.E →ₐ[S.k] S.E) p = p
   exact importedLogForms.RationalPoint2.Has2.ext
-    (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous _ (importedLogForms.RationalPoint2.has_rep p)) (importedLogForms.RationalPoint2.has_rep p)
+    (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous _ (importedLogForms.RationalPoint2.has_rep p))
+        (importedLogForms.RationalPoint2.has_rep p)
 
 theorem exists_periodic_power (σ : S.E ≃ₐ[S.k] S.E) (p : S.G.RationalPoint2 S.E) : ∃ j : ℕ, j ≠ 0 ∧ (S.act2 σ ^ j) p = p := by
   classical
@@ -109,7 +110,8 @@ theorem integral_iff_integralAt (O : ValuationSubring S.E) {p : S.G.RationalPoin
     · simpa [div_eq_inv_mul] using hxl l
     · simp [inv_mul_cancel₀ hx0]
 
-theorem isGenericDivisibleSubgroup.exists_smul_mem_of_finiteIndex {H₀ H : AddSubgroup (S.G.RationalPoint2 S.E)} (h : S.isGenericDivisibleSubgroup H₀ H) :
+theorem isGenericDivisibleSubgroup.exists_smul_mem_of_finiteIndex {H₀ H : AddSubgroup (S.G.RationalPoint2 S.E)}
+    (h : S.isGenericDivisibleSubgroup H₀ H) :
     ∃ n : ℕ, n ≠ 0 ∧ ∀ p ∈ H, n • p ∈ H₀ := by
   obtain ⟨-, hfi, -⟩ := h
   refine ⟨(H₀.addSubgroupOf H).index, hfi.index_ne_zero, fun p hp => ?_⟩

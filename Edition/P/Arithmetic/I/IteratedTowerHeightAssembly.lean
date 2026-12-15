@@ -12,7 +12,7 @@ import P.Arithmetic.F.FiltrationPowersAndTrivialSystem
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds ArithmeticCore.UniformExplicitBoundsForm
+open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm
 open StatementData (ht logarithmicRadical2)
 
 namespace TowerHeightBound
@@ -53,7 +53,7 @@ theorem tower_bound_of_hypotheses (hS : heightScaleProperties) (hG : ProjectiveB
     linarith
   | succ s ih =>
     intro L x₀ 𝓛 c hd h0 h1 hs hAtomCount2 hst hL hX hIndexJ
-    have hSizeStep := ((hS k).2 (recursiveScaleExponent d n (s + 1) L)).1
+    have hOneLeScale := ((hS k).2 (recursiveScaleExponent d n (s + 1) L)).1
     have m₁ : logDegreeDiscScale (2 ^ recursiveHeightThreshold d n L) k ≤ logDegreeDiscScale (recursiveScaleExponent d n (s + 1) L) k :=
       ((hS k).2 _).2.2 _ (by rw [recursiveScaleExponent]; exact le_max_left _ _)
     have m₂ : logDegreeDiscScale (recursiveScaleExponent d n s (L + descentLevelIncrement d)) k ≤
@@ -62,35 +62,35 @@ theorem tower_bound_of_hypotheses (hS : heightScaleProperties) (hG : ProjectiveB
     have hc0 := height_nonneg22 c
     have A1 : (1 : ℝ) ≤ ((2 ^ 2 ^ recursiveHeightThreshold d n L : ℕ) : ℝ) := by
       exact_mod_cast Nat.one_le_two_pow
-    have hBOne : (1 : ℝ) ≤ (((descentProjectiveBound d L + 1) ^ (d + 1) : ℕ) : ℝ) := by
+    have hOneLePow : (1 : ℝ) ≤ (((descentProjectiveBound d L + 1) ^ (d + 1) : ℕ) : ℝ) := by
       exact_mod_cast Nat.one_le_pow _ _ (Nat.succ_pos _)
-    have pairedRowProduct : (1 : ℝ) ≤ (recursiveHeightFactor d n s (L + descentLevelIncrement d) : ℝ) := by
+    have hOneLeBound : (1 : ℝ) ≤ (recursiveHeightFactor d n s (L + descentLevelIncrement d) : ℝ) := by
       exact_mod_cast one_le_towerBound hG d n s (L + descentLevelIncrement d)
     rw [recursiveHeightFactor, Nat.cast_mul, Nat.cast_mul] at hIndexJ
     set A : ℝ := ((2 ^ 2 ^ recursiveHeightThreshold d n L : ℕ) : ℝ)
     set B : ℝ := (((descentProjectiveBound d L + 1) ^ (d + 1) : ℕ) : ℝ)
     set Fs : ℝ := (recursiveHeightFactor d n s (L + descentLevelIncrement d) : ℝ)
     set X : ℝ := parameterHeight c + logDegreeDiscScale (recursiveScaleExponent d n (s + 1) L) k
-    have hNonneg7 : 0 ≤ X := by linarith
-    have equivalenceExtension : 1 ≤ B * Fs := by nlinarith
+    have hXNonneg : 0 ≤ X := by linarith
+    have hOneLeBMulFs : 1 ≤ B * Fs := by nlinarith
     have step : A * (parameterHeight c + logDegreeDiscScale (2 ^ recursiveHeightThreshold d n L) k) ≤ ht x₀ :=
       calc A * (parameterHeight c + logDegreeDiscScale (2 ^ recursiveHeightThreshold d n L) k) ≤ A * X :=
             mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-        _ ≤ A * X * (B * Fs) := le_mul_of_one_le_right (mul_nonneg (by linarith) hNonneg7) equivalenceExtension
+        _ ≤ A * X * (B * Fs) := le_mul_of_one_le_right (mul_nonneg (by linarith) hXNonneg) hOneLeBMulFs
         _ = A * B * Fs * X := by ring
         _ ≤ ht x₀ := hIndexJ
-    obtain ⟨extendedSystem, c', hs', hsz', hst', hh'⟩ := hO k F d n L s x₀ 𝓛 c hd h0 h1 hs hAtomCount2 hst hL hX step
-    refine ih (L + descentLevelIncrement d) x₀ extendedSystem c' hd h0 h1 hs' hsz' hst' (by omega) hX ?_
+    obtain ⟨nextSys, c', hs', hsz', hst', hh'⟩ := hO k F d n L s x₀ 𝓛 c hd h0 h1 hs hAtomCount2 hst hL hX step
+    refine ih (L + descentLevelIncrement d) x₀ nextSys c' hd h0 h1 hs' hsz' hst' (by omega) hX ?_
     have hb : parameterHeight c' + logDegreeDiscScale (recursiveScaleExponent d n s (L + descentLevelIncrement d)) k ≤ B * X := by
       have e : B * X = B * parameterHeight c + B * logDegreeDiscScale (recursiveScaleExponent d n (s + 1) L) k := by ring
       have : logDegreeDiscScale (recursiveScaleExponent d n (s + 1) L) k ≤ B * logDegreeDiscScale (recursiveScaleExponent d n (s + 1) L) k :=
-        le_mul_of_one_le_left (by linarith) hBOne
+        le_mul_of_one_le_left (by linarith) hOneLePow
       linarith
     calc Fs * (parameterHeight c' + logDegreeDiscScale (recursiveScaleExponent d n s (L + descentLevelIncrement d)) k) ≤ Fs * (B * X) :=
           mul_le_mul_of_nonneg_left hb (by linarith)
       _ = 1 * (B * Fs * X) := by ring
       _ ≤ A * (B * Fs * X) := mul_le_mul_of_nonneg_right A1
-          (mul_nonneg (mul_nonneg (by linarith) (by linarith)) hNonneg7)
+          (mul_nonneg (mul_nonneg (by linarith) (by linarith)) hXNonneg)
       _ = A * B * Fs * X := by ring
       _ ≤ ht x₀ := hIndexJ
 
@@ -100,15 +100,15 @@ theorem height_bound_of_tower (hS : heightScaleProperties) (derivation_triangula
   rw [not_le] at hlt
   set D := recursiveHeightFactor r n r (r + n + 2)
   set E := recursiveScaleExponent r n r (r + n + 2)
-  have hsAux7 : 1 ≤ logDegreeDiscScale E k := ((hS k).2 E).1
+  have hOneLeScaleE : 1 ≤ logDegreeDiscScale E k := ((hS k).2 E).1
   have hY : (0 : ℝ) ≤ ((2 * D : ℕ) : ℝ) * logDegreeDiscScale E k := by positivity
-  obtain ⟨hErrorBound3, hStrictUpper2⟩ := radical_discriminant_estimate F n x _ hY hlt
-  obtain ⟨𝓛, c, hs, hSize12, hc, hCoeffCondition2⟩ := trivial_system_exists k r
-  have hsize : 𝓛.Size2 (2 ^ 2 ^ (r + n + 2)) := rational_tangent_system_size_mono _ 0 𝓛 0 _ (Nat.zero_le _) hSize12
-  refine derivation_triangular_induction k F r n r (r + n + 2) x 𝓛 c hd h0 h1 hs hsize (hCoeffCondition2 _) le_rfl hErrorBound3 ?_
+  obtain ⟨witness, hWitness⟩ := radical_discriminant_estimate F n x _ hY hlt
+  obtain ⟨𝓛, c, hs, hSize, hc, hCoeffCond⟩ := trivial_system_exists k r
+  have hsize : 𝓛.Size2 (2 ^ 2 ^ (r + n + 2)) := rational_tangent_system_size_mono _ 0 𝓛 0 _ (Nat.zero_le _) hSize
+  refine derivation_triangular_induction k F r n r (r + n + 2) x 𝓛 c hd h0 h1 hs hsize (hCoeffCond _) le_rfl witness ?_
   rw [hc]
-  push_cast at hStrictUpper2 ⊢
-  have D_one_pos : (0 : ℝ) ≤ D := Nat.cast_nonneg _
+  push_cast at hWitness ⊢
+  have hDNonneg : (0 : ℝ) ≤ D := Nat.cast_nonneg _
   nlinarith
 
 theorem towerExponent_mono {d n L L' : ℕ} (h : L ≤ L') : recursiveHeightThreshold d n L ≤
@@ -141,13 +141,13 @@ theorem tower_height_bound4 : TowerHeightBound := by
   rcases Nat.eq_zero_or_pos r with rfl | hr
   · have : Module.Finite k F := Module.Finite.of_restrictScalars_finite ℚ k F
     exact absurd hd (Module.finrank_pos).ne'
-  have hFamilyAux13 := iterate_growth_bound hF
+  have hFProp := iterate_growth_bound hF
   have sizes := iteration_size_upper_bound hF
-  have derivation_triangular_induction := tower_bound_of_hypotheses hS hFamilyAux13 (height_iteration_component hS hN hD hFamilyAux13 sizes rational_tangent_system_size_mono) hDataZ hC
+  have derivation_triangular_induction := tower_bound_of_hypotheses hS hFProp (height_iteration_component hS hN hD hFProp sizes rational_tangent_system_size_mono) hDataZ hC
   obtain ⟨hC', hB'⟩ := towerBound_le_double_exp (descent_level_double_exp_bound (iterate_mono hF) sizes) (n := n) hr
   have h := height_bound_of_tower hS derivation_triangular_induction r n k F hd x h0 h1
   have l1 := ((hS k).2 (recursiveScaleExponent r n r (r + n + 2))).1
-  have routing_lower_bound := ((hS k).2 (recursiveScaleExponent r n r (r + n + 2))).2.2 _ hB'
+  have hScaleBound := ((hS k).2 (recursiveScaleExponent r n r (r + n + 2))).2.2 _ hB'
   have c2 : ((2 * recursiveHeightFactor r n r (r + n + 2) : ℕ) : ℝ) ≤
       ((2 ^ 2 ^ ((r + 3).factorial ^ 160 * (n + 2) ^ 2) : ℕ) : ℝ) := by exact_mod_cast hC'
   have c0 : (0 : ℝ) ≤ ((2 * recursiveHeightFactor r n r (r + n + 2) : ℕ) : ℝ) := Nat.cast_nonneg _

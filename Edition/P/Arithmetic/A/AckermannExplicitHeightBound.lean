@@ -27,16 +27,16 @@ def explicitHeightBound (c : ℕ) (A : ℕ → ℕ) (B C : ℕ → ℕ → ℕ) 
         logHeight z ≤ A n * (finrank k F * (WeightedCopyFamily.coeffHeight2 ρ + c * WeightedCopyFamily.coeffHeight2 fun p : Fin s.N × Fin (r + 1) =>
           s.σ p.1 p.2) + finrank ℚ F) + B n (finrank ℚ F) * Real.log |(discr F : ℝ)| + C n (finrank ℚ F)
 
-def reductionToHeightBound : Prop := ∀ unitEdge 𝒟 A B C,
-  (WeightedCopyFamily.tangentFormHeightBound unitEdge 𝒟 A B C → explicitHeightBound 1 (fun n => n * A n) (fun n d => n * B n d) (fun n d => n * C n d) 𝒟) ∧
-  (LogTangentHeightBounds.UniformCoordinateBounds unitEdge 𝒟 A B C → explicitHeightBound 0 (fun n => n * A n) (fun n d => n * B n d) (fun n d => n * C n d) 𝒟)
+def reductionToHeightBound : Prop := ∀ baseProp 𝒟 A B C,
+  (WeightedCopyFamily.tangentFormHeightBound baseProp 𝒟 A B C → explicitHeightBound 1 (fun n => n * A n) (fun n d => n * B n d) (fun n d => n * C n d) 𝒟) ∧
+  (LogTangentHeightBounds.UniformCoordinateBounds baseProp 𝒟 A B C → explicitHeightBound 0 (fun n => n * A n) (fun n d => n * B n d) (fun n d => n * C n d) 𝒟)
 def heightBoundImpliesFiniteness : Prop := ∀ c A B C, explicitHeightBound c A B C Set.univ → ProjectivePointFiniteness
 
 def computableHeightBound : Prop := Computable heightSlope ∧ Computable₂ heightOffset ∧
   explicitHeightBound 1 heightSlope heightOffset heightOffset Set.univ
 
 theorem explicit_height_bound_holds (of : reductionToHeightBound) (named : WeightedCopyFamily.ExplicitInequalities2) (bound : WeightedCopyFamily.EmptySetBoundReduction)
-    (h : WeightedHeightBounds.EliminationBound ackermannGrowth fun g d => ackermannGrowth (g + d)) :
+    (h : HeightFunctions.EliminationBound ackermannGrowth fun g d => ackermannGrowth (g + d)) :
     explicitHeightBound 1 heightSlope heightOffset heightOffset Set.univ :=
   (of _ _ _ _ _).1 (named _ _ _ _ _ (bound _ _ h)).1
 

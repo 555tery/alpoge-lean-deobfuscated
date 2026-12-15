@@ -23,7 +23,7 @@ theorem exists_uniform_constraint_comparison {ι : Type} [Fintype ι] [Decidable
         x'.everyAtom (Constraint.withinBounds k) → atomCount x + atomCount x' ≤ k →
         |ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y x) (G.evalConstraintExpr s ζ E σ y x') - G.stageRelativeDimension s ζ E σ * relativeDimensionGain p dep (s.N * σ) y x x'| ≤
           1 / k * G.stageRelativeDimension s ζ E σ := by
-  have hMain10 : uniformRelativeDimensionEstimate := assemble_uniform_relative_dimension simplex_volume_growth_bounds exists_general_position period_count_of_simplex_growth inner_count_of_simplex_growth region_growth_of_simplex_growth weighted_count_of_region_growth total_dimension_of_period_count codimension_of_inner_count block_dimension_of_total_and_codim growth_pair_bound_of_region_estimates offset_pair_bound_of_region_estimates relative_bound_of_pair_estimates
+  have hAllBounds : uniformRelativeDimensionEstimate := assemble_uniform_relative_dimension simplex_volume_growth_bounds exists_general_position period_count_of_simplex_growth inner_count_of_simplex_growth region_growth_of_simplex_growth weighted_count_of_region_growth total_dimension_of_period_count codimension_of_inner_count block_dimension_of_total_and_codim growth_pair_bound_of_region_estimates offset_pair_bound_of_region_estimates relative_bound_of_pair_estimates
   have hnum : comparisonParameterBounds := parameter_bounds_of_tolerance error_constant_and_tolerance_bounds
   have hn1 : 1 ≤ n := by
     obtain ⟨l⟩ := hNonzero
@@ -44,18 +44,18 @@ theorem exists_uniform_constraint_comparison {ι : Type} [Fintype ι] [Decidable
     exact h.trans hι
   have hIndexSuccLeN : ∀ β : CoordinateModels.WittPolynomials.CoordIndex dep, CoordinateModels.AuxiliaryEstimate.coordLevel dep β + 1 ≤ n :=
     fun β => lt_of_lt_of_le β.2 (hCoordinateDependence β.1.1).2
-  obtain ⟨hε0, hLeOne, hEpsLe5, hEvalC⟩ := error_constant_and_tolerance_bounds.2 (o097893 dep) k hk
+  obtain ⟨hε0, hEpsBound, hDeltaBound, hTolBound⟩ := error_constant_and_tolerance_bounds.2 (o097893 dep) k hk
   obtain ⟨hDefaultNonneg, -⟩ := error_constant_and_tolerance_bounds.1 (o097893 dep) hb1
   obtain ⟨-, hN, hAF, hNumBound, hNumSpec⟩ := hnum (o097893 dep) n k hb1 hn1 hk
   have hA1 : 1 ≤ comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k) := (hnum (o097893 dep) n k hb1 hn1 hk).1
-  obtain ⟨hA, hWitness, par⟩ := hFix6 (CoordinateModels.WittPolynomials.CoordIndex dep) (CoordinateModels.AuxiliaryEstimate.coordLevel dep) n
-    (comparisonTolerance (o097893 dep) k) hε0 hEpsLe5 hn1 hIndexSuccLeN
-  have core := stage_approximation_of_orthogonal G.scale_eval_compat_holds dep n k hNonzero hCoordinateDependence hk (errorConstant (o097893 dep)) (comparisonTolerance (o097893 dep) k) hε0 hDefaultNonneg (hMain10 dep) hLeOne hEpsLe5 hEvalC
+  obtain ⟨hA, hBlockStructure, par⟩ := hFix6 (CoordinateModels.WittPolynomials.CoordIndex dep) (CoordinateModels.AuxiliaryEstimate.coordLevel dep) n
+    (comparisonTolerance (o097893 dep) k) hε0 hDeltaBound hn1 hIndexSuccLeN
+  have core := stage_approximation_of_orthogonal G.scale_eval_compat_holds dep n k hNonzero hCoordinateDependence hk (errorConstant (o097893 dep)) (comparisonTolerance (o097893 dep) k) hε0 hDefaultNonneg (hAllBounds dep) hEpsBound hDeltaBound hTolBound
     (comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k)) (comparisonRadius (o097893 dep) n (comparisonTolerance (o097893 dep) k))
-    (volumeLowerBound (o097893 dep) n (comparisonTolerance (o097893 dep) k)) (scaleThreshold (o097893 dep) n (comparisonTolerance (o097893 dep) k)) hA hWitness par
+    (volumeLowerBound (o097893 dep) n (comparisonTolerance (o097893 dep) k)) (scaleThreshold (o097893 dep) n (comparisonTolerance (o097893 dep) k)) hA hBlockStructure par
   have hmono : (importedComparisonConstant (o097893 dep) n k : ℝ) ≤ importedComparisonConstant b n k := by
     exact_mod_cast comparisonBound_mono _ _ _ _ _ _ hbAux3 le_rfl le_rfl
-  refine ⟨⟨comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k), comparisonTolerance (o097893 dep) k, hA, hε0⟩, hAF.trans hmono, hLeOne, ?_, ?_, ?_⟩
+  refine ⟨⟨comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k), comparisonTolerance (o097893 dep) k, hA, hε0⟩, hAF.trans hmono, hEpsBound, ?_, ?_, ?_⟩
   · show comparisonTolerance (o097893 dep) k / comparisonHeight (o097893 dep) n (comparisonTolerance (o097893 dep) k) ≤ 1
     rw [div_le_one hA]
     linarith
@@ -72,7 +72,7 @@ open LiftedConstraints in
 theorem scale_to_length_reduction : scaleToLengthReduction := by
   intro hL T b hT hτ hι
   have hk : 1 ≤ T.k := hT.card.2.2
-  have hPowSplit : T.k + 1 ≤ 20 * T.k ^ 4 := (comparison_stage_parameter_bounds T.k 1 (2 * T.k * 1) 1 1 hk rfl (by norm_num) le_rfl (by norm_num)).1
+  have hkSuccLe : T.k + 1 ≤ 20 * T.k ^ 4 := (comparison_stage_parameter_bounds T.k 1 (2 * T.k * 1) 1 1 hk rfl (by norm_num) le_rfl (by norm_num)).1
   obtain ⟨s, hsA, hEpsProductBound, hsN, hOneLeRoot, hs⟩ := exists_uniform_constraint_comparison T.dep T.n b (20 * T.k ^ 4) hT.ne hT.dep hι (by omega)
   obtain ⟨-, hkm2, hBetaPos2, hmN⟩ := comparison_stage_parameter_bounds T.k (UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4)) (2 * T.k * UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4)) s.A s.N hk rfl hsA hsN hOneLeRoot
   intro J hIndexJ M hM hLeJ
@@ -88,11 +88,11 @@ theorem scale_to_length_reduction : scaleToLengthReduction := by
   obtain ⟨hkLe, hNCubeLe, hkp, hDiff10⟩ :=
     comparison_scale_and_prime_bounds T.k (UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4)) (2 * T.k * UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4)) p s.N σ hk rfl hOneLeRoot hsN hProdNonneg hSigmaMem
   refine ⟨p, hp, s.N * σ, hNotDvdProduct, hkp, hkLe, hNCubeLe, fun y' hy' => ?_⟩
-  obtain ⟨hLowerBound, hLabelEstimate⟩ := hs p W ζ σ E y' hExistsE hU hDiff10 hSigmaMem
-  have hRF := hR y' hy'
+  obtain ⟨hLocalBound, hLocalSpec⟩ := hs p W ζ σ E y' hExistsE hU hDiff10 hSigmaMem
+  have hRBound := hR y' hy'
   have hDeg5 := rule_piece_height_ratio_bounds T _ J q y e hT hJPos hV
   intro r hr
-  obtain ⟨hS, hK, hUpAtomCount, hGamma, hGammaBound, hlen, hLabelBound⟩ := isWindowWeight.rule_component_bounds_of_wellFormed T hT (20 * T.k ^ 4) (by omega) r hr
+  obtain ⟨hS, hK, hWeightSpec, hGamma, hGammaBound, hlen, hLabelBound⟩ := isWindowWeight.rule_component_bounds_of_wellFormed T hT (20 * T.k ^ 4) (by omega) r hr
   have hc : ∀ f ∈ r.pl, 0 ≤ ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g ∧ ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g ≤ 3 * T.k := by
     intro f hf
     have hFactorEstimate := hDeg5 r hr f hf
@@ -102,13 +102,13 @@ theorem scale_to_length_reduction : scaleToLengthReduction := by
     have : (0 : ℝ) ≤ T.k := Nat.cast_nonneg _
     linarith
   obtain ⟨hDefaultNonneg, hC⟩ := list_sum_bounds_of_length_le r.pl (fun f => ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g) T.k (3 * T.k) hlen (by positivity) hc
-  have hSumLe := comparison_rule_error_le_inv_k T.k (UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4)) (2 * T.k * UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4)) _ r.γ _ hk rfl hLowerBound hDefaultNonneg hC hGamma hGammaBound
-  have hValuePos : 0 < G.stageRelativeDimension s ζ E σ := by
+  have hSumLe := comparison_rule_error_le_inv_k T.k (UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4)) (2 * T.k * UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4)) _ r.γ _ hk rfl hLocalBound hDefaultNonneg hC hGamma hGammaBound
+  have hWeightPos : 0 < G.stageRelativeDimension s ζ E σ := by
     by_contra h
     push_neg at h
     have : (UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4) : ℝ) * G.stageRelativeDimension s ζ E σ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) h
     linarith
-  have hAtomOne : atomCount r.S = 1 := rfl
+  have hSizeOne : atomCount r.S = 1 := rfl
   have ht := isWindowWeight.weighted_ratio_error_bound r.pl (fun f => ArithmeticCore.integerLogHeight (y r.z f.ϖ) / J * f.g)
     (fun f => ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' r.S) (G.evalConstraintExpr s ζ E σ y' f.P))
     (fun f => ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' r.S) (G.evalConstraintExpr s ζ E σ y' (.atom (.t r.z {f.ϖ} r.θ))))
@@ -116,11 +116,11 @@ theorem scale_to_length_reduction : scaleToLengthReduction := by
     (fun f => ArithmeticCore.relativeDimensionGain p T.dep (s.N * σ) y' r.S (.atom (.t r.z {f.ϖ} r.θ)))
     r.γ (ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' r.S) (G.evalConstraintExpr s ζ E σ y' (r.K T.o)))
     (ArithmeticCore.relativeDimensionGain p T.dep (s.N * σ) y' r.S (r.K T.o)) (G.stageRelativeDimension s ζ E σ) (1 / ((20 * T.k ^ 4 : ℕ) : ℝ))
-    (1 / ((2 * T.k * UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4) : ℕ) : ℝ)) hValuePos (by positivity) (fun f hf => (hc f hf).1)
-    (hLabelEstimate _ _ hS hK (by rw [hAtomOne]; omega))
-    (fun f hf => ⟨hLabelEstimate _ _ hS (hLabelBound f hf).2.2.1 (by have := (hLabelBound f hf).2.2.2.1; rw [hAtomOne]; omega),
-      hLabelEstimate _ _ hS (hLabelBound f hf).2.2.2.2 (by rw [hAtomOne]; show 1 + 1 ≤ _; omega)⟩)
-    (hRF r hr)
+    (1 / ((2 * T.k * UniformDimensionBounds.importedComparisonConstant b T.n (20 * T.k ^ 4) : ℕ) : ℝ)) hWeightPos (by positivity) (fun f hf => (hc f hf).1)
+    (hLocalSpec _ _ hS hK (by rw [hSizeOne]; omega))
+    (fun f hf => ⟨hLocalSpec _ _ hS (hLabelBound f hf).2.2.1 (by have := (hLabelBound f hf).2.2.2.1; rw [hSizeOne]; omega),
+      hLocalSpec _ _ hS (hLabelBound f hf).2.2.2.2 (by rw [hSizeOne]; show 1 + 1 ≤ _; omega)⟩)
+    (hRBound r hr)
   exact ht.trans (add_le_add le_rfl hSumLe)
 
 end ArithmeticCore.AbcCriteria

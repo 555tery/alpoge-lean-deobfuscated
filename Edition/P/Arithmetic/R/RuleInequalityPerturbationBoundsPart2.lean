@@ -35,7 +35,7 @@ theorem weighted_pair_sum_perturbation_le {α : Type} (pl : List α) (c a b a' b
     linarith
 
 theorem rule_inequality_perturbation : weightedRulePerturbationBound := by
-  intro α pl c a b a' b' γ R R' e δ hδ hc hR hab hMainBound
+  intro α pl c a b a' b' γ R R' e δ hδ hc hR hab hAux
   have hs := weighted_pair_sum_perturbation_le pl c a b a' b' δ hc hab
   have hS0 : 0 ≤ (pl.map c).sum := by
     apply List.sum_nonneg
@@ -50,25 +50,25 @@ theorem rule_inequality_perturbation : weightedRulePerturbationBound := by
   have hsplit : ((pl.map c).sum - γ) * R' =
       ((pl.map c).sum - γ) * R + ((pl.map c).sum - γ) * (R' - R) := by ring
   rw [hsplit]
-  nlinarith [hs, hMainBound, hD]
+  nlinarith [hs, hAux, hD]
 
 theorem combined_rule_error_le_inv_m : combinedRuleErrorBound := by
-  intro k m C γ boxAverage hk hkm2 hmN hCNonneg hC hGamma hGammaBound
+  intro k m C γ hBoxAvg hk hKM hmN hCNonneg hC hGamma hGammaBound
   have hK : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hKRelation : (k : ℝ) ≤ m := by exact_mod_cast hkm2
-  have hM : (1 : ℝ) ≤ m := le_trans hK hKRelation
-  have hsN : 0 < boxAverage := by
+  have hKLeM : (k : ℝ) ≤ m := by exact_mod_cast hKM
+  have hM : (1 : ℝ) ≤ m := le_trans hK hKLeM
+  have hsN : 0 < hBoxAvg := by
     by_contra h; push_neg at h; nlinarith
   have hw : ((35 * m ^ 3 : ℕ) : ℝ) = 35 * (m : ℝ) ^ 3 := by push_cast; ring
   rw [hw]
-  have hKLe : (k : ℝ) * k ≤ (m : ℝ) ^ 2 := by nlinarith
+  have hKSq : (k : ℝ) * k ≤ (m : ℝ) ^ 2 := by nlinarith
   have habs : |C - γ| ≤ (m : ℝ) ^ 2 := by
     rw [abs_le]; constructor <;> nlinarith
   have hX : |C - γ| + 2 * C ≤ 3 * (m : ℝ) ^ 2 := by linarith
-  have e1 : 14 * (m : ℝ) * (35 * (m : ℝ) ^ 3) * (1 / (1200 * (m : ℝ) ^ 6)) / boxAverage =
-      490 / (1200 * (m : ℝ) ^ 2 * boxAverage) := by
+  have e1 : 14 * (m : ℝ) * (35 * (m : ℝ) ^ 3) * (1 / (1200 * (m : ℝ) ^ 6)) / hBoxAvg =
+      490 / (1200 * (m : ℝ) ^ 2 * hBoxAvg) := by
     field_simp; ring
-  have h1 : 490 / (1200 * (m : ℝ) ^ 2 * boxAverage) ≤ 490 / (1200 * (m : ℝ)) := by
+  have h1 : 490 / (1200 * (m : ℝ) ^ 2 * hBoxAvg) ≤ 490 / (1200 * (m : ℝ)) := by
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_left hmN (show (0 : ℝ) ≤ m by linarith)]
   have e2 : 2 * (35 * (m : ℝ) ^ 3 * (1 / (1200 * (m : ℝ) ^ 6))) = 70 / (1200 * (m : ℝ) ^ 3) := by

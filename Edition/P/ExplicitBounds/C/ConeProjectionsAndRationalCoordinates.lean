@@ -92,10 +92,10 @@ theorem exists_dimension_reducing_projection (h : AnalyticConeFamily U g) (A : E
   obtain ⟨η, hη⟩ : ∃ η, η ∉ LinearMap.range (L.comp A) := by
     by_contra! k
     exact ne (Submodule.eq_top_iff'.2 k)
-  obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := ((frequently_eval_ne_zero2 P0 η).and_eventually
+  obtain ⟨w, hWidthBound, hNotMemRange⟩ := ((frequently_eval_ne_zero2 P0 η).and_eventually
     ((LinearMap.range (L.comp A)).closed_of_finiteDimensional.isOpen_compl.mem_nhds hη)).exists
-  have two_mul_dist_le_of_geodesics : w ∉ LinearMap.range (L.comp A) := two_mul_dist_le_of_geodesics
-  have w0 : w ≠ 0 := fun k => two_mul_dist_le_of_geodesics (k ▸ zero_mem _)
+  have hNotMemRange : w ∉ LinearMap.range (L.comp A) := hNotMemRange
+  have w0 : w ≠ 0 := fun k => hNotMemRange (k ▸ zero_mem _)
   have rk : Module.finrank ℂ ((Fin (m + 1) → ℂ) ⧸ Submodule.span ℂ {w}) =
       Module.finrank ℂ (Fin m → ℂ) := by
     have := (Submodule.span ℂ {w}).finrank_quotient_add_finrank
@@ -115,7 +115,7 @@ theorem exists_dimension_reducing_projection (h : AnalyticConeFamily U g) (A : E
   · obtain ⟨c, hc⟩ := hπ _ k
     by_cases c0 : c = 0
     · exact h₂ x (by rw [← hc, c0, zero_smul])
-    · refine absurd ⟨c⁻¹ • x, ?_⟩ two_mul_dist_le_of_geodesics
+    · refine absurd ⟨c⁻¹ • x, ?_⟩ hNotMemRange
       rw [map_smul, LinearMap.comp_apply, ← hc, inv_smul_smul₀ c0]
 
 theorem exists_integral_tangent_projection (h : AnalyticConeFamily U g) {u₀ : E} (hu : u₀ ∈ U) :
@@ -129,7 +129,7 @@ theorem exists_integral_tangent_projection (h : AnalyticConeFamily U g) {u₀ : 
   have hA : ∀ x, A x = 0 → x = 0 := by
     rintro ⟨t, c⟩ k
     have k : fderiv ℂ g u₀ t + c • g u₀ = 0 := k
-    obtain rfl := h.theta_tangent_eq_zero_of_proportional u₀ hu t (-c) (by rw [neg_smul]; exact eq_neg_of_add_eq_zero_left k)
+    obtain rfl := h.vanishing4 u₀ hu t (-c) (by rw [neg_smul]; exact eq_neg_of_add_eq_zero_left k)
     rw [map_zero, zero_add, smul_eq_zero, or_iff_left (h.ne u₀ hu)] at k
     rw [k]
     rfl
@@ -159,14 +159,14 @@ theorem exists_integral_tangent_projection (h : AnalyticConeFamily U g) {u₀ : 
     h₁ u hu (funext fun j => congrFun k j.succ)
   have cones : AnalyticConeFamilies (J := Unit) (ι := fun _ => ι) U fun _ => g :=
     ⟨h.isOpen, h.conn, fun _ => h.hAnalytic2, fun u hu _ => h.ne u hu, by
-      obtain ⟨K, a, b, c⟩ := h.hCompact2
+      obtain ⟨K, a, b, c⟩ := h.exists_compact
       exact ⟨K, a, b, fun u hu => (c u hu).imp fun k hk => ⟨hk.1, fun _ => hk.2⟩⟩,
-      fun u hu t k => (k ()).elim (h.theta_tangent_eq_zero_of_proportional u hu t)⟩
+      fun u hu t k => (k ()).elim (h.vanishing4 u hu t)⟩
   obtain ⟨S, hS⟩ := cones.exists_defining_set_with_auxiliary (J := Unit)
     (ι := fun _ => Fin (Module.finrank ℂ E + 1 + 1)) (f := fun _ u => T (g u))
     (fun _ u hu => (T.toContinuousLinearMap.analyticAt _).comp (h.hAnalytic2 u hu))
     (fun u hu _ => ten_pow_eight_le_T u hu) (by
-      obtain ⟨K, a, b, c⟩ := h.hCompact2
+      obtain ⟨K, a, b, c⟩ := h.exists_compact
       refine ⟨K, a, b, fun u hu => ?_⟩
       obtain ⟨k, hk, d, hd⟩ := c u hu
       exact ⟨k, hk, fun _ => ⟨d, by rw [hd, map_smul]⟩, fun _ => ⟨d, hd⟩⟩)
@@ -255,11 +255,11 @@ theorem intermediate_field_top_of_fractions {p : R} (hp : ∀ x : R, ∃ (D : A)
 
 theorem minpoly_deriv_clears_denominator [CharZero K] [FiniteDimensional K L]
     {h : R}
-    (c : Algebra.adjoin K {algebraMap R L h} = ⊤) {a b : R} {Q : R[X]} (prodB : b ≠ 0) (hQ : Q.Monic)
+    (c : Algebra.adjoin K {algebraMap R L h} = ⊤) {a b : R} {Q : R[X]} (hPairing14 : b ≠ 0) (hQ : Q.Monic)
     (e : (Q.scaleRoots b).eval a = 0) :
     ∃ G : A[X], aeval h (minpoly A h).derivative * a = aeval h G * b := by
   have inj := IsFractionRing.injective R L
-  have b1 : algebraMap R L b ≠ 0 := (map_ne_zero_iff _ inj).2 prodB
+  have b1 : algebraMap R L b ≠ 0 := (map_ne_zero_iff _ inj).2 hPairing14
   have hi : IsIntegral A h := Algebra.IsIntegral.isIntegral h
   have hi' : IsIntegral A (algebraMap R L h) := hi.map (IsScalarTower.toAlgHom A R L)
   have relIndex_ne_zero3 : IsIntegral A (algebraMap R L a / algebraMap R L b) := isIntegral_trans (A := R) _
@@ -306,7 +306,7 @@ end ArithBounds.ThetaAlgebraization
 end
 
 section
-open ArithBounds.IsDecidableDiophantine ArithBounds.importedTwoVarietyStatement
+open ArithBounds.IsDecidableDiophantine ArithBounds.Embedding6
 namespace ArithBounds.ThetaAlgebraization
 
 open MvPolynomial
@@ -342,12 +342,12 @@ theorem mem_radical_of_vanishes_on_zeros2 [Finite σ] {A : Ideal (MvPolynomial �
 
 theorem exists_scale_integral_coordinates2 [Finite κ] {Ω : Type} [Field Ω] [Algebra R Ω]
     (ev : R →+* ℂ)
-    (hRealization : Function.Surjective ev) (φ : MvPolynomial κ R →ₐ[R] Ω) {k₀ : κ} (h₀ : φ (X k₀) = 1)
+    (hEvSurj : Function.Surjective ev) (φ : MvPolynomial κ R →ₐ[R] Ω) {k₀ : κ} (h₀ : φ (X k₀) = 1)
     (A : Ideal (MvPolynomial κ R)) (hA : ∀ j ∈ A, ∀ n, φ (homogeneousComponent n j) = 0)
     (hz : ∀ y : κ → ℂ, (∀ j ∈ A, eval₂ ev y j = 0) → y k₀ = 0 → y = 0) :
     ∃ a, ev a ≠ 0 ∧ ∀ k, IsIntegral R (a • φ (X k)) := by
   classical
-  have sj := map_surjective (σ := κ) ev hRealization
+  have sj := map_surjective (σ := κ) ev hEvSurj
   obtain ⟨M, hM⟩ := Ideal.exists_pow_le_of_le_radical_of_fg (I := idealOfVars κ ℂ)
     (J := A.map (map ev) ⊔ Ideal.span {X k₀}) (Ideal.span_le.2 (by
       rintro _ ⟨k, rfl⟩

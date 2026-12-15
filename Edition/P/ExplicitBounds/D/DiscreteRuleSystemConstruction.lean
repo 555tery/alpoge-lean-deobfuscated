@@ -55,7 +55,8 @@ def tupleGamma (x : ParameterTuple ι φ s k) (i : Fin s) : ℝ := (x.2.1 i : �
 
 variable (κ)
 open Classical in
-def gridConstraint (i : Fin s) : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s
+def gridConstraint (i : Fin s) : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s)
+    (PrimeDefectBounds.PointBounds2 ι s
     (PrimeDefectBounds.tupleGridBound ι n s k))) :=
   .joinExpressions (.atom (.t (.inr (.inr (i,
       fun _ => 0))) (PrimeDefectBounds.stageSlots κ i) (2 * PrimeDefectBounds.baseMargin k s)))

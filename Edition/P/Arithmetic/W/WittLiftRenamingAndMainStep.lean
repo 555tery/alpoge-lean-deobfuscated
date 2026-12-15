@@ -13,22 +13,27 @@ import P.NumberFields.W.WittCoordinateEvaluationReindexingPart2
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
 
 namespace MainStep
 
 variable {p : ℕ} [Fact p.Prime] {n : ℕ}
 
 theorem ev_wittVariables_eq_rename {ι ι' : Type} (f : ι → ι') :
-    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (fun l => wittVariables p (fun _ : ι' => n) (PrimeCoordinates.PrimeFieldClosure p) (f l)) =
+    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (fun l => wittVariables p (fun _ : ι' =>
+        n) (PrimeCoordinates.PrimeFieldClosure p) (f l)) =
       reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n f := by
   refine AlgHom.ext fun G => ?_
-  rw [← ev_reindex_witt_coordinates p (PrimeCoordinates.PrimeFieldClosure p) _ ι ι' n f (wittVariables p (fun _ : ι' => n) (PrimeCoordinates.PrimeFieldClosure p)) G, ev_witt_variables]
+  rw [← ev_reindex_witt_coordinates p (PrimeCoordinates.PrimeFieldClosure p) _ ι ι' n f (wittVariables p (fun _ : ι' =>
+      n) (PrimeCoordinates.PrimeFieldClosure p)) G, ev_witt_variables]
 
 theorem rename_frobeniusLift {ι ι' : Type} (f : ι → ι') (h : MvPolynomial ι (PrimeCoordinates.PrimeFieldClosure p)) :
-    reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n f (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) h) =
+    reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n f (wittFrobeniusSubstitution p (fun _ : ι =>
+        n) (PrimeCoordinates.PrimeFieldClosure p) h) =
       wittFrobeniusSubstitution p (fun _ : ι' => n) (PrimeCoordinates.PrimeFieldClosure p) (rename f h) := by
-  have e : (reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n f).comp (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) =
+  have e : (reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n f).comp (wittFrobeniusSubstitution p (fun _ :
+      ι => n) (PrimeCoordinates.PrimeFieldClosure p)) =
       (wittFrobeniusSubstitution p (fun _ : ι' => n) (PrimeCoordinates.PrimeFieldClosure p)).comp (rename f) :=
     algHom_ext fun l => by
       simp only [AlgHom.comp_apply, rename_X]
@@ -40,7 +45,9 @@ theorem rename_lift {ι ι' : Type} (f : ι → ι') (g : MvPolynomial ι ℤ) :
   rw [frobeniusSymbol, frobeniusSymbol, rename_frobeniusLift, map_rename]
 
 theorem rename_rename2 {ι ι' ι'' : Type} (f : ι → ι') (g : ι' → ι'') (Q : CombinationSystem p n ι) :
-    reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n g (reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n f Q) = reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (g ∘ f) Q := by
+    reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n g (reindexWittCoordinates
+        (PrimeCoordinates.PrimeFieldClosure p) n f Q) = reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n
+        (g ∘ f) Q := by
   simp only [reindexWittCoordinates]
   exact rename_rename _ _ Q
 
@@ -56,7 +63,8 @@ theorem lift_sum {ι α : Type} (s : Finset α) (a : α → MvPolynomial ι ℤ)
 
 theorem one_mem_weight_at_most_zero10 {ι : Type} (ω : ι → ℝ) :
     (1 : CombinationSystem p n ι) ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) ω 0 := by
-  simpa using pow_mem_weight_le (p := p) (Submodule.zero_mem (weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) ω 0)) 0
+  simpa using pow_mem_weight_le (p := p) (Submodule.zero_mem (weightAtMost p (fun _ : ι =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) ω 0)) 0
 
 theorem prod_mem_weight_at_most_sum7 {ι α : Type} (ω : ι → ℝ) (s : Finset α) (Q : α → CombinationSystem p n ι) (γ : α → ℝ)
     (h : ∀ i ∈ s, Q i ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) ω (γ i)) :
@@ -70,7 +78,8 @@ theorem prod_mem_weight_at_most_sum7 {ι α : Type} (ω : ι → ℝ) (s : Finse
 
 theorem frobeniusLift_mem_weight (hn : 0 < n) {ι : Type} (ω : ι → ℝ) (γ : ℝ) (g : MvPolynomial ι (PrimeCoordinates.PrimeFieldClosure p))
     (h : ∀ a ∈ g.support, (a.sum fun l m => (m : ℝ) * ω l) ≤ γ) :
-    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) g ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) ω γ := by
+    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) g ∈ weightAtMost p (fun _ : ι =>
+        n) (PrimeCoordinates.PrimeFieldClosure p) ω γ := by
   classical
   rw [g.as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha => ?_
@@ -81,13 +90,16 @@ theorem frobeniusLift_mem_weight (hn : 0 < n) {ι : Type} (ω : ι → ℝ) (γ 
   rw [wittFrobeniusSubstitution, aeval_X] at hX
   exact pow_mem_weight_le hX (a l)
 
-theorem mul_mem_mul_weight_at_most_of_add_le {ι : Type} (A : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CombinationSystem p n ι)) {a b c : ℝ} {x y : CombinationSystem p n ι}
-    (hx : x ∈ A * weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 a) (hy : y ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 b)
+theorem mul_mem_mul_weight_at_most_of_add_le {ι : Type} (A : Submodule (PrimeCoordinates.PrimeFieldClosure p)
+    (CombinationSystem p n ι)) {a b c : ℝ} {x y : CombinationSystem p n ι}
+    (hx : x ∈ A * weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 a) (hy :
+        y ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 b)
     (hab : a + b ≤ c) : x * y ∈ A * weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 c := by
   have h := Submodule.mul_mem_mul hx hy
   rw [mul_assoc] at h
   exact Submodule.mul_le.2 (fun u hu v hWitness => Submodule.mul_mem_mul hu
-    (Submodule.mul_le.2 (fun u' hu' v' hv' => WittRemainderIdentity.mem_weight_at_most_of_le11 hab (mul_mem_weightAtMost hu' hv')) hWitness)) h
+    (Submodule.mul_le.2 (fun u' hu' v' hv' => WittRemainderIdentity.mem_weight_at_most_of_le11 hab
+        (mul_mem_weightAtMost hu' hv')) hWitness)) h
 
 theorem relation_space_mono2 {ι κ : Type} {k k' : ℕ} (hk : k ≤ k') (r : CoordinateFamily p κ (CombinationSystem p n ι)) :
     relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k r ≤ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k' r :=
@@ -131,9 +143,11 @@ theorem main_step_of_input : MainStepReduction := by
   obtain ⟨hPolyRel, -, hDegreeAux3, -⟩ := h0
   obtain ⟨-, -, -, hGammaSpec5⟩ := h1
   rw [hGamma] at hGammaSpec5
-  have hb1 : ∀ a : BinaryExtendedVar ι Φ Ψ, frobeniusSymbol p n (X a) ∈ weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 :=
+  have hb1 : ∀ a : BinaryExtendedVar ι Φ Ψ, frobeniusSymbol p n (X a) ∈ weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 :=
     fun a => by rw [frobeniusSymbol, map_X]; exact WittRemainderIdentity.frobenius_lift_X_mem_weight_at_most3 hn 1 a
-  have hVarWeight : ∀ a : BinaryExtendedVar ι Φ Ψ, frobeniusSymbol p n (X a) ∈ weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) τ (τ a) :=
+  have hVarWeight : ∀ a : BinaryExtendedVar ι Φ Ψ, frobeniusSymbol p n (X a) ∈ weightAtMost p (fun _ :
+      BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) τ (τ a) :=
     fun a => by rw [frobeniusSymbol, map_X]; exact WittRemainderIdentity.frobenius_lift_X_mem_weight_at_most3 hn τ a
   have hΛ : ∀ f, frobeniusSymbol p n (c.Λ f) ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k ⊓
       weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (c.w l : ℝ)) (c.lam f) := by
@@ -157,32 +171,44 @@ theorem main_step_of_input : MainStepReduction := by
   have hLinearAux8 : ∀ f, frobeniusSymbol p n (rename (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ) (c.Λ f)) ∈
       weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) τ (t * c.lam f) := fun f => by
     rw [← rename_lift]
-    exact (reindex_weight_bounds p (PrimeCoordinates.PrimeFieldClosure p) ι (BinaryExtendedVar ι Φ Ψ) n (Sum.inl ∘ Sum.inl) (fun l => (c.w l : ℝ)) τ t (c.lam f) ht
+    exact (reindex_weight_bounds p (PrimeCoordinates.PrimeFieldClosure p) ι (BinaryExtendedVar ι Φ Ψ) n (Sum.inl ∘
+        Sum.inl) (fun l => (c.w l : ℝ)) τ t (c.lam f) ht
       (fun l => by rw [Function.comp_apply, hTauCoord, mul_comm])).1
       (Submodule.mem_map_of_mem (Submodule.mem_inf.1 (hΛ f)).2)
   have hOmegaPos : frobeniusSymbol p n (omega (Ψ := Ψ) c.Λ) = frobeniusSymbol p n (X (.inl (.inr (.inl 1)))) *
-      ∑ f, frobeniusSymbol p n (X (.inr (.inr f))) * frobeniusSymbol p n (rename (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ) (c.Λ f)) := by
+      ∑ f, frobeniusSymbol p n (X (.inr (.inr f))) * frobeniusSymbol p n (rename (Sum.inl ∘ Sum.inl : ι →
+          BinaryExtendedVar ι Φ Ψ) (c.Λ f)) := by
     rw [omega, lift_mul2, lift_sum]
     simp only [lift_mul2]
-  have hOneLeOmega : frobeniusSymbol p n (omega (Ψ := Ψ) c.Λ) ∈ weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 (2 * k + 2 : ℕ) := by
+  have hOneLeOmega : frobeniusSymbol p n (omega (Ψ := Ψ) c.Λ) ∈ weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) 1 (2 * k + 2 : ℕ) := by
     rw [hOmegaPos]
-    refine WittRemainderIdentity.mem_weight_at_most_of_le11 ?_ (mul_mem_weightAtMost (hb1 _) (Submodule.sum_mem _ fun f _ => mul_mem_weightAtMost (hb1 _) (hLBound2 f)))
+    refine WittRemainderIdentity.mem_weight_at_most_of_le11 ?_ (mul_mem_weightAtMost (hb1 _)
+        (Submodule.sum_mem _ fun f _ => mul_mem_weightAtMost (hb1 _) (hLBound2 f)))
     push_cast
     have : (0 : ℝ) ≤ k := k.cast_nonneg
     linarith
-  have hWeightMem6 : frobeniusSymbol p n (omega (Ψ := Ψ) c.Λ) ∈ weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) τ ((W + 1) * t) := by
+  have hWeightMem6 : frobeniusSymbol p n (omega (Ψ := Ψ) c.Λ) ∈ weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) τ ((W + 1) * t) := by
     rw [hOmegaPos]
-    have hPointwise : ∀ f, frobeniusSymbol p n (X (.inr (.inr f))) * frobeniusSymbol p n (rename (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ) (c.Λ f)) ∈
+    have hPointwise : ∀ f, frobeniusSymbol p n (X (.inr (.inr f))) * frobeniusSymbol p n (rename (Sum.inl ∘ Sum.inl : ι →
+        BinaryExtendedVar ι Φ Ψ) (c.Λ f)) ∈
         weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) τ (W * t) := fun f =>
-      WittRemainderIdentity.mem_weight_at_most_of_le11 (le_of_eq (by ring)) (mul_mem_weightAtMost (WittRemainderIdentity.mem_weight_at_most_of_le11 (hBSpec5 f) (hVarWeight _)) (hLinearAux8 f))
-    refine WittRemainderIdentity.mem_weight_at_most_of_le11 (le_of_eq ?_) (mul_mem_weightAtMost (hVarWeight _) (Submodule.sum_mem _ fun f _ => hPointwise f))
+      WittRemainderIdentity.mem_weight_at_most_of_le11 (le_of_eq (by ring)) (mul_mem_weightAtMost
+          (WittRemainderIdentity.mem_weight_at_most_of_le11 (hBSpec5 f) (hVarWeight _)) (hLinearAux8 f))
+    refine WittRemainderIdentity.mem_weight_at_most_of_le11 (le_of_eq ?_) (mul_mem_weightAtMost (hVarWeight _)
+        (Submodule.sum_mem _ fun f _ => hPointwise f))
     rw [hTau9]
     ring
   refine ⟨Submodule.mem_inf.2 ⟨hOneLeOmega, hWeightMem6⟩, ?_⟩
-  set T := relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => symbol p n (binaryExtendedSystem c.ρ c.Λ c.μ c.use x j i)) ⊔
-    wittNullSpace p n k' (fun i => map (Int.castRingHom (ResidueClosureWittVectors p)) (binaryExtendedSystem c.ρ c.Λ c.μ c.use x j i)) u e τ γ 1
-  have hAux : ∀ P, c.admitsExpansions p P → frobeniusSymbol p n (omega (Ψ := Ψ) c.Λ) * reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n
-      (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ) P ∈ T * weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 ((k : ℝ) + 2) := by
+  set T := relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i =>
+      symbol p n (binaryExtendedSystem c.ρ c.Λ c.μ c.use x j i)) ⊔
+    wittNullSpace p n k' (fun i => map (Int.castRingHom (ResidueClosureWittVectors p))
+        (binaryExtendedSystem c.ρ c.Λ c.μ c.use x j i)) u e τ γ 1
+  have hAux : ∀ P, c.admitsExpansions p P → frobeniusSymbol p n (omega (Ψ := Ψ) c.Λ) * reindexWittCoordinates
+      (PrimeCoordinates.PrimeFieldClosure p) n
+      (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ) P ∈ T * weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ =>
+          n) (PrimeCoordinates.PrimeFieldClosure p) 1 ((k : ℝ) + 2) := by
     intro P hP
     obtain ⟨R, hN, hMapMem3, hDegR⟩ := exists_weighted_remainders p n k k' G c.E ι κ Φ Ψ c.w c.ρ c.Λ c.lam c.μ c.mu c.use
       (τ ∘ Sum.inl) t P hn hk ht (fun l => hTauCoord l) hTau9 (fun f ψ => hMapEqSum f ψ) hP.1 hP.2
@@ -192,7 +218,8 @@ theorem main_step_of_input : MainStepReduction := by
           extend2 p n (R f ψ)) =
         frobeniusSymbol p n (X (.inl (.inr (.inl 1)))) * ∑ f, ∑ ψ ∈ c.use f,
           frobeniusSymbol p n (X (.inl (.inr (.inr (.inr (f, ψ, false)))))) *
-            reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ) (R f ψ) := by
+            reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl ∘ Sum.inl : ι →
+                BinaryExtendedVar ι Φ Ψ) (R f ψ) := by
       simp only [map_mul, map_sum, rename_lift, rename_X, WittRemainderIdentity.extend_eq_rename_inl, rename_rename2]
     have hD : ∀ f, reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ)
         (frobeniusSymbol p n (c.Λ f) * P - ∑ ψ ∈ c.use f, frobeniusSymbol p n (c.μ f ψ) * R f ψ) =
@@ -204,12 +231,15 @@ theorem main_step_of_input : MainStepReduction := by
       simp only [map_sub, map_mul, map_sum, rename_lift]
     have hr : ∀ f, ∀ ψ ∈ c.use f, frobeniusSymbol p n (binaryExtendedSystem c.ρ c.Λ c.μ c.use x j (.inr (.inr (f, ψ)))) =
         frobeniusSymbol p n (X (.inr (.inl 4))) * frobeniusSymbol p n (X (.inl (.inr (.inr (.inr (f, ψ, false)))))) -
-          frobeniusSymbol p n (X (.inr (.inr f))) * frobeniusSymbol p n (rename (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ) (c.μ f ψ)) := by
+          frobeniusSymbol p n (X (.inr (.inr f))) * frobeniusSymbol p n (rename (Sum.inl ∘ Sum.inl : ι →
+              BinaryExtendedVar ι Φ Ψ) (c.μ f ψ)) := by
       intro f ψ hψ
       simp only [binaryExtendedSystem, if_pos hψ, lift_sub, lift_mul2]
-    rw [hOmegaPos, combination_identity (c.use) _ _ _ _ _ _ _ _ _ (fun f ψ => frobeniusSymbol p n (binaryExtendedSystem c.ρ c.Λ c.μ c.use x j (.inr (.inr (f, ψ)))))
+    rw [hOmegaPos, combination_identity (c.use) _ _ _ _ _ _ _ _ _ (fun f ψ =>
+        frobeniusSymbol p n (binaryExtendedSystem c.ρ c.Λ c.μ c.use x j (.inr (.inr (f, ψ)))))
       hD hr, ← hGoldenLe]
-    have hRelLe2 : relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (fun i => symbol p n (binaryExtendedSystem c.ρ c.Λ c.μ c.use x j i)) ≤ T :=
+    have hRelLe2 : relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (fun i =>
+        symbol p n (binaryExtendedSystem c.ρ c.Λ c.μ c.use x j i)) ≤ T :=
       (relation_space_mono2 (by omega) _).trans le_sup_left
     refine add_mem (sub_mem ?_ ?_) ?_
     · rw [Finset.mul_sum]
@@ -220,21 +250,27 @@ theorem main_step_of_input : MainStepReduction := by
       rw [show ∀ a b d : CombinationSystem p n (BinaryExtendedVar ι Φ Ψ), a * (b * d) = d * (a * b) from fun a b d => by ring]
       exact mul_mem_mul_weight_at_most_of_add_le T hx' (mul_mem_weightAtMost (hb1 _) (hb1 _)) (by norm_num)
     · refine Submodule.sum_mem _ fun f _ => Submodule.sum_mem _ fun ψ hψ => ?_
-      refine Submodule.mul_mem_mul (Submodule.mem_sup_left (WittRemainderIdentity.symbol_coeff_zero_pow_mem_relation_space hn k' hkBound5 _ _)) ?_
+      refine Submodule.mul_mem_mul (Submodule.mem_sup_left (WittRemainderIdentity.symbol_coeff_zero_pow_mem_relation_space
+          hn k' hkBound5 _ _)) ?_
       exact WittRemainderIdentity.mem_weight_at_most_of_le11 (by linarith) (mul_mem_weightAtMost (hb1 _) (hDegreeAux3 _ _ (hDegR f ψ hψ)))
     · rw [mul_comm (frobeniusSymbol p n (X (Sum.inr (Sum.inl 4)) : MvPolynomial (BinaryExtendedVar ι Φ Ψ) ℤ))]
       exact Submodule.mul_mem_mul (Submodule.mem_sup_right hN1) (WittRemainderIdentity.mem_weight_at_most_of_le11 (by
         have : (0 : ℝ) ≤ k := k.cast_nonneg
         linarith) (hb1 _))
-  have hFrob : wittFrobeniusSubstitution p (fun _ : BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) (rename ![.inl (.inl (x 0)), .inl (.inl (x 1))] h) =
-      reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ) (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (rename x h)) := by
+  have hFrob : wittFrobeniusSubstitution p (fun _ : BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p)
+      (rename ![.inl (.inl (x 0)), .inl (.inl (x 1))] h) =
+      reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl ∘ Sum.inl : ι →
+          BinaryExtendedVar ι Φ Ψ) (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)
+          (rename x h)) := by
     have hx : (![.inl (.inl (x 0)), .inl (.inl (x 1))] : Fin 2 → BinaryExtendedVar ι Φ Ψ) = (Sum.inl ∘ Sum.inl) ∘ x := by
       funext i
       fin_cases i <;> rfl
     rw [rename_frobeniusLift, rename_rename, hx]
   rw [hFrob]
-  suffices hS : ∀ y ∈ Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {P | c.admitsExpansions p P} * weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k,
-      frobeniusSymbol p n (omega (Ψ := Ψ) c.Λ) * reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ) y ∈
+  suffices hS : ∀ y ∈ Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {P | c.admitsExpansions p P} *
+      weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k,
+      frobeniusSymbol p n (omega (Ψ := Ψ) c.Λ) * reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n
+          (Sum.inl ∘ Sum.inl : ι → BinaryExtendedVar ι Φ Ψ) y ∈
         T * weightAtMost p (fun _ : BinaryExtendedVar ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 (2 * k + 2 : ℕ) from hS _ hh
   intro y hy
   refine Submodule.mul_induction_on hy (fun m hm q hq => ?_) (fun a b ha hb => by rw [map_add, mul_add]; exact add_mem ha hb)

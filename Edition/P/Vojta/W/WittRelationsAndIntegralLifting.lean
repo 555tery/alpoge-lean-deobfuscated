@@ -10,7 +10,7 @@ public import P.Vojta.I.IndependentSectionsFromPeriodBounds
 
 noncomputable section
 namespace ArithmeticCore.V.QuotientClosure
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.SplitGadget
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 private theorem weight_at_most_mono_nat {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} {ν : Type} {k k' : ℕ} (h : k ≤ k') :
@@ -38,27 +38,27 @@ private theorem BoundedRationalSpecialization.mono {γ α β F : Type} [Field F]
   discr := h.discr
   small := h.small
   size l := ⟨(h.size l).1, (h.size l).2.trans (Nat.cast_le.2 hk)⟩
-  hDenNeZero2 := h.hDenNeZero2
+  hDenom6 := h.hDenom6
   rel := h.rel
   modulus := ⟨h.modulus.1, h.modulus.2.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hk) hIndexJ)⟩
 
 theorem ratio_bound_of_lifting_ingredients : weightedCopyRelationReduction := by
-  intro additionLawsExistIff hForward bound slope_one_ingredients γ α β σ _ _ _ _ den num e u n k d κ hn hk r hr
+  intro hAdditionLaws hQuantMembership bound hIngredients γ α β σ _ _ _ _ den num e u n k d κ hn hk r hr
   classical
-  obtain ⟨boxTensor, hNBound2, -⟩ := bound γ α den
-  choose eventuallyDivisible hNPos3 _ using fun l => bound γ α (num l)
-  obtain ⟨t, ht⟩ := hForward n (boxTensor + ∑ l, eventuallyDivisible l) hn
+  obtain ⟨denBound, hDenBound, -⟩ := bound γ α den
+  choose bound30 hBoundLe14 _ using fun l => bound γ α (num l)
+  obtain ⟨t, ht⟩ := hQuantMembership n (denBound + ∑ l, bound30 l) hn
   set a : ℕ := k * (d * k * t + 1) with ha
   obtain ⟨E, k', hk'⟩ := ht k κ a
-  obtain ⟨ρ, hρ, hMainBound⟩ := slope_one_ingredients γ α β σ den num e u n (max k k') d a a κ E hn r hr
-  refine ⟨ρ, hρ, fun F _ _ hd J γ' c z τ M hP hγ hnorm hFrameCond => ?_⟩
-  have hIndexJ : 0 < J := pos_of_mul_pos_right (lt_of_lt_of_le one_pos ((additionLawsExistIff F).1.trans hP.discr)) hρ.le
+  obtain ⟨ρ, hρ, hMainBound⟩ := hIngredients γ α β σ den num e u n (max k k') d a a κ E hn r hr
+  refine ⟨ρ, hρ, fun F _ _ hd J γ' c z τ M hP hγ hnorm hBound => ?_⟩
+  have hIndexJ : 0 < J := pos_of_mul_pos_right (lt_of_lt_of_le one_pos ((hAdditionLaws F).1.trans hP.discr)) hρ.le
   have hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ (k : ℝ) := fun l => by
     refine ⟨?_, (hP.size l).2⟩
-    have h0 : 0 ≤ τ l * J := ((additionLawsExistIff F).2 (z l) (z l)).2.2.2.1.trans (hP.size l).1
+    have h0 : 0 ≤ τ l * J := ((hAdditionLaws F).2 (z l) (z l)).2.2.2.1.trans (hP.size l).1
     by_contra hneg
     nlinarith [not_le.1 hneg]
-  have hkReal : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hk.ne'
+  have hkNe : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hk.ne'
   refine hMainBound F hd J ((a : ℝ) * γ' + (k : ℝ) * (t : ℝ)) c z τ M (hP.mono (le_max_left _ _) hIndexJ.le)
     (add_nonneg (mul_nonneg (Nat.cast_nonneg _) hγ) (by positivity)) ?_ ?_
   · have key : ((d : ℝ) * ((a : ℝ) * γ' + (k : ℝ) * (t : ℝ)) + 1) * J =
@@ -69,11 +69,11 @@ theorem ratio_bound_of_lifting_ingredients : weightedCopyRelationReduction := by
       ring
     rw [key]
     exact mul_le_mul_of_nonneg_left hnorm (Nat.cast_nonneg _)
-  · intro p _ hp hpM s hden
-    have hsum : ∀ l, eventuallyDivisible l ≤ boxTensor + ∑ l, eventuallyDivisible l := fun l =>
+  · intro p _ hp hpProp s hden
+    have hsum : ∀ l, bound30 l ≤ denBound + ∑ l, bound30 l := fun l =>
       (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ l)).trans (Nat.le_add_left _ _)
     exact (hk' p (PrimeCoordinates.PrimeFieldClosure p) α β σ (specialize (s ∘ c) den) (fun l => specialize (s ∘ c) (num l)) e u τ γ'
-      (k : ℝ) ((hNBound2 _ _).trans (Nat.le_add_right _ _)) (fun l => (hNPos3 l _ _).trans (hsum l)) hden hτ
-      (hFrameCond p (lt_of_le_of_lt (le_max_left _ _) hp) hpM s)).mono (le_max_right _ _)
+      (k : ℝ) ((hDenBound _ _).trans (Nat.le_add_right _ _)) (fun l => (hBoundLe14 l _ _).trans (hsum l)) hden hτ
+      (hBound p (lt_of_le_of_lt (le_max_left _ _) hp) hpProp s)).mono (le_max_right _ _)
 
 end ArithmeticCore.V.QuotientClosure

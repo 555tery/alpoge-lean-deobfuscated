@@ -9,7 +9,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 def integralClosureFiniteStatement : Prop :=
   ∀ (k S K L : Type) [Field k] [CharZero k] [CommRing S] [IsDomain S] [Algebra k S]
@@ -32,4 +32,4 @@ def integralClosureFiniteNormalStatement : Prop :=
     Module.Finite S (integralClosure S L) ∧ IsNoetherianRing (integralClosure S L) ∧
       IsIntegrallyClosed (integralClosure S L) ∧ IsFractionRing (integralClosure S L) L
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

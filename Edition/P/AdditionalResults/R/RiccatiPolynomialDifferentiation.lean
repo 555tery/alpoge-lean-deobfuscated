@@ -58,12 +58,12 @@ theorem algebraic_over_transcendental_adjoin (s l : K)
 
 def ev (l r : K) (G : (ackermannBound2[X])[X]) : K := G.eval₂ (aeval l : ackermannBound2[X] →ₐ[ackermannBound2] K).toRingHom r
 
-def derivCoeffs3 (G : (ackermannBound2[X])[X]) : (ackermannBound2[X])[X] :=
+def coeffwiseDerivative3 (G : (ackermannBound2[X])[X]) : (ackermannBound2[X])[X] :=
   ∑ i ∈ Finset.range (G.natDegree + 1), monomial i (derivative (G.coeff i))
 
 omit [Field K] [Algebra ackermannBound2 K] in
-theorem coeff_coefficient_derivative (G : (ackermannBound2[X])[X]) (i : ℕ) : (derivCoeffs3 G).coeff i = derivative (G.coeff i) := by
-  simp only [derivCoeffs3, finsetSum_coeff, coeff_monomial]
+theorem coeff_coefficient_derivative (G : (ackermannBound2[X])[X]) (i : ℕ) : (coeffwiseDerivative3 G).coeff i = derivative (G.coeff i) := by
+  simp only [coeffwiseDerivative3, finsetSum_coeff, coeff_monomial]
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hj; simp [hj]
@@ -71,7 +71,7 @@ theorem coeff_coefficient_derivative (G : (ackermannBound2[X])[X]) (i : ℕ) : (
     simp only [Finset.mem_range, not_lt] at hi
     rw [coeff_eq_zero_of_natDegree_lt (by omega)]; simp
 
-theorem ev_algebraMap (l r : K) (c : ackermannBound2[X]) : ev l r (C c) = aeval l c := by simp [ev]
+theorem ev_C8 (l r : K) (c : ackermannBound2[X]) : ev l r (C c) = aeval l c := by simp [ev]
 
 theorem ev_X (l r : K) : ev l r (X : (ackermannBound2[X])[X]) = r := by simp [ev]
 
@@ -90,36 +90,36 @@ theorem ev_monomial2 (l r : K) (n : ℕ) (c : ackermannBound2[X]) : ev l r (mono
   simp [ev]
 
 theorem derivation_ev (hInvol : Derivation ackermannBound2 K K) (l r : K) (G : (ackermannBound2[X])[X]) :
-    hInvol (ev l r G) = ev l r (derivCoeffs3 G) * hInvol l + ev l r (derivative G) * hInvol r := by
+    hInvol (ev l r G) = ev l r (coeffwiseDerivative3 G) * hInvol l + ev l r (derivative G) * hInvol r := by
   induction G using Polynomial.induction_on' with
   | add p q hp hq =>
-    have : derivCoeffs3 (p + q) = derivCoeffs3 p + derivCoeffs3 q := by ext i; simp [coeff_coefficient_derivative]
+    have : coeffwiseDerivative3 (p + q) = coeffwiseDerivative3 p + coeffwiseDerivative3 q := by ext i; simp [coeff_coefficient_derivative]
     rw [ev_add, map_add, hp, hq, this, derivative_add, ev_add, ev_add]; ring
   | monomial n c =>
-    have : derivCoeffs3 (monomial n c) = monomial n (derivative c) := by
+    have : coeffwiseDerivative3 (monomial n c) = monomial n (derivative c) := by
       ext i; simp only [coeff_coefficient_derivative, coeff_monomial]; split_ifs <;> simp
     rw [this, derivative_monomial, ev_monomial2, ev_monomial2, ev_monomial2, Derivation.leibniz,
       Derivation.leibniz_pow, hInvol.map_aeval]
     simp only [smul_eq_mul, nsmul_eq_mul, map_mul, map_natCast]
     ring
 
-def twistedDerivative2 (G : (ackermannBound2[X])[X]) : (ackermannBound2[X])[X] :=
-  C (2 * X * (X - 1)) * derivCoeffs3 G - (C (X ^ 2 - X) + X ^ 2) * derivative G
+def picardFuchsOperator (G : (ackermannBound2[X])[X]) : (ackermannBound2[X])[X] :=
+  C (2 * X * (X - 1)) * coeffwiseDerivative3 G - (C (X ^ 2 - X) + X ^ 2) * derivative G
 
 theorem ev_twisted_derivative_eq_zero [CharZero ackermannBound2] (hInvol : Derivation ackermannBound2 K K) (l r : K) (hdl : hInvol l ≠ 0)
     (hInvNe : 2 * l * (l - 1) * hInvol r + hInvol l * (l ^ 2 - l + r ^ 2) = 0) (G : (ackermannBound2[X])[X])
-    (hG : ev l r G = 0) : ev l r (twistedDerivative2 G) = 0 := by
+    (hG : ev l r G = 0) : ev l r (picardFuchsOperator G) = 0 := by
   have hE := derivation_ev hInvol l r G
   rw [hG, map_zero] at hE
-  have h1 : ev l r (twistedDerivative2 G) = 2 * l * (l - 1) * ev l r (derivCoeffs3 G)
+  have h1 : ev l r (picardFuchsOperator G) = 2 * l * (l - 1) * ev l r (coeffwiseDerivative3 G)
       - (l ^ 2 - l + r ^ 2) * ev l r (derivative G) := by
-    rw [twistedDerivative2, ev_substitution, ev_mul, ev_mul, ev_add, ev_algebraMap, ev_algebraMap, ev_X_sq]
+    rw [picardFuchsOperator, ev_substitution, ev_mul, ev_mul, ev_add, ev_C8, ev_C8, ev_X_sq]
     simp only [map_mul, map_sub, map_pow, aeval_X, map_ofNat, map_one]
-  have h2 : hInvol l * ev l r (twistedDerivative2 G) = 0 := by
+  have h2 : hInvol l * ev l r (picardFuchsOperator G) = 0 := by
     rw [h1]; linear_combination (-(2 * l * (l - 1))) * hE - ev l r (derivative G) * hInvNe
   exact (mul_eq_zero.mp h2).resolve_left hdl
 
-theorem exists_algebraic_relation3 (l r : K) (hl : Transcendental ackermannBound2 l) (hr : IsAlgebraic (Algebra.adjoin ackermannBound2 {l}) r) :
+theorem exists_ne_zero_ev_eq_zero_of_algebraic (l r : K) (hl : Transcendental ackermannBound2 l) (hr : IsAlgebraic (Algebra.adjoin ackermannBound2 {l}) r) :
     ∃ G : (ackermannBound2[X])[X], G ≠ 0 ∧ ev l r G = 0 := by
   have hinj : Function.Injective (aeval l : ackermannBound2[X] →ₐ[ackermannBound2] K) := transcendental_iff_injective.mp hl
   let e := AlgEquiv.ofInjective (aeval l : ackermannBound2[X] →ₐ[ackermannBound2] K) hinj
@@ -150,15 +150,15 @@ section Poly
 
 variable {ackermannBound2 : Type} [Field ackermannBound2]
 
-theorem coneMetricMatrix (G : (ackermannBound2[X])[X]) (hprim : ∀ c : ackermannBound2[X], C c ∣ G → IsUnit c) (g : ackermannBound2[X]) :
+theorem dvd_of_C_dvd_C_mul_primitive (G : (ackermannBound2[X])[X]) (hprim : ∀ c : ackermannBound2[X], C c ∣ G → IsUnit c) (g : ackermannBound2[X]) :
     g ≠ 0 → ∀ h : ackermannBound2[X], C g ∣ C h * G → g ∣ h := by
   refine UniqueFactorizationMonoid.induction_on_prime g ?_ ?_ ?_
   · intro h0; exact absurd rfl h0
   · intro x hx _ h _; exact hx.dvd
   · intro a p ha hp ih _ h hd
-    have hProj5 : C p ∣ C h * G := dvd_trans ⟨C a, by rw [C_mul]⟩ hd
-    have hCp : Prime (C p) := Polynomial.prime_C_iff.mpr hp
-    rcases hCp.dvd_or_dvd hProj5 with h1 | h1
+    have hCpDvdProduct : C p ∣ C h * G := dvd_trans ⟨C a, by rw [C_mul]⟩ hd
+    have hCpPrime : Prime (C p) := Polynomial.prime_C_iff.mpr hp
+    rcases hCpPrime.dvd_or_dvd hCpDvdProduct with h1 | h1
     · obtain ⟨h₁, rfl⟩ : p ∣ h := by simpa using (Polynomial.C_dvd_iff_dvd_coeff _ _).mp h1 0
       have : C a ∣ C h₁ * G := by
         rw [C_mul, C_mul, mul_assoc] at hd
@@ -178,11 +178,11 @@ theorem no_polynomial_shifted_square_ode (A : ackermannBound2[X]) (hA : A ≠ 0)
   have hX : (X - C (-1) : ackermannBound2[X]) = X + C 1 := by simp [sub_eq_add_neg]
   rw [hX] at hq hnd
   set e := rootMultiplicity (-1) A
-  have hqLower : q.eval (-1) ≠ 0 := by
+  have hEvalNegOneNeZero : q.eval (-1) ≠ 0 := by
     intro h0; apply hnd
     have := (dvd_iff_isRoot (p := q) (a := -1)).mpr h0
     simpa [sub_eq_add_neg] using this
-  have hNonzero : ((X + C 1 : ackermannBound2[X]) ^ e) ≠ 0 := pow_ne_zero _ (X_add_C_ne_zero 1)
+  have hXAddOnePowNeZero : ((X + C 1 : ackermannBound2[X]) ^ e) ≠ 0 := pow_ne_zero _ (X_add_C_ne_zero 1)
   have key : (X + C 1) ^ e * ((X + C 1) * (C (e : ackermannBound2) * q + (X + C 1) * derivative q)) =
       (X + C 1) ^ e * ((C c₁ + C c₂ * X) * q) := by
     have h2 : (X + C 1) ^ 2 * derivative A =
@@ -190,11 +190,11 @@ theorem no_polynomial_shifted_square_ode (A : ackermannBound2[X]) (hA : A ≠ 0)
       rw [hq, derivative_mul]
       linear_combination (X + C 1) * q * derivative_shifted_pow_mul_base (ackermannBound2 := ackermannBound2) e
     rw [← h2, h, hq]; ring
-  have k2 := congrArg (eval (-1)) (mul_left_cancel₀ hNonzero key)
+  have k2 := congrArg (eval (-1)) (mul_left_cancel₀ hXAddOnePowNeZero key)
   simp at k2
   rcases k2 with k2 | k2
   · exact hc (by linear_combination k2)
-  · exact hqLower k2
+  · exact hEvalNegOneNeZero k2
 
 end Poly
 

@@ -10,7 +10,8 @@ public import P.Arithmetic.I.IdealSheafHeightTransferStatements
 
 noncomputable section
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds.IdealAtlasToHeightTransfer
-open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 Variety2
+open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2
+    ArithmeticCore.Complete2 Variety2
 
 theorem algOfSize_mono34 {τ R : Type} [CommRing R] {g g' : ℕ} {y : τ → R} {x : R} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
@@ -60,7 +61,8 @@ theorem bound_le_bound_prod2 (hL : ProductFormulaProperties) {F : Type} [Field F
   have h2 := (hB (∏ j ∈ Finset.univ.erase i, M j) 1).1
   nlinarith
 
-theorem uniform_atlas_weil_function_error (hL : ProductFormulaProperties) (hW : LocalWeilEquationBound) {k : Type} [Field k] [NumberField k]
+theorem uniform_atlas_weil_function_error (hL : ProductFormulaProperties) (hW : LocalWeilEquationBound) {k :
+    Type} [Field k] [NumberField k]
     {V : Variety2 k} {q s : ℕ} (𝒜 : V.Atlas2 q s) (Y : V.X.IdealSheafData) (l : V.LocalHeight2) {n : ℕ}
     (h : Fin (q + 1) → Fin n → V.K) (hl : IsWeilFunction2 Y l) (hh : ∀ i, GeneratesIdealOn Y (𝒜.U i) (h i))
     (N : ℕ+) : ∃ N' : ℕ+, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F) (w : IndexSet F)
@@ -72,7 +74,8 @@ theorem uniform_atlas_weil_function_error (hL : ProductFormulaProperties) (hW : 
   refine (hM i F P w hU hY hb).trans (Real.log_le_log ?_ (bound_le_bound_prod2 hL w M i))
   exact lt_of_lt_of_le one_pos ((hL F).2.1 w (M i) 1).1
 
-theorem exists_atlas_ideal_generators (hG : IdealSupportAndGenerators) {k : Type} [Field k] [NumberField k] {V : Variety2 k} {q s : ℕ} (𝒜 : V.Atlas2 q s)
+theorem exists_atlas_ideal_generators (hG : IdealSupportAndGenerators) {k : Type} [Field k] [NumberField k] {V :
+    Variety2 k} {q s : ℕ} (𝒜 : V.Atlas2 q s)
     (Y : V.X.IdealSheafData) : ∃ (n : ℕ) (h : Fin (q + 1) → ℕ → V.K), (∀ a, ∀ i ≥ n, h a i = 0) ∧
       ∀ a, ∀ m ≥ n, GeneratesIdealOn Y (𝒜.U a) fun i : Fin m ↦ h a i := by
   choose n h h0 hgen using fun a ↦ (hG k V Y).2 (𝒜.U a)

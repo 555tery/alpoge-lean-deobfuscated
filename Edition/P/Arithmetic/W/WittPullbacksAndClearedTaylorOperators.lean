@@ -81,9 +81,9 @@ theorem map_coeff_wittVariables {R R' : Type} [CommRing R] [CommRing R'] (g : R 
 omit [Fact p.Prime] in
 theorem pull_eq_rename (e : σ → ι) : pull p K n e = rename (coordMap6 n e) := by
   refine algHom_ext fun v => ?_
-  have hWitness : v.1.2 < n := v.2
+  have hIdxLt : v.1.2 < n := v.2
   simp only [pull, ev, aeval_X, rename_X]
-  simp only [wittVariables, WittVector.coeff_mk, hWitness, ↓reduceDIte]
+  simp only [wittVariables, WittVector.coeff_mk, hIdxLt, ↓reduceDIte]
   rfl
 
 omit [Fact p.Prime] in

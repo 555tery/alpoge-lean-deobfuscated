@@ -11,7 +11,8 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
+    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace dyadic_reduction_holds
 
@@ -212,7 +213,8 @@ theorem three_term_ratio_bound {F : Type} [Field F] [NumberField F] (S : Set (He
       ∃ j, planeOcticForm ((![2, -1, r, -1 - r] : Fin 4 → F) ∘ swapOneSucc j) = 0) →
       logHeight₁ r ≤ B ∧ logHeight₁ (-1 - r) ≤ B)
     (b c d : F) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) (hs : b + c + d = 0) (hbc3 : b + c ≠ 0)
-    (hNonzero13 : b + d ≠ 0) (slack : isEighthPowerOutside S b) (weight_const_eq_mul_sum : isEighthPowerOutside S c) (wd : isEighthPowerOutside S d) :
+    (hNonzero13 : b + d ≠ 0) (slack : isEighthPowerOutside S b) (weight_const_eq_mul_sum : isEighthPowerOutside S c)
+        (wd : isEighthPowerOutside S d) :
     logHeight₁ (c / b) ≤ B ∧ logHeight₁ (d / b) ≤ B := by
   have hdb : d / b = -1 - c / b := by
     field_simp
@@ -314,7 +316,8 @@ theorem zero_coord_ratio_bound {F : Type} [Field F] [NumberField F] (S : Set (He
       ∀ i j, (i = z ∨ i = b ∨ i = c ∨ i = d) → (j = z ∨ j = b ∨ j = c ∨ j = d) →
       logHeight₁ (a i / a j) ≤ 2 * B := by
     intro b c d hb hc hd hAuxBound2 hbc hBounded3 i j hi hj
-    obtain ⟨h1, hFirst⟩ := three_term_ratio_bound S h2 B hA hR (a b) (a c) (a d) (hNonzero b hb) (hNonzero c hc) (hNonzero d hd) hAuxBound2
+    obtain ⟨h1, hFirst⟩ := three_term_ratio_bound S h2 B hA hR (a b) (a c) (a d) (hNonzero b hb) (hNonzero c hc)
+        (hNonzero d hd) hAuxBound2
       (hp b c hbc) (hp b d hBounded3) (hw b) (hw c) (hw d)
     rcases hi with rfl | hi
     · rw [hz, zero_div, logHeight₁_zero]
@@ -380,7 +383,8 @@ theorem reduction_main : EighthPowerFinitenessFromDescent := by
   intro hCoeffZero21 hWeightStep F _ _ hWitness
   obtain ⟨v0, hNz2⟩ := hWitness
   set S : Set (HeightOneSpectrum (𝓞 F)) := {v | v.valuation F 2 ≠ 1} with hS4
-  have hS : S.Finite := ArithmeticCore.DiophantineExamples.Field.exceptional_quadruple_finiteness.finite_nonunit_valuations2 (2 : F) two_ne_zero
+  have hS : S.Finite := ArithmeticCore.DiophantineExamples.Field.exceptional_quadruple_finiteness.finite_nonunit_valuations2
+      (2 : F) two_ne_zero
   have h2 : ∀ v ∉ S, v.valuation F 2 = 1 := fun v hWitness => by simpa [hS4] using hWitness
   obtain ⟨hBOne, hA⟩ : ∃ hBOne : ℝ, ∀ a : Fin 4 → F, NondegenerateZeroSum a → ValuationAdmissibility S a →
       OnPermutedOctic a ∨ logHeight a ≤ hBOne :=

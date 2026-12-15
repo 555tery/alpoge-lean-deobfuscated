@@ -85,27 +85,27 @@ section Computability
 
 theorem computable_bound2 {c : α → SearchProcedure2} (hc : Computable c) : Computable fun a => bound (c a) := by
   unfold bound
-  exact Computable.succ.comp (squareSlot.tailComplementSum.list_nat_sum (squareSlot.tailComplementSum.map hc (h := fun _ m => m.2.sum)
-    (squareSlot.tailComplementSum.list_nat_sum (Computable.snd.comp Computable.snd))))
+  exact Computable.succ.comp (Computable2.tailComplementSum.list_nat_sum (Computable2.tailComplementSum.map hc (h := fun _ m => m.2.sum)
+    (Computable2.tailComplementSum.list_nat_sum (Computable.snd.comp Computable.snd))))
 
 theorem computable_sum_equation_code {l : α → List β} (hl : Computable l) :
     Computable fun a => sumEquationCode ((l a).map encode) := by
   unfold sumEquationCode
-  exact squareSlot.tailComplementSum.prepend (squareSlot.tailComplementSum.map (squareSlot.tailComplementSum.map hl (h := fun _ b => encode b) (Computable.encode.comp Computable.snd))
+  exact Computable2.tailComplementSum.prepend (Computable2.tailComplementSum.map (Computable2.tailComplementSum.map hl (h := fun _ b => encode b) (Computable.encode.comp Computable.snd))
     (h := fun _ e => (true, [2 * e + 1]))
-    ((Computable.const true).pair (squareSlot.tailComplementSum.prepend (Computable.const []) (by fun_prop)))) (Computable.const _)
+    ((Computable.const true).pair (Computable2.tailComplementSum.prepend (Computable.const []) (by fun_prop)))) (Computable.const _)
 
 theorem computable_product_equation_code {l : α → List β} (hl : Computable l) :
     Computable fun a => productConstraint2 ((l a).map encode) := by
   unfold productConstraint2
-  exact squareSlot.tailComplementSum.prepend (squareSlot.tailComplementSum.prepend (Computable.const []) ((Computable.const true).pair
-    (squareSlot.tailComplementSum.map (squareSlot.tailComplementSum.map hl (h := fun _ b => encode b) (Computable.encode.comp Computable.snd))
+  exact Computable2.tailComplementSum.prepend (Computable2.tailComplementSum.prepend (Computable.const []) ((Computable.const true).pair
+    (Computable2.tailComplementSum.map (Computable2.tailComplementSum.map hl (h := fun _ b => encode b) (Computable.encode.comp Computable.snd))
       (h := fun _ e => 2 * e + 1) (by fun_prop)))) (Computable.const _)
 
 theorem computable_square_index_pairs {n : α → ℕ} (hn : Computable n) : Computable fun a => pairsBelow (n a) := by
   unfold pairsBelow
-  exact squareSlot.tailComplementSum.list_flat_map (squareSlot.tailComplementSum.range_bound hn) (h := fun a i => (List.range (n a)).map fun j => (i, j))
-    (squareSlot.tailComplementSum.map (squareSlot.tailComplementSum.range_bound (hn.comp Computable.fst)) (h := fun p j => (p.2, j))
+  exact Computable2.tailComplementSum.list_flat_map (Computable2.tailComplementSum.computable_list_range4 hn) (h := fun a i => (List.range (n a)).map fun j => (i, j))
+    (Computable2.tailComplementSum.map (Computable2.tailComplementSum.computable_list_range4 (hn.comp Computable.fst)) (h := fun p j => (p.2, j))
       ((Computable.snd.comp Computable.fst).pair Computable.snd))
 
 end Computability

@@ -5,7 +5,7 @@ and yield minimal polynomial derivative identities for integral fractions.
 
 import P.AdditionalResults.N.NormalizationAndComplexSpecialization
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open Polynomial
 
@@ -54,11 +54,11 @@ theorem eq_top_of_contains_generator {p : R} (hp : ∀ x : R, ∃ (D : A) (G : A
   exact div_mem (k a) (k b)
 
 theorem minpoly_derivative_mul_of_scale_roots [CharZero K] [FiniteDimensional K L] {h : R}
-    (c : Algebra.adjoin K {algebraMap R L h} = ⊤) {a b : R} {Q : R[X]} (prodB : b ≠ 0) (hQ : Q.Monic)
+    (c : Algebra.adjoin K {algebraMap R L h} = ⊤) {a b : R} {Q : R[X]} (hBaseCase9 : b ≠ 0) (hQ : Q.Monic)
     (e : (Q.scaleRoots b).eval a = 0) :
     ∃ G : A[X], aeval h (minpoly A h).derivative * a = aeval h G * b := by
   have inj := IsFractionRing.injective R L
-  have b1 : algebraMap R L b ≠ 0 := (map_ne_zero_iff _ inj).2 prodB
+  have b1 : algebraMap R L b ≠ 0 := (map_ne_zero_iff _ inj).2 hBaseCase9
   have hi : IsIntegral A h := Algebra.IsIntegral.isIntegral h
   have hi' : IsIntegral A (algebraMap R L h) := hi.map (IsScalarTower.toAlgHom A R L)
   have relIndex_ne_zero3 : IsIntegral A (algebraMap R L a / algebraMap R L b) := isIntegral_trans (A := R) _
@@ -98,4 +98,4 @@ theorem exists_shift_finite_derivative_failures [FaithfulSMul A R] [CharZero A] 
     ht fun a b Q => minpoly_derivative_mul_of_scale_roots K L ?_⟩
   rwa [map_add, map_mul, map_natCast]
 
-end flagWeightsSatisfy
+end Torsion5

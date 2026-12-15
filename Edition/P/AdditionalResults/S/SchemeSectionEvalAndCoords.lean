@@ -6,7 +6,7 @@ proves that algebraically closed points meet every nonempty locally closed subse
 
 import P.AdditionalResults.P.ProjectiveCoversAndDensityDefs
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses
 namespace SchemePointEval
@@ -86,10 +86,10 @@ theorem ProjectiveCoordCover.FieldInequalityAt.smul {R : Type} [CommRing R] {P :
     (h : c.FieldInequalityAt P x) : c.FieldInequalityAt P y ↔ ∃ a : Rˣ, y = a • x := by
   constructor
   · rintro ⟨j, h1, ⟨b, hb⟩, h3⟩
-    obtain ⟨k1_2, k2⟩ := h.chart2 c j
-    obtain ⟨a, ha⟩ := k1_2.1 h1
+    obtain ⟨hCoordEq26, hRemaining2⟩ := h.chart2 c j
+    obtain ⟨a, ha⟩ := hCoordEq26.1 h1
     refine ⟨b * a⁻¹, funext fun i => ?_⟩
-    rw [h3 i, Pi.smul_apply, k2 ⟨a, ha⟩ i, ← ha, ← hb, Units.smul_def, smul_eq_mul, Units.val_mul,
+    rw [h3 i, Pi.smul_apply, hRemaining2 ⟨a, ha⟩ i, ← ha, ← hb, Units.smul_def, smul_eq_mul, Units.val_mul,
       mul_assoc, Units.inv_mul_cancel_left]
   · rintro ⟨a, rfl⟩
     obtain ⟨j, h1, h2, h3⟩ := h
@@ -101,17 +101,17 @@ theorem ProjectiveCoordCover.FieldInequalityAt.map {R R' : Type} [CommRing R] [C
     {P : Spec (.of R) ⟶ X.left} {x : ι → R} (h : c.FieldInequalityAt P x) :
     c.FieldInequalityAt (specMap2 ψ ≫ P) fun i => ψ (x i) := by
   obtain ⟨j, h1, h2, h3⟩ := h
-  obtain ⟨k1_2, k2⟩ := top_le_preimage_and_ev_spec_map h1 ψ
-  exact ⟨j, k1_2, h2.map ψ, fun i => by rw [k2, ← map_mul, ← h3]⟩
+  obtain ⟨hCoordEq26, hRemaining2⟩ := top_le_preimage_and_ev_spec_map h1 ψ
+  exact ⟨j, hCoordEq26, h2.map ψ, fun i => by rw [hRemaining2, ← map_mul, ← h3]⟩
 
 theorem ProjectiveCoordCover.FieldInequalityAt.ext {R : Type} [CommRing R] {e : K →+* R} {P Q : spec e ⟶ X} {x : ι → R}
     (h : c.FieldInequalityAt P.left x) (k : c.FieldInequalityAt Q.left x) : P = Q := by
   obtain ⟨j, h1, h2, h3⟩ := h
-  obtain ⟨k1_2, k2⟩ := k.chart2 c j
-  refine Over.OverMorphism.ext (SchemePointEval.ext (c.hSegment j) h1 (k1_2.2 h2) fun s => ?_)
+  obtain ⟨hCoordEq26, hRemaining2⟩ := k.chart2 c j
+  refine Over.OverMorphism.ext (SchemePointEval.ext (c.isAffineOpen_chart j) h1 (hCoordEq26.2 h2) fun s => ?_)
   obtain ⟨p, hp⟩ := c.gen j s
-  rw [hp R e P h1, hp R e Q (k1_2.2 h2)]
-  exact congrArg (eval₂ e · p) (funext fun i => h2.mul_left_cancel ((h3 i).symm.trans (k2 h2 i)))
+  rw [hp R e P h1, hp R e Q (hCoordEq26.2 h2)]
+  exact congrArg (eval₂ e · p) (funext fun i => h2.mul_left_cancel ((h3 i).symm.trans (hRemaining2 h2 i)))
 
 theorem ProjectiveCoordCover.FieldInequalityAt.exists_factor_of_surjective {F Ω : Type} [Field F] [Field Ω] (e : K →+* F) (ψ : F →+* Ω)
     {P : spec (ψ.comp e) ⟶ X} {x : ι → F} (h : c.FieldInequalityAt P.left fun i => ψ (x i)) :
@@ -131,13 +131,13 @@ theorem ProjectiveCoordCover.FieldInequalityAt.exists_factor_of_surjective {F Ω
       map_mul' a b := ψ.injective (by simp [hf])
       map_zero' := ψ.injective (by simp [hf])
       map_add' a b := ψ.injective (by simp [hf]) }
-  obtain ⟨k1_2, k2⟩ := ev_spec_map_from_spec (c.hSegment j) φ
-  have e2 : specMap2 ψ ≫ specMap2 φ ≫ (c.hSegment j).fromSpec = P.left := by
-    rw [← rep (c.hSegment j) h1, show evalRingHom2 h1 = ψ.comp φ from RingHom.ext fun s => (hf s).symm,
+  obtain ⟨hCoordEq26, hRemaining2⟩ := ev_spec_map_from_spec (c.isAffineOpen_chart j) φ
+  have e2 : specMap2 ψ ≫ specMap2 φ ≫ (c.isAffineOpen_chart j).fromSpec = P.left := by
+    rw [← rep (c.isAffineOpen_chart j) h1, show evalRingHom2 h1 = ψ.comp φ from RingHom.ext fun s => (hf s).symm,
       ← Category.assoc]
     exact congrArg (· ≫ _) (Spec.map_comp (CommRingCat.ofHom φ) (CommRingCat.ofHom ψ)).symm
-  refine ⟨Over.homMk (specMap2 φ ≫ (c.hSegment j).fromSpec) ?_, ⟨j, k1_2, ?_, fun i => ψ.injective ?_⟩, e2⟩
-  · obtain ⟨g, hg⟩ := Spec.map_surjective ((specMap2 φ ≫ (c.hSegment j).fromSpec) ≫ X.hom)
+  refine ⟨Over.homMk (specMap2 φ ≫ (c.isAffineOpen_chart j).fromSpec) ?_, ⟨j, hCoordEq26, ?_, fun i => ψ.injective ?_⟩, e2⟩
+  · obtain ⟨g, hg⟩ := Spec.map_surjective ((specMap2 φ ≫ (c.isAffineOpen_chart j).fromSpec) ≫ X.hom)
     have e3 : Spec.map (g ≫ CommRingCat.ofHom ψ) = specMap2 (ψ.comp e) := by
       rw [Spec.map_comp, hg, ← Category.assoc]
       exact (congrArg (· ≫ X.hom) e2).trans (Over.w P)
@@ -147,7 +147,7 @@ theorem ProjectiveCoordCover.FieldInequalityAt.exists_factor_of_surjective {F Ω
   · exact Ne.isUnit fun m => h2.ne_zero (by simp [m])
   · refine (h3 i).trans ?_
     rw [map_mul, ev_eq_eval_hom h1, ← hf]
-    exact congrArg (fun a => ψ (x j) * ψ a) (k2 _).symm
+    exact congrArg (fun a => ψ (x j) * ψ a) (hRemaining2 _).symm
 
 theorem alg_closed_points_very_dense {Ω : Type} [Field Ω] [IsAlgClosed Ω] (e : K →+* Ω) (T : Over (Spec (.of K)))
     [LocallyOfFiniteType T.hom] : HitsLocallyClosed (Set.range fun P : spec e ⟶ T => P.left) := by
@@ -174,4 +174,4 @@ theorem alg_closed_points_very_dense {Ω : Type} [Field Ω] [IsAlgClosed Ω] (e 
     change T.left.fromSpecResidueField x (specMap2 l.toRingHom y) ∈ _
     rwa [Scheme.fromSpecResidueField_apply]
 
-end flagWeightsSatisfy
+end Torsion5

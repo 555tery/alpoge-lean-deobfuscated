@@ -22,7 +22,8 @@ private theorem smul_projectiveLineRep_ne_zero (p : ℕ) [Fact p.Prime] (c : Opt
   | some t => simpa [projectiveLineRep] using congrFun h 0
 
 private theorem bijOn_projectiveLine_units (p : ℕ) [Fact p.Prime] :
-    Set.BijOn (fun replaceActivityBit : Option (ZMod p) × (ZMod p)ˣ => (replaceActivityBit.2 : ZMod p) • projectiveLineRep p replaceActivityBit.1)
+    Set.BijOn (fun replaceActivityBit : Option (ZMod p) × (ZMod p)ˣ => (replaceActivityBit.2 : ZMod p) •
+        projectiveLineRep p replaceActivityBit.1)
       Set.univ (Finset.univ.erase (0 : Fin 2 → ZMod p) : Set (Fin 2 → ZMod p)) := by
   refine ⟨fun replaceActivityBit _ => ?_, fun replaceActivityBit _ hCancelPrime _ h => ?_, fun v hWitness => ?_⟩
   · simpa using smul_projectiveLineRep_ne_zero p replaceActivityBit.1 replaceActivityBit.2
@@ -85,14 +86,16 @@ private theorem torsionProduct_eq_line_product {F : Type} [Field F]
     refine addOrderOf_eq_prime ?_ fun h => hu (he.1 (h.trans (map_zero e).symm))
     rw [← map_nsmul, show p • u = 0 from funext fun i => by simp, map_zero]
   have hk (c : Option (ZMod p)) (k : (ZMod p)ˣ) :
-      normalizedTorsionProduct _ p (e ((k : ZMod p) • projectiveLineRep p c)) = normalizedTorsionProduct _ p (e (projectiveLineRep p c)) := by
+      normalizedTorsionProduct _ p (e ((k : ZMod p) • projectiveLineRep p c)) = normalizedTorsionProduct _ p
+          (e (projectiveLineRep p c)) := by
     have hc : projectiveLineRep p c ≠ 0 := by simpa using smul_projectiveLineRep_ne_zero p c 1
     refine cyclic_quantity_eq_of_generator_change _ _ p _ _ Fact.out (hValEq _ hc)
       (hValEq _ (smul_projectiveLineRep_ne_zero p c k))
       (AddSubgroup.mem_zmultiples_iff.mpr ⟨(k : ZMod p).val, ?_⟩)
     rw [natCast_zsmul, ← map_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod p), ZMod.natCast_zmod_val]
   have hb := bijOn_projectiveLine_units p
-  rw [← Finset.prod_nbij (s := Finset.univ) (fun replaceActivityBit => (replaceActivityBit.2 : ZMod p) • projectiveLineRep p replaceActivityBit.1)
+  rw [← Finset.prod_nbij (s := Finset.univ) (fun replaceActivityBit => (replaceActivityBit.2 : ZMod p) •
+      projectiveLineRep p replaceActivityBit.1)
     (fun replaceActivityBit _ => hb.mapsTo (Set.mem_univ replaceActivityBit)) (by simpa using hb.injOn) (by simpa using hb.surjOn)
     (fun _ _ => rfl), Finset.univ_product_univ.symm, Finset.prod_product]
   simp only [hk, Finset.prod_const, Finset.card_univ, ZMod.card_units]

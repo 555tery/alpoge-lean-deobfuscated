@@ -8,7 +8,8 @@ import P.NumberFields.Z.ZeroEvaluationAndFiberBoundFramework
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def supportLinearForm {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k) (v : Fin k) (p : ℤ × ℤ) : ℤ :=
   E.mappedLift v 0 0 * p.1 + E.mappedLift v 0 1 * p.2
@@ -45,7 +46,8 @@ def AdaptedEvalStepInequality : Prop :=
   ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (p : ℤ × ℤ) (𝔓 : Fin k → Finset Nat.Primes) (j : ℕ),
       IsCoprime p.1 p.2 →
     E.IsAdapted ((p.1 : A.F), (p.2 : A.F)) → (Pairwise fun v w => Disjoint (𝔓 v) (𝔓 w)) →
-    A.dg.deg (E.product_le_sections (j + 1)) - A.dg.deg (E.product_le_sections j) + FiniteRankModel.size2 (E.product_le_sections j) * ht p - 2 * sizeLogCost (2 * j + 1) +
+    A.dg.deg (E.product_le_sections (j + 1)) - A.dg.deg (E.product_le_sections j) + FiniteRankModel.size2
+        (E.product_le_sections j) * ht p - 2 * sizeLogCost (2 * j + 1) +
         (∑ v, (E.R v - (E.z v).mean2) * ∑ ℓ ∈ 𝔓 v, padicValInt ℓ (supportLinearForm E v p) * Real.log ℓ) *
           FiniteRankModel.size2 ((E.eval2 ((p.1 : A.F), (p.2 : A.F))).step ((E.degree2 : ℝ) - j)) -
         ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * A.B.localHeight ℓ

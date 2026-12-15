@@ -69,7 +69,8 @@ theorem is_submodule_system_power : IsSubmoduleSystem R (κ → M.W) fun ι => {
   closedUnderReindexing t _ hB := by
     rw [Set.mem_ofPred_eq, uncurry_submodule_comap]; exact M.closedUnderReindexing _ hB
 
-def power2 : SubmoduleModel.{u} R := of_dist_le2 (κ → M.W) (fun ι => {A | uncurrySubmodule A ∈ M.D (ι × κ)}) (is_submodule_system_power M κ)
+def power2 : SubmoduleModel.{u} R := of_dist_le2 (κ → M.W) (fun ι => {A | uncurrySubmodule A ∈ M.D (ι × κ)})
+    (is_submodule_system_power M κ)
 
 variable {M κ} [Fintype ι] [Fintype ι']
 
@@ -140,7 +141,8 @@ theorem is_measured_system_power : IsMeasuredSystem (M.toSubmoduleModel.power2 �
   rel_map t A B := by rw [OrderIso.map_sup, flat_map, flat_comap, M.rel_map]
 
 theorem is_strict_complete_finite_power :
-    IsStrictCompleteFinite (MeasuredSystem.of_dist_le2 (M.toSubmoduleModel.power2 κ) (fun A B => M.rel (flat A) (flat B)) (is_measured_system_power M κ)) where
+    IsStrictCompleteFinite (MeasuredSystem.of_dist_le2 (M.toSubmoduleModel.power2 κ) (fun A B =>
+        M.rel (flat A) (flat B)) (is_measured_system_power M κ)) where
   strict h := flat.le_iff_le.1 (M.strict h)
   complete :=
     { up A mono fin := by
@@ -152,7 +154,8 @@ theorem is_strict_complete_finite_power :
   fin := rel_ne_top _ _
 
 def power2 : FiniteRankModel.{u} R :=
-  FiniteRankModel.of_dist_le2 (MeasuredSystem.of_dist_le2 (M.toSubmoduleModel.power2 κ) (fun A B => M.rel (flat A) (flat B)) (is_measured_system_power M κ)) (is_strict_complete_finite_power M κ)
+  FiniteRankModel.of_dist_le2 (MeasuredSystem.of_dist_le2 (M.toSubmoduleModel.power2 κ) (fun A B =>
+      M.rel (flat A) (flat B)) (is_measured_system_power M κ)) (is_strict_complete_finite_power M κ)
 
 variable {M κ} [Fintype ι]
 

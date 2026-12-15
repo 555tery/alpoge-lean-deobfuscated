@@ -111,7 +111,7 @@ private lemma quartic_lt_specialization_bound (A L' X : ℕ) (J : ℝ) (hA : 4 �
   linarith
 
 private lemma auxiliary_height_costs_lt_bound (A n h k r : ℕ) (J : ℝ) (hA : 16 ≤ A) (hn : 2 ≤ n) (hnA : n ≤ A) (hh : h ≤ A)
-    (hkReal : 0 < k) (hk : k ≤ A) (hr : r ≤ A) (hIndexJ : 100 * (A : ℝ) ^ 4 < J) :
+    (hKPos9 : 0 < k) (hk : k ≤ A) (hr : r ≤ A) (hIndexJ : 100 * (A : ℝ) ^ 4 < J) :
     0 ≤ Real.log n + r * Real.log 12 ∧
       (k : ℝ) * ((2 * h * k + 1) * (Real.log n + r * Real.log 12) + 2 * n) < J ∧
       3 * (n : ℝ) ^ 2 ≤ J ∧ Real.log n + r * Real.log 12 < J / k := by
@@ -121,7 +121,7 @@ private lemma auxiliary_height_costs_lt_bound (A n h k r : ℕ) (J : ℝ) (hA : 
   have hMemR5 : (h : ℝ) ≤ A := by exact_mod_cast hh
   have hCast : (k : ℝ) ≤ A := by exact_mod_cast hk
   have hrR : (r : ℝ) ≤ A := by exact_mod_cast hr
-  have hkPos : (0 : ℝ) < k := by exact_mod_cast hkReal
+  have hkPos : (0 : ℝ) < k := by exact_mod_cast hKPos9
   have hNonneg : (0 : ℝ) ≤ A := by linarith
   have hLogN2 : Real.log n ≤ n := Real.log_le_self (Nat.cast_nonneg _)
   have hLogN4 : 0 ≤ Real.log n := Real.log_nonneg (by linarith)
@@ -134,28 +134,28 @@ private lemma auxiliary_height_costs_lt_bound (A n h k r : ℕ) (J : ℝ) (hA : 
     linarith
   have hA2 : (A : ℝ) ^ 2 ≤ A ^ 4 := pow_le_pow_right₀ (by linarith) (by norm_num)
   have hAFour : (0 : ℝ) ≤ A ^ 4 := by positivity
-  have hAux : (k : ℝ) * ((2 * h * k + 1) * S + 2 * n) < J := by
+  have hKMulLt : (k : ℝ) * ((2 * h * k + 1) * S + 2 * n) < J := by
     have e0 : (h : ℝ) * k ≤ A * A := mul_le_mul hMemR5 hCast (Nat.cast_nonneg _) hNonneg
     have e1 : (2 * h * k + 1 : ℝ) ≤ 2 * A * A + 1 := by linarith only [e0]
     have e2 : (2 * h * k + 1 : ℝ) * S ≤ (2 * A * A + 1) * (13 * A) :=
       mul_le_mul e1 hSA hS0 (by positivity)
     have e3 : (k : ℝ) * ((2 * h * k + 1) * S + 2 * n) ≤ A * ((2 * A * A + 1) * (13 * A) + 2 * A) :=
       mul_le_mul hCast (by linarith only [e2, hnR]) (by positivity) hNonneg
-    have hEstimate12 : (A : ℝ) * ((2 * A * A + 1) * (13 * A) + 2 * A) = 26 * A ^ 4 + 15 * A ^ 2 := by ring
-    linarith only [e3, hEstimate12, hA2, hAFour, hIndexJ]
-  refine ⟨hS0, hAux, ?_, ?_⟩
+    have hExpand23 : (A : ℝ) * ((2 * A * A + 1) * (13 * A) + 2 * A) = 26 * A ^ 4 + 15 * A ^ 2 := by ring
+    linarith only [e3, hExpand23, hA2, hAFour, hIndexJ]
+  refine ⟨hS0, hKMulLt, ?_, ?_⟩
   · have : (n : ℝ) ^ 2 ≤ (A : ℝ) ^ 2 := by gcongr
     linarith only [this, hA2, hAFour, hIndexJ]
   · rw [lt_div_iff₀ hkPos]
-    have hRelBound : (k : ℝ) * S ≤ k * ((2 * h * k + 1) * S + 2 * n) := by
+    have hKMulLe2 : (k : ℝ) * S ≤ k * ((2 * h * k + 1) * S + 2 * n) := by
       apply mul_le_mul_of_nonneg_left _ hkPos.le
       have : 0 ≤ (2 * h * k : ℝ) * S := by positivity
       linarith only [this, hnReal]
-    linarith only [hRelBound, hAux]
+    linarith only [hKMulLe2, hKMulLt]
 
 theorem assemble_first_integral_relation : FirstIntegralRelationAssembly := by
   intro hD hSizeAux hIB hCMul exists_approximation hSR 𝒢 a a' k h j₀ X L r J ι ν _ _ f v Ψ hk hka ha' hjZero hhk hReduction9 rescaledSupportFiber
-    hGridBoundary hli hcomm hPsiData hPhiBound5
+    hSizeLe23 hli hcomm hPsiData hPhiBound5
   classical
   obtain ⟨hsA, hALeL3, hLBound, hX2, -⟩ := id hReduction9
   obtain ⟨hLarge8, hDL⟩ := (hSizeAux ℚ 𝒢 a' X L).2.2.2.2.2.2 _ _ hReduction9
@@ -207,11 +207,11 @@ theorem assemble_first_integral_relation : FirstIntegralRelationAssembly := by
   have hSimplexMono : ∀ L₀ L₁ g, L₀ ≤ L₁ → 𝒢.weightedSimplex X L₀ g → 𝒢.weightedSimplex X L₁ g := fun L₀ L₁ g hL hg =>
     (hSizeAux ℚ 𝒢 a' X L₀).1 X L₁ g (by omega) le_rfl hL hg
   have hPsiSimplex : ∀ l, 𝒢.weightedSimplex X L (Ψ l) := fun l => (hPsiData.2 l).1
-  have hLimitAux := (hIB 𝒢 a' X L (card ν + 1) (Fin r) ν v Ψ hRFour hnA (by omega) hGridBoundary hPsiSimplex).1
+  have hLimitAux := (hIB 𝒢 a' X L (card ν + 1) (Fin r) ν v Ψ hRFour hnA (by omega) hSizeLe23 hPsiSimplex).1
   have : Nonempty ν := Fintype.card_pos_iff.mp (by omega)
   have hAtZero2 : 𝒢.z.val ∘ Ψ ≠ 0 := fun h0 =>
     (hPsiData.2 (Classical.arbitrary ν)).2 (congrFun h0 (Classical.arbitrary ν))
-  obtain ⟨hS0, hAux, hSizeEstimate6, hJAux5⟩ := auxiliary_height_costs_lt_bound a' (card ν) h k r J haPrimeLarge hn2 hnA hhMem hk hkA hrAux3 hPowLe
+  obtain ⟨hS0, hKMulLt, hSizeEstimate6, hJAux5⟩ := auxiliary_height_costs_lt_bound a' (card ν) h k r J haPrimeLarge hn2 hnA hhMem hk hkA hrAux3 hPowLe
   have hHNonneg : 0 ≤ (card ν : ℝ) * h * J + card ν ^ 2 := by
     have : 0 < J := by linarith only [hSizeEstimate6, show (0:ℝ) < card ν ^ 2 by positivity]
     positivity
@@ -223,8 +223,8 @@ theorem assemble_first_integral_relation : FirstIntegralRelationAssembly := by
         𝒢.specializedDerivativeSpan v Ψ (j + 1) ≠ ⊤ := by
     intro j hj hS hno
     have hch := fun i : Fin (j + 1) => hCMul 𝒢 a' X L i ((card ν : ℝ) * h * J + card ν ^ 2)
-      (Fin r) ν v Ψ hRFiveBound hFourthAux (by have := i.isLt; omega) hGridBoundary hPsiSimplex (hS i (by have := i.isLt; omega))
-    choose N g hgU hGH2 hgAux6 using hch
+      (Fin r) ν v Ψ hRFiveBound hFourthAux (by have := i.isLt; omega) hSizeLe23 hPsiSimplex (hS i (by have := i.isLt; omega))
+    choose N g hgU hGH2 hChart17 using hch
     let e := Fintype.equivFin (Σ i : Fin (j + 1), Fin (N i))
     let f' : Fin (card (Σ i : Fin (j + 1), Fin (N i))) → 𝒢.K := fun m => g (e.symm m).1 (e.symm m).2
     have hcard : card (Σ i : Fin (j + 1), Fin (N i)) ≤ (j + 1) * (4 * card ν ^ 4) := by
@@ -233,9 +233,9 @@ theorem assemble_first_integral_relation : FirstIntegralRelationAssembly := by
             Finset.sum_le_sum fun i _ => (hgU i).1
         _ = (j + 1) * (4 * card ν ^ 4) := by simp
     have hCardCast : card (Σ i : Fin (j + 1), Fin (N i)) ≤ 8 * card ν ^ 5 := by
-      have hEstimate12 : (j + 1) * (4 * card ν ^ 4) ≤ (2 * card ν) * (4 * card ν ^ 4) :=
+      have hExpand23 : (j + 1) * (4 * card ν ^ 4) ≤ (2 * card ν) * (4 * card ν ^ 4) :=
         Nat.mul_le_mul_right _ (by omega)
-      have hRelBound : 2 * card ν * (4 * card ν ^ 4) = 8 * card ν ^ 5 := by ring
+      have hKMulLe2 : 2 * card ν * (4 * card ν ^ 4) = 8 * card ν ^ 5 := by ring
       omega
     have hFSpec6 : ∀ x, 𝒢.weightedSimplex X (L + endpointCutWeight a' 5) (Sum.elim f f' x) := by
       rintro (l | m)
@@ -277,7 +277,7 @@ theorem assemble_first_integral_relation : FirstIntegralRelationAssembly := by
     have hStages : ∀ i ≤ j, 𝒢.HasLocalSpanReconstruction (Sum.elim f f') v Ψ i := by
       intro i hi
       refine local_span_reconstruction_extend 𝒢 (g ⟨i, by omega⟩) (Sum.elim f f')
-        (fun p => Sum.inr (e ⟨⟨i, by omega⟩, p⟩)) (fun p => ?_) v Ψ i (hgAux6 ⟨i, by omega⟩)
+        (fun p => Sum.inr (e ⟨⟨i, by omega⟩, p⟩)) (fun p => ?_) v Ψ i (hChart17 ⟨i, by omega⟩)
       simp only [f', Sum.elim_inr]
       rw [Equiv.symm_apply_apply]
     have hLinIndepField : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v (Sum.elim f f')).row := by
@@ -285,12 +285,12 @@ theorem assemble_first_integral_relation : FirstIntegralRelationAssembly := by
       exact hli
     rcases hD (ι ⊕ Fin (card (Σ i : Fin (j + 1), Fin (N i)))) (Fin r) (𝒢.z.val ∘ Sum.elim f f')
       (𝒢.importedIteratedJumpAckermannBound v (Sum.elim f f')) (Real.exp (J / k)) (fun x => hSumValNeZero x) hLinIndepField (Real.exp_pos _)
-      with hSAux5 | hSB
-    · exact (hno ⟨_, f', hRecursiveStep, hSAux5⟩).elim
+      with hLeft17 | hSB
+    · exact (hno ⟨_, f', hRecursiveStep, hLeft17⟩).elim
     have hNormLe7 : ∀ x, Sum.elim f f' x ∈ 𝒢.z.A ∧ 𝒢.z.val (Sum.elim f f' x) ≠ 0 ∧
         ∀ i, v i (Sum.elim f f' x) ∈ 𝒢.z.A := fun x =>
       ⟨(hFSpec6 x).1, hSumValNeZero x, fun i => ((hSizeAux ℚ 𝒢 a' X (L + endpointCutWeight a' 5)).2.2.2.2.2.1 _ (v i) hLocalFive
-        (hFSpec6 x) fun t => hSimplexMono _ _ _ (by omega) (hGridBoundary.2 i t)).1⟩
+        (hFSpec6 x) fun t => hSimplexMono _ _ _ (by omega) (hSizeLe23.2 i t)).1⟩
     have hIteratedMem : ∀ ℓ : List (Fin r), ℓ.length ≤ j → ∀ l, iteratedDeriv2 v ℓ (Ψ l) ∈ 𝒢.z.A :=
       fun ℓ hℓ l => (hLimitAux ℓ (by omega) l).1
     obtain ⟨p, hp, hApproxOf⟩ := exists_approximation 𝒢 j _ (Fin r) ν (Sum.elim f f') v Ψ
@@ -328,7 +328,7 @@ theorem assemble_first_integral_relation : FirstIntegralRelationAssembly := by
     rw [hmn] at hnn
     have hnpos : (0 : ℝ) < card ν := by exact_mod_cast (show 0 < card ν by omega)
     have hTwoPReal : (card ν : ℝ) * (2 * h * k + 1) ≤ 2 * p := by exact_mod_cast h2p
-    generalize hS4 : Real.log (card ν) + r * Real.log 12 = S at hnn hJAux5 hAux
+    generalize hSDef10 : Real.log (card ν) + r * Real.log 12 = S at hnn hJAux5 hKMulLt
     have hc : 0 < J / k - S := by linarith only [hJAux5]
     have h1 : (p : ℝ) * (J / k - S) ≤ card ν * h * J + card ν ^ 2 := by
       have := mul_le_mul_of_nonneg_left hPhiBound5 (Nat.cast_nonneg (card ν))
@@ -347,7 +347,7 @@ theorem assemble_first_integral_relation : FirstIntegralRelationAssembly := by
         (2 * h * k + 1) * (k * (J / k)) - k * (2 * h * k + 1) * S := by
       ring
     rw [hkNotMem] at h5
-    linarith only [h6, h5, hAux]
+    linarith only [h6, h5, hKMulLt]
   by_cases hSA : 𝒢.HasExtensionWitness a' X (L + endpointCutWeight a' 6) J f v (J / k)
   · exact Or.inl hSA
   right
@@ -375,7 +375,7 @@ theorem assemble_first_integral_relation : FirstIntegralRelationAssembly := by
     (fun i j hij => specialized_derivative_span_mono 𝒢 v Ψ hij) h1
   rw [Module.finrank_fintype_fun_eq_card] at hjn
   obtain ⟨hTriangular, hTop⟩ := derivation_triangular_induction j hjn j le_rfl
-  obtain ⟨y, hy0, hsum, hy⟩ := hSR 𝒢 a' X L j _ (Fin r) ν v Ψ hRFiveBound hnA (by omega) (by omega) hGridBoundary
+  obtain ⟨y, hy0, hsum, hy⟩ := hSR 𝒢 a' X L j _ (Fin r) ν v Ψ hRFiveBound hnA (by omega) (by omega) hSizeLe23
     hPsiSimplex hTriangular hjEq2 hTop
   refine ⟨y, hy0, hsum, fun l =>
     ⟨hSimplexMono _ _ _ (by omega) (hy l).1, (hy l).2.1.trans ?_, (hy l).2.2⟩⟩

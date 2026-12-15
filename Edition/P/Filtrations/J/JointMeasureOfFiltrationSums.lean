@@ -55,7 +55,8 @@ theorem measure_biUnion_Ici_eq_val_sup {ι : Type*} (s : Finset ι) (f : ι → 
   | insert j s _ ih =>
     have measurable_coe_real := measureReal_union_add_inter (μ := jointMeasure x y) (s := Ici (f j)) (t := ⋃ i ∈ s, Ici (f i))
       (s.measurableSet_biUnion fun i _ => measurableSet_Ici) (measure_ne_top _ _) (measure_ne_top _ _)
-    have val_sup_add_val_inf2 := ValuedLattice.val_sup_add_val_inf2 (normalize_to_quadric x y (f j)) (s.sup fun i => normalize_to_quadric x y (f i))
+    have val_sup_add_val_inf2 := ValuedLattice.val_sup_add_val_inf2 (normalize_to_quadric x y (f j)) (s.sup fun i =>
+        normalize_to_quadric x y (f i))
     simp only [inter_iUnion, Ici_inter_Ici] at measurable_coe_real
     rw [joint_step_inf_finset_sup] at val_sup_add_val_inf2
     rw [ih, ih, jointMeasure_Ici] at measurable_coe_real
@@ -70,10 +71,12 @@ theorem measure_iUnion_Ici_eq_val_iSup {ι : Type*} [Countable ι] (f : ι → �
   rw [measure_biUnion_Ici_eq_val_sup, Finset.sup_eq_iSup]
 
 theorem measure_inter_iUnion_Ici {ι κ : Type*} [Countable ι] [Countable κ] (f : ι → ℝ × ℝ) (g : κ → ℝ × ℝ) :
-    (jointMeasure x y).real ((⋃ i, Ici (f i)) ∩ ⋃ k, Ici (g k)) = val ((⨆ i, normalize_to_quadric x y (f i)) ⊓ ⨆ k, normalize_to_quadric x y (g k)) := by
+    (jointMeasure x y).real ((⋃ i, Ici (f i)) ∩ ⋃ k, Ici (g k)) = val ((⨆ i, normalize_to_quadric x y (f i)) ⊓ ⨆ k,
+        normalize_to_quadric x y (g k)) := by
   have measurable_coe_real := measureReal_union_add_inter (μ := jointMeasure x y) (s := ⋃ i, Ici (f i)) (t := ⋃ k, Ici (g k))
     (.iUnion fun _ => measurableSet_Ici)
-  have val_sup_add_val_inf2 := ValuedLattice.val_sup_add_val_inf2 (⨆ i, normalize_to_quadric x y (f i)) (⨆ k, normalize_to_quadric x y (g k))
+  have val_sup_add_val_inf2 := ValuedLattice.val_sup_add_val_inf2 (⨆ i, normalize_to_quadric x y (f i)) (⨆ k,
+      normalize_to_quadric x y (g k))
   have both := measure_iUnion_Ici_eq_val_iSup x y (Sum.elim f g)
   rw [iUnion_sum, iSup_sum] at both
   simp only [Sum.elim_inl, Sum.elim_inr] at both
@@ -117,7 +120,8 @@ def cellsFromWires (c : ℝ) : L := ⨆ q : RationalPairAbove c, normalize_to_qu
 theorem joint_step_le_open_sum_step {c : ℝ} {p : ℝ × ℝ} (h : c < p.1 + p.2) : normalize_to_quadric x y p ≤ cellsFromWires x y c :=
   (exists_rational_pair_above_le h).elim fun q hq => le_iSup_of_le q (joint_step_antitone x y hq)
 
-theorem open_sum_step_antitone : Antitone (cellsFromWires x y) := fun _ _ h => iSup_le fun q => joint_step_le_open_sum_step x y (h.trans_lt q.2)
+theorem open_sum_step_antitone : Antitone (cellsFromWires x y) := fun _ _ h => iSup_le fun q =>
+    joint_step_le_open_sum_step x y (h.trans_lt q.2)
 
 theorem measure_fst_ge_inter_sum_gt (a c : ℝ) :
     (jointMeasure x y).real ({p | a ≤ p.1} ∩ {p | c < p.1 + p.2}) = val (x.step a ⊓ cellsFromWires x y c) := by
@@ -137,7 +141,8 @@ theorem jointMeasure_sum_right : jointMeasure x (sum2 x y) = (jointMeasure x y).
       ← measure_iInter_eq_val_iInf (s := fun c' : Iio c => {p : ℝ × ℝ | a ≤ p.1} ∩ {p : ℝ × ℝ | c' < p.1 + p.2})
         (fun _ => by measurability)
         (fun c₁ c₂ l => inter_subset_inter_right _ fun p hp => (Subtype.coe_le_coe.2 l).trans_lt hp)
-        (fun c₁ c₂ l => inf_le_inf_left _ (open_sum_step_antitone x y (Subtype.coe_le_coe.2 l))) fun c' => measure_fst_ge_inter_sum_gt x y a c',
+        (fun c₁ c₂ l => inf_le_inf_left _ (open_sum_step_antitone x y (Subtype.coe_le_coe.2 l))) fun c' =>
+            measure_fst_ge_inter_sum_gt x y a c',
       ← inter_iInter]
     congr 1
     ext p

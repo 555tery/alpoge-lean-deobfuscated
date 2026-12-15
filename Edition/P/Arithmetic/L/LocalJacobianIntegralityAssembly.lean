@@ -20,15 +20,15 @@ theorem prod_le_of_le_one {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {n : �
   exact mul_le_of_le_one_right' (Finset.prod_le_one fun j' _ => hg j')
 
 theorem finite_bddAbove (O : ValuationSubring K) {ι₁ : Type} [Fintype ι₁] {n m : ℕ} {t : ι₁ → ℕ} {level : ℕ}
-    (hLevelAux : 0 < level) (c : ∀ i, Fin (t i) → K) (z : ∀ i, Fin (t i) → Fin m → Fin n → K)
+    (hLevelPos5 : 0 < level) (c : ∀ i, Fin (t i) → K) (z : ∀ i, Fin (t i) → Fin m → Fin n → K)
     (wt : ∀ i, Fin (t i) → Fin m → Fin n → ℕ) (q : ∀ i, Fin (t i) → Fin m → K)
     (hc : ∀ i a, O.valuation (c i a) ^ level ≤ ∏ e, ∏ j, O.valuation (z i a e j) ^ wt i a e j)
     (Good : K → Prop) (x₀ : K) (hx₀ : x₀ ≠ 0) (hGrowth14 : Good x₀)
-    (hAction4 : ∀ i a e, ∃ y, Good y ∧
+    (hValuationBound4 : ∀ i a e, ∃ y, Good y ∧
       (∏ j, O.valuation (z i a e j) ^ wt i a e j) * O.valuation (q i a e) ^ level ≤ O.valuation y) :
     ∃ y, Good y ∧ y ≠ 0 ∧ ∀ i, (∑ a, c i a * ∏ e, q i a e) ^ level / y ^ m ∈ O := by
   classical
-  choose y hy hValLe using hAction4
+  choose y hy hYValuation using hValuationBound4
   let g : Option (Σ i, Fin (t i) × Fin m) → K := fun r => match r with
     | none => x₀
     | some ⟨i, a, e⟩ => if y i a e = 0 then x₀ else y i a e
@@ -49,10 +49,10 @@ theorem finite_bddAbove (O : ValuationSubring K) {ι₁ : Type} [Fintype ι₁] 
     intro i a e
     simp only [g]
     split_ifs with h
-    · have := hValLe i a e
+    · have := hYValuation i a e
       rw [h, map_zero] at this
       exact this.trans zero_le
-    · exact hValLe i a e
+    · exact hYValuation i a e
   obtain ⟨r, hr⟩ := Finite.exists_max fun r => O.valuation (g r)
   refine ⟨g r, hgLe r, hg0 r, fun i => ?_⟩
   have hPointwise : ∀ a, O.valuation (c i a * ∏ e, q i a e) ^ level ≤ O.valuation (g r) ^ m := by
@@ -70,7 +70,7 @@ theorem finite_bddAbove (O : ValuationSubring K) {ι₁ : Type} [Fintype ι₁] 
   have hpos : 0 < O.valuation (g r) ^ m := pow_pos (zero_lt_iff.2 ((map_ne_zero _).2 (hg0 r))) m
   rw [← ValuationSubring.valuation_le_one_iff, map_div₀, map_pow, map_pow, div_le_one₀ hpos]
   rcases isEmpty_or_nonempty (Fin (t i)) with h | h
-  · simp [Finset.univ_eq_empty, zero_pow hLevelAux.ne']
+  · simp [Finset.univ_eq_empty, zero_pow hLevelPos5.ne']
   · obtain ⟨a₀, ha₀⟩ := Finite.exists_max fun a => O.valuation (c i a * ∏ e, q i a e)
     exact (pow_le_pow_left' (Valuation.map_sum_le _ fun a _ => ha₀ a) level).trans (hPointwise a₀)
 
@@ -87,7 +87,7 @@ theorem local_jacobian_integrality_step : LocalJacobianIntegralityStep := by
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
   obtain ⟨-, hτ, -, hTauHalf, hDerivative⟩ := hbase
   have hτ' : ∀ i, ι (τ₀ i) = τ i := fun i => by simpa using hτ i
-  choose t c z component2 hPointEq hc heq using fun i => hFiberSum.2.2 i O hConstantsIntegral
+  choose t c z component2 hStepCases hc heq using fun i => hFiberSum.2.2 i O hConstantsIntegral
   let T : Finset K := Finset.univ.biUnion fun i =>
     Finset.univ.image fun q : Fin (t i) × Fin m × Fin P.n => z i q.1 q.2.1 q.2.2
   have hT : ∀ i a e j, z i a e j ∈ T := fun i a e j =>
@@ -123,7 +123,7 @@ theorem local_jacobian_integrality_step : LocalJacobianIntegralityStep := by
     simp [hJac]
   have hPosVal : O.valuation J ≠ 0 := (map_ne_zero _).2 hJNonneg
   have hLt : ∀ i a e j, O.valuation (z i a e j) ^ (component2 i a e j).elim 0 Δ.weight ≤ 1 := fun i a e j => by
-    have := hPointEq i a e j
+    have := hStepCases i a e j
     cases hl : component2 i a e j with
     | none => simp
     | some rankIndex =>
@@ -141,7 +141,7 @@ theorem local_jacobian_integrality_step : LocalJacobianIntegralityStep := by
   have hLBound : P.logJacobian2 u ≠ 0 := fun h0 => hJNonneg (by rw [← hJComp, h0, map_zero])
   by_cases hunit : ∀ i, O.valuation (u' i) = 1
   ·
-    obtain ⟨y, rfl, hy0, hy⟩ := finite_bddAbove O Δ.projective_level_two_pos c z (fun i a e j => (component2 i a e j).elim 0 Δ.weight)
+    obtain ⟨y, rfl, hy0, hy⟩ := finite_bddAbove O Δ.levelPos c z (fun i a e j => (component2 i a e j).elim 0 Δ.weight)
       (fun i a e => logJacobian4 D (z i a e) / J) hc (· = 1) 1 one_ne_zero rfl
       fun i a e => ⟨1, rfl, by simpa using hProductEq8 i a e⟩
     refine ⟨1, hLBound, one_ne_zero, fun i => ?_, Or.inl ⟨fun i => by rw [hu']; exact hunit i, rfl⟩⟩
@@ -158,13 +158,13 @@ theorem local_jacobian_integrality_step : LocalJacobianIntegralityStep := by
         exact inv_lt_one_of_one_lt₀ hgt
     let Good : K → Prop := fun y => ∃ x, O.valuation x < 1 ∧
       (y = x ^ Δ.level ∨ ∃ j, Δ.IsLocalEquationValue O j x ∧ y = x ^ Δ.weight j)
-    have hAction4 : ∀ i a e, ∃ y, Good y ∧ (∏ j, O.valuation (z i a e j) ^ (component2 i a e j).elim 0 Δ.weight) *
+    have hValuationBound4 : ∀ i a e, ∃ y, Good y ∧ (∏ j, O.valuation (z i a e j) ^ (component2 i a e j).elim 0 Δ.weight) *
         O.valuation (logJacobian4 D (z i a e) / J) ^ Δ.level ≤ O.valuation y := by
       intro i a e
       by_cases hex : ∃ j, O.valuation (z i a e j) ≠ 1
       ·
         obtain ⟨j, hj⟩ := hex
-        have hlj := hPointEq i a e j
+        have hlj := hStepCases i a e j
         cases hl : component2 i a e j with
         | none => rw [hl] at hlj; exact absurd hlj hj
         | some rankIndex =>
@@ -188,9 +188,9 @@ theorem local_jacobian_integrality_step : LocalJacobianIntegralityStep := by
           exact (hIndexJ _ fun j => hT i a e j).2 ⟨i₀, hi₀⟩ hu1
         refine ⟨(logJacobian4 D (z i a e) / J) ^ Δ.level, ⟨_, hlt, Or.inl rfl⟩, ?_⟩
         simp [hu1, map_pow]
-    obtain ⟨y, hYAlgOfSize, hy0, hy⟩ := finite_bddAbove O Δ.projective_level_two_pos c z (fun i a e j => (component2 i a e j).elim 0 Δ.weight)
+    obtain ⟨y, hYAlgOfSize, hy0, hy⟩ := finite_bddAbove O Δ.levelPos c z (fun i a e j => (component2 i a e j).elim 0 Δ.weight)
       (fun i a e => logJacobian4 D (z i a e) / J) hc Good (x₀ ^ Δ.level) (pow_ne_zero _ hxZeroNe)
-      ⟨x₀, hx₀, Or.inl rfl⟩ hAction4
+      ⟨x₀, hx₀, Or.inl rfl⟩ hValuationBound4
     refine ⟨y, hLBound, hy0, fun i => ?_, Or.inr hYAlgOfSize⟩
     rw [hJComp, hf]
     exact hy i

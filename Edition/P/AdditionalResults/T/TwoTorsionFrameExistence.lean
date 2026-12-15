@@ -19,13 +19,13 @@ open CyclicIsogenyBounds Polynomial
 theorem frame_exists : CyclicIsogenyBounds.F.FrameExistence := by
   intro K _ _ W _
   have ha : W.twoTorsionPolynomial.a ≠ 0 := by simp [WeierstrassCurve.twoTorsionPolynomial]
-  have homogeneous_eq_span_variable_pow : (W.twoTorsionPolynomial.toPoly.map (algebraMap K (AlgebraicClosure K))).Splits :=
+  have hTwoTorsionSplits : (W.twoTorsionPolynomial.toPoly.map (algebraMap K (AlgebraicClosure K))).Splits :=
     IsAlgClosed.splits _
-  obtain ⟨x, y, z, h3⟩ := (Cubic.splits_iff_roots_eq_three ha).1 homogeneous_eq_span_variable_pow
+  obtain ⟨x, y, z, h3⟩ := (Cubic.splits_iff_roots_eq_three ha).1 hTwoTorsionSplits
   have hd : W.twoTorsionPolynomial.discr ≠ 0 :=
     W.twoTorsionPolynomial_discr_ne_zero_of_isElliptic (isUnit_iff_ne_zero.2 two_ne_zero)
   obtain ⟨hxy, hxz, hyz⟩ := (Cubic.discr_ne_zero_iff_roots_ne ha h3).1 hd
-  have hRoot5 : ∀ t ∈ ({x, y, z} : Multiset (AlgebraicClosure K)),
+  have hRootTriple : ∀ t ∈ ({x, y, z} : Multiset (AlgebraicClosure K)),
       aeval t W.twoTorsionPolynomial.toPoly = 0 := by
     intro t ht
     rw [← h3, Cubic.map_roots, mem_roots'] at ht
@@ -35,9 +35,9 @@ theorem frame_exists : CyclicIsogenyBounds.F.FrameExistence := by
   refine ⟨{ e := ![x, y, z], s := s, root := ?_, inj := ?_, sq := by simpa using hs }⟩
   · intro i
     fin_cases i
-    · exact hRoot5 x (by simp)
-    · exact hRoot5 y (by simp)
-    · exact hRoot5 z (by simp)
+    · exact hRootTriple x (by simp)
+    · exact hRootTriple y (by simp)
+    · exact hRootTriple z (by simp)
   · intro i j hij
     fin_cases i <;> fin_cases j <;> simp_all
 

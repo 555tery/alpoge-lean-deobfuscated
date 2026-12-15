@@ -15,12 +15,16 @@ namespace AuxiliaryTheory.PlanarValuation.SchemeSliceEstimates
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
   {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}
 
-theorem log_class_word_count_nonneg (Y : CoordIndex BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) : 0 ≤ logClassWordCount Y I j := Real.log_natCast_nonneg _
+theorem log_class_word_count_nonneg (Y : CoordIndex BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) :
+    0 ≤ logClassWordCount Y I j := Real.log_natCast_nonneg _
 
-theorem log_class_word_count_antitone {Y Y' : CoordIndex BinaryIndex} (h : Y ≤ Y') : logClassWordCount Y' I j ≤ logClassWordCount Y I j := by
+theorem log_class_word_count_antitone {Y Y' : CoordIndex BinaryIndex} (h : Y ≤ Y') : logClassWordCount Y' I j ≤
+    logClassWordCount Y I j := by
   classical
-  have hf : Function.FactorsThrough (CMFieldProperties2.component2 Y' : CMFieldProperties2 I j → _) (CMFieldProperties2.component2 Y) := fun _ _ => CMFieldProperties2.class_word_eq_of_le h
-  refine log_natCast_mono (card_le_card_of_surjOn (Function.extend (CMFieldProperties2.component2 Y) (CMFieldProperties2.component2 Y') id) fun l hl => ?_)
+  have hf : Function.FactorsThrough (CMFieldProperties2.component2 Y' : CMFieldProperties2 I j →
+      _) (CMFieldProperties2.component2 Y) := fun _ _ => CMFieldProperties2.class_word_eq_of_le h
+  refine log_natCast_mono (card_le_card_of_surjOn (Function.extend (CMFieldProperties2.component2 Y)
+      (CMFieldProperties2.component2 Y') id) fun l hl => ?_)
   obtain ⟨ω, -, rfl⟩ := mem_image.1 hl
   exact ⟨_, mem_image_of_mem _ (mem_univ ω), hf.extend_apply id ω⟩
 
@@ -36,7 +40,8 @@ theorem integrableOn_log_class_word_count {x : PartitionPath BinaryIndex} (hx : 
 
 theorem scaled_path_log_count_eq_integral (x : PartitionPath BinaryIndex) (I : Finset BinaryIndex) (j : ℕ) :
     scaledPathLogCount x I j = (∫ t in Set.Ioi (0 : ℝ), logClassWordCount (x (t * (dyadicScale j)⁻¹)) I j) / 2 := by
-  rw [integral_comp_mul_right_Ioi (fun t => logClassWordCount (x t) I j) 0 (inv_pos.2 (dyadic_scale_pos j)), scaledPathLogCount, zero_mul, inv_inv,
+  rw [integral_comp_mul_right_Ioi (fun t => logClassWordCount (x t) I j) 0 (inv_pos.2 (dyadic_scale_pos j)),
+      scaledPathLogCount, zero_mul, inv_inv,
     smul_eq_mul]
   ring
 

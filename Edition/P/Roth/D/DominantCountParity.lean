@@ -14,14 +14,14 @@ open ArithmeticCore.Roth2.Subspace2 Polynomial
 variable {s : ℕ} {β : Fin s → ℂ} {Q : Fin s → ℂ[X]}
 
 theorem mem_dominantIndices_of_eq {i : Fin s}
-    (hi : β i = (dominantModulus2 β : ℂ)) : i ∈ dominantIndices2 β := by
+    (hi : β i = (dominantModulus2 β : ℂ)) : i ∈ maximalModulusIndices β := by
   have hρ : 0 ≤ dominantModulus2 β := NNReal.coe_nonneg _
   refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
   rw [hi, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hρ]
 
 theorem conj_ne_self_of_dominant_ne (hinj : Function.Injective β)
     (hq : hasNondegenerateBases β) {i₀ i : Fin s} (hi₀ : β i₀ = (dominantModulus2 β : ℂ))
-    (hi : i ∈ dominantIndices2 β) (hNonzero : i ≠ i₀) : starRingEnd ℂ (β i) ≠ β i := by
+    (hi : i ∈ maximalModulusIndices β) (hNonzero : i ≠ i₀) : starRingEnd ℂ (β i) ≠ β i := by
   intro h
   have hρ : (dominantModulus2 β : ℂ) ≠ 0 := hi₀ ▸ hq.1 i₀
   have hnorm : ‖β i‖ = dominantModulus2 β := (Finset.mem_filter.1 hi).2
@@ -42,13 +42,13 @@ theorem dominantCount_lower_and_parity (hinj : Function.Injective β)
     (hq : hasNondegenerateBases β)
     (hClosed4 : ∀ i, ∃ j, β j = starRingEnd ℂ (β i) ∧ Q j = (Q i).map (starRingEnd ℂ))
     {i₀ j : Fin s} (hi₀ : β i₀ = (dominantModulus2 β : ℂ))
-    (hDegreeBound5 : (Q i₀).natDegree = dominantDegree2 β Q) (hj : j ∈ dominantIndices2 β)
-    (hjZero : β j ≠ (dominantModulus2 β : ℂ)) (hjSpec5 : (Q j).natDegree = dominantDegree2 β Q) :
-    3 * dominantDegree2 β Q + 3 ≤ dominantCount2 β Q ∧
-      Even (dominantCount2 β Q - (dominantDegree2 β Q + 1)) := by
+    (hDegreeBound5 : (Q i₀).natDegree = maximalDominantDegree β Q) (hj : j ∈ maximalModulusIndices β)
+    (hjZero : β j ≠ (dominantModulus2 β : ℂ)) (hjSpec5 : (Q j).natDegree = maximalDominantDegree β Q) :
+    3 * maximalDominantDegree β Q + 3 ≤ dominantMultiplicitySum β Q ∧
+      Even (dominantMultiplicitySum β Q - (maximalDominantDegree β Q + 1)) := by
   classical
   choose g hg using hClosed4
-  set T := (dominantIndices2 β).erase i₀
+  set T := (maximalModulusIndices β).erase i₀
   have hdeg : ∀ i, (Q (g i)).natDegree = (Q i).natDegree := fun i => by
     rw [(hg i).2]
     exact natDegree_map_eq_of_injective (starRingEnd ℂ).injective _
@@ -68,17 +68,17 @@ theorem dominantCount_lower_and_parity (hinj : Function.Injective β)
     intro i hi h
     obtain ⟨hNonzero, auxiliaryBlockCompatibility⟩ := Finset.mem_erase.1 hi
     exact conj_ne_self_of_dominant_ne hinj hq hi₀ auxiliaryBlockCompatibility hNonzero (by rw [← (hg i).1, h])
-  have hiZeroDominant : i₀ ∈ dominantIndices2 β := mem_dominantIndices_of_eq hi₀
-  have hsplit : dominantCount2 β Q = ((Q i₀).natDegree + 1) + ∑ i ∈ T, ((Q i).natDegree + 1) :=
+  have hiZeroDominant : i₀ ∈ maximalModulusIndices β := mem_dominantIndices_of_eq hi₀
+  have hsplit : dominantMultiplicitySum β Q = ((Q i₀).natDegree + 1) + ∑ i ∈ T, ((Q i).natDegree + 1) :=
     (Finset.add_sum_erase _ _ hiZeroDominant).symm
   have hjT : j ∈ T := Finset.mem_erase.2 ⟨fun h => hjZero (h ▸ hi₀), hj⟩
-  have hNondeg : 2 * (dominantDegree2 β Q + 1) ≤ ∑ i ∈ T, ((Q i).natDegree + 1) := by
+  have hNondeg : 2 * (maximalDominantDegree β Q + 1) ≤ ∑ i ∈ T, ((Q i).natDegree + 1) := by
     have hsub : ({j, g j} : Finset (Fin s)) ⊆ T := by
       intro i hi
       rcases Finset.mem_insert.1 hi with rfl | hi
       · exact hjT
       · rw [Finset.mem_singleton.1 hi]; exact hmem j hjT
-    calc 2 * (dominantDegree2 β Q + 1)
+    calc 2 * (maximalDominantDegree β Q + 1)
         = ∑ i ∈ ({j, g j} : Finset (Fin s)), ((Q i).natDegree + 1) := by
           rw [Finset.sum_pair (hfix j hjT).symm, hdeg, hjSpec5]; ring
       _ ≤ ∑ i ∈ T, ((Q i).natDegree + 1) := Finset.sum_le_sum_of_subset hsub

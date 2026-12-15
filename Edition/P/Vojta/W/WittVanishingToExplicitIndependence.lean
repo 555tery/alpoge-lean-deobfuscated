@@ -8,7 +8,7 @@ import P.Vojta.A.ArithmeticConsequencesOfHouseBounds
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.UniformSelection.SplitGadget
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open ArithmeticCore.V.QuotientClosure ArithmeticCore.V.QuotientClosure.AuxiliaryPolynomials2 ArithmeticCore.V.QuotientClosure.PeriodEstimates2
 open ArithmeticCore.V.QuotientClosure.NormBalancing ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.Vojta.TransferCertificate.MonomialConstruction
@@ -58,15 +58,15 @@ private theorem le_growth_of_le_pow {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFu
 private theorem lt_growth3 {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G) (x : ℕ) : x < G x :=
   le_growth_of_le_pow hG (x := x + 1) (c := 1) (by rw [pow_one]; omega) (Nat.one_le_pow _ _ (by omega))
 
-private theorem independence_complexity_le_pow {a z d k b a' κ E m natSmulCancels c₀ N₂ Gg growthSum growthX W₀ degreeBound10 T A S₀ M : ℕ}
+private theorem independence_complexity_le_pow {a z d k b a' κ E m widthBound4 c₀ N₂ Gg growthSum growthX W₀ degreeBound10 T A S₀ M : ℕ}
     (hz : 100 ≤ z) (hd : d ≤ z) (hk : k ≤ z) (hb : b ≤ z) (ha' : a' ≤ z) (hκ : κ ≤ z) (hE : E ≤ z)
-    (hm : m ≤ z) (hnLarge : natSmulCancels ≤ z) (hc₀ : c₀ ≤ z) (hN₂ : N₂ ≤ z) (hGgLe : Gg ≤ z) (hGrowthSumLe : growthSum ≤ z)
-    (hGX : growthX ≤ z) (hMonic10 : W₀ = κ * k + natSmulCancels + 2) (hPrimePowLe : degreeBound10 = Gg * (k + 1) + 2 * d)
+    (hm : m ≤ z) (hShortLe2 : widthBound4 ≤ z) (hc₀ : c₀ ≤ z) (hN₂ : N₂ ≤ z) (hGgLe : Gg ≤ z) (hGrowthSumLe : growthSum ≤ z)
+    (hGX : growthX ≤ z) (hMonic10 : W₀ = κ * k + widthBound4 + 2) (hStepEq12 : degreeBound10 = Gg * (k + 1) + 2 * d)
     (hT : T = k + b * k + (d + 1 + E) * degreeBound10 + 2 * W₀) (hA : A = c₀ * T + 1 + a' * W₀ + d * a' * W₀)
     (hSZeroEq : S₀ = 4 * d * A * (4 * W₀ * d + 1) ^ a)
     (hM : M = (S₀ + d + 2) * growthSum + (k + 2 + T) + (S₀ + d + 2) + N₂ +
       (k + d * (2 * degreeBound10 + W₀ + m * W₀ + 1) + m * m)) :
-    4 + 1 + (natSmulCancels + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1 + (M + 3) * growthX) + 3 ≤
+    4 + 1 + (widthBound4 + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1 + (M + 3) * growthX) + 3 ≤
       (z + 2) ^ (32 + 10 * a) := by
   have hy : 2 ≤ z + 2 := by omega
   have hy1 : 1 ≤ z + 2 := by omega
@@ -81,7 +81,7 @@ private theorem independence_complexity_le_pow {a z d k b a' κ E m natSmulCance
   have hGrowthKappa := hLePowOne κ (by omega)
   have hGrowthE := hLePowOne E (by omega)
   have hGrowthM := hLePowOne m (by omega)
-  have hGrowthSmul := hLePowOne natSmulCancels (by omega)
+  have hGrowthSmul := hLePowOne widthBound4 (by omega)
   have hGrowthCZero := hLePowOne c₀ (by omega)
   have hGrowthNTwo := hLePowOne N₂ (by omega)
   have hGrowthGg := hLePowOne Gg (by omega)
@@ -99,7 +99,7 @@ private theorem independence_complexity_le_pow {a z d k b a' κ E m natSmulCance
   have hP : degreeBound10 ≤ (z + 2) ^ 5 := by
     have h1 := up (mul_le_pow_add2 hGrowthGg hGrowthKSucc) 2 (by norm_num)
     have h2 := up (mul_le_pow_add2 hGrowthTwo hGrowthD) 2 (by norm_num)
-    exact le_pow_of_le_eight_mul_pow hy 2 (by omega) (by rw [hPrimePowLe]; linarith)
+    exact le_pow_of_le_eight_mul_pow hy 2 (by omega) (by rw [hStepEq12]; linarith)
   have hD1 : d + 1 + E ≤ (z + 2) ^ 4 := le_pow_of_le_eight_mul_pow hy 1 (by omega) (by linarith)
   have hTLePow : T ≤ (z + 2) ^ 12 := by
     have h1 := up hGrowthK 9 (by norm_num)
@@ -153,7 +153,7 @@ private theorem independence_complexity_le_pow {a z d k b a' κ E m natSmulCance
   have h1 := up (mul_le_pow_add2 hM3 hGrowthOther) (29 + 10 * a) (by omega)
   have h2 := up hGrowthFour (29 + 10 * a) (by omega)
   have h3 := up hGrowthOne (29 + 10 * a) (by omega)
-  have h4 := up (hLePowOne (natSmulCancels + 1) (by omega)) (29 + 10 * a) (by omega)
+  have h4 := up (hLePowOne (widthBound4 + 1) (by omega)) (29 + 10 * a) (by omega)
   have h5 := up (mul_le_pow_add2 (mul_le_pow_add2 hGrowthEight hGrowthE) (pow_le_pow_mul_of_le_pow4 hGrowthD 2))
     (29 + 10 * a) (by omega)
   have h6 := up (hLePowOne (N₂ + 1) (by omega)) (29 + 10 * a) (by omega)
@@ -186,12 +186,12 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
   set c₀ := (algebra d g n k b a' κ E hn).choose with hc₀
   have hCZeroLeG : c₀ ≤ G (d + g + n + k + b + a' + κ + E) :=
     (algebra d g n k b a' κ E hn).choose_spec.1
-  set natSmulCancels : ℕ := G (d + m) with hnLarge
-  have hUpperBound3 : (short d (HomogeneousIndex σ κ)).choose ≤ natSmulCancels :=
+  set widthBound4 : ℕ := G (d + m) with hShortLe2
+  have hUpperBound3 : (short d (HomogeneousIndex σ κ)).choose ≤ widthBound4 :=
     (short d (HomogeneousIndex σ κ)).choose_spec.1
   set N₂ : ℕ := G (g + 1) with hN₂
-  set W₀ : ℕ := κ * k + natSmulCancels + 2 with hMonic10
-  set degreeBound10 : ℕ := G g * (k + 1) + 2 * d with hPrimePowLe
+  set W₀ : ℕ := κ * k + widthBound4 + 2 with hMonic10
+  set degreeBound10 : ℕ := G g * (k + 1) + 2 * d with hStepEq12
   set T : ℕ := k + b * k + (d + 1 + E) * degreeBound10 + 2 * W₀ with hT
   set A : ℕ := c₀ * T + 1 + a' * W₀ + d * a' * W₀ with hA
   set Γ : ℕ → ℕ := fun j => 4 * A * (Q + 1) * (4 * W₀ * d * (Q + 1) + 1) ^ j with hΓ
@@ -209,7 +209,7 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
   set X : ℕ := d + Fintype.card (AuxiliaryRelationVar α β (HomogeneousIndex σ κ)) +
     Fintype.card (β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ)) + n +
     (d + 1) with hX
-  set R : ℕ := 4 * (Q + 1) * (natSmulCancels + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1) * (k' + 2) ^ G X with hR
+  set R : ℕ := 4 * (Q + 1) * (widthBound4 + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1) * (k' + 2) ^ G X with hR
   have hRLeGPow : R ≤ (Q + 2) ^ G' g := by
     have hsq : 20 * a + 100 ≤ (a + 10) ^ 2 := by nlinarith only [Nat.zero_le (a * a)]
     have hLeASq : ∀ c, c ≤ 20 * a + 100 → c ≤ (a + 10) ^ 2 := fun c hc => hc.trans hsq
@@ -226,7 +226,7 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
         (hLeASq _ (by omega))
     have hy0 : d + g + n + k + b + a' + κ + E ≤ G g :=
       le_growth_of_le_pow hF (c := 2) (by nlinarith only [hsize, Nat.zero_le (g * g)]) (hLeASq _ (by omega))
-    have hSmulLeGG : natSmulCancels ≤ G (G g) := hmono hdm
+    have hSmulLeGG : widthBound4 ≤ G (G g) := hmono hdm
     have hCZeroLeGG : c₀ ≤ G (G g) := hCZeroLeG.trans (hmono hy0)
     have hGrowthSumLe : G (d + g + n + k + b + a' + κ + E) ≤ G (G g) := hmono hy0
     have hNTwoLeGG : N₂ ≤ G (G g) :=
@@ -249,12 +249,12 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
     obtain ⟨S₀, hSZeroEq⟩ : ∃ S, S = 4 * d * A * (4 * W₀ * d + 1) ^ a := ⟨_, rfl⟩
     obtain ⟨M, hM⟩ : ∃ M, M = (S₀ + d + 2) * G (d + g + n + k + b + a' + κ + E) + (k + 2 + T) +
         (S₀ + d + 2) + N₂ + (k + d * (2 * degreeBound10 + W₀ + m * W₀ + 1) + m * m) := ⟨_, rfl⟩
-    obtain ⟨e₃, hEThreeEq⟩ : ∃ e, e = 4 + 1 + (natSmulCancels + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1 + (M + 3) * G X) :=
+    obtain ⟨e₃, hEThreeEq⟩ : ∃ e, e = 4 + 1 + (widthBound4 + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1 + (M + 3) * G X) :=
       ⟨_, rfl⟩
     have hEThreeAddLePow : e₃ + 3 ≤ (z + 2) ^ (32 + 10 * a) := by
       rw [hEThreeEq]
       exact independence_complexity_le_pow hHundredLeZ (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) hGX hMonic10 hPrimePowLe hT hA hSZeroEq hM
+        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) hGX hMonic10 hStepEq12 hT hA hSZeroEq hM
     have hGZLeGPrime : G z ≤ G' g :=
       (Function.monotone_iterate_of_id_le (fun x => (hlt x).le) (by norm_num : 4 ≤ 9) g).trans
         (hMono.2 g)
@@ -308,7 +308,7 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
       exact le_pow_of_le_eight_mul_pow hB M le_rfl (by rw [hk']; linarith only [h1, h2, h3, h4, h5, h6])
     have hRLeEThreePow : R ≤ (Q + 2) ^ (e₃ + 3) := by
       have h1 := le_pow_of_le_pow_of_exponent_le2 (j := e₃) hB1 (mul_le_pow_add2 (mul_le_pow_add2 (le_pow_self_of_two_le hB 4) hQSuccLePowOne)
-        (le_pow_self_of_two_le hB (natSmulCancels + 1))) (by rw [hEThreeEq]; omega)
+        (le_pow_self_of_two_le hB (widthBound4 + 1))) (by rw [hEThreeEq]; omega)
       have h2 := le_pow_of_le_pow_of_exponent_le2 (j := e₃) hB1 (le_pow_self_of_two_le hB (8 * E * d ^ 2 + 1))
         (by rw [hEThreeEq]; omega)
       have h3 := le_pow_of_le_pow_of_exponent_le2 (j := e₃) hB1 (mul_le_pow_add2 (le_pow_self_of_two_le hB (N₂ + 1))
@@ -318,7 +318,7 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
     exact hRLeEThreePow.trans (Nat.pow_le_pow_right hB1 hfin)
   have hRNatPos : 0 < R := by rw [hR]; positivity
   have hRRealPos : (0 : ℝ) < R := Nat.cast_pos.mpr hRNatPos
-  have hRRealEq : (R : ℝ) = 4 * (Q + 1) * (natSmulCancels + 1) + (8 * E * d ^ 2 + 1) +
+  have hRRealEq : (R : ℝ) = 4 * (Q + 1) * (widthBound4 + 1) + (8 * E * d ^ 2 + 1) +
       (N₂ + 1) * ((k' : ℝ) + 2) ^ G X := by
     rw [hR]
     push_cast
@@ -327,19 +327,19 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
   have hRhoPrimePos : 0 < ρ' := pos_of_mul_pos_right (one_pos.trans_le hWide) (pow_nonneg hKPrimeAddNonneg _)
   set ρ : ℝ := 1 / R with hρ
   have hRhoPos : 0 < ρ := by rw [hρ]; exact one_div_pos.mpr hRRealPos
-  have hR₁ : (0 : ℝ) ≤ 4 * (Q + 1) * (natSmulCancels + 1) := by positivity
+  have hR₁ : (0 : ℝ) ≤ 4 * (Q + 1) * (widthBound4 + 1) := by positivity
   have hR₂ : (0 : ℝ) ≤ 8 * E * d ^ 2 := by positivity
   have hNTwoMulPowNonneg : (0 : ℝ) ≤ (N₂ + 1) * ((k' : ℝ) + 2) ^ G X :=
     mul_nonneg (by have := Nat.cast_nonneg (α := ℝ) N₂; linarith) (pow_nonneg hKPrimeAddNonneg _)
   have hRhoLeOne : ρ ≤ 1 := by
     rw [hρ, div_le_one hRRealPos, hRRealEq]
     linarith
-  have hRhoLeRDiv : ρ ≤ r / (4 * (natSmulCancels + 1)) := by
+  have hRhoLeRDiv : ρ ≤ r / (4 * (widthBound4 + 1)) := by
     rw [hρ, div_le_div_iff₀ hRRealPos (by positivity), one_mul]
-    have hQMulLeR : (4 * (Q + 1) * (natSmulCancels + 1) : ℝ) ≤ R := by rw [hRRealEq]; linarith
-    have h1 : r * (4 * (Q + 1) * (natSmulCancels + 1)) ≤ r * R := mul_le_mul_of_nonneg_left hQMulLeR hr0.le
+    have hQMulLeR : (4 * (Q + 1) * (widthBound4 + 1) : ℝ) ≤ R := by rw [hRRealEq]; linarith
+    have h1 : r * (4 * (Q + 1) * (widthBound4 + 1)) ≤ r * R := mul_le_mul_of_nonneg_left hQMulLeR hr0.le
     have h2 : (1 : ℝ) ≤ (Q + 1) * r := by exact_mod_cast hr
-    have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 4 * (natSmulCancels + 1))
+    have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 4 * (widthBound4 + 1))
     linarith
   have hRhoLeInv : ρ ≤ 1 / (8 * E * d ^ 2 + 1) := by
     rw [hρ]
@@ -354,7 +354,7 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
     linarith
   refine ⟨ρ, ?_, explicit_independence_of_witt_bounds (hIndependent2 period_height_bounds exists_ideal_element_place_upper_bound) hlt wide algebra
     short bound den num e u hn hg1 (by omega) (by omega) hden hnum hr0 hr1 (min_le_left _ _) hUpperBound3
-    hMonic10 hPrimePowLe hT hA hGammaGrowth hK₁ le_rfl hkPos2 hRhoPos hRhoLeOne hRhoLeRDiv hRhoLeInv hRhoLeRhoPrimeDiv⟩
+    hMonic10 hStepEq12 hT hA hGammaGrowth hK₁ le_rfl hkPos2 hRhoPos hRhoLeOne hRhoLeRDiv hRhoLeInv hRhoLeRhoPrimeDiv⟩
   rw [hρ, mul_one_div, le_div_iff₀ hRRealPos, one_mul]
   exact_mod_cast hRLeGPow
 

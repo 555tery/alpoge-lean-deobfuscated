@@ -99,7 +99,8 @@ private theorem factorProductC_mul_eq_scaled_c : R.factorProductC * R.scaledCofa
 
 end IntegralRelationData
 
-def relationAssignment {F : Type} [Field F] [NumberField F] {r : ℕ} (R : IntegralRelationData F r) : ArithmeticCore.HeightElimination.AuxVar2 r → 𝓞
+def relationAssignment {F : Type} [Field F] [NumberField F] {r : ℕ} (R : IntegralRelationData F r) :
+    ArithmeticCore.HeightElimination.AuxVar2 r → 𝓞
     F
   | Sum.inl i => ![R.α, R.β, (R.scale_transfer_props : 𝓞 F) * R.factorProductA * R.scaledCofactorA,
       (R.scale_transfer_props : 𝓞 F) * R.factorProductB * R.scaledCofactorB, (R.scale_transfer_props : 𝓞 F) * R.commonMultiplier * R.a,
@@ -117,7 +118,9 @@ theorem aeval_relation_eq_zero {F : Type} [Field F] [NumberField F] {r : ℕ} (R
   have hC := R.factorProductC_mul_eq_scaled_c
   have hM : R.s₀ * R.a + R.t₀ * R.c = R.M₀ := R.hBezout3
   fin_cases i <;>
-    simp [ArithmeticCore.HeightElimination.rel, ArithmeticCore.HeightElimination.scale2, ArithmeticCore.HeightElimination.auxiliary_structure_of_components, relationAssignment, IntegralRelationData.reducedFactorProduct,
+    simp [ArithmeticCore.HeightElimination.rel, ArithmeticCore.HeightElimination.scale2,
+        ArithmeticCore.HeightElimination.auxiliary_structure_of_components, relationAssignment,
+        IntegralRelationData.reducedFactorProduct,
         Fin.prod_univ_three,
       IntegralRelationData.bezoutWeightA, IntegralRelationData.bezoutWeightB, ← IntegralRelationData.factorProductA.eq_1,
       ← IntegralRelationData.factorProductB.eq_1, ← IntegralRelationData.factorProductC.eq_1]
@@ -136,24 +139,30 @@ def factorizationBounds {F : Type} [Field F] [NumberField F] (r : ℕ) (u : Fin 
     (y : 𝓞 F) : Prop :=
   Real.log |(n : ℝ)| ≤ (r : ℝ) ^ 4 * finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
     (∀ k : Fin (r ^ 2 + 1) → ℕ, (∀ j, k j ≤ ex r j) →
-      ArithmeticCore.HeightElimination.logHouse (∏ j, u j ^ k j) ≤ ArithmeticCore.HeightElimination.logHouse y + (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ∧
+      ArithmeticCore.HeightElimination.logHouse (∏ j, u j ^ k j) ≤ ArithmeticCore.HeightElimination.logHouse y + (r :
+          ℝ) ^ 4 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ∧
     (1 - 2 / (r : ℝ)) * logNorm2 y - idealLogRadical (Ideal.span {y}) ≤
       logNorm2 (∏ j, u j ^ (ex r j - 1))
 
 def balancingBounds {F : Type} [Field F] [NumberField F] (r : ℕ) (ζ α : 𝓞 F) (s : ℤ) (y : 𝓞 F) :
     Prop :=
-  Real.log |(s : ℝ)| ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧ ArithmeticCore.HeightElimination.logHouse (y * ζ ^ r) ≤ logNorm2 y /
+  Real.log |(s : ℝ)| ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
+      ArithmeticCore.HeightElimination.logHouse (y * ζ ^ r) ≤ logNorm2 y /
       finrank ℚ F + r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
-    ArithmeticCore.HeightElimination.logHouse α ≤ ArithmeticCore.HeightElimination.logHouse y / r + finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
+    ArithmeticCore.HeightElimination.logHouse α ≤ ArithmeticCore.HeightElimination.logHouse y / r + finrank ℚ F *
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
 
 structure IntegralRelationData.AdmissibleBounds {F : Type} [Field F] [NumberField F] {r : ℕ} (R : IntegralRelationData F r)
     (X : F) : Prop where
   hX : (R.a : F) = X * R.c
   ha : R.a ≠ 0
   hb : R.c - R.a ≠ 0
-  quarterMin : ArithmeticCore.HeightElimination.logHouse R.c ≤ StatementData.ht X + ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
-  hLogHouseA : ArithmeticCore.HeightElimination.logHouse R.a ≤ StatementData.ht X + ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1)
-  hHouseDiff : ArithmeticCore.HeightElimination.logHouse (R.c - R.a) ≤ StatementData.ht X + ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1) + 1
+  quarterMin : ArithmeticCore.HeightElimination.logHouse R.c ≤ StatementData.ht X +
+      ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
+  hLogHouseA : ArithmeticCore.HeightElimination.logHouse R.a ≤ StatementData.ht X +
+      ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1)
+  hHouseDiff : ArithmeticCore.HeightElimination.logHouse (R.c - R.a) ≤ StatementData.ht X +
+      ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + (3 * finrank ℚ F + 1) + 1
   nc : finrank ℚ F * (StatementData.ht X - (3 * finrank ℚ F + 1)) ≤ logNorm2 R.c
   gcd : Real.log (Ideal.absNorm (Ideal.span {R.a, R.c}) : ℝ) ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
   radius2 : idealLogRadical (Ideal.span {R.a}) + idealLogRadical (Ideal.span {R.c - R.a}) +
@@ -166,7 +175,9 @@ structure IntegralRelationData.AdmissibleBounds {F : Type} [Field F] [NumberFiel
   hBalanceB : balancingBounds r R.ξ R.β R.betaProduct (R.c - R.a)
   hLogMUpper2 : Real.log |(R.M₀ : ℝ)| ≤ Real.log (Ideal.absNorm (Ideal.span {R.a, R.c}) : ℝ) +
           bezoutConstant (finrank ℚ F) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
-  hHouseStart : ArithmeticCore.HeightElimination.logHouse R.s₀ ≤ finrank ℚ F * ArithmeticCore.HeightElimination.logHouse R.c + bezoutConstant (finrank ℚ F) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
+  hHouseStart : ArithmeticCore.HeightElimination.logHouse R.s₀ ≤ finrank ℚ F *
+      ArithmeticCore.HeightElimination.logHouse R.c + bezoutConstant (finrank ℚ F) *
+      ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
           F
 
 end ArithBounds.NumberFieldReduction2

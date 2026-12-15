@@ -111,7 +111,8 @@ theorem comap2 (h : WeightedDegeneration S ws T wt) (f : ∀ v, Z v → X v) (p 
     exact (hr x hp).trans (hw _ z hz fun v => by simpa only [hp, ite_true] using hx v)
 
 theorem rename (h : WeightedDegeneration S ws T wt) (e : ∀ v, Z v ≃ Y v) {U : (∀ v, Z v) → ℚ} {realWeight : (∀ v, Z v) → ℝ}
-    (hU : ∀ z, U z = T fun v => e v (z v)) (hu : ∀ z, (wt fun v => e v (z v)) ≤ realWeight z) : WeightedDegeneration S ws U realWeight := by
+    (hU : ∀ z, U z = T fun v => e v (z v)) (hu : ∀ z, (wt fun v => e v (z v)) ≤ realWeight z) :
+        WeightedDegeneration S ws U realWeight := by
   obtain ⟨A, d, hA, hw⟩ := h
   refine ⟨fun v a b => A v a (e v b), d, hA.of_polynomial_apply_eq fun x => ?_, fun x z hz hx =>
     (hw x _ (hU z ▸ hz) hx).trans (hu z)⟩

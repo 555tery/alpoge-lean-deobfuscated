@@ -22,11 +22,11 @@ theorem nilpotent_pow_basis_card_eq_zero {B : Type} [CommRing B] [Algebra A B] {
     have h := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hM
     rw [Fintype.card_fin] at h
     exact sub_eq_zero.mp (h.eq_zero)
-  have hCAux4 := Matrix.aeval_self_charpoly M
-  rw [hc, map_pow, aeval_X] at hCAux4
+  have hCayley := Matrix.aeval_self_charpoly M
+  rw [hc, map_pow, aeval_X] at hCayley
   apply Algebra.leftMulMatrix_injective b
   rw [map_pow, map_zero]
-  exact hCAux4
+  exact hCayley
 
 theorem pow_mod_monic_eq_zero_of_vanishing {W f : A[X]} (hW : W.Monic)
     (hf : ∀ (K : Type) [Field K] [Algebra A K] (θ : K), aeval θ W = 0 → aeval θ f = 0) :

@@ -89,7 +89,7 @@ theorem constantCoeff_exp_series (a : A) : PowerSeries.constantCoeff (expSeries2
 
 end Series
 
-section IsDeterministic
+section CenterCompat
 
 variable {B ι J : Type} [CommRing B] [Fintype ι] [DecidableEq ι] [Fintype J]
 
@@ -126,7 +126,7 @@ theorem constant_coeff_det_eq_one (θ : PowerSeries B) (δ : J → ℕ → Power
     (W : J → ℕ → Matrix ι ι (PowerSeries B)) (n : ℕ) (hθ : PowerSeries.constantCoeff θ = 1)
     (hδ : ∀ l, ∀ j < n, PowerSeries.constantCoeff (δ l j) = 0) :
     PowerSeries.constantCoeff (θ • (1 : Matrix ι ι _) + ∑ l, ∑ j ∈ range n, δ l j • W l j).det = 1 := by
-  have hMapEq12 : (PowerSeries.constantCoeff (R := B)).mapMatrix
+  have hConstCoeff : (PowerSeries.constantCoeff (R := B)).mapMatrix
       (θ • (1 : Matrix ι ι _) + ∑ l, ∑ j ∈ range n, δ l j • W l j) = 1 := by
     ext a b
     simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply,
@@ -135,9 +135,9 @@ theorem constant_coeff_det_eq_one (θ : PowerSeries B) (δ : J → ℕ → Power
       rw [hδ l j (Finset.mem_range.1 hj), zero_mul], add_zero]
     rw [Matrix.one_apply, Matrix.one_apply]
     split_ifs <;> simp
-  rw [RingHom.map_det, hMapEq12, Matrix.det_one]
+  rw [RingHom.map_det, hConstCoeff, Matrix.det_one]
 
-end IsDeterministic
+end CenterCompat
 
 section Quotient
 
@@ -184,23 +184,23 @@ end RestrictedHankelGrowthReduction
 open RestrictedHankelGrowthReduction in
 theorem restricted_hankel_growth_reduction : RestrictedHankelGrowthReduction := by
   classical
-  intro exists_auxiliary_data2 hDerivLemma hDet6 hHeight6 hPeriod5 exists_theta_delta hHankelBound k K _ _ _ _ hK 𝓑 ι M _ _ _ P p
-  obtain ⟨Γ, A, W, κ, γ, χ, hB, hDivEq2, hsize⟩ := exists_auxiliary_data2 k K hK 𝓑 ι M P p (Fintype.card 𝓑.Index2)
+  intro exists_auxiliary_data2 hDerivLemma hDet6 hHeight hPeriod hThetaDelta hHankelBound k K _ _ _ _ hK 𝓑 ι M _ _ _ P p
+  obtain ⟨Γ, A, W, κ, γ, χ, hB, hData, hsize⟩ := exists_auxiliary_data2 k K hK 𝓑 ι M P p (Fintype.card 𝓑.Index2)
   obtain ⟨⟨T, hT, -⟩, -⟩ := hDerivLemma k K 𝓑 ι P
   have hmul : ∀ x y : P.L, restrictedTaylorSeries P p (x * y) = restrictedTaylorSeries P p x * restrictedTaylorSeries P p y := by
-    have hT4 : ∀ x, restrictedTaylorSeries P p x = PowerSeries.map (MvPolynomial.aeval fun a =>
+    have hMapEq : ∀ x, restrictedTaylorSeries P p x = PowerSeries.map (MvPolynomial.aeval fun a =>
         ∑ j, MvPolynomial.C (mul_vec_eq_of_cm_fixed_torsion P (.inr (p j)) a) * MvPolynomial.X j).toRingHom (T x) := by
       intro x
       ext m
       simp [restrictedTaylorSeries, segmentPoint, PowerSeries.coeff_map, hT]
     intro x y
-    rw [hT4, hT4, hT4, map_mul, map_mul]
+    rw [hMapEq, hMapEq, hMapEq, map_mul, map_mul]
   have ht : 𝓑.t ≠ 0 := fun h => 𝓑.transcendental (h ▸ isAlgebraic_zero)
   have hN₀ : shiftedParameterProduct P 0 ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => by
     rw [Nat.cast_zero, zero_sub, neg_ne_zero, map_ne_zero]
     exact ht
   have hκ : IsUnit κ := PowerSeries.isUnit_iff_constantCoeff.2 (by rw [hB.const]; exact isUnit_one)
-  have hGammaProp : ∀ l j, PowerSeries.constantCoeff (γ l j) = 0 := by
+  have hConstZero : ∀ l j, PowerSeries.constantCoeff (γ l j) = 0 := by
     intro l j
     obtain ⟨q, hq⟩ := hB.principal 1 l j
     have hT₀ : PowerSeries.constantCoeff
@@ -215,33 +215,33 @@ theorem restricted_hankel_growth_reduction : RestrictedHankelGrowthReduction := 
   set s : ℕ := ⌈8 / η⌉₊ + 1 with hs
   set c : ℝ := 1 + (𝓑.m + 1) * (Fintype.card M * 9 * s + 3) with hc
   refine ⟨⌈4 * c / η⌉₊, fun e he D hD S hS => ?_⟩
-  have hGammaBound6 : AdmissibleCurveFiltration P p Γ S :=
+  have hSubspace : AdmissibleCurveFiltration P p Γ S :=
     ⟨fun g hg => hS.endpointCutWeight g (Finset.mem_union_left _ hg), hS.logDerivVector, hS.diff⟩
-  obtain ⟨hA, hW⟩ := hsize S hGammaBound6
-  obtain ⟨S', hS'⟩ := hHeight6 P.L M S M fun i => Pi.single i 1
-  obtain ⟨S'', hS''⟩ := hPeriod5 (MvPolynomial M P.L) M S' s
+  obtain ⟨hA, hW⟩ := hsize S hSubspace
+  obtain ⟨S', hS'⟩ := hHeight P.L M S M fun i => Pi.single i 1
+  obtain ⟨S'', hS''⟩ := hPeriod (MvPolynomial M P.L) M S' s
   have hX : ∀ i, MvPolynomial.X i ∈ S'.V (Pi.single i (-1)) 0 := fun i => by
     simpa [Pi.single_neg] using variable_mem_neg_weight hS' i
-  obtain ⟨θ, δ, hθ₀, hθs, hδ⟩ := exists_theta_delta (MvPolynomial M P.L) M S' MvPolynomial.X
+  obtain ⟨θ, δ, hθ₀, hθs, hδ⟩ := hThetaDelta (MvPolynomial M P.L) M S' MvPolynomial.X
     (fun l j i j' => MvPolynomial.C (A l j i j')) κ γ χ 3 s (2 * D) (Nat.succ_pos _) hB hX
     (fun l k i j => constant_mem_of_mem hS' (mem_of_weight_eq_of_le S (hA l k i j) rfl (by norm_num)))
   have hθ : θ ∈ S''.V 0 (Fintype.card M * 9 * s) :=
     (hS'' _ _ _).2 fun m => mem_of_weight_eq_of_le S' (hθs m) rfl (le_of_eq (by push_cast; ring))
-  have hDeltaS : ∀ l, ∀ j < 2 * D, δ l j ∈ S''.V (-Pi.single l ((j : ℤ) + 1)) (Fintype.card M * 9 * s) :=
+  have hDeltaMem : ∀ l, ∀ j < 2 * D, δ l j ∈ S''.V (-Pi.single l ((j : ℤ) + 1)) (Fintype.card M * 9 * s) :=
     fun l j hj => (hS'' _ _ _).2 fun m =>
       mem_of_weight_eq_of_le S' ((hδ l j hj).1 m) (by rw [← Pi.single_neg]) (le_of_eq (by push_cast; ring))
   have hδ₀ : ∀ l, ∀ j < 2 * D, PowerSeries.constantCoeff (δ l j) = 0 := by
     intro l j hj
     obtain ⟨q, hq⟩ := (hδ l j hj).2
     have h := congrArg PowerSeries.constantCoeff hq
-    rw [map_sub, map_mul, map_mul, hθ₀, hGammaProp, hB.const, map_mul, map_pow, PowerSeries.constantCoeff_X,
+    rw [map_sub, map_mul, map_mul, hθ₀, hConstZero, hB.const, map_mul, map_pow, PowerSeries.constantCoeff_X,
       zero_pow (by omega), zero_mul] at h
     linear_combination -h
-  have hDetAux4 : ∀ e' ≤ Fintype.card 𝓑.Index2, (θ • (1 : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) _) +
+  have hIterMem : ∀ e' ≤ Fintype.card 𝓑.Index2, (θ • (1 : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) _) +
       ∑ l, ∑ j ∈ range (2 * D), δ l j • (W e' l j).map fun a => PowerSeries.C (MvPolynomial.C a)).det ∈
-      S''.V 0 ((𝓑.m + 1) * (Fintype.card M * 9 * s + 3)) := fun e' heBound2 =>
-    mem_of_weight_eq_of_le S'' (det_smul_one_add_sum_mem hDet6 S'' θ δ _ (2 * D) _ (fun l j => Pi.single l ((j : ℤ) + 1)) hθ hDeltaS
-      fun l j a b => by simpa using powerSeries_C_mem hS'' (constant_mem_of_mem hS' (hW e' heBound2 l j a b))) rfl
+      S''.V 0 ((𝓑.m + 1) * (Fintype.card M * 9 * s + 3)) := fun e' heLe =>
+    mem_of_weight_eq_of_le S'' (det_smul_one_add_sum_mem hDet6 S'' θ δ _ (2 * D) _ (fun l j => Pi.single l ((j : ℤ) + 1)) hθ hDeltaMem
+      fun l j a b => by simpa using powerSeries_C_mem hS'' (constant_mem_of_mem hS' (hW e' heLe l j a b))) rfl
       (le_of_eq (by simp))
   have hExp : ∀ e' : ℕ, expSeries2 (∑ i, MvPolynomial.C (((e' : P.L) - P.x (.inr (p i)) 𝓑.t)⁻¹) *
       MvPolynomial.X i) ∈ S''.V 0 0 := by
@@ -261,11 +261,11 @@ theorem restricted_hankel_growth_reduction : RestrictedHankelGrowthReduction := 
   have hφ : shiftedParameterProduct P e / shiftedParameterProduct P 0 ∈ S.V 0 1 :=
     hS.endpointCutWeight _ (mem_union_right _ (mem_image_of_mem _ (mem_range.2 (Nat.lt_succ_of_le he))))
   have hP := S''.mul_mem _ _ _ _ _ _ (S''.mul_mem _ _ _ _ _ _ (powerSeries_C_mem hS'' (constant_mem_of_mem hS' hφ))
-    (hDetAux4 e he)) (hExp 0)
-  have hQ := S''.mul_mem _ _ _ _ _ _ (hExp e) (hDetAux4 0 (Nat.zero_le _))
+    (hIterMem e he)) (hExp 0)
+  have hQ := S''.mul_mem _ _ _ _ _ _ (hExp e) (hIterMem 0 (Nat.zero_le _))
   have hNSpec2 : IsUnit (PowerSeries.C (MvPolynomial.C (shiftedParameterProduct P 0)) : PowerSeries (MvPolynomial M P.L)) :=
     ((isUnit_iff_ne_zero.2 hN₀).map _).map _
-  have key := dvd_cross_difference_of_congruences _ (hκ.pow _) hNSpec2 (hDivEq2 e (2 * D)) (hDivEq2 0 (2 * D))
+  have key := dvd_cross_difference_of_congruences _ (hκ.pow _) hNSpec2 (hData e (2 * D)) (hData 0 (2 * D))
     (dvd_scaled_det_sub_scaled_det _ θ κ γ δ _ (2 * D) fun l j hj => (hδ l j hj).2)
     (dvd_scaled_det_sub_scaled_det _ θ κ γ δ _ (2 * D) fun l j hj => (hδ l j hj).2)
     (by rw [← hmul, div_mul_cancel₀ _ hN₀])

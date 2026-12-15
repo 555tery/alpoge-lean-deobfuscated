@@ -10,14 +10,14 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 open ArithmeticCore.NumberFields
 
-theorem principal_unit_law_of_shear_laws (hGramInput : FrameLinearityOfTransport) (gram : FrameGramOfTransport) (sub : RowRestrictionOfTransport) (auxData2 : LeftInvarianceOfTransport)
+theorem principal_unit_law_of_shear_laws (frameLinearity : FrameLinearityOfTransport) (gram : FrameGramOfTransport) (sub : RowRestrictionOfTransport) (leftInvariance : LeftInvarianceOfTransport)
     (teichmuller2 : TeichmullerDiagonalOfTransport) (frobeniusInput : TeichmullerShearInvariance) (one : PrincipalUnitDiagonalReduction) : PrincipalUnitDiagonalOfTransport :=
-  fun lim => one lim hGramInput sub gram auxData2 teichmuller2 frobeniusInput
+  fun lim => one lim frameLinearity sub gram leftInvariance teichmuller2 frobeniusInput
 
-theorem combination_laws_of_transport_inputs (hGramInput : FrameLinearityOfTransport) (gram : FrameGramOfTransport) (sub : RowRestrictionOfTransport) (normal : GaussianLimitsOfFrameTransport) (auxData2 : LeftInvarianceOfTransport)
+theorem combination_laws_of_transport_inputs (frameLinearity : FrameLinearityOfTransport) (gram : FrameGramOfTransport) (sub : RowRestrictionOfTransport) (normal : GaussianLimitsOfFrameTransport) (leftInvariance : LeftInvarianceOfTransport)
     (teichmuller2 : TeichmullerDiagonalOfTransport) (frobeniusInput : TeichmullerShearInvariance) (one : PrincipalUnitDiagonalReduction) (unit : UnitRowInvarianceOfDiagonalLaws)
     (auxData7 : ShearBaseOfUnitInvariance) (shearMatrix : AdmissibleRowAdditionInvariance) : FrameCombinationLawsOfTransport :=
-  frame_laws_of_transport_inputs hGramInput gram sub normal auxData2 teichmuller2
-    (principal_unit_law_of_shear_laws hGramInput gram sub auxData2 teichmuller2 frobeniusInput one) unit auxData7 shearMatrix
+  frame_laws_of_transport_inputs frameLinearity gram sub normal leftInvariance teichmuller2
+    (principal_unit_law_of_shear_laws frameLinearity gram sub leftInvariance teichmuller2 frobeniusInput one) unit auxData7 shearMatrix
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2

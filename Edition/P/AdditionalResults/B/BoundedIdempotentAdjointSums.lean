@@ -7,31 +7,31 @@ adjoint products.
 import P.AdditionalResults.S.SimultaneousApproximationAndCoordinates
 import P.AdditionalResults.E.EquivariantContractionAndShortBases
 
-namespace ExplicitArithmeticBounds
+namespace Independence4
 
 open RealInnerProductSpace Module Matrix
 
 def factorialPowerFactorial (t : ℕ) : ℕ := (t.factorial * (t * t + 1) ^ t).factorial
 
-def towerBound5 (t : ℕ) : ℕ := (2 * t * (t + 2) ^ t + 1) ^ t
+def shortBasisBound (t : ℕ) : ℕ := (2 * t * (t + 2) ^ t + 1) ^ t
 
-def primitiveRepBound (t : ℕ) : ℕ := 2 * towerBound5 t * (towerBound5 t).factorial
+def approximationBound (t : ℕ) : ℕ := 2 * shortBasisBound t * (shortBasisBound t).factorial
 
-def combinedBound (t : ℕ) : ℕ :=
-  t.factorial * (primitiveRepBound t * (t * (factorialPowerFactorial t * (primitiveRepBound t * (t + 2) ^ t) * (t + 2) ^ t)) + 1) ^ t
+def finalCoordinateBound (t : ℕ) : ℕ :=
+  t.factorial * (approximationBound t * (t * (factorialPowerFactorial t * (approximationBound t * (t + 2) ^ t) * (t + 2) ^ t)) + 1) ^ t
 
 private theorem le_of_sq_le_mul {a b : ℝ} (hb : 0 ≤ b) (h : a ^ 2 ≤ b * a) : a ≤ b := by
   by_contra! c
   nlinarith
 
-namespace weightedRootTraceStatement
+namespace AdjointEmbedding
 
-variable {R V : Type} [Ring R] [NormedAddCommGroup V] [InnerProductSpace ℝ V] {F : weightedRootTraceStatement R V} {t : ℕ}
+variable {R V : Type} [Ring R] [NormedAddCommGroup V] [InnerProductSpace ℝ V] {F : AdjointEmbedding R V} {t : ℕ}
 
 variable (F) in
-def IsPolarizedBound (t : ℕ) : Prop := ∀ a, ∃ n : ℕ, n ≠ 0 ∧ n • a ∈ AddSubgroup.closure {b | ‖F.embed b‖ ≤ t}
+def GeneratedByShort (t : ℕ) : Prop := ∀ a, ∃ n : ℕ, n ≠ 0 ∧ n • a ∈ AddSubgroup.closure {b | ‖F.embed b‖ ≤ t}
 
-theorem cutOutInDegree_embed : cutOutInDegree F.embed := fun a ha => by
+theorem isSeparated2 : IsSeparated3 F.embed := fun a ha => by
   obtain ⟨z, hz⟩ := F.integral a a
   have h0 : 0 < ‖F.embed a‖ := norm_pos_iff.2 ((map_ne_zero_iff _ F.injective).2 ha)
   rw [real_inner_self_eq_norm_sq] at hz
@@ -39,7 +39,7 @@ theorem cutOutInDegree_embed : cutOutInDegree F.embed := fun a ha => by
   rw [← one_le_sq_iff₀ h0.le, hz]
   exact_mod_cast h1
 
-theorem IsPolarizedBound.mem_hom_iff_intertwines (h : F.IsPolarizedBound t) (f : R →+ V) {W : Submodule ℝ V} (hf : ∀ b, ‖F.embed b‖ ≤ t → f b ∈ W) (a : R) :
+theorem GeneratedByShort.mem_hom_iff_intertwines (h : F.GeneratedByShort t) (f : R →+ V) {W : Submodule ℝ V} (hf : ∀ b, ‖F.embed b‖ ≤ t → f b ∈ W) (a : R) :
     f a ∈ W := by
   obtain ⟨n, n₀, hn⟩ := h a
   have e : f (n • a) ∈ W := (AddSubgroup.closure_le (W.toAddSubgroup.comap f)).2 hf hn
@@ -47,17 +47,17 @@ theorem IsPolarizedBound.mem_hom_iff_intertwines (h : F.IsPolarizedBound t) (f :
 
 variable [FiniteDimensional ℝ V]
 
-theorem IsPolarizedBound.exists_dual_derivations (h : F.IsPolarizedBound t) (ht : finrank ℝ V ≤ t) (φ : R →+ ℤ) :
+theorem GeneratedByShort.exists_inner_eq_smul_functional (h : F.GeneratedByShort t) (ht : finrank ℝ V ≤ t) (φ : R →+ ℤ) :
     ∃ χ, ∀ a, ⟪F.embed a, F.embed χ⟫ = factorialPowerFactorial t * φ a := by
   classical
   obtain ⟨κ, b, -, hs, hi⟩ := exists_linearIndependent' ℝ fun b : {b // ‖F.embed b‖ ≤ t} => F.embed b
   have := hi.finite
   have := Fintype.ofFinite κ
-  have basis : HasShortTangentBasis F.embed (fun k => (b k).1) t :=
+  have basis : ShortSpanningFamily F.embed (fun k => (b k).1) t :=
     ⟨hi, h.mem_hom_iff_intertwines _ fun c hc => hs.ge (Submodule.subset_span ⟨⟨c, hc⟩, rfl⟩), fun k => (b k).2⟩
-  obtain ⟨c, hc, -⟩ := basis.exists_bounded_log_pairing_solution cutOutInDegree_embed le_rfl
+  obtain ⟨c, hc, -⟩ := basis.exists_factorial_coordinates isSeparated2 le_rfl
   choose g hg using F.integral
-  obtain ⟨G, hG⟩ := exists_left_inverse_mul_scalar (G := of fun i j => g (b i) (b j)) (X := t * t)
+  obtain ⟨G, hG⟩ := exists_mul_eq_factorial_smul_one (G := of fun i j => g (b i) (b j)) (X := t * t)
     (fun e => det_gram_ne_zero_iff_linearIndependent.2 hi <| by
       rw [← Int.cast_eq_zero (α := ℝ), Int.cast_det] at e
       exact (congrArg det (Matrix.ext fun i j => hg _ _)).trans e)
@@ -84,18 +84,18 @@ theorem IsPolarizedBound.exists_dual_derivations (h : F.IsPolarizedBound t) (ht 
     rw [map_zsmul, map_zsmul, ← Int.cast_smul_eq_zsmul ℝ, real_inner_smul_left, on, smul_eq_mul, Int.cast_mul,
       mul_left_comm]
 
-theorem IsPolarizedBound.exists_pair_det_eq_vanishingProduct (h : F.IsPolarizedBound t) (ht : finrank ℝ V ≤ t) (M : Submodule R R) :
+theorem GeneratedByShort.exists_bounded_coordinates2 (h : F.GeneratedByShort t) (ht : finrank ℝ V ≤ t) (M : Submodule R R) :
     ∃ (r n : ℕ) (x : Fin r → M) (c : M →+ Fin r → ℤ), r ≤ t ∧ n ≠ 0 ∧ Function.Injective c ∧
       (∀ k, c (x k) = Pi.single k (n : ℤ)) ∧
-        ∀ (a : R) k l, |(c (a • x k) l : ℝ)| ≤ primitiveRepBound t * (t + 2) ^ t * ‖F.embed a‖ := by
+        ∀ (a : R) k l, |(c (a • x k) l : ℝ)| ≤ approximationBound t * (t + 2) ^ t * ‖F.embed a‖ := by
   obtain ⟨ι, r, x, hr, hA, hι, basis⟩ := exists_equivariant_short_basis (A := fun (a : R) (m : M) => a • m) (B := F.action)
-    (fun a => ⟨_, F.innerActionAdjoint a⟩) ht
+    (fun a => ⟨_, F.action_adjoint a⟩) ht
     (fun W hW a v hWitness => h.mem_hom_iff_intertwines ((LinearMap.applyₗ v).toAddMonoidHom.comp F.action) (fun b hb => hW b
-      (fun u => (F.normActionLe b u).trans (mul_le_mul_of_nonneg_right hb (norm_nonneg _))) v hWitness) a)
-    (ι := F.embed.comp M.subtype.toAddMonoidHom) (fun a m => F.embedMul a m)
-    fun m hm => cutOutInDegree_embed _ (mt Submodule.coe_eq_zero.1 hm)
-  obtain ⟨c, c1, c2, finiteness_branch_of_auxiliary_results⟩ := basis.exists_bounded_log_pairing_solution hι (K := towerBound5 t) <| by
-    rw [Fintype.card_fin, towerBound5]
+      (fun u => (F.norm_action_le2 b u).trans (mul_le_mul_of_nonneg_right hb (norm_nonneg _))) v hWitness) a)
+    (ι := F.embed.comp M.subtype.toAddMonoidHom) (fun a m => F.embed_mul a m)
+    fun m hm => isSeparated2 _ (mt Submodule.coe_eq_zero.1 hm)
+  obtain ⟨c, c1, c2, finiteness_branch_of_auxiliary_results⟩ := basis.exists_factorial_coordinates hι (K := shortBasisBound t) <| by
+    rw [Fintype.card_fin, shortBasisBound]
     gcongr
     omega
   refine ⟨r, _, x, c, hr, Nat.factorial_ne_zero _, (injective_iff_map_eq_zero c).2 fun m hm => ?_, c2, fun a k l => ?_⟩
@@ -107,18 +107,18 @@ theorem IsPolarizedBound.exists_pair_det_eq_vanishingProduct (h : F.IsPolarizedB
     rw [e, norm_zero] at this
     linarith
   · refine (finiteness_branch_of_auxiliary_results _ l).trans ?_
-    rw [hA, mul_assoc (primitiveRepBound t : ℝ), mul_comm _ ‖F.embed a‖]
-    refine mul_le_mul_of_nonneg_left ((F.normActionLe _ _).trans ?_) (Nat.cast_nonneg _)
+    rw [hA, mul_assoc (approximationBound t : ℝ), mul_comm _ ‖F.embed a‖]
+    refine mul_le_mul_of_nonneg_left ((F.norm_action_le2 _ _).trans ?_) (Nat.cast_nonneg _)
     exact mul_le_mul_of_nonneg_left (by exact_mod_cast basis.short k) (norm_nonneg _)
 
-theorem IsPolarizedBound.exists_adjoint_sum_of_idempotent (h : F.IsPolarizedBound t) (ht : finrank ℝ V ≤ t) {e : R} (he : e * e = e) :
+theorem GeneratedByShort.exists_adjoint_sum_of_idempotent (h : F.GeneratedByShort t) (ht : finrank ℝ V ≤ t) {e : R} (he : e * e = e) :
     ∃ (r : ℕ) (x : Fin r → R) (w : R), (∀ k, x k * e = x k) ∧
-      w * ∑ k, F.adjoint (x k) * x k = (combinedBound t).factorial • e := by
+      w * ∑ k, F.adjoint (x k) * x k = (finalCoordinateBound t).factorial • e := by
   let M : Submodule R R := LinearMap.eqLocus (LinearMap.toSpanSingleton R R e) LinearMap.id
   let u : M := ⟨e, he⟩
   have hu : ∀ m : M, (m : R) • u = m := fun m => Subtype.ext m.2
-  obtain ⟨r, n, x, c, hr, n₀, hc, c1, c2⟩ := h.exists_pair_det_eq_vanishingProduct ht M
-  choose χ hχ using fun l => h.exists_dual_derivations ht
+  obtain ⟨r, n, x, c, hr, n₀, hc, c1, c2⟩ := h.exists_bounded_coordinates2 ht M
+  choose χ hχ using fun l => h.exists_inner_eq_smul_functional ht
     (((Pi.evalAddMonoidHom _ l).comp c).comp (LinearMap.toSpanSingleton R M u).toAddMonoidHom)
   replace hχ : ∀ l (m : M), ⟪F.embed m, F.embed (χ l)⟫ = factorialPowerFactorial t * c m l := fun l m =>
     (hχ l m).trans (congrArg (fun y => (factorialPowerFactorial t : ℝ) * c y l) (hu m))
@@ -128,13 +128,13 @@ theorem IsPolarizedBound.exists_adjoint_sum_of_idempotent (h : F.IsPolarizedBoun
   have linear : ∀ z : Fin r → ℤ, c ((∑ l, z l • χ l) • s) = z ᵥ* of fun l => c (χ l • s) := fun z => by
     simp only [Finset.sum_smul, smul_assoc, map_sum, map_zsmul, vecMul_eq_sum]
     rfl
-  have short : ∀ l k, ‖F.embed (χ l * F.adjoint (x k))‖ ≤ factorialPowerFactorial t * (primitiveRepBound t * (t + 2) ^ t) :=
+  have short : ∀ l k, ‖F.embed (χ l * F.adjoint (x k))‖ ≤ factorialPowerFactorial t * (approximationBound t * (t + 2) ^ t) :=
     fun l k => by
       refine le_of_sq_le_mul (by positivity) ?_
-      rw [← real_inner_self_eq_norm_sq, ← F.innerEmbedMul, mul_assoc (factorialPowerFactorial t : ℝ)]
+      rw [← real_inner_self_eq_norm_sq, ← F.inner_embed_mul_adjoint, mul_assoc (factorialPowerFactorial t : ℝ)]
       exact (hχ l (_ • x k)).trans_le (mul_le_mul_of_nonneg_left ((le_abs_self _).trans (c2 _ k l)) (Nat.cast_nonneg _))
-  obtain ⟨G, hG⟩ := exists_left_inverse_mul_scalar (G := of fun l => c (χ l • s))
-    (X := primitiveRepBound t * (t * (factorialPowerFactorial t * (primitiveRepBound t * (t + 2) ^ t) * (t + 2) ^ t))) (t := t)
+  obtain ⟨G, hG⟩ := exists_mul_eq_factorial_smul_one (G := of fun l => c (χ l • s))
+    (X := approximationBound t * (t * (factorialPowerFactorial t * (approximationBound t * (t + 2) ^ t) * (t + 2) ^ t))) (t := t)
     (fun e => by
       obtain ⟨z, z₀, hz⟩ := exists_vecMul_eq_zero_iff.2 e
       have pair : ∀ m : M, ⟪F.embed m, F.embed (∑ l, z l • χ l)⟫ = factorialPowerFactorial t * (z ⬝ᵥ c m : ℤ) := fun m => by
@@ -143,11 +143,11 @@ theorem IsPolarizedBound.exists_adjoint_sum_of_idempotent (h : F.IsPolarizedBoun
           rw [map_zsmul, ← Int.cast_smul_eq_zsmul ℝ, real_inner_smul_right, hχ, Int.cast_mul, mul_left_comm]
       have p := pair ((∑ l, z l • χ l) • s)
       rw [linear, hz, dotProduct_zero, Int.cast_zero, mul_zero, expand, Submodule.coe_sum, map_sum, sum_inner] at p
-      simp only [Submodule.coe_smul, smul_eq_mul, F.innerEmbedMul (_ * _)] at p
+      simp only [Submodule.coe_smul, smul_eq_mul, F.inner_embed_mul_adjoint (_ * _)] at p
       refine z₀ (funext fun k => ?_)
       have q := pair (x k)
       rw [Finset.sum_eq_zero_iff_of_nonneg fun _ _ => real_inner_self_nonneg] at p
-      rw [← one_mul (x k : R), F.innerEmbedMul, inner_self_eq_zero.1 (p k (Finset.mem_univ k)), inner_zero_right, c1,
+      rw [← one_mul (x k : R), F.inner_embed_mul_adjoint, inner_self_eq_zero.1 (p k (Finset.mem_univ k)), inner_zero_right, c1,
         dotProduct_single] at q
       simpa [factorialPowerFactorial, Nat.factorial_ne_zero, n₀] using q)
     (fun l k => by
@@ -160,11 +160,11 @@ theorem IsPolarizedBound.exists_adjoint_sum_of_idempotent (h : F.IsPolarizedBoun
       ring)
     ((Fintype.card_fin r).trans_le hr)
   refine ⟨r, fun k => x k, ∑ l, (c u ᵥ* G) l • χ l, fun k => (x k).2, ?_⟩
-  have key : (∑ l, (c u ᵥ* G) l • χ l) • s = (combinedBound t).factorial • u := hc <| by
-    rw [linear, vecMul_vecMul, hG, vecMul_smul, vecMul_one, map_nsmul, combinedBound]
+  have key : (∑ l, (c u ᵥ* G) l • χ l) • s = (finalCoordinateBound t).factorial • u := hc <| by
+    rw [linear, vecMul_vecMul, hG, vecMul_smul, vecMul_one, map_nsmul, finalCoordinateBound]
   simpa only [hs, Submodule.coe_smul, Submodule.coe_sum, smul_eq_mul, AddSubmonoidClass.coe_nsmul]
     using congrArg Subtype.val key
 
-end weightedRootTraceStatement
+end AdjointEmbedding
 
-end ExplicitArithmeticBounds
+end Independence4

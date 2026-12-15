@@ -23,20 +23,20 @@ namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated
 open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
 
 theorem normal_bound_ingredients : NormalBoundIngredients where
-  linear := ArithmeticCore.Nullstellensatz2.noether_normalization_holds
-  relation := ArithmeticCore.Nullstellensatz2.algebraic_dependence_degree
-  zeros := ArithmeticCore.Nullstellensatz2.nullstellensatz_from_dependence_holds
-  rank := ArithmeticCore.Nullstellensatz2.certificate_from_nullstellensatz_holds
-  small := Nullstellensatz2.siegel_vanishing_step
-  transfer := ArithmeticCore.Nullstellensatz2.global_height_reduction
+  linear := ArithmeticCore.HeightGrowth.noether_normalization_holds
+  relation := ArithmeticCore.HeightGrowth.algebraic_dependence_degree
+  zeros := ArithmeticCore.HeightGrowth.nullstellensatz_from_dependence_holds
+  rank := ArithmeticCore.HeightGrowth.certificate_from_nullstellensatz_holds
+  small := HeightGrowth.siegel_vanishing_step
+  transfer := ArithmeticCore.HeightGrowth.global_height_reduction
   degree := degree_bound_of_linear_and_minpoly
   witness := matched_generated_forward_reduction
   uniform_bounds_of_system_bounds := common_model_bounds_after_step
   traces := scaled_embedding_trace_descent
-  lintegral_fiber_tsum_change_variables := point_bound_reduction
+  reduction9 := point_bound_reduction
   fields := auxiliary_alternative_holds
 
-theorem auxiliary_or_tangent_alternative (s : ProjectiveModelInputs) (a : ℕ) (lift : HeightBounds3.RationalExtensions.RegularSystemExtension)
+theorem auxiliary_or_tangent_alternative (s : ProjectiveModelInputs) (a : ℕ) (lift : Main7.SubstMap.RegularSystemExtension)
     (minpoly : Size2.MonicRelationDegreeBound) (place : LogJacobianBounds.SeparatingLogValuation) (hDualDerivations : LogJacobianBounds.DualDerivationsExist2)
     (ext : LogJacobianBounds.DerivationBasisExtensionality) : AuxiliaryOrTangentAlternative a (importedProjectiveLevelBound a 9) fun g => 2 ^ importedProjectiveLevelBound a 9 g :=
   normal_bound_at_level_nine s a normal_bound_ingredients lift minpoly place hDualDerivations ext

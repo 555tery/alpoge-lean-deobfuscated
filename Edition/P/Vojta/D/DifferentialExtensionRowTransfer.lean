@@ -13,7 +13,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 
-namespace ArithmeticCore.V.HeightBounds3.Compatibility.RationalRowTransformBound
+namespace ArithmeticCore.V.Main7.Compatibility.RationalRowTransformBound
 open StatementData MvPolynomial Matrix ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.AbcCriteria.Compatibility.RationalRowNormalization
 open Fintype (card)
 
@@ -240,9 +240,9 @@ theorem one_add_mul_double_succ_le_growth_iterate (hG : Good G) {c R b : ℕ} (h
 
 end Bounds
 
-end ArithmeticCore.V.HeightBounds3.Compatibility.RationalRowTransformBound
+end ArithmeticCore.V.Main7.Compatibility.RationalRowTransformBound
 
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
+namespace ArithmeticCore.V.Main7.Compatibility
 open StatementData Matrix ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Compatibility
 open ArithmeticCore.V.AbcCriteria.Compatibility.RationalRowNormalization RationalRowTransformBound
 
@@ -410,4 +410,4 @@ theorem row_transfer_of_two_stage_lift : RationalRowTransformReduction := by
     simp only [placeNorm, bound, Option.elim] at h
     exact_mod_cast h
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

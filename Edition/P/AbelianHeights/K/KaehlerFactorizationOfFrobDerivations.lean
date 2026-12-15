@@ -8,7 +8,7 @@ public import P.AbelianHeights.A.AlgebraicInputStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 theorem exists_kaehler_factorization : KaehlerFactorization := by
   intro p _ B A K _ _ _ _ _ π h hh hB
@@ -18,12 +18,12 @@ theorem exists_kaehler_factorization : KaehlerFactorization := by
   have : IsScalarTower B A K := ⟨fun b a x => by
     change φ (b • a) * x = φ (algebraMap B A b) * (φ a * x)
     rw [Algebra.smul_def, map_mul, mul_assoc]⟩
-  have hAdd2 : ∀ a b, h (a + b) = h a + h b := fun a b => by simp [hh.map_add]
+  have hAdd : ∀ a b, h (a + b) = h a + h b := fun a b => by simp [hh.map_add]
   have hmul : ∀ a b, h (a * b) = φ a * h b + φ b * h a := fun a b => by
     simp [φ, frobenius_def, hh.map_mul]
   let L : A →ₗ[B] K :=
     { toFun := h
-      map_add' := hAdd2
+      map_add' := hAdd
       map_smul' := fun b a => by
         change h (b • a) = φ (algebraMap B A b) * h a
         rw [Algebra.smul_def, hmul, hB, mul_zero, add_zero] }
@@ -35,4 +35,4 @@ theorem exists_kaehler_factorization : KaehlerFactorization := by
     simp [φ, frobenius_def]
   · exact D.liftKaehlerDifferential_comp_D a
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

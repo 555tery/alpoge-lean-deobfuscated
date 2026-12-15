@@ -149,10 +149,10 @@ theorem mem_inertia_of_fixed_reduction {τ : N ≃ₐ[E] N} (hτ : τ ∈ decomp
     rw [hP, Polynomial.eval_prod]
     simp
   obtain ⟨ι, hι⟩ : ∃ ι : inertiaGroup E w, w (τ x - (ι : N ≃ₐ[E] N) x) < 1 := by
-    by_contra imported_bound_spec
-    push Not at imported_bound_spec
+    by_contra hNotLe7
+    push Not at hNotLe7
     rw [hProdBound, map_prod] at hUpper
-    exact (Finset.one_le_prod fun i _ => imported_bound_spec i).not_gt hUpper
+    exact (Finset.one_le_prod fun i _ => hNotLe7 i).not_gt hUpper
   have hsum := w.map_add_lt hι (ι.2.2 x hx)
   rwa [sub_add_sub_cancel] at hsum
 

@@ -110,7 +110,7 @@ theorem sum_mult_above_eq_finrank_mul (v : InfinitePlace K) :
     rw [InfinitePlace.union_ramifiedPlacesOver_unramifiedPlacesOver]
     ext w
     exact comap_eq_iff_lies_over w v
-  have hRam : ∀ w ∈ InfinitePlace.ramifiedPlacesOver L v, (w.mult : ℝ) = 2 := by
+  have hRamifiedMult : ∀ w ∈ InfinitePlace.ramifiedPlacesOver L v, (w.mult : ℝ) = 2 := by
     intro w hw
     rw [InfinitePlace.IsComplex.mult_eq_two (InfinitePlace.isRamified_iff.1 hw.2).1]
     norm_num
@@ -121,23 +121,23 @@ theorem sum_mult_above_eq_finrank_mul (v : InfinitePlace K) :
   have key := InfinitePlace.unramifedPlacesOver_ncard_add_eq_finrank L v
   change ∑ᶠ w ∈ {w : InfinitePlace L | w.comap (algebraMap K L) = v}, (w.mult : ℝ) = _
   rw [hs, finsum_mem_union (InfinitePlace.disjoint_ramifiedPlacesOver_unramifiedPlacesOver L v)
-      (Set.toFinite _) (Set.toFinite _), finsum_mem_congr rfl hRam, finsum_mem_congr rfl hunr,
+      (Set.toFinite _) (Set.toFinite _), finsum_mem_congr rfl hRamifiedMult, finsum_mem_congr rfl hunr,
     finsum_mem_const_eq_ncard_mul, finsum_mem_const_eq_ncard_mul]
-  rcases v.isReal_or_isComplex with hWitness | hWitness
+  rcases v.isReal_or_isComplex with hPlaceType | hPlaceType
   · have hk : (finrank K L : ℝ) = (InfinitePlace.unramifiedPlacesOver L v).ncard +
         2 * (InfinitePlace.ramifiedPlacesOver L v).ncard := by
       rw [← key]; push_cast; ring
-    rw [hWitness.mult_eq_one, hk]
+    rw [hPlaceType.mult_eq_one, hk]
     push_cast
     ring
   · have h0 : InfinitePlace.ramifiedPlacesOver L v = ∅ := by
       refine Set.eq_empty_of_forall_notMem fun w hw => ?_
       have := hw.1
-      exact InfinitePlace.not_isReal_iff_isComplex.2 hWitness
+      exact InfinitePlace.not_isReal_iff_isComplex.2 hPlaceType
         (InfinitePlace.IsRamified.liesOver_isReal_under w v hw.2)
     have hk : (finrank K L : ℝ) = (InfinitePlace.unramifiedPlacesOver L v).ncard := by
       rw [← key, h0]; simp
-    rw [h0, hWitness.mult_eq_two, hk]
+    rw [h0, hPlaceType.mult_eq_two, hk]
     simp
 
 theorem weighted_sum_comap_eq_finrank_mul (f : InfinitePlace K → ℝ) :
@@ -162,12 +162,12 @@ theorem place_restriction_formulas : PlaceRestrictionFormulas := by
   let _ : Algebra K L := ι.toAlgebra
   have : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq fun q => by
     rw [eq_ratCast (algebraMap ℚ L) q, eq_ratCast (algebraMap ℚ K) q, map_ratCast]
-  have hFinrank2 : finrank ℚ K * finrank K L = finrank ℚ L := finrank_mul_finrank ℚ K L
+  have hFinrankMul : finrank ℚ K * finrank K L = finrank ℚ L := finrank_mul_finrank ℚ K L
   refine ⟨⟨restrictFinitePlace K, localDegree K, fun W => ⟨local_degree_pos W, finite_place_algebra_map_eq_pow W⟩, fun w => ?_⟩, fun f => ?_⟩
   · classical
     refine ⟨(finite_places_above (L := L) w).toFinset, fun W => Set.Finite.mem_toFinset _, ?_⟩
-    rw [sum_local_degree_eq_finrank, hFinrank2]
+    rw [sum_local_degree_eq_finrank, hFinrankMul]
   · change (finrank ℚ K : ℝ) * ∑ W : InfinitePlace L, (W.mult : ℝ) * f (W.comap (algebraMap K L)) = _
-    rw [weighted_sum_comap_eq_finrank_mul, ← mul_assoc, ← Nat.cast_mul, hFinrank2]
+    rw [weighted_sum_comap_eq_finrank_mul, ← mul_assoc, ← Nat.cast_mul, hFinrankMul]
 
 end ArithmeticCore.UniformExplicitBoundsForm

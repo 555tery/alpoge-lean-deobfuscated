@@ -87,7 +87,7 @@ private theorem ht_zero {K : Type} [Field K] [NumberField K] : StatementData.ht 
   simp [StatementData.ht, Height.logHeight₁_zero]
 
 theorem exists_model_of_integral_multiple (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers)
-    (G : MvPolynomial (Fin 2) K) (H : ℝ) (hδ : G.totalDegree ≤ δ) (hG : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G))
+    (G : MvPolynomial (Fin 2) K) (H : ℝ) (hδ : G.totalDegree ≤ δ) (hG : IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G))
     (hH : ∀ m, StatementData.ht (G.coeff m) ≤ H) (G₀ : MvPolynomial (Fin 2) (𝓞 K)) (c : K) (hc : c ≠ 0)
     (hG₀ : G₀.map (algebraMap (𝓞 K) K) = c • G) (L : ℝ) (hL : 0 ≤ L)
     (hCoeffLogHouseLe2 : ∀ monomialIndex, Real.log (max 1 (house ((G₀.coeff monomialIndex : 𝓞 K) : K))) ≤ L) :
@@ -112,7 +112,7 @@ theorem exists_model_of_integral_multiple (δ : ℕ) (K : Type) [Field K] [Numbe
     exact (irreducible_isUnit_mul ((isUnit_iff_ne_zero.mpr ((map_ne_zero i).mpr hc)).map
         MvPolynomial.C)).mpr hirr
   have hAevalZero : MvPolynomial.aeval ![x, y] F = 0 := by rw [hFEq, map_mul, hxy, mul_zero]
-  have hMapIrred : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i (G₀.map (algebraMap (𝓞 K) K))) := by
+  have hMapIrred : IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i (G₀.map (algebraMap (𝓞 K) K))) := by
     rw [MvPolynomial.map_map]
     exact ⟨hIrred, Ω, inferInstance, inferInstance, x, y, gg, hx, hgen, hAevalZero, hg2, hGenus⟩
   have hDegPos : 0 < (toIteratedPolynomial G₀).natDegree := by

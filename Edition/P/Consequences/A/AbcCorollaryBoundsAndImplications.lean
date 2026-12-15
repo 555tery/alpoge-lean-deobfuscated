@@ -134,7 +134,8 @@ def WeightedPowerGapOfIntegerAbc : Prop :=
 def WeightedFullTripleOfIntegerAbc : Prop :=
   NaturalRadicalProperties → KFullRadicalPowerBound → ∀ ε K : ℝ, 0 < ε → IntegerAbcInequalityAt ε K → WeightedFullTripleInequalityAt ε K
 
-def RadicalTripleBoundOfNaturalAbc : Prop := NaturalRadicalProperties → ∀ K : ℝ, AbcInequalityAt (1 / 2) K → MatchingRadicalTripleBoundAt K
+def RadicalTripleBoundOfNaturalAbc : Prop := NaturalRadicalProperties → ∀ K : ℝ, AbcInequalityAt (1 / 2) K →
+    MatchingRadicalTripleBoundAt K
 
 def FactorialSquareBoundOfNaturalAbc : Prop :=
   NaturalRadicalProperties → SmoothRadicalBound → ∀ ε K : ℝ, 0 < ε → AbcInequalityAt ε K → FactorialPlusOneSquareBoundAt ε K
@@ -144,7 +145,8 @@ def PowerFactorialBoundOfIntegerAbc : Prop :=
     ShiftedPowerFactorialBoundAt ε K
 
 def PowerfulPartBoundOfNaturalAbc : Prop :=
-  NaturalRadicalProperties → KFullRadicalPowerBound → ∀ ε K : ℝ, 0 < ε → 1 ≤ K → AbcInequalityAt ε K → PowerMinusOnePowerfulPartBoundAt ε K
+  NaturalRadicalProperties → KFullRadicalPowerBound → ∀ ε K : ℝ, 0 < ε → 1 ≤ K → AbcInequalityAt ε K →
+      PowerMinusOnePowerfulPartBoundAt ε K
 
 def PowerfulTripleBoundOfNaturalAbc : Prop :=
   NaturalRadicalProperties → KFullRadicalPowerBound → ∀ K : ℝ, AbcInequalityAt (1 / 6) K → ConsecutivePowerfulTripleBoundAt K
@@ -156,7 +158,8 @@ def ShiftedFactorialBoundOfIntegerAbc : Prop :=
   NaturalRadicalProperties → SmoothRadicalBound → ∀ ε K : ℝ, 0 < ε → IntegerAbcInequalityAt ε K → ShiftedFactorialRadicalInequalityAt ε K
 
 def FibonacciBoundOfIntegerAbc : Prop :=
-  NaturalRadicalProperties → FibonacciLucasSquareIdentity → ∀ ε K : ℝ, 0 < ε → IntegerAbcInequalityAt ε K → FibonacciRadicalInequalityAt ε K
+  NaturalRadicalProperties → FibonacciLucasSquareIdentity → ∀ ε K : ℝ, 0 < ε → IntegerAbcInequalityAt ε K →
+      FibonacciRadicalInequalityAt ε K
 
 def GeometricSumBoundOfNaturalAbc : Prop :=
   NaturalRadicalProperties → ∀ K : ℝ, AbcInequalityAt (1 / 17) K → GeometricSumPowerBoundAt K
@@ -181,7 +184,8 @@ def PowerDifferenceFiniteOfWeightedGap : Prop := (∃ K, WeightedPowerGapInequal
 
 def PerfectPowerGapOfWeightedPowerGap : Prop := (∀ ε : ℝ, 0 < ε → ∃ K, WeightedPowerGapInequalityAt ε K) → PerfectPowerGapBound
 
-def FermatCatalanOfFullTripleBound : Prop := ReciprocalTripleGap → (∃ K, WeightedFullTripleInequalityAt (1 / 83) K) → WeightedFermatCatalanFiniteness
+def FermatCatalanOfFullTripleBound : Prop := ReciprocalTripleGap → (∃ K, WeightedFullTripleInequalityAt (1 / 83) K) →
+    WeightedFermatCatalanFiniteness
 
 def HighPowerSumFiniteOfFermatCatalan : Prop := WeightedFermatCatalanFiniteness → PrimitiveHighPowerSumFiniteness
 
@@ -203,7 +207,8 @@ def NonWieferichCountOfPrimitiveDensity : Prop :=
 
 def PowerfulTripleFiniteOfBound : Prop := (∃ K, ConsecutivePowerfulTripleBoundAt K) → ConsecutivePowerfulTripleFiniteness
 
-def ShiftedPowerRadicalLowerOfInequality : Prop := (∀ ε : ℝ, 0 < ε → ∃ K, ShiftedPowerRadicalInequalityAt ε K) → ShiftedPowerRadicalLowerBound
+def ShiftedPowerRadicalLowerOfInequality : Prop := (∀ ε : ℝ, 0 < ε → ∃ K, ShiftedPowerRadicalInequalityAt ε K) →
+    ShiftedPowerRadicalLowerBound
 
 def PowerfulPowerFiniteOfRadicalLower : Prop := KFullRadicalPowerBound → ShiftedPowerRadicalLowerBound → PowerfulShiftedPowerFiniteness
 
@@ -228,6 +233,7 @@ def EqualRadicalGapOfInequality : Prop :=
 
 def SmoothCoprimeSumOfInequality : Prop := (∃ ε K : ℝ, 0 < ε ∧ AbcSmoothBound ε K) → SmoothCoprimeSumBound
 
-def LargePrimeFactorOfRadicalAndDivisors : Prop := DivisorCountSubpowerBound2 → ShiftedPowerRadicalLowerBound → PowerMinusOneLargePrimeFactor
+def LargePrimeFactorOfRadicalAndDivisors : Prop := DivisorCountSubpowerBound2 → ShiftedPowerRadicalLowerBound →
+    PowerMinusOneLargePrimeFactor
 
 end ArithmeticResults

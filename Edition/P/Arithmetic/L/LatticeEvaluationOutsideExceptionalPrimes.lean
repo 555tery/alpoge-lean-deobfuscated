@@ -22,10 +22,10 @@ def admissibleRegion : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (�
     ∀ P, P ∉ B → ∀ V : α → (A.res P).M.Sub Unit,
       dist2 (A.red P (x.eval f)) (x.eval V) ≤ atomSum2 (fun a => dist2 (A.red P (f a)) (V a)) x + atomCount3 x * η
 
-theorem reduction_estimate_of_defect_bound (r2 : hVolumeBound) (hMeasureEq2 : ConjugationEstimates) : admissibleRegion := by
+theorem reduction_estimate_of_defect_bound (r2 : hVolumeBound) (hMeasureEq2 : ExistsLocalChart) : admissibleRegion := by
   intro A d α f D η x hx hη
   obtain ⟨B, hB, hP⟩ := hMeasureEq2 A d α f D η x hx hη
-  exact ⟨B, hB, fun P hBControl V => (r2 A d P α f V x (LatticeExpression.everyAtom.mono (fun _ h => h.1) hx)).trans
-    (add_le_add le_rfl (hP P hBControl))⟩
+  exact ⟨B, hB, fun P hPMem V => (r2 A d P α f V x (LatticeExpression.everyAtom.mono (fun _ h => h.1) hx)).trans
+    (add_le_add le_rfl (hP P hPMem))⟩
 
 end ArithmeticCore.E.Preliminaries

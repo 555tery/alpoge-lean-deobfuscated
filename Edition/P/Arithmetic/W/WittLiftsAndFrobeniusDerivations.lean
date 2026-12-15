@@ -29,7 +29,7 @@ variable (K A) in
 structure WittCurveModel where
   red : A →+* K
   coord : A
-  reduction_algebraMap : ∀ l : WittTwo p k, red (algebraMap (WittTwo p k) A l) = algebraMap k K (firstCoeff l)
+  red_algebraMap : ∀ l : WittTwo p k, red (algebraMap (WittTwo p k) A l) = algebraMap k K (firstCoeff l)
   isUnitOfRedNeZero : ∀ u, red u ≠ 0 → IsUnit u
   derivZeroOfCoordZero : ∀ D, IsFrobeniusDerivation p k red D → D coord = 0 → ∀ u, D u = 0
   liftExists3 : Nonempty (CompatibleReductionLift p k red)
@@ -42,7 +42,7 @@ variable {red : A →+* K}
 def secondCoordinate (φ : CompatibleReductionLift p k red) (u : A) : K := secondCoeff (φ.hom u)
 
 theorem second_coord_add (φ : CompatibleReductionLift p k red) (u v : A) :
-    φ.secondCoordinate (u + v) = φ.secondCoordinate u + φ.secondCoordinate v + floorMismatchSet p (red u) (red v) := by
+    φ.secondCoordinate (u + v) = φ.secondCoordinate u + φ.secondCoordinate v + signedWittAddCorrection p (red u) (red v) := by
   simp only [secondCoordinate, map_add, secondCoeff_add, homRed]
 
 theorem second_coord_mul [CharP K p] (φ : CompatibleReductionLift p k red) (u v : A) :
@@ -79,12 +79,12 @@ theorem red_aevalAeval (x y : A) (Q : (WittTwo p k)[X][Y]) :
     M.red (aevalAeval x y Q) = aevalAeval (M.red x) (M.red y) (reduceCoeffs2 Q) := by
   have h : M.red.comp (aevalAeval x y : (WittTwo p k)[X][Y] →ₐ[WittTwo p k] A).toRingHom =
       (aevalAeval (M.red x) (M.red y) : k[X][Y] →ₐ[k] K).toRingHom.comp (mapRingHom (mapRingHom firstCoeff)) := by
-    ext c <;> simp [M.reduction_algebraMap]
+    ext c <;> simp [M.red_algebraMap]
   exact congr($h Q)
 
 theorem red_aeval_eq_aeval_map_first_coeff (x : A) (Q : (WittTwo p k)[X]) : M.red (aeval x Q) = aeval (M.red x) (Q.map firstCoeff) := by
   have h : M.red.comp (algebraMap (WittTwo p k) A) = (algebraMap k K).comp firstCoeff :=
-    RingHom.ext M.reduction_algebraMap
+    RingHom.ext M.red_algebraMap
   rw [aeval_def, aeval_def, hom_eval₂, h, eval₂_map]
 
 theorem red_ring_inverse (u : A) : M.red (Ring.inverse u) = (M.red u)⁻¹ := by
@@ -100,7 +100,7 @@ theorem derivation_pow_isFrobeniusDerivation : IsFrobeniusDerivation p k M.red f
   map_add u v := by simp only [map_add, add_pow_char]
   map_mul u v := by simp only [map_mul, Derivation.leibniz, smul_eq_mul, add_pow_char, mul_pow]
   map_algebraMap l := by
-    simp only [M.reduction_algebraMap, Derivation.map_algebraMap, zero_pow (Fact.out : p.Prime).ne_zero]
+    simp only [M.red_algebraMap, Derivation.map_algebraMap, zero_pow (Fact.out : p.Prime).ne_zero]
 
 def shift (φ : M.Lift) (ξ : K) : M.Lift where
   hom :=
@@ -119,7 +119,7 @@ def shift (φ : M.Lift) (ξ : K) : M.Lift where
         abel }
   homRed u := by simp [φ.homRed]
   homAlgebraMap l := by
-    simp [M.reduction_algebraMap, φ.homAlgebraMap, zero_pow (Fact.out : p.Prime).ne_zero]
+    simp [M.red_algebraMap, φ.homAlgebraMap, zero_pow (Fact.out : p.Prime).ne_zero]
 
 theorem second_coord_shift (φ : M.Lift) (ξ : K) (u : A) :
     (M.shift d φ ξ).secondCoordinate u = φ.secondCoordinate u + ξ * d (M.red u) ^ p :=

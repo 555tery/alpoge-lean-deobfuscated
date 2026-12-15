@@ -15,9 +15,9 @@ open MvPolynomial
 theorem dual_derivations_exist : DualDerivationsExist2 := by
   intro K _ _ κ ι _ T hT
   let _ : Algebra (MvPolynomial ι κ) K := (aeval T : MvPolynomial ι κ →ₐ[κ] K).toRingHom.toAlgebra
-  have hMapEq12 : ∀ p, algebraMap (MvPolynomial ι κ) K p = aeval T p := fun _ => rfl
+  have hAlgebraMapEq : ∀ p, algebraMap (MvPolynomial ι κ) K p = aeval T p := fun _ => rfl
   have _ : IsScalarTower κ (MvPolynomial ι κ) K := IsScalarTower.of_algebraMap_eq fun r => by
-    rw [hMapEq12, MvPolynomial.algebraMap_eq, aeval_C]
+    rw [hAlgebraMapEq, MvPolynomial.algebraMap_eq, aeval_C]
   have _ : FaithfulSMul (MvPolynomial ι κ) K := (faithfulSMul_iff_algebraMap_injective _ _).2 hT.1
   have halg : ∀ x : K, IsAlgebraic (MvPolynomial ι κ) x := by
     intro x
@@ -49,14 +49,14 @@ theorem dual_derivations_exist : DualDerivationsExist2 := by
     Algebra.FormallyEtale.comp (MvPolynomial ι κ) (FractionRing (MvPolynomial ι κ)) K
   have hb := KaehlerDifferential.isBaseChange_of_formallyEtale κ (MvPolynomial ι κ) K
   let b := hb.basis (KaehlerDifferential.mvPolynomialBasis κ ι)
-  have hBetaT2 : ∀ j, b j = KaehlerDifferential.D κ K (T j) := fun j => by
-    rw [IsBaseChange.basis_apply, KaehlerDifferential.mvPolynomialBasis_apply, KaehlerDifferential.map_D, hMapEq12, aeval_X]
+  have hBasisD : ∀ j, b j = KaehlerDifferential.D κ K (T j) := fun j => by
+    rw [IsBaseChange.basis_apply, KaehlerDifferential.mvPolynomialBasis_apply, KaehlerDifferential.map_D, hAlgebraMapEq, aeval_X]
   refine ⟨fun i => Derivation.restrictScalars ℚ ((b.coord i).compDer (KaehlerDifferential.D κ K)),
     fun i x hx => ?_, fun i j => ?_⟩
   · change (b.coord i).compDer (KaehlerDifferential.D κ K) (algebraMap κ K ⟨x, hx⟩) = 0
     exact Derivation.map_algebraMap _ _
   · change b.coord i (KaehlerDifferential.D κ K (T j)) = _
-    rw [← hBetaT2, b.coord_apply, b.repr_self, Finsupp.single_apply]
+    rw [← hBasisD, b.coord_apply, b.repr_self, Finsupp.single_apply]
     by_cases h : i = j
     · subst h; simp
     · simp [h, Ne.symm h]

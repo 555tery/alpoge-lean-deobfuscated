@@ -22,12 +22,14 @@ def UniformIdealHeightEstimate (G : ℕ → ℕ) : Prop := SubsetPlaceVojtaBound
 def DistinctPointProductHeightBound (G : ℕ → ℕ) : Prop :=
   ∀ (g : ℕ) (L : Type) [Field L] [NumberField L] (N : ℕ) (e : Fin N → L) (A : Finset (Fin N)),
     N ≤ g → (∀ a, ht (e a) ≤ g) → Set.InjOn e A → ∀ x : L, (∀ a ∈ A, x ≠ e a) →
-      ((A.card : ℝ) - 1) * ht x ≤ QuadraticModelGenusFormula.normalizedLogHeight (PairHeightReductions2.restrictedReciprocalDifferences A e x) + G g
+      ((A.card : ℝ) - 1) * ht x ≤ QuadraticModelGenusFormula.normalizedLogHeight
+          (PairHeightReductions2.restrictedReciprocalDifferences A e x) + G g
 
 def PointProductHeightReduction : Prop := ∀ G G', Lift G G' → LogHeightLeSumCoordinateHeights2 → DistinctPointProductHeightBound G'
 
 def DualNumberProductReduction : Prop :=
-  ∀ G G', Lift G G' → LogHeightLeSumCoordinateHeights2 → BoundedNonunitPrimeSupport → BoundedIntegralMinpolyMultiple G → DistinctPointProductHeightBound G →
+  ∀ G G', Lift G G' → LogHeightLeSumCoordinateHeights2 → BoundedNonunitPrimeSupport → BoundedIntegralMinpolyMultiple G →
+      DistinctPointProductHeightBound G →
     UniformIdealHeightEstimate G → TwoVariableHeightBound G'
 
 def TwentyPointConfigurationExists : Prop := ∃ g S p, TwentyPointConfiguration g S p

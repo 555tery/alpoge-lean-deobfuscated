@@ -11,9 +11,11 @@ namespace AbelianSetting2
 
 open ArithmeticResults.LogCotangent2 ArithmeticCore.V.Vojta
 
-def PresentationBounds : Prop := ProjectiveGroupModel → OrdinaryCotangentRealization → ∀ G G', IteratedLift 1 G G' → AdditionLawIdentities G →
+def PresentationBounds : Prop := ProjectiveGroupModel → OrdinaryCotangentRealization → ∀ G G', IteratedLift 1 G G' →
+    AdditionLawIdentities G →
   CosetOrHeightBound2 G → importedOffCosetsWith G' (growthValue G')
 
-def AdditionLawsFromProjectiveModel : Prop := ProjectiveGroupModel → ClosedSetHomogeneousCuts → OrdinaryCotangentRealization → importedAdditionLawsExist
+def AdditionLawsFromProjectiveModel : Prop := ProjectiveGroupModel → ClosedSetHomogeneousCuts →
+    OrdinaryCotangentRealization → importedAdditionLawsExist
 
 end AbelianSetting2

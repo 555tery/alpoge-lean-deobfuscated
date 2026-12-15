@@ -50,7 +50,7 @@ theorem valuation_one_of_shared_germ {M : ImportedModel} (hG : ModelValuationPro
   have hg1 : Γ'.V.valuation g = 1 := by
     rw [hg, map_mul, map_inv₀, ← ha, mul_inv_cancel₀ hNz2]
   have hgV : g ∈ Γ'.V := (Γ'.V.valuation_le_one_iff g).1 hg1.le
-  have hgA : g ∈ A := hA'.countable_saturation_internal g hgV a0 (by rintro rfl; exact ha0 (map_zero _))
+  have hgA : g ∈ A := hA'.saturated g hgV a0 (by rintro rfl; exact ha0 (map_zero _))
     (by rw [hsg]; exact hs)
   have hgValLeOne : Γ.V.valuation g ≤ 1 := (Γ.V.valuation_le_one_iff g).2 (hA.le hgA)
   have hm : a0 ∈ IsLocalRing.maximalIdeal M.O := (base_valuation_lt_one_iff_maximal Γ' a0).1 (ha ▸ hlt)

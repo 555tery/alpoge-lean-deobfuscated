@@ -11,9 +11,9 @@ import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.HeightBounds3
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses (generated_app power2 IndependentOverConstants)
+namespace ArithmeticCore.V.Main7.Main9
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.Main7
+open ArithmeticCore.V.AbcCriteria.Main9 (generated_app power2 IndependentOverConstants)
 
 section Word
 variable {K : Type} [Field K] [CharZero K]
@@ -362,4 +362,4 @@ theorem monomial_independence_or_integrals : FirstIntegralsDichotomyStep := by
     exact hcc i l a
 
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

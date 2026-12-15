@@ -66,8 +66,8 @@ theorem extended_stage_and_norm_bounds : ExtendedStageAndNormBounds := by
             Finset.sum_le_sum fun j _ => (hm j).2.2.2
         _ = s * Real.log (9 * balanceConstant F ^ 2) := by simp
         _ ≤ J := by
-          by_cases hLBound : 0 ≤ Real.log (9 * balanceConstant F ^ 2)
-          · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hsk) hLBound).trans hL
+          by_cases hLogNonneg58 : 0 ≤ Real.log (9 * balanceConstant F ^ 2)
+          · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hsk) hLogNonneg58).trans hL
           · have hs0 : (0 : ℝ) ≤ s := Nat.cast_nonneg _
             nlinarith
     calc logNorm2 (M * ∏ j, m j) ≤ logNorm2 M + ∑ j, logNorm2 (m j) :=

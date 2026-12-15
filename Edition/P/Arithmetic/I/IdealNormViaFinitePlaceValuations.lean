@@ -11,7 +11,7 @@ public import P.Arithmetic.L.LatticeConvolutionArithmeticReduction
 public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open NumberField Ideal
 
 namespace IdealNormFinitePlaceBound
@@ -64,4 +64,4 @@ theorem ideal_norm_finite_place_bound_holds : IdealNormFinitePlaceBound := by
       fun w hw => Set.mem_iUnion.mpr ⟨b w, fun h => hw ?_⟩
     simp [h]
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

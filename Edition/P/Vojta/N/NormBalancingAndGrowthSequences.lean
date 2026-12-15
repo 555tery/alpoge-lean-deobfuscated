@@ -93,7 +93,7 @@ theorem exists_nat_seq_dominating_partial_sums (A W r : ℝ) (d : ℕ) (hA : 0 �
     have : 4 * W * d / r ≤ (Q : ℝ) - 1 := by linarith
     rw [div_le_iff₀ hr] at this
     linarith
-  have hGeom : (∑ i ∈ Finset.range j, (Q : ℝ) ^ i) * ((Q : ℝ) - 1) = (Q : ℝ) ^ j - 1 := geom_sum_mul _ _
+  have hGeomSum : (∑ i ∈ Finset.range j, (Q : ℝ) ^ i) * ((Q : ℝ) - 1) = (Q : ℝ) ^ j - 1 := geom_sum_mul _ _
   have hS : 0 ≤ ∑ i ∈ Finset.range j, (Q : ℝ) ^ i := Finset.sum_nonneg fun i _ => by positivity
   push_cast
   rw [← Finset.mul_sum]
@@ -103,7 +103,7 @@ theorem exists_nat_seq_dominating_partial_sums (A W r : ℝ) (d : ℕ) (hA : 0 �
         gcongr
     _ = r / 4 * (B * (Q : ℝ) ^ j) := by
         rw [show r / 4 * ((Q : ℝ) - 1) * (B * ∑ i ∈ Finset.range j, (Q : ℝ) ^ i) =
-          r / 4 * B * ((∑ i ∈ Finset.range j, (Q : ℝ) ^ i) * ((Q : ℝ) - 1)) by ring, hGeom]
+          r / 4 * B * ((∑ i ∈ Finset.range j, (Q : ℝ) ^ i) * ((Q : ℝ) - 1)) by ring, hGeomSum]
         ring
 
 end ArithmeticCore.V.QuotientClosure.NormBalancing

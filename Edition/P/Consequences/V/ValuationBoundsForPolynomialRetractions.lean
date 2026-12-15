@@ -32,7 +32,7 @@ theorem valuation_mul_le_of_mem {E : Type} [Field E] (O : ValuationSubring E) {c
   exact le_trans (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 hc)) hh
 
 theorem valuation_natCast_eq_one_of_not_dvd {E : Type} [Field E] (O : ValuationSubring E) {p m : ℕ} (hp : p.Prime)
-    (hvAux6 : O.valuation (p : E) < 1) (hm : ¬ p ∣ m) : O.valuation (m : E) = 1 := by
+    (hValLt17 : O.valuation (p : E) < 1) (hm : ¬ p ∣ m) : O.valuation (m : E) = 1 := by
   refine le_antisymm (valuation_nat_cast_le_one3 O m) (not_lt.1 fun hlt => ?_)
   obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.2 ((Nat.coprime_comm.1 (hp.coprime_iff_not_dvd.2 hm)))
   have hab' : (a : E) * (m : E) + (b : E) * (p : E) = 1 := by exact_mod_cast congrArg (Int.cast : ℤ → E) hab
@@ -41,7 +41,7 @@ theorem valuation_natCast_eq_one_of_not_dvd {E : Type} [Field E] (O : ValuationS
     rw [← hab']
     refine lt_of_le_of_lt (O.valuation.map_add _ _) (max_lt ?_ ?_) <;> rw [map_mul]
     · exact lt_of_le_of_lt (mul_le_of_le_one_left' (hint a)) hlt
-    · exact lt_of_le_of_lt (mul_le_of_le_one_left' (hint b)) hvAux6
+    · exact lt_of_le_of_lt (mul_le_of_le_one_left' (hint b)) hValLt17
   simp at this
 
 theorem eval_alg_equiv_of_coeff_fixed {E σ F : Type} [Field E] [Fintype σ] [CommRing F] [Algebra F E] (τ : E ≃ₐ[F] E)
@@ -97,7 +97,7 @@ theorem valuation_eval_sub_base_le_size {X : S.G.RationalPoint2 S.E} (hX : R.Sma
 
 theorem valuation_denominator_sub_one_le {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) :
     O.valuation (eval (R.normalizedRep2 X) (R.f R.o) - 1) ≤ R.size X := by
-  simpa [R.renameToChartVariables.2.1] using R.valuation_eval_sub_base_le_size hX R.o
+  simpa [R.inChart.2.1] using R.valuation_eval_sub_base_le_size hX R.o
 
 theorem valuation_denominator_eq_one {X : S.G.RationalPoint2 S.E} (hX : R.Small2 X) :
     O.valuation (eval (R.normalizedRep2 X) (R.f R.o)) = 1 := by
@@ -153,7 +153,7 @@ theorem retract_quadratic_error_bound {X : S.G.RationalPoint2 S.E} (hX : R.Small
   have hγ : γ ≤ 1 := hX.size_lt_one2.le
   have hGammaMul : γ * γ ≤ γ := mul_le_of_le_one_left' hγ
   have hrAux : O.valuation (TriBits - R.e l - al) ≤ γ * γ := R.approx hX l
-  have hro : O.valuation (rational_phase_finite_order - 1 - sign2) ≤ γ * γ := by simpa [R.renameToChartVariables.2.1] using R.approx hX R.o
+  have hro : O.valuation (rational_phase_finite_order - 1 - sign2) ≤ γ * γ := by simpa [R.inChart.2.1] using R.approx hX R.o
   have haLe4 : O.valuation al ≤ γ := valuation_sum_mul_le O (R.linear_coeff_mem l) ((R.size_le_iff3 X _).1 le_rfl)
   have hao : O.valuation sign2 ≤ γ := valuation_sum_mul_le O (R.linear_coeff_mem R.o) ((R.size_le_iff3 X _).1 le_rfl)
   have hControl8 : O.valuation (rational_phase_finite_order - 1) ≤ γ := R.valuation_denominator_sub_one_le hX
@@ -307,7 +307,7 @@ theorem le_retract_size_double_nsmul {X : S.G.RationalPoint2 S.E} (hX : R.Small2
 end PolynomialRetraction
 
 theorem eq_zero_of_finite_strict_descent {Γ : Type} [LinearOrder Γ] [Zero Γ] (V : ℕ → Γ) (A : Set Γ) (hA : A.Finite)
-    (hmem : ∀ i, V i ≠ 0 → V i ∈ A) (hDecomp : ∀ i, V i ≠ 0 → V (i + 1) < V i)
+    (hmem : ∀ i, V i ≠ 0 → V i ∈ A) (hDecrease2 : ∀ i, V i ≠ 0 → V (i + 1) < V i)
     (hz : ∀ i, V i = 0 → V (i + 1) = 0) : V hA.toFinset.card = 0 := by
   classical
   by_contra hK
@@ -326,8 +326,8 @@ theorem eq_zero_of_finite_strict_descent {Γ : Type} [LinearOrder Γ] [Zero Γ] 
     | zero => omega
     | succ j ih =>
       rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h | h
-      · exact lt_trans (hDecomp j (hNonzero j (by omega))) (ih h (by omega))
-      · subst h; exact hDecomp i (hNonzero i (by omega))
+      · exact lt_trans (hDecrease2 j (hNonzero j (by omega))) (ih h (by omega))
+      · subst h; exact hDecrease2 i (hNonzero i (by omega))
   have hinj : Set.InjOn V (Finset.range (K + 1) : Set ℕ) := by
     intro i hi j hj hij
     simp only [Finset.coe_range, Set.mem_Iio] at hi hj
@@ -341,20 +341,20 @@ theorem eq_zero_of_finite_strict_descent {Γ : Type} [LinearOrder Γ] [Zero Γ] 
   omega
 
 theorem PolynomialRetraction.finite_bddAbove {S : ProductCompatibility} {O : ValuationSubring S.E} (R : PolynomialRetraction S O)
-    (hunit : O.valuation (R.n : S.E) = 1) (p : ℕ) (hp : p.Prime) (hvAux6 : O.valuation (p : S.E) < 1)
+    (hunit : O.valuation (R.n : S.E) = 1) (p : ℕ) (hp : p.Prime) (hValLt17 : O.valuation (p : S.E) < 1)
     (I : Set (S.E ≃ₐ[S.k] S.E))
     (hI : ∀ τ ∈ I, (∀ l m, τ ((R.f l).coeff m) = (R.f l).coeff m) ∧ ∀ l, τ (R.e l) = R.e l)
-    (hFew : finiteValueGroupSegment O p I) : ∃ K : ℕ, ∀ (w : S.G.RationalPoint2 S.E) (a : ℕ), w ∈ R.G₀ → R.Small2 w → p ^ a • w = 0 →
+    (hSegment2 : finiteValueGroupSegment O p I) : ∃ K : ℕ, ∀ (w : S.G.RationalPoint2 S.E) (a : ℕ), w ∈ R.G₀ → R.Small2 w → p ^ a • w = 0 →
       (∀ τ ∈ I, S.act2 τ w - w ∈ R.S₀) → (R.n * p ^ K) • w ∈ R.S₀ := by
   classical
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
-  refine ⟨hFew.toFinset.card, ?_⟩
+  refine ⟨hSegment2.toFinset.card, ?_⟩
   intro w a hG hw hpa hτ
   have hpn : ¬ p ∣ R.n := by
     rintro ⟨t, ht⟩
     have h : O.valuation (R.n : S.E) < 1 := by
       rw [ht, Nat.cast_mul, map_mul]
-      exact lt_of_le_of_lt (mul_le_of_le_one_right' (valuation_nat_cast_le_one3 O t)) hvAux6
+      exact lt_of_le_of_lt (mul_le_of_le_one_right' (valuation_nat_cast_le_one3 O t)) hValLt17
     rw [hunit] at h
     exact lt_irrefl _ h
   set X : ℕ → S.G.RationalPoint2 S.E := fun i => p ^ i • w with hLiftEq
@@ -383,9 +383,9 @@ theorem PolynomialRetraction.finite_bddAbove {S : ProductCompatibility} {O : Val
     rw [← hXSucc, hn (i + 1)] at h
     exact h
   have hStrict3 : ∀ i, V i < 1 := fun i => lt_of_le_of_lt (R.importedHeightGap_le_size (hXs i) (hXG i)) (hXs i).size_lt_one2
-  have hDecomp : ∀ i, V i ≠ 0 → V (i + 1) < V i := fun i h0 =>
+  have hDecrease2 : ∀ i, V i ≠ 0 → V (i + 1) < V i := fun i h0 =>
     lt_of_le_of_lt (hStep17 i) (by
-      simpa using mul_lt_mul_of_pos_right (max_lt hvAux6 (hStrict3 i)) (zero_lt_iff.2 h0))
+      simpa using mul_lt_mul_of_pos_right (max_lt hValLt17 (hStrict3 i)) (zero_lt_iff.2 h0))
   have hz : ∀ i, V i = 0 → V (i + 1) = 0 := fun i h0 =>
     le_antisymm (by simpa [h0] using hStep17 i) zero_le'
   have productConfig : ∀ i, a ≤ i → V i = 0 := fun i hi => by
@@ -408,7 +408,7 @@ theorem PolynomialRetraction.finite_bddAbove {S : ProductCompatibility} {O : Val
       | succ k ih =>
         have hl := R.le_retract_size_double_nsmul (hXs (i + k)) (hXG (i + k)) p (hn (i + k)) ih.2
         rw [← hXSucc, hn (i + k + 1)] at hl
-        refine ⟨fun hZero => ?_, lt_trans (hDecomp _ ih.1) ih.2⟩
+        refine ⟨fun hZero => ?_, lt_trans (hDecrease2 _ ih.1) ih.2⟩
         have : O.valuation (p : S.E) * V (i + k) = 0 := le_antisymm (hZero ▸ hl) zero_le'
         rcases mul_eq_zero.1 this with h | h
         · exact hValPNeZero h
@@ -417,8 +417,8 @@ theorem PolynomialRetraction.finite_bddAbove {S : ProductCompatibility} {O : Val
   have hmem : ∀ i, V i ≠ 0 → V i ∈ {γ | O.valuation (p : S.E) ≤ γ ∧ γ ≤ 1 ∧
       ∃ a, (∀ τ ∈ I, τ a = a) ∧ O.valuation a = γ} := fun i h0 =>
     ⟨hLow4 i h0, (hStrict3 i).le, R.exists_fixedPoint_of_bounded_orbit I hI (hXs i) (hXG i) (hActionMem i)⟩
-  have hK := eq_zero_of_finite_strict_descent V _ hFew hmem hDecomp hz
-  set K := hFew.toFinset.card
+  have hK := eq_zero_of_finite_strict_descent V _ hSegment2 hmem hDecrease2 hz
+  set K := hSegment2.toFinset.card
   have hps := R.retract_small_and_size_le (hXs K) (hXG K)
   have h0 : R.energy (X K) = 0 := GaussianRayAgreement.Small2.eq_zero_of_size_eq_zero _ hps.1 hK
   have h := (R.retract_has_and_sub_nsmul_mem (hXs K) (hXG K)).2
@@ -439,7 +439,7 @@ theorem conclusion_of_comparison : ReductionTorsionBoundReduction := by
   let B : Finset S.E := (Finset.univ.biUnion fun l => (f l).support.image (f l).coeff) ∪ Finset.univ.image e
   refine ⟨IntermediateField.adjoin S.k (B : Set S.E), insert ((n : S.E)⁻¹) B, ?_, ?_⟩
   · exact IntermediateField.finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
-  intro O hGood hT p hp hvAux6 I hI hFew
+  intro O hGood hT p hp hValLt17 I hI hSegment2
   have hB : ∀ b ∈ B, b ∈ O := fun b hb => hT b (Finset.mem_insert_of_mem hb)
   have hMemWitt : ∀ l, e l ∈ O := fun l =>
     hB _ (Finset.mem_union_right _ (Finset.mem_image_of_mem e (Finset.mem_univ l)))
@@ -474,7 +474,7 @@ theorem conclusion_of_comparison : ReductionTorsionBoundReduction := by
     rw [map_inv₀] at hinv
     exact le_antisymm (valuation_nat_cast_le_one3 O n) ((inv_le_one₀ (zero_lt_iff.2 hnNonneg)).1 hinv)
   let C : GaussianRayAgreement S O :=
-    { o, e, renameToChartVariables := he, zeroEval := hMulNeZero, integral := hMemWitt, add := (hLoc S O hGood).1 o e he hMulNeZero hMemWitt }
+    { o, e, inChart := he, zeroEval := hMulNeZero, integral := hMemWitt, add := (hLoc S O hGood).1 o e he hMulNeZero hMemWitt }
   let R : PolynomialRetraction S O :=
     { C with n, f, S₀, G₀, n_ne_zero := hn, evalEq := hfe, coeff_mem := hcoeff, le := hle, retract := hf }
   have hfix : ∀ τ ∈ I, ∀ b ∈ B, τ b = b := fun τ hτ b hb =>
@@ -487,7 +487,7 @@ theorem conclusion_of_comparison : ReductionTorsionBoundReduction := by
         (Finset.mem_biUnion.2 ⟨l, Finset.mem_univ _, Finset.mem_image_of_mem _ hm⟩))
     · change τ ((f l).coeff m) = (f l).coeff m
       rw [MvPolynomial.notMem_support_iff.1 hm, map_zero]
-  obtain ⟨PrimeFieldClosure, hK⟩ := R.finite_bddAbove hunit p hp hvAux6 I hI' hFew
+  obtain ⟨PrimeFieldClosure, hK⟩ := R.finite_bddAbove hunit p hp hValLt17 I hI' hSegment2
   obtain ⟨H, H₁, -, hH₁, -⟩ := hReduced S O hGood
   refine ⟨n * p ^ PrimeFieldClosure * (n₀ * hGBound), mul_ne_zero (mul_ne_zero hn (pow_ne_zero _ hp.ne_zero)) (mul_ne_zero hn₀ hUpperBound11), ?_⟩
   intro u hu hcong hTau
@@ -506,7 +506,7 @@ theorem conclusion_of_comparison : ReductionTorsionBoundReduction := by
       rw [hm] at h0
       rw [hw, smul_smul, smul_smul, show m' * p ^ a * (n₀ * hGBound) = (n₀ * hGBound) * (p ^ a * m') by ring, ← smul_smul,
         h0, smul_zero]
-    exact (hLoc S O hGood).2 _ m' ((hH₁ _).1 hy) (valuation_natCast_eq_one_of_not_dvd O hp hvAux6 hNotDvd2) hSmulPowZero
+    exact (hLoc S O hGood).2 _ m' ((hH₁ _).1 hy) (valuation_natCast_eq_one_of_not_dvd O hp hValLt17 hNotDvd2) hSmulPowZero
   have hTauEq3 : ∀ τ ∈ I, S.act2 τ w - w ∈ S₀ := fun τ hτ => by
     rw [hw, show (n₀ * hGBound) • u = hGBound • n₀ • u by rw [smul_smul, Nat.mul_comm hGBound n₀], map_nsmul, map_nsmul,
       ← nsmul_sub, ← nsmul_sub]

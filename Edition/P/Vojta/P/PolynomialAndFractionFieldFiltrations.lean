@@ -13,7 +13,8 @@ noncomputable section
 
 namespace ArithmeticCore.V.FourPointHypotheses.FiltrationTools
 
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.AuxVar.ImplicitWittCoordinateExpansion
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
+    ArithmeticCore.UniformSelection.AuxVar.ImplicitWittCoordinateExpansion
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (evalWittPolynomial)
 
 section IdealBounds

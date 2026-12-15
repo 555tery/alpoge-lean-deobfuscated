@@ -10,7 +10,7 @@ import P.ExplicitBounds.P.PadicAffineTorsionInvariance
 section
 
 open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory AlgebraicGeometry MonObj
 
@@ -182,44 +182,44 @@ theorem eq_one_of_torsion_of_reduction_eq_one [IsProper G.hom] [IsLocalRing R] {
   exact hu.eq ((RingHom.ext fun x => sub_eq_zero.1 ((bot ▸ mem x :) : _ ∈ (⊥ : Ideal R)) : u = o) ▸
     ho)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.importedTwoVarietyStatement
-namespace PeriodLatticeRealization
+open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.Embedding6
+namespace Reduction24
 
 open CategoryTheory AlgebraicGeometry MonObj Obj
 
 variable {K : AlgebraicIntermediateField2} [NumberField K]
 
-noncomputable abbrev localRing2 (w : Place4 K) : ValuationSubring K :=
+noncomputable abbrev valuationSubringAt (w : Place4 K) : ValuationSubring K :=
   (w.valuation K).valuationSubring
 
-def HasGoodReductionModel (A : AbelianVariety5 K) (w : Place4 K) : Prop :=
-  ∃ G : Grp (Over (Spec (.of (localRing2 w)))), IsProper G.X.hom ∧
-    Nonempty (Grp.mk A.X ≅ (Over.pullback (specMap4 (localRing2 w).subtype)).mapGrp.obj G)
+def HasGoodReduction6 (A : AbelianVariety5 K) (w : Place4 K) : Prop :=
+  ∃ G : Grp (Over (Spec (.of (valuationSubringAt w)))), IsProper G.X.hom ∧
+    Nonempty (Grp.mk A.X ≅ (Over.pullback (specMap4 (valuationSubringAt w).subtype)).mapGrp.obj G)
 
-def GoodReductionOfNormalFiltration : Prop :=
+def InertiaFixesTorsionOfGoodReduction : Prop :=
   ∀ (K : AlgebraicIntermediateField2) [NumberField K] (A : AbelianVariety5 K) (w : Place4 K),
-  HasGoodReductionModel A w → InertiaFixesTorsion2 A w
+  HasGoodReduction6 A w → InertiaFixesTorsion2 A w
 
-noncomputable def abc_and_gap {p : ℕ} [Fact p.Prime] (e : AlgebraicClosureRat →+* PadicAlgCl p) :
+noncomputable def padicValuationSubring2 {p : ℕ} [Fact p.Prime] (e : AlgebraicClosureRat →+* PadicAlgCl p) :
     ValuationSubring AlgebraicClosureRat :=
   ((NormedField.valuation (K := PadicAlgCl p)).comap e).valuationSubring
 
-theorem mem_orderRing_iff {p : ℕ} [Fact p.Prime] {e : AlgebraicClosureRat →+* PadicAlgCl p} {z : AlgebraicClosureRat} :
-    z ∈ abc_and_gap e ↔ ‖e z‖ ≤ 1 := Iff.rfl
+theorem mem_padicValuationSubring_iff2 {p : ℕ} [Fact p.Prime] {e : AlgebraicClosureRat →+* PadicAlgCl p} {z : AlgebraicClosureRat} :
+    z ∈ padicValuationSubring2 e ↔ ‖e z‖ ≤ 1 := Iff.rfl
 
-private theorem mem_maximal_ideal_iff_norm_lt_one {p : ℕ} [Fact p.Prime] {e : AlgebraicClosureRat →+* PadicAlgCl p}
-    {z : abc_and_gap e} :
-    z ∈ IsLocalRing.maximalIdeal (abc_and_gap e) ↔ ‖e z‖ < 1 :=
+private theorem mem_maximalIdeal_padicValuationSubring_iff {p : ℕ} [Fact p.Prime] {e : AlgebraicClosureRat →+* PadicAlgCl p}
+    {z : padicValuationSubring2 e} :
+    z ∈ IsLocalRing.maximalIdeal (padicValuationSubring2 e) ↔ ‖e z‖ < 1 :=
   Valuation.mem_maximalIdeal_iff _ _
 
 omit [NumberField K] in
-theorem exists_equivariant_point_bijection {O : ValuationSubring K} {A : AbelianVariety5 K}
+theorem exists_reduction_bijection_equivariant {O : ValuationSubring K} {A : AbelianVariety5 K}
     {G : Grp (Over (Spec (.of O)))} [IsProper G.X.hom]
     (φ : Grp.mk A.X ≅ (Over.pullback (specMap4 O.subtype)).mapGrp.obj G)
       {R : ValuationSubring AlgebraicClosureRat} {a : O →+* R}
@@ -263,26 +263,26 @@ theorem exists_equivariant_point_bijection {O : ValuationSubring K} {A : Abelian
     rw [← Category.assoc κ, this, Category.assoc, adj.homEquiv_naturality_left]
     exact Category.assoc _ _ _
 
-theorem good_reduction_of_proper_model : GoodReductionOfNormalFiltration := by
+theorem good_reduction_of_proper_model : InertiaFixesTorsionOfGoodReduction := by
   rintro K _ A w ⟨G, _, ⟨φ⟩⟩ g ⟨E, hg⟩ n P hn hP
   simp only [IsResiduePowerAction2, pow_one] at hg
   have hw : w = IndexSet.primeOfPadicEmbedding (E.e.comp (algebraMap K AlgebraicClosureRat)) := by
     ext z
     exact E.above z
-  let a : localRing2 w →+* abc_and_gap E.e :=
-    ((algebraMap K AlgebraicClosureRat).comp (localRing2 w).subtype).codRestrict _ fun z =>
+  let a : valuationSubringAt w →+* padicValuationSubring2 E.e :=
+    ((algebraMap K AlgebraicClosureRat).comp (valuationSubringAt w).subtype).codRestrict _ fun z =>
     (IndexSet.val_le_one_iff_norm_le_one (E.e.comp (algebraMap K AlgebraicClosureRat))).1 (hw ▸ z.2)
-  let ρ : abc_and_gap E.e →+* abc_and_gap E.e :=
-    ((g.1 : AlgebraicClosureRat →+* AlgebraicClosureRat).comp (abc_and_gap E.e).subtype).codRestrict _ fun z => by
-    simpa using add_mem (mem_orderRing_iff.2 (hg z z.2).le) z.2
+  let ρ : padicValuationSubring2 E.e →+* padicValuationSubring2 E.e :=
+    ((g.1 : AlgebraicClosureRat →+* AlgebraicClosureRat).comp (padicValuationSubring2 E.e).subtype).codRestrict _ fun z => by
+    simpa using add_mem (mem_padicValuationSubring_iff2.2 (hg z z.2).le) z.2
   have hρ : ρ.comp a = a := RingHom.ext fun z => Subtype.ext (g.2 _ z.1.2)
-  obtain ⟨j, ⟨inj, exists_real_period_pair⟩, nat⟩ := exists_equivariant_point_bijection φ (a := a) rfl
+  obtain ⟨j, ⟨inj, exists_real_period_pair⟩, nat⟩ := exists_reduction_bijection_equivariant φ (a := a) rfl
   obtain ⟨x, hx⟩ := exists_real_period_pair P.toOverHom
   have e : j (specOverMap3 ρ hρ ≫ x / x) = (g • P - P).toOverHom := by
     rw [map_div, nat ρ g.1 hρ (fixing_aut_comp_algebra_map g) rfl, hx]
     rfl
   have one := eq_one_of_torsion_of_reduction_eq_one (P := specOverMap3 ρ hρ ≫ x / x) (n := n)
-    (by_contra fun u => hn ((E.above _).2 (by simpa using mem_maximal_ideal_iff_norm_lt_one.1 u)))
+    (by_contra fun u => hn ((E.above _).2 (by simpa using mem_maximalIdeal_padicValuationSubring_iff.1 u)))
     (inj (by
       rw [map_pow, e, map_one]
       change n • (g • P - P) = 0
@@ -291,47 +291,47 @@ theorem good_reduction_of_proper_model : GoodReductionOfNormalFiltration := by
       rw [GrpObj.comp_div, div_eq_one, ← Category.assoc]
       exact congrArg (· ≫ x) (Over.OverMorphism.ext ((Affine.spec_map_comp _ _).symm.trans
         (congrArg Affine.specMap5 (RingHom.ext fun z =>
-        Ideal.Quotient.eq.2 (mem_maximal_ideal_iff_norm_lt_one.2 (hg z z.2)))))))
+        Ideal.Quotient.eq.2 (mem_maximalIdeal_padicValuationSubring_iff.2 (hg z z.2)))))))
   rw [one, map_one] at e
   exact sub_eq_zero.1 e.symm
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.importedTwoVarietyStatement
-namespace PeriodLatticeRealization
+open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.Embedding6
+namespace Reduction24
 
 open NumberField
 
-def GoodReductionAlmostEverywhere : Prop := ∀ (K : AlgebraicIntermediateField2) [NumberField K] (X : AbelianVariety5 K),
+def InertiaFixesTorsionAlmostEverywhere : Prop := ∀ (K : AlgebraicIntermediateField2) [NumberField K] (X : AbelianVariety5 K),
   (∃ n, ∀ (w : Place4 K) (E : PadicEmbeddingAtPlace w), n < E.p → InertiaFixesTorsion2 X w) ∧
     ∃ S : Finset (Place4 K), ∀ w ∉ S, InertiaFixesTorsion2 X w
 
-theorem place_divides_iff_prime_dvd {K : AlgebraicIntermediateField2} {w : Place4 K} (E : PadicEmbeddingAtPlace w) (n : ℕ) :
+theorem dividesInteger_iff_dvd {K : AlgebraicIntermediateField2} {w : Place4 K} (E : PadicEmbeddingAtPlace w) (n : ℕ) :
     dividesInteger w n ↔ E.p ∣ n := by
   rw [dividesInteger, E.above, show ((((n : ℤ) : 𝓞 K) : K) : AlgebraicClosureRat) = (n : ℤ) from map_intCast
     (algebraMap (𝓞 K) AlgebraicClosureRat) n,
     map_intCast, IndexSet.norm_intCast_eq_padic, Padic.norm_intCast_lt_one_iff,
       Int.natCast_dvd_natCast]
 
-theorem good_reduction_almost_everywhere : GoodReductionAlmostEverywhere := by
+theorem goodReduction_almost_everywhere : InertiaFixesTorsionAlmostEverywhere := by
   intro K _ X
   obtain ⟨m, hm⟩ := Affine.eventual_prime_to_p_torsion_invariance K ⟨X.X, X.grp, X.proper, X.integral⟩
   have key : ∀ w : Place4 K, ¬ dividesInteger w m.factorial → InertiaFixesTorsion2 X w :=
     fun w hw g ⟨E, hg⟩ n P hn hP =>
     Points4.ext (hm E.p E.e (not_le.1 fun le =>
-      hw ((place_divides_iff_prime_dvd E _).2 (Nat.dvd_factorial E.prime.1.pos le))) n
-      (E.prime.1.coprime_iff_not_dvd.2 (mt (place_divides_iff_prime_dvd E n).2 hn)).symm g.1
+      hw ((dividesInteger_iff_dvd E _).2 (Nat.dvd_factorial E.prime.1.pos le))) n
+      (E.prime.1.coprime_iff_not_dvd.2 (mt (dividesInteger_iff_dvd E n).2 hn)).symm g.1
       (by rintro _ ⟨z, rfl⟩; exact g.2 z z.2) hg P.toOverHom hP)
   have fin := Ideal.finite_factors (I := Ideal.span {((m.factorial : ℤ) : 𝓞 K)}) (by
     rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]
     exact_mod_cast m.factorial_ne_zero)
-  exact ⟨⟨m, fun w E lt => key w fun d => (E.prime.1.dvd_factorial.1 ((place_divides_iff_prime_dvd E _).1 d)).not_gt lt⟩,
+  exact ⟨⟨m, fun w E lt => key w fun d => (E.prime.1.dvd_factorial.1 ((dividesInteger_iff_dvd E _).1 d)).not_gt lt⟩,
     fin.toFinset, fun w hw => key w fun d => hw (fin.mem_toFinset.2 (Ideal.dvd_span_singleton.2 d))⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

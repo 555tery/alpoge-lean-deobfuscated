@@ -110,11 +110,11 @@ theorem exists_jacobian_solution [Fintype γ] [DecidableEq γ] {S : Type} [Field
     (t : Fin s → S) (ϑ : S) {I : Fin s → σ ⊕ Fin r} (hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0) (u : γ → S) :
     ∃ y : Fin s → S, ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim u y) (I j) = 0 := by
   set M : Matrix (Fin s) (Fin s) S := Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Pi.single (.inr j) 1) (I i) with hM
-  have hDetAux4 : M.det ≠ 0 := by rw [hM, ← log_minor_eq_det_log_deriv_direction]; exact hI
+  have hDetNe45 : M.det ≠ 0 := by rw [hM, ← log_minor_eq_det_log_deriv_direction]; exact hI
   set g : Fin s → S := fun i => ∑ k, u k * 𝒮.logDeriv4 c t ϑ (Pi.single (.inl k) 1) (I i) with hg
   refine ⟨Matrix.vecMul (-g) M⁻¹, fun j => ?_⟩
   have hy : Matrix.vecMul (Matrix.vecMul (-g) M⁻¹) M = -g := by
-    rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hDetAux4), Matrix.vecMul_one]
+    rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hDetNe45), Matrix.vecMul_one]
   have h2 : ∑ j', Matrix.vecMul (-g) M⁻¹ j' * 𝒮.logDeriv4 c t ϑ (Pi.single (.inr j') 1) (I j) = -g j := by
     exact congrFun hy j
   rw [log_deriv_direction_sum_elim2, h2, hg]
@@ -124,7 +124,7 @@ theorem jacobian_solution_unique [Fintype γ] [DecidableEq γ] {S : Type} [Field
     (t : Fin s → S) (ϑ : S) {I : Fin s → σ ⊕ Fin r} (hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0) {u : γ → S} {y y' : Fin s → S}
     (h : ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim u y) (I j) = 𝒮.logDeriv4 c t ϑ (Sum.elim u y') (I j)) : y = y' := by
   set M : Matrix (Fin s) (Fin s) S := Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Pi.single (.inr j) 1) (I i) with hM
-  have hDetAux4 : M.det ≠ 0 := by rw [hM, ← log_minor_eq_det_log_deriv_direction]; exact hI
+  have hDetNe45 : M.det ≠ 0 := by rw [hM, ← log_minor_eq_det_log_deriv_direction]; exact hI
   have hdiff : Matrix.vecMul (y - y') M = 0 := by
     funext i
     have h1 := h i
@@ -133,7 +133,7 @@ theorem jacobian_solution_unique [Fintype γ] [DecidableEq γ] {S : Type} [Field
       Matrix.of_apply]
     linear_combination h1
   have h2 := congrArg (fun x => Matrix.vecMul x M⁻¹) hdiff
-  simp only [Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.2 hDetAux4), Matrix.vecMul_one,
+  simp only [Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.2 hDetNe45), Matrix.vecMul_one,
     Matrix.zero_vecMul] at h2
   exact sub_eq_zero.1 h2
 
@@ -171,7 +171,7 @@ theorem scaled_tangent_of_map [Fintype γ] [Fintype σ] [DecidableEq σ] {S S' :
   rfl
 
 
-section NumberFieldBounds
+section NumberFieldFacts2
 variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
 
 omit [NumberField F] in
@@ -242,7 +242,7 @@ theorem trace_logDeriv_root_decomposition [Fintype γ] [DecidableEq γ] [Fintype
     simp only [jacobian_det_map] at h
     simpa only [map_div₀] using h
 
-end NumberFieldBounds
+end NumberFieldFacts2
 
 theorem is_integral_of_monic_relation {R A : Type} [CommRing R] [CommRing A] [Algebra R A] {n : ℕ} (x : A) (e : Fin n → A)
     (he : ∀ k, IsIntegral R (e k)) (h : x ^ n + ∑ k, e k * x ^ (k : ℕ) = 0) : IsIntegral R x := by
@@ -267,7 +267,7 @@ theorem isIntegral_mul_root_of_monic {R A : Type} [CommRing R] [CommRing A] [Alg
     ring
   rw [e', h, mul_zero]
 
-section NumberFieldBounds
+section NumberFieldFacts2
 variable {F E : Type} [Field F] [NumberField F] [Field E] [NumberField E]
 
 theorem finite_place_int_cast_le_one3 (w : FinitePlace F) (m : ℤ) : w (m : F) ≤ 1 := by
@@ -346,10 +346,10 @@ theorem finite_place_sum_weighted_roots_le_one (w : FinitePlace F) (φ : F →+*
   exact finite_place_le_one_of_is_integral6 w
     ((isIntegral_algHom_iff (IsScalarTower.toAlgHom (finitePlaceUnitBall w) F ℂ) φ.injective).1 hIntegral45)
 
-end NumberFieldBounds
+end NumberFieldFacts2
 
 
-section NumberFieldBounds
+section NumberFieldFacts2
 variable {E : Type} [Field E] [NumberField E]
 
 omit [NumberField E] in
@@ -390,13 +390,13 @@ theorem norm_root_le_one_add_mul_exp {ι : Type} [Fintype ι] {n N D : ℕ} {b :
   have hN' : (n : ℝ) * (n + 1) ^ card ι ≤ N := by exact_mod_cast hN
   nlinarith
 
-theorem norm_weighted_embedding_sum_le {N D : ℕ} {b : ℝ} (hb : 1 ≤ b) (hd : finrank ℚ E ≤ N) (hD : 0 < D) (hDBound6 : Real.log D ≤ b)
+theorem norm_weighted_embedding_sum_le {N D : ℕ} {b : ℝ} (hb : 1 ≤ b) (hd : finrank ℚ E ≤ N) (hD : 0 < D) (hLogLe61 : Real.log D ≤ b)
     {ω : E} (hω : ∀ τ : E →+* ℂ, ‖τ ω‖ ≤ Real.exp (N * b)) (u : (E →ₐ[ℚ] ℂ) → ℂ)
     (hu : ∀ τ, ‖u τ‖ ≤ 1 + N * Real.exp b) :
     ‖∑ τ : E →ₐ[ℚ] ℂ, τ (ω * D) * u τ‖ ≤ Real.exp ((3 * N + 3) * b) := by
   have hD' : (D : ℝ) ≤ Real.exp b := by
     rw [← Real.exp_log (by exact_mod_cast hD : (0 : ℝ) < D)]
-    exact Real.exp_le_exp.2 hDBound6
+    exact Real.exp_le_exp.2 hLogLe61
   have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have hNAux : (N : ℝ) + 1 ≤ Real.exp (N * b) := by
     have h1 := Real.add_one_le_exp (N * b)
@@ -418,7 +418,7 @@ theorem norm_weighted_embedding_sum_le {N D : ℕ} {b : ℝ} (hb : 1 ≤ b) (hd 
     have : (finrank ℚ E : ℝ) ≤ N := by exact_mod_cast hd
     linarith
   calc ‖∑ τ : E →ₐ[ℚ] ℂ, τ (ω * D) * u τ‖
-      ≤ ∑ tau3 : E →ₐ[ℚ] ℂ, Real.exp (N * b) * Real.exp b * (Real.exp (N * b) * Real.exp b) :=
+      ≤ ∑ emb2 : E →ₐ[ℚ] ℂ, Real.exp (N * b) * Real.exp b * (Real.exp (N * b) * Real.exp b) :=
         (norm_sum_le _ _).trans (Finset.sum_le_sum fun τ _ => hPointwise τ)
     _ = finrank ℚ E * (Real.exp (N * b) * Real.exp b * (Real.exp (N * b) * Real.exp b)) := by
         rw [Finset.sum_const, Finset.card_univ, AlgHom.card ℚ E ℂ, nsmul_eq_mul]
@@ -427,7 +427,7 @@ theorem norm_weighted_embedding_sum_le {N D : ℕ} {b : ℝ} (hb : 1 ≤ b) (hd 
     _ = Real.exp (N * b + (N * b + b + (N * b + b))) := by simp only [Real.exp_add]
     _ ≤ Real.exp ((3 * N + 3) * b) := Real.exp_le_exp.2 (by nlinarith)
 
-end NumberFieldBounds
+end NumberFieldFacts2
 
 end ArithmeticCore.V.AtlasAssembly.TraceTangentDirectionBound
 
@@ -436,7 +436,7 @@ open MvPolynomial NumberField ArithmeticCore.V.FourPointHypotheses TraceTangentD
 open Fintype (card)
 
 theorem scaled_trace_direction_bound : TraceTangentDirectionBound := by
-  intro F γ σ E _ _ _ _ _ _ _ s r n N D 𝒮 ρ c z q t₀ hRatePos b ω i z' t ϑ hW hd hN hb hD hDBound6 hq hω hz' hreg
+  intro F γ σ E _ _ _ _ _ _ _ s r n N D 𝒮 ρ c z q t₀ hRatePos b ω i z' t ϑ hW hd hN hb hD hLogLe61 hq hω hz' hreg
   classical
   have hZAuxEq : ∀ k, (z' k : ℚ) = Algebra.trace ℚ E (ω * D * z i k) := fun k => by rw [hz' k, mul_assoc]
   have hDecomp := fun φ : F →+* ℂ => trace_logDeriv_root_decomposition 𝒮 ρ c hW i (ω * D) hZAuxEq hreg φ
@@ -448,16 +448,16 @@ theorem scaled_trace_direction_bound : TraceTangentDirectionBound := by
       _ = (n + 1) ^ ((card σ + r) ^ s + 1) := by ring
       _ ≤ N := hN
   refine ⟨(hDecomp φ₀).1, fun I v hBelowFind hWitness l => ⟨fun w hw => ?_, fun w hw => ?_⟩⟩
-  · obtain ⟨u, hu, hIsAlg⟩ := (hDecomp φ₀).2 I v hBelowFind hWitness l
+  · obtain ⟨u, hu, hValBound18⟩ := (hDecomp φ₀).2 I v hBelowFind hWitness l
     have hg : ∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I) ≤ 1 :=
       fun I' => by rw [map_div₀]; exact div_le_one_of_le₀ (hw I') (apply_nonneg w _)
-    exact finite_place_sum_weighted_roots_le_one w φ₀ _ hg (q i I l) (fun k α => (hq I l k α).1) hω.1 _ u hu hIsAlg
-  · obtain ⟨u, hu, hIsAlg⟩ := (hDecomp w.embedding).2 I v hBelowFind hWitness l
+    exact finite_place_sum_weighted_roots_le_one w φ₀ _ hg (q i I l) (fun k α => (hq I l k α).1) hω.1 _ u hu hValBound18
+  · obtain ⟨u, hu, hValBound18⟩ := (hDecomp w.embedding).2 I v hBelowFind hWitness l
     have hg : ∀ I', ‖w.embedding (𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I' /
         𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I)‖ ≤ 1 := fun I' => by
       rw [InfinitePlace.norm_embedding_eq, map_div₀]; exact div_le_one_of_le₀ (hw I') (apply_nonneg w _)
     rw [← InfinitePlace.norm_embedding_eq, hu]
-    exact norm_weighted_embedding_sum_le hb hd hD hDBound6 hω.2 u fun τ => norm_root_le_one_add_mul_exp (τ : E →+* ℂ) (q i I l) (fun k => hW.1 i I l k)
-      (fun k α => (hq I l k α).2 τ) hD hcard _ hg _ (hIsAlg τ)
+    exact norm_weighted_embedding_sum_le hb hd hD hLogLe61 hω.2 u fun τ => norm_root_le_one_add_mul_exp (τ : E →+* ℂ) (q i I l) (fun k => hW.1 i I l k)
+      (fun k α => (hq I l k α).2 τ) hD hcard _ hg _ (hValBound18 τ)
 
 end ArithmeticCore.V.AtlasAssembly

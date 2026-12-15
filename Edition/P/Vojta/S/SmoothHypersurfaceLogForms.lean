@@ -84,12 +84,12 @@ theorem cofactor_mul_kernel_coord_eq {R : Type} [CommRing R] {n : ℕ} (imported
   simpa [Matrix.mulVec, dotProduct, Pi.single_apply, mul_comm] using h
 
 theorem det_normalized_derivative_rows {R : Type} [CommRing R] {n : ℕ} (z : Fin (n + 2) → R)
-    (hzPrimeBound : Fin n → Fin (n + 2) → R) (h0 : z 0 = 1) (hD0 : ∀ a, hzPrimeBound a 0 = 0)
-    (hD : ∀ a c : Fin n, hzPrimeBound a c.succ.castSucc = if c = a then 1 else 0) :
-    (Matrix.of (Fin.cons (Pi.single (Fin.last _) 1) (Fin.cons z hzPrimeBound) : Fin (n + 2) → Fin (n + 2) → R)).det =
+    (restRows : Fin n → Fin (n + 2) → R) (h0 : z 0 = 1) (hD0 : ∀ a, restRows a 0 = 0)
+    (hD : ∀ a c : Fin n, restRows a c.succ.castSucc = if c = a then 1 else 0) :
+    (Matrix.of (Fin.cons (Pi.single (Fin.last _) 1) (Fin.cons z restRows) : Fin (n + 2) → Fin (n + 2) → R)).det =
       (-1) ^ (n + 1) := by
   rw [det_cons_single_row, det_of_unit_column _ 0]
-  · have h1 : ((Matrix.of fun r l => (Fin.cons z hzPrimeBound : Fin (n + 1) → Fin (n + 2) → R) r
+  · have h1 : ((Matrix.of fun r l => (Fin.cons z restRows : Fin (n + 1) → Fin (n + 2) → R) r
         ((Fin.last _).succAbove l)).submatrix Fin.succ (0 : Fin (n + 1)).succAbove) = 1 := by
       ext a c
       simp only [Matrix.submatrix_apply, Matrix.of_apply, Fin.cons_succ, Fin.succAbove_last, Fin.succAbove_zero,
@@ -103,12 +103,12 @@ theorem det_normalized_derivative_rows {R : Type} [CommRing R] {n : ℕ} (z : Fi
   · intro a
     simp [hD0]
 
-theorem scaled_derivative_matrix_factorization {R : Type} [CommRing R] {n : ℕ} (y z w : Fin (n + 2) → R) (hzPrimeBound wittDen : Fin n → Fin (n + 2) → R)
-    (c : R) (d : Fin n → R) (hz : ∀ l, z l = c * w l) (hD : ∀ a l, hzPrimeBound a l = d a * w l + c * wittDen a l) :
-    (Matrix.of (Fin.cons y (Fin.cons z hzPrimeBound) : Fin (n + 2) → Fin (n + 2) → R)) =
+theorem scaled_derivative_matrix_factorization {R : Type} [CommRing R] {n : ℕ} (y z w : Fin (n + 2) → R) (restRows otherRows : Fin n → Fin (n + 2) → R)
+    (c : R) (d : Fin n → R) (hz : ∀ l, z l = c * w l) (hD : ∀ a l, restRows a l = d a * w l + c * otherRows a l) :
+    (Matrix.of (Fin.cons y (Fin.cons z restRows) : Fin (n + 2) → Fin (n + 2) → R)) =
       Matrix.of (Fin.cons (Pi.single 0 1) (Fin.cons (c • Pi.single 1 1)
         fun a => d a • Pi.single 1 1 + c • Pi.single a.succ.succ 1) : Fin (n + 2) → Fin (n + 2) → R) *
-      Matrix.of (Fin.cons y (Fin.cons w wittDen) : Fin (n + 2) → Fin (n + 2) → R) := by
+      Matrix.of (Fin.cons y (Fin.cons w otherRows) : Fin (n + 2) → Fin (n + 2) → R) := by
   ext r l
   rw [Matrix.mul_apply]
   refine Fin.cases ?_ (fun r => ?_) r
@@ -167,9 +167,9 @@ theorem coordinate_div_last_partial_is_log_form : HypersurfaceResidueLogForms :=
     intro l
     obtain ⟨c, hc⟩ := X.jet_block_map_eq_top l
     have h := P.x_ne c
-    rw [X.hCoordOrOne, hc] at h
+    rw [X.hXOneOrVar, hc] at h
     exact right_ne_zero_of_mul h
-  have hγ_ne : ∀ c, X.ι (X.γ c) ≠ 0 := fun c => left_ne_zero_of_mul (X.hCoordOrOne c ▸ P.x_ne c)
+  have hγ_ne : ∀ c, X.ι (X.γ c) ≠ 0 := fun c => left_ne_zero_of_mul (X.hXOneOrVar c ▸ P.x_ne c)
   obtain ⟨c0, hc0⟩ : ∃ c0, c0 = X.z (X.e b) := ⟨_, rfl⟩
   have hConstCoeffNeZero : c0 ≠ 0 := hc0 ▸ hZNeZero2 _
   obtain ⟨w, hw⟩ : ∃ w : Fin (P.n + 2) → P.K, ∀ l, w l = X.z l / c0 := ⟨_, fun _ => rfl⟩
@@ -183,7 +183,7 @@ theorem coordinate_div_last_partial_is_log_form : HypersurfaceResidueLogForms :=
     have h1 : P.x c / P.x b ∈ P.chart2 b := Algebra.subset_adjoin ⟨c, rfl⟩
     have h2 : X.ι (X.γ b / X.γ c) ∈ P.chart2 b := X.algebra_map_mem_gen_of_primitive_element b _
     have : w l = P.x c / P.x b * X.ι (X.γ b / X.γ c) := by
-      rw [hw, X.hCoordOrOne, X.hCoordOrOne, hc, map_div₀, hc0]
+      rw [hw, X.hXOneOrVar, X.hXOneOrVar, hc, map_div₀, hc0]
       field_simp [hγ_ne b, hγ_ne c, hZNeZero2 l, hZNeZero2 (X.e b)]
     rw [this]
     exact Subalgebra.mul_mem _ h1 h2

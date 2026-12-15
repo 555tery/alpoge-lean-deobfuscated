@@ -96,7 +96,7 @@ theorem BoundedKernelInclusion.transfer_pair_relation (h : BoundedKernelInclusio
         (C (BranchSetup.branchPolynomial y - C (BranchSetup.branchValue y k)) * RectangleRepresentation.baseNumerator x (β.mid2 k) +
           ∑ e, RectangleRepresentation.baseNumerator x (β.inner2 k e) * (RectangleRepresentation.baseNumerator x (β.top k e) * RectangleRepresentation.baseNumerator x (β.bot k e)))) ≤
         G^[i + 15] b := by
-      refine ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (hG.up (ν.importedPlaneHeightTheorem.twice_pow_le hG (hN _) (hG.up hβ.hBezout4 (by omega))) (by omega))
+      refine ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (hG.up (ν.importedPlaneHeightTheorem.twice_pow_le hG (hN _) (hG.up hβ.hCoeffDvd2 (by omega))) (by omega))
         (ν.importedPlaneHeightTheorem.val_add_le hG (hG.up (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hG.up (hF k) (by omega)) (hN _)) (by omega))
         (ν.importedPlaneHeightTheorem.val_sum_le_log_card hG hc fun e _ => ν.importedPlaneHeightTheorem.val_prod_le_add hG (hG.up (hN _) (by omega))
           (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hN _) (hN _))))

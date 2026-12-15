@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SquarefreeFormFactorizationStatements
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination
 
 def exponentR2 (q t : ℕ) : ℕ := 6 * q * (t + 1)
@@ -73,9 +73,9 @@ def WittFamilyFromSplitting : Prop :=
   WittFormSplitting → ∀ (F : Type) [Field F] [NumberField F] (p : ℕ) [Fact p.Prime] (d q : ℕ)
     (σ : Fin d → (𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))),
     (∀ x, ∏ i, σ i x = ((Algebra.norm ℤ x : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p))) →
-    ∀ (G : MvPolynomial (Fin 2) (𝓞 F)) (s₀ n₀ M : ℤ) (Δ Target2 : 𝓞 F) (u w : Polynomial (𝓞 F)), 1 ≤ q →
-      G.IsHomogeneous q → Δ = evalBinaryForm G 0 1 * Target2 →
-      u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C Target2 →
+    ∀ (G : MvPolynomial (Fin 2) (𝓞 F)) (s₀ n₀ M : ℤ) (Δ resultant4 : 𝓞 F) (u w : Polynomial (𝓞 F)), 1 ≤ q →
+      G.IsHomogeneous q → Δ = evalBinaryForm G 0 1 * resultant4 →
+      u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C resultant4 →
       ¬ (p : ℤ) ∣ s₀ * n₀ * M * Algebra.norm ℤ Δ →
       ∃ L : WittSplittingData p (PrimeCoordinates.PrimeFieldClosure p) d q, (∀ i, L.tripleForm i = map (σ i) G) ∧
         ∀ i, L.coeffs3 i = ![(s₀ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)), n₀, M]
@@ -97,4 +97,4 @@ def HeightBoundReduction : Prop :=
 def MainHeightFromAuxiliaryBounds : Prop :=
   InitialStageWeightBound → PositiveStageWeightBound → InstanceSizeBounds → ConstraintPolynomialDegreeBound → RelationCoeffLogHouseBound → WittRelationEvaluationIdentity → WittFamilyFromSplitting → FrobeniusNumeratorNonvanishing → HeightBoundReduction
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

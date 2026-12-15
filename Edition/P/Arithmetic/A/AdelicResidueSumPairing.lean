@@ -20,7 +20,7 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
 variable (k) in
-def residueSum (x : F) (α : Place2 k F → F) : k := ∑ᶠ P : Place2 k F, localBallFamily k x P (α P)
+def residueSum (x : F) (α : Place2 k F → F) : k := ∑ᶠ P : Place2 k F, residueMap8 k x P (α P)
 
 theorem adeles_mul_mem {α β : Place2 k F → F} (hα : α ∈ adeleSpace k F) (hβ : β ∈ adeleSpace k F) : α * β ∈ adeleSpace k F := by
   obtain ⟨D, hD⟩ := hα
@@ -51,12 +51,12 @@ theorem adeles_mem_of_finite_bad {α : Place2 k F → F} (h : {P : Place2 k F | 
   · have hS : P.1 (α P) ≤ 1 := by simpa using hP
     simpa using hS
 
-variable {x : F} (hx : isSeparatingParameter k x)
+variable {x : F} (hx : IsSeparatingElement k x)
 include hx
 
 private theorem exists_canonical_pair : ∃ ω : (Place2 k F → F) →ₗ[k] k, IsDifferentialWithDivisor ω (differentialDivisor k x) ∧
     ∀ α ∈ adeleSpace k F, residueSum k x α = ω α := by
-  obtain ⟨ω, hW, hω⟩ := exists_residue_sum_differential hx
+  obtain ⟨ω, hW, hω⟩ := exists_differential_canonical hx
   exact ⟨ω, hW, fun α hα => (hω α hα).symm⟩
 
 theorem residueSum_add {α β : Place2 k F → F} (hα : α ∈ adeleSpace k F) (hβ : β ∈ adeleSpace k F) :
@@ -90,11 +90,11 @@ theorem residueSum_of_mem_divisorSpace {α : Place2 k F → F} (hα : α ∈ bou
   rw [hω _ ⟨_, hα⟩]
   exact (hW.kill _).2 le_rfl α hα
 
-theorem residueSum_change_parameter {t : F} (ht : isSeparatingParameter k t) (α : Place2 k F → F) :
-    residueSum k t α = residueSum k x (derivWithRespectTo k x t • α) := by
+theorem residueSum_change_parameter {t : F} (ht : IsSeparatingElement k t) (α : Place2 k F → F) :
+    residueSum k t α = residueSum k x (derivativeWrt k x t • α) := by
   unfold residueSum
   refine finsum_congr fun P => ?_
-  rw [residue_change_parameter hx ht P, Pi.smul_apply, smul_eq_mul, mul_comm]
+  rw [residue_change_of_variable hx ht P, Pi.smul_apply, smul_eq_mul, mul_comm]
 
 theorem exists_functional_residueSum {α : Place2 k F → F} (hα : α ∈ adeleSpace k F) :
     ∃ φ : F →ₗ[k] k, ∀ h : F, φ h = residueSum k x (h • α) := by

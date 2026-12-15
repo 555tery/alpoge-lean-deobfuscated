@@ -10,7 +10,7 @@ public import P.AbelianHeights.G.GradedAlgebraIntegralityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open DirectSum Polynomial
 
@@ -71,9 +71,9 @@ private lemma aeval_injective_of_degree_one_ne_zero [IsDomain A] {u : A} (hu1 : 
   have key : GradedRing.proj 𝒜 j (aeval u f) = f.coeff j * u ^ j := by
     rw [aeval_eq_sum_range, map_sum, Finset.sum_eq_single j]
     · rw [Subalgebra.smul_def, smul_eq_mul, GradedRing.proj_apply, decompose_of_mem_same 𝒜 (hmem j)]
-    · intro e _ hBasisMem2
+    · intro e _ hMem
       rw [Subalgebra.smul_def, smul_eq_mul, GradedRing.proj_apply,
-        decompose_of_mem_ne 𝒜 (hmem e) (Int.natCast_inj.not.mpr hBasisMem2)]
+        decompose_of_mem_ne 𝒜 (hmem e) (Int.natCast_inj.not.mpr hMem)]
     · intro hj
       rw [coeff_eq_zero_of_natDegree_lt (by simpa using hj)]
       simp
@@ -97,4 +97,4 @@ theorem integrallyClosed_of_graded_units : gradedUnitsIntegrallyClosedStatement 
     · simpa using aeval_injective_of_degree_one_ne_zero hu1 hu0 h
   exact isIntegrallyClosed_of_isLocalization A _ hM
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

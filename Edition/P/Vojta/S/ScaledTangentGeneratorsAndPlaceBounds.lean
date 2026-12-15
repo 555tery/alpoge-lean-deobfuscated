@@ -12,7 +12,7 @@ import P.Vojta.S.SharpDiscriminantHeightCompatibility
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial NumberField Module Matrix ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.HeightElimination
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 open StatementData (ht)
 open Fintype (card)
 
@@ -58,7 +58,7 @@ section
 variable {γ σ : Type} [Fintype γ] [Fintype σ] [DecidableEq σ] {s r : ℕ} (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r))
 
 def IsGenericScaledPresentation {K : Type} [Field K] [CharZero K] (c : γ → ℚ) (t : Fin s → K) (ϑ : K) (ξ : σ ⊕ Fin r → K) : Prop :=
-  AlgebraicIndependent ℚ t ∧ FrameSpecialization.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) t ϑ 𝒮.W ∧ 𝒮.Regular2 (algebraMap ℚ K ∘ c) t ϑ ∧
+  AlgebraicIndependent ℚ t ∧ Derivations2.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) t ϑ 𝒮.W ∧ 𝒮.Regular2 (algebraMap ℚ K ∘ c) t ϑ ∧
     𝒮.coord2 (algebraMap ℚ K ∘ c) t ϑ = ξ
 
 def IsBoundedScaledTangentDirection {F : Type} [Field F] [NumberField F] (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (c : γ → F) (t : Fin s → F)
@@ -156,7 +156,7 @@ def TangentDataGermLift : Prop := ∀ (F σ : Type) [Field F] [CharZero F] [Fint
 def ParameterEvaluationAssembly : Prop := GermBasicProperties → RationalParameterEvaluationBound
 def GermChartLift : Prop := GrowthIterationProperties → (∀ a, EffectiveMonicGeneratorExists a (baseGrowth a)^[729]) → GermBasicProperties → HasTranscendenceBound → RationalParameterEvaluationBound → ScaledPresentationExistence
 def ScaledSpecializationAssembly : Prop := ExtendedVars.PrimeDefects.MatchedGenerated.DerivationEvalFormula → GermBasicProperties → PerturbationStabilityStatement → RationalParameterEvaluationBound → ScaledPresentationSpecialization
-def BoundedGeneratorDataAssembly : Prop := GrowthIterationProperties → Nullstellensatz2.HeightTransfer2 → Nullstellensatz2.SmallHeightSolutionExists → ∀ a G G', ForwardStep a G G' →
+def BoundedGeneratorDataAssembly : Prop := GrowthIterationProperties → HeightGrowth.HeightTransfer2 → HeightGrowth.SmallHeightSolutionExists → ∀ a G G', ForwardStep a G G' →
   genericTangentGeneratorExistence a G → generatorDataDefinable a G → standardRegularLocusDefinable a G → ExceptionalOrBoundedGeneratorData a G'
 def IntegralTangentGeneratorAssembly : Prop := CommonDenominatorHouseBound → IntegralTraceSpanningSelection → TraceTangentDirectionBound → BoundedIntegralTangentGenerators
 def VariableEliminationStep : Prop := GermBasicProperties → GermEmbeddingBase → GermPointExtension → TangentDataGermLift

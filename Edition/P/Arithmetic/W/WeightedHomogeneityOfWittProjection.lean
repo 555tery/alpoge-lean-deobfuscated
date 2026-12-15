@@ -97,7 +97,8 @@ theorem isWeightedHomogeneous_iterDeriv {p : ℕ} (hp : 1 ≤ p) (a : ℕ) {g u 
     have h2 := (MvPolynomial.isWeightedHomogeneous_C (fun v => (hWidth a p v : ℤ)) ((2 * j + 1 : ℕ) : K)).mul (hng.mul ih)
     rw [map_natCast] at h2
     show (g * twistedDerivation p K (blockProjectionMatrix (twistedDerivation p K) g u (j + 1)) -
-      ((2 * j + 1 : ℕ) : hInitialBound3 K) * (twistedDerivation p K g * blockProjectionMatrix (twistedDerivation p K) g u (j + 1))).IsWeightedHomogeneous _ _
+      ((2 * j + 1 : ℕ) : hInitialBound3 K) * (twistedDerivation p K g * blockProjectionMatrix (twistedDerivation p K) g u
+          (j + 1))).IsWeightedHomogeneous _ _
     refine weighted_homogeneous_add ?_ ?_
     · convert h1 using 1
       push_cast

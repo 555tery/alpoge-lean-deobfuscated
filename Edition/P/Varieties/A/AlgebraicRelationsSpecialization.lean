@@ -33,16 +33,16 @@ theorem ev {k A ι κ : Type} [Field k] [CommRing A] [Algebra k A] (T : κ → M
   congr 1
   exact aeval_X y i
 
-theorem frameEquations {K ι κ : Type} [Field K] [CharZero K] [Fintype ι] (T : κ → MvPolynomial ι ℚ) (x : ι → K)
+theorem exists_minpoly_relations_over_generators {K ι κ : Type} [Field K] [CharZero K] [Fintype ι] (T : κ → MvPolynomial ι ℚ) (x : ι → K)
     (h : ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range fun a => aeval x (T a))) (x i)) :
     ∃ (u : MvPolynomial ι ℚ) (Q : ι → Polynomial (MvPolynomial κ ℚ)), aeval x u ≠ 0 ∧ ∀ (F : Type) [Field F] [CharZero F] (y : ι → F),
       (∀ P : MvPolynomial ι ℚ, aeval x P = 0 → aeval y P = 0) → aeval y u ≠ 0 → ∀ i,
         aeval (fun a => aeval y (T a)) (Q i).leadingCoeff ≠ 0 ∧
           (Q i).eval₂ (aeval fun a => aeval y (T a) : MvPolynomial κ ℚ →ₐ[ℚ] F).toRingHom (y i) = 0 := by
-  choose Q hFirstProduct hSecondProduct using fun i => den (h i)
-  refine ⟨∏ i, aeval T (Q i).leadingCoeff, Q, ?_, fun F _ _ y hy hu i => ⟨?_, (ev T y _ i).symm.trans (hy _ ((ev T x _ i).trans (hSecondProduct i)))⟩⟩
+  choose Q hLeadNe4 hEval49 using fun i => den (h i)
+  refine ⟨∏ i, aeval T (Q i).leadingCoeff, Q, ?_, fun F _ _ y hy hu i => ⟨?_, (ev T y _ i).symm.trans (hy _ ((ev T x _ i).trans (hEval49 i)))⟩⟩
   · rw [map_prod]
-    exact Finset.prod_ne_zero_iff.2 fun i _ => by rw [comp_aeval_apply]; exact hFirstProduct i
+    exact Finset.prod_ne_zero_iff.2 fun i _ => by rw [comp_aeval_apply]; exact hLeadNe4 i
   · rw [map_prod] at hu
     rw [← comp_aeval_apply]
     exact Finset.prod_ne_zero_iff.1 hu i (Finset.mem_univ i)

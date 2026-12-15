@@ -11,7 +11,7 @@ public import P.Arithmetic.Q.QuantitativeWittRelationInputs
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 def coordMap6 {σ ι : Type} (n : ℕ) (e : σ → ι) (v : CoordIndex fun _ : σ => n) : CoordIndex fun _ : ι => n :=
   ⟨(e v.1.1, v.1.2), v.2⟩
@@ -74,9 +74,9 @@ theorem map_coeff_wittVariables {R R' : Type} [CommRing R] [CommRing R'] (g : R 
 omit [Fact p.Prime] in
 theorem pull_eq_rename (e : σ → ι) : pull p K n e = rename (coordMap6 n e) := by
   refine algHom_ext fun v => ?_
-  have hWitness : v.1.2 < n := v.2
+  have hIdxLt : v.1.2 < n := v.2
   simp only [pull, ev, aeval_X, rename_X]
-  simp only [wittVariables, WittVector.coeff_mk, hWitness, ↓reduceDIte]
+  simp only [wittVariables, WittVector.coeff_mk, hIdxLt, ↓reduceDIte]
   rfl
 
 omit [Fact p.Prime] in
@@ -158,7 +158,7 @@ end
 end ArithmeticCore.UniformSelection.IsSplitGadget
 
 theorem ArithmeticCore.UniformSelection.IsSplitGadget.split_gadget_property_all_levels : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ),
-    ArithmeticCore.UniformSelection.WittPolynomialInputs.HasInjectivePullbackProperties p K n := by
+    ArithmeticCore.UniformSelection.SplitGadget.HasInjectivePullbackProperties p K n := by
   intro p _ K _ _ n σ ι _ _ e he
   refine ⟨fun τ γ A hA => ?_, fun I => ⟨Finsupp.mapDomain (coordMap6 n e) I, ?_, fun A => pull_derivative p K he I A⟩,
     fun S _ _ x A => by rw [pull_eq_rename]; exact ev_rename_fst p K e x A, fun h => pull_frobeniusLift p K e h,

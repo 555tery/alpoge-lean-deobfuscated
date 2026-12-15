@@ -13,7 +13,7 @@ namespace ArithmeticResults
 open IsDedekindDomain NumberField WeierstrassCurve Polynomial
 open scoped Classical
 
-section Bounds9
+section NumberFieldBounds5
 
 variable {L : Type} [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L))
 
@@ -127,7 +127,7 @@ private lemma root_valuation_le_one_of_unit_lead (q : (w.valuation L).integer[X]
     rw [this, mul_zero]
   exact (Valuation.integer.integers (w.valuation L)).mem_of_integral hint
 
-end Bounds9
+end NumberFieldBounds5
 
 section AuxiliaryLemmas10
 

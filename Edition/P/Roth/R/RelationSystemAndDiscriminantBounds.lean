@@ -109,7 +109,8 @@ theorem totalDegree_relationFamily_le (B : Fin q → Matrix (Fin N) (Fin N) R) (
 
 end
 
-theorem controlExponent_le_maxExponent2 (N q t : ℕ) (g : ControlIndex N q (rankBound2 N t)) : controlExponent N q t g ≤ maxExponent2 N q t := by
+theorem controlExponent_le_maxExponent2 (N q t : ℕ) (g : ControlIndex N q (rankBound2 N t)) :
+    controlExponent N q t g ≤ maxExponent2 N q t := by
   have hs : ∑ i, (g.2 i : ℕ) ≤ N * rankBound2 N t :=
     calc ∑ i, (g.2 i : ℕ) ≤ ∑ _i : Fin N, rankBound2 N t :=
           Finset.sum_le_sum fun i _ => Nat.lt_succ_iff.1 (g.2 i).isLt

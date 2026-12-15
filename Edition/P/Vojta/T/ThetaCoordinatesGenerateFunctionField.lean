@@ -16,7 +16,7 @@ variable {k : Type} [Field k] [NumberField k] (V : SmoothProjModel k)
 
 private theorem theta_coord_one (θ : 𝓞 k) :
     V.thetaInterleavedCoords θ ⟨1, by omega⟩ = algebraMap k V.K (θ : k) := by
-  simp [thetaInterleavedCoords, interleaveWithTheta, div_self (V.coord_ne_zero5 0)]
+  simp [thetaInterleavedCoords, interleaveWithTheta, div_self (V.coordNeZero 0)]
 
 private theorem theta_coord_even (θ : 𝓞 k) (i : Fin (V.M + 1)) :
     V.thetaInterleavedCoords θ ⟨2 * i.val, by have := i.isLt; omega⟩ = V.coord i / V.coord 0 := by
@@ -53,7 +53,7 @@ private theorem chart_mem_adjoin_theta_coords (θ : 𝓞 k)
     obtain ⟨i, rfl⟩ := hx
     beta_reduce
     have h : V.coord i / V.coord b = (V.coord i / V.coord 0) / (V.coord b / V.coord 0) := by
-      rw [div_div_div_cancel_right₀ (V.coord_ne_zero5 0)]
+      rw [div_div_div_cancel_right₀ (V.coordNeZero 0)]
     rw [h]
     exact L.div_mem (hmem i) (hmem b)
   | algebraMap c => exact base_mem_adjoin_theta_coords V θ hgen c

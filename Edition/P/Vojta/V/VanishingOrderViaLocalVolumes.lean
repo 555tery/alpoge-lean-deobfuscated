@@ -10,8 +10,8 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.Main9
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2
 
 namespace Order
 
@@ -333,7 +333,7 @@ theorem bound_pos (𝒮 : ProductCompatibility) (μ : ℝ) (i : ℕ) (w : Option
 
 end Order
 
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.Order in
+open ArithmeticCore.V.AbcCriteria.Main9.Order in
 theorem vanishing_order_bound_step : VanishingOrderBoundStep := by
   intro values slot_optional_label_card_le limitData productFormula leading stationary unitEdge 𝒮 X n t ht
   classical
@@ -512,4 +512,4 @@ theorem vanishing_order_bound_step : VanishingOrderBoundStep := by
   rw [mul_add, mul_one]
   linarith
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+end ArithmeticCore.V.AbcCriteria.Main9

@@ -12,9 +12,9 @@ set_option maxSynthPendingDepth 3
 
 namespace ArithmeticResults2
 
-theorem source_eq2 : @FourTermEquation.Arithmetic.LevelSeven.NumberFieldForm.count = @_root_.ArithmeticCore.DiophantineExamples.Field.count2 := rfl
-theorem evaluation_eq : @FourTermEquation.Arithmetic.PlaneOctic.HeightLe = @_root_.ArithmeticCore.PlaneOctic2.sourceHeightLe := rfl
-theorem statement_eq : @FourTermEquation.Arithmetic.PlaneOctic.OffLines = @_root_.ArithmeticCore.PlaneOctic2.sourceOffLines := rfl
+theorem four_term_log_prime_sum_eq : @FourTermEquation.Arithmetic.LevelSeven.NumberFieldForm.count = @_root_.ArithmeticCore.DiophantineExamples.Field.primeLogNormSum := rfl
+theorem four_term_height_bound_eq : @FourTermEquation.Arithmetic.PlaneOctic.HeightLe = @_root_.ArithmeticCore.PlaneOctic2.sourceHeightLe := rfl
+theorem off_lines_predicate_eq : @FourTermEquation.Arithmetic.PlaneOctic.OffLines = @_root_.ArithmeticCore.PlaneOctic2.sourceOffLines := rfl
 
 theorem target_matches : FourTermEquation.Bound = (_root_.ArithmeticCore.PlaneOctic2.sourceOffLines) := rfl
 

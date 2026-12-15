@@ -76,7 +76,7 @@ structure REPredClosure : Prop where
     ∀ a, (∀ b ∈ f a, P (a, b)) ∧ ((∃ b, P (a, b)) → (f a).Dom)
   enumerate2 {α β : Type} [Primcodable α] [Primcodable β] {P : α × β → Prop} : REPred P → (∀ a, ∃ b, P (a, b)) →
     ∃ f : α → β, Computable f ∧ ∀ a, P (a, f a)
-  listsOfLength {β : Type} [Primcodable β] : ∃ t : List β × ℕ → List (List β), Computable t ∧
+  enumeration {β : Type} [Primcodable β] : ∃ t : List β × ℕ → List (List β), Computable t ∧
     ∀ l n w, w ∈ t (l, n) ↔ w.length = n ∧ ∀ b ∈ w, b ∈ l
 
 structure EnumerationClosure : Prop where
@@ -128,7 +128,7 @@ structure DefinableFunctionClosure : Prop where
     HasDefinableGraph fun a x => ((l a).map fun b => φ (a, b) x).prod
   det {α : Type} [Primcodable α] {n : α → ℕ} {φ : α × ℕ × ℕ → _} : Computable n → HasDefinableGraph φ →
     HasDefinableGraph fun a x => (Matrix.of fun i j : Fin (n a) => φ (a, i, j) x).det
-  initialContraction {α β : Type} [Primcodable α] [Primcodable β] {ι : α → Type} [∀ a, Fintype (ι a)] {e : ∀ a, ι a → β}
+  extend8 {α β : Type} [Primcodable α] [Primcodable β] {ι : α → Type} [∀ a, Fintype (ι a)] {e : ∀ a, ι a → β}
     {φ : α × β → _} : IsComputableEnumeration2 e → HasDefinableGraph φ →
       (HasDefinableGraph fun a x => ∑ i, φ (a, e a i) x) ∧ HasDefinableGraph fun a x => ∏ i, φ (a, e a i) x
   eq {α : Type} [Primcodable α] {φ ψ : α → _} : HasDefinableGraph φ → HasDefinableGraph ψ → IsDecidableDiophantine fun a x => φ a x = ψ a x

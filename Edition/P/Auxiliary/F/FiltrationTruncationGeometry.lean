@@ -34,8 +34,10 @@ theorem inner_truncation (x y : Filtration2 L) : pairing2 x.center2 y.center2 = 
 theorem normOf_truncation_sq (x : Filtration2 L) : norm2 x.center2 ^ 2 = norm2 x ^ 2 - x.mean2 ^ 2 := by
   rw [← inner_self, ← inner_self, inner_truncation hm, sq]
 
-theorem dist_sq_eq_truncation_add_degree (x y : Filtration2 L) : dist x y ^ 2 = dist x.center2 y.center2 ^ 2 + (x.mean2 - y.mean2) ^ 2 := by
-  rw [dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner, normOf_truncation_sq hm, normOf_truncation_sq hm, inner_truncation hm]; ring
+theorem dist_sq_eq_truncation_add_degree (x y : Filtration2 L) : dist x y ^ 2 = dist x.center2 y.center2 ^ 2 +
+    (x.mean2 - y.mean2) ^ 2 := by
+  rw [dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner, normOf_truncation_sq hm, normOf_truncation_sq hm,
+      inner_truncation hm]; ring
 
 theorem dist_truncation_le (x y : Filtration2 L) : dist x.center2 y.center2 ≤ dist x y :=
   (sq_le_sq₀ dist_nonneg dist_nonneg).1 (by rw [dist_sq_eq_truncation_add_degree hm x y]; exact le_add_of_nonneg_right (sq_nonneg _))

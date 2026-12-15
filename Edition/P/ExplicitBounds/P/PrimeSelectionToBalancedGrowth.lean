@@ -11,7 +11,8 @@ section
 
 noncomputable section
 namespace ArithBounds.RothTheorem2
-open ArithmeticCore ArithmeticCore.WeightedFormValues AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial Liouville
+open ArithmeticCore ArithmeticCore.WeightedFormValues AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials
+    MvPolynomial Liouville
 
 theorem prime_selection_to_binary_growth : SelectionImpliesRestrictedRangeBound := by
   intro n d k K h e t₀ J₀ Q κ _ hG hN hC F hF hFormAtOneZeroNe x y hx hy hxy hxH hYLeScaledX hm hT
@@ -109,7 +110,8 @@ theorem prime_selection_to_binary_growth : SelectionImpliesRestrictedRangeBound 
     have hvPos2 : (0 : ℝ) < v := by linarith
     have hvNeZero : v ≠ 0 := by exact_mod_cast hvPos2.ne'
     have hDegreePlusTwoNe : ((d : ℝ) + 2) ≠ 0 := by positivity
-    rw [WeightedRothBounds.Liouville.integer_log_height_eq_log_abs_of_ne_zero hvNeZero, abs_of_pos hvPos2, hLogHDef, ← Real.log_mul hDegreePlusTwoNe
+    rw [WeightedRothBounds.Liouville.integer_log_height_eq_log_abs_of_ne_zero hvNeZero, abs_of_pos hvPos2,
+        hLogHDef, ← Real.log_mul hDegreePlusTwoNe
         hMinInputPos.ne']
     exact Real.log_le_log hvPos2 hvUpper
   have hLogHLeHeight : ∀ v : ℤ, H ≤ (v : ℝ) → logMinInput ≤ integerLogHeight v := by
@@ -147,7 +149,8 @@ theorem prime_selection_to_binary_growth : SelectionImpliesRestrictedRangeBound 
     rw [hLamEq]
     exact div_nonneg hLogMinPos.le hScalePos.le
   obtain ⟨τ, hWeightVectorDef⟩ : ∃ τ : Fin 3 → ℝ, τ = fun l => integerLogHeight (graphPoint F x y l) / J := ⟨_, rfl⟩
-  have hTauMulJ : ∀ l, τ l * J = integerLogHeight (graphPoint F x y l) := fun l => by rw [hWeightVectorDef, div_mul_cancel₀ _ hScalePos.ne']
+  have hTauMulJ : ∀ l, τ l * J = integerLogHeight (graphPoint F x y l) := fun l => by rw [hWeightVectorDef,
+      div_mul_cancel₀ _ hScalePos.ne']
   have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => by
     rw [hWeightVectorDef]
     exact div_nonneg (Real.log_nonneg (le_max_left _ _)) hScalePos.le
@@ -179,11 +182,13 @@ theorem prime_selection_to_binary_growth : SelectionImpliesRestrictedRangeBound 
     have h3 : J ≤ (k : ℝ) * J := le_mul_of_one_le_left hScalePos.le hOneLeK3
     linarith
   have hTauApply : ∀ l, τ l = integerLogHeight (graphPoint F x y l) / J := fun l => by rw [hWeightVectorDef]
-  obtain ⟨p, hp, hPrimeAvoidsProduct, hkp, hAllNullEvaluationsZero⟩ := hC J (graphPoint F x y) (graphRelationPoly F) rothCoordinateMonomials (rothMonomialExponents K (3 * h)) τ
+  obtain ⟨p, hp, hPrimeAvoidsProduct, hkp, hAllNullEvaluationsZero⟩ := hC J (graphPoint F x y)
+      (graphRelationPoly F) rothCoordinateMonomials (rothMonomialExponents K (3 * h)) τ
     (rothVanishingThresholds (lam * ((1 + s) * (K + e) - κ * ((t₀ : ℝ) - 1))) (lam * (4 * h * (1 + s)))) (x * y * D)
     (by linarith)
     (fun l => ⟨(hTauMulJ l).ge, le_of_mul_le_mul_right (by rw [hTauMulJ l]; linarith [hzJ l]) hScalePos⟩)
-    (fun i => ⟨graph_relation_polynomial_bound hF.1 hDLeK hOneLeK2 hOneLeCoeffNorm (hQl.trans hScaleLeJ) i, eval_graph_relation_eq_zero F x y
+    (fun i => ⟨graph_relation_polynomial_bound hF.1 hDLeK hOneLeK2 hOneLeCoeffNorm (hQl.trans hScaleLeJ) i,
+        eval_graph_relation_eq_zero F x y
         i⟩)
     (by
       intro j hj
@@ -247,7 +252,8 @@ theorem prime_selection_to_binary_growth : SelectionImpliesRestrictedRangeBound 
     rw [hz2]
     have := mul_nonneg (mul_nonneg hdNonneg hs0) hLogMinPos.le
     linarith
-  obtain ⟨P, hP, hAuxEvaluationNe⟩ := produceNonvanishingAux x y hx hy hxy hm p hp hkp hPrimeAvoidsProduct lam s τ hLamNonneg hs0 (hTauNonneg 0) hTauZeroBound (hTauNonneg 1)
+  obtain ⟨P, hP, hAuxEvaluationNe⟩ := produceNonvanishingAux x y hx hy hxy hm p hp hkp hPrimeAvoidsProduct lam
+      s τ hLamNonneg hs0 (hTauNonneg 0) hTauZeroBound (hTauNonneg 1)
       hTauOneBound (hTauNonneg 2) hTauTwoBound
   exact hAuxEvaluationNe (hAllNullEvaluationsZero P hP)
 

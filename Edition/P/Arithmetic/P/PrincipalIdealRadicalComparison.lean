@@ -23,7 +23,8 @@ theorem val_eq_measure (v : HeightOneSpectrum (𝓞 F)) (a : 𝓞 F) : v.valuati
   rw [← valuation_lt_one_iff_mem_as_ideal, not_lt]
   exact ⟨fun h => h.ge, fun h => le_antisymm (val_le_of_label_map v a) h⟩
 
-theorem exists_finset_covering_prime_divisors2 {y : 𝓞 F} (hy : y ≠ 0) : ∃ T : Finset (HeightOneSpectrum (𝓞 F)), ∀ v, y ∈ v.asIdeal → v ∈ T := by
+theorem exists_finset_covering_prime_divisors2 {y : 𝓞 F} (hy : y ≠ 0) : ∃ T : Finset (HeightOneSpectrum (𝓞 F)),
+    ∀ v, y ∈ v.asIdeal → v ∈ T := by
   have h : (Ideal.span {y} : Ideal (𝓞 F)) ≠ 0 := mt Ideal.span_singleton_eq_bot.1 hy
   exact ⟨(Ideal.finite_factors h).toFinset, fun v hWitness =>
     (Set.Finite.mem_toFinset _).2 (Ideal.dvd_span_singleton.2 hWitness)⟩

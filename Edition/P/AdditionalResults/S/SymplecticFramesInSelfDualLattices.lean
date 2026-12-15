@@ -7,9 +7,9 @@ symplectic form.
 import P.AdditionalResults.R.RationalThetaAxiomsAndCoords
 import P.AdditionalResults.S.SymplecticPairsAndPeriodMatrices
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic ThetaArithmetic flagWeightsSatisfy Transcendence.K Matrix
+open AbelianVarietyArithmetic ThetaArithmetic Torsion5 Transcendence.K Matrix
 variable {n : Type} [Fintype n] [DecidableEq n] {M : ComplexSubfield} [NumberField M] {E : ℚ → AlgNumbers} {θ : RatCharSpace n → AlgNumbers}
   {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ intLattice n)} {e : AlgNumbers →+* ℂ} {Ω : Matrix n n ℂ} {c : ℂ} {l : ℕ}
   {L : AddSubgroup (RatCharSpace n)} {R : Finset (RatCharSpace n)} {F : V n → ℂ}
@@ -18,9 +18,9 @@ variable {W κ : Type} [AddCommGroup W] [Module ℚ W] {β : W →ₗ[ℚ] W →
   [Fintype κ] [DecidableEq κ] {u v : κ → W}
 
 structure LatticeSymplecticFrame (β : W →ₗ[ℚ] W →ₗ[ℚ] ℚ) (Λ : AddSubgroup W) (u v : κ → W) : Prop where
-  upperUnit : ∀ i j, β (u i) (u j) = 0
-  lowerUnit : ∀ i j, β (v i) (v j) = 0
-  unflatten2 : ∀ i j, β (u i) (v j) = if i = j then 1 else 0
+  uIsotropic : ∀ i j, β (u i) (u j) = 0
+  vIsotropic : ∀ i j, β (v i) (v j) = 0
+  pairingDelta : ∀ i j, β (u i) (v j) = if i = j then 1 else 0
   mem : ∀ i, u i ∈ Λ ∧ v i ∈ Λ
 
 theorem LatticeSymplecticFrame.indicator2 (alt : ∀ x y, β x y = -β y x) (G : LatticeSymplecticFrame β Λ u v) :
@@ -29,16 +29,16 @@ theorem LatticeSymplecticFrame.indicator2 (alt : ∀ x y, β x y = -β y x) (G :
   intro a ha i
   rw [Fintype.sum_sum_type] at ha
   rcases i with i | i
-  · simpa [LinearMap.sum_apply, G.lowerUnit, G.unflatten2] using congrArg (fun x => β x (v i)) ha
-  · simpa [G.upperUnit, G.unflatten2] using congrArg (β (u i)) ha
+  · simpa [LinearMap.sum_apply, G.vIsotropic, G.pairingDelta] using congrArg (fun x => β x (v i)) ha
+  · simpa [G.uIsotropic, G.pairingDelta] using congrArg (β (u i)) ha
 
 theorem LatticeSymplecticFrame.exists_power_series_correction (alt : ∀ x y, β x y = -β y x) (nd : ∀ x, (∀ y ∈ Λ, β x y = 0) → x = 0)
     (du : ∀ a, a ∈ Λ ↔ ∀ b ∈ Λ, ∃ z : ℤ, β a b = z) (G : LatticeSymplecticFrame β Λ u v) {w : W} (hΛ : w ∈ Λ)
     (hw : T.symplecticRemainder β u v w ≠ 0) : ∃ u' v' : Option κ → W, LatticeSymplecticFrame β Λ u' v' := by
   have valuation_eq_one_iff_unit : ∀ i j, β (v i) (u j) = if j = i then -1 else 0 := fun i j => by
-    rw [alt, G.unflatten2]; split_ifs <;> simp
+    rw [alt, G.pairingDelta]; split_ifs <;> simp
   have trace_zero_on_real_span : ∀ w j, β (T.symplecticRemainder β u v w) (u j) = 0 ∧ β (T.symplecticRemainder β u v w) (v j) = 0 := fun w j => by
-    constructor <;> simp [T.symplecticRemainder, LinearMap.sum_apply, G.upperUnit, G.lowerUnit, G.unflatten2, valuation_eq_one_iff_unit]
+    constructor <;> simp [T.symplecticRemainder, LinearMap.sum_apply, G.uIsotropic, G.vIsotropic, G.pairingDelta, valuation_eq_one_iff_unit]
   have scaleChain : ∀ {a b c}, a ∈ Λ → b ∈ Λ → c ∈ Λ → β a b • c ∈ Λ := fun ha hb hc => by
     obtain ⟨z, hz⟩ := (du _).1 ha _ hb
     rw [hz, Int.cast_smul_eq_zsmul]
@@ -66,9 +66,9 @@ theorem LatticeSymplecticFrame.exists_power_series_correction (alt : ∀ x y, β
   have swapLabel : ∀ {x}, (∀ j, β x (u j) = 0 ∧ β x (v j) = 0) → ∀ j, β (u j) x = 0 ∧ β (v j) x = 0 :=
     fun h j => by rw [alt (u j), alt (v j)]; simp [h]
   refine ⟨fun i => i.elim ((d : ℚ)⁻¹ • x) u, fun i => i.elim y v, ?_, ?_, ?_, ?_⟩
-  · rintro (_ | i) (_ | j) <;> simp [z0, hx, swapLabel hx, G.upperUnit]
-  · rintro (_ | i) (_ | j) <;> simp [z0, hy, swapLabel hy, G.lowerUnit]
-  · rintro (_ | i) (_ | j) <;> simp [a, d0, hx, swapLabel hy, G.unflatten2]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hx, swapLabel hx, G.uIsotropic]
+  · rintro (_ | i) (_ | j) <;> simp [z0, hy, swapLabel hy, G.vIsotropic]
+  · rintro (_ | i) (_ | j) <;> simp [a, d0, hx, swapLabel hy, G.pairingDelta]
   · rintro (_ | i)
     · refine ⟨(du _).2 fun b hb => (k b hb).imp fun z hz => ?_, hy'⟩
       simp [hz, mul_comm (z : ℚ), d0]
@@ -139,4 +139,4 @@ theorem eq_zero_of_ratSymp_basis_zero {ι : Type} (v : Module.Basis ι ℚ (RatC
   refine Prod.ext (funext fun i => (ratSymp_basis_coordinates a i).1.symm.trans ((k _).trans neg_zero))
     (funext fun i => neg_eq_zero.1 ((ratSymp_basis_coordinates a i).2.symm.trans ((k _).trans neg_zero)))
 
-end BoundedRepresentation
+end Jacobian2

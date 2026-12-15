@@ -14,9 +14,9 @@ public import P.Vojta.L.LogJacobianSpecializationFramework
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial Matrix Height ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
-open ArithmeticCore.V.HeightBounds3 (InvMemOfValNeZero)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension RegularSystemDerivativeElimination)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
+open ArithmeticCore.V.Main7 (InvMemOfValNeZero)
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemExtension RegularSystemDerivativeElimination)
 open Fintype (card)
 
 def size (L : ℕ) : ℕ := 2 ^ 2 ^ L
@@ -37,7 +37,7 @@ structure Germ (F : Type) [Field F] : Type 1 where
   dual : ∀ i j, D i (T j) = if i = j then 1 else 0
   z : RationalPoint2 K F
   isLocal : InvMemOfValNeZero z
-  rescaleUnit : Subfield.closure (z.A : Set K) = ⊤
+  bound28 : Subfield.closure (z.A : Set K) = ⊤
   mem : ∀ i, T i ∈ z.A
 
 attribute [instance] Germ.field Germ.charZero
@@ -90,7 +90,7 @@ def SizedClosureProperties : Prop := ∀ (a X L s : ℕ) (K ι : Type) [Field K]
 def IntegralRelationBound : Prop := ∀ (a X L s : ℕ) (K μ : Type) [Field K] [CharZero K] [Fintype μ] (T : Fin s → K) (y : μ → K)
   (b : K), IsTranscendenceBasis ℚ T → s ≤ a → a ≤ L → 2 ≤ X → card μ ≤ a → (∀ m, Sized2 X L T (y m)) → Sized2 X L T b →
   IsIntegral (Algebra.adjoin ℚ (Set.range y)) b → ∃ (P : Polynomial (MvPolynomial μ ℤ)) (N : ℕ), 0 < N ∧
-    P.leadingCoeff = C (N : ℤ) ∧ UniformSelection.HeightDescent.SmallUnivariate X (size (L + endpointCutWeight a 3)) P ∧ P.eval₂ (aeval y).toRingHom b = 0
+    P.leadingCoeff = C (N : ℤ) ∧ UniformSelection.PolyNorms.SmallUnivariate X (size (L + endpointCutWeight a 3)) P ∧ P.eval₂ (aeval y).toRingHom b = 0
 
 def GermBasicProperties : Prop := ∀ (F : Type) [Field F] [CharZero F] (𝒢 : Germ F) (a X L : ℕ),
   (∀ X' L' f, 1 ≤ X → X ≤ X' → L ≤ L' → 𝒢.weightedSimplex X L f → 𝒢.weightedSimplex X' L' f) ∧ (2 ≤ X → 𝒢.GridBoundary X L 𝒢.D ∧ ∀ i, 𝒢.weightedSimplex X L (𝒢.T i)) ∧

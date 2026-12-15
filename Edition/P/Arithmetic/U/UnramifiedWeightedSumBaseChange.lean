@@ -148,7 +148,8 @@ theorem weighted_sum_base_change_bound : WeightedSumBaseChangeBound := by
     have e₂ : w.asIdeal.under (𝓞 F) = v₂.asIdeal := h₂
     exact e₁.symm.trans e₂
   have key : (finrank F L : ℝ) * ∑ᶠ v, normalizedPairLimit v ≤ ∑ᶠ w, transferCost2 w := by
-    calc (finrank F L : ℝ) * ∑ᶠ v, normalizedPairLimit v = ∑ᶠ v ∈ Function.support normalizedPairLimit, (finrank F L : ℝ) * normalizedPairLimit v := by
+    calc (finrank F L : ℝ) * ∑ᶠ v, normalizedPairLimit v = ∑ᶠ v ∈ Function.support normalizedPairLimit,
+        (finrank F L : ℝ) * normalizedPairLimit v := by
           rw [← finsum_mem_support, mul_finsum_mem]
       _ = ∑ᶠ v ∈ Function.support normalizedPairLimit, ∑ᶠ w ∈ {w : HeightOneSpectrum (𝓞 L) |
             w.asIdeal.under (𝓞 F) = v.asIdeal}, transferCost2 w := by

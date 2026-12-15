@@ -27,7 +27,8 @@ theorem log_abs_norm_le_log_pos_of_one_lt (w : FinitePlace F) {x : F} (h : 1 < w
     rintro rfl
     simp at h
     linarith
-  rcases ArithmeticCore.V.AuxiliaryTower.pos_log_eq_zero_or_ge_log_abs_norm ArithmeticCore.V.AuxiliaryTower.finite_place_norm_power w hx with h0 | h0
+  rcases ArithmeticCore.V.AuxiliaryTower.pos_log_eq_zero_or_ge_log_abs_norm
+      ArithmeticCore.V.AuxiliaryTower.finite_place_norm_power w hx with h0 | h0
   · have : 0 < log⁺ (w x) := by
       rw [posLog_eq_log (by rw [abs_of_nonneg (apply_nonneg w x)]; exact h.le)]
       exact log_pos h
@@ -73,7 +74,8 @@ theorem universal_polynomial_natDegree (M : ℕ) : (genericMonicPolynomial2 M).n
   rw [genericMonicPolynomial2, natDegree_add_eq_left_of_degree_lt (by rw [degree_X_pow]; exact degree_sum_fin_lt _),
     natDegree_X_pow]
 
-theorem map_universal_polynomial {M : ℕ} (b : Fin M → F) : (genericMonicPolynomial2 M).map (coefficientSpecialization b) = monicPolynomial2 b := by
+theorem map_universal_polynomial {M : ℕ} (b : Fin M → F) : (genericMonicPolynomial2 M).map (coefficientSpecialization b) =
+    monicPolynomial2 b := by
   simp [genericMonicPolynomial2, monicPolynomial2, Polynomial.map_sum, coefficientSpecialization]
 
 theorem resultant_eq_specialized_resultant {M : ℕ} (b : Fin M → F) :
@@ -82,7 +84,8 @@ theorem resultant_eq_specialized_resultant {M : ℕ} (b : Fin M → F) :
     rw [← map_universal_polynomial b, (universal_polynomial_monic M).natDegree_map]
   have hDegBound : (derivative (monicPolynomial2 b)).natDegree = (derivative (genericMonicPolynomial2 M)).natDegree := by
     rw [natDegree_derivative, natDegree_derivative, hdeg]
-  rw [universalResultant, ← resultant_map_map (φ := coefficientSpecialization b), ← derivative_map, map_universal_polynomial, hdeg, hDegBound]
+  rw [universalResultant, ← resultant_map_map (φ := coefficientSpecialization b), ← derivative_map,
+      map_universal_polynomial, hdeg, hDegBound]
 
 theorem specialization_logHeight_bound {M : ℕ} (p : CoefficientRing2 M) : ∃ A c : ℝ, 0 ≤ A ∧
     ∀ (F : Type) [Field F] [NumberField F] (b : Fin M → F),
@@ -197,7 +200,8 @@ theorem bad_place_log_norm_bound : badPlaceLogNormBound := by
       ((∑ᶠ w : FinitePlace F, log⁺ (w Δ)) + ∑ᶠ w : FinitePlace F, log⁺ (w Δ⁻¹)) +
       ((∑ᶠ w : FinitePlace F, log⁺ (w K)) + ∑ᶠ w : FinitePlace F, log⁺ (w K⁻¹)) := by
     simp only [hgDef]
-    rw [finsum_add_distrib hLocalSupport factorialBoundedForms, finsum_add_distrib fb hDeltaSupport, finsum_add_distrib (hfin Δ) (hfin Δ⁻¹),
+    rw [finsum_add_distrib hLocalSupport factorialBoundedForms, finsum_add_distrib fb hDeltaSupport,
+        finsum_add_distrib (hfin Δ) (hfin Δ⁻¹),
       finsum_add_distrib (hfin K) (hfin K⁻¹), finsum_sum_comm _ _ fun j _ => hfin (b j)]
   have hb : ∑ j, ∑ᶠ w : FinitePlace F, log⁺ (w (b j)) ≤ ∑ j, logHeight₁ (b j) :=
     Finset.sum_le_sum fun j _ => badPlaceLogNormBound.finsum_finite_log_pos_le_log_height_one (b j)

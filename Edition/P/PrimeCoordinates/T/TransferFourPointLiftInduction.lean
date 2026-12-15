@@ -28,11 +28,11 @@ open MetricCone
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ} (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include hA h₀
 theorem _root_.ArithmeticCore.canTransfer.residue_zero_iff_exists_nsmul {j : ℕ} (hj : j < n) (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : 7 * a' + 17 ≤ ArithmeticCore.canTransfer.logT.al) :
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : 7 * a' + 17 ≤ ArithmeticCore.canTransfer.logT.al) :
     ∃ a : ℕ, a = 9 * a' + 20 ∧ (∀ c : ℕ, c + 193 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = c + 192 ∧ (ArithmeticCore.canTransfer.ExplicitAbc d n C₀ j a c → ArithmeticCore.canTransfer.HasUniformCoordinateApproximation d n C₀ j a' C')) := by
-  obtain ⟨r, a₁, hConstPos, hConstantPos, hloc⟩ := ArithmeticCore.canTransfer.exists_scales_for_nondegenerate_pair n h₀ (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  refine ⟨a₁ + a' + 2 + r, by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C', hCSecond, hInfLeRight⟩ := ArithmeticCore.canTransfer.exists_rat_stabilizerProj_approx (n := n) hA h₀ r 3 c (by omega) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨r, a₁, hCPos6, hcNe6, hloc⟩ := ArithmeticCore.canTransfer.exists_scales_for_nondegenerate_pair n h₀ (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  refine ⟨a₁ + a' + 2 + r, by omega, fun c hExp3 => ?_⟩
+  obtain ⟨C', hC10, hInfLeRight⟩ := ArithmeticCore.canTransfer.exists_rat_stabilizerProj_approx (n := n) hA h₀ r 3 c (by omega) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, fun h => ?_⟩
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_bounds,
     h,
@@ -44,7 +44,7 @@ theorem _root_.ArithmeticCore.canTransfer.residue_zero_iff_exists_nsmul {j : ℕ
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 C' (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_one_le_invLogPow_mul_lambda (a₁ + a' + 2) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_invLambda_le_invLogPow 3 (a' + 1) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))] with s hs h hloc hInfLeRight hcop hper small hIndexJ one invLambdaPow 𝒮
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos hCSecond
+  clear hAlpha8 hExp3 hCPos6 hcNe6 hC10
   obtain ⟨l, y, hy, shadow⟩ := h 𝒮
   obtain ⟨yo, shadow⟩ := mostPrimes_choice shadow
   have hl := hs.eventually_lam_pos
@@ -75,12 +75,12 @@ theorem _root_.ArithmeticCore.canTransfer.residue_zero_iff_exists_nsmul {j : ℕ
   rw [ImportedHeightTransferSite.dist_pushforward]
   exact hyh E hE
 theorem _root_.ArithmeticCore.canTransfer.exists_transfer_parameters {j : ℕ} (hj : j < n) (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : 5 * a' + 17 ≤ ArithmeticCore.canTransfer.logT.al) :
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : 5 * a' + 17 ≤ ArithmeticCore.canTransfer.logT.al) :
     ∃ a : ℕ, a = 5 * a' + 16 ∧ (∀ c : ℕ, c + 17 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = c + 380 ∧ (ArithmeticCore.canTransfer.HasUniformCoordinateApproximation d n C₀ j a c → ArithmeticCore.canTransfer.HasBoundedInputLifts d n C₀ j a c → ArithmeticCore.canTransfer.FourPointHypotheses d n C₀ j a' C')) := by
-  obtain ⟨a₁, hConstPos, hloc⟩ := ArithmeticCore.canTransfer.exists_box_witness_step n h₀ (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  refine ⟨a₁ + a' + 2, by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C₁, hConstantPos, hApprox⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ 4 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hCSecond, hQ⟩ := ArithmeticCore.canTransfer.exists_rat_near_stabilizerProj (n := n) hA h₀ 5 (c + C₁ + 2) (by omega) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨a₁, hCPos6, hloc⟩ := ArithmeticCore.canTransfer.exists_box_witness_step n h₀ (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  refine ⟨a₁ + a' + 2, by omega, fun c hExp3 => ?_⟩
+  obtain ⟨C₁, hcNe6, hApprox⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ 4 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hC10, hQ⟩ := ArithmeticCore.canTransfer.exists_rat_near_stabilizerProj (n := n) hA h₀ 5 (c + C₁ + 2) (by omega) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C₂, by omega, fun h h' => ?_⟩
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_bounds,
     h,
@@ -96,7 +96,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_transfer_parameters {j : ℕ} (
     ArithmeticCore.canTransfer.eventually_one_le_invLogPow_mul_lambda (a₁ + a' + 2) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_invLambda_le_invLogPow 1 (a' + 1) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))]
     with s hs h h' hloc hApprox hQ small eventually_sizeParams_of_large_radius hat base hIndexJ one invLambdaPow 𝒮
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos hCSecond
+  clear hAlpha8 hExp3 hCPos6 hcNe6 hC10
   set δ := s.invLogPow (a₁ + a' + 2) * s.lam
   obtain ⟨l, y, hy, shadow⟩ := h 𝒮
   obtain ⟨yh, shadow⟩ := mostPrimes_choice shadow
@@ -154,11 +154,11 @@ theorem _root_.ArithmeticCore.canTransfer.exists_transfer_parameters {j : ℕ} (
   rw [← dist_smul (B.g 6)]
   exact (dist_triangle _ _ _).trans ((add_le_add hp₂ this).trans (by linarith))
 theorem _root_.ArithmeticCore.canTransfer.is_unit_of_componentwise_is_unit {j : ℕ} (hj : j < n) (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : 2 * a' + 5 ≤ ArithmeticCore.canTransfer.logT.al) :
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : 2 * a' + 5 ≤ ArithmeticCore.canTransfer.logT.al) :
     ∃ a : ℕ, a = 3 * a' + 5 ∧ (∀ c : ℕ, c + 32 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = c + 258 ∧ (ArithmeticCore.canTransfer.FourPointHypotheses d n C₀ j a c → ArithmeticCore.canTransfer.HasBoundedInputLifts d n C₀ (j + 1) a' C')) := by
-  obtain ⟨r, hConstPos, hloc⟩ := ArithmeticCore.canTransfer.exists_projection_approx_next_level n h₀ (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  refine ⟨a' + 1 + r, by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C', hConstantPos, hInfLeRight⟩ := ArithmeticCore.canTransfer.exists_rat_stabilizerProj_approx (n := n) hA h₀ r 5 c (by omega) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨r, hCPos6, hloc⟩ := ArithmeticCore.canTransfer.exists_projection_approx_next_level n h₀ (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  refine ⟨a' + 1 + r, by omega, fun c hExp3 => ?_⟩
+  obtain ⟨C', hcNe6, hInfLeRight⟩ := ArithmeticCore.canTransfer.exists_rat_stabilizerProj_approx (n := n) hA h₀ r 5 c (by omega) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, fun h => ?_⟩
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_bounds,
     h,
@@ -169,7 +169,7 @@ theorem _root_.ArithmeticCore.canTransfer.is_unit_of_componentwise_is_unit {j : 
     ArithmeticCore.canTransfer.eventually_tower_norm_le_one n,
     ArithmeticCore.canTransfer.eventually_one_le_invLogPow_mul_lambda (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_invLambda_le_invLogPow 2 (a' + 1) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))] with s hs h hloc hInfLeRight hDistBound2 small hG one invLambdaPow 𝒮 V eventually_sizeParams_of_large_radius hV
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos
+  clear hAlpha8 hExp3 hCPos6 hcNe6
   obtain ⟨l, y, hy, lift⟩ := h 𝒮
   have hl := hs.eventually_lam_pos
   have hq := s.two_le_budget n C₀ (ex n (j + 1) + 1)

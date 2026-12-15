@@ -11,8 +11,8 @@ public import P.Arithmetic.U.UniformArithmeticBoundTransfers
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences.Applications6
-open AuxiliaryTheory MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.Height4.Applications6
+open AuxiliaryTheory MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.UniformSelection.PolyNorms
 
 section Calculus
 variable {σ : Type} {a b : ℕ} {P Q : MvPolynomial σ ℤ} {q q' : Polynomial (MvPolynomial σ ℤ)}
@@ -100,8 +100,8 @@ end Calculus
 
 variable {γ Φ B : Type} [Fintype B] {s A : ℕ}
 
-theorem build_auxiliary_model_spec (𝓜 : ImportedModel γ s Φ B) (l c W D₀ : ℕ) (bounds_pull : PrimeClassIndex B s A) :
-    IsAuxiliaryModel 𝓜 l c W D₀ (buildAuxiliaryModel 𝓜 A l c W D₀ bounds_pull) := by
+theorem build_auxiliary_model_spec (𝓜 : ImportedModel γ s Φ B) (l c W D₀ : ℕ) (stage4 : PrimeClassIndex B s A) :
+    IsAuxiliaryModel 𝓜 l c W D₀ (buildAuxiliaryModel 𝓜 A l c W D₀ stage4) := by
   unfold IsAuxiliaryModel
   dsimp only
   refine ⟨fun f => by simp [buildAuxiliaryModel], rfl, fun f => ⟨rfl, rfl⟩, fun f i => ⟨rfl, rfl⟩,
@@ -140,7 +140,7 @@ def auxiliarySchemeSize (b n l E : ℕ) : ℕ := 2 * b * (l + 1) + 2 * E * n + 3
 
 theorem built_auxiliary_scheme_bounded {𝓜 : ImportedModel γ s Φ B} {b n l c W D₀ E g : ℕ} (h : BoundedModel b 𝓜)
     (hn : Fintype.card (PrimeClassIndex B s A) ≤ n) (hE : A + W + D₀ + 1 ≤ E) (hg : auxiliarySchemeSize b n l E ≤ g)
-    (bounds_pull : PrimeClassIndex B s A) : schemeDataBounded g (buildAuxiliaryModel 𝓜 A l c W D₀ bounds_pull) := by
+    (stage4 : PrimeClassIndex B s A) : schemeDataBounded g (buildAuxiliaryModel 𝓜 A l c W D₀ stage4) := by
   classical
   obtain ⟨hdl, hW, heAux, hmp, -⟩ := h
   have reindex2 : ∀ {q : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)}, BoundedCoeffPoly b q →
@@ -198,4 +198,4 @@ theorem stage_index_card_le {b A' : ℕ} (hB : Fintype.card B ≤ b) (hs : s ≤
   exact Nat.mul_le_mul hB (Nat.mul_le_mul_left 3
     ((Nat.pow_le_pow_left card s).trans (Nat.pow_le_pow_right (Nat.succ_pos _) hs)))
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences.Applications6
+end ArithmeticCore.UniformSelection.Height4.Applications6

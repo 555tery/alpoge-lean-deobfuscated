@@ -7,24 +7,24 @@ import Mathlib
 
 set_option autoImplicit false
 open Filter Topology
-namespace ProjectiveVarieties2.OperatorModel.hDivMulLe
+namespace ProjectiveVarieties2.OperatorModel.selectionChain
 
 theorem lift {X₀ X Y₀ Y : Type} [TopologicalSpace X₀] [TopologicalSpace X] [TopologicalSpace Y₀] [TopologicalSpace Y] [T2Space X] [T2Space Y]
     [CompactSpace Y₀] [CompactSpace Y] {a : ℕ} {π₀ : Y₀ → X₀} {π : Y → X} {Ω₀ : Y₀ → ℂ} {Ω : Y → ℂ} {Γ₀ : X₀ → ℂ} {Γ : X → ℂ} (Φ : X₀ ≃ₜ X) {ρ : X₀ → ℂ}
     (c₀ : Continuous π₀) (c : Continuous π) (p₀ : ∀ y, Ω₀ y ^ a = Γ₀ (π₀ y)) (p : ∀ y, Ω y ^ a = Γ (π y))
     (b₀ : ∀ x ζ, ζ ^ a = Γ₀ x → ∃! y, π₀ y = x ∧ Ω₀ y = ζ) (b : ∀ x ζ, ζ ^ a = Γ x → ∃! y, π y = x ∧ Ω y = ζ)
-    (r : ∀ x, ρ x ^ a * Γ₀ x = Γ (Φ x)) (hrZeroCond : ∀ x, ρ x ≠ 0)
+    (r : ∀ x, ρ x ^ a * Γ₀ x = Γ (Φ x)) (hRhoNe7 : ∀ x, ρ x ≠ 0)
     (l : ∀ y₀, ∃ δ : X → ℂ, δ (Φ (π₀ y₀)) ≠ 0 ∧ (∀ w, π w = Φ (π₀ y₀) → ContinuousAt (fun w => δ (π w) * Ω w) w) ∧
       ContinuousAt (fun y => δ (Φ (π₀ y)) * (ρ (π₀ y) * Ω₀ y)) y₀) : ∃ Ψ : Y₀ ≃ₜ Y, ∀ y, π (Ψ y) = Φ (π₀ y) := by
   choose Ψ h u using fun y => b (Φ (π₀ y)) (ρ (π₀ y) * Ω₀ y) (by rw [mul_pow, p₀, r])
   have i : Function.Injective Ψ := fun y y' e => by
     have e₁ : π₀ y = π₀ y' := Φ.injective (by rw [← (h y).1, e, (h y').1])
-    have e₂ : Ω₀ y = Ω₀ y' := mul_left_cancel₀ (hrZeroCond (π₀ y)) (by rw [← (h y).2, e, (h y').2, e₁])
+    have e₂ : Ω₀ y = Ω₀ y' := mul_left_cancel₀ (hRhoNe7 (π₀ y)) (by rw [← (h y).2, e, (h y').2, e₁])
     exact (b₀ _ _ (p₀ y')).unique ⟨e₁, e₂⟩ ⟨rfl, rfl⟩
   have s : Function.Surjective Ψ := fun w => by
     obtain ⟨x, e⟩ := Φ.surjective (π w)
-    obtain ⟨y, ⟨rfl, q⟩, -⟩ := b₀ x (Ω w / ρ x) (by rw [div_pow, p, ← e, ← r, mul_div_cancel_left₀ _ (pow_ne_zero a (hrZeroCond x))])
-    exact ⟨y, (u y w ⟨e.symm, by rw [q, mul_div_cancel₀ _ (hrZeroCond _)]⟩).symm⟩
+    obtain ⟨y, ⟨rfl, q⟩, -⟩ := b₀ x (Ω w / ρ x) (by rw [div_pow, p, ← e, ← r, mul_div_cancel_left₀ _ (pow_ne_zero a (hRhoNe7 x))])
+    exact ⟨y, (u y w ⟨e.symm, by rw [q, mul_div_cancel₀ _ (hRhoNe7 _)]⟩).symm⟩
   have k : Continuous Ψ := continuous_iff_ultrafilter.2 fun y g m => by
     obtain ⟨w, -, t⟩ := isCompact_univ.ultrafilter_le_nhds (g.map Ψ) (by simp)
     replace t : Tendsto Ψ g (𝓝 w) := t
@@ -37,4 +37,4 @@ theorem lift {X₀ X Y₀ Y : Type} [TopologicalSpace X₀] [TopologicalSpace X]
     rwa [← u y w ⟨e₁, mul_left_cancel₀ d0 e₂⟩]
   exact ⟨Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective Ψ ⟨i, s⟩) k, fun y => (h y).1⟩
 
-end ProjectiveVarieties2.OperatorModel.hDivMulLe
+end ProjectiveVarieties2.OperatorModel.selectionChain

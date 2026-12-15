@@ -41,7 +41,8 @@ theorem gradedJetSpace_map (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M) (c : Ce
   have hStepMap : ∀ a, c'.z'.step a = φ.app Unit (c.z'.step a) := fun a => by rw [hz']; rfl
   have int : IsIntegerStep c'.z c.R :=
     ⟨c'.int.1, by rw [step, c.int.2.1, φ.app_top], by rw [step, c.int.2.2, φ.app_bot]⟩
-  rw [← gradedJetSpace_congr hg _ (c := c') (c' := ⟨c'.z, c'.z', c.R, c'.of_equiv2, int⟩) rfl rfl, SaturatedFamily.gradedJetSpace, SaturatedFamily.gradedJetSpace, app_iSup]
+  rw [← gradedJetSpace_congr hg _ (c := c') (c' := ⟨c'.z, c'.z', c.R, c'.of_equiv2, int⟩) rfl rfl,
+      SaturatedFamily.gradedJetSpace, SaturatedFamily.gradedJetSpace, app_iSup]
   simp only [SaturatedFamily.leadingCoefficientSpace, step, hStepMap, φ.app_inf, φ.app_sup, φ.mapComm, app_productSub, 𝔟.jets_hom φ hφ]
 end Hom
 
@@ -73,7 +74,8 @@ private theorem subsample_mem_jets (hg : g.det ≠ 0) (𝔟 : SaturatedFamily M)
 theorem gradedJetSpace_pull (𝔟 : SaturatedFamily M) (c : CellDecomposition M) (Λ : FrobeniusData K) (s : OnePoint K) :
     (𝔟.pull Λ).gradedJetSpace (chartMatrix s) (c.smul Λ.q) = 𝔟.gradedJetSpace (chartMatrix (Λ.up 1 s)) c := by
   have hg : ∀ s : OnePoint K, (chartMatrix s).det ≠ 0 := fun s => by rw [det_chartMatrix]; exact one_ne_zero
-  refine FiniteRankModel.eq_of_le_of_dim_le ?_ (by rw [dim_gradedJetSpace (hg _), dim_gradedJetSpace (hg _), (𝔟.pull_growth_and_degree Λ).1])
+  refine FiniteRankModel.eq_of_le_of_dim_le ?_ (by rw [dim_gradedJetSpace (hg _), dim_gradedJetSpace (hg _),
+      (𝔟.pull_growth_and_degree Λ).1])
   have hq : (0 : ℤ) < Λ.q := Nat.cast_pos.2 Λ.q_pos
   have hR : ((c.smul Λ.q).R : ℤ) = Λ.q * c.R := Nat.cast_mul _ _
   rw [gradedJetSpace_eq_iSup_intStep, gradedJetSpace_eq_iSup_intStep]
@@ -91,7 +93,8 @@ theorem gradedJetSpace_pull (𝔟 : SaturatedFamily M) (c : CellDecomposition M)
     obtain ⟨x, hx, hx', h⟩ := mem_leadingCoefficientSpace.1 hw.1
     rw [𝔟.jets_pull_chart] at hx
     refine toSubmodule_mono (le_iSup (fun j : Fin (2 * c.R + 1) =>
-      𝔟.leadingCoefficientSpace (chartMatrix (Λ.up 1 s)) c.z c.R j ⊓ intStep c.z' (-(c.R - j))) ⟨j, hjLt⟩) (mem_inf_toSubmodule.2 ⟨mem_leadingCoefficientSpace.2
+      𝔟.leadingCoefficientSpace (chartMatrix (Λ.up 1 s)) c.z c.R j ⊓ intStep c.z' (-(c.R - j))) ⟨j,
+          hjLt⟩) (mem_inf_toSubmodule.2 ⟨mem_leadingCoefficientSpace.2
         ⟨_, subsample_mem_jets (hg _) 𝔟 Λ.q_pos hx (fun i => ⟨_, hf i⟩) fun _ => rfl, fun i => ?_, ?_⟩, ?_⟩)
     · refine toSubmodule_mono (intStep_smul_le c.int Λ.q_pos ?_) (hx' ⟨_, hf i⟩)
       simp only [hR, Fin.lt_def, Nat.mul_lt_mul_left Λ.q_pos, Nat.cast_mul]

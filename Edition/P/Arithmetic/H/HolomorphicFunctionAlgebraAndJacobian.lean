@@ -115,7 +115,7 @@ theorem holomorphicAlgebra.directional_derivation_eq_line_deriv (v : ι → ℂ)
 
 def holomorphicAlgebra.value2 (x : U) : holomorphicAlgebra U →ₐ[ℂ] ℂ := (Pi.evalAlgHom ℂ (fun _ : U => ℂ) x).comp (holomorphicAlgebra U).val
 
-def holomorphicAlgebra.renameWittVariables (Φ : (ι → ℂ) → κ → ℂ) (hΦ : ContDiffOn ℂ ∞ Φ U) (hm : Set.MapsTo Φ U V) :
+def holomorphicAlgebra.comap7 (Φ : (ι → ℂ) → κ → ℂ) (hΦ : ContDiffOn ℂ ∞ Φ U) (hm : Set.MapsTo Φ U V) :
     holomorphicAlgebra V →ₐ[ℂ] holomorphicAlgebra U where
   toFun f := ⟨fun x => f.1 ⟨Φ x, hm x.2⟩, fun x => holomorphicAlgebra.extend2 f (Φ x),
     (holomorphicAlgebra.cont_diff_on_extend f).comp hΦ hm, fun x => (holomorphicAlgebra.extend_apply2 f ⟨Φ x, hm x.2⟩).symm⟩
@@ -135,7 +135,7 @@ theorem holomorphicAlgebra.jacobian_det_apply [DecidableEq ι] (f : ι → holom
 
 theorem holomorphicAlgebra.jacobian_det_pullback [DecidableEq ι] {U' : Opens (ι → ℂ)} (Φ : (ι → ℂ) → ι → ℂ)
     (hΦ : ContDiffOn ℂ ∞ Φ U) (hm : Set.MapsTo Φ U U') (f : ι → holomorphicAlgebra U') (x : U) :
-    (holomorphicAlgebra.jacobianDet6 fun s => holomorphicAlgebra.renameWittVariables Φ hΦ hm (f s)).1 x =
+    (holomorphicAlgebra.jacobianDet6 fun s => holomorphicAlgebra.comap7 Φ hΦ hm (f s)).1 x =
       (holomorphicAlgebra.jacobianDet6 f).1 ⟨Φ x, hm x.2⟩ * LinearMap.det (fderiv ℂ Φ x : (ι → ℂ) →ₗ[ℂ] ι → ℂ) := by
   set L : (ι → ℂ) →ₗ[ℂ] ι → ℂ :=
     LinearMap.pi fun s => (fderiv ℂ (holomorphicAlgebra.extend2 (f s)) (Φ x) : (ι → ℂ) →ₗ[ℂ] ℂ) with hL
@@ -149,7 +149,7 @@ theorem holomorphicAlgebra.jacobian_det_pullback [DecidableEq ι] {U' : Opens (�
     ← LinearMap.toMatrix'_comp]
   congr 1
   ext s t
-  have hPullbackEq : ∀ y : U, (holomorphicAlgebra.renameWittVariables Φ hΦ hm (f s)).1 y = (holomorphicAlgebra.extend2 (f s) ∘ Φ) y :=
+  have hPullbackEq : ∀ y : U, (holomorphicAlgebra.comap7 Φ hΦ hm (f s)).1 y = (holomorphicAlgebra.extend2 (f s) ∘ Φ) y :=
     fun y => (holomorphicAlgebra.extend_apply2 (f s) ⟨Φ y, hm y.2⟩).symm
   rw [Matrix.of_apply, holomorphicAlgebra.fderiv_extend_eq _ hPullbackEq x,
     fderiv_comp (x : ι → ℂ) (holomorphicAlgebra.differentiable_at_extend (f s) (hm x.2)) hDiffAt]

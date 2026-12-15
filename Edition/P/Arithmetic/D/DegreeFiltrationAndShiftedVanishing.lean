@@ -76,7 +76,7 @@ private noncomputable def candidateSystem {p : ℕ} [Fact p.Prime] {K σ ν : Ty
   | none => reindexPolynomials e ρ
   | some a => wittChartLinearForm hn fun i => (a i : ℕ) + 1
 
-private lemma degree_count_arith {n g l y : ℕ} (hn : 0 < n) (hg : n ≤ g) (general_type_specialization_of_inputs : y + 4 ≤ l) :
+private lemma degree_count_arith {n g l y : ℕ} (hn : 0 < n) (hg : n ≤ g) (hYAddLe : y + 4 ≤ l) :
     n * (l + 10 * g + 10 + 1) ≤ (l + g * (10 * g + 15 + y)) + (n - 1) * (l - y - 4) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   rw [Nat.add_sub_cancel]
@@ -86,7 +86,7 @@ private lemma degree_count_arith {n g l y : ℕ} (hn : 0 < n) (hg : n ≤ g) (ge
   nlinarith
 
 theorem nondegenerate_system_bound : ReductionChain5 := by
-  intro hTAux3 hinv p _ K σ ν _ _ _ _ _ _ ρ g δ l y B hν hg hρ hp hB general_type_specialization_of_inputs hy
+  intro hTAux3 hinv p _ K σ ν _ _ _ _ _ _ ρ g δ l y B hν hg hρ hp hB hYAddLe hy
   set n := card (σ ⊕ ν) with hnDef
   set e := Fintype.equivFin (σ ⊕ ν)
   have hn : 0 < n := by
@@ -110,7 +110,7 @@ theorem nondegenerate_system_bound : ReductionChain5 := by
   obtain ⟨q, hqPos2, hc, ht, hw, hqSpec2, hk⟩ := exists_auxiliary_chart_polynomial2 p K hTAux3 n l y g (2 ^ δ)
     (Option (Fin n → Fin B)) (fun o => reductionDet (p := p) (sys o)) η
     (fun o v => (hη o).1 v) hΔ hn hg hp (by rw [hCardJ]; exact hApply)
-  have ht' : ∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ D * p ^ 2 ^ l :=
+  have ht' : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ 2 ^ l :=
     fun b hb i => (ht b hb i).trans (Nat.mul_le_mul_right _ (by omega))
   refine ⟨homogenizedWittLift p K e (2 ^ l) D q, ⟨witt_reduction_statement p K _ _ e _ _ q ht' hqPos2,
     positive_char_polynomial_statement p K _ _ e _ _ q hc ht',
@@ -157,7 +157,7 @@ theorem nondegenerate_system_bound : ReductionChain5 := by
         have : (l - y - 4) * p ^ 2 ^ l + (y + 4) * p ^ 2 ^ l = l * p ^ 2 ^ l := by
           rw [← add_mul]; congr 1; omega
         omega) I hI
-    have hnum := degree_count_arith hn hg general_type_specialization_of_inputs
+    have hnum := degree_count_arith hn hg hYAddLe
     have h2 := Nat.mul_le_mul_right (p ^ 2 ^ l) hnum
     calc slotDegree p I () ≤ n * ((D + 1) * p ^ 2 ^ l) - (n - 1) * ((l - y - 4) * p ^ 2 ^ l) := by omega
       _ ≤ (l + g * (10 * g + 15 + y)) * p ^ 2 ^ l := by
@@ -238,14 +238,14 @@ open WittFiltrationCriterion in
 theorem witt_filtration_criterion : WittFiltrationCriterion := by
   intro p _ m K S κ _ _ _ _ Φ ω hΦ h1 hmul N
   rcases subsingleton_or_nontrivial S with hS | hS
-  · have imported_bound_spec : ∀ (x : S) d, x ∈ Φ d := fun x d => by
+  · have hAllMem : ∀ (x : S) d, x ∈ Φ d := fun x d => by
       rw [Subsingleton.elim x 0]
       exact zero_mem _
-    exact ⟨fun _ _ _ _ _ => ⟨fun _ _ _ => imported_bound_spec _ _, fun _ _ _ => imported_bound_spec _ _⟩,
-      fun _ _ _ _ _ _ => fun _ _ _ => imported_bound_spec _ _, fun _ _ _ _ _ _ => imported_bound_spec _ _⟩
+    exact ⟨fun _ _ _ _ _ => ⟨fun _ _ _ => hAllMem _ _, fun _ _ _ => hAllMem _ _⟩,
+      fun _ _ _ _ _ _ => fun _ _ _ => hAllMem _ _, fun _ _ _ _ _ _ => hAllMem _ _⟩
   have : CharP S p := charP_of_injective_algebraMap (algebraMap K S).injective p
-  set filt := weightedCoeffFiltration Φ ω h1 hmul
-  obtain ⟨Ψ, -, hΨ⟩ := (ArithmeticCore.UniformSelection.AuxVar.sloped_witt_filtration_properties p (CoordPolynomial S fun _ : κ => m + 1) filt 2 m
+  set phiFamily := weightedCoeffFiltration Φ ω h1 hmul
+  obtain ⟨Ψ, -, hΨ⟩ := (ArithmeticCore.UniformSelection.AuxVar.sloped_witt_filtration_properties p (CoordPolynomial S fun _ : κ => m + 1) phiFamily 2 m
     (weightedCoeffFiltration_mono hΦ ω h1 hmul)).1
   have hN : ∀ γ a, N γ a ↔ a ∈ Ψ.F (-γ) := fun γ a => by
     rw [hΨ, wittFiltration_iff_coeff]
@@ -258,15 +258,15 @@ theorem witt_filtration_criterion : WittFiltrationCriterion := by
     rw [neg_add]
     exact Ψ.mul ha hb
   · have hmem : ∀ v ∈ I'.support, ((η v.1.1).coeff v.1.2) ^ I' v ∈
-        filt.F (I' v * -((p : ℤ) ^ v.1.2 * (γ v.1.1 - 2 * v.1.2))) := by
+        phiFamily.F (I' v * -((p : ℤ) ^ v.1.2 * (γ v.1.1 - 2 * v.1.2))) := by
       intro v _
-      refine filt.pow ?_ _
+      refine phiFamily.pow ?_ _
       rw [mem_weightedCoeffFiltration]
       intro J
       have := hη v.1.1 v.1.2 (Nat.lt_succ_iff.mp v.2) J
       convert this using 2
       ring
-    have h := mem_weightedCoeffFiltration.mp (prod_mem_filtration filt I'.support _ _ hmem) I
+    have h := mem_weightedCoeffFiltration.mp (prod_mem_filtration phiFamily I'.support _ _ hmem) I
     have e : ev K (fun _ : ι => m + 1) η (monomial I' (1 : K))
         = ∏ v ∈ I'.support, ((η v.1.1).coeff v.1.2) ^ I' v := by
       simp [ev, aeval_monomial, Finsupp.prod]
@@ -328,10 +328,10 @@ private theorem coeffSlice_taylor {n : ℕ} (β : Fin n →₀ ℕ) (c : K)
   | monomial j r =>
     rw [coeffSlice_monomial, Polynomial.taylor_monomial, Polynomial.taylor_monomial]
     ext k
-    have hPowBound8 : (Polynomial.X + Polynomial.C (C c) : Polynomial (MvPolynomial (Fin n) K)) ^ j =
+    have hBinom : (Polynomial.X + Polynomial.C (C c) : Polynomial (MvPolynomial (Fin n) K)) ^ j =
         ((Polynomial.X + Polynomial.C c) ^ j).map (C : K →+* MvPolynomial (Fin n) K) := by
       simp [Polynomial.map_pow]
-    rw [coeffSlice_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_C_mul, hPowBound8,
+    rw [coeffSlice_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_C_mul, hBinom,
       Polynomial.coeff_map, mul_comm, MvPolynomial.coeff_C_mul, mul_comm]
 
 private theorem finSuccEquiv_shift_cons {n : ℕ} (f : MvPolynomial (Fin (n + 1)) K) (c : K)
@@ -381,9 +381,9 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
     have hP : P ≠ 0 := fun h => hf ((finSuccEquiv K n).injective (by rw [map_zero]; exact h))
     set e := P.natDegree with he
     have hg : P.coeff e ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hP
-    have hControl4 : (P.coeff e).totalDegree + e ≤ f.totalDegree :=
+    have hDegLe : (P.coeff e).totalDegree + e ≤ f.totalDegree :=
       totalDegree_coeff_finSuccEquiv_add_le f e hg
-    have hAPos : 0 < A.card := by
+    have hCardPos : 0 < A.card := by
       rcases Nat.eq_zero_or_pos A.card with h | h
       · simp [h] at hdt
       · exact h
@@ -410,12 +410,12 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
         have := hcoeff e
         rw [h0, Polynomial.coeff_zero] at this
         exact (mem_support_iff.mp hβ) this.symm
-      have hDegBound : h.natDegree ≤ e := by
+      have hDegLe2 : h.natDegree ≤ e := by
         rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
         intro N hN
         rw [hcoeff, Polynomial.coeff_eq_zero_of_natDegree_lt (by exact_mod_cast hN), map_zero]
         rfl
-      have hMult : ∀ c ∈ A, t - s ≤ h.rootMultiplicity c := by
+      have hRootMult : ∀ c ∈ A, t - s ≤ h.rootMultiplicity c := by
         intro c hc
         rw [Polynomial.rootMultiplicity_eq_natTrailingDegree, ← Polynomial.taylor_apply]
         refine Polynomial.le_natTrailingDegree ((Polynomial.taylor_eq_zero _ _).not.mpr hNonzero) ?_
@@ -423,12 +423,12 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
         rw [hh, ← coeffSlice_taylor, coeffSlice_coeff, hQ, ← finSuccEquiv_shift_cons,
           finSuccEquiv_coeff_coeff]
         by_contra hkReal
-        have hPoint4 : ∀ l, (Fin.cons c a : Fin (n + 1) → K) l ∈ A := by
+        have hConsMem : ∀ l, (Fin.cons c a : Fin (n + 1) → K) l ∈ A := by
           intro l
           induction l using Fin.cases with
           | zero => simpa using hc
           | succ j => simpa using ha j
-        have := hOrdInjective _ hPoint4 (Finsupp.cons k β) (mem_support_iff.mpr hkReal)
+        have := hOrdInjective _ hConsMem (Finsupp.cons k β) (mem_support_iff.mpr hkReal)
         rw [degree_cons] at this
         omega
       have hroots : (t - s) • A.val ≤ h.roots := by
@@ -438,12 +438,12 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
         rw [Multiset.count_nsmul, Polynomial.count_roots]
         by_cases hc : c ∈ A
         · rw [Multiset.count_eq_one_of_mem A.nodup hc, mul_one]
-          exact hMult c hc
+          exact hRootMult c hc
         · rw [Multiset.count_eq_zero.mpr hc, mul_zero]
           exact Nat.zero_le _
       have hcard := (Multiset.card_le_card hroots).trans (Polynomial.card_roots' h)
       rw [Multiset.card_nsmul, Finset.card_val] at hcard
-      have hle : t - s ≤ q := (Nat.le_div_iff_mul_le hAPos).mpr (by omega)
+      have hle : t - s ≤ q := (Nat.le_div_iff_mul_le hCardPos).mpr (by omega)
       omega
 
 theorem shifted_vanishing_theorem : ShiftedGridVanishingCriterion := by

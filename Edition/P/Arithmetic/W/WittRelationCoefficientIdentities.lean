@@ -143,13 +143,13 @@ end
 theorem witt_relation_coeff_identities : wittRelationCoefficientIdentities := by
   intro ι κ φ _ _ _ n s k hn τ ρ u p _ i j hj
   constructor
-  · have hStepError : ∀ x y : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ExtendedIndex2 ι φ s => n)),
+  · have hWittEq : ∀ x y : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ExtendedIndex2 ι φ s => n)),
         WittVector.truncate n x = WittVector.truncate n y → x.coeff j = y.coeff j := by
       intro x y hxy
       have := congrArg (fun z => z.coeff ⟨j, hj⟩) hxy
       simpa only [WittVector.coeff_truncate] using this
-    apply hStepError
-    have hFun : ∀ l : ι, WittVector.truncate n (WittVector.map (scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
+    apply hWittEq
+    have hTruncMap : ∀ l : ι, WittVector.truncate n (WittVector.map (scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
         (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l)) =
         WittVector.truncate n (unitShiftedVariables (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl l)) *
           WittVector.truncate n (truncatedInversePow (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n (ackermannBound2 n k τ l)) := by
@@ -167,7 +167,7 @@ theorem witt_relation_coeff_identities : wittRelationCoefficientIdentities := by
             WittVector.truncate n (truncatedInversePow (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n (ackermannBound2 n k τ l))) (ρ i) := by
           rw [show originalWittRelations p n ρ i = aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ i) from rfl,
             map_aeval_int, map_aeval_int]
-          simp only [Function.comp_def, hFun]
+          simp only [Function.comp_def, hTruncMap]
       _ = WittVector.truncate n (truncatedInversePow (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n (weightedDegree2 (ackermannBound2 n k τ) (ρ i))) *
             aeval (⇑(WittVector.truncate n) ∘ unitShiftedVariables (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n)
               (hom (s := s) (ackermannBound2 n k τ) (weightedDegree2 (ackermannBound2 n k τ) (ρ i)) (ρ i)) :=
@@ -189,7 +189,7 @@ theorem witt_relation_coeff_identities : wittRelationCoefficientIdentities := by
       rcases Nat.eq_zero_or_pos m with rfl | h
       · exact Or.inr (pivotTail_coeff_zero p _ n)
       · exact Or.inl (h1 m h)
-    have hMapEq12 : ∀ l : ExtendedIndex2 ι φ s, WittVector.map (dehomogenize6 (PrimeCoordinates.PrimeFieldClosure p) n hn).toRingHom
+    have hMapEq : ∀ l : ExtendedIndex2 ι φ s, WittVector.map (dehomogenize6 (PrimeCoordinates.PrimeFieldClosure p) n hn).toRingHom
         (wittVariables p (fun _ : ExtendedIndex2 ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) l) = unitShiftedVariables p (PrimeCoordinates.PrimeFieldClosure p) n l := by
       intro l
       rcases l with l | (v | q)
@@ -237,6 +237,6 @@ theorem witt_relation_coeff_identities : wittRelationCoefficientIdentities := by
           (hom (s := s) (ackermannBound2 n k τ) (weightedDegree2 (ackermannBound2 n k τ) (ρ i)) (ρ i)))).coeff j :=
       (WittVector.map_coeff _ _ _).symm
     rw [hr, hc, map_aeval_int]
-    simp only [Function.comp_def, hMapEq12]
+    simp only [Function.comp_def, hMapEq]
 
 end ArithmeticCore.E.PositivelyHomogeneous

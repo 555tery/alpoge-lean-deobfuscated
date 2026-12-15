@@ -24,12 +24,14 @@ open NumberField IsDedekindDomain Real Module Polynomial StatementData
 
 def splitAuxDegreeBound (e H : ℕ) : ℕ := e * (linearFactorExponentBound e H + 1)
 
-def splitAuxCoefficientBound (e H : ℕ) : ℕ := 2 * (((linearFactorExponentBound e H + 1) * (2 * H) ^ linearFactorExponentBound e H) ^ e) ^ 2
+def splitAuxCoefficientBound (e H : ℕ) : ℕ := 2 * (((linearFactorExponentBound e H + 1) * (2 *
+    H) ^ linearFactorExponentBound e H) ^ e) ^ 2
 
 def splitAbcPrecisionIndex (e H n : ℕ) : ℕ := (n + 1) * (splitAuxDegreeBound e H + 1)
 
 def splitGapErrorBound (e H _n : ℕ) : ℕ :=
-  (e + 2) * rationalHeightErrorBound (splitAuxDegreeBound e H) (splitAuxCoefficientBound e H) + splitAuxCoefficientBound e H * (H * polynomialQuotientSizeBound e H) ^ e + 1
+  (e + 2) * rationalHeightErrorBound (splitAuxDegreeBound e H) (splitAuxCoefficientBound e H) +
+      splitAuxCoefficientBound e H * (H * polynomialQuotientSizeBound e H) ^ e + 1
 
 private theorem primrec_nat_pow2 : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
 
@@ -75,7 +77,8 @@ private theorem rational_size_one : RationalPolynomialSize (1 : ℚ[X]) 0 1 := b
   · split_ifs <;> simp
   · split_ifs with h <;> simp [h, Polynomial.coeff_one]
 
-private theorem RationalPolynomialSize.mul' {P Q : ℚ[X]} {e e' H H' : ℕ} (hP : RationalPolynomialSize P e H) (hQ : RationalPolynomialSize Q e' H') :
+private theorem RationalPolynomialSize.mul' {P Q : ℚ[X]} {e e' H H' : ℕ} (hP : RationalPolynomialSize P e H)
+    (hQ : RationalPolynomialSize Q e' H') :
     RationalPolynomialSize (P * Q) (e + e') ((e + 1) * H * H') := by
   obtain ⟨m, hm, hHAux10, hz⟩ := hP
   obtain ⟨m', hm', hmPrimeBound2, hz'⟩ := hQ
@@ -94,7 +97,8 @@ private theorem RationalPolynomialSize.pow' {P : ℚ[X]} {e H : ℕ} (hP : Ratio
   convert hz.pow k using 1
   rw [Nat.cast_pow, map_pow, mul_pow]
 
-private theorem RationalPolynomialSize.sub' {P Q : ℚ[X]} {e H H' : ℕ} (hP : RationalPolynomialSize P e H) (hQ : RationalPolynomialSize Q e H') :
+private theorem RationalPolynomialSize.sub' {P Q : ℚ[X]} {e H H' : ℕ} (hP : RationalPolynomialSize P e H) (hQ :
+    RationalPolynomialSize Q e H') :
     RationalPolynomialSize (P - Q) e (2 * H * H') := by
   obtain ⟨m, hm, hHAux10, hz⟩ := hP
   obtain ⟨m', hm', hmPrimeBound2, hz'⟩ := hQ
@@ -105,7 +109,8 @@ private theorem RationalPolynomialSize.sub' {P Q : ℚ[X]} {e H H' : ℕ} (hP : 
   simp only [Int.cast_natCast, Nat.cast_mul, map_mul]
   ring
 
-private theorem RationalPolynomialSize.finset_prod4 {s : Finset ℚ} {P : ℚ → ℚ[X]} {D K : ℕ} (h : ∀ i ∈ s, RationalPolynomialSize (P i) D K) :
+private theorem RationalPolynomialSize.finset_prod4 {s : Finset ℚ} {P : ℚ → ℚ[X]} {D K : ℕ} (h : ∀ i ∈ s,
+    RationalPolynomialSize (P i) D K) :
     RationalPolynomialSize (∏ i ∈ s, P i) (s.card * D) (((D + 1) * K) ^ s.card) := by
   induction s using Finset.induction_on with
   | empty => simpa using rational_size_one
@@ -146,7 +151,8 @@ theorem split_gap_principle_of_abc_height {c : ℚ} {l : Finset ℚ} {e H : ℕ}
   set CoordStepRel := rationalHeightErrorBound Dg (splitAuxCoefficientBound e H) with hCAux2
   set Q := polynomialQuotientSizeBound e H with hQ
   have hK2 : splitAuxCoefficientBound e H = 2 * levelSet2 * levelSet2 := by rw [hKA, hS]; unfold splitAuxCoefficientBound; ring
-  have hsC : (splitGapErrorBound e H n : ℝ) = ((e : ℝ) + 2) * CoordStepRel + (splitAuxCoefficientBound e H : ℝ) * ((H : ℝ) * Q) ^ e + 1 := by
+  have hsC : (splitGapErrorBound e H n : ℝ) = ((e : ℝ) + 2) * CoordStepRel + (splitAuxCoefficientBound e H :
+      ℝ) * ((H : ℝ) * Q) ^ e + 1 := by
     unfold splitGapErrorBound
     push_cast
     ring

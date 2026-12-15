@@ -6,7 +6,7 @@ absorbs powers, products, sums and factorials.
 import P.SpecialPoints.A.AckermannGrowthAndDefinableCoordinates
 
 set_option autoImplicit false
-namespace PureShimuraBounds2.GaloisTraceDescent
+namespace PureShimuraBounds2.Setup6
 variable {R a b j k : ℕ}
 theorem intStep (x : ℕ) : x ^ x ≤ ack 6 x := by
   have t : ∀ y, 2 ^ y ≤ ack 3 y := fun y => by have := Nat.two_pow_pos y; rw [ack_three, pow_add]; omega
@@ -41,4 +41,4 @@ theorem nat_le_iterate_of_bound {F : ℕ → ℕ} (g : GroundRelation F) (h : j 
     | zero => exact fun _ => le_rfl
     | succ i h => exact fun x => by rw [Function.iterate_succ_apply', mul_add, add_comm, ← A_comp_eq_add]; exact (g.le _).trans (g.mono (h x))
   exact (ack_iterate_mono_index h).trans (this 98 _)
-end PureShimuraBounds2.GaloisTraceDescent
+end PureShimuraBounds2.Setup6

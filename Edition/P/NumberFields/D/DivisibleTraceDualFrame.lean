@@ -50,7 +50,7 @@ private def placeCoordinateVector (k : Σ w : InfinitePlace F, Fin (mult w)) (v 
   if v = k.1 then (if (k.2 : ℕ) = 0 then 1 else Complex.I) else 0
 
 private lemma weighted_place_sum_le_trace_sum (b : (Σ w : InfinitePlace F, Fin (mult w)) → F) {G : ℝ} (hG : 0 < G)
-    (hSumLe : ∀ v : InfinitePlace F,
+    (hApprox51 : ∀ v : InfinitePlace F,
       ∑ k, ‖v.embedding (b k) - G * placeCoordinateVector k v‖ ≤ 3 / 4 * G) (x : F) :
     G / 4 * ∑ w : InfinitePlace F, (mult w : ℝ) * w x ≤
       ∑ k, |((Algebra.trace ℚ F (x * b k) : ℚ) : ℝ)| := by
@@ -59,21 +59,21 @@ private lemma weighted_place_sum_le_trace_sum (b : (Σ w : InfinitePlace F, Fin 
     fun k => (mult k.1 : ℝ) * (k.1.embedding x * placeCoordinateVector k k.1).re with hMDef
   set R : (Σ w : InfinitePlace F, Fin (mult w)) → ℝ := fun k => ∑ v, (mult v : ℝ) *
     (v.embedding x * (v.embedding (b k) - G * placeCoordinateVector k v)).re with hRDef
-  have hStepError : ∀ k, ((Algebra.trace ℚ F (x * b k) : ℚ) : ℝ) = G * M k + R k := by
+  have hTraceSplit : ∀ k, ((Algebra.trace ℚ F (x * b k) : ℚ) : ℝ) = G * M k + R k := by
     intro k
     rw [trace_eq_sum_mult_mul_re]
-    have hGM : G * M k = ∑ v, (mult v : ℝ) * (v.embedding x * (G * placeCoordinateVector k v)).re := by
+    have hGMExpand : G * M k = ∑ v, (mult v : ℝ) * (v.embedding x * (G * placeCoordinateVector k v)).re := by
       rw [Finset.sum_eq_single k.1]
       · simp only [hMDef]
         rw [mul_left_comm _ (G : ℂ), Complex.re_ofReal_mul]; ring
       · intro v _ hWitness; simp [placeCoordinateVector, hWitness]
       · simp
-    rw [hGM, hRDef, ← Finset.sum_add_distrib]
+    rw [hGMExpand, hRDef, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun v _ => ?_
     rw [map_mul, show v.embedding x * v.embedding (b k) = v.embedding x * (G * placeCoordinateVector k v) +
       v.embedding x * (v.embedding (b k) - G * placeCoordinateVector k v) by ring, Complex.add_re]
     ring
-  have hMainBound : S ≤ ∑ k, |M k| := by
+  have hSLeSum : S ≤ ∑ k, |M k| := by
     rw [Fintype.sum_sigma]
     refine Finset.sum_le_sum fun w _ => ?_
     have hM : ∀ t : Fin (mult w), |M ⟨w, t⟩| = (fun n : ℕ => |(mult w : ℝ) *
@@ -100,24 +100,24 @@ private lemma weighted_place_sum_le_trace_sum (b : (Σ w : InfinitePlace F, Fin 
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun v _ => ?_)
     rw [abs_mul, Nat.abs_cast, ← norm_embedding_eq v x, ← norm_mul]
     exact mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (Nat.cast_nonneg _)
-  have hErrorBound9 : ∑ k, |R k| ≤ 3 / 4 * G * S := by
+  have hRSumLe : ∑ k, |R k| ≤ 3 / 4 * G * S := by
     refine (Finset.sum_le_sum fun k _ => hR k).trans ?_
     rw [Finset.sum_comm, hS4, Finset.mul_sum]
     refine Finset.sum_le_sum fun v _ => ?_
     simp_rw [← mul_assoc, ← Finset.mul_sum]
     have h0 : (0 : ℝ) ≤ (mult v : ℝ) * v x := by positivity
     calc (mult v : ℝ) * v x * ∑ k, ‖v.embedding (b k) - G * placeCoordinateVector k v‖
-        ≤ (mult v : ℝ) * v x * (3 / 4 * G) := mul_le_mul_of_nonneg_left (hSumLe v) h0
+        ≤ (mult v : ℝ) * v x * (3 / 4 * G) := mul_le_mul_of_nonneg_left (hApprox51 v) h0
       _ = 3 / 4 * G * (mult v : ℝ) * v x := by ring
   have hk : ∀ k, G * |M k| - |R k| ≤ |((Algebra.trace ℚ F (x * b k) : ℚ) : ℝ)| := by
     intro k
-    rw [hStepError, ← abs_of_pos hG, ← abs_mul, abs_of_pos hG]
+    rw [hTraceSplit, ← abs_of_pos hG, ← abs_mul, abs_of_pos hG]
     have := abs_sub (G * M k + R k) (R k)
     rw [add_sub_cancel_right] at this
     linarith
   calc G / 4 * S = G * S - 3 / 4 * G * S := by ring
     _ ≤ G * ∑ k, |M k| - ∑ k, |R k| := by
-        have := mul_le_mul_of_nonneg_left hMainBound hG.le
+        have := mul_le_mul_of_nonneg_left hSLeSum hG.le
         linarith
     _ = ∑ k, (G * |M k| - |R k|) := by rw [Finset.sum_sub_distrib, Finset.mul_sum]
     _ ≤ _ := Finset.sum_le_sum fun k _ => hk k
@@ -130,13 +130,13 @@ private lemma house_le_weighted_place_sum (x : F) : house x ≤ ∑ w : Infinite
           (fun w _ => by positivity) (Finset.mem_univ w)
 
 private lemma bounded_trace_duals_of_approximation (b : (Σ w : InfinitePlace F, Fin (mult w)) → 𝓞 F) {G : ℝ}
-    (hG : 0 < G) (hHouseBound : ∀ k, house ((b k : 𝓞 F) : F) ≤ 2 * G)
-    (hSumLe : ∀ v : InfinitePlace F,
+    (hG : 0 < G) (hHouseLe10 : ∀ k, house ((b k : 𝓞 F) : F) ≤ 2 * G)
+    (hApprox51 : ∀ v : InfinitePlace F,
       ∑ k, ‖v.embedding (b k : F) - G * placeCoordinateVector k v‖ ≤ 3 / 4 * G)
     (κ : Fin (finrank ℚ F) ≃ (Σ w : InfinitePlace F, Fin (mult w))) :
     hasBoundedTraceDualFrame (fun i => b (κ i)) G := by
-  refine ⟨fun i => hHouseBound _, ?_⟩
-  have hLow4 := weighted_place_sum_le_trace_sum (fun k => (b k : F)) hG hSumLe
+  refine ⟨fun i => hHouseLe10 _, ?_⟩
+  have hBasisAux := weighted_place_sum_le_trace_sum (fun k => (b k : F)) hG hApprox51
   let Φ : F →ₗ[ℚ] (Fin (finrank ℚ F) → ℚ) :=
     { toFun := fun x i => Algebra.trace ℚ F (x * b (κ i))
       map_add' := fun x y => by ext i; simp [add_mul]
@@ -147,7 +147,7 @@ private lemma bounded_trace_duals_of_approximation (b : (Σ w : InfinitePlace F,
   have hinj : Function.Injective Φ := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro x hx
-    have h0 := hLow4 x
+    have h0 := hBasisAux x
     rw [hsum, hx] at h0
     simp only [Pi.zero_apply, Rat.cast_zero, abs_zero, Finset.sum_const_zero] at h0
     have hS : ∑ w : InfinitePlace F, (mult w : ℝ) * w x ≤ 0 := by
@@ -170,7 +170,7 @@ private lemma bounded_trace_duals_of_approximation (b : (Σ w : InfinitePlace F,
     simp only [Φ, LinearMap.coe_mk, AddHom.coe_mk] at this
     rw [this, Pi.single_apply]
     simp [eq_comm]
-  · have h := hLow4 (e.symm (Pi.single i 1))
+  · have h := hBasisAux (e.symm (Pi.single i 1))
     rw [hsum, he] at h
     have h1 : ∑ j, |(((Pi.single i (1 : ℚ) : Fin (finrank ℚ F) → ℚ) j : ℚ) : ℝ)| = 1 := by
       simp only [Pi.single_apply, apply_ite (fun q : ℚ => |(q : ℝ)|), Rat.cast_one, abs_one,
@@ -239,21 +239,21 @@ theorem divisible_trace_dual_frame_exists : divisibleTraceDualFrameExistence := 
       have hk := k.2.isLt
       omega
     · simp
-  choose b hb hApproxDist using hex
+  choose b hb hTermLe15 using hex
   have hcard : Fintype.card (Σ w : InfinitePlace F, Fin (mult w)) = finrank ℚ F := by
     simp [Fintype.card_sigma, sum_mult_eq]
   let κ := (Fintype.equivFinOfCardEq hcard).symm
   refine ⟨fun i => b (κ i), bounded_trace_duals_of_approximation b hGNonneg (fun k => ?_) (fun v => ?_) κ, fun i => hb _⟩
   · refine house_le_of_nonneg_of_forall_place_le2 _ (by positivity) fun v => ?_
     rw [← norm_embedding_eq]
-    have h1 := hApproxDist k v
+    have h1 := hTermLe15 k v
     have h2 : ‖placeCoordinateVector k v‖ ≤ 1 := by unfold placeCoordinateVector; split_ifs <;> simp
     have h3 := norm_sub_norm_le (v.embedding (b k : F)) ((G : ℂ) * placeCoordinateVector k v)
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hGNonneg.le] at h3
     have h4 : ε ≤ G := by nlinarith
     nlinarith
   · calc ∑ k, ‖v.embedding (b k : F) - (G : ℂ) * placeCoordinateVector k v‖
-        ≤ ∑ _k : (Σ w : InfinitePlace F, Fin (mult w)), ε := Finset.sum_le_sum fun k _ => hApproxDist k v
+        ≤ ∑ _k : (Σ w : InfinitePlace F, Fin (mult w)), ε := Finset.sum_le_sum fun k _ => hTermLe15 k v
       _ = finrank ℚ F * ε := by rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
       _ ≤ 3 / 4 * G := by nlinarith
 

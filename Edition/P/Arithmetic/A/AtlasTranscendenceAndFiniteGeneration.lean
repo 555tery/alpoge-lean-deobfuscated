@@ -39,7 +39,7 @@ theorem function_field_fg_of_atlas {q s : ℕ} (𝒜 : V.Atlas2 q s) : (⊤ : In
     rw [eq_top_iff]
     intro x _
     have hx : x ∈ IntermediateField.adjoin ℚ (Set.range (𝒜.t 0)) := by
-      rw [show IntermediateField.adjoin ℚ (Set.range (𝒜.t 0)) = ⊤ from 𝒜.isUnit_ratio]
+      rw [show IntermediateField.adjoin ℚ (Set.range (𝒜.t 0)) = ⊤ from 𝒜.adjoinTop]
       trivial
     exact hle hx
   exact IntermediateField.fg_def.mpr ⟨_, Set.finite_range _, htop⟩

@@ -118,7 +118,8 @@ theorem inv_mem_of_root_unit_trailing_coeff {n : ℕ} {O : ValuationSubring K} {
   refine mem_of_root_unit_leading_coeff hO Q.reverse ?_ (by rwa [Polynomial.reverse_leadingCoeff])
   rw [← invOf_eq_inv]; exact (Polynomial.eval₂_reverse_eq_zero_iff _ _ _).2 hx
 
-theorem mem_valuation_subring_of_integral_ring2 {n : ℕ} {O : ValuationSubring K} {τ : Fin n → K} (hO : ContainsRationalsAndCoordinates O τ)
+theorem mem_valuation_subring_of_integral_ring2 {n : ℕ} {O : ValuationSubring K} {τ : Fin n →
+    K} (hO : ContainsRationalsAndCoordinates O τ)
     {x : K} (hx : IsIntegral (ring τ) x) : x ∈ O := by
   obtain ⟨p, hm, hp⟩ := hx
   have hle : ring τ ≤ valuationSubalgebra2 O hO.1 :=
@@ -268,7 +269,8 @@ theorem derive_good_discriminant_exists : DeriveGoodDiscriminantExists := by
     exact hL.le (hG.val_prod_le_add hSecondBound hLowerBound6) (by norm_num)
   intro O hO hH
   have hA : ∀ q : MvPolynomial (Fin X.n) ℤ, aeval X.τ q ∈ O :=
-    fun q => derive_good_discriminant_exists.aeval_int_mem_subalgebra (derive_good_discriminant_exists.valuationSubalgebra2 O hO.1) X.τ (fun i => hO.2 i) q
+    fun q => derive_good_discriminant_exists.aeval_int_mem_subalgebra
+        (derive_good_discriminant_exists.valuationSubalgebra2 O hO.1) X.τ (fun i => hO.2 i) q
   rw [map_prod] at hH
   have hu := derive_good_discriminant_exists.valuation_eq_one_of_prod_eq_one _ (fun o => hA _) hH
   have hunit : ∀ o, O.valuation (aeval X.τ (Q o).leadingCoeff) = 1 ∧

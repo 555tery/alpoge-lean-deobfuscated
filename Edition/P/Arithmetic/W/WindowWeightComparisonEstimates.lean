@@ -29,7 +29,8 @@ def LeftEstimate : Prop :=
       {ρ k H : ℕ}
     {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
     (s : ℤ × ℤ),
-    A.isFiniteBasic y → F.withinBounds s → A.isFiniteBasic (F.eval2 s) ∧ LocalModels.IsIntegerStep (F.eval2 s) (k * ρ) ∧ (F.eval2 s).mean2 =
+    A.isFiniteBasic y → F.withinBounds s → A.isFiniteBasic (F.eval2 s) ∧ LocalModels.IsIntegerStep (F.eval2 s) (k * ρ) ∧
+        (F.eval2 s).mean2 =
         k * y.mean2 ∧
       d.D (F.eval2 s) ≤ F.UpperStack S + (k * ρ : ℝ) ^ 2 * ht s
 
@@ -84,7 +85,8 @@ def DegreeEstimate : Prop :=
     S.ForMostGoodPrimes (4 * (k * ρ) * F.UpperStack S / S.η + 2 * (k + 1) * T) fun P =>
       ¬ ((P : ℕ) : ℤ) ∣ s.2 ∧ Function.Injective (fun v => (N v : ZMod P)) ∧
       (∀ v, ((s.1 - N v * s.2 : ℤ) : ZMod P) ≠ 0) ∧
-      dist (A.restrictValue P (F.eval2 s)) (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P (fun v => residueProjectivePoint (N v : ZMod P))
+      dist (A.restrictValue P (F.eval2 s)) (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P (fun v =>
+          residueProjectivePoint (N v : ZMod P))
         (fun v => A.restrictValue P (F.E.z v)) (residueProjectivePoint ((s.1 : ZMod P) / s.2))) ≤ √(4 * (k * ρ) * S.η)
 
 def FiltrationInterpolation : Prop :=
@@ -117,7 +119,8 @@ def TransvectionWittRepresentationBound : Prop :=
       IsWittRepresentation S (transvectionElem Z α γ s.2 s.1) a ((k : ℝ≥0)⁻¹ • F.eval2 s) (e + 1 + S.lam * √(n / k)) (p - π')
           (m + J ^ 5)
 
-def CoreTransvectionFiberLaws : Prop := PrimePowerCombinationApproximation ∧ DegreeEstimate ∧ DatumOfGeodesicProfile ∧ AdaptedOfWithinBounds ∧ LeftEstimate ∧ CenteredFiberNormInvariant ∧ ThreeTermComparison ∧
+def CoreTransvectionFiberLaws : Prop := PrimePowerCombinationApproximation ∧ DegreeEstimate ∧ DatumOfGeodesicProfile ∧
+    AdaptedOfWithinBounds ∧ LeftEstimate ∧ CenteredFiberNormInvariant ∧ ThreeTermComparison ∧
     FiltrationInterpolation ∧ InterlacingMassDifferenceBounds
 
 def TransvectionTransferStatement : Prop := TransvectionWittRepresentationBound

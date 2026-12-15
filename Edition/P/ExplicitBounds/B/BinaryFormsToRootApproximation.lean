@@ -78,7 +78,8 @@ theorem coeff_homogenize_binary (d : ℕ) (f : Polynomial ℤ) (k : ℕ) :
       exact hk (Polynomial.mem_support_iff.mpr h)
     simp [this]
 
-theorem coeff_norm_homogenize_binary (d : ℕ) (f : Polynomial ℤ) : binaryPolyCoeffL1Norm (homogenizeBinary d f) = univariateCoeffL1Norm f := by
+theorem coeff_norm_homogenize_binary (d : ℕ) (f : Polynomial ℤ) : binaryPolyCoeffL1Norm (homogenizeBinary d f) =
+    univariateCoeffL1Norm f := by
   have hinj : ∀ i ∈ f.support, ∀ j ∈ f.support,
       (Finsupp.single (0 : Fin 2) i + Finsupp.single 1 (d - i)) =
         Finsupp.single (0 : Fin 2) j + Finsupp.single 1 (d - j) → i = j := by
@@ -396,7 +397,8 @@ theorem root_bound_of_binary_form_bound {d : ℕ} {β C0 C1 A B : ℝ} (hd : 3 �
     Real.rpow_le_rpow hY.le hM (by linarith)
   have hCoeffNormPos : 0 < univariateCoeffL1Norm f := by linarith
   have hCoeffNormSuccPos : 0 < univariateCoeffL1Norm f + 1 := by linarith
-  have hNormProductPos : 0 < (d : ℝ) * univariateCoeffL1Norm f * (univariateCoeffL1Norm f + 1) ^ d := mul_pos (mul_pos hdPos hCoeffNormPos)
+  have hNormProductPos : 0 < (d : ℝ) * univariateCoeffL1Norm f * (univariateCoeffL1Norm f + 1) ^ d :=
+      mul_pos (mul_pos hdPos hCoeffNormPos)
       (pow_pos hCoeffNormSuccPos d)
   have hLogDLeSubOne : Real.log d ≤ d - 1 := Real.log_le_sub_one_of_pos hdPos
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
@@ -407,7 +409,8 @@ theorem root_bound_of_binary_form_bound {d : ℕ} {β C0 C1 A B : ℝ} (hd : 3 �
     have := Real.log_le_log hCoeffNormSuccPos h2
     rw [Real.log_mul two_ne_zero hCoeffNormPos.ne'] at this
     linarith
-  have hLogNormProductLe : Real.log ((d : ℝ) * univariateCoeffL1Norm f * (univariateCoeffL1Norm f + 1) ^ d) ≤ 2 * d - 1 + (d + 1) * Real.log
+  have hLogNormProductLe : Real.log ((d : ℝ) * univariateCoeffL1Norm f * (univariateCoeffL1Norm f + 1) ^ d) ≤
+      2 * d - 1 + (d + 1) * Real.log
       (univariateCoeffL1Norm f) := by
     rw [Real.log_mul (mul_pos hdPos hCoeffNormPos).ne' (pow_ne_zero _ hCoeffNormSuccPos.ne'),
       Real.log_mul hdPos.ne' hCoeffNormPos.ne', Real.log_pow]

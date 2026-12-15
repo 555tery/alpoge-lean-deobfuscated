@@ -83,8 +83,8 @@ theorem scale_vars_of_isHomogeneous (l : ℂ) (h : P.IsHomogeneous j) : lineEval
 theorem homogeneousComponent_mem2 (V : Submodule ℂ (MvPolynomial κ ℂ)) (h : ∀ l ≠ 0, lineEval2 l P ∈ V) (j : ℕ) : homogeneousComponent j P ∈ V := by
   refine (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff V _).1 fun φ m => ?_
   have e : ∑ n ∈ (dist_sq_le_of_segment P).support, Polynomial.monomial n (φ ((dist_sq_le_of_segment P).coeff n)) = 0 :=
-    Polynomial.eq_zero_of_infinite_isRoot _ ((Set.finite_singleton 0).infinite_compl.mono fun l relativeMass => by
-      refine Eq.trans ?_ ((Submodule.mem_dualAnnihilator φ).1 m _ (h l relativeMass))
+    Polynomial.eq_zero_of_infinite_isRoot _ ((Set.finite_singleton 0).infinite_compl.mono fun l hMem91 => by
+      refine Eq.trans ?_ ((Submodule.mem_dualAnnihilator φ).1 m _ (h l hMem91))
       rw [show lineEval2 l P = _ from Polynomial.eval_eq_sum, Polynomial.eval_finset_sum, Polynomial.sum, map_sum]
       refine Finset.sum_congr rfl fun n _ => ?_
       rw [Polynomial.eval_monomial, ← map_pow, mul_comm _ (C _), ← smul_eq_C_mul, map_smul, mul_comm]
@@ -99,7 +99,7 @@ theorem totalDegree_aeval_linear_le2 {s : τ → MvPolynomial κ ℂ} (h : ∀ o
   conv_lhs => rw [← sum_homogeneousComponent g, map_sum]
   exact totalDegree_finsetSum_le fun j m => ((homogeneousComponent_isHomogeneous j g).aeval s h).totalDegree_le.trans
     ((one_mul j).le.trans (Nat.lt_succ_iff.1 (Finset.mem_range.1 m)))
-theorem height_sum_range_le {A B : Type} [CommRing A] [Field B] (φ : A →+* B) (H : Polynomial A) (p q : A) (h : φ q ≠ 0) :
+theorem scaleRoots_eval_relation {A B : Type} [CommRing A] [Field B] (φ : A →+* B) (H : Polynomial A) (p q : A) (h : φ q ≠ 0) :
     φ ((H.scaleRoots q).eval p) = 0 ↔ H.eval₂ φ (φ p / φ q) = 0 := by
   rw [← Polynomial.eval₂_at_apply, ← mul_div_cancel₀ (φ p) h, Polynomial.scaleRoots_eval₂_mul_of_commute _ _ _ (.all _ _) fun _ _ => .all _ _,
     mul_div_cancel₀ (φ p) h, mul_eq_zero, or_iff_right (pow_ne_zero _ h)]
@@ -111,7 +111,7 @@ variable {Φ}
 theorem frac_map_eq_zero_iff : survives Φ P = 0 ↔ Φ P = 0 := by
   exact map_eq_zero_iff _ (IsFractionRing.injective 𝔄 _)
 theorem isIntegralQuot_iff_exists_monic (h : Φ D ≠ 0) : gammaLower Φ R D ↔ ∃ H : Polynomial (MvPolynomial κ ℂ), H.Monic ∧ Φ ((H.scaleRoots D).eval R) = 0 := by
-  exact exists_congr fun H => and_congr_right fun _ => (height_sum_range_le _ H R D (mt frac_map_eq_zero_iff.1 h)).symm.trans frac_map_eq_zero_iff
+  exact exists_congr fun H => and_congr_right fun _ => (scaleRoots_eval_relation _ H R D (mt frac_map_eq_zero_iff.1 h)).symm.trans frac_map_eq_zero_iff
 variable (hz : ∀ P, Φ P = 0 ↔ ∀ x ∈ Z, eval x P = 0) (hs : ∀ x ∈ Z, ∀ t : ℂ, t • x ∈ Z)
 include hz hs
 omit [IsDomain 𝔄] in
@@ -124,11 +124,11 @@ theorem gammaLower.co (h : gammaLower Φ R D) (d : D.IsHomogeneous δ) (d0 : Φ 
   have mu : ∀ c R, gammaLower Φ R D → gammaLower Φ (c * R) D := fun c R a => by
     rw [gammaLower, map_mul, mul_div_assoc]; exact (survives Φ).isIntegralElem_map.mul _ a
   rw [scaling_poly_coeff_eq_homog]
-  refine homogeneousComponent_mem2 ⟨⟨⟨{R | gammaLower Φ R D}, fun a b => ?_⟩, by simpa using mu 0 R h⟩, fun c x a => (smul_eq_C_mul x c).symm ▸ mu _ x a⟩ (fun l relativeMass => ?_) j
+  refine homogeneousComponent_mem2 ⟨⟨⟨{R | gammaLower Φ R D}, fun a b => ?_⟩, by simpa using mu 0 R h⟩, fun c x a => (smul_eq_C_mul x c).symm ▸ mu _ x a⟩ (fun l hMem91 => ?_) j
   · show (survives Φ).IsIntegralElem _
     rw [map_add, add_div]; exact RingHom.IsIntegralElem.add _ a b
   obtain ⟨H, m, e⟩ := (isIntegralQuot_iff_exists_monic d0).1 h
-  have c0 : Φ (C l ^ δ) ≠ 0 := by simp [relativeMass]
+  have c0 : Φ (C l ^ δ) ≠ 0 := by simp [hMem91]
   have := (isIntegralQuot_iff_exists_monic (Φ := Φ) (R := lineEval2 l R) (D := lineEval2 l D) (by rw [scale_vars_of_isHomogeneous l d, map_mul]; exact mul_ne_zero d0 c0)).2 ⟨H.map (lineEval2 l), m.map _, by
     rw [← Polynomial.map_scaleRoots _ _ _ (by simp [m]), Polynomial.eval_map, Polynomial.eval₂_at_apply]; exact map_scale_vars_eq_zero hz hs e l⟩
   convert RingHom.IsIntegralElem.mul _ this ((survives Φ).isIntegralElem_map (x := C l ^ δ)) using 1

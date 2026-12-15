@@ -13,7 +13,7 @@ import P.AdditionalResults.H.HeightAndAdicTransferProperties
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace CyclicIsogenyBounds.G.ArithmeticReductions
+namespace CyclicIsogenyBounds.G.MainResults4
 
 open CyclicIsogenyBounds CyclicIsogenyBounds.G NumberField IsDedekindDomain IntermediateField
 
@@ -43,12 +43,12 @@ theorem affine_height_one_sub_and_inv : G.AffineHeightOneSubAndInv := by
     rw [map_sub, map_one, hg] at a2
     rw [map_inv₀, hg] at a3
     rw [hg] at a1
-    have b1 := affine_height_normalization ℚ⟮x⟯ (AdjoinSimple.gen ℚ x)
-    have b2 := affine_height_normalization ℚ⟮x⟯ (1 - AdjoinSimple.gen ℚ x)
-    have first_index_card_le_two_pow_T := affine_height_normalization ℚ⟮x⟯ (AdjoinSimple.gen ℚ x)⁻¹
+    have hNormX := affine_height_normalization ℚ⟮x⟯ (AdjoinSimple.gen ℚ x)
+    have hNormOneSubX := affine_height_normalization ℚ⟮x⟯ (1 - AdjoinSimple.gen ℚ x)
+    have hNormInvX := affine_height_normalization ℚ⟮x⟯ (AdjoinSimple.gen ℚ x)⁻¹
     have c := Height.logHeight₁_sub_le (1 : ℚ⟮x⟯) (AdjoinSimple.gen ℚ x)
-    rw [Height.logHeight₁_one, totalWeight_eq_finrank, b1, b2] at c
-    rw [Height.logHeight₁_inv, b1] at first_index_card_le_two_pow_T
+    rw [Height.logHeight₁_one, totalWeight_eq_finrank, hNormX, hNormOneSubX] at c
+    rw [Height.logHeight₁_inv, hNormX] at hNormInvX
     have hd : (0 : ℝ) < (Module.finrank ℚ ℚ⟮x⟯ : ℝ) := by exact_mod_cast Module.finrank_pos
     constructor
     · rw [a1, a2]
@@ -56,7 +56,7 @@ theorem affine_height_one_sub_and_inv : G.AffineHeightOneSubAndInv := by
           (Module.finrank ℚ ℚ⟮x⟯ : ℝ) * (affineHeight2 (AdjoinSimple.gen ℚ x) + Real.log 2) := by linarith
       exact le_of_mul_le_mul_left this hd
     · rw [a1, a3]
-      exact (mul_left_cancel₀ hd.ne' first_index_card_le_two_pow_T).symm
+      exact (mul_left_cancel₀ hd.ne' hNormInvX).symm
   · have h1 : ¬ IsIntegral ℚ (1 - x) := fun h => hx (by
       have := (isIntegral_one (R := ℚ) (B := F)).sub h
       simpa using this)
@@ -101,7 +101,7 @@ theorem int_adic_abs_and_ideal_membership (m : ℤ) : Core.adicAbs2 w (m : F) �
   rw [map_intCast] at this
   exact this.symm
 
-theorem int_mem_prime_ideal_iff_dvd (p : ℕ) (hp : p.Prime) (hAux3 : (p : 𝓞 F) ∈ w.asIdeal) (m : ℤ) :
+theorem int_mem_prime_ideal_iff_dvd (p : ℕ) (hp : p.Prime) (hPMem9 : (p : 𝓞 F) ∈ w.asIdeal) (m : ℤ) :
     (m : 𝓞 F) ∈ w.asIdeal ↔ (p : ℤ) ∣ m := by
   constructor
   · intro hm
@@ -110,19 +110,19 @@ theorem int_mem_prime_ideal_iff_dvd (p : ℕ) (hp : p.Prime) (hAux3 : (p : 𝓞 
     obtain ⟨a, b, hab⟩ := hc
     have h1 : ((a * p + b * m : ℤ) : 𝓞 F) ∈ w.asIdeal := by
       push_cast
-      exact w.asIdeal.add_mem (w.asIdeal.mul_mem_left _ hAux3) (w.asIdeal.mul_mem_left _ hm)
+      exact w.asIdeal.add_mem (w.asIdeal.mul_mem_left _ hPMem9) (w.asIdeal.mul_mem_left _ hm)
     rw [hab] at h1
     exact w.isPrime.ne_top ((Ideal.eq_top_iff_one _).2 (by simpa using h1))
   · rintro ⟨k, rfl⟩
     push_cast
-    exact w.asIdeal.mul_mem_right _ hAux3
+    exact w.asIdeal.mul_mem_right _ hPMem9
 
-theorem prime_le_abs_norm_of_mem (p : ℕ) (hp : p.Prime) (hAux3 : (p : 𝓞 F) ∈ w.asIdeal) :
+theorem prime_le_abs_norm_of_mem (p : ℕ) (hp : p.Prime) (hPMem9 : (p : 𝓞 F) ∈ w.asIdeal) :
     (p : ℝ) ≤ (Ideal.absNorm w.asIdeal : ℝ) := by
   have h1 : ((Ideal.absNorm w.asIdeal : ℤ) : 𝓞 F) ∈ w.asIdeal := by
     have := Ideal.absNorm_mem w.asIdeal
     simpa using this
-  have h2 := (int_mem_prime_ideal_iff_dvd w p hp hAux3 _).1 h1
+  have h2 := (int_mem_prime_ideal_iff_dvd w p hp hPMem9 _).1 h1
   have h3 : p ∣ Ideal.absNorm w.asIdeal := by exact_mod_cast h2
   have h4 : 0 < Ideal.absNorm w.asIdeal := lt_trans one_pos (NumberField.HeightOneSpectrum.one_lt_absNorm w)
   exact_mod_cast Nat.le_of_dvd h4 h3
@@ -137,20 +137,20 @@ end Ab
 
 theorem adic_absolute_value_properties2 : G.AdicAbsoluteValueProperties := by
   intro F _ _ w
-  exact ⟨adic_abs_eq_one_iff_valuation_eq_one w, adic_abs_le_one_iff_valuation_le_one w, adic_abs_le_inv_norm_of_lt_one w, int_adic_abs_and_ideal_membership w, fun p hp hAux3 => ⟨prime_le_abs_norm_of_mem w p hp hAux3, int_mem_prime_ideal_iff_dvd w p hp hAux3⟩, exists_compatible_valuation_subring w⟩
+  exact ⟨adic_abs_eq_one_iff_valuation_eq_one w, adic_abs_le_one_iff_valuation_le_one w, adic_abs_le_inv_norm_of_lt_one w, int_adic_abs_and_ideal_membership w, fun p hp hPMem9 => ⟨prime_le_abs_norm_of_mem w p hp hPMem9, int_mem_prime_ideal_iff_dvd w p hp hPMem9⟩, exists_compatible_valuation_subring w⟩
 
 
 
-end CyclicIsogenyBounds.G.ArithmeticReductions
+end CyclicIsogenyBounds.G.MainResults4
 
 namespace CyclicIsogenyBounds.G
 
-theorem joint_height_bound : JointHeightBound := ArithmeticReductions.joint_height_le_sum
+theorem joint_height_bound : JointHeightBound := MainResults4.joint_height_le_sum
 
-theorem affine_height_one_sub_and_inv2 : AffineHeightOneSubAndInv := ArithmeticReductions.affine_height_one_sub_and_inv
+theorem affine_height_one_sub_and_inv2 : AffineHeightOneSubAndInv := MainResults4.affine_height_one_sub_and_inv
 
-theorem adic_finite_place_injection2 : AdicFinitePlaceInjection := ArithmeticReductions.adic_finite_place_injection
+theorem adic_finite_place_injection2 : AdicFinitePlaceInjection := MainResults4.adic_finite_place_injection
 
-theorem adic_absolute_value_properties : AdicAbsoluteValueProperties := ArithmeticReductions.adic_absolute_value_properties2
+theorem adic_absolute_value_properties : AdicAbsoluteValueProperties := MainResults4.adic_absolute_value_properties2
 
 end CyclicIsogenyBounds.G

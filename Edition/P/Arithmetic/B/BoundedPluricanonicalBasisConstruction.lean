@@ -120,12 +120,12 @@ theorem IsFourCanonicalChart.exists_bounded_pluricanonical_basis {la' : Fin 3 �
     HasBoundedRationalExpression2.sum_smul4 hG hα (fun t => hz a (Sum.inl t))
       fun t => (hf (Sum.inl t)).mono (hG.iterate_growth_le_tower (by omega) le_rfl)
   set u : ChartRelationIndex g k → X.K := fun a => (∑ t, z a (Sum.inl t) • chartRelationTerm e la la' E E' k (Sum.inl t)) *
-    derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la)) ^ k with hu
+    derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ^ k with hu
   have hKey5 : Submodule.span X.F (Set.range u) = X.indexedComponent k := span_sections_of_chart_relations hg hE hRenamed hcov (by omega) z hrel
   obtain ⟨periodMatrix2, hli, homogeneous_eq_span_variable_pow⟩ := exists_subfamily_basis_of_finrank u (r := (2 * k - 1) * (g - 1)) (by
-    rw [hKey5, finrank_regularFunctions_eq (hx := X.transcendental) (hn := hk₂) (hg := by rw [X.genus_eq_sum_basis_degrees_sub_one]; exact hg),
-      X.genus_eq_sum_basis_degrees_sub_one])
-  have hD : derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la)) ^ k ≠ 0 := pow_ne_zero _ hE.ne_zero_of_ne_zero.2.2
+    rw [hKey5, finrank_regularFunctions_eq (hx := X.transcendental) (hn := hk₂) (hg := by rw [X.genusEq]; exact hg),
+      X.genusEq])
+  have hD : derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ^ k ≠ 0 := pow_ne_zero _ hE.ne_zero_of_ne_zero.2.2
   refine ⟨u ∘ periodMatrix2, fun a => ⟨?_, ?_⟩, hli, homogeneous_eq_span_variable_pow.trans hKey5⟩
   · rw [← hKey5, ← homogeneous_eq_span_variable_pow]
     exact Submodule.subset_span ⟨a, rfl⟩

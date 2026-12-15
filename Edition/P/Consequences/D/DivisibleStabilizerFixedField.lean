@@ -16,7 +16,8 @@ open MvPolynomial ExactFormsToStableDerivations
 
 variable (S : ProductCompatibility) {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K]
 
-private theorem alg_hom_ext_of_map_generating_point {P : S.G.RationalPoint2 K} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → K} (hHas : P.Has2 ξ)
+private theorem alg_hom_ext_of_map_generating_point {P : S.G.RationalPoint2 K} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) →
+    K} (hHas : P.Has2 ξ)
     (hXiBase : ξ o = 1) (hξ : IntermediateField.adjoin S.E (Set.range ξ) = ⊤) {f g : K →ₐ[S.E] K}
     (hfg : S.G.map S.homogeneous (f.restrictScalars S.k) P = S.G.map S.homogeneous (g.restrictScalars S.k) P) :
     f = g := by
@@ -43,7 +44,8 @@ private theorem exists_conjugate_derivation (τ : K ≃ₐ[S.E] K) (D : Derivati
   · show τ (D (τ.symm (τ t))) = τ (D t)
     rw [AlgEquiv.symm_apply_apply]
 
-private theorem form_value_eq_of_translation_aut {P : S.G.RationalPoint2 K} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → K} (h : S.ω.InChart2 o ξ)
+private theorem form_value_eq_of_translation_aut {P : S.G.RationalPoint2 K} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) →
+    K} (h : S.ω.InChart2 o ξ)
     (hHas : P.Has2 ξ) {b : S.G.RationalPoint2 S.E} (τ : K ≃ₐ[S.E] K)
     (hτ : S.G.map S.homogeneous ((τ : K →ₐ[S.E] K).restrictScalars S.k) P = P + S.const K b)
     (D D' : Derivation S.E K K) (hD : ∀ t, D' (τ t) = τ (D t)) (a : Fin S.ω.g) :
@@ -58,7 +60,8 @@ private theorem form_value_eq_of_translation_aut {P : S.G.RationalPoint2 K} {o :
   exact h1
 
 theorem translation_fixes_intermediate_field {P : S.G.RationalPoint2 K}
-    (hP : S.Generates2 P) {S₀ : AddSubgroup (S.G.RationalPoint2 S.E)} (hSZero : S₀ ≤ S.specialisationStabilizer P) (hDivEq2 : isDivisibleSubgroup S₀)
+    (hP : S.Generates2 P) {S₀ : AddSubgroup (S.G.RationalPoint2 S.E)} (hSZero : S₀ ≤ S.specialisationStabilizer P)
+        (hDivEq2 : isDivisibleSubgroup S₀)
     {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → K} (h : S.ω.InChart2 o ξ) (hHas : P.Has2 ξ) (C : IntermediateField S.E K)
     (hN : ∀ D : Derivation S.E K K,
       PreservesFormImage (fun (D : Derivation S.E K K) a => S.ω.value2 a o ξ D) D ↔ ∀ f ∈ C, D f = 0)

@@ -22,7 +22,7 @@ theorem abs_matrix_list_prod_entry_le {A : σ → Matrix (Fin n) (Fin n) ℤ} (h
       (abs_mul _ _).trans_le (mul_le_mul (h a i k) (u k j) (abs_nonneg _) H.cast_nonneg)).trans ?_)
     rw [Finset.card_fin, nsmul_eq_mul, ← mul_assoc, List.length_cons, pow_succ']
     exact mul_le_mul_of_nonneg_right (by omega) (by positivity)
-theorem five_upper_lt_six_lower {K R : Type} [Field K] [Ring R] [Algebra K R] [Module.Finite K R] (A : σ → R) {x : R} (h : x ∈ Algebra.adjoin K (Set.range A)) :
+theorem mem_span_words {K R : Type} [Field K] [Ring R] [Algebra K R] [Module.Finite K R] (A : σ → R) {x : R} (h : x ∈ Algebra.adjoin K (Set.range A)) :
     x ∈ span K (Set.range fun w : {w : List σ // w.length ≤ finrank K R} => (w.1.map A).prod) := by
   let V := fun k => span K (Set.range fun w : {w : List σ // w.length ≤ k} => (w.1.map A).prod)
   have o : ∀ k, 1 ∈ V k := fun k => subset_span ⟨⟨[], k.zero_le⟩, rfl⟩
@@ -75,7 +75,7 @@ theorem generated_app (K : Type) [Field K] [CharZero K] {A : σ → Matrix (Fin 
     push_cast
     exact mul_le_mul (Nat.cast_le.2 (Nat.factorial_le cd)) ((pow_le_pow_left₀ (by positivity) (le_add_of_nonneg_right zero_le_one) _).trans
       (pow_le_pow_right₀ (le_add_of_nonneg_left (by positivity)) cd)) (by positivity) (by positivity)
-  · replace u := sp ▸ five_upper_lt_six_lower B u
+  · replace u := sp ▸ mem_span_words B u
     induction u using span_induction with
     | mem _ u =>
       obtain ⟨k, rfl⟩ := u

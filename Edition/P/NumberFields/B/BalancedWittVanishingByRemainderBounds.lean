@@ -25,8 +25,8 @@ theorem prime_log_and_offset_bounds : ∀ (F : Type) [Field F] [NumberField F] (
     Q' * Real.log q ≤ weightDenominator k * J ∧ Q' * Real.log (3 + rootDiscriminantScale F) ≤ weightDenominator k * J := by
   intro F _ _ k Q' q J hk hIndexJ hq hTwoLe
   obtain ⟨boundFunction, -, hB, hBc, -⟩ := imported_projective_level_bound_properties e₀ F
-  have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hOneLeKPowEight : (1 : ℝ) ≤ (k : ℝ) ^ 8 := one_le_pow₀ hkBound5
+  have hOneLeK18 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hOneLeKPowEight : (1 : ℝ) ≤ (k : ℝ) ^ 8 := one_le_pow₀ hOneLeK18
   have hQNonneg : (0 : ℝ) ≤ Q' := Nat.cast_nonneg _
   set a : ℝ := 10 ^ 4 * (k : ℝ) ^ 8 * (Q' + 1) with ha
   have hCastSqEq : (((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 : ℕ) : ℝ) = a ^ 2 := by rw [ha]; push_cast; ring
@@ -99,9 +99,9 @@ theorem hSelect : ∀ (F : Type) [Field F] [NumberField F] (ι : Type) [Fintype 
   (∀ l : ExtendedIndex2 ι Unit s, extendedDenominatorExponent n k q J τ z u l * Real.log q ≤ extendedVariableWeights n k τ u l * (weightDenominator k * J) ∧
     Q' * (logHouse (extendedNumerator n k q J z u c l) - extendedDenominatorExponent n k q J τ z u l * Real.log q) ≤ weightDenominator k * J) ∧
   (hSecondCoord k : ℝ) * (Q' + 1) * Real.log q ≤ weightDenominator k * J := by
-  intro F _ _ ι _ n s k _ hn hnk _ Q' J z u τ q c hIndexJ hz hUCondition hq hTwoLe7 hc
+  intro F _ _ ι _ n s k _ hn hnk _ Q' J z u τ q c hIndexJ hz hUCondition hq hTwoLeQ2 hc
   have hk : 1 ≤ k := le_trans hn hnk
-  obtain ⟨hJNonneg, -, hScaledBound, hImage, hQq, hQReal⟩ := prime_log_and_offset_bounds he F k Q' q J hk hIndexJ hq hTwoLe7
+  obtain ⟨hJNonneg, -, hScaledBound, hImage, hQq, hQReal⟩ := prime_log_and_offset_bounds he F k Q' q J hk hIndexJ hq hTwoLeQ2
   have hz' : ∀ l, logHouse (z l) ≤ τ l * J ∧ 0 ≤ τ l ∧ τ l ≤ 1 / 4 :=
     fun l => ⟨(hz l).1, nonneg_of_log_house_le_mul hJNonneg (hz l).1, (hz l).2⟩
   have hLevelEstimate := base_and_homogenizing_coord_bounds F ι n s k hn hnk Q' J z u τ q c hJNonneg hq hImage hz'
@@ -129,7 +129,7 @@ theorem balanced_vanishing_of_remainder (hR : boundedIntegralRemainder) {n a : �
   obtain ⟨hι', hκ', -, -, hs', hCardBound⟩ := TowerConstants2.extended_index_and_relation_card_bounds (φ := Unit) hIotaA hKappaA (by simp only [Fintype.card_unit]; omega) hn hna hsa hak
   classical
   obtain ⟨-, hmono, hB2, -, -⟩ := imported_projective_level_bound_properties e₀ F
-  obtain ⟨-, -, -, -, -, hIndexBound, hkBound5⟩ :=
+  obtain ⟨-, -, -, -, -, hIndexBound, hOneLeK18⟩ :=
     ArithmeticCore.E.PositivelyHomogeneous.cardinality_bounds ι κ Unit n s k hι hκ (by simp only [Fintype.card_unit]; omega) hn hnk hs
   have hBSuccLe : B (hSecondCoord k) + 1 ≤ E.constantH2 B k := by
     unfold E.constantH2 hSecondCoord
@@ -143,7 +143,7 @@ theorem balanced_vanishing_of_remainder (hR : boundedIntegralRemainder) {n a : �
     ((hmono _ _ (Nat.le_of_succ_le hBSuccLe)).trans hIndexJ).trans (le_mul_of_one_le_left hJPos.le hScaled8)
   obtain ⟨hTauNonneg, hτ', hLabelBound, hMNonzero, hStageBound⟩ := height_transfer_bounds F ι n s k hι hn hnk hs J z u g τ γ M hJPos hz
     (fun j hj => ⟨(hu j hj).1, (hu j hj).2.2.1, (hu j hj).2.2.2⟩) hMBound hLeJ
-  obtain ⟨q, hq, hTwoLe7, hqSpec⟩ := hA F (ExtendedIndex2 ι Unit s) (RelationIndex κ Unit s) s (hSecondCoord k) (weightDenominator k * J) hι' hκ' hs' hCardBound hJ'
+  obtain ⟨q, hq, hTwoLeQ2, hqSpec⟩ := hA F (ExtendedIndex2 ι Unit s) (RelationIndex κ Unit s) s (hSecondCoord k) (weightDenominator k * J) hι' hκ' hs' hCardBound hJ'
     (unitSlotIndex s) (fun j => z (u j)) g (extendedVariableWeights n k τ u) (levelWeight3 k γ) (large_level s z u M) hτ'
     (fun j hj => ⟨(hLabelBound j hj).1, (hLabelBound j hj).2.2.1, (hLabelBound j hj).2.2.2.1, (hLabelBound j hj).2.2.2.2.1, (hLabelBound j hj).2.2.2.2.2.1⟩)
     hMNonzero hStageBound
@@ -158,7 +158,7 @@ theorem balanced_vanishing_of_remainder (hR : boundedIntegralRemainder) {n a : �
     exact Classical.choose_spec (hDiv F _ _ h) w
   have hReductionBoundLeJ : importedProjectiveLevelBound e₀ ((10 ^ 4 * k ^ 8 * (B (hSecondCoord k) + 1)) ^ 2) F ≤ J := hIndexJ
   obtain ⟨hadm, -⟩ := hSelect he F ι n s k hι hn hnk hs (B (hSecondCoord k)) J z u τ q c hReductionBoundLeJ hz
-    (fun j hj => ⟨(hLabelBound j hj).2.1, (hu j hj).2.1⟩) hq hTwoLe7 hc
+    (fun j hj => ⟨(hLabelBound j hj).2.1, (hu j hj).2.1⟩) hq hTwoLeQ2 hc
   have hTauInterval : ∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4 := fun l => ⟨hTauNonneg l, (hz l).2⟩
   obtain ⟨hrel, hRelSpec⟩ := hHeightEstimates F ι κ n s k hι hκ hn hnk hs (E.constantH2 B k) (B (hSecondCoord k)) J z ρ u τ q c hJPos hBSuccLe hTauInterval hρ hq
   obtain ⟨p, hp, σ, hpq, hunit, hkp, hSigmaSpec⟩ := hqSpec (extendedNumerator n k q J z u c) (extendedDenominatorExponent n k q J τ z u)

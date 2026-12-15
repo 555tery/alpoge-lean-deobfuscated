@@ -31,32 +31,41 @@ theorem val_prod (C : SignedPolynomialCorrectness) (l : List SearchProcedure2) (
     rw [List.map_cons, List.prod_cons, ← ih]
     exact val_mul35 C p _ u
 
-theorem val_eq_zero_iff_of_comparable (C : SignedPolynomialCorrectness) {u u' : ℕ → ℂ} (h : MutuallyComparable u u') (p : SearchProcedure2) : p.val u = 0 ↔ p.val u' = 0 := by
+theorem val_eq_zero_iff_of_comparable (C : SignedPolynomialCorrectness) {u u' : ℕ →
+    ℂ} (h : MutuallyComparable u u') (p : SearchProcedure2) : p.val u = 0 ↔ p.val u' = 0 := by
   rw [(C p p).2.2.2.2.2.1 ℂ u, (C p p).2.2.2.2.2.1 ℂ u']
   exact h _
 
-theorem val_ne_zero_of_transcendental (LiftConsistency : ComplexEmbeddingFacts) {p : SearchProcedure2} {x : ℕ → ℂ} {t : ℂ} (ht : TranscendentalOverCoordinates x t)
+theorem val_ne_zero_of_transcendental (LiftConsistency : ComplexEmbeddingFacts) {p : SearchProcedure2} {x : ℕ →
+    ℂ} {t : ℂ} (ht : TranscendentalOverCoordinates x t)
     (hp : ∃ t', p.val (prepend t' x) ≠ 0) : p.val (prepend t x) ≠ 0 :=
   fun h => ht ((LiftConsistency.relation x t).2 ⟨p, h, hp⟩)
 
-theorem transfer (LiftConsistency : ComplexEmbeddingFacts) (C : SignedPolynomialCorrectness) {x x' : ℕ → ℂ} (hs : MutuallyComparable x x') {p : SearchProcedure2}
+theorem transfer (LiftConsistency : ComplexEmbeddingFacts) (C : SignedPolynomialCorrectness) {x x' : ℕ →
+    ℂ} (hs : MutuallyComparable x x') {p : SearchProcedure2}
     (hp : ∃ t, p.val (prepend t x) ≠ 0) : ∃ t, p.val (prepend t x') ≠ 0 := by
   obtain ⟨t, -, ht⟩ := LiftConsistency.avoid ℕ x ∅ Set.countable_empty
   obtain ⟨t', -, ht'⟩ := LiftConsistency.avoid ℕ x' ∅ Set.countable_empty
-  exact ⟨t', fun h => val_ne_zero_of_transcendental LiftConsistency ht hp ((val_eq_zero_iff_of_comparable C (LiftConsistency.free x x' t t' hs ht ht') p).2 h)⟩
+  exact ⟨t', fun h => val_ne_zero_of_transcendental LiftConsistency ht hp ((val_eq_zero_iff_of_comparable C
+      (LiftConsistency.free x x' t t' hs ht ht') p).2 h)⟩
 
-theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (LiftConsistency : ComplexEmbeddingFacts) (hK : Compactness2) (G : List SearchProcedure2) (x : ℕ → ℂ) (t₁ : ℂ)
+theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (LiftConsistency : ComplexEmbeddingFacts)
+    (hK : Compactness2) (G : List SearchProcedure2) (x : ℕ → ℂ) (t₁ : ℂ)
     (ht₁ : TranscendentalOverCoordinates x t₁) (hG : ¬HasAuxiliarySolution G (prepend t₁ x)) :
     ∃ p : SearchProcedure2, (∃ t, p.val (prepend t x) ≠ 0) ∧ ∀ t, HasAuxiliarySolution G (prepend t x) → p.val (prepend t x) = 0 := by
   classical
   by_contra hno
   push Not at hno
   have C := T.code
-  obtain ⟨transport2, -, hDataZ⟩ := (definable_zero_locus2 T (interp_tree_val_tail_of_computable T (c := fun q : SearchProcedure2 => q) Computable.id)).1
-  obtain ⟨hPath, -, hNAux2⟩ := (definable_zero_locus2 T (interp_tree_val_tail_of_computable T (c := fun q : SearchProcedure2 => q) Computable.id)).2
-  obtain ⟨IsNoetherNormal, -, hNormAux⟩ := (definable_zero_locus2 T (interp_tree_val_of_computable T (c := fun q : SearchProcedure2 => q) Computable.id)).2
+  obtain ⟨transport2, -, hDataZ⟩ := (definable_zero_locus2 T (interp_tree_val_tail_of_computable T (c :=
+      fun q : SearchProcedure2 => q) Computable.id)).1
+  obtain ⟨hPath, -, hNAux2⟩ := (definable_zero_locus2 T (interp_tree_val_tail_of_computable T (c :=
+      fun q : SearchProcedure2 => q) Computable.id)).2
+  obtain ⟨IsNoetherNormal, -, hNormAux⟩ := (definable_zero_locus2 T (interp_tree_val_of_computable T (c :=
+      fun q : SearchProcedure2 => q) Computable.id)).2
   let nz : SearchProcedure2 → Prop := fun p => ∃ t, p.val (prepend t x) ≠ 0
-  let F : SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit → List SearchProcedure2 := Sum.elim (fun q => if q.val x = 0 then transport2 q else hPath q)
+  let F : SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit → List SearchProcedure2 := Sum.elim (fun q => if q.val x =
+      0 then transport2 q else hPath q)
     (Sum.elim (fun p => if nz p then IsNoetherNormal p else []) fun _ => G)
   let E' : ℕ → List SearchProcedure2 := fun i => (decode (α := SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit) i).elim [] F
   have hEPrime : ∀ s, E' (encode s) = F s := fun s => by
@@ -67,7 +76,8 @@ theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (LiftConsis
   have hFrameEstimate : ∀ N, ∃ u, ∀ i ≤ N, HasAuxiliarySolution (E' i) u := by
     intro N
     let Ps : List SearchProcedure2 := ((List.range (N + 1)).filterMap fun i =>
-      (decode (α := SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit) i).bind fun s => s.elim (fun _ => none) (Sum.elim some fun _ => none)).filter
+      (decode (α := SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit) i).bind fun s => s.elim (fun _ =>
+          none) (Sum.elim some fun _ => none)).filter
         fun p => decide (nz p)
     have hPs : ∀ p ∈ Ps, nz p := fun p hp => of_decide_eq_true (List.mem_filter.1 hp).2
     obtain ⟨t₀, -, ht₀⟩ := LiftConsistency.avoid ℕ x ∅ Set.countable_empty

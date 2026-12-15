@@ -50,7 +50,7 @@ theorem exists_normalized_frame (Φ₀ : ω.GenericFrame o ξ) :
       rw [← hβ s]
       simp [Finset.sum_apply]
     rw [hD', value_sum_smul_derivation, h1]
-    simp [Φ₀.wordTerm_eq_sum_extensions]
+    simp [Φ₀.coeffEq]
   have hli : LinearIndependent K D' := by
     rw [Fintype.linearIndependent_iff]
     intro c hc t
@@ -67,7 +67,7 @@ theorem exists_normalized_frame (Φ₀ : ω.GenericFrame o ξ) :
       simp [apply_ite (algebraMap k K), ite_smul]
     rw [h]
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-  refine ⟨⟨Φ₀.renameToChartVariables, Φ₀.adjoin, m, Module.Basis.mk hli homogeneous_eq_span_variable_pow, e', ?_, ?_, ?_⟩, σ, hKronecker⟩
+  refine ⟨⟨Φ₀.inChart, Φ₀.adjoin, m, Module.Basis.mk hli homogeneous_eq_span_variable_pow, e', ?_, ?_, ?_⟩, σ, hKronecker⟩
   · refine Fintype.linearIndependent_iff.mpr fun c hc t => ?_
     have h := congrFun hc (σ t)
     simpa [Finset.sum_apply, hKronecker] using h

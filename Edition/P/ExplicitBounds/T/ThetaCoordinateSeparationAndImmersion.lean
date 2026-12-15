@@ -37,7 +37,7 @@ theorem dense_theta_translate_ne_zero (h : IsPeriodMatrix Ω) (a : RealCoordinat
 
 theorem IsPeriodMatrix.theta_coordinates_ne_zero (h : IsPeriodMatrix Ω) (hm : Even m) (h0 : m ≠ 0)
     (a : RealCoordinatePair n) : thetaCoordinates m Ω a ≠ 0 := by
-  intro hWitness
+  intro hArg
   set y := (m / 2 : ℝ) • a with hy
   obtain ⟨u, u1, hLeMul3⟩ :=
     ((dense_theta_translate_ne_zero h y).inter_of_isOpen_left (dense_theta_translate_ne_zero h (-y))
@@ -45,7 +45,7 @@ theorem IsPeriodMatrix.theta_coordinates_ne_zero (h : IsPeriodMatrix Ω) (hm : E
   obtain ⟨e, he⟩ := balanced_theta_product_expansion h hm h0 (a := u) (b := u) (c := -u) (d := -u) (by
     abel)
   have := he a
-  rw [hWitness, ← hy] at this
+  rw [hArg, ← hy] at this
   have hLeU : theta7 Ω (y + -u) ≠ 0 := by
     rw [← theta_neg2, show -(y + -u) = -y + u by abel]
     exact hLeMul3
@@ -178,30 +178,30 @@ theorem IsPeriodMatrix.lattice_congruent_of_theta_two_smul (h : IsPeriodMatrix �
     field_simp
     linear_combination e3)
   let X : RealCoordinatePair n → ℂ := fun x => χ x
-  have hNonneg7 : ∀ x, X x ≠ 0 := fun x => (χ x).ne_zero
-  have mul_apply4 : ∀ x y, X (x + y) = X x * X y := fun x y => by simp only [X, hχ, Units.val_mul]
-  have PureShimura2 : ∀ x ∈ S, X x = F x / G x / C := fun x hx => by
+  have hXNe : ∀ x, X x ≠ 0 := fun x => (χ x).ne_zero
+  have hXAdd : ∀ x y, X (x + y) = X x * X y := fun x y => by simp only [X, hχ, Units.val_mul]
+  have hXEq : ∀ x ∈ S, X x = F x / G x / C := fun x hx => by
     rw [← hr x hx, hC x hx]
     simp [X]
-  have boundConstant : X 0 = 1 := by
-    have := mul_apply4 0 0
+  have hXZero : X 0 = 1 := by
+    have := hXAdd 0 0
     rw [add_zero] at this
-    exact (mul_right_eq_self₀.1 this.symm).resolve_right (hNonneg7 0)
+    exact (mul_right_eq_self₀.1 this.symm).resolve_right (hXNe 0)
   obtain ⟨f, hf, hEq6⟩ := h.theta_is_theta_form.twisted_translate h a
   obtain ⟨g, hg, eg⟩ := h.theta_is_theta_form.twisted_translate h a'
   obtain ⟨w, hw⟩ := hd.nonempty
   have D1 : DifferentiableAt ℂ (fun z => X (P.symm z)) (P w) := by
-    have hStepAux5 : g (P w) ≠ 0 := by
+    have hGPNe : g (P w) ≠ 0 := by
       have := hG7 w hw
       rw [hG, eg, ← hP] at this
       exact right_ne_zero_of_mul this
     have : DifferentiableAt ℂ (fun z => f z * (g z)⁻¹ * (C : ℂ)⁻¹) (P w) :=
-      ((hf _).mul ((hg _).inv hStepAux5)).mul_const _
+      ((hf _).mul ((hg _).inv hGPNe)).mul_const _
     apply this.congr_of_eventuallyEq
     have : ∀ᶠ z in 𝓝 (P w), P.symm z ∈ S :=
       P.symm.continuous.continuousAt.eventually (ho.mem_nhds (by simpa using hw))
     filter_upwards [this] with z hz
-    rw [PureShimura2 _ hz, hF, hG, hEq6, eg, mul_div_mul_left _ _ (exp_pi_i_ne_zero2 _), ← hP,
+    rw [hXEq _ hz, hF, hG, hEq6, eg, mul_div_mul_left _ _ (exp_pi_i_ne_zero2 _), ← hP,
       P.apply_symm_apply,
       div_eq_mul_inv, div_eq_mul_inv]
   have D2 : Differentiable ℂ fun z => X (P.symm z) := by
@@ -209,13 +209,13 @@ theorem IsPeriodMatrix.lattice_congruent_of_theta_two_smul (h : IsPeriodMatrix �
     have : (fun z => X (P.symm z)) =
         fun z => X (P.symm (z + (P w - z₀))) * X (P.symm (z₀ - P w)) := by
       funext z
-      rw [← mul_apply4, ← map_add]
+      rw [← hXAdd, ← map_add]
       congr 2
       abel
     rw [this]
     refine DifferentiableAt.mul_const ?_ _
     exact DifferentiableAt.comp (g := fun z => X (P.symm z)) z₀ (by simpa using D1) (by fun_prop)
-  have mappedX2 : Continuous X := by
+  have hXCont : Continuous X := by
     have := D2.continuous.comp P.continuous
     convert this using 1
     funext x
@@ -225,9 +225,9 @@ theorem IsPeriodMatrix.lattice_congruent_of_theta_two_smul (h : IsPeriodMatrix �
     intro l
     obtain ⟨u, u1, hLeMul3⟩ := (hd.inter_of_isOpen_left
       (hd.preimage (Homeomorph.addRight (integerToRealPair l)).isOpenMap) ho).nonempty
-    have e1 := PureShimura2 _ hLeMul3
+    have e1 := hXEq _ hLeMul3
     simp only [Homeomorph.coe_addRight] at e1
-    rw [mul_apply4, PureShimura2 _ u1, hF, hG, translated_theta_add_lattice h, translated_theta_add_lattice h,
+    rw [hXAdd, hXEq _ u1, hF, hG, translated_theta_add_lattice h, translated_theta_add_lattice h,
       ← hF, ← hG] at e1
     have e2 : expPiI ((2 * symplecticPairing3 a (integerToRealPair l) : ℝ) : ℂ) =
         expPiI ((2 * symplecticPairing3 (a - a') (integerToRealPair l) : ℝ) : ℂ) * expPiI
@@ -243,23 +243,23 @@ theorem IsPeriodMatrix.lattice_congruent_of_theta_two_smul (h : IsPeriodMatrix �
     field_simp at e1
     exact e1
   let N : RealCoordinatePair n →+ ℝ := AddMonoidHom.mk' (fun x => Real.log ‖X x‖) fun x y => by
-    rw [mul_apply4, norm_mul, Real.log_mul (norm_ne_zero_iff.2 (hNonneg7 x)) (norm_ne_zero_iff.2 (hNonneg7 y))]
-  have SourceSlot : Continuous N := mappedX2.norm.log fun x => norm_ne_zero_iff.2 (hNonneg7 x)
-  have hPos13 := linear_eq_zero_of_lattice_zero (N := (N.toRealLinearMap SourceSlot : RealCoordinatePair n →ₗ[ℝ] ℝ))
+    rw [hXAdd, norm_mul, Real.log_mul (norm_ne_zero_iff.2 (hXNe x)) (norm_ne_zero_iff.2 (hXNe y))]
+  have hNCont : Continuous N := hXCont.norm.log fun x => norm_ne_zero_iff.2 (hXNe x)
+  have hPos13 := linear_eq_zero_of_lattice_zero (N := (N.toRealLinearMap hNCont : RealCoordinatePair n →ₗ[ℝ] ℝ))
     fun l => by
     change Real.log ‖X (integerToRealPair l)‖ = 0
     rw [pointMap, norm_exp_pi_i_real, Real.log_one]
-  have sizeBase : ∀ x, ‖X x‖ = 1 := fun x => by
+  have hXNorm : ∀ x, ‖X x‖ = 1 := fun x => by
     have : Real.log ‖X x‖ = 0 := LinearMap.congr_fun hPos13 x
-    rw [← Real.exp_log (norm_pos_iff.2 (hNonneg7 x)), this, Real.exp_zero]
-  have hConst3 : ∀ x, X x = 1 := fun x => by
+    rw [← Real.exp_log (norm_pos_iff.2 (hXNe x)), this, Real.exp_zero]
+  have hXOne : ∀ x, X x = 1 := fun x => by
     have := D2.apply_eq_apply_of_bounded
       ((Metric.isBounded_closedBall (x := (0 : ℂ)) (r := 1)).subset (by
         rintro _ ⟨z, rfl⟩
-        simp [sizeBase])) (P x) (P 0)
-    simpa [boundConstant] using this
+        simp [hXNorm])) (P x) (P 0)
+    simpa [hXZero] using this
   have I : ∀ l, ∃ k : ℤ, symplecticPairing3 (a - a') (integerToRealPair l) = k :=
-    fun l => is_integer_of_exp_two_pi_i_eq_one (by rw [← pointMap, hConst3])
+    fun l => is_integer_of_exp_two_pi_i_eq_one (by rw [← pointMap, hXOne])
   choose κ hκ using I
   refine ⟨(fun i => κ (0, Pi.single i 1), fun i => -κ (Pi.single i 1, 0)), ?_⟩
   ext i
@@ -385,7 +385,7 @@ theorem IsPeriodMatrix.eq_zero_of_theta_two_deriv_smul (h : IsPeriodMatrix Ω) {
       z)
       (fun _ _ => differentiableOn_const _) differentiableOn_id (fun _ _ => h) 2).differentiableOn
   let D : (n → ℂ) → ℂ := fun w => fderiv ℂ (thetaSeries3 Ω) w t
-  have D_apply : Differentiable ℂ D :=
+  have hDDiff : Differentiable ℂ D :=
     (differentiableOn_univ.1 hAnalytic2.fderiv.differentiableOn).clm_apply (differentiable_const _)
   have hPos14 : thetaSeries3 Ω ≠ 0 :=
     fun e => h.theta_ne_zero (funext fun a => by simp [theta7, e])
@@ -432,7 +432,7 @@ theorem IsPeriodMatrix.eq_zero_of_theta_two_deriv_smul (h : IsPeriodMatrix Ω) {
   obtain ⟨w, hw⟩ := hd.nonempty
   have D1 : DifferentiableAt ℂ N w := by
     have : DifferentiableAt ℂ (fun w => D w * (thetaSeries3 Ω w)⁻¹ - C.toAdd) w :=
-      ((D_apply _).mul ((hDelta5 _).inv hw)).sub_const _
+      ((hDDiff _).mul ((hDelta5 _).inv hw)).sub_const _
     apply this.congr_of_eventuallyEq
     filter_upwards [ho.mem_nhds hw] with x hx
     rw [HasBoundedEqualityExpansion x hx, div_eq_mul_inv]
@@ -446,7 +446,7 @@ theorem IsPeriodMatrix.eq_zero_of_theta_two_deriv_smul (h : IsPeriodMatrix Ω) {
     rw [this]
     refine DifferentiableAt.add_const _ ?_
     exact DifferentiableAt.comp (g := N) z₀ (by simpa using D1) (by fun_prop)
-  have hLinear3 : ∀ x, N x = fderiv ℂ N 0 x := fun x => by
+  have hNLinear : ∀ x, N x = fderiv ℂ N 0 x := fun x => by
     have a := (N.toRealLinearMap D2.continuous).hasFDerivAt (x := 0)
     have b := (D2 0).hasFDerivAt.restrictScalars ℝ
     have := HasFDerivAt.unique a b
@@ -481,7 +481,7 @@ theorem IsPeriodMatrix.eq_zero_of_theta_two_deriv_smul (h : IsPeriodMatrix Ω) {
     field_simp at e1
     apply mul_left_cancel₀ hw'
     linear_combination e1
-  have hNonneg2 : fderiv ℂ N 0 = 0 := by
+  have hFderivZero : fderiv ℂ N 0 = 0 := by
     apply ContinuousLinearMap.coe_injective
     apply LinearMap.pi_ext'
     intro i
@@ -493,11 +493,11 @@ theorem IsPeriodMatrix.eq_zero_of_theta_two_deriv_smul (h : IsPeriodMatrix Ω) {
       by_cases e : j = i
       · subst e; simp [periodMap, complexifyVector, mulVec, dotProduct]
       · simp [periodMap, complexifyVector, mulVec, dotProduct, e]
-    rw [e, hLinear3, lattice_cast_single_right] at this
+    rw [e, hNLinear, lattice_cast_single_right] at this
     simpa [complexifyVector, dotProduct] using this
   funext i
   have := eventuallyDivisible (Pi.single i 1, 0)
-  rw [hLinear3, hNonneg2, lattice_cast_single_left] at this
+  rw [hNLinear, hFderivZero, lattice_cast_single_left] at this
   have e : complexifyVector (Pi.single i 1) ⬝ᵥ t = t i := by
     have : complexifyVector (Pi.single i 1) = Pi.single i 1 := by
       funext j

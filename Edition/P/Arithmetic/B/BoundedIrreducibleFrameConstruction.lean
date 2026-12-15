@@ -10,7 +10,8 @@ noncomputable section
 
 namespace ArithmeticCore.DiophantineExamples.Field
 
-open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
+open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
+    ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
 namespace bounded_frame_of_polynomial_relation
@@ -281,7 +282,8 @@ theorem abs_frameCoefficients_le (al x0 x1 : ℤ) (ha : 0 ≤ al) (h0 : 0 ≤ x0
     | (rw [abs_le]; constructor <;> linarith)
 
 theorem frameForm_coeffAbsSum_le (al x0 x1 : ℤ) (ha : 0 ≤ al) (h0 : 0 ≤ x0) (h1 : 0 ≤ x1) (i : Fin 3) :
-    ((absCoeffSum2 (ratio_scalar_descends (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1) (Fin.castSucc i)) : ℕ) : ℤ) ≤
+    ((absCoeffSum2 (ratio_scalar_descends (frameCoefficients al x0 x1) 1 (X 0 : MvPolynomial (Fin 2) ℤ) (X 1)
+        (Fin.castSucc i)) : ℕ) : ℤ) ≤
       al + x0 + x1 + 1 := by
   refine (Nat.cast_le.mpr (affineForm_coeffAbsSum_le _ _)).trans ?_
   push_cast
@@ -1878,15 +1880,20 @@ theorem bounded_frame_of_polynomial_relation : FrameExistence3 := by
   have hCoeffBound2 : Bounded2 m (bounded_frame_of_polynomial_relation.homogenize8 H) :=
     ⟨(bounded_frame_of_polynomial_relation.homogenization_isHomogeneous2 H).totalDegree_le.trans hb.1,
       (bounded_frame_of_polynomial_relation.homogenization_coeffAbsSum_le H).trans hb.2⟩
-  obtain ⟨G, e, hirr, he, he1, hem, hGProperty, hLamBound2⟩ := bounded_frame_of_polynomial_relation.exists_irreducible_homogeneous_factor m H.totalDegree
-    (bounded_frame_of_polynomial_relation.homogenize8 H) (Fin.init s) hGNonneg (bounded_frame_of_polynomial_relation.homogenization_isHomogeneous2 H) hCoeffBound2
+  obtain ⟨G, e, hirr, he, he1, hem, hGProperty, hLamBound2⟩ :=
+      bounded_frame_of_polynomial_relation.exists_irreducible_homogeneous_factor m H.totalDegree
+    (bounded_frame_of_polynomial_relation.homogenize8 H) (Fin.init s) hGNonneg
+        (bounded_frame_of_polynomial_relation.homogenization_isHomogeneous2 H) hCoeffBound2
     (bounded_frame_of_polynomial_relation.homogenization_vanishes H s hs0 hz)
   have hGNonneg : G ≠ 0 := by rintro rfl; simp at hirr
-  obtain ⟨x0, x1, h0, hMulNeZero, h1, hOneAux3, hc⟩ := bounded_frame_of_polynomial_relation.exists_small_nonvanishing_point G e hGNonneg he
+  obtain ⟨x0, x1, h0, hMulNeZero, h1, hOneAux3, hc⟩ :=
+      bounded_frame_of_polynomial_relation.exists_small_nonvanishing_point G e hGNonneg he
   obtain ⟨al, hCoeffAux3, hale, hNonneg6, hdeg, hsep, hcop⟩ :=
     bounded_frame_of_polynomial_relation.exists_good_frame_parameter G e hirr he he1 x0 x1 h0 h1 hc s hs hGProperty
-  obtain ⟨hsum, hSmallDist, hPoint4, hZeroTerm⟩ := bounded_frame_of_polynomial_relation.frame_coefficients_sum_zero_and_eval G e he al x0 x1 s hs hGProperty hNonneg6
-  obtain ⟨hAtomCount2, hcz⟩ := bounded_frame_of_polynomial_relation.size m e G he hem hLamBound2 al x0 x1 ⟨hCoeffAux3, hale⟩ ⟨h0, hMulNeZero, h1, hOneAux3⟩
+  obtain ⟨hsum, hSmallDist, hPoint4, hZeroTerm⟩ := bounded_frame_of_polynomial_relation.frame_coefficients_sum_zero_and_eval
+      G e he al x0 x1 s hs hGProperty hNonneg6
+  obtain ⟨hAtomCount2, hcz⟩ := bounded_frame_of_polynomial_relation.size m e G he hem hLamBound2 al x0 x1 ⟨hCoeffAux3,
+      hale⟩ ⟨h0, hMulNeZero, h1, hOneAux3⟩
   exact ⟨bounded_frame_of_polynomial_relation.framePolynomial G al x0 x1, bounded_frame_of_polynomial_relation.frameCoefficients al x0 x1,
     s 0 - x0 * s 2 + al * (s 1 - x1 * s 2),
     (s 1 - x1 * s 2) / (s 0 - x0 * s 2 + al * (s 1 - x1 * s 2)),

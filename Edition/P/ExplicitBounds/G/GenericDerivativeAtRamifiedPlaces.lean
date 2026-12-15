@@ -108,7 +108,8 @@ private theorem stage_space_smul (a : AlgNumbers) (c : Fin (2 * δ ^ 3 + 1) × F
   simp only [BoundedMonicModel.weightedDerivativeOfQuotient, Pi.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum, smul_div_assoc]
   exact C.iterated_operator_smul _ _ _ _ _
 
-private theorem stage_space_valuation_le_one (hModel4 : finitePlaceAndIntegralityBounds) (hPK : poleClearingOperatorBounds) (hU : ramifiedPlaceUniformizerBound)
+private theorem stage_space_valuation_le_one (hModel4 : finitePlaceAndIntegralityBounds) (hPK :
+    poleClearingOperatorBounds) (hU : ramifiedPlaceUniformizerBound)
     (hg : M.PresentsFunctionField i C y) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) (he : 2 ≤ e)
     (c : Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers) : v.1 (M.weightedDerivativeOfQuotient i C y c) ≤ 1 := by
   obtain ⟨hb, -⟩ := hU K δ Λ M i Ω C y v b e hg hWitness he
@@ -141,8 +142,10 @@ private theorem stage_space_valuation_le_one (hModel4 : finitePlaceAndIntegralit
       rw [one_mul, exp_le_exp]
       exact_mod_cast hem
 
-theorem BoundedMonicModel.exists_derivative_exception_submodule (hModel4 : finitePlaceAndIntegralityBounds) (hChar3 : localDerivativeEstimate) (hPK : poleClearingOperatorBounds)
-    (hU : ramifiedPlaceUniformizerBound) (hg : M.PresentsFunctionField i C y) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e)
+theorem BoundedMonicModel.exists_derivative_exception_submodule (hModel4 : finitePlaceAndIntegralityBounds)
+    (hChar3 : localDerivativeEstimate) (hPK : poleClearingOperatorBounds)
+    (hU : ramifiedPlaceUniformizerBound) (hg : M.PresentsFunctionField i C y) {v : FunctionFieldPlace Ω} {b :
+        AlgNumbers} {e : ℕ} (hWitness : C.Over v b e)
     (he : 2 ≤ e) :
     ∃ W : Submodule AlgNumbers (Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers), W ≠ ⊤ ∧
       ∀ c ∉ W, v.1 (C.d (M.weightedDerivativeOfQuotient i C y c)) = exp (e - 1 : ℤ) := by

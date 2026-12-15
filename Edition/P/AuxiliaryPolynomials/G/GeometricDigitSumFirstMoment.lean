@@ -40,11 +40,11 @@ theorem tsum_nat_mul_geometric {r : ℝ≥0∞} (hr : r < 1) :
   have hn : ‖r.toReal‖ < 1 := by rwa [Real.norm_of_nonneg h0]
   have hs : Summable (fun k : ℕ => (k : ℝ) * r.toReal ^ k) := by
     simpa using summable_pow_mul_geometric_of_norm_lt_one 1 hn
-  have hPointwise : ∀ k : ℕ, (k : ℝ≥0∞) * r ^ k = ENNReal.ofReal ((k : ℝ) * r.toReal ^ k) := by
+  have hPowEq30 : ∀ k : ℕ, (k : ℝ≥0∞) * r ^ k = ENNReal.ofReal ((k : ℝ) * r.toReal ^ k) := by
     intro k
     rw [ENNReal.ofReal_mul (Nat.cast_nonneg k), ENNReal.ofReal_natCast, ENNReal.ofReal_pow h0,
       ENNReal.ofReal_toReal hrNeTop]
-  simp_rw [hPointwise]
+  simp_rw [hPowEq30]
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) hs,
     tsum_coe_mul_geometric_of_norm_lt_one hn, inv_one_sub_eq_ofReal_inv hr,
     ← ENNReal.ofReal_toReal hrNeTop, ENNReal.toReal_ofReal h0,
@@ -103,42 +103,42 @@ theorem weightedMeanLowerBound : meanWeightEstimate := by
   have hpos : (0 : ℝ) < T * p ^ m := by positivity
   obtain ⟨y, hy⟩ : ∃ y, y = geometricRatio p m T := ⟨_, rfl⟩
   have hy1 : y < 1 := hy ▸ geometric_ratio_lt_one hp hT
-  obtain ⟨r, hrDef2⟩ : ∃ r : Fin m → ℝ≥0∞, r = fun j : Fin m => y ^ (((j : ℕ) + 1) * p ^ ((j : ℕ) + 1)) :=
+  obtain ⟨r, hrDef⟩ : ∃ r : Fin m → ℝ≥0∞, r = fun j : Fin m => y ^ (((j : ℕ) + 1) * p ^ ((j : ℕ) + 1)) :=
     ⟨_, rfl⟩
   have hr : ∀ j, r j < 1 := fun j => by
-    rw [hrDef2]
+    rw [hrDef]
     exact pow_lt_one₀ zero_le hy1
       (Nat.mul_pos (Nat.succ_pos _) (pow_pos (by omega) _)).ne'
   have hr1 : ∀ j, (r j).toReal < 1 := fun j =>
     ENNReal.toReal_lt_of_lt_ofReal (by simpa using hr j)
-  have hPointwise : ∀ α : Fin m → ℕ, y ^ tailLevelWeightedDegree p α = ∏ j, r j ^ α j := by
+  have hPowEq30 : ∀ α : Fin m → ℕ, y ^ tailLevelWeightedDegree p α = ∏ j, r j ^ α j := by
     intro α
-    simp only [tailLevelWeightedDegree, hrDef2, ← pow_mul, prod_pow_eq_pow_sum]
-  have hTotalWeight : geometricWeightSum p m T = ∏ j, (1 - r j)⁻¹ := by
-    simp only [geometricWeightSum, ← hy, hPointwise]
+    simp only [tailLevelWeightedDegree, hrDef, ← pow_mul, prod_pow_eq_pow_sum]
+  have hProdEq : geometricWeightSum p m T = ∏ j, (1 - r j)⁻¹ := by
+    simp only [geometricWeightSum, ← hy, hPowEq30]
     rw [tsum_prod_eq_prod_tsum m (fun j k => r j ^ k)]
     simp [ENNReal.tsum_geometric]
-  have hGramUpper : ∀ α : Fin m → ℕ, (tailSlotDegree p α : ℝ≥0∞) * y ^ tailLevelWeightedDegree p α =
+  have hTermEq : ∀ α : Fin m → ℕ, (tailSlotDegree p α : ℝ≥0∞) * y ^ tailLevelWeightedDegree p α =
       ∑ j : Fin m, (p : ℝ≥0∞) ^ ((j : ℕ) + 1) * ((α j : ℝ≥0∞) * ∏ v, r v ^ α v) := by
     intro α
-    rw [hPointwise, tailSlotDegree, Nat.cast_sum, sum_mul]
+    rw [hPowEq30, tailSlotDegree, Nat.cast_sum, sum_mul]
     refine sum_congr rfl fun j _ => ?_
     push_cast
     ring
   have hsum : ∑' α : Fin m → ℕ, (tailSlotDegree p α : ℝ≥0∞) * y ^ tailLevelWeightedDegree p α =
       ∑ j : Fin m, (p : ℝ≥0∞) ^ ((j : ℕ) + 1) * (r j * (1 - r j)⁻¹) * ∏ v, (1 - r v)⁻¹ := by
-    simp_rw [hGramUpper]
+    simp_rw [hTermEq]
     rw [Summable.tsum_finsetSum (fun _ _ => ENNReal.summable)]
     refine sum_congr rfl fun j _ => ?_
     rw [ENNReal.tsum_mul_left, tsum_coord_mul_prod_geometric r hr j]
     ring
-  have hTermNonneg3 : ∀ j : Fin m, 0 ≤ (p : ℝ) ^ ((j : ℕ) + 1) * ((r j).toReal / (1 - (r j).toReal)) :=
+  have hTermNonneg : ∀ j : Fin m, 0 ≤ (p : ℝ) ^ ((j : ℕ) + 1) * ((r j).toReal / (1 - (r j).toReal)) :=
     fun j => mul_nonneg (by positivity)
       (div_nonneg ENNReal.toReal_nonneg (by linarith [hr1 j]))
   have hρ : ∀ j : Fin m, (r j).toReal =
       Real.exp (-((((j : ℕ) : ℝ) + 1) * (p : ℝ) ^ ((j : ℕ) + 1) / (T * p ^ m))) := by
     intro j
-    simp only [hrDef2, hy, geometricRatio, ENNReal.toReal_pow, ENNReal.toReal_ofReal (Real.exp_pos _).le,
+    simp only [hrDef, hy, geometricRatio, ENNReal.toReal_pow, ENNReal.toReal_ofReal (Real.exp_pos _).le,
       ← Real.exp_nat_mul]
     congr 1
     push_cast
@@ -162,15 +162,15 @@ theorem weightedMeanLowerBound : meanWeightEstimate := by
     rw [hH, mul_sum]
     simp [div_eq_mul_inv]
   refine ⟨?_, ?_, ∑ j : Fin m, (p : ℝ) ^ ((j : ℕ) + 1) * ((r j).toReal / (1 - (r j).toReal)),
-    sum_nonneg fun j _ => hTermNonneg3 j, ?_, ?_⟩
-  · rw [hTotalWeight]
+    sum_nonneg fun j _ => hTermNonneg j, ?_, ?_⟩
+  · rw [hProdEq]
     exact prod_ne_zero_iff.2 fun j _ => by simp
-  · rw [hTotalWeight]
+  · rw [hProdEq]
     exact ENNReal.prod_ne_top fun j _ => ENNReal.inv_ne_top.2 (tsub_pos_of_lt (hr j)).ne'
   · have hle := sum_le_sum fun (j : Fin m) (_ : j ∈ univ) => hj j
     rw [e0, sum_sub_distrib, e1] at hle
     nlinarith
-  · rw [← hy, hsum, hTotalWeight, ENNReal.ofReal_sum_of_nonneg fun j _ => hTermNonneg3 j, sum_mul]
+  · rw [← hy, hsum, hProdEq, ENNReal.ofReal_sum_of_nonneg fun j _ => hTermNonneg j, sum_mul]
     refine sum_congr rfl fun j _ => ?_
     rw [ENNReal.ofReal_mul (by positivity), ofReal_div_one_sub_eq_mul_inv (hr j), ENNReal.ofReal_pow hp0.le,
       ENNReal.ofReal_natCast]

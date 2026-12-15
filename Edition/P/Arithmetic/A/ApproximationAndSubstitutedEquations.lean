@@ -9,7 +9,7 @@ import P.Vojta.L.LiftedRegularSystems
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.V.FourPointHypotheses.LiftedRegularity (subst_rename_sum_map)
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt)
 
@@ -52,7 +52,7 @@ theorem substituted_equations_of_approx : RationalTangentRegularity := by
   have hr : v ∘ Sum.inr = 0 := by
     let M : Matrix (Fin r) (Fin r) F := Matrix.of fun j k => aeval x (pderiv (.inr k) (subst c₀ (𝓛.ρ j)))
     have hM : M.det ≠ 0 := by
-      have h := hA.hRoots
+      have h := hA.isGood2
       rw [jacobian5, ← AlgHom.coe_toRingHom, RingHom.map_det] at h
       exact h
     refine Matrix.eq_zero_of_mulVec_eq_zero hM (funext fun j => ?_)

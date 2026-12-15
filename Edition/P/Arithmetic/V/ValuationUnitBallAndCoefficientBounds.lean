@@ -29,7 +29,8 @@ theorem size_pow (g : A) (n : ℕ) : o153732 (g ^ n) = o153732 g ^ n := nu_pow _
 theorem size_pos_of_ne_zero (h : g ≠ 0) : 0 < o153732 g := lt_of_not_ge fun a => h (Subtype.ext (eq_zero_of_nu_le_zero a))
 theorem ne_zero_of_size_pos (h : 0 < o153732 g) : g ≠ 0 := by rintro rfl; exact h.ne' val_zero12
 theorem size_mul3 (f g : A) : o153732 (f * g) ≤ o153732 f * o153732 g := nu_mul_le _ _
-theorem size_mul_le_left (f g : A) : o153732 (f * g) ≤ o153732 f := (size_mul3 f g).trans (mul_le_of_le_one_right (val_nonneg2 f) (size_le_one g))
+theorem size_mul_le_left (f g : A) : o153732 (f * g) ≤ o153732 f := (size_mul3 f g).trans (mul_le_of_le_one_right
+    (val_nonneg2 f) (size_le_one g))
 theorem size_mul_le_right (f g : A) : o153732 (f * g) ≤ o153732 g := mul_comm g f ▸ size_mul_le_left g f
 theorem val_add_le2 (a : o153732 f ≤ r) (b : o153732 g ≤ r) : o153732 (f + g) ≤ r := ad a b
 theorem size_add_lt (a : o153732 f < r) (b : o153732 g < r) : o153732 (f + g) < r := nu_add_lt_of_lt a b
@@ -57,7 +58,8 @@ theorem exists_constant_same_size (g : A) : ∃ c : A, IsConstant c ∧ o153732 
   exact ⟨constOfNormLeOne c (e ▸ g.2), bounded_scalar_is_constant _ _, (size_bounded_scalar _ _).trans e.symm⟩
 theorem exists_constant_max_size (f g : A) : ∃ c : A, IsConstant c ∧ o153732 c = max (o153732 f) (o153732 g) := by
   rcases max_choice (o153732 f) (o153732 g) with a | a <;> rw [a] <;> exact exists_constant_same_size _
-theorem IsConstant.exists_factor_of_le (h : IsConstant c) (a : o153732 g ≤ o153732 c) : ∃ r, g = c * r ∧ (IsConstant g → IsConstant r) ∧ ∀ k, HasLevel k g → HasLevel k r := by
+theorem IsConstant.exists_factor_of_le (h : IsConstant c) (a : o153732 g ≤ o153732 c) : ∃ r, g = c * r ∧
+    (IsConstant g → IsConstant r) ∧ ∀ k, HasLevel k g → HasLevel k r := by
   rcases eq_or_ne c 0 with rfl | h0
   · have : g = 0 := Subtype.ext (eq_zero_of_nu_le_zero (a.trans val_zero12.le))
     exact ⟨g, by rw [this, mul_zero], id, fun _ => id⟩
@@ -91,7 +93,8 @@ macro "cn" : tactic => `(tactic| (repeat' with_reducible first | assumption | ex
 macro "gg" : tactic => `(tactic| ((with_reducible apply HasLevel.mono); (focus (repeat' with_reducible first | exact HasLevel.of_constant (by assumption) | assumption | exact HasLevel.encoding_of_combined_input | exact HasLevel.of_constant IsConstant.one2 | apply HasLevel.add | apply HasLevel.sub2 | apply HasLevel.neg_mem2 | apply HasLevel.mul | apply HasLevel.pow | exact HasLevel.of_constant (IsConstant.ofNat_mem2 _))); decide))
 
 theorem ReductionSystem.z (R : ReductionSystem K t) (a : o153732 g < 1) (x : R.V) : R.ρ x g = 0 := (R.ker g).1 a x
-theorem ReductionSystem.nz (R : ReductionSystem K t) (h : IsConstant c) (a : o153732 c = 1) (x : R.V) : R.ρ x c ≠ 0 := fun z => (R.size_lt_one c h x z).ne a
+theorem ReductionSystem.nz (R : ReductionSystem K t) (h : IsConstant c) (a : o153732 c = 1) (x : R.V) : R.ρ x c ≠ 0 :=
+    fun z => (R.size_lt_one c h x z).ne a
 theorem exists_quotient_ker_lt (hr : 0 < r) : ∃ (B : Type) (_ : CommRing B) (φ : A →+* B), ∀ g, φ g = 0 ↔ o153732 g < r :=
   ⟨A ⧸ nuOpenBallIdeal K t r hr, inferInstance, Ideal.Quotient.mk _, fun _ => Ideal.Quotient.eq_zero_iff_mem⟩
 
@@ -112,7 +115,8 @@ theorem norm_coeff_le_of_independent (R : ReductionSystem K t) {n : ℕ} (f : Fi
     rw [o153732, this, nu_div_const, div_lt_one p]; exact b
   have := R.z e x
   rw [map_sum] at this
-  refine R.nz (bounded_scalar_is_constant _ (q m)) ?_ x (h _ (fun i => ReductionSystem.constant_mem (bounded_scalar_is_constant _ (q i)) x) (by simpa only [map_mul] using this) m)
+  refine R.nz (bounded_scalar_is_constant _ (q m)) ?_ x (h _ (fun i => ReductionSystem.constant_mem
+      (bounded_scalar_is_constant _ (q i)) x) (by simpa only [map_mul] using this) m)
   rw [size_bounded_scalar, div_self (norm_pos_iff.1 p), norm_one]
 theorem constant_size_le_sum_of_independent (R : ReductionSystem K t) {n : ℕ} (f : Fin n → A) (x : R.V)
     (h : ∀ a : Fin n → R.κ x, (∀ i, a i ∈ (R.G x).C) → ∑ i, a i * R.ρ x (f i) = 0 → ∀ i, a i = 0)
@@ -137,7 +141,8 @@ theorem opt [IsAlgClosed K] (h2 : ‖(2 : K)‖ = 1 / 2) (hS : Spec K t) (R : Re
         ring
       rw [this, nu_div_const, div_lt_one p]; exact a)) i
     rw [norm_div, norm_neg, div_self p.ne'] at this; exact this.false
-  refine ⟨fun i => constOfNormLeOne (c i) ((b i).trans (size_le_one g)), fun i => ⟨bounded_scalar_is_constant _ _, (size_bounded_scalar _ _).le.trans (b i)⟩, ?_⟩
+  refine ⟨fun i => constOfNormLeOne (c i) ((b i).trans (size_le_one g)), fun i => ⟨bounded_scalar_is_constant _ _,
+      (size_bounded_scalar _ _).le.trans (b i)⟩, ?_⟩
   rintro π s c' ⟨p, hp⟩ h0 e hc' a
   choose k hk using hc'
   have p0 : ι p ≠ 0 := hp ▸ fun z => h0 (Subtype.ext z)

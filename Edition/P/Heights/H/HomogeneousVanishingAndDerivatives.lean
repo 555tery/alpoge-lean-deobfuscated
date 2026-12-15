@@ -32,17 +32,17 @@ theorem embeddingPrime {p : A → ι → ℂ} (h : ∀ H : Bool → MvPolynomial
   have k : ∀ R : MvPolynomial ι ℂ, (¬ ∀ a (c : ℂ), eval (c • p a) R = 0) → ∃ n a, eval (p a) (homogeneousComponent n R) ≠ 0 := fun R n => by
     by_contra m
     refine n fun a c => ?_
-    obtain ⟨B, b1, b2⟩ := exists_scaling_polynomial_coeff R (p a)
-    rw [← b1, show B = 0 from Polynomial.ext fun i => (b2 i).trans (by_contra fun q => m ⟨i, a, q⟩), Polynomial.eval_zero]
+    obtain ⟨B, hEval58, hCoeff20⟩ := exists_scaling_polynomial_coeff R (p a)
+    rw [← hEval58, show B = 0 from Polynomial.ext fun i => (hCoeff20 i).trans (by_contra fun q => m ⟨i, a, q⟩), Polynomial.eval_zero]
   by_contra n
   obtain ⟨i, hi⟩ := k Q fun q => n (.inl q)
   obtain ⟨j, hj⟩ := k Q' fun q => n (.inr q)
   obtain ⟨a, ha⟩ := h (fun t => cond t (homogeneousComponent i Q) (homogeneousComponent j Q'))
     (Bool.forall_bool.2 ⟨⟨⟨j, homogeneousComponent_isHomogeneous j Q'⟩, hj⟩, ⟨i, homogeneousComponent_isHomogeneous i Q⟩, hi⟩)
-  obtain ⟨B, b1, b2⟩ := exists_scaling_polynomial_coeff Q (p a)
+  obtain ⟨B, hEval58, hCoeff20⟩ := exists_scaling_polynomial_coeff Q (p a)
   obtain ⟨B', c1, c2⟩ := exists_scaling_polynomial_coeff Q' (p a)
-  rcases mul_eq_zero.1 (Polynomial.funext fun c => by rw [Polynomial.eval_mul, b1, c1, ← map_mul, z, Polynomial.eval_zero] : B * B' = 0) with e | e
-  · exact ha true ((b2 i).symm.trans (by rw [e, Polynomial.coeff_zero]))
+  rcases mul_eq_zero.1 (Polynomial.funext fun c => by rw [Polynomial.eval_mul, hEval58, c1, ← map_mul, z, Polynomial.eval_zero] : B * B' = 0) with e | e
+  · exact ha true ((hCoeff20 i).symm.trans (by rw [e, Polynomial.coeff_zero]))
   · exact ha false ((c2 j).symm.trans (by rw [e, Polynomial.coeff_zero]))
 variable [Fintype ι]
 theorem hasDerivAt_eval_mvPolynomial {x : ℂ → ι → ℂ} {x' : ι → ℂ} {t : ℂ} (h : HasDerivAt x x' t) (Q : MvPolynomial ι ℂ) :
@@ -59,7 +59,7 @@ theorem hasDerivAt_eval_mvPolynomial {x : ℂ → ι → ℂ} {x' : ι → ℂ} 
         pderiv_X_self, map_one, mul_one]
     rw [e]
     simpa only [map_mul, eval_X] using a.fun_mul (hasDerivAt_pi.1 h i)
-theorem exists_injective_tangent_matrices {g : ℕ} {Y : (Fin g → ℂ) → ι → ℂ} (d : Differentiable ℂ Y) (ne : ∀ z, Y z ≠ 0) (theta_tangent_eq_zero_of_proportional : ∀ z t (c : ℂ), fderiv ℂ Y z t = c • Y z → t = 0) {p : A → ι → ℂ}
+theorem exists_injective_tangent_matrices {g : ℕ} {Y : (Fin g → ℂ) → ι → ℂ} (d : Differentiable ℂ Y) (ne : ∀ z, Y z ≠ 0) (hFderivInj : ∀ z t (c : ℂ), fderiv ℂ Y z t = c • Y z → t = 0) {p : A → ι → ℂ}
     (r1 : ∀ z, ∃ (a : A) (s : ℂ), s ≠ 0 ∧ p a = s • Y z) (r2 : ∀ a, ∃ (z : _) (s : ℂ), s ≠ 0 ∧ p a = s • Y z) : ∃ F : A → Matrix ι (Option (Fin g)) ℂ,
       (∀ n (Q : MvPolynomial ι ℂ), Q.IsHomogeneous n → (∀ a, eval (p a) Q = 0) → ∀ a j, ∑ b, eval (p a) (pderiv b Q) * F a b j = 0) ∧ ∀ a v, F a *ᵥ v = 0 → v = 0 := by
   choose z s s0 e using r2
@@ -85,7 +85,7 @@ theorem exists_injective_tangent_matrices {g : ℕ} {Y : (Fin g → ℂ) → ι 
     exact k _
   · rw [LinearMap.toMatrix'_mulVec, hΦ] at h
     have q := (smul_eq_zero.1 h).resolve_left (s0 a)
-    have t := theta_tangent_eq_zero_of_proportional (z a) (v ∘ some) (-v none) (by rw [neg_smul]; exact eq_neg_of_add_eq_zero_left q)
+    have t := hFderivInj (z a) (v ∘ some) (-v none) (by rw [neg_smul]; exact eq_neg_of_add_eq_zero_left q)
     rw [t, map_zero, zero_add] at q
     exact _root_.funext (Option.forall.2 ⟨(smul_eq_zero.1 q).resolve_right (ne _), congrFun t⟩)
 theorem ratio_scalar_descends {κ : Type} (L : (ι → ℂ) →ₗ[ℂ] κ → ℂ) (k : κ) : ∃ R : MvPolynomial ι ℂ, R.IsHomogeneous 1 ∧ ∀ x, L x k = eval x R := by

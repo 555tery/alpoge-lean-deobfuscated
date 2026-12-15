@@ -11,7 +11,7 @@ public import P.Arithmetic.C.CoeffL1NormCalculus
 
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 
 namespace GermCoordinateBounds
 

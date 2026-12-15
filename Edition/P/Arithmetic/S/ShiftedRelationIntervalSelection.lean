@@ -25,7 +25,7 @@ theorem sum_local_shifted_rel_le_total_local_defect (h5 : ValuativeCertificate) 
   have hI1 : LocalModels.IsIntegerStep (E.eval2 ((s : ℚ), 1)) E.degree2 := by
     have h := E.toData2.supportFiltration_eval_boundedBy (p := ((s : ℚ), (1 : ℚ))) (by simp)
     rwa [E.toData2.supportFiltration_eval_of_adapted h1] at h
-  have hGrowth5 : (0 : ℝ) ≤ G * k := by positivity
+  have hGkNonneg : (0 : ℝ) ≤ G * k := by positivity
   set I : Finset ℤ := (Finset.range (2 * E.degree2)).image (fun j : ℕ => (E.degree2 : ℤ) - j) with hI
   have hout : ∀ a, a ∉ I → f a = 0 := by
     intro a ha
@@ -54,18 +54,18 @@ theorem sum_local_shifted_rel_le_total_local_defect (h5 : ValuativeCertificate) 
         exact le_bot_iff.1 h'
       simp only [hf, LocalRelations.localShiftedRel, e0, ArithmeticModel.lift_bot]
       rw [(A.pl ℓ).T.rel_eq_zero_of_le bot_le, ENNReal.toReal_zero]
-  have hWitness : (padicValInt ℓ (u : ℤ) : ℝ) = (u.factorization ℓ : ℝ) := by
+  have hPadicEq : (padicValInt ℓ (u : ℤ) : ℝ) = (u.factorization ℓ : ℝ) := by
     rw [padicValInt.of_nat, Nat.factorization_def _ ℓ.2]
   have hShiftedTermLe : ∀ j ∈ Finset.range (2 * E.degree2),
       f ((E.degree2 : ℤ) - j) ≤ A.localDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) := by
     intro j _
-    have hcPow := h5 A k E ℓ s (u : ℤ) j G hk hs hu h0 h1
-    rw [hWitness] at hcPow
+    have hH5 := h5 A k E ℓ s (u : ℤ) j G hk hs hu h0 h1
+    rw [hPadicEq] at hH5
     have hNonzero : A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) ≠ ⊤ :=
       ArithmeticModel.extendedLocalDefect_ne_top ℓ (d.summable _ _ (ArithmeticModel.generated_sections_of_finite_basic E.toData2 E.fin (j + 1)))
     simp only [hf, LocalRelations.localShiftedRel, ArithmeticModel.localDefect_eq_toReal]
     push_cast
-    exact ENNReal.toReal_mono hNonzero hcPow
+    exact ENNReal.toReal_mono hNonzero hH5
   calc ∑ a ∈ W, f a = ∑ a ∈ W ∩ I, f a :=
         (Finset.sum_subset Finset.inter_subset_left fun a ha hna =>
           hout a fun hI' => hna (Finset.mem_inter.2 ⟨ha, hI'⟩)).symm

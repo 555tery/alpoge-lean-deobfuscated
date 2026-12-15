@@ -10,9 +10,9 @@ import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 import P.AdditionalResults.T.ThetaAnalyticityAndTranslations
 import P.AdditionalResults.P.PeriodicFourierIntegralsAndGaussianSums
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic flagWeightsSatisfy Transcendence.K Matrix
+open AbelianVarietyArithmetic Torsion5 Transcendence.K Matrix
 variable {n : Type} [Fintype n] [DecidableEq n] {M : ComplexSubfield} [NumberField M] {E : ℚ → AlgNumbers} {θ : RatCharSpace n → AlgNumbers}
   {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ intLattice n)} {e : AlgNumbers →+* ℂ} {Ω : Matrix n n ℂ} {c : ℂ} {l : ℕ}
   {L : AddSubgroup (RatCharSpace n)} {R : Finset (RatCharSpace n)} {F : V n → ℂ}
@@ -78,23 +78,23 @@ theorem symplectic_period_transformation (h : CellAssignment Ω) {T₀ : V n →
       ∀ a, remaining_condition Ω (T₀ a) = secondPeriodBlock Ω T₀ *ᵥ remaining_condition ((secondPeriodBlock Ω T₀)⁻¹ * firstPeriodBlock Ω T₀) a := by
   obtain ⟨T, rfl⟩ : ∃ T : V n ≃ₗ[ℝ] V n, T₀ = T := ⟨.ofBijective T₀ (symplectic_bijective k), rfl⟩
   replace k : ∀ a b, sym (T a) (T b) = sym a b := k
-  obtain ⟨J, hFirstCond, hSum8, hCubic⟩ := exists_positive_complex_structure h
+  obtain ⟨J, hJSq, hJSymm, hPositive⟩ := exists_positive_complex_structure h
   obtain ⟨E, hE⟩ := h.exists_differential_equiv_rat
   let φ := T.trans E.toLinearEquiv
-  have hPhiEq11 : ∀ a, φ a = remaining_condition Ω (T a) := fun a => congrFun hE _
+  have hPhiEq : ∀ a, φ a = remaining_condition Ω (T a) := fun a => congrFun hE _
   let K := fun a => T.symm (J (T a))
-  have φK : ∀ a, φ (K a) = Complex.I • φ a := fun a => by rw [hPhiEq11, hPhiEq11, T.apply_symm_apply, hFirstCond]
+  have φK : ∀ a, φ (K a) = Complex.I • φ a := fun a => by rw [hPhiEq, hPhiEq, T.apply_symm_apply, hJSq]
   have k' : ∀ a b, sym (T.symm a) b = sym a (T b) := fun a b => by
     rw [← k, T.apply_symm_apply]
-  have k2 : ∀ a b, sym (K a) (K b) = sym a b ∧ sym (K a) b = sym (K b) a := fun a b =>
-    ⟨by rw [k', T.apply_symm_apply, (hSum8 _ _).1, k], by rw [k', k', (hSum8 _ _).2]⟩
-  have hLower8 : ∀ a ≠ 0, 0 < sym (K a) a := fun a ha => k' _ _ ▸ hCubic _ (by simpa using ha)
+  have hSymCompat : ∀ a b, sym (K a) (K b) = sym a b ∧ sym (K a) b = sym (K b) a := fun a b =>
+    ⟨by rw [k', T.apply_symm_apply, (hJSymm _ _).1, k], by rw [k', k', (hJSymm _ _).2]⟩
+  have hSymPos : ∀ a ≠ 0, 0 < sym (K a) a := fun a ha => k' _ _ ▸ hPositive _ (by simpa using ha)
   have e : ∀ a : V n, φ a = firstPeriodBlock Ω T.toLinearMap *ᵥ hcLe2 a.1 + secondPeriodBlock Ω T.toLinearMap *ᵥ hcLe2 a.2 :=
     fun a => by
       conv_lhs => rw [show a = ∑ i, a.1 i • (Pi.single i 1, 0) + ∑ i, a.2 i • (0, Pi.single i 1) by
         ext i <;> simp [Prod.fst_sum, Prod.snd_sum, Pi.single_apply]]
       simp only [map_add, map_sum, map_smul]
-      simp only [hPhiEq11]
+      simp only [hPhiEq]
       ext i
       simp [firstPeriodBlock, secondPeriodBlock, mulVec, dotProduct, hcLe2, mul_comm]
   generalize firstPeriodBlock Ω T.toLinearMap = A, secondPeriodBlock Ω T.toLinearMap = N at e ⊢
@@ -109,10 +109,10 @@ theorem symplectic_period_transformation (h : CellAssignment Ω) {T₀ : V n →
       have z : (0, x) + K (0, y) = 0 := φ.map_eq_zero_iff.1 (by
         rw [map_add, φK, e, e]
         simpa [c0, mulVec_add, mulVec_smul] using q)
-      have hyPos : ((0, y) : V n) = 0 := by_contra fun m => (hLower8 _ m).ne' (by
+      have hZeroEq : ((0, y) : V n) = 0 := by_contra fun m => (hSymPos _ m).ne' (by
         rw [eq_neg_of_add_eq_zero_right z]
         simp [sym])
-      obtain rfl : y = 0 := congrArg Prod.snd hyPos
+      obtain rfl : y = 0 := congrArg Prod.snd hZeroEq
       simp only [mulVecLin_apply, c0, smul_zero, add_zero] at q ⊢
       have : φ (0, x) = 0 := by rw [e, c0, mulVec_zero, zero_add, q]
       rw [show x = 0 from congrArg Prod.snd (φ.map_eq_zero_iff.1 this), c0])
@@ -127,13 +127,13 @@ theorem symplectic_period_transformation (h : CellAssignment Ω) {T₀ : V n →
       ext i
       apply Complex.ext <;> simp [remaining_condition, hcLe2, mulVec, dotProduct])
   have s1 : ∀ i j, (W i j).re = (W j i).re ∧ (W i j).im = (W j i).im := fun i j => by
-    have := k2 (0, W.map im *ᵥ Pi.single i 1) (0, W.map im *ᵥ Pi.single j 1)
+    have := hSymCompat (0, W.map im *ᵥ Pi.single i 1) (0, W.map im *ᵥ Pi.single j 1)
     simp only [w] at this
     simpa [sym, sub_eq_zero, neg_add_eq_zero] using this
   refine ⟨u'.ne_zero, ⟨Matrix.ext fun i j => Complex.ext (s1 j i).1 (s1 j i).2,
     .of_dotProduct_mulVec_pos (Matrix.ext fun i j => by simpa using (s1 j i).2) fun x hx => ?_⟩,
-    fun a => (hPhiEq11 a).symm.trans (p a).symm⟩
-  have := hLower8 (0, W.map im *ᵥ x) fun q => hx (by
+    fun a => (hPhiEq a).symm.trans (p a).symm⟩
+  have := hSymPos (0, W.map im *ᵥ x) fun q => hx (by
     have := w x
     rw [q] at this
     have z : φ (K 0) = 0 := by rw [φK, map_zero, smul_zero]
@@ -170,4 +170,4 @@ theorem exists_real_symplectic_extension {T : RatCharSpace n ≃ₗ[ℚ] RatChar
     (isClosed_eq (by unfold sym; fun_prop) (by unfold sym; fun_prop)) (fun a b => ?_) x y⟩
   rw [e, e, sym_withTensor, sym_withTensor, h]
 
-end BoundedRepresentation
+end Jacobian2

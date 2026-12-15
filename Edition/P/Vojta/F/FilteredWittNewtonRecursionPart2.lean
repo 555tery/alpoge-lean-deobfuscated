@@ -17,7 +17,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.FiltrationTools
 
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.AuxVar.WittRootCoefficientRepresentation
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (evalWittPolynomial)
 
 section CombinationSystem
 
@@ -75,7 +75,7 @@ theorem inverse_witt_coeff_eq_step (f : Fin s → MvPolynomial (Fin s) (WittVect
 
 omit [CharP K p] in
 theorem coeff_eval_mem_filtration {S : Type} [CommRing S] [CharP S p] [Algebra K S] (Ψ : Filtration2 S)
-    (hPhiMon : Monotone Ψ.F) (hc : ∀ r : K, algebraMap K S r ∈ Ψ.F 0) (κ α β g : ℕ)
+    (hMono22 : Monotone Ψ.F) (hc : ∀ r : K, algebraMap K S r ∈ Ψ.F 0) (κ α β g : ℕ)
     (P : MvPolynomial (Fin s) (WittVector p K)) (hP : P.totalDegree ≤ g)
     (b : Fin s → WittVector p S)
     (j : ℕ) (hNonneg6 : ∀ l, (b l).coeff 0 ∈ Ψ.F κ)
@@ -84,11 +84,11 @@ theorem coeff_eval_mem_filtration {S : Type} [CommRing S] [CharP S p] [Algebra K
     (h2 : (κ * g - α + α * (j + 1) : ℤ) ≤ μ) (h3 : (κ * g - 2 * β + α * (j + 1) : ℤ) ≤ μ) :
     (eval₂ (constantLift p K S) b P).coeff (j + 1) ∈ Ψ.F (μ * (p : ℤ) ^ (j + 1)) := by
   classical
-  obtain ⟨⟨Ψ₁, hPsiOneA, hPsiOneB⟩, hI₁, hIOneExt⟩ := sloped_witt_filtration_properties p S Ψ α (j + 1) hPhiMon
-  obtain ⟨⟨psiZero, hPsiZeroA, hPsiZeroB⟩, hI₀, -⟩ := sloped_witt_filtration_properties p S Ψ 0 (j + 1) hPhiMon
+  obtain ⟨⟨Ψ₁, hPsiOneA, hPsiOneB⟩, hI₁, hIOneExt⟩ := sloped_witt_filtration_properties p S Ψ α (j + 1) hMono22
+  obtain ⟨⟨psiZero, hPsiZeroA, hPsiZeroB⟩, hI₀, -⟩ := sloped_witt_filtration_properties p S Ψ 0 (j + 1) hMono22
   have hp : (0 : ℤ) ≤ (p : ℤ) := Int.natCast_nonneg p
-  have hMemPsiOne : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w ∈ Ψ₁.F γ := fun γ w h => (hPsiOneB γ w).2 (hI₁ γ w h).1
-  have hMemPsiPrime : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w ∈ psiZero.F γ := fun γ w h => (hPsiZeroB γ w).2 (hI₀ γ w h).1
+  have hDegreeBoundMemPsiOne : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w ∈ Ψ₁.F γ := fun γ w h => (hPsiOneB γ w).2 (hI₁ γ w h).1
+  have hDegreeBoundMemPsiPrime : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w ∈ psiZero.F γ := fun γ w h => (hPsiZeroB γ w).2 (hI₀ γ w h).1
   have shift : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w.coeff 0 = 0 → w ∈ Ψ₁.F (γ - α) :=
     fun γ w h h0 => (hPsiOneB _ w).2 ((hI₁ γ w h).2 h0)
   have hPsiPrimeSubset : ∀ (γ : ℤ) w, w ∈ psiZero.F γ → HasWittDegreeBound Ψ γ (j + 1) w := fun γ w h k hk => by
@@ -103,8 +103,8 @@ theorem coeff_eval_mem_filtration {S : Type} [CommRing S] [CharP S p] [Algebra K
     rw [zero_mul, constantLift, WittVector.map_coeff]
     exact hc _
   set c := constantLift p K S with hcEq8
-  have hc₁ : ∀ r, c r ∈ Ψ₁.F 0 := fun r => hMemPsiOne 0 _ (hcst r)
-  have hc₀ : ∀ r, c r ∈ psiZero.F 0 := fun r => hMemPsiPrime 0 _ (hcst r)
+  have hc₁ : ∀ r, c r ∈ Ψ₁.F 0 := fun r => hDegreeBoundMemPsiOne 0 _ (hcst r)
+  have hc₀ : ∀ r, c r ∈ psiZero.F 0 := fun r => hDegreeBoundMemPsiPrime 0 _ (hcst r)
   obtain ⟨a, ha⟩ : ∃ a : Fin s → WittVector p S,
       ∀ o, a o = WittVector.teichmuller p ((b o).coeff 0) := ⟨_, fun _ => rfl⟩
   obtain ⟨h, hh⟩ : ∃ h : Fin s → WittVector p S, ∀ o,
@@ -121,9 +121,9 @@ theorem coeff_eval_mem_filtration {S : Type} [CommRing S] [CharP S p] [Algebra K
       · right; simp [hh]
       · left; simp [ha]
   have ha₁ : ∀ o, a o ∈ Ψ₁.F ((κ : ℕ) : ℤ) := fun o => by
-    rw [ha]; exact hMemPsiOne _ _ (hTeichmuller _ _ (hNonneg6 o))
+    rw [ha]; exact hDegreeBoundMemPsiOne _ _ (hTeichmuller _ _ (hNonneg6 o))
   have ha₀ : ∀ o, a o ∈ psiZero.F ((κ : ℕ) : ℤ) := fun o => by
-    rw [ha]; exact hMemPsiPrime _ _ (hTeichmuller _ _ (hNonneg6 o))
+    rw [ha]; exact hDegreeBoundMemPsiPrime _ _ (hTeichmuller _ _ (hNonneg6 o))
   have hh₁ : ∀ o, h o ∈ Ψ₁.F (-((β : ℕ) : ℤ)) := by
     intro o
     refine (hPsiOneB _ _).2 fun k _ => ?_
@@ -150,7 +150,7 @@ theorem coeff_eval_mem_filtration {S : Type} [CommRing S] [CharP S p] [Algebra K
     rw [httProp]; exact hTeichmuller _ _ (by simpa using hPsiPrimeSubset _ _ (hDegreeBound _ (hPderivDeg o)) 0 (Nat.zero_le _))
   have hd : ∀ o, eval₂ c a (pderiv o P) - tt o ∈ Ψ₁.F (((κ * g : ℕ) : ℤ) - α) := by
     intro o
-    refine shift _ _ (hPsiPrimeSubset _ _ (sub_mem (hDegreeBound _ (hPderivDeg o)) (hMemPsiPrime _ _ (httBound o)))) ?_
+    refine shift _ _ (hPsiPrimeSubset _ _ (sub_mem (hDegreeBound _ (hPderivDeg o)) (hDegreeBoundMemPsiPrime _ _ (httBound o)))) ?_
     change WittVector.constantCoeff (p := p) (eval₂ c a (pderiv o P) - tt o) = 0
     rw [map_sub, httProp]
     exact sub_eq_zero.2 rfl
@@ -180,19 +180,19 @@ theorem coeff_eval_mem_filtration {S : Type} [CommRing S] [CharP S p] [Algebra K
     rintro ⟨_ | _, _ | o⟩ _
     · rw [hp1]; exact (hPsiOneB _ _).1 hPa
     · rw [hp3]
-      exact (hPsiOneB _ _).1 (hPsiOneA (by linarith) (Ψ₁.mul (hMemPsiOne _ _ (httBound o)) (hh₁ o)))
+      exact (hPsiOneB _ _).1 (hPsiOneA (by linarith) (Ψ₁.mul (hDegreeBoundMemPsiOne _ _ (httBound o)) (hh₁ o)))
     · rw [hp2]; exact (hPsiOneB _ _).1 (hPsiOneA (by linarith) hPEval)
     · rw [hGradedSum]; exact (hPsiOneB _ _).1 (hPsiOneA (by linarith) (Ψ₁.mul (hd o) (hh₁ o)))
   have hBall := hIOneExt ((κ * g : ℕ) : ℤ) _ Finset.univ gradedPiece hball (j + 1) (by omega) le_rfl
   have hLevelShift : ∀ (γ : ℤ) w, w ∈ Ψ₁.F γ → γ + α * ((j + 1 : ℕ) : ℤ) ≤ μ →
       w.coeff (j + 1) ∈ Ψ.F (μ * (p : ℤ) ^ (j + 1)) := by
     intro γ w hw hγ
-    exact hPhiMon (mul_le_mul_of_nonneg_right hγ (pow_nonneg hp _)) ((hPsiOneB γ w).1 hw (j + 1) le_rfl)
+    exact hMono22 (mul_le_mul_of_nonneg_right hγ (pow_nonneg hp _)) ((hPsiOneB γ w).1 hw (j + 1) le_rfl)
   have hCoeffMem : ∀ x, (gradedPiece x).coeff (j + 1) ∈ Ψ.F (μ * (p : ℤ) ^ (j + 1)) := by
     rintro ⟨_ | _, _ | o⟩
     · rw [hp1]
       have h0 := hPsiPrimeSubset _ _ (hDegreeBound P hP) (j + 1) le_rfl
-      exact hPhiMon (mul_le_mul_of_nonneg_right (by rw [hCastMul]; exact h1) (pow_nonneg hp _)) h0
+      exact hMono22 (mul_le_mul_of_nonneg_right (by rw [hCastMul]; exact h1) (pow_nonneg hp _)) h0
     · rw [hp3, httProp, WittAuxiliary.teichmuller_mul_coeff2, hh]
       simp [hbz o (j + 1) (by omega)]
     · rw [hp2]; exact hLevelShift _ _ hPEval (by push_cast at h3 ⊢; linarith)
@@ -202,7 +202,7 @@ theorem coeff_eval_mem_filtration {S : Type} [CommRing S] [CharP S p] [Algebra K
     mul_le_mul_of_nonneg_right (by push_cast at h2 ⊢; linarith) (pow_nonneg hp _)
   have hCoeffSub : (∑ x, gradedPiece x).coeff (j + 1) - ∑ x, (gradedPiece x).coeff (j + 1) +
       ∑ x, (gradedPiece x).coeff (j + 1) ∈ Ψ.F (μ * (p : ℤ) ^ (j + 1)) :=
-    add_mem (hPhiMon hle hBall) (sum_mem fun x _ => hCoeffMem x)
+    add_mem (hMono22 hle hBall) (sum_mem fun x _ => hCoeffMem x)
   rw [sub_add_cancel] at hCoeffSub
   rw [show b = a + h from funext hbEq, hsum]
   exact hCoeffSub
@@ -210,7 +210,7 @@ theorem coeff_eval_mem_filtration {S : Type} [CommRing S] [CharP S p] [Algebra K
 omit [CharP K p] [IsScalarTower K (MvPolynomial (Fin s) K) F] in
 theorem inverse_witt_coeff_mem_filtration (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (g : ℕ)
     (hf : ∀ i, (f i).totalDegree ≤ g) (m : ℕ) [CharP (ChartPolynomial F s m) p] (Ψ : Filtration2 (ChartPolynomial F s m))
-    (hPhiMon : Monotone Ψ.F) (hc : ∀ r : K, algebraMap K (ChartPolynomial F s m) r ∈ Ψ.F 0) (κ α β τ : ℕ)
+    (hMono22 : Monotone Ψ.F) (hc : ∀ r : K, algebraMap K (ChartPolynomial F s m) r ∈ Ψ.F 0) (κ α β τ : ℕ)
     (h0 : ∀ l, C (algebraMap _ F (X l : MvPolynomial (Fin s) K)) ∈ Ψ.F κ)
     (hM : ∀ k i l, C (frobeniusInverseJacobianEntry p f k i l) ∈ Ψ.F (τ * (p : ℤ) ^ (k + 1)))
     (hY : ∀ k l, k < m → truncatedCoeffVar m k l ∈ Ψ.F ((α * (k + 1) - β - τ : ℤ) * (p : ℤ) ^ (k + 1)))
@@ -229,7 +229,7 @@ theorem inverse_witt_coeff_mem_filtration (f : Fin s → MvPolynomial (Fin s) (W
       (τ : ℤ) * (p : ℤ) ^ (k + 1) + (α * (k + 1) - β - τ : ℤ) * (p : ℤ) ^ (k + 1) := by ring
   rw [hsplit]
   refine sum_mem fun l _ => Ψ.mul (hM k i l) (sub_mem (hY k l hk) ?_)
-  refine coeff_eval_mem_filtration p Ψ hPhiMon hc κ α β g (f l) (hf l) _ k ?_ ?_ ?_ _ ?_ ?_ ?_
+  refine coeff_eval_mem_filtration p Ψ hMono22 hc κ α β g (f l) (hf l) _ k ?_ ?_ ?_ _ ?_ ?_ ?_
   · intro l'
     rw [truncate_through_coeff, ite_eq_left_of_eq_true _ _ (eq_true (Nat.zero_le k))]
     exact h0 l'

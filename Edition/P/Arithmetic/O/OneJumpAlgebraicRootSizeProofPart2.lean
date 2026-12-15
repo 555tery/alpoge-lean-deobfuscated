@@ -11,7 +11,7 @@ import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 theorem one_jump_root_size_holds : OneJumpAlgebraicRootSize := by
   intro A hA G' hG'

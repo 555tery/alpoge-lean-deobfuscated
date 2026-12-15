@@ -19,11 +19,13 @@ namespace TensorWordExpansion
 
 variable {Y : Type} [Fintype Y] [DecidableEq Y]
 
-theorem forall_cellSide_iff {p : CellSide → Prop} : (∀ l, p l) ↔ p (orderedCellSides 0) ∧ p (orderedCellSides 1) ∧ p (orderedCellSides 2) ∧ p (orderedCellSides 3) := by
+theorem forall_cellSide_iff {p : CellSide → Prop} : (∀ l, p l) ↔ p (orderedCellSides 0) ∧ p (orderedCellSides 1) ∧
+    p (orderedCellSides 2) ∧ p (orderedCellSides 3) := by
   simp only [orderedCellSides, Prod.forall, Fin.forall_fin_two, Bool.forall_bool]
   tauto
 
-theorem edgeDimensionBound_diagonalIndicator : EdgeDimensionBound pairedCellSide (diagonalIndicator (A := Y) univ) fun i => Fintype.card Y ^ ![1, 1, 1, 0] i := by
+theorem edgeDimensionBound_diagonalIndicator : EdgeDimensionBound pairedCellSide (diagonalIndicator (A :=
+    Y) univ) fun i => Fintype.card Y ^ ![1, 1, 1, 0] i := by
   have h : IntRestricts (diagonalIndicator (A := Y) univ) (edgeDiagonal (fun i : Fin 3 => pairedCellSide i.castSucc) fun _ => Y) := by
     refine IntRestricts.sub' (fun _ a _ => a) fun z => ?_
     suffices h : (∀ l ∈ univ, ∀ l' ∈ univ, z l = z l') ↔

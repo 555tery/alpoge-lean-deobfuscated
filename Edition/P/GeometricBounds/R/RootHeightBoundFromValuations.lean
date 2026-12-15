@@ -114,7 +114,8 @@ theorem root_height_bound_of_valuation_bounds : SuperellipticBoundOfPolynomialRo
       calc localPairScore α / m / n ≤ d * diffHeight2 α / ((d : ℝ) - 2) / m / n := h2
         _ = c * (diffHeight2 α / n) := by
           rw [hcDef]; field_simp
-    have key := root_height_bound_of_valuation_bounds.sub_le_of_coupled_linear_bounds ht htLower (by rw [htDef]; ring) heDef2 hμ0 hμ1 hy hS
+    have key := root_height_bound_of_valuation_bounds.sub_le_of_coupled_linear_bounds ht htLower
+        (by rw [htDef]; ring) heDef2 hμ0 hμ1 hy hS
       hx hyx
     have hfin : (1 + 7 * μ / 12) * S ≤ (1 + ε) * S :=
       mul_le_mul_of_nonneg_right (by linarith) hS

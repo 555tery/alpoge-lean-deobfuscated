@@ -81,8 +81,8 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
     have h1 : b ∣ φ.symm g' * a := ⟨φ.symm f', by rw [← hfg', mul_comm]⟩
     simpa using map_dvd φ (hab.symm.dvd_of_dvd_mul_right h1)
   have hFRelation : f' = 0 → a = 0 := by
-    intro hfNeZero2
-    rw [hfNeZero2, zero_mul, eq_comm, mul_eq_zero] at hfg
+    intro hfZero5
+    rw [hfZero5, zero_mul, eq_comm, mul_eq_zero] at hfg
     rcases hfg with hg0 | ha0
     · exact absurd hg0 hg'
     · exact φ.injective (ha0.trans (map_zero φ).symm)
@@ -92,9 +92,9 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
     refine mul_ne_zero (mul_ne_zero (mul_ne_zero hρ ?_) ?_) ?_
     · exact Polynomial.leadingCoeff_ne_zero.mpr hg'
     · exact Polynomial.leadingCoeff_ne_zero.mpr (hPhiNe3 H hH)
-    · split_ifs with hfNeZero2
+    · split_ifs with hfZero5
       · exact one_ne_zero
-      · exact Polynomial.leadingCoeff_ne_zero.mpr hfNeZero2
+      · exact Polynomial.leadingCoeff_ne_zero.mpr hfZero5
   obtain ⟨t'', ht''⟩ := exists_nat_eval_ne_zero D hD0
   set s : {k // k ≠ j} → ℚ := fun i => (t'' i : ℚ) with hs
   set ev := MvPolynomial.eval s
@@ -120,13 +120,13 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
   obtain ⟨M, hM⟩ := ((Polynomial.finite_setOfPred_isRoot hhNonneg2).preimage
     (Nat.cast_injective (R := ℚ)).injOn).bddAbove
   refine ⟨t', f, g, M + 1, hcop, ?_, ?_, ?_⟩
-  · by_cases hfNeZero2 : f' = 0
-    · rw [hFRelation hfNeZero2, MvPolynomial.degreeOf_zero]
+  · by_cases hfZero5 : f' = 0
+    · rw [hFRelation hfZero5, MvPolynomial.degreeOf_zero]
       exact Nat.zero_le _
-    · simp only [hfNeZero2, ↓reduceIte] at hFrameEstimate
+    · simp only [hfZero5, ↓reduceIte] at hFrameEstimate
       rw [hf, Polynomial.natDegree_map_of_leadingCoeff_ne_zero ev hFrameEstimate,
         ← split_var_equiv_nat_degree]
-      exact Polynomial.natDegree_le_of_dvd hPhiADvd hfNeZero2
+      exact Polynomial.natDegree_le_of_dvd hPhiADvd hfZero5
   · rw [hg, Polynomial.natDegree_map_of_leadingCoeff_ne_zero ev hgs,
       ← split_var_equiv_nat_degree]
     exact Polynomial.natDegree_le_of_dvd hPhiBDvd hg'
@@ -157,9 +157,9 @@ theorem exists_coprime_line_specialization {r : ℕ} (a b H : MvPolynomial (Fin 
       have hgn : g.eval (n : ℚ) ≠ 0 := by
         intro hg0
         rw [hg0, zero_mul, mul_eq_zero] at hrel
-        rcases hrel with hfNeZero2 | hNonneg6
+        rcases hrel with hfZero5 | hNonneg6
         · apply hRhoAux5
-          rw [← hbz, hfNeZero2, hg0]
+          rw [← hbz, hfZero5, hg0]
           ring
         · exact hOneLe12 hNonneg6
       refine ⟨hgn, ?_⟩

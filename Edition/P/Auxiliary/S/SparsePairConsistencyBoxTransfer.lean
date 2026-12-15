@@ -17,7 +17,8 @@ open Comp (DependsOnOneCoord)
 open Fintype (card)
 noncomputable section
 
-theorem exists_sparse_pair_box_transfer : ∃ l, 1 ≤ l ∧ ∀ [Val] {Frame2 : Frame} {T h i W W' N j k τ τ' w : ℕ} {p : BoxBudget} (Q J : Type) [Fintype Q]
+theorem exists_sparse_pair_box_transfer : ∃ l, 1 ≤ l ∧ ∀ [Val] {Frame2 : Frame} {T h i W W' N j k τ τ' w :
+    ℕ} {p : BoxBudget} (Q J : Type) [Fintype Q]
     [Fintype J], card Q ≤ W → card J ≤ 2 ^ j * 64 * N → N ≤ 2 ^ k → 2 ^ (T / 2 + 1 + j) ≤ W → W ≤ 2 ^ T → 2 * j ≤ T →
     T ≤ N * w → τ + 1 ≤ w → k + 6 ≤ w → j + τ ≤ τ' → 64 * l ^ 2 * (j + 1) ^ 5 * W ≤ l * (j + 1) * 2 ^ j * 64 * W' →
     FlaggedBoxBound Frame2 T h i p W' (l * (j + 1) * 2 ^ j * 64 * N) τ' w →

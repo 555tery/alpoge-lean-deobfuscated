@@ -35,8 +35,8 @@ theorem sub_mem_and_translates_on (S : ProductCompatibility) {Ω : Type} [Field 
       (∀ q : MvPolynomial (Fin (S.r + 1)) S.E, aeval t q = 0 → aeval s q = 0) → X.Specialises2 S.E p := by
     intro K _ _ _ X p t s hX hp h q e hq h0
     have hSumLeHalf : Homogeneous2 (fun _ : Unit => q) := fun _ => ⟨e, hq⟩
-    have h1 := (hX.on_iff_fixed_by_preserving_maps hSumLeHalf).1 (fun _ => h0) ()
-    exact (hp.on_iff_fixed_by_preserving_maps hSumLeHalf).2 (fun _ => h q h1) ()
+    have h1 := (hX.isOn_iff_of_chart_coordinates hSumLeHalf).1 (fun _ => h0) ()
+    exact (hp.isOn_iff_of_chart_coordinates hSumLeHalf).2 (fun _ => h q h1) ()
   obtain ⟨J, hIndexJ, -⟩ := S.exists_coupling A.val Subtype.val_injective φ
   have hPJ : (hasCubeInputSize, P) ∈ J := (hIndexJ _ _).2 ⟨fun l => ⟨ξ l, hXiMem l⟩, hPBound2, hP⟩
   have hQJLe : (preimage4, Q) ∈ J := (hIndexJ _ _).2 ⟨fun l => ⟨η l, hEtaAux2 l⟩, hQW, hQ⟩

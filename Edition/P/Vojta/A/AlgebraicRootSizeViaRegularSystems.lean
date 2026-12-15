@@ -11,7 +11,7 @@ import P.Vojta.I.IntegerPolynomialBoundProperties
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -202,4 +202,4 @@ theorem heightTransfer_holds : HeightTransferFromBoxEstimates := by
   refine algOfSize_mono12 ?_ hy
   exact hL.le (Function.iterate_succ_apply' G 4 g).ge (by norm_num)
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

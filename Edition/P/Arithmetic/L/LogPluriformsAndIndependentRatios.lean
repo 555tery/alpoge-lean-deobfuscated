@@ -10,7 +10,7 @@ noncomputable section
 
 open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.PluriformRegularity
 
-namespace ArithmeticCore.smallPointsOnCurveStatement
+namespace ArithmeticCore.imports
 
 variable {L K : Type} [Field L] [Field K] [Algebra L K] {t p m : ℕ}
 
@@ -54,4 +54,4 @@ def smoothCriterionByIndependentPowers : Prop := ∀ (L K : Type) [Field L] [Alg
   IsSmoothModel X → (NoBigFormSubfields L K ↔ ¬ ∃ (p m : ℕ) (ω : ⋀[K]^p Ω[K⁄L]) (f : Fin (p + 1) → K), 0 < p ∧
     IndependentRatios2 L p m (fun i => scaledTensorPower m ω (f i)) ∧ ∀ i b q, IsRegularOn2 L p m (X.localRing2 b q) (scaledTensorPower m ω (f i)))
 
-end ArithmeticCore.smallPointsOnCurveStatement
+end ArithmeticCore.imports

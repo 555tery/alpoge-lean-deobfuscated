@@ -13,21 +13,21 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
-def PositivityThresholdWith2 (N : ℕ → ℕ → ℕ) : Prop :=
+def EventualNonnegativityCutoff (N : ℕ → ℕ → ℕ) : Prop :=
   ∀ (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ), IsSimpleRecurrence2 k H a u →
     (∀ᶠ m in Filter.atTop, 0 ≤ u m) → ∀ m, N k H ≤ m → 0 ≤ u m
 
-def PositivityFiniteWith2 (N : ℕ → ℕ → ℕ) : Prop :=
+def FiniteNonnegativityTest (N : ℕ → ℕ → ℕ) : Prop :=
   ∀ (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ), IsSimpleRecurrence2 k H a u →
     (∀ m ≤ N k H, 0 ≤ u m) → ∀ m, 0 ≤ u m
 
 def RecurrenceThresholdReduction (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ) : Prop :=
   InfinitePlaceExponentialSumBounds A → GeneratorDiscriminantBounds C →
-    PositivityThresholdWith2 (zeroIndexBound A C) ∧ PositivityFiniteWith2 (totalZeroBound A C)
+    EventualNonnegativityCutoff (zeroIndexBound A C) ∧ FiniteNonnegativityTest (totalZeroBound A C)
 
 def ComputableNonnegativityBounds : Prop :=
   ComputableInfinitePlaceSumBounds → ∀ C : ℕ × ℕ → ℕ, Computable C → GeneratorDiscriminantBounds (fun n d => C (n, d)) →
-    ∃ N N' : ℕ → ℕ → ℕ, Computable₂ N ∧ Computable₂ N' ∧ PositivityThresholdWith2 N ∧
-      PositivityFiniteWith2 N'
+    ∃ N N' : ℕ → ℕ → ℕ, Computable₂ N ∧ Computable₂ N' ∧ EventualNonnegativityCutoff N ∧
+      FiniteNonnegativityTest N'
 
 end ArithmeticCore.Roth2.Subspace2

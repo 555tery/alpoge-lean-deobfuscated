@@ -20,17 +20,17 @@ theorem iterate_derivation_add2 {A : Type} [CommRing A] (D : Derivation ℤ A A)
   | zero => rfl
   | succ n ih => simp only [Function.iterate_succ_apply, map_add, ih]
 
-theorem root_mult_iter_pderiv_zero {A : Type} [CommRing A] (D : Derivation ℤ A A) (n : ℕ) :
+theorem iterate_zero3 {A : Type} [CommRing A] (D : Derivation ℤ A A) (n : ℕ) :
     (⇑D)^[n] (0 : A) = 0 :=
   Function.iterate_fixed (map_zero D) n
 
 theorem iterate_derivation_succ_one {A : Type} [CommRing A] (D : Derivation ℤ A A) (n : ℕ) :
     (⇑D)^[n + 1] (1 : A) = 0 := by
-  rw [Function.iterate_succ_apply, Derivation.map_one_eq_zero, root_mult_iter_pderiv_zero]
+  rw [Function.iterate_succ_apply, Derivation.map_one_eq_zero, iterate_zero3]
 
 theorem iterate_derivation_mul2 {A : Type} [CommRing A] (D : Derivation ℤ A A) (n : ℕ) (a b : A) :
     (⇑D)^[n] (a * b) =
-      ∑ ij ∈ antidiagonal n, n.choose ij.1 • ((⇑D)^[ij.1] a * (⇑D)^[ij.2] b) := by
+      ∑ hInjective28 ∈ antidiagonal n, n.choose hInjective28.1 • ((⇑D)^[hInjective28.1] a * (⇑D)^[hInjective28.2] b) := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -38,7 +38,7 @@ theorem iterate_derivation_mul2 {A : Type} [CommRing A] (D : Derivation ℤ A A)
     simp only [Function.iterate_succ_apply', ih, map_sum, map_nsmul, Derivation.leibniz,
       smul_eq_mul, nsmul_add, sum_add_distrib]
     congr 1
-    refine sum_congr rfl fun ij hij => ?_
+    refine sum_congr rfl fun hInjective28 hij => ?_
     rw [n.choose_symm_of_eq_add (mem_antidiagonal.1 hij).symm, mul_comm]
 
 theorem choose_mul_factorials {O : Type} [CommRing O] (i j : ℕ) :
@@ -75,7 +75,7 @@ theorem factorial_is_unit_of_le {O : Type} [CommRing O] {T j : ℕ} (hT : IsUnit
   isUnit_of_dvd_unit (Nat.cast_dvd_cast (Nat.factorial_dvd_factorial hj)) hT
 
 theorem choose_mul_inv_factorial {O : Type} [CommRing O] (i j : ℕ) (mul_inv_and_inv_mul_of_isUnit : IsUnit (Nat.factorial i : O))
-    (generalPosition_apply : IsUnit (Nat.factorial j : O)) (decomposition_error_change_le : IsUnit (Nat.factorial (i + j) : O)) :
+    (hFactJ : IsUnit (Nat.factorial j : O)) (isUnit_det2 : IsUnit (Nat.factorial (i + j) : O)) :
     ((i + j).choose i : O) * Ring.inverse (Nat.factorial (i + j) : O) =
       Ring.inverse (Nat.factorial i : O) * Ring.inverse (Nat.factorial j : O) := by
   have h := choose_mul_factorials (O := O) i j
@@ -83,7 +83,7 @@ theorem choose_mul_inv_factorial {O : Type} [CommRing O] (i j : ℕ) (mul_inv_an
       = ((i + j).choose i : O) * Ring.inverse (Nat.factorial (i + j) : O) *
           (Ring.inverse (Nat.factorial i : O) * (Nat.factorial i : O)) *
           (Ring.inverse (Nat.factorial j : O) * (Nat.factorial j : O)) := by
-        rw [Ring.inverse_mul_cancel _ mul_inv_and_inv_mul_of_isUnit, Ring.inverse_mul_cancel _ generalPosition_apply]; ring
+        rw [Ring.inverse_mul_cancel _ mul_inv_and_inv_mul_of_isUnit, Ring.inverse_mul_cancel _ hFactJ]; ring
     _ = Ring.inverse (Nat.factorial i : O) * Ring.inverse (Nat.factorial j : O) *
           (((i + j).choose i : O) * (Nat.factorial i : O) * (Nat.factorial j : O)) *
           Ring.inverse (Nat.factorial (i + j) : O) := by ring
@@ -91,7 +91,7 @@ theorem choose_mul_inv_factorial {O : Type} [CommRing O] (i j : ℕ) (mul_inv_an
           ((Nat.factorial (i + j) : O) * Ring.inverse (Nat.factorial (i + j) : O)) := by
         rw [h]; ring
     _ = Ring.inverse (Nat.factorial i : O) * Ring.inverse (Nat.factorial j : O) := by
-        rw [Ring.mul_inverse_cancel _ decomposition_error_change_le, mul_one]
+        rw [Ring.mul_inverse_cancel _ isUnit_det2, mul_one]
 
 noncomputable def derivationTaylorHom {A L : Type} [CommRing A] [CommRing L] [Algebra ℚ L]
     (D : Derivation ℤ A A) (α : A →+* L) : A →+* PowerSeries L where
@@ -106,8 +106,8 @@ noncomputable def derivationTaylorHom {A L : Type} [CommRing A] [CommRing L] [Al
     ext n
     simp only [derivationTaylorSeries, coeff_mul, coeff_mk]
     rw [iterate_derivation_mul2, map_sum, smul_sum]
-    refine sum_congr rfl fun ij hij => ?_
-    obtain ⟨i, j⟩ := ij
+    refine sum_congr rfl fun hInjective28 hij => ?_
+    obtain ⟨i, j⟩ := hInjective28
     have hn : i + j = n := mem_antidiagonal.1 hij
     subst hn
     rw [map_nsmul, map_mul, ← Nat.cast_smul_eq_nsmul ℚ, smul_smul, smul_mul_smul_comm]
@@ -219,8 +219,8 @@ noncomputable def truncatedTaylorHom {A O : Type} [CommRing A] [CommRing O] (D :
     intro d hd
     rw [Polynomial.coeff_sub, trunc_coeff, if_pos hd, Polynomial.coeff_mul, sub_eq_zero,
       iterate_derivation_mul2, map_sum, sum_mul]
-    refine sum_congr rfl fun ij hij => ?_
-    obtain ⟨i, j⟩ := ij
+    refine sum_congr rfl fun hInjective28 hij => ?_
+    obtain ⟨i, j⟩ := hInjective28
     have hn : i + j = d := mem_antidiagonal.1 hij
     subst hn
     have hi : i < T := by omega

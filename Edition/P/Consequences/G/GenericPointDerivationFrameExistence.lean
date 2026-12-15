@@ -39,7 +39,8 @@ theorem aeval_smul_of_is_homogeneous4 {R T σ : Type} [CommSemiring R] [CommSemi
 
 variable (S : ProductCompatibility)
 
-theorem nonempty_frame_of_generic_point (hC : ClosedSubgroupFiniteIndexModel) (hlBound : UsesStepsOfStabilizerClosure) {K : Type} [Field K] [Algebra S.k K]
+theorem nonempty_frame_of_generic_point (hC : ClosedSubgroupFiniteIndexModel) (hlBound : UsesStepsOfStabilizerClosure)
+    {K : Type} [Field K] [Algebra S.k K]
     {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → K} (hgen : S.ω.IsGenericPoint2 o ξ) :
     Nonempty (S.ω.GenericFrame o ξ) := by
   classical

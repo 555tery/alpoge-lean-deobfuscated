@@ -66,13 +66,15 @@ def dyadicScale (u : BinaryVector T → U → F) : Option (Pl ⊕ U) → BinaryV
   | none, _ => 0
   | some (.inl o), g => x (o, g)
   | some (.inr j), g => fun q => u (ε (g, q)) j
-def shiftedVariableValue (u : BinaryVector T → U → F) (p : boxTensor C A Pl U) (g : BinaryVector T') : LatticeExpression l := dyadicScale ε x u (variableLabel arg p) (g + agreeOff ε arg p)
+def shiftedVariableValue (u : BinaryVector T → U → F) (p : boxTensor C A Pl U) (g : BinaryVector T') :
+    LatticeExpression l := dyadicScale ε x u (variableLabel arg p) (g + agreeOff ε arg p)
 def packInputs (u : BinaryVector T → U → F) : boxTensor C A Pl U × BinaryVector T' → Option A → LatticeExpression l
   | (p, g), none => shiftedVariableValue ε arg x u p g
   | (.inl c, g), some r => shiftedVariableValue ε arg x u (.inl (c.1, r)) g
   | (.inr _, _), some _ => 0
 
-structure Deduction2 (σ : Equiv.Perm (boxTensor C A Pl U)) (ρ : Equiv.Perm A) (a : boxTensor C A Pl U × BinaryVector T' → Option A → LatticeExpression l) :
+structure Deduction2 (σ : Equiv.Perm (boxTensor C A Pl U)) (ρ : Equiv.Perm A) (a : boxTensor C A Pl U × BinaryVector T' →
+    Option A → LatticeExpression l) :
     Prop where
   sat : ∀ v i, IsSaturated2 x (intStep v i) (a v i)
   own : ∀ c t g, a (.inl (c, t), g) (some t) = a (.inl (c, t), g) none
@@ -82,10 +84,13 @@ structure Deduction2 (σ : Equiv.Perm (boxTensor C A Pl U)) (ρ : Equiv.Perm A) 
 variable {σ : Equiv.Perm (boxTensor C A Pl U)} {ρ : Equiv.Perm A}
 lemma canonical_assignment_injective : (packInputs ε arg x).Injective := fun u u' e => by
   ext G j
-  simpa [packInputs, shiftedVariableValue, dyadicScale, variableLabel, agreeOff] using congrFun₃ e (.inr (some (.inr j)), (ε.symm G).1) none (ε.symm G).2
+  simpa [packInputs, shiftedVariableValue, dyadicScale, variableLabel, agreeOff] using congrFun₃ e (.inr (some (.inr j)),
+      (ε.symm G).1) none (ε.symm G).2
 
-lemma canonical_assignment_consistent (s1 : ∀ p, variableLabel arg (σ p) = variableLabel arg p) (u : BinaryVector T → U → F) : Deduction2 ε arg x σ ρ (packInputs ε arg x u) where
-  sat := by rintro ⟨c | _ | p | p, g⟩ (_ | i) <;> simp [intStep, IsSaturated2, packInputs, shiftedVariableValue, dyadicScale, variableLabel, agreeOff]
+lemma canonical_assignment_consistent (s1 : ∀ p, variableLabel arg (σ p) = variableLabel arg p) (u : BinaryVector T →
+    U → F) : Deduction2 ε arg x σ ρ (packInputs ε arg x u) where
+  sat := by rintro ⟨c | _ | p | p, g⟩ (_ | i) <;> simp [intStep, IsSaturated2, packInputs, shiftedVariableValue,
+      dyadicScale, variableLabel, agreeOff]
   own c t g := rfl
   var p g := by simp only [packInputs, shiftedVariableValue, s1, add_assoc, sub_add_cancel]
   fac := by rintro (c | c) g r <;> rfl

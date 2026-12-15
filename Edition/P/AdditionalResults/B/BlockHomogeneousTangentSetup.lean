@@ -6,9 +6,9 @@ an iterated correction bound function.
 
 import P.AdditionalResults.Z.ZilberPinkMathlibWrapper
 
-namespace IteratedDegreeBounds
+namespace Bound3
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 section
 variable {ι σ R F : Type} [CommRing R] [CommRing F] [Algebra R F]
@@ -50,4 +50,4 @@ def exists_power_series_correction (e : ℕ → ℕ) (n : ℕ) : ℕ := n + 1 + 
 
 def bound (e : ℕ → ℕ) (n : ℕ) : ℕ := (exists_power_series_correction e)^[n + 1] n
 
-end IteratedDegreeBounds
+end Bound3

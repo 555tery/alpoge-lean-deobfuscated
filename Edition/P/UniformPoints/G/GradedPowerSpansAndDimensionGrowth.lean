@@ -14,7 +14,7 @@ variable {k K M σ : Type} [Field k] [Field K] [Field M] [Algebra k K] [Algebra 
   {R : ℕ → Submodule k K} {y : M}
 
 variable (R y) in
-def hHeight5 (c : ℕ) : Submodule k M := span k {f | ∃ a ≤ c, ∃ g ∈ R a, f = algebraMap K M g * y ^ a}
+def filteredCoefficientPowerSpan (c : ℕ) : Submodule k M := span k {f | ∃ a ≤ c, ∃ g ∈ R a, f = algebraMap K M g * y ^ a}
 
 theorem translateWitt {z : σ → K} (h : IsTranscendenceBasis k z)
     (i : AlgebraicIndependent k fun o : Option σ => o.elim y (algebraMap K M ∘ z)) : Transcendental K y := fun a => by
@@ -26,12 +26,12 @@ theorem translateWitt {z : σ → K} (h : IsTranscendenceBasis k z)
     ((algebraMap _ M).codRestrict _ m) (RingHom.id M)
       (fun x x' e => Subtype.ext ((algebraMap K M).injective (congrArg Subtype.val e))) rfl)
 
-theorem fg_truncated_power_span (h : ∀ a, (R a).FG) (c : ℕ) : (hHeight5 R y c).FG :=
+theorem fg_truncated_power_span (h : ∀ a, (R a).FG) (c : ℕ) : (filteredCoefficientPowerSpan R y c).FG :=
   (fg_iSup (fun a : Fin (c + 1) => (R a).map (LinearMap.mulRight k (y ^ a.1) ∘ₗ (IsScalarTower.toAlgHom k K M).toLinearMap))
     fun a => (h a).map _).of_le (span_le.2 fun _ ⟨a, l, g, m, e⟩ => mem_iSup_of_mem ⟨a, Nat.lt_succ_of_le l⟩ ⟨g, m, e.symm⟩)
 
 omit [IsScalarTower k K M] in
-theorem monomial_mem_truncated_power_span {a c : ℕ} (l : a ≤ c) {g : K} (m : g ∈ R a) : algebraMap K M g * y ^ a ∈ hHeight5 R y c := subset_span ⟨a, l, g, m, rfl⟩
+theorem monomial_mem_truncated_power_span {a c : ℕ} (l : a ≤ c) {g : K} (m : g ∈ R a) : algebraMap K M g * y ^ a ∈ filteredCoefficientPowerSpan R y c := subset_span ⟨a, l, g, m, rfl⟩
 
 theorem scale2 {A : Type} [CommRing A] [Algebra k A] {R : ℕ → Submodule k A} (one : 1 ∈ R 0) (mul : ∀ a b, R a * R b ≤ R (a + b))
     (a n : ℕ) : R a ^ n ≤ R (a * n) := by
@@ -43,8 +43,8 @@ variable (mul : ∀ a b, R a * R b ≤ R (a + b))
 include mul
 
 omit [IsScalarTower k K M] in
-theorem hCoordNeZero (c c' : ℕ) : hHeight5 R y c * hHeight5 R y c' ≤ hHeight5 R y (c + c') := by
-  rw [hHeight5, hHeight5, span_mul_span, span_le]
+theorem hCoordNeZero (c c' : ℕ) : filteredCoefficientPowerSpan R y c * filteredCoefficientPowerSpan R y c' ≤ filteredCoefficientPowerSpan R y (c + c') := by
+  rw [filteredCoefficientPowerSpan, filteredCoefficientPowerSpan, span_mul_span, span_le]
   rintro _ ⟨_, ⟨a, l, g, m, rfl⟩, _, ⟨a', l', g', m', rfl⟩, rfl⟩
   exact mem_of_eq_of_mem (by rw [map_mul, pow_add, mul_mul_mul_comm]) (monomial_mem_truncated_power_span (add_le_add l l') (mul a a' (mul_mem_mul m m')))
 
@@ -52,8 +52,8 @@ theorem exists_generating_span_with_finrank_growth [Fintype σ] (one : 1 ∈ R 0
     {l N L : ℕ} (relativeMass : 0 < l) {z : σ → K} (hActive : AlgebraicIndependent k z) {g c d : K} (hStepAux5 : g ≠ 0) (c0 : c ≠ 0) (d0 : d ≠ 0)
     (hg : ∀ a ∈ insert 1 (range z), g * a ∈ R l) (hc : c ∈ R (l * N + 1)) {S : Set K} (hS : IntermediateField.adjoin k S = ⊤)
     (hd : ∀ a ∈ insert 1 S, d * a ∈ R (l * L)) : ∃ J > 0, IntermediateField.adjoin k
-      {a | ∃ g ∈ (hHeight5 R y (2 * l * J) : Set M), ∃ g' ∈ (hHeight5 R y (2 * l * J) : Set M), a = g / g'} = ⊤ ∧ ∀ i > 0,
-        l * (i * J) ^ (Fintype.card σ + 1) ≤ (Fintype.card σ + 1).factorial * finrank k (hHeight5 R y (2 * l * J) ^ i :) := by
+      {a | ∃ g ∈ (filteredCoefficientPowerSpan R y (2 * l * J) : Set M), ∃ g' ∈ (filteredCoefficientPowerSpan R y (2 * l * J) : Set M), a = g / g'} = ⊤ ∧ ∀ i > 0,
+        l * (i * J) ^ (Fintype.card σ + 1) ≤ (Fintype.card σ + 1).factorial * finrank k (filteredCoefficientPowerSpan R y (2 * l * J) ^ i :) := by
   classical
   obtain ⟨J, hFirstCond, hSum8⟩ : ∃ J, l * N + 1 ≤ J ∧ L ≤ J := ⟨_, le_max_left _ _, le_max_right _ _⟩
   have hyPos : y ≠ 0 := fun e => ty (e ▸ isAlgebraic_zero)
@@ -97,13 +97,13 @@ theorem exists_generating_span_with_finrank_growth [Fintype σ] (one : 1 ∈ R 0
       simp only [e1] at a d
       exact Prod.ext e.2.1 (Subtype.ext (Finsupp.ext (Option.forall.2 ⟨by omega, Option.forall.2 ⟨by omega, e1⟩⟩)))
   have := Module.Finite.iff_fg.2 ((fg_truncated_power_span (y := y) f (2 * l * J)).pow i)
-  have u0 : ∀ c, 1 ∈ hHeight5 R y c := fun c => by simpa using monomial_mem_truncated_power_span (y := y) c.zero_le one
+  have u0 : ∀ c, 1 ∈ filteredCoefficientPowerSpan R y c := fun c => by simpa using monomial_mem_truncated_power_span (y := y) c.zero_le one
   let v : Option (Option σ) → M := fun o => o.elim 1 fun o => algebraMap K M (g * o.elim 1 z) * y ^ l
   let F : Fin l × T → M := fun p => algebraMap K M (c ^ p.1.1) * y ^ ((l * N + 1) * p.1) * ∏ o, v o ^ p.2.1 o
-  have le := Submodule.finrank_mono (s := span k (range F)) (t := hHeight5 R y (2 * l * J) ^ i) (span_le.2 (range_subset_iff.2 fun p => by
-    have hWitness : ∀ o, v o ∈ hHeight5 R y l := Option.forall.2 ⟨u0 l, Option.forall.2
+  have le := Submodule.finrank_mono (s := span k (range F)) (t := filteredCoefficientPowerSpan R y (2 * l * J) ^ i) (span_le.2 (range_subset_iff.2 fun p => by
+    have hWitness : ∀ o, v o ∈ filteredCoefficientPowerSpan R y l := Option.forall.2 ⟨u0 l, Option.forall.2
       ⟨monomial_mem_truncated_power_span le_rfl (hg _ (.inl rfl)), fun j => monomial_mem_truncated_power_span le_rfl (hg _ (.inr ⟨j, rfl⟩))⟩⟩
-    have pr : ∀ s : Finset (Option (Option σ)), ∏ o ∈ s, v o ^ p.2.1 o ∈ hHeight5 R y l ^ ∑ o ∈ s, p.2.1 o := fun s => by
+    have pr : ∀ s : Finset (Option (Option σ)), ∏ o ∈ s, v o ^ p.2.1 o ∈ filteredCoefficientPowerSpan R y l ^ ∑ o ∈ s, p.2.1 o := fun s => by
       induction s using Finset.cons_induction with
       | empty => exact one_le.1 (pow_zero _).ge
       | cons a s n ih =>
@@ -111,10 +111,10 @@ theorem exists_generating_span_with_finrank_growth [Fintype σ] (one : 1 ∈ R 0
         exact mul_mem_mul (pow_mem_pow _ (hWitness a) _) ih
     have m := Submodule.mul_mem_mul (monomial_mem_truncated_power_span (y := y) (c := l * J) (mul_comm l J ▸ Nat.mul_le_mul hFirstCond p.1.2.le)
       (scale2 one mul _ p.1 (pow_mem_pow _ hc _))) (pr Finset.univ)
-    have w := scale2 (R := hHeight5 R y) (u0 0) (hCoordNeZero mul) l J
-    have two : hHeight5 R y (l * J) * hHeight5 R y (l * J) ≤ hHeight5 R y (2 * l * J) := (hCoordNeZero mul _ _).trans_eq (congrArg _ (by ring))
+    have w := scale2 (R := filteredCoefficientPowerSpan R y) (u0 0) (hCoordNeZero mul) l J
+    have two : filteredCoefficientPowerSpan R y (l * J) * filteredCoefficientPowerSpan R y (l * J) ≤ filteredCoefficientPowerSpan R y (2 * l * J) := (hCoordNeZero mul _ _).trans_eq (congrArg _ (by ring))
     obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero i0.ne'
-    rw [(Finset.mem_finsuppAntidiag.1 p.2.2).1, pow_mul (hHeight5 R y l), pow_succ' (hHeight5 R y l ^ J), ← mul_assoc (hHeight5 R y (l * J))] at m
+    rw [(Finset.mem_finsuppAntidiag.1 p.2.2).1, pow_mul (filteredCoefficientPowerSpan R y l), pow_succ' (filteredCoefficientPowerSpan R y l ^ J), ← mul_assoc (filteredCoefficientPowerSpan R y (l * J))] at m
     rw [pow_succ']
     exact mul_le_mul' ((mul_le_mul' le_rfl w).trans two) (pow_le_pow_left' (w.trans fun x h =>
       one_mul x ▸ two (mul_mem_mul (u0 _) h)) i) m))

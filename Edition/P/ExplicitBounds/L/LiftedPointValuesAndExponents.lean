@@ -16,7 +16,8 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {s k : ℕ}
 
 open Classical in
 def liftedPointValues (n : ℕ) (y : ι → ℤ) (w : ℕ → φ → ℤ) (ρ : κ → MvPolynomial ι ℤ)
-    (pl : ℕ → φ → ι) : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ
+    (pl : ℕ → φ → ι) : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) →
+        PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ
   | .inl _, _ => 0
   | .inr (.inl i), l => match l with
     | .inl m => y m

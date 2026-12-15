@@ -8,7 +8,7 @@ import Mathlib
 set_option autoImplicit false
 
 open MvPolynomial
-namespace SmoothHypersurfaces2.OperatorModel.HeightSizeComparisons
+namespace SmoothHypersurfaces2.OperatorModel.InnerHom
 variable {n : ℕ} {R : Type} [Ring R] (θ : MvPolynomial (Fin n) ℂ →+* R) {F ξ : MvPolynomial (Fin n) ℂ} (k : ∀ i, θ (pderiv i F) = 0)
 include k
 
@@ -26,4 +26,4 @@ theorem theta_eq_zero_of_mem_span_X_mul_pderiv (h : ξ ∈ Submodule.span ℂ (S
   | zero => exact map_zero θ
   | add a b _ _ h h' => rw [map_add, h, h', add_zero]
   | smul c a _ h => rw [smul_eq_C_mul, map_mul, h, mul_zero]
-end SmoothHypersurfaces2.OperatorModel.HeightSizeComparisons
+end SmoothHypersurfaces2.OperatorModel.InnerHom

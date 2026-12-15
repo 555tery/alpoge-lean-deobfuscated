@@ -23,7 +23,7 @@ theorem exists_eval_growth_and_lipschitz_bounds {σ : Type} (P : MvPolynomial σ
     obtain ⟨b, L, hL, k⟩ := hq
     refine ⟨a + b, K + L, by positivity, fun x y R ε hR hε hy hx hxy => ?_⟩
     obtain ⟨h1, h2⟩ := h x y R ε hR hε hy hx hxy
-    obtain ⟨k1_2, k2⟩ := k x y R ε hR hε hy hx hxy
+    obtain ⟨hBoundA, hBoundB⟩ := k x y R ε hR hε hy hx hxy
     have ha : R ^ a ≤ R ^ (a + b) := pow_le_pow_right₀ hR (by omega)
     have hb : R ^ b ≤ R ^ (a + b) := pow_le_pow_right₀ hR (by omega)
     have e1 : K * R ^ a + L * R ^ b ≤ (K + L) * R ^ (a + b) := by nlinarith

@@ -57,15 +57,15 @@ theorem dist_le_of_common_approximation2 (infinite_depth_scaling_laws : Infinite
   obtain ⟨hsup, hinf⟩ := (ops a hN hS T T' U U ϱ secondWeight c c' hT).2 hT' hcc
   obtain ⟨-, -, B₁, hB₁, h₁⟩ := hsup
   obtain ⟨-, -, B₂, hB₂, h₂⟩ := hinf
-  obtain ⟨B₃, hBoundG, h₃⟩ :=
+  obtain ⟨B₃, hB3Size, h₃⟩ :=
     (hF K hN a.F a.F a.finiteBlockFiltration 1 a.hCoordFamily (fun α => (a.size α).2) (hR K dep τ hN hS).card.2.2).2.1
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hmono, -⟩ := infinite_depth_scaling_laws.var
   have hμ : 0 ≤ K.μ := hN.levelBounds3.1.trans hN.levelBounds3.2.1
   have hConstLe : ((c + c' + 1 : ℕ) : ℝ) * 2 ≤ (K.Q : ℝ) ^ 60 := by
-    have hHundredLe := hN.hundred_mul_q_pow_le_of_lt (i := 9) (j := 60) (by norm_num)
+    have hIndexIneq := hN.hundred_mul_q_pow_le_of_lt (i := 9) (j := 60) (by norm_num)
     have h1 := hN.one_le_q_pow 9
     exact_mod_cast (by omega : (c + c' + 1) * 2 ≤ K.Q ^ 60)
-  obtain ⟨P, hPBound2, hBControl⟩ : ∃ P ∈ K.S.W, P ∉ B₁ ∪ B₂ ∪ B₃ := by
+  obtain ⟨P, hPMem, hPNotMem⟩ : ∃ P ∈ K.S.W, P ∉ B₁ ∪ B₂ ∪ B₃ := by
     by_contra hNonzero
     push_neg at hNonzero
     have hsub : K.S.W.card ≤ (B₁ ∪ B₂ ∪ B₃).card := Finset.card_le_card fun P hP => hNonzero P hP
@@ -75,12 +75,12 @@ theorem dist_le_of_common_approximation2 (infinite_depth_scaling_laws : Infinite
       exact_mod_cast (by omega : K.S.W.card ≤ B₁.card + B₂.card + B₃.card)
     have hm := mul_le_mul_of_nonneg_right hConstLe hμ
     linarith [hN.width_params_exist]
-  have hP₁ := h₁ P hPBound2 fun h => hBControl (Finset.mem_union_left _ (Finset.mem_union_left _ h))
-  have hP₂ := h₂ P hPBound2 fun h => hBControl (Finset.mem_union_left _ (Finset.mem_union_right _ h))
-  obtain ⟨E, hE⟩ := h₃ P hPBound2 fun h => hBControl (Finset.mem_union_right _ h)
-  have hEPrime := hmono ((P : ℕ) ^ n) a.F E (10 * K.π) (90 * K.π) hE (by linarith [hN.hProb2.1])
-  have hd₁ := hP₁.2 E hEPrime
-  have hd₂ := hP₂.2 E hEPrime
+  have hP₁ := h₁ P hPMem fun h => hPNotMem (Finset.mem_union_left _ (Finset.mem_union_left _ h))
+  have hP₂ := h₂ P hPMem fun h => hPNotMem (Finset.mem_union_left _ (Finset.mem_union_right _ h))
+  obtain ⟨E, hE⟩ := h₃ P hPMem fun h => hPNotMem (Finset.mem_union_right _ h)
+  have hMono := hmono ((P : ℕ) ^ n) a.F E (10 * K.π) (90 * K.π) hE (by linarith [hN.piBound2.1])
+  have hd₁ := hP₁.2 E hMono
+  have hd₂ := hP₂.2 E hMono
   simp only [sup_idem] at hd₁
   simp only [inf_idem] at hd₂
   have v₁ := ValuedLattice.abs_val_sub_le_valDist (A.red P (T ⊔ T')) (U P E)

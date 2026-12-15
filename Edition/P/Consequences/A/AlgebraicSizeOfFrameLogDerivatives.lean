@@ -195,7 +195,8 @@ theorem algOfSize_coord (hΦ : Φ.DataAndLawsOfSize g c U T) (l : Fin (r + 1)) :
     AlgOfSize2 g (combinedParameters c U ξ T) (ξ l) :=
   (hΦ.2.2.2.2.2.2 l).1
 
-theorem algOfSize_ratio_and_label (hL : Size2.BoxEstimates G) (hG : Good G) (hΦ : Φ.DataAndLawsOfSize g c U T) {b : Fin (r + 1)} (hb : ξ b ≠ 0)
+theorem algOfSize_ratio_and_label (hL : Size2.BoxEstimates G) (hG : Good G) (hΦ : Φ.DataAndLawsOfSize g c U T)
+    {b : Fin (r + 1)} (hb : ξ b ≠ 0)
     (β : Fin (r + 1) → Bool) (l : Fin (r + 1)) :
     AlgOfSize2 (G^[2] g) (combinedParameters c U ξ T) (ξ l / ξ b) ∧
       AlgOfSize2 (G^[2] g) (combinedParameters c U ξ T) (shiftedChartRatio ξ b β l) := by

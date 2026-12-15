@@ -52,7 +52,8 @@ theorem pad_monic_coeff_mem (D : (heightControlledRing F H)[X]) (N i : ℕ) :
     (fun o => (padMonic N (D.map (value2 o))).coeff i) ∈ heightControlledRing F H := by
   refine mem_of_zero_or_finite_choice (α := Fin (D.natDegree + 1) × Fin (D.natDegree + 1))
     (fun exists_fourth_roots => ⟨fun o => (D.coeff exists_fourth_roots.1).1 o * ((D.coeff exists_fourth_roots.2).1 o)⁻¹,
-      (heightControlledRing F H).mul_mem (D.coeff exists_fourth_roots.1).2 (inv_mem_regularSubalgebra (D.coeff exists_fourth_roots.2).2)⟩) fun o => ?_
+      (heightControlledRing F H).mul_mem (D.coeff exists_fourth_roots.1).2 (inv_mem_regularSubalgebra
+          (D.coeff exists_fourth_roots.2).2)⟩) fun o => ?_
   rw [padMonic, coeff_X_pow_mul', coeff_mul_C]
   split_ifs with h
   · by_cases hk : i - (N - (D.map (value2 o)).natDegree) ≤ D.natDegree
@@ -108,10 +109,12 @@ theorem IsFourCanonicalChart.padded_resultant_monic_nat_degree (hg : 2 ≤ g) (h
     (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) G)).Monic ∧
       (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) G)).natDegree = 2 * (8 * g - 8) ^ 2 := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
-  obtain ⟨-, hBLe, hBAux, -⟩ := hc.importedPlaneHeightTheorem.iterated_critical_cover_properties (h.natDegree_eq3 hg) (h.total_degree_le hg) rfl
+  obtain ⟨-, hBLe, hBAux, -⟩ := hc.importedPlaneHeightTheorem.iterated_critical_cover_properties (h.natDegree_eq3 hg)
+      (h.total_degree_le hg) rfl
   exact ⟨hBLe, hBAux⟩
 
-theorem IsFourCanonicalChart.critical_polynomial_degree_and_order (hg : 2 ≤ g) (h : X.IsFourCanonicalChart e la G) {ι : Type} {a : ι → X.F}
+theorem IsFourCanonicalChart.critical_polynomial_degree_and_order (hg : 2 ≤ g) (h : X.IsFourCanonicalChart e la G)
+    {ι : Type} {a : ι → X.F}
     (ha : ∀ i, ∃ k, a k = iteratedCriticalValues (2 * (8 * g - 8) ^ 2)
       (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) G)) i) :
     MonicOfDegree (2 * (8 * g - 8) ^ 2).factorial
@@ -146,7 +149,8 @@ theorem IsFourCanonicalChart.critical_polynomial_degree_and_order (hg : 2 ≤ g)
 end Datum3
 
 theorem Datum3.exists_chart_frame_of_critical_values {s : WeightedBasisSetup} {d : ℕ} {X : Datum3 s.σ.g d}
-    {e : Fin (gridDimension s.σ.g d) → X.K} (γ : s.σ.Γ → ExtendedGridPoint s.σ.g d) (hRecover : ∀ c, ∃ G, X.IsFourCanonicalChart e (γ c) G)
+    {e : Fin (gridDimension s.σ.g d) → X.K} (γ : s.σ.Γ → ExtendedGridPoint s.σ.g d) (hRecover : ∀ c, ∃ G,
+        X.IsFourCanonicalChart e (γ c) G)
     {G₀ G₁ : X.F[X][Y]} (h₀ : X.IsFourCanonicalChart e (γ s.σ.baseChart) G₀) (h₁ : X.IsFourCanonicalChart e (γ (s.σ.base 1)) G₁)
     (hcov : X.IsChartPairCover e (γ (s.σ.base 0)) (γ (s.σ.base 1)) G₀ G₁)
     (hSimple : ∀ P : Place2 X.closure2 X.L,

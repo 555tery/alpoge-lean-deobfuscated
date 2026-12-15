@@ -30,15 +30,15 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.Data2
 open ArithmeticCore.NumberFields
 
-theorem graph_data_of_place_and_remainder (hBE : fractionalIdealPlaceBounds) (hSR : boundedIntegralRemainder) : WitnessSystemExistence :=
+theorem graph_data_of_place_and_remainder (hPlaceBounds : fractionalIdealPlaceBounds) (hSR : boundedIntegralRemainder) : WitnessSystemExistence :=
   graph_data_of_integral_components (shear_threshold_of_constant_bounds number_field_constant_bounds)
     (integral_graph_data_of_components number_field_constant_bounds log_norm_properties
-      (bounded_sheared_pair_of_components (balanced_pair_of_place_bounds hBE (ArithmeticCore.SquarefreeHomogeneousForm.projective_height_of_quotient_formula ArithmeticCore.F.height_norm_formula) number_field_constant_bounds) number_field_constant_bounds
-        ArithmeticCore.SquarefreeHomogeneousForm.exists_bounded_good_shear ArithmeticCore.SquarefreeHomogeneousForm.shear_identities ArithmeticCore.SquarefreeHomogeneousForm.shear_coeff_log_house_bound
-        ArithmeticCore.SquarefreeHomogeneousForm.homogeneous_eval_log_house_bound ArithmeticCore.SquarefreeHomogeneousForm.eval_radical_le_loss_add_log_norm ArithmeticCore.SquarefreeHomogeneousForm.loss_eq_of_cross_mul_eq
-        (ArithmeticCore.SquarefreeHomogeneousForm.loss_shear_of_shear_identities ArithmeticCore.SquarefreeHomogeneousForm.shear_identities))
-      (power_scaling_of_place_bounds hBE number_field_constant_bounds log_norm_properties) (bounded_power_decomposition_of_bounds hBE ArithmeticCore.F.power_factorization_log_bound number_field_constant_bounds log_norm_properties)
-      (product_relation_of_remainder hSR number_field_constant_bounds) (bounded_linear_combination_of_bounds hBE hSR number_field_constant_bounds))
+      (bounded_sheared_pair_of_components (balanced_pair_of_place_bounds hPlaceBounds (ArithmeticCore.Gadget.projective_height_of_quotient_formula ArithmeticCore.F.height_norm_formula) number_field_constant_bounds) number_field_constant_bounds
+        ArithmeticCore.Gadget.exists_bounded_good_shear ArithmeticCore.Gadget.shear_identities ArithmeticCore.Gadget.shear_coeff_log_house_bound
+        ArithmeticCore.Gadget.homogeneous_eval_log_house_bound ArithmeticCore.Gadget.eval_radical_le_loss_add_log_norm ArithmeticCore.Gadget.loss_eq_of_cross_mul_eq
+        (ArithmeticCore.Gadget.loss_shear_of_shear_identities ArithmeticCore.Gadget.shear_identities))
+      (power_scaling_of_place_bounds hPlaceBounds number_field_constant_bounds log_norm_properties) (bounded_power_decomposition_of_bounds hPlaceBounds ArithmeticCore.F.power_factorization_log_bound number_field_constant_bounds log_norm_properties)
+      (product_relation_of_remainder hSR number_field_constant_bounds) (bounded_linear_combination_of_bounds hPlaceBounds hSR number_field_constant_bounds))
     (graph_bounds_of_integral_data number_field_constant_bounds log_norm_properties)
 
 end ArithmeticCore.NumberFields.CoordDual.Data2

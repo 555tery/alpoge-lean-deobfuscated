@@ -21,7 +21,8 @@ theorem variance_le_two {η : ℝ} (h₀ : 0 ≤ η) (h₁ : η ≤ 1) : dyadicS
   rw [sub_le_iff_le_add, div_le_iff₀ pos]
   nlinarith
 
-theorem eventually_variance_and_scale_le : ∀ᶠ s : Sc in scaleFilter, dyadicScale s.etaOfScale ≤ 1 / 100 ∧ (upperScaleNN s.etaOfScale s.lam : ℝ) ≤ 2 * s.lam := by
+theorem eventually_variance_and_scale_le : ∀ᶠ s : Sc in scaleFilter, dyadicScale s.etaOfScale ≤ 1 / 100 ∧
+    (upperScaleNN s.etaOfScale s.lam : ℝ) ≤ 2 * s.lam := by
   filter_upwards [eventually_le_log 10, eventually_le_lambda 0] with s ht hl
   have h₀ : 0 ≤ s.etaOfScale := sq_nonneg _
   have h₁ : s.etaOfScale ≤ 1 / 100 :=
@@ -67,7 +68,8 @@ theorem eventually_cast_succ_frequency_bound {C₀ : ℕ} (h₀ : 10 ≤ C₀) :
 
 theorem eventually_log_budget_le (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (k : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ k' ≤ k,
     100 * Real.log (s.budget n C₀ k') ≤ s.t ^ 3 := by
-  filter_upwards [eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_le_log (100 * (k * ((n + 4) * C₀ + 21) + 2)), eventually_le_log 1, eventually_le_J 1]
+  filter_upwards [eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_le_log (100 * (k * ((n +
+      4) * C₀ + 21) + 2)), eventually_le_log 1, eventually_le_J 1]
     with s ⟨_, hD, _⟩ ht h1 hIndexJ k' hk
   have base : (1 : ℝ) ≤ s.base_proof n C₀ := (one_le_pow₀ hIndexJ).trans (Nat.le_ceil _)
   have house_pow_le2 : (1 : ℝ) ≤ (s.base_proof n C₀ : ℝ) ^ k := one_le_pow₀ base
@@ -85,7 +87,8 @@ theorem eventually_log_budget_le (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (k 
     _ ≤ s.t * s.t := by gcongr
     _ ≤ s.t ^ 3 := by rw [← sq]; exact pow_le_pow_right₀ h1 (by norm_num)
 
-theorem eventually_log_prime_power_le (n C₀ : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, Real.log (((p.1 : ℕ) ^ n : ℕ)) ≤ s.J := by
+theorem eventually_log_prime_power_le (n C₀ : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
+    Real.log (((p.1 : ℕ) ^ n : ℕ)) ≤ s.J := by
   filter_upwards [eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1, eventually_scale_pos] with s hl ⟨ht, _, hIndexJ⟩ p
   have hTwoLeJ : 2 ≤ s.J := by linarith
   have : Real.log (p.1 : ℕ) ≤ (C₀ + 1) * s.t :=
@@ -120,9 +123,11 @@ theorem eventually_budget_ratio_le (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) :
     _ ≤ (s.base_proof n C₀ : ℝ) ^ k * s.base_proof n C₀ := by gcongr
     _ ≤ _ := by rw [pow_succ]; linarith
 
-theorem eventually_exception_rate_bounds : ∀ᶠ s : Sc in scaleFilter, (s.exceptionRateNNReal 16 : ℝ) = s.invLambdaPow 16 ∧ s.invLambdaPow 16 * s.lam ^ 4 ≤ 1 ∧ s.invLambdaPow 16 ≤ 1 ∧ s.invLambdaPow 17 ≤ 1 / 2 ∧
+theorem eventually_exception_rate_bounds : ∀ᶠ s : Sc in scaleFilter, (s.exceptionRateNNReal 16 : ℝ) =
+    s.invLambdaPow 16 ∧ s.invLambdaPow 16 * s.lam ^ 4 ≤ 1 ∧ s.invLambdaPow 16 ≤ 1 ∧ s.invLambdaPow 17 ≤ 1 / 2 ∧
     ∀ r : ℕ, r * s.invLambdaPow 16 ≤ s.lam ^ 4 → 80 * (r : ℝ) ^ 3 * s.J⁻¹ ≤ 1 ∧ 9 * √r * s.invLambdaPow 16 ≤ 1 / 2 := by
-  filter_upwards [eventually_le_lambda 1, eventually_mul_lambda_pow_le_J 80 60, eventually_lambda_power_absorption 324 4 11, eventually_lambda_power_absorption 2 0 16] with s hl hIndexJ h₁ h₂
+  filter_upwards [eventually_le_lambda 1, eventually_mul_lambda_pow_le_J 80 60,
+      eventually_lambda_power_absorption 324 4 11, eventually_lambda_power_absorption 2 0 16] with s hl hIndexJ h₁ h₂
   have pos : 0 < s.lam := by linarith
   have hJPos : 0 < s.J := lt_of_lt_of_le (by positivity) hIndexJ
   have hInvLambdaPowPos : ∀ c, 0 < s.invLambdaPow c := fun c => by unfold Sc.invLambdaPow; positivity
@@ -138,7 +143,8 @@ theorem eventually_exception_rate_bounds : ∀ᶠ s : Sc in scaleFilter, (s.exce
     rw [mul_pow, mul_pow, Real.sq_sqrt r.cast_nonneg]
     nlinarith [mul_le_mul_of_nonneg_right hr (hInvLambdaPowPos 16).le]
 
-theorem eventually_sqrt_error_le_scaled_bound (a : ℕ) : ∀ᶠ s : Sc in scaleFilter, 3 + 20 * √(2 * s.t ^ 2 * s.lam + 1) ≤ s.invLogPow a * s.lam := by
+theorem eventually_sqrt_error_le_scaled_bound (a : ℕ) : ∀ᶠ s : Sc in scaleFilter, 3 + 20 * √(2 * s.t ^ 2 *
+    s.lam + 1) ≤ s.invLogPow a * s.lam := by
   filter_upwards [eventually_mul_log_pow_le_lambda (43 ^ 2) (2 * (a + 1)), eventually_scale_pos] with s h ⟨ht, hl, _⟩
   have root : 43 * s.t ^ (a + 1) ≤ √s.lam := Real.le_sqrt_of_sq_le (by rw [mul_pow, ← pow_mul']; exact h)
   have one : 1 ≤ s.t * √s.lam := one_le_mul_of_one_le_of_one_le (by linarith) (Real.one_le_sqrt.2 (by linarith))

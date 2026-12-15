@@ -26,9 +26,9 @@ theorem exists_away_etale_of_localization {P C ι : Type*} [CommRing P] [CommRin
   let R := MvPolynomial ι P
   let R' := MvPolynomial ι P'
   let : Algebra R C := (MvPolynomial.aeval x).toRingHom.toAlgebra
-  have hEval2 : ∀ p, algebraMap R C p = MvPolynomial.aeval x p := fun _ ↦ rfl
+  have hAlgebraMapEq : ∀ p, algebraMap R C p = MvPolynomial.aeval x p := fun _ ↦ rfl
   have : IsScalarTower P R C := .of_algebraMap_eq fun r ↦ by
-    rw [hEval2, MvPolynomial.algebraMap_eq, MvPolynomial.aeval_C]
+    rw [hAlgebraMapEq, MvPolynomial.algebraMap_eq, MvPolynomial.aeval_C]
   have : Algebra.FinitePresentation R C := .of_restrict_scalars_finitePresentation P R C
   let : Algebra R C' := ((algebraMap C C').comp (algebraMap R C)).toAlgebra
   have : IsScalarTower R C C' := .of_algebraMap_eq fun _ ↦ rfl
@@ -51,13 +51,13 @@ theorem exists_away_etale_of_localization {P C ι : Type*} [CommRing P] [CommRin
   obtain ⟨_, ⟨a, haM, rfl⟩, het⟩ :=
     exists_etale_away_of_localization (P := R) (Algebra.algebraMapSubmonoid C M) C'
   refine ⟨a, haM, ?_⟩
-  have hMapEq12 : (MvPolynomial.aeval (fun i ↦ algebraMap C (Localization.Away (algebraMap P C a)) (x i)) :
+  have hAevalLocal : (MvPolynomial.aeval (fun i ↦ algebraMap C (Localization.Away (algebraMap P C a)) (x i)) :
       R →ₐ[P] Localization.Away (algebraMap P C a)).toRingHom =
       algebraMap R (Localization.Away (algebraMap P C a)) := by
     refine MvPolynomial.ringHom_ext (fun r ↦ ?_) (fun i ↦ ?_) <;>
-      simp [IsScalarTower.algebraMap_apply R C (Localization.Away (algebraMap P C a)), hEval2,
+      simp [IsScalarTower.algebraMap_apply R C (Localization.Away (algebraMap P C a)), hAlgebraMapEq,
         ← IsScalarTower.algebraMap_apply]
-  rw [hMapEq12, RingHom.etale_algebraMap]
+  rw [hAevalLocal, RingHom.etale_algebraMap]
   exact het
 
 private theorem etale_comp_ringEquiv {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
@@ -75,7 +75,7 @@ theorem exists_etale_away_of_jacobian {A K C H ι : Type*} [CommRing A] [IsDomai
     (hDetOne5 : w * (Matrix.of fun a j ↦ d a (φ (x j))).det = 1)
     (hs : ∀ y ∈ s, ∀ i, ((Matrix.of fun a j ↦ d a (φ (x j))).updateCol i fun a ↦ d a (φ y)).det ∈
       Algebra.adjoin K (insert t' (φ '' s)))
-    (hStepError : Algebra.trdeg A C ≤ Fintype.card ι) :
+    (hTraceEq12 : Algebra.trdeg A C ≤ Fintype.card ι) :
     ∃ a : A, a ≠ 0 ∧ (MvPolynomial.aeval
       (fun i ↦ algebraMap C (Localization.Away (algebraMap A C a * t)) (x i)) :
         MvPolynomial ι A →ₐ[A] Localization.Away (algebraMap A C a * t)).toRingHom.Etale := by
@@ -85,7 +85,7 @@ theorem exists_etale_away_of_jacobian {A K C H ι : Type*} [CommRing A] [IsDomai
   have hC : ∀ c : C, c ∈ Algebra.adjoin A s := fun c ↦ hgen ▸ Algebra.mem_top
   have hφA : ∀ r : A, φ (algebraMap A C r) = algebraMap K H (algebraMap A K r) := fun r ↦ by
     rw [AlgHom.commutes, IsScalarTower.algebraMap_apply A K H]
-  have hPhi5 : ∀ c : C, φ c ∈ D := fun c ↦ by
+  have hPhiMem : ∀ c : C, φ c ∈ D := fun c ↦ by
     have hc := hC c
     induction hc using Algebra.adjoin_induction with
     | mem y hy => exact Algebra.subset_adjoin (Set.mem_insert_of_mem _ ⟨y, hy, rfl⟩)
@@ -93,13 +93,13 @@ theorem exists_etale_away_of_jacobian {A K C H ι : Type*} [CommRing A] [IsDomai
     | add a b _ _ ha hb => rw [map_add]; exact D.add_mem ha hb
     | mul a b _ _ ha hb => rw [map_mul]; exact D.mul_mem ha hb
   have htMem4 : t' ∈ D := Algebra.subset_adjoin (Set.mem_insert _ _)
-  let x' : ι → D := fun j ↦ ⟨φ (x j), hPhi5 (x j)⟩
-  set weights5 : Matrix ι ι H := Matrix.of fun a j ↦ d a (x' j)
-  let Δ : ι → Derivation K H H := fun i ↦ ∑ a, weights5.adjugate i a • d a
-  have hΔ : ∀ i y, Δ i y = (weights5.updateCol i fun a ↦ d a y).det := fun i y ↦ by
+  let x' : ι → D := fun j ↦ ⟨φ (x j), hPhiMem (x j)⟩
+  set derivMatrix3 : Matrix ι ι H := Matrix.of fun a j ↦ d a (x' j)
+  let Δ : ι → Derivation K H H := fun i ↦ ∑ a, derivMatrix3.adjugate i a • d a
+  have hΔ : ∀ i y, Δ i y = (derivMatrix3.updateCol i fun a ↦ d a y).det := fun i y ↦ by
     rw [← Matrix.cramer_apply, Matrix.cramer_eq_adjugate_mulVec]
     simp [Δ, Matrix.mulVec, dotProduct, Derivation.smul_apply]
-  have hComplexDiscNe : ∀ i, ∀ c : C, Δ i (φ c) ∈ D := fun i c ↦ by
+  have hDeltaMem : ∀ i, ∀ c : C, Δ i (φ c) ∈ D := fun i c ↦ by
     have hc := hC c
     induction hc using Algebra.adjoin_induction with
     | mem y hy => rw [hΔ]; exact hs y hy i
@@ -107,7 +107,7 @@ theorem exists_etale_away_of_jacobian {A K C H ι : Type*} [CommRing A] [IsDomai
     | add a b _ _ ha hb => rw [map_add, map_add]; exact D.add_mem ha hb
     | mul a b _ _ ha hb =>
       rw [map_mul, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
-      exact D.add_mem (D.mul_mem (hPhi5 a) hb) (D.mul_mem (hPhi5 b) ha)
+      exact D.add_mem (D.mul_mem (hPhiMem a) hb) (D.mul_mem (hPhiMem b) ha)
   have hDeltaInv3 : ∀ i, Δ i t' = -(t' * t') * Δ i (φ t) := fun i ↦ by
     have h0 : Δ i (φ t * t') = 0 := by rw [ht, Derivation.map_one_eq_zero]
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul] at h0
@@ -118,7 +118,7 @@ theorem exists_etale_away_of_jacobian {A K C H ι : Type*} [CommRing A] [IsDomai
     rcases hy with hy | ⟨c, hc, rfl⟩
     · obtain rfl : t' = y := hy.symm
       rw [← hΔ, hDeltaInv3]
-      exact D.mul_mem (D.neg_mem (D.mul_mem htMem4 htMem4)) (hComplexDiscNe i t)
+      exact D.mul_mem (D.neg_mem (D.mul_mem htMem4 htMem4)) (hDeltaMem i t)
     · exact hs c hc i
   obtain ⟨E, hE⟩ := exists_dual_derivations_adjoin S x' d w hw hDetOne5 hs'
   have : Algebra.FiniteType K D := Algebra.FiniteType.adjoin_of_finite ((hfin.image φ).insert t')
@@ -129,9 +129,9 @@ theorem exists_etale_away_of_jacobian {A K C H ι : Type*} [CommRing A] [IsDomai
     have h2 : AlgebraicIndependent A (φ ∘ x) := h1.restrictScalars (IsFractionRing.injective A K)
     exact h2.of_comp φ
   have hxb : IsTranscendenceBasis A x :=
-    hxA.isTranscendenceBasis_of_lift_trdeg_le_of_finite (by rw [Cardinal.mk_fintype]; simpa using hStepError)
-  have hAlgebraic7 : Algebra.IsAlgebraic (Algebra.adjoin A (Set.range x)) C := hxb.isAlgebraic
-  let φ' : C →+* D := RingHom.codRestrict φ.toRingHom D hPhi5
+    hxA.isTranscendenceBasis_of_lift_trdeg_le_of_finite (by rw [Cardinal.mk_fintype]; simpa using hTraceEq12)
+  have hAlgebraic : Algebra.IsAlgebraic (Algebra.adjoin A (Set.range x)) C := hxb.isAlgebraic
+  let φ' : C →+* D := RingHom.codRestrict φ.toRingHom D hPhiMem
   have hR : ∀ r ∈ Algebra.adjoin A (Set.range x), φ' r ∈ Algebra.adjoin K (Set.range x') :=
     fun r hr ↦ by
     induction hr using Algebra.adjoin_induction with
@@ -146,8 +146,8 @@ theorem exists_etale_away_of_jacobian {A K C H ι : Type*} [CommRing A] [IsDomai
       (fun r ↦ hR r r.2)
   have hf : Function.Injective f := fun a b hab ↦
     Subtype.ext (hφ (congrArg (fun z : Algebra.adjoin K (Set.range x') ↦ ((z : D) : H)) hab))
-  have hAlgAux : ∀ c : C, IsAlgebraic (Algebra.adjoin K (Set.range x')) (φ' c) := fun c ↦
-    (hAlgebraic7.isAlgebraic c).ringHom_of_comp_eq f φ' hf (RingHom.ext fun _ ↦ rfl)
+  have hPhiAlgebraic : ∀ c : C, IsAlgebraic (Algebra.adjoin K (Set.range x')) (φ' c) := fun c ↦
+    (hAlgebraic.isAlgebraic c).ringHom_of_comp_eq f φ' hf (RingHom.ext fun _ ↦ rfl)
   have hDAlgebraic : Algebra.IsAlgebraic (Algebra.adjoin K (Set.range x')) D := by
     refine ⟨fun z ↦ ?_⟩
     obtain ⟨z, hz⟩ := z
@@ -157,14 +157,14 @@ theorem exists_etale_away_of_jacobian {A K C H ι : Type*} [CommRing A] [IsDomai
       · obtain rfl : t' = y := hy.symm
         let : Invertible (φ' t) :=
           ⟨⟨t', htMem4⟩, Subtype.ext (show t' * φ t = 1 by rw [mul_comm, ht]), Subtype.ext ht⟩
-        exact (hAlgAux t).invOf
-      · exact hAlgAux c
+        exact (hPhiAlgebraic t).invOf
+      · exact hPhiAlgebraic c
     | algebraMap r => exact isAlgebraic_algebraMap (algebraMap K (Algebra.adjoin K (Set.range x')) r)
     | add a b ha hb iha ihb => exact iha.add ihb
     | mul a b ha hb iha ihb => exact iha.mul ihb
   have het : (MvPolynomial.aeval x' : MvPolynomial ι K →ₐ[K] D).toRingHom.Etale :=
     aeval_etale_of_dual_derivations x' E hE hDAlgebraic
-  have hPos12 : t ≠ 0 := by rintro rfl; simp at ht
+  have htNeZero : t ≠ 0 := by rintro rfl; simp at ht
   have hu : IsUnit (φ' t) :=
     ⟨⟨φ' t, ⟨t', htMem4⟩, Subtype.ext ht, Subtype.ext (show t' * φ t = 1 by rw [mul_comm, ht])⟩, rfl⟩
   let C1 := Localization.Away t
@@ -178,14 +178,14 @@ theorem exists_etale_away_of_jacobian {A K C H ι : Type*} [CommRing A] [IsDomai
   have : Algebra.FinitePresentation A C := Algebra.FinitePresentation.of_finiteType.mp inferInstance
   have : Algebra.Etale C C1 := .of_isLocalizationAway t
   have : Algebra.FinitePresentation A C1 := .trans A C C1
-  have hPsiInjective : Function.Injective ψ := by
-    have hFstZero : Function.Injective (algebraMap C C1) :=
-      IsLocalization.injective C1 (powers_le_nonZeroDivisors_of_noZeroDivisors hPos12)
+  have hPsiInj : Function.Injective ψ := by
+    have hLocInj : Function.Injective (algebraMap C C1) :=
+      IsLocalization.injective C1 (powers_le_nonZeroDivisors_of_noZeroDivisors htNeZero)
     refine IsLocalization.lift_injective_iff _ |>.mpr fun a b ↦ ?_
-    exact hFstZero.eq_iff.trans ⟨fun h ↦ h ▸ rfl, fun h ↦ hφ (congrArg Subtype.val h)⟩
+    exact hLocInj.eq_iff.trans ⟨fun h ↦ h ▸ rfl, fun h ↦ hφ (congrArg Subtype.val h)⟩
   have hloc : IsLocalization (Algebra.algebraMapSubmonoid C1 (nonZeroDivisors A)) D := by
     rw [isLocalization_iff]
-    refine ⟨?_, fun z ↦ ?_, fun h ↦ ⟨1, by rw [hPsiInjective h]⟩⟩
+    refine ⟨?_, fun z ↦ ?_, fun h ↦ ⟨1, by rw [hPsiInj h]⟩⟩
     · rintro ⟨_, a, ha, rfl⟩
       rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply A K D]
       exact (IsUnit.mk0 _ (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors ha)).map _
@@ -221,19 +221,19 @@ theorem exists_etale_away_of_jacobian {A K C H ι : Type*} [CommRing A] [IsDomai
         change algebraMap K H r * algebraMap K H (algebraMap A K a) = algebraMap K H _
         rw [← map_mul, hab]
       | add a b _ _ ha hb =>
-        obtain ⟨⟨one_le_y, m1⟩, e1⟩ := ha
-        obtain ⟨⟨y2, rho_inv_mul_rho⟩, e2⟩ := hb
-        refine ⟨⟨one_le_y * rho_inv_mul_rho + y2 * m1, m1 * rho_inv_mul_rho⟩, ?_⟩
+        obtain ⟨⟨num4, m1⟩, e1⟩ := ha
+        obtain ⟨⟨y2, den3⟩, e2⟩ := hb
+        refine ⟨⟨num4 * den3 + y2 * m1, m1 * den3⟩, ?_⟩
         simp only [Submonoid.coe_mul, map_add, map_mul, Subalgebra.coe_add,
           Subalgebra.coe_mul] at e1 e2 ⊢
-        linear_combination ((algebraMap C1 D rho_inv_mul_rho : D) : H) * e1 + ((algebraMap C1 D m1 : D) : H) * e2
+        linear_combination ((algebraMap C1 D den3 : D) : H) * e1 + ((algebraMap C1 D m1 : D) : H) * e2
       | mul a b _ _ ha hb =>
-        obtain ⟨⟨one_le_y, m1⟩, e1⟩ := ha
-        obtain ⟨⟨y2, rho_inv_mul_rho⟩, e2⟩ := hb
-        refine ⟨⟨one_le_y * y2, m1 * rho_inv_mul_rho⟩, ?_⟩
+        obtain ⟨⟨num4, m1⟩, e1⟩ := ha
+        obtain ⟨⟨y2, den3⟩, e2⟩ := hb
+        refine ⟨⟨num4 * y2, m1 * den3⟩, ?_⟩
         simp only [Submonoid.coe_mul, map_mul, Subalgebra.coe_mul] at e1 e2 ⊢
-        linear_combination (b * ((algebraMap C1 D rho_inv_mul_rho : D) : H)) * e1 +
-          ((algebraMap C1 D one_le_y : D) : H) * e2
+        linear_combination (b * ((algebraMap C1 D den3 : D) : H)) * e1 +
+          ((algebraMap C1 D num4 : D) : H) * e2
   let x1 : ι → C1 := fun i ↦ algebraMap C C1 (x i)
   have h1 : (MvPolynomial.aeval (fun i ↦ algebraMap C1 D (x1 i)) :
       MvPolynomial ι K →ₐ[K] D).toRingHom.Etale := by

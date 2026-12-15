@@ -63,8 +63,11 @@ variable (p p' : TransferCertificate A)
 theorem generated_image : A.Generated (commutant_bound_of_pow_sub p.g p.S) := generated_map _ p.word
 def toBasisChange : EquivariantBasisChanges A := weightLevelSet p.S p.word
 def targetClass : EquivariantBasisChanges A :=
-  weightLevelSet (sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub p.g p.S)) (generated_map _ p.generated_image) + weightLevelSet (flat (commutant_bound_of_pow_sub p.g p.S)) (generated_comap _ p.generated_image)
-def val : ℝ := A.tau2 p.g p.S + A.tau2 (projLeft p.κ₁ p.κ₂) (commutant_bound_of_pow_sub p.g p.S) - FiniteRankModel.size2 p.S * Real.log p.R - logRowSupport p.g
+  weightLevelSet (sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub p.g p.S))
+      (generated_map _ p.generated_image) + weightLevelSet (flat (commutant_bound_of_pow_sub p.g p.S))
+      (generated_comap _ p.generated_image)
+def val : ℝ := A.tau2 p.g p.S + A.tau2 (projLeft p.κ₁ p.κ₂) (commutant_bound_of_pow_sub p.g p.S) -
+    FiniteRankModel.size2 p.S * Real.log p.R - logRowSupport p.g
 
 def scale_transfer_props (q : ℕ) (hq : 1 ≤ q) : TransferCertificate A where
   S := p.S
@@ -94,7 +97,8 @@ theorem val_scale (q : ℕ) (hq : 1 ≤ q) : (p.scale_transfer_props q hq).val =
 
 abbrev importedIteratedJumpAckermannBound : (p.κ₁ ⊕ p.κ₂) ⊕ p'.κ₁ ⊕ p'.κ₂ ≃ (p.κ₁ ⊕ p'.κ₁) ⊕ p.κ₂ ⊕ p'.κ₂ := .sumSumSumComm _ _ _ _
 
-theorem injective_reindexed_block_mulVec : Function.Injective ((Matrix.fromBlocks p.g 0 0 p'.g).submatrix (p.importedIteratedJumpAckermannBound p').symm id).mulVec := by
+theorem injective_reindexed_block_mulVec : Function.Injective ((Matrix.fromBlocks p.g 0 0 p'.g).submatrix
+    (p.importedIteratedJumpAckermannBound p').symm id).mulVec := by
   intro x y h
   have h' : (Matrix.fromBlocks p.g 0 0 p'.g).mulVec x = (Matrix.fromBlocks p.g 0 0 p'.g).mulVec y :=
     (p.importedIteratedJumpAckermannBound p').symm.surjective.injective_comp_right h
@@ -115,7 +119,8 @@ def add (h : p'.R = p.R) : TransferCertificate A where
       p.bound _ _, Nat.zero_le _, Nat.zero_le _, h ▸ p'.bound _ _]
 
 theorem image_add_eq_reindexed_directSum (h : p'.R = p.R) :
-    commutant_bound_of_pow_sub (p.add p' h).g (p.add p' h).S = perm_matrix (p.importedIteratedJumpAckermannBound p') (blockSum2 (commutant_bound_of_pow_sub p.g p.S) (commutant_bound_of_pow_sub p'.g p'.S)) :=
+    commutant_bound_of_pow_sub (p.add p' h).g (p.add p' h).S = perm_matrix (p.importedIteratedJumpAckermannBound p')
+        (blockSum2 (commutant_bound_of_pow_sub p.g p.S) (commutant_bound_of_pow_sub p'.g p'.S)) :=
   (int_image_reindex_rows _ _ _).trans (congrArg _ (map_blockDiagonal_directSum _ _ _ _))
 
 theorem targetClass_add (h : p'.R = p.R) : (p.add p' h).targetClass = p.targetClass + p'.targetClass := by
@@ -125,7 +130,8 @@ theorem targetClass_add (h : p'.R = p.R) : (p.add p' h).targetClass = p.targetCl
   · rw [image_add_eq_reindexed_directSum]; exact flat_shuffle_blockSum _ _
 
 theorem fst_projection_block_diagonal : projLeft (p.κ₁ ⊕ p'.κ₁) (p.κ₂ ⊕ p'.κ₂) =
-    (Matrix.fromBlocks (projLeft p.κ₁ p.κ₂) 0 0 (projLeft p'.κ₁ p'.κ₂)).submatrix (Equiv.refl _).symm (p.importedIteratedJumpAckermannBound p').symm := by
+    (Matrix.fromBlocks (projLeft p.κ₁ p.κ₂) 0 0 (projLeft p'.κ₁ p'.κ₂)).submatrix (Equiv.refl _).symm
+        (p.importedIteratedJumpAckermannBound p').symm := by
   ext (i | i) ((j | j) | (j | j)) <;> simp [projLeft]
   all_goals congr 1; simp
 
@@ -134,7 +140,8 @@ theorem mem_and_val_add (h : p'.R = p.R) : (p.add p' h).val = p.val + p'.val := 
     rw [← tau_fromBlocks _ _ p.word p'.word, ← tau_reindex (.refl _) (p.importedIteratedJumpAckermannBound p'), perm_matrix_refl]; rfl
   have h₂ : A.tau2 (projLeft _ _) (commutant_bound_of_pow_sub (p.add p' h).g (p.add p' h).S) =
       A.tau2 (projLeft _ _) (commutant_bound_of_pow_sub p.g p.S) + A.tau2 (projLeft _ _) (commutant_bound_of_pow_sub p'.g p'.S) := by
-    rw [image_add_eq_reindexed_directSum, ← tau_fromBlocks _ _ p.generated_image p'.generated_image, ← tau_reindex (p.importedIteratedJumpAckermannBound p') (.refl _), ← fst_projection_block_diagonal]; rfl
+    rw [image_add_eq_reindexed_directSum, ← tau_fromBlocks _ _ p.generated_image p'.generated_image,
+        ← tau_reindex (p.importedIteratedJumpAckermannBound p') (.refl _), ← fst_projection_block_diagonal]; rfl
   have h₃ : FiniteRankModel.size2 (p.add p' h).S = FiniteRankModel.size2 p.S + FiniteRankModel.size2 p'.S := FiniteRankModel.dim_sum _ _
   have h₄ : logRowSupport (p.add p' h).g = logRowSupport p.g + logRowSupport p'.g :=
     (row_log_cost_reindex_rows _ _).trans (row_log_cost_block_diagonal _ _)
@@ -144,13 +151,16 @@ theorem mem_and_val_add (h : p'.R = p.R) : (p.add p' h).val = p.val + p'.val := 
 
 end TransferCertificate
 
-def PolynomialAction (a b : EquivariantBasisChanges A) (v : ℝ) : Prop := ∃ p : TransferCertificate A, p.toBasisChange = a ∧ p.targetClass = b ∧ v ≤ p.val
+def PolynomialAction (a b : EquivariantBasisChanges A) (v : ℝ) : Prop := ∃ p : TransferCertificate A,
+    p.toBasisChange = a ∧ p.targetClass = b ∧ v ≤ p.val
 
-theorem PolynomialAction.mono {a b : EquivariantBasisChanges A} {v v' : ℝ} (h : PolynomialAction a b v) (hWitness : v' ≤ v) : PolynomialAction a b v' := by
+theorem PolynomialAction.mono {a b : EquivariantBasisChanges A} {v v' : ℝ} (h : PolynomialAction a b v) (hWitness :
+    v' ≤ v) : PolynomialAction a b v' := by
   obtain ⟨p, h₁, h₂, h₃⟩ := h
   exact ⟨p, h₁, h₂, hWitness.trans h₃⟩
 
-theorem PolynomialAction.add {a b a' b' : EquivariantBasisChanges A} {v v' : ℝ} (h : PolynomialAction a b v) (h' : PolynomialAction a' b' v') : PolynomialAction (a + a') (b + b') (v + v') := by
+theorem PolynomialAction.add {a b a' b' : EquivariantBasisChanges A} {v v' : ℝ} (h : PolynomialAction a b v)
+    (h' : PolynomialAction a' b' v') : PolynomialAction (a + a') (b + b') (v + v') := by
   obtain ⟨p, rfl, rfl, h⟩ := h
   obtain ⟨p', rfl, rfl, h'⟩ := h'
   have hR : (p'.scale_transfer_props p.R p.one_le).R = (p.scale_transfer_props p'.R p'.one_le).R := mul_comm _ _
@@ -159,8 +169,10 @@ theorem PolynomialAction.add {a b a' b' : EquivariantBasisChanges A} {v v' : ℝ
   · rw [TransferCertificate.mem_and_val_add, TransferCertificate.val_scale, TransferCertificate.val_scale]
     exact add_le_add h h'
 
-theorem PolynomialAction.commutant_bound_of_pow_sub {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) {S : A.M.Sub ι} (h : A.Generated S) :
-    PolynomialAction (weightLevelSet S h) (weightLevelSet (commutant_bound_of_pow_sub g S) (generated_map _ h)) (A.tau2 g S - FiniteRankModel.size2 S * Real.log (matrixHeight g) - logRowSupport g) := by
+theorem PolynomialAction.commutant_bound_of_pow_sub {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec) {S :
+    A.M.Sub ι} (h : A.Generated S) :
+    PolynomialAction (weightLevelSet S h) (weightLevelSet (commutant_bound_of_pow_sub g S) (generated_map _ h))
+        (A.tau2 g S - FiniteRankModel.size2 S * Real.log (matrixHeight g) - logRowSupport g) := by
   set g' : Matrix (κ ⊕ Empty) ι ℤ := Matrix.fromRows g 0 with hg'
   have hp : projLeft κ Empty * g' = g := by
     ext k i; simp [Matrix.mul_apply, projLeft, hg']
@@ -176,21 +188,25 @@ theorem PolynomialAction.commutant_bound_of_pow_sub {g : Matrix κ ι ℤ} (hg :
       rcases matrixHeight g with _ | n <;> simp
     have h₃ : logRowSupport g' = logRowSupport g := by rw [hg', row_log_cost_from_rows]; simp [logRowSupport]
     rw [hp] at h₁
-    change _ ≤ A.tau2 g' S + A.tau2 (projLeft κ Empty) (ArithmeticModel.commutant_bound_of_pow_sub g' S) - FiniteRankModel.size2 S * Real.log (max 1 (matrixHeight g) : ℕ) -
+    change _ ≤ A.tau2 g' S + A.tau2 (projLeft κ Empty) (ArithmeticModel.commutant_bound_of_pow_sub g' S) -
+        FiniteRankModel.size2 S * Real.log (max 1 (matrixHeight g) : ℕ) -
       logRowSupport g'
     rw [h₂, h₃]
     linarith
 
 theorem PolynomialAction.cut2 {S : A.M.Sub (ι ⊕ κ)} (h : A.Generated S) :
-    PolynomialAction (weightLevelSet S h) (weightLevelSet (flat S) (generated_comap _ h) + weightLevelSet (sharp_inequalities_and_all_degrees S) (generated_map _ h))
+    PolynomialAction (weightLevelSet S h) (weightLevelSet (flat S) (generated_comap _ h) + weightLevelSet
+        (sharp_inequalities_and_all_degrees S) (generated_map _ h))
       (A.tau2 (projLeft ι κ) S - Fintype.card (ι ⊕ κ) * Real.log 2) := by
   classical
   refine ⟨⟨S, h, 1, injective_mulVec_one, 1, le_rfl, fun k i => ?_⟩, rfl, ?_, ?_⟩
   · rw [Matrix.one_apply]; split_ifs <;> simp
   · rw [TransferCertificate.targetClass, add_comm]
-    exact congrArg₂ _ (class_eq_of_eventually_eq (congrArg _ (int_image_one S)) _ _) (class_eq_of_eventually_eq (congrArg _ (int_image_one S)) _ _)
+    exact congrArg₂ _ (class_eq_of_eventually_eq (congrArg _ (int_image_one S)) _ _) (class_eq_of_eventually_eq
+        (congrArg _ (int_image_one S)) _ _)
   · have h₁ := tau_nonneg (1 : Matrix (ι ⊕ κ) (ι ⊕ κ) ℤ) h
-    change _ ≤ A.tau2 1 S + A.tau2 (projLeft ι κ) (ArithmeticModel.commutant_bound_of_pow_sub 1 S) - FiniteRankModel.size2 S * Real.log (1 : ℕ) - logRowSupport 1
+    change _ ≤ A.tau2 1 S + A.tau2 (projLeft ι κ) (ArithmeticModel.commutant_bound_of_pow_sub 1 S) -
+        FiniteRankModel.size2 S * Real.log (1 : ℕ) - logRowSupport 1
     rw [int_image_one, row_log_cost_one, Nat.cast_one, Real.log_one]
     linarith
 
@@ -205,7 +221,8 @@ theorem PolynomialAction.topPath : PolynomialAction (0 : EquivariantBasisChanges
   simp only [empty_class_eq_zero, add_zero] at h₁
   exact h₁.mono (by simpa using tau_nonneg _ generated_bot)
 
-theorem PolynomialAction.shift_nsmul {a b : EquivariantBasisChanges A} {v : ℝ} (h : PolynomialAction a b v) (n : ℕ) : PolynomialAction (n • a) (n • b) (n * v) := by
+theorem PolynomialAction.shift_nsmul {a b : EquivariantBasisChanges A} {v : ℝ} (h : PolynomialAction a b v) (n :
+    ℕ) : PolynomialAction (n • a) (n • b) (n * v) := by
   induction n with
   | zero => simpa using PolynomialAction.topPath
   | succ n ih => simpa [succ_nsmul, add_mul] using ih.add h

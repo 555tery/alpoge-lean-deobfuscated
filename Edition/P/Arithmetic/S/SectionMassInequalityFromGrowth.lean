@@ -31,7 +31,7 @@ private theorem step_bounds (d : HeightSetup F s r) (hx : 0 ≤ d.J / (10 * d.K 
   have he1 : 1 ≤ Real.exp x := Real.one_le_exp hx
   have hTwoLeExp : (2 : ℝ) ≤ Real.exp 1 := by
     have := Real.add_one_le_exp (1 : ℝ); linarith
-  have hInd2 : Real.exp x + 1 ≤ Real.exp (x + 1) := by
+  have hExpAddOne : Real.exp x + 1 ≤ Real.exp (x + 1) := by
     rw [Real.exp_add]; nlinarith
   have hpos : 0 < (⌈Real.exp x⌉₊ : ℝ) := lt_of_lt_of_le (Real.exp_pos x) hc
   unfold HeightSetup.logScale5 HeightSetup.scale_transfer_props
@@ -40,7 +40,7 @@ private theorem step_bounds (d : HeightSetup F s r) (hx : 0 ≤ d.J / (10 * d.K 
   · calc x = Real.log (Real.exp x) := (Real.log_exp x).symm
       _ ≤ _ := Real.log_le_log (Real.exp_pos x) hc
   · calc Real.log (⌈Real.exp x⌉₊ : ℝ) ≤ Real.log (Real.exp (x + 1)) :=
-          Real.log_le_log hpos (hc'.le.trans hInd2)
+          Real.log_le_log hpos (hc'.le.trans hExpAddOne)
       _ = x + 1 := Real.log_exp _
 
 private def lengthOrZero (d : HeightSetup F s r) (n : ℕ) : ℝ := if h : n < s then d.L ⟨n, h⟩ else 0
@@ -156,11 +156,11 @@ private theorem defect_factorial_bound_shift_six (d : HeightSetup F s r) (m : �
   | succ m ih =>
     intro j hj
     have h1 := ih (j + 1) (by omega)
-    have hExpansion : d.sectionMassDefect j = d.sectionMassDefect (j + 1) + (2 * d.sectionMassDefect (j + 1) + 1) * (j + 2) + 1 +
+    have hMassDefectRec : d.sectionMassDefect j = d.sectionMassDefect (j + 1) + (2 * d.sectionMassDefect (j + 1) + 1) * (j + 2) + 1 +
         11 * (d.K + 1) := by
       rw [HeightSetup.sectionMassDefect, ite_eq_right (by omega)]
     have hz : d.sectionMassDefect j + 6 * (d.K + 1) ≤ 2 * (j + 3) * (d.sectionMassDefect (j + 1) + 6 * (d.K + 1)) := by
-      rw [hExpansion]; nlinarith
+      rw [hMassDefectRec]; nlinarith
     have hf : (j + 1 + 2).factorial = (j + 3) * (j + 2).factorial := by
       rw [show j + 1 + 2 = (j + 2) + 1 by ring, Nat.factorial_succ]
     calc (j + 2).factorial * (d.sectionMassDefect j + 6 * (d.K + 1))
@@ -209,49 +209,49 @@ private theorem sixth_power_le_level_two_bound (hF : GrowthIterationProperties) 
   calc 1000 * (g + 1) ^ 6 ≤ (g + 2) ^ 94 * (g + 2) ^ 6 := Nat.mul_le_mul h2 h1
     _ = baseGrowth 0 g := by simp only [baseGrowth]; ring
 
-private theorem section_mass_error_le_budget {T y K J l N2 sizeCeiling n j hEqOfFEq G P E c : ℝ} (hc : c = N2 + l)
-    (hE : E = N2 + 2 * (n + 1) ^ 2 * hEqOfFEq) (hN2 : 0 ≤ N2) (hNLeSquare : N2 ≤ sizeCeiling) (hPos19 : 0 ≤ l)
+private theorem section_mass_error_le_budget {T y K J l N2 sizeCeiling n j fieldFactor G P E c : ℝ} (hc : c = N2 + l)
+    (hE : E = N2 + 2 * (n + 1) ^ 2 * fieldFactor) (hN2 : 0 ≤ N2) (hN2Le4 : N2 ≤ sizeCeiling) (hPos19 : 0 ≤ l)
     (hl : 10 * K * T * l ≤ J + 10 * K * T) (hj : j ≤ K) (hnNonneg : 0 ≤ n) (hn : n ≤ K)
     (hy : 2 * y + 1 ≤ T) (hT : 2 ≤ T) (hK : 1 ≤ K)
-    (hOff2 : 3 * K * T * sizeCeiling + 3 * K * T + T * sizeCeiling ≤ 7 * P) (hMapProperty : T * (n + 1) ^ 2 ≤ P)
-    (hP : 1000 * P ≤ G) (hGJ : G ≤ J) (hProductLeJ : G * hEqOfFEq ≤ J) (hfe : 0 ≤ hEqOfFEq) :
+    (hSevenP : 3 * K * T * sizeCeiling + 3 * K * T + T * sizeCeiling ≤ 7 * P) (hTSqLeP : T * (n + 1) ^ 2 ≤ P)
+    (hP : 1000 * P ≤ G) (hGLeJ : G ≤ J) (hGFeLe : G * fieldFactor ≤ J) (hfe : 0 ≤ fieldFactor) :
     T * j * c + (2 * y + 1) * n * c + (j + n) * c + T * E ≤ J := by
   have hc0 : 0 ≤ c := by rw [hc]; linarith
-  have hP0 : 0 ≤ P := le_trans (by positivity) hMapProperty
+  have hP0 : 0 ≤ P := le_trans (by positivity) hTSqLeP
   have a1 : T * j ≤ T * K := mul_le_mul_of_nonneg_left hj (by linarith)
   have a2 : (2 * y + 1) * n ≤ T * K := mul_le_mul hy hn hnNonneg (by linarith)
   have a3 : 0 ≤ K * (T - 2) := mul_nonneg (by linarith) (by linarith)
-  have hCAux : T * j + (2 * y + 1) * n + (j + n) ≤ 3 * K * T := by nlinarith
+  have hLinearBound : T * j + (2 * y + 1) * n + (j + n) ≤ 3 * K * T := by nlinarith
   have e0 : (T * j + (2 * y + 1) * n + (j + n)) * c ≤ 3 * K * T * c :=
-    mul_le_mul_of_nonneg_right hCAux hc0
-  have e1 : K * T * N2 ≤ K * T * sizeCeiling := mul_le_mul_of_nonneg_left hNLeSquare (by positivity)
-  have e2 : T * N2 ≤ T * sizeCeiling := mul_le_mul_of_nonneg_left hNLeSquare (by linarith)
-  have e3 : T * (n + 1) ^ 2 * hEqOfFEq ≤ P * hEqOfFEq := mul_le_mul_of_nonneg_right hMapProperty hfe
-  have hEstimate12 : 1000 * P * hEqOfFEq ≤ G * hEqOfFEq := mul_le_mul_of_nonneg_right hP hfe
+    mul_le_mul_of_nonneg_right hLinearBound hc0
+  have e1 : K * T * N2 ≤ K * T * sizeCeiling := mul_le_mul_of_nonneg_left hN2Le4 (by positivity)
+  have e2 : T * N2 ≤ T * sizeCeiling := mul_le_mul_of_nonneg_left hN2Le4 (by linarith)
+  have hMulRightLe : T * (n + 1) ^ 2 * fieldFactor ≤ P * fieldFactor := mul_le_mul_of_nonneg_right hTSqLeP hfe
+  have hThousandMul : 1000 * P * fieldFactor ≤ G * fieldFactor := mul_le_mul_of_nonneg_right hP hfe
   subst hc hE
   nlinarith
 
-private theorem section_mass_recursive_case {T y D K J R Γ SL U Q weights5 E c n j RationalPeriodMap matchesActivity : ℝ}
-    (hΓ : R + SL + U - E ≤ Γ) (hSizePos2 : 0 ≤ R) (hR : R ≤ 2 * K * J) (hLProperty : 2 * K * J ≤ RationalPeriodMap)
-    (hSL : SL ≤ j * RationalPeriodMap) (hQ : Q ≤ SL + j * c) (hU : U ≤ n * c) (hMatrixAux : weights5 ≤ Q + U)
-    (hBetaPos2 : RationalPeriodMap ≤ matchesActivity) (hDT : D + 1 ≤ T) (hy0 : 0 ≤ y) (hM : 2 * y + 1 ≤ T) (hE : 0 ≤ E)
+private theorem section_mass_recursive_case {T y D K J R Γ SL U Q SubmodulesInCoordinateSpan E c n j prevLevel matchesActivity : ℝ}
+    (hΓ : R + SL + U - E ≤ Γ) (hSizePos2 : 0 ≤ R) (hR : R ≤ 2 * K * J) (hTwoKJLe : 2 * K * J ≤ prevLevel)
+    (hSLLe : SL ≤ j * prevLevel) (hQ : Q ≤ SL + j * c) (hU : U ≤ n * c) (hMatLe : SubmodulesInCoordinateSpan ≤ Q + U)
+    (hPrevLe2 : prevLevel ≤ matchesActivity) (hDLtT : D + 1 ≤ T) (hy0 : 0 ≤ y) (hM : 2 * y + 1 ≤ T) (hE : 0 ≤ E)
     (hj0 : 0 ≤ j) (hj : j ≤ K) (hK : 2 ≤ K)
     (hB : T * j * c + (2 * y + 1) * n * c + (j + n) * c + T * E ≤ J) (hIndexJ : 0 ≤ J) :
     J ≤ (T - 2 * y - 1) * Γ - (D + 1) * R - 10 * (K + 1) ^ 2 * J -
-      (T * (Q + U) + weights5 + y * matchesActivity - (y + ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1))) * matchesActivity) := by
-  have hLNonneg2 : 0 ≤ RationalPeriodMap := le_trans (by positivity) hLProperty
+      (T * (Q + U) + SubmodulesInCoordinateSpan + y * matchesActivity - (y + ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1))) * matchesActivity) := by
+  have hAuxNonneg : 0 ≤ prevLevel := le_trans (by positivity) hTwoKJLe
   have p1 : (T - 2 * y - 1) * (R + SL + U - E) ≤ (T - 2 * y - 1) * Γ :=
     mul_le_mul_of_nonneg_left hΓ (by linarith)
   have p2 : T * Q ≤ T * (SL + j * c) := mul_le_mul_of_nonneg_left hQ (by linarith)
-  have hStep16 : (2 * y + 1) * U ≤ (2 * y + 1) * (n * c) := mul_le_mul_of_nonneg_left hU (by linarith)
-  have hSucc : 0 ≤ (2 * y + 1) * E := mul_nonneg (by linarith) hE
-  have hAux12 : 0 ≤ (T - D - 1) * R := mul_nonneg (by linarith) hSizePos2
-  have hScaledG : (2 * y + 1) * R ≤ (2 * y + 1) * RationalPeriodMap := mul_le_mul_of_nonneg_left (hR.trans hLProperty) (by linarith)
-  have hScaledBound8 : (2 * y + 2) * SL ≤ (2 * y + 2) * (j * RationalPeriodMap) := mul_le_mul_of_nonneg_left hSL (by linarith)
-  have hPowFiveLeEight : ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1)) * RationalPeriodMap ≤
-      ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1)) * matchesActivity := mul_le_mul_of_nonneg_left hBetaPos2 (by positivity)
-  have hInvPow : j * RationalPeriodMap ≤ K * RationalPeriodMap := mul_le_mul_of_nonneg_right hj hLNonneg2
-  have hTenPow : (K + 1) * (2 * K * J) ≤ (K + 1) * RationalPeriodMap := mul_le_mul_of_nonneg_left hLProperty (by linarith)
+  have hYUBound : (2 * y + 1) * U ≤ (2 * y + 1) * (n * c) := mul_le_mul_of_nonneg_left hU (by linarith)
+  have hEProdNonneg : 0 ≤ (2 * y + 1) * E := mul_nonneg (by linarith) hE
+  have hRProdNonneg : 0 ≤ (T - D - 1) * R := mul_nonneg (by linarith) hSizePos2
+  have hRMulLe : (2 * y + 1) * R ≤ (2 * y + 1) * prevLevel := mul_le_mul_of_nonneg_left (hR.trans hTwoKJLe) (by linarith)
+  have hScaledBound8 : (2 * y + 2) * SL ≤ (2 * y + 2) * (j * prevLevel) := mul_le_mul_of_nonneg_left hSLLe (by linarith)
+  have hScaledLe17 : ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1)) * prevLevel ≤
+      ((2 * y + 1) * (j + 1) + 1 + 11 * (K + 1)) * matchesActivity := mul_le_mul_of_nonneg_left hPrevLe2 (by positivity)
+  have hjMulLe : j * prevLevel ≤ K * prevLevel := mul_le_mul_of_nonneg_right hj hAuxNonneg
+  have hMulLe71 : (K + 1) * (2 * K * J) ≤ (K + 1) * prevLevel := mul_le_mul_of_nonneg_left hTwoKJLe (by linarith)
   have p11 : 0 ≤ (K ^ 2 - 4) * J := mul_nonneg (by nlinarith) hIndexJ
   linarith
 
@@ -266,78 +266,78 @@ private theorem section_mass_cost_le_quadratic {y K Y : ℝ} (hy0 : 0 ≤ y) (hK
   have h4 : 0 ≤ K ^ 3 := by positivity
   nlinarith
 
-private theorem section_mass_initial_case {T y D K J R Γ SL U Q weights5 E c n j hPos25 hEstimate14 k Z : ℝ}
+private theorem section_mass_initial_case {T y D K J R Γ SL U Q SubmodulesInCoordinateSpan E c n j hPos25 nonnegCap k Z : ℝ}
     (hΓ : R + SL + U - E ≤ Γ) (hSizePos2 : 0 ≤ R) (hR : R ≤ 2 * K * J)
-    (hSL : SL ≤ K * (hPos25 + 2 * K * J)) (hQ : Q ≤ SL + j * c) (hU : U ≤ n * c) (hMatrixAux : weights5 ≤ Q + U)
-    (hNonneg : hPos25 ≤ hEstimate14) (hLPos3 : J ≤ k * hPos25) (hk : 1 ≤ k) (hT2 : k * Z ≤ T)
+    (hSLLe : SL ≤ K * (hPos25 + 2 * K * J)) (hQ : Q ≤ SL + j * c) (hU : U ≤ n * c) (hMatLe : SubmodulesInCoordinateSpan ≤ Q + U)
+    (hAPos7 : hPos25 ≤ nonnegCap) (hLPos3 : J ≤ k * hPos25) (hk : 1 ≤ k) (hkZLeT : k * Z ≤ T)
     (hDataZ : y + 3 + (2 * y + 2) * K + 2 * K * (2 * y + 1) + 4 * K ^ 2 * (y + 1) + 10 * (K + 1) ^ 2 + 2 ≤ Z)
-    (hDT : D + 1 ≤ T) (hy0 : 0 ≤ y) (hE : 0 ≤ E) (hK : 2 ≤ K)
+    (hDLtT : D + 1 ≤ T) (hy0 : 0 ≤ y) (hE : 0 ≤ E) (hK : 2 ≤ K)
     (hB : T * j * c + (2 * y + 1) * n * c + (j + n) * c + T * E ≤ J) (hIndexJ : 0 ≤ J) :
     J ≤ (T - 2 * y - 1) * Γ - (D + 1) * R - 10 * (K + 1) ^ 2 * J -
-      (T * (Q + U) + weights5 + (y + 3) * hEstimate14 - T * hEstimate14) := by
+      (T * (Q + U) + SubmodulesInCoordinateSpan + (y + 3) * nonnegCap - T * nonnegCap) := by
   set w := y + 3 + (2 * y + 2) * K with hw
   have hw0 : 0 ≤ w := by positivity
-  have hZAux8 : w ≤ Z := by nlinarith
-  have hZPos : 0 ≤ Z := hw0.trans hZAux8
-  have hZPowLeT : Z ≤ T := le_trans (le_mul_of_one_le_left hZPos hk) hT2
-  have hZeroAux4 : 0 ≤ hPos25 := by nlinarith
+  have hwLeZ : w ≤ Z := by nlinarith
+  have hZNonneg : 0 ≤ Z := hw0.trans hwLeZ
+  have hZLeT : Z ≤ T := le_trans (le_mul_of_one_le_left hZNonneg hk) hkZLeT
+  have hGapNonneg : 0 ≤ hPos25 := by nlinarith
   have p1 : (T - 2 * y - 1) * (R + SL + U - E) ≤ (T - 2 * y - 1) * Γ :=
     mul_le_mul_of_nonneg_left hΓ (by nlinarith)
   have p2 : T * Q ≤ T * (SL + j * c) := mul_le_mul_of_nonneg_left hQ (by linarith)
-  have hStep16 : (2 * y + 1) * U ≤ (2 * y + 1) * (n * c) := mul_le_mul_of_nonneg_left hU (by linarith)
-  have hSucc : 0 ≤ (2 * y + 1) * E := mul_nonneg (by linarith) hE
-  have hAux12 : 0 ≤ (T - D - 1) * R := mul_nonneg (by linarith) hSizePos2
-  have hScaledG : (2 * y + 1) * R ≤ (2 * y + 1) * (2 * K * J) := mul_le_mul_of_nonneg_left hR (by linarith)
+  have hYUBound : (2 * y + 1) * U ≤ (2 * y + 1) * (n * c) := mul_le_mul_of_nonneg_left hU (by linarith)
+  have hEProdNonneg : 0 ≤ (2 * y + 1) * E := mul_nonneg (by linarith) hE
+  have hRProdNonneg : 0 ≤ (T - D - 1) * R := mul_nonneg (by linarith) hSizePos2
+  have hRMulLe : (2 * y + 1) * R ≤ (2 * y + 1) * (2 * K * J) := mul_le_mul_of_nonneg_left hR (by linarith)
   have hScaledBound8 : (2 * y + 2) * SL ≤ (2 * y + 2) * (K * (hPos25 + 2 * K * J)) :=
-    mul_le_mul_of_nonneg_left hSL (by linarith)
-  have hPowFiveLeEight : (T - y - 3) * hPos25 ≤ (T - y - 3) * hEstimate14 := mul_le_mul_of_nonneg_left hNonneg (by nlinarith)
-  have hInvPow : 0 ≤ (T - w - k * (Z - w)) * hPos25 := mul_nonneg (by nlinarith) hZeroAux4
-  have hTenPow : 0 ≤ (Z - w) * (k * hPos25 - J) := mul_nonneg (by linarith) (by linarith)
+    mul_le_mul_of_nonneg_left hSLLe (by linarith)
+  have hScaledLe17 : (T - y - 3) * hPos25 ≤ (T - y - 3) * nonnegCap := mul_le_mul_of_nonneg_left hAPos7 (by nlinarith)
+  have hjMulLe : 0 ≤ (T - w - k * (Z - w)) * hPos25 := mul_nonneg (by nlinarith) hGapNonneg
+  have hMulLe71 : 0 ≤ (Z - w) * (k * hPos25 - J) := mul_nonneg (by linarith) (by linarith)
   have p11 : 0 ≤ (Z - (w + 2 * K * (2 * y + 1) + 4 * K ^ 2 * (y + 1) + 10 * (K + 1) ^ 2 + 2)) * J :=
     mul_nonneg (by linarith) hIndexJ
   nlinarith
 
 theorem section_mass_inequality_from_growth : SectionMassInequalityFromGrowth := by
   intro hF F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC j hj R Γ hSizePos2 hR hΓ
-  obtain ⟨hk, hs, hr, hDAux13, hDT, hApproximation, hKW, -, hTLowerTen, hNatDeg2, -, -, hParamSpec4, -, -, -, -, hMin, hJRel, -⟩ := hP
+  obtain ⟨hk, hs, hr, hDAux, hDLtT, hApproximation, hKW, -, hTLowerTen, hNatDeg, -, -, hParamSpec, -, -, -, -, hMin, hJRel, -⟩ := hP
   have hmono : Monotone d.L := hMin.2.1
   have hK2 : 2 ≤ d.K := by omega
-  have hGrowthBound7 : d.K ≤ g := by
+  have hKLeG : d.K ≤ g := by
     have : d.K + 1 ≤ (d.K + 1) ^ d.K := Nat.le_self_pow (by omega) _
     omega
-  have hDegreeEstimate : d.T ≤ g := hApproximation.trans hNatDeg2
+  have hTLeG : d.T ≤ g := hApproximation.trans hNatDeg
   have hjs : j.val ≤ s := Nat.lt_succ_iff.mp j.2
   have hj1 : 1 ≤ j.val := le_trans (le_max_left _ _) hj
   set Y := 2 ^ s * (s + 2).factorial * (d.y + 12 * (d.K + 1)) with hY
-  have hDiagNonneg : 6 * (d.sectionMassDefect j + 6 * (d.K + 1)) ≤ Y := by
+  have hYBound : 6 * (d.sectionMassDefect j + 6 * (d.K + 1)) ≤ Y := by
     refine (six_mul_shifted_defect_le d hj1 hjs).trans ?_
     rw [hY]; gcongr; omega
-  have hScaleAux15 : k * (20 * (d.K + 1) ^ 2 * Y) ≤ d.T := by
+  have hKMulLeT : k * (20 * (d.K + 1) ^ 2 * Y) ≤ d.T := by
     calc k * (20 * (d.K + 1) ^ 2 * Y) = 20 * k * (d.K + 1) ^ 2 * Y := by ring
       _ ≤ d.T := hTLowerTen
-  have hScaledBound12 : Y ≤ 20 * (d.K + 1) ^ 2 * Y := Nat.le_mul_of_pos_left _ (by positivity)
-  have hScaleLeT2 : 20 * (d.K + 1) ^ 2 * Y ≤ d.T := le_trans (Nat.le_mul_of_pos_left _ hk) hScaleAux15
-  have hMLe : 2 * d.sectionMassDefect j + 1 ≤ d.T := by omega
+  have hYLeMul : Y ≤ 20 * (d.K + 1) ^ 2 * Y := Nat.le_mul_of_pos_left _ (by positivity)
+  have hMulLeT : 20 * (d.K + 1) ^ 2 * Y ≤ d.T := le_trans (Nat.le_mul_of_pos_left _ hk) hKMulLeT
+  have hTwiceDefectLe : 2 * d.sectionMassDefect j + 1 ≤ d.T := by omega
   have hG := sixth_power_le_level_two_bound hF g
-  generalize importedProjectiveLevelBound 0 2 g = BoundedRepresentation at hG hParamSpec4
-  have hGBound3 : 1000 * ((g : ℝ) + 1) ^ 6 ≤ (BoundedRepresentation : ℝ) := by exact_mod_cast hG
-  have hGNonneg5 : (0 : ℝ) ≤ BoundedRepresentation := Nat.cast_nonneg _
+  generalize importedProjectiveLevelBound 0 2 g = BoundedRepresentation at hG hParamSpec
+  have hThousandPowLe : 1000 * ((g : ℝ) + 1) ^ 6 ≤ (BoundedRepresentation : ℝ) := by exact_mod_cast hG
+  have hCastNonneg : (0 : ℝ) ≤ BoundedRepresentation := Nat.cast_nonneg _
   have hfe := fieldHeightConstant_nonneg3 F
   have hh := one_le_height2 c
-  have hGJ : (BoundedRepresentation : ℝ) ≤ d.J := by nlinarith
-  have hProductLeJ : (BoundedRepresentation : ℝ) * fieldConstant2 F ≤ d.J := by nlinarith
-  have hJPos : 0 < d.J := lt_of_lt_of_le (lt_of_lt_of_le (by positivity) hGBound3) hGJ
+  have hGLeJ : (BoundedRepresentation : ℝ) ≤ d.J := by nlinarith
+  have hGFeLe : (BoundedRepresentation : ℝ) * fieldConstant2 F ≤ d.J := by nlinarith
+  have hJPos : 0 < d.J := lt_of_lt_of_le (lt_of_lt_of_le (by positivity) hThousandPowLe) hGLeJ
   have hTenKTPos : (0 : ℝ) < 10 * d.K * d.T := by
     have : 0 < d.T := by omega
     positivity
   have hx : 0 ≤ d.J / (10 * d.K * d.T) := (div_pos hJPos hTenKTPos).le
-  obtain ⟨hLamBound2, hLogTwo3⟩ := step_bounds d hx
-  have hlPos : 0 < d.logScale5 := lt_of_lt_of_le (div_pos hJPos hTenKTPos) hLamBound2
+  obtain ⟨hLamBound, hLogBound⟩ := step_bounds d hx
+  have hLogScalePos : 0 < d.logScale5 := lt_of_lt_of_le (div_pos hJPos hTenKTPos) hLamBound
   have hl : 10 * (d.K : ℝ) * d.T * d.logScale5 ≤ d.J + 10 * d.K * d.T := by
-    have := mul_le_mul_of_nonneg_left hLogTwo3 hTenKTPos.le
+    have := mul_le_mul_of_nonneg_left hLogBound hTenKTPos.le
     rwa [mul_add, mul_div_cancel₀ _ hTenKTPos.ne', mul_one] at this
   have hkPos : (0 : ℝ) < k := by exact_mod_cast hk
-  have hJBound3 : ∀ a, d.J ≤ k * d.L a := fun a => by
+  have hJLeKL : ∀ a, d.J ≤ k * d.L a := fun a => by
     have := hJRel a
     rw [div_lt_iff₀ hkPos] at this
     linarith
@@ -351,30 +351,30 @@ theorem section_mass_inequality_from_growth : SectionMassInequalityFromGrowth :=
   have hsum : ∑ i, (d.size j i : ℝ) * l = Q + U := by
     rw [hQDef, hUDef2, ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin (s + r) => i.val < j.val)]
     simp only [not_lt]
-  have hSizeSum := sum_lengths_lt_eq_sum_range d hjs
+  have hStepBound := sum_lengths_lt_eq_sum_range d hjs
   have hQ : Q ≤ SL + j.val * cc := by
     calc Q ≤ ∑ i : Fin (s + r) with i.val < j.val,
           ((if i.val < j.val then lengthOrZero d i else 0) + cc) :=
-          Finset.sum_le_sum fun i _ => size_mul_le d hlPos hL hjs i
+          Finset.sum_le_sum fun i _ => size_mul_le d hLogScalePos hL hjs i
       _ = ∑ n ∈ Finset.range j.val, ((if n < j.val then lengthOrZero d n else 0) + cc) :=
           sum_fin_lt_eq_sum_range2 (fun n => (if n < j.val then lengthOrZero d n else 0) + cc) (by omega)
       _ = SL + j.val * cc := by
-          rw [Finset.sum_add_distrib, hSumEq23, hSizeSum, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+          rw [Finset.sum_add_distrib, hSumEq23, hStepBound, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
           congr 1
           exact Finset.sum_congr rfl fun n hn => ite_eq_left (Finset.mem_range.mp hn)
   have hU : U ≤ ((s + r : ℕ) : ℝ) * cc := by
     calc U ≤ (Finset.univ.filter fun i : Fin (s + r) => j.val ≤ i.val).card • cc :=
           Finset.sum_le_card_nsmul _ _ _ fun i hi =>
-            (size_mul_log_scale_bounds_after d hlPos i (not_lt.mpr (Finset.mem_filter.mp hi).2)).2
+            (size_mul_log_scale_bounds_after d hLogScalePos i (not_lt.mpr (Finset.mem_filter.mp hi).2)).2
       _ ≤ ((s + r : ℕ) : ℝ) * cc := by
           rw [nsmul_eq_mul]
           have hc0 : 0 ≤ cc := by positivity
           have : ((Finset.univ.filter fun i : Fin (s + r) => j.val ≤ i.val).card : ℝ) ≤ (s + r : ℕ) := by
             exact_mod_cast (Finset.card_filter_le _ _).trans (by simp)
           exact mul_le_mul_of_nonneg_right this hc0
-  have hMatrixAux : ((Finset.univ.sup (d.size j) : ℕ) : ℝ) * l ≤ Q + U := by
+  have hMatLe : ((Finset.univ.sup (d.size j) : ℕ) : ℝ) * l ≤ Q + U := by
     rw [← hsum, ← Finset.sum_mul]
-    refine mul_le_mul_of_nonneg_right ?_ hlPos.le
+    refine mul_le_mul_of_nonneg_right ?_ hLogScalePos.le
     exact_mod_cast Finset.sup_le fun i _ =>
       Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
   have hSizeLeSum : ∀ i, d.size j i ≤ ∑ i, d.size j i := fun i =>
@@ -382,48 +382,48 @@ theorem section_mass_inequality_from_growth : SectionMassInequalityFromGrowth :=
   have hB : d.T * (j.val : ℝ) * cc + (2 * (d.sectionMassDefect j : ℝ) + 1) * ((s + r : ℕ) : ℝ) * cc +
       ((j.val : ℝ) + ((s + r : ℕ) : ℝ)) * cc +
       d.T * (N2 + 2 * (((s + r : ℕ) : ℝ) + 1) ^ 2 * fieldConstant2 F) ≤ d.J := by
-    have hNLeSquare : N2 ≤ (((s + r) ^ 2 : ℕ) : ℝ) :=
+    have hN2Le4 : N2 ≤ (((s + r) ^ 2 : ℕ) : ℝ) :=
       mul_le_of_le_one_right (Nat.cast_nonneg _) (by
         have := Real.log_two_lt_d9; linarith)
-    have profileSeq : d.K ≤ g + 1 := by omega
-    have hFix5 : d.T ≤ g + 1 := by omega
-    have hSumLeSucc : s + r ≤ g + 1 := by omega
-    have hSumSuccLe : s + r + 1 ≤ g + 1 := by omega
-    have hOff2 : 3 * d.K * d.T * (s + r) ^ 2 + 3 * d.K * d.T + d.T * (s + r) ^ 2 ≤ 7 * (g + 1) ^ 6 := by
+    have hKLeSucc : d.K ≤ g + 1 := by omega
+    have hTLeSucc : d.T ≤ g + 1 := by omega
+    have hSRLeSucc : s + r ≤ g + 1 := by omega
+    have hSRSuccLe : s + r + 1 ≤ g + 1 := by omega
+    have hSevenP : 3 * d.K * d.T * (s + r) ^ 2 + 3 * d.K * d.T + d.T * (s + r) ^ 2 ≤ 7 * (g + 1) ^ 6 := by
       have h1 : d.K * d.T * (s + r) ^ 2 ≤ (g + 1) ^ 6 := by
         calc d.K * d.T * (s + r) ^ 2 ≤ (g + 1) * (g + 1) * (g + 1) ^ 2 :=
-              Nat.mul_le_mul (Nat.mul_le_mul profileSeq hFix5) (Nat.pow_le_pow_left hSumLeSucc 2)
+              Nat.mul_le_mul (Nat.mul_le_mul hKLeSucc hTLeSucc) (Nat.pow_le_pow_left hSRLeSucc 2)
           _ ≤ (g + 1) ^ 6 := by rw [← pow_two, ← pow_add]; exact Nat.pow_le_pow_right (by omega) (by norm_num)
       have h2 : d.K * d.T ≤ (g + 1) ^ 6 := by
-        calc d.K * d.T ≤ (g + 1) * (g + 1) := Nat.mul_le_mul profileSeq hFix5
+        calc d.K * d.T ≤ (g + 1) * (g + 1) := Nat.mul_le_mul hKLeSucc hTLeSucc
           _ ≤ (g + 1) ^ 6 := by rw [← pow_two]; exact Nat.pow_le_pow_right (by omega) (by norm_num)
       have h3 : d.T * (s + r) ^ 2 ≤ (g + 1) ^ 6 := by
-        calc d.T * (s + r) ^ 2 ≤ (g + 1) * (g + 1) ^ 2 := Nat.mul_le_mul hFix5 (Nat.pow_le_pow_left hSumLeSucc 2)
+        calc d.T * (s + r) ^ 2 ≤ (g + 1) * (g + 1) ^ 2 := Nat.mul_le_mul hTLeSucc (Nat.pow_le_pow_left hSRLeSucc 2)
           _ ≤ (g + 1) ^ 6 := by rw [← pow_succ']; exact Nat.pow_le_pow_right (by omega) (by norm_num)
       nlinarith
-    have hMapProperty : d.T * (s + r + 1) ^ 2 ≤ (g + 1) ^ 6 := by
-      calc d.T * (s + r + 1) ^ 2 ≤ (g + 1) * (g + 1) ^ 2 := Nat.mul_le_mul hFix5 (Nat.pow_le_pow_left hSumSuccLe 2)
+    have hTSqLeP : d.T * (s + r + 1) ^ 2 ≤ (g + 1) ^ 6 := by
+      calc d.T * (s + r + 1) ^ 2 ≤ (g + 1) * (g + 1) ^ 2 := Nat.mul_le_mul hTLeSucc (Nat.pow_le_pow_left hSRSuccLe 2)
         _ ≤ (g + 1) ^ 6 := by rw [← pow_succ']; exact Nat.pow_le_pow_right (by omega) (by norm_num)
     refine section_mass_error_le_budget (T := d.T) (y := d.sectionMassDefect j) (K := d.K) (l := l) (sizeCeiling := (((s + r) ^ 2 : ℕ) : ℝ))
-      (P := ((g : ℝ) + 1) ^ 6) (G := (BoundedRepresentation : ℝ)) rfl rfl (by positivity) hNLeSquare hlPos.le hl
+      (P := ((g : ℝ) + 1) ^ 6) (G := (BoundedRepresentation : ℝ)) rfl rfl (by positivity) hN2Le4 hLogScalePos.le hl
       (by exact_mod_cast (le_trans hjs (by omega) : j.val ≤ d.K)) (by positivity)
-      (by exact_mod_cast hDAux13) (by exact_mod_cast hMLe) (by exact_mod_cast (by omega : 2 ≤ d.T))
-      (by exact_mod_cast (by omega : 1 ≤ d.K)) ?_ ?_ hGBound3 hGJ hProductLeJ hfe
-    · exact_mod_cast hOff2
-    · exact_mod_cast hMapProperty
-  have hCastEq7 : ((d.T - 2 * d.sectionMassDefect j - 1 : ℕ) : ℝ) = d.T - 2 * d.sectionMassDefect j - 1 := by
-    rw [Nat.sub_sub, Nat.cast_sub hMLe]; push_cast; ring
-  rw [hCastEq7]
-  have hDSuccLeT : (d.D : ℝ) + 1 ≤ d.T := by exact_mod_cast hDT
+      (by exact_mod_cast hDAux) (by exact_mod_cast hTwiceDefectLe) (by exact_mod_cast (by omega : 2 ≤ d.T))
+      (by exact_mod_cast (by omega : 1 ≤ d.K)) ?_ ?_ hThousandPowLe hGLeJ hGFeLe hfe
+    · exact_mod_cast hSevenP
+    · exact_mod_cast hTSqLeP
+  have hCastSub : ((d.T - 2 * d.sectionMassDefect j - 1 : ℕ) : ℝ) = d.T - 2 * d.sectionMassDefect j - 1 := by
+    rw [Nat.sub_sub, Nat.cast_sub hTwiceDefectLe]; push_cast; ring
+  rw [hCastSub]
+  have hDSuccLeT : (d.D : ℝ) + 1 ≤ d.T := by exact_mod_cast hDLtT
   have hy0 : (0 : ℝ) ≤ d.sectionMassDefect j := Nat.cast_nonneg _
-  have hDefectLeT : 2 * (d.sectionMassDefect j : ℝ) + 1 ≤ d.T := by exact_mod_cast hMLe
+  have hTwiceDefectLeT : 2 * (d.sectionMassDefect j : ℝ) + 1 ≤ d.T := by exact_mod_cast hTwiceDefectLe
   have hE : 0 ≤ N2 + 2 * ((s : ℝ) + r + 1) ^ 2 * fieldConstant2 F := by positivity
   have hTwoLeK : (2 : ℝ) ≤ d.K := by exact_mod_cast hK2
-  have hjRange : (j.val : ℝ) ≤ d.K := by exact_mod_cast (by omega : j.val ≤ d.K)
-  have hNatCast : 0 ≤ (((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 := by positivity
+  have hJLeK : (j.val : ℝ) ≤ d.K := by exact_mod_cast (by omega : j.val ≤ d.K)
+  have hSqLogNonneg : 0 ≤ (((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 := by positivity
   have hs0 : 0 < s + r := by omega
   push_cast at hU hB
-  by_cases hVarMem : j.val = d.first
+  by_cases hjFirst : j.val = d.first
   ·
     have hb : d.T * d.firstColumnSize j ≤ d.T * ∑ i, d.size j i + Finset.univ.sup (d.size j) +
         (d.sectionMassDefect j + 3) * d.firstColumnSize j := by
@@ -432,19 +432,19 @@ theorem section_mass_inequality_from_growth : SectionMassInequalityFromGrowth :=
       exact (Nat.mul_le_mul_left d.T h1).trans ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _))
     have house_pow_le2 : (d.power2 j : ℝ) * l = d.T * (Q + U) + ((Finset.univ.sup (d.size j) : ℕ) : ℝ) * l +
         (d.sectionMassDefect j + 3) * ((d.firstColumnSize j : ℝ) * l) - d.T * ((d.firstColumnSize j : ℝ) * l) := by
-      rw [HeightSetup.power2, ite_eq_left hVarMem, Nat.cast_sub hb]
+      rw [HeightSetup.power2, ite_eq_left hjFirst, Nat.cast_sub hb]
       push_cast
       rw [← hsum, ← Finset.sum_mul]
       ring
-    have hNonneg : d.L ⟨0, hs⟩ ≤ (d.firstColumnSize j : ℝ) * l := by
+    have hAPos7 : d.L ⟨0, hs⟩ ≤ (d.firstColumnSize j : ℝ) * l := by
       unfold HeightSetup.firstColumnSize; rw [dite_eq_left hs0]
       have h0 : d.L ⟨0, hs⟩ + (((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 ≤ (d.size j ⟨0, hs0⟩ : ℝ) * l :=
-        (size_mul_log_scale_bounds_before d hlPos hL (j := j.val) ⟨0, hs0⟩ (by show 0 < j.val; omega) hs).1
-      linarith only [h0, hNatCast]
-    have hSL : SL ≤ d.K * (d.L ⟨0, hs⟩ + 2 * d.K * d.J) := by
+        (size_mul_log_scale_bounds_before d hLogScalePos hL (j := j.val) ⟨0, hs0⟩ (by show 0 < j.val; omega) hs).1
+      linarith only [h0, hSqLogNonneg]
+    have hSLLe : SL ≤ d.K * (d.L ⟨0, hs⟩ + 2 * d.K * d.J) := by
       have hLPos3 := hL ⟨0, hs⟩
-      have hIdealLe : 0 ≤ 2 * (d.K : ℝ) * d.J := by positivity
-      rw [hSumEq23, hSizeSum]
+      have hKJNonneg : 0 ≤ 2 * (d.K : ℝ) * d.J := by positivity
+      rw [hSumEq23, hStepBound]
       calc ∑ n ∈ Finset.range j.val, lengthOrZero d n
           ≤ ∑ n ∈ Finset.range j.val, (d.L ⟨0, hs⟩ + 2 * d.K * d.J) := by
             refine Finset.sum_le_sum fun n hn => ?_
@@ -457,25 +457,25 @@ theorem section_mass_inequality_from_growth : SectionMassInequalityFromGrowth :=
               rw [this]; linarith
         _ = j.val * (d.L ⟨0, hs⟩ + 2 * d.K * d.J) := by
             rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-        _ ≤ d.K * (d.L ⟨0, hs⟩ + 2 * d.K * d.J) := mul_le_mul_of_nonneg_right hjRange (by positivity)
-    have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-    have hT2 : (k : ℝ) * (20 * ((d.K : ℝ) + 1) ^ 2 * (Y : ℝ)) ≤ d.T := by exact_mod_cast hScaleAux15
-    have hYBound12 : 6 * ((d.sectionMassDefect j : ℝ) + 6 * ((d.K : ℝ) + 1)) ≤ (Y : ℝ) := by exact_mod_cast hDiagNonneg
-    have key := section_mass_initial_case hΓ hSizePos2 hR hSL hQ hU hMatrixAux hNonneg (hJBound3 _) hkBound5 hT2
-      (section_mass_cost_le_quadratic hy0 hTwoLeK hYBound12) hDSuccLeT hy0 hE hTwoLeK hB hJPos.le
+        _ ≤ d.K * (d.L ⟨0, hs⟩ + 2 * d.K * d.J) := mul_le_mul_of_nonneg_right hJLeK (by positivity)
+    have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    have hkZLeT : (k : ℝ) * (20 * ((d.K : ℝ) + 1) ^ 2 * (Y : ℝ)) ≤ d.T := by exact_mod_cast hKMulLeT
+    have hYBoundReal : 6 * ((d.sectionMassDefect j : ℝ) + 6 * ((d.K : ℝ) + 1)) ≤ (Y : ℝ) := by exact_mod_cast hYBound
+    have key := section_mass_initial_case hΓ hSizePos2 hR hSLLe hQ hU hMatLe hAPos7 (hJLeKL _) hOneLeK hkZLeT
+      (section_mass_cost_le_quadratic hy0 hTwoLeK hYBoundReal) hDSuccLeT hy0 hE hTwoLeK hB hJPos.le
     rw [← house_pow_le2] at key
     exact key
   ·
-    have hlt : d.first < j.val := lt_of_le_of_ne hj (Ne.symm hVarMem)
+    have hlt : d.first < j.val := lt_of_le_of_ne hj (Ne.symm hjFirst)
     have hf1 : 1 ≤ d.first := le_max_left _ _
-    have hPrevRange : j.val - 1 < s + r := by omega
-    have hPrevLtS : j.val - 1 < s := by omega
-    have hlast : d.previousColumnSize j = d.size j ⟨j.val - 1, hPrevRange⟩ := by
-      unfold HeightSetup.previousColumnSize; rw [dite_eq_left hPrevRange]
-    have hYProp : 6 * (d.sectionMassDefect (j.val - 1) + 6 * (d.K + 1)) ≤ Y := by
+    have hPredLtSR : j.val - 1 < s + r := by omega
+    have hPredLtS : j.val - 1 < s := by omega
+    have hlast : d.previousColumnSize j = d.size j ⟨j.val - 1, hPredLtSR⟩ := by
+      unfold HeightSetup.previousColumnSize; rw [dite_eq_left hPredLtSR]
+    have hPrevYBound : 6 * (d.sectionMassDefect (j.val - 1) + 6 * (d.K + 1)) ≤ Y := by
       refine (six_mul_shifted_defect_le d (by omega) (by omega)).trans ?_
       rw [hY]; gcongr; omega
-    have hDeg5 := section_mass_defect_pred d hj1 hjs
+    have hPrevAux := section_mass_defect_pred d hj1 hjs
     have hb : d.sectionMassDefect (j.val - 1) * d.previousColumnSize j ≤ d.T * ∑ i, d.size j i +
         Finset.univ.sup (d.size j) + d.sectionMassDefect j * d.previousColumnSize j := by
       have h1 : d.sectionMassDefect (j.val - 1) ≤ d.T := by omega
@@ -484,31 +484,31 @@ theorem section_mass_inequality_from_growth : SectionMassInequalityFromGrowth :=
     have house_pow_le2 : (d.power2 j : ℝ) * l = d.T * (Q + U) + ((Finset.univ.sup (d.size j) : ℕ) : ℝ) * l +
         d.sectionMassDefect j * ((d.previousColumnSize j : ℝ) * l) - (d.sectionMassDefect j + ((2 * d.sectionMassDefect j + 1) * (j.val + 1) + 1 +
           11 * (d.K + 1))) * ((d.previousColumnSize j : ℝ) * l) := by
-      rw [HeightSetup.power2, ite_eq_right hVarMem, Nat.cast_sub hb, hDeg5]
+      rw [HeightSetup.power2, ite_eq_right hjFirst, Nat.cast_sub hb, hPrevAux]
       push_cast
       rw [← hsum, ← Finset.sum_mul]
       ring
-    have hLProperty : 2 * d.K * d.J ≤ d.L ⟨j.val - 1, hPrevLtS⟩ :=
+    have hTwoKJLe : 2 * d.K * d.J ≤ d.L ⟨j.val - 1, hPredLtS⟩ :=
       length_ge_threshold_of_first_le d hmono _ (by show d.first ≤ j.val - 1; omega)
-    have hBetaPos2 : d.L ⟨j.val - 1, hPrevLtS⟩ ≤ (d.previousColumnSize j : ℝ) * l := by
+    have hPrevLe2 : d.L ⟨j.val - 1, hPredLtS⟩ ≤ (d.previousColumnSize j : ℝ) * l := by
       rw [hlast]
-      have h0 : d.L ⟨j.val - 1, hPrevLtS⟩ + (((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 ≤
-          (d.size j ⟨j.val - 1, hPrevRange⟩ : ℝ) * l :=
-        (size_mul_log_scale_bounds_before d hlPos hL (j := j.val) ⟨j.val - 1, hPrevRange⟩ (by show j.val - 1 < j.val; omega)
-          hPrevLtS).1
-      linarith only [h0, hNatCast]
-    have hSL : SL ≤ j.val * d.L ⟨j.val - 1, hPrevLtS⟩ := by
-      rw [hSumEq23, hSizeSum]
+      have h0 : d.L ⟨j.val - 1, hPredLtS⟩ + (((s + r) ^ 2 : ℕ) : ℝ) * Real.log 2 ≤
+          (d.size j ⟨j.val - 1, hPredLtSR⟩ : ℝ) * l :=
+        (size_mul_log_scale_bounds_before d hLogScalePos hL (j := j.val) ⟨j.val - 1, hPredLtSR⟩ (by show j.val - 1 < j.val; omega)
+          hPredLtS).1
+      linarith only [h0, hSqLogNonneg]
+    have hSLLe : SL ≤ j.val * d.L ⟨j.val - 1, hPredLtS⟩ := by
+      rw [hSumEq23, hStepBound]
       calc ∑ n ∈ Finset.range j.val, lengthOrZero d n
-          ≤ ∑ n ∈ Finset.range j.val, d.L ⟨j.val - 1, hPrevLtS⟩ := by
+          ≤ ∑ n ∈ Finset.range j.val, d.L ⟨j.val - 1, hPredLtS⟩ := by
             refine Finset.sum_le_sum fun n hn => ?_
             have hnj := Finset.mem_range.mp hn
             have hns : n < s := by omega
             unfold lengthOrZero; rw [dite_eq_left hns]
             exact hmono (Fin.mk_le_mk.mpr (by omega))
-        _ = j.val * d.L ⟨j.val - 1, hPrevLtS⟩ := by
+        _ = j.val * d.L ⟨j.val - 1, hPredLtS⟩ := by
             rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    have key := section_mass_recursive_case hΓ hSizePos2 hR hLProperty hSL hQ hU hMatrixAux hBetaPos2 hDSuccLeT hy0 hDefectLeT hE (Nat.cast_nonneg _) hjRange hTwoLeK hB
+    have key := section_mass_recursive_case hΓ hSizePos2 hR hTwoKJLe hSLLe hQ hU hMatLe hPrevLe2 hDSuccLeT hy0 hTwiceDefectLeT hE (Nat.cast_nonneg _) hJLeK hTwoLeK hB
       hJPos.le
     rw [← house_pow_le2] at key
     exact key

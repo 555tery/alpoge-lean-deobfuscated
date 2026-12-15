@@ -59,7 +59,8 @@ theorem exists_bounded_group_law_composition {g M : ℕ} {θ : S.k} (hS : S.Data
         (x : Fin (S.r + 1) → R) l,
         aeval (Sum.elim x fun p => algebraMap S.E R (W p)) (U l) =
           aeval (Sum.elim (fun m => aeval (Sum.elim (fun l' =>
-            aeval (Sum.elim x fun i => algebraMap S.E R (countable_algebraicClosure_rat i)) (S.G.law j₁ l')) fun i => algebraMap S.E R (c i))
+            aeval (Sum.elim x fun i => algebraMap S.E R (countable_algebraicClosure_rat i)) (S.G.law j₁ l')) fun i =>
+                algebraMap S.E R (c i))
               (A m)) fun m => algebraMap S.E R (v m)) (S.G.law j₂ l) := by
   classical
   obtain ⟨_, -, hL⟩ := hS
@@ -107,7 +108,8 @@ theorem exists_bounded_group_law_composition {g M : ℕ} {θ : S.k} (hS : S.Data
     hDistEq hb1 j₁ i _ coordPolys (fun _ => bounded_X hb1 _) hCoordPolysBounded
   have hb2 : 1 ≤ M + M * (M + M * 1) := by omega
   have h2 : ∀ m, Bounded2 (M + M * (M + M * (M + M * 1))) (parameterSlot m) := haU hb2 _ h1
-  have h2' : ∀ m, Bounded2 (M + M * (M + M * (M + M * 1))) (frame_u_ne_zero (fun l' => coordPolyMap j₁ l' (fun i => X (Sum.inl i)) coordPolys) m) :=
+  have h2' : ∀ m, Bounded2 (M + M * (M + M * (M + M * 1))) (frame_u_ne_zero (fun l' => coordPolyMap j₁ l' (fun i =>
+      X (Sum.inl i)) coordPolys) m) :=
     haU hb2 _ hFirst
   have hBBound : 1 ≤ M + M * (M + M * (M + M * 1)) := by omega
   have h3 : ∀ l, Bounded2 (M + M * (M + M * (M + M * (M + M * 1)))) (U l) := fun l => hDistEq hBBound j₂ l _ _ h2' h2
@@ -139,7 +141,8 @@ theorem exists_bounded_group_law_composition {g M : ℕ} {θ : S.k} (hS : S.Data
       · exact hθ
       · rfl
       · rfl
-    have haF : ∀ u m, evalMap5 (frame_u_ne_zero u m) = aeval (Sum.elim (fun i => evalMap5 (u i)) fun i => algebraMap S.E R (c i)) (A m) := by
+    have haF : ∀ u m, evalMap5 (frame_u_ne_zero u m) = aeval (Sum.elim (fun i => evalMap5 (u i)) fun i =>
+        algebraMap S.E R (c i)) (A m) := by
       intro u m
       change evalMap5 (aeval _ (A m)) = _
       rw [aeval_aeval4]

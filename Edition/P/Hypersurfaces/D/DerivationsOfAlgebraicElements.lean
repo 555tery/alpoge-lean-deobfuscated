@@ -63,7 +63,8 @@ theorem exists_simple_root_relation_of_algebraic {t : L} (h : IsAlgebraic (Inter
     exact mul_ne_zero h0 ((minpoly.irreducible h.isIntegral).separable.aeval_derivative_ne_zero (minpoly.aeval _ _))
 
 omit [CharZero L] in
-theorem coeff_ne_zero_and_sum_eq_zero_of_simple_root {t : L} (q : Polynomial (MvPolynomial ι ℤ)) (h0 : (q.map (aeval y : _ →ₐ[ℤ] L).toRingHom).eval t = 0)
+theorem coeff_ne_zero_and_sum_eq_zero_of_simple_root {t : L} (q : Polynomial (MvPolynomial ι ℤ)) (h0 :
+    (q.map (aeval y : _ →ₐ[ℤ] L).toRingHom).eval t = 0)
     (h1 : (q.map (aeval y : _ →ₐ[ℤ] L).toRingHom).derivative.eval t ≠ 0) {b : ℕ} (hb : q.natDegree < b) :
     (fun k : Fin b => aeval y (q.coeff k)) ≠ 0 ∧ ∑ k : Fin b, aeval y (q.coeff k) * t ^ (k : ℕ) = 0 := by
   refine ⟨fun z => h1 ?_, ?_⟩
@@ -97,7 +98,8 @@ theorem opt (t : L) (q : Polynomial (MvPolynomial ι ℤ)) : ∃ R : MvPolynomia
     · rw [pderiv_mul, z, zero_mul, zero_add, pderiv_pow, pderiv_X_self, mul_one, map_mul, e, map_mul, map_pow, aeval_X, map_natCast,
         Polynomial.map_monomial, Polynomial.derivative_monomial, Polynomial.eval_monomial, mul_assoc]; rfl
 
-theorem aeval_pderiv_add_eq_derivation_aeval [DecidableEq ι] (t : L) (D : Derivation ℚ L L) (a : ι) (hD : ∀ i, D (y i) = if a = i then 1 else 0)
+theorem aeval_pderiv_add_eq_derivation_aeval [DecidableEq ι] (t : L) (D : Derivation ℚ L L) (a : ι) (hD : ∀ i,
+    D (y i) = if a = i then 1 else 0)
     (R : MvPolynomial (Option ι) ℤ) : aeval (fun o : Option ι => o.elim t y) (pderiv (some a) R) +
       D t * aeval (fun o : Option ι => o.elim t y) (pderiv none R) = D (aeval (fun o : Option ι => o.elim t y) R) := by
   induction R using MvPolynomial.induction_on with

@@ -49,7 +49,8 @@ theorem naive_height_conductor_relation : ScaledRadicalFromIntegralBound := by
   have hgPos : 0 < discriminantTermGcd A B :=
     Nat.gcd_pos_of_pos_left _ (by positivity)
   refine ⟨?_, (Nat.le_mul_of_pos_right c hgPos).trans (hg ▸ max_le_naiveHeight A B)⟩
-  have hEstimate20 : abcRadical ((normalizedAbcPair A B).1 * (normalizedAbcPair A B).2 * c) * omittedCommonPrimeProduct A B * coefficientHeight A B ≤
+  have hEstimate20 : abcRadical ((normalizedAbcPair A B).1 * (normalizedAbcPair A B).2 * c) *
+      omittedCommonPrimeProduct A B * coefficientHeight A B ≤
       twoThreePowerFactor * conductorAwayFromTwoThree A B * A.natAbs * B.natAbs * c := by
     refine (Nat.mul_le_mul_left _ hH).trans ?_
     rw [show ∀ x y z w : ℕ, x * y * (z * w) = x * w * y * z by intros; ring]

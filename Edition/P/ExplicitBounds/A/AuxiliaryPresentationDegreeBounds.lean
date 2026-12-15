@@ -114,7 +114,8 @@ theorem auxiliary_level_exponent_monotone (N q d t u : ℕ) : Monotone (stageCos
       (d - 1) * (4 * (stageCost2 N q d t u (j + 1) + stageIncrement N q d t) + 2 + stageOverhead N q d t u)
     omega
 
-theorem exists_dominating_eighth_power_base (N q d t u : ℕ) : ∃ S : ℕ, complexityBound N q d t u = S ^ 8 ∧ 10 ≤ S ∧ N ≤ S ∧ q ≤ S ∧ d ≤ S ∧
+theorem exists_dominating_eighth_power_base (N q d t u : ℕ) : ∃ S : ℕ, complexityBound N q d t u = S ^ 8 ∧
+    10 ≤ S ∧ N ≤ S ∧ q ≤ S ∧ d ≤ S ∧
     wittOrder N q t ≤ S ∧ substitutionPower N q t ≤ S ∧ initialExponent N q d t ≤ S ∧ hDEq2 N q d t ≤ S ∧ scalarExponent N q t ≤ S ∧
     typeCount N q t ≤ S ∧ stageExponent3 N q d t u (d + 1) ≤ S :=
   ⟨_, rfl, by

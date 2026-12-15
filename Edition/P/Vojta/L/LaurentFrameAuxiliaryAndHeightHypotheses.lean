@@ -123,8 +123,8 @@ def FiniteGenericWittComponents : Prop := ∀ (γ Φ : Type) [Fintype γ] [Finty
       (∀ i, IsWittPoint 𝓜 p c (T i) (Θ i) (v i) ∧
           Function.Injective (ev (PrimeFieldClosure p) (fun _ : Fin s => n) (T i)) ∧
         (Γ i).totalDegree ≤ 2 * g ∧ ∀ j, aeval (fun f => (v j f).coeff 0) (Γ i) ≠ 0 ↔ i = j) ∧
-      ∀ (Ω' : Type) [Field Ω'] [Algebra (PrimeFieldClosure p) Ω'] T' thetaAux (v' : CoordinateFamily p Φ Ω'),
-          IsWittPoint 𝓜 p c T' thetaAux v' →
+      ∀ (Ω' : Type) [Field Ω'] [Algebra (PrimeFieldClosure p) Ω'] T' thetaBase2 (v' : CoordinateFamily p Φ Ω'),
+          IsWittPoint 𝓜 p c T' thetaBase2 v' →
         Function.Injective (ev (PrimeFieldClosure p) (fun _ : Fin s => n) T') →
         ∃ (i : Fin m) (χ : Ω i →ₐ[PrimeFieldClosure p] Ω'), ∀ f, ∀ j < n, χ ((v i f).coeff j) = (v' f).coeff j
 

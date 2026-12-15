@@ -96,7 +96,8 @@ theorem eq_zero_of_specialises_zero {η : S.G.RationalPoint2 Ω} (h : (0 : S.G.R
   have hZeroCoords : (0 : S.G.RationalPoint2 Ω).Has2 ((c o)⁻¹ • c) := hZeroBound5.smul (inv_ne_zero hc0)
   have hNormalizedOne : ((c o)⁻¹ • c) o = 1 := by simp [hc0]
   obtain ⟨e, he⟩ := normalized_zero_rep_descends S hZeroCoords hNormalizedOne
-  have homogeneous_eq_span_variable_pow := (RationalPoint2.specialises_iff_normalized_aeval hZeroCoords hEtaLeInvX hNormalizedOne hx.2.1).1 h
+  have homogeneous_eq_span_variable_pow := (RationalPoint2.specialises_iff_normalized_aeval hZeroCoords
+      hEtaLeInvX hNormalizedOne hx.2.1).1 h
   have hxe : x = (c o)⁻¹ • c := funext fun l => by
     have h1 := homogeneous_eq_span_variable_pow (X l - C (e l)) (by simp [he])
     rw [map_sub, aeval_X, aeval_C, sub_eq_zero, he] at h1

@@ -21,11 +21,11 @@ theorem is_finite_basic_extend_filtration {y : A.A₀.M.F} (hy : A.A₀.isFinite
   · rintro _ ⟨a, rfl⟩
     exact ⟨y.step a, ⟨a, rfl⟩, rfl⟩
   · rw [extend_filtration_step]
-    exact A.B.extGenerated _ (hy.2 a)
+    exact A.B.ext_pred _ (hy.2 a)
 
 theorem is_integer_step_extend_filtration {y : A.A₀.M.F} {R : ℕ} (h : LocalModels.IsIntegerStep y R) : LocalModels.IsIntegerStep (A.B.extendFiltration y) R :=
   ⟨fun a => congrArg A.B.ext (h.1 a), (congrArg A.B.ext h.2.1).trans A.B.ext_top,
-    (congrArg A.B.ext h.2.2).trans (Filtration2.map_bot_of_val_eq A.B.ext A.B.hExtDim)⟩
+    (congrArg A.B.ext h.2.2).trans (Filtration2.map_bot_of_val_eq A.B.ext A.B.dim_ext2)⟩
 
 theorem degree_extend_filtration {y : A.A₀.M.F} (hy : A.A₀.isFiniteBasic y) : A.D (A.B.extendFiltration y) = A.d₀.D y := by
   simp only [LocalExpansionData.D, DegreeTheory.D, LocalExpansionData.indexWeight, extend_filtration_step]

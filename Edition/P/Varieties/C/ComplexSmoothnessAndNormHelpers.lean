@@ -11,22 +11,22 @@ open Filter Topology Complex MeasureTheory
 open scoped ContDiff InnerProductSpace
 variable {n : ℕ} {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] {φ : (Fin n → ℂ) → ℂ} {f : (Fin n → ℂ) → V} {y : Fin n → ℂ} {t : V}
 
-theorem lexKey (h : ContDiffAt ℂ ((⊤ : ℕ∞) : WithTop ℕ∞) φ y) (e : f =ᶠ[𝓝 y] fun z => φ z • t) : ContDiffAt ℝ ∞ f y :=
+theorem contDiffAt_real_of_smul_holomorphic (h : ContDiffAt ℂ ((⊤ : ℕ∞) : WithTop ℕ∞) φ y) (e : f =ᶠ[𝓝 y] fun z => φ z • t) : ContDiffAt ℝ ∞ f y :=
   ((h.restrict_scalars ℝ).smul contDiffAt_const).congr_of_eventuallyEq e
 
-theorem coordinateTransformDerivatives (h : DifferentiableAt ℂ φ y) (e : f =ᶠ[𝓝 y] fun z => φ z • t) (w : Fin n → ℂ) : fderiv ℝ f y w = fderiv ℂ φ y w • t := by
+theorem fderiv_real_eq_complex_smul (h : DifferentiableAt ℂ φ y) (e : f =ᶠ[𝓝 y] fun z => φ z • t) (w : Fin n → ℂ) : fderiv ℝ f y w = fderiv ℂ φ y w • t := by
   rw [e.fderiv_eq, ((h.hasFDerivAt.smul_const t).restrictScalars ℝ).fderiv]
   rfl
 
-theorem realPeriodCoords (h : DifferentiableAt ℂ φ y) (e : f =ᶠ[𝓝 y] fun z => φ z • t) (j : Fin n) :
+theorem fderiv_antiholomorphic_part_eq_zero (h : DifferentiableAt ℂ φ y) (e : f =ᶠ[𝓝 y] fun z => φ z • t) (j : Fin n) :
     fderiv ℝ f y (Pi.single j 1) + I • fderiv ℝ f y (Pi.single j I) = 0 := by
   have s : (Pi.single j I : Fin n → ℂ) = I • (Pi.single j 1 : Fin n → ℂ) := by rw [← Pi.single_smul, smul_eq_mul, mul_one]
-  rw [coordinateTransformDerivatives h e, coordinateTransformDerivatives h e, s, map_smul, smul_smul, smul_eq_mul, ← mul_assoc, I_mul_I, neg_one_mul, neg_smul, add_neg_cancel]
+  rw [fderiv_real_eq_complex_smul h e, fderiv_real_eq_complex_smul h e, s, map_smul, smul_smul, smul_eq_mul, ← mul_assoc, I_mul_I, neg_one_mul, neg_smul, add_neg_cancel]
 
-theorem rho2 (V : Type) [NormedAddCommGroup V] [NormedSpace ℂ V] : ∃ ρ : (V →L[ℂ] V) →ₐ[ℂ] Module.End ℂ V, ∀ X v, ρ X v = X v :=
+theorem exists_toEnd_algHom (V : Type) [NormedAddCommGroup V] [NormedSpace ℂ V] : ∃ ρ : (V →L[ℂ] V) →ₐ[ℂ] Module.End ℂ V, ∀ X v, ρ X v = X v :=
   ⟨AlgHom.mk' ContinuousLinearMap.toLinearMapRingHom fun _ _ => rfl, fun _ _ => rfl⟩
 
-theorem exists_lattice_matrix_factorization (q : V →L⋆[ℂ] V →L[ℂ] ℂ) (h : q t t = 1) (c : ℂ) (r : ℝ) : q (c • t) (c • t) / r = (‖c‖ ^ 2 / r : ℝ) := by
+theorem sesq_smul_self_div (q : V →L⋆[ℂ] V →L[ℂ] ℂ) (h : q t t = 1) (c : ℂ) (r : ℝ) : q (c • t) (c • t) / r = (‖c‖ ^ 2 / r : ℝ) := by
   rw [map_smul, map_smulₛₗ, ContinuousLinearMap.smul_apply, h, smul_eq_mul, smul_eq_mul, mul_one, mul_conj']
   push_cast
   rfl

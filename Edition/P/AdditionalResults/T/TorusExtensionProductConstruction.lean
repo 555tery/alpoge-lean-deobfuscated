@@ -22,7 +22,7 @@ abbrev FreeCharLattice : Type := Abelianization (FreeGroup (Fin t))
 abbrev splitTorus2 (K : Ground2) : Over (Spec (.of K)) :=
   (Spec (.of (MonoidAlgebra K (FreeCharLattice t)))).asOver (Spec (.of K))
 
-def unitsEquiv (R : Type) [CommRing R] : (Fin t → Rˣ) ≃* (FreeCharLattice t →* R) where
+def unitsEquivCharHom (R : Type) [CommRing R] : (Fin t → Rˣ) ≃* (FreeCharLattice t →* R) where
   toFun u := (Units.coeHom R).comp (Abelianization.lift (FreeGroup.lift u))
   invFun φ j := φ.toHomUnits (Abelianization.of (FreeGroup.of j))
   left_inv u := funext fun j => Units.ext (by simp)
@@ -34,26 +34,26 @@ def unitsEquiv (R : Type) [CommRing R] : (Fin t → Rˣ) ≃* (FreeCharLattice t
     simp
 
 def torusEvalHom {R : Type} [CommRing R] (i : K →+* R) (u : Fin t → Rˣ) : MonoidAlgebra K (FreeCharLattice t) →+* R :=
-  MonoidAlgebra.liftNCRingHom i (unitsEquiv t R u) fun _ _ => Commute.all _ _
+  MonoidAlgebra.liftNCRingHom i (unitsEquivCharHom t R u) fun _ _ => Commute.all _ _
 
 theorem torusEvalHom_comp {R S : Type} [CommRing R] [CommRing S] (i : K →+* R) (f : R →+* S) (u : Fin t → Rˣ) :
     torusEvalHom t (f.comp i) (fun j => Units.map (f : R →* S) (u j)) = f.comp (torusEvalHom t i u) := by
   refine MonoidAlgebra.ringHom_ext (fun a => ?_) fun m => ?_
   · simp [torusEvalHom]
-  · have h : unitsEquiv t S (fun j => Units.map (f : R →* S) (u j)) = (f : R →* S).comp (unitsEquiv t R u) := by
+  · have h : unitsEquivCharHom t S (fun j => Units.map (f : R →* S) (u j)) = (f : R →* S).comp (unitsEquivCharHom t R u) := by
       ext
-      simp [unitsEquiv]
+      simp [unitsEquivCharHom]
     simp [torusEvalHom, h]
 
-def changePointEquiv {R : Type} [CommRing R] (i : K →+* R) : (Fin t → Rˣ) ≃* (Over.mk (specMap2 i) ⟶ splitTorus2 t K) :=
+def torusPointsEquiv {R : Type} [CommRing R] (i : K →+* R) : (Fin t → Rˣ) ≃* (Over.mk (specMap2 i) ⟶ splitTorus2 t K) :=
   letI := i.toAlgebra
-  (unitsEquiv t R).trans ((MonoidAlgebra.liftMulEquiv (R := K) (M := FreeCharLattice t) (A := R)).trans Spec.mapMulEquiv)
+  (unitsEquivCharHom t R).trans ((MonoidAlgebra.liftMulEquiv (R := K) (M := FreeCharLattice t) (A := R)).trans Spec.mapMulEquiv)
 
 theorem torusPointEquiv_left {R : Type} [CommRing R] (i : K →+* R) (u : Fin t → Rˣ) :
-    (changePointEquiv t i u).left = Spec.map (CommRingCat.ofHom (torusEvalHom t i u)) := by
+    (torusPointsEquiv t i u).left = Spec.map (CommRingCat.ofHom (torusEvalHom t i u)) := by
   letI := i.toAlgebra
-  have h : (changePointEquiv t i u).left = Spec.map (CommRingCat.ofHom
-      (MonoidAlgebra.lift K R (FreeCharLattice t) (unitsEquiv t R u)).toRingHom) := rfl
+  have h : (torusPointsEquiv t i u).left = Spec.map (CommRingCat.ofHom
+      (MonoidAlgebra.lift K R (FreeCharLattice t) (unitsEquivCharHom t R u)).toRingHom) := rfl
   rw [h]
   congr 2
 
@@ -72,36 +72,36 @@ end Product
 
 variable (A : AbelianVariety2 K)
 
-def additive_identities : AbelianGroupModel K where
+def torusProduct : AbelianGroupModel K where
   toGrp := A.toGrp ⊗ Grp.mk (splitTorus2 t K)
   comm := inferInstanceAs (IsCommMonObj (A.X ⊗ splitTorus2 t K))
   base := A
   proj := fst _ _
   t := t
-  torusElement i := prodHomMulEquiv.symm.toMonoidHom.comp ((MonoidHom.inr _ _).comp (changePointEquiv t i).toMonoidHom)
+  torusElement i := prodHomMulEquiv.symm.toMonoidHom.comp ((MonoidHom.inr _ _).comp (torusPointsEquiv t i).toMonoidHom)
   baseChange6 {R S} _ _ i f u := by
     let h : Over.mk (specMap2 (f.comp i)) ⟶ Over.mk (specMap2 i) := Over.homMk (specMap2 f)
       (Spec.map_comp (CommRingCat.ofHom i) (CommRingCat.ofHom f)).symm
-    have hτ : h ≫ changePointEquiv t i u = changePointEquiv t (f.comp i) fun j => Units.map (f : R →* S) (u j) := by
+    have hτ : h ≫ torusPointsEquiv t i u = torusPointsEquiv t (f.comp i) fun j => Units.map (f : R →* S) (u j) := by
       apply Over.OverMorphism.ext
       rw [Over.comp_left, torusPointEquiv_left, torusPointEquiv_left, torusEvalHom_comp]
       exact (Spec.map_comp (CommRingCat.ofHom (torusEvalHom t i u)) (CommRingCat.ofHom f)).symm
-    have key : h ≫ lift (1 : Over.mk (specMap2 i) ⟶ A.X) (changePointEquiv t i u) =
-        lift (1 : Over.mk (specMap2 (f.comp i)) ⟶ A.X) (changePointEquiv t (f.comp i) fun j => Units.map (f : R →* S) (u j)) := by
+    have key : h ≫ lift (1 : Over.mk (specMap2 i) ⟶ A.X) (torusPointsEquiv t i u) =
+        lift (1 : Over.mk (specMap2 (f.comp i)) ⟶ A.X) (torusPointsEquiv t (f.comp i) fun j => Units.map (f : R →* S) (u j)) := by
       rw [comp_lift, MonObj.comp_one, hτ]
     have := congrArg CommaMorphism.left key
     exact this.symm
-  torusElementInjective i _ _ hab := (changePointEquiv t i).injective (congrArg Prod.snd (prodHomMulEquiv.symm.injective hab))
+  torusElementInjective i _ _ hab := (torusPointsEquiv t i).injective (congrArg Prod.snd (prodHomMulEquiv.symm.injective hab))
   exact i P := by
     constructor
     · intro hP
-      refine ⟨(changePointEquiv t i).symm (P ≫ snd _ _), ?_⟩
+      refine ⟨(torusPointsEquiv t i).symm (P ≫ snd _ _), ?_⟩
       apply prodHomMulEquiv.injective
       simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply, MonoidHom.inr_apply,
         MulEquiv.apply_symm_apply]
       exact Prod.ext hP.symm rfl
     · rintro ⟨u, rfl⟩
-      exact congrArg Prod.fst (prodHomMulEquiv.apply_symm_apply ((1 : _ ⟶ A.X), changePointEquiv t i u))
+      exact congrArg Prod.fst (prodHomMulEquiv.apply_symm_apply ((1 : _ ⟶ A.X), torusPointsEquiv t i u))
   exists_local_section x := ⟨⊤, (⊤ : A.X.left.Opens).ι ≫ (lift (𝟙 A.X) (toUnit A.X ≫ η[splitTorus2 t K])).left, trivial, by
     change _ ≫ _ ≫ (fst A.X (splitTorus2 t K)).left = _
     rw [← Over.comp_left, lift_fst, Over.id_left, Category.comp_id]⟩
@@ -109,7 +109,7 @@ def additive_identities : AbelianGroupModel K where
 end ExistsExtensionOfTorusRank
 
 open ExistsExtensionOfTorusRank in
-theorem exists_extension_with_torus : ExistsExtensionOfTorusRank := fun _ A t => ⟨additive_identities t A, rfl, rfl⟩
+theorem exists_extension_with_torus : ExistsExtensionOfTorusRank := fun _ A t => ⟨torusProduct t A, rfl, rfl⟩
 
 end
 

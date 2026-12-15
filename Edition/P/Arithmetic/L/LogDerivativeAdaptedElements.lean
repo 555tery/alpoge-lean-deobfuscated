@@ -123,7 +123,8 @@ theorem exists_bounded4 (q : MvPolynomial (Fin n) ℤ) : ∃ h, Bounded2 h q := 
   refine ⟨q.totalDegree + ∑ a ∈ q.support, (q.coeff a).natAbs, by omega, ?_⟩
   exact (Nat.le_add_left _ _).trans Nat.lt_two_pow_self.le
 
-theorem adapted_aeval_of_not_dvd (hD : isDualDerivationBasis D z) (hLocalCondition5 : isCoordinateDivisorial O z i) {q : MvPolynomial (Fin n) ℤ}
+theorem adapted_aeval_of_not_dvd (hD : isDualDerivationBasis D z) (hLocalCondition5 : isCoordinateDivisorial O z i)
+    {q : MvPolynomial (Fin n) ℤ}
     (hq : ¬ X i ∣ q) : isAdapted O z D i (aeval z q) := by
   obtain ⟨h, hb⟩ := exists_bounded4 q
   obtain ⟨hc, hzAux2, hunit⟩ := hLocalCondition5 h
@@ -173,7 +174,8 @@ theorem exists_clear_denominators3 (p : MvPolynomial (Fin n) ℚ) :
     obtain ⟨N, hN, p', h⟩ := hp
     exact ⟨N, hN, p' * X k, by rw [map_mul, map_X, h, mul_assoc]⟩
 
-theorem adapted_aeval_rat (hz : IsTranscendenceBasis ℚ z) (hD : isDualDerivationBasis D z) (hLocalCondition5 : isCoordinateDivisorial O z i)
+theorem adapted_aeval_rat (hz : IsTranscendenceBasis ℚ z) (hD : isDualDerivationBasis D z) (hLocalCondition5 :
+    isCoordinateDivisorial O z i)
     {r : MvPolynomial (Fin n) ℚ} (hr : aeval z r ≠ 0) : isAdapted O z D i (aeval z r) := by
   have hc := (hLocalCondition5 0).1
   have hzi : z i ≠ 0 := hz.1.ne_zero i
@@ -194,9 +196,11 @@ theorem adapted_aeval_rat (hz : IsTranscendenceBasis ℚ z) (hD : isDualDerivati
   exact (adapted_rat_cast hc.1 (Nat.cast_ne_zero.2 hN)).inv2.mul hzi
     (((adapted_coordinate hD hzi).pow hzi a).mul hzi (adapted_aeval_of_not_dvd hD hLocalCondition5 hq))
 
-theorem extends_on_generated (hz : IsTranscendenceBasis ℚ z) (hD : isDualDerivationBasis D z) (hLocalCondition5 : isCoordinateDivisorial O z i) {g : K}
+theorem extends_on_generated (hz : IsTranscendenceBasis ℚ z) (hD : isDualDerivationBasis D z) (hLocalCondition5 :
+    isCoordinateDivisorial O z i) {g : K}
     (hg : g ∈ gen z) :
-    TensorValuationExtension.LogDerivBounded O True (z i • D i) g ∧ ∀ j, j ≠ i → TensorValuationExtension.LogDerivBounded O False (D j) g := by
+    TensorValuationExtension.LogDerivBounded O True (z i • D i) g ∧ ∀ j, j ≠ i →
+        TensorValuationExtension.LogDerivBounded O False (D j) g := by
   by_cases hg0 : g = 0
   · subst hg0
     simp [TensorValuationExtension.LogDerivBounded]

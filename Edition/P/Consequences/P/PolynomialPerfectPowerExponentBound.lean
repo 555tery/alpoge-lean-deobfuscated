@@ -19,7 +19,7 @@ namespace ArithmeticResults
 
 open NumberField IsDedekindDomain Module Polynomial StatementData WithZero
 
-section Bounds9
+section NumberFieldBounds5
 
 variable {L : Type} [Field L] [NumberField L]
 
@@ -114,7 +114,7 @@ private theorem exists_places_root_valuation_multiple {f : L[X]} (hf : f ≠ 0) 
     linarith
   · exact ⟨0, 0, by rw [heq, exp_zero], by simp⟩
 
-end Bounds9
+end NumberFieldBounds5
 
 private theorem div_gcd_dvd_of_mul_eq_mul {k K m : ℕ} {α β : ℤ} (hk : k ∣ K) (hm : 0 < m)
     (h : (k : ℤ) * α = m * β) : ((m / Nat.gcd m K : ℕ) : ℤ) ∣ α := by

@@ -25,13 +25,13 @@ theorem eval_cleared_mul_inv_pow {A S σ' : Type} [CommRing A] [CommRing S] (g :
   refine Finset.sum_congr rfl fun m hm => ?_
   rw [eval₂_monomial, eval₂_monomial, map_mul, map_pow]
   have hs : (m.sum fun _ t => t) ≤ e := (le_totalDegree hm).trans hP
-  have hProdBound : (m.prod fun l t => (u * Y l) ^ t) = u ^ (m.sum fun _ t => t) * m.prod fun l t => Y l ^ t := by
+  have hProdFactor : (m.prod fun l t => (u * Y l) ^ t) = u ^ (m.sum fun _ t => t) * m.prod fun l t => Y l ^ t := by
     simp only [mul_pow]
     rw [Finsupp.prod_mul]
     congr 1
     unfold Finsupp.prod Finsupp.sum
     rw [Finset.prod_pow_eq_pow_sum]
-  rw [hProdBound]
+  rw [hProdFactor]
   have he : u ^ e = u ^ (m.sum fun _ t => t) * u ^ (e - m.sum fun _ t => t) := by
     rw [← pow_add, Nat.add_sub_cancel' hs]
   have h1 : u ^ (e - m.sum fun _ t => t) * g Δ ^ (e - m.sum fun _ t => t) = 1 := by
@@ -112,8 +112,8 @@ end WittRelationEvaluation
 
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField WittRelationEvaluation in
 theorem witt_coordinate_relation_eval : RestrictedScalarsRelations := by
-  intro F _ _ d ι κ n k θ f Δ co ρ' ρ p _ σ _hT hpDvdDelta hdeg hrel i q j hj
-  have hunit := is_unit_witt_int_of_not_dvd (p := p) Δ hpDvdDelta
+  intro F _ _ d ι κ n k θ f Δ co ρ' ρ p _ σ _hT hRhoSpec hSigmaSpec hrel i q j hj
+  have hunit := is_unit_witt_int_of_not_dvd (p := p) Δ hRhoSpec
   have hu : WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))
       (Ring.inverse (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p))) *
       (Δ : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))) = 1 := by
@@ -121,7 +121,7 @@ theorem witt_coordinate_relation_eval : RestrictedScalarsRelations := by
       ← map_mul, Ring.inverse_mul_cancel _ hunit, map_one]
   have hE := eval_of_cleared_coordinate_relation θ Δ (fun b => ρ' (i, b)) (ρ i)
     ((WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))).comp (σ q))
-    (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) _ hu (hdeg i) (hrel i)
+    (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) _ hu (hSigmaSpec i) (hrel i)
   beta_reduce at hE
   refine AdditionPullback.truncate_eq_iff_coeff.1 ?_ j hj
   have hR : (∑ b : Fin d, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))

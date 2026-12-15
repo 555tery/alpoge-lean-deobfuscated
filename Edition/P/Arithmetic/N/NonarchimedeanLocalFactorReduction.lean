@@ -11,7 +11,7 @@ public import P.Arithmetic.T.TangentHeightFromConjugateRootBounds
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
-open Polynomial NumberField ArithmeticCore.One ArithmeticCore.UniformSelection.HeightDescent
+open Polynomial NumberField ArithmeticCore.One ArithmeticCore.UniformSelection.PolyNorms
 
 def NonarchimedeanExtensionToAlgClosed : Prop := ∀ (F : Type) [Field F] [NumberField F] (w : AbsoluteValue F ℝ), IsNonarchimedean w →
   ∃ (L : Type) (_ : Field L) (_ : CharZero L) (_ : IsAlgClosed L) (ι : F →+* L) (w' : AbsoluteValue L ℝ),

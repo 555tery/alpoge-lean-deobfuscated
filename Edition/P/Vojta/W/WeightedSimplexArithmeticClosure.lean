@@ -11,7 +11,7 @@ public import P.Vojta.C.CutWeightAndSizedElementBasics
 
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly.ContactFrameExistenceReduction
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent ArithmeticCore.V.AtlasAssembly.CutWeightBasics
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms ArithmeticCore.V.AtlasAssembly.CutWeightBasics
 open Fintype (card)
 
 theorem coeff_l1_norm_add_le {σ : Type} (P Q : MvPolynomial σ ℤ) : coeffNatAbsSum5 (P + Q) ≤ coeffNatAbsSum5 P + coeffNatAbsSum5 Q := by
@@ -80,32 +80,32 @@ theorem locally_realizable_of_level_increase2 {L' k k' : ℕ} (h : 𝒢.Admissib
 
 variable [CharZero F]
 
-theorem weighted_simplex_sum (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) {ι : Type} [Fintype ι]
+theorem weighted_simplex_sum (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hALe17 : a ≤ L) (hX : 2 ≤ X) {ι : Type} [Fintype ι]
     (hι : card ι ≤ a) (t : ι → 𝒢.K) (ht : ∀ i, 𝒢.weightedSimplex X L (t i)) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (∑ i, t i) := by
   classical
-  have h := (hR F 𝒢 a X L).2.2.2.1 ι t (∑ i, MvPolynomial.X i) hs hLimitEq hX (hι.trans (Nat.lt_two_pow_self).le) ht
+  have h := (hR F 𝒢 a X L).2.2.2.1 ι t (∑ i, MvPolynomial.X i) hs hALe17 hX (hι.trans (Nat.lt_two_pow_self).le) ht
     (poly_bound_of_degree_and_coeff_l1_norm_le hX ((MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ => by
       rw [MvPolynomial.totalDegree_X]; have := two_le_size5 L; omega))
-      (coeff_l1_norm_sum_x_le_card.trans (hι.trans (hLimitEq.trans (le_size4 L)))))
+      (coeff_l1_norm_sum_x_le_card.trans (hι.trans (hALe17.trans (le_size4 L)))))
   simpa [map_sum, MvPolynomial.aeval_X] using h
 
-theorem weighted_aeval_quadratic (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) (ha : 1 ≤ a)
+theorem weighted_aeval_quadratic (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hALe17 : a ≤ L) (hX : 2 ≤ X) (ha : 1 ≤ a)
     (P : MvPolynomial (Fin 2) ℤ) (hIndexWeightEq : P.totalDegree ≤ 2) (hnorm : coeffNatAbsSum5 P ≤ 2) {x y : 𝒢.K} (hx : 𝒢.weightedSimplex X L x)
     (hy : 𝒢.weightedSimplex X L y) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (aeval ![x, y] P) :=
-  (hR F 𝒢 a X L).2.2.2.1 (Fin 2) ![x, y] P hs hLimitEq hX
+  (hR F 𝒢 a X L).2.2.2.1 (Fin 2) ![x, y] P hs hALe17 hX
     (by simpa using Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) ha) (fun l => by fin_cases l <;> assumption)
     (poly_bound_of_degree_and_coeff_l1_norm_le hX (hIndexWeightEq.trans (two_le_size5 L)) (hnorm.trans (two_le_size5 L)))
 
-theorem weighted_simplex_sub (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) (ha : 1 ≤ a) {x y : 𝒢.K}
+theorem weighted_simplex_sub (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hALe17 : a ≤ L) (hX : 2 ≤ X) (ha : 1 ≤ a) {x y : 𝒢.K}
     (hx : 𝒢.weightedSimplex X L x) (hy : 𝒢.weightedSimplex X L y) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (x - y) := by
-  have h := weighted_aeval_quadratic hR hs hLimitEq hX ha (MvPolynomial.X 0 + -MvPolynomial.X 1)
+  have h := weighted_aeval_quadratic hR hs hALe17 hX ha (MvPolynomial.X 0 + -MvPolynomial.X 1)
     ((MvPolynomial.totalDegree_add _ _).trans (by simp [MvPolynomial.totalDegree_X, MvPolynomial.totalDegree_neg]))
     ((coeff_l1_norm_add_le _ _).trans (by simp [coeff_l1_norm_x, coeff_l1_norm_neg])) hx hy
   simpa [sub_eq_add_neg] using h
 
-theorem weighted_simplex_mul2 (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) (ha : 1 ≤ a) {x y : 𝒢.K}
+theorem weighted_simplex_mul2 (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hALe17 : a ≤ L) (hX : 2 ≤ X) (ha : 1 ≤ a) {x y : 𝒢.K}
     (hx : 𝒢.weightedSimplex X L x) (hy : 𝒢.weightedSimplex X L y) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (x * y) := by
-  have h := weighted_aeval_quadratic hR hs hLimitEq hX ha (MvPolynomial.X 0 * MvPolynomial.X 1)
+  have h := weighted_aeval_quadratic hR hs hALe17 hX ha (MvPolynomial.X 0 * MvPolynomial.X 1)
     ((MvPolynomial.totalDegree_mul _ _).trans (by simp [MvPolynomial.totalDegree_X])) (by rw [coeff_l1_norm_x_mul_x]; omega)
     hx hy
   simpa using h

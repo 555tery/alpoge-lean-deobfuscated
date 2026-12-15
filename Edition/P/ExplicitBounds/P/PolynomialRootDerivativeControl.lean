@@ -78,7 +78,8 @@ theorem degree_parameter_bounds {g d B : ℕ} (hd : d ≤ g) (hB : B = expTower 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2.DerivativeControlReduction
 
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity MvPolynomial TrivSqZeroExt _root_.StatementData ArithmeticCore.V.Vojta
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity MvPolynomial TrivSqZeroExt
+    _root_.StatementData ArithmeticCore.V.Vojta
   ArithmeticCore.V.ArithmeticRigidity.Interpolation DerivativeControlReduction
 open Fintype (card)
 

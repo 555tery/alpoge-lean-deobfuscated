@@ -62,7 +62,8 @@ theorem arithmetic_action_pow_eq_action_pow (S : ProductCompatibility) (σ : S.E
   | zero => rw [pow_zero, pow_zero, S.arithmeticAction_one_apply]
   | succ j ih => rw [pow_succ, ih, pow_succ, S.arithmeticAction_mul_apply]
 
-theorem has_arithmetic_action (S : ProductCompatibility) (σ : S.E ≃ₐ[S.k] S.E) {x : S.G.RationalPoint2 S.E} {w : Fin (S.r + 1) → S.E} (h : x.Has2 w) :
+theorem has_arithmetic_action (S : ProductCompatibility) (σ : S.E ≃ₐ[S.k] S.E) {x : S.G.RationalPoint2 S.E} {w :
+    Fin (S.r + 1) → S.E} (h : x.Has2 w) :
     (S.act2 σ x).Has2 fun l => σ (w l) :=
   S.G.map_has_coords S.homogeneous (σ : S.E →ₐ[S.k] S.E) h
 
@@ -75,7 +76,8 @@ theorem in_chart_map_aut (S : ProductCompatibility) (σ : S.E ≃ₐ[S.k] S.E) {
 theorem in_chart_of_bounded_relations (S : ProductCompatibility) {g : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) {Ω₁ ι : Type} [Field Ω₁]
     [Algebra S.k Ω₁] (W : ι → Ω₁) (modularRelationBound : ι → S.E) {M : ℕ} (hMemSpan : 2 + g ≤ M)
     (hrel : ∀ h : MvPolynomial ι ℤ, Bounded2 M h → aeval modularRelationBound h = 0 → aeval W h = 0) (baseCoord2 : ι)
-    (hWNone : W baseCoord2 = algebraMap S.k Ω₁ θ) (hLogXLe3 : modularRelationBound baseCoord2 = algebraMap S.k S.E θ) (boxCoord : Fin (S.r + 1) → ι)
+    (hWNone : W baseCoord2 = algebraMap S.k Ω₁ θ) (hLogXLe3 : modularRelationBound baseCoord2 =
+        algebraMap S.k S.E θ) (boxCoord : Fin (S.r + 1) → ι)
     {o : Fin (S.r + 1)} (ho : S.ω.InChart2 o fun l => modularRelationBound (boxCoord l)) : S.ω.InChart2 o fun l => W (boxCoord l) := by
   obtain ⟨_, ⟨-, -, -, -, -, -, hRhoAux5, -⟩, -⟩ := hS
   refine ⟨ho.1, ?_, fun i => ?_⟩

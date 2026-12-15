@@ -18,7 +18,7 @@ import P.Arithmetic.S.SquarefreeHeightAndPolynomialCorollaries
 import P.Arithmetic.E.ExplicitHeightAndNaturalTowerBounds
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm
+open ArithmeticCore.Gadget
 
 theorem explicit_multiplier_le_tower_nine {q : ℕ} (hq : 3 ≤ q) (d t : ℕ) :
     squarefreeHeightConstant factorizationConstant E.importedConstantZero importedBlockSize (LocalCertificateExistence.rootAuxiliaryOffset q) (LocalCertificateExistence.certificateDepth q) (LocalCertificateExistence.certificateSizeBound q) d q t ≤

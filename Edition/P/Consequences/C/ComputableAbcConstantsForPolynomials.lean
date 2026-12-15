@@ -23,7 +23,8 @@ theorem linear_disc_poly_bound_of_abc {A : ℕ → ℕ → ℕ} (hA : ∀ d m : 
   composed_bound_uniform number_field_polynomial_transfer hA
 
 theorem computable_composedConstUniform {A : ℕ → ℕ → ℕ} (hA : Computable₂ A) :
-    Computable fun p : ℕ × ℕ × ℕ × ℕ => composedConstUniform polynomialTransferDenominator polynomialTransferConstant A p.1 p.2.1 p.2.2.1 p.2.2.2 :=
+    Computable fun p : ℕ × ℕ × ℕ × ℕ => composedConstUniform polynomialTransferDenominator polynomialTransferConstant
+        A p.1 p.2.1 p.2.2.1 p.2.2.2 :=
   composedConstUniform_computable primrec_degreeBound.to_comp primrec_exponentBound.to_comp hA
 
 theorem normalized_disc_poly_bound_of_sharp {C' : ℕ → ℕ → ℕ} (hC : ∀ d m : ℕ, SharpInequalityAt2 d (1 / ((m : ℝ) + 1)) (C' d m)) :

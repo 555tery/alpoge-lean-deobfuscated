@@ -14,7 +14,8 @@ open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
 namespace top_level_reduction
 
-theorem dim_lt_of_lt_of_valuation_order_eq3 {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (reduction_main2 : secondaryOrder x = secondaryOrder y) (h : x < y) : size2 x < size2 y := by
+theorem dim_lt_of_lt_of_valuation_order_eq3 {x y : Γ} (hx : x ≠ 0) (hy : y ≠ 0) (reduction_main2 : secondaryOrder x =
+    secondaryOrder y) (h : x < y) : size2 x < size2 y := by
   obtain ⟨x', rfl⟩ := WithZero.ne_zero_iff_exists.mp hx
   obtain ⟨y', rfl⟩ := WithZero.ne_zero_iff_exists.mp hy
   simp only [size2, secondaryOrder, WithZero.coe_ne_zero, dite_false, WithZero.unzero_coe] at reduction_main2 ⊢
@@ -177,7 +178,8 @@ theorem coord_ratio_mem_box {K F : Type} [Field K] [Field F] [Algebra K F] (D : 
   exact get_div_get_mem_bounded_products _ _ fun e => h (Fin.ext (by have := Fin.mk.inj_iff.mp e; omega))
 
 theorem deriv_coord_ratio_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
-    {D : Derivation K F F} {a : Fin 4 → F} (ha : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) {i j : Fin 4} (hij : i ≠ j) :
+    {D : Derivation K F F} {a : Fin 4 → F} (ha : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a)
+        {i j : Fin 4} (hij : i ≠ j) :
     D (a i / a j) ≠ 0 := by
   intro h0
   apply ha.exists_nondegenerate_index i j hij
@@ -190,7 +192,8 @@ theorem deriv_coord_ratio_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem direction_ratio_le_one_of_base_max {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hNonzero : ∀ k, a k ≠ 0)
-    (hS : ¬ HasNonconstantReduction S a) {i : Fin 4} (hi : S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) (d : S.Dir) (k : Fin 4) :
+    (hS : ¬ HasNonconstantReduction S a) {i : Fin 4} (hi : S.projectedUnitValuation (a i) =
+        n746359 S.projectedUnitValuation a) (d : S.Dir) (k : Fin 4) :
     S.w d (a k / a i) ≤ 1 := by
   simp only [HasNonconstantReduction, not_exists, not_and, not_forall, not_not] at hS
   obtain ⟨c, hc⟩ := hS i k hi
@@ -268,8 +271,10 @@ theorem order_finset_sup_eq_zero {ι : Type} [DecidableEq ι] (s : Finset ι) (f
 theorem aux_orders_zero_of_trivial_order {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (hw : ∀ g, secondaryOrder (w g) = 0)
     (a : Fin 4 → F) :
-    secondaryOrder (primaryBoundSquared D w δ a) = 0 ∧ secondaryOrder (secondaryBound D w δ a) = 0 ∧ secondaryOrder (chartBoundSup D w δ a) = 0 ∧
-      secondaryOrder (normalizedFirstMinor D w a) = 0 ∧ secondaryOrder (f670928 D w a) = 0 ∧ secondaryOrder (normalizedCubicMinor D w δ a 2) = 0 ∧
+    secondaryOrder (primaryBoundSquared D w δ a) = 0 ∧ secondaryOrder (secondaryBound D w δ a) = 0 ∧
+        secondaryOrder (chartBoundSup D w δ a) = 0 ∧
+      secondaryOrder (normalizedFirstMinor D w a) = 0 ∧ secondaryOrder (f670928 D w a) = 0 ∧
+          secondaryOrder (normalizedCubicMinor D w δ a 2) = 0 ∧
       secondaryOrder (normalizedCubicMinorSup D w δ a) = 0 := by
   have hA : ∀ b : Fin 4 → F, secondaryOrder (n746359 w b) = 0 := fun b =>
     order_finset_sup_eq_zero _ _ fun i => hw _
@@ -511,7 +516,8 @@ theorem top_level_reduction2 : TopLevelReduction := by
   have hOrderT2 : secondaryOrder T = 0 := by rw [hTDef]; exact order_mul_eq_zero3 ((C.S C.root).real2 2) hXProp
   have hTMul2 : ∀ x, (C.S x).projectedUnitValuation 2 * X = T := fun x => by rw [hTDef, base_two_eq_root2 a _ C x]
   have hStepAux3 : ∀ x d, (C.S x).w d 2 * X = T := fun x d => by rw [direction_two_eq_base_two (C.S x) d, hTMul2]
-  have hCoverOrder : ∀ x, secondaryOrder (selectedSecondaryBound D (C.S x).projectedUnitValuation (C.S x).δ0 a (algebraMap K F z)) = 0 := fun x =>
+  have hCoverOrder : ∀ x, secondaryOrder (selectedSecondaryBound D (C.S x).projectedUnitValuation (C.S x).δ0 a
+      (algebraMap K F z)) = 0 := fun x =>
     (global_orders_zero_of_trivial_order D (C.S x).projectedUnitValuation (C.S x).δ0 a _ (C.S x).real2).2
   have hN : ∀ x d, size2 (max (selectedSecondaryBound D ((C.S x).w d) ((C.S x).δ d) a (algebraMap K F z)) T) =
       size2 (max (selectedSecondaryBound D (C.S x).projectedUnitValuation (C.S x).δ0 a (algebraMap K F z)) T) := fun x d => by

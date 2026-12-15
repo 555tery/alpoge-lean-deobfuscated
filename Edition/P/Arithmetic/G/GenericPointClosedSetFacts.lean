@@ -34,22 +34,22 @@ private theorem exists_open_genericPoint_unit (f : V.K) :
 
 private theorem exists_proper_closed_isUnitAt_of_finite (Φ : Set V.K) (hΦ : Φ.Finite) (h0 : 0 ∉ Φ) :
     ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ ∀ x ∉ Z, ∀ f ∈ Φ, IsUnitAt2 x f := by
-  choose U hGenMem3 hU using exists_open_genericPoint_unit (V := V)
+  choose U hGenericMem3 hU using exists_open_genericPoint_unit (V := V)
   refine ⟨⟨⋃ f ∈ Φ, ((U f : Set V.X))ᶜ,
     hΦ.isClosed_biUnion fun f _ => (U f).isOpen.isClosed_compl⟩, ?_, ?_⟩
   · refine (ne_top_iff_genericPoint_not_mem _).2 fun hη => ?_
     obtain ⟨f, _, hf⟩ := Set.mem_iUnion₂.mp hη
-    exact hf (hGenMem3 f)
+    exact hf (hGenericMem3 f)
   · intro x hx f hf
     refine hU f (fun h => h0 (h ▸ hf)) x ?_
     by_contra hn
     exact hx (Set.mem_iUnion₂.mpr ⟨f, hf, hn⟩)
 
 private theorem exists_proper_closed_supset_support (D : V.Divisor2) : ∃ Z : Closeds V.X, Z ≠ ⊤ ∧ D.exists_proper_closed_supset_support ⊆ Z := by
-  obtain ⟨U, hGenMem3, hU⟩ := D.locally (genericPoint V.X)
+  obtain ⟨U, hGenericMem3, hU⟩ := D.locally (genericPoint V.X)
   obtain ⟨U', hUOpen, hU'⟩ := exists_open_genericPoint_unit (D.eqn (genericPoint V.X))
   refine ⟨⟨((U ⊓ U' : V.X.Opens) : Set V.X)ᶜ, (U ⊓ U').isOpen.isClosed_compl⟩, ?_, ?_⟩
-  · exact (ne_top_iff_genericPoint_not_mem _).2 fun hη => hη ⟨hGenMem3, hUOpen⟩
+  · exact (ne_top_iff_genericPoint_not_mem _).2 fun hη => hη ⟨hGenericMem3, hUOpen⟩
   · intro y hy hyU
     apply hy
     have h₁ := hU y hyU.1

@@ -30,7 +30,8 @@ theorem nonarchimedean_nat_cast_le_one {F : Type} [Field F] {w : AbsoluteValue F
     w n ≤ 1 :=
   hw.apply_natCast_le_one (by simp) (map_one w)
 
-theorem complex_shift_chain_condition (B : ℕ) (hB : 0 < B) : Interpolation.ShiftChainCondition (NormedField.toAbsoluteValue ℂ) B (1 / B) := by
+theorem complex_shift_chain_condition (B : ℕ) (hB : 0 < B) : Interpolation.ShiftChainCondition
+    (NormedField.toAbsoluteValue ℂ) B (1 / B) := by
   have hB' : (1 : ℝ) ≤ B := by exact_mod_cast hB
   have hB0 : (0 : ℝ) < B := by exact_mod_cast hB
   refine ⟨by positivity, by rw [div_le_one hB0]; exact hB', ?_, ?_⟩
@@ -68,6 +69,7 @@ namespace Interpolation
 open ArithmeticCore.V.ArithmeticRigidity.Interpolation
 
 theorem shift_chain_conditions : Interpolation.ShiftChainConditions := fun B hB =>
-  ⟨ShiftChainConditions.complex_shift_chain_condition B hB, fun F _ _ w hw => ShiftChainConditions.nonarchimedean_shift_chain_condition B F w hw⟩
+  ⟨ShiftChainConditions.complex_shift_chain_condition B hB, fun F _ _ w hw =>
+      ShiftChainConditions.nonarchimedean_shift_chain_condition B F w hw⟩
 
 end ArithBounds.CountingFieldsBounds2.Interpolation

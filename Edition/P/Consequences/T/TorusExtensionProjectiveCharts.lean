@@ -35,19 +35,19 @@ variable (D : E.ChartData) {n : ℕ} {ρ' : Fin n → MvPolynomial (Fin (ambient
 def FieldInequalityAt {R : Type} [CommRing R] [Algebra k R] (P : E.CoordinateFamily R) (c : Fin (ambientDimension r t + 1))
     (y : Fin (ambientDimension r t + 1) → R) : Prop :=
   (IsDiagonalChart r t c ∨ Subsingleton R) ∧ ∃ (x : Fin (r + 1) → R) (u : Fin t → Rˣ) (h : T.FieldInequalityAt (E.proj P) (index r t c).1 x),
-    P = D.sec (index r t c).1 R ⟨x, T.eq_of_heightBound h⟩ + E.torusElement (.ofMul u) ∧ y = D.liftedCoords3 (index r t c).1 x u
+    P = D.sec (index r t c).1 R ⟨x, T.pointLift h⟩ + E.torusElement (.ofMul u) ∧ y = D.liftedCoords3 (index r t c).1 x u
 
 private theorem exists_section_add_torus {R : Type} [CommRing R] [Algebra k R] {P : E.CoordinateFamily R} {b : Fin (r + 1)}
     {x : Fin (r + 1) → R} (h : T.FieldInequalityAt (E.proj P) b x) :
-    ∃ u : Fin t → Rˣ, P = D.sec b R ⟨x, T.eq_of_heightBound h⟩ + E.torusElement (.ofMul u) := by
-  have h0 : E.proj (P - D.sec b R ⟨x, T.eq_of_heightBound h⟩) = 0 := by
-    rw [map_sub, T.ext (D.sectionBound b R ⟨x, T.eq_of_heightBound h⟩) h, sub_self]
+    ∃ u : Fin t → Rˣ, P = D.sec b R ⟨x, T.pointLift h⟩ + E.torusElement (.ofMul u) := by
+  have h0 : E.proj (P - D.sec b R ⟨x, T.pointLift h⟩) = 0 := by
+    rw [map_sub, T.ext (D.sectionBound b R ⟨x, T.pointLift h⟩) h, sub_self]
   obtain ⟨u, hu⟩ := (E.exact _).1 h0
   exact ⟨Additive.toMul u, by rw [ofMul_toMul, hu]; abel⟩
 
 private theorem chart_of_section_add_torus {R : Type} [CommRing R] [Algebra k R] {P : E.CoordinateFamily R} {c : Fin (ambientDimension r t + 1)}
     {b : Fin (r + 1)} {x : Fin (r + 1) → R} {u : Fin t → Rˣ} (hc : IsDiagonalChart r t c ∨ Subsingleton R)
-    (hb : (index r t c).1 = b) (h : T.FieldInequalityAt (E.proj P) b x) (hP : P = D.sec b R ⟨x, T.eq_of_heightBound h⟩ + E.torusElement (.ofMul u)) :
+    (hb : (index r t c).1 = b) (h : T.FieldInequalityAt (E.proj P) b x) (hP : P = D.sec b R ⟨x, T.pointLift h⟩ + E.torusElement (.ofMul u)) :
     D.FieldInequalityAt P c (D.liftedCoords3 b x u) := by
   subst hb
   exact ⟨hc, x, u, h, hP, rfl⟩
@@ -60,13 +60,13 @@ private theorem restrict_coordinates_base {R : Type} [CommRing R] [Algebra k R] 
 private theorem restrict_coordinates_unit {R : Type} [CommRing R] [Algebra k R] {Q : T.CoordinateFamily R} {b : Fin (r + 1)}
     {x : Fin (r + 1) → R} (h : T.FieldInequalityAt Q b x) (u : Fin t → Rˣ) (j : Fin t) :
     D.liftedCoords3 b x u ((index r t).symm (b, b, some (j, true))) = u j := by
-  simp only [liftedCoords3, Equiv.apply_symm_apply, D.chartRestriction b R Q x h, (T.eq_of_heightBound h).1, torusFactor, one_mul]
+  simp only [liftedCoords3, Equiv.apply_symm_apply, D.chartRestriction b R Q x h, (T.pointLift h).1, torusFactor, one_mul]
 
 private theorem restrict_coordinates_change_chart {R : Type} [CommRing R] [Algebra k R] {Q : T.CoordinateFamily R} {b b' : Fin (r + 1)}
     {x x' : Fin (r + 1) → R} (hx : T.FieldInequalityAt Q b x) (hx' : T.FieldInequalityAt Q b' x') {u u' : Fin t → Rˣ}
-    (h : D.sec b R ⟨x, T.eq_of_heightBound hx⟩ + E.torusElement (.ofMul u) = D.sec b' R ⟨x', T.eq_of_heightBound hx'⟩ + E.torusElement (.ofMul u')) :
+    (h : D.sec b R ⟨x, T.pointLift hx⟩ + E.torusElement (.ofMul u) = D.sec b' R ⟨x', T.pointLift hx'⟩ + E.torusElement (.ofMul u')) :
     D.liftedCoords3 b x u = x b' ^ (D.N + 1) • D.liftedCoords3 b' x' u' := by
-  have hd : D.sec b R ⟨x, T.eq_of_heightBound hx⟩ - D.sec b' R ⟨x', T.eq_of_heightBound hx'⟩ = E.torusElement (.ofMul (u' / u)) := by
+  have hd : D.sec b R ⟨x, T.pointLift hx⟩ - D.sec b' R ⟨x', T.pointLift hx'⟩ = E.torusElement (.ofMul (u' / u)) := by
     rw [ofMul_div, map_sub, sub_eq_sub_iff_add_eq_add, h, add_comm]
   have hxx := T.compatible3 hx hx'
   funext c
@@ -77,19 +77,19 @@ private theorem restrict_coordinates_change_chart {R : Type} [CommRing R] [Algeb
   ring
 
 section
-variable (hT : ∀ j, T.IsChart2 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
+variable (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
 include hT hV hC
 
 theorem chart_spec {R : Type} [CommRing R] [Algebra k R] {P : E.CoordinateFamily R} {j x} (h : D.FieldInequalityAt P j x) :
     x j = 1 ∧ ∀ i, aeval x (ρ' i) = 0 := by
   obtain ⟨hc, x0, u, h0, -, rfl⟩ := h
-  refine ⟨?_, hV R _ x0 u (T.eq_of_heightBound h0).1 (T.eq_of_heightBound h0).2⟩
+  refine ⟨?_, hV R _ x0 u (T.pointLift h0).1 (T.pointLift h0).2⟩
   rcases hc with hc | hc
   · have hj : j = (index r t).symm ((index r t j).1, (index r t j).1, none) :=
       (index r t).injective (by rw [Equiv.apply_symm_apply]; exact Prod.ext rfl (Prod.ext hc.1 hc.2))
     have h2 := D.restrict_coordinates_base h0 u (index r t j).1
     rw [← hj] at h2
-    rw [h2, (T.eq_of_heightBound h0).1]
+    rw [h2, (T.pointLift h0).1]
   · exact Subsingleton.elim _ _
 
 theorem is_diagonal_chart_of_nontrivial {R : Type} [CommRing R] [Algebra k R] [Nontrivial R] {P : E.CoordinateFamily R} {j x} (h : D.FieldInequalityAt P j x) :
@@ -145,10 +145,10 @@ theorem chart_map {R S : Type} [CommRing R] [Algebra k R] [CommRing S] [Algebra 
   obtain ⟨hc, x0, u, h0, hP, rfl⟩ := h
   have h1 : T.FieldInequalityAt (E.proj (E.map f P)) (index r t j).1 fun l => f (x0 l) := by
     rw [E.proj_map]
-    exact T.map_ratio_witness_iff f h0
-  have hP1 : E.map f P = D.sec (index r t j).1 S ⟨_, T.eq_of_heightBound h1⟩ +
+    exact T.mapsTo3 f h0
+  have hP1 : E.map f P = D.sec (index r t j).1 S ⟨_, T.pointLift h1⟩ +
       E.torusElement (.ofMul fun m => Units.map (f : R →* S) (u m)) := by
-    conv_lhs => rw [hP, map_add, E.torusElementMap, D.baseChange5 _ R S f _ ⟨_, T.eq_of_heightBound h1⟩ fun l => rfl]
+    conv_lhs => rw [hP, map_add, E.torusElementMap, D.baseChange5 _ R S f _ ⟨_, T.pointLift h1⟩ fun l => rfl]
   have hc' : IsDiagonalChart r t j ∨ Subsingleton S := hc.imp id fun hR =>
     subsingleton_of_zero_eq_one (by simpa using congrArg f (@Subsingleton.elim R hR 0 1))
   have hu : ∀ ε, torusFactor (fun m => Units.map (f : R →* S) (u m)) ε = f (torusFactor u ε) :=
@@ -195,20 +195,20 @@ theorem chart_is_open {R : Type} [CommRing R] [Algebra k R] (P : E.CoordinateFam
 
 end
 
-def group (hT : ∀ j, T.IsChart2 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ') : ProjectiveGroupFunctor ρ' where
+def group (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ') : ProjectiveGroupFunctor ρ' where
   CoordinateFamily := E.CoordinateFamily
   map := E.map
   map_id := E.map_id
   map_map := E.map_map
-  IsChart2 := IsDiagonalChart r t
+  degreeBound30 := IsDiagonalChart r t
   FieldInequalityAt := D.FieldInequalityAt
-  eq_of_heightBound := D.chart_spec hT hV hC
-  isChart_ev_range := D.is_diagonal_chart_of_nontrivial hT hV hC
+  pointLift := D.chart_spec hT hV hC
+  chartOf2 := D.is_diagonal_chart_of_nontrivial hT hV hC
   exists_point_of_chart_solution := D.exists_point_of_diagonal_chart hT hV hC
   ext := D.point_unique_of_coords hT hV hC
   compatible3 := D.chart_coords_proportional hT hV hC
   smul := D.chart_of_smul hT hV hC
-  map_ratio_witness_iff := D.chart_map hT hV hC
+  mapsTo3 := D.chart_map hT hV hC
   cover := D.exists_chart_of_field hT hV hC
   isOpen := D.chart_is_open hT hV hC
 

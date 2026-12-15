@@ -69,7 +69,7 @@ theorem chart_denominator_le_lift (hIndexJ : IteratedLift 1 G G') (g : ℕ) : ch
 
 end Bounds
 
-section TransformedCoefficientSizeTransfer
+section FieldLemmas2
 variable {α K L : Type} [Field K] [Field L]
 
 lemma exists_clear_inverse_variables (S : Finset α) (q : MvPolynomial (α ⊕ α) ℤ) :
@@ -125,7 +125,7 @@ lemma specialises_with_inverses [Finite α] {ξ : α → K} {x : α → L} (h : 
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
   exact (hx i).1 hi
 
-end TransformedCoefficientSizeTransfer
+end FieldLemmas2
 
 variable {r N : ℕ}
 
@@ -156,7 +156,7 @@ theorem inv_ratio_mem_adjoin_of_cover {K : Type} [Field K] [CharZero K] (Λ : Fi
     (H : ∀ O : ValuationSubring K, (∀ c : ℚ, (c : K) ∈ O) → HasIntegralChartWithEmptyBoundary Λ O (fun l => ξ (none, l)) →
       ∃ j, HasIntegralChartWithEmptyBoundary Λ O fun l => ξ (some j, l))
     {o : Fin (r + 1)} {ch : Fin N × Fin (r + 1) → Fin (r + 1)} {i : Fin N × Fin (r + 1)} (ho : Λ o = ∅)
-    (hXiBase : ξ (none, o) ≠ 0) (hi : i ∈ activeChartIndices Λ ξ) (hch : ∀ k ∈ activeChartIndices Λ ξ, ξ (some k.1, ch k) ≠ 0) :
+    (hXiNe4 : ξ (none, o) ≠ 0) (hi : i ∈ activeChartIndices Λ ξ) (hch : ∀ k ∈ activeChartIndices Λ ξ, ξ (some k.1, ch k) ≠ 0) :
     (aeval (withInverses ξ) (chartRatioPolynomial (activeChartIndices Λ ξ) o ch i none))⁻¹ ∈
       Algebra.adjoin ℚ (Set.range fun b => aeval (withInverses ξ) (chartRatioPolynomial (activeChartIndices Λ ξ) o ch i b)) := by
   classical
@@ -177,18 +177,18 @@ theorem inv_ratio_mem_adjoin_of_cover {K : Type} [Field K] [CharZero K] (Λ : Fi
     have h1 : z none * (v : K) = 1 := congrArg Subtype.val hWitness
     rw [inv_eq_of_mul_eq_one_right h1]
     exact v.2
-  obtain ⟨V, hAV, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
+  obtain ⟨V, hRangeLe, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
   have hQ : ∀ c : ℚ, (c : K) ∈ V := fun c => by
-    have := hAV (Subalgebra.algebraMap_mem A c)
+    have := hRangeLe (Subalgebra.algebraMap_mem A c)
     simpa using this
   have hint : HasIntegralChartWithEmptyBoundary Λ V (fun l => ξ (none, l)) := by
-    refine ⟨o, ho, hXiBase, fun l => ?_⟩
-    have := hAV (hAnalyticAux (some (.inl l)))
+    refine ⟨o, ho, hXiNe4, fun l => ?_⟩
+    have := hRangeLe (hAnalyticAux (some (.inl l)))
     simpa [z, chartRatioPolynomial, div_eq_mul_inv] using this
   obtain ⟨j, o', ho', hNonzero, imported_bound_spec⟩ := H V hQ hint
   have hk : (j, o') ∈ S := ⟨ho', hNonzero⟩
   have hHeightBound : ξ (some j, ch (j, o')) ≠ 0 := hch _ hk
-  have h1 : z (some (.inr (j, o'))) ∈ V := hAV (hAnalyticAux _)
+  have h1 : z (some (.inr (j, o'))) ∈ V := hRangeLe (hAnalyticAux _)
   have h2 : ξ (some j, ch (j, o')) / ξ (some j, o') ∈ V := imported_bound_spec _
   have h3 : (z none)⁻¹ ∈ V := by
     have e : (z none)⁻¹ = z (some (.inr (j, o'))) * (ξ (some j, ch (j, o')) / ξ (some j, o')) := by
@@ -203,11 +203,11 @@ theorem inv_ratio_mem_adjoin_of_cover {K : Type} [Field K] [CharZero K] (Λ : Fi
   rw [map_mul, map_one] at h5
   exact lt_irrefl _ (h5 ▸ (mul_le_of_le_one_right' hle).trans_lt hlt)
 
-theorem exists_int_eq_factorial_mul_rat {G : ℕ → ℕ} (hGrowthAux3 : Size2.BoxEstimates G) {E : IndependentParameterField} {g : ℕ} (hτ : Fintype.card E.τ ≤ g)
+theorem exists_int_eq_factorial_mul_rat {G : ℕ → ℕ} (hBox11 : Size2.BoxEstimates G) {E : IndependentParameterField} {g : ℕ} (hτ : Fintype.card E.τ ≤ g)
     (hy : ∀ l, AlgOfSize2 g E.y (E.y l)) {q : E.K} (hq : q ∈ (⊥ : IntermediateField ℚ E.K))
     (hs : AlgOfSize2 g E.y q) : ∃ n : ℤ, (((2 ^ G g).factorial : ℕ) : E.K) * q = n := by
   classical
-  obtain ⟨a, b, -, hb, hNonneg6, hab⟩ := hGrowthAux3.2.2.2.2.1 E g E.τ E.y q ⟨hτ, hτ, hy⟩ hs ((bot_le : (⊥ : IntermediateField ℚ E.K) ≤ gen E.y) hq)
+  obtain ⟨a, b, -, hb, hNonneg6, hab⟩ := hBox11.2.2.2.2.1 E g E.τ E.y q ⟨hτ, hτ, hy⟩ hs ((bot_le : (⊥ : IntermediateField ℚ E.K) ≤ gen E.y) hq)
   obtain ⟨q₀, rfl⟩ := IntermediateField.mem_bot.mp hq
   have hPolyBound4 : C q₀ * map (algebraMap ℤ ℚ) b - map (algebraMap ℤ ℚ) a = 0 := by
     apply E.indep
@@ -269,7 +269,7 @@ theorem alg_of_size_chart_ratio_eval (hA : Size2.ArithmeticSizeBounds G) (hG : G
         h1.mono ((lt_growth hG _).le.trans (lt_growth hG _).le)
       simpa [chartRatioPolynomial, hk] using h2
 
-theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) (hG : Good G) {E : IndependentParameterField} {g : ℕ}
+theorem exists_chart_denominator_identity (hBox11 : Size2.BoxEstimates G) (hG : Good G) {E : IndependentParameterField} {g : ℕ}
     {ξ : ChartCoordinateIndex r N → E.K} (hF : E.StructuralData g ξ) (S : Set (Fin N × Fin (r + 1))) (o : Fin (r + 1))
     (ch : Fin N × Fin (r + 1) → Fin (r + 1)) (i : Fin N × Fin (r + 1))
     (hu0 : aeval (withInverses ξ) (chartRatioPolynomial S o ch i none) ≠ 0)
@@ -281,7 +281,7 @@ theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) (
   classical
   set z : ChartRatioIndex r N → E.K := fun b => aeval (withInverses ξ) (chartRatioPolynomial S o ch i b)
   set u := z none
-  have hA := hGrowthAux3.arithmetic
+  have hA := hBox11.arithmetic
   set g₁ := G (G (G g))
   have hgg : g < G g := lt_growth hG g
   have hg₁ : G g ≤ g₁ := (lt_growth hG _).le.trans (lt_growth hG _).le
@@ -305,7 +305,7 @@ theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) (
     have h2 := isIntegral_algebraMap (R := Algebra.adjoin (gen c) (Set.range z)) (A := E.K)
       (x := ⟨u⁻¹, hle hmem⟩)
     exact h2
-  obtain ⟨W, hMon, -, hValid3, hW⟩ := hGrowthAux3.integral2 E g₁ Empty (ChartRatioIndex r N) c z u⁻¹ hc hzAux6 hρ hint
+  obtain ⟨W, hMon, -, hValid3, hW⟩ := hBox11.integral2 E g₁ Empty (ChartRatioIndex r N) c z u⁻¹ hc hzAux6 hρ hint
   have hbot : gen c = ⊥ := by rw [gen, Set.range_eq_empty, IntermediateField.adjoin_empty]
   have hy : ∀ l, AlgOfSize2 (G g₁) E.y (E.y l) := fun l =>
     ((hA E g (ξ (none, 0)) (ξ (none, 0)) (hF.2.2 _) (hF.2.2 _)).2.2.2.2.1 l).mono (hG.1 (hgg.le.trans hg₁))
@@ -313,10 +313,10 @@ theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) (
   have hClosed4 : ∀ k a, ∃ n : ℤ, (chartDenominator G g : E.K) * ((W.coeff k).coeff a : E.K) = n := by
     intro k a
     have hMem7 : ((W.coeff k).coeff a : E.K) ∈ (⊥ : IntermediateField ℚ E.K) := hbot ▸ ((W.coeff k).coeff a).2
-    exact exists_int_eq_factorial_mul_rat hGrowthAux3 hτ hy hMem7 ((hValid3 k).2 a)
-  choose isDefinedAtLevel hPBound4 using fun k => exists_int_poly_of_scaled_coeffs (W.coeff k) (chartDenominator G g) (hClosed4 k)
+    exact exists_int_eq_factorial_mul_rat hBox11 hτ hy hMem7 ((hValid3 k).2 a)
+  choose coeffWitness hPBound4 using fun k => exists_int_poly_of_scaled_coeffs (W.coeff k) (chartDenominator G g) (hClosed4 k)
   set m := W.natDegree
-  refine ⟨-(∑ k ∈ Finset.range m, isDefinedAtLevel k * X none ^ (m - 1 - k)), ?_⟩
+  refine ⟨-(∑ k ∈ Finset.range m, coeffWitness k * X none ^ (m - 1 - k)), ?_⟩
   have hsum : ∑ k ∈ Finset.range (m + 1), aeval z (W.coeff k) * u⁻¹ ^ k = 0 := by
     rw [Polynomial.eval₂_eq_sum_range] at hW
     simpa using hW
@@ -325,8 +325,8 @@ theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) (
     simp only [Finset.sum_mul, zero_mul] at this
     rw [← this]
     refine Finset.sum_congr rfl fun k hk => ?_
-    have hkm2 : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    have e : u ^ m = u ^ (m - k) * u ^ k := by rw [← pow_add, Nat.sub_add_cancel hkm2]
+    have hkLe18 : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    have e : u ^ m = u ^ (m - k) * u ^ k := by rw [← pow_add, Nat.sub_add_cancel hkLe18]
     have huAux4 : u ≠ 0 := hu0
     rw [e, inv_pow]
     field_simp
@@ -337,8 +337,8 @@ theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) (
   have hPointwise : ∀ k ∈ Finset.range m, u * ((chartDenominator G g : E.K) * aeval z (W.coeff k) * z none ^ (m - 1 - k)) =
       (chartDenominator G g : E.K) * (aeval z (W.coeff k) * u ^ (m - k)) := by
     intro k hk
-    have hkm2 : m - k = (m - 1 - k) + 1 := by have := Finset.mem_range.mp hk; omega
-    rw [hkm2, pow_succ]
+    have hkLe18 : m - k = (m - 1 - k) + 1 := by have := Finset.mem_range.mp hk; omega
+    rw [hkLe18, pow_succ]
     ring
   rw [mul_neg, Finset.mul_sum, Finset.sum_congr rfl hPointwise, ← Finset.mul_sum]
   have h1 : ∑ k ∈ Finset.range m, aeval z (W.coeff k) * u ^ (m - k) = -1 := by linear_combination hmul
@@ -347,7 +347,7 @@ theorem exists_chart_denominator_identity (hGrowthAux3 : Size2.BoxEstimates G) (
 
 theorem finite_place_aeval_int_le_one {F ι : Type} [Field F] [NumberField F] (w : FinitePlace F)
     (P : MvPolynomial ι ℤ) (v : ι → F) (hWitness : ∀ b, w (v b) ≤ 1) : w (aeval v P) ≤ 1 := by
-  have := MvPolynomial.eval₂_mem (s := (SimultaneousNonintegrality.FinitePlace4.valuationSubring2 w).toSubring)
+  have := MvPolynomial.eval₂_mem (s := (SimultaneousNonintegrality.FinitePlaceExt2.valuationSubring2 w).toSubring)
     (f := algebraMap ℤ F) (p := P) (v := v) (fun a _ => by rw [eq_intCast]; exact intCast_mem _ _) hWitness
   exact this
 
@@ -358,7 +358,7 @@ theorem valuative_chart_bound_holds : FinitePlaceTransferReduction := by
   classical
   intro G G' hIndexJ hT E g r N Λ ξ hF H
   have hG := hIndexJ.1
-  have hGrowthAux3 : Size2.BoxEstimates G := hT.1
+  have hBox11 : Size2.BoxEstimates G := hT.1
   set Z := Finset.univ.filter fun v : ChartCoordinateIndex r N => ξ v ≠ 0 with hDataZ
   have hgLe : g ≤ G' g := by simpa using iterate_le_lift_of_le_99_3 hIndexJ g (n := 0) (by norm_num)
   refine ⟨∏ v ∈ Z, X v, chartDenominator G g, ?_, ?_, Nat.factorial_pos _, chart_denominator_le_lift hIndexJ g, ?_⟩
@@ -387,7 +387,7 @@ theorem valuative_chart_bound_holds : FinitePlaceTransferReduction := by
       push_neg at h
       exact hno k.1 ⟨k.2, hk, hNonzero, h⟩
     choose! ch hch using hExceptional
-    have hXiBase : ξ (none, o) ≠ 0 := (hxv _).2 hxo
+    have hXiNe4 : ξ (none, o) ≠ 0 := (hxv _).2 hxo
     set S := activeChartIndices Λ ξ with hS
     have hSx : ∀ k ∈ S, Λ k.2 = ∅ ∧ x (some k.1, k.2) ≠ 0 := fun k hk => ⟨hk.1, (hxv _).1 hk.2⟩
     have hpos : ∀ a : F, a ≠ 0 → 0 < w a := fun a ha =>
@@ -398,16 +398,16 @@ theorem valuative_chart_bound_holds : FinitePlaceTransferReduction := by
       rw [h0, map_zero] at this
       exact absurd this (not_lt.mpr (apply_nonneg w _))
     have hProdEstimate : ∀ k ∈ S, ξ (some k.1, ch k) ≠ 0 := fun k hk => (hxv _).2 (hChoiceNe k hk)
-    obtain ⟨j₀, pt0, hZeroChart, hSubNeZero, -⟩ := H ⊤ (fun _ => trivial) ⟨o, ho, hXiBase, fun _ => trivial⟩
+    obtain ⟨j₀, pt0, hZeroChart, hSubNeZero, -⟩ := H ⊤ (fun _ => trivial) ⟨o, ho, hXiNe4, fun _ => trivial⟩
     set T := Finset.univ.filter fun k => k ∈ S with hT
     have hTNeZero : T.Nonempty := ⟨(j₀, pt0), by simp [hT, hS, activeChartIndices, hZeroChart, hSubNeZero]⟩
     obtain ⟨i, hiAux2, hmax⟩ :=
       T.exists_max_image (fun k => w (x (some k.1, k.2) / x (some k.1, ch k))) hTNeZero
     have hi : i ∈ S := by simpa [hT] using hiAux2
-    have hmem := inv_ratio_mem_adjoin_of_cover Λ ξ H ho hXiBase hi hProdEstimate
+    have hmem := inv_ratio_mem_adjoin_of_cover Λ ξ H ho hXiNe4 hi hProdEstimate
     have hu0 : aeval (withInverses ξ) (chartRatioPolynomial S o ch i none) ≠ 0 := by
       simpa [chartRatioPolynomial] using ⟨hi.2, hProdEstimate i hi⟩
-    obtain ⟨P, hP⟩ := exists_chart_denominator_identity hGrowthAux3 hG hF S o ch i hu0 hmem
+    obtain ⟨P, hP⟩ := exists_chart_denominator_identity hBox11 hG hF S o ch i hu0 hmem
     set Q : MvPolynomial (ChartRatioIndex r N) ℤ := C ((chartDenominator G g : ℕ) : ℤ) - X none * P with hQDef
     have hQ : aeval (withInverses ξ) (bind₁ (chartRatioPolynomial S o ch i) Q) = 0 := by
       rw [aeval_bind₁]

@@ -67,7 +67,7 @@ private lemma lift_iterate_pow_ninety_nine_succ (hG : Good G) (i : ℕ) : Lift G
 
 theorem assemble_size_bounds_of_three_lifts : SizeEstimatesOfThreeJumps := by
   intro arithmetic independence count dependent indep2 aeval_eval_eq_zero solve2 cramer rank5 quot span simple deriv norm
-    card4 base_homogeneous_lift_extraction etale reduceSubspacePreservingImage exists_bounded_monic_relation integral exists_relation_nonzero_residue G G' hIndexJ
+    card4 base_homogeneous_lift_extraction etale reduceSubspacePreservingImage exists_bounded_monic_relation integral primal G G' hIndexJ
   obtain ⟨hG, hTop⟩ := hIndexJ
   have hJ1 := is_growth_function_jump hG
   have hJ2 := is_growth_function_jump hJ1
@@ -128,6 +128,6 @@ theorem assemble_size_bounds_of_three_lifts : SizeEstimatesOfThreeJumps := by
     deriv _ _ top hBaseJ4 (hSections4 5) hSimpleJ4, norm _ _ top (hSections4 5),
     etale _ _ top base_homogeneous_lift_extraction hCardJ4,
     integral _ _ top exists_bounded_monic_relation (hSections4 5) hIndepJ4 hSpanJ4 hFinalG3,
-    exists_relation_nonzero_residue _ _ top (hSections4 5) hIndepJ4⟩
+    primal _ _ top (hSections4 5) hIndepJ4⟩
 
 end ArithmeticCore.V.Vojta.Size2

@@ -18,7 +18,8 @@ def SharpMordellDisc2 (G : ℕ → ℕ) : Prop := ∀ (s : ℕ) (F : Type) [Fiel
   finrank ℚ F ≤ s → 2 < 2 * P.C.genus2 + P.degree3 → P.C.genus2 + P.degree3 ≤ s →
     discHeight2 F P ≤ (1 + 1 / (s + 1)) * P.normalizedLogConductor2 + G s
 
-theorem disc_height_family_of_comparisons (exists_linear_descent_of_rank_le : WeilOfDiscs2) (additional_joint_input_proof : DiscsOfWeil2) : DiscIsPsi2 := by
+theorem disc_height_family_of_comparisons (exists_linear_descent_of_rank_le : WeilOfDiscs2)
+    (additional_joint_input_proof : DiscsOfWeil2) : DiscIsPsi2 := by
   intro γ n hn hyp Φ
   obtain ⟨c, hc⟩ := exists_linear_descent_of_rank_le γ (n - 1) (by omega) Φ.toPointedFamily2 _ _ _ _ _ Φ.isAmple Φ.pos Φ.presentation
   obtain ⟨c', hc'⟩ := additional_joint_input_proof γ (n - 1) (by omega) Φ.toPointedFamily2 _ _ _ _ _ Φ.isAmple Φ.pos Φ.presentation
@@ -28,7 +29,8 @@ theorem disc_height_family_of_comparisons (exists_linear_descent_of_rank_le : We
   have h₂ : w - c ≤ discHeight2 F P := le_csInf ⟨_, hc' F P w gen hw⟩ low
   exact abs_le.2 ⟨by linarith [le_max_left c c'], by linarith [le_max_right c c']⟩
 
-theorem disc_height_bound_of_disc_mordell {G : ℕ → ℕ} (all : Complete2) (exists_linear_descent_of_rank_le : WeilOfDiscs2) (additional_joint_input_proof : DiscMordell2 G) :
+theorem disc_height_bound_of_disc_mordell {G : ℕ → ℕ} (all : Complete2) (exists_linear_descent_of_rank_le :
+    WeilOfDiscs2) (additional_joint_input_proof : DiscMordell2 G) :
     SharpMordellDisc2 G := by
   intro s F _ _ P deg hyp le
   obtain ⟨N, Φ, hΦ⟩ := all _ _ hyp

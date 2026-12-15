@@ -168,7 +168,8 @@ theorem derivative_log_house_bounds {a N l : ℕ} {G : (𝓞 F)[X][X]} {Λ : ℝ
   have hH := (coeff_house_bound_nat_cast_mul l hDerivationAux).sub2 hCardLe
   have hEstimateAux : 1 ≤ Real.exp (base_proof a N 1) := Real.one_le_exp hNonneg6
   have hENonneg : 0 ≤ Real.exp Λ := (Real.exp_pos Λ).le
-  refine ⟨log_bound_of_coeff_house_bound hLambdaBound (hH.mono ?_), log_bound_of_coeff_house_bound hLambdaBound (hDerivationAux.mono ?_), log_bound_of_coeff_house_bound hLambdaBound (hC.mono ?_)⟩
+  refine ⟨log_bound_of_coeff_house_bound hLambdaBound (hH.mono ?_), log_bound_of_coeff_house_bound hLambdaBound
+      (hDerivationAux.mono ?_), log_bound_of_coeff_house_bound hLambdaBound (hC.mono ?_)⟩
   · rw [hExp]
     have h1 : (l : ℝ) * (N * Real.exp Λ) + ((a * N : ℕ) : ℝ) * Real.exp Λ ≤ ((l : ℝ) + 1) * base_proof a N 1 * Real.exp Λ := by
       have hLowerBound : (0 : ℝ) ≤ l := Nat.cast_nonneg l

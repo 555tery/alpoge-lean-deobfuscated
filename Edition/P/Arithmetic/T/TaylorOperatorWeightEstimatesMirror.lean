@@ -259,21 +259,21 @@ theorem flat_approximation_weight_bound : TaylorOperatorReduction := by
       rw [Nat.cast_pow, ← pow_succ, Nat.sub_add_cancel hn]
     rw [hq, ← mul_div_assoc, this, div_self
         (pow_ne_zero _ (by exact_mod_cast (Fact.out : p.Prime).ne_zero))]
-  have hLamDeg : (L : ℝ) * q = indexWeight p 1 I := by
+  have hLq : (L : ℝ) * q = indexWeight p 1 I := by
     rw [indexWeight_one_eq, hq, mul_div_assoc]
   have hLLePowMulT : L ≤ p ^ (n - 1) * t := by
     have h1 : (L : ℝ) * q < ((p ^ (n - 1) * t : ℕ) : ℝ) * q := by
-      rw [hLamDeg, Nat.cast_mul, mul_comm (((p ^ (n - 1) : ℕ) : ℝ)), mul_assoc, hPrimeBound, mul_one]
+      rw [hLq, Nat.cast_mul, mul_comm (((p ^ (n - 1) : ℕ) : ℝ)), mul_assoc, hPrimeBound, mul_one]
       exact hd
     exact_mod_cast (lt_of_mul_lt_mul_right h1 hqPos2.le).le
-  have hDenAux := pow_mem_weight_le (hR 0 hn).1 (n * (p ^ (n - 1) * t - L))
+  have hLead3 := pow_mem_weight_le (hR 0 hn).1 (n * (p ^ (n - 1) * t - L))
   have hFractionEstimate := ev_monomial_mem_weightAtMost3 (graphSubstitution2 p K n den num) (t₀ * (n * c + 1))
     (quotient_coeff_mem_weightAtMost hID hConstBound3 den num hden hnum h0 hτ) I
-  refine mem_weightAtMost_of_le3 (mul_mem_weightAtMost (deriv_mem_weightedDegLe I hA) (mul_mem_weightAtMost hDenAux hFractionEstimate)) ?_
+  refine mem_weightAtMost_of_le3 (mul_mem_weightAtMost (deriv_mem_weightedDegLe I hA) (mul_mem_weightAtMost hLead3 hFractionEstimate)) ?_
   have he : ((n * (p ^ (n - 1) * t - L) : ℕ) : ℝ) * (t₀ * c * ((p : ℝ) ^ (0 + 1) / (p : ℝ) ^ n)) =
       n * t₀ * c * (t - indexWeight p 1 I) := by
     rw [Nat.cast_mul, Nat.cast_sub hLLePowMulT, Nat.cast_mul, zero_add, pow_one, ← hq]
-    linear_combination (n * t₀ * c * t) * hPrimeBound - (n * t₀ * c) * hLamDeg
+    linear_combination (n * t₀ * c * t) * hPrimeBound - (n * t₀ * c) * hLq
   rw [he]
   have h1 : t₀ * indexWeight p 1 I ≤ t₀ * t := mul_le_mul_of_nonneg_left hd.le h0
   have h2 : 0 ≤ t₀ * c * t := by positivity
@@ -328,7 +328,7 @@ theorem eval_monomial_mem_exactEval_weight {ι κ σ : Type} (r : CoordinateFami
     (I : WittMultiIndex fun _ : σ => n) :
     ev K _ z (monomial I 1) ∈ positiveFilteredSpan p K n (indexWeight p 1 I) r * weightAtMost p _ K 1 (a * indexWeight p 1 I) := by
   classical
-  have hPowBound8 : ∀ (v : CoordIndex fun _ : σ => n) (k : ℕ), (z v.1.1).coeff v.1.2 ^ k ∈
+  have hCoeffMem32 : ∀ (v : CoordIndex fun _ : σ => n) (k : ℕ), (z v.1.1).coeff v.1.2 ^ k ∈
       positiveFilteredSpan p K n (k * coordWeight p v) r * weightAtMost p _ K 1 (a * (k * coordWeight p v)) := by
     intro v k
     induction k with
@@ -344,7 +344,7 @@ theorem eval_monomial_mem_exactEval_weight {ι κ σ : Type} (r : CoordinateFami
     | empty => simpa using one_mem_exactEval_weightAtMost r a
     | insert v s hWitness ih =>
       rw [Finset.prod_insert hWitness, Finset.sum_insert hWitness]
-      exact mul_mem_exactEval_weightAtMost r a (hPowBound8 v (I v)) ih
+      exact mul_mem_exactEval_weightAtMost r a (hCoeffMem32 v (I v)) ih
   have e : indexWeight p 1 I = ∑ v ∈ I.support, (I v : ℝ) * coordWeight p v := by
     simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, Pi.one_apply, one_mul, nsmul_eq_mul]
   rw [e, ev, aeval_monomial, map_one, one_mul, Finsupp.prod]
@@ -363,18 +363,18 @@ theorem mem_weightAtMost_aux {ι κ : Type} {τ : ι → ℝ} {a : ℝ} {Q : Jet
     have : ((p ^ (n - 1) : ℕ) : ℝ) * p = (p : ℝ) ^ n := by
       rw [Nat.cast_pow, ← pow_succ, Nat.sub_add_cancel hn]
     rw [hq, ← mul_div_assoc, this, div_self (pow_ne_zero _ hp0.ne')]
-  have hLamDeg : (L : ℝ) * q = indexWeight p 1 I := by
+  have hLq : (L : ℝ) * q = indexWeight p 1 I := by
     rw [indexWeight_one_eq, hq, mul_div_assoc]
   have hLLePowMulX : L ≤ p ^ (n - 1) * x := by
     have h1 : (L : ℝ) * q ≤ ((p ^ (n - 1) * x : ℕ) : ℝ) * q := by
-      rw [hLamDeg, Nat.cast_mul, mul_comm (((p ^ (n - 1) : ℕ) : ℝ)), mul_assoc, hPrimeBound, mul_one]
+      rw [hLq, Nat.cast_mul, mul_comm (((p ^ (n - 1) : ℕ) : ℝ)), mul_assoc, hPrimeBound, mul_one]
       exact hI
     exact_mod_cast le_of_mul_le_mul_right h1 hqPos2
   refine ⟨hLLePowMulX, ?_⟩
   have he : ((n * (p ^ (n - 1) * x - L) : ℕ) : ℝ) * (a * ((p : ℝ) ^ (0 + 1) / (p : ℝ) ^ n)) =
       n * a * (x - indexWeight p 1 I) := by
     rw [Nat.cast_mul, Nat.cast_sub hLLePowMulX, Nat.cast_mul, zero_add, pow_one, ← hq]
-    linear_combination (n * a * x) * hPrimeBound - (n * a) * hLamDeg
+    linear_combination (n * a * x) * hPrimeBound - (n * a) * hLq
   have h := pow_mem_weight_le hQ (n * (p ^ (n - 1) * x - L))
   rwa [he] at h
 
@@ -385,7 +385,7 @@ theorem taylor_thickening_of_coeff_bounds : TaylorThickeningOfCoeffBounds := by
   classical
   have htb' : (t : ℝ) ≤ b := by exact_mod_cast hTLeB
   have hR1 := hConstBound3 p K n α β den num c 1 1 hden hnum zero_le_one fun _ => ⟨zero_le_one, le_rfl⟩
-  have hDenAux := (hR1 0 hn).1
+  have hLead3 := (hR1 0 hn).1
   set f : WittMultiIndex (fun _ : α ⊕ β => n) → JetCoeffIndex K n (α ⊕ β) := fun I => D p K I A *
     ((evaluatedDenominator p K n (β := β) den).coeff 0 ^ (n * (p ^ (n - 1) * b - wittWeightedDegree p I)) *
       ev K _ (graphSubstitution2 p K n den num) (monomial I 1)) with hf
@@ -393,7 +393,7 @@ theorem taylor_thickening_of_coeff_bounds : TaylorThickeningOfCoeffBounds := by
       ∑ I ∈ indicesWeightBelow p (fun _ : α ⊕ β => n) t, f I := by
     rw [taylorOperator_apply, Finset.mul_sum]
     refine Finset.sum_congr rfl fun I hI => ?_
-    have hL := (mem_weightAtMost_aux hn (mem_indicesWeightBelow_iff.1 hI).le hDenAux).1
+    have hL := (mem_weightAtMost_aux hn (mem_indicesWeightBelow_iff.1 hI).le hLead3).1
     have hIndexLePowMulB : wittWeightedDegree p I ≤ p ^ (n - 1) * b := hL.trans (Nat.mul_le_mul_left _ hTLeB)
     have e : p ^ (n - 1) * (n * (b - t)) + n * (p ^ (n - 1) * t - wittWeightedDegree p I) =
         n * (p ^ (n - 1) * b - wittWeightedDegree p I) := by
@@ -436,8 +436,8 @@ theorem taylor_thickening_of_coeff_bounds : TaylorThickeningOfCoeffBounds := by
       squareThickening p K n t b (rel p K n den num) :=
     Submodule.map_mono fun Q hQ => ⟨mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).symm ▸ hTLeWeight,
       mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hQ a ha).symm ▸ hWeightLeB⟩
-  have hPowBound8 := (mem_weightAtMost_aux hn hWeightLeB hDenAux).2
-  have hy := mul_mem_weightAtMost (deriv_mem_weightedDegLe I hA) hPowBound8
+  have hCoeffMem32 := (mem_weightAtMost_aux hn hWeightLeB hLead3).2
+  have hy := mul_mem_weightAtMost (deriv_mem_weightedDegLe I hA) hCoeffMem32
   have hx := Submodule.mul_mem_mul (mul_le_mul' hWeightStep2 le_rfl hm) hy
   rw [mul_assoc] at hx
   have hle : ((n : ℝ) - 1) * c * indexWeight p 1 I + ((b : ℝ) - indexWeight p 1 I + n * (1 * c) * (b - indexWeight p 1 I)) ≤

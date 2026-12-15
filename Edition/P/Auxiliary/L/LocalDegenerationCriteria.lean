@@ -55,7 +55,8 @@ theorem comparison_of_local_map (r : (∀ v, a.X v) → ∀ v, b.X v) (hr : Loc 
   classical
   have key : ∀ x x', (∏ v, if x' v = r x v then (1 : ℚ) else 0) = if x' = r x then 1 else 0 := fun x x' => by
     rw [prod_ite_zero]; simp [funext_iff]
-  refine WeightedTensor.ForwardStep.commutant_bound_of_pow_sub (forwardStep_of_local_factors b.y (fun v x x' => if x' v = r x v then 1 else 0) ?_ ?_ ?_)
+  refine WeightedTensor.ForwardStep.commutant_bound_of_pow_sub (forwardStep_of_local_factors b.y (fun v x x' =>
+      if x' v = r x v then 1 else 0) ?_ ?_ ?_)
   · intro v x₁ x₂ x₁' x₂' h h'
     rw [hr v x₁ x₂ h, h' v rfl]
   · intro x
@@ -71,7 +72,8 @@ theorem degenerates_of_partial_inverse (m : (∀ v, b.X v) → ∀ v, a.X v) (hm
   classical
   have key : ∀ x x', (∏ v, if x v = m x' v then (1 : ℚ) else 0) = if x = m x' then 1 else 0 := fun x x' => by
     rw [prod_ite_zero]; simp [funext_iff]
-  refine WeightedTensor.ForwardStep.commutant_bound_of_pow_sub (forwardStep_of_local_factors a.y (fun v x x' => if x v = m x' v then 1 else 0) ?_ ?_ ?_)
+  refine WeightedTensor.ForwardStep.commutant_bound_of_pow_sub (forwardStep_of_local_factors a.y (fun v x x' =>
+      if x v = m x' v then 1 else 0) ?_ ?_ ?_)
   · intro v x₁ x₂ x₁' x₂' h h'
     rw [hm v x₁' x₂' h', h v rfl]
   · intro x

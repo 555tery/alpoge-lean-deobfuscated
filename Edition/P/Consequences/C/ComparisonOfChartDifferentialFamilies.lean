@@ -14,7 +14,7 @@ public import Mathlib.RingTheory.Valuation.LocalSubring
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2.NormalizedFormTransfer
-open MvPolynomial ArithmeticCore.AmpleCotangent2
+open MvPolynomial ArithmeticCore.Specialization16
 
 private theorem aeval_map_coords {σ R A B : Type} [CommSemiring R] [CommSemiring A] [CommSemiring B]
     [Algebra R A] [Algebra R B] (f : A →ₐ[R] B) (x : σ → A) (p : MvPolynomial σ R) :
@@ -113,7 +113,7 @@ private theorem algebraic_of_mem_all_chart_algebras {k K : Type} [Field k] [Fiel
     hk (fun x y _ _ hx hy => add_mem hx hy) (fun x y _ _ hx hy => mul_mem hx hy) (hf b hZetaBaseNeZero))
 
 private theorem mem_base_of_algebraic_regular_on_charts (S : ProductCompatibility) {K : Type} [Field K] [Algebra S.k K] {o : Fin (S.r + 1)}
-    {ζ : Fin (S.r + 1) → K} (hζ : S.ω.IsGenericPoint2 o ζ) {f : K} (hfa2 : IsAlgebraic S.k f)
+    {ζ : Fin (S.r + 1) → K} (hζ : S.ω.IsGenericPoint2 o ζ) {f : K} (hAlg16 : IsAlgebraic S.k f)
     (hf : ∀ b, ζ b ≠ 0 → f ∈ Algebra.adjoin S.k (Set.range fun l => ζ l / ζ b)) :
     f ∈ Set.range (algebraMap S.k K) := by
   classical
@@ -133,7 +133,7 @@ private theorem mem_base_of_algebraic_regular_on_charts (S : ProductCompatibilit
   rw [Algebra.adjoin_range_eq_range_aeval] at hfb
   obtain ⟨a, ha⟩ := hfb
   replace ha : aeval (fun l => ζ l / ζ b) a = f := ha
-  have hint := hfa2.isIntegral
+  have hint := hAlg16.isIntegral
   let A : MvPolynomial (Fin (S.r + 1)) S.k := Polynomial.aeval a (minpoly S.k f)
   have hA : aeval (fun l => ζ l / ζ b) A = 0 := by
     change aeval (fun l => ζ l / ζ b) (Polynomial.aeval a (minpoly S.k f)) = 0
@@ -142,9 +142,9 @@ private theorem mem_base_of_algebraic_regular_on_charts (S : ProductCompatibilit
     rw [ha, minpoly.aeval]
   obtain ⟨A', hHomogeneous8, hAHomogenize⟩ := exists_homogeneous_chart_extension A b A.totalDegree le_rfl
   have hAevalZero11 : aeval ζ A' = 0 := by
-    have hOff2 : ζ = ζ b • (fun l => ζ l / ζ b) := funext fun l => by
+    have hScale46 : ζ = ζ b • (fun l => ζ l / ζ b) := funext fun l => by
       simp [Pi.smul_apply, smul_eq_mul, mul_div_cancel₀ _ hb]
-    rw [hOff2, aeval_smul_of_homogeneous hHomogeneous8, hAHomogenize K _ (by simp [hb]), hA, mul_zero]
+    rw [hScale46, aeval_smul_of_homogeneous hHomogeneous8, hAHomogenize K _ (by simp [hb]), hA, mul_zero]
   have heAux3 : aeval e A = 0 := by
     rw [← hAHomogenize S.k e he.2.1]
     exact hEvalZero A' _ hHomogeneous8 hAevalZero11
@@ -159,17 +159,17 @@ private theorem mem_base_of_algebraic_regular_on_charts (S : ProductCompatibilit
     Polynomial.aeval_X, Polynomial.aeval_C, add_eq_zero_iff_eq_neg] at hx
   exact ⟨-(minpoly S.k f).coeff 0, by rw [map_neg]; exact hx.symm⟩
 
-theorem exists_mutual_form_coefficients (hReductionInput6 : GenericFrameExistence) (hT : GenericRelationsOnTangents) (S : ProductCompatibility)
+theorem exists_mutual_form_coefficients (hConstruction11 : GenericFrameExistence) (hT : GenericRelationsOnTangents) (S : ProductCompatibility)
     (hΛ : ∀ b, S.ω.Λ b = ∅) {K : Type} [Field K] [Algebra S.k K] {o : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K}
-    (hζ : S.ω.IsGenericPoint2 o ζ) {m : ℕ} {ρ₁ : Fin m → MvPolynomial (Fin (S.r + 1)) S.k} (hRho6 : Homogeneous2 ρ₁)
-    (hExpansion : S.DefinesVanishingIdeal ρ₁) {p : ℕ} {c : Fin p → Fin (S.r + 1) → Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.k}
+    (hζ : S.ω.IsGenericPoint2 o ζ) {m : ℕ} {ρ₁ : Fin m → MvPolynomial (Fin (S.r + 1)) S.k} (hHomog24 : Homogeneous2 ρ₁)
+    (hVanishing20 : S.DefinesVanishingIdeal ρ₁) {p : ℕ} {c : Fin p → Fin (S.r + 1) → Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.k}
     (hc : S.CompatibleChartEquations ρ₁ c) :
     ∃ (κ : Fin p → Fin S.ω.g → S.k) (μ : Fin S.ω.g → Fin p → S.k), ∀ (L : Type) [Field L] [Algebra S.k L]
       (x y : Fin (S.r + 1) → L) (b : Fin (S.r + 1)), IsTangentData ρ₁ x y → x b = 1 → y b = 0 →
       (∀ i, ∑ l, aeval x (c i b l) * y l = ∑ a, algebraMap S.k L (κ i a) * ∑ l, aeval x (S.ω.c a b l) * y l) ∧
       ∀ a, ∑ l, aeval x (S.ω.c a b l) * y l = ∑ i, algebraMap S.k L (μ a i) * ∑ l, aeval x (c i b l) * y l := by
   classical
-  obtain ⟨Φ⟩ := hReductionInput6 S.k S.r S.ι S.ρ S.homogeneous S.ω S.G S.spanning S.closed K o ζ hζ
+  obtain ⟨Φ⟩ := hConstruction11 S.k S.r S.ι S.ρ S.homogeneous S.ω S.G S.spanning S.closed K o ζ hζ
   obtain ⟨μ, hμ⟩ := hc
   have hMkEq2 : ζ o = 1 := hζ.1.2.1
   have hZetaNeZero3 : ζ o ≠ 0 := by rw [hMkEq2]; exact one_ne_zero
@@ -195,15 +195,15 @@ theorem exists_mutual_form_coefficients (hReductionInput6 : GenericFrameExistenc
           algebraMap K Ω (∑ l, aeval z (q l) * D (z l)) := fun z q => by
       simp only [hcomp, hCoeff2, map_sum, map_mul]
     have hxb : algebraMap K Ω (ζ b / ζ b) = 1 := by rw [div_self hb, map_one]
-    have hOff2 : (fun l => ζ l / ζ b) = (ζ b)⁻¹ • ζ := funext fun l => by simp [div_eq_inv_mul]
+    have hScale46 : (fun l => ζ l / ζ b) = (ζ b)⁻¹ • ζ := funext fun l => by simp [div_eq_inv_mul]
     have hRhoX : ∀ i, aeval (fun l => algebraMap K Ω (ζ l / ζ b)) (S.ρ i) = 0 := fun i => by
       obtain ⟨e, he⟩ := S.homogeneous i
-      rw [hcomp (fun l => ζ l / ζ b), hOff2, aeval_smul_of_homogeneous he, hζ.1.2.2 i, mul_zero, map_zero]
+      rw [hcomp (fun l => ζ l / ζ b), hScale46, aeval_smul_of_homogeneous he, hζ.1.2.2 i, mul_zero, map_zero]
     have hx0 : (fun l => algebraMap K Ω (ζ l / ζ b)) ≠ 0 := fun h => by
       have h1 := congrFun h b
       rw [hxb] at h1
       exact one_ne_zero h1
-    have hExpandedSolution := (solutions_iff_of_expansion S hΛ hRho6 hExpansion hx0).1 hRhoX
+    have hExpandedSolution := (solutions_iff_of_expansion S hΛ hHomog24 hVanishing20 hx0).1 hRhoX
     obtain ⟨-, hD⟩ := hμ Ω b (fun l => algebraMap K Ω (ζ l / ζ b)) (hΛ b) hxb hExpandedSolution
     obtain ⟨h1, h2⟩ := hD derivExt
     refine ⟨fun a => ?_, fun i b' hb' => ?_⟩
@@ -227,7 +227,7 @@ theorem exists_mutual_form_coefficients (hReductionInput6 : GenericFrameExistenc
     exact Finset.sum_congr rfl fun i _ => by rw [(hOmegaPos D b hb).2 i o hZetaNeZero3]
   have hW : ∀ j a, chartDifferential ζ o (S.ω.c a o) (Φ.D j) = algebraMap S.k K (Φ.e j a) := by
     intro j a
-    rw [← Φ.wordTerm_eq_sum_extensions j a]
+    rw [← Φ.coeffEq j a]
     simp only [chartDifferential, importedLogForms.value2, hMkEq2, div_one]
   have hf : ∀ i j, ∃ F : S.k, chartDifferential ζ o (c i o) (Φ.D j) = algebraMap S.k K F := by
     intro i j
@@ -300,7 +300,7 @@ theorem exists_mutual_form_coefficients (hReductionInput6 : GenericFrameExistenc
       · show chartDifferential ζ b (c i b) D = ∑ a, algebraMap S.k K (κ i a) * chartDifferential ζ b (S.ω.c a b) D
         rw [hVSpec D i b hb, hA D i]
         exact Finset.sum_congr rfl fun a _ => by rw [hFrame D a b hb]
-    have h := hT S hΛ K o ζ hζ (Fin m) ρ₁ hRho6 hExpansion L x y b hxy hxb hyb
+    have h := hT S hΛ K o ζ hζ (Fin m) ρ₁ hHomog24 hVanishing20 L x y b hxy hxb hyb
       (fun l => c i b l - ∑ a, C (κ i a) * S.ω.c a b l) hyp
     rwa [eval_pairing_sub_linear_combination x y (c i b) (fun a => S.ω.c a b) (κ i), sub_eq_zero] at h
   · have hyp : ∀ D : Derivation S.k K K, ∑ l, aeval (fun j => ζ j / ζ b)
@@ -313,7 +313,7 @@ theorem exists_mutual_form_coefficients (hReductionInput6 : GenericFrameExistenc
       · show chartDifferential ζ b (S.ω.c a b) D = ∑ i, algebraMap S.k K (μ' a i) * chartDifferential ζ b (c i b) D
         rw [hFrame D a b hb, hB D a]
         exact Finset.sum_congr rfl fun i _ => by rw [hVSpec D i b hb]
-    have h := hT S hΛ K o ζ hζ (Fin m) ρ₁ hRho6 hExpansion L x y b hxy hxb hyb
+    have h := hT S hΛ K o ζ hζ (Fin m) ρ₁ hHomog24 hVanishing20 L x y b hxy hxb hyb
       (fun l => S.ω.c a b l - ∑ i, C (μ' a i) * c i b l) hyp
     rwa [eval_pairing_sub_linear_combination x y (S.ω.c a b) (fun i => c i b) (μ' a), sub_eq_zero] at h
 

@@ -18,15 +18,15 @@ theorem dominant_triple_structure (hinj : Function.Injective β)
     (hq : hasNondegenerateBases β)
     (hClosed4 : ∀ i, ∃ j, β j = starRingEnd ℂ (β i) ∧ Q j = (Q i).map (starRingEnd ℂ))
     {i₀ j : Fin s} (hi₀ : β i₀ = (dominantModulus2 β : ℂ))
-    (hDegreeBound5 : (Q i₀).natDegree = dominantDegree2 β Q) (hj : j ∈ dominantIndices2 β)
-    (hjZero : β j ≠ (dominantModulus2 β : ℂ)) (hjSpec5 : (Q j).natDegree = dominantDegree2 β Q)
-    (he : 1 ≤ dominantDegree2 β Q) (hD : dominantCount2 β Q = 6) :
+    (hDegreeBound5 : (Q i₀).natDegree = maximalDominantDegree β Q) (hj : j ∈ maximalModulusIndices β)
+    (hjZero : β j ≠ (dominantModulus2 β : ℂ)) (hjSpec5 : (Q j).natDegree = maximalDominantDegree β Q)
+    (he : 1 ≤ maximalDominantDegree β Q) (hD : dominantMultiplicitySum β Q = 6) :
     ∃ j', β j' = starRingEnd ℂ (β j) ∧ Q j' = (Q j).map (starRingEnd ℂ) ∧ j ≠ i₀ ∧ j' ≠ i₀ ∧
-      j' ≠ j ∧ dominantIndices2 β = {i₀, j, j'} ∧ dominantDegree2 β Q = 1 := by
+      j' ≠ j ∧ maximalModulusIndices β = {i₀, j, j'} ∧ maximalDominantDegree β Q = 1 := by
   classical
   obtain ⟨hControl4, -⟩ :=
     dominantCount_lower_and_parity hinj hq hClosed4 hi₀ hDegreeBound5 hj hjZero hjSpec5
-  have he1 : dominantDegree2 β Q = 1 := by omega
+  have he1 : maximalDominantDegree β Q = 1 := by omega
   obtain ⟨j', hBetaConj, hQConj⟩ := hClosed4 j
   have hji : j ≠ i₀ := fun h => hjZero (h ▸ hi₀)
   have hjPrimeNeI : j' ≠ i₀ := by
@@ -37,14 +37,14 @@ theorem dominant_triple_structure (hinj : Function.Injective β)
     exact h2
   have hjPrimeNeJ : j' ≠ j := fun h =>
     conj_ne_self_of_dominant_ne hinj hq hi₀ hj hji (by rw [← hBetaConj, h])
-  have hDominant : j' ∈ dominantIndices2 β := by
+  have hDominant : j' ∈ maximalModulusIndices β := by
     refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
     rw [hBetaConj, Complex.norm_conj]
     exact (Finset.mem_filter.1 hj).2
   have hiZeroDominant := mem_dominantIndices_of_eq hi₀
   have hDegBound : (Q j').natDegree = (Q j).natDegree := by
     rw [hQConj, natDegree_map_eq_of_injective (starRingEnd ℂ).injective]
-  have hsub : ({i₀, j, j'} : Finset (Fin s)) ⊆ dominantIndices2 β := by
+  have hsub : ({i₀, j, j'} : Finset (Fin s)) ⊆ maximalModulusIndices β := by
     intro i hi
     simp only [Finset.mem_insert, Finset.mem_singleton] at hi
     rcases hi with rfl | rfl | rfl
@@ -52,11 +52,11 @@ theorem dominant_triple_structure (hinj : Function.Injective β)
   have hsum : ∑ i ∈ ({i₀, j, j'} : Finset (Fin s)), ((Q i).natDegree + 1) = 6 := by
     rw [Finset.sum_insert (by simp [hji.symm, hjPrimeNeI.symm]), Finset.sum_pair hjPrimeNeJ.symm, hDegBound]
     omega
-  have heq : dominantIndices2 β = {i₀, j, j'} := by
+  have heq : maximalModulusIndices β = {i₀, j, j'} := by
     refine (Finset.Subset.antisymm hsub fun i hi => ?_).symm
     by_contra hiS
     have h1 : ∑ t ∈ insert i ({i₀, j, j'} : Finset (Fin s)), ((Q t).natDegree + 1) ≤
-        dominantCount2 β Q := Finset.sum_le_sum_of_subset (Finset.insert_subset hi hsub)
+        dominantMultiplicitySum β Q := Finset.sum_le_sum_of_subset (Finset.insert_subset hi hsub)
     rw [Finset.sum_insert hiS, hsum, hD] at h1
     omega
   exact ⟨j', hBetaConj, hQConj, hji, hjPrimeNeI, hjPrimeNeJ, heq, he1⟩
@@ -76,9 +76,9 @@ theorem eval_eq_of_nat_degree_le_one {P : ℂ[X]} (hP : P.natDegree ≤ 1) (y : 
 theorem dominantPart_triple_formula {i₀ j j' : Fin s} (hρ : dominantModulus2 β ≠ 0)
     (hi₀ : β i₀ = (dominantModulus2 β : ℂ)) (hBetaConj : β j' = starRingEnd ℂ (β j))
     (hQConj : Q j' = (Q j).map (starRingEnd ℂ)) (hji : j ≠ i₀) (hjPrimeNeI : j' ≠ i₀) (hjPrimeNeJ : j' ≠ j)
-    (hdom : dominantIndices2 β = {i₀, j, j'}) (h₀ : (Q i₀).natDegree ≤ 1)
+    (hdom : maximalModulusIndices β = {i₀, j, j'}) (h₀ : (Q i₀).natDegree ≤ 1)
     (hj1 : (Q j).natDegree ≤ 1) (x : ℝ) (m : ℕ) :
-    dominantPart2 β Q x m = dominantModulus2 β ^ m *
+    realDominantPart β Q x m = dominantModulus2 β ^ m *
       (x * (((Q i₀).coeff 1).re + 2 * ((Q j).coeff 1 * (β j / dominantModulus2 β) ^ m).re) +
         (((Q i₀).coeff 0).re + 2 * ((Q j).coeff 0 * (β j / dominantModulus2 β) ^ m).re)) := by
   set ρ := dominantModulus2 β with hRhoDef
@@ -92,7 +92,7 @@ theorem dominantPart_triple_formula {i₀ j j' : Fin s} (hρ : dominantModulus2 
     rw [hQConj, hBetaConj, eval_eq_of_nat_degree_le_one hMapBound2, eval_eq_of_nat_degree_le_one hj1, coeff_map,
       coeff_map]
     simp only [map_mul, map_add, map_pow, Complex.conj_ofReal]
-  unfold dominantPart2
+  unfold realDominantPart
   rw [hdom]
   refine (re_sum_conj_triple hji hjPrimeNeI hjPrimeNeJ (fun i => (Q i).eval (x : ℂ) * β i ^ m) hConjCoeffPow).trans ?_
   simp only [hi₀, hBetaAux20, eval_eq_of_nat_degree_le_one h₀, eval_eq_of_nat_degree_le_one hj1, mul_pow,
@@ -103,7 +103,7 @@ theorem dominantPart_triple_formula {i₀ j j' : Fin s} (hρ : dominantModulus2 
 theorem dominantLead_triple_formula {i₀ j j' : Fin s} (hρ : dominantModulus2 β ≠ 0)
     (hi₀ : β i₀ = (dominantModulus2 β : ℂ)) (hBetaConj : β j' = starRingEnd ℂ (β j))
     (hQConj : Q j' = (Q j).map (starRingEnd ℂ)) (hji : j ≠ i₀) (hjPrimeNeI : j' ≠ i₀) (hjPrimeNeJ : j' ≠ j)
-    (hdom : dominantIndices2 β = {i₀, j, j'}) (he1 : dominantDegree2 β Q = 1) (m : ℕ) :
+    (hdom : maximalModulusIndices β = {i₀, j, j'}) (he1 : maximalDominantDegree β Q = 1) (m : ℕ) :
     dominantLead2 β Q m = dominantModulus2 β ^ m *
       (((Q i₀).coeff 1).re + 2 * ((Q j).coeff 1 * (β j / dominantModulus2 β) ^ m).re) := by
   set ρ := dominantModulus2 β with hRhoDef
@@ -122,9 +122,9 @@ theorem dominantLead_triple_formula {i₀ j j' : Fin s} (hρ : dominantModulus2 
 theorem critical_class_normal_form (hinj : Function.Injective β) (hq : hasNondegenerateBases β)
     (hClosed4 : ∀ i, ∃ j, β j = starRingEnd ℂ (β i) ∧ Q j = (Q i).map (starRingEnd ℂ))
     {i₀ j : Fin s} (hi₀ : β i₀ = (dominantModulus2 β : ℂ))
-    (hDegreeBound5 : (Q i₀).natDegree = dominantDegree2 β Q) (hj : j ∈ dominantIndices2 β)
-    (hjZero : β j ≠ (dominantModulus2 β : ℂ)) (hjSpec5 : (Q j).natDegree = dominantDegree2 β Q)
-    (he : 1 ≤ dominantDegree2 β Q) (hD : dominantCount2 β Q = 6)
+    (hDegreeBound5 : (Q i₀).natDegree = maximalDominantDegree β Q) (hj : j ∈ maximalModulusIndices β)
+    (hjZero : β j ≠ (dominantModulus2 β : ℂ)) (hjSpec5 : (Q j).natDegree = maximalDominantDegree β Q)
+    (he : 1 ≤ maximalDominantDegree β Q) (hD : dominantMultiplicitySum β Q = 6)
     (hRoot6 : ¬IsCriticalClass2 7 β Q) (hst : ¬IsStableClass2 β Q) (hLogD : ¬IsOscillatingClass2 β Q) :
     ∃ j', β j' = starRingEnd ℂ (β j) ∧ Q j' = (Q j).map (starRingEnd ℂ) ∧
       Q i₀ = (Q i₀).map (starRingEnd ℂ) ∧ (Q j).coeff 1 ≠ 0 ∧
@@ -135,7 +135,7 @@ theorem critical_class_normal_form (hinj : Function.Injective β) (hq : hasNonde
         ‖z‖ = 1 ∧ 0 < A ∧
         ((((Q i₀).coeff 0).re + 2 * c.re < 0) ∨
           (((Q i₀).coeff 0).re + 2 * c.re = 0 ∧ 7 * A ≤ |-2 * c.im|)) ∧
-        ∀ (x : ℝ) (m : ℕ), dominantPart2 β Q x m = dominantModulus2 β ^ m *
+        ∀ (x : ℝ) (m : ℕ), realDominantPart β Q x m = dominantModulus2 β ^ m *
           ((A * x + -2 * c.re) * (1 - ((β j / dominantModulus2 β) ^ m / z).re) +
             -2 * c.im * ((β j / dominantModulus2 β) ^ m / z).im +
               (((Q i₀).coeff 0).re + 2 * c.re)) := by
@@ -199,7 +199,7 @@ theorem critical_class_normal_form (hinj : Function.Injective β) (hq : hasNonde
           rw [div_eq_iff hCeilBound3]
           push_cast
           ring
-  have hKey6 : ∀ (x : ℝ) (m : ℕ), dominantPart2 β Q x m = ρ ^ m *
+  have hKey6 : ∀ (x : ℝ) (m : ℕ), realDominantPart β Q x m = ρ ^ m *
       ((A * x + -2 * c.re) * (1 - (l ^ m / z).re) + -2 * c.im * (l ^ m / z).im +
         (((Q i₀).coeff 0).re + 2 * c.re)) := by
     intro x m

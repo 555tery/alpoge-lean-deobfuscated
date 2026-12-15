@@ -41,9 +41,9 @@ theorem valuation_map_le_pow_of_comap {E L : Type} [Field E] [Field L] (O : Valu
   refine ⟨⟨f a, a.2⟩, ?_⟩
   rw [← ha, map_mul, map_pow]
 
-theorem isTranscendenceBasis_of_isAlgebraic_adjoin {k E ι : Type} [Field k] [Field E] [Algebra k E] {τ : ι → E} (hActive : AlgebraicIndependent k τ)
+theorem isTranscendenceBasis_of_isAlgebraic_adjoin {k E ι : Type} [Field k] [Field E] [Algebra k E] {τ : ι → E} (hIndep71 : AlgebraicIndependent k τ)
     (h : ∀ y : E, IsAlgebraic (IntermediateField.adjoin k (Set.range τ)) y) : IsTranscendenceBasis k τ :=
-  hActive.isTranscendenceBasis_iff_isAlgebraic.2 ⟨fun y => IntermediateField.isAlgebraic_adjoin_iff.1 (h y)⟩
+  hIndep71.isTranscendenceBasis_iff_isAlgebraic.2 ⟨fun y => IntermediateField.isAlgebraic_adjoin_iff.1 (h y)⟩
 
 theorem derivation_eq_zero_on_adjoin {k L : Type} [Field k] [Field L] [Algebra k L] (S : Set L) (D : Derivation k L L)
     (h : ∀ s ∈ S, D s = 0) (y : L) (hy : y ∈ IntermediateField.adjoin k S) : D y = 0 := by
@@ -54,7 +54,7 @@ theorem derivation_eq_zero_on_adjoin {k L : Type} [Field k] [Field L] [Algebra k
   | inv x _ hx => rw [D.leibniz_inv, hx, smul_zero]
   | mul x y _ _ hx hy => rw [D.leibniz, hx, hy, smul_zero, smul_zero, add_zero]
 
-theorem exists_finite_field_lift_matrix {n p : ℕ} {k L J : Type} [Field k] [Field L] [Algebra k L] [Finite J] (τ : Fin p → L)
+theorem exists_fg_field_of_definition {n p : ℕ} {k L J : Type} [Field k] [Field L] [Algebra k L] [Finite J] (τ : Fin p → L)
     (F : MvPolynomial (Fin n) L) (h : J → GL (Fin n) L) : ∃ (E : IntermediateField k L) (τ₀ : Fin p → E)
       (F₀ : MvPolynomial (Fin n) E) (h₀ : J → GL (Fin n) E), (∀ a, algebraMap E L (τ₀ a) = τ a) ∧
       map (algebraMap E L) F₀ = F ∧ (∀ j, (h₀ j).val.map (algebraMap E L) = (h j).val) ∧

@@ -117,7 +117,7 @@ theorem value_representation_reduction : transferInputReduction := by
   intro hPrimeDensity transfer point move hSwitch hStep A n K hN 𝒜 σ _ _ _ _ Z w
   have hL := hStep K hN
   have hM := hPrimeDensity K.S
-  have hπ : 0 < K.π := hN.hProb2.1
+  have hπ : 0 < K.π := hN.piBound2.1
   have hMuBound : K.S.levelBounds3 ≤ K.μ := by
     have hQ : (1 : ℝ) ≤ (K.Q : ℝ) ^ 20 :=
       one_le_pow₀ (by exact_mod_cast (by linarith [hN.Q_lower_bound] : 1 ≤ K.Q))
@@ -134,14 +134,14 @@ theorem value_representation_reduction : transferInputReduction := by
     refine ⟨hL.mono c c' y h.1 hc, hM.mono h.2
       (mul_le_mul_of_nonneg_right (by exact_mod_cast hc) hμ) fun P _ hq => mono_error_antitone_parameter K.S hq he
       (mul_le_mul_of_nonneg_right (by exact_mod_cast hi) hπ.le)⟩
-  · intro 𝒜' _ _ Z' φ w' g a y e i i' c hloc hoff hWeightPreserved h
+  · intro 𝒜' _ _ Z' φ w' g a y e i i' c hloc hoff hCompat34 h
     refine ⟨(hL.mv g y h.1.1).2.2.1 c h.1, hM.mono h.2 le_rfl fun P hP hq => ?_⟩
-    have h' := (move K.S P Z w a y e _ hP hq).carry Z' φ w' g _ hloc hoff hWeightPreserved
+    have h' := (move K.S P Z w a y e _ hP hq).carry Z' φ w' g _ hloc hoff hCompat34
     have hc : ((i + i' : ℕ) : ℝ) * K.π - i' * K.π = i * K.π := by push_cast; ring
     rwa [hc] at h'
-  · intro φ ψ w' g a y e i c hloc hoff hψ hWeightPreserved h
+  · intro φ ψ w' g a y e i c hloc hoff hψ hCompat34 h
     refine ⟨(hL.mv g⁻¹ y h.1.1).2.2.1 c h.1, hM.mono h.2 le_rfl fun P hP hq => ?_⟩
-    have h' := (move K.S P Z w a y e _ hP hq).carry Z ψ w' g⁻¹ _ hloc (adapted_inverse_rename_of_left_inverse hoff hψ) hWeightPreserved
+    have h' := (move K.S P Z w a y e _ hP hq).carry Z ψ w' g⁻¹ _ hloc (adapted_inverse_rename_of_left_inverse hoff hψ) hCompat34
     have hc : ((i + 1 : ℕ) : ℝ) * K.π - K.π = i * K.π := by push_cast; ring
     rwa [hc] at h'
   · intro a b y y' e e' i c c' h h' hcc
@@ -211,17 +211,17 @@ private theorem adapted_prod_reindex_zero {σ τ C : Type} (f : τ → σ)
 end PairedRepresentation
 
 theorem paired_representation_reduction : transferChainReduction := by
-  intro hSlopeInput hSlopeBase firstConsequence hStageInput A n K hK σ _ _ _ τ _ _ _ f Z a b y e i c hDataZ hf hint hab
+  intro hSlopeInput hSlopeBase hFirstConsequence hStageInput A n K hK σ _ _ _ τ _ _ _ f Z a b y e i c hDataZ hf hint hab
     hZeroTerm hrep
   have hrows := (hStageInput K).1 σ
   have hsub : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ ∘ f) b y e i c := by
-    have h := (firstConsequence K hK (Z ∘ Prod.map f id) (K.importedIteratedJumpAckermannBound τ)).carry Z (fun v => v ∘ Prod.map f id)
+    have h := (hFirstConsequence K hK (Z ∘ Prod.map f id) (K.importedIteratedJumpAckermannBound τ)).carry Z (fun v => v ∘ Prod.map f id)
       (K.importedIteratedJumpAckermannBound σ ∘ f) 1 b y e i 0 c (fun _ => hDataZ _) (PairedRepresentation.adapted_prod_reindex_zero f Z _)
       (hrows.comp f hf hint) hrep
     rwa [one_smul] at h
-  refine ⟨hsub.1, (hSlopeInput K.S).mono hsub.2 le_rfl fun P hP hComparison2 => ⟨hrows.frame P, fun E hE => ?_⟩⟩
+  refine ⟨hsub.1, (hSlopeInput K.S).mono hsub.2 le_rfl fun P hP hPExtra => ⟨hrows.frame P, fun E hE => ?_⟩⟩
   rw [((hSlopeBase K.S P (K.importedIteratedJumpAckermannBound σ) E hP (hrows.frame P) hE.1).sub f a b hf hab hZeroTerm).2]
-  exact hComparison2.2 E hE
+  exact hPExtra.2 E hE
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 
@@ -304,37 +304,37 @@ theorem card_prod_value_coordinates (K : ValueContext A n) (σ : Type) [Fintype 
   simp [Fintype.card_prod, Fintype.card_finset]
 
 theorem frame_error_le_quarter_pi {K : ValueContext A n} (h : K.Admissible6) {c : ℝ} (hc : c ≤ (K.Q : ℝ) ^ 60 * 2 ^ K.r) :
-    2 * c * Real.exp (n * K.S.linearTerm - K.hXAux) ≤ K.π / 4 := by
-  have he := (Real.exp_pos (n * K.S.linearTerm - K.hXAux)).le
+    2 * c * Real.exp (n * K.S.logP2 - K.hXAux) ≤ K.π / 4 := by
+  have he := (Real.exp_pos (n * K.S.logP2 - K.hXAux)).le
   have hQ : 8 * (K.Q : ℝ) ^ 60 ≤ (K.Q : ℝ) ^ 80 := by
     linarith [h.hundred_mul_pow_le_pow (i := 60) (j := 80) (by norm_num), h.prime_pow_real_pos 60]
   rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 4)]
-  calc 2 * c * Real.exp (n * K.S.linearTerm - K.hXAux) * 4 = 8 * c * Real.exp (n * K.S.linearTerm - K.hXAux) := by ring
-    _ ≤ 8 * ((K.Q : ℝ) ^ 60 * 2 ^ K.r) * Real.exp (n * K.S.linearTerm - K.hXAux) := by gcongr
-    _ = 8 * (K.Q : ℝ) ^ 60 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by ring
-    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by gcongr
-    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux) := by ring
-    _ ≤ K.π := h.hProb2.2
+  calc 2 * c * Real.exp (n * K.S.logP2 - K.hXAux) * 4 = 8 * c * Real.exp (n * K.S.logP2 - K.hXAux) := by ring
+    _ ≤ 8 * ((K.Q : ℝ) ^ 60 * 2 ^ K.r) * Real.exp (n * K.S.logP2 - K.hXAux) := by gcongr
+    _ = 8 * (K.Q : ℝ) ^ 60 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by ring
+    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by gcongr
+    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux) := by ring
+    _ ≤ K.π := h.piBound2.2
 
 theorem shift_error_le_pi_div_q_pow {K : ValueContext A n} (h : K.Admissible6) {c : ℝ} (hc : c ≤ (K.Q : ℝ) ^ 15 * 2 ^ K.r) :
     2 * c * Real.exp (-K.hXAux) ≤ K.π / (K.Q : ℝ) ^ 20 := by
-  have hl : (0 : ℝ) ≤ n * K.S.linearTerm := mul_nonneg (Nat.cast_nonneg n) h.xs2.2.1
-  have he : Real.exp (-K.hXAux) ≤ Real.exp (n * K.S.linearTerm - K.hXAux) := Real.exp_le_exp.2 (by linarith)
+  have hl : (0 : ℝ) ≤ n * K.S.logP2 := mul_nonneg (Nat.cast_nonneg n) h.xs2.2.1
+  have he : Real.exp (-K.hXAux) ≤ Real.exp (n * K.S.logP2 - K.hXAux) := Real.exp_le_exp.2 (by linarith)
   have he0 := (Real.exp_pos (-K.hXAux)).le
   have hQ : 2 * (K.Q : ℝ) ^ 35 ≤ (K.Q : ℝ) ^ 80 := by
     linarith [h.hundred_mul_pow_le_pow (i := 35) (j := 80) (by norm_num), h.prime_pow_real_pos 35]
   rw [le_div_iff₀ (h.prime_pow_real_pos 20)]
   calc 2 * c * Real.exp (-K.hXAux) * (K.Q : ℝ) ^ 20
-        ≤ 2 * ((K.Q : ℝ) ^ 15 * 2 ^ K.r) * Real.exp (n * K.S.linearTerm - K.hXAux) * (K.Q : ℝ) ^ 20 := by
+        ≤ 2 * ((K.Q : ℝ) ^ 15 * 2 ^ K.r) * Real.exp (n * K.S.logP2 - K.hXAux) * (K.Q : ℝ) ^ 20 := by
           have := h.prime_pow_real_pos 20
           gcongr
-    _ = 2 * (K.Q : ℝ) ^ 35 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by ring
-    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by gcongr
-    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux) := by ring
-    _ ≤ K.π := h.hProb2.2
+    _ = 2 * (K.Q : ℝ) ^ 35 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by ring
+    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by gcongr
+    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux) := by ring
+    _ ≤ K.π := h.piBound2.2
 
 theorem pi_div_q_pow_le_quarter_pi {K : ValueContext A n} (h : K.Admissible6) : K.π / (K.Q : ℝ) ^ 20 ≤ K.π / 4 :=
-  div_le_div_of_nonneg_left h.hProb2.1.le (by norm_num)
+  div_le_div_of_nonneg_left h.piBound2.1.le (by norm_num)
     (by linarith [h.hundred_mul_pow_le_pow (i := 0) (j := 20) (by norm_num)])
 
 end ProfileRenaming
@@ -350,7 +350,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
     have h4 := graded_family_mono19 ((hB Z z K.hXAux hDataZ).1 K.S hz) (frame_error_le_quarter_pi hK hc')
     have hi' : (1 : ℝ) ≤ i := by exact_mod_cast hi
     refine ⟨graded_family_mono19 h4 ?_, h4⟩
-    nlinarith [hK.hProb2.1]
+    nlinarith [hK.piBound2.1]
   refine ⟨hSumBound, ?_⟩
   intro σ _ _ Z z hDataZ hσ
   have hx := hK.xs2.2.2.2.2.2

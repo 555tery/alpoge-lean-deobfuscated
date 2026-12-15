@@ -16,7 +16,7 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 
 open ArithmeticCore.NumberFields.PrimeSelectionBound.CopiedRelationMonomialEstimate in
 theorem copied_relation_monomial_estimate [Size2] : CopiedRelationMonomialEstimate := by
-  intro _ ι κ _ _ n s k _ _ hn hnk _ p _ z ρ pl N hρ i B A weightBound hB hA hBN
+  intro _ ι κ _ _ n s k _ _ hn hnk _ p _ z ρ pl N hρ i B A radius15 hB hA hBN
   classical
   have hk : 1 ≤ k := hn.trans_le hnk
   have hω : ∀ (T : Finset (AuxiliaryBounds ι κ Unit s)) l, 0 ≤ indicatorWeight2 T l := fun T l => by unfold indicatorWeight2; split_ifs <;> norm_num
@@ -29,7 +29,7 @@ theorem copied_relation_monomial_estimate [Size2] : CopiedRelationMonomialEstima
       congr 1; funext l; simp [indicatorWeight2]
     rw [e1, index_weight_indicator_eq_scaled_weight (p := p) (dep := pairedDepth2 κ n) (n := n) (fun _ => le_rfl) _ a,
       index_weight_indicator_eq_scaled_weight (p := p) (dep := fun _ : κ => n) (n := n) (fun _ => le_rfl) _ B, paired_sum_support_weight_eq p B a ha]
-  have hTerm : ∀ S : Finset (WittMultiIndex (pairedDepth2 κ n)), S ⊆ G.support →
+  have hPartialSumMem : ∀ S : Finset (WittMultiIndex (pairedDepth2 κ n)), S ⊆ G.support →
       ∑ a ∈ S, G.coeff a • σ (monomial a 1) * A ∈ truncatedSpace p (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) N :=
     fun S hS => Submodule.sum_mem _ fun a ha => by
       have h1 := ev_paired_substitution_weight_bound (s := s) p hn hk ρ hρ a
@@ -51,20 +51,20 @@ theorem copied_relation_monomial_estimate [Size2] : CopiedRelationMonomialEstima
     have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
     rw [add_zero] at h3
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
-  have hInitialBound : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
+  have hFilteredSum : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
       ∑ a ∈ G.support.filter (fun a => ¬ errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (falseCopies κ)) a),
         G.coeff a • σ (monomial a 1) * A ∈
         translatedWeightAbove (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) (y (.inr (.inr (i, g))))
           (indicatorWeight2 (stageSlots2 (ι := ι) (φ := Unit) κ i)) (2 * errorThreshold2 k s * N) := by
     intro g
     refine Submodule.sum_mem _ fun a ha => ?_
-    obtain ⟨hA7, haAux6⟩ := Finset.mem_filter.1 ha
+    obtain ⟨hMemSupport, haAux6⟩ := Finset.mem_filter.1 ha
     have hsplit : indexWeight p (indicatorWeight2 (Finset.univ : Finset (Bool × κ))) a =
         indexWeight p (indicatorWeight2 (falseCopies κ)) a + indexWeight p (indicatorWeight2 (trueCopies κ)) a := by
       rw [← index_weight_add4]; congr 1; funext quarterMin
       rcases quarterMin with ⟨b, c⟩; cases b <;> simp [indicatorWeight2, falseCopies, trueCopies]
     have hE : 2 * errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (trueCopies κ)) a := by
-      have := hIndexWeightEq a hA7; push Not at haAux6; linarith
+      have := hIndexWeightEq a hMemSupport; push Not at haAux6; linarith
     have h1 := translate_lifted_point_eval (p := p) (s := s) hn z ρ pl i g a
     have h2 : σ (monomial a 1) ∈ translatedWeightAbove (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) (y (.inr (.inr (i, g))))
         (indicatorWeight2 (stageSlots2 (ι := ι) (φ := Unit) κ i)) (2 * errorThreshold2 k s * N) :=
@@ -72,20 +72,20 @@ theorem copied_relation_monomial_estimate [Size2] : CopiedRelationMonomialEstima
     have h3 := mul_mem_vanishing_space (hω _) h2 A
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   unfold satisfiesExpression
-  refine ⟨add_mem (hTerm _ (Finset.filter_subset _ _)) (hTerm _ (Finset.filter_subset _ _)), ?_⟩
+  refine ⟨add_mem (hPartialSumMem _ (Finset.filter_subset _ _)) (hPartialSumMem _ (Finset.filter_subset _ _)), ?_⟩
   show _ ∈ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (product_le_sections κ n i) ⊔ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (baseConstraint κ n)
-  refine Submodule.mem_sup.2 ⟨⟨_, hTerm _ (Finset.filter_subset _ _)⟩, ?_, ⟨_, hTerm _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
+  refine Submodule.mem_sup.2 ⟨⟨_, hPartialSumMem _ (Finset.filter_subset _ _)⟩, ?_, ⟨_, hPartialSumMem _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
   unfold product_le_sections
-  refine mem_join_expressions2 p _ N y _ _ (hInitialBound _) fun x hx => ?_
+  refine mem_join_expressions2 p _ N y _ _ (hFilteredSum _) fun x hx => ?_
   obtain ⟨g, -, rfl⟩ := List.mem_map.1 hx
-  exact hInitialBound _
+  exact hFilteredSum _
 
 open AuxiliaryTheory.CoordinateModels.WittPolynomials.WeightBounds (relax_weight_bound indicatorWeight_nonneg) in
 theorem witt_difference_monomial_estimate [Size2] : WittDifferenceMonomialEstimate := by
-  intro _h ι κ _ _ n s k _ _ hn _ _ p _ z ρ pl N i C A coeffBound2 weightBound _ hC hA hN
+  intro _h ι κ _ _ n s k _ _ hn _ _ p _ z ρ pl N i C A hPolyCondition radius15 _ hC hA hN
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   classical
-  have hIndexMap : copyIndex (κ := κ) (φ := Unit) (s := s) p (m + 1) C =
+  have hDecompEq : copyIndex (κ := κ) (φ := Unit) (s := s) p (m + 1) C =
       ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support,
         copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
           ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := m + 1) p i) (monomial J 1) := by
@@ -96,7 +96,7 @@ theorem witt_difference_monomial_estimate [Size2] : WittDifferenceMonomialEstima
   have hIndexWeightEq : ∀ J : WittMultiIndex (fun _ : ι => m + 1),
       copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := m + 1) p i) (monomial J 1) ∈
-        weightAtMost p _ _ 1 coeffBound2 := by
+        weightAtMost p _ _ 1 hPolyCondition := by
     intro J
     have hB := WittFiltrationBounds.eval_weight_le (PrimeSelectionBound.WittDifferenceMonomialEstimate.coordinate_depth_le_succ (ι := ι) (κ := κ) (s := s)) zero_le_one
       (WittFiltrationBounds.copy_degree_bound_univ (p := p) i) (deriv_mem_weightedDegLe J hC)
@@ -132,11 +132,11 @@ theorem witt_difference_monomial_estimate [Size2] : WittDifferenceMonomialEstima
             (fun J => ¬ indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N),
           copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := m + 1) p i) (monomial J 1) * A := by
-      rw [hIndexMap, Finset.sum_mul, ← Finset.sum_filter_add_sum_filter_not
+      rw [hDecompEq, Finset.sum_mul, ← Finset.sum_filter_add_sum_filter_not
         (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support (fun J => indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N)]
       exact add_sub_cancel_left _ _
     rw [hsplit]
-    have hTerm : ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support.filter
+    have hPartialSumMem : ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support.filter
             (fun J => ¬ indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N),
           copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := m + 1) p i) (monomial J 1) * A ∈
@@ -157,7 +157,7 @@ theorem witt_difference_monomial_estimate [Size2] : WittDifferenceMonomialEstima
       have := mul_mem_vanishing_space (indicatorWeight_nonneg _) hI (copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) * A)
       convert this using 1
       ring
-    refine ⟨hTerm, ?_⟩
+    refine ⟨hPartialSumMem, ?_⟩
     unfold product_le_sections
     refine PrimeSelectionBound.WittDifferenceMonomialEstimate.mem_join_expressions2 _ _ (hEvalBound _) fun w hw => ?_
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw

@@ -24,40 +24,40 @@ def IntegralRowLevelCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ 
 
 def LiftedPairColumnGradings : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
   ∀ (o : ℕ), o < m + 1 → ∀ (ξ : WittFrameCombination W (m + 1)) (compositeMap : WittFrameCombination W (o + 1)) (ι : ℕ ↪ ℕ)
-    (pointwiseTest : SampleDomain → ZMod (p ^ (m + 1))), IsAdmissibleFrameCombination S U lam m ξ → IsAdmissibleFrameCombination S U lam o compositeMap →
-    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
-    Uniform2 (fun ω b => shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
-    (∃ N : GradingRep W.M, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0) true N ∧
+    (family10 : SampleDomain → ZMod (p ^ (m + 1))), IsAdmissibleFrameCombination S U lam m ξ → IsAdmissibleFrameCombination S U lam o compositeMap →
+    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
+    Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
+    (∃ N : GradingRep W.M, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0) true N ∧
       N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 1 : LevelVector p m)) ∧ N.down2 = S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1)) ∧
     ∃ N' : GradingRep W.M, ColumnTorusCompatibility (S.trivial_of_quartic_vanish (indicatorWeight U) (o + 1)) compositeMap
-        (fun b ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω)) false N' ∧
+        (fun b ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω)) false N' ∧
       N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) ∧ N'.down2 = S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0)
 
 def LiftedPairGradingsOfRenaming : Prop := ColumnTorusRenaming → CoordinateFiltrationRenaming → LiftedPairColumnGradings
 
 def CrossLevelTorusApproximation : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
-  ∀ (o : ℕ), o < m + 1 → ∀ (ι : ℕ ↪ ℕ) (c : ℕ) (t : (PrimeFieldClosure p)ˣ) (pointwiseTest : SampleDomain → ZMod (p ^ (m + 1))) (N N' : GradingRep W.M), c ≤ o →
-    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
-    Uniform2 (fun ω b => shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
+  ∀ (o : ℕ), o < m + 1 → ∀ (ι : ℕ ↪ ℕ) (c : ℕ) (t : (PrimeFieldClosure p)ˣ) (family10 : SampleDomain → ZMod (p ^ (m + 1))) (N N' : GradingRep W.M), c ≤ o →
+    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
+    Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
     N.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 1 : LevelVector p m)) → N.down2 = S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p m) 1) →
     N'.up = S.extendedRep (indicatorWeight U) lam ι (toFamily2 (basisVector 0 : LevelVector p o)) → N'.down2 = S.extendedRep (indicatorWeight U) lam ι (hyp (1 : LinearGroup p o) 0) →
     ∃ C : ℝ, ∀ᶠ D in atTop,
       ControlledApprox (unitAction2 (N'.tor p D (inverseFrobeniusUnit D t⁻¹)) •
-          S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c *
+          S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
             coordForm ι (basisVector 1 : LevelVector p m) ω)))
         (unitAction2 (N.tor p D (inverseFrobeniusUnit D t)) •
-          S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c *
+          S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
             coordForm ι (basisVector 1 : LevelVector p m) ω)))
         (C / (p : ℝ) ^ D)
 
 def LiftedPairLevelCompatibility : Prop := ForAllAdmissibleSchemes fun {p} _ _ {W} _ S U lam m =>
   ∀ (o : ℕ) (ho : o < m + 1) (ξ : WittFrameCombination W (m + 1)) (compositeMap : WittFrameCombination W (o + 1)) (ι : ℕ ↪ ℕ)
-    (pointwiseTest : SampleDomain → ZMod (p ^ (m + 1))) (c : ℕ) (t : PrimeFieldClosure p), IsAdmissibleFrameCombination S U lam m ξ → IsAdmissibleFrameCombination S U lam o compositeMap →
-    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
-    Uniform2 (fun ω b => shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
-    compositeMap (fun b ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω))
+    (family10 : SampleDomain → ZMod (p ^ (m + 1))) (c : ℕ) (t : PrimeFieldClosure p), IsAdmissibleFrameCombination S U lam m ξ → IsAdmissibleFrameCombination S U lam o compositeMap →
+    (fun ω => PrimeCoordinates.reduce2 p (o + 1) (family10 ω)) = coordForm ι (basisVector 0 : LevelVector p o) →
+    Uniform2 (fun ω b => shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω) →
+    compositeMap (fun b ω => PrimeCoordinates.reduce2 p (o + 1) (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0 b ω))
              (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t)) (Pi.single ((), Fin.last o) 1) =
-      ξ (shearedPair pointwiseTest (coordForm ι (basisVector 1 : LevelVector p m)) 0) (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t))
+      ξ (shearedPair family10 (coordForm ι (basisVector 1 : LevelVector p m)) 0) (pairRow ((p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p t))
         (Pi.single ((), ⟨o, ho⟩) 1)
 
 def AuxiliaryEstimateImplication : Prop := FiltrationApproximationLaws → IntegralRowLevelCompatibility → LiftedPairColumnGradings → CrossLevelTorusApproximation → LiftedPairLevelCompatibility

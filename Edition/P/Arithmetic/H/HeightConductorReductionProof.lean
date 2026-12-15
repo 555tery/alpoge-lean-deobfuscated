@@ -25,11 +25,11 @@ def representativeOrZero (w : AbsoluteValue F ℝ) (a : F) : Fin 2 := if w a ≤
 open Classical in
 def radicalContribution (a : F) (w : FinitePlace F) : ℝ := if w a ≠ 1 ∨ w (1 - a) ≠ 1 then importedCharts.logNorm2 w else 0
 
-lemma log_abs_chosen_ratio_eq (w : AbsoluteValue F ℝ) {a : F} (z : Fin 2 → F) (ha : a ≠ 0) (hA7 : a ≠ 1) (ht : z 0 ≠ 0)
+lemma log_abs_chosen_ratio_eq (w : AbsoluteValue F ℝ) {a : F} (z : Fin 2 → F) (ha : a ≠ 0) (haNeOne : a ≠ 1) (ht : z 0 ≠ 0)
     (hz : z 1 = -z 0) :
     Real.log (w (z (representativeOrZero w a) / (![a, 1 - a] : Fin 2 → F) (representativeOrZero w a))) =
       Real.log (w (z 0)) - Real.log (w a) - Real.log (w (1 - a)) + Real.log (max (w a) (w (1 - a))) := by
-  have h1 : 1 - a ≠ 0 := sub_ne_zero.2 (Ne.symm hA7)
+  have h1 : 1 - a ≠ 0 := sub_ne_zero.2 (Ne.symm haNeOne)
   have pa := w.pos ha
   have p1 := w.pos h1
   have pt := w.pos ht
@@ -64,13 +64,13 @@ lemma one_le_max_abs_of_coprime (w : FinitePlace F) (a : F) : 1 ≤ max (w a) (w
   have h := w.add_le a (1 - a)
   rwa [add_sub_cancel, map_one] at h
 
-lemma height_sub_radical_le_place_log_sum (a : F) (ha : a ≠ 0) (hA7 : a ≠ 1) (z : Fin 2 → F) (ht : z 0 ≠ 0) (hz : z 1 = -z 0) :
+lemma height_sub_radical_le_place_log_sum (a : F) (ha : a ≠ 0) (haNeOne : a ≠ 1) (z : Fin 2 → F) (ht : z 0 ≠ 0) (hz : z 1 = -z 0) :
     logHeight₁ a - finrank ℚ F * Real.log 2 -
         (∑ᶠ (w : FinitePlace F) (_ : w a ≠ 1 ∨ w (1 - a) ≠ 1), importedCharts.logNorm2 w) ≤
       placeLogSum (fun l => z l / (![a, 1 - a] : Fin 2 → F) l) (fun l (_ : Unit) => (![a, 1 - a] : Fin 2 → F) l)
         (fun v => representativeOrZero v.1 a) (fun w => representativeOrZero w.1 a) := by
   classical
-  have h1 : 1 - a ≠ 0 := sub_ne_zero.2 (Ne.symm hA7)
+  have h1 : 1 - a ≠ 0 := sub_ne_zero.2 (Ne.symm haNeOne)
   obtain ⟨S, hS⟩ : ∃ S : Finset (FinitePlace F), ∀ w ∉ S, w (z 0) = 1 ∧ w a = 1 ∧ w (1 - a) = 1 := by
     have h₁ : (Function.mulSupport fun w : FinitePlace F => w (z 0)).Finite := FinitePlace.hasFiniteMulSupport ht
     have h₂ : (Function.mulSupport fun w : FinitePlace F => w a).Finite := FinitePlace.hasFiniteMulSupport ha
@@ -97,14 +97,14 @@ lemma height_sub_radical_le_place_log_sum (a : F) (ha : a ≠ 0) (hA7 : a ≠ 1)
     by_contra hwAux4
     apply hw
     beta_reduce
-    have e := log_abs_chosen_ratio_eq w.1 z ha hA7 ht hz
+    have e := log_abs_chosen_ratio_eq w.1 z ha haNeOne ht hz
     simp only [← FinitePlace.coe_apply] at e
     rw [e, (hS w hwAux4).1, (hS w hwAux4).2.1, (hS w hwAux4).2.2]
     simp [hunit w hwAux4]
   have hinf : ∀ v : InfinitePlace F, (v.mult : ℝ) * (Real.log (v (z 0)) - Real.log (v a) - Real.log (v (1 - a)) +
       Real.log (max (v a) 1) - Real.log 2) ≤
         (v.mult : ℝ) * Real.log (v (z (representativeOrZero v.1 a) / (![a, 1 - a] : Fin 2 → F) (representativeOrZero v.1 a))) := fun v => by
-    have e := log_abs_chosen_ratio_eq v.1 z ha hA7 ht hz
+    have e := log_abs_chosen_ratio_eq v.1 z ha haNeOne ht hz
     have k := log_max_add_log_le_log_max v.1 (a := a) (by norm_num : (0 : ℝ) < 2⁻¹) (by norm_num) (half_le_max_abs_one_sub v.1 a)
     simp only [← InfinitePlace.coe_apply] at e k
     rw [Real.log_inv] at k
@@ -123,7 +123,7 @@ lemma height_sub_radical_le_place_log_sum (a : F) (ha : a ≠ 0) (hA7 : a ≠ 1)
       Real.log (max (w a) 1) - radicalContribution a w) fun w _ => ?_))
   · simp only [mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
     linarith
-  · have e := log_abs_chosen_ratio_eq w.1 z ha hA7 ht hz
+  · have e := log_abs_chosen_ratio_eq w.1 z ha haNeOne ht hz
     have k := log_max_add_log_le_log_max w.1 (a := a) one_pos le_rfl (one_le_max_abs_of_coprime w a)
     simp only [← FinitePlace.coe_apply] at e k
     rw [Real.log_one, add_zero] at k
@@ -153,14 +153,14 @@ end ArithBounds
 
 open ArithBounds in
 theorem height_estimate_of_lift : HeightConductorReduction := by
-  intro G G' hGG' hT g F _ _ a hg ha hA7
+  intro G G' hGG' hT g F _ _ a hg ha haNeOne
   have hG := hGG'.1
   have hdNonneg : 0 < finrank ℚ F := Module.finrank_pos
   have hx : ∀ l, (![a, 1 - a] : Fin 2 → F) l ≠ 0 := by
     intro l
     fin_cases l
     · simpa using ha
-    · simpa [sub_eq_zero] using Ne.symm hA7
+    · simpa [sub_eq_zero] using Ne.symm haNeOne
   obtain ⟨u, hVZero, hNz2, hFamily6⟩ :=
     hT (2 * g + 2) (Fin 2) F ![a, 1 - a] (by simp only [Fintype.card_fin]; omega) (by omega) hx
   have hB1 : 2 * g + 2 ≤ G^[1 + 1] g := by
@@ -199,7 +199,7 @@ theorem height_estimate_of_lift : HeightConductorReduction := by
     have hd := hVZero _ hp (by simp)
     simp [weightTarget, Fin.sum_univ_two, pderiv_X, Pi.single_apply] at hd
     have hz : u 1 = -u 0 := by linear_combination hd
-    have hLow4 := height_sub_radical_le_place_log_sum a ha hA7 u hu hz
+    have hLow4 := height_sub_radical_le_place_log_sum a ha haNeOne u hu hz
     have hInd2 := hFamily6 (fun v => representativeOrZero v.1 a) (fun w => representativeOrZero w.1 a)
     have hsum : ∑ l, logHeight₁ ((![a, 1 - a] : Fin 2 → F) l) = logHeight₁ a + logHeight₁ (1 - a) := by
       simp [Fin.sum_univ_two]

@@ -33,7 +33,8 @@ theorem mono {N M : ℕ} {u : F} (h : BoundedIntCombination x N u) (hNM : N ≤ 
 theorem coordinate6 [DecidableEq ι] (k : ι) : BoundedIntCombination x 1 (x k) :=
   ⟨Pi.single k 1, fun l => by by_cases h : l = k <;> simp [h], by simp [Pi.single_apply]⟩
 
-theorem add {N M : ℕ} {u v : F} (hu : BoundedIntCombination x N u) (hWitness : BoundedIntCombination x M v) : BoundedIntCombination x (N + M) (u + v) := by
+theorem add {N M : ℕ} {u v : F} (hu : BoundedIntCombination x N u) (hWitness : BoundedIntCombination x M v) :
+    BoundedIntCombination x (N + M) (u + v) := by
   obtain ⟨n, hn, rfl⟩ := hu
   obtain ⟨n', hn', rfl⟩ := hWitness
   refine ⟨n + n', fun k => ?_, ?_⟩
@@ -45,10 +46,12 @@ theorem neg2 {N : ℕ} {u : F} (hu : BoundedIntCombination x N u) : BoundedIntCo
   obtain ⟨n, hn, rfl⟩ := hu
   exact ⟨-n, fun k => by simpa using hn k, by simp [Finset.sum_neg_distrib]⟩
 
-theorem sub2 {N M : ℕ} {u v : F} (hu : BoundedIntCombination x N u) (hWitness : BoundedIntCombination x M v) : BoundedIntCombination x (N + M) (u - v) := by
+theorem sub2 {N M : ℕ} {u v : F} (hu : BoundedIntCombination x N u) (hWitness : BoundedIntCombination x M v) :
+    BoundedIntCombination x (N + M) (u - v) := by
   rw [sub_eq_add_neg]; exact hu.add hWitness.neg2
 
-theorem int_cast_mul {N : ℕ} {u : F} (hu : BoundedIntCombination x N u) (c : ℤ) : BoundedIntCombination x (c.natAbs * N) ((c : F) * u) := by
+theorem int_cast_mul {N : ℕ} {u : F} (hu : BoundedIntCombination x N u) (c : ℤ) : BoundedIntCombination x (c.natAbs *
+    N) ((c : F) * u) := by
   obtain ⟨n, hn, rfl⟩ := hu
   refine ⟨fun k => c * n k, fun k => ?_, ?_⟩
   · rw [abs_mul]; push_cast

@@ -9,6 +9,7 @@ import P.Arithmetic.C.CoordinateCombinationBounds
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.PrimePowerCombinationApproximation
 open ArithmeticCore.E.WindowWeightTheory
 
-theorem additional_window_estimate_of_laws : CoordinateCombinationFromLaws := fun _ _ _ => isWindowWeight.CoordinateCombination.coordinate_combination_bounds
+theorem additional_window_estimate_of_laws : CoordinateCombinationFromLaws := fun _ _ _ =>
+    isWindowWeight.CoordinateCombination.coordinate_combination_bounds
 
 end ArithmeticCore.E.WindowWeightTheory.isWindowWeight.PrimePowerCombinationApproximation

@@ -44,7 +44,8 @@ theorem natDegree_wronskian_add_two_le {f g : k[X]} (hW : wronskian f g ≠ 0) :
   omega
 
 theorem target_order_le_wronskian_order_add_one {f g : k[X]} (hW : wronskian f g ≠ 0) (v : OnePoint k) :
-    projectiveVanishingOrder v (pairDegree f g) (targetPolynomial v f g) ≤ projectiveVanishingOrder v (2 * pairDegree f g - 2) (wronskian f g) + 1 := by
+    projectiveVanishingOrder v (pairDegree f g) (targetPolynomial v f g) ≤ projectiveVanishingOrder v (2 *
+        pairDegree f g - 2) (wronskian f g) + 1 := by
   induction v using OnePoint.rec with
   | infty =>
     have hlt := natDegree_wronskian_lt_add hW

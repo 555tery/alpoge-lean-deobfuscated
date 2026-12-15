@@ -12,7 +12,7 @@ import P.Arithmetic.S.SmallPolynomialClosure
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 open StatementData (ht)
 open Fintype (card)
 
@@ -51,15 +51,15 @@ theorem small_const_mul_X {σ : Type} {X b : ℕ} (hb : 1 ≤ b) (m : ℤ) (hm :
   · refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_C, totalDegree_X]
     omega
-  · refine (ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_mul_le _ _).trans ?_
+  · refine (ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_mul_le _ _).trans ?_
     rw [show (C m : MvPolynomial σ ℤ) = monomial 0 m from rfl,
       show (MvPolynomial.X i : MvPolynomial σ ℤ) = monomial (Finsupp.single i 1) 1 from rfl,
-      ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_monomial, ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_monomial]
+      ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_monomial, ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_monomial]
     simpa using hm
 
 theorem weightedSimplex_nat_inv {F : Type} [Field F] [CharZero F] (𝒢 : Germ F) {X L D : ℕ} (hD : 0 < D)
     (hDX : D + 1 ≤ X ^ size L) : 𝒢.weightedSimplex X L (D : 𝒢.K)⁻¹ := by
-  have hDAux4 : (D : 𝒢.K) ≠ 0 := Nat.cast_ne_zero.mpr hD.ne'
+  have hNe43 : (D : 𝒢.K) ≠ 0 := Nat.cast_ne_zero.mpr hD.ne'
   refine ⟨𝒢.isLocal _ (natCast_mem _ D) ?_, ?_⟩
   · rw [val_natCast2]; exact Nat.cast_ne_zero.mpr hD.ne'
   refine ⟨C (D : ℤ) * MvPolynomial.X none - 1, ?_, ⟨?_, ?_⟩, ?_⟩
@@ -70,18 +70,18 @@ theorem weightedSimplex_nat_inv {F : Type} [Field F] [CharZero F] (𝒢 : Germ F
     · rw [totalDegree_C, totalDegree_X]; have := two_le_size3 L; omega
     · rw [totalDegree_one]; exact Nat.zero_le _
   · rw [sub_eq_add_neg]
-    refine (ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_add_le _ _).trans ?_
-    rw [ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_neg, ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_one]
+    refine (ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_add_le _ _).trans ?_
+    rw [ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_neg, ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_one]
     refine le_trans (Nat.add_le_add_right ((small_const_mul_X (X := D) le_rfl (D : ℤ) (by simp)
       (none : Option (Fin 𝒢.s))).2) 1) ?_
     simpa using hDX
-  · simp [mul_inv_cancel₀ hDAux4]
+  · simp [mul_inv_cancel₀ hNe43]
 
 theorem eval_params_vars_eq_aeval_inv_denominator {K γ ι : Type} [Field K] [CharZero K] (c : γ → ℚ) (y : ι → K) {D : ℕ} (hD : D ≠ 0)
     (m : γ → ℤ) (hm : ∀ k, c k * D = m k) (P : MvPolynomial (γ ⊕ ι) ℤ) :
     evaluationHom2 (algebraMap ℚ K ∘ c) y P = aeval (fun o : Option ι => o.elim (D : K)⁻¹ y)
       (aeval (Sum.elim (fun k => C (m k) * MvPolynomial.X none) fun i => MvPolynomial.X (some i)) P) := by
-  have hDAux4 : (D : K) ≠ 0 := Nat.cast_ne_zero.mpr hD
+  have hNe43 : (D : K) ≠ 0 := Nat.cast_ne_zero.mpr hD
   have e : evaluationHom2 (algebraMap ℚ K ∘ c) y P = aeval (Sum.elim (algebraMap ℚ K ∘ c) y) P := by
     simp only [evaluationHom2, coe_eval₂Hom, aeval_def, algebraMap_int_eq]
   rw [e]
@@ -90,7 +90,7 @@ theorem eval_params_vars_eq_aeval_inv_denominator {K γ ι : Type} [Field K] [Ch
   refine congrArg (fun f => aeval f P) (funext fun v => ?_)
   rcases v with k | i
   · have h1 : algebraMap ℚ K (c k) = (m k : K) * (D : K)⁻¹ := by
-      rw [eq_mul_inv_iff_mul_eq₀ hDAux4]
+      rw [eq_mul_inv_iff_mul_eq₀ hNe43]
       have h2 := congrArg (algebraMap ℚ K) (hm k)
       rwa [map_mul, map_natCast, map_intCast] at h2
     simp only [Sum.elim_inl, Function.comp_apply]
@@ -153,7 +153,7 @@ theorem rational_param_eval_weight : ParameterEvaluationAssembly := by
     · exact small_mono10 hX1 le_rfl hb (small_X2 hX1 (some i))
   have hPs : Small2 X N P := ⟨hP.1, hP.2.trans (Nat.pow_le_pow_left hX N)⟩
   have hR : Small2 X (N + N * (N + N * N)) (aeval Q P) :=
-    (ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure (γ ⊕ ι) X N (N + N * N) P 0 hX).2.2.2.2.2 (Option ι) Q hPs hQs
+    (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure (γ ⊕ ι) X N (N + N * N) P 0 hX).2.2.2.2.2 (Option ι) Q hPs hQs
   have hR' : Small2 X (size (L + 2)) (aeval Q P) :=
     small_mono10 hX1 le_rfl (by rw [size_add_two_eq_pow_four, ← hN]; exact add_mul_le_pow_four hN2) hR
   have hDX : D + 1 ≤ X ^ size (L + 2) := by

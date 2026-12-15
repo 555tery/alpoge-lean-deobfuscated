@@ -20,7 +20,8 @@ open ArithmeticResults.DegreeTheory
 
 theorem transfer_uniform_degree_bound (B : ℕ → ℕ) (hB : stableCyclicTorsionBound B) : serreUniformityStatement (importedDegreeBound B) :=
   serre_uniformity_of_inputs prime_reduction_of_subgroup_cases log_discr_le_radical_and_degree uniform_prime_bound_of_estimates
-    weighted_prime_bound_of_approximation exists_cartan_trace_witnesses exists_frame_of_cartan_hypotheses frame_matrix_power_condition exists_inertia_moving_embedding
+    weighted_prime_bound_of_approximation exists_cartan_trace_witnesses exists_frame_of_cartan_hypotheses
+        frame_matrix_power_condition exists_inertia_moving_embedding
     discr_radical_bound_of_frame_estimates B hB
 
 end ArithmeticCore.EllipticCurves.UniformityBounds

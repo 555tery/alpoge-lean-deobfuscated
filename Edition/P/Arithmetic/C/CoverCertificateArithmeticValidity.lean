@@ -29,18 +29,18 @@ theorem IsCoverCertificate.normalized_constant_coeff_eq (h : C.IsCoverCertificat
 
 theorem IsCoverCertificate.valid_of_compatible_branch_data (h : C.IsCoverCertificate A B P) (hb : C.CompatibleBranchData f b)
     (hm : MonicOfDegree (s.σ.chartDegree2 * s.σ.chartDegree2) (C.normalizedConstantCoeff2 A B)) : P.Valid2 b A B s.coverExponent := by
-  obtain ⟨hgA, hA3, hδ⟩ := (C.isChart_ev_range A).ne_zero_of_ne_zero
-  obtain ⟨hgB, -, -⟩ := (C.isChart_ev_range B).ne_zero_of_ne_zero
-  have hDeltaPos : derivWithRespectTo X.F X.x (C.chartX3 A) ≠ 0 := hδ
-  have hTwoPLe : IsPlaneModel (C.chartX3 A) (C.chartY3 A) (C.G A) := (C.isChart_ev_range A).plane_model
+  obtain ⟨hgA, hA3, hδ⟩ := (C.localCharts A).ne_zero_of_ne_zero
+  obtain ⟨hgB, -, -⟩ := (C.localCharts B).ne_zero_of_ne_zero
+  have hDeltaPos : derivativeWrt X.F X.x (C.chartX3 A) ≠ 0 := hδ
+  have hTwoPLe : IsPlaneModel (C.chartX3 A) (C.chartY3 A) (C.G A) := (C.localCharts A).plane_model
   obtain ⟨t, -, ht⟩ := hb.chart2
   have key : ∀ c' j, aevalAeval (C.chartX3 A) (C.chartY3 A) (b.chartNumerator A (s.σ.s c' j)) =
-      t • evalLinearTriple e (la c') j * C.chartDerivative2 A ^ (4 * s.σ.chartDegree2) / derivWithRespectTo X.F X.x (C.chartX3 A) ^ 4 :=
+      t • evalLinearTriple e (la c') j * C.chartDerivative2 A ^ (4 * s.σ.chartDegree2) / derivativeWrt X.F X.x (C.chartX3 A) ^ 4 :=
     fun c' j => by rw [eq_div_iff (pow_ne_zero _ hδ)]; exact ht A c' j
   have hdeg : (C.eventual_base_mem (.inl A)).degree3 = s.σ.chartDegree2 := by
     rw [C.line_frame_degree_eq]; simp [WeightedBasisSetup.lineDegree]
   have hn : 1 ≤ s.σ.chartDegree2 := by have := s.σ.two_le; simp only [RectangleRepresentation.chartDegree2]; omega
-  refine ⟨?fraction, h.nonzero, ?polar, ?wronskian, ?equation3, ?coeffDegreeBound, ?eqn, ?resultantDet, h.hBezout4⟩
+  refine ⟨?fraction, h.nonzero, ?polar, ?wronskian, ?equation3, ?coeffDegreeBound, ?eqn, ?chartCoeff2, h.hCoeffDvd2⟩
   case fraction =>
     rw [hb.equation2 A, ← hTwoPLe.aeval_aeval_eq_zero_iff_dvd]
     simp only [map_sub, map_mul, h.den.eq, h.num.eq, key, coordinateRatio4, Algebra.smul_def]
@@ -65,7 +65,7 @@ theorem IsCoverCertificate.valid_of_compatible_branch_data (h : C.IsCoverCertifi
     rw [hdeg] at this
     rw [h.eqn]
     exact this
-  case resultantDet =>
+  case chartCoeff2 =>
     rw [h.normalized_constant_coeff_eq]; exact hm
   case eqn =>
     set n := s.σ.chartDegree2 with hnDef

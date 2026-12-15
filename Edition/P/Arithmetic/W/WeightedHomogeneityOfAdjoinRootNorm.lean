@@ -144,7 +144,7 @@ theorem WeightedMonicForm.weighted_homogeneous {a N : ℕ} {G : (BinaryPolynomia
     simp at hd
 
 theorem adjoin_root_norm_is_homogeneous {K : Type} [Field K] {a N w : ℕ} {G H : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G)
-    (hH : ∀ i, (H.coeff i).IsHomogeneous (w - a * i)) (hHReal : ∀ i, w < a * i → H.coeff i = 0) :
+    (hH : ∀ i, (H.coeff i).IsHomogeneous (w - a * i)) (hCoeffZero24 : ∀ i, w < a * i → H.coeff i = 0) :
     (normInAdjoinRoot G H).IsHomogeneous (N * w) := by
   have hHWeighted : WeightedHomogeneousPoly a (w : ℤ) H := by
     intro i
@@ -153,7 +153,7 @@ theorem adjoin_root_norm_is_homogeneous {K : Type} [Field K] {a N w : ℕ} {G H 
         rw [Nat.cast_sub hi, Nat.cast_mul]
       rw [he, unit_weight_homogeneous_iff]
       exact hH i
-    · rw [hHReal i (by omega)]
+    · rw [hCoeffZero24 i (by omega)]
       intro d hd
       simp at hd
   have hGSpec := hG.weighted_homogeneous

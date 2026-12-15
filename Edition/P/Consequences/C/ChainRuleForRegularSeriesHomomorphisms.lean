@@ -47,15 +47,15 @@ private theorem derivation_alg_hom_eq_sum_pderiv {σ R B : Type} [Fintype σ] [C
     exact Finset.sum_congr rfl fun _ _ => by ring
 
 theorem derivation_map_regular_fraction {ι F L : Type} [Fintype ι] [Field F] [Field L]
-    [Algebra F L] {T : Finset ι} {residueMap : ι → MvPolynomial ι ℤ} {x : ι → F}
-    (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T residueMap x) {w : ι → MvPowerSeries T F}
+    [Algebra F L] {T : Finset ι} {polys5 : ι → MvPolynomial ι ℤ} {x : ι → F}
+    (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x) {w : ι → MvPowerSeries T F}
     (hw0 : ∀ i, MvPowerSeries.constantCoeff (w i) = x i)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0)
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0)
     (ψ : regularSubalgebra x w →ₐ[F] L) (D : Derivation F L L) (f : regularSubalgebra x w) :
     D (ψ f) = ∑ t : T, D (ψ ⟨w t, isRegularAt_coordinate (t : ι)⟩) *
       ψ ⟨MvPowerSeries.pderiv t (f : MvPowerSeries T F),
-        (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hTEstimate hw t⟩ := by
+        (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hShiftX3 hw t⟩ := by
   classical
   let b : ι → regularSubalgebra x w := regularCoordinate x w
   have hb : ∀ P : MvPolynomial ι F,
@@ -63,7 +63,7 @@ theorem derivation_map_regular_fraction {ι F L : Type} [Fintype ι] [Field F] [
     coe_aeval_regularCoordinate
   let pd : T → regularSubalgebra x w → regularSubalgebra x w := fun t g =>
     ⟨MvPowerSeries.pderiv t (g : MvPowerSeries T F),
-      (mem_regular_subalgebra_iff.mp g.2).pderiv2 hx hw0 hTEstimate hw t⟩
+      (mem_regular_subalgebra_iff.mp g.2).pderiv2 hx hw0 hShiftX3 hw t⟩
   have hpd : ∀ t g, ((pd t g : regularSubalgebra x w) : MvPowerSeries T F) =
       MvPowerSeries.pderiv t (g : MvPowerSeries T F) := fun _ _ => rfl
   let δ : regularSubalgebra x w → L := fun g => ∑ t : T, D (ψ (b t)) * ψ (pd t g)
@@ -79,12 +79,12 @@ theorem derivation_map_regular_fraction {ι F L : Type} [Fintype ι] [Field F] [
     rw [hpd, hb, derivation_alg_hom_eq_sum_pderiv (aeval w) (MvPowerSeries.pderiv t) P]
     push_cast [hb, hpd]
     simp [b, regularCoordinate]
-  let mappedPolynomials : ι → MvPolynomial ι F := fun i => MvPolynomial.map (algebraMap ℤ F) (residueMap i)
+  let mappedPolynomials : ι → MvPolynomial ι F := fun i => MvPolynomial.map (algebraMap ℤ F) (polys5 i)
   have hρ : ∀ i ∉ T, aeval b (mappedPolynomials i) = 0 := by
     intro i hi
     apply Subtype.ext
     rw [hb, ZeroMemClass.coe_zero]
-    exact (MvPolynomial.aeval_map_algebraMap F w (residueMap i)).trans (hw i hi)
+    exact (MvPolynomial.aeval_map_algebraMap F w (polys5 i)).trans (hw i hi)
   have hRealization : ∀ q : MvPolynomial ι ℤ,
       eval x (MvPolynomial.map (algebraMap ℤ F) q) = aeval x q := by
     intro q
@@ -108,7 +108,7 @@ theorem derivation_map_regular_fraction {ι F L : Type} [Fintype ι] [Field F] [
     apply Subtype.ext
     rw [hpd]
     simp only [b, regularCoordinate]
-    rw [hTEstimate s, map_add, Derivation.map_algebraMap, zero_add]
+    rw [hShiftX3 s, map_add, Derivation.map_algebraMap, zero_add]
     split_ifs with h
     · subst h
       simp [MvPowerSeries.pderiv_X_self]

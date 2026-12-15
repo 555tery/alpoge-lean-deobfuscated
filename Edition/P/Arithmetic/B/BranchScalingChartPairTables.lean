@@ -21,7 +21,7 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 variable {hT : ChartTreeHypotheses} {s : WeightedBasisSetup} {d : ℕ} {Ω ψ φ : Type}
 
 theorem ChartPairSelection.map_scale_transfer (c : ChartPairSelection s ψ φ) {R S : Type} [CommRing R] [CommRing S] (g : R →+* S)
-    (q quotOfSize_inv : R) (f : φ) (j : ExtendedBasisIndex s.σ.g) : g (c.scale_transfer_props q quotOfSize_inv f j) = c.scale_transfer_props (g q) (g quotOfSize_inv) f j := by
+    (q scale33 : R) (f : φ) (j : ExtendedBasisIndex s.σ.g) : g (c.scale_transfer_props q scale33 f j) = c.scale_transfer_props (g q) (g scale33) f j := by
   rcases j with i | (_ | _)
   · simp only [ChartPairSelection.scale_transfer_props]
     split_ifs <;> simp
@@ -33,7 +33,7 @@ private theorem ChartFrameData.BranchScalingData.log_q_le2 {la : s.σ.Γ → Ext
     {lam : WeightedBasisIndex s.σ.g → ℝ} {B : ℝ} (F : C.BranchScalingData c lam B) :
     Real.log (F.q : ℝ) ≤ B := by
   have hg : 1 ≤ 8 * (8 * s.σ.g - 8) := by have := s.σ.two_le; omega
-  have hq : (2 : ℝ) ≤ F.q := by exact_mod_cast F.two_le_prime_pow_succ
+  have hq : (2 : ℝ) ≤ F.q := by exact_mod_cast F.hqGe3
   have h0 : 0 ≤ Real.log (F.q : ℝ) := Real.log_nonneg (by linarith)
   have h1 := Real.log_le_log (by positivity) F.pow_le
   rw [Real.log_pow, Real.log_exp] at h1
@@ -44,7 +44,7 @@ private theorem ChartFrameData.BranchScalingData.log_U_le {la : s.σ.Γ → Exte
     {e : Fin (gridDimension s.σ.g d) → X.K} {C : ChartFrameData la X e} {c : ChartPairSelection s ψ φ}
     {lam : WeightedBasisIndex s.σ.g → ℝ} {B : ℝ} (F : C.BranchScalingData c lam B) (hB : 0 ≤ B) :
     Real.log (F.U : ℝ) ≤ B := by
-  have hU : (2 : ℝ) ≤ F.U := by exact_mod_cast F.two_le_scale
+  have hU : (2 : ℝ) ≤ F.U := by exact_mod_cast F.hUGe3
   have h0 : 0 ≤ Real.log (F.U : ℝ) := Real.log_nonneg (by linarith)
   have h1 := F.auxiliary_structure_of_components
   have h2 : 0 ≤ B / (32 * ((8 * s.σ.g - 8 : ℕ) : ℝ)) := by positivity
@@ -66,10 +66,10 @@ theorem ReducedBasisFamily.exists_compatible_chart_pair_tables (hs : s.Admissibl
   let qInv : V.coefficientRing := ⟨fun o => ((F o).q : (V.X o).F)⁻¹, heightControlledRing.inv_mem_regularSubalgebra realMatrix.2⟩
   have hU : isJacobianMinorWitness * uInv = 1 := heightControlledRing.values_jointly_detect_zero.eq fun o => by
     rw [map_mul, map_one]
-    exact mul_inv_cancel₀ (Nat.cast_ne_zero.2 (by have := (F o).two_le_scale; omega))
+    exact mul_inv_cancel₀ (Nat.cast_ne_zero.2 (by have := (F o).hUGe3; omega))
   have hq : realMatrix * qInv = 1 := heightControlledRing.values_jointly_detect_zero.eq fun o => by
     rw [map_mul, map_one]
-    exact mul_inv_cancel₀ (Nat.cast_ne_zero.2 (by have := (F o).two_le_prime_pow_succ; omega))
+    exact mul_inv_cancel₀ (Nat.cast_ne_zero.2 (by have := (F o).hqGe3; omega))
   obtain ⟨b, hBasicOpenLe, hbAux10, hbq, hbLeX, hb⟩ := V.exists_branch_data_with_units hs hU hq
   obtain ⟨cls, hFourK, hSmooth, hcan⟩ := V.exists_canonical_scaled_chart_tables hb fun f => c.scale_transfer_props realMatrix qInv f
   choose P hP using fun p => V.exists_selective_stack_data hb (c.first p) (c.second p) fun o => (F o).used p
@@ -116,7 +116,7 @@ theorem ReducedBasisFamily.exists_compatible_chart_pair_tables (hs : s.Admissibl
     rw [hFourK, hbq]
     simp [ChartPairSelection.scale_transfer_props]
   · intro f i hi
-    show v (cls.scale f (.inl i)) = v b.quotOfSize_inv ^ _
+    show v (cls.scale f (.inl i)) = v b.scale33 ^ _
     have hNonzero : i ≠ c.pivotIndex2 := by
       rintro rfl
       simp [PluricanonicalIndex.fourfoldDegree] at hi
@@ -148,7 +148,7 @@ theorem ReducedBasisFamily.exists_compatible_chart_pair_tables (hs : s.Admissibl
   · show v b.q = _
     rw [hbq]
     rfl
-  · show v b.quotOfSize_inv = _
+  · show v b.scale33 = _
     rw [hbLeX]
     rfl
   · intro f η

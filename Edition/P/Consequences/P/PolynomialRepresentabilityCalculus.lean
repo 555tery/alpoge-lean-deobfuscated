@@ -141,7 +141,7 @@ private theorem polyRepresentable.zero12 {P : V → V} {d : ℕ} (hP : polyRepre
 private theorem degree_bound_nsmul_of_lt_pow_two {P : V → V} {d : ℕ} (hP : polyRepresentable c P d) :
     ∀ t m : ℕ, m < 2 ^ t → polyRepresentable c (fun v => m • P v) ((lawDegree law + 2) ^ (4 * t + 1) * d) := by
   set E := lawDegree law + 2
-  have hEBound : 0 < E := by omega
+  have hEPos13 : 0 < E := by omega
   intro t
   induction t with
   | zero =>
@@ -153,9 +153,9 @@ private theorem degree_bound_nsmul_of_lt_pow_two {P : V → V} {d : ℕ} (hP : p
     set A := E ^ (4 * t + 1) * d with hA
     have hdBound : d ≤ A := Nat.le_mul_of_pos_left d (by positivity)
     have hEA : E * d ≤ A :=
-      Nat.mul_le_mul_right d (by simpa using Nat.pow_le_pow_right hEBound (show 1 ≤ 4 * t + 1 by omega))
-    have hAE : A ≤ E * A := Nat.le_mul_of_pos_left A hEBound
-    have hPowBound8 : E ^ (4 * (t + 1) + 1) * d = E ^ 4 * A := by
+      Nat.mul_le_mul_right d (by simpa using Nat.pow_le_pow_right hEPos13 (show 1 ≤ 4 * t + 1 by omega))
+    have hAE : A ≤ E * A := Nat.le_mul_of_pos_left A hEPos13
+    have hPowSplit11 : E ^ (4 * (t + 1) + 1) * d = E ^ 4 * A := by
       rw [hA, show 4 * (t + 1) + 1 = 4 + (4 * t + 1) by ring, pow_add, mul_assoc]
     obtain ⟨k, hm'⟩ := Nat.even_or_odd' m
     have hk : k < 2 ^ t := by rcases hm' with rfl | rfl <;> (rw [pow_succ] at hm; omega)
@@ -169,22 +169,22 @@ private theorem degree_bound_nsmul_of_lt_pow_two {P : V → V} {d : ℕ} (hP : p
       rw [hf]; exact h
     have hTwentyFour : E * (E * A) ≤ E ^ 4 * A := by
       calc E * (E * A) = E ^ 2 * A := by ring
-        _ ≤ E ^ 4 * A := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hEBound (by norm_num))
+        _ ≤ E ^ 4 * A := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hEPos13 (by norm_num))
     rcases hm' with rfl | rfl
-    · rw [hPowBound8]; exact heven.mono hTwentyFour
+    · rw [hPowSplit11]; exact heven.mono hTwentyFour
     · have hNegBound2 : polyRepresentable c (fun v => -P v) (E * A) := by simpa using hDataZ.sub3 (hP.mono hdBound)
-      have h := heven.sub3 (hNegBound2.mono (Nat.le_mul_of_pos_left _ hEBound))
+      have h := heven.sub3 (hNegBound2.mono (Nat.le_mul_of_pos_left _ hEPos13))
       have hf : (fun v => (2 * k + 1) • P v) = fun v => (2 * k) • P v - -P v := by
         funext v; rw [sub_neg_eq_add, add_nsmul, one_nsmul]
-      rw [hf, hPowBound8]
+      rw [hf, hPowSplit11]
       refine h.mono ?_
       calc E * (E * (E * A)) = E ^ 3 * A := by ring
-        _ ≤ E ^ 4 * A := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hEBound (by norm_num))
+        _ ≤ E ^ 4 * A := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hEPos13 (by norm_num))
 
 private theorem polyRepresentable_zsmul {P : V → V} {d : ℕ} (hP : polyRepresentable c P d) {s : ℕ} {a : ℤ}
     (ha : |a| < 2 ^ s) : polyRepresentable c (fun v => a • P v) ((lawDegree law + 2) ^ (4 * s + 2) * d) := by
-  have hEBound : 0 < lawDegree law + 2 := by omega
-  have hPowBound8 : (lawDegree law + 2) ^ (4 * s + 2) * d =
+  have hEPos13 : 0 < lawDegree law + 2 := by omega
+  have hPowSplit11 : (lawDegree law + 2) ^ (4 * s + 2) * d =
       (lawDegree law + 2) * ((lawDegree law + 2) ^ (4 * s + 1) * d) := by
     ring
   obtain ⟨m, rfl | rfl⟩ := Int.eq_nat_or_neg a
@@ -193,22 +193,22 @@ private theorem polyRepresentable_zsmul {P : V → V} {d : ℕ} (hP : polyRepres
       exact_mod_cast h0
     have h := degree_bound_nsmul_of_lt_pow_two hP s m hm
     simp only [natCast_zsmul]
-    rw [hPowBound8]
-    exact h.mono (Nat.le_mul_of_pos_left _ hEBound)
+    rw [hPowSplit11]
+    exact h.mono (Nat.le_mul_of_pos_left _ hEPos13)
   · have hm : m < 2 ^ s := by
       have h0 : (m : ℤ) < 2 ^ s := by simpa using ha
       exact_mod_cast h0
     have h := degree_bound_nsmul_of_lt_pow_two hP s m hm
     have hDataZ := hP.zero12.mono (Nat.mul_le_mul_right d (show lawDegree law + 2 ≤ (lawDegree law + 2) ^ (4 * s + 1) by
-      simpa using Nat.pow_le_pow_right hEBound (show 1 ≤ 4 * s + 1 by omega)))
-    rw [hPowBound8]
+      simpa using Nat.pow_le_pow_right hEPos13 (show 1 ≤ 4 * s + 1 by omega)))
+    rw [hPowSplit11]
     simpa using hDataZ.sub3 h
 
 private theorem polyRepresentable_sum_range {f : ℕ → V → V} {D : ℕ} :
     ∀ n, (∀ i ≤ n, polyRepresentable c (f i) D) →
       polyRepresentable c (fun v => ∑ i ∈ Finset.range (n + 1), f i v) ((lawDegree law + 2) ^ (3 * n) * D) := by
   set E := lawDegree law + 2
-  have hEBound : 0 < E := by omega
+  have hEPos13 : 0 < E := by omega
   intro n
   induction n with
   | zero => intro hf; simpa using hf 0 le_rfl
@@ -217,12 +217,12 @@ private theorem polyRepresentable_sum_range {f : ℕ → V → V} {D : ℕ} :
     have hS := ih fun i hi => hf i (by omega)
     have hDataZ := (hf 0 (by omega)).zero12
     have hneg : polyRepresentable c (fun v => -f (n + 1) v) (E * (E * D)) := by
-      simpa using hDataZ.sub3 ((hf (n + 1) le_rfl).mono (Nat.le_mul_of_pos_left D hEBound))
+      simpa using hDataZ.sub3 ((hf (n + 1) le_rfl).mono (Nat.le_mul_of_pos_left D hEPos13))
     have hB1 : E ^ (3 * n) * D ≤ E ^ (3 * n + 2) * D :=
-      Nat.mul_le_mul_right D (Nat.pow_le_pow_right hEBound (by omega))
+      Nat.mul_le_mul_right D (Nat.pow_le_pow_right hEPos13 (by omega))
     have hTwoLe : E * (E * D) ≤ E ^ (3 * n + 2) * D := by
       calc E * (E * D) = E ^ 2 * D := by ring
-        _ ≤ E ^ (3 * n + 2) * D := Nat.mul_le_mul_right D (Nat.pow_le_pow_right hEBound (by omega))
+        _ ≤ E ^ (3 * n + 2) * D := Nat.mul_le_mul_right D (Nat.pow_le_pow_right hEPos13 (by omega))
     have h := (hS.mono hB1).sub3 (hneg.mono hTwoLe)
     have hf' : (fun v => ∑ i ∈ Finset.range (n + 1 + 1), f i v) =
         fun v => ∑ i ∈ Finset.range (n + 1), f i v - -f (n + 1) v := by

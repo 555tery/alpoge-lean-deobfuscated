@@ -9,7 +9,7 @@ import P.Periods.P.PolarizationBoundsAndLevelExtension
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -21,20 +21,20 @@ def HasPolarizedPeriodMaps (Ω : Matrix (Fin g) (Fin g) ℂ) (W : Matrix (Fin h)
     (∀ i, A i * periodMatrix Ω = periodMatrix W * (Φ i).map ((↑) : ℤ → ℂ)) ∧
       ∑ i, (Φ i)ᵀ * J (Fin h) ℤ * Φ i = k ^ 2 • J (Fin g) ℤ
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
 variable {g h k M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {W : Matrix (Fin h) (Fin h) ℂ}
 
-noncomputable def realPeriodMap (Φ : Matrix (Fin h ⊕ Fin h) (Fin g ⊕ Fin g) ℤ) :
+noncomputable def realLinearOfIntMatrix (Φ : Matrix (Fin h ⊕ Fin h) (Fin g ⊕ Fin g) ℤ) :
     RealCoordinatePair (Fin g) →ₗ[ℝ] RealCoordinatePair (Fin h) :=
   (LinearEquiv.sumArrowLequivProdArrow _ _ ℝ ℝ).toLinearMap ∘ₗ (Φ.map ((↑) : ℤ → ℝ)).mulVecLin ∘ₗ
     (LinearEquiv.sumArrowLequivProdArrow _ _ ℝ ℝ).symm.toLinearMap
@@ -42,11 +42,11 @@ noncomputable def realPeriodMap (Φ : Matrix (Fin h ⊕ Fin h) (Fin g ⊕ Fin g)
 variable (Φ : Matrix (Fin h ⊕ Fin h) (Fin g ⊕ Fin g) ℤ)
 
 private theorem sum_elim_realPeriodMap (a : RealCoordinatePair (Fin g)) :
-    Sum.elim (realPeriodMap Φ a).1 (realPeriodMap Φ a).2 = Φ.map ((↑) : ℤ → ℝ) *ᵥ Sum.elim a.1 a.2 := by
+    Sum.elim (realLinearOfIntMatrix Φ a).1 (realLinearOfIntMatrix Φ a).2 = Φ.map ((↑) : ℤ → ℝ) *ᵥ Sum.elim a.1 a.2 := by
   ext (i | i) <;> rfl
 
 private theorem realPeriodMap_preserves_lattice (l : (Fin g → ℤ) × (Fin g → ℤ)) :
-    ∃ l', realPeriodMap Φ (integerToRealPair l) = integerToRealPair l' := by
+    ∃ l', realLinearOfIntMatrix Φ (integerToRealPair l) = integerToRealPair l' := by
   refine ⟨(fun i => (Φ *ᵥ Sum.elim l.1 l.2) (.inl i), fun i => (Φ *ᵥ Sum.elim l.1 l.2) (.inr i)),
     ?_⟩
   ext i
@@ -55,7 +55,7 @@ private theorem realPeriodMap_preserves_lattice (l : (Fin g → ℤ) × (Fin g �
 
 private theorem period_eval_realPeriodMap {A : Matrix (Fin h) (Fin g) ℂ}
     (e : A * periodMatrix Ω = periodMatrix W * Φ.map ((↑) : ℤ → ℂ))
-    (a : RealCoordinatePair (Fin g)) : periodMap W (realPeriodMap Φ a) = A *ᵥ periodMap Ω a := by
+    (a : RealCoordinatePair (Fin g)) : periodMap W (realLinearOfIntMatrix Φ a) = A *ᵥ periodMap Ω a := by
   have p {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ) (a : RealCoordinatePair (Fin n)) :
       periodMap X a = periodMatrix X *ᵥ complexifyVector (Sum.elim a.1 a.2) := by
     rw [fromCols_mulVec, one_mulVec]
@@ -76,7 +76,7 @@ theorem sym_eq_neg_dotProduct_J (a b : RealCoordinatePair (Fin g)) :
 private theorem sum_sym_realPeriodMap2 {r : ℕ} {Φ : Fin r →
     Matrix (Fin h ⊕ Fin h) (Fin g ⊕ Fin g) ℤ}
     (e : ∑ i, (Φ i)ᵀ * J (Fin h) ℤ * Φ i = k ^ 2 • J (Fin g) ℤ) (a b : RealCoordinatePair (Fin g)) :
-    ∑ i, symplecticPairing3 (realPeriodMap (Φ i) a) (realPeriodMap (Φ i) b) = k ^ 2 * symplecticPairing3 a b := by
+    ∑ i, symplecticPairing3 (realLinearOfIntMatrix (Φ i) a) (realLinearOfIntMatrix (Φ i) b) = k ^ 2 * symplecticPairing3 a b := by
   have m {α β γ : Type} [Fintype β] (X : Matrix α β ℤ) (Y : Matrix β γ ℤ) :
       (X * Y).map ((↑) : ℤ → ℝ) = X.map ((↑) : ℤ → ℝ) * Y.map ((↑) : ℤ → ℝ) :=
     Matrix.map_mul (f := Int.castRingHom ℝ)
@@ -92,8 +92,8 @@ private theorem sum_sym_realPeriodMap2 {r : ℕ} {Φ : Fin r →
     dotProduct_mulVec _ ((Φ i)ᵀ.map _),
     transpose_map, vecMul_transpose]
 
-theorem HasPolarizedPeriodMaps.exists_proportional_theta_vectors (s : HasPolarizedPeriodMaps Ω W k) (k₀ : k ≠ 0) (M₀ : M ≠ 0)
-    (hOmegaPos : IsPeriodMatrix Ω) (hW : IsPeriodMatrix W) :
+theorem HasPolarizedPeriodMaps.exists_theta_proportional (s : HasPolarizedPeriodMaps Ω W k) (k₀ : k ≠ 0) (M₀ : M ≠ 0)
+    (hPeriod12 : IsPeriodMatrix Ω) (hW : IsPeriodMatrix W) :
     ∃ r ≤ k, ∃ c : ℂ, c ≠ 0 ∧ ∀ b, ∃ (u : BoundedCoordinatePair (Fin g) (2 * k) → ℂ) (s : _ → Fin r →
       BoundedCoordinatePair (Fin h) (2 * M * k * k)),
       (∀ d, IsOfFinOrder (u d)) ∧ c * thetaNullValue M Ω b = ∑ d, u d * ∏ i,
@@ -102,20 +102,20 @@ theorem HasPolarizedPeriodMaps.exists_proportional_theta_vectors (s : HasPolariz
   have k₁ : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 k₀
   have M₁ : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 M₀
   have := NeZero.mk (mul_ne_zero two_ne_zero k₀)
-  obtain ⟨β, hβ⟩ := Function.ne_iff.1 (extended_coord_ne_zero hW even_two two_ne_zero 0)
+  obtain ⟨β, hβ⟩ := Function.ne_iff.1 (thetaCoordinates_ne_zero hW even_two two_ne_zero 0)
   rw [theta_coord_eq_translate hW] at hβ
-  let T (i) := (k : ℝ)⁻¹ • realPeriodMap (Φ i)
+  let T (i) := (k : ℝ)⁻¹ • realLinearOfIntMatrix (Φ i)
   have form (a b) : ∑ i, 1 * symplecticPairing3 (T i a) (T i b) = 1 * symplecticPairing3 a b := by
     simp only [T, LinearMap.smul_apply, symplectic_smul_left, symplectic_smul_right,
       ← Finset.mul_sum, sum_sym_realPeriodMap2 hΦ]
     field_simp
-  have holomorphic := IsThetaForm.abelianProd hOmegaPos (fun _ => hW) (fun _ =>
+  have holomorphic := IsThetaForm.abelianProd hPeriod12 (fun _ => hW) (fun _ =>
     hW.theta_is_theta_form.twisted_translate hW (boundedToRealPair β)) T (fun i =>
       ((k : ℝ)⁻¹ : ℝ) • A i)
     (fun i a => by
       rw [LinearMap.smul_apply, period_map_smul, period_eval_realPeriodMap _ (hA i),
         smul_mulVec]; rfl) form
-  choose c hc using torsion_fourier_sum_eq_smul_theta (m := 2 * k) hOmegaPos (even_two_mul k) holomorphic fun l =>
+  choose c hc using torsion_fourier_sum_eq_smul_theta (m := 2 * k) hPeriod12 (even_two_mul k) holomorphic fun l =>
     funext fun x => by
     obtain ⟨w, hw⟩ := smul_torsion_point_is_lattice β
     have shift (i) :
@@ -161,7 +161,7 @@ theorem HasPolarizedPeriodMaps.exists_proportional_theta_vectors (s : HasPolariz
       (2 * M * k : ℤ) • integerRepresentatives d)
     convert exists_linear_combination_of_translate hW (M := 2 * M * k * k) (by positivity) ⟨M * k * k, by
       ring⟩ l β
-    rw [torsion_of_smooth_case, ← q, LinearMap.smul_apply, ← map_smul, ← map_smul, lattice_cast_add,
+    rw [scaledLatticePoint, ← q, LinearMap.smul_apply, ← map_smul, ← map_smul, lattice_cast_add,
       lattice_cast_add, lattice_cast_zsmul, lattice_cast_zsmul, lattice_cast_zsmul,
       torsion_point_eq_inv_smul_lattice, torsion_point_eq_inv_smul_lattice]
     congr 1
@@ -189,46 +189,46 @@ theorem HasPolarizedPeriodMaps.exists_proportional_theta_vectors (s : HasPolariz
   rw [q, mul_left_comm, ← mul_assoc (expPiI _), ← exp_pi_i_add, neg_mul, neg_add_cancel, exp_pi_i_zero,
     one_mul, thetaNullValue]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Module Height
 
-theorem theta_values_ne_zero_of_even {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} (h : IsPeriodMatrix Ω) (hM : Even M)
+theorem thetaNullValues_ne_zero {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} (h : IsPeriodMatrix Ω) (hM : Even M)
     (M₀ : M ≠ 0) :
-    thetaNullValue M Ω ≠ 0 := fun e => extended_coord_ne_zero h hM M₀ 0 (funext fun b => by
+    thetaNullValue M Ω ≠ 0 := fun e => thetaCoordinates_ne_zero h hM M₀ 0 (funext fun b => by
   rw [theta_coord_eq_translate h, twisted_translate, zero_add, show theta7 _ _ = 0 from congrFun e b,
     mul_zero, Pi.zero_apply])
 
-theorem exists_computable_log_height_bound :
+theorem logHeight_le_bound2 :
     ∃ H : ℕ → ℕ, Computable H ∧ ∀ (g h k M n : ℕ) (L : Type) [Field L] [NumberField L]
     (z : AlgebraicThetaPoint g M L) (W : Matrix (Fin h) (Fin h) ℂ), g + h + k + M ≤ n → k ≠ 0 → M ≠ 0 →
       finrank ℚ L ≤ n → IsPeriodMatrix W →
-      HasBoundedThetaHeight n W → HasPolarizedPeriodMaps z.Ω W k → logHeight z.y ≤ H n := by
+      HasAlgebraicThetaNullOfHeight n W → HasPolarizedPeriodMaps z.Ω W k → logHeight z.y ≤ H n := by
   refine ⟨fun n => n * ((2 * n) ^ n * (2 * n) ^ n + n * (2 ^ n * 2 ^ n + n)), by fun_prop, ?_⟩
   rintro g h k M n L _ _ z W hn k₀ hM hL hW ⟨L', _, i', w, κ, e, -, hw⟩ s
-  obtain ⟨r, hr, c, c₀, hc⟩ := s.exists_proportional_theta_vectors k₀ hM z.siegelProof hW
-  obtain ⟨μ, μ₀, hμ⟩ := z.hChartBounds
+  obtain ⟨r, hr, c, c₀, hc⟩ := s.exists_theta_proportional k₀ hM z.isPeriodMatrix hW
+  obtain ⟨μ, μ₀, hμ⟩ := z.hMatches
   have M₀ : 2 * M * k * k ≠ 0 := by positivity
   have two : 2 ∣ 2 * M * k * k := ⟨M * k * k, by ring⟩
-  have ne : κ • (i' ∘ w) ≠ 0 := fun q => theta_values_ne_zero_of_even hW (M := 8) (by decide) (by
+  have ne : κ • (i' ∘ w) ≠ 0 := fun q => thetaNullValues_ne_zero hW (M := 8) (by decide) (by
     decide) (funext fun b => by
-    rw [theta_level_eight_eq_phase_mul_constant hW, e, q, Pi.zero_apply, mul_zero])
+    rw [thetaNull_eight_eq_phase_mul hW, e, q, Pi.zero_apply, mul_zero])
   have kappa := left_ne_zero_of_smul ne
   have := NeZero.mk (mul_ne_zero two_ne_zero k₀)
   have key := logHeight_ratio_bound_of_theta_relations (δ := BoundedCoordinatePair (Fin h) 2) (ε := BoundedCoordinatePair (Fin g)
     (2 * k)) z.i i' (y := z.y) (w := w)
     (fun q => ne (by ext; simp [q])) (θ := κ⁻¹ • thetaNullValue (2 * M * k * k) W)
-    (smul_ne_zero (inv_ne_zero kappa) (theta_values_ne_zero_of_even hW (even_iff_two_dvd.2 two) M₀)) (m := 2 ^ h)
+    (smul_ne_zero (inv_ne_zero kappa) (thetaNullValues_ne_zero hW (even_iff_two_dvd.2 two) M₀)) (m := 2 ^ h)
       (n := r)
     (by positivity) (c := κ⁻¹ ^ r * (c * μ)) (by positivity) (fun b => by
-      obtain ⟨u, s, t, hu, q⟩ := exists_quartic_theta_relation hW M₀ two b
+      obtain ⟨u, s, t, hu, q⟩ := thetaNull_pow_four_eq_sum hW M₀ two b
       refine ⟨u, s, t, hu, ?_⟩
       simp only [Pi.smul_apply, smul_eq_mul, e, Function.comp_apply] at q ⊢
       rw [mul_pow, mul_left_comm, q, Finset.mul_sum]
@@ -255,6 +255,6 @@ theorem exists_computable_log_height_bound :
   exacts [card _ _ _ (by omega) (by omega) (by omega), by
     omega, card _ _ _ (by omega) le_rfl two_pos]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

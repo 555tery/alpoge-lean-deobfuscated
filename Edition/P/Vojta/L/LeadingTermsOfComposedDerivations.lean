@@ -11,9 +11,9 @@ import P.Arithmetic.L.LocalPointEvaluationArithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses (generated_app)
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.HasWeightedLeadingTerm (generated_app_succ generated_app_empty derivation_comp_smul weightedWordSum
+namespace ArithmeticCore.V.Main7.Main9
+open ArithmeticCore.V.AbcCriteria.Main9 (generated_app)
+open ArithmeticCore.V.AbcCriteria.Main9.HasWeightedLeadingTerm (generated_app_succ generated_app_empty derivation_comp_smul weightedWordSum
   derivation_comb_comp_weighted_sum sum_comp_linear_map)
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly (mem_and_val_add mem_and_val_mul val_sum7 val_prod val_zero2 val_neg2)
 
@@ -201,4 +201,4 @@ theorem weighted_leading_term_formula : LeadingTermLeibnizIdentity := by
         refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun l _ => ?_
         ring
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

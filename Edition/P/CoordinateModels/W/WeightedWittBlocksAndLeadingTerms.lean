@@ -157,12 +157,12 @@ theorem lift_exceptional_le_high_degrees : S.m.lift (S.X.CoordPolynomial S.P) �
   exact sub_le_iff_le_add.2 (by linarith)
 
 variable {S}
-theorem HasLabelSymmetry.mul {s s' : WittPolynomials.CoordIndex dep → ℕ} {f g} (h : S.HasLabelSymmetry s f) (h' : S.HasLabelSymmetry s' g) : S.HasLabelSymmetry (s + s') (f * g) :=
+theorem ShiftsDegreeProjections.mul {s s' : WittPolynomials.CoordIndex dep → ℕ} {f g} (h : S.ShiftsDegreeProjections s f) (h' : S.ShiftsDegreeProjections s' g) : S.ShiftsDegreeProjections (s + s') (f * g) :=
   fun d => by rw [mul_assoc, h', ← mul_assoc, h, mul_assoc, add_assoc, ← smul_add, add_comm s' s]
-theorem HasLabelSymmetry.leadingCoefficientSpace {s : WittPolynomials.CoordIndex dep → ℕ} {f} (h : S.HasLabelSymmetry s f) (t : WittPolynomials.CoordIndex dep → ℕ) :
+theorem ShiftsDegreeProjections.leadingCoefficientSpace {s : WittPolynomials.CoordIndex dep → ℕ} {f} (h : S.ShiftsDegreeProjections s f) (t : WittPolynomials.CoordIndex dep → ℕ) :
     (S.leadingCoefficientSpace t).mapEnd f ≤ S.leadingCoefficientSpace (t + s) :=
   CommutingPolynomialEvaluation.map_sub_le_of_maps_to _ h fun _ hd => (S.add_scaled_mem_degreeBlock_iff s).2 hd
-theorem shift_of_mem_coefficient_space {s : WittPolynomials.WittMultiIndex dep} {f} (h : f ∈ WittPolynomials.scaledGradedPiece S.p (PrimeFieldClosure2 S.p) S.linearSubstitution S.m.a.T s) : S.HasLabelSymmetry s f := by
+theorem shift_of_mem_coefficient_space {s : WittPolynomials.WittMultiIndex dep} {f} (h : f ∈ WittPolynomials.scaledGradedPiece S.p (PrimeFieldClosure2 S.p) S.linearSubstitution S.m.a.T s) : S.ShiftsDegreeProjections s f := by
   intro d
   induction h using Submodule.span_induction with
   | mem x hx =>
@@ -172,17 +172,17 @@ theorem shift_of_mem_coefficient_space {s : WittPolynomials.WittMultiIndex dep} 
   | zero => rw [zero_mul, mul_zero]
   | add x y _ _ hx hy => rw [add_mul, mul_add, hx, hy]
   | smul c x _ hx => rw [smul_mul_assoc, mul_smul_comm, hx]
-private theorem one_has_zero_shift : S.HasLabelSymmetry 0 1 := fun d => by rw [smul_zero, add_zero, one_mul, mul_one]
-private theorem HasLabelSymmetry.pow {s : WittPolynomials.CoordIndex dep → ℕ} {f} (h : S.HasLabelSymmetry s f) (n : ℕ) : S.HasLabelSymmetry (n • s) (f ^ n) := by
+private theorem one_has_zero_shift : S.ShiftsDegreeProjections 0 1 := fun d => by rw [smul_zero, add_zero, one_mul, mul_one]
+private theorem ShiftsDegreeProjections.pow {s : WittPolynomials.CoordIndex dep → ℕ} {f} (h : S.ShiftsDegreeProjections s f) (n : ℕ) : S.ShiftsDegreeProjections (n • s) (f ^ n) := by
   induction n with
   | zero => rw [zero_smul, pow_zero]; exact one_has_zero_shift
   | succ n ih => rw [succ_nsmul, pow_succ]; exact ih.mul h
-private theorem HasLabelSymmetry.block_eq_zero_of_shift_ne {s a : WittPolynomials.CoordIndex dep → ℕ} {f} (h : S.HasLabelSymmetry s f) (hNonzero : s ≠ a) (t : WittPolynomials.CoordIndex dep → ℕ) :
+private theorem ShiftsDegreeProjections.block_eq_zero_of_shift_ne {s a : WittPolynomials.CoordIndex dep → ℕ} {f} (h : S.ShiftsDegreeProjections s f) (hNonzero : s ≠ a) (t : WittPolynomials.CoordIndex dep → ℕ) :
     S.m.a.G.prob (S.degreeBlock (t + a)) * f * S.m.a.G.prob (S.degreeBlock t) = 0 :=
   CommutingPolynomialEvaluation.set_proj_mul_eq_zero_of_maps_out _ h fun _ hd hd' =>
     hNonzero (add_left_cancel (S.degreeBlock_index_unique ((S.add_scaled_mem_degreeBlock_iff s).2 hd) hd'))
 variable (S)
-theorem mu_monomial_has_shift (a : WittPolynomials.WittMultiIndex dep) : S.HasLabelSymmetry a (S.h.μ (MvPolynomial.monomial a 1)) := by
+theorem mu_monomial_has_shift (a : WittPolynomials.WittMultiIndex dep) : S.ShiftsDegreeProjections a (S.h.μ (MvPolynomial.monomial a 1)) := by
   induction a using Finsupp.induction with
   | zero => exact (map_one S.h.μ).symm ▸ one_has_zero_shift
   | single_add β n a _ _ ih =>
@@ -198,7 +198,7 @@ theorem graded_piece_shift_bound {Q : (WittPolynomials.CoordIndex dep → ℕ) �
 
 private theorem lead (a : WittPolynomials.WittMultiIndex dep) {U : Submodule (PrimeFieldClosure2 S.p) S.m.N.toSubmoduleModel.endomorphismAlgebra}
     (hU : ∀ s : WittPolynomials.WittMultiIndex dep, (∀ ω, WittPolynomials.dualIndexWeight S.p ω s = WittPolynomials.dualIndexWeight S.p ω a) → WittPolynomials.affineHeight2 S.p a < WittPolynomials.affineHeight2 S.p s →
-      ∀ f, S.HasLabelSymmetry s f → f ∈ U) :
+      ∀ f, S.ShiftsDegreeProjections s f → f ∈ U) :
     S.h.ϱ (MvPolynomial.monomial a 1) - S.h.μ (MvPolynomial.monomial a 1) ∈ U := by
   have h := S.h.lift.lead a Finset.univ.toList (Finset.nodup_toList _) fun β => by simp
   rw [← CommutingPolynomialEvaluation.alg_hom_monomial_eq_prod] at h
@@ -206,7 +206,7 @@ private theorem lead (a : WittPolynomials.WittMultiIndex dep) {U : Submodule (Pr
 
 theorem rho_monomial_map_le_weight_blocks (a : WittPolynomials.WittMultiIndex dep) (t : WittPolynomials.CoordIndex dep → ℕ) : (S.leadingCoefficientSpace t).mapEnd (S.h.ϱ (MvPolynomial.monomial a 1)) ≤
     S.m.a.G.sub2 {d | ∃ s : WittPolynomials.WittMultiIndex dep, (∀ ω, WittPolynomials.dualIndexWeight S.p ω s = WittPolynomials.dualIndexWeight S.p ω a) ∧ d ∈ S.degreeBlock (t + s)} := by
-  have one : ∀ s : WittPolynomials.WittMultiIndex dep, (∀ ω, WittPolynomials.dualIndexWeight S.p ω s = WittPolynomials.dualIndexWeight S.p ω a) → ∀ f, S.HasLabelSymmetry s f → f ∈ CommutingPolynomialEvaluation.transporterSpace (S.leadingCoefficientSpace t)
+  have one : ∀ s : WittPolynomials.WittMultiIndex dep, (∀ ω, WittPolynomials.dualIndexWeight S.p ω s = WittPolynomials.dualIndexWeight S.p ω a) → ∀ f, S.ShiftsDegreeProjections s f → f ∈ CommutingPolynomialEvaluation.transporterSpace (S.leadingCoefficientSpace t)
       (S.m.a.G.sub2 {d | ∃ s : WittPolynomials.WittMultiIndex dep, (∀ ω, WittPolynomials.dualIndexWeight S.p ω s = WittPolynomials.dualIndexWeight S.p ω a) ∧ d ∈ S.degreeBlock (t + s)}) :=
     fun s hs f hf => (hf.leadingCoefficientSpace t).trans (S.m.a.G.sub_mono_on_support fun d hd _ => ⟨s, hs, hd⟩)
   exact (Submodule.sub_mem_iff_left _ (one a (fun _ => rfl) _ (S.mu_monomial_has_shift a))).1 (S.lead a fun s hs _ => one s hs)
@@ -219,24 +219,24 @@ theorem rho_leading_block_eq_mu (a : WittPolynomials.WittMultiIndex dep) (t : Wi
   exact h.trans (CommutingPolynomialEvaluation.set_proj_mul_set_proj_of_maps_to _ (S.mu_monomial_has_shift a) fun _ hd => (S.add_scaled_mem_degreeBlock_iff a).2 hd)
 theorem rho_block_zero_of_ne_height_le {a a' : WittPolynomials.WittMultiIndex dep} (hNonzero : a' ≠ a) (h : WittPolynomials.affineHeight2 S.p a ≤ WittPolynomials.affineHeight2 S.p a') (t : WittPolynomials.CoordIndex dep → ℕ) :
     S.m.a.G.prob (S.degreeBlock (t + a)) * S.h.ϱ (MvPolynomial.monomial a' 1) * S.m.a.G.prob (S.degreeBlock t) = 0 := by
-  have one : ∀ s : WittPolynomials.WittMultiIndex dep, s ≠ a → ∀ f, S.HasLabelSymmetry s f →
+  have one : ∀ s : WittPolynomials.WittMultiIndex dep, s ≠ a → ∀ f, S.ShiftsDegreeProjections s f →
       f ∈ CommutingPolynomialEvaluation.stageSpace (S.m.a.G.prob (S.degreeBlock (t + a))) (S.m.a.G.prob (S.degreeBlock t)) :=
     fun s hs f hf => hf.block_eq_zero_of_shift_ne (fun e => hs (DFunLike.coe_injective e)) t
   exact (Submodule.sub_mem_iff_left _ (one a' hNonzero _ (S.mu_monomial_has_shift a'))).1
     (S.lead a' fun s _ hs => one s fun e => (h.trans_lt hs).ne (by rw [e]))
 
 private def top : WittPolynomials.WittMultiIndex dep := Finsupp.equivFunOnFinite.symm fun β => S.p ^ β.1.2 * S.sizeCeiling
-private theorem kernel_eq_comap_top_monomial : S.nsmul_eq_zero_of_mem_kernel = Sub.comapEnd (S.h.μ (MvPolynomial.monomial S.top 1)) ⊥ := by
+private theorem kernel_eq_comap_top_monomial : S.monomialActionKernel = Sub.comapEnd (S.h.μ (MvPolynomial.monomial S.top 1)) ⊥ := by
   rw [MvPolynomial.monomial_eq, map_one, one_mul, Finsupp.prod_fintype _ _ fun _ => pow_zero _]
   rfl
 theorem mu_monomial_kernel_le_top_kernel {a : WittPolynomials.WittMultiIndex dep} (h : ∀ β, a β ≤ S.p ^ β.1.2 * S.sizeCeiling) :
-    Sub.comapEnd (S.h.μ (MvPolynomial.monomial a 1)) ⊥ ≤ S.nsmul_eq_zero_of_mem_kernel := by
+    Sub.comapEnd (S.h.μ (MvPolynomial.monomial a 1)) ⊥ ≤ S.monomialActionKernel := by
   have e : (MvPolynomial.monomial S.top 1 : WittPolynomials.CoordPolynomial (PrimeFieldClosure2 S.p) dep) =
       MvPolynomial.monomial (S.top - a) 1 * MvPolynomial.monomial a 1 := by
     rw [MvPolynomial.monomial_mul_monomial, one_mul, tsub_add_cancel_of_le (show a ≤ S.top from h)]
   rw [S.kernel_eq_comap_top_monomial, e, map_mul, ← (Sub.gc_mapEnd_comapEnd _).le_iff_le, Sub.mapEnd_mul,
     le_bot_iff.1 ((Sub.gc_mapEnd_comapEnd _).l_u_le ⊥), Sub.endoMap_bot]
-theorem kernel_graded_of_intertwining : S.m.a.G.weightedCoeffBound S.nsmul_eq_zero_of_mem_kernel := S.kernel_eq_comap_top_monomial ▸ S.m.a.G.kernel_graded_of_intertwining (S.mu_monomial_has_shift S.top)
+theorem kernel_graded_of_intertwining : S.m.a.G.weightedCoeffBound S.monomialActionKernel := S.kernel_eq_comap_top_monomial ▸ S.m.a.G.kernel_graded_of_intertwining (S.mu_monomial_has_shift S.top)
 end AffineWeightedSystem
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate

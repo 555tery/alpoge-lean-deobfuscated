@@ -7,7 +7,7 @@ coordinates.
 
 import P.AdditionalResults.T.ThetaFunctionsWithRealCharacteristics
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open Matrix MvPolynomial Transcendence.K
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k]
@@ -38,4 +38,4 @@ def NonvanishingOnTorsionCosets (r : ℕ) (θ : RatCharSpace n → k) : Prop := 
 def levelThetaCoord (m : ℕ) (e : ℚ → k) (θ : RatCharSpace n → k) (a : RatCharSpace n) (b : LayeredIndex n m) : k :=
   e (hyPolar (hpq2 b) (m • a)) * θ (m • a + hpq2 b)
 
-end flagWeightsSatisfy
+end Torsion5

@@ -35,7 +35,7 @@ theorem exists_nonzero_scale_bound_of_root (a t : W → K) (k : W → ℕ) (u : 
       exact (mul_le_of_le_one_right (v.nonneg _) ((div_le_one (pow_pos p n)).2 (pow_le_pow_right₀ l.le (Finset.mem_range.1 m)))).trans (ht w)
     · exact v.map_zero.trans_le M0
 
-theorem log_height_le_of_scaled_local_bounds [AdmissibleAbsValues K] {l u : K} (τ : ι → K) (b : ℕ) (B : ℝ) (relativeMass : l ≠ 0)
+theorem log_height_le_of_scaled_local_bounds [AdmissibleAbsValues K] {l u : K} (τ : ι → K) (b : ℕ) (B : ℝ) (hlNe5 : l ≠ 0)
     (h : ∀ v : AbsoluteValue K ℝ, v l * max (v u) 1 ≤ Real.exp B * (∏ a, max (v (τ a)) 1) ^ b)
     (h' : ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v → v l * max (v u) 1 ≤ (∏ a, max (v (τ a)) 1) ^ b) :
     logHeight₁ u ≤ b * ∑ a, logHeight₁ (τ a) + totalWeight K * B := by
@@ -43,8 +43,8 @@ theorem log_height_le_of_scaled_local_bounds [AdmissibleAbsValues K] {l u : K} (
     rcases eq_or_ne x 0 with rfl | n
     · simp
     · exact Set.Finite.subset (hasFiniteMulSupport n) fun v p q => p ((congrArg (max · 1) q).trans (max_self _))
-  obtain ⟨S, hS⟩ := ((Set.Finite.union (hasFiniteMulSupport relativeMass) (f u)).union (Set.finite_iUnion fun a => f (τ a))).exists_finset_coe
-  have e0 := product_formula relativeMass
+  obtain ⟨S, hS⟩ := ((Set.Finite.union (hasFiniteMulSupport hlNe5) (f u)).union (Set.finite_iUnion fun a => f (τ a))).exists_finset_coe
+  have e0 := product_formula hlNe5
   have e1 := mulHeight₁_eq u
   have e2 := fun a => mulHeight₁_eq (τ a)
   rw [finprod_eq_prod_of_mulSupport_subset _ (s := S) fun v m => hS.ge (.inl (.inl m))] at e0
@@ -90,7 +90,7 @@ theorem ev (τ : ι → K) (u : K) (R : MvPolynomial (Option ι) ℤ) :
   | add p q a b => simp [a, b]
   | mul_X p i a => cases i <;> simp [a.1, a.2, add_comm, mul_comm]
 
-theorem log_height_root_of_word_polynomial_le [NumberField K] {S : Type} [CommRing S] (φ : S →+* K[X]) (c : ℤ →+* S) (g : Option (Option ι) → S) (τ : ι → K) (u : K) (hStepAux5 : φ (g none) = 1)
+theorem log_height_root_of_word_polynomial_le [NumberField K] {S : Type} [CommRing S] (φ : S →+* K[X]) (c : ℤ →+* S) (g : Option (Option ι) → S) (τ : ι → K) (u : K) (hgNone : φ (g none) = 1)
     (g1 : φ (g (some none)) = X) (g2 : ∀ i, φ (g (some (some i))) = C (τ i)) {b : ℕ} (a : (Fin b → Option (Option ι)) → ℤ) (ha : ∀ w, (a w).natAbs ≤ b) {R : S}
     (e : R = ∑ w, c (a w) * ∏ j, g (w j)) (n : φ R ≠ 0) (z : (φ R).eval u = 0) :
     logHeight₁ u ≤ b * ∑ a, logHeight₁ (τ a) + Module.finrank ℚ K * (b * (Fintype.card ι + 4)) := by
@@ -98,20 +98,20 @@ theorem log_height_root_of_word_polynomial_le [NumberField K] {S : Type} [CommRi
     have o : ∀ (v : AbsoluteValue K ℝ) (s : Finset ι), 1 ≤ ∏ a ∈ s, max (v (τ a)) 1 := fun v s =>
       Finset.prod_induction _ (1 ≤ ·) (fun _ _ => one_le_mul_of_one_le_of_one_le) le_rfl fun a _ => le_max_right _ _
     rintro (_ | _ | i)
-    · exact ⟨1, 0, by simp [hStepAux5], fun v => v.map_one.trans_le (o v _)⟩
+    · exact ⟨1, 0, by simp [hgNone], fun v => v.map_one.trans_le (o v _)⟩
     · exact ⟨1, 1, by simp [g1], fun v => v.map_one.trans_le (o v _)⟩
     · classical
       refine ⟨τ i, 0, by simp [g2], fun v => ?_⟩
       rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
       exact (le_max_left _ _).trans (le_mul_of_one_le_right (by positivity) (o v _))
-  choose t k m1 rho_inv_mul_rho using m
-  obtain ⟨l, relativeMass, h⟩ := exists_nonzero_scale_bound_of_root (fun w => (a w : K)) (fun w => ∏ j, t (w j)) (fun w => ∑ j, k (w j)) u (by
+  choose t k m1 hBound97 using m
+  obtain ⟨l, hlNe5, h⟩ := exists_nonzero_scale_bound_of_root (fun w => (a w : K)) (fun w => ∏ j, t (w j)) (fun w => ∑ j, k (w j)) u (by
     simp only [e, map_sum, map_mul, map_prod, m1, eq_intCast, map_intCast, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, mul_assoc]) n z
   have p : ∀ (v : AbsoluteValue K ℝ) (w : Fin b → Option (Option ι)), v (∏ j, t (w j)) ≤ (∏ a, max (v (τ a)) 1) ^ b := fun v w => by
     rw [map_prod, ← Fin.prod_const]
-    exact Multiset.prod_map_le_prod_map₀ _ _ (fun j _ => v.nonneg _) fun j _ => rho_inv_mul_rho _ v
+    exact Multiset.prod_map_le_prod_map₀ _ _ (fun j _ => v.nonneg _) fun j _ => hBound97 _ v
   rw [← NumberField.totalWeight_eq_finrank]
-  refine log_height_le_of_scaled_local_bounds τ b _ relativeMass (fun v => h v _ _ (by positivity) (fun f q => (abs_value_int_weighted_sum_le v a ha f q).trans ?_) (p v)) fun v r => h v _ _ (by positivity) (nonarch_int_combination_le r a (by positivity)) (p v)
+  refine log_height_le_of_scaled_local_bounds τ b _ hlNe5 (fun v => h v _ _ (by positivity) (fun f q => (abs_value_int_weighted_sum_le v a ha f q).trans ?_) (p v)) fun v r => h v _ _ (by positivity) (nonarch_int_combination_le r a (by positivity)) (p v)
   rw [← mul_assoc]
   refine mul_le_mul_of_nonneg_right ?_ (by positivity)
   have x : ∀ y : ℝ, y ≤ Real.exp y := fun y => (le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp y)

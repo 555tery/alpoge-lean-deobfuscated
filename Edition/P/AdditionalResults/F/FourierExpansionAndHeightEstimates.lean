@@ -92,11 +92,11 @@ theorem log_height_le_of_homogeneous_system {K κ J : Type} [Field K] [NumberFie
   have key : ∀ (v : AbsoluteValue K ℝ) (j : J),
       v ((P j).coeff (Finsupp.single none n)) * v (u j) ≤ l * b * ⨆ i, v (w i) := fun v j =>
     pure_coeff_mul_abs_le_of_eval_zero v (hP j) (h j) (fun d => (hb v j d).1) (by exact_mod_cast l1)
-      fun s hs x r hrZeroCond hx => by
+      fun s hs x r hDivNe hx => by
         refine (v.sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ r hx).trans ?_)
         rw [nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right
-          (by exact_mod_cast (Finset.card_le_card hs).trans (hl j)) hrZeroCond
+          (by exact_mod_cast (Finset.card_le_card hs).trans (hl j)) hDivNe
   have b1 : 1 ≤ b := by
     have := (AbsoluteValue.trivial.pos (hn j₀)).trans_le
       (hb (AbsoluteValue.trivial (S := ℝ)) j₀ _).1
@@ -136,9 +136,9 @@ theorem log_height_le_of_homogeneous_system {K κ J : Type} [Field K] [NumberFie
     fun v hWitness j => by
       refine (split v j 1 le_rfl fun i d => (hb v i d).2 hWitness).trans ?_
       simpa using pure_coeff_mul_abs_le_of_eval_zero v (hP j) (h j) (fun d => (hb v j d).2 hWitness) le_rfl
-        fun s _ x r hrZeroCond hx => by
+        fun s _ x r hDivNe hx => by
           rcases s.eq_empty_or_nonempty with rfl | hs
-          · simpa using hrZeroCond
+          · simpa using hDivNe
           · obtain ⟨d, hd, H⟩ := hWitness.finset_image_add_of_nonempty x hs
             simpa using H.trans (hx d hd)
   rw [logHeight_smul_eq_logHeight _ C0, Real.log_mul (by positivity) (by positivity),
@@ -425,7 +425,7 @@ private theorem scaled_geometric_tail_le_half {B k : ℕ} (hB : 0 < B) (hk : k �
     rw [this]
     gcongr
     linarith
-  have hFirstProduct : 0 < 1 - q := pos_of_mul_pos_left (a := 1 - q) (b := B) (by nlinarith) prodB.le
+  have hOneSubQPos : 0 < 1 - q := pos_of_mul_pos_left (a := 1 - q) (b := B) (by nlinarith) prodB.le
   have h₃ : B * q ^ (B ^ 2) ≤ 1 / B := by
     have e : q ^ (B ^ 2) = Real.exp (-(Real.pi * B)) := by
       rw [hq, ← Real.exp_nat_mul]
@@ -440,7 +440,7 @@ private theorem scaled_geometric_tail_le_half {B k : ℕ} (hB : 0 < B) (hk : k �
     exact l₂
   have h₄ : (B * q ^ (B ^ 2)) ^ k ≤ 1 / B :=
     (pow_le_of_le_one (by positivity) (h₃.trans ((div_le_one prodB).2 b1)) hk).trans h₃
-  rw [div_le_iff₀ hFirstProduct, pow_succ, pow_mul, ← mul_assoc, ← mul_pow]
+  rw [div_le_iff₀ hOneSubQPos, pow_succ, pow_mul, ← mul_assoc, ← mul_pow]
   calc _ ≤ 1 / B * q := by gcongr
     _ ≤ _ := by
       rw [one_div_mul_eq_div, div_le_iff₀ prodB]
@@ -450,15 +450,15 @@ namespace System
 
 variable {σ ι S : Type} [Fintype σ] [Fintype ι] [Fintype S] {B : ℕ} (X : System σ ι S B)
 
-noncomputable def expansion2 (s : S) (i : ι) : MvPowerSeries σ ℂ := (X.boundedPeriodicAlgebra s i).choose
+noncomputable def expansion2 (s : S) (i : ι) : MvPowerSeries σ ℂ := (X.boundedFourier s i).choose
 
 theorem has_fourier_expansion_value (s : S) (i : ι) :
     HasFourierExpansion X.domain (X.expansion2 s i) fun ξ => X.value s ξ i :=
-  (X.boundedPeriodicAlgebra s i).choose_spec.1
+  (X.boundedFourier s i).choose_spec.1
 
 theorem coeff_is_sum_of_roots_of_unity (s : S) (i : ι) (d : σ →₀ ℕ) :
     IsSumOfRootsOfUnity ((d.degree + 2) ^ B) (MvPowerSeries.coeff d (X.expansion2 s i)) :=
-  (X.boundedPeriodicAlgebra s i).choose_spec.2 d
+  (X.boundedFourier s i).choose_spec.2 d
 
 private theorem value_mem_cone (s : S) {ξ : σ → ℂ} (h : ξ ∈ X.domain) : X.value s ξ ∈ X.cone2 :=
   ⟨s, ξ, h, 1, one_ne_zero, (one_smul _ _).symm⟩
@@ -473,23 +473,23 @@ private theorem halve_eval_bound_of_coeff_vanishing {P : MvPolynomial ι ℂ} {k
   obtain ⟨s', η, hη, c', -, e⟩ := X.reduce s ξ hξ
   have prodB : (0 : ℝ) < B := by exact_mod_cast X.pos
   have key := (HasFourierExpansion.aeval (X.has_fourier_expansion_value s') P).norm_le_geometric_tail_of_coeff_vanishing (k := B ^ 2 * k + 1)
-    (fun d hd => h s' d (Nat.lt_succ_iff.1 hd)) (X.siegel hη) (ε := 1 / B)
+    (fun d hd => h s' d (Nat.lt_succ_iff.1 hd)) (X.hSiegel4 hη) (ε := 1 / B)
     (m := m * (B * ‖X.value s' η‖) ^ k) (by positivity) fun t ht => by
       obtain ⟨l₁, l₂⟩ := X.lower η hη t (by rw [ht, neg_div])
       refine ⟨l₁, (hm _ (X.value_mem_cone s' l₁)).trans ?_⟩
       gcongr
       exact l₂ s'
-  have auxiliary_structure_of_components := scaled_geometric_tail_le_half X.pos hk
+  have hPosAux := scaled_geometric_tail_le_half X.pos hk
   have fin : ‖eval (X.value s' η) P‖ ≤ m * (1 / 2) * ‖X.value s' η‖ ^ k := by
     refine key.trans ((le_of_eq ?_).trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left auxiliary_structure_of_components m0)
+      (mul_le_mul_of_nonneg_left hPosAux m0)
       (by positivity)))
     ring
   rw [e, smul_smul, eval_smul_of_is_homogeneous7 hP, norm_mul, norm_pow, norm_smul, mul_pow,
     mul_left_comm]
   gcongr
 
-theorem hEvalZero7 {P : MvPolynomial ι ℂ} {k : ℕ} (hP : P.IsHomogeneous k)
+theorem eval_eq_zero {P : MvPolynomial ι ℂ} {k : ℕ} (hP : P.IsHomogeneous k)
     (h : ∀ s (d : σ →₀ ℕ), d.degree ≤ B ^ 2 * k →
       MvPowerSeries.coeff d (aeval (X.expansion2 s) P) = 0) :
     ∀ p ∈ X.cone2, eval p P = 0 := by
@@ -516,7 +516,7 @@ theorem aeval_expansion_eq_zero_of_vanishes_on_cone (hNonzero : X.cone2.Nonempty
     eval p P = 0) (s : S) :
     aeval (X.expansion2 s) P = 0 := by
   obtain ⟨-, -, ξ, hξ, -⟩ := hNonzero
-  refine HasFourierExpansion.eq_zero_of_represents_zero (fun η hη => ?_) X.isOpen ⟨ξ, hξ⟩ fun η hη t => X.floor_scaled_dim_mem_Icc η hη t (by
+  refine HasFourierExpansion.eq_zero_of_represents_zero (fun η hη => ?_) X.isOpen ⟨ξ, hξ⟩ fun η hη t => X.stageCompat η hη t (by
     simp)
   simpa only [h _ (X.value_mem_cone s hη)] using HasFourierExpansion.aeval (X.has_fourier_expansion_value s) P η hη
 

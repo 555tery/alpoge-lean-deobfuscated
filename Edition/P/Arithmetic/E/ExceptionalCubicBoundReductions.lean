@@ -11,7 +11,7 @@ public import P.Arithmetic.Q.QuarticExceptionalPolynomialDescent
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound
+namespace ArithmeticCore.Heights6
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height
 
@@ -21,4 +21,4 @@ def CubicDiscriminantBoundFromQuartics : Prop :=
 
 def CubicCoefficientFromDiscriminant : Prop := ExceptionalCubicDiscriminantBound → ExceptionalCubicCoefficientBound2
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound
+end ArithmeticCore.Heights6

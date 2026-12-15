@@ -47,7 +47,8 @@ def HasWeierstrassGoodReductionAt (W : WeierstrassCurve F) (v : HeightOneSpectru
 
 def RootCrossRatioHeightBound : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [NumberField K] [Algebra F K]
   (S : Finset (HeightOneSpectrum (𝓞 F))) (n : ℕ) (f : F[X]) (ε : ℝ) (A : ℕ) (x : Fin 4 → K),
-  HeightConductorBoundsUpTo (n ^ 4 * finrank ℚ F) ε A → f.natDegree ≤ n → (∀ v ∉ S, HasProjectiveGoodReductionAt n f v) → Function.Injective x →
+  HeightConductorBoundsUpTo (n ^ 4 * finrank ℚ F) ε A → f.natDegree ≤ n → (∀ v ∉ S, HasProjectiveGoodReductionAt n f v) →
+      Function.Injective x →
   (∀ i, aeval (x i) f = 0) → ht ((x 0 - x 2) * (x 1 - x 3) / ((x 0 - x 3) * (x 1 - x 2))) ≤
     discriminantHeightBound2 F (n ^ 4 * finrank ℚ F) ε A (normalizedLogNormSum4 S)
 

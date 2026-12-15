@@ -11,7 +11,7 @@ public import Mathlib
 noncomputable section
 namespace ZeroEstimates.LargeParameterEstimates
 
-theorem base_bound_comparisons {C n : ℕ} {S T hi : ℝ} {Y q : ℕ} (hC : 1 ≤ C) (hS : 100 ≤ S) (hhi : 1 ≤ hi)
+theorem params_le_T {C n : ℕ} {S T hi : ℝ} {Y q : ℕ} (hC : 1 ≤ C) (hS : 100 ≤ S) (hhi : 1 ≤ hi)
     (hn : 1 ≤ n) (hNLogLe3 : n * Real.log (2 * Y) ≤ T) (hY : (hi * S) ^ C ≤ Y) (hq : (Y : ℝ) ^ n * (hi * S) ^ C ≤ q)
     (hqLeExp : (q : ℝ) ≤ Real.exp T) :
     (C : ℝ) ≤ T ∧ (n : ℝ) ≤ T ∧ Real.log (2 * Y) ≤ T ∧ 100 ≤ (Y : ℝ) ∧ Real.log hi ≤ T := by
@@ -170,7 +170,7 @@ theorem rounded_iteration_count_bounds {T : ℝ} {j : ℕ} (hT : 100 ≤ T) (hjL
     nlinarith
 
 
-theorem log_two_mul_sq_mul_pow_le {T : ℝ} {Y q n' : ℕ} (hT : 100 ≤ T) (hqLeExp : (q : ℝ) ≤ Real.exp T)
+theorem log_max_le_pow {T : ℝ} {Y q n' : ℕ} (hT : 100 ≤ T) (hqLeExp : (q : ℝ) ≤ Real.exp T)
     (hY : 1 ≤ (Y : ℝ)) (hLogTwoYLe : Real.log (2 * Y) ≤ T) (hn' : (n' : ℝ) ≤ T ^ 10) :
     Real.log ((max q (8 * (2 * Y) ^ n') * ⌈T ^ 24⌉₊ ^ 20 * ⌈T ^ 24⌉₊ ^ 40 : ℕ) : ℝ) ≤ T ^ 12 := by
   have hOneLeT5 : (1 : ℝ) ≤ T := by linarith
@@ -223,7 +223,7 @@ theorem log_two_mul_sq_mul_pow_le {T : ℝ} {Y q n' : ℕ} (hT : 100 ≤ T) (hqL
         nlinarith
 
 
-theorem remainder_and_coeff_power_bounds {c C : ℕ} {T hi : ℝ} {N j : ℕ} (hC : 3000 * (c + 1) ^ 2 + 60000 ≤ C)
+theorem error_sum_le_inv {c C : ℕ} {T hi : ℝ} {N j : ℕ} (hC : 3000 * (c + 1) ^ 2 + 60000 ≤ C)
     (hT : 100 ≤ T) (hhi : 1 ≤ hi) (hN : (N : ℝ) ≤ T ^ 5) (hjLeT : (j : ℝ) ≤ T) :
     (4 + 40 / (1 / (12 * T ^ 3))) * (N * (hi * (T ^ 24) ^ (c + 2)) * T ^ 12 * (T ^ 2) ^ c) + 40 * (T ^ 24) ^ 30 ≤
         (hi * (T ^ 24) ^ (c + 20)) ^ 3 ∧

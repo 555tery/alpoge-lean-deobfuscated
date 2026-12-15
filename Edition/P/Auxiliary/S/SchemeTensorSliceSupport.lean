@@ -24,7 +24,8 @@ theorem scheme_labels_injective {r r' : ρ} {i i' : κ} {ω ω' : CMFieldPropert
   simp only [schemeAssignment, Prod.mk.injEq, Sum.inl.injEq, Sum.inr.injEq] at ho ht
   exact ⟨ht.1, ho.1, CMFieldProperties2.class_word_bot_injective ho.2⟩
 
-theorem scheme_tensor_assignment (r : ρ) (i : κ) (ω : CMFieldProperties2 I j) : schemeTensor s I E j (schemeAssignment s I E j r i ω) = s.v r i := by
+theorem scheme_tensor_assignment (r : ρ) (i : κ) (ω : CMFieldProperties2 I j) : schemeTensor s I E j
+    (schemeAssignment s I E j r i ω) = s.v r i := by
   rw [schemeTensor, sum_eq_single r, sum_eq_single i, sum_eq_single ω, ite_eq_left rfl]
   · exact fun ω' _ h => ite_eq_right fun e => h (scheme_labels_injective e).2.2.symm
   · simp
@@ -57,7 +58,8 @@ theorem scheme_assignment_fst (r : ρ) (i : κ) (ω : CMFieldProperties2 I j) (v
     (schemeAssignment s I E j r i ω v).1 = stepIndex r i v := by
   rcases v with (_ | _) | _ <;> rfl
 
-def int_matrix_ext_of_mod_mul_vec (s : Scheme2 BinaryIndex ρ κ) (E : Finset ℝ) (r : Fin n → ρ) (i : Fin n → κ) (ω : Fin n → CMFieldProperties2 I j) (v : SchemeVertex E)
+def int_matrix_ext_of_mod_mul_vec (s : Scheme2 BinaryIndex ρ κ) (E : Finset ℝ) (r : Fin n → ρ) (i : Fin n →
+    κ) (ω : Fin n → CMFieldProperties2 I j) (v : SchemeVertex E)
     (k : Fin n) : SchemeAlphabet ρ κ I j :=
   schemeAssignment s I E j (r k) (i k) (ω k) v
 
@@ -69,7 +71,8 @@ variable {r : Fin n → ρ} {i : Fin n → κ}
 
 omit [Fintype ρ] [Fintype κ] in
 theorem assignment_word_counts (ω : Fin n → CMFieldProperties2 I j) (v : SchemeVertex E) :
-    left_independent_input_proof (fun a => a.1) (int_matrix_ext_of_mod_mul_vec s E r i ω v) = left_independent_input_proof (fun a => a) fun k => stepIndex (r k) (i k) v :=
+    left_independent_input_proof (fun a => a.1) (int_matrix_ext_of_mod_mul_vec s E r i ω v) =
+        left_independent_input_proof (fun a => a) fun k => stepIndex (r k) (i k) v :=
   funext fun _ => count_eq_of_iff fun k => by rw [int_matrix_ext_of_mod_mul_vec, scheme_assignment_fst]
 
 theorem AdmissibleIndexWords.slice_apply_eq_prod (h : AdmissibleIndexWords s τ r i) (ω : Fin n → CMFieldProperties2 I j) :
@@ -108,7 +111,8 @@ theorem AdmissibleIndexWords.mapVector (h : AdmissibleIndexWords s τ r i) : lef
   exact count_eq_of_iff fun _ => Sum.inl_injective.eq_iff.symm
 
 omit [Fintype ρ] [Fintype κ] in
-theorem AdmissibleIndexWords.row (h : AdmissibleIndexWords s τ r i) : left_independent_input_proof (fun a => a) r = trueRowMultiplicity τ := by
+theorem AdmissibleIndexWords.row (h : AdmissibleIndexWords s τ r i) : left_independent_input_proof (fun a =>
+    a) r = trueRowMultiplicity τ := by
   funext c
   rw [trueRowMultiplicity, ← h.type]
   exact count_eq_of_iff fun _ => Sum.inr_injective.eq_iff.symm

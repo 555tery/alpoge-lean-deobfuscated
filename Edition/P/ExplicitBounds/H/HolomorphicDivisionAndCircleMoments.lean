@@ -261,17 +261,17 @@ theorem factor_polynomial_zeros_on_compact {K : Set ℂ} (hK : IsCompact K)
     swap
     · exact ih hB h fun z k k' => (Finset.mem_insert.1 (hs z k k')).resolve_left
         fun e => c (e ▸ ⟨k, k'⟩)
-    obtain ⟨n, g, g1, g2, hComp10⟩ := (hB a c.1).exists_eventuallyEq_pow_smul_nonzero_iff.2
+    obtain ⟨n, g, g1, g2, hEventuallyEq⟩ := (hB a c.1).exists_eventuallyEq_pow_smul_nonzero_iff.2
       fun e => h (hB.eqOn_zero_of_preconnected_of_eventuallyEq_zero hK'.2 c.1 e hw)
     have e : ∀ z, B z = (z - a) ^ n * Function.update (fun z => B z / (z - a) ^ n) a (g a) z :=
       fun z => by
         rcases eq_or_ne z a with rfl | k
-        · simpa using hComp10.self_of_nhds
+        · simpa using hEventuallyEq.self_of_nhds
         · rw [Function.update_of_ne k, mul_div_cancel₀ _ (pow_ne_zero _ (sub_ne_zero.2 k))]
-    obtain ⟨Q, u, hFirstProduct, hSecondProduct, hDeltaLe4, fourCoordinateTensor⟩ := ih (B := Function.update (fun z => B z / (z - a) ^ n) a (g a))
+    obtain ⟨Q, u, hHomogeneous15, hSecondProduct, hDeltaLe4, fourCoordinateTensor⟩ := ih (B := Function.update (fun z => B z / (z - a) ^ n) a (g a))
       (fun z k => by
         rcases eq_or_ne z a with rfl | k'
-        · refine g1.congr (hComp10.mono fun y hy => ?_)
+        · refine g1.congr (hEventuallyEq.mono fun y hy => ?_)
           rcases eq_or_ne y z with rfl | k'
           · simp
           · rw [Function.update_of_ne k', hy, smul_eq_mul,
@@ -282,7 +282,7 @@ theorem factor_polynomial_zeros_on_compact {K : Set ℂ} (hK : IsCompact K)
       (right_ne_zero_of_mul (e w ▸ h)) fun z k k' =>
         (Finset.mem_insert.1 (hs z k (by rw [e, k', mul_zero]))).resolve_left
           fun t => g2 (by simpa [t] using k')
-    refine ⟨(X - C a) ^ n * Q, u, mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero a)) hFirstProduct, fun z k => ?_,
+    refine ⟨(X - C a) ^ n * Q, u, mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero a)) hHomogeneous15, fun z k => ?_,
       hDeltaLe4, fun z k => ⟨(fourCoordinateTensor z k).1, by simp [e z, (fourCoordinateTensor z k).2, mul_assoc]⟩⟩
     simp only [eval_mul, eval_pow, eval_sub, eval_X, eval_C, mul_eq_zero] at k
     exact k.elim (fun t => sub_eq_zero.1 (pow_eq_zero_iff'.1 t).1 ▸ c.1) (hSecondProduct z)
@@ -298,7 +298,7 @@ theorem quotient_moment_annihilator_spec (hr : 0 < r) (hP : AnalyticOnNhd ℂ P 
           ∃ c, DifferentiableOn ℂ c (ball 0 s) ∧ ∀ ζ ∈ ball (0 : ℂ) s, a ζ = c ζ * S.eval ζ) := by
   have sp := sphere_subset_closedBall (x := (0 : ℂ)) (ε := r)
   have m : (r : ℂ) ∈ sphere (0 : ℂ) r := by simp [hr.le]
-  obtain ⟨Q, u, hFirstProduct, hSecondProduct, hDeltaLe4, fourCoordinateTensor⟩ :=
+  obtain ⟨Q, u, hHomogeneous15, hSecondProduct, hDeltaLe4, fourCoordinateTensor⟩ :=
     factor_polynomial_zeros_on_compact (isCompact_closedBall 0 r)
     ((convex_closedBall 0 r).isConnected ⟨_, sp m⟩) hB (sp m) (h _ m)
   have c := (hP.continuousOn.mono sp).div (hB.continuousOn.mono sp) h
@@ -316,7 +316,7 @@ theorem quotient_moment_annihilator_spec (hr : 0 < r) (hP : AnalyticOnNhd ℂ P 
       fun ζ k => by simp only [← e T ζ k, eval_mul, mul_assoc]]
     exact (DifferentiableOn.diffContOnCl (by rw [closure_ball _ hr.ne']; exact d T)
       ).circleIntegral_eq_zero hr.le
-  refine ⟨⟨Q, hFirstProduct, hQ⟩, fun S hS => ?_⟩
+  refine ⟨⟨Q, hHomogeneous15, hQ⟩, fun S hS => ?_⟩
   let H := fun w => (2 * Real.pi * I)⁻¹ * ∮ ζ in C(0, r), (ζ - w)⁻¹ * (S.eval ζ * (P / B) ζ)
   have k : ∀ w ∈ ball (0 : ℂ) r, S.eval w * P w = H w * B w := fun w hw => by
     have := cauchy_integral_mul_of_annihilator c hS hw Q
@@ -329,12 +329,12 @@ theorem quotient_moment_annihilator_spec (hr : 0 < r) (hP : AnalyticOnNhd ℂ P 
     ring
   refine ⟨by simpa only [mul_comm (P 0), mul_div_assoc, H,
     Pi.div_apply] using k 0 (mem_ball_self hr), fun S1 min => ?_⟩
-  have coordWeight : S ∣ Q :=
+  have hSDvd : S ∣ Q :=
     (modByMonic_eq_zero_iff_dvd S1).1 (min _ (degree_modByMonic_lt _ S1) fun T => by
     rw [modByMonic_eq_sub_mul_div, sub_mul, map_sub, hQ, mul_assoc, hS, sub_zero])
-  have mem_roots_map_of_eval_eq_zero : ∀ ζ, S.eval ζ = 0 → Q.eval ζ = 0 := fun ζ t => eval_eq_zero_of_dvd_of_eval_eq_zero coordWeight t
-  refine ⟨fun ζ t => ⟨mem_closedBall_zero_iff.1 (hSecondProduct _ (mem_roots_map_of_eval_eq_zero ζ t)),
-    by rw [(fourCoordinateTensor _ (hSecondProduct _ (mem_roots_map_of_eval_eq_zero ζ t))).2, mem_roots_map_of_eval_eq_zero ζ t, zero_mul]⟩, fun s sr a a' ha ha' hFactorEq2 => ?_⟩
+  have hRootsVanish : ∀ ζ, S.eval ζ = 0 → Q.eval ζ = 0 := fun ζ t => eval_eq_zero_of_dvd_of_eval_eq_zero hSDvd t
+  refine ⟨fun ζ t => ⟨mem_closedBall_zero_iff.1 (hSecondProduct _ (hRootsVanish ζ t)),
+    by rw [(fourCoordinateTensor _ (hSecondProduct _ (hRootsVanish ζ t))).2, hRootsVanish ζ t, zero_mul]⟩, fun s sr a a' ha ha' hEqA => ?_⟩
   have fr : ∀ T : ℂ[X], T ≠ 0 → ∀ w, ∀ᶠ z in 𝓝[≠] w, T.eval z ≠ 0 := fun T t w =>
     mem_of_superset (nhdsNE_le_cofinite w (finite_setOfPred_isRoot t).compl_mem_cofinite) fun _ k =>
       k
@@ -362,22 +362,22 @@ theorem quotient_moment_annihilator_spec (hr : 0 < r) (hP : AnalyticOnNhd ℂ P 
     simp only [eval_sub, eval_mul, eval_C, eval_X] at this ⊢
     rw [← this]
     field_simp
-  have hHAux7 : DifferentiableOn ℂ H (ball 0 r) := by
+  have hHDiff : DifferentiableOn ℂ H (ball 0 r) := by
     lift r to NNReal using hr.le
     simpa only [eball_coe, smul_eq_mul, Pi.mul_apply] using (hasFPowerSeriesOn_cauchy_integral
       ((S.continuous.continuousOn.mul c).circleIntegrable hr.le) hr).differentiableOn
   have o' := isOpen_ball.mem_nhds hw'
-  have h1 := (hHAux7.continuousOn.continuousAt o').eventually_ne H0
+  have h1 := (hHDiff.continuousOn.continuousAt o').eventually_ne H0
   have h2 : ∀ᶠ z in 𝓝[≠] w, a z = a' z / H z * S.eval z := by
-    filter_upwards [fr Q hFirstProduct w, nhdsWithin_le_nhds (h1.and o)] with z hOneLeZ2 topGram
-    have three_term_ratio_bound := ball_subset_ball sr topGram.2
-    have derivativeFourthPowerValue := fourCoordinateTensor z (ball_subset_closedBall three_term_ratio_bound)
+    filter_upwards [fr Q hHomogeneous15 w, nhdsWithin_le_nhds (h1.and o)] with z hOneLeZ2 topGram
+    have hBallSub := ball_subset_ball sr topGram.2
+    have hTensorBound := fourCoordinateTensor z (ball_subset_closedBall hBallSub)
     rw [div_mul_eq_mul_div, eq_div_iff topGram.1]
-    refine mul_right_cancel₀ (derivativeFourthPowerValue.2 ▸ mul_ne_zero hOneLeZ2 derivativeFourthPowerValue.1 : B z ≠ 0) ?_
-    linear_combination S.eval z * hFactorEq2 z topGram.2 - a z * k z three_term_ratio_bound
+    refine mul_right_cancel₀ (hTensorBound.2 ▸ mul_ne_zero hOneLeZ2 hTensorBound.1 : B z ≠ 0) ?_
+    linear_combination S.eval z * hEqA z topGram.2 - a z * k z hBallSub
   have h3 : ∀ᶠ z in 𝓝 w, DifferentiableAt ℂ (fun z => a' z / H z) z := by
-    filter_upwards [ha'.eventually_differentiableAt o, hHAux7.eventually_differentiableAt o', h1]
-      with z hOneLeZ2 topGram three_term_ratio_bound using hOneLeZ2.div topGram three_term_ratio_bound
+    filter_upwards [ha'.eventually_differentiableAt o, hHDiff.eventually_differentiableAt o', h1]
+      with z hOneLeZ2 topGram hBallSub using hOneLeZ2.div topGram hBallSub
   refine ⟨_, h3.and ?_⟩
   rw [← nhdsNE_sup_pure, eventually_sup]
   exact ⟨h2, eq_of_frequently_eq_of_continuousAt (ha.continuousOn.continuousAt o)
@@ -399,10 +399,10 @@ theorem exists_nonsingular_moment_matrix {d : ℕ} (h : ∀ S : ℂ[X], S.degree
     (Matrix.of fun a (i : Fin d) => circleMoment φ r (X ^ i.1 * T a)).det ≠ 0 := by
   let L : ℂ[X] →ₗ[ℂ] Fin d → ℂ := .pi fun i => circleMoment φ r ∘ₗ LinearMap.mulLeft ℂ (X ^ i.1)
   have : Function.Surjective L := LinearMap.range_eq_top.1 (by_contra fun k => by
-    obtain ⟨f, hAtZero3, f1⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 k)
+    obtain ⟨f, hKerLe, f1⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 k)
     have := h _ (degree_sum_fin_lt fun i => f fun j => if i = j then 1 else 0) fun T =>
       (circleMoment_sum_monomials_mul _ T).trans ((f.pi_apply_eq_sum_univ (L T)).symm.trans (f1 ⟨T, rfl⟩))
-    refine hAtZero3 (LinearMap.ext fun v => (f.pi_apply_eq_sum_univ v).trans
+    refine hKerLe (LinearMap.ext fun v => (f.pi_apply_eq_sum_univ v).trans
       (Finset.sum_eq_zero fun i _ => smul_eq_zero_of_right _ ?_))
     simpa [coeff_X_pow, Fin.val_inj] using congrArg (coeff · i) this)
   choose T hT using fun a => this ((1 : Matrix (Fin d) (Fin d) ℂ) a)

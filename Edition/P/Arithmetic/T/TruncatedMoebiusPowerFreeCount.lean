@@ -50,7 +50,8 @@ theorem abs_moebius_divisor_sum_le_cutoff (k Y : ℕ) (n : ℤ) :
   simp only [Nat.card_Icc, add_tsub_cancel_right] at this
   exact_mod_cast this
 
-theorem abs_powerFree_sub_truncated_moebius_le (hM : PowerFreeMoebiusIdentity) (hS : SquarefreePowerDivisorCountBound) (k Y : ℕ) (hk : 1 ≤ k) (n : ℤ) :
+theorem abs_powerFree_sub_truncated_moebius_le (hM : PowerFreeMoebiusIdentity) (hS : SquarefreePowerDivisorCountBound)
+    (k Y : ℕ) (hk : 1 ≤ k) (n : ℤ) :
     |(if isPowerFree k n then 1 else 0 : ℝ) -
         ∑ d ∈ Finset.Icc 1 Y with ((d : ℕ) : ℤ) ^ k ∣ n, (ArithmeticFunction.moebius d : ℝ)| ≤
       (if n = 0 then (Y : ℝ) else 0) +
@@ -127,7 +128,8 @@ theorem card_zeros_Icc_le_natDegree (f : ℤ[X]) (hf : f ≠ 0) (X : ℕ) :
 end PowerFreeCountTruncationBound
 
 open PowerFreeCountTruncationBound in
-theorem power_free_count_truncation_bound (hM : PowerFreeMoebiusIdentity) (hS : SquarefreePowerDivisorCountBound) : PowerFreeCountTruncationBound := by
+theorem power_free_count_truncation_bound (hM : PowerFreeMoebiusIdentity) (hS : SquarefreePowerDivisorCountBound) :
+    PowerFreeCountTruncationBound := by
   classical
   intro f k Y X hk hf
   rw [power_free_count_eq_indicator_sum, moebius_sum_eq_sum_over_values, ← Finset.sum_sub_distrib]

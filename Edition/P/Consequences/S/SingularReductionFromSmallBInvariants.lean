@@ -50,7 +50,8 @@ private theorem norm_x_lt_one_of_small_b_invariants (W : WeierstrassCurve ℚ_[p
     have e : x ^ 2 * (W.b₂ + 4 * x) = A * A - 2 * x * W.b₄ - W.b₆ := by
       simp only [A, b₂, b₄, b₆]; linear_combination (-4) * heq
     rw [e]
-    exact padic_norm_sub_lt_one (padic_norm_sub_lt_one (padic_norm_mul_lt_one_of_right hA.le hA) (padic_norm_mul_lt_one_of_right hXSqBound hB4))
+    exact padic_norm_sub_lt_one (padic_norm_sub_lt_one (padic_norm_mul_lt_one_of_right hA.le hA)
+        (padic_norm_mul_lt_one_of_right hXSqBound hB4))
       hB6_2
   have hLogLe : ‖x ^ 3 * (W.b₂ + 3 * x)‖ < 1 := by
     have e : x ^ 3 * (W.b₂ + 3 * x) = W.a₁ * A * B - B * B + (W.a₂ + 3 * x) * A * A - W.b₈ -

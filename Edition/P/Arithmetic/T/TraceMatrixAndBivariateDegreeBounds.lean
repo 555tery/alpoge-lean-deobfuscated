@@ -122,7 +122,7 @@ def traceMatrix2 : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) k[X] :=
 theorem trace_basis_mul_eq_aeval_traceMatrix (l l' : Fin (𝓑.m + 1)) :
     Algebra.trace k⟮𝓑.t⟯ K (𝓑.ω l * 𝓑.ω l') = aeval (AdjoinSimple.gen k 𝓑.t) (traceMatrix2 𝓑 l l') := by
   rw [𝓑.mul_eq, map_sum, Finset.sum_eq_single 0]
-  · rw [𝓑.s_zero, mul_one, ← algebra_map_aeval_adjoin_gen2, Algebra.trace_algebraMap, finrank_eq_card_basis 𝓑.ω,
+  · rw [𝓑.atZero, mul_one, ← algebra_map_aeval_adjoin_gen2, Algebra.trace_algebraMap, finrank_eq_card_basis 𝓑.ω,
       Fintype.card_fin, traceMatrix2, map_mul, map_natCast, nsmul_eq_mul, mul_comm]
   · intro a _ ha
     rw [← algebra_map_aeval_adjoin_gen2, ← Algebra.smul_def, LinearMap.map_smul, 𝓑.trace_pow_eq a ha, smul_zero]
@@ -278,9 +278,9 @@ theorem bivariate_annihilator_bound_spec : BivariateAnnihilatorDegreeBound := by
   refine ⟨m + m * (g + m * (2 * (g + 1)) + 2 * (g + 1)) + m * (m * (2 * (g + 1))), ?_⟩
   intro k K _ _ _ _ hK hg t y ht hm hy hadj
   classical
-  obtain ⟨𝓑, rfl, hOff2⟩ := hS k K hK t ht
-  obtain ⟨-, hSpan, -, hgen, -⟩ := hF k K 𝓑
-  have hcard : Fintype.card 𝓑.Index2 = g := by rw [← hg, hgen hOff2]
+  obtain ⟨𝓑, rfl, hSpec⟩ := hS k K hK t ht
+  obtain ⟨-, hGen, -, hgen, -⟩ := hF k K 𝓑
+  have hcard : Fintype.card 𝓑.Index2 = g := by rw [← hg, hgen hSpec]
   have hmm : 𝓑.m + 1 = m := by rw [← hm, finrank_eq_card_basis 𝓑.ω, Fintype.card_fin]
   subst hmm
   have hd : ∀ l, 𝓑.d l ≤ g + 1 := fun l => hcard ▸ BivariateAnnihilatorDegreeBound.hSuccDegreeLePow 𝓑 l
@@ -288,7 +288,7 @@ theorem bivariate_annihilator_bound_spec : BivariateAnnihilatorDegreeBound := by
     have := a.2.isLt
     have := hd a.1
     omega
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun k).1 (hSpan y hy)
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun k).1 (hGen y hy)
   set Δ := BivariateAnnihilatorDegreeBound.traceDet 𝓑 with hDeltaDef2
   set M := BivariateAnnihilatorDegreeBound.mulMatrix 𝓑 (BivariateAnnihilatorDegreeBound.traceAdjugateCombination 𝓑 c) with hMDef
   set G₀ := M.charpoly.comp (C Δ * X) with hDef11
@@ -296,17 +296,17 @@ theorem bivariate_annihilator_bound_spec : BivariateAnnihilatorDegreeBound := by
   have hz : ∀ a, (aeval 𝓑.t Δ * y) * 𝓑.ω a = ∑ b, aeval 𝓑.t (M a b) * 𝓑.ω b := fun a => by
     rw [← hc, BivariateAnnihilatorDegreeBound.traceDet_mul_linComb_eq_sum, BivariateAnnihilatorDegreeBound.linComb_mul_basis_eq_sum_mulMatrix]
   have hχ := BivariateAnnihilatorDegreeBound.eval2_charpoly_eq_zero_of_eigenvector (aeval 𝓑.t : k[X] →ₐ[k] K).toRingHom M _ (fun a => 𝓑.ω a)
-    (fun h => by simpa [𝓑.s_zero] using congrFun h 0) hz
-  have hRoot5 : G₀.eval₂ (aeval 𝓑.t : k[X] →ₐ[k] K).toRingHom y = 0 := by
+    (fun h => by simpa [𝓑.atZero] using congrFun h 0) hz
+  have hEvalZero : G₀.eval₂ (aeval 𝓑.t : k[X] →ₐ[k] K).toRingHom y = 0 := by
     rw [hDef11, eval₂_comp, eval₂_mul, eval₂_C, eval₂_X]
     exact hχ
   have hGZeroDegree : G₀.natDegree = 𝓑.m + 1 := by
     rw [hDef11, natDegree_comp, Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin, natDegree_C_mul_X Δ hΔ,
       mul_one]
-  have hGZeroNe : G₀ ≠ 0 := fun h => by
+  have hG0Ne : G₀ ≠ 0 := fun h => by
     rw [h, natDegree_zero] at hGZeroDegree
     omega
-  have hcont : G₀.content ≠ 0 := fun h => hGZeroNe (content_eq_zero_iff.1 h)
+  have hcont : G₀.content ≠ 0 := fun h => hG0Ne (content_eq_zero_iff.1 h)
   have hsplit := eq_C_content_mul_primPart G₀
   refine ⟨G₀.primPart, ⟨ht, hadj, ?_, ?_, ?_⟩, ⟨?_, fun i => ?_⟩, isPrimitive_primPart _⟩
   · have h1 : G₀.eval₂ (aeval 𝓑.t : k[X] →ₐ[k] K).toRingHom y =
@@ -314,7 +314,7 @@ theorem bivariate_annihilator_bound_spec : BivariateAnnihilatorDegreeBound := by
       conv_lhs => rw [hsplit]
       rw [eval₂_mul, eval₂_C]
       rfl
-    rw [hRoot5] at h1
+    rw [hEvalZero] at h1
     have h2 : aeval 𝓑.t G₀.content ≠ 0 := fun h => hcont (transcendental_iff.1 ht _ h)
     exact (mul_eq_zero.1 h1.symm).resolve_left h2
   · rw [natDegree_primPart, hGZeroDegree]
@@ -322,15 +322,15 @@ theorem bivariate_annihilator_bound_spec : BivariateAnnihilatorDegreeBound := by
   · rw [natDegree_primPart, hGZeroDegree, hm]
   · rw [natDegree_primPart, hGZeroDegree]
     omega
-  · have hSelection : G₀.coeff i = G₀.content * G₀.primPart.coeff i := by
+  · have hCoeffEq : G₀.coeff i = G₀.content * G₀.primPart.coeff i := by
       conv_lhs => rw [hsplit]
       rw [coeff_C_mul]
     by_cases h0 : G₀.coeff i = 0
     · have : G₀.primPart.coeff i = 0 := by
-        rw [h0] at hSelection
-        exact (mul_eq_zero.1 hSelection.symm).resolve_left hcont
+        rw [h0] at hCoeffEq
+        exact (mul_eq_zero.1 hCoeffEq.symm).resolve_left hcont
       simp [this]
-    refine (natDegree_le_of_dvd ⟨G₀.content, by rw [hSelection, mul_comm]⟩ h0).trans ?_
+    refine (natDegree_le_of_dvd ⟨G₀.content, by rw [hCoeffEq, mul_comm]⟩ h0).trans ?_
     have hM : ∀ a b, (M a b).natDegree ≤ g + (𝓑.m + 1) * (2 * (g + 1)) + 2 * (g + 1) := fun a b =>
       BivariateAnnihilatorDegreeBound.natDegree_mulMatrix_le 𝓑 hd _
         (BivariateAnnihilatorDegreeBound.nat_degree_trace_adjugate_combination_le 𝓑 hd hj c) a b

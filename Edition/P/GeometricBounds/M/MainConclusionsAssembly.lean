@@ -28,13 +28,18 @@ import P.GeometricBounds.U.UniformAbcToThueBound
 namespace ArithmeticCore.MilnorWood2.ArithmeticModel
 
 theorem not_dvd_different_of_not_mem : AbelianHeights2.notDvdDifferentOfNotMem :=
-  AbelianHeights2.different_exponent_bound AbelianHeights2.trace_congruence_local AbelianHeights2.trace_divisible_of_different AbelianHeights2.comap_pow_le_under_pow
+  AbelianHeights2.different_exponent_bound AbelianHeights2.trace_congruence_local
+      AbelianHeights2.trace_divisible_of_different AbelianHeights2.comap_pow_le_under_pow
     AbelianHeights2.exists_local_uniformizer_elem
 
 theorem main_conclusions_of_point_bounds (points : PointBounds2) : MainConclusions :=
-  main_conclusions_of_reductions not_dvd_different_of_not_mem discr_root_formula height_base_change finite_place_facts discriminant_ramification_bound good_reduction_reduction
-    unramified_of_integral_roots difference_height_bound integer_estimate_reduction nonarch_bound_reduction complex_bound_reduction radical_and_size_estimates
-    root_separation_upper_bound monic_separation_reduction transform_reduction roth_type_lower_bound root_pair_product_bound binary_radical_reduction binary_form_reduction_of_discr_root_formula uniform_abc_implies_thue_bound
+  main_conclusions_of_reductions not_dvd_different_of_not_mem discr_root_formula height_base_change
+      finite_place_facts discriminant_ramification_bound good_reduction_reduction
+    unramified_of_integral_roots difference_height_bound integer_estimate_reduction nonarch_bound_reduction
+        complex_bound_reduction radical_and_size_estimates
+    root_separation_upper_bound monic_separation_reduction transform_reduction roth_type_lower_bound
+        root_pair_product_bound binary_radical_reduction binary_form_reduction_of_discr_root_formula
+        uniform_abc_implies_thue_bound
     points
 
 end ArithmeticCore.MilnorWood2.ArithmeticModel

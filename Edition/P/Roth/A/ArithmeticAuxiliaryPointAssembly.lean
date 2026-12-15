@@ -15,8 +15,8 @@ open NumberField ArithmeticCore MvPolynomial WeightBudget
 section Field
 variable {F : Type} [Field F] [NumberField F]
 
-private def slotMatrixIndex {d q : ℕ} (num : InfinitePlace F → Fin d) (fI2 : InfinitePlace F → Fin q) (ρ : Fin d) : Fin q :=
-  fI2 (Function.invFun num ρ)
+private def slotMatrixIndex {d q : ℕ} (num : InfinitePlace F → Fin d) (archIndex : InfinitePlace F → Fin q) (ρ : Fin d) : Fin q :=
+  archIndex (Function.invFun num ρ)
 
 open Classical in
 private def pulledBackWeights {d N : ℕ} (num : InfinitePlace F → Fin d) (c : InfinitePlace F → Fin N → ℝ) (ρ : Fin d) (i : Fin N) :
@@ -24,7 +24,7 @@ private def pulledBackWeights {d N : ℕ} (num : InfinitePlace F → Fin d) (c :
   if ρ ∈ Set.range num then c (Function.invFun num ρ) i else 0
 
 private theorem inverseMappedMatrix_apply {d q : ℕ} {num : InfinitePlace F → Fin d} (hnum : Function.Injective num)
-    (fI2 : InfinitePlace F → Fin q) (w : InfinitePlace F) : slotMatrixIndex num fI2 (num w) = fI2 w := by
+    (archIndex : InfinitePlace F → Fin q) (w : InfinitePlace F) : slotMatrixIndex num archIndex (num w) = archIndex w := by
   unfold slotMatrixIndex
   rw [Function.leftInverse_invFun hnum w]
 
@@ -310,15 +310,15 @@ private theorem logHouse_mul_prod_pow_le {N q d t : ℕ} (hN : 1 ≤ N) {J : ℝ
     _ ≤ (heightCap N q d t : ℝ) * J := mul_le_mul_of_nonneg_right hw hIndexJ
 
 private theorem logHouse_specializationPoint_le {N q d t u : ℕ} (hN : 2 ≤ N) (hOneLeD6 : 1 ≤ d)
-    {B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)} {fI2 : InfinitePlace F → Fin q} {y : Fin (N - 1) → Fin N → 𝓞 F}
+    {B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)} {archIndex : InfinitePlace F → Fin q} {y : Fin (N - 1) → Fin N → 𝓞 F}
     {c : InfinitePlace F → Fin N → ℝ} {J : ℝ} {num : InfinitePlace F → Fin d} {ε : Fin d → 𝓞 F} {θ : 𝓞 F}
-    (hIndexJ : 0 ≤ J) (hI : InfinitePlaceLiftBounds N q d t B fI2 y c J num ε θ)
+    (hIndexJ : 0 ≤ J) (hI : InfinitePlaceLiftBounds N q d t B archIndex y c J num ε θ)
     {T : Finset (FinitePlace F)} {a : FinitePlace F → Fin N → ℕ} {o : ℝ} {upperUnit : ControlIndex N q (rankBound2 N t) → 𝓞 F}
     {y' : ControlIndex N q (rankBound2 N t) × Fin N × Fin (N - 1) → 𝓞 F} {A : ControlIndex N q (rankBound2 N t) → 𝓞 F} {M : ℤ}
     (hF : FinitePlaceLiftBounds N q d t B T a y o J upperUnit y' A M)
     {o' : ℝ} {j₁ j₂ : Fin N} {shiftCoeff2 : ℕ} {M₀ : ℤ} {a' cc gg s₀ t₀ : 𝓞 F} {h' : ℝ}
     (hP : MinorRelationBounds N q d t u y o' J j₁ j₂ shiftCoeff2 M₀ a' cc gg s₀ t₀ h') (l : VariableIndex2 N q d (rankBound2 N t)) :
-    HeightElimination.logHouse (specializationPoint B (slotMatrixIndex num fI2) y ε θ upperUnit y' A a' cc gg s₀ t₀ l) ≤
+    HeightElimination.logHouse (specializationPoint B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ l) ≤
       variableWeightBound N q d t (pulledBackWeights num c) h' l * J := by
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hEighthPower : ((8 * d * N + 8 : ℕ) : ℝ) ≤ heightCap N q d t := by exact_mod_cast eight_mul_add_eight_le_heightCap (q := q) (t := t) (by omega)
@@ -328,7 +328,7 @@ private theorem logHouse_specializationPoint_le {N q d t u : ℕ} (hN : 2 ≤ N)
     have hInvEightNLeOne : 1 / (8 * (N : ℝ)) ≤ 1 := by rw [div_le_one (by linarith)]; linarith
     nlinarith [hI.hYHeight b i]
   · exact hI.hEpsHeight ρ
-  · show HeightElimination.logHouse (ε ρ * ∑ j, B (slotMatrixIndex num fI2 ρ) i j * y b j) ≤
+  · show HeightElimination.logHouse (ε ρ * ∑ j, B (slotMatrixIndex num archIndex ρ) i j * y b j) ≤
       (2 * heightParam2 N q d t + pulledBackWeights num c ρ i + 1 / (2 * approxDenominator N q d t)) * J
     by_cases hρ : ρ ∈ Set.range num
     · obtain ⟨w, rfl⟩ := hρ
@@ -377,7 +377,7 @@ private theorem logHouse_det_le {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N
 end Field
 
 theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
-  intro cI2 cN cP2 supportFiberLimit truncatedSupportFiber hPairing2 hPairingBound hPairingAux hIndexBound N q d t u hN F _ _ hd B hDetAux4 T fI2 fF2 y hli c a J hc1 hcBound3
+  intro cI2 cN cP2 supportFiberLimit truncatedSupportFiber hPairing2 hPairingBound hPairingAux hIndexBound N q d t u hN F _ _ hd B hDetAux4 T archIndex fF2 y hli c a J hc1 hcBound3
     hAction4 hUpperBound hLogTBound hValEq hinf hfin hvol hIndexJ ξ hξ hXiYRel hXiYProp
   have hOneLeD6 : 1 ≤ d := hd ▸ Module.finrank_pos
   have hdisc : 0 ≤ Real.log |(discr F : ℝ)| :=
@@ -396,7 +396,7 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
     have hFourLeKappaCast : (4 : ℝ) ≤ kappa23_2 cI2 cN cP2 N q d t u := by exact_mod_cast hFourLeKappaTwentyThree
     nlinarith
   have hJNonneg : 0 ≤ J := by linarith
-  obtain ⟨num, ε, θ, hI⟩ := supportFiberLimit N q d t u hN F hd B hDetAux4 fI2 y hli c J hc1 hcBound3 hinf (hcF _ (by omega))
+  obtain ⟨num, ε, θ, hI⟩ := supportFiberLimit N q d t u hN F hd B hDetAux4 archIndex y hli c J hc1 hcBound3 hinf (hcF _ (by omega))
   obtain ⟨upperUnit, y', A, M, hF⟩ :=
     truncatedSupportFiber N q d t u hN F hd B hDetAux4 T fF2 y hli a J hAction4 hUpperBound hLogTBound hValEq hfin hI.hYHeight (hcF _ (by omega))
   obtain ⟨j₁, j₂, shiftCoeff2, M₀, a', cc, gg, s₀, t₀, h', hP⟩ :=
@@ -411,7 +411,7 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
   have hLeading : integerLogHeight M ≤ J := hF.heightLe.trans (hcF _ (by omega))
   have hGenCond : integerLogHeight M₀ ≤ J := hP.hMHeight.trans (hcF _ (by omega))
   have hsize := logHouse_specializationPoint_le hN hOneLeD6 hJNonneg hI hF hP
-  refine ⟨specializationPoint B (slotMatrixIndex num fI2) y ε θ upperUnit y' A a' cc gg s₀ t₀, slotMatrixIndex num fI2, M, M₀, shiftCoeff2, j₁, j₂,
+  refine ⟨specializationPoint B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀, slotMatrixIndex num archIndex, M, M₀, shiftCoeff2, j₁, j₂,
     pulledBackWeights num c, h', ?_⟩
   refine
     { rel := ?_
@@ -425,11 +425,11 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
       sum_product_of_injective_placement := ?_
       ne := ?_
       small := ?_ }
-  · exact eval_specializedRelations_eq_zero B (slotMatrixIndex num fI2) y ε θ upperUnit y' A a' cc gg s₀ t₀ M M₀ shiftCoeff2 j₁ j₂ hF.relation2 hF.sumIdentity
+  · exact eval_specializedRelations_eq_zero B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ M M₀ shiftCoeff2 j₁ j₂ hF.relation2 hF.sumIdentity
       hP.hFirstEq3 hP.hCombEq hP.bezoutIdentity
   · intro x m
     refine log_house_le_of_house_le_exp5 _ (mul_nonneg (Nat.cast_nonneg _) (by linarith)) ?_
-    exact (house_coeff_le_coeff_house_sum2 _ m).trans ((matrix_product_height_bound hN B (slotMatrixIndex num fI2) M M₀ shiftCoeff2 hP.hDegreeLe5 j₁ j₂ x).trans
+    exact (house_coeff_le_coeff_house_sum2 _ m).trans ((matrix_product_height_bound hN B (slotMatrixIndex num archIndex) M M₀ shiftCoeff2 hP.hDegreeLe5 j₁ j₂ x).trans
       ((matrix_expression_exp_bound (by omega) B M M₀).trans (Real.exp_le_exp.2
         (linear_height_sum_le cI2 cN cP2 (by omega) hOneLeHeight2 hLogBLeSubOne hF.heightLe hP.hMHeight))))
   · exact variableWeightBound_le_totalSize hN hOneLeD6 (pulledBackWeights_mem_bounds num hc1 hcBound3) hhNonneg hP.h_le
@@ -452,7 +452,7 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
     intro j hj
     cases j with
     | zero =>
-      have hz : specializationPoint B (slotMatrixIndex num fI2) y ε θ upperUnit y' A a' cc gg s₀ t₀ (alternatingVariable2 0) =
+      have hz : specializationPoint B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ (alternatingVariable2 0) =
           (∑ ρ, ε ρ) ^ approxDenominator N q d t * θ * ∏ g, upperUnit g ^ controlExponent N q t g := rfl
       rw [hz]
       have hφ : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ * ∏ g, upperUnit g ^ controlExponent N q t g) ≤ (heightCap N q d t : ℝ) * J :=
@@ -482,7 +482,7 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
         _ = ((d * heightCap N q d t : ℕ) : ℝ) * J := by push_cast; ring
         _ ≤ _ := hKappaUpperBound _ hDKappaLeKappaTwentyTwo
     | succ j =>
-      have hz : specializationPoint B (slotMatrixIndex num fI2) y ε θ upperUnit y' A a' cc gg s₀ t₀ (alternatingVariable2 (j + 1)) = cc := rfl
+      have hz : specializationPoint B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ (alternatingVariable2 (j + 1)) = cc := rfl
       rw [hz]
       have hNormCcNeZero : Algebra.norm ℤ cc ≠ 0 := Algebra.norm_ne_zero_iff.2 hP.ccNeZero
       refine ⟨?_, hPairingAux N q d t u h' _ J hN hOneLeD6 (by linarith) hP.h_pos hP.h_le

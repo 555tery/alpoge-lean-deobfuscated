@@ -10,7 +10,7 @@ public import P.Vojta.L.LogJacobianSpecializationFramework
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open NumberField Module StatementData Filter MvPolynomial
 
 def DegreeEstimates : Prop := (∀ (F : Type) [Field F] [NumberField F], ht (0 : F) = 0 ∧ ht (1 : F) = 0 ∧ ∀ x y : F,
@@ -80,11 +80,11 @@ def ArithmeticCompatibilityReduction : Prop :=
   PlaceResidueProperties → FiniteSetPointRealization → LowHeightRelationExclusion → FiniteConstantFieldDescent → DualDerivationEmbeddingCompatibility → RationalPlaceLogJacobianSumFormula → JacobianDefectAsymptoticsStep
 
 theorem assemble_arithmetic_foundations (dual : DualDerivationsExist) (ext : LogJacobianBounds.DerivationBasisExtensionality) (height : DegreeEstimates) (value : PlaceResidueProperties)
-    (generated : GeneratedFieldPresentation) (constants : FiniteConstantFieldDescent) (primeDivisors : RationalFinitePlacePrimeEquivalence) (ambient2 : UltraproductExistenceOfHeights)
-    (hLift4 : BoundSubfieldOfHeightsAndValues) (points : PointRealizationOfValues) (relation : RelationExclusionOfValues) (heightBound9 : ArithmeticTransferStatement)
-    (lintegral_fiber_tsum_change_variables : ScaledEmbeddingConstruction) (sum : PlaceLogJacobianSumReduction) (gate : ArithmeticCompatibilityReduction) :
+    (generated : GeneratedFieldPresentation) (constants : FiniteConstantFieldDescent) (primeDivisors : RationalFinitePlacePrimeEquivalence) (hInput42 : UltraproductExistenceOfHeights)
+    (hFormula9 : BoundSubfieldOfHeightsAndValues) (points : PointRealizationOfValues) (relation : RelationExclusionOfValues) (bridge : ArithmeticTransferStatement)
+    (reduction9 : ScaledEmbeddingConstruction) (sum : PlaceLogJacobianSumReduction) (gate : ArithmeticCompatibilityReduction) :
     BoundedUltraproductExists ∧ ScaledEmbeddingsExist ∧ JacobianDefectAsymptoticsStep :=
-  ⟨ambient2 height, lintegral_fiber_tsum_change_variables dual (hLift4 height value) generated (heightBound9 ext).1,
-    gate value (points value) (relation value) constants (heightBound9 ext).2 (sum primeDivisors)⟩
+  ⟨hInput42 height, reduction9 dual (hFormula9 height value) generated (bridge ext).1,
+    gate value (points value) (relation value) constants (bridge ext).2 (sum primeDivisors)⟩
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

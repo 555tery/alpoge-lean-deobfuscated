@@ -9,7 +9,7 @@ public import P.Arithmetic.S.SpecializationViaFunctionalGraphs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial FunctionalGraphs
 
 theorem exchange_tree_transfer_of_inputs : SpecializationReduction2 := by
@@ -85,4 +85,4 @@ theorem exchange_tree_transfer_of_inputs : SpecializationReduction2 := by
   show 1 = (_ / _ * _ : K) ^ 2
   rcases Int.units_eq_one_or (Equiv.Perm.sign π) with h | h <;> rw [h] <;> push_cast <;> field_simp
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

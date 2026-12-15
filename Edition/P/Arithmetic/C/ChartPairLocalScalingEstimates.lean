@@ -83,7 +83,7 @@ theorem infinite_place_selective_stack_le (v : InfinitePlace X.F) :
   set g := F.infiniteLabel v
   have hUpper : t.small c g = (F.U : X.F)⁻¹ := by simp [ChartPairTables.small, hε, h.baseInvU]
   have hpc := fun i j => part_and_quotient_abv_le_one F h (w := v.1) hUpper hsplit i j
-  have hqPos2 : (0 : ℝ) < F.q := by have := F.two_le_prime_pow_succ; positivity
+  have hqPos2 : (0 : ℝ) < F.q := by have := F.hqGe3; positivity
   have hvAux : v (F.q : X.F) = F.q := InfinitePlace.map_natCast v F.q
   have hvU : v (F.U : X.F) = F.U := InfinitePlace.map_natCast v F.U
   have hr : (0 : ℝ) ≤ s.β.r + 2 := by positivity
@@ -101,11 +101,11 @@ theorem infinite_place_selective_stack_le (v : InfinitePlace X.F) :
   simp only [ChartPairTables.selectiveStack, Set.mem_insert_iff, Set.mem_union, Set.mem_image, Set.mem_range] at hz
   rcases hz with rfl | (((hz | ⟨q', hq', rfl⟩) | ⟨ij, rfl⟩) | ⟨ij, rfl⟩)
   · rw [hUpper, map_inv₀, hvU]
-    exact (inv_le_one_of_one_le₀ (by exact_mod_cast (by have := F.two_le_scale; omega : 1 ≤ F.U))).trans h1
+    exact (inv_le_one_of_one_le₀ (by exact_mod_cast (by have := F.hUGe3; omega : 1 ≤ F.U))).trans h1
   · simp only [ScaledChartTables.selectiveStack, Set.mem_insert_iff, Set.mem_iUnion] at hz
     rcases hz with rfl | ⟨η, hη, hz⟩
     · rw [hε, pow_one, h.baseInvQ, map_inv₀, hvAux]
-      exact (inv_le_one_of_one_le₀ (by exact_mod_cast (by have := F.two_le_prime_pow_succ; omega : 1 ≤ F.q))).trans h1
+      exact (inv_le_one_of_one_le₀ (by exact_mod_cast (by have := F.hqGe3; omega : 1 ≤ F.q))).trans h1
     · have hValLeOne : η ∈ selectedBranchLines (C.infinitePlaceQuadruples v) := by rw [← hq, ← hc]; exact hη
       have hEtaLe4 : η ∈ (C.selectedLineFrames hT).parameterData v := hValLeOne
       have hfMem2 : ∀ i, f i ∈ X.indexedComponent i.1.1 := fun i => FrameSystem.mem_of_mem_unit_sublattice ((hf i.1).mem i.2)
@@ -147,8 +147,8 @@ theorem infinite_place_selective_stack_le (v : InfinitePlace X.F) :
 
 theorem negative_local_log_sum_eq : negativeLocalLogSum (t.convolveMatrix c) (fun v => .inr (F.infiniteLabel v))
     (fun w => F.finiteLabel w.maximalIdeal) = d * (Real.log F.q - 2 * Real.log F.U) := by
-  have hU : 0 < F.U := by have := F.two_le_scale; omega
-  have hq : (0 : ℝ) < F.q := by have := F.two_le_prime_pow_succ; positivity
+  have hU : 0 < F.U := by have := F.hUGe3; omega
+  have hq : (0 : ℝ) < F.q := by have := F.hqGe3; positivity
   have hfin : ∀ w : FinitePlace X.F, t.convolveMatrix c (F.finiteLabel w.maximalIdeal) = (F.U : X.F)⁻¹ := by
     intro w
     by_cases hl : w.maximalIdeal ∈ X.S
@@ -161,7 +161,7 @@ theorem negative_local_log_sum_eq : negativeLocalLogSum (t.convolveMatrix c) (fu
   have hinf : ∀ v : InfinitePlace X.F, t.convolveMatrix c (.inr (F.infiniteLabel v)) = (((F.U : ℚ) / F.q : ℚ) : X.F) := by
     intro v
     simp [ChartPairTables.convolveMatrix, ChartPairTables.large, (F.infinite v).1, h.U_eq, h.baseInvQ, div_eq_mul_inv]
-  have hq' : 0 < F.q := by have := F.two_le_prime_pow_succ; omega
+  have hq' : 0 < F.q := by have := F.hqGe3; omega
   rw [negative_log_sum_of_rational_values hU (div_pos (by exact_mod_cast hU) (by exact_mod_cast hq')) hfin hinf, X.finrank_eq]
   push_cast
   rw [Real.log_div (by positivity) hq.ne']

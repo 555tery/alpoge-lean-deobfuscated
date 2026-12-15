@@ -14,7 +14,8 @@ open Polynomial ArithmeticCore.ReciprocalDifferenceHeights.Frame
 
 variable {F : Type} [Field F]
 
-def reversedTaylorResultant (f : F[X]) (t : F) : F := resultant (normalizedReverseTranslate f t) (derivative (normalizedReverseTranslate f t))
+def reversedTaylorResultant (f : F[X]) (t : F) : F := resultant (normalizedReverseTranslate f t) (derivative
+    (normalizedReverseTranslate f t))
 
 def coefficientValueSup (w : AbsoluteValue F ℝ) (g : F[X]) : ℝ := ⨆ i, w (weightedCenteredCoefficients g i)
 

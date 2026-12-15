@@ -83,7 +83,8 @@ private theorem weighted_section_defect_sum_le {C : ℝ} (hC : 90 ≤ C) {k : �
   rw [Finset.sum_neg_distrib] at law
   linarith [d.nonpos _ (generated_sections_of_finite_basic E.toData2 E.fin e), quadratic_log_cost_mono hC E.H E.degree2]
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.section_degree_and_defect_bound {C : ℝ} (hC : 90 ≤ C) : d.SectionDegreeAndDefectBound C := by
+theorem _root_.ArithmeticCore.E.DegreeConstants.section_degree_and_defect_bound {C : ℝ} (hC : 90 ≤ C) :
+    d.SectionDegreeAndDefectBound C := by
   intro k E e he hR
   refine ⟨?_, fun P => A.localDefect P (SupportReduction.jointJetMatrix E e) (SupportReduction.jointJetDomain E e), fun _ =>
       ENNReal.toReal_nonneg,

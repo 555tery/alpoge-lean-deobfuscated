@@ -9,9 +9,9 @@ import P.AdditionalResults.L.LevelFourThetaParametrization
 import P.AdditionalResults.T.ThetaMultipliersAndHermitianCorrections
 import P.AdditionalResults.T.ThetaLevelStructuresUnderConjugation
 
-namespace BoundedRepresentation.J
+namespace Jacobian2.J
 
-open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T flagWeightsSatisfy Transcendence.K Filter Topology
+open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T Torsion5 Transcendence.K Filter Topology
 open scoped ComplexOrder
 variable {g : ℕ} {Ω H : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {σ : RingAut ℂ} {M : ComplexSubfield}
   {e : AlgNumbers →+* ℂ} {A : Type} [AddCommGroup A] {K : AddSubgroup (V (Fin g))}
@@ -56,9 +56,9 @@ theorem sameValueAt.normalize_to_quadric (h : sameValueAt Ω σ Λ K G) : ∃ (H
     refine ⟨fun x => ?_, fun W q k => ⟨k.1, k.2.1, fun z hz => Eventually.frequently
       (mem_of_superset (k.1.mem_nhds hz) (hrZeroCond W q k))⟩, fun W q W' q' k k' => ?_, ?_⟩
     · obtain ⟨q, hq⟩ := h.holomorphic x
-      obtain ⟨W, hWidthBound, two_mul_dist_le_of_geodesics, hMul7⟩ := eventually_nhds_iff.1 hq
-      exact ⟨W, q, hMul7, two_mul_dist_le_of_geodesics, fun z hz => (hWidthBound z hz).1.differentiableWithinAt, fun γ hz =>
-        (hWidthBound _ hz).2 _ (combinedGeneratorSystem.2 γ.2)⟩
+      obtain ⟨W, hMem115, hNotMemRange, hMul7⟩ := eventually_nhds_iff.1 hq
+      exact ⟨W, q, hMul7, hNotMemRange, fun z hz => (hMem115 z hz).1.differentiableWithinAt, fun γ hz =>
+        (hMem115 _ hz).2 _ (combinedGeneratorSystem.2 γ.2)⟩
     · have : ∀ z ∈ W ∩ W', ∃ c : ℂ, q' z = c • q z := fun z hz => by
         obtain ⟨a, rfl⟩ := P.surjective z
         obtain ⟨γ, rfl⟩ := three_le_two_pow_I_one a
@@ -80,9 +80,9 @@ theorem sameValueAt.normalize_to_quadric (h : sameValueAt Ω σ Λ K G) : ∃ (H
   obtain ⟨H, ϑ, atomEval, hComparisonStep⟩ := height_bound_of_offdiag.doubleLowerThreshold lt
   let η : V (Fin g) → ℂ := fun a => Complex.exp (-(Real.pi / 2) * hermitianForm H (P a) (P a))
   have : ∀ γ : Γ, ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω γ.1.1 b)) = c • η γ.1.2 • ϑ (P γ.1.2) := fun γ => by
-    obtain ⟨W, q, hWidthBound, two_mul_dist_le_of_geodesics⟩ := height_bound_of_offdiag.ex (P γ.1.2)
-    obtain ⟨c, hc⟩ := two_mul_dist_le_of_geodesics.2.2 γ hWidthBound
-    obtain ⟨d, d0, hd⟩ := hComparisonStep W q two_mul_dist_le_of_geodesics _ hWidthBound
+    obtain ⟨W, q, hMem115, hNotMemRange⟩ := height_bound_of_offdiag.ex (P γ.1.2)
+    obtain ⟨c, hc⟩ := hNotMemRange.2.2 γ hMem115
+    obtain ⟨d, d0, hd⟩ := hComparisonStep W q hNotMemRange _ hMem115
     exact ⟨c * d⁻¹ * (η _)⁻¹, by
       rw [hc, hd, mul_smul, mul_smul, inv_smul_smul₀ (Complex.exp_ne_zero _), inv_smul_smul₀ d0]⟩
   choose c hc using this
@@ -97,7 +97,7 @@ theorem sameValueAt.normalize_to_quadric (h : sameValueAt Ω σ Λ K G) : ∃ (H
     (fun _ _ _ => by simp [hermitianForm]) fun _ _ _ => by simp [hermitianForm]
   have a1 : ∀ a b, A a b = -A b a := fun a b => by
     change (hermitianForm H _ _).im = -(hermitianForm H _ _).im
-    rw [hermitian_pair_swap atomEval.polynomial_matrix_degree_bounds, Complex.conj_im]
+    rw [hermitian_pair_swap atomEval.hHerm2, Complex.conj_im]
   have a2 : ∀ a, A a a = 0 := fun a => by linarith [a1 a a]
   have normalize_permutation_endpoints : ∀ l, l ∈ L → ∃ χ : ℂ, (‖χ‖ = 1 ∧ ∀ z, ϑ (z + P l) =
       (χ * Complex.exp (Real.pi * (hermitianForm H z (P l) + hermitianForm H (P l) (P l) / 2))) • ϑ z) ∧ ∀ a,
@@ -107,7 +107,7 @@ theorem sameValueAt.normalize_to_quadric (h : sameValueAt Ω σ Λ K G) : ∃ (H
     simp only [η, map_add, h2, smul_smul, ex]
     congr 1
     rw [mul_left_comm, mul_assoc, ← Complex.exp_add, ← Complex.exp_add, hermitian_pair_add_add,
-      hermitian_pair_swap atomEval.polynomial_matrix_degree_bounds (P a) (P l)]
+      hermitian_pair_swap atomEval.hHerm2 (P a) (P l)]
     congr 2
     have := Complex.sub_conj (hermitianForm H (P a) (P l))
     push_cast at this
@@ -132,7 +132,7 @@ theorem sameValueAt.normalize_to_quadric (h : sameValueAt Ω σ Λ K G) : ∃ (H
     obtain ⟨χ, ⟨h1, -⟩, h2⟩ := normalize_permutation_endpoints l hl
     have := congrArg norm (cp γ ⟨_, topGram l hl⟩ hl χ h2)
     simpa [h1, sym, ex, Complex.norm_exp] using this
-  choose Q hFirstProduct hSecondProduct using fun i : LayeredIndex (Fin g) 4 × LayeredIndex (Fin g) 4 => (level_four_addition_law h.sg).law i.1 i.2 default
+  choose Q hHomogeneous15 hUnitNe2 using fun i : LayeredIndex (Fin g) 4 × LayeredIndex (Fin g) 4 => (level_four_addition_law h.sg).law i.1 i.2 default
   let p : (Fin g → ℂ) × (Fin g → ℂ) → _ → ℂ := fun z i =>
     (Q i).eval₂ (σ : ℂ →+* ℂ) (Sum.elim (ϑ z.1) (ϑ z.2))
   let q : (Fin g → ℂ) × (Fin g → ℂ) → LayeredIndex (Fin g) 4 × LayeredIndex (Fin g) 4 → ℂ := fun z i =>
@@ -144,7 +144,7 @@ theorem sameValueAt.normalize_to_quadric (h : sameValueAt Ω σ Λ K G) : ∃ (H
   have law : ∀ γ δ : Γ, p (P γ.1.2, P δ.1.2) =
       (c (γ + δ) * c (γ - δ) / (c γ ^ 2 * c δ ^ 2)) • q (P γ.1.2, P δ.1.2) := fun γ δ => by
     funext i
-    have e := congrArg σ ((hSecondProduct i γ.1.1 δ.1.1).trans
+    have e := congrArg σ ((hUnitNe2 i γ.1.1 δ.1.1).trans
       ((congrArg (_ * ·) (Fin.prod_univ_zero _)).trans (mul_one _)))
     have e1 := congrFun (hc (γ + δ)) i.1
     have e2 := congrFun (hc (γ - δ)) i.2
@@ -159,7 +159,7 @@ theorem sameValueAt.normalize_to_quadric (h : sameValueAt Ω σ Λ K G) : ∃ (H
       ← MvPolynomial.eval₂_id, ← RingHom.coe_coe, MvPolynomial.eval₂_comp_left, RingHom.comp_id,
       Sum.comp_elim,
       show (σ : ℂ →+* ℂ) ∘ mul_vec_eq_of_cm_fixed_torsion 4 Ω γ.1.1 = _ from hc γ, show (σ : ℂ →+* ℂ) ∘ mul_vec_eq_of_cm_fixed_torsion 4 Ω δ.1.1 = _ from hc δ,
-      eval_bidegree_two_smul (hFirstProduct i), eval_bidegree_two_smul (hFirstProduct i)] at e
+      eval_bidegree_two_smul (hHomogeneous15 i), eval_bidegree_two_smul (hHomogeneous15 i)] at e
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div,
       eq_div_iff (mul_ne_zero (pow_ne_zero 2 (c0 γ)) (pow_ne_zero 2 (c0 δ)))]
     refine mul_left_cancel₀ (mul_ne_zero (pow_ne_zero 2 (Complex.exp_ne_zero _))
@@ -272,4 +272,4 @@ theorem sameValueAt.normalize_to_quadric (h : sameValueAt Ω σ Λ K G) : ∃ (H
       simp only [g2, d2] at e
       exact (div_eq_one_iff_eq (hBetaLe5.ex_ne_zero _)).1 e
 
-end BoundedRepresentation.J
+end Jacobian2.J

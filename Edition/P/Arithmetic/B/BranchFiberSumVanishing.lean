@@ -42,41 +42,41 @@ private theorem valuation_aeval_le_exp_mul (P : Place2 k K) {t : K} {n : ℤ} (h
   exact mul_le_mul_of_nonneg_right hip hn
 
 theorem BranchSetup.BranchConditions.sum_fiber_polynomial_terms_eq_zero {σ : RectangleRepresentation} {β : BranchSetup σ} {ξ : K} {sec : σ.coefficientSpace → K}
-    {π : k[X]} {a : Fin β.r → k} (h : β.BranchConditions ξ sec π a) (hξ : isSeparatingParameter k ξ) (hd : (β.d : k) ≠ 0) {p : ℕ}
+    {π : k[X]} {a : Fin β.r → k} (h : β.BranchConditions ξ sec π a) (hξ : IsSeparatingElement k ξ) (hd : (β.d : k) ≠ 0) {p : ℕ}
     {f : K} (hf : f ∈ pluricanonicalSpace k ξ (p + 1)) {E : k[X]} (hE : E.natDegree ≤ p) :
     ∑ i, residueSum k (aeval ξ π) (fiberSupportedValue (aeval ξ π) (a i)
-      (f / derivWithRespectTo k ξ (aeval ξ π) ^ (p + 1) * aeval (aeval ξ π) E)) = 0 := by
+      (f / derivativeWrt k ξ (aeval ξ π) ^ (p + 1) * aeval (aeval ξ π) E)) = 0 := by
   classical
   set t := aeval ξ π with htDef
-  have ht : isSeparatingParameter k t := h.is_separating_parameter2
-  have hD : derivWithRespectTo k ξ t ≠ 0 := (separating_iff_deriv_ne_zero hξ).1 ht
+  have ht : IsSeparatingElement k t := h.is_separating_parameter2
+  have hD : derivativeWrt k ξ t ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 ht
   have hPos12 : ∀ c : k, t - algebraMap k K c ≠ 0 := fun c e =>
     ht.1 (by rw [sub_eq_zero.1 e]; exact isAlgebraic_algebraMap c)
-  have hWAux2 : ∀ P : Place2 k K, differentialDivisor k t P = differentialDivisor k ξ P + P.ord2 (derivWithRespectTo k ξ t) := fun P => by
-    have := congrArg (fun D : Divisor3 k K => D P) (differential_divisor_change_variable hξ ht)
+  have hWAux2 : ∀ P : Place2 k K, differentialDivisor k t P = differentialDivisor k ξ P + P.ord2 (derivativeWrt k ξ t) := fun P => by
+    have := congrArg (fun D : Divisor3 k K => D P) (differentialDivisor_change hξ ht)
     simpa only [Finsupp.add_apply, principal_divisor_apply] using this
   have hf' : f ∈ combinedStageValue (((p + 1 : ℕ) : ℤ) • differentialDivisor k ξ) := hf
-  have hq : ∀ P : Place2 k K, P.1 (f / derivWithRespectTo k ξ t ^ (p + 1)) ≤ WithZero.exp (((p : ℤ) + 1) * differentialDivisor k t P) := by
+  have hq : ∀ P : Place2 k K, P.1 (f / derivativeWrt k ξ t ^ (p + 1)) ≤ WithZero.exp (((p : ℤ) + 1) * differentialDivisor k t P) := by
     intro P
-    rcases eq_or_ne f 0 with rfl | hfNeZero2
+    rcases eq_or_ne f 0 with rfl | hfNe13
     · simp
-    have hPowBound8 : (derivWithRespectTo k ξ t ^ (p + 1))⁻¹ = derivWithRespectTo k ξ t ^ (-((p + 1 : ℕ) : ℤ)) := by
+    have hPowBound8 : (derivativeWrt k ξ t ^ (p + 1))⁻¹ = derivativeWrt k ξ t ^ (-((p + 1 : ℕ) : ℤ)) := by
       rw [zpow_neg, zpow_natCast]
-    have hNonzero : (derivWithRespectTo k ξ t ^ (p + 1))⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero _ hD)
-    have hValEq : P.ord2 (f / derivWithRespectTo k ξ t ^ (p + 1)) = P.ord2 f - ((p : ℤ) + 1) * P.ord2 (derivWithRespectTo k ξ t) := by
-      rw [div_eq_mul_inv, P.order_mul3 hfNeZero2 hNonzero, hPowBound8, P.order_zpow2]; push_cast; ring
-    have hfP := (mem_riemann_roch_iff_neg_le_order hfNeZero2).1 hf' P
+    have hNonzero : (derivativeWrt k ξ t ^ (p + 1))⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero _ hD)
+    have hValEq : P.ord2 (f / derivativeWrt k ξ t ^ (p + 1)) = P.ord2 f - ((p : ℤ) + 1) * P.ord2 (derivativeWrt k ξ t) := by
+      rw [div_eq_mul_inv, P.order_mul3 hfNe13 hNonzero, hPowBound8, P.order_zpow2]; push_cast; ring
+    have hfP := (mem_riemann_roch_iff_neg_le_order hfNe13).1 hf' P
     simp only [Finsupp.smul_apply, smul_eq_mul] at hfP
     push_cast at hfP
-    rw [P.v_eq_sum_V (div_ne_zero hfNeZero2 (pow_ne_zero _ hD)), WithZero.exp_le_exp, hValEq, hWAux2 P]
+    rw [P.v_eq_sum_V (div_ne_zero hfNe13 (pow_ne_zero _ hD)), WithZero.exp_le_exp, hValEq, hWAux2 P]
     nlinarith [hfP]
-  set g := f / derivWithRespectTo k ξ t ^ (p + 1) * aeval t E with hgDef2
+  set g := f / derivativeWrt k ξ t ^ (p + 1) * aeval t E with hgDef2
   have hPlaceBound8 : ∀ P : Place2 k K, (∀ i, ¬P.1 (t - algebraMap k K (a i)) < 1) →
       P.1 g ≤ WithZero.exp (differentialDivisor k t P) := by
     intro P hP
     rw [hgDef2, map_mul]
     by_cases hXiSpec5 : P.1 ξ ≤ 1
-    · have h0 : differentialDivisor k t P = 0 := by rw [differential_divisor_apply ht]; exact h.exists_bad_primes P hXiSpec5 hP
+    · have h0 : differentialDivisor k t P = 0 := by rw [differentialDivisor_apply ht]; exact h.degreeEq2 P hXiSpec5 hP
       have hEBound : P.1 (aeval t E) ≤ 1 := valuation_aeval_le_one4 P (valuation_aeval_le_one4 P hXiSpec5 π) E
       have hqAux2 := hq P
       rw [h0, mul_zero, WithZero.exp_zero] at hqAux2
@@ -86,7 +86,7 @@ theorem BranchSetup.BranchConditions.sum_fiber_polynomial_terms_eq_zero {σ : Re
       have htne : t ≠ 0 := fun e => ht.1 (e ▸ isAlgebraic_zero)
       have hn : ((P.ord2 t : ℤ) : k) ≠ 0 := by rw [hdeg]; push_cast; exact neg_ne_zero.2 hd
       have hW : differentialDivisor k t P = -(β.d : ℤ) - 1 := by
-        rw [differential_divisor_apply ht, differentialOrder, (deriv_order_eq_order_sub_one P htne hn).2, hdeg]
+        rw [differentialDivisor_apply ht, differentialOrder, (valuation_derivative_eq_sub_one P htne hn).2, hdeg]
       have hEAux : P.1 (aeval t E) ≤ WithZero.exp (p * (β.d : ℤ)) :=
         valuation_aeval_le_exp_mul P (Int.natCast_nonneg _) (by rw [P.v_eq_sum_V htne, hdeg, neg_neg]) hE
       refine (mul_le_mul' (hq P) hEAux).trans ?_

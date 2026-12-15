@@ -47,7 +47,7 @@ theorem exists_common_chart_branch_parameters (hs : s.Admissible5) (V : ReducedB
       (∀ o i, W (s.basis i) o = V.f o i) ∧ (∀ o c j, W (s.σ.s c j) o = t o • evalLinearTriple (V.e o) (V.exists_bounded_coeffs_det_ne_zero c) j) ∧
       ∀ o c u, u ∉ Set.range s.β.branchLabel →
         aevalAeval ((V.C o).chartX3 c) ((V.C o).chartY3 c) ((RectangleRepresentation.chartNumerator x c u).map (mapRingHom (V.value2 o))) *
-          derivWithRespectTo (V.X o).F (V.X o).x ((V.C o).chartX3 c) ^ s.σ.wt u =
+          derivativeWrt (V.X o).F (V.X o).x ((V.C o).chartX3 c) ^ s.σ.wt u =
         W u o * (V.C o).chartDerivative2 c ^ (s.σ.wt u * s.σ.chartDegree2) := by
   classical
   obtain ⟨G, -, hOrder7⟩ := V.exists_uniform_monic_lift
@@ -89,12 +89,12 @@ theorem exists_common_chart_branch_parameters (hs : s.Admissible5) (V : ReducedB
     exact (hat o).1
   have hB : LinearDescent V.valueInClosure := linear_descent_height_controlled_eval (fun o => (V.X o).F) V.J (fun o => (V.X o).closure2)
   obtain ⟨π, -, hπ⟩ := heightControlledRing.exists_poly_of_bounded_degree_coeff_mem (fun o => (V.C o).π) s.β.d (fun o => (V.C o).monic.2)
-    V.aeval_mem_valuation
+    V.coeffInt
   have hPiSpec8 : MonicOfDegree s.β.d π := heightControlledRing.values_jointly_detect_zero.monicOfDegree_map fun o => by
     rw [hπ o]; exact (V.C o).monic
   have hPartitionAux := V.branchSetup_of_uniform_lifts hπ (a := fun i => ⟨fun o => (V.C o).a i, V.value_mem_filtration i⟩) fun o i => rfl
   obtain ⟨x, y, hKey5, hSecondAux8, hVPrimeSq, hnum, hPolyBound4, hVal2, hNormSqLe2⟩ :=
-    BranchSetup.exists_atlas_with_branch_data s.β hs.exists_cubic_dominant hs.remove_basic_tensor hNormLe7 hB (fun u => (hWBound2 u).1) hPiSpec8.1 hPiSpec8.2 hPartitionAux
+    BranchSetup.exists_atlas_with_branch_data s.β hs.injective10 hs.remove_basic_tensor hNormLe7 hB (fun u => (hWBound2 u).1) hPiSpec8.1 hPiSpec8.2 hPartitionAux
   have hbasis : ∀ i, s.basis i ∉ Set.range s.β.branchLabel := fun i ⟨l, hl⟩ => hs.ne l i hl
   have hSection : ∀ c j, s.σ.s c j ∉ Set.range s.β.branchLabel := fun c j ⟨l, hl⟩ => hs.remove_basic_tensor.ne c j l hl
   have hind : ∀ k : PluricanonicalIndex s.σ.g, ∃ L : Fin (weightSpaceDimension s.σ.g k.1) → BivariateCoeffIndex (k.1 * s.σ.chartDegree2 ^ 2) → V.coefficientRing,
@@ -108,7 +108,7 @@ theorem exists_common_chart_branch_parameters (hs : s.Admissible5) (V : ReducedB
         (fun o => algebraMap (V.X o).K (V.X o).L ((V.C o).chartX3 s.σ.baseChart))
         (fun o => algebraMap (V.X o).K (V.X o).L ((V.C o).chartY3 s.σ.baseChart)) (RectangleRepresentation.equation2 x) o k.1
         (RectangleRepresentation.baseNumerator x (s.basis ⟨k, a⟩)) = algebraMap (V.X o).K (V.X o).L (V.f o ⟨k, a⟩) *
-          derivWithRespectTo (V.X o).closure2 (algebraMap (V.X o).K (V.X o).L ((V.C o).chartX3 s.σ.baseChart))
+          derivativeWrt (V.X o).closure2 (algebraMap (V.X o).K (V.X o).L ((V.C o).chartX3 s.σ.baseChart))
             (algebraMap (V.X o).K (V.X o).L (V.X o).x) ^ k.1 := by
       intro a
       have hN' := ((hWBound2 (s.basis ⟨k, a⟩)).2 o).2
@@ -122,7 +122,7 @@ theorem exists_common_chart_branch_parameters (hs : s.Admissible5) (V : ReducedB
   choose HasCompatibleGaloisLift hLAux4 using hind
   have hOutsideRange2 : ∀ o c u, u ∉ Set.range s.β.branchLabel →
       aevalAeval ((V.C o).chartX3 c) ((V.C o).chartY3 c) ((RectangleRepresentation.chartNumerator x c u).map (mapRingHom (V.value2 o))) *
-        derivWithRespectTo (V.X o).F (V.X o).x ((V.C o).chartX3 c) ^ s.σ.wt u =
+        derivativeWrt (V.X o).F (V.X o).x ((V.C o).chartX3 c) ^ s.σ.wt u =
       W u o * (V.C o).chartDerivative2 c ^ (s.σ.wt u * s.σ.chartDegree2) := by
     intro o c u hu
     have e1 : ∀ c, RectangleRepresentation.equation2 (fun l => V.valueInClosure o (x l)) c =

@@ -130,7 +130,8 @@ private theorem homogenizeWitt_lift_rename (U : MvPolynomial ι ℤ) :
 
 include hn in
 private theorem lift_rename_mem_weighted (U : MvPolynomial ι ℤ) :
-    wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) (rename (Sum.inl : ι → LiftedVar ι φ s) U)) ∈
+    wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) (rename (Sum.inl : ι →
+        LiftedVar ι φ s) U)) ∈
       tupleWeightAtMost p (PrimeCoordinates.PrimeFieldClosure p) n k τ (p ^ (n - 1) * weightedDegree (scaledWeight n k τ) U) := by
   rw [rename_inl_eq_sum, frobeniusLift_map_sum_monomial p hn]
   refine Submodule.sum_mem _ fun a ha => (monomial_mem_restrictSupport _).2 (Or.inl ?_)
@@ -183,7 +184,8 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
       homogenizeToDegree p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (extendedDegreeBound n k)
           (weightedHomogenization (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A)) ∈
         (Submodule.span _ {auxiliaryLiftPowers (s := s) p n g j f} ⊔
-            ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s := s) p n k τ ρ
+            ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k)
+                (extendedRelationFamily (s := s) p n k τ ρ
                 u)) *
           weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (2 * (extendedDegreeBound n k : ℝ)) := by
   have hk : 1 ≤ k := hn.trans_le hnk
@@ -246,7 +248,8 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
     (lift_mem_weightAtMost p hn (rename (Sum.inl : ι → LiftedVar ι φ s) (u j f))
       ((totalDegree_rename_le _ _).trans hu))
   rw [hCastMulDivCancel, homogenizeWitt_lift_rename p hn τ] at hY
-  have hX : ∀ l : LiftedVar ι φ s, wittFrobeniusSubstitution p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈
+  have hX : ∀ l : LiftedVar ι φ s, wittFrobeniusSubstitution p (fun _ : LiftedVar ι φ s =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈
       weightAtMost p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 := fun l => by
     simpa using lift_mem_weightAtMost p hn (X l) (totalDegree_X l).le
   have hrel := extended_relation_coeff_power_bound (s := s) (k := k) hn hk τ ρ u p
@@ -274,7 +277,8 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
   set D : ℝ := k + U + 2
   have hYMem : Y ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 D := WeightBounds.relax_weight_bound (fun _ => le_rfl)
     (by simp only [D]; linarith) hY
-  have hWeightMem3 : v * e ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 D := WeightBounds.relax_weight_bound (fun _ => le_rfl)
+  have hWeightMem3 : v * e ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 D :=
+      WeightBounds.relax_weight_bound (fun _ => le_rfl)
     (by simp only [D]; linarith [(U.cast_nonneg : (0 : ℝ) ≤ U)])
     (mul_mem_weightAtMost hXAtZero he)
   have hQ : ∑ i ∈ Finset.range G, Y ^ i * (v * e) ^ (G - 1 - i) ∈

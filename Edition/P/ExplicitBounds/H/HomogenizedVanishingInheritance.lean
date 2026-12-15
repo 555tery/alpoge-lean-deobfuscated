@@ -42,7 +42,8 @@ theorem aeval_clearDenominators {R : Type} [CommRing R] {g : ℕ} (num den : Ψ 
   rw [clearDenominators4, map_sum, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun a ha => ?_
   have hle : ∀ f, a (Sum.inr f) ≤ g :=
-      fun f => (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.exponent_le_total_degree_of_mem_support h ha _).trans hg
+      fun f => (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.exponent_le_total_degree_of_mem_support
+          h ha _).trans hg
   have hf : ∀ f, aeval u (num f) ^ a (Sum.inr f) * aeval u (den f) ^ (g - a (Sum.inr f)) =
       z f ^ a (Sum.inr f) * aeval u (den f) ^ g := fun f => by
     rw [← hz, mul_pow, mul_right_comm, ← pow_add, Nat.add_sub_cancel' (hle f), mul_comm]
@@ -70,7 +71,8 @@ theorem monomial_left_bounded {g : ℕ} {h : MvPolynomial (τ ⊕ Ψ) ℤ} (hg :
 theorem num_pow_den_pow_bounded {g e k : ℕ} {num den : MvPolynomial τ ℤ} (hn : Bounded2 e num)
     (hd : Bounded2 e den)
     (hk : k ≤ g) : Bounded2 (g * e) (num ^ k * den ^ (g - k)) := by
-  have := DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pow hn k)
+  have := DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
+      (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pow hn k)
       (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pow hd (g - k))
   rwa [← add_mul, Nat.add_sub_cancel' hk] at this
 
@@ -84,14 +86,17 @@ theorem sum_C_mul_bounded {ι σ : Type} {g G : ℕ} (s : Finset ι) (c : ι →
     rw [totalDegree_C, zero_add]
     exact (hT a ha).1.trans (Nat.le_add_left _ _)
   · change DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeffL1Norm _ ≤ _
-    have hTermBound : ∀ a ∈ s, DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeffL1Norm (C (c a) * T a) ≤ (c a).natAbs * 2 ^
+    have hTermBound : ∀ a ∈ s, DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeffL1Norm
+        (C (c a) * T a) ≤ (c a).natAbs * 2 ^
         G := fun a ha => by
       refine (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeff_l1_norm_mul_le _ _).trans ?_
       rw [C_apply, DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeff_l1_norm_monomial]
       exact Nat.mul_le_mul_left _ (hT a ha).2
-    calc DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeffL1Norm (∑ a ∈ s, C (c a) * T a) ≤ ∑ a ∈ s, (c a).natAbs * 2 ^
+    calc DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeffL1Norm (∑ a ∈ s,
+        C (c a) * T a) ≤ ∑ a ∈ s, (c a).natAbs * 2 ^
           G :=
-          (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeff_l1_norm_sum_le _ _).trans (Finset.sum_le_sum hTermBound)
+          (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeff_l1_norm_sum_le _ _).trans
+              (Finset.sum_le_sum hTermBound)
       _ = (∑ a ∈ s, (c a).natAbs) * 2 ^ G := (Finset.sum_mul _ _ _).symm
       _ ≤ 2 ^ g * 2 ^ G := Nat.mul_le_mul_right _ hc
       _ = 2 ^ (g + G) := (pow_add _ _ _).symm

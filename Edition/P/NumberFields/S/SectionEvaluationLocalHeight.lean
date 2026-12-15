@@ -8,7 +8,7 @@ import P.NumberFields.L.LocalSectionAndFiberPairingBounds
 open scoped NNReal ENNReal BigOperators
 open Polynomial
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace SectionEvalLocalHeightLowerBound
@@ -18,8 +18,8 @@ variable (A : LocalExpansionData) (ℓ : Nat.Primes) {ι κ : Type} [Fintype ι]
 
 theorem map_frobenius_lift2 (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
     (A.B.placeImage ℓ S).map t ≤ A.B.placeImage ℓ (S.map (intMatrixCast A.F t)) := by
-  have h := A.B.opMatrixCompat ℓ (intMatrixCast (𝓞 A.F) t) S
-  rwa [A.B.opIntMatrixCast, show toFieldMatrix (intMatrixCast (𝓞 A.F) t) = intMatrixCast A.F t by ext k i; simp [toFieldMatrix, intMatrixCast]] at h
+  have h := A.B.op_sub ℓ (intMatrixCast (𝓞 A.F) t) S
+  rwa [A.B.op_intMatrix, show toFieldMatrix (intMatrixCast (𝓞 A.F) t) = intMatrixCast A.F t by ext k i; simp [toFieldMatrix, intMatrixCast]] at h
 
 theorem lift_top2 : A.B.placeImage ℓ (⊤ : A.M.Sub ι) = (A.bracket2 ℓ).T.o.pow ι :=
   SubmoduleGrowthTheory.eq_of_le_of_growth_rate_eq (A.B.pure2 ℓ ⊤).1 SubmoduleGrowthTheory.saturated_origin_pow_growth_rate (A.B.pure2 ℓ ⊤).1.2.1 (by
@@ -197,4 +197,4 @@ theorem section_eval_local_height_lower_bound : SectionEvalLocalHeightLowerBound
   push_cast at hToRealLe low
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

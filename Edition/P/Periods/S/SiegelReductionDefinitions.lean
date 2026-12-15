@@ -29,7 +29,7 @@ noncomputable def gaussianPhase (Ω : Matrix ν ν ℂ) (s x : ν → ℝ) : ℂ
 noncomputable def latticeThetaSum (N : ℕ) (Ω : Matrix ν ν ℂ) (s v : ν → ℝ) (p : (ν → ℝ) → ℂ) : ℂ :=
   ∑' n : ν → ℤ, p (fun i => v i + N * n i) * gaussianPhase Ω s fun i => v i + N * n i
 
-noncomputable def rootMomentVector (Ω : Matrix ν ν ℂ) (a : V ν) (p : (ν → ℝ) → ℂ) : ℂ :=
+noncomputable def weightedThetaConstant (Ω : Matrix ν ν ℂ) (a : V ν) (p : (ν → ℝ) → ℂ) : ℂ :=
   ex (-(hcLe2 a.1 ⬝ᵥ hcLe2 a.2)) * latticeThetaSum 1 Ω a.2 a.1 p
 
 end
@@ -43,10 +43,10 @@ structure IsHermiteReduced (Y : Matrix (Fin g) (Fin g) ℝ) : Prop where
   size : ∀ i j, |Y i j| ≤ g * Y j j
   form : ∀ x : Fin g → ℝ, ∑ i, Y i i * x i ^ 2 ≤ (g + 1).factorial * (x ⬝ᵥ Y *ᵥ x)
 
-structure LatticeBasisCoordinateBound (Ω : Matrix (Fin g) (Fin g) ℂ) : Prop where
+structure IsSiegelReduced3 (Ω : Matrix (Fin g) (Fin g) ℂ) : Prop where
   symm : Ω.IsSymm
   reBound : ∀ i j, |(Ω i j).re| ≤ 1 / 2
-  half_sum_le : ∀ i, 1 / 2 ≤ (Ω i i).im
+  imLower : ∀ i, 1 / 2 ≤ (Ω i i).im
   hermite : IsHermiteReduced (Ω.map im)
 
 def reductionConstant (g : ℕ) : ℕ := 2 ^ (g + 4) * (g + 2).factorial

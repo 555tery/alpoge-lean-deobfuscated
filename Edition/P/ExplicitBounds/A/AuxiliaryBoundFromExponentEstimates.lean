@@ -139,7 +139,8 @@ theorem auxiliary_bound_of_exponent_estimates : WedgeHeightBoundAssembly := by
   set sumLogLam := ∑ i, Real.log (lam i) with hSumIdentity2
   have hMk := hM n R d K hd L h₁ hL hh₁ T fI fF hFApplied a b x lam hBelowFind
   rw [Real.log_prod (s := Finset.univ) (f := lam) (fun i _ => (hLamPos i).ne')] at hMk
-  have hSumLogBound : (d : ℝ) * sumLogLam + logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b ≤ C₃ n R d * heightDiscriminantBound K h₁ :=
+  have hSumLogBound : (d : ℝ) * sumLogLam + logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b ≤
+      C₃ n R d * heightDiscriminantBound K h₁ :=
     (abs_le.mp hMk).2
   have hSumLogLamLe : sumLogLam ≤ R * h + S₀ + C₃ n R d * heightDiscriminantBound K h₁ := by
     have h2 : (C₃ n R d : ℝ) * heightDiscriminantBound K h₁ ≤ d * (C₃ n R d * heightDiscriminantBound K h₁) :=
@@ -419,7 +420,8 @@ theorem auxiliary_bound_of_exponent_estimates : WedgeHeightBoundAssembly := by
   have hDiffEq : logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b = (∑ w, (w.mult : ℝ) * ∑ r, b w r) -
       ∑ v ∈ T, ∑ i, (a v i : ℝ) * Real.log (placeNorm2 v) := rfl
   have hChooseTermLe : (n.choose (n - k) : ℝ) * (Real.log ((n - k).factorial) +
-      ((n - k : ℕ) : ℝ) * (cExp n R d * heightDiscriminantBound K h₁)) ≤ n.factorial * (1 + cExp n R d * heightDiscriminantBound K h₁) := by
+      ((n - k : ℕ) : ℝ) * (cExp n R d * heightDiscriminantBound K h₁)) ≤ n.factorial * (1 + cExp n R d *
+          heightDiscriminantBound K h₁) := by
     have e1 : (n.choose (n - k) * (n - k).factorial : ℝ) ≤ n.factorial := by
       exact_mod_cast choose_mul_factorial_le (Nat.sub_le n k)
     have e2 : Real.log ((n - k).factorial) ≤ (n - k).factorial := by
@@ -457,7 +459,8 @@ theorem auxiliary_bound_of_exponent_estimates : WedgeHeightBoundAssembly := by
       have hScaleSumLe : 1 + cExp n R d * heightDiscriminantBound K h₁ + C₃ n R d * heightDiscriminantBound K h₁ ≤
           ((C₃ n R d : ℝ) + cExp n R d + 1) * X := by
         linarith [mul_le_mul_of_nonneg_left hScaleLeX hcExpNonneg, mul_le_mul_of_nonneg_left hScaleLeX hC3Nonneg]
-      have hdFactSumLe : (d : ℝ) * (n.factorial * (1 + cExp n R d * heightDiscriminantBound K h₁ + C₃ n R d * heightDiscriminantBound K h₁)) ≤
+      have hdFactSumLe : (d : ℝ) * (n.factorial * (1 + cExp n R d * heightDiscriminantBound K h₁ + C₃ n R d *
+          heightDiscriminantBound K h₁)) ≤
           d * (n.factorial * (((C₃ n R d : ℝ) + cExp n R d + 1) * X)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hScaleSumLe (by positivity)) hdNonneg
       linarith
@@ -554,7 +557,8 @@ theorem auxiliary_bound_of_exponent_estimates : WedgeHeightBoundAssembly := by
         simp only [hX, heightDiscriminantBound]
         linarith
       linarith
-    calc (auxConst : ℝ) * matrixDiscriminantHeight (compoundIntegerFamily L hLIntegral (n - k)) ≤ auxConst * (2 * ((n.factorial : ℝ) + 1) * X) :=
+    calc (auxConst : ℝ) * matrixDiscriminantHeight (compoundIntegerFamily L hLIntegral (n - k)) ≤ auxConst *
+        (2 * ((n.factorial : ℝ) + 1) * X) :=
           mul_le_mul_of_nonneg_left hExtScaleLe hAuxConstNonneg
       _ = 2 * (((n.factorial : ℝ) + 1) * auxConst) * X := by ring
       _ ≤ 2 * gBound * X := by

@@ -127,7 +127,8 @@ theorem eval_mem_of_mem {u v : ∀ o, K o} (hu : u ∈ rationalFamilyRing F H x 
   · show (fun o => evalBivariateAt u v o X) ∈ _
     simpa using hWitness
 
-theorem rational_family_ring_le_of_mem {u v : ∀ o, K o} (hu : u ∈ rationalFamilyRing F H x y) (hWitness : v ∈ rationalFamilyRing F H x y) :
+theorem rational_family_ring_le_of_mem {u v : ∀ o, K o} (hu : u ∈ rationalFamilyRing F H x y) (hWitness :
+    v ∈ rationalFamilyRing F H x y) :
     rationalFamilyRing F H u v ≤ rationalFamilyRing F H x y := by
   rintro w ⟨P, Q, h⟩
   have hw : w = fun o => evalBivariateAt u v o P / evalBivariateAt u v o Q :=

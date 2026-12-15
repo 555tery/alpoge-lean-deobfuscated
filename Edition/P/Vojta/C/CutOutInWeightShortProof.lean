@@ -53,14 +53,14 @@ private theorem exists_derivative_chain_nonvanishing [CharZero F] (x : σ → F)
     rw [h, eval_C] at hx
     exact hP (by rw [h, hx, C_0])
   obtain ⟨j, hj⟩ := exists_pderiv_ne_zero_of_total_degree_pos hIndexWeightEq
-  by_cases hSpanMem2 : eval x (pderiv j P) = 0
-  · obtain ⟨ℓ, k, hlen, h0, h1⟩ := exists_derivative_chain_nonvanishing x (pderiv j P) hj hSpanMem2
+  by_cases hDerivEvalZero : eval x (pderiv j P) = 0
+  · obtain ⟨ℓ, k, hlen, h0, h1⟩ := exists_derivative_chain_nonvanishing x (pderiv j P) hj hDerivEvalZero
     have := total_degree_pderiv_lt_of_ne_zero4 hj
     refine ⟨ℓ ++ [j], k, ?_, ?_, ?_⟩ <;>
       simp only [List.foldr_append, List.foldr_cons, List.foldr_nil, List.length_append,
         List.length_singleton]
     exacts [by omega, h0, h1]
-  · exact ⟨[], j, hIndexWeightEq, hx, hSpanMem2⟩
+  · exact ⟨[], j, hIndexWeightEq, hx, hDerivEvalZero⟩
 termination_by P.totalDegree
 decreasing_by exact total_degree_pderiv_lt_of_ne_zero4 hj
 
@@ -96,10 +96,10 @@ theorem cut2 : CutOutInWeight2 := by
       obtain ⟨t, -, rfl⟩ := Finset.mem_image.mp (vars_rename _ _ h)
       exact t.2
     have hj : v j = 0 := by
-      have hAction4 := heq j (Finset.notMem_erase _ _)
+      have hCoeffEq37 := heq j (Finset.notMem_erase _ _)
       rw [Function.update_self, Finset.sum_eq_single (j : ι),
-        pderiv_rename Subtype.val_injective, aeval_rename] at hAction4
-      · exact (mul_eq_zero.mp hAction4).resolve_right h1
+        pderiv_rename Subtype.val_injective, aeval_rename] at hCoeffEq37
+      · exact (mul_eq_zero.mp hCoeffEq37).resolve_right h1
       · intro l _ hlj
         by_cases hl : l ∈ T
         · rw [hWitness l (Finset.mem_erase.mpr ⟨hlj, hl⟩), zero_mul]
@@ -109,7 +109,7 @@ theorem cut2 : CutOutInWeight2 := by
     · by_cases hlj : l = j
       · exact hlj ▸ hj
       · exact hWitness l (Finset.mem_erase.mpr ⟨hlj, hl⟩)
-    · have hAction4 := heq i fun h => hi (Finset.mem_of_mem_erase h)
-      rwa [Function.update_of_ne fun h : i = j => hi (h ▸ j.2)] at hAction4
+    · have hCoeffEq37 := heq i fun h => hi (Finset.mem_of_mem_erase h)
+      rwa [Function.update_of_ne fun h : i = j => hi (h ▸ j.2)] at hCoeffEq37
 
 end ArithmeticCore.V.Vojta.QuantitativeMatrixDescent

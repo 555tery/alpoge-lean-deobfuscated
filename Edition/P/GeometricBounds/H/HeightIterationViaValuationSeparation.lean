@@ -59,7 +59,8 @@ theorem mul_mem_span_of_mem_span {n N : ℕ} {B : DifferentialField n} (C : Exte
   obtain ⟨q, rfl⟩ := hf
   exact ⟨q, by simpa using (mul_sum_smul_distrib C y e q 1).symm⟩
 
-theorem alg_of_size_log_chart_scaled_product {G : ℕ → ℕ} (hG : Good G) (hML : CoordinateFieldEmbeddingFacts) (hS : Size2.BoxEstimates G) {s n N : ℕ}
+theorem alg_of_size_log_chart_scaled_product {G : ℕ → ℕ} (hG : Good G) (hML : CoordinateFieldEmbeddingFacts)
+    (hS : Size2.BoxEstimates G) {s n N : ℕ}
     {P : SectionProblem n} {e : Fin N → P.B.K} (hP : P.Size2 s) (he : P.B.StructuralData s e) :
     ∀ C ∈ P.log, ∀ i j, AlgOfSize2 (G^[2] s) C.Y.τ (C.a * C.ι (P.y i * e j)) := by
   intro C hC i j
@@ -70,7 +71,8 @@ theorem alg_of_size_log_chart_scaled_product {G : ℕ → ℕ} (hG : Good G) (hM
     (((hML n C.Y).1 P.B C.ι C.map).2.2.1 (G s) _).2 h1
   exact (hS.1 (toIndependentParameterField10 C.Y) (G s) _ _ (alg_of_size_mono2 (hP.2.2.2 C hC).2.2 hs) h2).2.1
 
-theorem exists_separating_valuation_of_not_reduced {G : ℕ → ℕ} (hG : Good G) (hML : CoordinateFieldEmbeddingFacts) (hS : Size2.BoxEstimates G)
+theorem exists_separating_valuation_of_not_reduced {G : ℕ → ℕ} (hG : Good G) (hML : CoordinateFieldEmbeddingFacts)
+    (hS : Size2.BoxEstimates G)
     (hLogLeS : DivisorialBoundSeparation G) (hRS : ApproximateUnitBoundOrSeparation G) {s n L N : ℕ} {P : SectionProblem n}
     {e : Fin N → P.B.K} (hP : P.Size2 s) (he : P.B.StructuralData s e) (hL : L ≤ s) {l : Fin N}
     (hl : ¬ P.SatisfiesLogAndRegularBounds L (e l)) :

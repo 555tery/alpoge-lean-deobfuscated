@@ -31,11 +31,13 @@ def SectionHeightBound2 : Prop :=
           (m * (Real.log |(discr F : ℝ)| / finrank ℚ F) + G (g + finrank ℚ F))
 
 def GeodesicProfileExists : Prop := ∀ (g d : ℕ) (F : Type) [Field F] [CharZero F] (y : Fin (d + 2) → F), d + 2 ≤ g →
-  Function.Injective y → y 0 = 0 → y 1 = 1 → ∃ (s : ℕ) (X : MilnorWood2.CombinedExplicitBoundsForm.DifferentialFieldPresentation d), g ≤ s ∧ G^[9] s ≤ G' g ∧
+  Function.Injective y → y 0 = 0 → y 1 = 1 → ∃ (s : ℕ) (X :
+      MilnorWood2.CombinedExplicitBoundsForm.DifferentialFieldPresentation d), g ≤ s ∧ G^[9] s ≤ G' g ∧
     X.StructuralData s X.y ∧ Specialises2 X.y y ∧ ¬ Exceptional2 (G^[9] s) (y ∘ X.T)
 
 def QuantitativeMatrixDescent : Prop := ∀ (g M : ℕ) (F : Type) [Field F] [CharZero F] (y : Fin (M + 1) → F), M + 2 ≤ g → y 0 = 1 →
-  ∃ (s : ℕ) (X : ImportedHeightTransferSite M), g ≤ s ∧ G^[9] s ≤ G' g ∧ X.Size2 s ∧ Specialises2 X.x y ∧ ¬ Exceptional2 (G^[9] s) (y ∘ X.T)
+  ∃ (s : ℕ) (X : ImportedHeightTransferSite M), g ≤ s ∧ G^[9] s ≤ G' g ∧ X.Size2 s ∧ Specialises2 X.x y ∧
+      ¬ Exceptional2 (G^[9] s) (y ∘ X.T)
 
 def LocalHeightInequality : Prop := ∀ (g M r N m k : ℕ) (B : Fin r → MvPolynomial (Fin (M + 1)) ℤ) (e : Fin r → ℕ)
   (p : Fin N → MvPolynomial (Fin (M + 1)) ℤ) (X : ImportedHeightTransferSite M) (q : X.K), Data2 g B e p → X.Size2 g → m + k ≤ g →
@@ -51,10 +53,13 @@ def PowerSectionExists : Prop := ∀ (g M r N m k : ℕ) (B : Fin r → MvPolyno
       ∀ i, X.CoordinateDomination B (m * L) ((k + 1) * L) (aeval X.x (p i) ^ L * q')
 
 def GeodesicProfileToMatrixDescent : Prop := ∀ G G', GeodesicProfileExists G G' → QuantitativeMatrixDescent G G'
-def SectionHeightTransfer : Prop := ∀ G₀ G G' : ℕ → ℕ, (∀ b, G₀ b ≤ G b) → Lift G G' → Size2.BoxEstimates G → SectionHeightBound2 G₀ → LocalHeightInequality G'
+def SectionHeightTransfer : Prop := ∀ G₀ G G' : ℕ → ℕ, (∀ b, G₀ b ≤ G b) → Lift G G' → Size2.BoxEstimates G →
+    SectionHeightBound2 G₀ → LocalHeightInequality G'
 def PowerSectionLift : Prop := ∀ G G', Lift G G' → Size2.BoxEstimates G → MilnorWood2.Cone.BoundedNonzeroSection G → PowerSectionExists G'
-def ExceptionalHeightAssembly : Prop := ∀ G G', Lift G G' → LocalHeightInequality G → PowerSectionExists G → ExceptionalHeightInequality G'
-def GlobalHeightReduction : Prop := ∀ G G₁ G', Good G → Lift G₁ G' → Size2.BoxEstimates G → QuantitativeMatrixDescent G G₁ → ExceptionalHeightInequality G →
+def ExceptionalHeightAssembly : Prop := ∀ G G', Lift G G' → LocalHeightInequality G → PowerSectionExists G →
+    ExceptionalHeightInequality G'
+def GlobalHeightReduction : Prop := ∀ G G₁ G', Good G → Lift G₁ G' → Size2.BoxEstimates G →
+    QuantitativeMatrixDescent G G₁ → ExceptionalHeightInequality G →
   GlobalHeightInequality G'
 
 end ArithmeticCore.HeightTransfer2

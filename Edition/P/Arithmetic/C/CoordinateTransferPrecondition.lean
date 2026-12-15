@@ -13,11 +13,11 @@ theorem transfer_precondition_of_coord_laws : CoordinateTransferReduction := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hH, -⟩ := hV
   obtain ⟨B, hB, hT⟩ := hT
   obtain ⟨B', hB', hM⟩ := hM
-  refine ⟨B ∪ B', ?_, fun P hP hBControl E hE => ?_⟩
+  refine ⟨B ∪ B', ?_, fun P hP hPB E hE => ?_⟩
   · calc ((B ∪ B').card : ℝ) ≤ (B.card : ℝ) + B'.card := by exact_mod_cast Finset.card_union_le _ _
       _ ≤ m + m' := add_le_add hB hB'
-  · rw [Finset.mem_union, not_or] at hBControl
-    obtain ⟨hs, hc⟩ := hM P hP hBControl.2
-    exact hT P hP hBControl.1 _ (hH _ Z E p Y (Φ P) hE hs hc)
+  · rw [Finset.mem_union, not_or] at hPB
+    obtain ⟨hs, hc⟩ := hM P hP hPB.2
+    exact hT P hP hPB.1 _ (hH _ Z E p Y (Φ P) hE hs hc)
 
 end ArithmeticCore.E.DegreeCompatible.isWindowWeight.CoordinateTransferPrecondition

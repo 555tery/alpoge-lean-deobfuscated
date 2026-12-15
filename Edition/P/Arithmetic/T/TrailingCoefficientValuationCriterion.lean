@@ -37,7 +37,8 @@ theorem valuation_mul_lt_one_of_mem_right2 {O : ValuationSubring K} {a b : K} (h
   rw [map_mul]
   exact (mul_le_of_le_one_right' ((O.valuation_le_one_iff b).2 hb)).trans_lt ha
 
-theorem derivation_aeval_eq_aeval_pderiv [CharZero K] {D : Fin n → Derivation ℚ K K} {z : Fin n → K} (hD : isDualDerivationBasis D z) (j : Fin n)
+theorem derivation_aeval_eq_aeval_pderiv [CharZero K] {D : Fin n → Derivation ℚ K K} {z : Fin n →
+    K} (hD : isDualDerivationBasis D z) (j : Fin n)
     (p : MvPolynomial (Fin n) ℤ) : D j (aeval z p) = aeval z (pderiv j p) := by
   induction p using MvPolynomial.induction_on with
   | C a => simp [Derivation.map_intCast]
@@ -59,7 +60,8 @@ theorem derivative_det_mem [CharZero K] {O : ValuationSubring K} (D : Fin n → 
   rw [hM]
   exact M.det.2
 
-theorem generated_mono [CharZero K] {g g' : ℕ} {z : Fin n → K} (h : g ≤ g') (hz : HasBoundedFieldGenerators g z) : HasBoundedFieldGenerators g' z := by
+theorem generated_mono [CharZero K] {g g' : ℕ} {z : Fin n → K} (h : g ≤ g') (hz : HasBoundedFieldGenerators g z) :
+    HasBoundedFieldGenerators g' z := by
   obtain ⟨hi, hn, s, hs, w, hw, hgen⟩ := hz
   exact ⟨hi, hn.trans h, s, hs.trans h, w, fun l => alg_of_size_mono2 h (hw l), hgen⟩
 
@@ -179,7 +181,8 @@ theorem small_derivative_criterion : TrailingCoeffCriterion := by
       rcases eq_or_ne l j with rfl | hl
       · simpa using ⟨hx, alg_of_size_mono2 hPowLe hxz⟩
       · simpa [Function.update_apply, hl] using ⟨hzMem7 l, alg_of_size_mono2 hg1LeG (hzPrimeAlg l)⟩
-    have hmem : jacobianDet4 D (Function.update z' j x) ∈ O := derivative_det_mem D fun l k => hStarEq _ (hEntryBound l).1 (hEntryBound l).2 k
+    have hmem : jacobianDet4 D (Function.update z' j x) ∈ O := derivative_det_mem D fun l k =>
+        hStarEq _ (hEntryBound l).1 (hEntryBound l).2 k
     have hinv : (jacobianDet4 D z')⁻¹ ∈ O := (O.valuation_le_one_iff _).mp (by rw [map_inv₀, hJacUnit, inv_one])
     have h3 : D' j x = jacobianDet4 D (Function.update z' j x) * (jacobianDet4 D z')⁻¹ := by
       rw [← (hRefinement K n D' z').1 hD' j x, hchain, mul_inv_cancel_right₀ hInputNeZero]

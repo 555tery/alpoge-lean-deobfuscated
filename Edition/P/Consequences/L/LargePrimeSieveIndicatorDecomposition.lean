@@ -75,12 +75,14 @@ private theorem indicator_split_low_orders {p : ℕ} {A B : ℤ} {a b : ℕ}
     realIndicator (discriminantForm A B ≠ 0 ∧ ¬ (4 ≤ a ∧ 6 ≤ b) ∧
       ((a = 0 ∧ 2 ≤ discriminantFactorValuation p A B ∧ discriminantFactorValuation p A B + 1 = k + 2) ∨
         (1 ≤ a ∧ 2 ≤ b ∧ discriminantFactorValuation p A B = k + 2))) =
-      realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 1) A B) - realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 2) A B) +
+      realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 1) A B) - realIndicator
+          (HasUnitAAndDiscriminantDivisibility p (k + 2) A B) +
       (if 5 ≤ k then
         realIndicator (HasScaledDiscriminantDivisibility p (k - 4) A B) - realIndicator (HasScaledDiscriminantDivisibility p (k - 3) A B)
       else 0) + exceptionalExcessWeight p A B k := by
   interval_cases k <;> interval_cases a <;> interval_cases b <;>
-    simp only [exceptionalExcessWeight, HasUnitAAndDiscriminantDivisibility, HasScaledDiscriminantDivisibility, HasCoefficientDivisibility, indicator_eq_int_cast,
+    simp only [exceptionalExcessWeight, HasUnitAAndDiscriminantDivisibility, HasScaledDiscriminantDivisibility,
+        HasCoefficientDivisibility, indicator_eq_int_cast,
       pow_one, hA1, hA2, hAuxBound3, hAFour, hTwoLe, hProbBound, hBSq, hBBound7, hSixthIterBound, hD, Nat.reduceLeDiff, Nat.reduceAdd,
       Nat.reduceSub, Nat.reduceEqDiff, ite_true, ite_false, true_and, and_true, false_and,
       and_false, not_true_eq_false, not_false_eq_true, false_or, or_false, add_zero, sub_zero,
@@ -100,7 +102,8 @@ private theorem indicator_split_of_nine_le {p : ℕ} {A B : ℤ} {a b : ℕ}
     realIndicator (discriminantForm A B ≠ 0 ∧ ¬ (4 ≤ a ∧ 6 ≤ b) ∧
       ((a = 0 ∧ 2 ≤ discriminantFactorValuation p A B ∧ discriminantFactorValuation p A B + 1 = k + 2) ∨
         (1 ≤ a ∧ 2 ≤ b ∧ discriminantFactorValuation p A B = k + 2))) =
-      realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 1) A B) - realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 2) A B) +
+      realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 1) A B) - realIndicator
+          (HasUnitAAndDiscriminantDivisibility p (k + 2) A B) +
       (if 5 ≤ k then
         realIndicator (HasScaledDiscriminantDivisibility p (k - 4) A B) - realIndicator (HasScaledDiscriminantDivisibility p (k - 3) A B)
       else 0) + exceptionalExcessWeight p A B k := by
@@ -176,7 +179,8 @@ theorem large_prime_sieve_indicator_split : LargePrimeLocalWeightExpansion := by
     split_ifs <;> omega
   refine ⟨?_, ?_, fun k hk => ?_⟩
   · simp only [indicator_eq_int_cast, ← Int.cast_add, ← Int.cast_neg, Int.cast_inj]
-    simp only [localSignedWeight, IsLocalCorrectionPrime, HasUnitAAndDiscriminantDivisibility, HasCoefficientDivisibility, hFiveLeP3, false_or, one_ne_zero, ite_false,
+    simp only [localSignedWeight, IsLocalCorrectionPrime, HasUnitAAndDiscriminantDivisibility, HasCoefficientDivisibility,
+        hFiveLeP3, false_or, one_ne_zero, ite_false,
       ite_true, pow_one, hA1, hTwoLe, hD]
     generalize discriminantFactorValuation p A B = v at *
     generalize discriminantForm A B = D at *

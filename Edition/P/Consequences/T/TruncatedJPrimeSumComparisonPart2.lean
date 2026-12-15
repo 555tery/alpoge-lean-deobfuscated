@@ -34,7 +34,8 @@ private theorem one_lt_valuation_of_neg_order_pos {v : HeightOneSpectrum (𝓞 F
   have h' : (0 : ℤ) < WithZero.log (v.valuation F x) := by omega
   simpa using (WithZero.lt_log_iff_exp_lt hx).1 h'
 
-private theorem projective_vanishing_order_inv2 (v : HeightOneSpectrum (𝓞 F)) (x : F) : projectiveVanishingOrder v x⁻¹ = -projectiveVanishingOrder v x := by
+private theorem projective_vanishing_order_inv2 (v : HeightOneSpectrum (𝓞 F)) (x : F) : projectiveVanishingOrder v x⁻¹ =
+    -projectiveVanishingOrder v x := by
   unfold projectiveVanishingOrder
   rw [map_inv₀, WithZero.log_inv]
 
@@ -76,7 +77,8 @@ theorem sum_le_truncated_j_prime_sum (j : F) (p M : ℕ) :
     normalizedLogNormSum3 (exceptionalJZeroPlacesAwayFrom (6 * p) j) + normalizedLogNormSum3 (smallPolePlacesAwayFrom (6 * p) M j) ≤
       truncatedJPrimeSum M p j := by
   set S : Set (HeightOneSpectrum (𝓞 F)) := {v | projectiveVanishingOrder v (6 * p : F) = 0 ∧
-      ((0 < -projectiveVanishingOrder v j ∧ -projectiveVanishingOrder v j < M) ∨ (0 < projectiveVanishingOrder v j ∧ ¬ (3 : ℤ) ∣ projectiveVanishingOrder v j) ∨
+      ((0 < -projectiveVanishingOrder v j ∧ -projectiveVanishingOrder v j < M) ∨ (0 < projectiveVanishingOrder v j ∧
+          ¬ (3 : ℤ) ∣ projectiveVanishingOrder v j) ∨
         (0 < projectiveVanishingOrder v (j - 1728) ∧ ¬ (2 : ℤ) ∣ projectiveVanishingOrder v (j - 1728)))} with hS
   have hcast : ((6 * p : ℕ) : F) = 6 * p := by push_cast; ring
   have hfin : S.Finite := (finite_j_poles_zeros_and_1728_fibers j).subset (by

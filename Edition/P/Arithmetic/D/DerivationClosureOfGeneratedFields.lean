@@ -12,7 +12,7 @@ open MvPolynomial ArithmeticCore.V ArithmeticCore.V.SchemeSetting2
 
 namespace ArithmeticCore.ImportedLogarithmicSpecialAck.JacobianHeightComparison
 
-section AuxiliaryPolynomials
+section AuxiliaryLemmas15
 
 open Polynomial
 
@@ -50,22 +50,22 @@ theorem eval_derived_coeffs_mem (D : Derivation k K K) {F E : IntermediateField 
     exact mul_mem (pow_mem hy n) (hF _ c.2)
 
 theorem derivation_mem_of_is_algebraic [CharZero K] (D : Derivation k K K) {F E : IntermediateField k K}
-    (hFE : F ≤ E) (hF : ∀ x ∈ F, D x ∈ E) {y : K} (hy : y ∈ E) (haLe4 : IsAlgebraic F y) :
+    (hFE : F ≤ E) (hF : ∀ x ∈ F, D x ∈ E) {y : K} (hy : y ∈ E) (hAlgebraic30 : IsAlgebraic F y) :
     D y ∈ E := by
   have hP : aeval y (minpoly F y) = 0 := minpoly.aeval F y
-  have hNonzero := ((minpoly.irreducible haLe4.isIntegral).separable).aeval_derivative_ne_zero hP
+  have hDerivNe := ((minpoly.irreducible hAlgebraic30.isIntegral).separable).aeval_derivative_ne_zero hP
   have key := D.apply_aeval_eq y (minpoly F y)
   rw [hP, map_zero, smul_eq_mul] at key
-  have hRest := eval_derived_coeffs_mem D hF hy (minpoly F y)
-  have hD2 : D y = -PolynomialModule.eval y
+  have hDMinpoly := eval_derived_coeffs_mem D hF hy (minpoly F y)
+  have hDyEq : D y = -PolynomialModule.eval y
       (PolynomialModule.map K LinearMap.id ((D.compAlgebraMap F).mapCoeffs (minpoly F y))) *
       (aeval y (derivative (minpoly F y)))⁻¹ := by
-    rw [eq_mul_inv_iff_mul_eq₀ hNonzero]
+    rw [eq_mul_inv_iff_mul_eq₀ hDerivNe]
     linear_combination -key
-  rw [hD2]
-  exact mul_mem (neg_mem hRest) (inv_mem (aeval_mem hFE hy _))
+  rw [hDyEq]
+  exact mul_mem (neg_mem hDMinpoly) (inv_mem (aeval_mem hFE hy _))
 
-end AuxiliaryPolynomials
+end AuxiliaryLemmas15
 
 theorem log_jacobian_mem_adjoin {k K : Type} [Field k] [CharZero k] [Field K] [Algebra k K] {p q : ℕ} (τ : Fin p → K)
     (f : Fin q → K) (D : Fin p → Derivation k K K) (hD : ∀ a i, D a (τ i) = if a = i then 1 else 0)
@@ -91,9 +91,9 @@ theorem log_jacobian_mem_adjoin {k K : Type} [Field k] [CharZero k] [Field K] [A
       exact hτ _ a j
   have hM : ∀ a i, D a (u i) / u i ∈ E := fun a i => div_mem (hDE a _ (hu i)) (hu i)
   let M : Matrix (Fin p) (Fin p) E := Matrix.of fun a i => ⟨_, hM a i⟩
-  have hMapEq12 : (Matrix.of fun a i => D a (u i) / u i) = (algebraMap E K).mapMatrix M := by
+  have hLogDerivMat : (Matrix.of fun a i => D a (u i) / u i) = (algebraMap E K).mapMatrix M := by
     ext; rfl
-  rw [ArithmeticCore.ImportedLogarithmicSpecialAck.logJacobian4, hMapEq12, ← RingHom.map_det]
+  rw [ArithmeticCore.ImportedLogarithmicSpecialAck.logJacobian4, hLogDerivMat, ← RingHom.map_det]
   exact (Matrix.det M).2
 
 end ArithmeticCore.ImportedLogarithmicSpecialAck.JacobianHeightComparison

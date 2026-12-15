@@ -33,7 +33,8 @@ theorem abs_eval_homogeneous_le_norm_mul_pow {d : ℕ} {F : MvPolynomial (Fin 2)
   · simpa using hy
 
 theorem polynomial_bound_factor_relations {d k Q R : ℕ} {J : ℝ} {F : MvPolynomial (Fin 2) ℤ} (hF : F.IsHomogeneous d) (hdk : d ≤ k)
-    (hRBound2 : R ≤ k) (hk : 2 ≤ k) (hL : 1 ≤ binaryCoeffNorm F) (hQ : (Q : ℝ) * Real.log (binaryCoeffNorm F) ≤ J) (j : FactorRelationIdx R) :
+    (hRBound2 : R ≤ k) (hk : 2 ≤ k) (hL : 1 ≤ binaryCoeffNorm F) (hQ : (Q : ℝ) * Real.log (binaryCoeffNorm F) ≤
+        J) (j : FactorRelationIdx R) :
     SmallHeight k Q J (factorRelations F R j) := by
   have hIndexJ : 0 ≤ J := le_trans (mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg hL)) hQ
   have small : ∀ P : MvPolynomial (FactorSystemVar R) ℤ, P.totalDegree ≤ k → (∀ a, |P.coeff a| ≤ 1) →

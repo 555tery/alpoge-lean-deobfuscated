@@ -84,7 +84,8 @@ end SpecialisationSizeBound
 
 open SpecialisationSizeBound in
 theorem derive_specialisation_size_bound : SpecializationTransferFromEquations := by
-  intro G G' hIndexJ hT hC S g K _ _ _ _ Ω _ _ _ _ P o ξ T hr hP ι _ W T' w hι hind hgen η y q b hEtaMulLower2 hBnd hCoeffEq32 hbs hyMemDiff
+  intro G G' hIndexJ hT hC S g K _ _ _ _ Ω _ _ _ _ P o ξ T hr hP ι _ W T' w hι hind hgen η y q b hEtaMulLower2
+      hBnd hCoeffEq32 hbs hyMemDiff
   classical
   have hG : Good G := hIndexJ.1
   have hR : Size2.QuotientClosure G := hT.1.2.1
@@ -99,7 +100,8 @@ theorem derive_specialisation_size_bound : SpecializationTransferFromEquations :
     push_neg at h
     exact hBnd.ne_zero_of_ne_zero (by ext l; simpa using h l)
   have hqW : aeval W (q prodB) ≠ 0 := fun h => hNonneg6 (hgen.1 _ h)
-  have hXiNeZero : ξ prodB ≠ 0 := importedLogForms.RationalPoint2.Specialises2.ne_zero_of_ne_zero (E := S.E) hyMemDiff hP.2.1 hBnd hNonneg6
+  have hXiNeZero : ξ prodB ≠ 0 := importedLogForms.RationalPoint2.Specialises2.ne_zero_of_ne_zero (E :=
+      S.E) hyMemDiff hP.2.1 hBnd hNonneg6
   obtain ⟨combined, hXi⟩ : ∃ combined : Fin (S.r + 1) → K, combined = (ξ prodB)⁻¹ • ξ := ⟨_, rfl⟩
   obtain ⟨η', hHalf⟩ : ∃ η' : Fin (S.r + 1) → Ω, η' = fun l => (aeval W (q prodB))⁻¹ * aeval W (q l) := ⟨_, rfl⟩
   obtain ⟨y', hy'⟩ : ∃ y' : Fin (S.r + 1) → S.E, y' = fun l => (aeval w (q prodB))⁻¹ * aeval w (q l) := ⟨_, rfl⟩
@@ -129,8 +131,10 @@ theorem derive_specialisation_size_bound : SpecializationTransferFromEquations :
   obtain ⟨V, s, hV, -, hDegreeEq8, hEstimate⟩ :=
     hC (G g) (Fin (S.r + 1)) T S.E K (fun t : T => ξ t) combined hcard hP.2.2.1 hCombinedSize
   have hBoundE2 : ∀ c ∈ s, aeval y' c = 0 :=
-    (hEstimate S.E y').2 ((importedLogForms.RationalPoint2.specialises_iff_normalized_aeval (E := S.E) hCombined11 hyy' hNormalized3 hyPrimeSpec3).1 hyMemDiff)
-  refine (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval (E := S.E) hCombined11 hEtaHas hNormalized3 hEtaHalf).2 ((hEstimate Ω η').1 fun c hc => ?_)
+    (hEstimate S.E y').2 ((importedLogForms.RationalPoint2.specialises_iff_normalized_aeval (E :=
+        S.E) hCombined11 hyy' hNormalized3 hyPrimeSpec3).1 hyMemDiff)
+  refine (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval (E :=
+      S.E) hCombined11 hEtaHas hNormalized3 hEtaHalf).2 ((hEstimate Ω η').1 fun c hc => ?_)
   have hWSpec : AlgebraicIndependent ℚ fun t : T' => W t := (S.algebraic_independent_iff_rat _).1 hind
   obtain ⟨u, -, hUpperBound7⟩ := hCoeffEq32.exists_finite_approx_smul hEtaHas
   have hMulCoordOne : u * b prodB = 1 := by

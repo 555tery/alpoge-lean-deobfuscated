@@ -11,11 +11,11 @@ noncomputable section
 
 namespace ArithmeticCore.TangentBounds.LocalRowLiftBound
 
-open StatementData Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (stageFactor)
+open StatementData Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
+open ArithmeticCore.V.AbcCriteria.stages2 (stageFactor)
 open Fintype (card)
 
-theorem exists_rational_scale_and_local_corrections {G G' : ℕ → ℕ} (hS : BlockRowDetFormula) (hP : AbcCriteria.RationalPlaces.ProductFormulaProperties) (hL : Lift G G') (hSizeAux5 : Size2.BoxEstimates G)
+theorem exists_rational_scale_and_local_corrections {G G' : ℕ → ℕ} (hS : BlockRowDetFormula) (hP : AbcCriteria.stages2.ProductFormulaProperties) (hL : Lift G G') (hSizeAux5 : Size2.BoxEstimates G)
     (hV : PlaceResidueProperties G) (hC : ChartLiftStatement G) (X : GaussianRayAgreement) (A : AbsoluteFrame X) (Φ : Finset X.K) (g : ℕ) (J : ℝ)
     (hR : X.Admissible4 g (G' g) J) (hΦ : X.RepresentsWithOpposite g Φ) (k : Fin X.m) :
     ∃ t : ℚ, t ≠ 0 ∧ ∀ w, ∃ c : Fin X.s → ℚ, ∀ f ∈ Φ,

@@ -20,7 +20,8 @@ theorem monomial_dominant_of_subset {f : BinaryPolynomial2} {S S' : Set (ℚ × 
   obtain ⟨c, hc, hc'⟩ := hS'
   exact ⟨c, hc, fun z hz => hc' z (h hz)⟩
 
-theorem monomial_domination_union {f : BinaryPolynomial2} {S S' : Set (ℚ × ℚ)} (hS : IsMonomialDominant f S) (hS' : IsMonomialDominant f S') :
+theorem monomial_domination_union {f : BinaryPolynomial2} {S S' : Set (ℚ × ℚ)} (hS : IsMonomialDominant f S)
+    (hS' : IsMonomialDominant f S') :
     IsMonomialDominant f (S ∪ S') := by
   obtain ⟨c, hc, h⟩ := hS
   obtain ⟨c', hc', h'⟩ := hS'

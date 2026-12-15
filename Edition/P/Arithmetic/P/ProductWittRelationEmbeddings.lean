@@ -78,16 +78,16 @@ open ProductWittRelations
 
 theorem exists_null_witt_polynomial_of_local_bounds {d k p n c : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
     (σ : Fin d → (R →+* WittVector p (PrimeFieldClosure p))) (ρ : Fin 2 → MvPolynomial (Fin 5) R) (z : Fin 5 → R) (ω : Fin 5 → ℝ)
-    {tauExt : ℝ} (hτ : 0 ≤ tauExt) (hkLe4 : n + 1 ≤ c) (hk : 2 * d * c ≤ k)
+    {epsilon6 : ℝ} (hτ : 0 ≤ epsilon6) (hkLe4 : n + 1 ≤ c) (hk : 2 * d * c ≤ k)
     (hP : ∀ i, ∃ P : CoordPolynomial (PrimeFieldClosure p) depthTwo, P ∈ weightAtMost p depthTwo (PrimeFieldClosure p) 1 c ∧ P ∈ weightAtMost p depthTwo (PrimeFieldClosure p) ω n ∧
       P ∈ (Submodule.span (PrimeFieldClosure p) {wittFrobeniusSubstitution p depthTwo (PrimeFieldClosure p) (X 0) ^ (n + 1)} ⊔ relationSpace p (PrimeFieldClosure p) 2 c (relationWittFamily2 σ ρ i)) *
         weightAtMost p depthTwo (PrimeFieldClosure p) 1 c ∧
       ev (PrimeFieldClosure p) depthTwo (fun l => σ i (z l)) P ≠ 0) :
     ∃ TaggedIndex ∈ null (ι := Fin 5 × Fin d) (κ := Fin 2 × Fin d) (φ := Unit) p (PrimeFieldClosure p) 2 k (productRelationFamily σ ρ)
-        (fun q => tauExt * ω q.1) (fun _ => d * n * tauExt) (fun _ _ => (∏ i, wittFrobeniusSubstitution p _ _ (X ((0 : Fin 5), i))) ^ (n + 1)) 1,
+        (fun q => epsilon6 * ω q.1) (fun _ => d * n * epsilon6) (fun _ _ => (∏ i, wittFrobeniusSubstitution p _ _ (X ((0 : Fin 5), i))) ^ (n + 1)) 1,
       ev (PrimeFieldClosure p) (fun _ : Fin 5 × Fin d => 2) (fun q => σ q.2 (z q.1)) TaggedIndex ≠ 0 := by
   classical
-  choose P hP1 hP2 hPowLe3 hPLower using hP
+  choose P hP1 hP2 hPProp3 hPNeZero3 using hP
   have hdMulLe : (d : ℝ) * c ≤ k := by
     have : d * c ≤ k := (Nat.mul_le_mul_right c (by omega : d ≤ 2 * d)).trans hk
     exact_mod_cast this
@@ -99,9 +99,9 @@ theorem exists_null_witt_polynomial_of_local_bounds {d k p n c : ℕ} [Fact p.Pr
       refine mem_weight_at_most_mono4 (prod_mem_weight_at_most6 _ _ (fun _ => (c : ℝ)) fun i _ => embed_at_index_mem_weight_at_most (ω := 1) i (hP1 i)) ?_
       simpa using hdMulLe
     have hwt : ∏ i, embedAtIndex (PrimeFieldClosure p) i (P i) ∈
-        weightAtMost p (productDepth d) (PrimeFieldClosure p) (fun q => tauExt * ω q.1) (d * n * tauExt) := by
-      refine mem_weight_at_most_mono4 (prod_mem_weight_at_most6 _ _ (fun _ => tauExt * (n : ℝ)) fun i _ =>
-        embed_at_index_mem_weight_at_most (ω := fun q => tauExt * ω q.1) i (mem_weight_at_most_scale hτ (hP2 i))) ?_
+        weightAtMost p (productDepth d) (PrimeFieldClosure p) (fun q => epsilon6 * ω q.1) (d * n * epsilon6) := by
+      refine mem_weight_at_most_mono4 (prod_mem_weight_at_most6 _ _ (fun _ => epsilon6 * (n : ℝ)) fun i _ =>
+        embed_at_index_mem_weight_at_most (ω := fun q => epsilon6 * ω q.1) i (mem_weight_at_most_scale hτ (hP2 i))) ?_
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       exact le_of_eq (by ring)
     have hMainBound : ∏ i, embedAtIndex (PrimeFieldClosure p) i (P i) ∈
@@ -115,7 +115,7 @@ theorem exists_null_witt_polynomial_of_local_bounds {d k p n c : ℕ} [Fact p.Pr
           SevenSlotEmbedding.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight (fun _ => by norm_num) (isHomogeneous_X _ _))
         simpa using pow_mem_weight_le hx (n + 1)
       have hy := fun i : Fin d => embed_at_index_mem_ideal_weight σ ρ n k c
-        ((Nat.le_mul_of_pos_left c (by have := i.pos; omega : 0 < 2 * d)).trans hk) i (hPowLe3 i)
+        ((Nat.le_mul_of_pos_left c (by have := i.pos; omega : 0 < 2 * d)).trans hk) i (hPProp3 i)
       have hc : ∀ i : Fin d, embedAtIndex (PrimeFieldClosure p) i (P i) ∈ weightAtMost p (productDepth d) (PrimeFieldClosure p) 1 (c : ℝ) :=
         fun i => embed_at_index_mem_weight_at_most (ω := 1) i (hP1 i)
       have h0 : (0 : ℝ) ≤ c := Nat.cast_nonneg _
@@ -132,7 +132,7 @@ theorem exists_null_witt_polynomial_of_local_bounds {d k p n c : ℕ} [Fact p.Pr
     simp only [null, bot_sup_eq, sup_bot_eq]
     exact Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨hProdMem, hwt⟩, Submodule.mem_iInf _ |>.2 fun _ => hMainBound⟩
   · rw [map_prod]
-    exact Finset.prod_ne_zero_iff.2 fun i _ => by rw [ev_embed_at_index]; exact hPLower i
+    exact Finset.prod_ne_zero_iff.2 fun i _ => by rw [ev_embed_at_index]; exact hPNeZero3 i
 
 
 theorem rho_map_compatibility : rhoMapCompatibility := by

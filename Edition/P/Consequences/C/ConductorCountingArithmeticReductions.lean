@@ -86,7 +86,8 @@ def SmallCoefficientHeightCount : Prop :=
     (S.card : ℝ) ≤ 9 * Z ^ ((5 : ℝ) / 6)
 
 def ConductorCountByHeightSplit : Prop :=
-  ∀ C : ℕ → ℕ, LargeHeightCountFamily C → ZeroCoefficientCountBound → SmallCoefficientHeightCount → ConductorCountFamily (augmentedCountingBound C)
+  ∀ C : ℕ → ℕ, LargeHeightCountFamily C → ZeroCoefficientCountBound → SmallCoefficientHeightCount →
+      ConductorCountFamily (augmentedCountingBound C)
 
 def JHeightByCoefficientHeight : Prop :=
   ∀ A B : ℤ, discriminantForm A B ≠ 0 → jInvariantHeight A B ≤ 6912 * coefficientHeight A B

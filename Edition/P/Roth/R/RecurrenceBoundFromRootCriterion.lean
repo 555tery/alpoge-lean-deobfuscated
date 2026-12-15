@@ -12,31 +12,31 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Polynomial
 
 private theorem recurrence_poly_monic_nat_degree (N : ℕ) (c : Fin N → ℤ) :
-    (recurrencePoly N c).Monic ∧ (recurrencePoly N c).natDegree = N := by
+    (reverseStateCharacteristicPolynomial N c).Monic ∧ (reverseStateCharacteristicPolynomial N c).natDegree = N := by
   have h : (∑ i : Fin N, C (c i) * X ^ (Fin.rev i : ℕ) : ℤ[X]).degree < (X ^ N : ℤ[X]).degree := by
     rw [degree_X_pow]
     refine (degree_sum_le _ _).trans_lt ?_
     refine (Finset.sup_lt_iff (WithBot.bot_lt_coe N)).2 fun i _ => ?_
     exact (degree_C_mul_X_pow_le _ _).trans_lt (WithBot.coe_lt_coe.2 (Fin.rev i).2)
   refine ⟨(monic_X_pow N).sub_of_left h, ?_⟩
-  unfold recurrencePoly
+  unfold reverseStateCharacteristicPolynomial
   rw [natDegree_eq_of_degree_eq (degree_sub_eq_left_of_degree_lt h), natDegree_X_pow]
 
 theorem recurrence_bound_of_root_criterion : LastNonzeroZerosPeriodicReduction := by
   classical
   intro A C hCF hKeyIneq N M c u0 hlast hc hu
   obtain ⟨hMon, hdeg⟩ := recurrence_poly_monic_nat_degree (N + 1) c
-  set f : ℚ[X] := (recurrencePoly (N + 1) c).map (Int.castRingHom ℚ) with hf
+  set f : ℚ[X] := (reverseStateCharacteristicPolynomial (N + 1) c).map (Int.castRingHom ℚ) with hf
   have hfm : f.Monic := hMon.map _
   have hfd : f.natDegree = N + 1 := by rw [hf, hMon.natDegree_map, hdeg]
   let K := f.SplittingField
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap ℚ K).injective
   have : NumberField K := { to_finiteDimensional := by convert (inferInstance : FiniteDimensional ℚ f.SplittingField) }
-  have hMapEq12 : (recurrencePoly (N + 1) c).map (Int.castRingHom K) = f.map (algebraMap ℚ K) := by
-    change _ = ((recurrencePoly (N + 1) c).map (Int.castRingHom ℚ)).map (algebraMap ℚ K)
+  have hMapEq12 : (reverseStateCharacteristicPolynomial (N + 1) c).map (Int.castRingHom K) = f.map (algebraMap ℚ K) := by
+    change _ = ((reverseStateCharacteristicPolynomial (N + 1) c).map (Int.castRingHom ℚ)).map (algebraMap ℚ K)
     rw [Polynomial.map_map]; congr 1
   have hSplit7 : (f.map (algebraMap ℚ K)).Splits := SplittingField.splits f
-  have hcard : Multiset.card ((recurrencePoly (N + 1) c).map (Int.castRingHom K)).roots = N + 1 := by
+  have hcard : Multiset.card ((reverseStateCharacteristicPolynomial (N + 1) c).map (Int.castRingHom K)).roots = N + 1 := by
     rw [hMapEq12, ← hSplit7.natDegree_eq_card_roots, natDegree_map, hfd]
   obtain ⟨n, α, D, P, hn, hinj, hNonzero, hα, hroots, hD, -, hNatDegEq, hPc, hu'⟩ := hCF K N M c u0 hlast hc hu hcard
   have hfin : Module.finrank ℚ K ≤ (N + 1).factorial := by
@@ -62,15 +62,15 @@ theorem recurrence_bound_of_root_criterion : LastNonzeroZerosPeriodicReduction :
       rw [SplittingField.adjoin_rootSet f]; exact Algebra.mem_top
     exact IntermediateField.adjoin.mono _ _ _ hsub (IntermediateField.algebra_adjoin_le_adjoin ℚ _ hx)
   intro k k' hk hk' hm
-  have hL : 0 < skolemPeriod2 (N + 1) := Nat.factorial_pos _
-  have key : ∀ a b, skolemPeriod2 (N + 1) * (levelBound A C (N + 1) M + 1) < a →
-      a % skolemPeriod2 (N + 1) = b % skolemPeriod2 (N + 1) → recSeq2 (N + 1) c u0 a = 0 →
-      recSeq2 (N + 1) c u0 b = 0 := by
+  have hL : 0 < skolemResiduePeriod (N + 1) := Nat.factorial_pos _
+  have key : ∀ a b, skolemResiduePeriod (N + 1) * (levelBound A C (N + 1) M + 1) < a →
+      a % skolemResiduePeriod (N + 1) = b % skolemResiduePeriod (N + 1) → reverseStateRecurrenceTerm (N + 1) c u0 a = 0 →
+      reverseStateRecurrenceTerm (N + 1) c u0 b = 0 := by
     intro a b ha hab h0
-    have hq : levelBound A C (N + 1) M < a / skolemPeriod2 (N + 1) :=
+    have hq : levelBound A C (N + 1) M < a / skolemResiduePeriod (N + 1) :=
       (Nat.le_div_iff_mul_le hL).2 (by rw [mul_comm]; exact ha.le)
-    have := hKeyIneq K (N + 1) M n α P hfin hn hinj hNonzero hα hgen hNatDegEq hPc (a % skolemPeriod2 (N + 1)) _
-      (Nat.mod_lt _ hL) hq (by rw [Nat.div_add_mod, ← hu', h0]; simp) (b / skolemPeriod2 (N + 1))
+    have := hKeyIneq K (N + 1) M n α P hfin hn hinj hNonzero hα hgen hNatDegEq hPc (a % skolemResiduePeriod (N + 1)) _
+      (Nat.mod_lt _ hL) hq (by rw [Nat.div_add_mod, ← hu', h0]; simp) (b / skolemResiduePeriod (N + 1))
     rw [hab, Nat.div_add_mod, ← hu'] at this
     exact_mod_cast (mul_eq_zero.1 this).resolve_left hD
   exact ⟨key k k' hk hm, key k' k hk' hm.symm⟩

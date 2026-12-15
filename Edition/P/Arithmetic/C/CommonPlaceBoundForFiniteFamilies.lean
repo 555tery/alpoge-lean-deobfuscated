@@ -71,10 +71,10 @@ private lemma norm_le_bound_of_denominator_dvd {x : F} {K : ℕ} (hK : IsIntegra
 
 theorem exists_common_place_bound {F ι : Type} [Field F] [NumberField F] [Finite ι] (x : ι → F) :
     ∃ N : ℕ+, ∀ (w : IndexSet F) (i : ι), w.norm (x i) ≤ w.bound N := by
-  choose K hK0 hIntegral26 hLogBound6 using fun i => exists_denominator_and_infinite_bound (x i)
+  choose K hK0 hIntegral26 hKBound20 using fun i => exists_denominator_and_infinite_bound (x i)
   have := Fintype.ofFinite ι
   refine ⟨⟨∏ i, K i, Finset.prod_pos fun i _ => hK0 i⟩, fun w i => ?_⟩
-  exact norm_le_bound_of_denominator_dvd (N := ⟨∏ i, K i, Finset.prod_pos fun i _ => hK0 i⟩) (hIntegral26 i) (hLogBound6 i)
+  exact norm_le_bound_of_denominator_dvd (N := ⟨∏ i, K i, Finset.prod_pos fun i _ => hK0 i⟩) (hIntegral26 i) (hKBound20 i)
     (Finset.dvd_prod_of_mem K (Finset.mem_univ i)) w
 
 end ArithmeticCore.Complete2.WeilFiniteSupportReduction

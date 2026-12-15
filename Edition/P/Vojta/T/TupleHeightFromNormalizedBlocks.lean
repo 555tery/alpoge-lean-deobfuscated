@@ -10,7 +10,7 @@ public import P.Vojta.B.BlockHeightBoundAssembly
 
 noncomputable section
 namespace ArithmeticCore.V.CenteredGaussianCombinations
-open WeightedHeightBounds Height Finset
+open HeightFunctions Height Finset
 
 theorem tuple_height_le_sum_block_heights : FiniteSystemBound := by
   intro ι B F _ _ _ _ _ β x m y _ hy hx

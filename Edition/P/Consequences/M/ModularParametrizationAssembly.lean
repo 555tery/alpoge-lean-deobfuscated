@@ -90,25 +90,29 @@ theorem formal_log_satisfies_relation : IntegralPointLogCongruences :=
     formal_collinear_sum_zero hasse_bound_good_reduction bad_reduction_frobenius_relation formal_log_coeff_integrality
 
 theorem exists_formal_point_of_log : LogCongruencesGiveIntegralPoint :=
-  formal_point_lift_of_local_conditions existsUnique_formalPoint_second formal_log_exists_and_preserves_coeff formal_log_satisfies_relation
+  formal_point_lift_of_local_conditions existsUnique_formalPoint_second formal_log_exists_and_preserves_coeff
+      formal_log_satisfies_relation
 
 theorem integral_q_expansion : eichlerNegInverseYIntegralExpansion :=
   formal_log_series_of_modular_data exists_formal_point_of_log series_condition_of_coeff_recurrence exists_formal_point_of_analytic_log
     formal_log_exists_and_preserves_coeff existsUnique_formalPoint_second coeff_bound_of_curve
 
 theorem cusp_norm_le_level_pow : peterssonNormBoundOfCoefficients :=
-  cusp_size_level_power_bound weight_two_slash_integral_image qexp_strip_integral_eq_tsum divisor_count_power_bound stein_error_of_coefficient_bounds
+  cusp_size_level_power_bound weight_two_slash_integral_image qexp_strip_integral_eq_tsum divisor_count_power_bound
+      stein_error_of_coefficient_bounds
     integral_bound_of_error_absorption exists_many_short_congruent_vectors strip_integral_comparison fundamental_domain_unfolding
     power_bound_of_divisor_estimates
 
 theorem degree_period_le : fiberDegreeCovolumeBound :=
   fibre_degree_covolume_bound eichler_integral_period_spec weight_two_slash_integral_image qexp_strip_integral_eq_tsum
-    integral_bound_of_error_absorption multiplicity_sets_open_of_expansion period_exceptions_of_expansion area_formula_holomorphic integral_bounds_of_periodization
+    integral_bound_of_error_absorption multiplicity_sets_open_of_expansion period_exceptions_of_expansion
+        area_formula_holomorphic integral_bounds_of_periodization
     modular_fiber_bound_of_estimates
 
 theorem degree_period_eq : fiberDegreeCovolumeIdentity :=
   fibre_bound_of_area_estimates eichler_integral_period_spec weight_two_slash_integral_image qexp_strip_integral_eq_tsum
-    integral_bound_of_error_absorption multiplicity_sets_open_of_expansion period_exceptions_of_expansion area_formula_holomorphic integral_bounds_of_periodization
+    integral_bound_of_error_absorption multiplicity_sets_open_of_expansion period_exceptions_of_expansion
+        area_formula_holomorphic integral_bounds_of_periodization
     modular_fiber_bound_of_estimates modular_integral_comparison
 
 theorem radical_dvd_level : weightedRadicalDividesLevel :=
@@ -116,7 +120,8 @@ theorem radical_dvd_level : weightedRadicalDividesLevel :=
     reduction_of_prime_dvd_factorization prime_power_result_of_recurrence
 
 theorem exists_small_multiplier_gamma1 : boundedGammaZeroPeriodTransfer :=
-  gamma1_period_multiplier_le_sixty eichler_integral_period_spec gamma0_permutes_hecke_cosets trace_frobenius_bound gamma1_multiplier_of_two_power_data
+  gamma1_period_multiplier_le_sixty eichler_integral_period_spec gamma0_permutes_hecke_cosets trace_frobenius_bound
+      gamma1_multiplier_of_two_power_data
 
 theorem injective_count_bound : ModularTranslateCountBound2 :=
   modular_translate_count_of_aux circle_bound_of_modular_domination integral_series_relation_bound eisenstein_zero_set_countable_main
@@ -126,7 +131,8 @@ theorem pair_injective_count_bound : PairedModularTranslateCountBound :=
   translate_estimate_of_count_bound injective_count_bound paired_orbit_bound_of_single_bound
 
 theorem exists_gamma1_invariant_function : GammaOneSeparatingFunctionExists :=
-  gamma1_estimate_of_eisenstein_data restricted_eisenstein_integral_qexp gamma1_iff_eisenstein_invariant eisenstein_quotient_of_stable_qexp
+  gamma1_estimate_of_eisenstein_data restricted_eisenstein_integral_qexp gamma1_iff_eisenstein_invariant
+      eisenstein_quotient_of_stable_qexp
 
 theorem lattice_distinct_count_bound : PeriodClassCountBound :=
   period_class_count_of_modular_data injective_count_bound paired_orbit_bound_of_single_bound restricted_eisenstein_integral_qexp
@@ -134,7 +140,8 @@ theorem lattice_distinct_count_bound : PeriodClassCountBound :=
     integral_q_expansion eichler_integral_period_spec period_class_count_of_translate_bounds
 
 theorem exists_small_parametrization_degree : logarithmicPeriodMultiplierBound :=
-  period_multiplier_of_class_count lattice_distinct_count_bound exists_small_multiplier_gamma1 eichler_integral_period_spec period_modular_symbol_bound
+  period_multiplier_of_class_count lattice_distinct_count_bound exists_small_multiplier_gamma1
+      eichler_integral_period_spec period_modular_symbol_bound
 
 theorem modular_parametrization_main : modularDegreeBoundOfAbc :=
   modular_bound_of_abc_invariants weierstrass_lfunction_formula coeff_bound_of_curve radical_dvd_level

@@ -6,7 +6,7 @@ coefficient.
 
 import Mathlib
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial Module Filter Topology
 
@@ -123,4 +123,4 @@ theorem homogeneous_relation_of_monic_on_cone {κ : Type} [Fintype κ] {T : Set 
     ← optionEquivLeft_coeff_coeff, AlgEquiv.apply_symm_apply, Polynomial.coeff_map, hQ', map_one]
   simp
 
-end BoundedFourierSystems
+end HeightConstants

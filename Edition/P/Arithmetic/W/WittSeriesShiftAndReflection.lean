@@ -11,7 +11,7 @@ public import P.Arithmetic.W.WittEvaluationAndDescentOperators
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 structure PolynomialShiftData (ι κ : Type) [Fintype ι] [Fintype κ] (c N : ℕ) where
   ρ : κ → MvPolynomial ι ℤ

@@ -118,13 +118,15 @@ private lemma simple_root_map_ringHom {K M : Type} [Field K] [Field M] (ρ : K �
   rw [option_elim_comp, ← map_aeval_eq_aeval_comp6, ← map_aeval_eq_aeval_comp6, h0, map_zero]
   exact ⟨rfl, (map_ne_zero ρ).2 h1⟩
 
-private lemma val_aeval_and_reflects_zero_of_bounded (hV : PlaceResidueProperties G) {X : DifferentialField n} {E : Type} [Field E] {z : ScaledPoint X.K E} {g : ℕ} (hn : n ≤ g)
+private lemma val_aeval_and_reflects_zero_of_bounded (hV : PlaceResidueProperties G) {X : DifferentialField n}
+    {E : Type} [Field E] {z : ScaledPoint X.K E} {g : ℕ} (hn : n ≤ g)
     (hz : X.ContainsElementsOfSize z (G g)) {ι : Type} [Fintype ι] {w : ι → X.K} (hw : ∀ i, AlgOfSize2 g X.τ (w i))
     (p : MvPolynomial ι ℤ) :
     z.val (aeval w p) = aeval (z.val ∘ w) p ∧ (Bounded2 g p → aeval (z.val ∘ w) p = 0 → aeval w p = 0) :=
   ((hV g n X E z hn hz).2.2 ι w hw).1 p
 
-private lemma simple_root_specialize (hV : PlaceResidueProperties G) {X : DifferentialField n} {E : Type} [Field E] {z : ScaledPoint X.K E} {g : ℕ}
+private lemma simple_root_specialize (hV : PlaceResidueProperties G) {X : DifferentialField n} {E : Type}
+    [Field E] {z : ScaledPoint X.K E} {g : ℕ}
     (hn : n ≤ 2 * g) (h2 : 2 ≤ 2 * g) (hz : X.ContainsElementsOfSize z (G (2 * g))) {u : X.K} (hu : AlgOfSize2 (2 * g) X.τ u)
     {P : MvPolynomial (Option (Fin n)) ℤ} (hP : Bounded2 g P)
     (h0 : aeval (fun o : Option (Fin n) => o.elim u X.τ) P = 0)
@@ -139,7 +141,8 @@ private lemma simple_root_specialize (hV : PlaceResidueProperties G) {X : Differ
   refine ⟨by rw [← (val_aeval_and_reflects_zero_of_bounded hV hn hz hw P).1, h0, scaled_point_val_zero], fun h => h1 ?_⟩
   exact (val_aeval_and_reflects_zero_of_bounded hV hn hz hw _).2 (bounded_pderiv hP none) h
 
-private lemma exists_bounded_lift_of_section (hS : GlobalSectionCoordinateSizeBound G) {Q : System} {X : DifferentialField n} {M : Type} [Field M]
+private lemma exists_bounded_lift_of_section (hS : GlobalSectionCoordinateSizeBound G) {Q : System} {X :
+    DifferentialField n} {M : Type} [Field M]
     [CharZero M] (θ : X.K → M) (x : Fin Q.N → X.K) {g s₁ : ℕ} (hQ : Q.Size2 g) (hL : Q.BoxEstimates) (hn : n ≤ g)
     (hPoint4 : Q.IsPoint2 (θ ∘ x))
     (hDiffSize : ∀ p, ∃ P : MvPolynomial (Option (Fin n)) ℤ, Bounded2 g P ∧
@@ -222,7 +225,8 @@ theorem system_point_count_bound : SpecializedFormsFromCoordinateBounds := by
     change s + 2 ≤ G^[1] s at hsG
     omega
   intro n Q X E _ _ z x hQ hL hn hx hgen exists_algebraic_witness hLogNonneg2 hPoint4
-  have hGenAux2 : ∀ {e : ℕ}, e ≤ G^[5] s → X.ContainsElementsOfSize z e := fun h => forGenericSequence_antitone3 (hlift h (by norm_num)) hgen
+  have hGenAux2 : ∀ {e : ℕ}, e ≤ G^[5] s → X.ContainsElementsOfSize z e := fun h =>
+      forGenericSequence_antitone3 (hlift h (by norm_num)) hgen
   have hN : Q.N ≤ s := hx.1
   have hxs : ∀ p, AlgOfSize2 s X.τ (x p) := hx.2
   have hQs : 2 * Q.N + Q.A + Q.r + Q.q + Q.W + Q.E ≤ s := hQ.1
@@ -245,7 +249,8 @@ theorem system_point_count_bound : SpecializedFormsFromCoordinateBounds := by
     intro p
     obtain ⟨P, hb, h0, h1⟩ := hDiffSize p
     exact ⟨P, hb, simple_root_specialize hV (by omega) (by omega)
-      (hGenAux2 ((growth_le_iterate_succ4 hg hDoubleLeIterate).trans (CanMatch (by norm_num)))) (alg_of_size_mono2 (by omega) (hxs p)) hb h0 h1⟩
+      (hGenAux2 ((growth_le_iterate_succ4 hg hDoubleLeIterate).trans (CanMatch (by norm_num))))
+          (alg_of_size_mono2 (by omega) (hxs p)) hb h0 h1⟩
   have hInitial5 : Q.Size2 (G s) := size_mono31 (by omega) hQ
   have hUpperBound11 : n ≤ G s := by omega
   have hEvalEq6 : ∀ S c, Q.IsGlobalSection x S c → ∀ l, AlgOfSize2 (G^[2] s) X.τ (c l) :=
@@ -294,7 +299,8 @@ theorem system_point_count_bound : SpecializedFormsFromCoordinateBounds := by
         rintro (p | l)
         · exact alg_of_size_mono2 (hs 4) (hxs p)
         · exact hcs l
-      have hV4 := val_aeval_and_reflects_zero_of_bounded hV (hn.trans (hs 4)) (hGenAux2 (growth_le_iterate_succ4 hg le_rfl)) hw (Q.presentedSubmodule S i)
+      have hV4 := val_aeval_and_reflects_zero_of_bounded hV (hn.trans (hs 4))
+          (hGenAux2 (growth_le_iterate_succ4 hg le_rfl)) hw (Q.presentedSubmodule S i)
       rw [Sum.elim_comp_inl_inr]
       refine hV4.2 (bounded_mono208 (hs 4) ((hQ.2 i).2 S).1) ?_
       rw [Sum.comp_elim, hc]
@@ -306,7 +312,8 @@ theorem system_point_count_bound : SpecializedFormsFromCoordinateBounds := by
         rintro (p | l)
         · exact alg_of_size_mono2 (hs 2) (hxs p)
         · exact hEvalEq6 S' _ hb l
-      have hV2 := val_aeval_and_reflects_zero_of_bounded hV (hn.trans (hs 2)) (hGenAux2 ((growth_le_iterate_succ4 hg (i := 2) le_rfl).trans (CanMatch (by norm_num)))) hw
+      have hV2 := val_aeval_and_reflects_zero_of_bounded hV (hn.trans (hs 2)) (hGenAux2 ((growth_le_iterate_succ4 hg (i :=
+          2) le_rfl).trans (CanMatch (by norm_num)))) hw
         (Q.presentedSubmodule S' i)
       simp only [Sum.comp_elim] at hV2
       rw [← hV2.1, hb i, scaled_point_val_zero]

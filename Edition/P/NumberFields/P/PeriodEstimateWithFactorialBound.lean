@@ -5,7 +5,7 @@ with 9B multiplied by B factorial.
 
 import P.NumberFields.P.PeriodHeightReductionCriteria
 
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 
 theorem period_estimate_with_factorial_bound : BoundOfDiscriminantAndHeightEstimates := by
   intro hT hV P m k N f hf ε hε
@@ -19,4 +19,4 @@ theorem period_estimate_with_factorial_bound : BoundOfDiscriminantAndHeightEstim
   beta_reduce at h1 ⊢
   linarith
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2

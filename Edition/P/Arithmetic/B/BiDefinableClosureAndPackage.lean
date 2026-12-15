@@ -18,13 +18,13 @@ namespace FunctionClosureStep
 variable {α β : Type} [Primcodable α] [Primcodable β] (D : DiophantineRelationClosure)
 include D
 
-theorem bidefinable_eq (hCMul : SignedPolynomialCorrectness) {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
+theorem bidefinable_eq (correctness : SignedPolynomialCorrectness) {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
     IsDecidableDiophantine fun a x => φ a x = ψ a x := by
   have h2 := interp_tree_bool_choice D hφ hψ
   refine ⟨diophantine_congr (definable_exists_values D h2 (l := fun _ => [true, false]) (Computable.const _)
-      (representable_aeval_eq_zero D hCMul (X 3 - X 1))) fun a x => ?_,
+      (representable_aeval_eq_zero D correctness (X 3 - X 1))) fun a x => ?_,
     diophantine_congr (definable_exists_values D h2 (l := fun _ => [true, false]) (Computable.const _)
-      (representable_aeval_ne_zero D hCMul (X 3 - X 1))) fun a x => ?_⟩
+      (representable_aeval_ne_zero D correctness (X 3 - X 1))) fun a x => ?_⟩
   · simp only [map_sub, aeval_X, mixRows_three, mixRows_one, sub_eq_zero]
     exact exists_bool_values_iff (G := fun u v => u = v)
   · simp only [map_sub, aeval_X, mixRows_three, mixRows_one, sub_eq_zero]
@@ -49,7 +49,7 @@ theorem bidefinable_list_quantifiers {R : α × β → (ℕ → ℂ) → Prop} {
 
 theorem bidefinable_bounded_quantifiers {R : α × ℕ → (ℕ → ℂ) → Prop} {n : α → ℕ} (hR : IsDecidableDiophantine R) (hn : Computable n) :
     (IsDecidableDiophantine fun a x => ∀ i < n a, R (a, i) x) ∧ IsDecidableDiophantine fun a x => ∃ i < n a, R (a, i) x := by
-  obtain ⟨h1, h2⟩ := bidefinable_list_quantifiers D hR (squareSlot.tailComplementSum.range_bound hn)
+  obtain ⟨h1, h2⟩ := bidefinable_list_quantifiers D hR (Computable2.tailComplementSum.computable_list_range4 hn)
   exact ⟨⟨diophantine_congr h1.1 fun _ _ => by simp, diophantine_congr h1.2 fun _ _ => by simp⟩,
     ⟨diophantine_congr h2.1 fun _ _ => by simp, diophantine_congr h2.2 fun _ _ => by simp⟩⟩
 
@@ -66,15 +66,15 @@ theorem definable_fintype_quantifiers {ι : α → Type} [∀ a, Fintype (ι a)]
 
 end FunctionClosureStep
 
-theorem definable_function_closure_package : FunctionClosureStep := fun hCMul uniformThetaSelfBound D =>
+theorem definable_function_closure_package : FunctionClosureStep := fun correctness uniformThetaSelfBound D =>
   { comp := fun hφ hf hWitness => FunctionClosureStep.interp_tree_reindex D hφ hf hWitness
     var := fun hf => FunctionClosureStep.definable_var D uniformThetaSelfBound hf
     int := fun hf => FunctionClosureStep.definable_int_cast D uniformThetaSelfBound hf
     val := fun hc hφ => FunctionClosureStep.definable_poly_eval D uniformThetaSelfBound hc hφ
-    add := fun hφ hψ => FunctionClosureStep.definable_add D hCMul hφ hψ
-    sub := fun hφ hψ => FunctionClosureStep.definable_sub D hCMul hφ hψ
-    mul := fun hφ hψ => FunctionClosureStep.definable_mul D hCMul hφ hψ
-    div := fun hφ hψ => FunctionClosureStep.definable_div D hCMul hφ hψ
+    add := fun hφ hψ => FunctionClosureStep.definable_add D correctness hφ hψ
+    sub := fun hφ hψ => FunctionClosureStep.definable_sub D correctness hφ hψ
+    mul := fun hφ hψ => FunctionClosureStep.definable_mul D correctness hφ hψ
+    div := fun hφ hψ => FunctionClosureStep.definable_div D correctness hφ hψ
     pow := fun hφ hn => FunctionClosureStep.definable_pow D uniformThetaSelfBound hφ hn
     ite := fun hb hφ hψ => FunctionClosureStep.interp_tree_ite D hb hφ hψ
     cons := fun hφ hψ => FunctionClosureStep.definable_prepend D hφ hψ
@@ -82,8 +82,8 @@ theorem definable_function_closure_package : FunctionClosureStep := fun hCMul un
     sum := fun hφ hl => FunctionClosureStep.definable_list_sum D hφ hl
     prod := fun hφ hl => FunctionClosureStep.definable_list_prod D hφ hl
     det := fun hn hφ => FunctionClosureStep.interp_det D uniformThetaSelfBound hn hφ
-    initialContraction := fun he hφ => FunctionClosureStep.definable_fintype_sum_and_prod D he hφ
-    eq := fun hφ hψ => FunctionClosureStep.bidefinable_eq D hCMul hφ hψ
+    extend8 := fun he hφ => FunctionClosureStep.definable_fintype_sum_and_prod D he hφ
+    eq := fun hφ hψ => FunctionClosureStep.bidefinable_eq D correctness hφ hψ
     not := fun hR => FunctionClosureStep.bidefinable_not hR
     and := fun hR hS => FunctionClosureStep.bidefinable_and D hR hS
     or := fun hR hS => FunctionClosureStep.bidefinable_or D hR hS

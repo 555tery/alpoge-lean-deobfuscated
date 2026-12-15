@@ -9,7 +9,7 @@ import P.Arithmetic.C.CharpolyTangentHeightDescent
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open StatementData (ht)
 open Fintype (card)
 
@@ -146,7 +146,7 @@ private theorem universal_polynomial_bound {γ σ : Type} {s g : ℕ} (e : Fin s
     Bounded2 ((g + 1) ^ s + (s * g + 1)) (universalPolynomial γ e g) := by
   refine ⟨(universal_polynomial_degree_le e).trans (Nat.le_add_left _ _), ?_⟩
   have h : coeffNorm (universalPolynomial γ e g) ≤ (g + 1) ^ s :=
-    calc _ ≤ ∑ exponent7 : Fin s → Fin (g + 1), 1 :=
+    calc _ ≤ ∑ assignment3 : Fin s → Fin (g + 1), 1 :=
           (coeff_norm_sum_le _ _).trans (Finset.sum_le_sum fun E _ => by
             rw [rename_monomial, X, monomial_mul_monomial, one_mul, coeff_norm_monomial]; simp)
       _ = (g + 1) ^ s := by simp

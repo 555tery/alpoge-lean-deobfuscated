@@ -294,6 +294,7 @@ theorem rigid_subspace_height_bound_of_integral : RigidSubspaceHeightBound := by
     exact h
   have hOneLeFactorialMul : 1 ≤ (N.factorial : ℝ) * B₁ ^ N := one_le_mul_of_one_le_of_one_le
     (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero N)) (one_le_pow₀ hOneLeB)
-  exact (affine_height_le_log_of_integral_house_le hOneLeFactorialMul hVIntegralBound).trans (log_factorial_mul_power_le hOneLeK hkLeN hN1 hN2 hh)
+  exact (affine_height_le_log_of_integral_house_le hOneLeFactorialMul hVIntegralBound).trans
+      (log_factorial_mul_power_le hOneLeK hkLeN hN1 hN2 hh)
 
 end ArithmeticCore.Roth2.Subspace2

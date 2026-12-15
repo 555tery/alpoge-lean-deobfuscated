@@ -131,9 +131,9 @@ theorem frame_improvement_from_tensor_bounds : FrameImprovementFromTensorBounds 
       fun a i => hentry a i
   set ω := placeVolumeSum (⇑X.D) u with hOmega10
   have hGPrime : s ≤ G' s := hG.le (i := 0) le_rfl (by norm_num)
-  by_cases hCases : ∃ x ∈ O, AlgOfSize2 (G (G^[7] s)) u x ∧ ∃ j, D j x ∉ O
+  by_cases hExists32 : ∃ x ∈ O, AlgOfSize2 (G (G^[7] s)) u x ∧ ∃ j, D j x ∉ O
   ·
-    obtain ⟨x, hXIntegral, hxs, j, hxj⟩ := hCases
+    obtain ⟨x, hxMem21, hxs, j, hxj⟩ := hExists32
     right; left
     rw [← Function.iterate_succ_apply' G 7 s] at hxs
     have hxScale : AlgOfSize2 (G^[9] s) X.τ x := toT hxs
@@ -141,7 +141,7 @@ theorem frame_improvement_from_tensor_bounds : FrameImprovementFromTensorBounds 
         AlgOfSize2 (G^[10] s) X.τ w := by
       by_cases hx1 : O.valuation x = 1
       · exact ⟨x, hx1, rfl, hτ (by norm_num) hxScale⟩
-      · have hValLtOne8 : O.valuation x < 1 := lt_of_le_of_ne ((O.valuation_le_one_iff x).2 hXIntegral) hx1
+      · have hValLtOne8 : O.valuation x < 1 := lt_of_le_of_ne ((O.valuation_le_one_iff x).2 hxMem21) hx1
         refine ⟨1 + x, Valuation.map_one_add_of_lt _ hValLtOne8, by simp, ?_⟩
         rw [Function.iterate_succ_apply']
         exact (hMAux8 E₀ _ 1 x (hτ (k := 1) (by norm_num) hBase4) hxScale).1
@@ -166,7 +166,7 @@ theorem frame_improvement_from_tensor_bounds : FrameImprovementFromTensorBounds 
     · simpa using alg_of_size_mono2 (hG.le le_rfl (by norm_num)) hws
     · simpa [hl] using alg_of_size_mono2 hGPrime (hu.2 l)
   ·
-    push Not at hCases
+    push Not at hExists32
     by_cases hle : X.Le O m b u
     · exact Or.inl hle
     right; right
@@ -192,18 +192,18 @@ theorem frame_improvement_from_tensor_bounds : FrameImprovementFromTensorBounds 
     have hcU : AlgOfSize2 (G^[7] s) u (ω ^ m * b⁻¹) := hU (by norm_num) (hHouseStep hc)
     have hcb : ω ^ m * b⁻¹ * b = ω ^ m := inv_mul_cancel_right₀ hBNeZero _
     have hvc : O.valuation (ω ^ m * b⁻¹) < 1 := by
-      by_contra hControl4
-      push Not at hControl4
-      have h' := mul_le_mul_left hControl4 (O.valuation b)
+      by_contra hValLe26
+      push Not at hValLe26
+      have h' := mul_le_mul_left hValLe26 (O.valuation b)
       rw [one_mul, ← map_mul, hcb, map_pow] at h'
       exact absurd hlt (not_lt.2 h')
     have hc0 : ω ^ m * b⁻¹ ≠ 0 := mul_ne_zero (pow_ne_zero _ hω) (inv_ne_zero hBNeZero)
     have hOu : ContainsRationalsAndCoordinates O u := ⟨hO.1, fun l => (O.valuation_le_one_iff _).1 (hunit l).le⟩
     obtain ⟨O', hDivEq2, hDifferentials, hdom⟩ := hSt (G^[7] s) X.K O n u D (ω ^ m * b⁻¹)
       (has_point_expansion_mono2 (show G s ≤ G^[7] s from hGood.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl) hStepBound15)
-      hDStep hOu hc0 hcU hvc hCases
+      hDStep hOu hc0 hcU hvc hExists32
     have hIntegralMem : ∀ {k : ℕ} {x : X.K}, k ≤ 7 → AlgOfSize2 (G^[k] s) u x → x ∈ O → x ∈ O' :=
-      fun hk hx hXIntegral => (hdom _ (hU hk hx)).1 hXIntegral
+      fun hk hx hxMem21 => (hdom _ (hU hk hx)).1 hxMem21
     have hIntegralAux7 : ∀ {k : ℕ} {x : X.K}, k ≤ 7 → AlgOfSize2 (G^[k] s) u x →
         AlgOfSize2 (G^[k] s) u x⁻¹ → O.valuation x = 1 → O'.valuation x = 1 := by
       intro k x hk hx hxi h1

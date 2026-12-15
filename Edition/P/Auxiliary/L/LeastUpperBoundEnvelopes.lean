@@ -42,10 +42,12 @@ theorem volume_mono2 {ι : Type} [Fintype ι] {A B : T.Sub ι} (hA : A ∈ T.L �
 theorem shift_neg_shift {ι : Type} [Fintype ι] {A : T.Sub ι} (hA : A ∈ T.C ι) (c : ℝ) : T.scale2 (-c) (T.scale2 c A) = A := by
   rw [← shift_add5 _ _ hA, neg_add_cancel, shift_zero hA]
 theorem pairing_eq_inf (F G : T.toMeasuredLattice.X) (r : ℝ) :
-    ImportedChain.shiftOverlap F G r = T.toMeasuredLattice.volume3 F.pt.1 - T.toMeasuredLattice.volume3 (F.pt.1 ⊓ T.scale2 (-r) G.pt.1) := by
+    ImportedChain.shiftOverlap F G r = T.toMeasuredLattice.volume3 F.pt.1 - T.toMeasuredLattice.volume3 (F.pt.1 ⊓
+        T.scale2 (-r) G.pt.1) := by
   rw [← shift_coe]; rfl
 theorem pairing_eq_sup (F G : T.toMeasuredLattice.X) (r : ℝ) :
-    ImportedChain.shiftOverlap F G r = T.toMeasuredLattice.volume3 (F.pt.1 ⊔ T.scale2 (-r) G.pt.1) - T.toMeasuredLattice.volume3 (T.scale2 (-r) G.pt.1) := by
+    ImportedChain.shiftOverlap F G r = T.toMeasuredLattice.volume3 (F.pt.1 ⊔ T.scale2 (-r) G.pt.1) -
+        T.toMeasuredLattice.volume3 (T.scale2 (-r) G.pt.1) := by
   rw [← shift_coe, ImportedChain.shiftOverlap, ValuedLattice.rel_eq_val_sup_sub]; rfl
 
 variable {𝔏 : Type} [CompleteValuedLattice 𝔏] (P : T.PureLift 𝔏) {s s' : ℝ → 𝔏} {n n' : T.Sub Unit}
@@ -58,7 +60,8 @@ theorem lift_top2 : P.placeImage ⊤ = T.o := by
   rw [saturated_origin_pow_growth_rate.2, P.valFrobenius, ← mass2, P.mass_eq_one]
   simp
 theorem lift_bot : P.placeImage ⊥ = ⊥ :=
-  (saturated_bot_growth_rate.1.eq_of_le_of_growth_rate_ge (P.pure ⊥) bot_le (by rw [saturated_bot_growth_rate.2, P.valFrobenius, CompleteValuedLattice.val_bot])).symm
+  (saturated_bot_growth_rate.1.eq_of_le_of_growth_rate_ge (P.pure ⊥) bot_le (by rw [saturated_bot_growth_rate.2,
+      P.valFrobenius, CompleteValuedLattice.val_bot])).symm
 
 def IsEnvelope (s : ℝ → 𝔏) (n : T.Sub Unit) : Prop := IsLUB (range fun β : ℝ => T.scale2 (-β) (P.placeImage (s β))) n
 
@@ -91,7 +94,8 @@ private theorem IsEnvelope.le_shift_of_shifted_envelope {c : ℝ} (h : P.IsEnvel
     rw [show -β = -c + -(β - c) by ring, shift_add5 _ _ (P.lift_mem_C _)]
     exact (shift_le_shift_iff _ (T.tensorPow_mem _ _ (P.lift_mem_C _)) hn).2 (h'.le _)
 
-theorem IsEnvelope.scale2 (h : P.IsEnvelope s n) (hs : IsBoundedStep s) (c : ℝ) : P.IsEnvelope (fun β => s (β - c)) (T.scale2 (-c) n) := by
+theorem IsEnvelope.scale2 (h : P.IsEnvelope s n) (hs : IsBoundedStep s) (c : ℝ) : P.IsEnvelope (fun β =>
+    s (β - c)) (T.scale2 (-c) n) := by
   obtain ⟨m, hm, h', -⟩ := P.exists_envelope (hs.sub2 c)
   have hUnitBound := T.closure3 Unit hm
   have back : n ≤ T.scale2 (- -c) m := IsEnvelope.le_shift_of_shifted_envelope (s := fun β => s (β - c)) (by simpa using h) h' hUnitBound
@@ -101,7 +105,8 @@ theorem IsEnvelope.scale2 (h : P.IsEnvelope s n) (hs : IsBoundedStep s) (c : ℝ
 
 theorem IsEnvelope.sup2 (h : P.IsEnvelope s n) (h' : P.IsEnvelope s' n') (cmp : ∀ β, s β ≤ s' β ∨ s' β ≤ s β) :
     P.IsEnvelope (fun β => s β ⊔ s' β) (n ⊔ n') := by
-  have e : ∀ β, T.scale2 (-β) (P.placeImage (s β ⊔ s' β)) = T.scale2 (-β) (P.placeImage (s β)) ⊔ T.scale2 (-β) (P.placeImage (s' β)) := fun β => by
+  have e : ∀ β, T.scale2 (-β) (P.placeImage (s β ⊔ s' β)) = T.scale2 (-β) (P.placeImage (s β)) ⊔ T.scale2 (-β)
+      (P.placeImage (s' β)) := fun β => by
     rw [← shift_sup _ (P.lift_mem_C _) (P.lift_mem_C _)]
     rcases cmp β with le | le
     · rw [sup_eq_right.2 le, sup_eq_right.2 (P.placeImage.monotone le)]
@@ -115,7 +120,8 @@ theorem IsEnvelope.exists_point_of_bounded (h : P.IsEnvelope s n) (hs : IsBounde
   refine Closed2.exists_point_of_bounded (h.mem_L hs) (φ := R) ⟨?_, h.le_of_upper_bound fun β => ?_⟩
   · simpa only [low _ le_rfl, P.lift_top2, neg_neg] using h.le (-R)
   · rcases le_total β R with hβ | hβ
-    · exact ((shift_le_shift_iff _ (P.lift_mem_C _) origin_mem_C).2 (P.lift_le_origin _)).trans (shift_antitone (neg_le_neg hβ) origin_mem_C)
+    · exact ((shift_le_shift_iff _ (P.lift_mem_C _) origin_mem_C).2 (P.lift_le_origin _)).trans (shift_antitone
+        (neg_le_neg hβ) origin_mem_C)
     · rw [high β hβ, P.lift_bot, shift_bot]
       exact bot_le
 
@@ -139,7 +145,8 @@ theorem IsEnvelope.pairing_le (h : P.IsEnvelope y.step F.pt.1) (h' : P.IsEnvelop
   rw [pairing_eq_inf, Filtration2.shiftOverlap, hy.integral_rel_inf (hy'.sub2 r), ← volume3, h.volume3 hy]
   exact sub_le_sub_left (volume_mono2 hm ((T.L Unit).inf_mem F.pt.2 (shift_mem_lattice _ G.pt.2)) le) _
 
-theorem IsEnvelope.pairing_eq_of_comparable (h : P.IsEnvelope y.step F.pt.1) (h' : P.IsEnvelope y'.step G.pt.1) (hy : IsBoundedStep y.step)
+theorem IsEnvelope.pairing_eq_of_comparable (h : P.IsEnvelope y.step F.pt.1) (h' : P.IsEnvelope y'.step G.pt.1)
+    (hy : IsBoundedStep y.step)
     (hy' : IsBoundedStep y'.step) (cmp : ∀ a b, y.step a ≤ y'.step b ∨ y'.step b ≤ y.step a) (r : ℝ) :
     ImportedChain.shiftOverlap F G r = Filtration2.shiftOverlap y y' r := by
   rw [pairing_eq_sup, Filtration2.shiftOverlap, hy.integral_rel_sup (hy'.sub2 r), (h'.scale2 hy' r).volume3 (hy'.sub2 r),
@@ -155,7 +162,8 @@ theorem IsEnvelope.dist_le2 (h : P.IsEnvelope y.step F.pt.1) (h' : P.IsEnvelope 
 
 theorem IsEnvelope.dist_eq2 (h : P.IsEnvelope y.step F.pt.1) (h' : P.IsEnvelope y'.step G.pt.1) (hy : IsBoundedStep y.step)
     (hy' : IsBoundedStep y'.step) (cmp : ∀ a b, y.step a ≤ y'.step b ∨ y'.step b ≤ y.step a) : dist F G = dist y y' := by
-  simp only [ImportedChain.dist_eq_sqrt_shiftOverlap, Filtration2.dist_eq_sqrt_shiftOverlap, h.pairing_eq_of_comparable h' hy hy' cmp, h'.pairing_eq_of_comparable h hy' hy fun a b => (cmp b a).symm]
+  simp only [ImportedChain.dist_eq_sqrt_shiftOverlap, Filtration2.dist_eq_sqrt_shiftOverlap,
+      h.pairing_eq_of_comparable h' hy hy' cmp, h'.pairing_eq_of_comparable h hy' hy fun a b => (cmp b a).symm]
 
 theorem IsEnvelope.dist_origin (h : P.IsEnvelope y.step F.pt.1) (hy : IsBoundedStep y.step) : dist F ImportedChain.o = norm2 y := by
   refine h.dist_eq2 (origin_point (T := T) ▸ envelope_zero) hy zero_bounded.toBoundedStep fun a b => ?_

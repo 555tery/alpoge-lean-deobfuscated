@@ -101,15 +101,15 @@ theorem integral_closure_model_separated : IntegralClosureModelSeparated := by
       productMap_id_surjective _
       ((Category.assoc _ _ _).trans (pullbackDiagonalMapIdIso_inv_snd_fst ..))
       ((Category.assoc _ _ _).trans (pullbackDiagonalMapIdIso_inv_snd_snd ..))
-  · exact isClosedImmersion_diagonal_affine G.t G.b G.a G.rightComp G.entry_bound _ _ G.meet.flip
+  · exact isClosedImmersion_diagonal_affine G.t G.b G.a G.rightComp G.leftComp _ _ G.meet.flip
       (productMap_surjective_of_le_sup _ _ (sup_comm _ _).le)
       _ ((Category.assoc _ _ _).trans (pullbackDiagonalMapIdIso_inv_snd_fst ..))
       ((Category.assoc _ _ _).trans (pullbackDiagonalMapIdIso_inv_snd_snd ..))
-  · exact isClosedImmersion_diagonal_affine G.t G.a G.b G.entry_bound G.rightComp _ _ G.meet
+  · exact isClosedImmersion_diagonal_affine G.t G.a G.b G.leftComp G.rightComp _ _ G.meet
       (productMap_surjective_of_le_sup _ _ le_rfl)
       _ ((Category.assoc _ _ _).trans (pullbackDiagonalMapIdIso_inv_snd_fst ..))
       ((Category.assoc _ _ _).trans (pullbackDiagonalMapIdIso_inv_snd_snd ..))
-  · exact isClosedImmersion_diagonal_affine G.t G.a G.a G.entry_bound G.entry_bound _ _ (isPullback_id_of_mono G.a)
+  · exact isClosedImmersion_diagonal_affine G.t G.a G.a G.leftComp G.leftComp _ _ (isPullback_id_of_mono G.a)
       productMap_id_surjective _
       ((Category.assoc _ _ _).trans (pullbackDiagonalMapIdIso_inv_snd_fst ..))
       ((Category.assoc _ _ _).trans (pullbackDiagonalMapIdIso_inv_snd_snd ..))

@@ -104,7 +104,8 @@ theorem rat_func_derivative_add2 (r s : RatFunc L) :
   have a2 := polynomial_map_ne_zero h2
   have hr := mul_map_denom_eq_map_num r
   have hs := mul_map_denom_eq_map_num s
-  rw [rat_func_derivative_of_eq_poly_div h1 (eq_map_num_div_map_denom r), rat_func_derivative_of_eq_poly_div h2 (eq_map_num_div_map_denom s),
+  rw [rat_func_derivative_of_eq_poly_div h1 (eq_map_num_div_map_denom r), rat_func_derivative_of_eq_poly_div h2
+      (eq_map_num_div_map_denom s),
     rat_func_derivative_of_eq_poly_div (P := r.num * s.denom + s.num * r.denom) (mul_ne_zero h1 h2) (by
       rw [eq_div_iff (polynomial_map_ne_zero (mul_ne_zero h1 h2))]
       simp only [map_mul, map_add]

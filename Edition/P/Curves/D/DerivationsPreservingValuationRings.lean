@@ -32,7 +32,7 @@ end component_derivation_preserves_forms
 
 theorem component_derivation_preserves_forms : DifferentialReductionOfChartReduction := by
   intro hGerm4 hExistsDelta M Γ s z hs
-  simp only [regularDifferentials3, Submodule.mem_iInf]
+  simp only [regularFormsAtAllValuationRings, Submodule.mem_iInf]
   intro Q hQ
   obtain ⟨A, hA⟩ := hGerm4 M Γ Q hQ
   obtain ⟨c, hc, hMemA, -⟩ := hA.chart2
@@ -42,12 +42,12 @@ theorem component_derivation_preserves_forms : DifferentialReductionOfChartReduc
   obtain ⟨f', hf', hDz⟩ := hReductionBound z
   have hsA : s.1 * f'.1 ∈ A := by
     obtain ⟨a, ha, hAbsLe⟩ := hA.normal (s.1 * f'.1) (fun P hP hAAux => by
-      simp only [regularDifferentials3, Submodule.mem_iInf] at hs
+      simp only [regularFormsAtAllValuationRings, Submodule.mem_iInf] at hs
       have h1 := component_derivation_preserves_forms.lift_differential_mem_valuation δ P hP (hDeltaInv P hP (fun x hx => hAAux (hMemA hx)))
         (hs P hP)
       rwa [LinearMap.map_smul, Derivation.liftKaehlerDifferential_comp_D, ← hf',
         smul_eq_mul] at h1)
-    exact hA.countable_saturation_internal _ (mul_mem s.2 f'.2) a ha hAbsLe
+    exact hA.saturated _ (mul_mem s.2 f'.2) a ha hAbsLe
   rw [hDz, smul_smul, ← map_mul]
   apply Submodule.subset_span
   refine ⟨Γ.ρ (s * f'), ?_, Γ.ρ ⟨c.2, hVAux4 hNotMem⟩, ?_, rfl⟩

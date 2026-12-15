@@ -99,7 +99,7 @@ theorem witnessCase_holds : WitnessCaseReduction := by
   have hErrorTenPos := hN.errorBound_pos 10
   have hErrorProductPos := mul_pos hErrorTenPos hIndexJ
   show -(K.invLogPow 2 * K.J) ≤ constrainedValue d a.q (a.mv z • a.Λ) (actOnSub A (a.mv x.y) T₀)
-  rcases hZXCond with hy | ⟨hy, hst⟩ | ⟨hZNonneg3, hOff2⟩
+  rcases hZXCond with hy | ⟨hy, hst⟩ | ⟨hZNonneg3, aeval_smul_of_isHomogeneous25⟩
   · rw [hy, hinv]
     nlinarith
   · rw [hy, hZeroMoveIdentity]
@@ -124,7 +124,7 @@ theorem witnessCase_holds : WitnessCaseReduction := by
     clear hv1 hMoveZRelation hMoveZeroRelation hc hlip hdist hinv hIndexWeightEq hvol hZeroMoveIdentity hBaseAdmissible
     linarith
   · rw [hZNonneg3, a.actOn_zero, one_smul]
-    obtain ⟨h, hSmallMove, hoff⟩ := a.small x.y hOff2
+    obtain ⟨h, hSmallMove, hoff⟩ := a.small x.y aeval_smul_of_isHomogeneous25
     have hSmallMoveResult := (hv1 h x.y x.s x.t l hW hoff).1
     have hMoveYResult := (hv1 (a.mv x.y) x.y x.s x.t l hW (a.hAdapted9 x.y hxa)).1
     have hd : ValuedLattice.dist2 (actOnSub A h T₀) (actOnSub A (a.mv x.y) T₀) ≤ 1 / (K.Q : ℝ) ^ 30 :=

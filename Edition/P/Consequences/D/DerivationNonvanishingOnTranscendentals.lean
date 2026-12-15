@@ -80,7 +80,7 @@ theorem IntegralBasisData.det_table_ne_zero [CharZero F] (𝓑 : IntegralBasisDa
       by
     intro l
     split_ifs with h
-    · rw [h, 𝓑.s_zero, ← map_one (algebraMap F⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
+    · rw [h, 𝓑.atZero, ← map_one (algebraMap F⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
         Module.finrank_eq_card_basis 𝓑.ω, Fintype.card_fin, nsmul_eq_mul, mul_one]
     · exact 𝓑.trace_pow_eq l h
   have key : Algebra.traceMatrix F⟮𝓑.t⟯ 𝓑.ω =

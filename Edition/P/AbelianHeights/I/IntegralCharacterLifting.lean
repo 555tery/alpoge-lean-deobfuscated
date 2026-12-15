@@ -23,18 +23,18 @@ private theorem exists_algHom_comp_eq_of_integral {B A : Type} [CommRing B] [Alg
   have : Algebra.IsIntegral B A := ⟨fun a => hint a⟩
   have hsurj : Function.Surjective y := fun c => ⟨algebraMap ℂ B c, y.commutes c⟩
   have : (RingHom.ker y).IsMaximal := RingHom.ker_isMaximal_of_surjective y hsurj
-  have hKer : RingHom.ker (algebraMap B A) ≤ RingHom.ker y := by
+  have hKerLe5 : RingHom.ker (algebraMap B A) ≤ RingHom.ker y := by
     intro b hb
     have hb' : f b = f 0 := by rw [map_zero]; exact hb
     rw [hf hb']
     exact Ideal.zero_mem _
-  obtain ⟨Q, hQ, hDenPos⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (RingHom.ker y) hKer
+  obtain ⟨Q, hQ, hQLiesOver⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (RingHom.ker y) hKerLe5
   have key : ∀ b, Ideal.Quotient.mk Q (f b) = algebraMap ℂ (A ⧸ Q) (y b) := by
     intro b
     rw [← Ideal.Quotient.mk_algebraMap, Ideal.Quotient.eq]
     have hb : b - algebraMap ℂ B (y b) ∈ RingHom.ker y := by
       simp [RingHom.mem_ker]
-    rw [← hDenPos] at hb
+    rw [← hQLiesOver] at hb
     have hb' : algebraMap B A (b - algebraMap ℂ B (y b)) ∈ Q := hb
     rw [map_sub] at hb'
     convert hb' using 2
@@ -123,8 +123,8 @@ private theorem exists_bound_of_tendsto (hind : AlgebraicIndependent ℂ t)
     tendsto_const_nhds.add (tendsto_finsetSum _ fun i _ => (tendsto_adjoinEvalHom hind hs _).norm)
   obtain ⟨C, hC⟩ := hlim.bddAbove_range
   refine ⟨C, fun n => ?_⟩
-  have hRoot5 := isRoot_map_adjoinEvalHom hind (hx n) (p := p) (by rwa [Polynomial.aeval_def])
-  have h1 := norm_le_of_monic_isRoot (hp.map _) hRoot5
+  have hPolynomialProperty := isRoot_map_adjoinEvalHom hind (hx n) (p := p) (by rwa [Polynomial.aeval_def])
+  have h1 := norm_le_of_monic_isRoot (hp.map _) hPolynomialProperty
   rw [hp.natDegree_map] at h1
   simp only [Polynomial.coeff_map, AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at h1
   exact h1.trans (hC ⟨n, rfl⟩)
@@ -171,9 +171,9 @@ private theorem exists_separating_element2 (hind : AlgebraicIndependent ℂ t)
       rw [Polynomial.coeff_C_mul_X_pow]
       exact ite_eq_right_iff.mpr fun h => absurd (Fin.ext h).symm hj
     · simp
-  have hBadCard : (⋃ x ∈ F \ {x₀}, {c : ℂ | (Q x).IsRoot c}).Finite :=
+  have hRootsFinite : (⋃ x ∈ F \ {x₀}, {c : ℂ | (Q x).IsRoot c}).Finite :=
     (hF.subset Set.sdiff_subset).biUnion fun x hx => Polynomial.finite_setOfPred_isRoot (hQ x hx.2)
-  obtain ⟨c, hc⟩ := hBadCard.infinite_compl.nonempty
+  obtain ⟨c, hc⟩ := hRootsFinite.infinite_compl.nonempty
   refine ⟨∑ k : Fin m, c ^ (k : ℕ) • f (MvPolynomial.X k), fun x hx hxAux4 => ?_⟩
   by_contra hNonzero
   apply hc
@@ -200,11 +200,11 @@ private theorem exists_algHom_lift_root [IsDomain A] (hind : AlgebraicIndependen
   have hz' : μ.eval₂ (adjoinEvalHom2 hind σ : R →+* ℂ) z = 0 := by
     rw [Polynomial.IsRoot, Polynomial.eval_map] at hz
     exact hz
-  let hFixPair : AdjoinRoot μ →ₐ[ℂ] A := AdjoinRoot.liftAlgHom μ (IsScalarTower.toAlgHom ℂ R A) ℓ hμ
+  let rootLift : AdjoinRoot μ →ₐ[ℂ] A := AdjoinRoot.liftAlgHom μ (IsScalarTower.toAlgHom ℂ R A) ℓ hμ
   let y : AdjoinRoot μ →ₐ[ℂ] ℂ := AdjoinRoot.liftAlgHom μ (adjoinEvalHom2 hind σ) z hz'
-  have hOfEq : ∀ r : R, hFixPair (AdjoinRoot.of μ r) = algebraMap R A r := fun r =>
+  have hRootLiftOf : ∀ r : R, rootLift (AdjoinRoot.of μ r) = algebraMap R A r := fun r =>
     AdjoinRoot.liftAlgHom_of _ _ _ _ r
-  have hinj : Function.Injective hFixPair := by
+  have hinj : Function.Injective rootLift := by
     rw [injective_iff_map_eq_zero]
     intro b hb
     induction b using AdjoinRoot.induction_on with
@@ -212,18 +212,18 @@ private theorem exists_algHom_lift_root [IsDomain A] (hind : AlgebraicIndependen
       rw [AdjoinRoot.liftAlgHom_mk] at hb
       exact AdjoinRoot.mk_eq_zero.mpr (minpoly.isIntegrallyClosed_dvd hℓ hb)
   have hint : ∀ a : A, ∃ p : Polynomial (AdjoinRoot μ), p.Monic ∧
-      p.eval₂ (hFixPair : AdjoinRoot μ →+* A) a = 0 := by
+      p.eval₂ (rootLift : AdjoinRoot μ →+* A) a = 0 := by
     intro a
     obtain ⟨p, hp, hpa⟩ := Algebra.IsIntegral.isIntegral (R := R) a
     refine ⟨p.map (AdjoinRoot.of μ), hp.map _, ?_⟩
     rw [Polynomial.eval₂_map]
     convert hpa using 2
-    exact RingHom.ext hOfEq
-  obtain ⟨x, hx⟩ := exists_algHom_comp_eq_of_integral hFixPair hinj hint y
-  have hxy : ∀ b, x (hFixPair b) = y b := fun b => by rw [← AlgHom.comp_apply, hx]
+    exact RingHom.ext hRootLiftOf
+  obtain ⟨x, hx⟩ := exists_algHom_comp_eq_of_integral rootLift hinj hint y
+  have hxy : ∀ b, x (rootLift b) = y b := fun b => by rw [← AlgHom.comp_apply, hx]
   refine ⟨x, fun i => ?_, ?_⟩
   · have h := hxy (AdjoinRoot.of μ ⟨t i, Algebra.subset_adjoin (Set.mem_range_self i)⟩)
-    rw [hOfEq, AdjoinRoot.liftAlgHom_of, adjoinEvalHom_apply_gen] at h
+    rw [hRootLiftOf, AdjoinRoot.liftAlgHom_of, adjoinEvalHom_apply_gen] at h
     exact h
   · have h := hxy (AdjoinRoot.root μ)
     rwa [AdjoinRoot.liftAlgHom_root, AdjoinRoot.liftAlgHom_root] at h
@@ -258,35 +258,35 @@ theorem character_lifting_of_root_continuity : fiberLiftingOfRootContinuity := b
   have hℓ : IsIntegral R ℓ := Algebra.IsIntegral.isIntegral ℓ
   set μ := minpoly R ℓ
   have hμ : μ.Monic := minpoly.monic hℓ
-  have hdeg : 0 < μ.natDegree := minpoly.natDegree_pos hℓ
+  have hMuDegreePos : 0 < μ.natDegree := minpoly.natDegree_pos hℓ
   set σ : Fin d → ℂ := fun i => x₀ (t i)
   set q : (Fin d → ℂ) → Polynomial ℂ := fun τ => μ.map (adjoinEvalHom2 hind τ).toRingHom
   have hqm : ∀ τ, (q τ).Monic := fun τ => hμ.map _
-  have hqBound : ∀ τ, (q τ).natDegree = μ.natDegree := fun τ => hμ.natDegree_map _
+  have hQDegreeEq : ∀ τ, (q τ).natDegree = μ.natDegree := fun τ => hμ.natDegree_map _
   have hz₀ : (q σ).IsRoot (x₀ ℓ) :=
     isRoot_map_adjoinEvalHom hind (fun i => rfl) (minpoly.aeval R ℓ)
-  have hApproxDist : ∀ n, ∃ z, (q (s n)).IsRoot z ∧
+  have hExistsNearestRoot : ∀ n, ∃ z, (q (s n)).IsRoot z ∧
       ∀ w, (q (s n)).IsRoot w → ‖z - x₀ ℓ‖ ≤ ‖w - x₀ ℓ‖ := by
     intro n
     have hNonzero : ((q (s n)).roots.toFinset).Nonempty := by
       obtain ⟨w, hw⟩ := Complex.exists_root (f := q (s n)) (by
-        rw [Polynomial.degree_eq_natDegree (hqm _).ne_zero, hqBound]
-        exact_mod_cast hdeg)
+        rw [Polynomial.degree_eq_natDegree (hqm _).ne_zero, hQDegreeEq]
+        exact_mod_cast hMuDegreePos)
       exact ⟨w, by rw [Multiset.mem_toFinset, Polynomial.mem_roots (hqm _).ne_zero]; exact hw⟩
-    obtain ⟨z, hz, hMin2⟩ := Finset.exists_min_image _ (fun w => ‖w - x₀ ℓ‖) hNonzero
+    obtain ⟨z, hz, hZMinDist⟩ := Finset.exists_min_image _ (fun w => ‖w - x₀ ℓ‖) hNonzero
     rw [Multiset.mem_toFinset, Polynomial.mem_roots (hqm _).ne_zero] at hz
-    refine ⟨z, hz, fun w hw => hMin2 w ?_⟩
+    refine ⟨z, hz, fun w hw => hZMinDist w ?_⟩
     rw [Multiset.mem_toFinset, Polynomial.mem_roots (hqm _).ne_zero]
     exact hw
-  choose z hz hMinpolyEq3 using hApproxDist
-  have hPeriod : ∀ n, ∃ x : A →ₐ[ℂ] ℂ, (∀ i, x (t i) = s n i) ∧ x ℓ = z n := fun n =>
+  choose z hz hMinpolyEq3 using hExistsNearestRoot
+  have hExistsLift : ∀ n, ∃ x : A →ₐ[ℂ] ℂ, (∀ i, x (t i) = s n i) ∧ x ℓ = z n := fun n =>
     exists_algHom_lift_root hind ℓ (s n) (z n) (hz n)
-  choose x hxt hxAux4 using hPeriod
+  choose x hxt hxAux4 using hExistsLift
   have hzTendsto : Tendsto z atTop (𝓝 (x₀ ℓ)) := by
     rw [Metric.tendsto_nhds]
     intro ε hε
     obtain ⟨δ, hδ, H⟩ := hroots (q σ) (hqm σ) (x₀ ℓ) hz₀ ε hε
-    have hCoeffBound : ∀ᶠ n in atTop, ∀ i, ‖(q (s n)).coeff i - (q σ).coeff i‖ < δ := by
+    have hCoeffEventuallyClose : ∀ᶠ n in atTop, ∀ i, ‖(q (s n)).coeff i - (q σ).coeff i‖ < δ := by
       have hfin : ∀ᶠ n in atTop, ∀ i ∈ Finset.range (μ.natDegree + 1),
           ‖(q (s n)).coeff i - (q σ).coeff i‖ < δ := by
         rw [Filter.eventually_all_finset]
@@ -301,42 +301,42 @@ theorem character_lifting_of_root_continuity : fiberLiftingOfRootContinuity := b
           simp only [Finset.mem_range, not_lt] at hi
           omega
         simp [q, Polynomial.coeff_map, Polynomial.coeff_eq_zero_of_natDegree_lt hlt, hδ]
-    filter_upwards [hCoeffBound] with n hn
-    obtain ⟨w, hw, hVariance⟩ := H (q (s n)) (hqm _) (by rw [hqBound, hqBound]) hn
+    filter_upwards [hCoeffEventuallyClose] with n hn
+    obtain ⟨w, hw, hWClose⟩ := H (q (s n)) (hqm _) (by rw [hQDegreeEq, hQDegreeEq]) hn
     rw [dist_eq_norm]
-    exact (hMinpolyEq3 n w hw).trans_lt hVariance
+    exact (hMinpolyEq3 n w hw).trans_lt hWClose
   set u : ℕ → Fin m → ℂ := fun n k => x n (f (MvPolynomial.X k))
   have hbound : ∃ C, ∀ n, ‖u n‖ ≤ C := by
     choose C hC using fun k : Fin m => exists_bound_of_tendsto hind hs x hxt (f (MvPolynomial.X k))
-    have hCNonneg : 0 ≤ ∑ k, |C k| := Finset.sum_nonneg fun k _ => abs_nonneg _
-    refine ⟨∑ k, |C k|, fun n => (pi_norm_le_iff_of_nonneg hCNonneg).mpr fun k => ?_⟩
+    have hSumAbsCNonneg : 0 ≤ ∑ k, |C k| := Finset.sum_nonneg fun k _ => abs_nonneg _
+    refine ⟨∑ k, |C k|, fun n => (pi_norm_le_iff_of_nonneg hSumAbsCNonneg).mpr fun k => ?_⟩
     exact (hC k n).trans ((le_abs_self _).trans (Finset.single_le_sum
       (f := fun k => |C k|) (fun k _ => abs_nonneg _) (Finset.mem_univ k)))
   obtain ⟨C, hC⟩ := hbound
   have hgen : Tendsto u atTop (𝓝 fun k => x₀ (f (MvPolynomial.X k))) := by
-    refine tendsto_of_subseq_tendsto fun exists_bezout_on_zero_locus hns => ?_
+    refine tendsto_of_subseq_tendsto fun subseq hns => ?_
     obtain ⟨v, -, φ, hφ, hlim⟩ := tendsto_subseq_of_bounded
       (Metric.isBounded_closedBall (x := (0 : Fin m → ℂ)) (r := C))
-      (x := fun n => u (exists_bezout_on_zero_locus n)) (fun n => by rw [mem_closedBall_zero_iff]; exact hC _)
+      (x := fun n => u (subseq n)) (fun n => by rw [mem_closedBall_zero_iff]; exact hC _)
     refine ⟨φ, ?_⟩
-    set y : ℕ → A →ₐ[ℂ] ℂ := fun n => x (exists_bezout_on_zero_locus (φ n))
+    set y : ℕ → A →ₐ[ℂ] ℂ := fun n => x (subseq (φ n))
     have hy : Tendsto (fun n k => y n (f (MvPolynomial.X k))) atTop (𝓝 v) := hlim
-    have hKer : ∀ P, f P = 0 → MvPolynomial.eval v P = 0 := by
+    have hKerLe5 : ∀ P, f P = 0 → MvPolynomial.eval v P = 0 := by
       intro P hP
       have h1 := tendsto_algHom_mvPolynomial f y hy P
       simp only [hP, map_zero] at h1
       exact (tendsto_nhds_unique tendsto_const_nhds h1).symm
     let x' : A →ₐ[ℂ] ℂ := AlgHom.liftOfSurjective f hf (MvPolynomial.aeval v) (fun P hP => by
-      simpa [RingHom.mem_ker, MvPolynomial.coe_aeval_eq_eval] using hKer P hP)
-    have hxPrimeEq : ∀ P, x' (f P) = MvPolynomial.eval v P := fun P => by
+      simpa [RingHom.mem_ker, MvPolynomial.coe_aeval_eq_eval] using hKerLe5 P hP)
+    have hEvalLift : ∀ P, x' (f P) = MvPolynomial.eval v P := fun P => by
       simp [x']
     have hconv : ∀ a, Tendsto (fun n => y n a) atTop (𝓝 (x' a)) := by
       intro a
       obtain ⟨P, rfl⟩ := hf a
-      rw [hxPrimeEq]
+      rw [hEvalLift]
       exact tendsto_algHom_mvPolynomial f y hy P
-    have hsub : Tendsto (fun n => exists_bezout_on_zero_locus (φ n)) atTop atTop := hns.comp hφ.tendsto_atTop
-    have hXPrime3 : ∀ i, x' (t i) = x₀ (t i) := by
+    have hsub : Tendsto (fun n => subseq (φ n)) atTop atTop := hns.comp hφ.tendsto_atTop
+    have hAgreeOnT : ∀ i, x' (t i) = x₀ (t i) := by
       intro i
       refine tendsto_nhds_unique (hconv (t i)) ?_
       simp only [y, hxt]
@@ -345,11 +345,11 @@ theorem character_lifting_of_root_continuity : fiberLiftingOfRootContinuity := b
       refine tendsto_nhds_unique (hconv ℓ) ?_
       simp only [y, hxAux4]
       exact hzTendsto.comp hsub
-    have hx' := hsep x' hXPrime3 hxCoordEq
-    have hWitness : v = fun k => x₀ (f (MvPolynomial.X k)) := by
+    have hx' := hsep x' hAgreeOnT hxCoordEq
+    have hVEqCoords : v = fun k => x₀ (f (MvPolynomial.X k)) := by
       funext k
-      rw [← hx', hxPrimeEq, MvPolynomial.eval_X]
-    rw [← hWitness]
+      rw [← hx', hEvalLift, MvPolynomial.eval_X]
+    rw [← hVEqCoords]
     exact hlim
   refine ⟨x, hxt, fun a => ?_⟩
   obtain ⟨P, rfl⟩ := hf a

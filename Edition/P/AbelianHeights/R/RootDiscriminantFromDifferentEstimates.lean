@@ -20,8 +20,8 @@ theorem root_discr_bound_of_log_different (h : logNormDifferentBound) :
   classical
   have hFilteredNeBot : ∀ w ∈ S.filter (· ≠ ⊥), w ≠ ⊥ := fun w hw => (Finset.mem_filter.mp hw).2
   have hOutsideFilter : ∀ w : Ideal (𝓞 F), w.IsPrime → w ≠ ⊥ → w ∉ S.filter (· ≠ ⊥) →
-      Algebra.IsUnramifiedIn (𝓞 L) w := fun w hw hNonzero hnot =>
-    hS w hw hNonzero (fun hmem => hnot (Finset.mem_filter.mpr ⟨hmem, hNonzero⟩))
+      Algebra.IsUnramifiedIn (𝓞 L) w := fun w hw hPred hnot =>
+    hS w hw hPred (fun hmem => hnot (Finset.mem_filter.mpr ⟨hmem, hPred⟩))
   have key := h F L (S.filter (· ≠ ⊥)) hFilteredNeBot hOutsideFilter
   have hsum : ∑ w ∈ S.filter (· ≠ ⊥), Real.log (Ideal.absNorm w) ≤
       ∑ w ∈ S, Real.log (Ideal.absNorm w) :=

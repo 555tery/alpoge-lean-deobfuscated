@@ -13,7 +13,7 @@ open CategoryTheory AlgebraicGeometry MonObj NumberField ArithmeticResults.LogCo
 def ProjectiveGroupModel : Prop :=
   ∀ (K : Ground2) (A : AbelianVariety2 K) (r : ℕ) (c : A.importedCharts (r + 1)),
     ∃ (n : ℕ) (ρ : Fin n → MvPolynomial (Fin (r + 1)) K) (T : ProjectiveGroupFunctor ρ)
-      (e : Additive (A.RationalPoint2 (algebraMap K Algebraic2)) ≃+ T.CoordinateFamily Algebraic2), Homogeneous2 ρ ∧ (∀ j, T.IsChart2 j) ∧
+      (e : Additive (A.RationalPoint2 (algebraMap K Algebraic2)) ≃+ T.CoordinateFamily Algebraic2), Homogeneous2 ρ ∧ (∀ j, T.degreeBound30 j) ∧
       ∀ P y, T.Has2 (e (.ofMul P)) y ↔ c.RepresentsPoint P y
 
 def ClosedSetHomogeneousCuts : Prop :=

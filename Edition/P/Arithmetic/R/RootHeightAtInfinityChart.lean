@@ -6,7 +6,7 @@ then derives a height bound for y/z at chart points with first coordinate zero.
 import P.Arithmetic.P.PlaneCurveShearChart
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -175,4 +175,4 @@ theorem ht_ratio_at_infinity_le [NumberField F] {N : ℕ} {G : (BinaryPolynomial
   have := ht_root_le_log_degree_add_sum2 c hRatioRoot
   nlinarith
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

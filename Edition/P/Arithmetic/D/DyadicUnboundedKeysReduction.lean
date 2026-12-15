@@ -98,7 +98,8 @@ theorem matched_basic_comp_perm2 {K F : Type} [Field K] [Field F] [Algebra K F] 
     exact ⟨σ.symm i, σ.symm j, by simpa using h⟩
 
 theorem base_two_lt_one_and_dim_neg {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
-    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) : S.projectedUnitValuation 2 < 1 ∧ size2 (S.projectedUnitValuation 2) < 0 := by
+    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) : S.projectedUnitValuation 2 < 1 ∧
+        size2 (S.projectedUnitValuation 2) < 0 := by
   have h2 : (2 : F) = algebraMap K F 2 := (map_ofNat (algebraMap K F) 2).symm
   have hNonzero : (2 : F) ≠ 0 := by
     rw [h2]; exact (map_ne_zero (algebraMap K F)).mpr two_ne_zero
@@ -120,11 +121,15 @@ theorem local_to_unbounded_keys_sub : LocalToUnboundedKeysSub := by
   have hWitness : NondegenerateSolution D (u ∘ hSigmaNonneg) := local_to_unbounded_keys_sub.matched_basic_comp_perm2 hu hSigmaNonneg
   obtain ⟨h0, hLogTwo3⟩ := local_to_unbounded_keys_sub.base_two_lt_one_and_dim_neg S
   have hSumNondeg := hLocal4 K F D u hu S.projectedUnitValuation S.δ0 q0 h0 S.alpha_grade_zero_projection hF0
-  have hAbsNLe := ((hFoundationAux K F D (u ∘ hSigmaNonneg) hWitness S.projectedUnitValuation S.δ0 q0 h0 S.alpha_grade_zero_projection hF0).2 E hE).1
-  have hR2 : pairingGrowth D S.projectedUnitValuation S.δ0 (u ∘ hSigmaNonneg) = pairingGrowth D S.projectedUnitValuation S.δ0 u := hSumNondeg.2.1 hSigmaNonneg
-  have hExpandEq : nu2 S.projectedUnitValuation (u ∘ hSigmaNonneg) E = pairingGrowth D S.projectedUnitValuation S.δ0 u := le_antisymm (hR2 ▸ hAbsNLe) hRE
+  have hAbsNLe := ((hFoundationAux K F D (u ∘ hSigmaNonneg) hWitness S.projectedUnitValuation S.δ0 q0 h0
+      S.alpha_grade_zero_projection hF0).2 E hE).1
+  have hR2 : pairingGrowth D S.projectedUnitValuation S.δ0 (u ∘ hSigmaNonneg) =
+      pairingGrowth D S.projectedUnitValuation S.δ0 u := hSumNondeg.2.1 hSigmaNonneg
+  have hExpandEq : nu2 S.projectedUnitValuation (u ∘ hSigmaNonneg) E = pairingGrowth D S.projectedUnitValuation S.δ0 u :=
+      le_antisymm (hR2 ▸ hAbsNLe) hRE
   have hRBound : pairingGrowth D S.projectedUnitValuation S.δ0 u ≠ 0 := hSumNondeg.1
-  have hy0 : S.projectedUnitValuation ((∏ i, (u ∘ hSigmaNonneg) i) ^ 2 * E ^ 7 / (u ∘ hSigmaNonneg) 0) ^ 7 = pairingGrowth D S.projectedUnitValuation S.δ0 u := hExpandEq
+  have hy0 : S.projectedUnitValuation ((∏ i, (u ∘ hSigmaNonneg) i) ^ 2 * E ^ 7 / (u ∘ hSigmaNonneg) 0) ^ 7 =
+      pairingGrowth D S.projectedUnitValuation S.δ0 u := hExpandEq
   have hy : (∏ i, (u ∘ hSigmaNonneg) i) ^ 2 * E ^ 7 / (u ∘ hSigmaNonneg) 0 ≠ 0 := by
     intro h; rw [h, map_zero, zero_pow (by norm_num)] at hy0; exact hRBound hy0.symm
   have hENonneg : E ≠ 0 := by rintro rfl; simp at hy
@@ -136,7 +141,8 @@ theorem local_to_unbounded_keys_sub : LocalToUnboundedKeysSub := by
   have hSd := hLocal4 K F D u hu (S.w d) (S.δ d) (q d) hd (S.ap d) (hDiff d)
   obtain ⟨σ', E', hσ', hEPrime⟩ :=
     (hFoundationAux K F D (u ∘ hSigmaNonneg) hWitness (S.w d) (S.δ d) (q d) hd (S.ap d) (hDiff d)).1 0
-  have hN' := ((hFoundationAux K F D ((u ∘ hSigmaNonneg) ∘ σ') (local_to_unbounded_keys_sub.matched_basic_comp_perm2 hWitness σ') (S.w d) (S.δ d)
+  have hN' := ((hFoundationAux K F D ((u ∘ hSigmaNonneg) ∘ σ') (local_to_unbounded_keys_sub.matched_basic_comp_perm2
+      hWitness σ') (S.w d) (S.δ d)
     (q d) hd (S.ap d) (hDiff d)).2 E' hEPrime).1
   have hRAux : pairingGrowth D (S.w d) (S.δ d) ((u ∘ hSigmaNonneg) ∘ σ') = pairingGrowth D (S.w d) (S.δ d) u := by
     have := hSd.2.1 (hSigmaNonneg * σ')

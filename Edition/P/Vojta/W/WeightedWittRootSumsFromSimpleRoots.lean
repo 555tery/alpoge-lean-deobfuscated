@@ -215,14 +215,14 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
     rw [hg, natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C (ε i)]; simp
   obtain ⟨e, he⟩ : ∃ e : Fin N → Ω, e = fun i => (ε i).coeff 0 := ⟨_, rfl⟩
   obtain ⟨d, hd⟩ : ∃ d : Fin N → Ω, d = fun i => ((derivative g).eval (ε i)).coeff 0 := ⟨_, rfl⟩
-  obtain ⟨v, hWitness⟩ : ∃ v : Fin N → Ω, v = fun i => (lossWeight ε i).coeff 0 := ⟨_, rfl⟩
-  have hVEqDMulE : ∀ i, v i = d i * e i := fun i => by
-    simp only [hWitness, hd, he, lossWeight, ← hg, WittVector.mul_coeff_zero]
-  have hvNe : ∀ i, v i ≠ 0 := fun i => by rw [hWitness]; exact hw i
+  obtain ⟨v, hVDef⟩ : ∃ v : Fin N → Ω, v = fun i => (lossWeight ε i).coeff 0 := ⟨_, rfl⟩
+  have hVMul : ∀ i, v i = d i * e i := fun i => by
+    simp only [hVDef, hd, he, lossWeight, ← hg, WittVector.mul_coeff_zero]
+  have hvNe : ∀ i, v i ≠ 0 := fun i => by rw [hVDef]; exact hw i
   have hdNe : ∀ i, d i ≠ 0 := fun i => by
-    have h := hvNe i; rw [hVEqDMulE i] at h; exact left_ne_zero_of_mul h
+    have h := hvNe i; rw [hVMul i] at h; exact left_ne_zero_of_mul h
   have he0 : ∀ i, e i ≠ 0 := fun i => by
-    have h := hvNe i; rw [hVEqDMulE i] at h; exact right_ne_zero_of_mul h
+    have h := hvNe i; rw [hVMul i] at h; exact right_ne_zero_of_mul h
   obtain ⟨u₀, hu0Def⟩ : ∃ u₀ : Fin N → Ω, u₀ = fun i => (v i)⁻¹ := ⟨_, rfl⟩
   have hvu : v * u₀ = 1 := funext fun i => by
     simp only [Pi.mul_apply, Pi.one_apply, hu0Def]; exact mul_inv_cancel₀ (hvNe i)
@@ -253,55 +253,55 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
       WittWeightBound p K n F ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) →
         (∀ l, WittWeightBound p K n F ((1 : ℕ) : ℝ) (wittDiagonal2 (x l))) →
           WittWeightBound p K n F ((N + 1) * 1 : ℕ) (((derivative g).map wittDiagonal2).eval (WittVector.teichmuller p e)) :=
-    fun F heBound2 hF => weighted_span_bound_eval weighted_span_laws _ _ (hWittLemma F hF) heBound2 hDegDerivMap
-  have hNatDegEq : (((derivative g).map wittDiagonal2).eval (WittVector.teichmuller p e)).coeff 0 = d := funext fun i => by
+    fun F hFMem hF => weighted_span_bound_eval weighted_span_laws _ _ (hWittLemma F hF) hFMem hDegDerivMap
+  have hDerivCoeff : (((derivative g).map wittDiagonal2).eval (WittVector.teichmuller p e)).coeff 0 = d := funext fun i => by
     rw [coeff_apply_eq_proj_coeff, proj_eval_map_witt_diagonal]
     simp only [proj, WittVector.map_teichmuller, hd]
     exact eval_coeff_zero_eq_of_coeff_zero_eq _ (by simp [WittVector.teichmuller_coeff_zero, he])
   have hΛ : (((derivative g).map wittDiagonal2).eval (WittVector.teichmuller p e) *
       WittVector.teichmuller p e).coeff 0 = v := by
-    rw [WittVector.mul_coeff_zero, hNatDegEq, WittVector.teichmuller_coeff_zero]
-    funext i; exact (hVEqDMulE i).symm
+    rw [WittVector.mul_coeff_zero, hDerivCoeff, WittVector.teichmuller_coeff_zero]
+    funext i; exact (hVMul i).symm
   set F₁ : Option η → WittVector p (Fin N → Ω) :=
     fun o => o.elim (WittVector.teichmuller p e) fun l => wittDiagonal2 (x l)
   set F₂ : Option (Option η) → WittVector p (Fin N → Ω) :=
     fun o => o.elim (WittVector.teichmuller p u₀) F₁
-  have hTeichE : WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) := weighted_span_bound_variable weighted_span_laws none
-  have hDiagonalBound : ∀ l, WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (wittDiagonal2 (x l)) := fun l => weighted_span_bound_variable weighted_span_laws (some l)
-  have hTeichU : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p u₀) := weighted_span_bound_variable weighted_span_laws none
-  have hTeich : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) := weighted_span_bound_variable weighted_span_laws (some none)
-  have hDiag : ∀ l, WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (wittDiagonal2 (x l)) := fun l => weighted_span_bound_variable weighted_span_laws (some (some l))
+  have hF1TeichE : WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) := weighted_span_bound_variable weighted_span_laws none
+  have hF1Diag : ∀ l, WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (wittDiagonal2 (x l)) := fun l => weighted_span_bound_variable weighted_span_laws (some l)
+  have hF2TeichU : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p u₀) := weighted_span_bound_variable weighted_span_laws none
+  have hF2TeichE : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) := weighted_span_bound_variable weighted_span_laws (some none)
+  have hF2Diag : ∀ l, WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (wittDiagonal2 (x l)) := fun l => weighted_span_bound_variable weighted_span_laws (some (some l))
   have hv₁ : WittWeightBound p K n F₁ ((N + 2 : ℕ) : ℝ) (WittVector.teichmuller p v) := by
-    have h := weighted_span_bound_teichmuller_coeff_zero (weighted_span_bound_mul weighted_span_laws (hWittLemma3 F₁ hTeichE hDiagonalBound) hTeichE)
+    have h := weighted_span_bound_teichmuller_coeff_zero (weighted_span_bound_mul weighted_span_laws (hWittLemma3 F₁ hF1TeichE hF1Diag) hF1TeichE)
     rw [hΛ] at h
     exact weighted_span_bound_nat_mono weighted_span_laws h (by omega)
   set prodDu := ((derivative g).map wittDiagonal2).eval (WittVector.teichmuller p e) * WittVector.teichmuller p u₀ with hIndicator
   have hI : WittWeightBound p K n F₂ ((N + 2 : ℕ) : ℝ) prodDu :=
-    weighted_span_bound_nat_mono weighted_span_laws (weighted_span_bound_mul weighted_span_laws (hWittLemma3 F₂ hTeich hDiag) hTeichU) (by omega)
+    weighted_span_bound_nat_mono weighted_span_laws (weighted_span_bound_mul weighted_span_laws (hWittLemma3 F₂ hF2TeichE hF2Diag) hF2TeichU) (by omega)
   have hI0 : prodDu.coeff 0 = fun i => (e i)⁻¹ := by
-    rw [hIndicator, WittVector.mul_coeff_zero, hNatDegEq, WittVector.teichmuller_coeff_zero]
+    rw [hIndicator, WittVector.mul_coeff_zero, hDerivCoeff, WittVector.teichmuller_coeff_zero]
     funext i
     simp only [Pi.mul_apply, hu0Def]
-    rw [hVEqDMulE i, mul_inv, ← mul_assoc, mul_inv_cancel₀ (hdNe i), one_mul]
+    rw [hVMul i, mul_inv, ← mul_assoc, mul_inv_cancel₀ (hdNe i), one_mul]
   set epsWitt : WittVector p (Fin N → Ω) := WittVector.mk p fun j i => (ε i).coeff j with hEpsDef2
   have hε0 : epsWitt.coeff 0 = e := by rw [hEpsDef2, WittVector.coeff_mk, he]
   have hCoeffEps : (((derivative g).map wittDiagonal2).eval epsWitt).coeff 0 = d := funext fun i => by
     rw [coeff_apply_eq_proj_coeff, proj_eval_map_witt_diagonal, hEpsDef2, proj_mk_coeff, hd]
-  have hEpsAux : WittWeightBound p K n F₂ c₂ epsWitt := by
+  have hF2Bound : WittWeightBound p K n F₂ c₂ epsWitt := by
     refine hc₂ p K _ _ F₂ (g.map wittDiagonal2) epsWitt (e * u₀) hDegMap
-      (fun m => weighted_span_bound_nat_mono weighted_span_laws (hWittLemma2 F₂ hDiag m) (by norm_num)) ?_ ?_ ?_ ?_
+      (fun m => weighted_span_bound_nat_mono weighted_span_laws (hWittLemma2 F₂ hF2Diag m) (by norm_num)) ?_ ?_ ?_ ?_
     · refine witt_ext_of_proj_eq fun i => ?_
       rw [proj_eval_map_witt_diagonal, hEpsDef2, proj_mk_coeff, map_zero, hg, eval_prod]
       exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
     · rw [derivative_map, hCoeffEps]
       funext i
       simp only [Pi.mul_apply, Pi.one_apply, hu0Def]
-      rw [hVEqDMulE i, mul_inv, mul_comm (d i)⁻¹, ← mul_assoc, mul_inv_cancel₀ (he0 i), one_mul,
+      rw [hVMul i, mul_inv, mul_comm (d i)⁻¹, ← mul_assoc, mul_inv_cancel₀ (he0 i), one_mul,
         inv_mul_cancel₀ (hdNe i)]
-    · rw [hε0]; exact weighted_span_bound_nat_mono weighted_span_laws hTeich (by norm_num)
-    · rw [map_mul]; exact weighted_span_bound_nat_mono weighted_span_laws (weighted_span_bound_mul weighted_span_laws hTeich hTeichU) (by norm_num)
+    · rw [hε0]; exact weighted_span_bound_nat_mono weighted_span_laws hF2TeichE (by norm_num)
+    · rw [map_mul]; exact weighted_span_bound_nat_mono weighted_span_laws (weighted_span_bound_mul weighted_span_laws hF2TeichE hF2TeichU) (by norm_num)
   set zWitt : ζ → WittVector p (Fin N → Ω) := fun w => WittVector.mk p fun j i => (Z i w).coeff j with hZAux4
-  have hZPos : ∀ w, (∑ j : Fin (M + 1), wittDiagonal2 (x (b w j)) * prodDu ^ (j : ℕ)).coeff 0 = (zWitt w).coeff 0 := fun w => by
+  have hCoeffEq : ∀ w, (∑ j : Fin (M + 1), wittDiagonal2 (x (b w j)) * prodDu ^ (j : ℕ)).coeff 0 = (zWitt w).coeff 0 := fun w => by
     funext i
     rw [sum_diagonal_mul_pow_coeff_zero_apply, hI0]
     simp only [hZAux4, WittVector.coeff_mk, he]
@@ -309,15 +309,15 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
     simp only [map_mul, map_pow, map_sum, constant_coeff_eq_coeff_zero] at hz
     exact sum_mul_inv_pow_eq_of_pow_mul_eq _ (by simpa [he] using he0 i) hz
   have hZc : ∀ w, WittWeightBound p K n F₂ c₄ (zWitt w) := fun w => by
-    have hA : WittWeightBound p K n F₂ (M * c₂ : ℕ) (epsWitt ^ M) := weighted_span_bound_pow weighted_span_laws hEpsAux M
+    have hA : WittWeightBound p K n F₂ (M * c₂ : ℕ) (epsWitt ^ M) := weighted_span_bound_pow weighted_span_laws hF2Bound M
     have hB : WittWeightBound p K n F₂ (1 + M * c₂ : ℕ) (-(∑ j : Fin (M + 1), wittDiagonal2 (x (b w j)) * epsWitt ^ (M - j))) :=
       weighted_span_bound_neg weighted_span_laws (weighted_span_bound_sum weighted_span_laws _ _ fun j _ => weighted_span_bound_nat_mono weighted_span_laws
-        (weighted_span_bound_mul weighted_span_laws (hDiag _) (weighted_span_bound_pow weighted_span_laws hEpsAux (M - j)))
+        (weighted_span_bound_mul weighted_span_laws (hF2Diag _) (weighted_span_bound_pow weighted_span_laws hF2Bound (M - j)))
         (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.sub_le _ _)) _))
     have hΨ : WittWeightBound p K n F₂ (1 + M * (N + 2) : ℕ)
         (∑ j : Fin (M + 1), wittDiagonal2 (x (b w j)) * prodDu ^ (j : ℕ)) :=
       weighted_span_bound_sum weighted_span_laws _ _ fun j _ => weighted_span_bound_nat_mono weighted_span_laws
-        (weighted_span_bound_mul weighted_span_laws (hDiag _) (weighted_span_bound_pow weighted_span_laws hI j))
+        (weighted_span_bound_mul weighted_span_laws (hF2Diag _) (weighted_span_bound_pow weighted_span_laws hI j))
         (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.lt_succ_iff.1 j.2)) _)
     refine hc₄ p K _ _ F₂ (C (epsWitt ^ M) * X + C (-(∑ j : Fin (M + 1), wittDiagonal2 (x (b w j)) * epsWitt ^ (M - j))))
       (zWitt w) ((prodDu ^ M).coeff 0) natDegree_linear_le ?_ ?_ ?_ ?_ ?_
@@ -338,7 +338,7 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
       rw [pow_coeff_zero3, pow_coeff_zero3, hI0, hε0, ← mul_pow]
       have h1 : (fun i => (e i)⁻¹) * e = 1 := funext fun i => inv_mul_cancel₀ (he0 i)
       rw [h1, one_pow]
-    · rw [← hZPos w]
+    · rw [← hCoeffEq w]
       exact weighted_span_bound_nat_mono weighted_span_laws (weighted_span_bound_teichmuller_coeff_zero hΨ)
         (Nat.add_le_add_right (Nat.le_add_right 1 _) _)
     · exact weighted_span_bound_nat_mono weighted_span_laws (weighted_span_bound_teichmuller_coeff_zero (weighted_span_bound_pow weighted_span_laws hI M)) (Nat.le_add_left _ _)
@@ -351,7 +351,7 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
     have h := (weighted_span_laws p K n _ _ F₂).2.2.2.2.2.2.2 ζ zWitt c₄ k hZc (Submodule.mem_map_of_mem hRBound)
     rw [AlgHom.toLinearMap_apply, hEvZ] at h
     exact (weighted_span_laws p K n _ _ F₂).1 (by push_cast; linarith) h
-  have hClosed4 := clearInverseWeight_holds p K n (Option η) (Fin N → Ω) F₁ v u₀ (N + 2) (c₄ * k + 1) hn hvu hv₁ _ hmem
+  have hAppl := clearInverseWeight_holds p K n (Option η) (Fin N → Ω) F₁ v u₀ (N + 2) (c₄ * k + 1) hn hvu hv₁ _ hmem
   have hCoeffRep : ∀ j < N, ∃ l, (∏ i, (X - C (e i))).coeff j = (x l).coeff 0 := by
     intro j hj
     obtain ⟨l, hl⟩ := hx j hj
@@ -359,11 +359,11 @@ theorem simple_root_to_weighted_root_sum : WeightedSumFromRootBound := by
     have h : ∏ i, (X - C (e i)) = (∏ i, (X - C (ε i))).map WittVector.constantCoeff := by
       simp [Polynomial.map_prod, he]
     rw [h, coeff_map, hl, constant_coeff_eq_coeff_zero]
-  have hfin := root_sum_mem_evaluatedFiltration p K n N η Ω x e _ hn hCoeffRep _ hClosed4
+  have hfin := root_sum_mem_evaluatedFiltration p K n N η Ω x e _ hn hCoeffRep _ hAppl
   have key : ∑ i, (lossWeight ε i ^ (c₄ * k + 1)).coeff 0 ^ p ^ (n - 1) * ev K _ (Z i) R =
       ∑ i, (v ^ ((c₄ * k + 1) * p ^ (n - 1)) * fun i => ev K _ (Z i) R : Fin N → Ω) i := by
     refine Finset.sum_congr rfl fun i _ => ?_
-    simp only [Pi.mul_apply, Pi.pow_apply, pow_mul, pow_coeff_zero3, hWitness]
+    simp only [Pi.mul_apply, Pi.pow_apply, pow_mul, pow_coeff_zero3, hVDef]
   rw [key]
   exact hfin
 

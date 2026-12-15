@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory NumberField Module
 
-namespace ScalarExtensionReduction
+namespace MainProof4
 
 private theorem int_matrix_cast_mul4 (R : Type) [CommRing R] {ι κ μ : Type} [Fintype κ] (s : Matrix μ κ ℤ)
     (t : Matrix κ ι ℤ) : intMatrixCast R (s * t) = intMatrixCast R s * intMatrixCast R t :=
@@ -201,9 +201,9 @@ private theorem pair_reduction_block_sum {A : ArithmeticModel} {𝔽 : Type} [Fi
       · calc _ = act2 _ (residueBasisMatrix ω π κ) u' k := by rw [residueBasisMatrix_action_apply, residueBasisMatrix_action_apply]; rfl
           _ = y (Sum.inr k) := congrFun hv' k
 
-end ScalarExtensionReduction
+end MainProof4
 
-open ScalarExtensionReduction in
+open MainProof4 in
 theorem scalar_extension_reduction_compatible : ScalarExtensionReductionCompatibility := by
   intro A 𝔽 _ _ ω E π
   refine ⟨fun g ι _ S => ?_, fun ι κ _ _ S S' => pair_reduction_block_sum E π S S', fun ι κ _ _ t S => ?_, fun U => ?_⟩
@@ -217,6 +217,6 @@ theorem scalar_extension_reduction_compatible : ScalarExtensionReductionCompatib
       _ ≤ (A.red π.1 ((E.st.e ι S).map (intMatrixCast ℚ (restrictScalarsMatrix ω t)))).map (residueBasisMatrix ω π κ) :=
           SubmoduleModel.Sub.map_mono2 _ (A.red_shift_bounds π.1 _ _).1
   · simp only [EquivariantScalarExtension.reduce2]
-    rw [E.ext_of_split, red_const_pi, map_stack_residueBasisMatrix_eq]
+    rw [E.st_ext, red_const_pi, map_stack_residueBasisMatrix_eq]
 
 end ArithmeticCore.NumberFields

@@ -10,13 +10,13 @@ import P.ExplicitBounds.N.NumberFieldBasisCoordinateBounds
 import P.Periods.E.ExplicitPeriodEncodingSearch
 
 open ArithBounds.EffectiveBounds
-namespace PeriodLatticeRealization.PeriodEncodingEnumeration
+namespace Reduction24.PeriodEncodingEnumeration
 
 open Module
 
 variable {L : Type} [Field L] [NumberField L] {D R : ℕ}
 
-theorem exists_power_basis {N : ℕ} {z : Fin N → L} (h : IntermediateField.adjoin ℚ (Set.range z) = ⊤)
+theorem exists_primitive_element_bounded {N : ℕ} {z : Fin N → L} (h : IntermediateField.adjoin ℚ (Set.range z) = ⊤)
     (hD : finrank ℚ L ≤ D) : ∃ t ≤ N * D ^ 2, ∃ pb : PowerBasis ℚ L, pb.gen = ∑ i : Fin N,
       (t : L) ^ i.1 * z i := by
   classical
@@ -65,16 +65,16 @@ theorem minpoly_coeff_natAbs_le {x : L} (int : IsIntegral ℤ x) (hD : finrank �
   exact Nat.mul_le_mul_right _ (Nat.choose_le_two_pow _ _)
 
 open Matrix in
-theorem powerBasis_repr_mem_boundedRationals (pb : PowerBasis ℚ L) (int : IsIntegral ℤ pb.gen) (hD : pb.dim ≤ D)
+theorem repr_mem_boundedRationals (pb : PowerBasis ℚ L) (int : IsIntegral ℤ pb.gen) (hD : pb.dim ≤ D)
     (hR : R ≠ 0)
-    (h : ∀ σ : L →+* ℂ, ‖σ pb.gen‖ ≤ R) {c B : ℕ} (hc : c ≠ 0) (hB : rationalPointsSize D R c ≤ B)
+    (h : ∀ σ : L →+* ℂ, ‖σ pb.gen‖ ≤ R) {c B : ℕ} (hc : c ≠ 0) (hB : coordinateBound2 D R c ≤ B)
       {x : L}
     (hx : IsIntegral ℤ (c * x)) (h' : ∀ σ : L →+* ℂ, ‖σ x‖ ≤ R) (i : Fin pb.dim) :
       pb.basis.repr x i ∈ FrameGramIdentities.boundedRationals3 B := by
   have R₁ : (1 : ℝ) ≤ R := Nat.one_le_cast.2 hR.bot_lt
   have c₁ : (1 : ℝ) ≤ c := Nat.one_le_cast.2 hc.bot_lt
   have ib (j) : IsIntegral ℤ (pb.basis j) := pb.basis_eq_pow j ▸ int.pow _
-  have hbStep (σ : L →+* ℂ) (j) : ‖σ (pb.basis j)‖ ≤ R ^ D := by
+  have hBasisBound (σ : L →+* ℂ) (j) : ‖σ (pb.basis j)‖ ≤ R ^ D := by
     rw [pb.basis_eq_pow, map_pow, norm_pow]
     exact (pow_le_pow_left₀ (norm_nonneg _) (h σ) _).trans (pow_le_pow_right₀ R₁ (j.2.le.trans hD))
   have tr (y : L) (i : IsIntegral ℤ y) (s : ∀ σ : L →+* ℂ, ‖σ y‖ ≤ c * R ^ D) (j) :
@@ -86,7 +86,7 @@ theorem powerBasis_repr_mem_boundedRationals (pb : PowerBasis ℚ L) (int : IsIn
     have := norm_sum_le_of_le Finset.univ (f := fun σ : L →ₐ[ℚ] ℂ => σ (y * pb.basis j))
       (n := fun _ => (c * R ^ D * R ^ D : ℝ)) fun σ _ => by
         rw [map_mul, norm_mul]
-        exact mul_le_mul (s σ) (hbStep σ j) (norm_nonneg _) (by positivity)
+        exact mul_le_mul (s σ) (hBasisBound σ j) (norm_nonneg _) (by positivity)
     rw [← trace_eq_sum_embeddings, ← e, Finset.sum_const, Finset.card_univ, AlgHom.card,
       pb.finrank] at this
     simp only [eq_intCast, map_intCast, Complex.norm_intCast, nsmul_eq_mul] at this
@@ -95,7 +95,7 @@ theorem powerBasis_repr_mem_boundedRationals (pb : PowerBasis ℚ L) (int : IsIn
     push_cast
     rw [two_mul, pow_add]
     linarith
-  choose A A₁ A₂ using fun i => tr _ (ib i) fun σ => (hbStep σ i).trans (le_mul_of_one_le_left (by
+  choose A A₁ A₂ using fun i => tr _ (ib i) fun σ => (hBasisBound σ i).trans (le_mul_of_one_le_left (by
     positivity) c₁)
   choose t t₁ t₂ using tr _ hx fun σ => by
     rw [map_mul, norm_mul, map_natCast, Complex.norm_natCast]
@@ -115,7 +115,7 @@ theorem powerBasis_repr_mem_boundedRationals (pb : PowerBasis ℚ L) (int : IsIn
     refine (mul_le_mul_of_nonneg_left this c.cast_nonneg).trans ?_
     rw [← Nat.cast_mul, Nat.cast_le, ← mul_assoc]
     refine le_trans ?_ hB
-    unfold rationalPointsSize
+    unfold coordinateBound2
     gcongr
   refine FrameGramIdentities.mem_bounded_rationals_of_ratio (p := ((of A).updateCol i t).det)
     (mul_ne_zero d₀ (Nat.cast_ne_zero.2 hc)) ?_
@@ -133,4 +133,4 @@ theorem powerBasis_repr_mem_boundedRationals (pb : PowerBasis ℚ L) (int : IsIn
     split_ifs
     exacts [t₂ j, A₂ j k]
 
-end PeriodLatticeRealization.PeriodEncodingEnumeration
+end Reduction24.PeriodEncodingEnumeration

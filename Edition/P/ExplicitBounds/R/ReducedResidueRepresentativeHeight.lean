@@ -44,12 +44,14 @@ private theorem quartic_le_next_growth {a : ℕ} {G G' : ℕ → ℕ} (h : Forwa
 private theorem exists_small_residue_representative (d : ℕ) (F : Type) [Field F] [NumberField F]
     (hd : finrank ℚ F = d) (x : 𝓞 F) (m : ℤ) (hm : m ≠ 0) :
     ∃ y : 𝓞 F, (m : 𝓞 F) ∣ x - y ∧
-      logHouse y ≤ ArithmeticCore.integerLogHeight m + (2 * (d : ℝ) * (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) + d) * onePlusLogAbsDiscriminant
+      logHouse y ≤ ArithmeticCore.integerLogHeight m + (2 * (d : ℝ) * (IntegralCoordinateTransfer.coordinateHeightFactor d :
+          ℝ) + d) * onePlusLogAbsDiscriminant
           F := by
   obtain ⟨θ, f, Δ, co, hT⟩ := PeriodBounds.QuotientAndDeterminantSizeBounds.exists_integral_coordinate_data2 F d hd
   have hD : 1 ≤ onePlusLogAbsDiscriminant F := PeriodBounds.QuotientAndDeterminantSizeBounds.one_le_log_discr_bound
   have hK : logHouse θ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.hLogHouseLe3
-  have hΔ : ArithmeticCore.integerLogHeight Δ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.deltaHeight
+  have hΔ : ArithmeticCore.integerLogHeight Δ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d :
+      ℝ) * onePlusLogAbsDiscriminant F := hT.deltaHeight
   have hMulNe : Δ * m ≠ 0 := mul_ne_zero hT.ne_zero hm
   set q : Fin d → ℤ := fun a => co x a / (Δ * m) with hq
   set y : 𝓞 F := x - (m : 𝓞 F) * ∑ a : Fin d, q a • θ ^ (a : ℕ) with hy
@@ -74,7 +76,8 @@ private theorem exists_small_residue_representative (d : ℕ) (F : Type) [Field 
   have h1 := NumberFieldReduction2.logHouse_le_of_mul y _ hDeltaNe
   rw [hd, NumberFieldReduction2.logHouse_intCast] at h1
   have hTermBound : ∀ a ∈ (Finset.univ : Finset (Fin d)),
-      logHouse ((co x a % (Δ * m)) • θ ^ (a : ℕ)) ≤ ArithmeticCore.integerLogHeight Δ + ArithmeticCore.integerLogHeight m + d * logHouse θ := by
+      logHouse ((co x a % (Δ * m)) • θ ^ (a : ℕ)) ≤ ArithmeticCore.integerLogHeight Δ +
+          ArithmeticCore.integerLogHeight m + d * logHouse θ := by
     intro a _
     have r1 := PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_int_smul_le (co x a % (Δ * m)) (θ ^ (a : ℕ))
     have r2 : ArithmeticCore.integerLogHeight (co x a % (Δ * m)) ≤ ArithmeticCore.integerLogHeight (Δ * m) := by
@@ -90,15 +93,19 @@ private theorem exists_small_residue_representative (d : ℕ) (F : Type) [Field 
       mul_le_mul_of_nonneg_right (by exact_mod_cast a.isLt.le) (PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_nonneg4 θ)
     linarith
   have hB : 0 ≤ ArithmeticCore.integerLogHeight Δ + ArithmeticCore.integerLogHeight m + d * logHouse θ := by
-    have := PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg Δ; have := PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg m
+    have := PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg Δ; have :=
+        PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg m
     have := mul_nonneg (Nat.cast_nonneg d : (0 : ℝ) ≤ d) (PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_nonneg4 θ)
     linarith
   have h2 := PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_sum_le_add_card Finset.univ _ hB hTermBound
   rw [← key, Finset.card_univ, Fintype.card_fin] at h2
-  have hDeltaLe : ((d : ℝ) - 1) * ArithmeticCore.integerLogHeight Δ ≤ d * ArithmeticCore.integerLogHeight Δ := by nlinarith [PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg Δ]
-  have hDeltaBound : (d : ℝ) * ArithmeticCore.integerLogHeight Δ ≤ d * ((IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F) :=
+  have hDeltaLe : ((d : ℝ) - 1) * ArithmeticCore.integerLogHeight Δ ≤ d * ArithmeticCore.integerLogHeight
+      Δ := by nlinarith [PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg Δ]
+  have hDeltaBound : (d : ℝ) * ArithmeticCore.integerLogHeight Δ ≤ d * ((IntegralCoordinateTransfer.coordinateHeightFactor d :
+      ℝ) * onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_left hΔ (Nat.cast_nonneg d)
-  have hThetaBound : (d : ℝ) * logHouse θ ≤ d * ((IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F) :=
+  have hThetaBound : (d : ℝ) * logHouse θ ≤ d * ((IntegralCoordinateTransfer.coordinateHeightFactor d :
+      ℝ) * onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg d)
   have hdLe : (d : ℝ) ≤ d * onePlusLogAbsDiscriminant F := le_mul_of_one_le_right (Nat.cast_nonneg d) hD
   nlinarith
@@ -115,7 +122,8 @@ theorem ForwardStepInputs.reduced_representative_exists : holdsAfterForwardStep 
   intro a G G' h F _ _ x m hm
   obtain ⟨y, hy, hle⟩ := exists_small_residue_representative _ F rfl x m hm
   refine ⟨y, hy, hle.trans ?_⟩
-  have hD : 0 ≤ onePlusLogAbsDiscriminant F := zero_le_one.trans (PeriodBounds.QuotientAndDeterminantSizeBounds.one_le_log_discr_bound (F := F))
+  have hD : 0 ≤ onePlusLogAbsDiscriminant F := zero_le_one.trans
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.one_le_log_discr_bound (F := F))
   have h1 := coordinate_height_factor_quartic_le (finrank ℚ F)
   have h2 : (81 * ((finrank ℚ F : ℝ) + 1) ^ 4) ≤ G' (finrank ℚ F) := by
     exact_mod_cast quartic_le_next_growth h (finrank ℚ F)

@@ -58,7 +58,7 @@ namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FrameSpecialization ArithmeticCore.V.Vojta.PolynomialBoundProperties
   ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.EffectiveMonicGeneratorExists
   ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.MonicRelationTools StatementData
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open Fintype (card)
 
 theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimination) (derivative : LinearFormDerivativeRecovery)
@@ -168,15 +168,15 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
     ⟨toUnivariate3 (specializeMiddleNat μ (pderiv (Sum.inr (Sum.inr none)) wOne)),
       by rw [map_specialize_params_to_univariate, specialize_params_specialize_middle_nat, ← pderiv_specialize_params, hDomain],
       univariate_coefficient_bound_to_univariate (hSubstBound (bounded_pderiv hWOneBound _))⟩
-  have hA : ∀ l, ∃ localAux : Polynomial (MvPolynomial ((γ ⊕ (V.support ⊕ V₂.support)) ⊕ Fin s) ℤ),
-      localAux.map (specializeParams2 c').toRingHom =
+  have hA : ∀ l, ∃ liftPoly5 : Polynomial (MvPolynomial ((γ ⊕ (V.support ⊕ V₂.support)) ⊕ Fin s) ℤ),
+      liftPoly5.map (specializeParams2 c').toRingHom =
           optionEquivLeft F (Fin s) (specializeNat μ (-pderiv (Sum.inl l) V)) ∧
         UnivariateCoefficientBound (2 * (V.totalDegree + 1 + V.support.card) +
-          2 * (V.totalDegree + 1 + V.support.card) * G^[2] g) localAux := fun l =>
+          2 * (V.totalDegree + 1 + V.support.card) * G^[2] g) liftPoly5 := fun l =>
     ⟨toUnivariate3 (specializeMiddleNat μ (-pderiv (Sum.inr (Sum.inl l)) wOne)),
       by rw [map_specialize_params_to_univariate, specialize_params_specialize_middle_nat, map_neg, ← pderiv_specialize_params, hDomain],
       univariate_coefficient_bound_to_univariate (hSubstBound (bounded_neg2 (bounded_pderiv hWOneBound _)))⟩
-  choose localAux hFieldMap hAStep using hA
+  choose liftPoly5 hFieldMap hAStep using hA
   have he := eval_params_vars_eq_aeval_comp_specialize c' (x ∘ e)
   have hEvalMap : ∀ (q : Polynomial (MvPolynomial ((γ ⊕ (V.support ⊕ V₂.support)) ⊕ Fin s) ℤ)) (y : K),
       evalCoeffPoly (algebraMap F K ∘ c') (x ∘ e) y q =
@@ -209,7 +209,7 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
   have hMatVec : evalCoeffPoly (algebraMap F K ∘ c') (x ∘ e) theta auxValue =
       aeval (linearFormSpecialization μ x (x ∘ e)) (pderiv (Sum.inr none) V) := by
     rw [hEvalMap, hMapSpec, eval2_option_equiv_left_eq_aeval6, hEvalSubst]
-  have hAv : ∀ l, evalCoeffPoly (algebraMap F K ∘ c') (x ∘ e) theta (localAux l) =
+  have hAv : ∀ l, evalCoeffPoly (algebraMap F K ∘ c') (x ∘ e) theta (liftPoly5 l) =
       -aeval (linearFormSpecialization μ x (x ∘ e)) (pderiv (Sum.inl l) V) := by
     intro l
     rw [hEvalMap, hFieldMap, eval2_option_equiv_left_eq_aeval6, hEvalSubst, map_neg]
@@ -240,7 +240,7 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
       2 * (V.totalDegree + 1 + V.support.card) +
       2 * (V.totalDegree + 1 + V.support.card) * G^[2] g + (V₂.totalDegree + 1 + V₂.support.card) :=
     Polynomial.natDegree_map_le.trans (hAuxBound.1.trans (Nat.le_add_right _ _))
-  have hAD : ∀ l, ((localAux l).map (specializeParams2 c').toRingHom).natDegree ≤
+  have hAD : ∀ l, ((liftPoly5 l).map (specializeParams2 c').toRingHom).natDegree ≤
       2 * (V.totalDegree + 1 + V.support.card) +
       2 * (V.totalDegree + 1 + V.support.card) * G^[2] g + (V₂.totalDegree + 1 + V₂.support.card) :=
     fun l => Polynomial.natDegree_map_le.trans ((hAStep l).1.trans (Nat.le_add_right _ _))
@@ -294,7 +294,7 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
           (V₂.totalDegree + 1 + V₂.support.card)) auxValue,
     fun l => scale_transfer_props (W₂.coeff (d + 1)) (2 * (V.totalDegree + 1 + V.support.card) +
       2 * (V.totalDegree + 1 + V.support.card) * G^[2] g +
-          (V₂.totalDegree + 1 + V₂.support.card)) (localAux l),
+          (V₂.totalDegree + 1 + V₂.support.card)) (liftPoly5 l),
     ⟨rfl, ?_, ?_⟩, ?_, ?_, ?_, ?_, Polynomial.monic_X_pow_add hRemainderDegreeLt, ?_⟩
   rotate_left 6
   · dsimp only
@@ -302,7 +302,7 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
     refine ⟨hScaledThetaEval, is_minimal_at_root_of_scaled_minimality c' (x ∘ e) theta _ (d + 1) _ hMonicSumDegree hMappedLeadCoeffNe hVTwoEval, ?_, fun l => ?_⟩
     · rw [hPolyEvalSpec auxValue _ hBD, hMatVec]
       exact mul_ne_zero (pow_ne_zero _ hEvalLeadCoeffNe) hDerivativeCond
-    · rw [hPolyEvalSpec auxValue _ hBD, hPolyEvalSpec (localAux l) _ (hAD l), hMatVec, hAv l, ← hxl l]
+    · rw [hPolyEvalSpec auxValue _ hBD, hPolyEvalSpec (liftPoly5 l) _ (hAD l), hMatVec, hAv l, ← hxl l]
       ring
   · rw [Fintype.card_sum, Fintype.card_sum, Fintype.card_coe, Fintype.card_coe]
     have h4 := hg (by norm_num : 3 + 1 = 4) hVSupportCardLe hVTwoSupportCardLe

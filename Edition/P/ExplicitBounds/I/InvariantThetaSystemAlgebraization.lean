@@ -6,7 +6,7 @@ having the prescribed lattice kernel.
 
 import P.ExplicitBounds.T.ThetaUniformizationAndConjugation
 
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6
 namespace ArithBounds.ThetaAlgebraization
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial
@@ -256,7 +256,7 @@ include h t2 fl hu
 
 private theorem uniformization_map_add2 (z w : E) : u (z + w) = u z + u w := by
   obtain ⟨y, hy⟩ := c.exists_projective_coords_of_local_ring (u z + u w).toSchemeHom
-  obtain ⟨p, d, p1, p2, hStep16⟩ := h.laws_of_lattice_preserving_map h (.proj 0 + .proj 1 : (Fin 2 → E) →L[ℂ] E)
+  obtain ⟨p, d, p1, p2, hDecomp44⟩ := h.laws_of_lattice_preserving_map h (.proj 0 + .proj 1 : (Fin 2 → E) →L[ℂ] E)
     (fun z hz => add_mem (hz 0) (hz 1)) ![z, w]
   let k : (Σ _ : Fin 2, ι) → Σ _ : Fin 3, ι := fun s => ⟨s.1.castSucc, s.2⟩
   have hq : ∀ i j, IsWeightedHomogeneous (fun s : Σ _ : Fin 3, ι => Finsupp.single s.1 1)
@@ -294,14 +294,14 @@ private theorem uniformization_map_add2 (z w : E) : u (z + w) = u z + u w := by
     exacts [hu z, hu w, hy]
   have r := fun i j => addition_relation_base_change c t2 (hq' i j) (addition_relation_of_analytic_lifts fl
     (hq' i j) fun z w => by
-    obtain ⟨a, ha⟩ := hStep16 ![z, w]
+    obtain ⟨a, ha⟩ := hDecomp44 ![z, w]
     have e1 : (fun s : Σ _ : Fin 3, ι => f (![z, w, z + w] s.1) s.2) =
         fun s => ![f z, f w, f (z + w)] s.1 s.2 := by
       ext ⟨j, i⟩
       fin_cases j <;> rfl
     rw [e1, hEvalEq7 z w _ a ha]
     ring) ℂ e (u z) (u w) mulVec_coeff_eigen
-  obtain ⟨a, ha⟩ := hStep16 ![z, w]
+  obtain ⟨a, ha⟩ := hDecomp44 ![z, w]
   have a0 : a ≠ 0 := by
     rintro rfl
     exact p2 (ha.trans (zero_smul _ _))
@@ -340,7 +340,7 @@ private theorem exists_additive_uniformization :
 
 end
 
-theorem ProjectiveLatticeUniformization.exists_charts_of_invariant_system (h : ProjectiveLatticeUniformization e Λ f) (K : AlgebraicIntermediateField)
+theorem ProjectiveLatticeUniformization.exists_abelianVariety_realization (h : ProjectiveLatticeUniformization e Λ f) (K : AlgebraicIntermediateField)
     (hK : ∀ σ : RingAut ℂ, (∀ x ∈ K, σ (e x) = e x) → ∃ φ : E ⧸ Λ →+ E ⧸ Λ, isThetaConjugation f σ φ) :
     ∃ (A : AbelianVariety4 K) (c : ProjectiveCoordinateCover A.X ι) (u : E →+ Points2 A
       (e.comp (algebraMap K RationalAlgebraicClosure))),
@@ -415,8 +415,8 @@ theorem ProjectiveLatticeUniformization.exists_charts_of_invariant_system (h : P
       ∃ c : ℂ, c ≠ 0 ∧ (fun i => e (x a i)) = c • f z := fun a z k => by
     obtain ⟨c, c0, r⟩ := hx a z k
     exact ⟨c⁻¹, inv_ne_zero c0, by rw [r, inv_smul_smul₀ c0]⟩
-  obtain ⟨A, c, θ, -, t2, hEstimate13⟩ := hOrderAux.exists_projective_model_charts fun a₀ => by
-    obtain ⟨p, d, p1, p2, hStep16⟩ :=
+  obtain ⟨A, c, θ, -, t2, hEstimate13⟩ := hOrderAux.exists_abelianVariety fun a₀ => by
+    obtain ⟨p, d, p1, p2, hDecomp44⟩ :=
       ((h.laws_of_lattice_preserving_map h (.proj 0 - .proj 1 : (Fin 2 → E) →L[ℂ] E)
       fun z hz => sub_mem (hz 0) (hz 1)).congr
       (x' := fun (a : G × G) (j : Fin 2) i => e (x (![a.1, a.2] j) i))
@@ -424,9 +424,9 @@ theorem ProjectiveLatticeUniformization.exists_charts_of_invariant_system (h : P
         Fin.forall_fin_two.2 ⟨flip _ _ (rep _), flip _ _ (rep _)⟩,
         (hx (a.1 - a.2) (a.1.1.out - a.2.1.out) (by
           rw [QuotientAddGroup.mk_sub, rep, rep]; rfl)).imp fun _ k => k.2⟩) a₀
-    simp only [eval2_embedded_coordinates] at p2 hStep16
+    simp only [eval2_embedded_coordinates] at p2 hDecomp44
     exact ⟨p, d, p1, fun n => p2 (funext fun k => (congrArg e (congrFun n k)).trans (map_zero e)),
-      fun a => (hStep16 a).elim fun _ r => exists_algebraic_scalar (x0 _) r⟩
+      fun a => (hDecomp44 a).elim fun _ r => exists_algebraic_scalar (x0 _) r⟩
   have unit : ∀ z, ∃ j, IsUnit (f z j) := fun z =>
     (Function.ne_iff.1 (h.ne z)).imp fun _ k => Ne.isUnit k
   choose u hu using fun z =>

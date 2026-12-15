@@ -260,7 +260,7 @@ theorem exceptional_j_bound_of_aux_polys : HeightBoundOfAuxiliaryPolynomials := 
         (algebraMap F L (jInv2 W) - 1728)) : ℝ) * log (Ideal.absNorm w.asIdeal) := by
     simp only [map_mul, map_sub, map_ofNat]
   rw [hsum]
-  have hdeg : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
+  have hDegPos : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
   have hCases : ∀ (P : MvPolynomial (Fin 2) ℚ) (M D : ℕ) (H : ℝ), 0 < M → 1 ≤ H →
       (∀ i, P.degreeOf i ≤ D) → HasBoundedIntegerCoeffs H P → VanishesAlongAdaptedLifts p M P →
       MvPolynomial.aeval ![algebraMap F L (jInv2 W), torsionInvariant (W.baseChange L) p T] P ≠ 0 →
@@ -284,8 +284,8 @@ theorem exceptional_j_bound_of_aux_polys : HeightBoundOfAuxiliaryPolynomials := 
         ![algebraMap F L (jInv2 W), torsionInvariant (W.baseChange L) p T] P) ≤
         Real.log H + 2 * Real.log (D + 1) + D * (ht (jInv2 W) + (ht (jInv2 W) + 100 * log p)) :=
       k2.trans (by nlinarith [hHtTorsion])
-    rw [div_le_div_iff₀ hdeg hMr]
-    nlinarith [mul_le_mul_of_nonneg_left hFirstTerm hdeg.le]
+    rw [div_le_div_iff₀ hDegPos hMr]
+    nlinarith [mul_le_mul_of_nonneg_left hFirstTerm hDegPos.le]
   have hBAux : ∀ i, B.degreeOf i ≤ 99999 := fun i => by have := hBDegree i; omega
   have hOneLeH : (1 : ℝ) ≤ (p : ℝ) ^ 10 ^ 11 := one_le_pow₀ hp1
   have hEntropyLe : (1 : ℝ) ≤ (p : ℝ) ^ 10 ^ 33 := one_le_pow₀ hp1

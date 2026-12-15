@@ -13,7 +13,8 @@ public section
 
 namespace ArithmeticResults.HyperellipticHeights
 
-open Polynomial ArithmeticResults.QuadraticModelGenusFormula ArithmeticResults.Curves2 ArithmeticResults.ConjugateSquareBounds ArithmeticResults.RelativeHeightBounds ArithmeticCore.V.Vojta
+open Polynomial ArithmeticResults.QuadraticModelGenusFormula ArithmeticResults.Curves2
+    ArithmeticResults.ConjugateSquareBounds ArithmeticResults.RelativeHeightBounds ArithmeticCore.V.Vojta
 
 theorem sample_admissible_configuration :
     HasGeneralPositionPoints (X ^ 2 - C X : ℚ[X][X]) ![((1 : ℚ), (1 : ℚ)), (4, 2)] := by
@@ -45,7 +46,8 @@ structure CorollaryPipeline : Prop where
   cluster : ∀ B n N N' : ℕ, QuantitativePolynomialCover B n N → QuantitativeCurveSquareBound n 2 N' →
     QuantitativeQuadraticFieldBound B (N + 2 * n * (B + N') + 1)
   patternTail : ∀ B : ℕ, SexticGenusTwoPointBound B → LineOrCircleExtension (B + 2)
-  importedPlaneHeightTheorem : ∀ B N : ℕ, QuantitativeQuadraticFieldBound B N → LineOrCircleExtension B → RationalDistanceStructureAt (B + N + 1)
+  importedPlaneHeightTheorem : ∀ B N : ℕ, QuantitativeQuadraticFieldBound B N → LineOrCircleExtension B →
+      RationalDistanceStructureAt (B + N + 1)
   importedLogarithmicGeneralBound : ∀ N : ℕ, RationalDistanceStructureAt N → GeneralPositionBoundAt (N + 7)
 
 theorem CorollaryPipeline.plane_bound_of_pipeline (h : CorollaryPipeline) {R C : ℕ → ℕ → ℕ} {U : ℕ → ℕ} {B : ℕ}

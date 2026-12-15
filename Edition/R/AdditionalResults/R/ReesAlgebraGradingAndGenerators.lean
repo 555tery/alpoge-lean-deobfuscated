@@ -104,12 +104,12 @@ private theorem monomial_subtype_mem_rees_component (I : Ideal R) {n : ℕ} {r :
 
 theorem iSup_rees_component_eq_top (I : Ideal R) : (⨆ n : ℕ, reesComponent I n) = ⊤ := by
   refine Submodule.eq_top_iff'.2 fun p => ?_
-  have hVal2 : ∀ x y : ↥(reesAlgebra I),
+  have hStandard9 : ∀ x y : ↥(reesAlgebra I),
       (reesAlgebra I).val x = (reesAlgebra I).val y → x = y := fun _ _ h => Subtype.ext h
   have hsum : p = ∑ i ∈ (p : R[X]).support,
       (⟨Polynomial.monomial i ((p : R[X]).coeff i),
         reesAlgebra.monomial_mem.mpr (rees_coeff_mem_ideal_pow I p i)⟩ : ↥(reesAlgebra I)) :=
-    hVal2 _ _ (by rw [map_sum]; exact Polynomial.as_sum_support _)
+    hStandard9 _ _ (by rw [map_sum]; exact Polynomial.as_sum_support _)
   rw [hsum]
   exact sum_mem fun i _ => Submodule.mem_iSup_of_mem i
     (monomial_subtype_mem_rees_component I (rees_coeff_mem_ideal_pow I p i))
@@ -190,9 +190,9 @@ private theorem rees_homogeneous_term_mem_component (I : Ideal R) (p : ↥(reesA
 
 private theorem rees_eq_sum_homogeneous_terms (I : Ideal R) (p : ↥(reesAlgebra I)) :
     p = ∑ i ∈ (p : R[X]).support, reesHomogeneousTerm I p i := by
-  have hVal2 : ∀ x y : ↥(reesAlgebra I),
+  have hStandard9 : ∀ x y : ↥(reesAlgebra I),
       (reesAlgebra I).val x = (reesAlgebra I).val y → x = y := fun _ _ h => Subtype.ext h
-  exact hVal2 _ _ (by rw [map_sum]; exact Polynomial.as_sum_support _)
+  exact hStandard9 _ _ (by rw [map_sum]; exact Polynomial.as_sum_support _)
 
 private theorem succ_monomial_mem_generator_span (I : Ideal R) :
     ∀ (n : ℕ) (r : R), r ∈ I ^ (n + 1) →
@@ -216,13 +216,13 @@ private theorem succ_monomial_mem_generator_span (I : Ideal R) :
     · intro m hm a ha x hx
       have hy : reesMonomial I (n + 1) m hm ∈ Ideal.span (Set.range (reesGenerator I)) :=
         ih m hm (reesMonomial I (n + 1) m hm) rfl
-      have hSelection : ((reesMonomial I (n + 1) m hm * reesGenerator I ⟨a, ha⟩ : ↥(reesAlgebra I)) : R[X])
+      have hCoeffZero38 : ((reesMonomial I (n + 1) m hm * reesGenerator I ⟨a, ha⟩ : ↥(reesAlgebra I)) : R[X])
           = Polynomial.monomial (n + 1 + 1) (m * a) := by
         show (Polynomial.monomial (n + 1) m : R[X]) * Polynomial.monomial 1 a
             = Polynomial.monomial (n + 1 + 1) (m * a)
         rw [Polynomial.monomial_mul_monomial]
       have hxe : x = reesMonomial I (n + 1) m hm * reesGenerator I ⟨a, ha⟩ :=
-        Subtype.ext (hx.trans hSelection.symm)
+        Subtype.ext (hx.trans hCoeffZero38.symm)
       rw [hxe]
       exact Ideal.mul_mem_right _ _ hy
     · intro s hs t ht hs' ht' x hx
@@ -314,12 +314,12 @@ private theorem exists_monomial_in_generator_adjoin (I : Ideal R) :
 theorem adjoin_rees_generators_eq_top (I : Ideal R) :
     Algebra.adjoin R (Set.range (reesGenerator I)) = ⊤ := by
   refine Algebra.eq_top_iff.2 fun p => ?_
-  have hVal2 : ∀ x y : ↥(reesAlgebra I),
+  have hStandard9 : ∀ x y : ↥(reesAlgebra I),
       (reesAlgebra I).val x = (reesAlgebra I).val y → x = y := fun _ _ h => Subtype.ext h
   have hsum : p = ∑ i ∈ (p : R[X]).support,
       (⟨Polynomial.monomial i ((p : R[X]).coeff i),
         reesAlgebra.monomial_mem.mpr (rees_coeff_mem_ideal_pow I p i)⟩ : ↥(reesAlgebra I)) :=
-    hVal2 _ _ (by rw [map_sum]; exact Polynomial.as_sum_support _)
+    hStandard9 _ _ (by rw [map_sum]; exact Polynomial.as_sum_support _)
   rw [hsum]
   refine sum_mem fun i _ => ?_
   obtain ⟨x, hx, hxv⟩ :=
@@ -435,7 +435,7 @@ theorem rees_degree_zero_hom_injective (I : Ideal R) :
 theorem rees_degree_zero_hom_surjective (I : Ideal R) :
     Function.Surjective (reesDegreeZeroHom I) := by
   rintro ⟨x, hx⟩
-  have hSelection : ∀ i, i ≠ 0 → ((x : ↥(reesAlgebra I)) : R[X]).coeff i = 0 :=
+  have hCoeffZero38 : ∀ i, i ≠ 0 → ((x : ↥(reesAlgebra I)) : R[X]).coeff i = 0 :=
     (mem_rees_component_iff_coeff_zero I 0 x).1 hx
   refine ⟨((x : ↥(reesAlgebra I)) : R[X]).coeff 0, Subtype.ext (Subtype.ext ?_)⟩
   show (Polynomial.monomial 0 (((x : ↥(reesAlgebra I)) : R[X]).coeff 0) : R[X])
@@ -444,7 +444,7 @@ theorem rees_degree_zero_hom_surjective (I : Ideal R) :
   rcases eq_or_ne i 0 with rfl | hi
   · simp
   · rw [Polynomial.coeff_monomial, if_neg (Ne.symm hi)]
-    exact (hSelection i hi).symm
+    exact (hCoeffZero38 i hi).symm
 
 theorem rees_degree_zero_hom_bijective (I : Ideal R) :
     Function.Bijective (reesDegreeZeroHom I) :=

@@ -61,7 +61,8 @@ theorem columnSpan_eq_top_of_basis_columns [DecidableEq ρ] {v : Matrix ρ κ �
   refine mapVector_le_columnSpan2 v U i (mem_vectorImage.2 ⟨x j, hU ▸ mem_top2 _, funext fun j' => ?_⟩)
   by_cases e : j' = j <;> simp [hWitness, e]
 
-theorem columnSpan_top_of_has_basis_columns [DecidableEq ρ] {v : Matrix ρ κ ℤ} (hWitness : HasStandardBasisColumns v) : columnSpan (M := M) v ⊤ = ⊤ :=
+theorem columnSpan_top_of_has_basis_columns [DecidableEq ρ] {v : Matrix ρ κ ℤ} (hWitness : HasStandardBasisColumns v) :
+    columnSpan (M := M) v ⊤ = ⊤ :=
   columnSpan_eq_top_of_basis_columns fun j => (hWitness j).imp fun _ h => ⟨rfl, h⟩
 
 theorem map_columnSpan (p : Matrix ρ' ρ ℤ) (v : Matrix ρ κ ℤ) (U : κ → M.Sub Unit) :

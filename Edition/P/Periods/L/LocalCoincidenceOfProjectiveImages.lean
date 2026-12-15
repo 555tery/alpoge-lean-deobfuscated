@@ -8,7 +8,7 @@ import P.Periods.T.ThetaDerivativesAndDivisionHeights
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix MvPolynomial Filter Topology
 
@@ -26,18 +26,18 @@ def ComplexLinearlyEquivalent (Λ Λ' : AddSubgroup (Fin g → ℂ)) : Prop :=
 structure IsProjectiveLatticeEmbedding (f : (Fin g → ℂ) → ι → ℂ) (Λ : AddSubgroup (Fin g → ℂ)) : Prop where
   differentiable : Differentiable ℂ f
   ne_zero : ∀ z, f z ≠ 0
-  projectiveImmersion : ∀ z t (c : ℂ), fderiv ℂ f z t = c • f z → t = 0
+  hDerivNondeg : ∀ z t (c : ℂ), fderiv ℂ f z t = c • f z → t = 0
   fibre : ∀ z w, (∃ c : ℂ, f z = c • f w) ↔ z - w ∈ Λ
   compact : ∃ K, IsCompact K ∧ ∀ z, ∃ w ∈ K, z - w ∈ Λ
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.HolomorphicDivision
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix MvPolynomial Filter Topology
 
@@ -60,7 +60,7 @@ private theorem hasStrictFDerivAt_eval [DecidableEq ι] (x : ι → ℂ) (P : Mv
     rw [Finset.sum_eq_single v (fun u _ hu => by simp [hu.symm]) (by simp)]
     simp
 
-private theorem local_model_log_estimate [DecidableEq ι] {κ : Type} [Fintype κ] (e : κ → ι) {Q : ι →
+private theorem exists_strict_fderiv_equiv [DecidableEq ι] {κ : Type} [Fintype κ] (e : κ → ι) {Q : ι →
     MvPolynomial ι ℂ} {x : ι → ℂ}
     (hQ : ∀ b ∉ Set.range e, (∀ i ∈ (Q b).vars, i = b ∨ i ∈ Set.range e) ∧
       eval x (pderiv b (Q b)) ≠ 0) :
@@ -105,7 +105,7 @@ theorem IsProjectiveLatticeEmbedding.eventually_proportional_of_common_eqns [Dec
     rintro rfl
     exact h.ne_zero w (by simpa using hw)
   obtain ⟨D, hD, hΦ⟩ :=
-    local_model_log_estimate e (Q := Q) (x := f w) fun b hb => ⟨(hQ b hb).2.1, (hQ b hb).2.2.2.2⟩
+    exists_strict_fderiv_equiv e (Q := Q) (x := f w) fun b hb => ⟨(hQ b hb).2.1, (hQ b hb).2.2.2.2⟩
   set Φ : (ι → ℂ) → ι → ℂ := fun y i => if i ∈ Set.range e then y i else eval y (Q i) with hDeriv
   let G : ℂ × (Fin g → ℂ) → ι → ℂ := fun p => p.1 • f' p.2
   have hf' : HasStrictFDerivAt f' (fderiv ℂ f' w') w' :=
@@ -133,7 +133,7 @@ theorem IsProjectiveLatticeEmbedding.eventually_proportional_of_common_eqns [Dec
         exact (hD _ k).trans (congrFun hWitness k)
       · exact hGEq3 v b hb
     replace h1 : c • fderiv ℂ f' w' v.2 + v.1 • f' w' = 0 := h1
-    have h2 : v.2 = 0 := h'.projectiveImmersion w' v.2 (-(c⁻¹ * v.1)) <| by
+    have h2 : v.2 = 0 := h'.hDerivNondeg w' v.2 (-(c⁻¹ * v.1)) <| by
       rw [← inv_smul_smul₀ hc (fderiv ℂ f' w' v.2), eq_neg_of_add_eq_zero_left h1, smul_neg,
         smul_smul, neg_smul]
     rw [h2, map_zero, smul_zero, zero_add] at h1
@@ -158,6 +158,6 @@ theorem IsProjectiveLatticeEmbedding.eventually_proportional_of_common_eqns [Dec
   · rw [hPhiSpec6 p b hb]
     simp only [hDeriv, ite_eq_right hb, (hQ b hb).2.2.1]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

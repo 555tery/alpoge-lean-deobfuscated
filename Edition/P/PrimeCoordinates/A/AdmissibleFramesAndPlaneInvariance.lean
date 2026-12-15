@@ -18,7 +18,8 @@ variable {k V X : Type*} [Field k] [AddCommGroup V] [Module k V] {P : Submodule 
   (shearMatrix : ∀ u ∈ P, ∀ v ∈ P, LinearIndependent k ![u, v] → B (u + v) v = B u v)
 include symm scale shearMatrix
 
-theorem pair_eq_of_left_linear_combination {u v : V} (hu : u ∈ P) (hWitness : v ∈ P) (h : LinearIndependent k ![u, v]) {a : k} (ha : a ≠ 0)
+theorem pair_eq_of_left_linear_combination {u v : V} (hu : u ∈ P) (hWitness : v ∈ P) (h : LinearIndependent k ![u,
+    v]) {a : k} (ha : a ≠ 0)
     (b : k) : B (a • u + b • v) v = B u v := by
   obtain rfl | hb := eq_or_ne b 0
   · rw [zero_smul, add_zero, scale a u v ha]
@@ -67,13 +68,16 @@ structure Frame2 (u v : CoordSpace p) (φ ψ : CoordDual p) : Prop where
   eq₁ : φ v = 0
   eq₂ : ψ u = 0
 
-theorem Frame2.symm (h : Frame2 u v φ ψ) : Frame2 v u ψ φ := ⟨h.integrablePt, h.integrableShift, h.hPsiVNeZero, h.hPhiUNeZero, h.eq₂, h.eq₁⟩
+theorem Frame2.symm (h : Frame2 u v φ ψ) : Frame2 v u ψ φ := ⟨h.integrablePt, h.integrableShift, h.hPsiVNeZero,
+    h.hPhiUNeZero, h.eq₂, h.eq₁⟩
 
 theorem frameMatrix_coord {i j : ℕ} (h : i ≠ j) : Frame2 (e p i) (e p j) (coordForm2 p i) (coordForm2 p j) :=
   ⟨admissible_coordForm i, admissible_coordForm j, by simp, by simp, by simp [h], by simp [h.symm]⟩
 
-theorem frameMatrix_projective {s t : OnePoint (ZMod p)} (h : s ≠ t) : Frame2 (projectiveVector s) (projectiveVector t) (projectiveForm2 t) (projectiveForm2 s) :=
-  ⟨admissible_projectiveForm t, admissible_projectiveForm s, mt projectiveForm_vector_eq_zero_iff.1 h.symm, mt projectiveForm_vector_eq_zero_iff.1 h, projectiveForm_vector_eq_zero_iff.2 rfl,
+theorem frameMatrix_projective {s t : OnePoint (ZMod p)} (h : s ≠ t) : Frame2 (projectiveVector s)
+    (projectiveVector t) (projectiveForm2 t) (projectiveForm2 s) :=
+  ⟨admissible_projectiveForm t, admissible_projectiveForm s, mt projectiveForm_vector_eq_zero_iff.1 h.symm,
+      mt projectiveForm_vector_eq_zero_iff.1 h, projectiveForm_vector_eq_zero_iff.2 rfl,
     projectiveForm_vector_eq_zero_iff.2 rfl⟩
 
 theorem span_pair_eq_add_smul {k V : Type*} [Field k] [AddCommGroup V] [Module k V] (x y : V) (c : k) :
@@ -87,7 +91,8 @@ theorem span_projectiveVector_infty (c : ZMod p) :
   span_pair_eq_add_smul _ _ c
 
 theorem span_projectiveForm_infty (c : ZMod p) :
-    Submodule.span (ZMod p) {coordForm2 p 0, coordForm2 p 1} = Submodule.span (ZMod p) {projectiveForm2 OnePoint.infty, projectiveForm2 c} := by
+    Submodule.span (ZMod p) {coordForm2 p 0, coordForm2 p 1} = Submodule.span (ZMod p) {projectiveForm2 OnePoint.infty,
+        projectiveForm2 c} := by
   have e : projectiveForm2 c = -(coordForm2 p 1 + -c • coordForm2 p 0) := by
     change c • coordForm2 p 0 - coordForm2 p 1 = _
     module
@@ -97,7 +102,8 @@ theorem span_projectiveForm_infty (c : ZMod p) :
 
 theorem Frame2.exists_finitaryGL_of_normalized (h : Frame2 u v φ ψ) (h₁ : φ u = 1) (h₂ : ψ v = 1) : ∃ g : finitaryGL p, g.1 (e p 0) = u ∧
     g.1 (e p 1) = v ∧ dualAction g (coordForm2 p 0) = φ ∧ dualAction g (coordForm2 p 1) = ψ := by
-  obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates ![u, v] ![φ, ψ] (Fin.forall_fin_two.2 ⟨h.integrableShift, h.integrablePt⟩)
+  obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates ![u, v] ![φ, ψ] (Fin.forall_fin_two.2
+      ⟨h.integrableShift, h.integrablePt⟩)
     (by simp [Fin.forall_fin_two, h₁, h₂, h.eq₁, h.eq₂])
   exact ⟨g, (hg 0).1, (hg 1).1, (hg 0).2, (hg 1).2⟩
 

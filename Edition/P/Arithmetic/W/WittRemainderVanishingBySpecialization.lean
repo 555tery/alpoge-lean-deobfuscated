@@ -11,7 +11,7 @@ public import P.Arithmetic.W.WittEvaluationAndDescentOperators
 noncomputable section
 namespace ArithmeticCore.FrobeniusProjectiveFiltration.Vojta
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type}
 

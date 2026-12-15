@@ -17,7 +17,8 @@ private noncomputable abbrev inverseFrobenius : ResidueClosureWittVectors p →+
 
 variable (p) in
 noncomputable def inverseFrobeniusTwist (n : ℕ) (τ : R →+* ResidueClosureWittVectors p) : R →+* ResidueClosureWittVectors p :=
-  (((WittVector.frobeniusEquiv p (PrimeCoordinates.PrimeFieldClosure p)).symm : ResidueClosureWittVectors p →+* ResidueClosureWittVectors p) ^ (n - 1)).comp τ
+  (((WittVector.frobeniusEquiv p (PrimeCoordinates.PrimeFieldClosure p)).symm :
+      ResidueClosureWittVectors p →+* ResidueClosureWittVectors p) ^ (n - 1)).comp τ
 
 theorem is_unit_inverse_frobenius_twist {n : ℕ} {τ : R →+* ResidueClosureWittVectors p} {x : R} (h : IsUnit (τ x)) :
     IsUnit (inverseFrobeniusTwist p n τ x) :=

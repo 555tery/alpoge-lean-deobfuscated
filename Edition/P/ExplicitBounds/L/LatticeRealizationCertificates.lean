@@ -31,7 +31,8 @@ def StageAtom.matchesSlot : Option T.V → StageAtom T → Prop
   | some z, a => a.y = (z, true) ∨ StageAtom.GenericFiberDistBound T a
   | none, a => a.y.2 = false
 
-def scaleTagged (s : InfiniteDepthScaling) (b : Bool) (x : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)) : LatticeExpression (StageAtom T) :=
+def scaleTagged (s : InfiniteDepthScaling) (b : Bool) (x : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)) :
+    LatticeExpression (StageAtom T) :=
   x.compose_sum fun a => G.InfiniteDepthScaling.S T.dep s (G.mapConstraint (fun v => ((v, b) : TaggedVertex T)) a)
 
 structure AlmostSuperadditive (s : InfiniteDepthScaling) (m : ℕ) (dp : T.V → T.ι → ℝ) (w : ℕ) (ε : ℝ) : Type 1 where
@@ -98,7 +99,8 @@ def hasLatticeRealization (s : InfiniteDepthScaling) (m Q : ℕ) (J : ℝ) : Pro
     ∀ y e, ArithmeticCore.E.AdmissibleCoordinates T Q J q y e →
     ∃ L : AlmostSuperadditive T s m (fun v l => integerLogHeight (y v l) / J) (35 * m ^ 3) (1 / (1200 * (m : ℝ) ^ 6)),
       ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (W : PrimeCoordinates.ResidueClosureModel p)
-        (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^
+        (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep →
+            PrimeCoordinates.SampleDomain → ZMod (p ^
             T.n)),
         ¬ (p : ℤ) ∣ q * M ∧ CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) ∧ PrimeCoordinates.Uniform2 (fun ω α => E α ω) ∧
           (m : ℝ) ≤ σ ∧ σ ^ 3 ≤ p ∧

@@ -52,7 +52,8 @@ theorem subset_prod_restricts_tensorPow (S T : (∀ v, X v) → ℚ) {n k : ℕ}
 
 theorem exists_tensorPow_add_expansion [Nonempty V] (S T : (∀ v, X v) → ℚ) (n : ℕ) :
     ∃ W : ℕ → (∀ v, Fin n → X v) → ℚ, scale2 n (S + T) = ∑ k ∈ range (n + 1), W k ∧ ∀ k,
-      RatRestricts (W k) (tensor2 (diagonalIndicator (A := powersetCard k (univ : Finset (Fin n))) univ) (tensor2 (scale2 k S) (scale2 (n - k) T))) := by
+      RatRestricts (W k) (tensor2 (diagonalIndicator (A := powersetCard k (univ : Finset (Fin n))) univ)
+          (tensor2 (scale2 k S) (scale2 (n - k) T))) := by
   refine ⟨fun k => ∑ s : powersetCard k (univ : Finset (Fin n)),
     fun z => (∏ i ∈ s.1, S fun v => z v i) * ∏ i ∈ s.1ᶜ, T fun v => z v i, funext fun z => ?_,
     fun k => RatRestricts.sum2 fun s => subset_prod_restricts_tensorPow S T s.1 (mem_powersetCard.1 s.2).2⟩

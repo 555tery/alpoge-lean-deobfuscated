@@ -53,15 +53,15 @@ private lemma eval_smul_of_isHomogeneous {ι : Type} {m : ℕ} {f : MvPolynomial
     exact hf (mem_support_iff.mp hs)
   rw [eval_smul_monomial, hs']
 
-private lemma exists_rational_homogeneous_certificate (hN : Nullstellensatz2.EffectiveNullstellensatz) {g m : ℕ} {ι κ : Type}
+private lemma exists_rational_homogeneous_certificate (hN : HeightGrowth.EffectiveNullstellensatz) {g m : ℕ} {ι κ : Type}
     [Fintype ι] [Fintype κ] (f : κ → MvPolynomial ι ℤ) (hg : 1 ≤ g)
     (hf : ∀ k, (f k).IsHomogeneous m ∧ (f k).totalDegree ≤ g)
-    (hRoot5 : ∀ x : ι → AlgebraicClosure ℚ, (∀ k, aeval x (f k) = 0) → x = 0) (i : ι) :
-    ∃ H : κ → MvPolynomial ι ℚ, (∀ k, (H k).IsHomogeneous (Nullstellensatz2.bezoutDegreeBound (card ι) g)) ∧
+    (hOnlyZero : ∀ x : ι → AlgebraicClosure ℚ, (∀ k, aeval x (f k) = 0) → x = 0) (i : ι) :
+    ∃ H : κ → MvPolynomial ι ℚ, (∀ k, (H k).IsHomogeneous (HeightGrowth.bezoutDegreeBound (card ι) g)) ∧
       ∑ k, H k * map (Int.castRingHom ℚ) (f k) =
-        X i ^ (Nullstellensatz2.bezoutDegreeBound (card ι) g + m) := by
+        X i ^ (HeightGrowth.bezoutDegreeBound (card ι) g + m) := by
   classical
-  set D := Nullstellensatz2.bezoutDegreeBound (card ι) g with hD
+  set D := HeightGrowth.bezoutDegreeBound (card ι) g with hD
   let φ : Option κ → MvPolynomial ι ℚ :=
     fun o ↦ o.elim (X i - 1) fun k ↦ map (Int.castRingHom ℚ) (f k)
   have hTotalDegreeLe (o : Option κ) : (φ o).totalDegree ≤ g := by
@@ -83,7 +83,7 @@ private lemma exists_rational_homogeneous_certificate (hN : Nullstellensatz2.Eff
       have := hcon none
       simp only [φ, Option.elim, map_sub, aeval_X, map_one] at this
       exact sub_eq_zero.mp this
-    have h0 := hRoot5 y fun k ↦ by simpa [φ, hAevalMapRat] using hcon (some k)
+    have h0 := hOnlyZero y fun k ↦ by simpa [φ, hAevalMapRat] using hcon (some k)
     simp [h0] at h1
   obtain ⟨h, hDegreeBound, hsum⟩ := hN ℚ ι (Option κ) g φ hTotalDegreeLe hnz
   refine ⟨fun k ↦ homogenizeToDegree9 i D (h (some k)), fun k ↦ homogenizeToDegree_isHomogeneous i (hDegreeBound _), ?_⟩
@@ -120,7 +120,7 @@ private theorem exists_nonsingular_minor_spanning_rows {K μ ι : Type} [Field K
       ∀ m, A m ∈ span K (Set.range fun i ↦ A (a i)) := by
   classical
   let _ := Fintype.ofFinite ι
-  obtain ⟨κ, a, -, hSpan, hind⟩ := exists_linearIndependent' K A
+  obtain ⟨κ, a, -, hSpanMem13, hind⟩ := exists_linearIndependent' K A
   have : Finite κ := hind.finite
   let _ := Fintype.ofFinite κ
   let B : Matrix κ ι K := of fun i j ↦ A (a i) j
@@ -141,18 +141,18 @@ private theorem exists_nonsingular_minor_spanning_rows {K μ ι : Type} [Field K
   · rwa [show (of fun i k ↦ A ((a ∘ n.symm) i) ((f ∘ e.symm ∘ n.symm) k)) =
       S.submatrix n.symm n.symm from rfl, det_submatrix_equiv_self]
   · rw [show (fun i ↦ A ((a ∘ n.symm) i)) = (A ∘ a) ∘ n.symm from rfl,
-      n.symm.surjective.range_comp, hSpan]
+      n.symm.surjective.range_comp, hSpanMem13]
     exact subset_span ⟨m, rfl⟩
 
 open Matrix Submodule in
 private theorem sum_mul_extend_cramer_eq {K μ ι : Type} [Field K] [Fintype ι] {r : ℕ} (A : μ → ι → K)
     (b : μ → K) (a : Fin r → μ) (h : Fin r → ι) (hh : Function.Injective h)
     (hDetOne5 : (of fun i k ↦ A (a i) (h k)).det ≠ 0)
-    (hSpan : ∀ m, A m ∈ span K (Set.range fun i ↦ A (a i)))
-    (hSolution : ∃ c : ι → K, ∀ m, ∑ j, A m j * c j = b m) (m : μ) :
+    (hSpanMem13 : ∀ m, A m ∈ span K (Set.range fun i ↦ A (a i)))
+    (hSolvable2 : ∃ c : ι → K, ∀ m, ∑ j, A m j * c j = b m) (m : μ) :
     ∑ j, A m j * Function.extend h (fun k ↦ (of fun i k ↦ A (a i) (h k)).det⁻¹ *
       ((of fun i k ↦ A (a i) (h k)).updateCol k (b ∘ a)).det) 0 j = b m := by
-  obtain ⟨c₀, hc₀⟩ := hSolution
+  obtain ⟨c₀, hc₀⟩ := hSolvable2
   set M : Matrix (Fin r) (Fin r) K := of fun i k ↦ A (a i) (h k)
   set c := Function.extend h (fun k ↦ M.det⁻¹ * (M.updateCol k (b ∘ a)).det) 0
   have hsum (v : ι → K) : ∑ j, v j * c j = ∑ k, v (h k) * (M.det⁻¹ * (M.updateCol k (b ∘ a)).det) :=
@@ -171,16 +171,16 @@ private theorem sum_mul_extend_cramer_eq {K μ ι : Type} [Field K] [Fintype ι]
     | zero => simp
     | add x y _ _ hx hy => simp [add_mul, Finset.sum_add_distrib, hx, hy]
     | smul t x _ hx => simp [mul_assoc, ← Finset.mul_sum, hx]
-  rw [key _ (hSpan m), hc₀]
+  rw [key _ (hSpanMem13 m), hc₀]
 
 open Matrix in
 private lemma exists_integer_solution_bounded {μ J : Type} [Fintype J] (A : μ → J → ℤ) (b : μ → ℤ) {B : ℕ}
     (hB : 1 ≤ B) (hA : ∀ e j, (A e j).natAbs ≤ B) (hb : ∀ e, (b e).natAbs ≤ B)
-    (hSolution : ∃ c : J → ℚ, ∀ e, ∑ j, (A e j : ℚ) * c j = b e) :
+    (hSolvable2 : ∃ c : J → ℚ, ∀ e, ∑ j, (A e j : ℚ) * c j = b e) :
     ∃ (R : ℤ) (c : J → ℤ), R ≠ 0 ∧ (∀ j, (c j).natAbs ≤ (card J).factorial * B ^ card J) ∧
       ∀ e, ∑ j, A e j * c j = R * b e := by
   classical
-  obtain ⟨r, a, h, hh, hDetOne5, hSpan⟩ := exists_nonsingular_minor_spanning_rows fun e j ↦ (A e j : ℚ)
+  obtain ⟨r, a, h, hh, hDetOne5, hSpanMem13⟩ := exists_nonsingular_minor_spanning_rows fun e j ↦ (A e j : ℚ)
   set intMinor : Matrix (Fin r) (Fin r) ℤ := of fun i k ↦ A (a i) (h k)
   set M : Matrix (Fin r) (Fin r) ℚ := of fun i k ↦ (A (a i) (h k) : ℚ)
   have hM : M = intMinor.map (Int.cast) := by ext; simp [M, intMinor]
@@ -220,7 +220,7 @@ private lemma exists_integer_solution_bounded {μ J : Type} [Fintype J] (A : μ 
     · simp [cramerNumerators, Function.extend_apply' _ _ _ fun ⟨k, hk⟩ ↦ hj ⟨k, hk⟩]
   · have hExtendedRowSum : ∑ j, (A e j : ℚ) * Function.extend h (fun k ↦ M.det⁻¹ *
         (M.updateCol k ((fun e ↦ (b e : ℚ)) ∘ a)).det) 0 j = b e :=
-      sum_mul_extend_cramer_eq (fun e j ↦ (A e j : ℚ)) (fun e ↦ (b e : ℚ)) a h hh hDetOne5 hSpan hSolution e
+      sum_mul_extend_cramer_eq (fun e j ↦ (A e j : ℚ)) (fun e ↦ (b e : ℚ)) a h hh hDetOne5 hSpanMem13 hSolvable2 e
     have hc (j : J) : (cramerNumerators j : ℚ) = M.det * Function.extend h (fun k ↦ M.det⁻¹ *
         (M.updateCol k ((fun e ↦ (b e : ℚ)) ∘ a)).det) 0 j := by
       by_cases hj : ∃ k, h k = j
@@ -265,11 +265,11 @@ private lemma mem_monomialsOfDegree {ι : Type} [Fintype ι] [DecidableEq ι] {D
   simp
 
 private lemma count_mul_degree_le_countBound {g n k : ℕ} (hg : 1 ≤ g) (h : n + k ≤ g) :
-    n * k * (Nullstellensatz2.bezoutDegreeBound n g + 1) ^ n ≤ monomialCountBound2 g := by
+    n * k * (HeightGrowth.bezoutDegreeBound n g + 1) ^ n ≤ monomialCountBound2 g := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · simp
-  have hD : Nullstellensatz2.bezoutDegreeBound n g + 1 ≤ (g + 2) ^ (g + 3) := by
-    unfold Nullstellensatz2.bezoutDegreeBound
+  have hD : HeightGrowth.bezoutDegreeBound n g + 1 ≤ (g + 2) ^ (g + 3) := by
+    unfold HeightGrowth.bezoutDegreeBound
     have h1 : (g + 1) ^ (n + 2) < (g + 2) ^ (n + 2) := Nat.pow_lt_pow_left (by omega) (by omega)
     calc (n + 2) * (g + 1) ^ (n + 2) + 1 ≤ (n + 2) * ((g + 1) ^ (n + 2) + 1) := by nlinarith
       _ ≤ (g + 2) * (g + 2) ^ (n + 2) := Nat.mul_le_mul (by omega) h1
@@ -277,7 +277,7 @@ private lemma count_mul_degree_le_countBound {g n k : ℕ} (hg : 1 ≤ g) (h : n
       _ ≤ (g + 2) ^ (g + 3) := Nat.pow_le_pow_right (by omega) (by omega)
   have hnk : n * k ≤ (g + 2) ^ 2 := by nlinarith
   unfold monomialCountBound2
-  calc n * k * (Nullstellensatz2.bezoutDegreeBound n g + 1) ^ n ≤ (g + 2) ^ 2 * ((g + 2) ^ (g + 3)) ^ n :=
+  calc n * k * (HeightGrowth.bezoutDegreeBound n g + 1) ^ n ≤ (g + 2) ^ 2 * ((g + 2) ^ (g + 3)) ^ n :=
         Nat.mul_le_mul hnk (Nat.pow_le_pow_left hD n)
     _ = (g + 2) ^ (2 + (g + 3) * n) := by rw [← pow_mul, ← pow_add]
     _ ≤ (g + 2) ^ (g * (g + 4)) := Nat.pow_le_pow_right (by omega) (by nlinarith)
@@ -386,16 +386,16 @@ private lemma sum_indicator_mul_eq2 {R ι J : Type} [CommRing R] [Fintype ι] [D
   rw [Fintype.sum_prod_type]
   simp [ite_mul]
 
-theorem exists_integer_nullstellensatz_certificate (hN : Nullstellensatz2.EffectiveNullstellensatz) {g m : ℕ} {ι κ : Type}
+theorem exists_integer_nullstellensatz_certificate (hN : HeightGrowth.EffectiveNullstellensatz) {g m : ℕ} {ι κ : Type}
     [Fintype ι] [Fintype κ] (f : κ → MvPolynomial ι ℤ) (hcard : card ι + card κ + m ≤ g)
     (hι : Nonempty ι) (hf : ∀ k, (f k).IsHomogeneous m ∧ Bounded2 g (f k))
-    (hRoot5 : ∀ x : ι → AlgebraicClosure ℚ, (∀ k, aeval x (f k) = 0) → x = 0) :
+    (hOnlyZero : ∀ x : ι → AlgebraicClosure ℚ, (∀ k, aeval x (f k) = 0) → x = 0) :
     ∃ (R : ℤ) (a : ι → κ → MvPolynomial ι ℤ), R ≠ 0 ∧
-      (∀ i k, (a i k).IsHomogeneous (Nullstellensatz2.bezoutDegreeBound (card ι) g) ∧
+      (∀ i k, (a i k).IsHomogeneous (HeightGrowth.bezoutDegreeBound (card ι) g) ∧
         ∑ s ∈ (a i k).support, ((a i k).coeff s).natAbs ≤ certificateCoeffBound g) ∧
-      ∀ i, ∑ k, a i k * f k = C R * X i ^ (Nullstellensatz2.bezoutDegreeBound (card ι) g + m) := by
+      ∀ i, ∑ k, a i k * f k = C R * X i ^ (HeightGrowth.bezoutDegreeBound (card ι) g + m) := by
   classical
-  set D := Nullstellensatz2.bezoutDegreeBound (card ι) g with hD
+  set D := HeightGrowth.bezoutDegreeBound (card ι) g with hD
   set T := monomialsOfDegree ι D with hT
   have hg : 1 ≤ g := by
     have := Fintype.card_pos (α := ι)
@@ -403,14 +403,14 @@ theorem exists_integer_nullstellensatz_certificate (hN : Nullstellensatz2.Effect
   have hκ : Nonempty κ := by
     by_contra hκ
     have : IsEmpty κ := not_nonempty_iff.mp hκ
-    have h1 := congrFun (hRoot5 (fun _ ↦ 1) fun k ↦ isEmptyElim k) (Classical.arbitrary ι)
+    have h1 := congrFun (hOnlyZero (fun _ ↦ 1) fun k ↦ isEmptyElim k) (Classical.arbitrary ι)
     simp at h1
   have hDegreeEq (s : T) : (s : ι →₀ ℕ).degree = D := by
     have hs := s.2
     simp only [hT, monomialsOfDegree, Finset.mem_filter] at hs
     exact hs.2
   choose H hH hIdealMem5 using
-    exists_rational_homogeneous_certificate hN f hg (fun k ↦ ⟨(hf k).1, (hf k).2.1⟩) hRoot5
+    exists_rational_homogeneous_certificate hN f hg (fun k ↦ ⟨(hf k).1, (hf k).2.1⟩) hOnlyZero
   set A₀ : (ι →₀ ℕ) → κ × T → ℤ := fun e j ↦ (monomial (j.2 : ι →₀ ℕ) 1 * f j.1).coeff e
     with hA₀
   set A : ι × (ι →₀ ℕ) → ι × (κ × T) → ℤ := fun e j ↦ if j.1 = e.1 then A₀ e.2 j.2 else 0
@@ -444,7 +444,7 @@ theorem exists_integer_nullstellensatz_certificate (hN : Nullstellensatz2.Effect
       ((p.coeff t : ℤ) : ℚ) = (map (Int.castRingHom ℚ) p).coeff t := by
     rw [coeff_map]
     rfl
-  have hSolution : ∃ c : ι × (κ × T) → ℚ, ∀ e, ∑ j, (A e j : ℚ) * c j = b e := by
+  have hSolvable2 : ∃ c : ι × (κ × T) → ℚ, ∀ e, ∑ j, (A e j : ℚ) * c j = b e := by
     refine ⟨fun j ↦ (H j.1 j.2.1).coeff (j.2.2 : ι →₀ ℕ), fun e ↦ ?_⟩
     have hsplit : ∑ j, (A e j : ℚ) * (H j.1 j.2.1).coeff (j.2.2 : ι →₀ ℕ) =
         ∑ j : κ × T, (A₀ e.2 j : ℚ) * (H e.1 j.1).coeff (j.2 : ι →₀ ℕ) := by
@@ -466,7 +466,7 @@ theorem exists_integer_nullstellensatz_certificate (hN : Nullstellensatz2.Effect
       _ = b e := by
           simp_rw [hHT]
           rw [hIdealMem5, hbDef, hcast, map_pow, map_X]
-  obtain ⟨R, c, hR, hc, hCoverSpec⟩ := exists_integer_solution_bounded A b Nat.one_le_two_pow hA hb hSolution
+  obtain ⟨R, c, hR, hc, hCoverSpec⟩ := exists_integer_solution_bounded A b Nat.one_le_two_pow hA hb hSolvable2
   refine ⟨R, fun i k ↦ ∑ s : T, monomial (s : ι →₀ ℕ) (c (i, k, s)), hR, fun i k ↦ ⟨?_, ?_⟩,
     fun i ↦ ?_⟩
   · exact IsHomogeneous.sum _ _ _ fun s _ ↦ isHomogeneous_monomial _ (hDegreeEq s)

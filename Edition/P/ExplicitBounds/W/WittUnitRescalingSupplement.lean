@@ -230,7 +230,8 @@ lemma constant_mem_weighted_filtration_zero {p : ℕ} {m : ℕ} {μ Ω : Type} [
   simp [monomialWeight2]
 
 lemma pow_coeff_mem_high_weight_ideal {p : ℕ} [Fact p.Prime] {m : ℕ} {μ Ω : Type} [CommRing Ω] (w n : ℕ)
-    (hn : w < n) {z : WittVector p (CoordPolynomial Ω fun _ : μ => m + 1)} (hz : WittAuxiliary.HasWittDegreeBound (monomialWeightFiltration p m μ Ω) 1 m
+    (hn : w < n) {z : WittVector p (CoordPolynomial Ω fun _ : μ => m + 1)} (hz : WittAuxiliary.HasWittDegreeBound
+        (monomialWeightFiltration p m μ Ω) 1 m
         z) :
     ∀ j < m + 1, (z ^ n).coeff j ∈ weightAboveIdeal p m μ Ω w := by
   intro j hj
@@ -249,7 +250,8 @@ lemma linear_perturbation_degree_bound {p : ℕ} [Fact p.Prime] {m : ℕ} {μ Ω
   classical
   rw [affineWittForm, add_sub_cancel_left]
   have hC : ∀ r : Ω, C r ∈ (monomialWeightFiltration p m μ Ω).F 0 := constant_mem_weighted_filtration_zero
-  have huni : ∀ k : μ, WittAuxiliary.HasWittDegreeBound (monomialWeightFiltration p m μ Ω) 1 m (wittVariables p (fun _ : μ => m + 1) Ω k) := by
+  have huni : ∀ k : μ, WittAuxiliary.HasWittDegreeBound (monomialWeightFiltration p m μ Ω) 1 m (wittVariables p (fun _ :
+      μ => m + 1) Ω k) := by
     intro k j hj a ha
     simp only [wittVariables, WittVector.coeff_mk, dite_eq_left (Nat.lt_succ_of_le hj)] at ha
     have hMemSingleton : a ∈ ({Finsupp.single _ 1} : Finset _) := support_monomial_subset ha
@@ -268,7 +270,8 @@ lemma linear_perturbation_degree_bound {p : ℕ} [Fact p.Prime] {m : ℕ} {μ Ω
     simpa using this
 
 lemma constant_witt_degree_bound {p : ℕ} [Fact p.Prime] {m : ℕ} {μ Ω : Type} [CommRing Ω] (v : WittVector p Ω) :
-    WittAuxiliary.HasWittDegreeBound (monomialWeightFiltration p m μ Ω) 0 m (WittVector.map (C : Ω →+* CoordPolynomial Ω fun _ : μ => m + 1) v) := by
+    WittAuxiliary.HasWittDegreeBound (monomialWeightFiltration p m μ Ω) 0 m (WittVector.map (C :
+        Ω →+* CoordPolynomial Ω fun _ : μ => m + 1) v) := by
   intro j _
   rw [WittVector.map_coeff, zero_mul]
   exact constant_mem_weighted_filtration_zero _

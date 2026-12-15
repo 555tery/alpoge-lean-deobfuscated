@@ -182,7 +182,8 @@ theorem radical_discriminant_extension_bound : RadicalDiscriminantExtensionBound
       w.under (𝓞 L) ∈ (radicalSupport_finite hx0 hx1).toFinset := fun w => by
     simp only [Set.Finite.mem_toFinset, mem_radicalSupport_map_iff]
   have key := degree_mul_log_norm_sum_le _ _ hT
-  rw [logarithmicRadical_eq_finset_sum hx0 hx1, logarithmicRadical_eq_finset_sum hy0 hy1, log_discr_eq_log_different_add (L := L) (F := F),
+  rw [logarithmicRadical_eq_finset_sum hx0 hx1, logarithmicRadical_eq_finset_sum hy0 hy1,
+      log_discr_eq_log_different_add (L := L) (F := F),
     ← Module.finrank_mul_finrank ℚ L F]
   set A := ∑ v ∈ (radicalSupport_finite hx0 hx1).toFinset,
     Real.log (Ideal.absNorm v.asIdeal : ℝ)

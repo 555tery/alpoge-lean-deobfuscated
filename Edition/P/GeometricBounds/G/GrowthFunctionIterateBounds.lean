@@ -78,7 +78,8 @@ theorem import_level_bounds {G : ℕ → ℕ} (hG : Good G) {Q : System} {s n i 
   have hSizeBound9 : s + 5 ≤ G^[1] s := add_five_le_growth hG hs1
   have l1 : ∀ x, x ≤ s + 5 → x ≤ G^[1] s := fun x hx => hx.trans hSizeBound9
   have hA1 : (Q.N + 1) ^ (s + 1) ≤ G^[2] s := pow_le_iterate_succ8 hG (l1 _ (by omega)) (l1 _ (by omega))
-  have hA2 : (Q.N + 1) ^ (s + 1) * (s + 1) ≤ G^[3] s := mul_le_iterate_succ11 hG hA1 (le_iterate_of_le_iterate_of_le5 hG (l1 _ (by omega)) (by norm_num))
+  have hA2 : (Q.N + 1) ^ (s + 1) * (s + 1) ≤ G^[3] s := mul_le_iterate_succ11 hG hA1 (le_iterate_of_le_iterate_of_le5 hG
+      (l1 _ (by omega)) (by norm_num))
   have hAuxBound3 : ((Q.N + 1) ^ (s + 1) * (s + 1)).factorial ≤ G^[4] s := factorial_le_iterate_succ4 hG hA2
   have hL : lv ≤ G^[5] s := mul_le_iterate_succ11 hG (le_iterate_of_le_iterate_of_le5 hG (l1 _ (by omega)) (by norm_num)) hAuxBound3
   have hK1 : (n + 5) * Q.E ≤ G^[2] s := mul_le_iterate_succ11 hG (l1 _ (by omega)) (l1 _ (by omega))
@@ -90,12 +91,16 @@ theorem import_level_bounds {G : ℕ → ℕ} (hG : Good G) {Q : System} {s n i 
     rw [hK] at this; omega
   have hM : (s * K * lv + (n + 5) * Q.E + 1) * Q.W ≤ G^[8] s :=
     mul_le_iterate_succ11 hG hM1 (le_iterate_of_le_iterate_of_le5 hG (l1 _ (by omega)) (by norm_num))
-  have hDivUpper : i ≤ G^[6] s := le_iterate_of_le_iterate_of_le5 hG (hi.trans (mul_le_iterate_succ11 hG (l1 _ (by omega)) (l1 _ (by omega)))) (by norm_num)
+  have hDivUpper : i ≤ G^[6] s := le_iterate_of_le_iterate_of_le5 hG (hi.trans (mul_le_iterate_succ11 hG (l1 _
+      (by omega)) (l1 _ (by omega)))) (by norm_num)
   have he : (s * K * lv + i) * Q.W ≤ G^[8] s :=
-    mul_le_iterate_succ11 hG (add_le_iterate_succ11 hG hJBound hDivUpper) (le_iterate_of_le_iterate_of_le5 hG (l1 _ (by omega)) (by norm_num))
+    mul_le_iterate_succ11 hG (add_le_iterate_succ11 hG hJBound hDivUpper) (le_iterate_of_le_iterate_of_le5 hG
+        (l1 _ (by omega)) (by norm_num))
   have hSumIterateBound2 : s + Q.W + (s * K * lv + i) * Q.W ≤ G^[9] s :=
-    add_le_iterate_succ11 hG (le_iterate_of_le_iterate_of_le5 hG (add_le_iterate_succ11 hG (l1 _ (by omega)) (l1 _ (by omega))) (by norm_num)) he
-  refine ⟨Nat.mul_pos (by omega) hW, Nat.mul_pos ?_ hW, ?_, le_iterate_of_le_iterate_of_le5 hG hM (by norm_num), growth_le_iterate_succ5 hG hSumIterateBound2, ?_⟩
+    add_le_iterate_succ11 hG (le_iterate_of_le_iterate_of_le5 hG (add_le_iterate_succ11 hG (l1 _ (by omega))
+        (l1 _ (by omega))) (by norm_num)) he
+  refine ⟨Nat.mul_pos (by omega) hW, Nat.mul_pos ?_ hW, ?_, le_iterate_of_le_iterate_of_le5 hG hM (by norm_num),
+      growth_le_iterate_succ5 hG hSumIterateBound2, ?_⟩
   · have : 0 < s * K * lv := Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) hLevelPos3
     omega
   · have h1 : s * K ≤ s * K * lv := Nat.le_mul_of_pos_right _ hLevelPos3
@@ -108,7 +113,9 @@ theorem import_level_bounds {G : ℕ → ℕ} (hG : Good G) {Q : System} {s n i 
   · intro L hLBound4
     have hMRight := le_iterate_of_le_iterate_of_le5 hG hM (show 8 ≤ 11 by norm_num)
     have hIterateMono := le_iterate_of_le_iterate_of_le5 hG he (show 8 ≤ 11 by norm_num)
-    have := add_le_iterate_succ11 hG (add_le_iterate_succ11 hG (mul_le_iterate_succ11 hG hMRight hLBound4) (mul_le_iterate_succ11 hG hIterateMono hLBound4)) (le_iterate_of_le_iterate_of_le5 hG hLBound4 (show 11 ≤ 13 by norm_num))
+    have := add_le_iterate_succ11 hG (add_le_iterate_succ11 hG (mul_le_iterate_succ11 hG hMRight hLBound4)
+        (mul_le_iterate_succ11 hG hIterateMono hLBound4)) (le_iterate_of_le_iterate_of_le5 hG hLBound4 (show 11 ≤
+        13 by norm_num))
     exact this
 
 end ArithmeticCore.MilnorWood2.Cone.GrowthIterateBounds

@@ -181,7 +181,8 @@ def TailNegligibleSeparable : Prop :=
   ∀ f : ℤ[X], (f.map (Int.castRingHom ℚ)).Separable → ∀ η > (0 : ℝ), TailNegligible f η
 
 def TailNegligibleFromInputs : Prop :=
-  SeparableBezoutIdentity → MediumPrimeSquareDivisorBound → ArithmeticProgressionDoubleCount → FewLargeSquareDivisorsOnProgression → TailNegligibleSeparable
+  SeparableBezoutIdentity → MediumPrimeSquareDivisorBound → ArithmeticProgressionDoubleCount →
+      FewLargeSquareDivisorsOnProgression → TailNegligibleSeparable
 
 def DensityPositivityFromInputs : Prop :=
   SeparableBezoutIdentity → PrimePowerRootCountBound2 → LocalProductTendsto → DensityPositiveIffLocal
@@ -273,7 +274,8 @@ def UniformFewLargeSquareDivisors : Prop :=
             (p : ℤ) ^ 2 ∣ f.eval (m + i)).card ≤ j₀
 
 def UniformFewDivisorsFromInputs : Prop :=
-  UniformSeparablePolynomialHeightBound → RootHeightLeLogCoeffAbsSum → DiscriminantLogBound → SquareDivisorValuationLift → TruncHeightValuationBound → UniformFewLargeSquareDivisors
+  UniformSeparablePolynomialHeightBound → RootHeightLeLogCoeffAbsSum → DiscriminantLogBound → SquareDivisorValuationLift →
+      TruncHeightValuationBound → UniformFewLargeSquareDivisors
 
 def UniformTailNegligible : Prop :=
   ∀ (r : ℕ) (a η : ℝ), 0 < η → ∀ δ > (0 : ℝ), ∃ z : ℕ, ∃ X₀ : ℝ, ∀ X : ℝ, X₀ ≤ X →
@@ -283,7 +285,8 @@ def UniformTailNegligible : Prop :=
           (((Finset.Icc A B).filter fun m : ℤ => ∃ p : ℕ, p.Prime ∧ z < p ∧ ¬ ((p : ℤ) ∣ D) ∧
             (p : ℤ) ^ 2 ∣ f.eval m).card : ℝ) ≤ δ * ((B - A + 1 : ℤ) : ℝ)
 
-def UniformTailFromInputs : Prop := MediumPrimeSquareDivisorBound → ArithmeticProgressionDoubleCount → UniformFewLargeSquareDivisors → UniformTailNegligible
+def UniformTailFromInputs : Prop := MediumPrimeSquareDivisorBound → ArithmeticProgressionDoubleCount →
+    UniformFewLargeSquareDivisors → UniformTailNegligible
 
 def MvSeparableBezout : Prop :=
   ∀ (n : ℕ) (F : MvPolynomial (Fin (n + 1)) ℤ), Squarefree (MvPolynomial.map (Int.castRingHom ℚ) F) →
@@ -294,7 +297,8 @@ def PrimitiveTailNegligible : Prop :=
   ∀ (n : ℕ) (F : MvPolynomial (Fin (n + 1)) ℤ), Squarefree (MvPolynomial.map (Int.castRingHom ℚ) F) →
     (MvPolynomial.finSuccEquiv ℤ n F).IsPrimitive → ∀ η > (0 : ℝ), MvTailNegligible F η
 
-def PrimitiveTailFromInputs : Prop := MvSeparableBezout → UniformTailNegligible → CommonDivisorBoundAllDims → ZeroSetBoxBound → PrimitiveTailNegligible
+def PrimitiveTailFromInputs : Prop := MvSeparableBezout → UniformTailNegligible → CommonDivisorBoundAllDims →
+    ZeroSetBoxBound → PrimitiveTailNegligible
 
 def TailNegligibleInductionStep : Prop :=
   ∀ n : ℕ, (∀ G : MvPolynomial (Fin n) ℤ, Squarefree (MvPolynomial.map (Int.castRingHom ℚ) G) →
@@ -332,13 +336,16 @@ theorem mv_power_free_box_asymptotic (hs : MvAsymptoticOfTail) (ht : TailNegligi
   fun n F hF k hk η hη => hs n F k hk η hη (ht n F hF η hη)
 
 theorem short_interval_asymptotic_of_radical (hS : AsymptoticOfTail) (hB : SeparableBezoutIdentity)
-    (hM : MediumPrimeSquareDivisorBound) (hD : ArithmeticProgressionDoubleCount) (hP : ShiftedProductSeparable) (hT : TailNegligibleFromInputs)
+    (hM : MediumPrimeSquareDivisorBound) (hD : ArithmeticProgressionDoubleCount) (hP : ShiftedProductSeparable)
+        (hT : TailNegligibleFromInputs)
     (hL : FewLargeDivisorsOfRadical) : ShortIntervalAsymptoticOfRadical :=
   fun hR => power_free_short_interval_asymptotic hS (hT hB hM hD (hL hP hR))
 
-theorem mv_asymptotic_of_difference_sharp (hS : MvAsymptoticOfTail) (hM : MediumPrimeSquareDivisorBound) (hD : ArithmeticProgressionDoubleCount)
+theorem mv_asymptotic_of_difference_sharp (hS : MvAsymptoticOfTail) (hM : MediumPrimeSquareDivisorBound) (hD :
+    ArithmeticProgressionDoubleCount)
     (hH : RootHeightLeLogCoeffAbsSum) (hC : DiscriminantLogBound) (hQ : SquareDivisorValuationLift) (hU : TruncHeightValuationBound)
-    (hL : UniformFewDivisorsFromInputs) (hF : UniformTailFromInputs) (hB : MvSeparableBezout) (hE : CommonDivisorBoundAllDims) (hDataZ : ZeroSetBoxBound)
+    (hL : UniformFewDivisorsFromInputs) (hF : UniformTailFromInputs) (hB : MvSeparableBezout) (hE :
+        CommonDivisorBoundAllDims) (hDataZ : ZeroSetBoxBound)
     (hP : PrimitiveTailFromInputs) (h₀ : TailNegligibleDimZero) (hI : TailInductionStepFromInputs) : MvAsymptoticOfDifferenceSharp :=
   fun hR => mv_power_free_box_asymptotic hS
     (tail_negligible_all_dims h₀ (hI (hP hB (hF hM hD (hL hR hH hC hQ hU)) hE hDataZ) hE))

@@ -29,7 +29,8 @@ theorem aeval_comp_alg_hom {B C : Type} [CommRing B] [CommRing C] [Algebra E B] 
     (u : σ → B) (q : MvPolynomial σ E) : aeval (fun l => f (u l)) q = f (aeval u q) := by
   exact (DFunLike.congr_fun (MvPolynomial.comp_aeval u f) q).symm
 
-theorem Specializes3.specializesPolynomialRelations {W : σ → K} {w : σ → E} (h : Specializes3 E W w) : SpecializesPolynomialRelations E W w := by
+theorem Specializes3.specializesPolynomialRelations {W : σ → K} {w : σ → E} (h : Specializes3 E W w) :
+    SpecializesPolynomialRelations E W w := by
   obtain ⟨B, _, _, ι, φ, u, hι, hW, hw⟩ := h
   intro q hq
   have e1 : W = fun l => ι (u l) := funext fun l => (hW l).symm

@@ -23,7 +23,8 @@ theorem is_frame_of_is_unit_det {σ : Type} [Fintype σ] [DecidableEq σ] (M : M
     exact hM.map _
   exact Matrix.linearIndependent_rows_of_isUnit unit
 
-theorem eq_of_forall_controlled_approx (hStatement : FiltrationApproximationLaws) {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F}
+theorem eq_of_forall_controlled_approx (hStatement : FiltrationApproximationLaws) {M : FiniteRankModel.{0}
+    (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F}
     (h : ∀ ε > 0, ControlledApprox x y ε) : x = y := by
   have hx : HasGeometricApproximation p (fun _ => x) x := ⟨0, Eventually.of_forall fun _ => by
     simpa using CoordinateModels.ControlledApprox.refl2 x le_rfl⟩

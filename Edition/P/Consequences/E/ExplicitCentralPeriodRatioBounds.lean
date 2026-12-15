@@ -86,7 +86,8 @@ private lemma log_two_mul_sq_le_recip_succ_bound {M : ℝ} (hM : 1 ≤ M) (n : �
   nlinarith [mul_nonneg (sub_nonneg.2 h2) (mul_nonneg hn2 hMp)]
 
 theorem explicit_central_period_ratio_bound : CentralNumeratorBoundFromInputs := by
-  intro hMem8 lc C P hIntegralScale hCoeff hIter5 hConductorBound2 hPeriodMultiplier hRestrict hInvariant hSzpiro hCurveAux n W L M f G θ hW hG hθ
+  intro hMem8 lc C P hIntegralScale hCoeff hIter5 hConductorBound2 hPeriodMultiplier hRestrict hInvariant
+      hSzpiro hCurveAux n W L M f G θ hW hG hθ
     Ω hOmegaPos r hr hGOne q hq hqPos2
   set δ : ℝ := 1 / ((n : ℝ) + 1) with hDeltaDef
   have hδ : 0 < δ := by positivity

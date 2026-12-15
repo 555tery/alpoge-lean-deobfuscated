@@ -238,7 +238,7 @@ end
 
 theorem poleBounded_iff_mem_closure (hG : ArithmeticPrerequisites) {k K : Type} [Field k] [PerfectField k] [Field K] [Algebra k K]
     (hK : IsFunctionField2 k K) (j : K →ₐ[k] k⸨X⸩) {φ : K} (hφ : Field.IsRegularAwayFromCenter j φ)
-    (hComparison30 : (j φ).order < 0) (hφt : Transcendental k φ) (f : K) :
+    (hOrderNeg3 : (j φ).order < 0) (hφt : Transcendental k φ) (f : K) :
     Field.IsRegularAwayFromCenter j f ↔ f ∈ integralClosureAdjoin k φ := by
   have hfin : FiniteDimensional k⟮φ⟯ K := (hG.hExtension12 k K hK.1).1 φ hφt
   obtain ⟨-, hClosure19, hRatioBound, -, -⟩ := hG.closure k K φ hφt hfin
@@ -259,7 +259,7 @@ theorem poleBounded_iff_mem_closure (hG : ArithmeticPrerequisites) {k K : Type} 
       refine ⟨⟨c * x, hcx⟩, ⟨c, hMemA⟩, ?_⟩
       exact (mul_div_cancel_left₀ x hc0).symm
     refine (hG.hNormalize4 K A ‹_› ‹_›).1 A le_rfl f fun W hW => ?_
-    exact hf W (fun a => hW (Subalgebra.algebraMap_mem (integralClosureAdjoin k φ) a)) ⟨φ, hW hφc, hComparison30⟩
+    exact hf W (fun a => hW (Subalgebra.algebraMap_mem (integralClosureAdjoin k φ) a)) ⟨φ, hW hφc, hOrderNeg3⟩
   · intro hf P hP hy
     exact (hDerivAux3 P hP).2 (hφ P hP hy) hf
 
@@ -274,13 +274,13 @@ theorem base_change_expansion : BaseChangeConsequenceOfInput := by
   have hW : ∀ W : ValuationSubring K', (∀ f, algebraMap K K' f ∈ W ↔ 0 ≤ (j f).order) →
       ∀ f, f ∈ W ↔ 0 ≤ (J f).order := fun W hW f => mem_subsystem_iff j J hIndexJ z hz W hW f
   have hKAux6 : HasRiemannRochGenus k K _ := ((hG.hArithmeticData2 k K).1 _).2 ⟨hK, rfl⟩
-  obtain ⟨φ, hφ, hComparison30⟩ := hG.closureBound k K _ j hKAux6 ⟨z, hz⟩
+  obtain ⟨φ, hφ, hOrderNeg3⟩ := hG.closureBound k K _ j hKAux6 ⟨z, hz⟩
   have hPL := (hG.place_properties k K _ j hKAux6 ⟨z, hz⟩).2
   have hφt : Transcendental k φ := by
     intro hPhi10
     obtain ⟨c, hc⟩ := hK.2 φ hPhi10
-    rw [← hc, AlgHom.commutes, algebraMap_eq_C2 k k, HahnSeries.order_C] at hComparison30
-    exact lt_irrefl _ hComparison30
+    rw [← hc, AlgHom.commutes, algebraMap_eq_C2 k k, HahnSeries.order_C] at hOrderNeg3
+    exact lt_irrefl _ hOrderNeg3
   have hφ' : Field.IsRegularAwayFromCenter J (algebraMap K K' φ) := by
     intro P hP hy
     obtain ⟨y, hyAux2, hy⟩ := hy
@@ -296,11 +296,11 @@ theorem base_change_expansion : BaseChangeConsequenceOfInput := by
       exact absurd ((hW P hQW y).1 hyAux2) (not_le.2 hy)
   have hOrderNegJ : (J (algebraMap K K' φ)).order < 0 := by
     rw [hIndexJ, laurentMap_order]
-    exact hComparison30
+    exact hOrderNeg3
   have hSetEq6 : {f | Field.IsRegularAwayFromCenter J f} = (integralClosureAdjoin k' (algebraMap K K' φ) : Set K') :=
     Set.ext fun f => poleBounded_iff_mem_closure hG hK' J hφ' hOrderNegJ (hLimit4 φ hφt).1 f
   have hLevelSet : {f | Field.IsRegularAwayFromCenter j f} = (integralClosureAdjoin k φ : Set K) :=
-    Set.ext fun f => poleBounded_iff_mem_closure hG hK j hφ hComparison30 hφt f
+    Set.ext fun f => poleBounded_iff_mem_closure hG hK j hφ hOrderNeg3 hφt f
   have hClosed4 := hChartInv k K k' K' hK halg hgen φ hφt
   refine ⟨J, fun f => hIndexJ f, ?_, hW⟩
   show Algebra.adjoin k' (J '' {f | Field.IsRegularAwayFromCenter J f}) = Algebra.adjoin k'

@@ -10,7 +10,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open NumberField Module StatementData Filter
 
 section Slow
@@ -76,4 +76,4 @@ theorem exists_sublinear_height_subfield : BoundSubfieldOfHeightsAndValues := by
               exact sublinear_height_ratCast height value hIndexJ 𝔸 q
             inv_mem' := fun _ hx => sublinear_height_inv height value 𝔸 hx }, fun _ => Iff.rfl⟩
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

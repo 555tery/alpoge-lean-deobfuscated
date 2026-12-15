@@ -54,7 +54,7 @@ theorem line_law_torus_move : LineLawTorusMove := by
           rw [ValPreservingAut.smul_box, ValPreservingAut.smul_box, hActionLinearCombo, hActionFixesBasisFamily]
       _ = _ := by rw [hYAux, ValPreservingAut.smul_box, hActionFixesBasisFamily]
   have h0 : ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) 0 = 0 := by simp [hNz]
-  obtain ⟨c, hc⟩ := O.torusElement a t _ ha h0
+  obtain ⟨c, hc⟩ := O.lim_mem a t _ ha h0
   rw [update_smul_comm] at hc
   have hEventuallyControlledSum : ∀ᶠ D in atTop, ControlledApprox ((unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • y ⊞₂ X.ζ (linearCombo (basisVector 0) (m + 1 - j))) ⊞₂
       X.ζ (toFamily2 (basisVector 0))) (O.pt ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v.update a (WittVector.teichmuller p (t : PrimeFieldClosure p) * v a)) ⊞₂

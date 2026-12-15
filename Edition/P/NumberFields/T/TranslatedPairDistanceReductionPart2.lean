@@ -15,9 +15,9 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (S : AffineWeightedSystem dep)
 
-private theorem graded_piece_bound_of_dual_weight {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GeneralPosition2 t C₀)
+private theorem graded_piece_bound_of_dual_weight {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GoodDegreeBlock t C₀)
     {Y : ℝ → S.Ω.Sub Unit} (x : WittPolynomials.CoordIndex dep → ResidueClosureWittVectors S.p) (T : Finset ι)
-    (hDist8 : ∀ d (c : ℝ), c ≤ ∑ β ∈ four_point_height_bound dep T, (S.P.A + S.P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β) →
+    (hSumLe43 : ∀ d (c : ℝ), c ≤ ∑ β ∈ coordinatesOverSlots dep T, (S.P.A + S.P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β) →
       (S.m.a.G.sub2 {d}).mapEnd (evaluate2 S.m.a.T x) ≤ S.m.lift (Y c))
     {θ : ℝ} {a : WittPolynomials.WittMultiIndex dep}
     (ha : WittPolynomials.dualIndexWeight S.p (WittPolynomials.indicatorWeight2 T) a ≤
@@ -25,13 +25,13 @@ private theorem graded_piece_bound_of_dual_weight {t : WittPolynomials.CoordInde
     (hIndexJ : J ∈ WittPolynomials.gradedPiece S.p (PrimeFieldClosure2 S.p) (dep := WittPolynomials.slotLengths dep) S.m.a.T
       fun w => ∀ β, w β ≤ 2 * S.p ^ (S.linearSubstitution + β.1.2)) :
     (S.leadingCoefficientSpace t).mapEnd (WittPolynomials.val (dep := WittPolynomials.slotLengths dep) S.m.a.T x * J *
-        S.h.ϱ (MvPolynomial.monomial a 1)) ≤ S.m.lift (Y ((four_point_height_bound dep T).card * S.P.A - θ)) := by
+        S.h.ϱ (MvPolynomial.monomial a 1)) ≤ S.m.lift (Y ((coordinatesOverSlots dep T).card * S.P.A - θ)) := by
   rw [Sub.mapEnd_mul, Sub.mapEnd_mul]
   refine (Sub.map_end_mono _ ((Sub.map_end_mono J (S.rho_monomial_map_le_weight_blocks a t)).trans (S.graded_piece_shift_bound hIndexJ _))).trans ?_
   refine S.m.a.G.endoMap_sub_le_sup ?_
   rintro _ ⟨d, ⟨s, hs, hd⟩, w, hw, rfl⟩
-  refine hDist8 _ _ ?_
-  have hUniformLower : ∀ β ∈ four_point_height_bound dep T, S.P.A - (2 * S.P.Δ + 6) - s β / (S.p : ℝ) ^ β.1.2 ≤
+  refine hSumLe43 _ _ ?_
+  have hUniformLower : ∀ β ∈ coordinatesOverSlots dep T, S.P.A - (2 * S.P.Δ + 6) - s β / (S.p : ℝ) ^ β.1.2 ≤
       S.P.A + S.P.Δ - 3 - S.relativeDimensionGain (d + w) β := fun β _ => by
     have two : w β / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) ≤ 2 :=
       (div_le_iff₀ (pow_pos (WeightedRegionComparison.prime_cast_pos S) _)).2 (by exact_mod_cast hw β)
@@ -39,35 +39,35 @@ private theorem graded_piece_bound_of_dual_weight {t : WittPolynomials.CoordInde
   refine le_trans ?_ (Finset.sum_le_sum hUniformLower)
   rw [← hs, WeightedRegionComparison.weighted_degree_eq_sum] at ha
   simp only [← WeightedRegionComparison.rat_indicator_eq_indicator_weight, WeightedRegionComparison.sum_indicator_mul_eq] at ha
-  have card : ((four_point_height_bound dep T).card : ℝ) * (2 * S.P.Δ + 6) ≤ Fintype.card (WittPolynomials.CoordIndex dep) * (3 * S.P.Δ) :=
+  have card : ((coordinatesOverSlots dep T).card : ℝ) * (2 * S.P.Δ + 6) ≤ Fintype.card (WittPolynomials.CoordIndex dep) * (3 * S.P.Δ) :=
     mul_le_mul (Nat.cast_le.2 (Finset.card_le_univ _)) (by linarith [S.eight_le_delta]) (by linarith [S.eight_le_delta])
       (Nat.cast_nonneg _)
   rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
   linarith
 
-private theorem mul_dual_weight_le_polys_mapping_into {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GeneralPosition2 t C₀)
+private theorem mul_dual_weight_le_polys_mapping_into {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GoodDegreeBlock t C₀)
     {Y : ℝ → S.Ω.Sub Unit} {x : WittPolynomials.CoordIndex dep → ResidueClosureWittVectors S.p} {e : WittPolynomials.CoordPolynomial (PrimeFieldClosure S.p) dep}
     (T : Finset ι) (θ : ℝ) (hLim3 : HasGradedWittApproximation S.linearSubstitution S.m.a.T S.h.ϱ e x)
-    (hDist8 : ∀ d (c : ℝ), c ≤ ∑ β ∈ four_point_height_bound dep T, (S.P.A + S.P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β) →
+    (hSumLe43 : ∀ d (c : ℝ), c ≤ ∑ β ∈ coordinatesOverSlots dep T, (S.P.A + S.P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β) →
       (S.m.a.G.sub2 {d}).mapEnd (evaluate2 S.m.a.T x) ≤ S.m.lift (Y c)) :
     (WittPolynomials.dualWeightLE S.p dep (PrimeFieldClosure2 S.p) (WittPolynomials.indicatorWeight2 T)
         (θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)).map (LinearMap.mulLeft (PrimeFieldClosure2 S.p) e) ≤
-      WeightedRegionComparison.polysMappingInto S t (S.m.lift (S.X.M S.P ⊓ Y ((four_point_height_bound dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P)) := by
+      WeightedRegionComparison.polysMappingInto S t (S.m.lift (S.X.M S.P ⊓ Y ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P)) := by
   refine Submodule.map_le_iff_le_comap.2 (WeightedRegionComparison.restrict_support_le_of_monomials fun a ha => ?_)
   obtain ⟨J, hIndexJ, err⟩ := hLim3
-  have main := (graded_piece_bound_of_dual_weight S h x T hDist8 ha hIndexJ).trans (WeightedRegionComparison.lift_le_lift_inf_sup _)
+  have main := (graded_piece_bound_of_dual_weight S h x T hSumLe43 ha hIndexJ).trans (WeightedRegionComparison.lift_le_lift_inf_sup _)
   have small := (WeightedRegionComparison.graded_piece_map_le err ((S.leadingCoefficientSpace t).mapEnd (S.h.ϱ (MvPolynomial.monomial a 1)))).trans
-    (S.m.mono (le_sup_right : _ ≤ S.X.M S.P ⊓ Y ((four_point_height_bound dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P))
+    (S.m.mono (le_sup_right : _ ≤ S.X.M S.P ⊓ Y ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P))
   rw [← Sub.mapEnd_mul] at small
   have total := (Sub.mapEnd_add_le _ _ _).trans (sup_le main small)
   rw [← add_mul, add_sub_cancel, ← map_mul] at total
   exact total
 
-private theorem partner_annihilator_le_block_relation {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GeneralPosition2 t C₀) {y : ι → ResidueClosureWittVectors S.p}
+private theorem partner_annihilator_le_block_relation {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GoodDegreeBlock t C₀) {y : ι → ResidueClosureWittVectors S.p}
     {T : Finset ι} {Y : ℝ → S.Ω.Sub Unit} (hY : TranslatedFiltrationData S y T Y) (θ : ℝ) :
     S.partner t (WittPolynomials.truncatedAnnihilator S.p dep (PrimeFieldClosure S.p) S.P.N (WittPolynomials.translatedWeightAbove dep (PrimeFieldClosure S.p) y (WittPolynomials.indicatorWeight2 T)
         (θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ))) ≤
-      S.blockRelationSpace t (S.X.M S.P ⊓ Y ((four_point_height_bound dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P) := by
+      S.blockRelationSpace t (S.X.M S.P ⊓ Y ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P) := by
   obtain ⟨x, e, projMap2, tr, mv⟩ := hY.move
   rw [← projMap2.2 _ S.size_le_prime]
   refine vectorTimesRow_le_iff.2 ?_
@@ -86,15 +86,15 @@ private theorem translated_annihilator_mono {y : ι → ResidueClosureWittVector
 private theorem translated_annihilator_finrank_eq (y : ι → ResidueClosureWittVectors S.p) (T : Finset ι) (θ : ℝ) :
     (Module.finrank (PrimeFieldClosure2 S.p) (WittPolynomials.truncatedAnnihilator S.p dep (PrimeFieldClosure S.p) S.P.N
         (WittPolynomials.translatedWeightAbove dep (PrimeFieldClosure S.p) y (WittPolynomials.indicatorWeight2 T) θ)) : ℝ) =
-      WeightedRegionComparison.left_independent_input_proof S (fun β => ratIndicator (four_point_height_bound dep T) β) θ := by
+      WeightedRegionComparison.left_independent_input_proof S (fun β => ratIndicator (coordinatesOverSlots dep T) β) θ := by
   rw [WittPolynomials.finrank_annihilator_vanishing, WeightedRegionComparison.left_independent_input_proof]
   simp only [WeightedRegionComparison.rat_indicator_eq_indicator_weight]
   exact congrArg (fun s : Set (WittPolynomials.WittMultiIndex dep) => (s.ncard : ℝ))
     (Set.ext fun a => (WeightedRegionComparison.mem_period_points_zero_iff S _ θ a).symm)
 
 private theorem translated_dim_gain_le_simplex {y : ι → ResidueClosureWittVectors S.p} {T : Finset ι} {Y : ℝ → S.Ω.Sub Unit} (hY : TranslatedFiltrationData S y T Y)
-    (θ : ℝ) : size2 (S.X.M S.P ⊓ Y ((four_point_height_bound dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P) - size2 (S.X.CoordPolynomial S.P) ≤
-      (coordinateFamily (coordLevel dep) S.κ).real (S.P.secondCoordSlice (weightedSimplex (fun β => ratIndicator (four_point_height_bound dep T) β)
+    (θ : ℝ) : size2 (S.X.M S.P ⊓ Y ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P) - size2 (S.X.CoordPolynomial S.P) ≤
+      (coordinateFamily (coordLevel dep) S.κ).real (S.P.secondCoordSlice (weightedSimplex (fun β => ratIndicator (coordinatesOverSlots dep T) β)
         (θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) S.P.N)) := by
   rw [hY.len]
   exact WeightedRegionComparison.dim_indicator_level_gap_le S.X S.P (by linarith [S.eight_le_delta]) _ _ θ
@@ -106,7 +106,7 @@ theorem translated_pair_distance_reduction : translatedPairDistanceReduction := 
     mul_le_mul_of_nonneg_left (by linarith [S.eight_le_delta]) (Nat.cast_nonneg _)
   have nonneg : (0 : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) := Nat.cast_nonneg _
   set θ' := θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ with hThetaCondition
-  set Z := S.X.M S.P ⊓ Y ((four_point_height_bound dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P with hDataZ
+  set Z := S.X.M S.P ⊓ Y ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P with hDataZ
   set b := fun c : ℝ => WittPolynomials.truncatedAnnihilator S.p dep (PrimeFieldClosure S.p) S.P.N
     (WittPolynomials.translatedWeightAbove dep (PrimeFieldClosure S.p) y (WittPolynomials.indicatorWeight2 T) c) with hb
   have below : S.partner t (b θ') ≤ S.blockRelationSpace t Z := partner_annihilator_le_block_relation S h hY θ
@@ -117,7 +117,7 @@ theorem translated_pair_distance_reduction : translatedPairDistanceReduction := 
   simp only [val_eq_dim, WeightedRegionComparison.dim_tensor_eq_finrank_mul, hb, translated_annihilator_finrank_eq] at hPartnerRel
   have len := (abs_le.1 (hInputProp dep C₀ S hε t h Z le_sup_right (sup_le inf_le_left S.exceptional_le_main))).2
   have hYTheta := translated_dim_gain_le_simplex S hY θ
-  have flat := (abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ratIndicator (four_point_height_bound dep T) β)
+  have flat := (abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ratIndicator (coordinatesOverSlots dep T) β)
     (θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ))).2
   have cut := (WeightedRegionComparison.region_mass_mono S _ (c := θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) (N₁ := S.P.N)
     (by linarith) (by linarith)).trans (hAuxProp dep S _ θ' hτ)

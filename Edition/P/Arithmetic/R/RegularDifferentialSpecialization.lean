@@ -15,7 +15,8 @@ open NumberField Module Polynomial IntermediateField ArithmeticCore.V StatementD
 def ModelSpecializationExistence : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (G : k[X][X]) (t y : K),
   importedIsModel G t y → ∀ (Γ : Finset K) (BlockCoords : Finset k), ∃ (Γ₀ : Finset k) (B : k[X]), BlockCoords ⊆ Γ₀ ∧ B.Monic ∧
     (∀ i, B.coeff i ∈ Γ₀) ∧ ∀ (F : Type) [Field F] (z₀ : RationalPoint2 k F), HasFiniteFieldModel z₀ Γ₀ → ∀ t' y' : F,
-      (spec z₀ G).evalEval t' y' = 0 → (specializePolynomial z₀ B).eval t' ≠ 0 → ∃ z : RationalPoint2 K F, HasFiniteFieldModel z Γ ∧ Over z z₀ ∧
+      (spec z₀ G).evalEval t' y' = 0 → (specializePolynomial z₀ B).eval t' ≠ 0 → ∃ z : RationalPoint2 K F,
+          HasFiniteFieldModel z Γ ∧ Over z z₀ ∧
         z.val t = t' ∧ z.val y = y'
 
 def CurveSpecializationDerivation : Prop := ModelSpecializationExistence → ForwardStep
@@ -26,7 +27,8 @@ def BasisSpecialization : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field
       (t' y' : K'), importedIsModel (spec z G) t' y' → ∀ w : RationalPoint2 K K', HasFiniteFieldModel w Γ' →
         (∀ c ∈ z.A, algebraMap k K c ∈ w.A ∧ w.val (algebraMap k K c) = algebraMap F K' (z.val c)) →
         w.val t = t' → w.val y = y' →
-          ∃ (baseData17 : IntegralBasisData F K') (e : 𝓑.Index2 ≃ baseData17.Index2), baseData17.t = t' ∧ ∀ a, w.val (𝓑.s a) = baseData17.s (e a)
+          ∃ (baseData17 : IntegralBasisData F K') (e : 𝓑.Index2 ≃ baseData17.Index2), baseData17.t = t' ∧
+              ∀ a, w.val (𝓑.s a) = baseData17.s (e a)
 
 def RegularDifferentialLift : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (G : k[X][X])
   (t y : K) (𝓑 : IntegralBasisData k K), IsCurveFunctionField k K → importedIsModel G t y → 𝓑.t = t → 𝓑.Smooth2 → ∀ Γ'' : Finset K,

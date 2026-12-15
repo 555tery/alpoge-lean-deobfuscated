@@ -19,13 +19,13 @@ theorem Matrix2.exists_full_rank_minor {K : Type} [Field K] {m n : ℕ} (B : Mat
   have hk : Fintype.card κ = B.rank := by
     rw [Matrix.rank_eq_finrank_span_row, ← hRowSpan, finrank_span_eq_card hli]
   set T : Matrix (Fin n) κ K := (B.submatrix a id).transpose with hT
-  have hT2 : T.rank = Fintype.card κ := by
+  have hRankTEqCard : T.rank = Fintype.card κ := by
     rw [hT, Matrix.rank_transpose, Matrix.rank_eq_finrank_span_row, ← finrank_span_eq_card hli]
     rfl
   obtain ⟨κ', c, hc, hTransposeRowSpan, hRowsIndependent⟩ := exists_linearIndependent' K T.row
   letI : Fintype κ' := Fintype.ofInjective c hc
   have hk' : Fintype.card κ' = Fintype.card κ := by
-    rw [← hT2, Matrix.rank_eq_finrank_span_row, ← hTransposeRowSpan, finrank_span_eq_card hRowsIndependent]
+    rw [← hRankTEqCard, Matrix.rank_eq_finrank_span_row, ← hTransposeRowSpan, finrank_span_eq_card hRowsIndependent]
   let e : κ ≃ κ' := Fintype.equivOfCardEq hk'.symm
   let S : Matrix κ κ K := B.submatrix a (c ∘ e)
   have hS : S.det ≠ 0 := by
@@ -106,22 +106,22 @@ theorem exists_integer_preserving_rank : RankPreservingDenominatorStatement := b
   classical
   subst hd
   set B := A.map (algebraMap (𝓞 F) F) with hB
-  obtain ⟨a, c, ha, hDetAux4⟩ := Matrix2.exists_full_rank_minor B
+  obtain ⟨a, c, ha, hMinorDetNeZero⟩ := Matrix2.exists_full_rank_minor B
   set δ : 𝓞 F := (A.submatrix a c).det with hδ
-  have hDeltaNe : ((δ : 𝓞 F) : F) = (B.submatrix a c).det := RingHom.map_det _ _
-  have hDeltaNonneg : δ ≠ 0 := by
+  have hCastDeltaEq : ((δ : 𝓞 F) : F) = (B.submatrix a c).det := RingHom.map_det _ _
+  have hDeltaNeZero : δ ≠ 0 := by
     intro h0
-    apply hDetAux4
-    rw [← hDeltaNe, h0]
+    apply hMinorDetNeZero
+    rw [← hCastDeltaEq, h0]
     rfl
-  refine ⟨Algebra.norm ℤ δ, Algebra.norm_ne_zero_iff.mpr hDeltaNonneg, ?_, ?_⟩
+  refine ⟨Algebra.norm ℤ δ, Algebra.norm_ne_zero_iff.mpr hDeltaNeZero, ?_, ?_⟩
   ·
     have hk : B.rank ≤ m := by
       simpa using Fintype.card_le_of_injective a ha
     set Y : ℝ := ((m + n + 1 : ℕ) : ℝ) * Real.exp l with hY
     have hOneLeY : 1 ≤ Y := one_le_mul_of_one_le_of_one_le (by exact_mod_cast Nat.le_add_left 1 (m + n))
       (Real.one_le_exp hl)
-    have hEntryBound : ∀ i j, house (((A.submatrix a c) i j : 𝓞 F) : F) ≤ Real.exp l := by
+    have hMinorEntryHouseLe : ∀ i j, house (((A.submatrix a c) i j : 𝓞 F) : F) ≤ Real.exp l := by
       intro i j
       have h1 := hA (a i) (c j)
       have h2 : max 1 (house ((A (a i) (c j) : 𝓞 F) : F)) ≤ Real.exp l :=
@@ -133,7 +133,7 @@ theorem exists_integer_preserving_rank : RankPreservingDenominatorStatement := b
       exact_mod_cast (Nat.factorial_le_pow B.rank).trans (Nat.pow_le_pow_left (by omega) _)
     have hh : house ((δ : 𝓞 F) : F) ≤ Y ^ (m + n) := by
       calc house ((δ : 𝓞 F) : F) ≤ (Fintype.card (Fin B.rank)).factorial * Real.exp l ^ Fintype.card (Fin B.rank) :=
-            house_det_le_factorial_mul_pow4 _ _ (Real.exp_pos l).le hEntryBound
+            house_det_le_factorial_mul_pow4 _ _ (Real.exp_pos l).le hMinorEntryHouseLe
         _ = (B.rank.factorial : ℝ) * Real.exp l ^ B.rank := by rw [Fintype.card_fin]
         _ ≤ ((m + n + 1 : ℕ) : ℝ) ^ B.rank * Real.exp l ^ B.rank :=
             mul_le_mul_of_nonneg_right hfac (by positivity)
@@ -150,16 +150,16 @@ theorem exists_integer_preserving_rank : RankPreservingDenominatorStatement := b
           ring
   ·
     intro K _ φ hE
-    have hPhiNeZero : φ δ ≠ 0 := by
+    have hPhiDeltaNeZero : φ δ ≠ 0 := by
       obtain ⟨t, ht⟩ := dvd_algebraNorm δ
       intro h0
       apply hE
       rw [← map_intCast φ, ht, map_mul, h0, zero_mul]
-    have hDetNe : ((A.map φ).submatrix a c).det ≠ 0 := by
+    have hMappedMinorDetNeZero : ((A.map φ).submatrix a c).det ≠ 0 := by
       have : (A.map φ).submatrix a c = φ.mapMatrix (A.submatrix a c) := rfl
       rw [this, ← RingHom.map_det]
-      exact hPhiNeZero
+      exact hPhiDeltaNeZero
     calc B.rank = Fintype.card (Fin B.rank) := (Fintype.card_fin _).symm
-      _ ≤ (A.map φ).rank := Matrix2.submatrix_det_bound _ a c hDetNe
+      _ ≤ (A.map φ).rank := Matrix2.submatrix_det_bound _ a c hMappedMinorDetNeZero
 
 end ArithmeticCore.D

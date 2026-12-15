@@ -63,7 +63,8 @@ theorem frobenius_lift_substitution_property : LiftedRelationsMembership := by
   intro N q d t u p _ R _ σ B rho M M₀ hModuleData j₁ j₂ x i hk
   let v := zerothWittCoord (importedKappa10 N q t) (x, i)
   have hsupp : (X v ^ p ^ importedKappa10 N q t :
-      CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : MultiIndexRelationIndex N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1).support =
+      CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : MultiIndexRelationIndex N q d
+          (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1).support =
       {Finsupp.single v (p ^ importedKappa10 N q t)} := by
     classical
     rw [X_pow_eq_monomial]

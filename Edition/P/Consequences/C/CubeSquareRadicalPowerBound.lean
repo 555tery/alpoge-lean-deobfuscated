@@ -44,8 +44,8 @@ private theorem gcd_mul_radical_divides_nat_abs_product (x y k : ℤ) (hk : x ^ 
 
 private theorem radical_power_bound_of_abc_estimate {ε K M a b c g R : ℝ} (hε : 0 < ε) (hK : 0 ≤ K)
     (hM : 0 < M) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hg : 1 ≤ g) (hR : 0 ≤ R)
-    (haLower2 : a ^ 3 ≤ M) (hb2 : b ^ 2 ≤ M) (habc : M ≤ K * g * R ^ (1 + ε))
-    (hgAux : g * R ≤ a * b * c) :
+    (hA3Le2 : a ^ 3 ≤ M) (hb2 : b ^ 2 ≤ M) (habc : M ≤ K * g * R ^ (1 + ε))
+    (hLe37 : g * R ≤ a * b * c) :
     M ^ ((1 - 5 * ε) / 6) ≤ K * c ^ (1 + ε) := by
   set e := 1 + ε with he
   have he1 : 1 ≤ e := by linarith
@@ -56,13 +56,13 @@ private theorem radical_power_bound_of_abc_estimate {ε K M a b c g R : ℝ} (h�
           calc g = g ^ (1 : ℝ) := (Real.rpow_one g).symm
             _ ≤ g ^ e := Real.rpow_le_rpow_of_exponent_le hg he1
       _ = (g * R) ^ e := (Real.mul_rpow (by linarith) hR).symm
-      _ ≤ (a * b * c) ^ e := Real.rpow_le_rpow (by positivity) hgAux he0
+      _ ≤ (a * b * c) ^ e := Real.rpow_le_rpow (by positivity) hLe37 he0
   have ha' : a ^ e ≤ M ^ (e / 3) :=
     calc a ^ e = (a ^ ((3 : ℕ) : ℝ)) ^ (e / 3) := by
           rw [← Real.rpow_mul ha]; congr 1; push_cast; ring
       _ ≤ M ^ (e / 3) := by
           rw [Real.rpow_natCast]
-          exact Real.rpow_le_rpow (by positivity) haLower2 (by positivity)
+          exact Real.rpow_le_rpow (by positivity) hA3Le2 (by positivity)
   have hb' : b ^ e ≤ M ^ (e / 2) :=
     calc b ^ e = (b ^ ((2 : ℕ) : ℝ)) ^ (e / 2) := by
           rw [← Real.rpow_mul hb]; congr 1; push_cast; ring
@@ -124,12 +124,12 @@ public theorem gcd_scaled_abc_radical_power_bound : GcdScaledAbcImpliesHallPower
       · exact (le_max_right _ _).trans (le_max_left _ _)
     have hpos : 0 < (x * y * k).natAbs :=
       Int.natAbs_pos.mpr (mul_ne_zero (mul_ne_zero hx hy) hkReal)
-    have hgAux := Nat.le_of_dvd hpos hDivEq2
+    have hLe37 := Nat.le_of_dvd hpos hDivEq2
     have hRadicalBound3 : ((Int.gcd (y ^ 2) k : ℕ) : ℝ) *
         (abcRadical ((y ^ 2 / (Int.gcd (y ^ 2) k : ℤ)) * (k / (Int.gcd (y ^ 2) k : ℤ)) *
           (x ^ 3 / (Int.gcd (y ^ 2) k : ℤ))).natAbs : ℝ) ≤
         |(x : ℝ)| * |(y : ℝ)| * |(k : ℝ)| := by
-      have h := (Nat.cast_le (α := ℝ)).mpr hgAux
+      have h := (Nat.cast_le (α := ℝ)).mpr hLe37
       rw [Nat.cast_mul, Nat.cast_natAbs, Int.cast_abs] at h
       push_cast at h
       rwa [abs_mul, abs_mul] at h

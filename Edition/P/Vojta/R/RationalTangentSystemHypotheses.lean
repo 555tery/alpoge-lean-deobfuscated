@@ -13,7 +13,7 @@ public import P.Arithmetic.T.TangentHeightGapStatements
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial StatementData ArithmeticCore.V.Vojta ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.V.AbcCriteria (placeNorm)
 open Fintype (card)
 
@@ -40,12 +40,12 @@ def IsTangentVectorAt (x v : σ ⊕ Fin r → ℚ) : Prop := ∀ i, ∑ l, evalu
 structure FieldInequalityAt (x : σ ⊕ Fin r → ℚ) (V : Matrix σ (σ ⊕ Fin r) ℚ) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ) : Prop where
   ne_zero : ∀ l, x l ≠ 0
   zero : ∀ i, evaluationHom2 𝓛.c x (𝓛.ρ i) = 0
-  hRoots : aeval x (jacobian5 fun i => subst 𝓛.c (𝓛.ρ i)) ≠ 0
+  isGood2 : aeval x (jacobian5 fun i => subst 𝓛.c (𝓛.ρ i)) ≠ 0
   etale : IsRegularSystemAt (Finset.univ.map 𝓛.e) (fun i => subst 𝓛.c (𝓛.R i)) (x ∘ .inl)
   dual : ∀ i j, V i (.inl j) = if i = j then 1 else 0
   tangent : ∀ i, 𝓛.IsTangentVectorAt x (V i)
-  hIdentityBlock : ∀ i j, A i (.inl (𝓛.e j)) = if i = j then 1 else 0
-  hTangent : ∀ k, 𝓛.IsTangentVectorAt x (A k) ∧
+  A_inl : ∀ i j, A i (.inl (𝓛.e j)) = if i = j then 1 else 0
+  hSolutions2 : ∀ k, 𝓛.IsTangentVectorAt x (A k) ∧
     ∀ i ∉ Finset.univ.map 𝓛.e, ∑ l, evaluationHom2 𝓛.c (x ∘ .inl) (pderiv (.inr l) (𝓛.R i)) * A k (.inl l) = 0
 
 def MatchedGenerated {r' : ℕ} (x : σ ⊕ Fin r → ℚ) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ) (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ)

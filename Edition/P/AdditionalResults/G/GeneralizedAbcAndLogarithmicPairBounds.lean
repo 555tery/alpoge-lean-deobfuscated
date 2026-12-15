@@ -31,7 +31,7 @@ structure Pair : Type 1 where
   x : Fin (M + 1) → K
   x_zero : x 0 = 1
   x_ne : ∀ b, x b ≠ 0
-  adjoin_eq_top : IntermediateField.adjoin ℚ (Set.range x) = ⊤
+  auxProof : IntermediateField.adjoin ℚ (Set.range x) = ⊤
   n : ℕ
   shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)
   r : ℕ
@@ -70,11 +70,11 @@ structure SpecializationModel {N : ℕ} (f : Fin N → P.K) where
   A : Subalgebra ℚ P.K
   fg : A.FG
   mapped_mem_singleton_field : ∀ i, P.x i ∈ A
-  mem_subring : ∀ i, f i ∈ A
+  adjoinMem : ∀ i, f i ∈ A
 
 def SpecializationHeightBound (m k : ℕ) {N : ℕ} {f : Fin N → P.K} (U : P.SpecializationModel f) (d : ℕ) (ε : ℝ) (err : ℝ → ℝ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ φ : U.A →ₐ[ℚ] F,
-    logHeight (fun i => φ ⟨f i, U.mem_subring i⟩) / d ≤ m * P.truncCount2 (fun i => φ ⟨P.x i, U.mapped_mem_singleton_field i⟩) +
+    logHeight (fun i => φ ⟨f i, U.adjoinMem i⟩) / d ≤ m * P.truncCount2 (fun i => φ ⟨P.x i, U.mapped_mem_singleton_field i⟩) +
       (k + ε) * (logHeight (fun i => φ ⟨P.x i, U.mapped_mem_singleton_field i⟩) / d) + err (log |(discr F : ℝ)|)
 end Pair
 

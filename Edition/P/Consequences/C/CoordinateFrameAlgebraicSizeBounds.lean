@@ -102,7 +102,8 @@ private def selectedGenerators (W : ι → C) (T₀ : Finset ι) (s : Fin T₀.c
 
 private theorem pair_coords_at_selected_index (W : ι → C) (T₀ : Finset ι) (h0 : ∀ t : T₀, W t ≠ 0) (s : Fin T₀.card) :
     pairCoords W (pairCoordIndex T₀ s) = selectedGenerators W T₀ s :=
-  Subtype.ext (by simp [pairCoords, paddedCoordinates, pairCoordIndex, selectedGenerators, generatorInField3, nonzeroEntry, h0 (T₀.equivFin.symm s)])
+  Subtype.ext (by simp [pairCoords, paddedCoordinates, pairCoordIndex, selectedGenerators, generatorInField3,
+      nonzeroEntry, h0 (T₀.equivFin.symm s)])
 
 private theorem pair_coords_succ_eq_generator_of_ne_zero (W : ι → C) (i : ι) (h : W i ≠ 0) :
     pairCoords W (Fintype.equivFin ι i).succ = generatorInField3 W i :=
@@ -131,7 +132,8 @@ private theorem alg_of_size_generator_of_selected (W : ι → C) (T₀ : Finset 
     refine (congrArg (fun f => aeval f H) (funext fun o => ?_)).trans (hH.trans rfl)
     cases o <;> simp [selectedGenerators, generatorInField3]
 
-private def independentGeneratorData (W : ι → C) (T₀ : Finset ι) (hind : AlgebraicIndependent ℚ fun t : T₀ => W t) : IndependentParameterField where
+private def independentGeneratorData (W : ι → C) (T₀ : Finset ι) (hind : AlgebraicIndependent ℚ fun t : T₀ =>
+    W t) : IndependentParameterField where
   K := gen W
   τ := Fin T₀.card
   y := selectedGenerators W T₀
@@ -140,13 +142,15 @@ private def independentGeneratorData (W : ι → C) (T₀ : Finset ι) (hind : A
 private theorem alg_of_size_log_jacobian5 {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (hG : Good G) (W : ι → C) (T₀ : Finset ι)
     (hind : AlgebraicIndependent ℚ fun t : T₀ => W t)
     (shiftDerivation : Basis (Fin T₀.card) (gen W) (Derivation ℚ (gen W) (gen W)))
-    (hDual : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 (pairOfGenerators W shiftDerivation) (pairCoordIndex T₀)) {m : ℕ} (hm : Fintype.card ι + 2 ≤ m)
+    (hDual : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 (pairOfGenerators W shiftDerivation)
+        (pairCoordIndex T₀)) {m : ℕ} (hm : Fintype.card ι + 2 ≤ m)
     (β : Fin T₀.card → gen W) (hβ : ∀ i, AlgOfSize2 (G^[4] m) (selectedGenerators W T₀) (β i)) :
     AlgOfSize2 (G^[7] m) (selectedGenerators W T₀) ((pairOfGenerators W shiftDerivation).logJacobian2 β) := by
   have hT : T₀.card ≤ m := (Finset.card_le_univ T₀).trans (by omega)
   have hAuxBound6 : ∀ k, T₀.card ≤ G^[k] m := fun k => hT.trans (le_growth_iterate hG k m)
   have h2 : 2 ≤ G^[4] m := (by omega : 2 ≤ m).trans (le_growth_iterate hG 4 m)
-  have hFrameCond : ∀ s, (independentGeneratorData W T₀ hind).StructuralData (G^[4] m) fun l => shiftDerivation s ((independentGeneratorData W T₀ hind).y l) := by
+  have hFrameCond : ∀ s, (independentGeneratorData W T₀ hind).StructuralData (G^[4] m) fun l =>
+      shiftDerivation s ((independentGeneratorData W T₀ hind).y l) := by
     intro s
     refine ⟨(Eq.le (by convert Fintype.card_fin T₀.card <;> rfl)).trans (hAuxBound6 4),
       (Eq.le (by convert Fintype.card_fin T₀.card <;> rfl)).trans (hAuxBound6 4), fun l => ?_⟩
@@ -158,7 +162,8 @@ private theorem alg_of_size_log_jacobian5 {G : ℕ → ℕ} (hL : Size2.BoxEstim
     · exact alg_of_size_one_of_two_le3 _ h2
     · exact alg_of_size_zero_of_one_le2 _ (by omega)
   have hD : ∀ i s, AlgOfSize2 (G^[5] m) (selectedGenerators W T₀) (shiftDerivation s (β i)) := fun i s =>
-    alg_of_size_iterate_succ (hL.2.2.2.2.2.2.2.1 (independentGeneratorData W T₀ hind) (G^[4] m) (shiftDerivation s) (β i) (hFrameCond s) (hβ i))
+    alg_of_size_iterate_succ (hL.2.2.2.2.2.2.2.1 (independentGeneratorData W T₀ hind) (G^[4] m) (shiftDerivation s)
+        (β i) (hFrameCond s) (hβ i))
   have hI : ∀ i, AlgOfSize2 (G^[5] m) (selectedGenerators W T₀) (β i)⁻¹ := fun i =>
     alg_of_size_iterate_succ (hL.1 (independentGeneratorData W T₀ hind) (G^[4] m) _ _ (hβ i) (hβ i)).2.2.2.1
   have hE : ∀ i s, AlgOfSize2 (G^[6] m) (selectedGenerators W T₀) (shiftDerivation s (β i) / β i) := fun i s => by
@@ -186,7 +191,8 @@ private theorem quot_of_size_two_shifted_chart_ratio (j : Fin N) (b l : Fin (S.r
     QuotOfSize2 2 (pairCoords (coordinateGenerators θ lam y)) (shiftedChartRatio2 S θ lam y j b l ε) := by
   classical
   let σ := Fin (Fintype.card (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))) + 1)
-  let e : Fin N × Fin (S.r + 1) → σ := fun jacobian_eq_prod_mul_log_jacobian => (Fintype.equivFin _ (some (Sum.inr jacobian_eq_prod_mul_log_jacobian))).succ
+  let e : Fin N × Fin (S.r + 1) → σ := fun jacobian_eq_prod_mul_log_jacobian =>
+      (Fintype.equivFin _ (some (Sum.inr jacobian_eq_prod_mul_log_jacobian))).succ
   have hε : ((ε : ℕ) : ℤ).natAbs ≤ 2 ^ 0 := by
     have := ε.isLt
     simp only [Int.natAbs_natCast, pow_zero]
@@ -203,8 +209,10 @@ private theorem quot_of_size_two_shifted_chart_ratio (j : Fin N) (b l : Fin (S.r
       by rw [map_one, one_mul, hCoord2]⟩
   · push_neg at h0
     obtain ⟨hl, hb⟩ := h0
-    have hxl : pairCoords (coordinateGenerators θ lam y) (e (j, l)) = trivialAbelianVariety S θ lam y j l := pair_coords_succ_eq_generator_of_ne_zero _ _ hl
-    have hxb : pairCoords (coordinateGenerators θ lam y) (e (j, b)) = trivialAbelianVariety S θ lam y j b := pair_coords_succ_eq_generator_of_ne_zero _ _ hb
+    have hxl : pairCoords (coordinateGenerators θ lam y) (e (j, l)) = trivialAbelianVariety S θ lam y j l :=
+        pair_coords_succ_eq_generator_of_ne_zero _ _ hl
+    have hxb : pairCoords (coordinateGenerators θ lam y) (e (j, b)) = trivialAbelianVariety S θ lam y j b :=
+        pair_coords_succ_eq_generator_of_ne_zero _ _ hb
     have hb' : trivialAbelianVariety S θ lam y j b ≠ 0 := fun h => hb (congrArg Subtype.val h)
     have hX : ∀ v : σ, Bounded2 1 (X v : MvPolynomial σ ℤ) := (polynomial_bound_properties2 σ σ 1 1 0 0).2.2.1
     have hCX : Bounded2 1 (MvPolynomial.C ((ε : ℕ) : ℤ) * X (e (j, b)) : MvPolynomial σ ℤ) := by
@@ -221,26 +229,33 @@ private theorem quot_of_size_two_shifted_chart_ratio (j : Fin N) (b l : Fin (S.r
 private theorem alg_of_size_chart_ratio {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (hG : Good G)
     (T₀ : Finset (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))))
     (hind : AlgebraicIndependent ℚ fun t : T₀ => coordinateGenerators θ lam y t) {m : ℕ}
-    (hAtomCount2 : ∀ i, AlgOfSize2 m (fun t : T₀ => coordinateGenerators θ lam y t) (coordinateGenerators θ lam y i)) (j : Fin N) (b l : Fin (S.r + 1)) :
-    AlgOfSize2 (G^[2] m) (selectedGenerators (coordinateGenerators θ lam y) T₀) (trivialAbelianVariety S θ lam y j l / trivialAbelianVariety S θ lam y j b) := by
-  have hPoint4 : ∀ l, AlgOfSize2 m (selectedGenerators (coordinateGenerators θ lam y) T₀) (trivialAbelianVariety S θ lam y j l) := fun l =>
+    (hAtomCount2 : ∀ i, AlgOfSize2 m (fun t : T₀ => coordinateGenerators θ lam y t) (coordinateGenerators θ lam y i))
+        (j : Fin N) (b l : Fin (S.r + 1)) :
+    AlgOfSize2 (G^[2] m) (selectedGenerators (coordinateGenerators θ lam y) T₀) (trivialAbelianVariety S θ lam y j l /
+        trivialAbelianVariety S θ lam y j b) := by
+  have hPoint4 : ∀ l, AlgOfSize2 m (selectedGenerators (coordinateGenerators θ lam y) T₀)
+      (trivialAbelianVariety S θ lam y j l) := fun l =>
     alg_of_size_generator_of_selected _ T₀ le_rfl (some (.inr (j, l))) (hAtomCount2 _)
   have hinv : AlgOfSize2 (G m) (selectedGenerators (coordinateGenerators θ lam y) T₀) (trivialAbelianVariety S θ lam y j b)⁻¹ :=
     (hL.1 (independentGeneratorData _ T₀ hind) m _ _ (hPoint4 b) (hPoint4 b)).2.2.2.1
   rw [div_eq_mul_inv]
-  exact alg_of_size_iterate_succ (k := 1) (hL.1 (independentGeneratorData _ T₀ hind) (G m) _ _ (alg_of_size_mono2 (hPoint4 l) (le_growth4 hG m)) hinv).2.1
+  exact alg_of_size_iterate_succ (k := 1) (hL.1 (independentGeneratorData _ T₀ hind) (G m) _ _ (alg_of_size_mono2
+      (hPoint4 l) (le_growth4 hG m)) hinv).2.1
 
 private theorem alg_of_size_shifted_ratio2 {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (hG : Good G)
     (T₀ : Finset (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))))
     (hind : AlgebraicIndependent ℚ fun t : T₀ => coordinateGenerators θ lam y t) {m : ℕ}
-    (hAtomCount2 : ∀ i, AlgOfSize2 m (fun t : T₀ => coordinateGenerators θ lam y t) (coordinateGenerators θ lam y i)) (j : Fin N) (b l : Fin (S.r + 1))
+    (hAtomCount2 : ∀ i, AlgOfSize2 m (fun t : T₀ => coordinateGenerators θ lam y t) (coordinateGenerators θ lam y i))
+        (j : Fin N) (b l : Fin (S.r + 1))
     (ε : Fin 2) : AlgOfSize2 (G^[4] m) (selectedGenerators (coordinateGenerators θ lam y) T₀) (shiftedChartRatio2 S θ lam y j b l ε) := by
   have hq := alg_of_size_chart_ratio S θ lam y hL hG T₀ hind hAtomCount2 j b l
-  have hε : AlgOfSize2 (G^[3] m) (selectedGenerators (coordinateGenerators θ lam y) T₀) (((ε : ℕ) : ℤ) : gen (coordinateGenerators θ lam y)) :=
+  have hε : AlgOfSize2 (G^[3] m) (selectedGenerators (coordinateGenerators θ lam y) T₀) (((ε : ℕ) : ℤ) :
+      gen (coordinateGenerators θ lam y)) :=
     alg_of_size_iterate_succ ((hL.1 (independentGeneratorData _ T₀ hind) (G^[2] m) _ _ hq hq).2.2.2.2.2 _
       (by rw [Int.natAbs_natCast]; exact (Nat.le_of_lt_succ ε.isLt).trans Nat.one_le_two_pow))
   have h : AlgOfSize2 (G^[4] m) (selectedGenerators (coordinateGenerators θ lam y) T₀)
-      (trivialAbelianVariety S θ lam y j l / trivialAbelianVariety S θ lam y j b + (((ε : ℕ) : ℤ) : gen (coordinateGenerators θ lam y))) :=
+      (trivialAbelianVariety S θ lam y j l / trivialAbelianVariety S θ lam y j b + (((ε : ℕ) : ℤ) :
+          gen (coordinateGenerators θ lam y))) :=
     alg_of_size_iterate_succ (hL.1 (independentGeneratorData _ T₀ hind) (G^[3] m) _ _ (alg_of_size_mono2 hq (le_growth4 hG _)) hε).1
   rw [Int.cast_natCast] at h
   exact h
@@ -249,7 +264,8 @@ private theorem alg_of_size_chart_coeff {G : ℕ → ℕ} (hL : Size2.BoxEstimat
     (hθ : IntermediateField.adjoin ℚ {θ} = ⊤)
     (T₀ : Finset (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))))
     (hind : AlgebraicIndependent ℚ fun t : T₀ => coordinateGenerators θ lam y t) {m : ℕ} (hgm : g ≤ m)
-    (hAtomCount2 : ∀ i, AlgOfSize2 m (fun t : T₀ => coordinateGenerators θ lam y t) (coordinateGenerators θ lam y i)) (j : Fin N) (b : Fin (S.r + 1))
+    (hAtomCount2 : ∀ i, AlgOfSize2 m (fun t : T₀ => coordinateGenerators θ lam y t) (coordinateGenerators θ lam y i))
+        (j : Fin N) (b : Fin (S.r + 1))
     (i : Fin p) (l : Fin (S.r + 1)) :
     AlgOfSize2 (G^[3] m) (selectedGenerators (coordinateGenerators θ lam y) T₀) (chartCoeff S θ lam y hθ j b i l) := by
   classical
@@ -287,12 +303,14 @@ private theorem alg_of_size_chart_coeff {G : ℕ → ℕ} (hL : Size2.BoxEstimat
     rw [← hqBound2 a, aeval_specialise5]
     refine congrArg₂ (· * ·) rfl (congrArg (fun f => aeval f (q a)) (funext fun o => ?_))
     cases o <;> simp [w, thetaInGen, trivialAbelianVariety]
-  exact alg_of_size_iterate_succ ((hL.2.1 (independentGeneratorData _ T₀ hind) (G^[2] m) κ).1 w _ hw ⟨P, 1, hP, hBase4, by simp, by rw [map_one]; exact (one_mul _).trans hGeneratedAux.symm⟩)
+  exact alg_of_size_iterate_succ ((hL.2.1 (independentGeneratorData _ T₀ hind) (G^[2] m) κ).1 w _ hw ⟨P, 1,
+      hP, hBase4, by simp, by rw [map_one]; exact (one_mul _).trans hGeneratedAux.symm⟩)
 
 end CoordinateSizeEstimates
 
 open Classical CoordinateSizeEstimates in
-theorem exists_dual_basis_and_few_coordinates {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (hG : Good G) (S : ProductCompatibility) (g : ℕ) (θ : S.k)
+theorem exists_dual_basis_and_few_coordinates {G : ℕ → ℕ} (hL : Size2.BoxEstimates G) (hG : Good G) (S :
+    ProductCompatibility) (g : ℕ) (θ : S.k)
     (hS : S.DataAndLawsOfSize g θ) (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (C : Type) [Field C] [CharZero C]
     [Algebra S.k C] [Algebra S.E C] [IsScalarTower S.k S.E C] (N p : ℕ) (n : Fin N → ℕ)
     (o : Fin N → Fin (S.r + 1)) (y : Fin N × Fin (S.r + 1) → C) (lam : Fin p × Fin S.ω.g → S.E)
@@ -302,11 +320,15 @@ theorem exists_dual_basis_and_few_coordinates {G : ℕ → ℕ} (hL : Size2.BoxE
     (T₀ : Finset (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1)))))
     (hind : AlgebraicIndependent ℚ fun t : T₀ => coordinateGenerators θ lam y t)
     (hAtomCount2 : ∀ i, AlgOfSize2 m (fun t : T₀ => coordinateGenerators θ lam y t) (coordinateGenerators θ lam y i))
-    (shiftDerivation : Basis (Fin T₀.card) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
-    (hDual : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation) (pairCoordIndex T₀)) :
+    (shiftDerivation : Basis (Fin T₀.card) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (hDual : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 (pairOfGenerators (coordinateGenerators θ lam
+        y) shiftDerivation) (pairCoordIndex T₀)) :
     (frames S θ lam y shiftDerivation).card ≤ G^[20] m ∧
-      (∀ β ∈ frames S θ lam y shiftDerivation, ∀ i, QuotOfSize2 2 (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).x (β i)) ∧
-      Field.IsAdmissible8 (G^[20] m) ((pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).x ∘ pairCoordIndex T₀) (specialisationGenerators S θ lam y hθ n shiftDerivation) := by
+      (∀ β ∈ frames S θ lam y shiftDerivation, ∀ i, QuotOfSize2 2 (pairOfGenerators (coordinateGenerators θ
+          lam y) shiftDerivation).x (β i)) ∧
+      Field.IsAdmissible8 (G^[20] m) ((pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).x ∘
+          pairCoordIndex T₀) (specialisationGenerators S θ lam y hθ n shiftDerivation) := by
   have hc := hcard
   simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin] at hc
   have hm : 2 ≤ m := by omega
@@ -331,7 +353,8 @@ theorem exists_dual_basis_and_few_coordinates {G : ℕ → ℕ} (hL : Size2.BoxE
     rw [Fintype.card_piFinset, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     exact (Nat.pow_le_pow_left hSizeBound26 _).trans (Nat.pow_le_pow_right (by positivity) hT)
   have hPow20 : ∀ k ≤ 20, G^[k] m ≤ G^[20] m := fun k hk => growth_iterate_mono6 hG hk m
-  have hx : (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).x ∘ pairCoordIndex T₀ = selectedGenerators (coordinateGenerators θ lam y) T₀ :=
+  have hx : (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).x ∘ pairCoordIndex T₀ =
+      selectedGenerators (coordinateGenerators θ lam y) T₀ :=
     funext (pair_coords_at_selected_index _ T₀ fun t => hind.ne_zero t)
   have hmem : ∀ β ∈ frames S θ lam y shiftDerivation, ∀ i, ∃ j b l ε, shiftedChartRatio2 S θ lam y j b l ε = β i := by
     intro β hβ i
@@ -340,7 +363,8 @@ theorem exists_dual_basis_and_few_coordinates {G : ℕ → ℕ} (hL : Size2.BoxE
     unfold shiftedChartRatios at h
     obtain ⟨q, -, hq⟩ := mem_image_iff3.1 h
     exact ⟨_, _, _, _, hq⟩
-  refine ⟨(le_growth_iterate_two_of_cubic_pow_bound hG hm (by linarith [hframes])).trans (hPow20 2 (by norm_num)), fun β hβ i => ?_, ?_, ?_⟩
+  refine ⟨(le_growth_iterate_two_of_cubic_pow_bound hG hm (by linarith [hframes])).trans (hPow20 2 (by norm_num)),
+      fun β hβ i => ?_, ?_, ?_⟩
   · obtain ⟨j, b, l, ε, h⟩ := hmem β hβ i
     rw [← h]
     exact quot_of_size_two_shifted_chart_ratio S θ lam y j b l ε
@@ -374,7 +398,8 @@ theorem exists_dual_basis_and_few_coordinates {G : ℕ → ℕ} (hL : Size2.BoxE
     rcases mem_union_iff.1 hWitness with hWitness | hWitness
     swap
     · obtain ⟨β, hβ, rfl⟩ := mem_image_iff3.1 hWitness
-      refine alg_of_size_mono2 (alg_of_size_log_jacobian5 hL hG _ T₀ hind shiftDerivation hDual hcard β fun i => ?_) (hPow20 7 (by norm_num))
+      refine alg_of_size_mono2 (alg_of_size_log_jacobian5 hL hG _ T₀ hind shiftDerivation hDual hcard β fun i =>
+          ?_) (hPow20 7 (by norm_num))
       obtain ⟨j, b, l, ε, h⟩ := hmem β hβ i
       rw [← h]
       exact alg_of_size_shifted_ratio2 S θ lam y hL hG T₀ hind hAtomCount2 j b l ε
@@ -390,7 +415,8 @@ theorem exists_dual_basis_and_few_coordinates {G : ℕ → ℕ} (hL : Size2.BoxE
     swap
     · obtain ⟨j, -, rfl⟩ := mem_image_iff3.1 hWitness
       have h1 : AlgOfSize2 m (selectedGenerators (coordinateGenerators θ lam y) T₀) 1 := alg_of_size_one_of_two_le3 _ hm
-      have hn : AlgOfSize2 (G^[1] m) (selectedGenerators (coordinateGenerators θ lam y) T₀) (((n j : ℕ) : ℤ) : gen (coordinateGenerators θ lam y)) :=
+      have hn : AlgOfSize2 (G^[1] m) (selectedGenerators (coordinateGenerators θ lam y) T₀) (((n j : ℕ) : ℤ) :
+          gen (coordinateGenerators θ lam y)) :=
         alg_of_size_iterate_succ (k := 0) ((hL.1 (independentGeneratorData _ T₀ hind) m _ _ h1 h1).2.2.2.2.2 _ (by
           rw [Int.natAbs_natCast]
           exact ((hy j).2.1.trans hgm).trans (Nat.lt_two_pow_self (n := m)).le))

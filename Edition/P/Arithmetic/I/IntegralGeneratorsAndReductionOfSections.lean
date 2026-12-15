@@ -17,8 +17,8 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
 variable {F K : Type} [Field F] [Field K] [Algebra F K] [Algebra F k] [Algebra K L] [Algebra F L]
   [IsScalarTower F K L] [IsScalarTower F k L]
 
@@ -36,19 +36,19 @@ theorem HasIndependentReductions.sum_mem_iff_coeffs_mem {ι : Type} [Fintype ι]
   simp only [Finset.mem_univ, true_implies, ValuationSubring.mem_comap,
     ← IsScalarTower.algebraMap_apply]
 
-variable [Algebra.IsPushout F K k L] [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel]
-  {sp : Place2 k L → Place2 hFirstCoord2 ExtendedLabel} {D : Divisor3 k L}
+variable [Algebra.IsPushout F K k L] [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField]
+  {sp : Place2 k L → Place2 residueField6 boundedField} {D : Divisor3 k L}
 
 variable (F) in
 theorem preservesStageValues.exists_integral_finsupp_of_red_span (homogeneous_eq_span_variable_pow : R.preservesStageValues sp) (h : R.IsGoodReduction)
     (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) {ι : Type} {u : ι → K} (hu : ∀ i, algebraMap K L (u i) ∈ combinedStageValue D)
     (hW : ∀ i, algebraMap K L (u i) ∈ R.W)
-    (hs : combinedStageValue (D.mapDomain sp) ≤ Submodule.span hFirstCoord2 (Set.range fun i => R.localBallFamily (algebraMap K L (u i))))
+    (hs : combinedStageValue (D.mapDomain sp) ≤ Submodule.span residueField6 (Set.range fun i => R.residueMap8 (algebraMap K L (u i))))
     {f : K} (hf : algebraMap K L f ∈ combinedStageValue D) (hResult3 : algebraMap K L f ∈ R.W) :
     ∃ c : ι →₀ F, (∀ i, algebraMap F L (c i) ∈ R.W) ∧ f = c.sum fun i a => a • u i := by
   classical
   obtain ⟨κ, a, ha, hSpan, hli⟩ :=
-    exists_linearIndependent' hFirstCoord2 fun i => R.localBallFamily (algebraMap K L (u i))
+    exists_linearIndependent' residueField6 fun i => R.residueMap8 (algebraMap K L (u i))
   have hon : R.HasIndependentReductions fun j => algebraMap K L (u (a j)) := ⟨fun j => hW (a j), hli⟩
   have hSumBound2 : Submodule.span k (Set.range fun j => algebraMap K L (u (a j))) ≤ combinedStageValue D :=
     Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact hu (a j))
@@ -90,7 +90,7 @@ variable (F) in
 theorem preservesStageValues.exists_integral_coeffs_of_red_span (homogeneous_eq_span_variable_pow : R.preservesStageValues sp) (h : R.IsGoodReduction)
     (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) {ι : Type} [Fintype ι] {u : ι → K}
     (hu : ∀ i, algebraMap K L (u i) ∈ combinedStageValue D) (hW : ∀ i, algebraMap K L (u i) ∈ R.W)
-    (hs : combinedStageValue (D.mapDomain sp) ≤ Submodule.span hFirstCoord2 (Set.range fun i => R.localBallFamily (algebraMap K L (u i))))
+    (hs : combinedStageValue (D.mapDomain sp) ≤ Submodule.span residueField6 (Set.range fun i => R.residueMap8 (algebraMap K L (u i))))
     {f : K} (hf : algebraMap K L f ∈ combinedStageValue D) (hResult3 : algebraMap K L f ∈ R.W) :
     ∃ c : ι → F, (∀ i, algebraMap F L (c i) ∈ R.W) ∧ f = ∑ i, c i • u i := by
   obtain ⟨c, hc, hfc⟩ := homogeneous_eq_span_variable_pow.exists_integral_finsupp_of_red_span F h hD hu hW hs hf hResult3
@@ -100,7 +100,7 @@ theorem preservesStageValues.exists_basis_with_reduced_span (homogeneous_eq_span
     (hD : 2 * (genus2 k L : ℤ) - 1 ≤ D.degree) {E : Submodule F K}
     (hE : Submodule.span k (algebraMap K L '' (E : Set K)) = combinedStageValue D) :
     ∃ e : Basis (Fin (finrank F E)) F E, (R.HasIndependentReductions fun a => algebraMap K L (e a)) ∧
-      Submodule.span hFirstCoord2 (Set.range fun a => R.localBallFamily (algebraMap K L (e a))) = combinedStageValue (D.mapDomain sp) := by
+      Submodule.span residueField6 (Set.range fun a => R.residueMap8 (algebraMap K L (e a))) = combinedStageValue (D.mapDomain sp) := by
   have hmem : ∀ x ∈ E, algebraMap K L x ∈ combinedStageValue D := fun x hx =>
     hE ▸ Submodule.subset_span ⟨x, hx, rfl⟩
   have : FiniteDimensional F E := by
@@ -137,7 +137,7 @@ theorem preservesStageValues.reduced_span_eq_of_integral_generators (homogeneous
     (hu : ∀ i, u i ∈ E) (hW : ∀ i, algebraMap K L (u i) ∈ R.W)
     (hgen : ∀ f ∈ E, algebraMap K L f ∈ R.W →
       ∃ c : ι → F, (∀ i, algebraMap F L (c i) ∈ R.W) ∧ f = ∑ i, c i • u i) :
-    Submodule.span hFirstCoord2 (Set.range fun i => R.localBallFamily (algebraMap K L (u i))) = combinedStageValue (D.mapDomain sp) := by
+    Submodule.span residueField6 (Set.range fun i => R.residueMap8 (algebraMap K L (u i))) = combinedStageValue (D.mapDomain sp) := by
   obtain ⟨e, he, hSpan⟩ := homogeneous_eq_span_variable_pow.exists_basis_with_reduced_span h hD hE
   refine le_antisymm (Submodule.span_le.mpr ?_) ?_
   · rintro _ ⟨i, rfl⟩
@@ -146,8 +146,8 @@ theorem preservesStageValues.reduced_span_eq_of_integral_generators (homogeneous
   rintro _ ⟨a, rfl⟩
   obtain ⟨c, hc, hce⟩ := hgen (e a) (e a).2 (he.mem a)
   have hm : ∀ i ∈ Finset.univ, algebraMap K L (c i • u i) ∈ R.W ∧
-      R.localBallFamily (algebraMap K L (c i • u i)) =
-        R.reduceBase (algebraMap F k (c i)) • R.localBallFamily (algebraMap K L (u i)) := by
+      R.residueMap8 (algebraMap K L (c i • u i)) =
+        R.reduceBase (algebraMap F k (c i)) • R.residueMap8 (algebraMap K L (u i)) := by
     intro i _
     rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply]
     exact mul_mem_and_reduce_base_smul (mem_iff_valuation_le_one.mp (hc i)) (hW i)

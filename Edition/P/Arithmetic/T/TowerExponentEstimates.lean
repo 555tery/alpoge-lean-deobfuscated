@@ -56,7 +56,7 @@ theorem level_iterate_le_factorial_power_mul (d n s : ℕ) : ∀ L, d + 2 ≤ L 
 theorem projective_level_three_bound (additionLawsExistIff : GrowthIterationProperties) {d L : ℕ} (hL : d + 2 ≤ L) :
     importedProjectiveLevelBound d 3 (2 ^ 2 ^ L) ≤ 2 ^ 2 ^ 2 ^ (L + 13) := by
   have h0 : importedProjectiveLevelBound d 3 (2 ^ 2 ^ L) ≤ (d + 2 ^ 2 ^ L + 2) ^ (d + 11) ^ (2 * 9 ^ 3) := (additionLawsExistIff d).2.1 (9 ^ 3) _
-  have hLBound2 : L + 1 ≤ 2 ^ L := Nat.lt_two_pow_self
+  have hLSuccLe : L + 1 ≤ 2 ^ L := Nat.lt_two_pow_self
   have hb : 2 ^ L ≤ 2 ^ 2 ^ L := Nat.pow_le_pow_right two_pos Nat.lt_two_pow_self.le
   have hd : d + 11 ≤ 2 ^ (d + 4) := by
     have : d + 1 ≤ 2 ^ d := Nat.lt_two_pow_self
@@ -65,7 +65,7 @@ theorem projective_level_three_bound (additionLawsExistIff : GrowthIterationProp
   have hbase : d + 2 ^ 2 ^ L + 2 ≤ 2 ^ (2 ^ L + 1) := by
     rw [pow_succ]
     omega
-  have hExp : (2 ^ L + 1) * 2 ^ ((d + 4) * (2 * 9 ^ 3)) ≤ 2 ^ 2 ^ (L + 13) := by
+  have hBigBound : (2 ^ L + 1) * 2 ^ ((d + 4) * (2 * 9 ^ 3)) ≤ 2 ^ 2 ^ (L + 13) := by
     have h13 : 2 ^ (L + 13) = 2 ^ L * 8192 := by rw [pow_add]; norm_num
     calc _ ≤ 2 ^ (L + 1) * 2 ^ ((d + 4) * (2 * 9 ^ 3)) := by
           gcongr
@@ -79,7 +79,7 @@ theorem projective_level_three_bound (additionLawsExistIff : GrowthIterationProp
     _ ≤ (2 ^ (2 ^ L + 1)) ^ (2 ^ (d + 4)) ^ (2 * 9 ^ 3) :=
         Nat.pow_le_pow_right (by positivity) (Nat.pow_le_pow_left hd _)
     _ = 2 ^ ((2 ^ L + 1) * 2 ^ ((d + 4) * (2 * 9 ^ 3))) := by rw [← pow_mul, ← pow_mul]
-    _ ≤ _ := Nat.pow_le_pow_right two_pos hExp
+    _ ≤ _ := Nat.pow_le_pow_right two_pos hBigBound
 
 theorem recursive_level_triple_exp_bound (additionLawsExistIff : GrowthIterationProperties) (d n s : ℕ) : ∀ L, d + 2 ≤ L →
     descend_point_through_preimmersion d n s L ≤ 2 ^ 2 ^ 2 ^ ((fun L => factorialTowerBound d n L + d + 3)^[s] L + s + 13) := by
@@ -105,23 +105,23 @@ theorem recursive_level_triple_exp_bound (additionLawsExistIff : GrowthIteration
       have h : 2 ^ (S + 1 + d) ≤ 2 ^ E := Nat.pow_le_pow_right two_pos (by omega)
       rw [pow_add, pow_succ] at h
       nlinarith [Nat.mul_le_mul_left (2 ^ S) hd]
-    have hELe6 : E < 2 ^ E := Nat.lt_two_pow_self
+    have hELtPow : E < 2 ^ E := Nat.lt_two_pow_self
     rw [pow_succ 2 E]
-    generalize 2 ^ E = G at h₁ hS hP hELe6 ⊢
+    generalize 2 ^ E = G at h₁ hS hP hELtPow ⊢
     have hb : (2 ^ 2 ^ S + 1) ^ d ≤ 2 ^ ((2 ^ S + 1) * d) := by
       rw [pow_mul]
       refine Nat.pow_le_pow_left ?_ d
       have : 1 ≤ 2 ^ 2 ^ S := Nat.one_le_two_pow
       rw [pow_succ]
       omega
-    have hG3 : (2 ^ S + 1) * d + 2 ≤ 2 ^ G := hP.trans Nat.lt_two_pow_self.le
-    have hBounds2 : 2 * (2 ^ 2 ^ S + 1) ^ d * F + 2 ≤ 2 ^ 2 ^ (G + 1) := by
+    have hGBound : (2 ^ S + 1) * d + 2 ≤ 2 ^ G := hP.trans Nat.lt_two_pow_self.le
+    have hDoubleExpBound : 2 * (2 ^ 2 ^ S + 1) ^ d * F + 2 ≤ 2 ^ 2 ^ (G + 1) := by
       have hpos : 1 ≤ 2 ^ ((2 ^ S + 1) * d) * 2 ^ 2 ^ G := Nat.one_le_iff_ne_zero.2 (by positivity)
       calc _ ≤ 2 * 2 ^ ((2 ^ S + 1) * d) * 2 ^ 2 ^ G + 2 := by gcongr
         _ ≤ 2 ^ ((2 ^ S + 1) * d) * 2 ^ 2 ^ G * 2 ^ 2 := by nlinarith
         _ = 2 ^ ((2 ^ S + 1) * d + 2 + 2 ^ G) := by rw [pow_add, pow_add]; ring
         _ ≤ _ := Nat.pow_le_pow_right two_pos (by rw [pow_succ]; omega)
-    calc _ ≤ (2 ^ 2 ^ (G + 1)) ^ 2 ^ 2 ^ S := Nat.pow_le_pow_left hBounds2 _
+    calc _ ≤ (2 ^ 2 ^ (G + 1)) ^ 2 ^ 2 ^ S := Nat.pow_le_pow_left hDoubleExpBound _
       _ = 2 ^ 2 ^ (G + 1 + 2 ^ S) := by rw [← pow_mul, ← pow_add]
       _ ≤ _ := Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (by omega))
 
@@ -133,14 +133,14 @@ theorem explicit_projective_level_bound : descentConstantsTowerBound := fun addi
     have hWeight4 : 6 ≤ (d + 3).factorial := Nat.factorial_le (by omega : 3 ≤ d + 3)
     have fd : d + 3 ≤ (d + 3).factorial := Nat.self_le_factorial _
     generalize (d + 3).factorial = g at hWeight4 fd
-    have hStepAux5 : 0 < g := by omega
-    have hEstimate14 : 0 < (g ^ 76 * (n + 2)) ^ d := pow_pos (Nat.mul_pos (pow_pos hStepAux5 _) (by omega)) _
+    have hgPos : 0 < g := by omega
+    have hPowPos : 0 < (g ^ 76 * (n + 2)) ^ d := pow_pos (Nat.mul_pos (pow_pos hgPos _) (by omega)) _
     have gg : 6 * g ≤ g * g := Nat.mul_le_mul_right g hWeight4
-    have hNormSmul : n ≤ g * g * n := Nat.le_mul_of_pos_left n (Nat.mul_pos hStepAux5 hStepAux5)
+    have hNLe : n ≤ g * g * n := Nat.le_mul_of_pos_left n (Nat.mul_pos hgPos hgPos)
     calc _ ≤ (g ^ 76 * (n + 2)) ^ d * (d + n + 2 + d + 13) := by nlinarith
-      _ < (g ^ 76 * (n + 2)) ^ d * (g * g * (n + 2)) := Nat.mul_lt_mul_of_pos_left (by nlinarith) hEstimate14
+      _ < (g ^ 76 * (n + 2)) ^ d * (g * g * (n + 2)) := Nat.mul_lt_mul_of_pos_left (by nlinarith) hPowPos
       _ = g ^ (76 * d + 2) * (n + 2) ^ (d + 1) := by rw [mul_pow, ← pow_mul]; ring
-      _ ≤ _ := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hStepAux5 (by omega))
+      _ ≤ _ := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hgPos (by omega))
   generalize (d + 3).factorial ^ (80 * (d + 1)) * (n + 2) ^ (d + 1) = B at hB
   refine ⟨?_, ?_⟩
   · show 2 * descend_point_through_preimmersion d n d (d + n + 2) ≤ 2 ^ 2 ^ 2 ^ B

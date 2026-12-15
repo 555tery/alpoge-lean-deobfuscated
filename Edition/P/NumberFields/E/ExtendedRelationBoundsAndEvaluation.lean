@@ -17,7 +17,7 @@ open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGr
 
 namespace ExtendedRelationBounds
 
-section Kronecker2
+section NumberFields5
 variable {F : Type} [Field F] [NumberField F]
 
 theorem log_house_eq_zero_of_house_le_one {x : 𝓞 F} (hx : house (x : F) ≤ 1) : logHouse x = 0 := by
@@ -38,7 +38,7 @@ theorem log_house_zero_of_zero_or_one_or_neg {x : 𝓞 F} (hx : x = 0 ∨ x = 1 
 
 theorem log_house_nonneg7 (x : 𝓞 F) : 0 ≤ logHouse x := Real.log_nonneg (le_max_left _ _)
 
-end Kronecker2
+end NumberFields5
 
 section Weights
 variable {ι : Type}
@@ -61,7 +61,7 @@ theorem weight_le_max_mul_exponent_sum (w : ι → ℕ) (K : ℕ) (hw : ∀ l, w
 
 end Weights
 
-section BasicProperties2
+section Indexing
 variable {ι : Type} {s : ℕ}
 
 def extendExponent2 (a : ι →₀ ℕ) (e : ℕ) : ExtendedIndex2 ι Unit s →₀ ℕ :=
@@ -117,7 +117,7 @@ theorem homogenized_total_degree_le {R : Type} [CommSemiring R] (w : ι → ℕ)
   rw [complemented_exponent_sum]
   exact Nat.add_le_add ((le_totalDegree ha).trans hU) (Nat.sub_le _ _)
 
-end BasicProperties2
+end Indexing
 
 section Small
 variable {σ R : Type} [CommRing R]
@@ -169,12 +169,12 @@ theorem coeff_mul_add_mul_sub_one_sign (c t d a : σ) (hcd : c ≠ d) (hca : c �
   rw [X_mul_X_eq_monomial, X_mul_X_eq_monomial, MvPolynomial.coeff_sub, MvPolynomial.coeff_add, coeff_monomial,
       coeff_monomial,
     MvPolynomial.coeff_one]
-  split_ifs with e1 e2 e3 e3 e2 e3 e3
+  split_ifs with e1 e2 hCase10 hCase10 e2 hCase10 hCase10
   · exact absurd (e1.trans e2.symm) h12
   · exact absurd (e1.trans e2.symm) h12
-  · exact absurd (e1.trans e3.symm) h1
+  · exact absurd (e1.trans hCase10.symm) h1
   · simp
-  · exact absurd (e2.trans e3.symm) h2
+  · exact absurd (e2.trans hCase10.symm) h2
   · simp
   · simp
   · simp
@@ -206,9 +206,9 @@ end ExtendedRelationBounds
 
 open ExtendedRelationBounds in
 theorem extended_relations_degree_height_bound : extendedRelationDegreeHeightBounds := by
-  intro F _ _ ι κ n s k hn hnk heightScale Q' J ρ u τ hIndexJ hQ hτ hρ i
+  intro F _ _ ι κ n s k hn hnk hParam Q' J ρ u τ hIndexJ hQ hτ hρ i
   have hk : 1 ≤ k := le_trans hn hnk
-  have hFourK : (1 : ℝ) ≤ (weightDenominator k : ℝ) := by
+  have hOneLe : (1 : ℝ) ≤ (weightDenominator k : ℝ) := by
     unfold weightDenominator
     exact_mod_cast (by omega : 1 ≤ 4 * k)
   have hJ' : 0 ≤ (weightDenominator k : ℝ) * J := mul_nonneg (Nat.cast_nonneg _) hIndexJ.le
@@ -229,11 +229,11 @@ theorem extended_relations_degree_height_bound : extendedRelationDegreeHeightBou
       · rw [h, log_house_zero_of_zero_or_one_or_neg (Or.inl rfl), mul_zero]
         exact hJ'
       · rw [h]
-        have hDenPos : (Q' : ℝ) ≤ heightScale := by exact_mod_cast (by omega : Q' ≤ heightScale)
-        calc (Q' : ℝ) * logHouse ((ρ i).coeff c) ≤ heightScale * logHouse ((ρ i).coeff c) :=
-              mul_le_mul_of_nonneg_right hDenPos (log_house_nonneg7 _)
+        have hQLe : (Q' : ℝ) ≤ hParam := by exact_mod_cast (by omega : Q' ≤ hParam)
+        calc (Q' : ℝ) * logHouse ((ρ i).coeff c) ≤ hParam * logHouse ((ρ i).coeff c) :=
+              mul_le_mul_of_nonneg_right hQLe (log_house_nonneg7 _)
           _ ≤ J := (hρ i).2 c
-          _ ≤ weightDenominator k * J := le_mul_of_one_le_left hIndexJ.le hFourK
+          _ ≤ weightDenominator k * J := le_mul_of_one_le_left hIndexJ.le hOneLe
   · fin_cases a
     · show hasDegreeAndHeightBound (hSecondCoord k) Q' (weightDenominator k * J) (X (Sum.inl (u j)) - X (hQBound8 j f 0) * X (hQBound8 j f 1))
       refine degree_height_bound_of_signed_coeffs _ _ _ _ hK hJ' ?_
@@ -411,15 +411,15 @@ end MappedRelationWeights
 
 open MappedRelationWeights in
 theorem mapped_relation_degree_weight_bounds : mappedRelationDegreeWeightBounds := by
-  intro F _ _ ι κ n k τ ρ R _ σ hτ hdeg i
+  intro F _ _ ι κ n k τ ρ R _ σ hτ hRho i
   have hsub := support_map_subset σ (ρ i)
   refine ⟨?_, fun a ha => ?_, ?_⟩
-  · exact Finset.sup_le fun a ha => (le_totalDegree (hsub ha)).trans (hdeg i)
+  · exact Finset.sup_le fun a ha => (le_totalDegree (hsub ha)).trans (hRho i)
   · exact Finset.le_sup (f := fun a => Finsupp.weight (ackermannBound2 n k τ) a) (hsub ha)
   · refine Finset.sup_le fun a ha => ?_
     calc Finsupp.weight (ackermannBound2 n k τ) a ≤ (n + 1) * k ^ 2 * a.sum fun _ e => e :=
           weight_le_bound_mul_exponent_sum _ _ (hLamSqBound n k τ hτ) a
-      _ ≤ (n + 1) * k ^ 2 * k := Nat.mul_le_mul_left _ ((le_totalDegree ha).trans (hdeg i))
+      _ ≤ (n + 1) * k ^ 2 * k := Nat.mul_le_mul_left _ ((le_totalDegree ha).trans (hRho i))
       _ = (n + 1) * k ^ 3 := by ring
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous

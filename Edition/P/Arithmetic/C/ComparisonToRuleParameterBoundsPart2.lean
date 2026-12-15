@@ -9,14 +9,14 @@ namespace ArithmeticCore.E.LiftedConstraints
 open AuxiliaryTheory
 
 theorem comparison_rule_error_le_inv_k : rescaledRuleErrorBound := by
-  intro k F m C γ l₀ hk hm hFAux5 hCNonneg hC hGamma hγ
+  intro k F m C γ l₀ hk hm hF2 hScale hC hInitialLevel hγ
   subst hm
   have hK : (1:ℝ) ≤ k := by exact_mod_cast hk
-  have hIndexLeZ : (0:ℝ) < k := by linarith
-  have hK0 : (k:ℝ) ≠ 0 := ne_of_gt hIndexLeZ
+  have hKCastPos : (0:ℝ) < k := by linarith
+  have hK0 : (k:ℝ) ≠ 0 := ne_of_gt hKCastPos
   have hFactorPos4 : 0 < F := by
     rcases Nat.eq_zero_or_pos F with h0 | h0
-    · subst h0; norm_num at hFAux5
+    · subst h0; norm_num at hF2
     · exact h0
   have hF : (1:ℝ) ≤ F := by exact_mod_cast hFactorPos4
   have hl : 0 < l₀ := by
@@ -26,7 +26,7 @@ theorem comparison_rule_error_le_inv_k : rescaledRuleErrorBound := by
   have habs : |C - γ| ≤ 3 * (k:ℝ) ^ 2 := by
     rw [abs_le]; constructor <;> nlinarith
   have hX : |C - γ| + 2 * C ≤ 9 * (k:ℝ) ^ 2 := by nlinarith
-  have hThree : (k:ℝ) ^ 3 ≤ (k:ℝ) ^ 4 := by nlinarith [pow_nonneg hIndexLeZ.le 3]
+  have hKCubeLeFourth : (k:ℝ) ^ 3 ≤ (k:ℝ) ^ 4 := by nlinarith [pow_nonneg hKCastPos.le 3]
   have h1 : (|C - γ| + 2 * C) * (1 / (20 * (k:ℝ) ^ 4)) ≤ 1 / (2 * k) := by
     rw [mul_one_div, div_le_div_iff₀ (by positivity) (by linarith)]
     nlinarith [mul_le_mul_of_nonneg_right hX (show (0:ℝ) ≤ 2 * k by linarith)]
@@ -67,13 +67,13 @@ theorem comparison_scale_and_prime_bounds : comparisonPrimeScaleBounds := by
   have hK : (1:ℝ) ≤ k := by exact_mod_cast hk
   have hsN : 0 < boxAverage := by
     by_contra h; push_neg at h; nlinarith
-  have hLeAux3 : (2:ℝ) * k ≤ 2 * k * F := by nlinarith
+  have hTwiceKLeMulF : (2:ℝ) * k ≤ 2 * k * F := by nlinarith
   have hσ2 : (2:ℝ) ≤ σ := by linarith
-  have hSigma9 : boxAverage * (2 * k * F) ≤ boxAverage * σ := mul_le_mul_of_nonneg_left hσ hsN.le
-  have hkBound5 : (k:ℝ) ≤ boxAverage * σ := by
+  have hAverageMulLe : boxAverage * (2 * k * F) ≤ boxAverage * σ := mul_le_mul_of_nonneg_left hσ hsN.le
+  have hKLeAverageMulSigma : (k:ℝ) ≤ boxAverage * σ := by
     nlinarith [mul_le_mul_of_nonneg_left hFs (show (0:ℝ) ≤ 2 * k by linarith)]
   have hle : boxAverage * σ ≤ σ := by nlinarith
-  refine ⟨hkBound5, ?_, ?_, ?_⟩
+  refine ⟨hKLeAverageMulSigma, ?_, ?_, ?_⟩
   · have := pow_le_pow_left₀ (by linarith) hle 3
     linarith
   · have h3 : σ ≤ σ ^ 3 := by nlinarith [mul_nonneg (show (0:ℝ) ≤ σ by linarith) (show (0:ℝ) ≤ σ - 1 by linarith)]

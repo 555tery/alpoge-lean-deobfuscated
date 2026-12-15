@@ -28,7 +28,8 @@ namespace StructuralData
 
 def trivialGrading (B : Type) (T : (∀ v, X v) → ℚ) : StructuralData B Unit Unit V X := fun _ _ => T
 
-def tensor2 (S : StructuralData B Z W V X) (T : StructuralData B Z' W' V X') : StructuralData B (Z × Z') (W × W') V fun v => X v × X' v := fun z w =>
+def tensor2 (S : StructuralData B Z W V X) (T : StructuralData B Z' W' V X') : StructuralData B (Z × Z')
+    (W × W') V fun v => X v × X' v := fun z w =>
   AuxiliaryTheory.tensor2 (S (fun b => (z b).1) fun b => (w b).1) (T (fun b => (z b).2) fun b => (w b).2)
 
 def scale2 (n : ℕ) (T : StructuralData B Z W V X) : StructuralData B (Fin n → Z) (Fin n → W) V fun v => Fin n → X v :=
@@ -38,7 +39,8 @@ def scale2 (n : ℕ) (T : StructuralData B Z W V X) : StructuralData B (Fin n �
 def push (h : V → V') (T : StructuralData B Z W V X) : StructuralData B Z W V' fun _ => ∀ v, X v :=
   fun z w => AuxiliaryTheory.push h (T z w)
 
-def RatRestricts [Fintype V] [DecidableEq V] [∀ v, Fintype (X' v)] (S : StructuralData B Z W V X) (T : StructuralData B Z W V X') : Prop :=
+def RatRestricts [Fintype V] [DecidableEq V] [∀ v, Fintype (X' v)] (S : StructuralData B Z W V X) (T :
+    StructuralData B Z W V X') : Prop :=
   ∃ L : ∀ v, X v → X' v → ℚ, ∀ z w x, S z w x = localApply L (T z w) x
 
 def ForwardStep [Fintype B] [DecidableEq B] [Fintype Z] (S : StructuralData B Z' W' V X) (T : StructuralData B Z W V X) : Prop :=

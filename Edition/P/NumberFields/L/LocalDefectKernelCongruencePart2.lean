@@ -8,7 +8,7 @@ import P.NumberFields.M.MatrixVolumeAndLocalDefectAxiomsPart2
 
 open scoped ENNReal
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace LocalDefectCongr
@@ -22,9 +22,9 @@ theorem lift_le_ker_sub (placeImage : frobeniusLiftCompat) (A : LocalExpansionDa
     (h : S ≤ SubmoduleModel.Sub.comap2 (intMatrixCast A.F t - intMatrixCast A.F t') (⊥ : A.M.Sub κ)) :
     A.B.placeImage ℓ S ≤ SubmoduleModel.Sub.comap2 (t - t') ⊥ := by
   rw [← intMatrixCast_sub2] at h
-  have hKer := (placeImage A ℓ (t - t') S).2.2.1
-  rw [inf_eq_left.2 h] at hKer
-  rw [hKer]
+  have hInfSpec := (placeImage A ℓ (t - t') S).2.2.1
+  rw [inf_eq_left.2 h] at hInfSpec
+  rw [hInfSpec]
   exact inf_le_right
 
 end LocalDefectCongr
@@ -34,4 +34,4 @@ theorem local_defect_congr_of_lift (placeImage : frobeniusLiftCompat) : LocalDef
   rw [ArithmeticModel2.localMapDefect, ArithmeticModel2.localMapDefect, MatrixAndDegreeTheory.map_eq_of_le_ker_sub h,
     MatrixAndDegreeTheory.map_eq_of_le_ker_sub (LocalDefectCongr.lift_le_ker_sub placeImage A ℓ h)]
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms

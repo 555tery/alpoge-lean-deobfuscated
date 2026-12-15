@@ -375,7 +375,8 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
           (fun l => selectedWedge L γ l * ω l) (finiteNorm2 v ω) (hHouse4.finite_norm_nonneg v ω) (fun l => by
             rw [map_mul]
             calc v.1 (selectedWedge L γ l) * v.1 (ω l) ≤ 1 * finiteNorm2 v ω :=
-                  mul_le_mul (finite_place_le_one_of_is_integral4 v ((hMemIffIntegral _).mp (hFormCoordsMemS γ l))) (finite_place_apply_le_finite_norm v ω l)
+                  mul_le_mul (finite_place_le_one_of_is_integral4 v ((hMemIffIntegral _).mp (hFormCoordsMemS γ l)))
+                      (finite_place_apply_le_finite_norm v ω l)
                     (apply_nonneg _ _) zero_le_one
               _ = finiteNorm2 v ω := one_mul _)
         calc v (selectedWedge L γ ⬝ᵥ ω) = v.1 (∑ l, selectedWedge L γ l * ω l) := rfl
@@ -431,8 +432,10 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (apply_nonneg w _) _)
       (Finset.prod_nonneg fun v _ => apply_nonneg v _)
   have hLamProdExpNonneg : 0 ≤ (∏ j, lam j) ^ d * Real.exp (logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b) := by positivity
-  have hCombinedProdEstimate := log_bound_of_product_estimates hPolyRel hLamRatioPos hFactorialFactorPos hCoeffBoundPos hRhoNonneg hLamProdExpNonneg (Real.exp_pos _)
-    (by linarith : (0 : ℝ) < c₂) (by linarith : (0 : ℝ) < detBound) hDotPlaceProdNonneg hD0 hOmegaPlaceEstimate hFormProdGrouping hΔ hDetProdGrouping
+  have hCombinedProdEstimate := log_bound_of_product_estimates hPolyRel hLamRatioPos hFactorialFactorPos
+      hCoeffBoundPos hRhoNonneg hLamProdExpNonneg (Real.exp_pos _)
+    (by linarith : (0 : ℝ) < c₂) (by linarith : (0 : ℝ) < detBound) hDotPlaceProdNonneg hD0 hOmegaPlaceEstimate
+        hFormProdGrouping hΔ hDetProdGrouping
     (hPlaceProdEstimate.trans_eq hU) hLamProdExpBound hRhoMulRatioLeOne
   rw [Real.log_exp] at hCombinedProdEstimate
   simp only [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow] at hCombinedProdEstimate

@@ -13,7 +13,8 @@ open AuxiliaryTheory ArithmeticCore.E
 
 variable {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m : ℕ}
 
-theorem standing_assumptions_of_compatible (h : LiftedConstraints.satisfiesStageHypotheses T s m) : ArithBounds.LatticeRealization.StandingAssumptions T s m :=
+theorem standing_assumptions_of_compatible (h : LiftedConstraints.satisfiesStageHypotheses T s m) :
+    ArithBounds.LatticeRealization.StandingAssumptions T s m :=
   ⟨h.wf, h.tau, h.k, h.A, h.e, h.N, h.hOneLeMulN⟩
 
 def toCompatLattice {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ}

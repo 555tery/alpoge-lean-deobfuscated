@@ -78,7 +78,8 @@ theorem assemble_auxiliary_estimate2 : ArithmeticDataAssembly := by
     obtain ⟨hNB, -, hConstBound, -, -, hwB, hConstScale⟩ := weight_budget_base_bounds N q d t u
     have hdConstLe : d * defaultVariableWeight N q d t ≤ complexityBound N q d t u := by
       have := twenty_base_pow_four_le_budget N q d t u
-      have h2 : d * defaultVariableWeight N q d t ≤ weightBudgetBase N q d t u * weightBudgetBase N q d t u := Nat.mul_le_mul hConstBound hwB
+      have h2 : d * defaultVariableWeight N q d t ≤ weightBudgetBase N q d t u * weightBudgetBase N q d t u :=
+          Nat.mul_le_mul hConstBound hwB
       have h3 : weightBudgetBase N q d t u * weightBudgetBase N q d t u ≤ weightBudgetBase N q d t u ^ 4 := by
         rw [← sq]; exact Nat.pow_le_pow_right (by omega) (by norm_num)
       omega
@@ -92,7 +93,8 @@ theorem assemble_auxiliary_estimate2 : ArithmeticDataAssembly := by
     intro j hj
     cases j with
     | zero =>
-      have hz : arithmeticAssignment (t := t) B (indexedPlaceChoice num fI) y ε θ finWitness y' A a' cc gg s₀ t₀ (distinguishedVariable 0) =
+      have hz : arithmeticAssignment (t := t) B (indexedPlaceChoice num fI) y ε θ finWitness y' A a' cc gg s₀ t₀
+          (distinguishedVariable 0) =
           (∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t := rfl
       rw [hz]
       have hφ : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t) ≤
@@ -117,9 +119,11 @@ theorem assemble_auxiliary_estimate2 : ArithmeticDataAssembly := by
           (Finset.prod_ne_zero_iff.2 fun g _ => pow_ne_zero _ (by exact_mod_cast hu0 g)),
           Real.log_prod (fun g _ => pow_ne_zero _ (by exact_mod_cast hu0 g))]
         simp only [Real.log_pow]
-      refine ⟨?_, hPairingBound N q d t u _ _ _ _ _ J hN hOneLeD (by linarith) hvol hI.coefficientBound3 hF.auxiliary_structure_of_components hsum⟩
+      refine ⟨?_, hPairingBound N q d t u _ _ _ _ _ J hN hOneLeD (by linarith) hvol hI.coefficientBound3
+          hF.auxiliary_structure_of_components hsum⟩
       calc ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t))
-          ≤ d * HeightElimination.logHouse ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t) := (hIndexBound d F hd _).1
+          ≤ d * HeightElimination.logHouse ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t) :=
+              (hIndexBound d F hd _).1
         _ ≤ d * ((defaultVariableWeight N q d t : ℝ) * J) := mul_le_mul_of_nonneg_left hφ (Nat.cast_nonneg _)
         _ = ((d * defaultVariableWeight N q d t : ℕ) : ℝ) * J := by push_cast; ring
         _ ≤ _ := hMulJLe _ hdConstLe
@@ -206,6 +210,7 @@ theorem assemble_auxiliary_estimate2 : ArithmeticDataAssembly := by
       have h' := mul_le_mul_of_nonneg_left h (by positivity : (0 : ℝ) ≤ q * d)
       linarith only [h']
     have e2 := mul_le_mul_of_nonneg_right hCoeffSumLe hJNonneg
-    linarith only [h1, h2, h3, h4, h5, hDetNormBound, hHeightNormProdLe, hHeightNormGgLe, hHeightNormCcLe, hSumHeightDetLe, hLogHeightMLe, hLogHeightMZeroLe, e1, e2]
+    linarith only [h1, h2, h3, h4, h5, hDetNormBound, hHeightNormProdLe, hHeightNormGgLe, hHeightNormCcLe,
+        hSumHeightDetLe, hLogHeightMLe, hLogHeightMZeroLe, e1, e2]
 
 end ArithBounds.SubspaceTheorem2.AuxiliaryPolynomial

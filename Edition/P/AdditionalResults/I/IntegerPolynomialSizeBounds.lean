@@ -19,15 +19,18 @@ theorem coeff_abs_sum_eq_sum_of_support_subset {p : MvPolynomial σ ℤ} {S : Fi
     coeffAbsSum5 p = ∑ m ∈ S, (p.coeff m).natAbs :=
   sum_subset h fun m _ hm => by simp [notMem_support_iff.1 hm]
 
-theorem SizeAtMost2.mono {d L d' L' : ℕ} {p : MvPolynomial σ ℤ} (h : SizeAtMost2 d L p) (hd : d ≤ d') (hL : L ≤ L') : SizeAtMost2 d' L' p :=
+theorem SizeAtMost2.mono {d L d' L' : ℕ} {p : MvPolynomial σ ℤ} (h : SizeAtMost2 d L p) (hd : d ≤ d') (hL :
+    L ≤ L') : SizeAtMost2 d' L' p :=
   ⟨h.1.trans hd, h.2.trans hL⟩
 
 theorem SizeAtMost2.zero13 (d L : ℕ) : SizeAtMost2 d L (0 : MvPolynomial σ ℤ) := ⟨by simp, by simp [coeffAbsSum5]⟩
 
-theorem SizeAtMost2.add {d L L' : ℕ} {p q : MvPolynomial σ ℤ} (hp : SizeAtMost2 d L p) (hq : SizeAtMost2 d L' q) : SizeAtMost2 d (L + L') (p + q) := by
+theorem SizeAtMost2.add {d L L' : ℕ} {p q : MvPolynomial σ ℤ} (hp : SizeAtMost2 d L p) (hq : SizeAtMost2 d L' q) :
+    SizeAtMost2 d (L + L') (p + q) := by
   classical
   refine ⟨(totalDegree_add p q).trans (max_le hp.1 hq.1), le_trans ?_ (add_le_add hp.2 hq.2)⟩
-  rw [coeff_abs_sum_eq_sum_of_support_subset (support_add (p := p) (q := q)), coeff_abs_sum_eq_sum_of_support_subset (p := p) (subset_union_left (s₂ := q.support)),
+  rw [coeff_abs_sum_eq_sum_of_support_subset (support_add (p := p) (q := q)), coeff_abs_sum_eq_sum_of_support_subset (p :=
+      p) (subset_union_left (s₂ := q.support)),
     coeff_abs_sum_eq_sum_of_support_subset (p := q) (subset_union_right (s₁ := p.support)), ← sum_add_distrib]
   exact sum_le_sum fun m _ => by simpa using Int.natAbs_add_le (p.coeff m) (q.coeff m)
 
@@ -50,7 +53,8 @@ theorem SizeAtMost2.monomial_one (m : σ →₀ ℕ) : SizeAtMost2 (m.sum fun _ 
   refine ⟨(totalDegree_monomial m one_ne_zero).le, ?_⟩
   rw [coeff_abs_sum_eq_sum_of_support_subset (support_monomial_subset)]; simp
 
-theorem SizeAtMost2.ratio_scalar_descends {d L d' M : ℕ} {p : MvPolynomial σ ℤ} (hp : SizeAtMost2 d L p) (ψ : MvPolynomial σ ℤ →+ MvPolynomial τ ℤ)
+theorem SizeAtMost2.ratio_scalar_descends {d L d' M : ℕ} {p : MvPolynomial σ ℤ} (hp : SizeAtMost2 d L p) (ψ :
+    MvPolynomial σ ℤ →+ MvPolynomial τ ℤ)
     (h : ∀ m : σ →₀ ℕ, (m.sum fun _ e => e) ≤ d → SizeAtMost2 d' M (ψ (MvPolynomial.monomial m 1))) : SizeAtMost2 d' (L * M) (ψ p) := by
   have e : ψ p = ∑ m ∈ p.support, p.coeff m • ψ (MvPolynomial.monomial m 1) := by
     conv_lhs => rw [p.as_sum, map_sum]
@@ -76,7 +80,8 @@ theorem SizeAtMost2.X (i : σ) : SizeAtMost2 1 1 (X i : MvPolynomial σ ℤ) := 
 
 theorem SizeAtMost2.neg2 {d L : ℕ} {p : MvPolynomial σ ℤ} (hp : SizeAtMost2 d L p) : SizeAtMost2 d L (-p) := by simpa using hp.smul (-1)
 
-theorem SizeAtMost2.sub2 {d L L' : ℕ} {p q : MvPolynomial σ ℤ} (hp : SizeAtMost2 d L p) (hq : SizeAtMost2 d L' q) : SizeAtMost2 d (L + L') (p - q) := by
+theorem SizeAtMost2.sub2 {d L L' : ℕ} {p q : MvPolynomial σ ℤ} (hp : SizeAtMost2 d L p) (hq : SizeAtMost2 d L' q) :
+    SizeAtMost2 d (L + L') (p - q) := by
   rw [sub_eq_add_neg]; exact hp.add hq.neg2
 
 theorem SizeAtMost2.pow {d L : ℕ} {p : MvPolynomial σ ℤ} (hp : SizeAtMost2 d L p) (n : ℕ) : SizeAtMost2 (n * d) (L ^ n) (p ^ n) := by

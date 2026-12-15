@@ -71,7 +71,7 @@ theorem exists_max_embedding_norm {K : Type} [Field K] {n : ℕ} (σ : K →+* �
 theorem positivity_threshold_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)
     (hCF : SimpleRecurrenceExpSumSpec) (hTE : TorsionOrderBoundSpec) (hRS : NondegenerateSubsequenceSpec) (hDAux8 : RealPowerSumRadiusRestriction)
     (hCS : DominantSignAgreementSpec A) (hNReal : DominantSumInfinitelyNegSpec) (hC : GeneratorDiscriminantBounds C) :
-    PositivityThresholdWith2 (zeroIndexBound A C) := by
+    EventualNonnegativityCutoff (zeroIndexBound A C) := by
   intro k H a u hu hRealization m₀ hm₀
   obtain ⟨K, hInt3, iN, σ, τ, L, hτ, hdeg, hLBound, hLUpper, hD, hRel⟩ :=
     exists_residue_power_sum_data C hCF hTE hRS hC hu
@@ -135,7 +135,7 @@ theorem positivity_threshold_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → 
 theorem positivity_finite_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)
     (hCF : SimpleRecurrenceExpSumSpec) (hTE : TorsionOrderBoundSpec) (hRS : NondegenerateSubsequenceSpec) (hDAux8 : RealPowerSumRadiusRestriction)
     (hCS : DominantSignAgreementSpec A) (hCAux5 : DominantSumNegativityWindowSpec) (hC : GeneratorDiscriminantBounds C) :
-    PositivityFiniteWith2 (totalZeroBound A C) := by
+    FiniteNonnegativityTest (totalZeroBound A C) := by
   intro k H a u hu hNonnegAux4 m₀
   by_contra hneg
   rw [not_le] at hneg

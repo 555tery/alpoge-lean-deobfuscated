@@ -25,30 +25,30 @@ theorem card_nonunit_homs_le_norm_valuation (prime : WittResidueKernelAndUniquen
     simpa [ψ, Pair.upper_companion] using congrArg (fun f => f x) h
   let K := s.image fun τ => RingHom.ker (ψ τ)
   have hmem : ∀ 𝔭 ∈ K, a ∈ 𝔭 ∧ Prime 𝔭 := by
-    intro 𝔭 hPrime
-    obtain ⟨τ, hτ, rfl⟩ := Finset.mem_image.1 hPrime
-    have hTauAux18 : a ∈ RingHom.ker (ψ τ) := RingHom.mem_ker.2 (reduction_eq_zero_of_nonunit P τ a (hs τ hτ))
-    refine ⟨hTauAux18, Ideal.prime_of_isPrime ?_ (RingHom.ker_isPrime _)⟩
+    intro 𝔭 hPMem
+    obtain ⟨τ, hτ, rfl⟩ := Finset.mem_image.1 hPMem
+    have hAMemKer : a ∈ RingHom.ker (ψ τ) := RingHom.mem_ker.2 (reduction_eq_zero_of_nonunit P τ a (hs τ hτ))
+    refine ⟨hAMemKer, Ideal.prime_of_isPrime ?_ (RingHom.ker_isPrime _)⟩
     intro hbot
-    rw [hbot, Ideal.mem_bot] at hTauAux18
-    exact ha hTauAux18
+    rw [hbot, Ideal.mem_bot] at hAMemKer
+    exact ha hAMemKer
   have hcard : s.card = ∑ 𝔭 ∈ K, (s.filter fun τ => RingHom.ker (ψ τ) = 𝔭).card :=
     Finset.card_eq_sum_card_image _ s
-  have hDivEq2 : ∀ 𝔭 ∈ K, (P : ℕ) ^ (s.filter fun τ => RingHom.ker (ψ τ) = 𝔭).card ∣ Ideal.absNorm 𝔭 := by
+  have hPowDvdNorm : ∀ 𝔭 ∈ K, (P : ℕ) ^ (s.filter fun τ => RingHom.ker (ψ τ) = 𝔭).card ∣ Ideal.absNorm 𝔭 := by
     intro 𝔭 _
     have h := prime_pow_card_dvd_absNorm P 𝔭 ((s.filter fun τ => RingHom.ker (ψ τ) = 𝔭).image ψ) (by
       intro φ hφ
       obtain ⟨τ, hτ, rfl⟩ := Finset.mem_image.1 hφ
       exact (Finset.mem_filter.1 hτ).2)
     rwa [Finset.card_image_of_injOn (hinj.mono fun τ hτ => (Finset.mem_filter.1 hτ).1)] at h
-  have hProdBound : ∏ 𝔭 ∈ K, 𝔭 ∣ Ideal.span {a} :=
+  have hProdDvd : ∏ 𝔭 ∈ K, 𝔭 ∣ Ideal.span {a} :=
     Finset.prod_primes_dvd _ (fun 𝔭 h => (hmem 𝔭 h).2)
       fun 𝔭 h => Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem _).2 (hmem 𝔭 h).1)
   have hnorm : (P : ℕ) ^ s.card ∣ (Algebra.norm ℤ a).natAbs := by
     rw [hcard, ← Finset.prod_pow_eq_pow_sum, ← Ideal.absNorm_span_singleton]
-    refine (Finset.prod_dvd_prod_of_dvd _ _ hDivEq2).trans ?_
+    refine (Finset.prod_dvd_prod_of_dvd _ _ hPowDvdNorm).trans ?_
     rw [← map_prod]
-    exact map_dvd Ideal.absNorm hProdBound
+    exact map_dvd Ideal.absNorm hProdDvd
   have hNormANeZero : Algebra.norm ℤ a ≠ 0 := Algebra.norm_ne_zero_iff.2 ha
   exact ((padicValInt_dvd_iff s.card _).1 (Int.natCast_dvd.2 (by simpa using hnorm))).resolve_left hNormANeZero
 

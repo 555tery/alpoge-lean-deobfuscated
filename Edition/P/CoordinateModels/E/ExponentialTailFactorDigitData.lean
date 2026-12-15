@@ -30,12 +30,14 @@ theorem natCast_eq_zero_of_charP (K : Type) [Field K] [CharP K p] {A : Type} [Co
 variable {F : StructuralData K A (CoordIndex dep → ℕ)} {D : ℕ} {n : CoordIndex dep → ℕ → A}
 
 omit [Fact p.Prime] [Fintype ι] [CharP K p] in
-theorem SignedDigitExpansion.pow_mem_scaled_span (h : SignedDigitExpansion p F D n) (β : CoordIndex dep) (i s : ℕ) : n β i ^ s ∈ F.G (· = Pi.single β (s * p ^ i)) := by
+theorem SignedDigitExpansion.pow_mem_scaled_span (h : SignedDigitExpansion p F D n) (β : CoordIndex dep) (i s :
+    ℕ) : n β i ^ s ∈ F.G (· = Pi.single β (s * p ^ i)) := by
   have := F.pow_mem_scaled_span eq_isAdditiveRelation (h.mem β i) s
   rwa [← Pi.single_smul, smul_eq_mul] at this
 
 omit [Fintype ι] [CharP K p] in
-theorem SignedDigitExpansion.pow_eq_zero_of_le2 (h : SignedDigitExpansion p F D n) (β : CoordIndex dep) {i k : ℕ} (hi : D + β.1.2 + 1 ≤ k + i) :
+theorem SignedDigitExpansion.pow_eq_zero_of_le2 (h : SignedDigitExpansion p F D n) (β : CoordIndex dep) {i k :
+    ℕ} (hi : D + β.1.2 + 1 ≤ k + i) :
     n β i ^ p ^ k = 0 := by
   refine h.cut β _ (F.mono ?_ (h.pow_mem_scaled_span β i _))
   rintro w rfl
@@ -47,7 +49,8 @@ def negPrefixExpProduct (D : ℕ) (n : CoordIndex dep → ℕ → A) (β : Coord
   ∏ i ∈ Finset.range D, wittCharacterSeries c (β.1.2 + 1) ((-z : ℤ) : WittVector p A) (n β i)
 
 omit [Fintype ι] [CharP K p] in
-theorem SignedDigitExpansion.negPrefixExpProduct_mem_weight_le (h : SignedDigitExpansion p F D n) (hc : IsWittCharacterSequence p c) (β : CoordIndex dep) (z : ℤ) :
+theorem SignedDigitExpansion.negPrefixExpProduct_mem_weight_le (h : SignedDigitExpansion p F D n) (hc :
+    IsWittCharacterSequence p c) (β : CoordIndex dep) (z : ℤ) :
     negPrefixExpProduct p c D n β z ∈ F.G fun w => w β ≤ 2 * p ^ (D + β.1.2) ∧ ∀ β' ≠ β, w β' = 0 := by
   have hR : IsAdditiveRelation fun (m : ℕ) (w : CoordIndex dep → ℕ) => w β ≤ m ∧ ∀ β' ≠ β, w β' = 0 :=
     ⟨⟨le_rfl, fun _ _ => rfl⟩, fun a b w w' h h' => ⟨add_le_add h.1 h'.1, fun β' hβ => by
@@ -63,7 +66,8 @@ theorem SignedDigitExpansion.negPrefixExpProduct_mem_weight_le (h : SignedDigitE
       fun β' hβ => Pi.single_eq_of_ne hβ _⟩
 
 omit [Fintype ι] in
-theorem SignedDigitExpansion.prod_mul_negPrefix_eq_tail (h : SignedDigitExpansion p F D n) (hc : IsWittCharacterSequence p c) (β : CoordIndex dep) (z : ℤ) {M : ℕ}
+theorem SignedDigitExpansion.prod_mul_negPrefix_eq_tail (h : SignedDigitExpansion p F D n) (hc :
+    IsWittCharacterSequence p c) (β : CoordIndex dep) (z : ℤ) {M : ℕ}
     (hM : D + β.1.2 + 1 ≤ M) :
     (∏ i ∈ Finset.range M, wittCharacterSeries c (β.1.2 + 1) (z : WittVector p A) (n β i)) * negPrefixExpProduct p c D n β z =
       ∏ k ∈ Finset.range (β.1.2 + 1), wittCharacterSeries c (β.1.2 + 1) (z : WittVector p A) (n β (D + k)) := by
@@ -79,7 +83,8 @@ theorem SignedDigitExpansion.prod_mul_negPrefix_eq_tail (h : SignedDigitExpansio
   exact truncExp_mul_neg hc (natCast_eq_zero_of_charP K) (h.nil β i) _
 
 omit [Fintype ι] in
-theorem SignedDigitExpansion.exists_poly_tail_prod_pow_p (h : SignedDigitExpansion p F D n) (hc : IsWittCharacterSequence p c) (β : CoordIndex dep) :
+theorem SignedDigitExpansion.exists_poly_tail_prod_pow_p (h : SignedDigitExpansion p F D n) (hc :
+    IsWittCharacterSequence p c) (β : CoordIndex dep) :
     ∃ f : Polynomial K, f.coeff 0 = 1 ∧ ∏ k ∈ Finset.range (β.1.2 + 1),
       wittCharacterSeries c (β.1.2 + 1) (((p : ℤ) ^ β.1.2 : ℤ) : WittVector p A) (n β (D + k)) =
         Polynomial.aeval (n β D ^ p ^ β.1.2) f := by
@@ -120,7 +125,8 @@ theorem SignedDigitExpansion.shifted_digit_mem_single (h : SignedDigitExpansion 
   · simp [shift, hγ]
 
 omit [Fintype ι] [CharP K p] in
-theorem SignedDigitExpansion.tail_digit_mem_comap_weightEq (h : SignedDigitExpansion p F D n) (β : CoordIndex dep) {k : ℕ} (hk : k ≤ β.1.2) :
+theorem SignedDigitExpansion.tail_digit_mem_comap_weightEq (h : SignedDigitExpansion p F D n) (β : CoordIndex dep)
+    {k : ℕ} (hk : k ≤ β.1.2) :
     n β (D + (β.1.2 - k)) ∈ (F.comap2 (shift p D)).G (HasUniformWeights p (Pi.single β.1.1 (p ^ (dep β.1.1 - 1 - k)))) :=
   (F.comap2 _).mono (fun _ hs => hs ▸ balanced_single_pow β hk) (h.shifted_digit_mem_single β _)
 
@@ -128,21 +134,25 @@ omit [Fintype ι] [CharP K p] in
 theorem SignedDigitExpansion.nil' (h : SignedDigitExpansion p F D n) (β : CoordIndex dep) (i : ℕ) : n β i ^ p ^ dep β.1.1 = 0 :=
   pow_eq_zero_of_le (Nat.pow_le_pow_right (Fact.out : p.Prime).pos β.2) (h.nil β i)
 
-theorem SignedDigitExpansion.tailWittPolynomial_isExponential (h : SignedDigitExpansion p F D n) (hc : IsWittCharacterSequence p c) : IsWittExponential p (tailWittPolynomial p c D n) :=
+theorem SignedDigitExpansion.tailWittPolynomial_isExponential (h : SignedDigitExpansion p F D n) (hc :
+    IsWittCharacterSequence p c) : IsWittExponential p (tailWittPolynomial p c D n) :=
   isExponential_prod _ fun a _ => is_witt_character_branch_selector hc (natCast_eq_zero_of_charP K) _ _ (h.nil' a.1 _)
 
 theorem SignedDigitExpansion.coeffSpan_le_comap_shift (h : SignedDigitExpansion p F D n) (u : ι → ℕ) :
     coeffSpan p K (tailWittPolynomial p c D n) u ≤ (F.comap2 (shift p D)).G (HasUniformWeights p u) := by
   have hg : (F.comap2 (shift p D)).weightedCoeffBound (fun I => HasUniformWeights p (slotDegree p I)) (tailWittPolynomial p c D n) :=
     StructuralData.weightedCoeffBound.abelianProd (additive_comp_slotDegree balanced_additive) _
-      fun a ha => weightedCoeffBound_branchSelector (natCast_eq_zero_of_charP K) balanced_additive (h.tail_digit_mem_comap_weightEq a.1 (mem_tailIndices_iff.1 ha))
+      fun a ha => weightedCoeffBound_branchSelector (natCast_eq_zero_of_charP K) balanced_additive
+          (h.tail_digit_mem_comap_weightEq a.1 (mem_tailIndices_iff.1 ha))
   refine Submodule.span_le.2 ?_
   rintro _ ⟨I, rfl, rfl⟩
   exact hg I
 
-theorem SignedDigitExpansion.ev_integer_tailWittPolynomial (h : SignedDigitExpansion p F D n) (hc : IsWittCharacterSequence p c) (z : ι → ℤ) :
+theorem SignedDigitExpansion.ev_integer_tailWittPolynomial (h : SignedDigitExpansion p F D n) (hc :
+    IsWittCharacterSequence p c) (z : ι → ℤ) :
     ev A dep (integerWittPoint p A z) (tailWittPolynomial p c D n) =
-      ∏ β : CoordIndex dep, ∏ k ∈ Finset.range (β.1.2 + 1), wittCharacterSeries c (β.1.2 + 1) (z β.1.1 : WittVector p A) (n β (D + k)) := by
+      ∏ β : CoordIndex dep, ∏ k ∈ Finset.range (β.1.2 + 1), wittCharacterSeries c (β.1.2 + 1) (z β.1.1 :
+          WittVector p A) (n β (D + k)) := by
   rw [tailWittPolynomial, map_prod, input_bound_double_exp, Finset.prod_sigma]
   refine Finset.prod_congr rfl fun β _ => ?_
   rw [← Finset.prod_range_reflect]
@@ -152,11 +162,13 @@ theorem SignedDigitExpansion.ev_integer_tailWittPolynomial (h : SignedDigitExpan
     omega
   rw [ev_integer_branchSelector (natCast_eq_zero_of_charP K), truncExp_stable_of_nilpotent hc.zero β.2 _ (h.nil β _), e]
 
-theorem SignedDigitExpansion.linear_coeff_sub_digit_mem_higher (h : SignedDigitExpansion p F D n) (hc : IsWittCharacterSequence p c) (β : CoordIndex dep) (hl : 0 < dep β.1.1) :
+theorem SignedDigitExpansion.linear_coeff_sub_digit_mem_higher (h : SignedDigitExpansion p F D n) (hc :
+    IsWittCharacterSequence p c) (β : CoordIndex dep) (hl : 0 < dep β.1.1) :
     (tailWittPolynomial p c D n).coeff (Finsupp.single (coordIdx β.1.1 0 hl) (p ^ (dep β.1.1 - 1 - β.1.2))) - n β D ∈
       (F.comap2 (shift p D)).G (BalancedDegTwo p (Pi.single β.1.1 (p ^ (dep β.1.1 - 1 - β.1.2)))) := by
   classical
-  have h1 := prod_branchSelector_coeff_sub_mem hc (natCast_eq_zero_of_charP K) balanced_additive balanced_add_degTwo (input_bound_double_exp dep) (L := fun a => a.1.1.1)
+  have h1 := prod_branchSelector_coeff_sub_mem hc (natCast_eq_zero_of_charP K) balanced_additive balanced_add_degTwo
+      (input_bound_double_exp dep) (L := fun a => a.1.1.1)
     (e := fun a => dep a.1.1.1 - 1 - a.2) (ν := fun a => n a.1 (D + (a.1.1.2 - a.2)))
     (fun a ha => h.tail_digit_mem_comap_weightEq a.1 (mem_tailIndices_iff.1 ha)) (fun a _ => h.nil' a.1 _) hl (dep β.1.1 - 1 - β.1.2)
   have hm : (⟨β, β.1.2⟩ : Σ _ : CoordIndex dep, ℕ) ∈ input_bound_double_exp dep := mem_tailIndices_iff.2 le_rfl

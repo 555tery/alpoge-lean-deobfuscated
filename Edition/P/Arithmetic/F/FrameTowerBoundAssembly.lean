@@ -9,7 +9,7 @@ import P.Arithmetic.P.PointBoundStageStatements
 noncomputable section
 namespace ArithmeticCore.PointBounds2
 open MvPolynomial NumberField Module Height ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses.rationalHeightGapBound ArithmeticCore.NumberFields
-open ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.NumberFields.Constants2
 open StatementData (ht expTower)
 open Fintype (card)
 

@@ -59,45 +59,45 @@ theorem local_weil_bound_reduction : LocalWeilBoundReduction := by
   by_cases hNonzero : ∃ x, x ∈ U.1
   swap
   · exact ⟨1, fun F _ _ _ P w hP => absurd ⟨P.pt, hP⟩ hNonzero⟩
-  choose LiftsCompatibly fx hStab2 hLim2 hxU hfx htx hMulX using hW
-  obtain ⟨n, xa, g, c, hreg, hsum, hPowBound8⟩ := hC k V U (fun x => (LiftsCompatibly x).1) hNonzero hxU
+  choose nbhd fx numGens generators11 hxU hfx htx hGen21 using hW
+  obtain ⟨n, xa, g, c, hreg, hsum, hPowBound8⟩ := hC k V U (fun x => (nbhd x).1) hNonzero hxU
   obtain ⟨M, hM⟩ := exists_large_generator_of_unit_ideal hL hB ht g c (fun a y hy => (hreg a y hy).1)
     (fun a y hy => (hreg a y hy).2.1) hsum N
-  have htRegular : ∀ x (j : Fin (hStab2 x)), ∀ y ∈ (LiftsCompatibly x).1, IsRegularAt2 y (hLim2 x j) := fun x j =>
-    (htx x (hLim2 x j)).2 (Algebra.subset_adjoin ⟨j, rfl⟩)
-  have hquot : ∀ x, ∀ y ∈ U.1, y ∈ (LiftsCompatibly x).1 → IsUnitAt2 y (f / fx x) := fun x y hy hyx =>
+  have htRegular : ∀ x (j : Fin (numGens x)), ∀ y ∈ (nbhd x).1, IsRegularAt2 y (generators11 x j) := fun x j =>
+    (htx x (generators11 x j)).2 (Algebra.subset_adjoin ⟨j, rfl⟩)
+  have hquot : ∀ x, ∀ y ∈ U.1, y ∈ (nbhd x).1 → IsUnitAt2 y (f / fx x) := fun x y hy hyx =>
     is_unit_at_div_of_common_local_equation (hf y hy) (hfx x y hyx)
-  have hQuotientProp : ∀ x, ∀ y ∈ U.1, y ∈ (LiftsCompatibly x).1 → IsUnitAt2 y (fx x / f) := fun x y hy hyx => by
+  have hQuotientProp : ∀ x, ∀ y ∈ U.1, y ∈ (nbhd x).1 → IsUnitAt2 y (fx x / f) := fun x y hy hyx => by
     rw [← inv_div]
     exact (hquot x y hy hyx).inv2
-  have gradedPiece : ∀ (a : Fin n) (h : V.K), (∀ y ∈ U.1, y ∈ (LiftsCompatibly (xa a)).1 → IsRegularAt2 y h) → ∃ N' : ℕ+,
+  have gradedPiece : ∀ (a : Fin n) (h : V.K), (∀ y ∈ U.1, y ∈ (nbhd (xa a)).1 → IsRegularAt2 y h) → ∃ N' : ℕ+,
       ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F) (w : IndexSet F), P.pt ∈ U.1 →
         IsRegularAt2 P.pt h → (∀ j, w.norm (P.value2 (t j)) ≤ w.bound N) → 1 ≤ w.bound M * w.norm (P.value2 (g a)) →
           w.norm (P.value2 h) ≤ w.bound N' := by
     intro a h hh
     obtain ⟨e, he⟩ := hPowBound8 a h hh
     exact bound_of_regular_pow_mul hL hB ht (fun y hy => (hreg a y hy).1) he N M
-  choose NT hTBound using fun a (j : Fin (hStab2 (xa a))) => gradedPiece a (hLim2 (xa a) j) fun y _ hy => htRegular _ j y hy
-  choose integralityProp hNQ using fun a => gradedPiece a (f / fx (xa a)) fun y hy hyx => (hquot _ y hy hyx).2.1
-  choose reducedFiltrationStepEstimate hNReal using fun a => gradedPiece a (fx (xa a) / f) fun y hy hyx => (hQuotientProp _ y hy hyx).2.1
-  choose crossPairing hSubschemeNoetherian using fun a => hMulX (xa a) (∏ j, NT a j)
-  refine ⟨∏ a, crossPairing a * integralityProp a * reducedFiltrationStepEstimate a, fun F _ _ _ P w hU4 hPD hPAux => ?_⟩
+  choose NT hTBound using fun a (j : Fin (numGens (xa a))) => gradedPiece a (generators11 (xa a) j) fun y _ hy => htRegular _ j y hy
+  choose quotExp hQuotBound2 using fun a => gradedPiece a (f / fx (xa a)) fun y hy hyx => (hquot _ y hy hyx).2.1
+  choose invExp hInvBound9 using fun a => gradedPiece a (fx (xa a) / f) fun y hy hyx => (hQuotientProp _ y hy hyx).2.1
+  choose crossPairing hGenBound6 using fun a => hGen21 (xa a) (∏ j, NT a j)
+  refine ⟨∏ a, crossPairing a * quotExp a * invExp a, fun F _ _ _ P w hU4 hPD hPAux => ?_⟩
   obtain ⟨a, ha⟩ := hM F P w hU4 hPAux
   have hga : IsUnitAt2 P.pt (g a) := by
     refine P.value_ne_zero_iff_isUnitAt.1 fun h0 => ?_
     rw [h0, (((hL F).1 w 0 0).2.2.2.1).2 rfl, mul_zero] at ha
     exact absurd ha (by norm_num)
-  have hPx : P.pt ∈ (LiftsCompatibly (xa a)).1 := (hreg a P.pt hU4).2.2 hga
+  have hPx : P.pt ∈ (nbhd (xa a)).1 := (hreg a P.pt hU4).2.2 hga
   have hfP : IsUnitAt2 P.pt f := isUnitAt_of_local_equation_off_support hf hU4 hPD
   have hPointProperty : IsUnitAt2 P.pt (fx (xa a)) := isUnitAt_of_local_equation_off_support (hfx _) hPx hPD
-  have hW7 := hSubschemeNoetherian a F P w hPx hPD fun j =>
+  have hW7 := hGenBound6 a F P w hPx hPD fun j =>
     (hTBound a j F P w hU4 (htRegular _ j _ hPx) hPAux ha).trans (bound_le_bound_prod hL w (NT a) j)
-  have hQa := hNQ a F P w hU4 (hquot _ _ hU4 hPx).2.1 hPAux ha
-  have hBallMem := hNReal a F P w hU4 (hQuotientProp _ _ hU4 hPx).2.1 hPAux ha
+  have hQa := hQuotBound2 a F P w hU4 (hquot _ _ hU4 hPx).2.1 hPAux ha
+  have hBallMem := hInvBound9 a F P w hU4 (hQuotientProp _ _ hU4 hPx).2.1 hPAux ha
   rw [eval_div_of_is_unit_at P hfP hPointProperty] at hQa
   rw [eval_div_of_is_unit_at P hPointProperty hfP] at hBallMem
-  have hBase4 : 1 ≤ w.bound (crossPairing a * integralityProp a * reducedFiltrationStepEstimate a) := ((hL F).2.1 w _ 1).1
+  have hBase4 : 1 ≤ w.bound (crossPairing a * quotExp a * invExp a) := ((hL F).2.1 w _ 1).1
   exact (abs_log_norm_transfer hL w (P.value_ne_zero_iff_isUnitAt.2 hfP) (P.value_ne_zero_iff_isUnitAt.2 hPointProperty) hW7 hQa hBallMem).trans
-    (Real.log_le_log (one_pos.trans_le hBase4) (bound_le_bound_prod hL w (fun a => crossPairing a * integralityProp a * reducedFiltrationStepEstimate a) a))
+    (Real.log_le_log (one_pos.trans_le hBase4) (bound_le_bound_prod hL w (fun a => crossPairing a * quotExp a * invExp a) a))
 
 end ArithmeticCore.Complete2

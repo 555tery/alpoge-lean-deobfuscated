@@ -52,7 +52,7 @@ theorem adic_abs_and_norm_of_lies_over (v : HeightOneSpectrum (𝓞 E)) (w : Hei
     rw [hN, h0, pow_zero] at h1
     exact lt_irrefl _ h1
   refine ⟨Nat.pos_of_ne_zero (mul_ne_zero he hf), by exact_mod_cast hN, fun x => ?_⟩
-  have hNatCast : (Ideal.absNorm w.asIdeal : NNReal) =
+  have hAbsNormEqPow : (Ideal.absNorm w.asIdeal : NNReal) =
       (Ideal.absNorm v.asIdeal : NNReal) ^ v.asIdeal.inertiaDeg' w.asIdeal := by
     exact_mod_cast hN
   show (NumberField.HeightOneSpectrum.adicAbv F w (algebraMap E F x)) =
@@ -63,8 +63,8 @@ theorem adic_abs_and_norm_of_lies_over (v : HeightOneSpectrum (𝓞 E)) (w : Hei
       toNNReal (NumberField.HeightOneSpectrum.absNorm_ne_zero v) m ^ v.asIdeal.inertiaDeg' w.asIdeal := by
     intro m
     have hbf : (Ideal.absNorm v.asIdeal : NNReal) ^ v.asIdeal.inertiaDeg' w.asIdeal ≠ 0 :=
-      hNatCast ▸ NumberField.HeightOneSpectrum.absNorm_ne_zero w
-    rw [to_nnreal_congr_base hNatCast _ hbf]
+      hAbsNormEqPow ▸ NumberField.HeightOneSpectrum.absNorm_ne_zero w
+    rw [to_nnreal_congr_base hAbsNormEqPow _ hbf]
     exact to_nnreal_pow_base (NumberField.HeightOneSpectrum.absNorm_ne_zero v) hf hbf m
   rw [key]
   push_cast
@@ -173,20 +173,20 @@ namespace CyclicIsogenyBounds.G
 
 open NumberField IsDedekindDomain
 
-theorem adic_abs_restriction : ExistsBelowPlace := by
+theorem adic_abs_restriction : ExistsPlaceBelow := by
   intro E F _ _ _ _ φ w
   letI : Algebra E F := φ.toAlgebra
   haveI := w.isPrime
   obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot w.ne_bot
-  let w0 : HeightOneSpectrum (𝓞 E) :=
+  let primeBelow : HeightOneSpectrum (𝓞 E) :=
     { asIdeal := w.asIdeal.under (𝓞 E)
       isPrime := Ideal.comap_isPrime _ _
       ne_bot := Ideal.comap_ne_bot_of_integral_mem hy0 hy (Algebra.IsIntegral.isIntegral y) }
-  haveI : w.asIdeal.LiesOver w0.asIdeal := Ideal.over_under w.asIdeal
-  obtain ⟨hc, -, hx⟩ := AdicRamification.adic_abs_and_norm_of_lies_over w0 w
-  exact ⟨w0, _, hc, hx⟩
+  haveI : w.asIdeal.LiesOver primeBelow.asIdeal := Ideal.over_under w.asIdeal
+  obtain ⟨hc, -, hx⟩ := AdicRamification.adic_abs_and_norm_of_lies_over primeBelow w
+  exact ⟨primeBelow, _, hc, hx⟩
 
-theorem adic_abs_extension : ExistsAbovePlace := by
+theorem adic_abs_extension : ExistsPlaceAbove := by
   intro E F _ _ _ _ φ v
   letI : Algebra E F := φ.toAlgebra
   haveI := v.isMaximal
@@ -211,8 +211,8 @@ theorem compatible_additive_valuations : CompatibleAdditiveValuations := by
     rw [map_zero, AdicRamification.neg_log_value_of_eq_zero _ rfl, AdicRamification.neg_log_value_of_eq_zero _ rfl]
     obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero he
     rw [hn, succ_nsmul, WithTop.add_top]
-  have hPhi3 : φ x ≠ 0 := (map_ne_zero φ).mpr hx
-  rw [AdicRamification.neg_log_value_of_ne_zero _ hx, AdicRamification.neg_log_value_of_ne_zero _ hPhi3]
+  have hPhiXNeZero : φ x ≠ 0 := (map_ne_zero φ).mpr hx
+  rw [AdicRamification.neg_log_value_of_ne_zero _ hx, AdicRamification.neg_log_value_of_ne_zero _ hPhiXNeZero]
   change _ = _ • (((-WithZero.log (v.valuation E x) : ℤ)) : WithTop ℤ)
   rw [show φ x = algebraMap E F x from rfl, ← HeightOneSpectrum.valuation_liesOver F v w x,
     WithZero.log_pow, ← WithTop.coe_nsmul, smul_neg]
@@ -225,62 +225,62 @@ open NumberField IsDedekindDomain
 
 theorem weighted_radical_monotonicity : WeightedRadicalMonotonicity := by
   classical
-  intro E F _ _ _ _ φ t hPos12 htLower
-  have hPhiNeZero4 : φ t ≠ 0 := (map_ne_zero φ).mpr hPos12
-  have hPhiNeOne : φ t ≠ 1 := fun h => htLower (φ.injective (h.trans (map_one φ).symm))
-  obtain ⟨-, ExistsSubvarietyCover, hSE, hE⟩ := normalized_log_radical_formula E t hPos12 htLower
-  obtain ⟨-, SmoothHypersurfaces2, hSAux5, hF⟩ := normalized_log_radical_formula F (φ t) hPhiNeZero4 hPhiNeOne
-  have hFinrankPos : (Module.finrank ℚ E : ℝ) ≠ 0 := by
+  intro E F _ _ _ _ φ t hTNeZero hTCondition
+  have hPhiNeZero4 : φ t ≠ 0 := (map_ne_zero φ).mpr hTNeZero
+  have hPhiNeOne : φ t ≠ 1 := fun h => hTCondition (φ.injective (h.trans (map_one φ).symm))
+  obtain ⟨-, supportE, hSE, hE⟩ := normalized_log_radical_formula E t hTNeZero hTCondition
+  obtain ⟨-, supportF, hSupportF, hF⟩ := normalized_log_radical_formula F (φ t) hPhiNeZero4 hPhiNeOne
+  have hFinrankENeZero : (Module.finrank ℚ E : ℝ) ≠ 0 := by
     have := (Module.finrank_pos : 0 < Module.finrank ℚ E); positivity
-  have hDetNe6 : (Module.finrank ℚ F : ℝ) ≠ 0 := by
+  have hFinrankFNeZero : (Module.finrank ℚ F : ℝ) ≠ 0 := by
     have := (Module.finrank_pos : 0 < Module.finrank ℚ F); positivity
-  rw [hE, hF, mul_div_cancel₀ _ hFinrankPos, mul_div_cancel₀ _ hDetNe6]
+  rw [hE, hF, mul_div_cancel₀ _ hFinrankENeZero, mul_div_cancel₀ _ hFinrankFNeZero]
   letI : Algebra E F := φ.toAlgebra
-  have hInd2 : ∀ v : HeightOneSpectrum (𝓞 E), ∃ w : HeightOneSpectrum (𝓞 F),
+  have hExistsPrimeAbove : ∀ v : HeightOneSpectrum (𝓞 E), ∃ w : HeightOneSpectrum (𝓞 F),
       w.asIdeal.LiesOver v.asIdeal := by
     intro v
     haveI := v.isMaximal
     obtain ⟨Q, hQ, hLiesOver6⟩ :=
       Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 F) v.asIdeal
     exact ⟨⟨Q, hQ.isPrime, Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot Q⟩, hLiesOver6⟩
-  choose up hInd2 using hInd2
+  choose up hExistsPrimeAbove using hExistsPrimeAbove
   have inj : Function.Injective up := by
-    intro v v' hVEq
-    have h1 := (hInd2 v).over
-    have h2 := (hInd2 v').over
-    rw [hVEq] at h1
+    intro v v' hUpEq
+    have h1 := (hExistsPrimeAbove v).over
+    have h2 := (hExistsPrimeAbove v').over
+    rw [hUpEq] at h1
     exact HeightOneSpectrum.ext (h1.trans h2.symm)
   have hN1 : ∀ {K : Type} [Field K] [NumberField K] (u : HeightOneSpectrum (𝓞 K)),
       (1 : ℝ) ≤ (Ideal.absNorm u.asIdeal : ℝ) := fun u => by
     exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm u).le
-  have hValBound7 : ∀ {K : Type} [Field K] [NumberField K] (u : HeightOneSpectrum (𝓞 K)) (x : K),
+  have hValuationCriterion : ∀ {K : Type} [Field K] [NumberField K] (u : HeightOneSpectrum (𝓞 K)) (x : K),
       u.valuation K x = 1 ↔ Core.adicAbs2 u x = 1 := fun u x => ((adic_absolute_value_properties _ u).1 x).symm
-  calc ∑ v ∈ ExistsSubvarietyCover, Real.log (Ideal.absNorm v.asIdeal : ℝ)
-      ≤ ∑ v ∈ ExistsSubvarietyCover, Real.log (Ideal.absNorm (up v).asIdeal : ℝ) := by
+  calc ∑ v ∈ supportE, Real.log (Ideal.absNorm v.asIdeal : ℝ)
+      ≤ ∑ v ∈ supportE, Real.log (Ideal.absNorm (up v).asIdeal : ℝ) := by
         apply Finset.sum_le_sum
         intro v _
-        haveI := hInd2 v
+        haveI := hExistsPrimeAbove v
         obtain ⟨hc, hNN, -⟩ := AdicRamification.adic_abs_and_norm_of_lies_over v (up v)
         have hf : v.asIdeal.inertiaDeg' (up v).asIdeal ≠ 0 := by
           intro h0; rw [h0, mul_zero] at hc; exact lt_irrefl _ hc
         rw [hNN]
         exact Real.log_le_log (by linarith [hN1 v]) (le_self_pow₀ (hN1 v) hf)
-    _ = ∑ w ∈ ExistsSubvarietyCover.image up, Real.log (Ideal.absNorm w.asIdeal : ℝ) := by
+    _ = ∑ w ∈ supportE.image up, Real.log (Ideal.absNorm w.asIdeal : ℝ) := by
         rw [Finset.sum_image (fun a _ b _ h => inj h)]
-    _ ≤ ∑ w ∈ SmoothHypersurfaces2, Real.log (Ideal.absNorm w.asIdeal : ℝ) := by
+    _ ≤ ∑ w ∈ supportF, Real.log (Ideal.absNorm w.asIdeal : ℝ) := by
         apply Finset.sum_le_sum_of_subset_of_nonneg
         · intro w hw
-          obtain ⟨v, hWitness, rfl⟩ := Finset.mem_image.mp hw
-          haveI := hInd2 v
+          obtain ⟨v, hVMemSupport, rfl⟩ := Finset.mem_image.mp hw
+          haveI := hExistsPrimeAbove v
           obtain ⟨hc, -, hx⟩ := AdicRamification.adic_abs_and_norm_of_lies_over v (up v)
-          have hBadCard := (hSE v).mp hWitness
-          refine (hSAux5 (up v)).mpr ?_
+          have hSupportCondition := (hSE v).mp hVMemSupport
+          refine (hSupportF (up v)).mpr ?_
           have key : ∀ x : E, (up v).valuation F (φ x) ≠ 1 ↔ v.valuation E x ≠ 1 := by
             intro x
-            rw [Ne, Ne, hValBound7, hValBound7, show φ x = algebraMap E F x from rfl, hx,
+            rw [Ne, Ne, hValuationCriterion, hValuationCriterion, show φ x = algebraMap E F x from rfl, hx,
               pow_eq_one_iff_of_nonneg (by positivity) hc.ne']
           rw [show (1 : F) - φ t = φ (1 - t) by rw [map_sub, map_one], key, key]
-          exact hBadCard
+          exact hSupportCondition
         · intro w _ _
           exact Real.log_nonneg (hN1 w)
 

@@ -11,7 +11,7 @@ public import P.Arithmetic.W.WittIntegerSpecializationAssembly
 
 noncomputable section
 namespace ArithmeticCore.UniformSelection.HasSmallRelation3
-open ArithmeticCore.UniformSelection.WittPolynomialInputs
+open ArithmeticCore.UniformSelection.SplitGadget
 
 theorem integral_bound_of_components (hBase34 : IntegerStageFromLemmas) (hRationalAux : WittFamilyDegreeEstimate) (hLiftAux22 : FrobeniusLiftProperties)
     (extension7 : PowerShiftStatement) (hLargePrime : HeightEvalBound) (hRatCase : SmallDeterminantLatticeExists) : integerVanishingFromWittInputs :=

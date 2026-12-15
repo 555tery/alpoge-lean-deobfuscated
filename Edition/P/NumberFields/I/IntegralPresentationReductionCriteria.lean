@@ -8,8 +8,8 @@ import P.Vojta.I.IndependentSectionsFromPeriodBounds
 import P.NumberFields.P.PeriodHeightReductionCriteria
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
+namespace ArithmeticCore.NumberFields.Constants2
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.SplitGadget HeightElimination
 open StatementData (ht)
 open ArithmeticCore.V.QuotientClosure (specialize IsLiftData WeightedCopyFamily hasSmallHomogeneousRelation)
 
@@ -19,7 +19,7 @@ structure IntegralPresentationData {γ α β F : Type} [Field F] [NumberField F]
   transferCost : logDegreeDiscScale B F ≤ ρ * J
   small : ∀ g, logHouse (c g) ≤ ρ * J
   size : ∀ l, logHouse (z l) ≤ τ l * J ∧ τ l ≤ k
-  hDenNeZero2 : evaluationHom2 c (z ∘ .inl) den ≠ 0
+  hDenom6 : evaluationHom2 c (z ∘ .inl) den ≠ 0
   rel : ∀ l, evaluationHom2 c (z ∘ .inl) den * z (.inr l) = evaluationHom2 c (z ∘ .inl) (num l)
   modulus : M ≠ 0 ∧ logNorm2 M ≤ k * J
 
@@ -135,4 +135,4 @@ def latticeConvolutionReduction : Prop := AuxiliaryBounds4 → dominatingIntegra
 def linearPeriodBoundReduction : Prop := heightScaleProperties → QuotientClosure.HouseBoundsStatement → HasSmallRelation3 → LatticeConvolution → QuotientClosure.linearPeriodEncodingExists →
   QuotientClosure.periodWeightedCopyConstruction → IntegralScalingEstimates → RepresentationRelationsHold (· = 1)
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2

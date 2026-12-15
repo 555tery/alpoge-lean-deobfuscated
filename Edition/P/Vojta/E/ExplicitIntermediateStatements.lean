@@ -10,9 +10,9 @@ public import P.Vojta.S.SpecializationAndVolumeBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (stageFactor ProductFormulaProperties)
+namespace ArithmeticCore.V.Main7.stages2
+open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2
+open ArithmeticCore.V.AbcCriteria.stages2 (stageFactor ProductFormulaProperties)
 open Fintype (card)
 variable (G : ℕ → ℕ)
 
@@ -130,4 +130,4 @@ def RankReductionStep : Prop := AdmissibleSpecializationTransfer → DerivationF
   TwoStageLift G G₁ H G' → Size2.BoxEstimates G → QuotientHeightBound G → PlaceResidueProperties G → BoundedDerivationFacts G → LocalVolumeFacts G →
   BracketBasisExistence G → VolumeExcessExtensionMonotone G → ContactApproximationTransfer G → RationalExtensionExistence G₁ H → RankReductionOfSmallCombination G G'
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

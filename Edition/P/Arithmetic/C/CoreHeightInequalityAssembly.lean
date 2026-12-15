@@ -16,10 +16,10 @@ open ArithmeticCore.V.Vojta
 theorem normalized_height_le_of_sum_bound3 {m k g g₁ R : ℕ} {hp hf H S FS d L E C : ℝ} (hd : 1 ≤ d) (hH : 0 ≤ H)
     (hL : 0 ≤ L) (hR : 0 < R) (hE : 0 ≤ E) (hpf : hp ≤ hf)
     (hsum : hf ≤ k * H + FS + m * S + (m + 2) * d * Real.log R)
-    (hFAux : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + E * (1 + L))) (hm : m * (g + 1) ≤ g₁ + 1)
+    (hSumBound39 : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + E * (1 + L))) (hm : m * (g + 1) ≤ g₁ + 1)
     (hC : m * E + (m + 2) * R ≤ C) :
     hp / d ≤ m * (S / d) + (k + 1 / (g + 1) : ℝ) * (H / d) + C * (1 + L) := by
-  have hdNonneg : 0 < d := by linarith
+  have hdPos6 : 0 < d := by linarith
   have hm' : (m : ℝ) * (g + 1) ≤ g₁ + 1 := by exact_mod_cast hm
   have hg : (0 : ℝ) < g + 1 := by positivity
   have hg₁ : (0 : ℝ) < g₁ + 1 := by positivity
@@ -40,12 +40,12 @@ theorem normalized_height_le_of_sum_bound3 {m k g g₁ R : ℕ} {hp hf H S FS d 
       have : (m + 2 : ℝ) * d * Real.log R ≤ (m + 2) * d * R :=
         mul_le_mul_of_nonneg_left hLogBound28 (by positivity)
       nlinarith [mul_nonneg (mul_nonneg (by positivity : (0 : ℝ) ≤ m + 2) hRNonneg)
-        (mul_nonneg hL hdNonneg.le)]
+        (mul_nonneg hL hdPos6.le)]
     have hC' : ((m : ℝ) * E + (m + 2) * R) * (1 + L) * d ≤ C * (1 + L) * d := by
-      apply mul_le_mul_of_nonneg_right _ hdNonneg.le
+      apply mul_le_mul_of_nonneg_right _ hdPos6.le
       exact mul_le_mul_of_nonneg_right hC (by linarith)
     nlinarith
-  rw [div_le_iff₀ hdNonneg]
+  rw [div_le_iff₀ hdPos6]
   have e1 : (m * (S / d) + (k + 1 / (g + 1) : ℝ) * (H / d) + C * (1 + L)) * d =
       m * S + k * H + (1 / (g + 1) : ℝ) * H + C * (1 + L) * d := by
     field_simp
@@ -56,10 +56,10 @@ theorem normalized_height_le_of_sum_bound3 {m k g g₁ R : ℕ} {hp hf H S FS d 
 theorem log_power_height_split_bound {m k g g₁ R : ℕ} {hp hf H S FS d L E C : ℝ} (hd : 1 ≤ d) (hH : 0 ≤ H)
     (hR : 0 < R) (hE : 0 ≤ E) (hpf : hp ≤ hf)
     (hsum : hf ≤ k * H + FS + m * S + (m + 2) * d * Real.log R)
-    (hFAux : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + L + E)) (hm : m * (g + 1) ≤ g₁ + 1)
+    (hSumBound39 : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + L + E)) (hm : m * (g + 1) ≤ g₁ + 1)
     (hC : m * E + (m + 2) * R ≤ C) :
     hp / d ≤ m * (S / d) + (k + 1 / (g + 1) : ℝ) * (H / d) + (m * (L / d) + C) := by
-  have hdNonneg : 0 < d := by linarith
+  have hdPos6 : 0 < d := by linarith
   have hm' : (m : ℝ) * (g + 1) ≤ g₁ + 1 := by exact_mod_cast hm
   have hg : (0 : ℝ) < g + 1 := by positivity
   have hg₁ : (0 : ℝ) < g₁ + 1 := by positivity
@@ -79,9 +79,9 @@ theorem log_power_height_split_bound {m k g g₁ R : ℕ} {hp hf H S FS d L E C 
       have : (m + 2 : ℝ) * d * Real.log R ≤ (m + 2) * d * R :=
         mul_le_mul_of_nonneg_left hLogBound28 (by positivity)
       linarith
-    have hC' : ((m : ℝ) * E + (m + 2) * R) * d ≤ C * d := mul_le_mul_of_nonneg_right hC hdNonneg.le
+    have hC' : ((m : ℝ) * E + (m + 2) * R) * d ≤ C * d := mul_le_mul_of_nonneg_right hC hdPos6.le
     nlinarith
-  rw [div_le_iff₀ hdNonneg]
+  rw [div_le_iff₀ hdPos6]
   have e1 : (m * (S / d) + (k + 1 / (g + 1) : ℝ) * (H / d) + (m * (L / d) + C)) * d =
       m * S + k * H + (1 / (g + 1) : ℝ) * H + m * L + C * d := by
     field_simp
@@ -96,7 +96,7 @@ variable {G G' : ℕ → ℕ}
 
 theorem lift_iterate_and_product_bounds (hL : Lift G G') (g : ℕ) :
     G (G g) ≤ G' g ∧ G (G (G g + G (G g))) ≤ G' g ∧
-      (∀ m R down2, m ≤ g → R ≤ G g → m * G (G g + down2) + (m + 2) * R ≤ G' (g + down2)) ∧
+      (∀ m R gap2, m ≤ g → R ≤ G g → m * G (G g + gap2) + (m + 2) * R ≤ G' (g + gap2)) ∧
       ∀ m, m ≤ g → m * (g + 1) ≤ G g + 1 := by
   have hG := hL.1
   have top : ∀ i b, i ≤ 99 → G^[i] b ≤ G' b := fun i b hi =>
@@ -105,19 +105,19 @@ theorem lift_iterate_and_product_bounds (hL : Lift G G') (g : ℕ) :
   · have h1 : G g ≤ G^[2] g := iterate_mono_in_count hG (i := 1) (j := 2) (by norm_num) g
     have h2 : G g + G (G g) ≤ G^[3] g := (arithmetic_bounds_le_next_iterate hG h1 le_rfl).1
     exact (growth_le_step hG (growth_le_step hG h2)).trans (top 5 g (by norm_num))
-  · intro m R down2 hm hR
-    set b := g + down2
-    have hg : g ≤ G^[0] b := Nat.le_add_right g down2
-    have hdn : down2 ≤ G^[1] b :=
-      (Nat.le_add_left down2 g).trans (iterate_mono_in_count hG (Nat.zero_le 1) b)
-    have hgGrowth : G g ≤ G^[1] b := growth_le_step hG hg
-    have h2 : G g + down2 ≤ G^[2] b := (arithmetic_bounds_le_next_iterate hG hgGrowth hdn).1
-    have h3 : G (G g + down2) ≤ G^[3] b := growth_le_step hG h2
+  · intro m R gap2 hm hR
+    set b := g + gap2
+    have hg : g ≤ G^[0] b := Nat.le_add_right g gap2
+    have hdn : gap2 ≤ G^[1] b :=
+      (Nat.le_add_left gap2 g).trans (iterate_mono_in_count hG (Nat.zero_le 1) b)
+    have hFirst19 : G g ≤ G^[1] b := growth_le_step hG hg
+    have h2 : G g + gap2 ≤ G^[2] b := (arithmetic_bounds_le_next_iterate hG hFirst19 hdn).1
+    have h3 : G (G g + gap2) ≤ G^[3] b := growth_le_step hG h2
     have hmLeIter : m ≤ G^[3] b := (hm.trans hg).trans (iterate_mono_in_count hG (Nat.zero_le 3) b)
-    have h4 : m * G (G g + down2) ≤ G^[4] b := (arithmetic_bounds_le_next_iterate hG hmLeIter h3).2
+    have h4 : m * G (G g + gap2) ≤ G^[4] b := (arithmetic_bounds_le_next_iterate hG hmLeIter h3).2
     have hmAddTwoLe : m + 2 ≤ G^[1] b := (Nat.add_le_add_right (hm.trans hg) 2).trans (add_two_le_growth hG b)
     have h5 : (m + 2) * R ≤ G^[4] b :=
-      (arithmetic_bounds_le_next_iterate hG hmAddTwoLe (hR.trans hgGrowth)).2.trans (iterate_mono_in_count hG (by norm_num) b)
+      (arithmetic_bounds_le_next_iterate hG hmAddTwoLe (hR.trans hFirst19)).2.trans (iterate_mono_in_count hG (by norm_num) b)
     exact (arithmetic_bounds_le_next_iterate hG h4 h5).1.trans (top 5 b (by norm_num))
   · intro m hm
     have h2 : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
@@ -135,11 +135,11 @@ theorem growth_lift_shifted_bounds (hL : Lift G G') (g d : ℕ) :
   set b := g + d
   have hg : g ≤ G^[0] b := Nat.le_add_right g d
   have hd : d ≤ G^[1] b := (Nat.le_add_left d g).trans (iterate_mono_in_count hG (Nat.zero_le 1) b)
-  have hgGrowth : G g ≤ G^[1] b := growth_le_step hG hg
-  have h2 : G g + d ≤ G^[2] b := (arithmetic_bounds_le_next_iterate hG hgGrowth hd).1
+  have hFirst19 : G g ≤ G^[1] b := growth_le_step hG hg
+  have h2 : G g + d ≤ G^[2] b := (arithmetic_bounds_le_next_iterate hG hFirst19 hd).1
   have h3 : G (G g + d) ≤ G^[3] b := growth_le_step hG h2
   refine ⟨h3.trans (top 3 b (by norm_num)), ?_, fun m R hm hR => hw.2.2.1 m R d hm hR, ?_⟩
-  · have hGIterateBound : G g ≤ G^[3] b := hgGrowth.trans (iterate_mono_in_count hG (by norm_num) b)
+  · have hGIterateBound : G g ≤ G^[3] b := hFirst19.trans (iterate_mono_in_count hG (by norm_num) b)
     have h4 : G g + G (G g + d) ≤ G^[4] b := (arithmetic_bounds_le_next_iterate hG hGIterateBound h3).1
     exact (growth_le_step hG (growth_le_step hG h4)).trans (top 6 b (by norm_num))
   · intro m hm

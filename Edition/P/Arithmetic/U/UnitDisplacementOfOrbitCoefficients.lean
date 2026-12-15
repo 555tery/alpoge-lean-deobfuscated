@@ -65,7 +65,8 @@ theorem exists_coeff_unit_displacement {ι : Type} (s : Finset ι) (y : ι → L
 end ArithmeticCore.UniformSelection.Loc
 
 open Polynomial ArithmeticCore.UniformSelection.Loc in
-theorem ArithmeticCore.UniformSelection.Loc.unit_difference_moves_coefficient : ArithmeticCore.UniformSelection.Loc.unitDifferenceMovesCoefficient := by
+theorem ArithmeticCore.UniformSelection.Loc.unit_difference_moves_coefficient :
+    ArithmeticCore.UniformSelection.Loc.unitDifferenceMovesCoefficient := by
   unfold ArithmeticCore.UniformSelection.Loc.unitDifferenceMovesCoefficient
   intro L _ _ w S H θ hApproxOf hint hDist8 γ hγ
   refine exists_coeff_unit_displacement (w.valuation L) _ (fun h : H => (h : L ≃ₐ[ℚ] L) θ) θ γ

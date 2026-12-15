@@ -29,7 +29,8 @@ theorem base_pow_mem_closed : T.o ∈ T.C Unit := by
 theorem tensorPow_mapVector (t : ℝ) (v : ρ → ℤ) {U : T.Sub Unit} (h : U ∈ T.C Unit) :
     T.scale2 t (U.mapVector v) = (T.scale2 t U).mapVector v := Closed2.shift_map t _ h
 
-theorem rel_joinShiftedUnit_eq_shifted_rel {P P' V : T.Sub ρ} (hP : T.isIntegralSaturated P) (hP' : T.isIntegralSaturated P') (hV : V ∈ T.C ρ) (hVo : V ≤ T.o.pow ρ)
+theorem rel_joinShiftedUnit_eq_shifted_rel {P P' V : T.Sub ρ} (hP : T.isIntegralSaturated P) (hP' :
+    T.isIntegralSaturated P') (hV : V ∈ T.C ρ) (hVo : V ≤ T.o.pow ρ)
     {φ ϑ : ℝ} (hφ : 0 ≤ φ) (hTheta13 : 0 ≤ ϑ) : T.rel P' (T.joinShiftedUnit ϑ (P ⊔ V)) =
       T.rel (T.scale2 φ P') (P ⊔ (T.scale2 φ V ⊔ T.scale2 (φ + ϑ) (T.o.pow ρ))) := by
   have ho : T.o.pow ρ ∈ T.C ρ := Closed2.base_pow_mem_closed
@@ -92,7 +93,8 @@ end Closed
 
 variable {Z : Full2} {ℓ : ℕ} (hℓ : ℓ.Prime) (D : Z.Local2 ℓ) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
 
-theorem J_eq_integratedStepDimension {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) : Z.J s = integratedStepDimension s.v (fun i => Z.F (s.x i)) s.β :=
+theorem J_eq_integratedStepDimension {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) : Z.J s =
+    integratedStepDimension s.v (fun i => Z.F (s.x i)) s.β :=
   (Z.rep.deg s hs).symm.trans (integrated_column_dimension_eq_integral Z.F s)
 
 include hℓ in
@@ -109,10 +111,12 @@ theorem exists_tower_bound_with_rel_eq {s : Scheme2 CoordSlot ρ κ} (hs : s.IsS
     (by rw [hrk]; exact integrable_centered_column_dim Z.rep.mass hVSpec _ _)
   have hImageMemB := fun a => hB.2.1 _ ⟨a, rfl⟩
   have hUMemLattice : ∀ i, D.R.U (s.x i) ∈ D.R.T.L Unit := fun i => D.R.U_mem_lattice (hs.1 i)
-  have hn := D.R.T.toMeasuredLattice.combine_mem (rightInvertible_of_basis_columns hVSpec) fun i => Closed2.shift_mem_lattice (-s.β i) (hUMemLattice i)
+  have hn := D.R.T.toMeasuredLattice.combine_mem (rightInvertible_of_basis_columns hVSpec) fun i =>
+      Closed2.shift_mem_lattice (-s.β i) (hUMemLattice i)
   have hle : (span_bounded_elements_eq_top s.v fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) ≤ B := shift_span_le fun i => by
     have hU := D.R.T.closure3 _ (hUMemLattice i)
-    have hsup := D.R.isClosedLUB_shifted_upper_rays finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) (hs.1 i)
+    have hsup := D.R.isClosedLUB_shifted_upper_rays finite_support_chain_closure (Z.model.nestedBound_at_prime
+        hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) (hs.1 i)
     have hB' := D.R.T.tensorPow_mem (s.β i) _ hB.1
     have h₁ : D.R.U (s.x i) ≤ D.R.U (s.x i) ⊓ (D.R.T.scale2 (s.β i) B).comap2 (Matrix.of fun j _ => s.v j i) := by
       refine hsup.2.2 _ (D.R.T.inf_comap _ _ hU _ hB') ?_

@@ -6,7 +6,7 @@ coefficient, Bézout and radical estimates to obtain bounded relation data.
 import P.Arithmetic.S.ShearedRelationDataSpecifications
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 
 namespace RelationDataFromShearAndBezout
@@ -58,23 +58,23 @@ theorem bounded_relations_of_shear_estimates : RelationDataFromShearAndBezout :=
   rw [normalized_loss_shear_of_cross_mul hSc hSSpec q G hG a b num den j hb hden hPoint4] at hMemRadical
   refine ⟨⟨num, den, j, ζ, α, s, u, n, y₂, haStep, tb, M₀, Target2, du, hErrorLe⟩, ?_⟩
   exact
-    { point_eq_of_stalk_retractions := hPoint4
+    { numEq := hPoint4
       controlled_approx_of_same_point := hZetaPow2
       split := hsplit
       exists_bounded_integral_representative := hBezout
       additional_joint_input_proof := hdisc
-      hDenNeZero2 := hden
-      value_ne_zero_iff_isUnitAt2 := hy
+      hDenom6 := hden
+      ySpec := hy
       nonzero3 := ⟨hs, hn, hM, hΔ⟩
       aeval_lead_ne_zero := hlead
-      of_le_const_level := hG'
+      baseData20 := hG'
       coeff := hCoeffEq5
       logHeightLe := hDeltaBounds
       placeBound2 := hKey2
       numLogLe := hnum
       denLogLe := hDenLog
       gcdLogLe := hgcd
-      approx_self := hZetaSpec10
+      hLogScaleLe := hZetaSpec10
       zetaLogLe := hKey5
       betaLogLe2 := hα
       absLogLe := hNumAbs
@@ -84,4 +84,4 @@ theorem bounded_relations_of_shear_estimates : RelationDataFromShearAndBezout :=
       denIntLogLe := hBezoutDen
       auxLogLe := hBezoutLog }
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

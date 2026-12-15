@@ -10,7 +10,7 @@ public import P.Consequences.E.EffectiveFrameAndLocalHeightStatements
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2
-open MvPolynomial ArithmeticCore.AmpleCotangent2
+open MvPolynomial ArithmeticCore.Specialization16
 
 variable {k k' : Type} [Field k] [Field k'] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
 
@@ -31,10 +31,10 @@ def importedLogForms.baseChange2 (f : k →+* k') (ω : importedLogForms ρ) : i
     letI : Algebra k L := ((algebraMap k' L).comp f).toAlgebra
     have hf : ∀ a, algebraMap k' L (f a) = algebraMap k L a := fun _ => rfl
     exact ω.unit L x (fun i => by rw [← aeval_map_of_compatible f hf]; exact hx i) hint b hb l hl
-  radial2 L _ _ x hx hint a b hb := by
+  linearRelation2 L _ _ x hx hint a b hb := by
     letI : Algebra k L := ((algebraMap k' L).comp f).toAlgebra
     have hf : ∀ a, algebraMap k' L (f a) = algebraMap k L a := fun _ => rfl
-    have h := ω.radial2 L x (fun i => by rw [← aeval_map_of_compatible f hf]; exact hx i) hint a b hb
+    have h := ω.linearRelation2 L x (fun i => by rw [← aeval_map_of_compatible f hf]; exact hx i) hint a b hb
     simpa only [logValue2, aeval_map_of_compatible f hf] using h
   glue L _ _ x y hxy hint a b b' hb hb' := by
     letI : Algebra k L := ((algebraMap k' L).comp f).toAlgebra

@@ -9,7 +9,7 @@ import P.Arithmetic.T.TranslatedWittColumnVanishingCriteria
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -54,7 +54,7 @@ private theorem add_coeff_eq_add_init_coeff {p : ℕ} [Fact p.Prime] {R : Type} 
   · exact Or.inr (hsum n hn)
   · left; rw [witt_init_coeff_ite]; simp only [hn, ↓reduceIte]
 
-section Estimates10
+section PolynomialFields
 variable {V K : Type} [Field K]
 
 private theorem coeff_eq_zero_of_supported_not_mem {s : Set V} {P : MvPolynomial V K}
@@ -104,9 +104,9 @@ private theorem coeff_shifted_pow_mul_top {s : Set V} {v : V} (hWitness : v ∉ 
       hik' (le_antisymm hik (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)))
     simp only [hik', hk, ↓reduceIte]
 
-end Estimates10
+end PolynomialFields
 
-section Auxiliary14
+section MonomialSupport
 variable {V K : Type} [Field K]
 
 private def lead (f : MvPolynomial V K) (v : V) (k : ℕ) : MvPolynomial V K :=
@@ -114,7 +114,7 @@ private def lead (f : MvPolynomial V K) (v : V) (k : ℕ) : MvPolynomial V K :=
 
 private theorem subst_coeff_top_eq_lead {s : Set V} {v : V} (hWitness : v ∉ s)
     (σ : MvPolynomial V K →ₐ[K] MvPolynomial V K)
-    (hValSigma : σ (X v) - X v ∈ supported K s) {f : MvPolynomial V K}
+    (hSigmaX3 : σ (X v) - X v ∈ supported K s) {f : MvPolynomial V K}
     (hf : ∀ b ∈ f.support, ∀ c : K, σ (monomial (b.erase v) c) ∈ supported K s)
     {k : ℕ} (hk : ∀ b ∈ f.support, b v ≤ k) {b' : V →₀ ℕ} (hb' : b' v = 0) :
     (σ f).coeff (b' + Finsupp.single v k) = (σ (lead f v k)).coeff b' := by
@@ -127,7 +127,7 @@ private theorem subst_coeff_top_eq_lead {s : Set V} {v : V} (hWitness : v ∉ s)
   conv_lhs => rw [f.as_sum, map_sum]
   rw [coeff_sum, lead, map_sum, coeff_sum, Finset.sum_filter]
   refine Finset.sum_congr rfl fun b hb => ?_
-  rw [hmono, coeff_shifted_pow_mul_top hWitness hValSigma (hf b hb _) (hk b hb) hb']
+  rw [hmono, coeff_shifted_pow_mul_top hWitness hSigmaX3 (hf b hb _) (hk b hb) hb']
 
 private theorem map_supported_of_triangular (key : V → ℕ) (σ : MvPolynomial V K →ₐ[K] MvPolynomial V K)
     (hσ : ∀ u, σ (X u) - X u ∈ supported K {w | key w < key u}) (t : ℕ) {P : MvPolynomial V K}
@@ -142,7 +142,7 @@ private theorem map_supported_of_triangular (key : V → ℕ) (σ : MvPolynomial
     exact supported_mono (fun w (hw : key w < key u) => lt_trans hw hu) (hσ u)
   exact this ⟨P, hP, rfl⟩
 
-end Auxiliary14
+end MonomialSupport
 
 section Induction
 variable {V K : Type} [Field K]
@@ -166,9 +166,9 @@ private theorem eq_zero_of_triangular_weight_bounds (key : V → ℕ) (hinj : Fu
   induction n with
   | zero =>
     intro f τ hf hb hσ
-    by_cases hfNeZero2 : f = 0
-    · exact hfNeZero2
-    obtain ⟨b, hNonneg6⟩ := ne_zero_iff.mp hfNeZero2
+    by_cases hFZero8 : f = 0
+    · exact hFZero8
+    obtain ⟨b, hNonneg6⟩ := ne_zero_iff.mp hFZero8
     have hEvalBNe2 : b ∈ f.support := mem_support_iff.mpr hNonneg6
     exact base f τ (by simpa using hf) (by have := (hb b hEvalBNe2).1; omega) (fun b h => (hb b h).2) hσ
   | succ n ih =>
@@ -181,13 +181,13 @@ private theorem eq_zero_of_triangular_weight_bounds (key : V → ℕ) (hinj : Fu
       have := hex w
       omega
     obtain ⟨v, hWitness⟩ := hex
-    by_contra hfNeZero2
+    by_contra hFZero8
     set s : Set V := {w | key w < N + n} with hs
     have hvs : v ∉ s := by simp [hs, hWitness]
     set k := f.support.sup (fun b => b v) with hkDef2
     have hk : ∀ b ∈ f.support, b v ≤ k := fun b hb => Finset.le_sup (f := fun b => b v) hb
-    have hGAux5 : ∀ σ ∈ G, σ (X v) - X v ∈ supported K s := fun σ hSigmaMulG => by
-      have := hG σ hSigmaMulG v
+    have hGAux5 : ∀ σ ∈ G, σ (X v) - X v ∈ supported K s := fun σ hSigmaMem9 => by
+      have := hG σ hSigmaMem9 v
       rwa [hWitness] at this
     have hMon : ∀ b ∈ f.support, ∀ c : K, monomial (b.erase v) c ∈ supported K s := by
       intro b hb c
@@ -200,8 +200,8 @@ private theorem eq_zero_of_triangular_weight_bounds (key : V → ℕ) (hinj : Fu
       have hu2 : key u ≠ N + n := fun h => hud.1 (hinj (h.trans hWitness.symm))
       change key u < N + n
       omega
-    have hPreservesSupport : ∀ σ ∈ G, ∀ P ∈ supported K s, σ P ∈ supported K s := fun σ hSigmaMulG P hP =>
-      map_supported_of_triangular key σ (hG σ hSigmaMulG) (N + n) hP
+    have hPreservesSupport : ∀ σ ∈ G, ∀ P ∈ supported K s, σ P ∈ supported K s := fun σ hSigmaMem9 P hP =>
+      map_supported_of_triangular key σ (hG σ hSigmaMem9) (N + n) hP
     have hLeadSupported : lead f v k ∈ supported K s :=
       Subalgebra.sum_mem _ fun b hb => hMon b (Finset.mem_filter.mp hb).1 _
     have auxiliaryBlockCompatibility : ∀ b' : V →₀ ℕ, b' v = 0 →
@@ -215,7 +215,7 @@ private theorem eq_zero_of_triangular_weight_bounds (key : V → ℕ) (hinj : Fu
       exact (mem_support_iff.mp hb') (coeff_eq_zero_of_supported_not_mem hP hvs h)
     have hNonzero : lead f v k ≠ 0 := by
       have hsupp : f.support.Nonempty := by
-        rw [Finset.nonempty_iff_ne_empty, Ne, support_eq_empty]; exact hfNeZero2
+        rw [Finset.nonempty_iff_ne_empty, Ne, support_eq_empty]; exact hFZero8
       obtain ⟨prodB, hNonneg6, hSupEq3⟩ := Finset.exists_mem_eq_sup _ hsupp (fun b => b v)
       intro h0
       have h1 := auxiliaryBlockCompatibility (prodB.erase v) (Finsupp.erase_same)
@@ -232,13 +232,13 @@ private theorem eq_zero_of_triangular_weight_bounds (key : V → ℕ) (hinj : Fu
       constructor
       · omega
       · omega
-    · intro σ hSigmaMulG c hc
-      have hσ' := hPreservesSupport σ hSigmaMulG _ hLeadSupported
+    · intro σ hSigmaMem9 c hc
+      have hσ' := hPreservesSupport σ hSigmaMem9 _ hLeadSupported
       have hcSpec := hZeroTerm _ hσ' c hc
-      have h1 := subst_coeff_top_eq_lead hvs σ (hGAux5 σ hSigmaMulG) (fun b hb c => hPreservesSupport σ hSigmaMulG _ (hMon b hb c)) hk hcSpec
+      have h1 := subst_coeff_top_eq_lead hvs σ (hGAux5 σ hSigmaMem9) (fun b hb c => hPreservesSupport σ hSigmaMem9 _ (hMon b hb c)) hk hcSpec
       have hC : c + Finsupp.single v k ∈ (σ f).support := by
         rw [mem_support_iff, h1]; exact mem_support_iff.mp hc
-      have h2 := hσ σ hSigmaMulG _ hC
+      have h2 := hσ σ hSigmaMem9 _ hC
       rw [weight_add_single] at h2
       omega
 end Induction
@@ -390,7 +390,7 @@ variable {p : ℕ} [Fact p.Prime] {K ι : Type} [Field K] [CharP K p] [Fintype �
 private def boundedPositiveTranslations (B : ℕ) : Set ((CoordPolynomial K fun _ : ι => m + 1) →ₐ[K] CoordPolynomial K fun _ : ι => m + 1) :=
   {σ | ∃ a : ι → ℕ, (∀ l, 1 ≤ a l ∧ a l ≤ B) ∧ σ = wittNatTranslation (p := p) a}
 
-private theorem initial_vars_vanishing_base (hGridPoint : ShiftedGridVanishingCriterion) {B d : ℕ} (hBMax : B < p) (hB : 2 * card ι * d < B)
+private theorem initial_vars_vanishing_base (hWittVanish : ShiftedGridVanishingCriterion) {B d : ℕ} (hBLtP2 : B < p) (hB : 2 * card ι * d < B)
     (f : CoordPolynomial K fun _ : ι => m + 1) (τ : ℕ) (hf : f ∈ supported K {w | variableKey w < card ι})
     (hτ : p ^ m < 2 * τ)
     (hIndexWeightEq : ∀ b ∈ f.support,
@@ -414,11 +414,11 @@ private theorem initial_vars_vanishing_base (hGridPoint : ShiftedGridVanishingCr
   have hCardA2 : A.card = B := by
     rw [hA, Finset.card_image_of_injOn, Nat.card_Icc, Nat.add_sub_cancel]
     intro i hi j hj hij
-    have hi' : i < p := lt_of_le_of_lt (Finset.mem_Icc.mp hi).2 hBMax
-    have hj' : j < p := lt_of_le_of_lt (Finset.mem_Icc.mp hj).2 hBMax
+    have hi' : i < p := lt_of_le_of_lt (Finset.mem_Icc.mp hi).2 hBLtP2
+    have hj' : j < p := lt_of_le_of_lt (Finset.mem_Icc.mp hj).2 hBLtP2
     have := (CharP.natCast_eq_natCast K p).mp hij
     exact Nat.ModEq.eq_of_lt_of_lt this hi' hj'
-  refine hGridPoint K ι A (d * p ^ m) τ g ?_ ?_ ?_
+  refine hWittVanish K ι A (d * p ^ m) τ g ?_ ?_ ?_
   · refine Finset.sup_le fun b hb => ?_
     have hb' : Finsupp.mapDomain (zerothCoordIndex2 (m := m)) b ∈ (rename (zerothCoordIndex2 (m := m)) g).support := by
       rw [support_rename_of_injective (initial_state_injective (ι := ι) (m := m))]
@@ -464,7 +464,7 @@ end TranslatedWittVanishing
 
 open TranslatedWittVanishing in
 theorem translated_witt_vanishing : TranslatedWittVanishing := by
-  intro hGridPoint p _ m B d K ι _ _ _ f hBMax hB hf hOrdInjective
+  intro hWittVanish p _ m B d K ι _ _ _ f hBLtP2 hB hf hOrdInjective
   classical
   refine eq_zero_of_triangular_weight_bounds (variableKey (ι := ι) (m := m)) variableKey_injective (card ι)
     (fun v : CoordIndex fun _ : ι => m + 1 => p ^ v.1.2)
@@ -486,7 +486,7 @@ theorem translated_witt_vanishing : TranslatedWittVanishing := by
     unfold variableKey
     omega
   · intro g τ hg hτ hIndexWeightEq hg'
-    exact initial_vars_vanishing_base hGridPoint hBMax hB g τ hg hτ hIndexWeightEq hg'
+    exact initial_vars_vanishing_base hWittVanish hBLtP2 hB g τ hg hτ hIndexWeightEq hg'
   · rw [mem_supported]
     intro w _
     exact variableKey_lt_bound w

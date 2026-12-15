@@ -29,7 +29,8 @@ theorem exists_nonzero_auxiliary_poly : ∃ s₀ : ℕ, ∀ l : ℕ, ∃ m : ℕ
   refine ⟨Q, fun h => hP.ne (by rw [h, map_zero]), mem_auxiliary_space_iff.2 ⟨fun i => mem_weightAtMost_iff.2 fun a ha => ?_, ?_⟩⟩
   ·
     have hUpZero := hP.up 0 i
-    rw [show SectorVanishing.sectorMatrix (WittVector p K) 0 = 1 from rfl, WittAuxiliary.arithmeticAction_one_apply, WittAuxiliary.ev_witt_variables] at hUpZero
+    rw [show SectorVanishing.sectorMatrix (WittVector p K) 0 = 1 from rfl, WittAuxiliary.arithmeticAction_one_apply,
+        WittAuxiliary.ev_witt_variables] at hUpZero
     have hinj : Function.Injective fun v : CoordIndex (constantDepth 2 (m + 1)) => v.1 := Subtype.val_injective
     have h := hUpZero _ (by rw [support_rename_of_injective hinj]; exact Finset.mem_image_of_mem _ ha)
     rw [SectorVanishing.indexWeight_indicator_single, div_le_iff₀ hq]

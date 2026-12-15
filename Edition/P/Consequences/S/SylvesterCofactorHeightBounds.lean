@@ -162,7 +162,8 @@ lemma det_bounds_le_growth_iterate_three {G : ℕ → ℕ} (hG : Good G) {N d : 
   · exact ((by nlinarith : d ≤ w)).trans (hb w)
 
 lemma exists_bounded_multiplier_and_denominator {G : ℕ → ℕ} (hG : Good G) {P A : F[X][X]} {t y : K} {d : ℕ} {h : ℝ}
-    (hM : importedIsModel P t y) (hP : DegreeHeightBound2 P d h) (hA : DegreeHeightBound2 A d h) (h0 : 0 ≤ h) (hNonneg : evalBivariate5 t y A ≠ 0) :
+    (hM : importedIsModel P t y) (hP : DegreeHeightBound2 P d h) (hA : DegreeHeightBound2 A d h) (h0 : 0 ≤ h)
+        (hNonneg : evalBivariate5 t y A ≠ 0) :
     ∃ (V : F[X][X]) (R : F[X]), R ≠ 0 ∧ DegreeHeightBound2 V (G^[3] d) (G^[3] d * (1 + h)) ∧
       DegreeHeightBound2 (C R) (G^[3] d) (G^[3] d * (1 + h)) ∧
       evalBivariate5 t y V * evalBivariate5 t y A = aeval t R := by

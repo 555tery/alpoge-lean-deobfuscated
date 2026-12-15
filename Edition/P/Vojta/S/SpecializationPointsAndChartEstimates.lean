@@ -41,7 +41,7 @@ theorem form_estimates_of_cover_and_count : SpecializationFromChartEstimates := 
     { A := Algebra.adjoin ℚ (t : Set P.K)
       fg := ⟨t, rfl⟩
       mapped_mem_singleton_field := fun i => Algebra.subset_adjoin (by simp [t])
-      mem_subring := fun i => Algebra.subset_adjoin (by simp [t]) }
+      adjoinMem := fun i => Algebra.subset_adjoin (by simp [t]) }
   refine ⟨U, fun d hd => ?_⟩
   obtain ⟨C, hC⟩ := hG' d hd
   refine ⟨C, (m + 2) * Real.log R, ?_⟩
@@ -99,13 +99,13 @@ theorem form_estimates_of_cover_and_count : SpecializationFromChartEstimates := 
       | exact_mod_cast FiniteDimensional.finrank_pos
   have hdNonneg : (d : ℝ) ≠ 0 := hD.ne'
   rw [hF] at hStepError hsum
-  have hScale8 : logHeight (fun i => φ ⟨f i, U.mem_subring i⟩) = logHeight (fun i => z.val (f i)) := by
+  have hScale8 : logHeight (fun i => φ ⟨f i, U.adjoinMem i⟩) = logHeight (fun i => z.val (f i)) := by
     congr 1; funext i; exact (hVal2 _ _).symm
   have ex : logHeight (fun i => φ ⟨P.x i, U.mapped_mem_singleton_field i⟩) = logHeight (fun i => z.val (P.x i)) := by
     congr 1; funext i; exact (hVal2 _ _).symm
   have intervalProjection2 : P.truncCount2 (fun i => φ ⟨P.x i, U.mapped_mem_singleton_field i⟩) = P.truncCount2 (fun i => z.val (P.x i)) := by
     congr 1; funext i; exact (hVal2 _ _).symm
-  show logHeight (fun i => φ ⟨f i, U.mem_subring i⟩) / d ≤ m * P.truncCount2 (fun i => φ ⟨P.x i, U.mapped_mem_singleton_field i⟩) +
+  show logHeight (fun i => φ ⟨f i, U.adjoinMem i⟩) / d ≤ m * P.truncCount2 (fun i => φ ⟨P.x i, U.mapped_mem_singleton_field i⟩) +
     (k + ε) * (logHeight (fun i => φ ⟨P.x i, U.mapped_mem_singleton_field i⟩) / d) +
       (m * (err C (Real.log |(discr F : ℝ)|) / d) + (m + 2) * Real.log R)
   rw [hScale8, ex, intervalProjection2, hStepError, div_le_iff₀ hD]

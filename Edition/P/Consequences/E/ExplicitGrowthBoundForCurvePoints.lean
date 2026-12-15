@@ -22,11 +22,11 @@ private theorem image_encard_le_of_finite_subsets {α β : Type} (f : α → β)
   have hk : ((B + 1 : ℕ) : ℕ∞) ≤ (f '' A).encard := by
     push_cast
     exact Order.add_one_le_of_lt (not_le.mp hlt)
-  obtain ⟨X, hX, hCoordNondeg⟩ := Set.exists_subset_encard_eq hk
-  have hDep : X.Finite := Set.finite_of_encard_eq_coe hCoordNondeg
-  obtain ⟨P, hPIn, hPf, hRestriction2⟩ := Set.exists_subset_image_finite_and.1 ⟨X, hX, hDep, rfl⟩
-  have := h P hPIn hPf
-  rw [← hRestriction2, hCoordNondeg] at this
+  obtain ⟨X, hX, hXCard⟩ := Set.exists_subset_encard_eq hk
+  have hXFinite : X.Finite := Set.finite_of_encard_eq_coe hXCard
+  obtain ⟨P, hPSub, hPf, hImageEq⟩ := Set.exists_subset_image_finite_and.1 ⟨X, hX, hXFinite, rfl⟩
+  have := h P hPSub hPf
+  rw [← hImageEq, hXCard] at this
   norm_cast at this
   omega
 
@@ -103,10 +103,10 @@ private theorem height_add_sigma_explicit_bound {a e c κ h σ m w u E₁ p : �
     have h5 := mul_lt_mul_of_pos_right (not_le.mp hlt) (by positivity : (0 : ℝ) < 4 * (a + 2) ^ 2)
     nlinarith
   have hProductQuarter : (a + 2) * (a * w) ≤ (1 + h + σ) / 4 := by nlinarith
-  have hEPrime : (a + 2) * E₁ ≤ (a + 2) * u + (a + 2) * (a * w) + (a + 2) * (a * e + c) := by
+  have hScaledLe : (a + 2) * E₁ ≤ (a + 2) * u + (a + 2) * (a * w) + (a + 2) * (a * e + c) := by
     rw [hE]
     nlinarith [mul_le_mul_of_nonneg_left hm ha]
-  have h6 : (a + 1) * h ≤ (a + 1) * (E₁ + 1) := mul_le_mul_of_nonneg_left (by linarith) (by
+  have hHLe : (a + 1) * h ≤ (a + 1) * (E₁ + 1) := mul_le_mul_of_nonneg_left (by linarith) (by
       linarith)
   nlinarith
 
@@ -168,12 +168,12 @@ private theorem encard_bound_of_discriminant_estimate {G : ℕ → ℕ} (hG : Go
   set k' := heightScale3 G g with hk'
   set g' := discriminantScale G g k with hg'
   set e := G g' with he
-  set stripRegion := G (n + k') with hParamEq7
+  set gNK := G (n + k') with hParamEq7
   set h := height2 G₁ with hDef2
   have h0 : 0 ≤ h := FixedDegreePointBoundReduction.height_nonneg16 G₁
   have hPowLe : n + k' + k ≤ g' := (self_le_growth hG _).trans (Nat.le_add_right _ _)
-  have hkLeG2 : k ≤ g' := by omega
-  have hAuxLeG : stripRegion ≤ g' := (hG.1 (by omega : n + k' ≤ n + k' + k)).trans (Nat.le_add_right _ _)
+  have hKLeG : k ≤ g' := by omega
+  have hAuxLeG : gNK ≤ g' := (hG.1 (by omega : n + k' ≤ n + k' + k)).trans (Nat.le_add_right _ _)
   have hgg : 4 * (a + 2) * a * c ≤ g' := Nat.le_add_left _ _
   set L := Real.log |(discr E : ℝ)| with hLDef
   set m := max 0 (L / ((g' : ℝ) + 1) + (e : ℝ)) with hmDef
@@ -184,14 +184,14 @@ private theorem encard_bound_of_discriminant_estimate {G : ℕ → ℕ} (hG : Go
   by_cases hN : ((G (n + k' + e)) : ℕ∞) < Small.encard
   · have hLambdaNonneg : 0 ≤ Λ₀ := mul_nonneg (Nat.cast_nonneg _) (by linarith)
     set H := Λ₀ + h with hH
-    set E₁ := H / ((k' : ℝ) + 1) + (a : ℝ) * m + (stripRegion : ℝ) with hWithin
-    obtain ⟨⟨P', t', y', hPPrimeMonic, hPCoeff, hPPrimeSpec3⟩, O, hTerm, hO⟩ := hK G (fun g d => d ≤ g)
+    set E₁ := H / ((k' : ℝ) + 1) + (a : ℝ) * m + (gNK : ℝ) with hWithin
+    obtain ⟨⟨P', t', y', hPPrimeMonic, hPCoeff, hPPrimeSpec⟩, O, hTerm, hO⟩ := hK G (fun g d => d ≤ g)
       (fun g _ L => L / (g + 1) + G g) hB E K₀ G₁ t₀ y₀ n k' g' H E₁ Small hK₀ (by rw [hg₀]; exact
           hg) hm₀ hIndexWeightEq
       (by linarith) (fun O hO => by linarith [hO.2, FixedDegreePointBoundReduction.ht_nonneg (residueValue O y₀)]) hAuxLeG
-          hkLeG2 hN le_rfl
+          hKLeG hN le_rfl
     rw [hg₀] at hPCoeff
-    have hMinAlong := hBelowFind P' t' y' hPPrimeMonic hPCoeff
+    have hMinApp := hBelowFind P' t' y' hPPrimeMonic hPCoeff
     have hX : 0 ≤ 1 + h + σ := by linarith
     have hγ : (0 : ℝ) < (g' : ℝ) + 1 := by positivity
     have hgg' : 4 * ((a : ℝ) + 2) * a * c ≤ (g' : ℝ) + 1 := by
@@ -207,11 +207,11 @@ private theorem encard_bound_of_discriminant_estimate {G : ℕ → ℕ} (hG : Go
       linarith
     have hu : H / ((k' : ℝ) + 1) * ((k' : ℝ) + 1) = a * (1 + h + m) + h :=
       div_mul_cancel₀ _ (by positivity)
-    have hsum := height_add_sigma_explicit_bound (e := (e : ℝ)) (c := (stripRegion : ℝ)) (Nat.cast_nonneg a) (Nat.cast_nonneg
+    have hsum := height_add_sigma_explicit_bound (e := (e : ℝ)) (c := (gNK : ℝ)) (Nat.cast_nonneg a) (Nat.cast_nonneg
         e)
-      h0 hσ hm0 hw hmw hκ hu rfl (by linarith [hTerm.1]) hMinAlong hPPrimeSpec3
+      h0 hσ hm0 hw hmw hκ hu rfl (by linarith [hTerm.1]) hMinApp hPPrimeSpec
     have hM : h + σ ≤ heightSumBound G g k := by
-      have : (heightSumBound G g k : ℝ) = 1 + 2 * (a * e + (a + 2) * (a * e + stripRegion) + a + 1) := by
+      have : (heightSumBound G g k : ℝ) = 1 + 2 * (a * e + (a + 2) * (a * e + gNK) + a + 1) := by
         simp [heightSumBound, growthAtModelDegreeBound, ha, he, hParamEq7, hk', hg', hn]
       linarith
     have hm' : m ≤ c * (1 + h + σ) + e := by
@@ -219,9 +219,9 @@ private theorem encard_bound_of_discriminant_estimate {G : ℕ → ℕ} (hG : Go
         div_le_self hConstLe (by linarith [(Nat.cast_nonneg g' : (0 : ℝ) ≤ g')])
       linarith
     have hΛ : Λ₀ ≤ coordinateHeightBound G g k := by
-      have hWitness : (coordinateHeightBound G g k : ℝ) = a * (1 + c) * (1 + heightSumBound G g k) + a * e := by
+      have hCoordEq : (coordinateHeightBound G g k : ℝ) = a * (1 + c) * (1 + heightSumBound G g k) + a * e := by
         simp [coordinateHeightBound, growthAtModelDegreeBound, ha, hc, he, hg', hn]
-      rw [hWitness]
+      rw [hCoordEq]
       exact coordinate_height_le_of_sum_bound (Nat.cast_nonneg _) (Nat.cast_nonneg _) hσ hm' hM
     have hsub : (fun O => residueValue O t₀) '' Small ⊆ {x : E | ht x ≤ (coordinateHeightBound G g k : ℕ)} := by
       rintro _ ⟨O, hO, rfl⟩
@@ -255,7 +255,7 @@ private theorem parameter_image_bound_over_adjoin {G : ℕ → ℕ} (hG : Good G
   have hIndexWeightEq : DegreeLe2 G₁ (modelDegreeBound g) :=
     (FixedDegreePointBoundReduction.degree_le_map_iff f G₁ _).1 (by rw [hG₁]; exact hd)
   have hh₁ : height2 G₁ = height2 G₀ := by rw [← hG₁, FixedDegreePointBoundReduction.family_height_map_eq f h3]
-  obtain ⟨K₀, _, _, t₀, y₀, B, hK₀, hm₀, hgen, hBc, hModelAux8, hPeriod⟩ :=
+  obtain ⟨K₀, _, _, t₀, y₀, B, hK₀, hm₀, hgen, hBc, hModelAux, hValLift⟩ :=
     hSub E F K G₁ t y (modelDegreeBound g) hKc hIndexWeightEq hCongr3
   have hg₀ : genus2 E K₀ = g := hgen.trans hGrowthBound7
   have h2 : 2 ≤ genus2 E K₀ := by rw [hg₀]; exact hg
@@ -265,20 +265,20 @@ private theorem parameter_image_bound_over_adjoin {G : ℕ → ℕ} (hG : Good G
       (by linarith [FixedDegreePointBoundReduction.height_nonneg16 G₀]) fun x hx => by rw [← h3 x]; exact hT _ hx
     rw [hh₁]
     linarith
-  have hWitness24 : ∀ (P : E[X][X]) (t' y' : K₀), importedIsModel P t' y' → DegreeLe2 P (modelDegreeBound g) →
+  have hModelBound : ∀ (P : E[X][X]) (t' y' : K₀), importedIsModel P t' y' → DegreeLe2 P (modelDegreeBound g) →
       height2 G₁ ≤ height2 P + 1 := by
-    intro P t' y' hP hNatDegEq
-    obtain ⟨t'', y'', hmLtZ⟩ := hModelAux8 P t' y' hP
-    have := hBelowFind _ t'' y'' hmLtZ ((FixedDegreePointBoundReduction.degree_le_map_iff f P _).2 hNatDegEq)
+    intro P t' y' hP hDeg
+    obtain ⟨t'', y'', hModelSpec⟩ := hModelAux P t' y' hP
+    have := hBelowFind _ t'' y'' hModelSpec ((FixedDegreePointBoundReduction.degree_le_map_iff f P _).2 hDeg)
     rwa [FixedDegreePointBoundReduction.family_height_map_eq f h3, ← hh₁] at this
   have hPowLe : modelDegreeBound g + heightScale3 G g + finrank ℚ E ≤ discriminantScale G g (finrank ℚ E) :=
     (self_le_growth hG _).trans (Nat.le_add_right _ _)
-  have hGStep : G (modelDegreeBound g) ≤ discriminantScale G g (finrank ℚ E) :=
+  have hGLeScale : G (modelDegreeBound g) ≤ discriminantScale G g (finrank ℚ E) :=
     (hG.1 (by omega)).trans (Nat.le_add_right _ _)
-  have hUpper := encard_bound_of_discriminant_estimate hG hW hK hB hg G₁ t₀ y₀ hK₀ hg₀ hm₀ hIndexWeightEq hσ hLBound3 hWitness24
+  have hMainBound := encard_bound_of_discriminant_estimate hG hW hK hB hg G₁ t₀ y₀ hK₀ hg₀ hm₀ hIndexWeightEq hσ hLBound3 hModelBound
   have hEstimate4 := hL G (fun g d => d ≤ g) (fun g _ L => L / (g + 1) + G g) hB E K₀ G₁ t₀ y₀
       (modelDegreeBound g)
-    (discriminantScale G g (finrank ℚ E)) hK₀ h2 hm₀ hIndexWeightEq hGStep (show finrank ℚ E ≤ _ by omega)
+    (discriminantScale G g (finrank ℚ E)) hK₀ h2 hm₀ hIndexWeightEq hGLeScale (show finrank ℚ E ≤ _ by omega)
   set Λ₀ : ℝ := G (modelDegreeBound g) * (1 + height2 G₁ +
     max 0 (Real.log |(discr E : ℝ)| / ((discriminantScale G g (finrank ℚ E) : ℝ) + 1) +
       G (discriminantScale G g (finrank ℚ E)))) with hLambdaLe
@@ -286,26 +286,26 @@ private theorem parameter_image_bound_over_adjoin {G : ℕ → ℕ} (hG : Good G
   have hsub : (fun O => residueValue O t) '' Q ⊆ (fun O => residueValue O t) '' B ∪
       f '' ((fun O => residueValue O t₀) '' {O | Λ₀ < s O} ∪
         (fun O => residueValue O t₀) '' {O | σ ≤ s O ∧ s O ≤ Λ₀}) := by
-    rintro _ ⟨O, hMemD3, rfl⟩
+    rintro _ ⟨O, hOMem, rfl⟩
     by_cases hProp4 : O ∈ B
     · exact Or.inl ⟨O, hProp4, rfl⟩
     · right
-      obtain ⟨ht', hy', hSigmaMem6⟩ := hQ O hMemD3
-      obtain ⟨valuationRing4, e1, e2⟩ := hPeriod O hProp4 ⟨residueValue O t, ht'⟩ ⟨residueValue O y, hy'⟩ rfl rfl
+      obtain ⟨ht', hy', hQO⟩ := hQ O hOMem
+      obtain ⟨valuationRing4, e1, e2⟩ := hValLift O hProp4 ⟨residueValue O t, ht'⟩ ⟨residueValue O y, hy'⟩ rfl rfl
       refine ⟨residueValue valuationRing4 t₀, ?_, by rw [e1]; rfl⟩
-      have hsMem : σ ≤ s valuationRing4 := by
-        have e3 : ht (residueValue valuationRing4 t₀) = ht (residueValue O t) := by rw [e1, ← h3]; rfl
-        have hEstimate12 : ht (residueValue valuationRing4 y₀) = ht (residueValue O y) := by rw [e2, ← h3]; rfl
+      have hSigmaLe : σ ≤ s valuationRing4 := by
+        have hHtT : ht (residueValue valuationRing4 t₀) = ht (residueValue O t) := by rw [e1, ← h3]; rfl
+        have hHtY : ht (residueValue valuationRing4 y₀) = ht (residueValue O y) := by rw [e2, ← h3]; rfl
         change σ ≤ ht (residueValue valuationRing4 t₀) + ht (residueValue valuationRing4 y₀)
-        rw [e3, hEstimate12]
-        exact hSigmaMem6
+        rw [hHtT, hHtY]
+        exact hQO
       by_cases hΛ : s valuationRing4 ≤ Λ₀
-      · exact Or.inr ⟨valuationRing4, ⟨hsMem, hΛ⟩, rfl⟩
+      · exact Or.inr ⟨valuationRing4, ⟨hSigmaLe, hΛ⟩, rfl⟩
       · exact Or.inl ⟨valuationRing4, not_le.mp hΛ, rfl⟩
   refine (Set.encard_le_encard hsub).trans ((Set.encard_union_le _ _).trans ?_)
   refine (add_le_add ((Set.encard_image_le _ _).trans hBc)
     ((Set.encard_image_le _ _).trans ((Set.encard_union_le _ _).trans
-      (add_le_add ((Set.encard_image_le _ _).trans hEstimate4) hUpper)))).trans ?_
+      (add_le_add ((Set.encard_image_le _ _).trans hEstimate4) hMainBound)))).trans ?_
   simp only [subfieldCountBound]
   push_cast
   exact le_rfl
@@ -327,9 +327,9 @@ private theorem finite_parameter_image_bound {G : ℕ → ℕ} (hG : Good G) (hF
   set T : points2 F K → Set F :=
     fun O => Z ∪ {x | ∃ O' ∈ S, s O' ≤ s O ∧ (x = residueValue O' t ∨ x = residueValue O' y)}
   set Φ : points2 F K → IntermediateField ℚ F := fun O => adjoin ℚ (T O)
-  have hmono : ∀ O O', s O ≤ s O' → Φ O ≤ Φ O' := fun O O' hOrderLe2 =>
+  have hmono : ∀ O O', s O ≤ s O' → Φ O ≤ Φ O' := fun O O' hSLe =>
     adjoin.mono _ _ _ (Set.union_subset_union_right _ fun _ ⟨r, hr, hrs, hx⟩ => ⟨r, hr, hrs.trans
-        hOrderLe2, hx⟩)
+        hSLe, hx⟩)
   have hle : ∀ O, finrank ℚ (Φ O) ≤ d := fun O =>
     (finrank_le_of_le_right le_top).trans_eq (finrank_top'.trans hDiff)
   have hcov : (fun O => residueValue O t) '' S ⊆
@@ -343,11 +343,11 @@ private theorem finite_parameter_image_bound {G : ℕ → ℕ} (hG : Good G) (hF
   rcases R.eq_empty_or_nonempty with hR | hR
   · rw [hR, Set.image_empty, Set.encard_empty]
     exact zero_le
-  obtain ⟨valuationRing4, hComapOver, hMinimal7⟩ := Set.exists_min_image R s (hS.subset (Set.sep_subset _ _)) hR
+  obtain ⟨valuationRing4, hValMem, hValMin⟩ := Set.exists_min_image R s (hS.subset (Set.sep_subset _ _)) hR
   have hΦ : ∀ O ∈ R, Φ O = Φ valuationRing4 := fun O hO => by
     rcases le_total (s O) (s valuationRing4) with h' | h'
-    · exact IntermediateField.eq_of_le_of_finrank_eq (hmono _ _ h') (hO.2.trans hComapOver.2.symm)
-    · exact (IntermediateField.eq_of_le_of_finrank_eq (hmono _ _ h') (hComapOver.2.trans hO.2.symm)).symm
+    · exact IntermediateField.eq_of_le_of_finrank_eq (hmono _ _ h') (hO.2.trans hValMem.2.symm)
+    · exact (IntermediateField.eq_of_le_of_finrank_eq (hmono _ _ h') (hValMem.2.trans hO.2.symm)).symm
   have hT : ∀ x ∈ T valuationRing4, ht x ≤ height2 G₀ + s valuationRing4 := by
     rintro x (⟨i, j, rfl, hx⟩ | ⟨O, hO, hOAux5, rfl | rfl⟩)
     · linarith [FixedDegreePointBoundReduction.ht_coeff_coeff_le_height2 G₀ hx, hs0 valuationRing4]
@@ -364,15 +364,15 @@ private theorem finite_parameter_image_bound {G : ℕ → ℕ} (hG : Good G) (hF
       subset_adjoin ℚ _ (Or.inr ⟨O, hO.1, le_rfl, Or.inr rfl⟩)⟩
   have := parameter_image_bound_over_adjoin hG hF hW hSub hL hK hB hg G₀ t y (T valuationRing4) (s valuationRing4) R hKc hGrowthBound7 hm hd
       hBelowFind
-    (hs0 valuationRing4) hT hCoeffBound fun O hO => ⟨(hmem O hO).1, (hmem O hO).2, hMinimal7 O hO⟩
-  rwa [show finrank ℚ (adjoin ℚ (T valuationRing4)) = k from hComapOver.2] at this
+    (hs0 valuationRing4) hT hCoeffBound fun O hO => ⟨(hmem O hO).1, (hmem O hO).2, hValMin O hO⟩
+  rwa [show finrank ℚ (adjoin ℚ (T valuationRing4)) = k from hValMem.2] at this
 
 private theorem subfield_count_le_iterate_twenty_eight {G : ℕ → ℕ} (hG : Good G) {g k b : ℕ} (hgb : g ≤ b) (hKindsBound : k ≤ b) :
     subfieldCountBound G g k ≤ G^[28] b := by
   have up : ∀ {i j x : ℕ}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := fun hx hij => le_iterate_of_le_of_le3 hG
       hx hij
   have hg0 : g ≤ G^[0] b := hgb
-  have hkReal : k ≤ G^[0] b := hKindsBound
+  have hKLeIter : k ≤ G^[0] b := hKindsBound
   have h4 : 4 ≤ G^[1] b := le_growth_iterate_one_of_le_four hG b le_rfl
   have h1 : 1 ≤ G^[1] b := le_growth_iterate_one_of_le_four hG b (by norm_num)
   have h2 : 2 ≤ G^[1] b := le_growth_iterate_one_of_le_four hG b (by norm_num)
@@ -385,18 +385,18 @@ private theorem subfield_count_le_iterate_twenty_eight {G : ℕ → ℕ} (hG : G
       _ ≤ 4 * 4 * (g * g * g) := Nat.mul_le_mul_right _ (by norm_num)
       _ ≤ _ := this
   have ha : G (modelDegreeBound g) ≤ G^[4] b := apply_le_iterate_succ3 hG hn
-  have hc : G k ≤ G^[1] b := apply_le_iterate_succ3 hG hkReal
-  have haAux6 : G (modelDegreeBound g) + 2 ≤ G^[5] b := add_le_iterate_succ5 hG ha (up h2 (by norm_num))
+  have hc : G k ≤ G^[1] b := apply_le_iterate_succ3 hG hKLeIter
+  have hGPlusTwoLe : G (modelDegreeBound g) + 2 ≤ G^[5] b := add_le_iterate_succ5 hG ha (up h2 (by norm_num))
   have hsq : (G (modelDegreeBound g) + 2) ^ 2 ≤ G^[6] b := by
     rw [pow_two]
-    exact mul_le_iterate_succ6 hG haAux6 haAux6
+    exact mul_le_iterate_succ6 hG hGPlusTwoLe hGPlusTwoLe
   have hk' : heightScale3 G g ≤ G^[7] b := mul_le_iterate_succ6 hG (up h4 (by norm_num)) hsq
-  have hnCompare : modelDegreeBound g + heightScale3 G g ≤ G^[8] b := add_le_iterate_succ5 hG (up hn (by norm_num)) hk'
-  have hDegreeSumLe3 : modelDegreeBound g + heightScale3 G g + k ≤ G^[9] b := add_le_iterate_succ5 hG hnCompare (up hkReal (by
+  have hSumLeIter : modelDegreeBound g + heightScale3 G g ≤ G^[8] b := add_le_iterate_succ5 hG (up hn (by norm_num)) hk'
+  have hDegreeSumLe3 : modelDegreeBound g + heightScale3 G g + k ≤ G^[9] b := add_le_iterate_succ5 hG hSumLeIter (up hKLeIter (by
       norm_num))
-  have hFourBound : 4 * (G (modelDegreeBound g) + 2) ≤ G^[6] b := mul_le_iterate_succ6 hG (up h4 (by norm_num)) haAux6
+  have hFourMulLe : 4 * (G (modelDegreeBound g) + 2) ≤ G^[6] b := mul_le_iterate_succ6 hG (up h4 (by norm_num)) hGPlusTwoLe
   have hDegreeProductLe : 4 * (G (modelDegreeBound g) + 2) * G (modelDegreeBound g) ≤ G^[7] b :=
-    mul_le_iterate_succ6 hG hFourBound (up ha (by norm_num))
+    mul_le_iterate_succ6 hG hFourMulLe (up ha (by norm_num))
   have hDegreeProductMulLe : 4 * (G (modelDegreeBound g) + 2) * G (modelDegreeBound g) * G k ≤ G^[8] b :=
     mul_le_iterate_succ6 hG hDegreeProductLe (up hc (by norm_num))
   have hg' : discriminantScale G g k ≤ G^[11] b :=
@@ -404,32 +404,32 @@ private theorem subfield_count_le_iterate_twenty_eight {G : ℕ → ℕ} (hG : G
   have he : G (discriminantScale G g k) ≤ G^[12] b := apply_le_iterate_succ3 hG hg'
   have hEstimate4 : G (modelDegreeBound g + G (discriminantScale G g k)) ≤ G^[14] b :=
     apply_le_iterate_succ3 hG (add_le_iterate_succ5 hG (up hn (by norm_num)) he)
-  have hAux : G (modelDegreeBound g + heightScale3 G g + G (discriminantScale G g k)) ≤ G^[14] b :=
-    apply_le_iterate_succ3 hG (add_le_iterate_succ5 hG (up hnCompare (by norm_num)) he)
-  have hKc : G (modelDegreeBound g + heightScale3 G g) ≤ G^[9] b := apply_le_iterate_succ3 hG hnCompare
+  have hGSumLe : G (modelDegreeBound g + heightScale3 G g + G (discriminantScale G g k)) ≤ G^[14] b :=
+    apply_le_iterate_succ3 hG (add_le_iterate_succ5 hG (up hSumLeIter (by norm_num)) he)
+  have hKc : G (modelDegreeBound g + heightScale3 G g) ≤ G^[9] b := apply_le_iterate_succ3 hG hSumLeIter
   have hae : G (modelDegreeBound g) * G (discriminantScale G g k) ≤ G^[13] b := mul_le_iterate_succ6 hG (up ha (by
       norm_num)) he
   have hs1 : G (modelDegreeBound g) * G (discriminantScale G g k) + G (modelDegreeBound g + heightScale3 G g) ≤ G^[14]
       b :=
     add_le_iterate_succ5 hG hae (up hKc (by norm_num))
-  have hSqrtLe4 : (G (modelDegreeBound g) + 2) *
+  have hProdLe : (G (modelDegreeBound g) + 2) *
       (G (modelDegreeBound g) * G (discriminantScale G g k) + G (modelDegreeBound g + heightScale3 G g)) ≤ G^[15] b :=
-    mul_le_iterate_succ6 hG (up haAux6 (by norm_num)) hs1
-  have hAuxBound2 := add_le_iterate_succ5 hG (up hae (by norm_num)) hSqrtLe4
-  have hsAux := add_le_iterate_succ5 hG hAuxBound2 (up ha (by norm_num))
-  have hLeFifth := add_le_iterate_succ5 hG hsAux (up h1 (by norm_num))
-  have hSPow6 := mul_le_iterate_succ6 hG (up h2 (by norm_num)) hLeFifth
-  have hM : heightSumBound G g k ≤ G^[20] b := add_le_iterate_succ5 hG (up h1 (by norm_num)) hSPow6
+    mul_le_iterate_succ6 hG (up hGPlusTwoLe (by norm_num)) hs1
+  have hAuxBound := add_le_iterate_succ5 hG (up hae (by norm_num)) hProdLe
+  have hsAux := add_le_iterate_succ5 hG hAuxBound (up ha (by norm_num))
+  have hStepBound := add_le_iterate_succ5 hG hsAux (up h1 (by norm_num))
+  have hMulStep2 := mul_le_iterate_succ6 hG (up h2 (by norm_num)) hStepBound
+  have hM : heightSumBound G g k ≤ G^[20] b := add_le_iterate_succ5 hG (up h1 (by norm_num)) hMulStep2
   have hc1 : 1 + G k ≤ G^[5] b := add_le_iterate_succ5 hG (up h1 (by norm_num)) (up hc (by norm_num))
   have hac : G (modelDegreeBound g) * (1 + G k) ≤ G^[6] b := mul_le_iterate_succ6 hG (up ha (by norm_num)) hc1
   have hM1 : 1 + heightSumBound G g k ≤ G^[21] b := add_le_iterate_succ5 hG (up h1 (by norm_num)) hM
   have hMulStep := mul_le_iterate_succ6 hG (up hac (by norm_num)) hM1
   have hΛ : coordinateHeightBound G g k ≤ G^[23] b := add_le_iterate_succ5 hG hMulStep (up hae (by norm_num))
-  have hGrowthBound4 : G (k + coordinateHeightBound G g k) ≤ G^[25] b :=
-    apply_le_iterate_succ3 hG (add_le_iterate_succ5 hG (up hkReal (by norm_num)) hΛ)
-  have one_le_I_two := add_le_iterate_succ5 hG (up hAux (by norm_num)) hGrowthBound4
-  have alpha_add_three_le_two_pow_I_two := add_le_iterate_succ5 hG (up hEstimate4 (by norm_num)) one_le_I_two
-  exact add_le_iterate_succ5 hG (up ha (by norm_num)) alpha_add_three_le_two_pow_I_two
+  have hGLeIter : G (k + coordinateHeightBound G g k) ≤ G^[25] b :=
+    apply_le_iterate_succ3 hG (add_le_iterate_succ5 hG (up hKLeIter (by norm_num)) hΛ)
+  have hStepAux := add_le_iterate_succ5 hG (up hGSumLe (by norm_num)) hGLeIter
+  have hStepNext := add_le_iterate_succ5 hG (up hEstimate4 (by norm_num)) hStepAux
+  exact add_le_iterate_succ5 hG (up ha (by norm_num)) hStepNext
 
 private theorem subfield_count_sum_mul_le_iterate {G : ℕ → ℕ} (hG : Good G) (g d : ℕ) :
     (∑ k ∈ Finset.range (d + 1), subfieldCountBound G g k) * (2 * modelDegreeBound g) ≤ G^[99] (g + d) := by
@@ -441,9 +441,9 @@ private theorem subfield_count_sum_mul_le_iterate {G : ℕ → ℕ} (hG : Good G
           Finset.sum_le_sum fun k hk => subfield_count_le_iterate_twenty_eight hG (by omega)
             (by have := Finset.mem_range.1 hk; omega)
       _ = (d + 1) * G^[28] b := by rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
-  have hBasicBound : d + 1 ≤ G^[2] b := add_le_iterate_succ5 hG (up (show d ≤ G^[0] b by simp [b]) (by norm_num))
+  have hDLeIter : d + 1 ≤ G^[2] b := add_le_iterate_succ5 hG (up (show d ≤ G^[0] b by simp [b]) (by norm_num))
     (le_growth_iterate_one_of_le_four hG b (by norm_num))
-  have hs := mul_le_iterate_succ6 hG (up hBasicBound (by norm_num)) (le_refl (G^[28] b))
+  have hs := mul_le_iterate_succ6 hG (up hDLeIter (by norm_num)) (le_refl (G^[28] b))
   have hg0 : g ≤ G^[0] b := by simp [b]
   have hgg : g * g ≤ G^[1] b := mul_le_iterate_succ6 hG hg0 hg0
   have hCubeLe10 : g * g * g ≤ G^[2] b := mul_le_iterate_succ6 hG hgg (up hg0 (by norm_num))
@@ -456,8 +456,8 @@ private theorem subfield_count_sum_mul_le_iterate {G : ℕ → ℕ} (hG : Good G
     calc 2 * modelDegreeBound g = 2 * (12 * (g * g * g)) := by simp only [modelDegreeBound]; ring
       _ ≤ 2 * (4 * 4 * (g * g * g)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (by norm_num))
       _ ≤ _ := this
-  have hProdBound := mul_le_iterate_succ6 hG (hsum.trans hs) (up h2n (by norm_num))
-  exact up hProdBound (by norm_num)
+  have hMulLe := mul_le_iterate_succ6 hG (hsum.trans hs) (up h2n (by norm_num))
+  exact up hMulLe (by norm_num)
 
 end ExplicitCurvePointBoundReduction
 
@@ -466,19 +466,19 @@ theorem explicit_curve_point_bound_reduction : ExplicitCurvePointBoundReduction 
   obtain ⟨hG, hG'⟩ := hGG'
   obtain ⟨G₀, t, y, hm, hIndexWeightEq, hBelowFind⟩ := FixedDegreePointBoundReduction.exists_near_minimal_height_model hM hKc rfl hg2
   set n := modelDegreeBound (genus2 F K) with hn
-  set Control := ∑ k ∈ Finset.range (finrank ℚ F + 1), ExplicitCurvePointBoundReduction.subfieldCountBound G (genus2 F K) k
+  set boundSum := ∑ k ∈ Finset.range (finrank ℚ F + 1), ExplicitCurvePointBoundReduction.subfieldCountBound G (genus2 F K) k
       with hBAux
-  have hcAux3 : ((fun O : points2 F K => residueValue O t) '' Set.univ).encard ≤ Control :=
+  have hImageCard : ((fun O : points2 F K => residueValue O t) '' Set.univ).encard ≤ boundSum :=
     ExplicitCurvePointBoundReduction.image_encard_le_of_finite_subsets _ fun S _ hS =>
       ExplicitCurvePointBoundReduction.finite_parameter_image_bound hG hF hW hSub hL hK hB hg2 _ G₀ t y rfl hKc rfl hm hIndexWeightEq
           hBelowFind S hS
   have hfin : ((fun O : points2 F K => residueValue O t) '' Set.univ).Finite := Set.finite_of_encard_le_coe
-      hcAux3
+      hImageCard
   have hpos : 0 < finrank F⟮t⟯ K := by
     rw [← hm.natDegree_eq]
     exact hm.natDegree_pos
   have hfd : FiniteDimensional F⟮t⟯ K := Module.finite_of_finrank_pos hpos
-  have hFiberSum : ∀ c : F, {O : points2 F K | residueValue O t = c}.encard ≤ ((2 * n : ℕ) : ℕ∞) := by
+  have hFiberCard : ∀ c : F, {O : points2 F K | residueValue O t = c}.encard ≤ ((2 * n : ℕ) : ℕ∞) := by
     intro c
     refine ((hV F K).2 t hm.transcendental hfd c).trans ?_
     have : finrank F⟮t⟯ K ≤ n := by
@@ -488,20 +488,20 @@ theorem explicit_curve_point_bound_reduction : ExplicitCurvePointBoundReduction 
   have hcover : (Set.univ : Set (points2 F K)) ⊆ ⋃ c ∈ hfin.toFinset, {O | residueValue O t = c} := by
     intro O _
     exact Set.mem_biUnion (hfin.mem_toFinset.2 ⟨O, trivial, rfl⟩) rfl
-  have hCount : (points2 F K).encard ≤ ((Control * (2 * n) : ℕ) : ℕ∞) := by
+  have hPointsCard : (points2 F K).encard ≤ ((boundSum * (2 * n) : ℕ) : ℕ∞) := by
     have e1 : (points2 F K).encard = (Set.univ : Set (points2 F K)).encard := by
       rw [Set.encard_univ]
       rfl
     rw [e1]
     refine (Set.encard_le_encard hcover).trans ((FixedDegreePointBoundReduction.encard_bi_union_le_sum _ _).trans ?_)
-    refine (Finset.sum_le_sum fun c _ => hFiberSum c).trans ?_
+    refine (Finset.sum_le_sum fun c _ => hFiberCard c).trans ?_
     rw [Finset.sum_const, nsmul_eq_mul]
-    have hcard : (hfin.toFinset.card : ℕ∞) ≤ Control := by
+    have hcard : (hfin.toFinset.card : ℕ∞) ≤ boundSum := by
       rw [← Set.Finite.encard_eq_coe_toFinset_card]
-      exact hcAux3
+      exact hImageCard
     push_cast
     gcongr
-  refine hCount.trans ?_
+  refine hPointsCard.trans ?_
   exact_mod_cast (ExplicitCurvePointBoundReduction.subfield_count_sum_mul_le_iterate hG (genus2 F K) (finrank ℚ F)).trans (hG' _)
 
 end ArithmeticResults.Curves2

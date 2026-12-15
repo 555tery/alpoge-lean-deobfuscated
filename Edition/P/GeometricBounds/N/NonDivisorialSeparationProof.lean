@@ -70,12 +70,12 @@ variable {G : ℕ → ℕ}
 theorem alg_of_size_log_jacobian7 (hG : Good G) (hL : Size2.BoxEstimates G) {d s : ℕ} (X : DifferentialFieldPresentation d)
     (hy : X.StructuralData s X.y) (u : Fin X.n → X.K) (hu : ∀ i, AlgOfSize2 (G s) X.τ (u i)) :
     AlgOfSize2 (G^[4] s) X.τ (placeVolumeSum X.D u) := by
-  obtain ⟨hMAux8, hR, -, -, -, -, -, hD, -⟩ := hL
+  obtain ⟨family_identities, hR, -, -, -, -, -, hD, -⟩ := hL
   have hn : X.n ≤ s := dimension_le_of_graded_family X hy
   have hn1 : X.n ≤ G s := hn.trans (hG.lowerTail s).le
   have hc : ∀ j i, AlgOfSize2 (G s) X.τ (X.D j (X.τ i)) := by
     intro j i
-    have hk := (hMAux8 (toIndependentParameterField14 X) s (X.y 0) (X.y 0) (hy.2 0) (hy.2 0)).2.2.2.2.2
+    have hk := (family_identities (toIndependentParameterField14 X) s (X.y 0) (X.y 0) (hy.2 0) (hy.2 0)).2.2.2.2.2
     rw [show X.D j (X.τ i) = if j = i then 1 else 0 from X.dual j i]
     split_ifs
     · simpa using hk 1 (by simpa using Nat.one_le_two_pow)
@@ -85,8 +85,8 @@ theorem alg_of_size_log_jacobian7 (hG : Good G) (hL : Size2.BoxEstimates G) {d s
       ⟨by show Fintype.card (Fin X.n) ≤ _; simpa using hn1,
         by show Fintype.card (Fin X.n) ≤ _; simpa using hn1, fun l => hc j l⟩ (hu i)
   have hEntryBound : ∀ j i, AlgOfSize2 (G (G (G s))) X.τ (X.D j (u i) / u i) := fun j i => by
-    have h1 := (hMAux8 (toIndependentParameterField14 X) (G s) (u i) (u i) (hu i) (hu i)).2.2.2.1
-    have h2 := (hMAux8 (toIndependentParameterField14 X) (G (G s)) (X.D j (u i)) (u i)⁻¹ (hDerivative j i)
+    have h1 := (family_identities (toIndependentParameterField14 X) (G s) (u i) (u i) (hu i) (hu i)).2.2.2.1
+    have h2 := (family_identities (toIndependentParameterField14 X) (G (G s)) (X.D j (u i)) (u i)⁻¹ (hDerivative j i)
       (alg_of_size_mono2 (le_refl _) h1)).2.1
     rw [div_eq_mul_inv]
     exact h2
@@ -103,7 +103,7 @@ theorem derive_non_divisorial_separation : DeriveNonDivisorialSeparation := by
   intro G G' hGG' hL hC hSAux5 hPBound2 s d m N X e b hy he hm hb
   have hG : Good G := hGG'.1
   have hL' := hL
-  obtain ⟨hMAux8, hR, -⟩ := hL'
+  obtain ⟨family_identities, hR, -⟩ := hL'
   have hn : X.n ≤ s := derive_non_divisorial_separation.dimension_le_of_graded_family X hy
   obtain ⟨valSub, hComapOver, hNoLe⟩ : ∃ O, IsDivisorial2 X.n O ∧ ∀ u, ¬ X.Le O m b u := by
     unfold DifferentialFieldPresentation.HasDivisorialBound at hb
@@ -118,7 +118,7 @@ theorem derive_non_divisorial_separation : DeriveNonDivisorialSeparation := by
       rfl
     · rw [Fintype.card_piFinset_const, ← Set.ncard_eq_toFinset_card _ hfin]
       exact hG.twice_pow_le (i := 2) hcard (hn.trans (hG.le_growth_iterate 2 s))
-  have hy0 := hMAux8 (derive_non_divisorial_separation.toIndependentParameterField14 X) s (X.y 0) (X.y 0) (hy.2 0) (hy.2 0)
+  have hy0 := family_identities (derive_non_divisorial_separation.toIndependentParameterField14 X) s (X.y 0) (X.y 0) (hy.2 0) (hy.2 0)
   have hTauLe5 : ∀ i, AlgOfSize2 (G s) X.τ (X.τ i) := fun i => hy0.2.2.2.2.1 i
   have hTauMem8 : X.τ ∈ Frame2 := (hFApplied _).2 hTauLe5
   obtain ⟨u₀, hAux4, hmax⟩ := Frame2.exists_max_image (fun u => valSub.valuation (placeVolumeSum X.D u))
@@ -178,10 +178,10 @@ theorem derive_non_divisorial_separation : DeriveNonDivisorialSeparation := by
     · show AlgOfSize2 _ X.τ (wf (eqv.symm k))
       rcases eqv.symm k with u | i
       · have h1 := derive_non_divisorial_separation.alg_of_size_log_jacobian7 hG hL X hy u.1 ((hFApplied _).1 u.2)
-        have h2 := (hMAux8 (derive_non_divisorial_separation.toIndependentParameterField14 X) (G^[4] s) J J hJs hJs).2.2.2.1
-        exact (hMAux8 (derive_non_divisorial_separation.toIndependentParameterField14 X) (G^[5] s) _ _
+        have h2 := (family_identities (derive_non_divisorial_separation.toIndependentParameterField14 X) (G^[4] s) J J hJs hJs).2.2.2.1
+        exact (family_identities (derive_non_divisorial_separation.toIndependentParameterField14 X) (G^[5] s) _ _
           (mono (hG.iterate_growth_le_tower (by norm_num) le_rfl) h1) h2).2.1
-      · have h2 := (hMAux8 (derive_non_divisorial_separation.toIndependentParameterField14 X) (G s) _ _ (hTauLe5 i) (hTauLe5 i)).2.2.2.1
+      · have h2 := (family_identities (derive_non_divisorial_separation.toIndependentParameterField14 X) (G s) _ _ (hTauLe5 i) (hTauLe5 i)).2.2.2.1
         show AlgOfSize2 _ X.τ (if X.τ i ∈ valSub then X.τ i else (X.τ i)⁻¹)
         split_ifs
         · exact mono (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl) (hTauLe5 i)

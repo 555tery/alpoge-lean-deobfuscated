@@ -42,20 +42,23 @@ theorem constant_block_loc_copy [Fintype ι] (E : Compatibility B) :
           (h' (.inr (some p.2)) rfl) (h' (.inl p.2) rfl)
     simp only [e, h o rfl]
   · obtain rfl := (rat_indicator_ne_zero_iff.1 h).trans (hφ _ _)
-    exact ((Compatibility.upper_stack_copy_index (a := fun _ => E) y).trans (Compatibility.upper_stack_shifted_step E Prod.snd Prod.fst _ (n ω.1 y)).symm).le
+    exact ((Compatibility.upper_stack_copy_index (a := fun _ =>
+        E) y).trans (Compatibility.upper_stack_shifted_step E Prod.snd Prod.fst _ (n ω.1 y)).symm).le
 
 def split {n : ℕ} (i : Fin (n + 1)) (ω : Fin (n + 1) → A) : A × (Fin n → A) := (ω i, fun p => ω (i.succAbove p))
 
 theorem stack_maps_to_split_product {n : ℕ} (e : Fin (n + 1) → Compatibility A) (i : Fin (n + 1)) :
     (Compatibility.stack e).Reaches (((e i).mul (Compatibility.stack fun p => e (i.succAbove p))).comap2 (split i)) := by
-  refine (Compatibility.Loc.of_weighted_pullback (e := Compatibility.stack e) (e' := ((e i).mul (Compatibility.stack fun p => e (i.succAbove p))).comap2 (split i))
+  refine (Compatibility.Loc.of_weighted_pullback (e := Compatibility.stack e) (e' :=
+      ((e i).mul (Compatibility.stack fun p => e (i.succAbove p))).comap2 (split i))
     (fun z => Sum.rec (fun v => z ⟨i, v⟩) fun p => z ⟨i.succAbove p.1, p.2⟩) ?_ (fun _ => 1) (const_mem_local_kernel_monoid 1)
     (fun ω z => ?_) fun _ z _ => ?_).commutant_bound_of_pow_sub ?_
   · rintro (v | p) x₁ x₂ h
     exacts [h ⟨i, v⟩ rfl, h ⟨i.succAbove p.1, p.2⟩ rfl]
   · exact (Fin.prod_univ_succAbove _ i).trans (one_mul _).symm
   · refine ge_of_eq ((Compatibility.upper_stack_mul (e i) (Compatibility.stack fun p => e (i.succAbove p)) _).trans ?_)
-    exact (congrArg _ (Compatibility.upper_stack_stack ..)).trans ((Compatibility.upper_stack_stack e z).trans (Fin.sum_univ_succAbove _ i)).symm
+    exact (congrArg _ (Compatibility.upper_stack_stack ..)).trans ((Compatibility.upper_stack_stack e z).trans
+        (Fin.sum_univ_succAbove _ i)).symm
   · rintro ⟨j, v⟩
     induction j using i.succAboveCases with
     | x => exact Or.inr ⟨.inl v, rfl⟩
@@ -64,7 +67,8 @@ theorem stack_maps_to_split_product {n : ℕ} (e : Fin (n + 1) → Compatibility
 variable [Fintype A] (c : Compatibility A) (n : ℕ) (l : ℝ)
 
 open Classical in
-abbrev mapVector (i : Fin (n + 1)) : Compatibility (Fin (n + 1) → A) := Compatibility.stack fun p => if p = i then Compatibility.basis2 A else c
+abbrev mapVector (i : Fin (n + 1)) : Compatibility (Fin (n + 1) → A) := Compatibility.stack fun p => if p =
+    i then Compatibility.basis2 A else c
 
 abbrev splitProduct : Compatibility (A × (Fin n → A)) := (Compatibility.basis2 A).mul (Compatibility.stack fun _ : Fin n => c)
 
@@ -88,9 +92,11 @@ abbrev row : WeightedTensor :=
   matrixPair l (fun _ : Unit => Compatibility.stack fun _ : Fin (n + 1) => Compatibility.basis2 A) (mapVector c n) fun _ _ => 1
 
 theorem row_tensor_ne_zero [Nonempty A] (hc : ∃ ω, c.T ω ≠ 0) : (row c n l).T ≠ 0 := by
-  have h₁ : (pair2 l (Compatibility.basis2 _) (mapVector c n 0)).T ≠ 0 := identity_diagonal_tensor_ne_zero l (exists_column_tensor_ne_zero c n hc 0)
+  have h₁ : (pair2 l (Compatibility.basis2 _) (mapVector c n 0)).T ≠ 0 := identity_diagonal_tensor_ne_zero l
+      (exists_column_tensor_ne_zero c n hc 0)
   have h₂ := ((pair_mono (Compatibility.identity_stack_eqv_identity fun _ : Fin (n + 1) => A).2 (Compatibility.Reaches.refl2 _)).trans
-    (pair_reaches_matrix_pair_single_one (fun _ : Unit => Compatibility.stack fun _ : Fin (n + 1) => Compatibility.basis2 A) (mapVector c n) () 0)).ne_zero_of_ne_zero h₁
+    (pair_reaches_matrix_pair_single_one (fun _ : Unit => Compatibility.stack fun _ : Fin (n + 1) =>
+        Compatibility.basis2 A) (mapVector c n) () 0)).ne_zero_of_ne_zero h₁
   obtain ⟨z, hz⟩ := Function.ne_iff.1 h₂
   exact Function.ne_iff.2 ⟨z, right_ne_zero_of_mul ((matrix_pair_tensor_apply _ _ _ _ z).symm.trans_ne hz)⟩
 
@@ -106,16 +112,20 @@ theorem unit_block_maps_to_unblocked [Fintype ι] [Fintype B] (t : Compatibility
       (contract2 l t U fun β α => ratIndicator (β = α.2)) := by
   rw [← kernel_pair_comap l (Compatibility.matrixBlock fun _ : Unit => t) U (Prod.mk ()) id (k' := fun β α => ratIndicator (β = α.2))
     fun f => Fintype.sum_equiv (Equiv.uniqueProd B Unit).symm _ _ fun _ => rfl]
-  exact (kernel_pair_forward_of_loc (Compatibility.matrix_block_comap_loc_component (fun _ : Unit => t) ()) (Compatibility.Loc.refl2 U) _).commutant_bound_of_pow_sub
+  exact (kernel_pair_forward_of_loc (Compatibility.matrix_block_comap_loc_component (fun _ : Unit =>
+      t) ()) (Compatibility.Loc.refl2 U) _).commutant_bound_of_pow_sub
 
 theorem row_maps_to_shifted_split_row : (row c n l).Reaches
     ((splitRow c n l).up (-(l * Real.log (Fintype.card (Fin (n + 1) → A))))) := by
   have h : (Compatibility.matrixBlock fun i : Fin (n + 1) => (splitProduct c n).comap2 (split i)).Loc (indexedSplitProduct c n) :=
     (constant_block_loc_copy (splitProduct c n)).comap2 fun ω : Fin (n + 1) × (Fin (n + 1) → A) => (ω.1, split ω.1 ω.2)
-  exact (matrix_pair_mono (fun _ => (Compatibility.identity_stack_eqv_identity fun _ : Fin (n + 1) => A).1) (column_maps_to_split_product c n) _).trans
-    (WeightedTensor.Reaches.up ((kernel_pair_forward_of_loc (Compatibility.Loc.refl2 _) h _).commutant_bound_of_pow_sub.trans (unit_block_maps_to_unblocked l _ _)) _)
+  exact (matrix_pair_mono (fun _ => (Compatibility.identity_stack_eqv_identity fun _ : Fin (n + 1) =>
+      A).1) (column_maps_to_split_product c n) _).trans
+    (WeightedTensor.Reaches.up ((kernel_pair_forward_of_loc (Compatibility.Loc.refl2 _) h _).commutant_bound_of_pow_sub.trans
+        (unit_block_maps_to_unblocked l _ _)) _)
 
-abbrev copiedSymmetricTensor : WeightedTensor := (sym c (Compatibility.basis2 A) n l 0).diagonalColorTensor (M := Fin (n + 1)) (indexVertex c (Compatibility.basis2 A) n l 0)
+abbrev copiedSymmetricTensor : WeightedTensor := (sym c (Compatibility.basis2 A) n l 0).diagonalColorTensor (M :=
+    Fin (n + 1)) (indexVertex c (Compatibility.basis2 A) n l 0)
   (fun i => i) (splitProduct c n).d
 
 theorem split_row_maps_to_copied_sym : (splitRow c n l).Reaches (copiedSymmetricTensor c n l) := by
@@ -139,9 +149,11 @@ theorem split_row_maps_to_copied_sym : (splitRow c n l).Reaches (copiedSymmetric
       _ = g (i none, top (ψ z)) := Fintype.sum_eq_single _ fun j hj =>
           mul_eq_zero_of_left (rat_indicator_of_false fun h => hj (h none).symm) _
       _ = _ := by
-          refine Eq.symm ((ite_eq_rat_indicator_mul _).trans (congrArg₂ (· * ·) (congrArg ratIndicator (propext ?_)) (sym_tensor_eq_product _)))
+          refine Eq.symm ((ite_eq_rat_indicator_mul _).trans (congrArg₂ (· * ·) (congrArg ratIndicator (propext ?_))
+              (sym_tensor_eq_product _)))
           exact ⟨fun h o => o.rec rfl h, fun h v => h (some v)⟩
-  · refine ((kernel_pair_upper_stack ..).trans ((congrArg₂ (· + ·) (identity_weight_eq_zero _) (Compatibility.upper_stack_shifted_step ..)).trans ((zero_add _).trans
+  · refine ((kernel_pair_upper_stack ..).trans ((congrArg₂ (· + ·) (identity_weight_eq_zero _)
+      (Compatibility.upper_stack_shifted_step ..)).trans ((zero_add _).trans
       ((Compatibility.upper_stack_mul ..).trans ((congrArg _ (Compatibility.upper_stack_stack ..)).trans (Eq.symm ?_)))))).le
     exact (WeightedTensor.upper_stack_attach_copies ..).trans (sym_weight_eq_sum _)
 
@@ -150,8 +162,10 @@ theorem row_value_le_sym_value [Nonempty A] (hc : ∃ ω, c.T ω ≠ 0) {R : ℝ
     (row c n l).eval3 F + l * (n + 1) * Real.log (Fintype.card A) ≤
       (sym c (Compatibility.basis2 A) n l 0).eval3 F + Real.pi * R * Real.log (n + 1) := by
   have h0 : 0 ≤ R := c.radius_nonneg.trans hR
-  have h₁ := ((row_maps_to_shifted_split_row c n l).trans ((split_row_maps_to_copied_sym c n l).up _)).value_le F (row_tensor_ne_zero c n l hc)
-  have h₂ := copy_value_le F (M := Fin (n + 1)) (sym c (Compatibility.basis2 A) n l 0) (sym_tensor_ne_zero n l 0 hc exists_identity_tensor_ne_zero)
+  have h₁ := ((row_maps_to_shifted_split_row c n l).trans ((split_row_maps_to_copied_sym c n l).up _)).value_le F
+      (row_tensor_ne_zero c n l hc)
+  have h₂ := copy_value_le F (M := Fin (n + 1)) (sym c (Compatibility.basis2 A) n l 0)
+      (sym_tensor_ne_zero n l 0 hc exists_identity_tensor_ne_zero)
     (indexVertex c (Compatibility.basis2 A) n l 0) (fun i => i) (splitProduct c n).d h0 (by
       rintro (v | ⟨p, v⟩)
       exacts [(dist_self _).trans_le h0, (dist_zero_right _).trans_le ((c.norm_le_radius v).trans hR)])

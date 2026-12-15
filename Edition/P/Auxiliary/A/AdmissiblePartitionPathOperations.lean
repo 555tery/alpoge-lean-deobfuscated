@@ -48,7 +48,8 @@ theorem admissible_of_step_conditions (mono : Monotone x) (finite : (Set.range x
 theorem admissible_mono (h : IsAdmissible I x) (hI : I ⊆ I') : IsAdmissible I' x := ⟨h.1, PartitionPathRenaming.adapted_mono h.2 hI⟩
 
 theorem adapted_chain_top_path (I : Finset BinaryIndex) : IsAdmissible I PartitionPath.topPath :=
-  admissible_mono ⟨⟨⟨∅, PartitionPathRenaming.supported_zero⟩, fun t ht => by rw [PartitionPathRenaming.top_path_apply, ite_eq_left ht]⟩, PartitionPathRenaming.supported_zero⟩
+  admissible_mono ⟨⟨⟨∅, PartitionPathRenaming.supported_zero⟩, fun t ht => by rw [PartitionPathRenaming.top_path_apply,
+      ite_eq_left ht]⟩, PartitionPathRenaming.supported_zero⟩
     (Finset.empty_subset I)
 
 theorem admissible_scale_of_pos (h : IsAdmissible I x) {y : ℝ} (hy : 0 < y) : IsAdmissible I (x.scale_transfer_props y) := by
@@ -110,16 +111,19 @@ theorem admissible_move (h : IsAdmissible I x) {g : Equiv.Perm (Config BinaryInd
   rw [PartitionPath.move, h.1.2 t ht]
   exact (PartitionPathRenaming.moveOrderIso g).map_bot
 
-theorem add_topPath_and_topPath_add (x : PartitionPath BinaryIndex) : x.add PartitionPath.topPath = x ∧ PartitionPath.topPath.add x = x := by
+theorem add_topPath_and_topPath_add (x : PartitionPath BinaryIndex) : x.add PartitionPath.topPath = x ∧
+    PartitionPath.topPath.add x = x := by
   constructor <;> funext t <;> rw [PartitionPath.add, PartitionPathRenaming.top_path_apply] <;> split_ifs <;> simp
 
-theorem move_top_path (g : Equiv.Perm (Config BinaryIndex)) : (PartitionPath.topPath : PartitionPath BinaryIndex).move g = PartitionPath.topPath := by
+theorem move_top_path (g : Equiv.Perm (Config BinaryIndex)) : (PartitionPath.topPath : PartitionPath BinaryIndex).move g =
+    PartitionPath.topPath := by
   funext t
   rw [PartitionPath.move, PartitionPathRenaming.top_path_apply]
   split_ifs
   exacts [(PartitionPathRenaming.moveOrderIso g).map_bot, (PartitionPathRenaming.moveOrderIso g).map_top]
 
-theorem shift_move (x : PartitionPath BinaryIndex) (g : Equiv.Perm (Config BinaryIndex)) (y : ℝ) : shift3 (x.move g) y = (shift3 x y).move g := by
+theorem shift_move (x : PartitionPath BinaryIndex) (g : Equiv.Perm (Config BinaryIndex)) (y : ℝ) : shift3 (x.move g) y =
+    (shift3 x y).move g := by
   unfold shift3
   split_ifs
   exacts [(move_top_path g).symm, rfl]

@@ -34,11 +34,11 @@ theorem coordinate_action_mul : renameFamilyComposition := by
   rfl
 
 theorem assemble_witt_coordinate_laws (h1 : profileRestriction) (h2 : profileMarginal) (h3 : profileRenaming) (h4 : profileTransferByDisagreement) (h5 : disagreementUnderFunctions) (h6 : sizedTailBound)
-    (h7 : profileBoundedCoordinateShift) (hMulLe33 : freshProductFamilyExistence) (hGrowth : profileExtensionByShiftedFamily) (hPowerLowerBound : disagreementRenaming) (hEleven : finiteSupportRenamingCoupling) (h12 : localRenamingCoupling)
-    (h13 : centeredCoordinateCoupling) (hFour : profileToUniformResidues) (hPowerBound13 : modApproxExistence) (hSixteenLe : modApproxWithFreshSupport) (hNumericalBound : modApproxTransferByDisagreement) (hPow18 : modApproxRenaming)
-    (hPow19 : modApproxSurjectiveAdditiveMap) (hPow20 : modApproxCoordinateUpdate) (h21 : modApproxCoordinateUpdateInverse) (hPowTwentyTwo : modApproxDifferenceEntropyBound) (h23 : disagreementSymmetry) (hTwentyFour : disagreementTriangle) (hPow25 : ModularApproximationMonotonicity)
-    (hPow26 : modApproxRestriction) (hPow27 : commonProfileRenamingCoupling) : wittCoordinateLaws :=
-  ⟨h1, h2, h3, h4, h5, h6, h7, hMulLe33, hGrowth, hPowerLowerBound, coordinate_action_mul, hEleven, h12, h13, hFour, hPowerBound13, hSixteenLe, hNumericalBound, hPow18, hPow19, hPow20, h21, hPowTwentyTwo, h23, hTwentyFour,
-    hPow25, hPow26, coordinate_bound_mono2, coordinate_multiplier_of_linear_map h7, hPow27⟩
+    (h7 : profileBoundedCoordinateShift) (hMulLe33 : freshProductFamilyExistence) (energyBounds2 : profileExtensionByShiftedFamily) (hPowerLowerBound : disagreementRenaming) (blockLie2 : finiteSupportRenamingCoupling) (h12 : localRenamingCoupling)
+    (h13 : centeredCoordinateCoupling) (uniformResidues : profileToUniformResidues) (hPowerBound13 : modApproxExistence) (freshSupport : modApproxWithFreshSupport) (transferDisagreement : modApproxTransferByDisagreement) (renaming3 : modApproxRenaming)
+    (surjectiveMap : modApproxSurjectiveAdditiveMap) (hPowLe50 : modApproxCoordinateUpdate) (h21 : modApproxCoordinateUpdateInverse) (entropyBound2 : modApproxDifferenceEntropyBound) (h23 : disagreementSymmetry) (triangle4 : disagreementTriangle) (approxMono : ModularApproximationMonotonicity)
+    (hCoordBound13 : modApproxRestriction) (hFinal29 : commonProfileRenamingCoupling) : wittCoordinateLaws :=
+  ⟨h1, h2, h3, h4, h5, h6, h7, hMulLe33, energyBounds2, hPowerLowerBound, coordinate_action_mul, blockLie2, h12, h13, uniformResidues, hPowerBound13, freshSupport, transferDisagreement, renaming3, surjectiveMap, hPowLe50, h21, entropyBound2, h23, triangle4,
+    approxMono, hCoordBound13, coordinate_bound_mono2, coordinate_multiplier_of_linear_map h7, hFinal29⟩
 
 end ArithmeticCore.E

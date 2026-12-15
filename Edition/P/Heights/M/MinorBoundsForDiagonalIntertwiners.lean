@@ -44,9 +44,9 @@ theorem norm2 {Y : Matrix (Fin r) (Fin r') K} (h : Function.Injective Y.mulVec) 
       by_cases q : a = j <;> simp [updateRow_apply, q]
     rw [of_apply, map_div₀, div_le_one p, cramer_transpose_apply, this]
     exact m _
-variable {w : ℕ → ℝ} (w0 : ∀ n, 0 ≤ w n) (hw : ∀ (ι : Type) [Fintype ι] (f : ι → K) (c : ℝ), 0 ≤ c → (∀ i, v (f i) ≤ c) → v (∑ i, f i) ≤ w (Fintype.card ι) * c)
+variable {w : ℕ → ℝ} (hWeightNonneg14 : ∀ n, 0 ≤ w n) (hw : ∀ (ι : Type) [Fintype ι] (f : ι → K) (c : ℝ), 0 ≤ c → (∀ i, v (f i) ≤ c) → v (∑ i, f i) ≤ w (Fintype.card ι) * c)
   {W : ℝ} (hW : r' ≤ r → w r.factorial * w r ^ r' ≤ W)
-include w0 hw hW
+include hWeightNonneg14 hw hW
 theorem valuation_det_mul_minor_le {A : Matrix (Fin r) (Fin r) K} {X Z : Matrix (Fin r) (Fin r') K} {M : Matrix (Fin r') (Fin r') K} {μ : Fin r → K} {n : Fin r → ℝ} {β : ℝ}
     (hn : ∀ i j, v (A i j) ≤ n i) (h : A * X = diagonal μ * A * (Z * M)) (z : ∀ i j, v (Z i j) ≤ 1) (b : ∀ I : Finset (Fin r), I.card = r' → ∏ i ∈ I, v (μ i) ≤ β)
     {J : Fin r' → Fin r} (d : (X.submatrix J id).det ≠ 0) : v A.det * v (X.submatrix J id).det ≤ W * (β * ∏ i, n i) * v M.det := by
@@ -64,21 +64,21 @@ theorem valuation_det_mul_minor_le {A : Matrix (Fin r) (Fin r) K} {X Z : Matrix 
     rw [map_mul]
     exact (mul_le_of_le_one_right (v.nonneg _) (z j a)).trans (hn i j)
   rw [← map_mul, det_mul_minor_eq_det_from_cols_mul_det (h.trans (Matrix.mul_assoc _ Z M).symm) e, map_mul, det_apply']
-  refine mul_le_mul_of_nonneg_right ((hw _ _ (w r ^ r' * (β * ∏ i, n i)) (mul_nonneg (pow_nonneg (w0 r) _) hPos13) fun σ => ?_).trans ?_) (v.nonneg _)
+  refine mul_le_mul_of_nonneg_right ((hw _ _ (w r ^ r' * (β * ∏ i, n i)) (mul_nonneg (pow_nonneg (hWeightNonneg14 r) _) hPos13) fun σ => ?_).trans ?_) (v.nonneg _)
   · have s : v ((Equiv.Perm.sign σ : ℤ) : K) = 1 := by rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with q | q <;> simp [q]
     rw [map_mul, s, one_mul, map_prod, Fintype.prod_sum_type, ← (σ.trans e).prod_comp n, Fintype.prod_sum_type, ← mul_assoc, ← mul_assoc]
     refine mul_le_mul ((prod_le_prod₀ (fun _ _ => v.nonneg _) fun a _ => p (e (σ (.inl a))) a).trans ?_) (prod_le_prod₀ (fun _ _ => v.nonneg _) fun k _ => hn _ _)
-      (prod_nonneg fun _ _ => v.nonneg _) (mul_nonneg (mul_nonneg (pow_nonneg (w0 r) _) ((prod_nonneg fun _ _ => v.nonneg _).trans (b' e))) (prod_nonneg fun _ _ => n0 _))
+      (prod_nonneg fun _ _ => v.nonneg _) (mul_nonneg (mul_nonneg (pow_nonneg (hWeightNonneg14 r) _) ((prod_nonneg fun _ _ => v.nonneg _).trans (b' e))) (prod_nonneg fun _ _ => n0 _))
     rw [prod_mul_distrib, prod_mul_distrib, prod_const, card_univ, Fintype.card_fin, mul_assoc]
-    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (b' (σ.trans e)) (prod_nonneg fun _ _ => n0 _)) (pow_nonneg (w0 r) _)
+    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (b' (σ.trans e)) (prod_nonneg fun _ _ => n0 _)) (pow_nonneg (hWeightNonneg14 r) _)
   · rw [Fintype.card_perm, Fintype.card_congr e, Fintype.card_fin, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right (hW (by simpa using Fintype.card_le_of_injective _ inj)) hPos13
 theorem log_sub_log_le_det_defects {A A' : Matrix (Fin r) (Fin r) K} {S T : Matrix (Fin r) (Fin r') K} {l l' : Fin r → K} {n n' : Fin r → ℝ} {α α' : ℝ} (hn : ∀ i j, v (A i j) ≤ n i)
-    (hn' : ∀ i j, v (A' i j) ≤ n' i) (d : A.det ≠ 0) (d' : A'.det ≠ 0) (t : Function.Injective T.mulVec) (relativeMass : ∀ i, l i ≠ 0) (h : A * S = diagonal l * A * T)
+    (hn' : ∀ i j, v (A' i j) ≤ n' i) (d : A.det ≠ 0) (d' : A'.det ≠ 0) (t : Function.Injective T.mulVec) (hLNeZero2 : ∀ i, l i ≠ 0) (h : A * S = diagonal l * A * T)
     (h' : A' * S = diagonal l' * A' * T) (α0 : 0 < α) (b : ∀ I : Finset (Fin r), I.card = r' → α ≤ ∏ i ∈ I, v (l i) ∧ ∏ i ∈ I, v (l' i) ≤ α') :
     Real.log α - Real.log α' ≤ (∑ i, Real.log (n i) - Real.log (v A.det)) + (∑ i, Real.log (n' i) - Real.log (v A'.det)) + 2 * Real.log W := by
   have g : A * T = diagonal l⁻¹ * A * S := by
-    rw [Matrix.mul_assoc, h, ← Matrix.mul_assoc, ← Matrix.mul_assoc, diagonal_mul_diagonal, show (fun i => l⁻¹ i * l i) = fun _ => 1 from funext fun i => inv_mul_cancel₀ (relativeMass i),
+    rw [Matrix.mul_assoc, h, ← Matrix.mul_assoc, ← Matrix.mul_assoc, diagonal_mul_diagonal, show (fun i => l⁻¹ i * l i) = fun _ => 1 from funext fun i => inv_mul_cancel₀ (hLNeZero2 i),
       diagonal_one, Matrix.one_mul]
   have s : Function.Injective S.mulVec := fun x y q => t (mulVec_injective_iff_isUnit.2 ((isUnit_iff_isUnit_det A).2 d.isUnit) (by
     rw [mulVec_mulVec, mulVec_mulVec, g, ← mulVec_mulVec, q, mulVec_mulVec]))
@@ -86,10 +86,10 @@ theorem log_sub_log_le_det_defects {A A' : Matrix (Fin r) (Fin r) K} {S T : Matr
     o (det_eq_zero_of_row_eq_zero i fun j => v.eq_zero.1 (((u i j).trans q).antisymm (v.nonneg _)))
   obtain ⟨J, j, Z, e, z⟩ := norm2 v t
   obtain ⟨J', j', Z', e', z'⟩ := norm2 v s
-  have a := valuation_det_mul_minor_le v w0 hw hW hn (g.trans (congrArg _ e')) z' (β := α⁻¹) (fun I q => by
+  have a := valuation_det_mul_minor_le v hWeightNonneg14 hw hW hn (g.trans (congrArg _ e')) z' (β := α⁻¹) (fun I q => by
     simp only [Pi.inv_apply, map_inv₀, prod_inv_distrib]
     exact inv_anti₀ α0 (b I q).1) j
-  have a' := valuation_det_mul_minor_le v w0 hw hW hn' (h'.trans (congrArg _ e)) z (fun I q => (b I q).2) j'
+  have a' := valuation_det_mul_minor_le v hWeightNonneg14 hw hW hn' (h'.trans (congrArg _ e)) z (fun I q => (b I q).2) j'
   have N := prod_pos fun i (_ : i ∈ univ) => pos hn d i
   have N' := prod_pos fun i (_ : i ∈ univ) => pos hn' d' i
   have c := mul_pos (v.pos d) (v.pos j)
@@ -103,7 +103,7 @@ theorem log_sub_log_le_det_defects {A A' : Matrix (Fin r) (Fin r) K} {S T : Matr
   rw [Real.log_mul (v.pos d').ne' (v.pos j').ne', Real.log_mul o (v.pos j).ne', Real.log_mul hExponentPos (right_ne_zero_of_mul o),
     Real.log_mul (left_ne_zero_of_mul (right_ne_zero_of_mul o)) N'.ne', Real.log_prod fun i _ => (pos hn' d' i).ne'] at x'
   linarith
-omit w0 hw hW
+omit hWeightNonneg14 hw hW
 theorem valuation_sum_le_card_mul (ι : Type) [Fintype ι] (f : ι → K) (c : ℝ) (_ : 0 ≤ c) (h : ∀ i, v (f i) ≤ c) : v (∑ i, f i) ≤ (Fintype.card ι : ℝ) * c :=
   (v.sum_le _ _).trans ((sum_le_card_nsmul _ _ c fun i _ => h i).trans_eq (nsmul_eq_mul _ _))
 theorem hAtom (u : IsNonarchimedean v) (ι : Type) [Fintype ι] (f : ι → K) (c : ℝ) (c0 : 0 ≤ c) (h : ∀ i, v (f i) ≤ c) : v (∑ i, f i) ≤ 1 * c :=

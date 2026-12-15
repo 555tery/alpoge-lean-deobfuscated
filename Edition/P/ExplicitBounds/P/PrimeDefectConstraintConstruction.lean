@@ -80,12 +80,14 @@ def relationSlots : Finset (PrimeDefects ι κ φ s) :=
     | _ => False
 
 open Classical in
-def gridConstraint (i : Fin s) : LatticeExpression (ArithmeticCore.Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s (tupleGridBound ι n s k))) :=
+def gridConstraint (i : Fin s) : LatticeExpression (ArithmeticCore.Constraint (PrimeDefects ι κ φ s)
+    (PointBounds2 ι s (tupleGridBound ι n s k))) :=
   .joinExpressions (.atom (.t (.inr (.inr (i, fun _ => 0))) (stageSlots κ i) (2 * baseMargin k s)))
     ((Finset.univ : Finset (ι → Fin (tupleGridBound ι n s k + 1))).toList.map fun g =>
       .atom (.t (.inr (.inr (i, g))) (stageSlots κ i) (2 * baseMargin k s)))
 
-def relationConstraint : LatticeExpression (ArithmeticCore.Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s (tupleGridBound ι n s k))) :=
+def relationConstraint : LatticeExpression (ArithmeticCore.Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s
+    (tupleGridBound ι n s k))) :=
     .atom (.t (.inl ()) (relationSlots κ) (baseMargin k s))
 
 end PrimeDefectParameters
@@ -112,7 +114,8 @@ def baseCoord (n : ℕ) (v : CoordIndex (fun _ : ι => n)) : CoordIndex (defectD
     ⟨(.inl v.1.1, v.1.2), v.2⟩
 
 def embedBase (p : ℕ) [Fact p.Prime] (n : ℕ) :
-    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι =>
+        n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
     (defectDepth ι κ φ n s) :=
   rename (baseCoord (κ := κ) (φ := φ) (s := s) n)
 

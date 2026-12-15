@@ -87,14 +87,16 @@ theorem alg_of_size_algebra_map_parameter (hΦ : Φ.DataAndLawsOfSize g c U T) (
     funext o; cases o <;> rfl
   rw [aeval_rename, hc, aeval_algebraMap_apply, he, map_zero]
 
-theorem alg_of_size_coord_ratio2 {G : ℕ → ℕ} (hT : QuantitativeInputs G) (hΦ : Φ.DataAndLawsOfSize g c U T) {b : Fin (r + 1)} (hb : ξ b ≠ 0)
+theorem alg_of_size_coord_ratio2 {G : ℕ → ℕ} (hT : QuantitativeInputs G) (hΦ : Φ.DataAndLawsOfSize g c U T) {b :
+    Fin (r + 1)} (hb : ξ b ≠ 0)
     (l : Fin (r + 1)) : AlgOfSize2 (G g) (combinedParameters c U ξ T) (ξ l / ξ b) := by
   have hg : 1 ≤ g := by have := hΦ.2.1; omega
   have hq : QuotOfSize2 g ξ (ξ l / ξ b) :=
     ⟨X l, X b, bounded_X l hg, bounded_X b hg, by rw [aeval_X]; exact hb, by rw [aeval_X, aeval_X, mul_div_cancel₀ _ hb]⟩
   exact (hT.1.2.1 (combinedParameterField hΦ) g (Fin (r + 1))).1 ξ (ξ l / ξ b) (fun l => (hΦ.2.2.2.2.2.2 l).1) hq
 
-theorem alg_of_size_aeval_coord_ratios {G : ℕ → ℕ} (hT : QuantitativeInputs G) (hG : Good G) (hΦ : Φ.DataAndLawsOfSize g c U T) {b : Fin (r + 1)}
+theorem alg_of_size_aeval_coord_ratios {G : ℕ → ℕ} (hT : QuantitativeInputs G) (hG : Good G) (hΦ :
+    Φ.DataAndLawsOfSize g c U T) {b : Fin (r + 1)}
     (hb : ξ b ≠ 0) {p : MvPolynomial (Fin (r + 1)) k} (hp : PolynomialOfSize g c p) :
     AlgOfSize2 (G (G g)) (combinedParameters c U ξ T) (aeval (fun l => ξ l / ξ b) p) := by
   obtain ⟨q, hq, rfl⟩ := hp
@@ -113,7 +115,8 @@ theorem growth_comp_le_iterated_lift {G G' : ℕ → ℕ} (hIndexJ : IteratedLif
 
 theorem iterate_growth_le_tower {G G' G'' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') (hJ' : IteratedLift 1 G' G'') (g : ℕ) :
     G'^[9] g ≤ G'' g ∧ G (G'^[9] g) ≤ G'' g := by
-  refine ⟨iterate_le_lift_of_le_ninety_nine2 hJ' (by omega) g, le_trans ?_ (iterate_le_lift_of_le_ninety_nine2 hJ' (n := 10) (by omega) g)⟩
+  refine ⟨iterate_le_lift_of_le_ninety_nine2 hJ' (by omega) g, le_trans ?_ (iterate_le_lift_of_le_ninety_nine2 hJ' (n :=
+      10) (by omega) g)⟩
   rw [Function.iterate_succ_apply']
   exact (iterate_le_lift_of_le_ninety_nine2 hIndexJ (n := 1) (by omega) _)
 

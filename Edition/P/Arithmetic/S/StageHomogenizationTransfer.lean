@@ -63,8 +63,8 @@ theorem stage_homogenization_transfer : deriveStageHomogenizationTransfer := by
   have hPApp := hP ι κ φ n s k hn slotLabels τ ρ u g p hτ
   have one := h1 ι κ φ n s k hn τ ρ u p
   have hBApp := fun i => (hB ι κ φ n s k hn hk τ ρ u p i).2
-  have hFourMulAddLe : 4 * (degreeBudget2 n k : ℝ) + 2 * k ≤ hSecondCoord k := by exact_mod_cast hNSpec
-  have hK6 : (0 : ℝ) ≤ k := Nat.cast_nonneg _
+  have hBudgetReal : 4 * (degreeBudget2 n k : ℝ) + 2 * k ≤ hSecondCoord k := by exact_mod_cast hNSpec
+  have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   have hSizeNonneg : (0 : ℝ) ≤ degreeBudget2 n k := Nat.cast_nonneg _
   generalize scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ = Φ at phi rel hPApp ⊢
   have mul : ∀ {a b : ℕ} {F G : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ExtendedIndex2 ι φ s => n}, F ∈ weightAtMost p _ _ (extendedWeight n k τ) a →
@@ -89,15 +89,15 @@ theorem stage_homogenization_transfer : deriveStageHomogenizationTransfer := by
   | _ i ih =>
   intro hi P hPSpec
   obtain ⟨-, -, d1, d2, d3⟩ := gammaSize i hi
-  have hDeriv2 : (n : ℝ) * k + levelExponent n k γ i ≤ degreeBudget2 n k := by exact_mod_cast d2
+  have hLevelLe : (n : ℝ) * k + levelExponent n k γ i ≤ degreeBudget2 n k := by exact_mod_cast d2
   have wt : Φ P ∈ weightAtMost p _ _ (extendedWeight n k τ) (levelExponent n k γ i) := by
     refine weightAtMost_mono5 ?_ ((phi P).2.2.1 _ _ hPSpec.1.1 (mem_weight_at_most_of_linear_combination (Nat.cast_nonneg (stageCount n k)) zero_le_one
       (fun l => by rw [Pi.one_apply, mul_one]; exact (sizeData l).2.1) hPSpec.1.2 hPSpec.1.1)).1
     linarith
-  have hCofWeight := weightAtMost_mono5 hDeriv2 (dg (levelExponent n k γ i) (cof P hPSpec.1.1).2)
+  have hDegBound := weightAtMost_mono5 hLevelLe (dg (levelExponent n k γ i) (cof P hPSpec.1.1).2)
   refine ⟨wt, ?_⟩
   rw [null_succ]
-  refine Submodule.mem_sup_right ⟨⟨weightAtMost_mono5 (by linarith) hCofWeight, ?_⟩, (Submodule.mem_iInf _).2 fun f => ?_⟩
+  refine Submodule.mem_sup_right ⟨⟨weightAtMost_mono5 (by linarith) hDegBound, ?_⟩, (Submodule.mem_iInf _).2 fun f => ?_⟩
   · have h2 : HeightNormalization p _ n k hn τ (levelExponent n k γ i) (Φ P) ∈ weightAtMost p _ _ (extendedWeight n k τ) (levelExponent n k γ i) :=
       ((law 0 0 _ 0).2.2.2.2.2.2.2.1 _).2 fun a ha => le_of_eq
         ((law _ 0 (Φ P) 0).2.2.2.2.1 (((law 0 0 _ 0).2.2.2.2.2.2.2.1 _).1 wt) ha)
@@ -130,9 +130,9 @@ theorem stage_homogenization_transfer : deriveStageHomogenizationTransfer := by
     intro j hj
     induction j with
     | zero => exact (Submodule.bot_mul _).le.trans bot_le
-    | succ j hPrev =>
+    | succ j hPrevLe =>
       rw [null_succ, Submodule.sup_mul]
-      refine sup_le (hPrev (by omega)) (Submodule.mul_le.2 fun Q hQ A hA => (hZSpec _).2 ?_)
+      refine sup_le (hPrevLe (by omega)) (Submodule.mul_le.2 fun Q hQ A hA => (hZSpec _).2 ?_)
       obtain ⟨w, hw⟩ := ih j hj (by omega) Q hQ
       have hSizeBound := stage_weight_add_overhead_le (n := n) hk (gammaSize j (by omega)).2.1
       obtain ⟨b, hb⟩ : ∃ b, degreeBudget2 n k = levelExponent n k γ j + b := Nat.exists_eq_add_of_le (by omega)
@@ -141,7 +141,7 @@ theorem stage_homogenization_transfer : deriveStageHomogenizationTransfer := by
       rw [← hb] at e
       rw [map_mul, e]
       exact Submodule.mul_mem_mul (s2 (null_mono p _ n _ _ _ _ _ hj hw)) (weightAtMost_mono5 hb' (dg b (cof A hA).2))
-  have hundred_le_lam : P ∈ Z := by
+  have hPMemZ : P ∈ Z := by
     refine (?_ : _ ≤ Z) ((Submodule.mem_iInf _).1 hPSpec.2 f)
     rw [Submodule.sup_mul, Submodule.sup_mul]
     refine sup_le (sup_le ?_ ?_) (hNullBound i le_rfl) <;> refine Submodule.mul_le.2 fun c hc A hA => ?_
@@ -157,20 +157,20 @@ theorem stage_homogenization_transfer : deriveStageHomogenizationTransfer := by
     rw [pivotFrobeniusPow, ← pow_mul]
     exact (law 0 _ 0 0).2.1
   rw [← ha, mul_one, e1] at e
-  rw [hZSpec, e] at hundred_le_lam
+  rw [hZSpec, e] at hPMemZ
   obtain ⟨α, β, γ', hα, hβ, hγ, hDecomp⟩ := one ⟨i, hi⟩ f a (g i f)
   have hPowEq : slotFrobeniusPow (ι := ι) (s := s) p n g i f = wittFrobeniusSubstitution p _ _ (X (hQBound8 ⟨i, hi⟩ f 0)) ^ g i f := by
     simp only [slotFrobeniusPow, stageChoice, dif_pos hi, map_X]
   rw [← hPowEq] at hDecomp
   have hb := hBApp (Sum.inr ((⟨i, hi⟩, f), 1))
-  generalize HeightNormalization p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (levelExponent n k γ i) (Φ P) = T at hundred_le_lam hCofWeight ⊢
+  generalize HeightNormalization p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (levelExponent n k γ i) (Φ P) = T at hPMemZ hDegBound ⊢
   rw [← mul_one T, hDecomp, mul_add, mul_add, ← mul_assoc, mul_left_comm T, mul_left_comm T]
   refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_
-  · have := Submodule.mul_mem_mul hundred_le_lam hα
+  · have := Submodule.mul_mem_mul hPMemZ hα
     rw [mul_assoc S] at this
     exact mul_le_mul' le_rfl (weightAtMost_mul_le3.trans (weightAtMost_mono5 (by linarith))) this
   · exact Submodule.mul_mem_mul (s1 (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _)))
-      (weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hCofWeight hβ))
-  · exact Submodule.mul_mem_mul (s1 (Submodule.mem_sup_right hb)) (weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hCofWeight hγ))
+      (weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hDegBound hβ))
+  · exact Submodule.mul_mem_mul (s1 (Submodule.mem_sup_right hb)) (weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hDegBound hγ))
 
 end ArithmeticCore.E.PositivelyHomogeneous

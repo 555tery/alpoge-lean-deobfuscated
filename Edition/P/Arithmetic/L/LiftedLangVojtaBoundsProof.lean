@@ -11,7 +11,7 @@ import P.Arithmetic.L.LangVojtaBoundsFromPairHeights
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2
   ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps
 open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (withDerivationBasis alg_of_size_mono2 pair_bounded_mono val_eq_phi_of_mem23 log_abs_discr_nonneg36)
 

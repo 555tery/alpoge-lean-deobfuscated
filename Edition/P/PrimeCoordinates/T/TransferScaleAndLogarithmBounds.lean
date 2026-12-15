@@ -15,19 +15,23 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.ImportedChain
 variable [ArithmeticCore.canTransfer.logT]
 open MetricCone
-theorem _root_.ArithmeticCore.canTransfer.eventually_scale_bounds : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ScaleBounds3 s := by
+theorem _root_.ArithmeticCore.canTransfer.eventually_scale_bounds : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter,
+    ScaleBounds3 s := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_le_log 100 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 100 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 100 2 (ArithmeticCore.canTransfer.le_T_of_le_million
+        (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_scale_pos] with s h₁ h₂ h₃ using ⟨h₁, h₂, h₃.2.2⟩
 namespace ScaleBounds3
 variable {s : Sc} (h : ScaleBounds3 s)
 include h
 end ScaleBounds3
 theorem _root_.ArithmeticCore.canTransfer.eventually_log_pow_add_two_bound (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) (m : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hm : m ≤ 2 * n + 51) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ k ≤ m,
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hm : m ≤ 2 *
+        n + 51) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ k ≤ m,
     400 * Real.log (s.base_proof n C₀ ^ k + 2 : ℕ) ≤ s.t ^ 2 := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_size_and_log_bounds n h,
-    ArithmeticCore.canTransfer.eventually_le_log (400 * ((m + 1) * ((n + 4) * C₀ + 21))) (ArithmeticCore.canTransfer.mul_400_succ_prod_le_T n C₀ hm),
+    ArithmeticCore.canTransfer.eventually_le_log (400 * ((m + 1) * ((n + 4) * C₀ + 21)))
+        (ArithmeticCore.canTransfer.mul_400_succ_prod_le_T n C₀ hm),
     ArithmeticCore.canTransfer.eventually_le_log 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s hD ht h1 k hk
   have hb : (3 : ℝ) ≤ s.base_proof n C₀ := by
     have := Real.log_le_self (x := s.base_proof n C₀) (Nat.cast_nonneg _)

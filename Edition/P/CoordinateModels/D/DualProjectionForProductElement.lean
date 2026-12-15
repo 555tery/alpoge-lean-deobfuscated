@@ -22,13 +22,18 @@ theorem exists_dual_projection {c : ℕ → ℕ} (hc : IsWittCharacterSequence p
     ∃ π, WittDualityData p dep K π (integerCharacterPolynomial p dep c K) := by
   classical
   choose π₀ hMapEq12 hLim3 using fun (N : ℝ) (hN : N ≤ p) => exists_truncation_map_annihilator (dep := dep) (K := K) hc hN
-  have hMapProjection : ∀ N hN τ γ, (dualWeightGE p dep K τ γ).map (π₀ N hN) = truncatedAnnihilator p dep K N (weightBelow p dep K τ γ) := fun N hN τ γ => by
-    simpa only [dualWeightGE, weightBelow, reversedWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight, not_le] using hMapEq12 N hN fun w => γ ≤ slotVectorWeight p dep τ w
-  have hle : ∀ N hN τ γ, (dualWeightLE p dep K τ γ).map (π₀ N hN) = truncatedAnnihilator p dep K N (weightAbove p dep K τ γ) := fun N hN τ γ => by
-    simpa only [dualWeightLE, weightAbove, reversedWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight, not_le] using hMapEq12 N hN fun w => slotVectorWeight p dep τ w ≤ γ
+  have hMapProjection : ∀ N hN τ γ, (dualWeightGE p dep K τ γ).map (π₀ N hN) = truncatedAnnihilator p dep K N
+      (weightBelow p dep K τ γ) := fun N hN τ γ => by
+    simpa only [dualWeightGE, weightBelow, reversedWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight,
+        not_le] using hMapEq12 N hN fun w => γ ≤ slotVectorWeight p dep τ w
+  have hle : ∀ N hN τ γ, (dualWeightLE p dep K τ γ).map (π₀ N hN) = truncatedAnnihilator p dep K N
+      (weightAbove p dep K τ γ) := fun N hN τ γ => by
+    simpa only [dualWeightLE, weightAbove, reversedWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight,
+        not_le] using hMapEq12 N hN fun w => slotVectorWeight p dep τ w ≤ γ
   have hlt : ∀ N hN, (dualWeightLT p dep K 1 N).map (π₀ N hN) = ⊤ := fun N hN => by
     rw [← annihilator_weightAtLeast_eq_top]
-    simpa only [dualWeightLT, weightAtLeast, reversedWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight, not_lt] using hMapEq12 N hN fun w => slotVectorWeight p dep 1 w < N
+    simpa only [dualWeightLT, weightAtLeast, reversedWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight,
+        not_lt] using hMapEq12 N hN fun w => slotVectorWeight p dep 1 w < N
   refine ⟨fun N => if hN : N ≤ p then π₀ N hN else 0, fun N hN => ?_, fun N hN => ?_, constantCoeff_productPoly hc.zero,
     fun N hN z T θ => ?_, fun N hN τ _ γ => ?_⟩ <;> simp only [dite_eq_left hN]
   · rw [← LinearMap.range_eq_top, eq_top_iff, ← hlt N hN]

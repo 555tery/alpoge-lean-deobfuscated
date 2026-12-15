@@ -15,7 +15,7 @@ open MvPolynomial
 structure GaussianRayAgreement (S : ProductCompatibility) (O : ValuationSubring S.E) : Type where
   o : Fin (S.r + 1)
   e : Fin (S.r + 1) → S.E
-  renameToChartVariables : S.ω.InChart2 o e
+  inChart : S.ω.InChart2 o e
   zeroEval : (0 : S.G.RationalPoint2 S.E).Has2 e
   integral : ∀ l, e l ∈ O
   add : ∀ (p q : S.G.RationalPoint2 S.E) x y (γ γ' : O.ValueGroup), p.Has2 x → q.Has2 y → x o = 1 → y o = 1 → γ < 1 →
@@ -38,9 +38,9 @@ theorem restrict_eq_of_normalized_rep {Y : S.G.RationalPoint2 S.E} {y} (hY : Y.H
   have h : ∃ y, Y.Has2 y ∧ y C.o = 1 := ⟨y, hY, hy⟩
   unfold normalizedRep2
   rw [dif_pos h]
-  obtain ⟨hz, hzEq⟩ := h.choose_spec
+  obtain ⟨hz, hzSpec17⟩ := h.choose_spec
   obtain ⟨u, -, hu⟩ := hz.exists_finite_approx_smul hY
-  have hu1 : u = 1 := by simpa [hu, hzEq] using hy
+  have hu1 : u = 1 := by simpa [hu, hzSpec17] using hy
   rw [hu1, one_smul] at hu
   exact hu.symm
 
@@ -71,7 +71,7 @@ theorem small_of_normalized_size_lt_one {Y : S.G.RationalPoint2 S.E} {y} (hY : Y
   rw [← C.restrict_eq_of_normalized_rep hY hy]
   exact (C.size_le_iff3 Y _).1 le_rfl l
 
-theorem normalizedRep_zero : C.normalizedRep2 0 = C.e := C.restrict_eq_of_normalized_rep C.zeroEval C.renameToChartVariables.2.1
+theorem normalizedRep_zero : C.normalizedRep2 0 = C.e := C.restrict_eq_of_normalized_rep C.zeroEval C.inChart.2.1
 
 theorem size_zero2 : C.size 0 = 0 := by
   refine le_antisymm ?_ zero_le'
@@ -93,7 +93,7 @@ theorem small_of_reduces_to_zero {u : S.G.RationalPoint2 S.E} (h : S.reducesTo2 
   obtain ⟨c, -, rfl⟩ := C.zeroEval.exists_finite_approx_smul hy
   have he : ∀ l, O.valuation (C.e l) ≤ 1 := fun l => (O.valuation_le_one_iff _).2 (C.integral l)
   have hxl : ∀ l, O.valuation (x l) ≤ 1 := fun l => (O.valuation_le_one_iff _).2 (hXIntegral l)
-  have heO : C.e C.o = 1 := C.renameToChartVariables.2.1
+  have heO : C.e C.o = 1 := C.inChart.2.1
   have hdiff : ∀ l, O.valuation (x l - c * C.e l) < 1 := fun l => by simpa using hxy l
   have hc : 1 ≤ O.valuation c := by
     by_contra hc
@@ -127,12 +127,12 @@ theorem Small2.shift_nsmul {Q : S.G.RationalPoint2 S.E} (h : C.Small2 Q) (m : �
     ∀ l, O.valuation (C.normalizedRep2 (m • Q) l - C.e l - m * (C.normalizedRep2 Q l - C.e l)) ≤ C.size Q * C.size Q := by
   obtain ⟨hQ, hOpenAux3⟩ := h.has_transfer
   have hs := h.size_lt_one2
-  have general_type_specialization_of_inputs : ∀ l, O.valuation (C.normalizedRep2 Q l - C.e l) ≤ C.size Q := (C.size_le_iff3 Q _).1 le_rfl
+  have hRestrictLe2 : ∀ l, O.valuation (C.normalizedRep2 Q l - C.e l) ≤ C.size Q := (C.size_le_iff3 Q _).1 le_rfl
   have hss : C.size Q * C.size Q ≤ C.size Q := mul_le_of_le_one_left' hs.le
   induction m with
   | zero =>
     rw [zero_nsmul, C.normalizedRep_zero]
-    refine ⟨⟨C.e, C.zeroEval, C.renameToChartVariables.2.1, fun l => by simp⟩, fun l => by simp⟩
+    refine ⟨⟨C.e, C.zeroEval, C.inChart.2.1, fun l => by simp⟩, fun l => by simp⟩
   | succ m ih =>
     obtain ⟨hm, hml⟩ := ih
     obtain ⟨hM, hZero4⟩ := hm.has_transfer
@@ -143,17 +143,17 @@ theorem Small2.shift_nsmul {Q : S.G.RationalPoint2 S.E} (h : C.Small2 Q) (m : �
               m * (C.normalizedRep2 Q l - C.e l)) := by congr 1; ring
         _ ≤ max _ _ := Valuation.map_add _ _ _
         _ ≤ C.size Q := max_le ((hml l).trans hss)
-            (by rw [map_mul]; exact (mul_le_of_le_one_left' hWitness).trans (general_type_specialization_of_inputs l))
-    obtain ⟨z, hz, hzEq, hz4⟩ := C.add (m • Q) Q _ _ (C.size Q) (C.size Q) hM hQ hZero4 hOpenAux3 hs hs hx general_type_specialization_of_inputs
-    rw [succ_nsmul, C.restrict_eq_of_normalized_rep hz hzEq]
-    refine ⟨⟨z, hz, hzEq, fun l => ?_⟩, fun l => ?_⟩
+            (by rw [map_mul]; exact (mul_le_of_le_one_left' hWitness).trans (hRestrictLe2 l))
+    obtain ⟨z, hz, hzSpec17, hz4⟩ := C.add (m • Q) Q _ _ (C.size Q) (C.size Q) hM hQ hZero4 hOpenAux3 hs hs hx hRestrictLe2
+    rw [succ_nsmul, C.restrict_eq_of_normalized_rep hz hzSpec17]
+    refine ⟨⟨z, hz, hzSpec17, fun l => ?_⟩, fun l => ?_⟩
     · refine lt_of_le_of_lt ?_ hs
       calc O.valuation (z l - C.e l)
           = O.valuation ((z l - C.normalizedRep2 (m • Q) l - C.normalizedRep2 Q l + C.e l) +
               ((C.normalizedRep2 (m • Q) l - C.e l) + (C.normalizedRep2 Q l - C.e l))) := by congr 1; ring
         _ ≤ max _ _ := Valuation.map_add _ _ _
         _ ≤ C.size Q := max_le ((hz4 l).trans hss)
-            ((Valuation.map_add _ _ _).trans (max_le (hx l) (general_type_specialization_of_inputs l)))
+            ((Valuation.map_add _ _ _).trans (max_le (hx l) (hRestrictLe2 l)))
     · push_cast
       calc O.valuation (z l - C.e l - (m + 1) * (C.normalizedRep2 Q l - C.e l))
           = O.valuation ((z l - C.normalizedRep2 (m • Q) l - C.normalizedRep2 Q l + C.e l) +
@@ -166,13 +166,13 @@ theorem Small2.size_nsmul_le {Q : S.G.RationalPoint2 S.E} (h : C.Small2 Q) (m : 
   obtain ⟨-, hml⟩ := GaussianRayAgreement.Small2.shift_nsmul C h m
   rw [size_le_iff3]
   intro l
-  have general_type_specialization_of_inputs := (C.size_le_iff3 Q _).1 le_rfl l
+  have hRestrictLe2 := (C.size_le_iff3 Q _).1 le_rfl l
   calc O.valuation (C.normalizedRep2 (m • Q) l - C.e l)
       = O.valuation ((C.normalizedRep2 (m • Q) l - C.e l - m * (C.normalizedRep2 Q l - C.e l)) +
           m * (C.normalizedRep2 Q l - C.e l)) := by congr 1; ring
     _ ≤ max _ _ := Valuation.map_add _ _ _
     _ ≤ _ := max_le ((hml l).trans (mul_le_mul' (le_max_right _ _) le_rfl))
-        (by rw [map_mul]; exact mul_le_mul' (le_max_left _ _) general_type_specialization_of_inputs)
+        (by rw [map_mul]; exact mul_le_mul' (le_max_left _ _) hRestrictLe2)
 
 end GaussianRayAgreement
 end ArithmeticResults.LogCotangent2.ReductionTorsionBoundReduction

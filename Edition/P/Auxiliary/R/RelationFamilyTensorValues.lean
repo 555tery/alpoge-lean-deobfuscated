@@ -40,7 +40,8 @@ def extendRelations (R : RelationFamily κ E Ω) (S : Finset (SchemeVertex E)) (
 theorem extend_relations_iff {R : RelationFamily κ E Ω} {S : Finset (SchemeVertex E)} {q} {a b : Ω × M} :
     extendRelations R S M q a b ↔ R q a.1 b.1 ∧ (relationVertex q ∈ S → a.2 = b.2) := Iff.rfl
 
-theorem vertex_setoid_extend_iff {R : RelationFamily κ E Ω} {S : Finset (SchemeVertex E)} (ho : .inl false ∈ S) (i : κ) (p : SchemeVertex E)
+theorem vertex_setoid_extend_iff {R : RelationFamily κ E Ω} {S : Finset (SchemeVertex E)} (ho : .inl false ∈
+    S) (i : κ) (p : SchemeVertex E)
     (a b : Ω × M) : vertexSetoid (extendRelations R S M) i p a b ↔ vertexSetoid R i p a.1 b.1 ∧ (p ∈ S → a.2 = b.2) := by
   rcases p with (_ | _) | _
   · exact Prod.ext_iff.trans (and_congr_right fun _ => ⟨fun h _ => h, fun h => h ho⟩)
@@ -103,16 +104,19 @@ theorem exists_nonzero_combined_coeff [Nonempty Ω] (R : RelationFamily κ E Ω)
   · exact ⟨.inl (r, i, Classical.arbitrary Ω), Int.cast_ne_zero.2 h⟩
   · exact ⟨.inr u, h⟩
 
-theorem relation_value_le_add_of_weights [Nonempty Ω] (R : RelationFamily κ E Ω) {β β' : κ → ℝ} {c : ℝ} (hc : 0 ≤ c) (h : ∀ i, β i ≤ β' i + c) :
+theorem relation_value_le_add_of_weights [Nonempty Ω] (R : RelationFamily κ E Ω) {β β' : κ → ℝ} {c : ℝ} (hc :
+    0 ≤ c) (h : ∀ i, β i ≤ β' i + c) :
     C.relationValue R β ≤ C.relationValue R β' + c := by
   refine LabeledTensor2.val_le_add_of_weights _ _ (C.exists_nonzero_combined_coeff R) ?_
   rintro (⟨r, i, ω⟩ | u)
   · exact h i
   · exact le_add_of_nonneg_right hc
 
-theorem relation_value_le_of_injection [Nonempty Ω'] {R' : RelationFamily κ E Ω'} {R : RelationFamily κ E Ω} (e : Ω' → Ω) (he : Function.Injective e)
+theorem relation_value_le_of_injection [Nonempty Ω'] {R' : RelationFamily κ E Ω'} {R : RelationFamily κ E Ω} (e : Ω' →
+    Ω) (he : Function.Injective e)
     (h : ∀ q a b, R q (e a) (e b) → R' q a b) (β : κ → ℝ) : C.relationValue R' β ≤ C.relationValue R β := by
-  refine LabeledTensor2.val_le_of_label_map (N := C.combinedTensor R) (N' := C.combinedTensor R') _ _ (Sum.map (fun u => (u.1, u.2.1, e u.2.2)) id)
+  refine LabeledTensor2.val_le_of_label_map (N := C.combinedTensor R) (N' := C.combinedTensor R') _ _ (Sum.map (fun u =>
+      (u.1, u.2.1, e u.2.2)) id)
     ?_ ?_ ?_ (C.exists_nonzero_combined_coeff R') ?_
   · rintro (_ | _) <;> rfl
   · rintro (⟨r, i, ω⟩ | u) (⟨r', i', ω'⟩ | u') p hp
@@ -137,14 +141,17 @@ theorem relation_value_eq_of_equiv [Nonempty Ω'] {R' : RelationFamily κ E Ω'}
   le_antisymm (C.relation_value_le_of_injection e e.injective (fun q a b => (h q a b).1) β)
     (C.relation_value_le_of_injection e.symm e.symm.injective (fun q a b h' => by simpa using (h q _ _).2 h') β)
 
-theorem relation_value_extend [Nonempty Ω] [Fintype M] [Nonempty M] (R : RelationFamily κ E Ω) {S : Finset (SchemeVertex E)} (ho : .inl false ∈ S)
+theorem relation_value_extend [Nonempty Ω] [Fintype M] [Nonempty M] (R : RelationFamily κ E Ω) {S :
+    Finset (SchemeVertex E)} (ho : .inl false ∈ S)
     (β : κ → ℝ) : C.relationValue (extendRelations R S M) β = C.relationValue R fun i => β i + C.φ.g S * Real.log (Fintype.card M) := by
   classical
   obtain ⟨m₀⟩ := ‹Nonempty M›
-  have h1 := LabeledTensor2.val_cat (N := C.combinedTensor R) (b := Sum.isLeft) C.φ ho m₀ (by rintro (_ | _) _ <;> rfl) (C.exists_nonzero_combined_coeff R)
+  have h1 := LabeledTensor2.val_cat (N := C.combinedTensor R) (b := Sum.isLeft) C.φ ho m₀ (by rintro (_ | _) _ <;> rfl)
+      (C.exists_nonzero_combined_coeff R)
     (C.wt R β)
   refine Eq.trans ?_ (h1.trans (le_antisymm ?_ ?_))
-  · refine LabeledTensor2.val_eq_measure (N := (C.combinedTensor R).cat Sum.isLeft ho m₀) (N' := C.combinedTensor (extendRelations R S M)) _ _
+  · refine LabeledTensor2.val_eq_measure (N := (C.combinedTensor R).cat Sum.isLeft ho m₀) (N' :=
+      C.combinedTensor (extendRelations R S M)) _ _
       (Sum.elim (fun u => ⟨(.inl (u.1, u.2.1, u.2.2.1), u.2.2.2), .inl rfl⟩) fun u => ⟨(.inr u, m₀), .inr rfl⟩)
       ?_ ?_ ?_ (C.exists_nonzero_combined_coeff _) ?_
     · rintro ⟨⟨⟨r, i, ω⟩ | u, m⟩, h⟩

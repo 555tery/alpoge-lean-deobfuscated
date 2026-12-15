@@ -60,17 +60,17 @@ theorem rule_component_bounds_of_wellFormed : wellFormedRuleBounds := by
   intro T hT k' hk r hr
   have hKCastLe : (T.k : ℝ) ≤ k' := by exact_mod_cast hk
   obtain ⟨hS, hK, hg⟩ := hT.rule r hr
-  have hEveryAtom : (r.K T.o).everyAtom (ArithmeticCore.Constraint.withinBounds T.k) := LatticeExpression.everyAtom.mono (fun a ha => ha.1) hK
+  have hProp : (r.K T.o).everyAtom (ArithmeticCore.Constraint.withinBounds T.k) := LatticeExpression.everyAtom.mono (fun a ha => ha.1) hK
   have hθ : r.T.Nonempty ∧ 0 ≤ r.θ ∧ r.θ ≤ (T.k : ℝ) := hS
   have hAtomEval : (LatticeExpression.joinExpressions (LatticeExpression.atom (ArithmeticCore.Constraint.c r.ω r.γ))
-      (r.pl.map fun f => f.P ⊓ LatticeExpression.atom (ArithmeticCore.Constraint.t T.o {f.ϖ} (f.g + r.θ)))).everyAtom (ArithmeticCore.Constraint.withinBounds T.k) := hEveryAtom
+      (r.pl.map fun f => f.P ⊓ LatticeExpression.atom (ArithmeticCore.Constraint.t T.o {f.ϖ} (f.g + r.θ)))).everyAtom (ArithmeticCore.Constraint.withinBounds T.k) := hProp
   have hKs := (LatticeExpression.everyAtom_supList _ _ _).1 hAtomEval
   have hγ : (∀ l, r.ω l ≤ 1) ∧ (∃ l, 1 / 2 ≤ r.ω l) ∧ 0 ≤ r.γ ∧ r.γ ≤ (T.k : ℝ) := hKs.1
-  have hAtomCount2 : atomCount (r.K T.o) ≤ T.k :=
+  have hSize : atomCount (r.K T.o) ≤ T.k :=
     (le_list_sum_of_mem _ _ (List.mem_map.2 ⟨r, hr, rfl⟩)).trans hT.size
   have hsz' : atomCount (LatticeExpression.joinExpressions (LatticeExpression.atom (ArithmeticCore.Constraint.c r.ω r.γ))
-      (r.pl.map fun f => f.P ⊓ LatticeExpression.atom (ArithmeticCore.Constraint.t T.o {f.ϖ} (f.g + r.θ)))) ≤ T.k := hAtomCount2
-  refine ⟨LatticeExpression.everyAtom.mono (withinBounds_mono2 hk) hS, LatticeExpression.everyAtom.mono (withinBounds_mono2 hk) hEveryAtom, hAtomCount2, hγ.2.2.1, hγ.2.2.2, ?_, ?_⟩
+      (r.pl.map fun f => f.P ⊓ LatticeExpression.atom (ArithmeticCore.Constraint.t T.o {f.ϖ} (f.g + r.θ)))) ≤ T.k := hSize
+  refine ⟨LatticeExpression.everyAtom.mono (withinBounds_mono2 hk) hS, LatticeExpression.everyAtom.mono (withinBounds_mono2 hk) hProp, hSize, hγ.2.2.1, hγ.2.2.2, ?_, ?_⟩
   · have h := length_le_atomCount_joinExpressions (LatticeExpression.atom (ArithmeticCore.Constraint.c r.ω r.γ))
       (r.pl.map fun f => f.P ⊓ LatticeExpression.atom (ArithmeticCore.Constraint.t T.o {f.ϖ} (f.g + r.θ)))
     rw [List.length_map] at h

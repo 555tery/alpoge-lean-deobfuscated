@@ -94,8 +94,8 @@ variable {F : Type} [Field F] [NumberField F] {S : Set (HeightOneSpectrum (𝓞 
 include hS
 
 theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG : product_le_sections x y) (hg : 2 * x ^ 2 + 3 * x + 2 ≠ 0)
-    (hMulLe33 : AvoidsOrderEight S (exceptionalTuple x y)) : (count2 fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
-      v.valuation F (x * (2 * x ^ 2 + 3 * x + 2)) < 1) ≤ 7 / 4 * logHeight₁ x + count2 (· ∈ S) + 18 * finrank ℚ F := by
+    (hMulLe33 : AvoidsOrderEight S (exceptionalTuple x y)) : (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
+      v.valuation F (x * (2 * x ^ 2 + 3 * x + 2)) < 1) ≤ 7 / 4 * logHeight₁ x + primeLogNormSum (· ∈ S) + 18 * finrank ℚ F := by
   have hI : logHeight₁ (2 * x ^ 2 + 3 * x + 2) ≤ 2 * logHeight₁ x + 32 * finrank ℚ F := by
     have a1 := logHeight₁_mul_le ((4 * x + 3) ^ 2 + 7) 8⁻¹
     have a2 := logHeight_add_le_finrank ((4 * x + 3) ^ 2) 7
@@ -113,7 +113,7 @@ theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG 
   have hAAux5 : {v | v ∈ S ∨ v.valuation F 2 ≠ 1}.Finite := hS.union f2
   rw [Nat.cast_one, one_mul] at c2
   obtain ⟨A, hA, c1⟩ : ∃ A : HeightOneSpectrum (𝓞 F) → Prop, (∀ v, A v ↔ (v ∈ S ∨ v.valuation F 2 ≠ 1)) ∧
-      count2 A ≤ _ := ⟨_, fun v => Iff.rfl, c1⟩
+      primeLogNormSum A ≤ _ := ⟨_, fun v => Iff.rfl, c1⟩
   replace hAAux5 : {v | A v}.Finite := hAAux5.subset fun v hWitness => (hA v).1 hWitness
   have hoff : ∀ v, ¬ A v → v ∉ S ∧ v.valuation F 2 = 1 := fun v hWitness => by
     rw [hA, not_or, not_not] at hWitness; exact hWitness
@@ -187,11 +187,11 @@ theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG 
 theorem logHeight_le_of_avoiding_eighth_power {A : ℕ → ℕ → ℕ → ℕ → ℕ} (hA : LinearDiscriminantPolynomialBound A) {s : Fin 4 → F} (i : Fin 4) (s0 : ∀ j, s j ≠ 0)
     (hY : OctavicParametrization fun j => algebraMap F (AlgebraicClosure F) (s j))
     (hMulLe33 : ∀ v ∉ S, v.valuation F (s i) ≠ exp (-8 : ℤ) * Finset.univ.sup fun j => v.valuation F (s j)) :
-    logHeight s ≤ 512 * count2 (· ∈ S) +
+    logHeight s ≤ 512 * primeLogNormSum (· ∈ S) +
       (finrank ℚ F * (84 ^ 2 * A 3 3 (finrank ℚ F) 8 + 84 ^ 3) : ℕ) * (1 + Real.log |(discr F : ℝ)|) := by
   have d0 : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
   have hNonneg2 : 0 ≤ Real.log |(discr F : ℝ)| := by rw [Real.log_abs]; exact Real.log_intCast_nonneg _
-  have c0 : 0 ≤ count2 (· ∈ S) := finsum_nonneg fun _ => finsum_nonneg fun _ => Real.log_natCast_nonneg _
+  have c0 : 0 ≤ primeLogNormSum (· ∈ S) := finsum_nonneg fun _ => finsum_nonneg fun _ => Real.log_natCast_nonneg _
   have p1 : 0 ≤ finrank ℚ F * (A 3 3 (finrank ℚ F) 8 * (1 + Real.log |(discr F : ℝ)|)) := by positivity
   have p2 := mul_nonneg d0.le hNonneg2
   push_cast
@@ -229,7 +229,7 @@ theorem logHeight_le_of_avoiding_eighth_power {A : ℕ → ℕ → ℕ → ℕ �
   have t := logHeight_le_sum_coords (exceptionalTuple x y)
   rw [← logHeight_smul_eq_logHeight _ hc, show c • exceptionalTuple x y = s ∘ π from funext fun j => (e' j).symm,
     logHeight_comp_equiv, Fin.sum_univ_four] at t
-  have b : logHeight₁ x ≤ 8 * (count2 (· ∈ S) + 18 * finrank ℚ F +
+  have b : logHeight₁ x ≤ 8 * (primeLogNormSum (· ∈ S) + 18 * finrank ℚ F +
       finrank ℚ F * (A 3 3 (finrank ℚ F) 8 * (1 + Real.log |(discr F : ℝ)|))) := by
     by_cases q : 2 * x ^ 2 + 3 * x + 2 = 0
     · have a1 := logHeight_le_of_quadratic (x := x) (a := -(3 * 2⁻¹)) (b := 1) (by linear_combination q / 2)
@@ -250,8 +250,8 @@ open ArithmeticCore.V.Vojta ArithmeticResults EffectiveDiophantineBounds2.Closed
 theorem logHeight_le_ack_of_local_conditions {s : Fin 4 → F} (p : NondegenerateZeroSum s) (i : Fin 4) (h : ∀ v ∉ S, ∀ k,
       (∀ j, v.valuation F (s j) ≤ v.valuation F (s k)) → v.valuation F (s i / s k) ≠ exp (-8 : ℤ) ∧
         ∀ j, v.valuation F (s j / s k) = 1 ∨ v.valuation F (s j / s k) ≤ exp (-7 : ℤ)) :
-    logHeight s ≤ ack 13 28 * count2 (· ∈ S) + ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|) := by
-  have h7 : smallOrderCount s ≤ count2 (· ∈ S) := count_mono_of_finite2 _ _ hS fun v ⟨j, k, h1, h2, h3⟩ =>
+    logHeight s ≤ ack 13 28 * primeLogNormSum (· ∈ S) + ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|) := by
+  have h7 : smallOrderCount s ≤ primeLogNormSum (· ∈ S) := count_mono_of_finite2 _ _ hS fun v ⟨j, k, h1, h2, h3⟩ =>
     by_contra fun z => ((h v z k h1).2 j).elim h2.ne h3.not_ge
   have hMulLe33 : ∀ v ∉ S, v.valuation F (s i) ≠ exp (-8 : ℤ) * Finset.univ.sup fun j => v.valuation F (s j) :=
     fun v hWitness e => by
@@ -285,7 +285,7 @@ theorem logHeight_powers_le_ack (c x : Fin 4 → F) (n : Fin 4 → ℕ) (h7 : �
     (p : NondegenerateZeroSum fun i => c i * x i ^ n i)
     (h : ∀ v ∉ S, (∀ i, v.valuation F (c i) = 1 ∧ v.valuation F (x i) ≤ 1) ∧ ∃ i, v.valuation F (x i) = 1) :
     logHeight (fun i => c i * x i ^ n i) ≤
-      ack 13 28 * count2 (· ∈ S) + ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|) := by
+      ack 13 28 * primeLogNormSum (· ∈ S) + ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|) := by
   obtain ⟨i, hi⟩ := hMulLe33
   refine logHeight_le_ack_of_local_conditions hS p i fun v hWitness k hk => ?_
   obtain ⟨h1, l, hl⟩ := h v hWitness
@@ -298,7 +298,7 @@ theorem logHeight_powers_le_ack (c x : Fin 4 → F) (n : Fin 4 → ℕ) (h7 : �
 
 omit hS in
 theorem exponent_mul_logHeight_le_ack (N : ℕ) (h7 : 7 ≤ N) (hMulLe33 : N ≠ 8) (c x : Fin 4 → F) (p : NondegenerateZeroSum fun i => c i * x i ^ N) :
-    N * logHeight x ≤ logHeight c⁻¹ + (ack 13 28 * (count2 fun v : HeightOneSpectrum (𝓞 F) =>
+    N * logHeight x ≤ logHeight c⁻¹ + (ack 13 28 * (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) =>
       ∃ i, v.valuation F (c i) ≠ 1) + ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|)) := by
   have c0 := fun i => left_ne_zero_of_mul (p.2.1 i)
   rw [← logHeight_pow, show x ^ N = c⁻¹ * fun i => c i * x i ^ N from funext fun i =>

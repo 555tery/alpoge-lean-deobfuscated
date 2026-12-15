@@ -15,14 +15,16 @@ open HeightElimination
 theorem RuleSystem.IsGradeExposed.mono {T : RuleSystem} {J₀ Q J₁ Q₁ : ℕ} (h : T.IsGradeExposed J₀ Q) (hIndexJ : J₀ ≤ J₁) (hQ : Q ≤ Q₁) :
     T.IsGradeExposed J₁ Q₁ := by
   intro J hJ' y hy
-  refine h J (le_trans (Nat.cast_le.2 hIndexJ) hJ') y ⟨hy.zero, hy.adm, fun v hV l => le_trans ?_ (hy.small v hV l), hy.wt, hy.sum_product_of_injective_placement⟩
+  refine h J (le_trans (Nat.cast_le.2 hIndexJ) hJ') y ⟨hy.zero, hy.adm, fun v hV l => le_trans ?_ (hy.small v hV l),
+      hy.wt, hy.sum_product_of_injective_placement⟩
   exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 hQ) (Real.log_nonneg (le_max_left _ _))
 
 def IntegerVanishingReduction (importedConstantSizeC : ℕ → ℕ) : Prop :=
   ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ), Fintype.card ι ≤ k → Fintype.card κ ≤ k →
     Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
     ∃ 𝒯 : List RuleSystem, (∀ T ∈ 𝒯, T.WellFormed ∧ T.k ≤ importedConstantSizeC k) ∧
-      ∀ J₀ Q : ℕ, (∀ T ∈ 𝒯, T.IsGradeExposed J₀ Q) → PrimeSelectionBound ι κ φ n s k ((J₀ + Q + 1) * importedConstantSizeC k) ((Q + 1) * importedConstantSizeC k)
+      ∀ J₀ Q : ℕ, (∀ T ∈ 𝒯, T.IsGradeExposed J₀ Q) → PrimeSelectionBound ι κ φ n s k ((J₀ + Q + 1) *
+          importedConstantSizeC k) ((Q + 1) * importedConstantSizeC k)
 
 def numberFieldVanishingReduction (importedBlockSize : ℕ → ℕ) : Prop :=
   (∀ k, k ^ 2 ≤ importedBlockSize k) ∧
@@ -30,13 +32,16 @@ def numberFieldVanishingReduction (importedBlockSize : ℕ → ℕ) : Prop :=
     d ≤ k → 0 < n → n ≤ k → s ≤ k → PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (importedBlockSize k) J₀ Q →
     NumberFieldPrimeSelectionBound d ι κ n s k J₀ ((Q + 1) * importedBlockSize k)
 
-def ComputableAuxiliaryCertificates : Prop := ∃ (s : ℕ) (estimates_of_tangent_lift kf : ℕ → ℕ), Computable estimates_of_tangent_lift ∧ Computable kf ∧ ∀ l, LocalCertificate s l (estimates_of_tangent_lift l) (kf l)
+def ComputableAuxiliaryCertificates : Prop := ∃ (s : ℕ) (estimates_of_tangent_lift kf : ℕ →
+    ℕ), Computable estimates_of_tangent_lift ∧ Computable kf ∧
+    ∀ l, LocalCertificate s l (estimates_of_tangent_lift l) (kf l)
 
 theorem exists_auxiliary_certificate_family : ∃ s : ℕ, ∀ l : ℕ, ∃ m κ : ℕ, LocalCertificate s l m κ :=
   AuxiliaryTheory.CoordinateModels.WittPolynomials.exists_homogeneous_frobenius_lift_mem
 
 theorem encode_lower_bounds2 {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
-    Fintype.card (AuxVar2 r) ≤ requiredDegree d r s l m κ ∧ 7 ≤ requiredDegree d r s l m κ ∧ d + 1 ≤ requiredDegree d r s l m κ ∧ m + 1 ≤ requiredDegree d r s l m κ := by
+    Fintype.card (AuxVar2 r) ≤ requiredDegree d r s l m κ ∧ 7 ≤ requiredDegree d r s l m κ ∧
+        d + 1 ≤ requiredDegree d r s l m κ ∧ m + 1 ≤ requiredDegree d r s l m κ := by
   have h1 : m + 1 ≤ baseMultiplicity m * (l + s + 1) + degreeStepFactor d κ (d + 1) := by
     have : m + 1 ≤ baseMultiplicity m := by unfold baseMultiplicity; nlinarith
     nlinarith [Nat.zero_le (degreeStepFactor d κ (d + 1)), Nat.zero_le (baseMultiplicity m * (l + s))]
@@ -60,12 +65,18 @@ theorem two_le_deg_param (d t : ℕ) : 2 ≤ exponentR d t := by
   unfold exponentR
   nlinarith
 
-theorem height_bound_of_rule_list_exposure {importedConstantSizeC importedBlockSize : ℕ → ℕ} {cF : ℕ → ℕ → ℕ} (hC : IntegerVanishingReduction importedConstantSizeC) (hO : numberFieldVanishingReduction importedBlockSize) (hF : IntegralTupleConstruction cF)
-    (hA : nullMembershipStatement) (hG : HeightBoundReduction) {s m κ d t : ℕ} (hd : 1 ≤ d) (hc : LocalCertificate s (certificateScaleIndex s d t) m κ) :
-    ∃ 𝒯 : List RuleSystem, (∀ T ∈ 𝒯, T.WellFormed ∧ T.k ≤ importedConstantSizeC (importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ))) ∧
+theorem height_bound_of_rule_list_exposure {importedConstantSizeC importedBlockSize : ℕ → ℕ} {cF : ℕ → ℕ →
+    ℕ} (hC : IntegerVanishingReduction importedConstantSizeC) (hO : numberFieldVanishingReduction importedBlockSize)
+    (hF : IntegralTupleConstruction cF)
+    (hA : nullMembershipStatement) (hG : HeightBoundReduction) {s m κ d t : ℕ} (hd : 1 ≤ d) (hc :
+        LocalCertificate s (certificateScaleIndex s d t) m κ) :
+    ∃ 𝒯 : List RuleSystem, (∀ T ∈ 𝒯, T.WellFormed ∧ T.k ≤ importedConstantSizeC (importedBlockSize (requiredDegree d
+        (exponentR d t) s (certificateScaleIndex s d t) m κ))) ∧
       ∀ J₀ Q : ℕ, (∀ T ∈ 𝒯, T.IsGradeExposed J₀ Q) → StatementData.FieldInequalityAt d (1 / (t + 1)) (auxiliaryBound4 cF d t
         ((J₀ + Q + 1) * importedConstantSizeC (importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ)))
-        (((Q + 1) * importedConstantSizeC (importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ)) + 1) * importedBlockSize (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ))) := by
+        (((Q + 1) * importedConstantSizeC (importedBlockSize (requiredDegree d (exponentR d t) s
+            (certificateScaleIndex s d t) m κ)) + 1) * importedBlockSize (requiredDegree d (exponentR d t) s
+            (certificateScaleIndex s d t) m κ))) := by
   obtain ⟨k, hk⟩ : ∃ k, k = requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ := ⟨_, rfl⟩
   obtain ⟨h1, h2, h3, h4⟩ := encode_lower_bounds2 s (certificateScaleIndex s d t) m κ hd (two_le_deg_param d t)
   rw [← hk] at h1 h2 h3 h4 ⊢
@@ -84,13 +95,15 @@ theorem logarithmic_radical_nonneg {F : Type} [Field F] [NumberField F] (x : F) 
 
 theorem bound_of_zero (ε A : ℝ) : StatementData.FieldInequalityAt 0 ε A := fun F _ _ h => absurd h Module.finrank_pos.ne'
 
-theorem height_conductor_bound_mono {d : ℕ} {ε ε' A : ℝ} (hε : ε ≤ ε') (h : StatementData.FieldInequalityAt d ε A) : StatementData.FieldInequalityAt d ε' A := by
+theorem height_conductor_bound_mono {d : ℕ} {ε ε' A : ℝ} (hε : ε ≤ ε') (h : StatementData.FieldInequalityAt d ε A) :
+    StatementData.FieldInequalityAt d ε' A := by
   intro F _ _ hF x h0 h1
   have h2 := h F hF x h0 h1
   have h3 := mul_le_mul_of_nonneg_right hε (logarithmic_radical_nonneg x)
   linarith
 
-theorem exists_common_grade_exposure (hM : gradeExposedConj) (𝒯 : List RuleSystem) (h : ∀ T ∈ 𝒯, T.WellFormed) : ∃ J₀ Q, ∀ T ∈ 𝒯, T.IsGradeExposed J₀ Q := by
+theorem exists_common_grade_exposure (hM : gradeExposedConj) (𝒯 : List RuleSystem) (h : ∀ T ∈ 𝒯, T.WellFormed) : ∃ J₀ Q,
+    ∀ T ∈ 𝒯, T.IsGradeExposed J₀ Q := by
   induction 𝒯 with
   | nil => exact ⟨0, 0, by simp⟩
   | cons T l ih =>
@@ -99,7 +112,9 @@ theorem exists_common_grade_exposure (hM : gradeExposedConj) (𝒯 : List RuleSy
     refine ⟨max J J', max Q Q', List.forall_mem_cons.2 ⟨hT.mono (le_max_right _ _) (le_max_right _ _), fun T' hT' => ?_⟩⟩
     exact (hl T' hT').mono (le_max_left _ _) (le_max_left _ _)
 
-theorem uniform_of_explicit_tower_bounds {importedConstantSizeC importedBlockSize : ℕ → ℕ} {cF : ℕ → ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (hO : numberFieldVanishingReduction importedBlockSize)
+theorem uniform_of_explicit_tower_bounds {importedConstantSizeC importedBlockSize : ℕ → ℕ} {cF : ℕ → ℕ →
+    ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (hO :
+    numberFieldVanishingReduction importedBlockSize)
     (hF : IntegralTupleConstruction cF) (hA : nullMembershipStatement) (hG : HeightBoundReduction) : StatementData.Uniform3 := by
   intro ε hε d
   rcases Nat.eq_zero_or_pos d with rfl | hd

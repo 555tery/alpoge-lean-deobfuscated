@@ -9,41 +9,41 @@ import P.AdditionalResults.A.AlgebraicityOfThetaTorsionValues
 
 namespace PeriodLatticeRealization.PeriodEncodingEnumeration
 
-open Finset Matrix Transcendence.K BoundedFourierSystems
+open Finset Matrix Transcendence.K HeightConstants
 
 variable {R : Type} [CommRing R] [DecidableEq R] {g : ℕ}
 
 def minorRank2 {α β : Type} [Fintype α] [Fintype β] (A : α → β → R) : ℕ := (range (Fintype.card β + 1)).sup fun r =>
   if ∃ (i : Fin r → α) (j : Fin r → β), (of fun a b => A (i a) (j b)).det ≠ 0 then r else 0
 
-def CompatibleOrder (q : ℕ) (x y : (Fin g → ℤ) × (Fin g → ℤ)) : Prop := ∀ i, (q : ℤ) ∣ x.1 i - y.1 i ∧ (q : ℤ) ∣ x.2 i - y.2 i
+def ModEqPair (q : ℕ) (x y : (Fin g → ℤ) × (Fin g → ℤ)) : Prop := ∀ i, (q : ℤ) ∣ x.1 i - y.1 i ∧ (q : ℤ) ∣ x.2 i - y.2 i
 
-instance (q : ℕ) (x y : (Fin g → ℤ) × (Fin g → ℤ)) : Decidable (CompatibleOrder q x y) := by
-  unfold CompatibleOrder
+instance (q : ℕ) (x y : (Fin g → ℤ) × (Fin g → ℤ)) : Decidable (ModEqPair q x y) := by
+  unfold ModEqPair
   infer_instance
 
 variable {M : ℕ} (ζ : R) (y : LayeredIndex (Fin g) M → R)
 
-def int_matrix_ext_of_mod_mul_vec (l u : (Fin g → ℤ) × (Fin g → ℤ)) : R := ∑ r with CompatibleOrder M (l + u) (hBetaLe5.up r),
+def twistedThetaSum (l u : (Fin g → ℤ) × (Fin g → ℤ)) : R := ∑ r with ModEqPair M (l + u) (hBetaLe5.up r),
   let q := fun i => (l + u).1 i / M
   let q' := fun i => (l + u).2 i / M
   ζ ^ ((u.1 ⬝ᵥ l.2 - u.2 ⬝ᵥ l.1 + M ^ 2 * (q ⬝ᵥ q') + M * ((hBetaLe5.up r).1 ⬝ᵥ q' - (hBetaLe5.up r).2 ⬝ᵥ q)) % (2 * M ^ 2)).toNat * y r
 
-def interpolationEntry {D t : ℕ} (d : Fin g → Fin g → Fin (t + 1)) (μ : Fin D → LayeredIndex (Fin g) M) : R :=
+def gramConstrainedSum {D t : ℕ} (d : Fin g → Fin g → Fin (t + 1)) (μ : Fin D → LayeredIndex (Fin g) M) : R :=
   ∑ v ∈ Fintype.piFinset fun _ : Fin D => Fintype.piFinset fun _ : Fin g => Icc (-t : ℤ) t with
     (∀ j i, (M : ℤ) ∣ v j i - (hBetaLe5.up (μ j)).1 i) ∧ ∀ i i', ∑ j, (v j i + v j i').natAbs ^ 2 = (d i i').1,
       ζ ^ (2 * ((∑ j, v j ⬝ᵥ (hBetaLe5.up (μ j)).2) % M ^ 2).toNat)
 
-def ThetaInterpolationCriterion : Prop :=
+def IsAlgebraicThetaNull : Prop :=
   let D := algebraic_dependence_degree (thetaLocusComplexityBound g M)
-  let importedIteratedJumpAckermannBound := interpolationEntry (g := g) (M := M) (D := D) (t := thetaLocusComplexityBound g M ^ 3 * D) ζ
+  let importedIteratedJumpAckermannBound := gramConstrainedSum (g := g) (M := M) (D := D) (t := thetaLocusComplexityBound g M ^ 3 * D) ζ
   (ζ ^ (2 * M ^ 2) = 1 ∧ ∀ j ∈ Ioo 0 (2 * M ^ 2), ζ ^ j ≠ 1) ∧
-    (∀ a : LayeredIndex (Fin g) 4, ∃ b, CompatibleOrder (M / 2) (hBetaLe5.up b) ((M / 4) • hBetaLe5.up a) ∧ y b ≠ 0) ∧
+    (∀ a : LayeredIndex (Fin g) 4, ∃ b, ModEqPair (M / 2) (hBetaLe5.up b) ((M / 4) • hBetaLe5.up a) ∧ y b ≠ 0) ∧
       minorRank2 (fun o : Option _ => o.elim (fun μ => ∏ j, ζ ^ (∑ i, ((μ j).1 i : ℕ) * (μ j).2 i) * y (μ j)) importedIteratedJumpAckermannBound) =
         minorRank2 importedIteratedJumpAckermannBound
 
-instance : Decidable (ThetaInterpolationCriterion ζ y) := by
-  unfold ThetaInterpolationCriterion
+instance : Decidable (IsAlgebraicThetaNull ζ y) := by
+  unfold IsAlgebraicThetaNull
   infer_instance
 
 end PeriodLatticeRealization.PeriodEncodingEnumeration

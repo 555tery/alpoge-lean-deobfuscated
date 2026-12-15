@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PolynomialSizeEstimateStatements
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+namespace ArithmeticCore.Heights6.ExplicitInequalities2.Sized2
 
 open MvPolynomial
 
@@ -80,4 +80,4 @@ theorem substitution_bound_of_sum_mul_bounds : CoeffAbsSumSubadditive → CoeffA
   exact Finset.sum_le_sum fun m hm =>
     coeffAbsSum_bind_monomial_le hM f L hL hf m _ _ (le_totalDegree hm)
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+end ArithmeticCore.Heights6.ExplicitInequalities2.Sized2

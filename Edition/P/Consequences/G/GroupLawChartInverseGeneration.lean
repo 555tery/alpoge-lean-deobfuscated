@@ -82,9 +82,9 @@ theorem inv_ratio_mem_adjoin_of_cover [CharZero K] {θ : S.k} (hθ : Intermediat
     have h1 : a * (v : K) = 1 := congrArg Subtype.val hWitness
     rw [inv_eq_of_mul_eq_one_right h1]
     exact v.2
-  obtain ⟨V, hAV, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
-  have hzV : ∀ i, z i ∈ V := fun i => hAV (hAnalyticAux i)
-  have hQ : ∀ q : ℚ, (q : K) ∈ V := fun q => by simpa using hAV (Subalgebra.algebraMap_mem A q)
+  obtain ⟨V, hRangeLe, hV⟩ := Ideal.image_subset_nonunits_valuationSubring _ hI
+  have hzV : ∀ i, z i ∈ V := fun i => hRangeLe (hAnalyticAux i)
+  have hQ : ∀ q : ℚ, (q : K) ∈ V := fun q => by simpa using hRangeLe (Subalgebra.algebraMap_mem A q)
   have hk : ∀ c : S.k, algebraMap S.k K c ∈ V :=
     algebra_map_mem_of_primitive_element_mem S hθ V.toSubring hQ (hzV (some (.inl ())))
   have hA7 : V.valuation a < 1 := (V.mem_nonunits_iff).1 (hV ⟨f, Ideal.subset_span rfl, rfl⟩)

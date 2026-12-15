@@ -17,8 +17,8 @@ open MvPolynomial Module ArithmeticCore.V.Vojta
 variable (S : ProductCompatibility) {C : Type} [Field C] [CharZero C] [Algebra S.k C] [Algebra S.E C] [IsScalarTower S.k S.E C]
   {N p : ℕ} (θ : S.k) (lam : Fin p × Fin S.ω.g → S.E) (y : Fin N × Fin (S.r + 1) → C)
 
-theorem coord_mem_gen (jacobian_eq_prod_mul_log_jacobian : Fin N × Fin (S.r + 1)) : y jacobian_eq_prod_mul_log_jacobian ∈ gen (coordinateGenerators θ lam y) :=
-  IntermediateField.subset_adjoin _ _ ⟨some (.inr jacobian_eq_prod_mul_log_jacobian), rfl⟩
+theorem coord_mem_gen (idx34 : Fin N × Fin (S.r + 1)) : y idx34 ∈ gen (coordinateGenerators θ lam y) :=
+  IntermediateField.subset_adjoin _ _ ⟨some (.inr idx34), rfl⟩
 
 theorem lambda_mem_gen (ia : Fin p × Fin S.ω.g) : algebraMap S.E C (lam ia) ∈ gen (coordinateGenerators θ lam y) :=
   IntermediateField.subset_adjoin _ _ ⟨some (.inl ia), rfl⟩

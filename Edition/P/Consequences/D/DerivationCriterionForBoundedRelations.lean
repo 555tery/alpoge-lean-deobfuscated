@@ -96,14 +96,14 @@ theorem exists_bounded_reverse_relation {G : ℕ → ℕ} (hG : Size2.BoxEstimat
     have := ht.isAlgebraic
     rw [Subtype.range_coe] at this ⊢
     exact Algebra.IsAlgebraic.isAlgebraic (u i)
-  obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ := hG.2.2.1 EB g (Option t) z hFrameCond hOneLe
+  obtain ⟨H, hHNe5, hHBound9, hEstimate11⟩ := hG.2.2.1 EB g (Option t) z hFrameCond hOneLe
   have hgLe : G g ≤ G (G g) := by
     refine hGrowth9.1 ?_
     have h1 := hGrowth9.2 g
     have h2 : g + 2 ≤ (g + 2) ^ (g + 2) := Nat.le_self_pow (by omega) _
     omega
-  have hP0 : optionEquivLeft ℤ t H ≠ 0 := fun h => hHNonneg ((optionEquivLeft ℤ t).injective (h.trans (map_zero _).symm))
-  have hPb := BoundedSpecialisation.univariateCoefficientBound_optionEquivLeft hErrorBound
+  have hP0 : optionEquivLeft ℤ t H ≠ 0 := fun h => hHNe5 ((optionEquivLeft ℤ t).injective (h.trans (map_zero _).symm))
+  have hPb := BoundedSpecialisation.univariateCoefficientBound_optionEquivLeft hHBound9
   have hyEq2 : (y ∘ e) = Subtype.val := funext he
   refine ⟨(optionEquivLeft ℤ t H).map (rename e).toRingHom, ⟨(Polynomial.natDegree_map_le).trans
     (hPb.1.trans hgLe), fun k => ?_⟩, ?_, ?_⟩
@@ -130,9 +130,9 @@ theorem exists_bounded_relation_lead_ne_zero {C : Type} [Field C] [CharZero C] {
     (hu : AlgebraicIndependent ℚ u) {g : ℕ} {c : C} (hc : AlgOfSize2 g u c) :
     ∃ R : Polynomial (MvPolynomial τ ℤ), UnivariateCoefficientBound g R ∧ aeval u R.leadingCoeff ≠ 0 ∧
       R.eval₂ (aeval u).toRingHom c = 0 := by
-  obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ := hc
-  refine ⟨optionEquivLeft ℤ τ H, BoundedSpecialisation.univariateCoefficientBound_optionEquivLeft hErrorBound, ?_, ?_⟩
-  · refine aeval_int_ne_zero_of_algebraic_independent hu (Polynomial.leadingCoeff_ne_zero.2 fun h => hHNonneg ?_)
+  obtain ⟨H, hHNe5, hHBound9, hEstimate11⟩ := hc
+  refine ⟨optionEquivLeft ℤ τ H, BoundedSpecialisation.univariateCoefficientBound_optionEquivLeft hHBound9, ?_, ?_⟩
+  · refine aeval_int_ne_zero_of_algebraic_independent hu (Polynomial.leadingCoeff_ne_zero.2 fun h => hHNe5 ?_)
     exact (optionEquivLeft ℤ τ).injective (h.trans (map_zero _).symm)
   · rw [AlgHom.toRingHom_eq_coe, BoundedSpecialisation.eval2_optionEquivLeft_aeval]
     exact hEstimate11

@@ -9,7 +9,7 @@ import P.Periods.S.SymplecticEquivalenceOfThetaPeriods
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix NumberField
 
@@ -19,18 +19,18 @@ noncomputable def fourfoldPeriodMatrix (Ω : Matrix (Fin g) (Fin g) ℂ) :
     Matrix (Fin (g * 4)) ((Fin g ⊕ Fin g) × Fin 4) ℂ :=
   (blockDiagonal fun _ : Fin 4 => periodMatrix Ω).submatrix finProdFinEquiv.symm id
 
-def IsForm2 (P : Matrix (Fin g) κ ℂ) (W : Matrix (Fin g) (Fin g) ℂ) : Prop := IsPeriodMatrix W ∧
+def IsIsogenousPeriodMatrix (P : Matrix (Fin g) κ ℂ) (W : Matrix (Fin g) (Fin g) ℂ) : Prop := IsPeriodMatrix W ∧
   ∃ N : Matrix (Fin g) (Fin g) ℂ, N.det ≠ 0 ∧ ∀ z, z ∈ periodLattice3 W ↔ ∃ m : κ → ℤ,
     N *ᵥ z = P *ᵥ fun i => (m i : ℂ)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
-open ArithBounds ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters ArithBounds.FieldOfDefinitionBounds
-namespace PeriodLatticeRealization
+open ArithBounds ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters ArithBounds.TorsionTower
+namespace Reduction24
 
 open Matrix NumberField Module
 
@@ -50,14 +50,14 @@ theorem mem_fourfold_period_lattice_iff {h : ℕ} (Ω : Matrix (Fin h) (Fin h) �
   rw [e, submatrix_mulVec_equiv, eq_comm]
   rfl
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -70,14 +70,14 @@ theorem GeneratedBySmallTrace.mono (h : GeneratedBySmallTrace j E t) (le : t ≤
   refine ⟨n, hn, AddSubgroup.closure_mono (fun S hS => ?_) h⟩
   exact ⟨hS.1, hS.2.trans (by exact_mod_cast le)⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Module Height NumberField
 
@@ -85,12 +85,12 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] {j : Matrix κ κ ℝ} {E : M
   {P : Matrix (Fin g) κ ℂ}
 
 omit [DecidableEq κ] in
-theorem IsComplexStructure.card_absNorm_fiber_eq_finset_card (h : IsComplexStructure P j) : Fintype.card κ = Fintype.card (Fin g ⊕ Fin g) := by
+theorem IsComplexStructure.card_eq_twice_dim (h : IsComplexStructure P j) : Fintype.card κ = Fintype.card (Fin g ⊕ Fin g) := by
   let f : (κ → ℝ) →ₗ[ℝ] Fin g → ℂ :=
     P.mulVecLin.restrictScalars ℝ ∘ₗ Complex.ofRealAm.toLinearMap.compLeft κ
   simpa [finrank_pi_fintype, mul_two] using (LinearEquiv.ofBijective f h.2).finrank_eq
 
-theorem IsComplexStructure.mem_endomorphisms_iff_commute (h : IsComplexStructure P j) {U : Matrix κ κ ℤ} {A : Matrix (Fin g) (Fin g) ℂ}
+theorem IsComplexStructure.mem_endomorphismRing_of_intertwines (h : IsComplexStructure P j) {U : Matrix κ κ ℤ} {A : Matrix (Fin g) (Fin g) ℂ}
     (k : P * U.map ((↑) : ℤ → ℂ) = A * P) : U ∈ endomorphismRing j := by
   have m (X Y : Matrix κ κ ℝ) :
     (X * Y).map ((↑) : ℝ → ℂ) = X.map ((↑) : ℝ → ℂ) * Y.map ((↑) : ℝ → ℂ) :=
@@ -129,16 +129,16 @@ theorem IsComplexStructure.power2 {Ω : Matrix (Fin g) (Fin g) ℂ} {j} (h : IsC
   obtain ⟨⟨i, k⟩, rfl⟩ := finProdFinEquiv.surjective i
   exact (e _ i k).trans (congrFun (hx k) i)
 
-theorem IsPrincipalPolarization.exists_polarization_of_uniformization (h : IsComplexStructure P j) (p : IsPrincipalPolarization j E) :
+theorem IsPrincipalPolarization.exists_isogenous_period_matrix (h : IsComplexStructure P j) (p : IsPrincipalPolarization j E) :
     ∃ (W N : Matrix (Fin g) (Fin g) ℂ) (C : Matrix (Fin g ⊕ Fin g) κ ℤ)
       (D : Matrix κ (Fin g ⊕ Fin g) ℤ),
-      IsForm2 P W ∧ N.det ≠ 0 ∧ N * (periodMatrix W * C.map ((↑) : ℤ → ℂ)) = P ∧
+      IsIsogenousPeriodMatrix P W ∧ N.det ≠ 0 ∧ N * (periodMatrix W * C.map ((↑) : ℤ → ℂ)) = P ∧
         Cᵀ * -J (Fin g) ℤ * C = E ∧
         C * D = 1 := by
-  obtain ⟨W, N, C, s, d, e, f⟩ := exists_polarized_period_normal_form h p.alternating p.positive
+  obtain ⟨W, N, C, s, d, e, f⟩ := exists_normalized_period_matrix2 h p.alternating p.positive
   have inv : C * (E⁻¹ * (Cᵀ * -J (Fin g) ℤ)) = 1 :=
-    (mul_eq_one_comm_of_equiv (Fintype.equivOfCardEq h.card_absNorm_fiber_eq_finset_card)).1 (by
-    rw [Matrix.mul_assoc, f, nonsing_inv_mul _ p.hDetUnit])
+    (mul_eq_one_comm_of_equiv (Fintype.equivOfCardEq h.card_eq_twice_dim)).1 (by
+    rw [Matrix.mul_assoc, f, nonsing_inv_mul _ p.detIsUnit])
   have cast (m : κ → ℤ) : (P *ᵥ fun i => (m i : ℂ)) = N *ᵥ periodMatrix W *ᵥ fun i =>
     ((C *ᵥ m) i : ℂ) := by
     rw [← e, ← mulVec_mulVec, ← mulVec_mulVec]
@@ -152,54 +152,54 @@ theorem IsPrincipalPolarization.exists_polarization_of_uniformization (h : IsCom
     exact ⟨C *ᵥ m, (mulVec_injective_iff_isUnit.2 ((isUnit_iff_isUnit_det _).2 d.isUnit)
       (q.trans (cast m))).symm⟩
 
-theorem exists_proportional_theta_vectors (M₀ : M ≠ 0) (hAuxBound : 8 ∣ M) {n : ℕ} (hn : thetaHeightPigeonholeBound g M H ≤ n)
+theorem exists_theta_proportional (M₀ : M ≠ 0) (hBound104 : 8 ∣ M) {n : ℕ} (hn : thetaHeightPigeonholeBound g M H ≤ n)
     (L : Fin (n + 1) → Type)
     [∀ i, Field (L i)] [∀ i, NumberField (L i)] (z : ∀ i, AlgebraicThetaPoint g M (L i)) (hd : ∀ i,
       finrank ℚ (L i) ≤ H)
     (hy : ∀ i, mulHeight (z i).y ≤ H) :
       ∃ a b, a ≠ b ∧ ∃ c : ℂ, thetaNullValue M (z b).Ω = c • thetaNullValue M (z a).Ω := by
   classical
-  obtain ⟨Z, c, m⟩ := exists_zero_places_sum_eq_degree (boundedIntegerLists ((H * H) ^ H * 2 ^ H * H ^ H) (H + 1))
+  obtain ⟨Z, c, m⟩ := exists_finset_roots (boundedIntegerLists ((H * H) ^ H * 2 ^ H * H ^ H) (H + 1))
   obtain ⟨a, -, b, -, ne, q⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to (s := Finset.univ)
     (t := Fintype.piFinset fun _ => Z)
     (f := fun i (b : BoundedCoordinatePair (Fin g) M × BoundedCoordinatePair (Fin g) M) =>
       thetaNullValue M (z i).Ω b.1 / thetaNullValue M (z i).Ω b.2)
     (by simpa [Nat.lt_succ_iff] using (Nat.pow_le_pow_left c _).trans hn) fun i _ => by
       refine Finset.mem_coe.2 (Fintype.mem_piFinset.2 fun b => ?_)
-      obtain ⟨κ, kappa, e⟩ := (z i).hChartBounds
+      obtain ⟨κ, kappa, e⟩ := (z i).hMatches
       obtain ⟨l, a, o, r⟩ :=
         exists_bounded_annihilating_list (z i).i (hd i) ((mul_height_ratio_le (z i).y b.1 b.2).trans (hy i))
       refine m _ l a o ?_
       simpa only [e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ kappa,
         Function.comp_apply] using r
   obtain ⟨r, hr⟩ :=
-    Function.ne_iff.1 (extended_coord_ne_zero (z b).siegelProof (even_iff_two_dvd.2 (.trans (by decide) hAuxBound)) M₀ 0)
+    Function.ne_iff.1 (thetaCoordinates_ne_zero (z b).isPeriodMatrix (even_iff_two_dvd.2 (.trans (by decide) hBound104)) M₀ 0)
   replace hr : thetaNullValue M (z b).Ω r ≠ 0 := fun q => hr (by
-    rw [theta_coord_eq_translate (z b).siegelProof, twisted_translate, zero_add,
+    rw [theta_coord_eq_translate (z b).isPeriodMatrix, twisted_translate, zero_add,
       show theta7 _ _ = 0 from q, mul_zero, Pi.zero_apply])
   refine ⟨a, b, ne, thetaNullValue M (z b).Ω r / thetaNullValue M (z a).Ω r, funext fun s => ?_⟩
   rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, show _ / _ = _ / _ from congrFun q (s, r),
     div_mul_cancel₀ _ hr]
 
-theorem IsComplexStructure.polarization_bound_of_theta_heights (h : IsComplexStructure P j) (M₀ : M ≠ 0) (hAuxBound : 8 ∣ M)
+theorem IsComplexStructure.finitelyManyPolarizations_of_height (h : IsComplexStructure P j) (M₀ : M ≠ 0) (hBound104 : 8 ∣ M)
     (level : twiceFactorialPeriodBound g ∣ M) {n : ℕ}
-    (hn : thetaHeightPigeonholeBound g M H ≤ n) (k : ∀ W, IsForm2 P W →
+    (hn : thetaHeightPigeonholeBound g M H ≤ n) (k : ∀ W, IsIsogenousPeriodMatrix P W →
       ∃ (L : AlgebraicIntermediateField2) (_ : NumberField L) (z : AlgebraicThetaPoint g M L),
       z.Ω = W ∧ finrank ℚ L ≤ H ∧ mulHeight z.y ≤ H) : FinitelyManyPolarizations j n := fun F p => by
-  choose W N C D form det remaining_condition right_base_of_compatible_forms inv using fun i => (p i).exists_polarization_of_uniformization h
+  choose W N C D form det hPeriodic18 right_base_of_compatible_forms inv using fun i => (p i).exists_isogenous_period_matrix h
   choose L _ z e hd hy using fun i => k _ (form i)
-  obtain ⟨a, b, ne, c, q⟩ := exists_proportional_theta_vectors M₀ hAuxBound hn (fun i => L i) z hd hy
-  obtain ⟨T, U, t, u⟩ := exists_symplectic_period_change (z b) M₀ level (z a).siegelProof q
+  obtain ⟨a, b, ne, c, q⟩ := exists_theta_proportional M₀ hBound104 hn (fun i => L i) z hd hy
+  obtain ⟨T, U, t, u⟩ := exists_symplectic_of_theta_proportional (z b) M₀ level (z a).isPeriodMatrix q
   rw [e, e] at t
   have m {α β γ : Type} [Fintype β] (X : Matrix α β ℤ) (Y : Matrix β γ ℤ) :
       (X * Y).map ((↑) : ℤ → ℂ) = X.map ((↑) : ℤ → ℂ) * Y.map ((↑) : ℤ → ℂ) :=
     Matrix.map_mul (f := Int.castRingHom ℂ)
   obtain ⟨X, cancel⟩ : ∃ X : Matrix κ κ ℤ, C a * X = U * C b :=
     ⟨D a * (U * C b), by rw [← Matrix.mul_assoc, inv, Matrix.one_mul]⟩
-  refine ⟨a, b, ne, X, h.mem_endomorphisms_iff_commute (A := N a * T * (N b)⁻¹) ?_, ?_⟩
-  · conv_lhs => rw [← remaining_condition a, Matrix.mul_assoc, Matrix.mul_assoc, ← m, cancel, m,
+  refine ⟨a, b, ne, X, h.mem_endomorphismRing_of_intertwines (A := N a * T * (N b)⁻¹) ?_, ?_⟩
+  · conv_lhs => rw [← hPeriodic18 a, Matrix.mul_assoc, Matrix.mul_assoc, ← m, cancel, m,
       ← Matrix.mul_assoc _ (U.map _), ← t]
-    conv_rhs => rw [← remaining_condition b, Matrix.mul_assoc, nonsing_inv_mul_cancel_left _ _ (det b).isUnit]
+    conv_rhs => rw [← hPeriodic18 b, Matrix.mul_assoc, nonsing_inv_mul_cancel_left _ _ (det b).isUnit]
     simp only [Matrix.mul_assoc]
   · rw [← right_base_of_compatible_forms a, ← right_base_of_compatible_forms b, Matrix.mul_assoc, Matrix.mul_assoc, cancel, ← Matrix.mul_assoc,
       ← Matrix.mul_assoc,
@@ -207,6 +207,6 @@ theorem IsComplexStructure.polarization_bound_of_theta_heights (h : IsComplexStr
     conv_rhs => rw [← u]
     simp only [Matrix.mul_assoc, Matrix.mul_neg, Matrix.neg_mul]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

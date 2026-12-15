@@ -118,7 +118,7 @@ theorem normalized_bound_monic_aeval_of_inv {w : A} (huw : u * w = 1) (hw : w �
     normalized_bound_of_integral hmem (fun h => by simp [h] at hv1) (by simp [Place2.ord2, hv1])
   exact (hlog.pow _).of_mul_right2 (hRevSub ▸ hLogBound3)
 
-theorem HasBoundedNormalizedSecondCoordinate.locally_bounded_of_second_coordinate_zero [IsAlgClosed k] [hasGraphSizeBound k K] (hx : isSeparatingParameter k M.base_proof) (hu : M.HasBoundedNormalizedSecondCoordinate E P u)
+theorem HasBoundedNormalizedSecondCoordinate.locally_bounded_of_second_coordinate_zero [IsAlgClosed k] [hasGraphSizeBound k K] (hx : IsSeparatingElement k M.base_proof) (hu : M.HasBoundedNormalizedSecondCoordinate E P u)
     (hValEq : ((P.ord2 (M.red u) : ℤ) : k) ≠ 0) (hex : ∃ φ : M.Lift, M.IsLocallyBoundedLift E P φ) {ψ : M.Lift}
     (hψ : ψ.secondCoordinate u = 0) : M.IsLocallyBoundedLift E P ψ := by
   obtain ⟨φ, hφ⟩ := hex

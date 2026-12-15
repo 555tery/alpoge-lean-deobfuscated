@@ -16,7 +16,8 @@ namespace AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions
 variable [ArithmeticCore.Scales.logT]
 open MetricCone TowerApproximation
 theorem _root_.ArithmeticCore.Scales.eventually_forward_bounds_of_linear (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
-    [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (k k' : ℕ), 1 ≤ k →
+    [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
+        ∀ (p : PowerOfTwoConstraints C₀ s.J) (k k' : ℕ), 1 ≤ k →
         k < k' →
     TranscendenceBasisAlgSize s ((p.1 : ℕ) ^ n) (s.budget n C₀ k') (s.budget n C₀ k) := by
   filter_upwards [ArithmeticCore.Scales.eventually_integerLift_sizeParams n (C₀ := C₀) (by omega),
@@ -34,7 +35,8 @@ theorem _root_.ArithmeticCore.Scales.eventually_forward_bounds_of_linear (n : �
   have one : (1 : ℝ) ≤ s.base_proof n C₀ := le_trans (by linarith [one_le_pow₀ hJ1 (n := 5)]) low
   have hLeBudget : ∀ i, 1 ≤ i → s.base_proof n C₀ ≤ s.budget n C₀ i := fun i hi =>
     (Nat.le_self_pow (by omega) _).trans (Nat.le_add_right _ _)
-  refine ⟨s.two_le_budget _ _ _, s.two_le_budget _ _ _, fun X hX => (eventually_sizeParams_of_large_radius _ X (hLeBudget k' (by omega)) hX).2 p,
+  refine ⟨s.two_le_budget _ _ _, s.two_le_budget _ _ _, fun X hX => (eventually_sizeParams_of_large_radius _ X
+      (hLeBudget k' (by omega)) hX).2 p,
     fun Y hY => (eventually_sizeParams_of_large_radius _ Y (hLeBudget k hk) hY).2 p, ?_, ?_⟩
   · have pos : (0 : ℝ) < s.budget n C₀ k' := by exact_mod_cast NeZero.pos _
     rw [inv_pow, div_le_iff₀ pos, ← div_eq_inv_mul, le_div_iff₀ (by positivity), Sc.budget, Sc.budget]

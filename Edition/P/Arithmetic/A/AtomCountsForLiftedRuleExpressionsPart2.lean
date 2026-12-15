@@ -62,8 +62,8 @@ theorem atom_count_M_le : atomCount (G.InfiniteDepthScaling.M dep s : LatticeExp
   · next β l h =>
     rw [h, List.length_cons] at hlen
     rw [atom_count_inf_list, List.map_map]
-    have hFun : (atomCount ∘ G.InfiniteDepthScaling.slotCell dep s (V := V) : G.SignedDigitExpansion dep → ℕ) = fun _ => 2 := funext fun _ => rfl
-    rw [hFun, List.map_const', List.sum_replicate, smul_eq_mul, ← hlen]
+    have hCompConstTwo : (atomCount ∘ G.InfiniteDepthScaling.slotCell dep s (V := V) : G.SignedDigitExpansion dep → ℕ) = fun _ => 2 := funext fun _ => rfl
+    rw [hCompConstTwo, List.map_const', List.sum_replicate, smul_eq_mul, ← hlen]
     have h2 : atomCount (G.InfiniteDepthScaling.slotCell dep s β : LatticeExpression (G.StageDatum dep V)) = 2 := rfl
     rw [h2]
     omega
@@ -103,18 +103,18 @@ end InfiniteDepthScaling
 theorem atomCount_up_le : liftedAtomCountBound := by
   intro T s m h b x
   have hk := h.wf.card
-  have hEval : Fintype.card (G.SignedDigitExpansion T.dep) ≤ m ^ 2 := by
+  have hDepCardLeSq : Fintype.card (G.SignedDigitExpansion T.dep) ≤ m ^ 2 := by
     have h1 := card_signed_digit_expansion_le T.dep T.n fun l => (h.wf.dep l).2
     have h2 : Fintype.card T.ι * T.n ≤ m * m := Nat.mul_le_mul (hk.1.trans h.k) (hk.2.1.trans h.k)
     rw [sq]
     exact h1.trans h2
   have hm : 0 < m := lt_of_lt_of_le hk.2.2 h.k
-  have hHalfBound : 1 ≤ m ^ 2 := Nat.one_le_pow _ _ hm
+  have hOneLeMSq : 1 ≤ m ^ 2 := Nat.one_le_pow _ _ hm
   have hS : ∀ a : ArithmeticCore.Constraint T.ι T.V,
       atomCount (G.InfiniteDepthScaling.S (V := CoordinateFamily T) T.dep s (G.mapConstraint (fun v => ((v, b) : CoordinateFamily T)) a)) ≤ 7 * m ^ 2 := by
     intro a
     have h3 := atom_count_S_le (V := CoordinateFamily T) T.dep s (G.mapConstraint (fun v => ((v, b) : CoordinateFamily T)) a)
-    have h4 : max (Fintype.card (G.SignedDigitExpansion T.dep)) 1 ≤ m ^ 2 := max_le hEval hHalfBound
+    have h4 : max (Fintype.card (G.SignedDigitExpansion T.dep)) 1 ≤ m ^ 2 := max_le hDepCardLeSq hOneLeMSq
     generalize m ^ 2 = M at *
     omega
   exact atom_count_compose_le_mul _ _ hS x

@@ -18,12 +18,15 @@ namespace AuxiliaryTheory.PlanarValuation
 variable {r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)}
 
 open ProductRank in
-theorem dim_product_of_disjoint_supports (h : PartitionFiltrationModel r) {ρ : RankRealization r} (m : StepRealization ρ) {I I' : Finset BinaryIndex} (hd : Disjoint I I')
+theorem dim_product_of_disjoint_supports (h : PartitionFiltrationModel r) {ρ : RankRealization r} (m :
+    StepRealization ρ) {I I' : Finset BinaryIndex} (hd : Disjoint I I')
     (w : ProductExtension r I I') {ι κ : Type} [Fintype ι] [Fintype κ] (S : m.W.N.Sub ι) (T : m.W.N.Sub κ)
-    (hS : BasicGenerated (supportedSteps PartitionPath.ImportedChain m.F I) ι S) (hT : BasicGenerated (supportedSteps PartitionPath.ImportedChain m.F I') κ T) :
+    (hS : BasicGenerated (supportedSteps PartitionPath.ImportedChain m.F I) ι S) (hT : BasicGenerated
+        (supportedSteps PartitionPath.ImportedChain m.F I') κ T) :
     FiniteRankModel.size2 (M := m.W.N) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T := by
   obtain ⟨ρ'⟩ := w.r.nonempty_associated_structure
-  obtain ⟨W⟩ : Nonempty (UnitIntervalModel ρ' (w.A.pc PartitionPath.topPath, w.B.pc PartitionPath.topPath) (w.A.pr PartitionPath.topPath, w.B.pr PartitionPath.topPath)) :=
+  obtain ⟨W⟩ : Nonempty (UnitIntervalModel ρ' (w.A.pc PartitionPath.topPath, w.B.pc PartitionPath.topPath)
+      (w.A.pr PartitionPath.topPath, w.B.pr PartitionPath.topPath)) :=
     nonempty_interval_dimension_model _ _ _ le_sup_right (by rw [ρ'.M.rel_sup_left, ρ'.rel_U_K_eq_one]; exact ENNReal.ofReal_ne_top)
   have L := shared_interval_data_top_path ρ ρ'
   obtain ⟨S', hSEq, _, _, U, hU, hSUProp⟩ := exists_comparable_left_generated W m h hS

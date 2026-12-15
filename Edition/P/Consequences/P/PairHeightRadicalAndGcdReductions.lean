@@ -208,9 +208,11 @@ def ReciprocalDifferenceHeightBound (err : ℕ → ℝ → ℝ → ℝ) : Prop :
               rootDifferenceLogRadical S e x + ε * normalizedLogHeight (configurationCoordinates e x) + err d C (log |(discr L : ℝ)|)
 
 def ReciprocalBoundsOfPairEstimates : Prop :=
-  RootDifferencePairExists → RootAndDifferenceUnitsOff → RootDifferenceLogJacobian → ScaledTensorProductHeightFormula → TruncatedCountLeRootRadical →
+  RootDifferencePairExists → RootAndDifferenceUnitsOff → RootDifferenceLogJacobian → ScaledTensorProductHeightFormula →
+      TruncatedCountLeRootRadical →
     RootDifferenceSpecialization →
-      (SharpDiscriminantPairHeightBound → ReciprocalDifferenceHeightBound sharpError) ∧ (PairHeightConjecture → ReciprocalDifferenceHeightBound linearError)
+      (SharpDiscriminantPairHeightBound → ReciprocalDifferenceHeightBound sharpError) ∧ (PairHeightConjecture →
+          ReciprocalDifferenceHeightBound linearError)
 
 def ReciprocalHeightLowerBound : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] (N : ℕ) (e : Fin N → L) (A : Finset (Fin N)),
@@ -249,7 +251,8 @@ def CommonShiftedRootData : Prop :=
         homogenizedEval2 (g.comp (Polynomial.X - Polynomial.C c)) (a + c * b) b = homogenizedEval2 g a b
 
 def RadicalBoundOfReciprocalHeights : Prop :=
-  ReciprocalDifferenceHeightBound linearError → ReciprocalHeightLowerBound → SpecializedPointHeightUpperBound → RootRadicalLePolynomialRadical →
+  ReciprocalDifferenceHeightBound linearError → ReciprocalHeightLowerBound → SpecializedPointHeightUpperBound →
+      RootRadicalLePolynomialRadical →
     RationalNonvanishingDescent → RationalCastHeightFormula → CommonShiftedRootData → TwoPolynomialRadicalLowerBound
 
 def IntegerRadicalGcdInequalities : Prop :=
@@ -290,9 +293,11 @@ def PolynomialOrbitHeightBound : Prop :=
     log (max |(((polynomialIterate φ n).eval x₀ : ℤ) : ℝ)| 1) ≤ C * (d : ℝ) ^ n
 
 def OrbitGcdOfRadicalBound : Prop :=
-  TwoPolynomialRadicalLowerBound → IntegerRadicalGcdInequalities → IterateFiberSeparabilityAndDegree → PolynomialOrbitHeightBound → PolynomialOrbitGcdBound
+  TwoPolynomialRadicalLowerBound → IntegerRadicalGcdInequalities → IterateFiberSeparabilityAndDegree →
+      PolynomialOrbitHeightBound → PolynomialOrbitGcdBound
 
-def PolynomialBoundsOfRadicalBound : Prop := TwoPolynomialRadicalLowerBound → IntegerRadicalGcdInequalities → PolynomialValueGcdAndRadicalBounds
+def PolynomialBoundsOfRadicalBound : Prop := TwoPolynomialRadicalLowerBound → IntegerRadicalGcdInequalities →
+    PolynomialValueGcdAndRadicalBounds
 
 end PairHeightReductions2
 

@@ -11,12 +11,14 @@ open ArithmeticCore.V ArithmeticCore.V.Vojta CombinedExplicitBoundsForm Arithmet
 open ArithmeticCore.Complete2.IdealSheafHeightBounds.DeriveValuationJacobianWitness (algOfSize_inv algOfSize_div2)
 
 theorem estimate_from_generators_derivations : EstimateFromGeneratorsAndDerivations := by
-  intro present dual ext pole G G' hL additionLawsExistIff alg_of_size_finite_card_le2 alg model s n m N r X e t hs he ht hm f hfe hlog O hO
+  intro present dual ext pole G G' hL additionLawsExistIff alg_of_size_finite_card_le2 alg model s n m N r X
+      e t hs he ht hm f hfe hlog O hO
   have hG := hL.1
   obtain ⟨k, x, T, h₀, hx, top, hT, hFrameCond⟩ := present.exists_generating_tuple X hs
   have h₁ : s ≤ G (G s) := hG.le_growth_iterate 2 s
   have h₂ : 2 * s + 2 ≤ G (G s) := two_mul_add_two_le_iterate_two hG s
-  obtain ⟨hP, hD⟩ := DifferentialField.to_pair_size_and_coordinate_conditions h₀ hx top hT (s := G (G s)) ⟨hFrameCond.1.trans h₂, fun b => alg_of_size_mono2 h₂ (hFrameCond.2 b)⟩
+  obtain ⟨hP, hD⟩ := DifferentialField.to_pair_size_and_coordinate_conditions h₀ hx top hT (s :=
+      G (G s)) ⟨hFrameCond.1.trans h₂, fun b => alg_of_size_mono2 h₂ (hFrameCond.2 b)⟩
   have hn : n ≤ G' s := hL.le (i := 0) hs.2.1 (by norm_num)
   by_cases hf : f = 0
   · exact ⟨x ∘ T, ⟨hn, fun i => alg_of_size_mono2 (hL.le (i := 2) h₂ (by norm_num)) (hFrameCond.2 _)⟩, by simp [DifferentialField.Le, hf]⟩
@@ -29,7 +31,8 @@ theorem estimate_from_generators_derivations : EstimateFromGeneratorsAndDerivati
     rw [h0, map_zero, le_zero_iff, Valuation.zero_iff] at h₁
     simp [h₁] at hi₀
   let E : IndependentParameterField := ⟨X.K, Fin n, X.τ, X.basis.1⟩
-  obtain ⟨u, hu, hle⟩ := exists_bounded_log_jacobian_witness dual ext pole hG additionLawsExistIff alg_of_size_finite_card_le2 alg model hP hD (hm.trans h₁) (b := (e i)⁻¹)
+  obtain ⟨u, hu, hle⟩ := exists_bounded_log_jacobian_witness dual ext pole hG additionLawsExistIff
+      alg_of_size_finite_card_le2 alg model hP hD (hm.trans h₁) (b := (e i)⁻¹)
     (hT ▸ alg_of_size_mono2 (hG.lowerTail _).le (algOfSize_inv additionLawsExistIff E (he.2 i))) (inv_ne_zero hExpLe8) O hO.1
     (f := ∑ j, c j • e j) (by
       rw [Finset.sum_mul]

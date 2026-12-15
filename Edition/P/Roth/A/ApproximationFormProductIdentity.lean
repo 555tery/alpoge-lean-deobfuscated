@@ -39,7 +39,8 @@ theorem form_height_le_of_norm_le {m k : ℕ} (l : Fin m → F) (α : Fin k → 
     (hF : ∀ v : FinitePlace F,
       finiteNorm2 v (Fin.cons 1 l : Fin (m + 1) → F) ≤ finiteNorm2 v (Fin.cons 1 α : Fin (k + 1) → F)) :
     formHeight2 l ≤ formHeight2 α := by
-  have hR : relativeMultiplicativeHeight (Fin.cons 1 l : Fin (m + 1) → F) ≤ relativeMultiplicativeHeight (Fin.cons 1 α : Fin (k + 1) → F) := by
+  have hR : relativeMultiplicativeHeight (Fin.cons 1 l : Fin (m + 1) → F) ≤ relativeMultiplicativeHeight (Fin.cons 1 α :
+      Fin (k + 1) → F) := by
     unfold relativeMultiplicativeHeight
     refine mul_le_mul ?_ ?_ ?_ ?_
     · exact Finset.prod_le_prod₀ (fun w _ => pow_nonneg (zero_le_one.trans (one_le_infiniteNorm_cons_one w l)) _)

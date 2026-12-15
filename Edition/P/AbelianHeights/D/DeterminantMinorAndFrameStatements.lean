@@ -9,7 +9,7 @@ public import P.AbelianHeights.P.PDerivationChartStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open MvPolynomial
 
@@ -44,15 +44,15 @@ def DeterminantTransformationLaw : Prop :=
     [CommRing S] [CommRing R] [CommRing K] [Algebra B S] [Algebra R K] [CommRing B'] [CommRing S']
     [CommRing R'] [CommRing K'] [Algebra B' S'] [Algebra R' K'] [CharP R p]
     [CharP R' p] [CharP K' p] [Fintype σ] [DecidableEq σ] (𝒟 : DifferentialReductionData g n n' ι B S R K)
-    (otherDatum : DifferentialReductionData g n n' ι B' S' R' K') (φ : 𝒟.Morphism2 otherDatum) (μ : 𝒟.FormData J L)
-    (μ' : otherDatum.FormData J L) (u v : R') (f : σ → B) (W : B) (F : JacobianCoordinates ℤ f W) (δ : B → R)
-    (hDeltaMem2 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) (δ' : B → R') (uniformizer : Fin g → otherDatum.forms2)
+    (TargetDatum : DifferentialReductionData g n n' ι B' S' R' K') (φ : 𝒟.Morphism2 TargetDatum) (μ : 𝒟.FormData J L)
+    (μ' : TargetDatum.FormData J L) (u v : R') (f : σ → B) (W : B) (F : JacobianCoordinates ℤ f W) (δ : B → R)
+    (basePoint9 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) (δ' : B → R') (basePoint10 : Fin g → TargetDatum.forms2)
     (β : Fin r → J) (γ : Fin g ⊕ Fin r → L), μ'.FormRankAtMost r →
-    μ.FormsCompatible μ' φ u v → IsPDerivation p 𝒟.base 1 δ → 𝒟.hasWittPair p F δ hDeltaMem2 ϖ →
-    IsPDerivation p (φ.mapCoefficients5.comp 𝒟.base) 1 δ' → φ.FrobeniusFrameCondition p 1 δ' uniformizer →
-      eval₂ φ.mapCoefficients5 (fun i => δ' (f i)) (μ.polynomial β γ hDeltaMem2 ϖ) =
-        u ^ r * v ^ (g + r) * φ.matrix.det ^ p * φ.mapCoefficients5 (𝒟.base W) ^ (p * g) *
-          μ'.formDeterminant (RingHom.id R') β γ fun a => μ'.evalForm2 (RingHom.id R') (uniformizer a)
+    μ.FormsCompatible μ' φ u v → IsPDerivation p 𝒟.base 1 δ → 𝒟.hasWittPair p F δ basePoint9 ϖ →
+    IsPDerivation p (φ.onBase2.comp 𝒟.base) 1 δ' → φ.FrobeniusFrameCondition p 1 δ' basePoint10 →
+      eval₂ φ.onBase2 (fun i => δ' (f i)) (μ.polynomial β γ basePoint9 ϖ) =
+        u ^ r * v ^ (g + r) * φ.matrix.det ^ p * φ.onBase2 (𝒟.base W) ^ (p * g) *
+          μ'.formDeterminant (RingHom.id R') β γ fun a => μ'.evalForm2 (RingHom.id R') (basePoint10 a)
 
 def wedgeEvaluationAssembly : Prop := JacobianDeltaCorrection → FrameTwistDecomposition → MinorMatrixScaling → coefficientMinorModSpan → DeterminantTransformationLaw
 
@@ -61,12 +61,12 @@ def frameChangeInvariance : Prop :=
     [CommRing R] [CommRing K] [Algebra B S] [Algebra R K] [CharP R p] [CharP K p]
     [Fintype σ] [DecidableEq σ] [CommRing A] (𝒟 : DifferentialReductionData g n n' ι B S R K) (μ : 𝒟.FormData J L)
     (f f' : σ → B) (W W' : B) (F : JacobianCoordinates ℤ f W) (F' : JacobianCoordinates ℤ f' W') (δ : B → R)
-    (hDeltaMem2 weight7 : Fin g → 𝒟.forms2) (ϖ uniformizer : σ → Fin g → 𝒟.forms2) (y : R →+* A) (η : B → A)
+    (basePoint9 weight7 : Fin g → 𝒟.forms2) (ϖ basePoint10 : σ → Fin g → 𝒟.forms2) (y : R →+* A) (η : B → A)
     (β : Fin r → J) (γ : Fin g ⊕ Fin r → L), μ.FormRankAtMost r →
-    IsPDerivation p 𝒟.base 1 δ → 𝒟.hasWittPair p F δ hDeltaMem2 ϖ → 𝒟.hasWittPair p F' δ weight7 uniformizer →
+    IsPDerivation p 𝒟.base 1 δ → 𝒟.hasWittPair p F δ basePoint9 ϖ → 𝒟.hasWittPair p F' δ weight7 basePoint10 →
     IsPDerivation p (y.comp 𝒟.base) 1 η →
-      y (𝒟.base W') ^ (p * g) * eval₂ y (fun i => η (f i)) (μ.polynomial β γ hDeltaMem2 ϖ) =
-        y (𝒟.base W) ^ (p * g) * eval₂ y (fun i => η (f' i)) (μ.polynomial β γ weight7 uniformizer)
+      y (𝒟.base W') ^ (p * g) * eval₂ y (fun i => η (f i)) (μ.polynomial β γ basePoint9 ϖ) =
+        y (𝒟.base W) ^ (p * g) * eval₂ y (fun i => η (f' i)) (μ.polynomial β γ weight7 basePoint10)
 
 def frameInvarianceAssembly : Prop :=
   JacobianDeltaCorrection → FrameTwistDecomposition → MinorMatrixScaling → coefficientMinorModSpan → frameChangeInvariance
@@ -84,4 +84,4 @@ def TranslationInvarianceSpecializes : Prop :=
 
 def TranslationInvarianceReduction : Prop := polyEqOfEvalEqInfinite → TranslationInvarianceSpecializes
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

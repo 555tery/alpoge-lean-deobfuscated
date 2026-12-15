@@ -33,7 +33,7 @@ theorem derivation_eval_bivariate2 (C : SaturatedFiltration Ω) (i : K →+* Alg
     simp only [eval₂_mul, eval₂_C, eval₂_X_pow, map_mul, map_natCast, eval₂_natCast]
   rw [e1, e2, hDerivativeEvalSum, map_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Derivation.leibniz, Derivation.leibniz_pow, hρ (P.coeff j), Derivation.map_aeval, C.leadCoeff_eq_one, derivative_map, ← hρ,
+  rw [Derivation.leibniz, Derivation.leibniz_pow, hρ (P.coeff j), Derivation.map_aeval, C.hDOne5, derivative_map, ← hρ,
     ← hρ]
   simp only [smul_eq_mul, nsmul_eq_mul]
   ring

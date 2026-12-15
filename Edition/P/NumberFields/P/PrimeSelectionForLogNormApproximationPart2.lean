@@ -28,12 +28,12 @@ private lemma filtered_factors_prod_ne_zero (p : Ideal R → Prop) [DecidablePre
     ((normalizedFactors I).filter p).prod ≠ 0 :=
   ne_zero_of_dvd_ne_zero hI (filtered_factors_prod_dvd p hI)
 
-private lemma pred_of_filtered_prod_le_maximal (p : Ideal R → Prop) [DecidablePred p] {I 𝔪 : Ideal R} (hMaxIdeal : 𝔪.IsMaximal)
+private lemma pred_of_filtered_prod_le_maximal (p : Ideal R → Prop) [DecidablePred p] {I 𝔪 : Ideal R} (hMaximal11 : 𝔪.IsMaximal)
     (h : ((normalizedFactors I).filter p).prod ≤ 𝔪) : p 𝔪 := by
-  obtain ⟨q, hq, hqLe⟩ := (Ideal.IsPrime.multiset_prod_le hMaxIdeal.isPrime).1 h
+  obtain ⟨q, hq, hqLe⟩ := (Ideal.IsPrime.multiset_prod_le hMaximal11.isPrime).1 h
   have hprime := prime_of_normalized_factor q (Multiset.mem_of_mem_filter hq)
   have hmax : q.IsMaximal := (Ideal.isPrime_of_prime hprime).isMaximal hprime.ne_zero
-  rw [← hmax.eq_of_le hMaxIdeal.ne_top hqLe]
+  rw [← hmax.eq_of_le hMaximal11.ne_top hqLe]
   exact Multiset.of_mem_filter hq
 
 variable {k : ℕ} [DecidableEq (Ideal R)] (U : Fin k → Ideal R) (hU : ∀ v, U v ≠ 0) (w : Ideal R → Fin k)
@@ -53,11 +53,11 @@ private lemma assigned_factors_prod_dvd {v v' : Fin k} {G : Ideal R} (hG : G ≤
     exact hw 𝔭 v
   · exact Nat.zero_le _
 
-private lemma ideal_dvd_assigned_mul_pairwise_prod (G : Fin k → Fin k → Ideal R) (hGNonneg : ∀ v v', G v v' ≠ 0)
+private lemma ideal_dvd_assigned_mul_pairwise_prod (G : Fin k → Fin k → Ideal R) (hGNeZero4 : ∀ v v', G v v' ≠ 0)
     (hG : ∀ v v', v ≠ v' → G v v' ≤ U v ⊔ U v') (v : Fin k) :
     U v ∣ ((normalizedFactors (U v)).filter (w · = v)).prod * ∏ v' ∈ Finset.univ.erase v, G v v' := by
   have ha := filtered_factors_prod_ne_zero (w · = v) (hU v)
-  have hP : ∏ v' ∈ Finset.univ.erase v, G v v' ≠ 0 := Finset.prod_ne_zero_iff.2 fun v' _ => hGNonneg v v'
+  have hP : ∏ v' ∈ Finset.univ.erase v, G v v' ≠ 0 := Finset.prod_ne_zero_iff.2 fun v' _ => hGNeZero4 v v'
   rw [dvd_iff_normalizedFactors_le_normalizedFactors (hU v) (mul_ne_zero ha hP), normalizedFactors_mul ha hP,
     normalized_factors_filtered_prod, Multiset.le_iff_count]
   intro 𝔭
@@ -223,7 +223,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
         exact ⟨D, fun _ => hD⟩
   choose D hDCondition using hD'
   set G : Fin k → Fin k → Ideal (𝓞 F) := fun v v' => if v = v' then 1 else Ideal.span {(D v v' : 𝓞 F)} with hGEq2
-  have hGNonneg : ∀ v v', G v v' ≠ 0 := fun v v' => by
+  have hGNeZero4 : ∀ v v', G v v' ≠ 0 := fun v v' => by
     by_cases h : v = v'
     · simp [hGEq2, h]
     · simp only [hGEq2, h, ↓reduceIte, Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot, Int.cast_eq_zero]
@@ -236,7 +236,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
   have hANe : ∀ v, A v ≠ 0 := fun v => filtered_factors_prod_ne_zero _ (hU v)
   have hADvd : ∀ v, A v ∣ U v := fun v => filtered_factors_prod_dvd _ (hU v)
   have hUDvd : ∀ v, U v ∣ A v * ∏ v' ∈ Finset.univ.erase v, G v v' :=
-    ideal_dvd_assigned_mul_pairwise_prod U hU w hw G hGNonneg hG
+    ideal_dvd_assigned_mul_pairwise_prod U hU w hw G hGNeZero4 hG
   have hgen : ∀ (ℓ : Nat.Primes) v, ∃ (a : 𝓞 F) (𝔟 : Ideal (𝓞 F)), a ≠ 0 ∧ 𝔟 ≠ ⊥ ∧
       Ideal.span {a} = A v * 𝔟 ∧ 𝔟 ⊔ Ideal.span {((ℓ : ℕ) : 𝓞 F)} = ⊤ := fun ℓ v => by
     have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
@@ -261,12 +261,12 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
       exact le_bot_iff.1 (h ▸ le_sup_left))
     have hCoprime : J ⊔ Ideal.span {((ℓ : ℕ) : 𝓞 F)} = ⊤ := by
       by_contra hNonzero
-      obtain ⟨𝔪, hMaxIdeal, hle⟩ := Ideal.exists_le_maximal _ hNonzero
+      obtain ⟨𝔪, hMaximal11, hle⟩ := Ideal.exists_le_maximal _ hNonzero
       have key : ∀ v₀, Ideal.span {a ℓ v₀} ≤ 𝔪 → w 𝔪 = v₀ := fun v₀ h => by
         rw [ha] at h
-        rcases hMaxIdeal.isPrime.mul_le.1 h with h | h
-        · exact pred_of_filtered_prod_le_maximal (w · = v₀) hMaxIdeal h
-        · refine absurd (top_le_iff.1 ?_) hMaxIdeal.ne_top
+        rcases hMaximal11.isPrime.mul_le.1 h with h | h
+        · exact pred_of_filtered_prod_le_maximal (w · = v₀) hMaximal11 h
+        · refine absurd (top_le_iff.1 ?_) hMaximal11.ne_top
           rw [← hFamily14 ℓ v₀]
           exact sup_le h (le_sup_right.trans hle)
       exact hvv' ((key v (le_sup_left.trans (le_sup_left.trans hle))).symm.trans
@@ -283,7 +283,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
       exact hANe v
     have hNormNe : Ideal.absNorm (∏ v' ∈ Finset.univ.erase v, G v v') ≠ 0 := by
       rw [Ne, Ideal.absNorm_eq_zero_iff]
-      exact Finset.prod_ne_zero_iff.2 fun v' _ => hGNonneg v v'
+      exact Finset.prod_ne_zero_iff.2 fun v' _ => hGNeZero4 v v'
     have hPadic : ∀ ℓ : Nat.Primes,
         padicValInt ℓ (Algebra.norm ℤ (a ℓ v)) = (Ideal.absNorm (A v)).factorization ℓ := fun ℓ => by
       have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
@@ -306,7 +306,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
       rw [map_prod, Nat.cast_prod, Real.log_prod fun v' _ => by
         have h : Ideal.absNorm (G v v') ≠ 0 := by
           rw [Ne, Ideal.absNorm_eq_zero_iff]
-          exact hGNonneg v v'
+          exact hGNeZero4 v v'
         exact_mod_cast h]
       calc ∑ v' ∈ Finset.univ.erase v, Real.log (Ideal.absNorm (G v v'))
           ≤ ∑ v' ∈ Finset.univ.erase v, (Module.finrank ℚ F : ℝ) * X := Finset.sum_le_sum fun v' hv' => by

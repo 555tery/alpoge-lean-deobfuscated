@@ -6,7 +6,7 @@ has a nonzero multiple generated additively by elements of explicitly bounded tr
 import P.AdditionalResults.S.SimilitudeIndexAndEntryBounds
 import P.AdditionalResults.S.SkewHermitianCongruenceSimilitudes
 
-namespace EndomorphismBounds
+namespace WeilHeight
 
 open Matrix Module
 
@@ -14,10 +14,10 @@ variable {R : Type} [Ring R] [StarRing R] {τ : R →+ ℤ} {N : ℕ}
 
 def boundedTraceSpan (τ : R →+ ℤ) (s : ℕ) : Submodule ℤ R := Submodule.span ℤ {y | τ (star y * y) ≤ s}
 
-theorem bounded_trace_span_mono : Monotone (boundedTraceSpan τ) :=
+theorem boundedTraceSpan_monotone : Monotone (boundedTraceSpan τ) :=
   fun _ _ h => Submodule.span_mono fun _ hy => le_trans (α := ℤ) hy (Nat.cast_le.2 h)
 
-theorem IsPositiveSubmultiplicativeTrace.mul_mem_endomorphisms (hτ : IsPositiveSubmultiplicativeTrace τ) {s : ℕ} {x y : R} (hx : x ∈ boundedTraceSpan τ s) (hy : y ∈ boundedTraceSpan τ s) :
+theorem IsPositiveSubmultiplicativeTrace.mul_mem_boundedTraceSpan_sq (hτ : IsPositiveSubmultiplicativeTrace τ) {s : ℕ} {x y : R} (hx : x ∈ boundedTraceSpan τ s) (hy : y ∈ boundedTraceSpan τ s) :
     x * y ∈ boundedTraceSpan τ (s ^ 2) := by
   have := Submodule.mul_mem_mul hx hy
   rw [boundedTraceSpan, Submodule.span_mul_span] at this
@@ -37,11 +37,11 @@ theorem IsPositiveSubmultiplicativeTrace.star_mem_bounded_trace_span (hτ : IsPo
   | add y z _ _ hy hz => simpa using add_mem hy hz
   | smul a y _ hy => simpa only [star_zsmul] using Submodule.smul_mem _ a hy
 
-def IsPositiveSubmultiplicativeTrace.saturatedIdeal (hτ : IsPositiveSubmultiplicativeTrace τ) {s n : ℕ} (h1 : τ 1 ≤ s) (hn : n ≠ 0)
+def IsPositiveSubmultiplicativeTrace.boundedSpanSubalgebra (hτ : IsPositiveSubmultiplicativeTrace τ) {s n : ℕ} (h1 : τ 1 ≤ s) (hn : n ≠ 0)
     (h : ∀ x ∈ boundedTraceSpan τ (s ^ 2), n • x ∈ boundedTraceSpan τ s) : StarSubalgebra ℤ R where
   carrier := {x | ∃ m : ℕ, m ≠ 0 ∧ m • x ∈ boundedTraceSpan τ s}
   mul_mem' := fun ⟨a, ha, hx⟩ ⟨b, hb, hy⟩ => ⟨n * (a * b), by positivity, by
-    simpa only [smul_mul_smul_comm, smul_smul] using h _ (hτ.mul_mem_endomorphisms hx hy)⟩
+    simpa only [smul_mul_smul_comm, smul_smul] using h _ (hτ.mul_mem_boundedTraceSpan_sq hx hy)⟩
   add_mem' := fun ⟨a, ha, hx⟩ ⟨b, hb, hy⟩ => ⟨a * b, by positivity, by
     simpa only [smul_add, smul_smul, mul_comm b] using add_mem (nsmul_mem hx b) (nsmul_mem hy a)⟩
   algebraMap_mem' r := ⟨1, one_ne_zero, by
@@ -92,7 +92,7 @@ theorem mem_of_saturated_and_divisible {S : Submodule ℤ M} (hS : ∀ n : ℕ, 
 
 end
 
-theorem GoodReductionFinitenessBound.exists_smul_mem_of_finiteIndex [Module.Free ℤ R] [Module.Finite ℤ R] (hτ : IsPositiveSubmultiplicativeTrace τ) (h1 : τ 1 ≤ N)
+theorem GoodReductionFinitenessBound.exists_nsmul_mem [Module.Free ℤ R] [Module.Finite ℤ R] (hτ : IsPositiveSubmultiplicativeTrace τ) (h1 : τ 1 ≤ N)
     (hr : finrank ℤ R ≤ N ^ 2) (h : GoodReductionFinitenessBound R (Fin 4) N) (x : R) :
     ∃ n : ℕ, n ≠ 0 ∧ n • x ∈ AddSubgroup.closure {y | τ (star y * y) ≤ traceGenerationBound N} := by
   have : IsAddTorsionFree R := .of_isTorsionFree ℤ R
@@ -101,22 +101,22 @@ theorem GoodReductionFinitenessBound.exists_smul_mem_of_finiteIndex [Module.Free
   have h0 : N + 1 ≤ t := Nat.le_mul_of_pos_left _ (pow_pos (zero_lt_one.trans (hF _)) 2)
   have mono : Monotone fun k => t ^ 2 ^ k := fun _ _ hk =>
     Nat.pow_le_pow_right (by omega) (Nat.pow_le_pow_right two_pos hk)
-  obtain ⟨k, hk, n, hn, hs⟩ := exists_smul_le_of_monotone ((bounded_trace_span_mono (τ := τ)).comp mono)
+  obtain ⟨k, hk, n, hn, hs⟩ := exists_smul_le_of_monotone ((boundedTraceSpan_monotone (τ := τ)).comp mono)
   have hStrictAtK : t ≤ t ^ 2 ^ k := Nat.le_self_pow (by positivity) t
-  let S := hτ.saturatedIdeal (s := t ^ 2 ^ k) (h1.trans (Nat.cast_le.2 (by omega))) hn (by
+  let S := hτ.boundedSpanSubalgebra (s := t ^ 2 ^ k) (h1.trans (Nat.cast_le.2 (by omega))) hn (by
     rw [← pow_mul, ← pow_succ]
     exact hs)
   have sat : ∀ d : ℕ, d ≠ 0 → ∀ x, d • x ∈ S → x ∈ S := fun d hd x ⟨m, hm, hx⟩ =>
     ⟨m * d, mul_ne_zero hm hd, by rwa [mul_smul]⟩
   obtain ⟨m, hm, hx⟩ : x ∈ S := mem_of_saturated_and_divisible (S := Subalgebra.toSubmodule S.toSubalgebra) sat
     (fun α => by
-      obtain ⟨a, a', ha, u, hu⟩ := (h.equiv_reindex (finSumFinEquiv (m := 2) (n := 2))).exists_graph_congruence_similitude
+      obtain ⟨a, a', ha, u, hu⟩ := (h.of_equiv4 (finSumFinEquiv (m := 2) (n := 2))).exists_graph_congruence_similitude
         (d := fun k => Nat.fermatNumber (k + 1)) (b := fun k => 2 ^ (2 ^ (k : ℕ) - 1)) (fun k => by
           have := Nat.two_pow_pos k
           rw [Nat.fermatNumber, ← pow_mul, show 4 = 2 ^ 2 from rfl, ← pow_add]
           congr 2
           omega) (σ := !![0, α; -star α, 0]) (by ext i j; fin_cases i <;> fin_cases j <;> simp)
-      refine ⟨_, hF (a + 1), hu.exists_sub_smul_mem_of_covBy hτ S (sat _ (ne_zero_of_lt (hF _))) (ne_zero_of_lt (hF _))
+      refine ⟨_, hF (a + 1), hu.exists_entry_sub_smul_mem hτ S (sat _ (ne_zero_of_lt (hF _))) (ne_zero_of_lt (hF _))
         (ne_zero_of_lt (hF _)) (Nat.coprime_fermatNumber_fermatNumber fun h => ha (Fin.ext (by omega)))
         (fun i k => ⟨1, one_ne_zero, ?_⟩) 0 1⟩
       rw [one_smul]
@@ -128,6 +128,6 @@ theorem GoodReductionFinitenessBound.exists_smul_mem_of_finiteIndex [Module.Free
       exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.fermatNumber_mono a.2) (Nat.fermatNumber_mono a'.2)) N.le_succ) x
   refine ⟨m, hm, ?_⟩
   rw [← Submodule.span_int_eq_addSubgroupClosure]
-  exact bounded_trace_span_mono (mono (hk.trans hr)) hx
+  exact boundedTraceSpan_monotone (mono (hk.trans hr)) hx
 
-end EndomorphismBounds
+end WeilHeight

@@ -11,8 +11,8 @@ public import P.Vojta.D.DeterminantVolumeAndDerivationAlgebra
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.stages2
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria.Assumptions2
 
 def importedIteratedJumpAckermannBound {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {κ : Type} (Φ : Finset X.K) (m : X.K → κ → 𝒮.𝔸.L) (i : ℕ) (w : Option Nat.Primes) :
     Φ → κ → ℚ := fun f a => by classical exact if X.admissibleTermAssignment i w f then 𝒮.𝔸.val i (m f a) else 0
@@ -109,15 +109,15 @@ def CoordinateRowBoundStep : Prop :=
   ScaledEmbeddingsExist → SmallCombinationOrRowTransform → TowerExcessComparison → RankReductionOfSmallCombination → FirstIntegralCriterion → FirstIntegralHeightBound → CoordinateRowTransformBound
 
 theorem row_transform_of_local (values : PlaceResidueProperties) (importedMixedShimuraHeightsProof : DegreeEstimates) (expansion : DerivationBasisExpansion) (dual : DualDerivationsExist)
-    (lintegral_fiber_tsum_change_variables : ScaledEmbeddingsExist) (preliminary_hypotheses : FirstIntegralCriterion) (space : FirstIntegralHeightBound) (slot_optional_label_card_le : ProductFormulaProperties) (pivot : PivotNormalization)
+    (reduction9 : ScaledEmbeddingsExist) (preliminary_hypotheses : FirstIntegralCriterion) (space : FirstIntegralHeightBound) (slot_optional_label_card_le : ProductFormulaProperties) (pivot : PivotNormalization)
     (bounds2 : VolumeLemmasFromPivot) (transfer : seminormTransference) (lattice : PrimeMatrixEstimate) (short : PadicImplication)
     (bracket : DerivationIndependence) (jacobianMatrix : DerivationImplication) (limit : VolumeLimitStep) (sum : LimitInequalityStep)
-    (adjoin : RationalExtensionReduction) (curve : DerivationFrameExtensionReduction) (symmetricTowerExcess : ExtensionMonotoneStep) (auxiliary_structure_of_components : ContactApproximationReduction)
+    (adjoin : RationalExtensionReduction) (places : DerivationFrameExtensionReduction) (symmetricTowerExcess : ExtensionMonotoneStep) (auxiliary_structure_of_components : ContactApproximationReduction)
     (mono : SubsetBoundFromExtension) (dichotomy : SmallCombinationOrRowTransformReduction) (step : RankReductionStep) (free : CoordinateRowBoundStep) : CoordinateRowTransformBound :=
-  let limitData := limit values slot_optional_label_card_le expansion
-  let tagCoordMap := symmetricTowerExcess values lintegral_fiber_tsum_change_variables expansion (curve dual expansion) limitData (sum values slot_optional_label_card_le) (bounds2 pivot).2.2
-  free lintegral_fiber_tsum_change_variables (dichotomy values importedMixedShimuraHeightsProof slot_optional_label_card_le limitData (short transfer lattice)) (mono tagCoordMap)
-    (step values (adjoin lintegral_fiber_tsum_change_variables) (curve dual expansion) (jacobianMatrix bracket) tagCoordMap
-      (auxiliary_structure_of_components values slot_optional_label_card_le limitData (sum values slot_optional_label_card_le) (bounds2 pivot).1 (bounds2 pivot).2.1 bracket)) preliminary_hypotheses space
+  let limitValue := limit values slot_optional_label_card_le expansion
+  let expansionSum := symmetricTowerExcess values reduction9 expansion (places dual expansion) limitValue (sum values slot_optional_label_card_le) (bounds2 pivot).2.2
+  free reduction9 (dichotomy values importedMixedShimuraHeightsProof slot_optional_label_card_le limitValue (short transfer lattice)) (mono expansionSum)
+    (step values (adjoin reduction9) (places dual expansion) (jacobianMatrix bracket) expansionSum
+      (auxiliary_structure_of_components values slot_optional_label_card_le limitValue (sum values slot_optional_label_card_le) (bounds2 pivot).1 (bounds2 pivot).2.1 bracket)) preliminary_hypotheses space
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

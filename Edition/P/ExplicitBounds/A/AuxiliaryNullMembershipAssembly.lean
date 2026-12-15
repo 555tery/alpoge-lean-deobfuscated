@@ -101,7 +101,8 @@ theorem one_le_relation_degree_bound : 1 ≤ complexityBound N q d t u := by
   exact Nat.one_le_pow _ _ (by omega)
 
 private theorem kappa11_lower_bounds (hd : 1 ≤ d) :
-    N * (importedKappa9 N q t + importedKappa8 N q) ≤ importedKappa11 N q d t ∧ d * N ≤ importedKappa11 N q d t ∧ 1 ≤ importedKappa9 N q t + importedKappa8 N q := by
+    N * (importedKappa9 N q t + importedKappa8 N q) ≤ importedKappa11 N q d t ∧ d * N ≤ importedKappa11 N q d t ∧
+        1 ≤ importedKappa9 N q t + importedKappa8 N q := by
   have hs : 1 ≤ importedKappa8 N q := by unfold importedKappa8; omega
   refine ⟨?_, ?_, by omega⟩
   swap
@@ -158,13 +159,16 @@ theorem frobenius_lift_mem_relation_space_of_sum (hR : LiftedRelationMembership)
     (matrixIndex : Fin d → Fin q)
     (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i : Fin d) :
     wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-            (X (PresentationVariable.seventhSingleton, i) * X (PresentationVariable.a, i) + X (PresentationVariable.eighthSingleton, i) * X (PresentationVariable.fifthSingleton, i) - C (M₀ : PrimeCoordinates.PrimeFieldClosure p)) ∈
+            (X (PresentationVariable.seventhSingleton, i) * X (PresentationVariable.a,
+                i) + X (PresentationVariable.eighthSingleton, i) * X (PresentationVariable.fifthSingleton,
+                i) - C (M₀ : PrimeCoordinates.PrimeFieldClosure p)) ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
         (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)) := by
   have h := hR N q d t u p R σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (.inr (.inr (.inr (.inr 3)))) i
       (one_le_relation_degree_bound N q d t u)
   have hx : auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (.inr (.inr (.inr (.inr 3)))) =
-      X PresentationVariable.seventhSingleton * X PresentationVariable.a + X PresentationVariable.eighthSingleton * X PresentationVariable.fifthSingleton - C (M₀ : R) := rfl
+      X PresentationVariable.seventhSingleton * X PresentationVariable.a + X PresentationVariable.eighthSingleton *
+          X PresentationVariable.fifthSingleton - C (M₀ : R) := rfl
   rw [hx] at h
   simpa only [map_sub, map_add, map_mul, rename_X, map_X, rename_C, map_C, RingHom.coe_comp,
       Function.comp_apply,
@@ -182,11 +186,15 @@ theorem auxiliary_null_membership_of_bounds : ProductClosureAssembly := by
   have hWeightG : variableWeight N q d t c h' PresentationVariable.g = N := rfl
   obtain ⟨ex, hex⟩ := hC p (PresentationVariable N q d) (PresentationEquation N q d) d (wittOrder N q t) (complexityBound N q d t u)
     (halfWeightBudget N q d t u) (stageIncrement N q d t) (d * (initialExponent N q d t + stageIncrement N q d t))
-    (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)) distinguishedVariable (variableWeight N q d t c h')
+    (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t +
+        1)) distinguishedVariable (variableWeight N q d t c h')
         (nullWeightThreshold N q d t u h')
-    (nullExponent N q d t u) (stageExponent3 N q d t u) PresentationVariable.a PresentationVariable.fifthSingleton PresentationVariable.seventhSingleton PresentationVariable.eighthSingleton M₀ (liftedEnergyGProduct p N q d t)
-    (d * (initialExponent N q d t * ((2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) * hDEq2 N q d t + 2 * importedKappa11 N q d t) +
-      stageIncrement N q d t * N)) h δ hd (by simp [PresentationVariable.a, PresentationVariable.fifthSingleton, PresentationVariable.one2]) hMExtra
+    (nullExponent N q d t u) (stageExponent3 N q d t u) PresentationVariable.a PresentationVariable.fifthSingleton
+        PresentationVariable.seventhSingleton PresentationVariable.eighthSingleton M₀ (liftedEnergyGProduct p N q d t)
+    (d * (initialExponent N q d t * ((2 * importedKappa11 N q d t + 1 / (2 * hDEq2 N q d t)) * hDEq2 N q d t +
+        2 * importedKappa11 N q d t) +
+      stageIncrement N q d t * N)) h δ hd (by simp [PresentationVariable.a, PresentationVariable.fifthSingleton,
+          PresentationVariable.one2]) hMExtra
     (variableWeight_nonneg N q d t hd c h' hc hh)
     (fun j hj1 _ => by
       obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩

@@ -9,7 +9,8 @@ import P.Arithmetic.F.FlatnessAuxiliaryStatements
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination ArithmeticCore.NumberFields Module
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination
+    ArithmeticCore.NumberFields Module
 
 namespace FinalAssembly2
 

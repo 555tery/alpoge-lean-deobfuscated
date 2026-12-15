@@ -9,7 +9,7 @@ public import P.Arithmetic.B.BoundedShearAndLeadingCoefficient
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent.QuantitativeMatrixDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms.QuantitativeMatrixDescent
 open MvPolynomial IntermediateField
 
 def constantCoeffExponent (b : ℕ) : ℕ := b + b * (b + 1)
@@ -61,10 +61,10 @@ theorem nat_abs_monomial_eval_bound {X b s : ℕ} {x : ℤ} {e : Fin s → ℕ} 
     rw [show 3 * b = b + b + b by ring, pow_add, pow_add]
   rw [h3]
   have hsq : 1 + (b : ℤ) * b ≤ (X : ℤ) ^ b * (X : ℤ) ^ b := by nlinarith
-  have hsb : (s : ℤ) * (b * (X : ℤ) ^ b) ≤ b * (b * (X : ℤ) ^ b) :=
+  have hMulLe61 : (s : ℤ) * (b * (X : ℤ) ^ b) ≤ b * (b * (X : ℤ) ^ b) :=
     mul_le_mul_of_nonneg_right hs' (by positivity)
   calc |x + ∑ i, (e i : ℤ) * y i| ≤ |x| + |∑ i, (e i : ℤ) * y i| := abs_add_le _ _
-    _ ≤ (X : ℤ) ^ b + b * (b * (X : ℤ) ^ b) := add_le_add hx' (hsum.trans hsb)
+    _ ≤ (X : ℤ) ^ b + b * (b * (X : ℤ) ^ b) := add_le_add hx' (hsum.trans hMulLe61)
     _ = (1 + (b : ℤ) * b) * (X : ℤ) ^ b := by ring
     _ ≤ (X : ℤ) ^ b * (X : ℤ) ^ b * (X : ℤ) ^ b := mul_le_mul_of_nonneg_right hsq hP0
 
@@ -97,19 +97,19 @@ theorem specialization_map_eq {s : ℕ} (χ : IntegralFunctionRing s →+* ℂ) 
   rw [map_zero, Polynomial.hom_eval₂, ← hχ, ← hy, ← Polynomial.hom_eval₂, ← Polynomial.aeval_def,
     minpoly.aeval, map_zero]
 
-theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hHC : ComplexGrowthBoundProperties) (hExistsCharacter : ComplexSpecializationExists) (hEntropyBound2 : MonicRootGrowthBound)
-    (hSizeAux : PolynomialRootLifting) (hCardAux : MinpolyAndComplementaryFactorBounds) {G : ℕ → ℕ} (hG : ∀ b, relationHeightExponent b ≤ G b) {X b s r d : ℕ}
+theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hIntegral59 : ComplexGrowthBoundProperties) (hExistsCharacter : ComplexSpecializationExists) (hInput35 : MonicRootGrowthBound)
+    (hRLtL : PolynomialRootLifting) (hClosure23 : MinpolyAndComplementaryFactorBounds) {G : ℕ → ℕ} (hG : ∀ b, relationHeightExponent b ≤ G b) {X b s r d : ℕ}
     {a : Fin d → ℚ} (S : SumProductState X b (s + 1) r a) (hd : s + 1 + r = d) (hX : 2 ≤ X) (hdb : d ≤ b)
     (hrel : HasBoundedRelation X b S.leftCoordinateMap) : Nonempty (SumProductState X (G b) s (r + 1) a) := by
   obtain ⟨H, hRelSpec, hHs, hHeightBound⟩ := hrel
   have hb : 1 ≤ b := by omega
-  have hsb : s + 1 ≤ b := by omega
+  have hMulLe61 : s + 1 ≤ b := by omega
   have hX1 : 1 ≤ X := by omega
   have hCoeffBound := hG b
   have hThreeLe : 3 * b ≤ G b := ((Nat.le_add_left (3 * b) _).trans (Nat.le_add_right _ _)).trans hCoeffBound
   have hMulAddLe : constantCoeffExponent b * b + b ≤ G b := (Nat.le_add_left _ _).trans hCoeffBound
   have hbound : ∀ β, β ≤ scaledIntegralSizeBound b + generatorSizeExponent b → (s + 1) * (b * b * β + b * b) ≤ G b := fun β hβ =>
-    (Nat.mul_le_mul hsb (Nat.add_le_add_right (Nat.mul_le_mul_left _ hβ) _)).trans
+    (Nat.mul_le_mul hMulLe61 (Nat.add_le_add_right (Nat.mul_le_mul_left _ hβ) _)).trans
       (((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)).trans hCoeffBound)
   obtain ⟨e, h₀, he, hh₀, hlc⟩ := exists_bounded_shear_constant_lead H hRelSpec
   have heLe : ∀ i, e i ≤ b := fun i => (he i).trans hHs.1
@@ -134,55 +134,55 @@ theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hHC : Comple
     · exact RingHom.congr_fun (RingHom.ext_int ((χ.comp integralClosureInclusion).comp C)
         (((algebraMap ℚ ℂ).comp (aeval t').toRingHom).comp C)) c
     · simp [hChiSpec]
-  have hMapAux17 : ∀ P : IntegerPolynomialRing s, χ (integralClosureInclusion P) = algebraMap ℚ ℂ (aeval t' P) := fun P => RingHom.congr_fun hχ P
-  have hChiSpec2 : ∀ c : ℤ, χ (integralClosureInclusion (C c)) = (c : ℂ) := fun c => by rw [hMapAux17]; simp
+  have hChiEmbedEval : ∀ P : IntegerPolynomialRing s, χ (integralClosureInclusion P) = algebraMap ℚ ℂ (aeval t' P) := fun P => RingHom.congr_fun hχ P
+  have hChiEmbedConst : ∀ c : ℤ, χ (integralClosureInclusion (C c)) = (c : ℂ) := fun c => by rw [hChiEmbedEval]; simp
   have hShearNe : shearMatrix e H ≠ 0 := fun h => by rw [h, Polynomial.natDegree_zero] at hD; omega
   have hqm : ((Polynomial.integralNormalization (shearMatrix e H)).map integralClosureInclusion).Monic :=
     (Polynomial.monic_integralNormalization hShearNe).map _
-  have hMapLeadingCoeff : (χ.comp integralClosureInclusion) (shearMatrix e H).leadingCoeff = (h₀ : ℂ) := by rw [hlc, RingHom.comp_apply, hChiSpec2]
+  have hChiLeadingCoeff : (χ.comp integralClosureInclusion) (shearMatrix e H).leadingCoeff = (h₀ : ℂ) := by rw [hlc, RingHom.comp_apply, hChiEmbedConst]
   have hNormRoot : (((Polynomial.integralNormalization (shearMatrix e H)).map integralClosureInclusion).map χ).IsRoot
       ((h₀ : ℂ) * algebraMap ℚ ℂ (S.leftCoordinateMap 0)) := by
-    rw [Polynomial.IsRoot.def, Polynomial.map_map, Polynomial.eval_map, ← hMapLeadingCoeff,
+    rw [Polynomial.IsRoot.def, Polynomial.map_map, Polynomial.eval_map, ← hChiLeadingCoeff,
       Polynomial.integralNormalization_eval₂_leadingCoeff_mul hD, hχ, ← Polynomial.hom_eval₂, hShearEq, map_zero,
       mul_zero]
-  obtain ⟨τ, hTauRoot, hTauSpec⟩ := hSizeAux s _ χ _ hqm hNormRoot
+  obtain ⟨τ, hTauRoot, hTauSpec⟩ := hRLtL s _ χ _ hqm hNormRoot
   have hTauBound : HasComplexGrowthBound X (integralSizeExponent b) τ := by
-    refine hEntropyBound2 X (constantCoeffExponent b + b * constantCoeffExponent b) s _ τ hX hqm (fun j => ?_) hTauRoot
+    refine hInput35 X (constantCoeffExponent b + b * constantCoeffExponent b) s _ τ hX hqm (fun j => ?_) hTauRoot
     rw [Polynomial.coeff_map, Polynomial.integralNormalization_coeff]
     split_ifs
-    · rw [map_one]; exact integral_size_mono hHC hX (integral_size_one hHC hX) (Nat.zero_le _)
+    · rw [map_one]; exact integral_size_mono hIntegral59 hX (integral_size_one hIntegral59 hX) (Nat.zero_le _)
     · rw [hlc, map_mul, map_pow]
-      refine integral_size_mono hHC hX (integral_size_mul hHC hX (integral_size_of_small_poly hHC hX (hPolyBounds.2 j))
-        (integral_size_pow hHC hX (integral_size_of_small_poly hHC hX (small_poly_C (σ := Fin s) hConstLe)) _)) ?_
+      refine integral_size_mono hIntegral59 hX (integral_size_mul hIntegral59 hX (integral_size_of_small_poly hIntegral59 hX (hPolyBounds.2 j))
+        (integral_size_pow hIntegral59 hX (integral_size_of_small_poly hIntegral59 hX (small_poly_C (σ := Fin s) hConstLe)) _)) ?_
       exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (by omega)) _
-  have hqDeg : (((Polynomial.integralNormalization (shearMatrix e H)).map integralClosureInclusion).map (IntegralFunctionRing s).val.toRingHom).natDegree
+  have hMappedNormalizationDegree : (((Polynomial.integralNormalization (shearMatrix e H)).map integralClosureInclusion).map (IntegralFunctionRing s).val.toRingHom).natDegree
       ≤ b := le_trans (by apply Polynomial.natDegree_map_le) (le_trans (by apply Polynomial.natDegree_map_le)
         ((nat_degree_integral_normalization_le _).trans hHeadCoeff))
   have hValEq : ∀ y : IntegralFunctionRing s, (IntegralFunctionRing s).val.toRingHom y = (y : FunctionFieldAlgebraicClosure s) := fun _ => rfl
-  obtain ⟨intermediateField2, -, hE4, hFieldSpec, hEFamily⟩ := exists_finite_extension (⊥ : IntermediateField (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s)) b
-    (τ : FunctionFieldAlgebraicClosure s) _ (hqm.map _) hqDeg
+  obtain ⟨intermediateField, -, hExtension, hFieldSpec, hExtensionFamily⟩ := exists_finite_extension (⊥ : IntermediateField (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s)) b
+    (τ : FunctionFieldAlgebraicClosure s) _ (hqm.map _) hMappedNormalizationDegree
     (fun j => by
       rw [Polynomial.coeff_map, Polynomial.coeff_map, hValEq, coe_int_poly_embed]
       exact IntermediateField.algebraMap_mem _ _)
     (Polynomial.IsRoot.map hTauRoot)
-  rw [IntermediateField.finrank_bot, one_mul] at hEFamily
+  rw [IntermediateField.finrank_bot, one_mul] at hExtensionFamily
   have hScaledBound : HasComplexGrowthBound X (scaledIntegralSizeBound b) (integralClosureInclusion (C (h₀ ^ (b - 1) * S.scale)) * τ) :=
-    integral_size_mul hHC hX (integral_size_of_small_poly hHC hX (small_poly_C (nat_abs_pow_mul_le_pow hX hConstLe S.scaleBounds.2 (by omega)))) hTauBound
-  have hMemField : ((integralClosureInclusion (C (h₀ ^ (b - 1) * S.scale)) * τ : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈ intermediateField2 := by
-    have hc : ((integralClosureInclusion (C (h₀ ^ (b - 1) * S.scale)) : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈ intermediateField2 := by
+    integral_size_mul hIntegral59 hX (integral_size_of_small_poly hIntegral59 hX (small_poly_C (nat_abs_pow_mul_le_pow hX hConstLe S.leadingBound.2 (by omega)))) hTauBound
+  have hMemField : ((integralClosureInclusion (C (h₀ ^ (b - 1) * S.scale)) * τ : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈ intermediateField := by
+    have hc : ((integralClosureInclusion (C (h₀ ^ (b - 1) * S.scale)) : IntegralFunctionRing s) : FunctionFieldAlgebraicClosure s) ∈ intermediateField := by
       rw [coe_int_poly_embed]; exact IntermediateField.algebraMap_mem _ _
-    rw [MulMemClass.coe_mul]; exact mul_mem hc hE4
-  have hPowBound8 : (h₀ : ℂ) ^ b = (h₀ : ℂ) ^ (b - 1) * h₀ := by rw [← pow_succ, Nat.sub_add_cancel hb]
+    rw [MulMemClass.coe_mul]; exact mul_mem hc hExtension
+  have hPowSplit : (h₀ : ℂ) ^ b = (h₀ : ℂ) ^ (b - 1) * h₀ := by rw [← pow_succ, Nat.sub_add_cancel hb]
   have hChiScaled : χ (integralClosureInclusion (C (h₀ ^ (b - 1) * S.scale)) * τ) =
       algebraMap ℚ ℂ ((h₀ : ℚ) ^ b * S.scale * S.leftCoordinateMap 0) := by
-    rw [map_mul, hChiSpec2, hTauSpec, map_mul, map_mul, map_pow, map_intCast, map_intCast, hPowBound8]
+    rw [map_mul, hChiEmbedConst, hTauSpec, map_mul, map_mul, map_pow, map_intCast, map_intCast, hPowSplit]
     push_cast; ring
   have hExistsY : ∀ j : Fin r, ∃ y : IntegralFunctionRing s, HasComplexGrowthBound X (generatorSizeExponent b) y ∧
       (∃ E : IntermediateField (RationalFunctionField4 s) (FunctionFieldAlgebraicClosure s), (y : FunctionFieldAlgebraicClosure s) ∈ E ∧ FiniteDimensional (RationalFunctionField4 s) E ∧
         Module.finrank (RationalFunctionField4 s) E ≤ b * b) ∧
       χ y = algebraMap ℚ ℂ ((h₀ : ℚ) ^ b * S.scale * ∑ l, (S.left (Sum.inr j) l : ℚ) * a l) := by
     intro j
-    obtain ⟨hMLe, hMs, hMAux⟩ := S.compat2 j
+    obtain ⟨hMLe, hMs, hMAux⟩ := S.entries2 j
     generalize S.eqn j = M at hMLe hMs hMAux
     generalize ∑ l, (S.left (Sum.inr j) l : ℚ) * a l = u at hMAux ⊢
     have hEvalZero : M.eval₂ (aeval S.leftCoordinateMap).toRingHom (S.scale * u) = 0 := hMAux
@@ -195,7 +195,7 @@ theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hHC : Comple
           χ' z = h₀ ^ (b * (M.natDegree - k)) * (shearMatrix e (M.coeff k)).eval₂ (χ'.comp integralClosureInclusion) c := by
       intro k
       obtain ⟨hCoeffBounds, hCoeffSpec⟩ := small_shear_and_degree_le hSC e (M.coeff k) hX heLe (hMs.2 k)
-      refine integral_size_scaled_eval hHC hX _ (hCoeffBounds.mono hX1 le_rfl (stage_le_bound b)) ?_ h₀
+      refine integral_size_scaled_eval hIntegral59 hX _ (hCoeffBounds.mono hX1 le_rfl (stage_le_bound b)) ?_ h₀
         (hConstLe.trans (Nat.pow_le_pow_right hX1 (stage_le_bound b))) τ hTauBound
       rcases lt_or_ge k M.natDegree with hk | hk
       · exact hCoeffSpec.trans (Nat.le_mul_of_pos_right b (by omega))
@@ -221,44 +221,44 @@ theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hHC : Comple
       rw [Finset.sum_congr rfl e1, ← Finset.mul_sum, h2, ← mul_add, add_comm, hEvalZero, mul_zero]
     set Q : Polynomial (IntegralFunctionRing s) := Polynomial.X ^ n + ∑ k ∈ Finset.range n, Polynomial.C (z k) * Polynomial.X ^ k
       with hQ
-    have hDenPos : ∀ j, Q.coeff j = if j = n then 1 else if j < n then z j else 0 := coeff_monic_sum n z
+    have hQCoeff : ∀ j, Q.coeff j = if j = n then 1 else if j < n then z j else 0 := coeff_monic_sum n z
     have hQDeg : Q.natDegree ≤ n := Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun N hN => by
-      rw [hDenPos, ite_eq_right (by omega), ite_eq_right (by omega)]
-    have hQMonic : Q.Monic := Polynomial.monic_of_natDegree_le_of_coeff_eq_one n hQDeg (by rw [hDenPos, ite_eq_left rfl])
+      rw [hQCoeff, ite_eq_right (by omega), ite_eq_right (by omega)]
+    have hQMonic : Q.Monic := Polynomial.monic_of_natDegree_le_of_coeff_eq_one n hQDeg (by rw [hQCoeff, ite_eq_left rfl])
     have hQRoot : (Q.map χ).IsRoot (algebraMap ℚ ℂ ((h₀ : ℚ) ^ b * S.scale * u)) := by
       rw [Polynomial.IsRoot.def, Polynomial.eval_map, hQ]
       simp only [Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul,
         Polynomial.eval₂_C, hChiZ]
       rw [← map_zero (algebraMap ℚ ℂ), ← key]
       simp only [map_add, map_sum, map_mul, map_pow]
-    obtain ⟨y, hYBound, hYSpec⟩ := hSizeAux s Q χ _ hQMonic hQRoot
+    obtain ⟨y, hYBound, hYSpec⟩ := hRLtL s Q χ _ hQMonic hQRoot
     refine ⟨y, ?_, ?_, hYSpec⟩
-    · refine hEntropyBound2 X ((b * b + 1) * integralSizeExponent b + (b * b + 1)) s Q y hX hQMonic (fun k => ?_) hYBound
-      rw [hDenPos]
+    · refine hInput35 X ((b * b + 1) * integralSizeExponent b + (b * b + 1)) s Q y hX hQMonic (fun k => ?_) hYBound
+      rw [hQCoeff]
       split_ifs with h1 h2
-      · exact integral_size_mono hHC hX (integral_size_one hHC hX) (Nat.zero_le _)
+      · exact integral_size_mono hIntegral59 hX (integral_size_one hIntegral59 hX) (Nat.zero_le _)
       · have hm : b * (n - k) ≤ b * b := Nat.mul_le_mul_left b (by omega)
-        exact integral_size_mono hHC hX (hHEval2 k)
+        exact integral_size_mono hIntegral59 hX (hHEval2 k)
           (Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.succ_le_succ hm)) (Nat.succ_le_succ hm))
-      · exact integralSize_zero hHC hX _
-    · have hle : (RationalFunctionField4 s)⟮(τ : FunctionFieldAlgebraicClosure s)⟯ ≤ intermediateField2 := IntermediateField.adjoin_simple_le_iff.mpr hE4
-      obtain ⟨E, -, hP3, hEField, hE⟩ := exists_finite_extension intermediateField2 n (y : FunctionFieldAlgebraicClosure s) (Q.map (IntegralFunctionRing s).val.toRingHom)
+      · exact integralSize_zero hIntegral59 hX _
+    · have hle : (RationalFunctionField4 s)⟮(τ : FunctionFieldAlgebraicClosure s)⟯ ≤ intermediateField := IntermediateField.adjoin_simple_le_iff.mpr hExtension
+      obtain ⟨E, -, hE9, hDeg19, hE⟩ := exists_finite_extension intermediateField n (y : FunctionFieldAlgebraicClosure s) (Q.map (IntegralFunctionRing s).val.toRingHom)
         (hQMonic.map _) (le_trans (by apply Polynomial.natDegree_map_le) hQDeg)
         (fun k => by
-          rw [Polynomial.coeff_map, hDenPos]
+          rw [Polynomial.coeff_map, hQCoeff]
           split_ifs
           · rw [map_one]; exact one_mem _
           · rw [hValEq]; exact hle (hAlgebraic k)
           · rw [map_zero]; exact zero_mem _)
         (Polynomial.IsRoot.map hYBound)
-      exact ⟨E, hP3, hEField, hE.trans (Nat.mul_le_mul hEFamily hnb)⟩
-  choose hYBox hEntryBound2 hExistsSpace hEntryEval using hExistsY
+      exact ⟨E, hE9, hDeg19, hE.trans (Nat.mul_le_mul hExtensionFamily hnb)⟩
+  choose elems2 hEntryBound2 hSpec53 hEntryEval using hExistsY
   have hLeftEq : (fun j : Fin s => ∑ l, (((inverseShearMatrix3 (r := r) e * S.left) (Sum.inl j) l : ℤ) : ℚ) * a l) = t' := by
     funext j
     simp only [mul_shift_inl_apply, Int.cast_sub, Int.cast_mul, Int.cast_natCast, sub_mul, Finset.sum_sub_distrib,
       mul_assoc, ← Finset.mul_sum]
     rfl
-  have hSumEq4 : ∑ l, (((inverseShearMatrix3 (r := r) e * S.left) (Sum.inr 0) l : ℤ) : ℚ) * a l = S.leftCoordinateMap 0 := by
+  have hRowSumEq : ∑ l, (((inverseShearMatrix3 (r := r) e * S.left) (Sum.inr 0) l : ℤ) : ℚ) * a l = S.leftCoordinateMap 0 := by
     simp only [row_update_apply, Fin.cons_zero]; rfl
   have hInrSucc : ∀ j : Fin r, ∑ l, (((inverseShearMatrix3 (r := r) e * S.left) (Sum.inr j.succ) l : ℤ) : ℚ) * a l =
       ∑ l, (S.left (Sum.inr j) l : ℚ) * a l := fun j => by simp only [row_update_apply, Fin.cons_succ]
@@ -267,10 +267,10 @@ theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hHC : Comple
     right := S.right * basisMatrix (r := r) e
     inv := ⟨?_, ?_, ?_, ?_⟩
     scale := h₀ ^ b * S.scale
-    scaleBounds := ⟨mul_ne_zero (pow_ne_zero _ hh₀) S.scaleBounds.1,
-      (nat_abs_pow_mul_le_pow hX hConstLe S.scaleBounds.2 le_rfl).trans (Nat.pow_le_pow_right hX1 hMulAddLe)⟩
-    eqn := Fin.cons (minpoly (IntegerPolynomialRing s) (integralClosureInclusion (C (h₀ ^ (b - 1) * S.scale)) * τ)) fun j => minpoly (IntegerPolynomialRing s) (hYBox j)
-    compat2 := fun i => ?_ }⟩
+    leadingBound := ⟨mul_ne_zero (pow_ne_zero _ hh₀) S.leadingBound.1,
+      (nat_abs_pow_mul_le_pow hX hConstLe S.leadingBound.2 le_rfl).trans (Nat.pow_le_pow_right hX1 hMulAddLe)⟩
+    eqn := Fin.cons (minpoly (IntegerPolynomialRing s) (integralClosureInclusion (C (h₀ ^ (b - 1) * S.scale)) * τ)) fun j => minpoly (IntegerPolynomialRing s) (elems2 j)
+    entries2 := fun i => ?_ }⟩
   · show inverseShearMatrix3 (r := r) e * S.left * (S.right * basisMatrix (r := r) e) = 1
     calc inverseShearMatrix3 (r := r) e * S.left * (S.right * basisMatrix (r := r) e) = inverseShearMatrix3 (r := r) e * (S.left * S.right) * basisMatrix (r := r) e := by
           simp only [Matrix.mul_assoc]
@@ -298,29 +298,29 @@ theorem height_bound_of_relation (hSC : SmallPolynomialProperties) (hHC : Comple
         exact (S.inv.2.2.2 _ _).trans (Nat.pow_le_pow_right hX1 (by omega))
   · refine Fin.cases ?_ (fun j => ?_) i
     · refine ⟨minpoly.monic (integralClosure.isIntegral _), ?_, ?_⟩
-      · exact (@hCardAux X (scaledIntegralSizeBound b) (b * b) s intermediateField2 hFieldSpec _ hMemField hX (hEFamily.trans (Nat.le_mul_of_pos_left b hb))
+      · exact (@hClosure23 X (scaledIntegralSizeBound b) (b * b) s intermediateField hFieldSpec _ hMemField hX (hExtensionFamily.trans (Nat.le_mul_of_pos_left b hb))
           hScaledBound).1.mono hX1 le_rfl (hbound _ (Nat.le_add_right _ _))
       · simp only [Fin.cons_zero]
-        rw [hLeftEq, hSumEq4, show ((h₀ ^ b * S.scale : ℤ) : ℚ) * S.leftCoordinateMap 0 =
+        rw [hLeftEq, hRowSumEq, show ((h₀ ^ b * S.scale : ℤ) : ℚ) * S.leftCoordinateMap 0 =
           (h₀ : ℚ) ^ b * S.scale * S.leftCoordinateMap 0 by push_cast; ring]
         exact specialization_map_eq χ t' hχ _ _ hChiScaled
     · refine ⟨minpoly.monic (integralClosure.isIntegral _), ?_, ?_⟩
-      · obtain ⟨E, hP3, hEField, hE⟩ := hExistsSpace j
-        exact (@hCardAux X (generatorSizeExponent b) (b * b) s E hEField _ hP3 hX hE (hEntryBound2 j)).1.mono hX1 le_rfl
+      · obtain ⟨E, hE9, hDeg19, hE⟩ := hSpec53 j
+        exact (@hClosure23 X (generatorSizeExponent b) (b * b) s E hDeg19 _ hE9 hX hE (hEntryBound2 j)).1.mono hX1 le_rfl
           (hbound _ (Nat.le_add_left _ _))
       · simp only [Fin.cons_succ]
         rw [hLeftEq, hInrSucc, show ((h₀ ^ b * S.scale : ℤ) : ℚ) * ∑ l, (S.left (Sum.inr j) l : ℚ) * a l =
           (h₀ : ℚ) ^ b * S.scale * ∑ l, (S.left (Sum.inr j) l : ℚ) * a l by push_cast; ring]
         exact specialization_map_eq χ t' hχ _ _ (hEntryEval j)
 
-end ArithmeticCore.UniformSelection.HeightDescent.QuantitativeMatrixDescent
+end ArithmeticCore.UniformSelection.PolyNorms.QuantitativeMatrixDescent
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open QuantitativeMatrixDescent
 
 theorem effective_bound_of_auxiliary_data : specializationFromInputs := by
-  intro hSC hHC hExistsCharacter hEntropyBound2 _ hSizeAux _ hCardAux
+  intro hSC hIntegral59 hExistsCharacter hInput35 _ hRLtL _ hClosure23
   exact ⟨relationHeightExponent, fun G _ hG X b s r d a S hd hX hdb hrel =>
-    height_bound_of_relation hSC hHC hExistsCharacter hEntropyBound2 hSizeAux hCardAux hG S hd hX hdb hrel⟩
+    height_bound_of_relation hSC hIntegral59 hExistsCharacter hInput35 hRLtL hClosure23 hG S hd hX hdb hrel⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LatticeConvolutionArithmeticReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open ArithmeticCore.V.QuotientClosure NumberField Module StatementData
 
 namespace HeightAndFrameNormProperties
@@ -48,4 +48,4 @@ theorem height_and_frame_norm_properties : HeightAndFrameNormProperties := fun F
   ⟨fun x => by rw [ht, ht, Height.logHeight₁_inv],
    fun x _ v => (HeightAndFrameNormProperties.finrank_mul_height_eq_logHeight x).symm ▸ HeightAndFrameNormProperties.abs_log_le_logHeight x v⟩
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

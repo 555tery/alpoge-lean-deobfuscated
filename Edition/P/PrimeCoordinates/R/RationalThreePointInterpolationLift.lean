@@ -30,7 +30,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_goodPrime_ge_seven (h₀ : 10 �
   filter_upwards [ArithmeticCore.Scales.eventually_le_J 7 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hIndexJ p
   exact_mod_cast (hIndexJ.trans (le_self_pow₀ (by linarith) (by omega))).trans p.2.1
 theorem _root_.ArithmeticCore.Scales.exists_rat_threePoint_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 3 * c + 8 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 3 * c + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y : Fin 3 → A.M.F) (R D : ℝ),
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 3 * c + 8 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 3 * c + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y : Fin 3 → A.M.F) (R D : ℝ),
     (∀ v, IsRat d (y v) R D) → R ≤ s.lam ^ c → D ≤ s.J →
     ∃ w, IsRat d w (3 * R + 15) (3 * D + s.lam ^ C') ∧ norm2 w ≤ ∑ v, norm2 (y v) + 6 ∧
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
@@ -44,7 +44,7 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_threePoint_approx (hA : DegreeEs
     ArithmeticCore.Scales.eventually_le_J 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s fib seven_le_p hl hFibreCondition hIndexJ ⟨_, _, _, anti⟩ y R D hy hR hD
-  clear hOffNe
+  clear hBeLower2
   have hRNonneg : 0 ≤ R := (normOf_nonneg _).trans ((hy 0).range.norm_le_of_boundedBy A.mass).1
   have h1 : 1 ≤ s.lam ^ c := one_le_pow₀ (by linarith)
   set ρ := ⌈R⌉₊ + 2 with hρ

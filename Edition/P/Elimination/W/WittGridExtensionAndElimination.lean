@@ -36,9 +36,14 @@ namespace ArithmeticCore.PolynomialElimination
 
 theorem grid_extension_and_elimination : GridExtension gridBound ∧ Elimination :=
   elimination_of_auxiliary_bounds
-    polynomialDependence reduceSubspacePreservingImage uniqueBoxRemainder weightedRemainderBound divisorPreservesSupport eliminateOneVariableFromPair constructLeadingCoefficientRelation determinantIdealPowerBound reduceIdealPowers descendFromIdealPower
-    derivativePreservesClosedSupport translationOnComplement powerBoundForClosedSupport idealPowerDerivativeBound productWeightExtremes extractIrreducibleFactor nonzeroLevelZeroDerivative removeHigherCoordinate reduceToLevelZero homogeneousLiftFromLevelZero
-    oneSlotGridVanishing sliceCommutesWithTranslation oneSlotZeroCriterion extendZeroCriterionToAllDimensions gridExtensionFromZeroCriterion eliminationOverAlgebraicClosure descendEliminationToBaseField
+    polynomialDependence reduceSubspacePreservingImage uniqueBoxRemainder weightedRemainderBound divisorPreservesSupport
+        eliminateOneVariableFromPair constructLeadingCoefficientRelation determinantIdealPowerBound reduceIdealPowers
+        descendFromIdealPower
+    derivativePreservesClosedSupport translationOnComplement powerBoundForClosedSupport idealPowerDerivativeBound
+        productWeightExtremes extractIrreducibleFactor nonzeroLevelZeroDerivative removeHigherCoordinate
+        reduceToLevelZero homogeneousLiftFromLevelZero
+    oneSlotGridVanishing sliceCommutesWithTranslation oneSlotZeroCriterion extendZeroCriterionToAllDimensions
+        gridExtensionFromZeroCriterion eliminationOverAlgebraicClosure descendEliminationToBaseField
 
 theorem extend_from_bounded_grid : GridExtension gridBound := grid_extension_and_elimination.1
 

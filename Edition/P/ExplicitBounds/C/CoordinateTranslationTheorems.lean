@@ -24,7 +24,8 @@ def coordinateTranslationResults : Prop :=
     centeredFiberNormInvariant ∧ centeredFiberNormBounds ∧ localFiberDistanceBounds ∧ interlacingMassBounds
 
 theorem coordinate_translation_results : coordinateTranslationResults :=
-  ⟨coordinate_update_estimates, fiber_reduction_prime_partition, exists_translationFamily, adapted_of_admissiblePair, fiber_arithmetic_bounds,
+  ⟨coordinate_update_estimates, fiber_reduction_prime_partition, exists_translationFamily, adapted_of_admissiblePair,
+      fiber_arithmetic_bounds,
     centered_fiber_norm_invariant, centered_fiber_norm_bounds, local_fiber_distance_bounds, interlacing_mass_bounds⟩
 
 def fiberTransferStatement : Prop :=

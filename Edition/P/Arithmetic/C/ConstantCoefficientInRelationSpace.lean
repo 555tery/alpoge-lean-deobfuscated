@@ -10,7 +10,7 @@ public import P.Arithmetic.W.WittDeterminantVanishingSteps
 
 noncomputable section
 namespace ArithmeticCore.Variants2.PeriodBounds.wittDeterminantVanishingCriterion
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 private theorem indexWeight_single_zeroth_coord (p : ℕ) [Fact p.Prime] {κ : Type} {n : ℕ} (hn : 0 < n) (v : CoordIndex fun _ : κ => n)
     (hWitness : v.1.2 = 0) : indexWeight p (1 : κ → ℝ) (Finsupp.single v (p ^ (n - 1))) = 1 := by

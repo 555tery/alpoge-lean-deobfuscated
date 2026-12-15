@@ -414,7 +414,7 @@ theorem binary_formula_reduction : BinaryFormulaReduction := by
     have hLogHeight2 := FinalAssembly2.integer_log_height_le_log (by nlinarith) hc
     refine le_trans (mul_le_mul_of_nonneg_left hLogHeight2 (Nat.cast_nonneg _)) ?_
     apply BinaryFormulaReduction.scaled_linear_error_le2 k (B k') c.θ (1 + Real.log (finrank ℚ F)) hKCube hBasicBound hPAux2
-    have hdNonneg : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
+    have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
     have hA' : (1 : ℝ) ≤ ((2 * Fintype.card Φ + 3) * 2 ^ k : ℕ) := by exact_mod_cast hA
     push_cast
     rw [Real.log_mul (by positivity) (by positivity)]
@@ -430,7 +430,7 @@ theorem binary_formula_reduction : BinaryFormulaReduction := by
         Real.log_le_log (by positivity) (by linarith)
       rw [Real.log_mul (by norm_num) (by positivity), show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow] at hAuxBound
       have h2 : Real.log 2 ≤ 1 := (Real.log_two_lt_d9).le.trans (by norm_num)
-      have hLowerBound := Real.log_nonneg hdNonneg
+      have hLowerBound := Real.log_nonneg hOneLeFinrank
       push_cast at hAuxBound
       linarith
     linarith

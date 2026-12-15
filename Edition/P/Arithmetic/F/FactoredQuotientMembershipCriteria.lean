@@ -66,16 +66,16 @@ def combinedIndicatorWeightBounds : Prop := ∀ (p : ℕ) [Fact p.Prime] (r s l 
   CoordinateFamily ∈ weightAtMost p (auxVarDepth r m) _ 1 (((r + 1) * (2 * baseMultiplicity m * (l + s)) : ℕ) : ℝ) ∧
     CoordinateFamily ∈ weightAtMost p (auxVarDepth r m) _ (indicatorWeight2 {AuxVar2.prodA, AuxVar2.base_specialization}) ((2 * baseMultiplicity m * (l + s) : ℕ) : ℝ)
 
-def unitFactorCancellation : Prop := ∀ (p : ℕ) [Fact p.Prime] (r m g : ℕ) (CoordinateFamily wittFamily2 : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m)),
-  (frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ g * CoordinateFamily = (frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ g * wittFamily2 → CoordinateFamily = wittFamily2
+def unitFactorCancellation : Prop := ∀ (p : ℕ) [Fact p.Prime] (r m g : ℕ) (CoordinateFamily liftB : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m)),
+  (frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ g * CoordinateFamily = (frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ g * liftB → CoordinateFamily = liftB
 
-theorem factored_quotient_of_components (hR : frobeniusRelationsMembership) (hSSpec : wittShearProperties) (hSumNondeg : shearedQuotientSupport) (hA : membershipOfShearedSupport) (hF : auxiliaryEvaluationFactorization) (hRefinement : combinedIndicatorWeightBounds)
+theorem factored_quotient_of_components (hR : frobeniusRelationsMembership) (hBound73 : wittShearProperties) (hLift44 : shearedQuotientSupport) (hA : membershipOfShearedSupport) (hF : auxiliaryEvaluationFactorization) (hAux43 : combinedIndicatorWeightBounds)
     (hU : unitFactorCancellation) : factoredQuotientMembership := by
   intro p _ r s l m k P CoordinateFamily hr hl hp hk hP hE
-  obtain ⟨wittFamily2, hEPrime, h1, h2, h3, h4, h5⟩ := hF p r s l m P hr hl hp hP
-  have e : CoordinateFamily = wittFamily2 := hU p r m (unitFactorExponent r s l m) CoordinateFamily wittFamily2 (hE.symm.trans hEPrime)
+  obtain ⟨liftB, hSpec, h1, h2, h3, h4, h5⟩ := hF p r s l m P hr hl hp hP
+  have e : CoordinateFamily = liftB := hU p r m (unitFactorExponent r s l m) CoordinateFamily liftB (hE.symm.trans hSpec)
   subst e
-  obtain ⟨hDerivFormula, hDeriv2⟩ := hRefinement p r s l m CoordinateFamily hr hl h1 h2 h3 h4 h5
-  exact hA hR hSSpec p r s l m k CoordinateFamily hr hl hk hDerivFormula hDeriv2 (hSumNondeg p r s l m P CoordinateFamily hr hl hp hP hE)
+  obtain ⟨hFirst, hSecond⟩ := hAux43 p r s l m CoordinateFamily hr hl h1 h2 h3 h4 h5
+  exact hA hR hBound73 p r s l m k CoordinateFamily hr hl hk hFirst hSecond (hLift44 p r s l m P CoordinateFamily hr hl hp hP hE)
 
 end ArithmeticCore.A

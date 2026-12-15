@@ -42,14 +42,16 @@ theorem nat_cast_le_inv_of_shift_chain (h : Interpolation.ShiftChainCondition w 
     fun _ _ => by simp
   simpa using this
 
-theorem add_le_of_common_bound (h : Interpolation.ShiftChainCondition w B θ) (hB : 2 ≤ B) {a b : F} {x : ℝ} (ha : w a ≤ x) (hb : w b ≤ x) :
+theorem add_le_of_common_bound (h : Interpolation.ShiftChainCondition w B θ) (hB : 2 ≤ B) {a b : F} {x :
+    ℝ} (ha : w a ≤ x) (hb : w b ≤ x) :
     w (a + b) ≤ θ⁻¹ * x := by
   have := val_sum_le_log_card h (s := Finset.univ) (a := fun i : Bool => if i then a else b) (x := x)
       (by simpa using hB)
     ((w.nonneg a).trans ha) fun i _ => by cases i <;> simpa
   simpa using this
 
-theorem field_point_ext_of_base_change (vector : Interpolation.SimultaneousLinearFormLowerBound) {S P : Type} [Fintype S] [DecidableEq S] [Fintype P]
+theorem field_point_ext_of_base_change (vector : Interpolation.SimultaneousLinearFormLowerBound) {S P : Type}
+    [Fintype S] [DecidableEq S] [Fintype P]
     (h : Interpolation.ShiftChainCondition w B θ) {j : ℕ}
     {Λ : ℝ} (hΛ : 0 ≤ Λ) (u : S → P → F) (u' : P → F) (s₀ : S) (hS : card S + 2 ≤ B)
         (hS' : card S ^ 2 ≤ B)

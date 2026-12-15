@@ -72,9 +72,9 @@ theorem exists_bounded_basis_subfamily {E ι : Type} [AddCommGroup E] [Module F 
     rfl
   obtain ⟨J, hli, hc⟩ := exists_bounded_basis_of_span_top v m' hm' _ rfl
   refine ⟨J, hli.map' U.subtype (Submodule.ker_subtype U), fun i => ?_⟩
-  obtain ⟨c, hc1, hcBound3⟩ := hc i
+  obtain ⟨c, hc1, hcSpec8⟩ := hc i
   refine ⟨c, hc1, ?_⟩
-  have := congrArg Subtype.val hcBound3
+  have := congrArg Subtype.val hcSpec8
   simpa [m'] using this
 
 theorem exists_bounded_basis_for_bounded_sums {E ι : Type} [AddCommGroup E] [Module F E] [Fintype ι] (m : ι → E) :
@@ -82,12 +82,12 @@ theorem exists_bounded_basis_for_bounded_sums {E ι : Type} [AddCommGroup E] [Mo
       ∀ b : ι → F, (∀ i, v (b i) ≤ 1) → ∃ c : Fin (finrank F (Submodule.span F (Set.range m))) → F,
         (∀ a, v (c a) ≤ 1) ∧ ∑ i, b i • m i = ∑ a, c a • m (J a) := by
   obtain ⟨J, hli, hc⟩ := exists_bounded_basis_subfamily v m
-  choose c hc1 hcBound3 using hc
+  choose c hc1 hcSpec8 using hc
   refine ⟨J, hli, fun b hb => ⟨fun a => ∑ i, b i * c i a, fun a => ?_, ?_⟩⟩
   · refine v.map_sum_le fun i _ => ?_
     rw [map_mul]
     exact mul_le_one' (hb i) (hc1 i a)
-  · conv_lhs => enter [2, i]; rw [hcBound3 i]
+  · conv_lhs => enter [2, i]; rw [hcSpec8 i]
     simp only [Finset.smul_sum, smul_smul, Finset.sum_smul]
     exact Finset.sum_comm
 
@@ -126,10 +126,10 @@ theorem exists_normalized_echelon_basis {ι : Type} [Finite ι] (E : Submodule F
     by_cases h : a = b
     · simp [h]
     · simp [h, Ne.symm h]
-  · obtain ⟨c, hc1, hcBound3⟩ := hc i
+  · obtain ⟨c, hc1, hcSpec8⟩ := hc i
     have : (e a : ι → F) i = c a := by
       change m i (e a) = _
-      rw [hcBound3]
+      rw [hcSpec8]
       simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
       simp_rw [show ∀ b, m (J b) (e a) = if b = a then 1 else 0 from fun b => hIndexJ a b]
       simp

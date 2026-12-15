@@ -217,11 +217,13 @@ variable {p : ℕ} [Fact p.Prime] {n : ℕ}
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 theorem mem_weight_at_most_of_le10 {ι : Type} {ω : ι → ℝ} {γ γ' : ℝ} (h : γ ≤ γ') {Q : CombinationSystem p n ι}
-    (hQ : Q ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) ω γ) : Q ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) ω γ' :=
+    (hQ : Q ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) ω γ) : Q ∈ weightAtMost p (fun _ : ι =>
+        n) (PrimeFieldClosure p) ω γ' :=
   (mem_weightAtMost_iff (p := p)).2 fun a ha => ((mem_weightAtMost_iff (p := p)).1 hQ a ha).trans h
 
 theorem frobenius_lift_X4 (hn : 0 < n) {ι : Type} (l : ι) :
-    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeFieldClosure p) (X l) = X (σ := CoordIndex (fun _ : ι => n)) ⟨(l, 0), hn⟩ ^ p ^ (n - 1) := by
+    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeFieldClosure p) (X l) = X (σ := CoordIndex (fun _ : ι =>
+        n)) ⟨(l, 0), hn⟩ ^ p ^ (n - 1) := by
   rw [wittFrobeniusSubstitution, aeval_X]
   simp only [wittVariables, WittVector.coeff_mk, dif_pos hn]
 
@@ -236,10 +238,12 @@ theorem indexWeight_single_base (hn : 0 < n) {ι : Type} (ω : ι → ℝ) (v : 
   ring
 
 theorem frobenius_lift_X_mem_weight_at_most2 (hn : 0 < n) {ι : Type} (ω : ι → ℝ) (l : ι) :
-    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeFieldClosure p) (X l) ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) ω (ω l) := by
+    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeFieldClosure p) (X l) ∈ weightAtMost p (fun _ : ι =>
+        n) (PrimeFieldClosure p) ω (ω l) := by
   classical
   let v : CoordIndex (fun _ : ι => n) := ⟨(l, 0), hn⟩
-  have hsupp : (X v ^ p ^ (n - 1) : CoordPolynomial (PrimeFieldClosure p) (fun _ : ι => n)).support = {Finsupp.single v (p ^ (n - 1))} := by
+  have hsupp : (X v ^ p ^ (n - 1) : CoordPolynomial (PrimeFieldClosure p) (fun _ : ι => n)).support =
+      {Finsupp.single v (p ^ (n - 1))} := by
     rw [X_pow_eq_monomial]
     simp [support_monomial]
   rw [frobenius_lift_X4 hn]
@@ -250,7 +254,8 @@ theorem frobenius_lift_X_mem_weight_at_most2 (hn : 0 < n) {ι : Type} (ω : ι �
   exact (indexWeight_single_base hn ω _ rfl).le
 
 theorem symbol_eq_eval_witt {ι : Type} (f : MvPolynomial ι ℤ) :
-    symbol p n f = eval₂ (WittVector.map C) (wittVariables p (fun _ : ι => n) (PrimeFieldClosure p)) (map (Int.castRingHom (ResidueClosureWittVectors p)) f) := by
+    symbol p n f = eval₂ (WittVector.map C) (wittVariables p (fun _ : ι => n) (PrimeFieldClosure p))
+        (map (Int.castRingHom (ResidueClosureWittVectors p)) f) := by
   rw [symbol, eval₂_map]
   congr 1
   exact RingHom.ext_int _ _
@@ -265,7 +270,8 @@ theorem lift_eq_coeff_zero_pow {ι : Type} (f : MvPolynomial ι ℤ) : frobenius
   haveI : ExpChar (CombinationSystem p n ι) p := ExpChar.prime (Fact.out : p.Prime)
   have h : (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeFieldClosure p)).toRingHom.comp (map (Int.castRingHom _)) =
       (iterateFrobenius (CombinationSystem p n ι) p (n - 1)).comp
-        ((WittVector.constantCoeff (p := p)).comp (eval₂Hom (Int.castRingHom _) (wittVariables p (fun _ : ι => n) (PrimeFieldClosure p)))) := by
+        ((WittVector.constantCoeff (p := p)).comp (eval₂Hom (Int.castRingHom _) (wittVariables p (fun _ : ι =>
+            n) (PrimeFieldClosure p)))) := by
     refine ringHom_ext_of_X fun l => ?_
     simp [wittFrobeniusSubstitution, iterateFrobenius_def, WittVector.constantCoeff_apply]
   have := RingHom.congr_fun h f
@@ -278,7 +284,8 @@ theorem lift_mem_relation_space (hn : 0 < n) {ι κ : Type} (k : ℕ) (hk : 1 �
     frobeniusSymbol p n (r j) ∈ relationSpace p (PrimeFieldClosure p) n k (fun i => symbol p n (r i)) := by
   classical
   let v : CoordIndex (fun _ : κ => n) := ⟨(j, 0), hn⟩
-  have hsupp : (X v ^ p ^ (n - 1) : CoordPolynomial (PrimeFieldClosure p) (fun _ : κ => n)).support = {Finsupp.single v (p ^ (n - 1))} := by
+  have hsupp : (X v ^ p ^ (n - 1) : CoordPolynomial (PrimeFieldClosure p) (fun _ : κ => n)).support =
+      {Finsupp.single v (p ^ (n - 1))} := by
     rw [X_pow_eq_monomial]
     simp [support_monomial]
   have hIndexWeightEq : indexWeight p (1 : κ → ℝ) (Finsupp.single v (p ^ (n - 1))) = 1 := indexWeight_single_base hn 1 v rfl
@@ -296,7 +303,8 @@ theorem lift_mem_relation_space (hn : 0 < n) {ι κ : Type} (k : ℕ) (hk : 1 �
     simp only [AlgHom.toLinearMap_apply, map_pow, ev_X]
     rfl
 
-theorem aeval_mem_weight_at_most_of_total_degree_le {ι σ : Type} (g : σ → CombinationSystem p n ι) (hg : ∀ i, g i ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) 1 1)
+theorem aeval_mem_weight_at_most_of_total_degree_le {ι σ : Type} (g : σ → CombinationSystem p n ι) (hg : ∀ i,
+    g i ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) 1 1)
     (f : MvPolynomial σ (PrimeFieldClosure p)) {d : ℕ} (hf : f.totalDegree ≤ d) :
     aeval g f ∈ weightAtMost p (fun _ : ι => n) (PrimeFieldClosure p) 1 d := by
   classical
@@ -335,8 +343,10 @@ open EliminationStep in
 theorem elimination_step : EliminationStep := by
   intro p _ n k k₁ k' G j δ ι κ x i₀ i₁ ρ u e τ γ Ω W h hn h0 hh hδ hk' hBoundAux hRho6 hu he hOmegaPos hγ hyp
   classical
-  obtain ⟨Q₁, Q₂, Q₃, Q₄, hQ₁, hQ₂, hQThird, hQFour, eq⟩ := exists_elimination_identity (K := PrimeCoordinates.PrimeFieldClosure p) j δ k G h0 hh hδ
-  obtain ⟨g, hg⟩ : ∃ g : Fin 6 → CombinationSystem p n ι, g = fun i => wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X (x i)) :=
+  obtain ⟨Q₁, Q₂, Q₃, Q₄, hQ₁, hQ₂, hQThird, hQFour, eq⟩ := exists_elimination_identity (K :=
+      PrimeCoordinates.PrimeFieldClosure p) j δ k G h0 hh hδ
+  obtain ⟨g, hg⟩ : ∃ g : Fin 6 → CombinationSystem p n ι, g = fun i => wittFrobeniusSubstitution p (fun _ : ι =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) (X (x i)) :=
     ⟨_, rfl⟩
   have hg1 : ∀ i, g i ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 := fun i => by
     rw [hg]
@@ -352,14 +362,17 @@ theorem elimination_step : EliminationStep := by
       refine algHom_ext fun i => ?_
       fin_cases i <;> simp [hg]
     exact (DFunLike.congr_fun hc h).symm
-  have hR₀ : aeval g (X 2 - X 0 - (j : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p)) * X 1) = frobeniusSymbol p n (ρ i₀) := by
+  have hR₀ : aeval g (X 2 - X 0 - (j : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p)) * X 1) =
+      frobeniusSymbol p n (ρ i₀) := by
     rw [hBoundAux]
     simp [frobeniusSymbol, hg]
-  have hR₁ : aeval g (X 5 - X 3 * X 2 - X 4 * X 1 : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p)) = frobeniusSymbol p n (ρ i₁) := by
+  have hR₁ : aeval g (X 5 - X 3 * X 2 - X 4 * X 1 : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p)) =
+      frobeniusSymbol p n (ρ i₁) := by
     rw [hRho6]
     simp [frobeniusSymbol, hg]
   have hsplit : frobeniusSymbol p n (Ω * X (x 2) ^ k * X (x 5) ^ (G + k)) =
-      frobeniusSymbol p n Ω * wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (rename ![x 0, x 1] h) * aeval g Q₁ +
+      frobeniusSymbol p n Ω * wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)
+          (rename ![x 0, x 1] h) * aeval g Q₁ +
         g 2 ^ G * (frobeniusSymbol p n Ω * aeval g Q₂) + frobeniusSymbol p n (ρ i₀) * (frobeniusSymbol p n Ω * aeval g Q₃) +
         frobeniusSymbol p n (ρ i₁) * (frobeniusSymbol p n Ω * aeval g Q₄) := by
     rw [hX, eq]
@@ -378,19 +391,23 @@ theorem elimination_step : EliminationStep := by
       (mul_mem_weightAtMost hOmegaPos.1 (aeval_mem_weight_at_most_of_total_degree_le g hg1 Q hQ))
   have hStep17 : ∀ P, P ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k' →
       P ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) τ (γ 1) →
-      P ∈ (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {g 2 ^ G} ⊔ N₀ ⊔ N₁) * weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k' →
+      P ∈ (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {g 2 ^ G} ⊔ N₀ ⊔ N₁) * weightAtMost p (fun _ : ι =>
+          n) (PrimeCoordinates.PrimeFieldClosure p) 1 k' →
       P ∈ null (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => symbol p n (ρ i)) τ γ
         (fun j _ => wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u j)) ^ e j) 2 := by
     intro P h1 h2 h3
-    have hU : wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u 1)) ^ e 1 = g 2 ^ G := by rw [hu, he, hg]
+    have hU : wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u 1)) ^ e 1 =
+        g 2 ^ G := by rw [hu, he, hg]
     refine Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h1, h2⟩,
       (Submodule.mem_iInf _).2 fun _ => ?_⟩)
     simpa only [hU] using h3
   refine hStep17 _ ?_ ?_ ?_
   · rw [hX]
-    have := aeval_mem_weight_at_most_of_total_degree_le g hg1 (X 2 ^ k * X 5 ^ (G + k) : MvPolynomial (Fin 6) (PrimeCoordinates.PrimeFieldClosure p))
+    have := aeval_mem_weight_at_most_of_total_degree_le g hg1 (X 2 ^ k * X 5 ^ (G + k) : MvPolynomial (Fin 6)
+        (PrimeCoordinates.PrimeFieldClosure p))
       (d := k + (G + k)) ((totalDegree_mul _ _).trans (by rw [totalDegree_X_pow, totalDegree_X_pow]))
-    exact mem_weight_at_most_of_le10 (by push_cast; exact_mod_cast (show k₁ + (k + (G + k)) ≤ k' by omega)) (mul_mem_weightAtMost hOmegaPos.1 this)
+    exact mem_weight_at_most_of_le10 (by push_cast; exact_mod_cast (show k₁ + (k + (G + k)) ≤ k' by omega))
+        (mul_mem_weightAtMost hOmegaPos.1 this)
   · have ha := pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most2 (p := p) hn τ (x 2)) k
     have hM := pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most2 (p := p) hn τ (x 5)) (G + k)
     have := mul_mem_weightAtMost (mul_mem_weightAtMost hOmegaPos.2 ha) hM

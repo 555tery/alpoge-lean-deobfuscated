@@ -28,7 +28,8 @@ theorem val_strictMono2 : StrictMono (ApproximableFamily.growthRate : Approximab
 
 theorem uniformlyApproximable_of_dist_eq {g : OnePoint K → M.Sub Unit} {a : ℕ → ApproximableFamily Λ M}
     (lim : ∀ s, Tendsto (fun n => (a n).growthRate) atTop (𝓝 (val (g s))))
-    (h : ∀ n s, dist2 (g s) ((a n).1 s) = |val (g s) - (a n).growthRate|) : UniformlyApproximable Λ g := uniformlyApproximable_of_approx fun ε hε => by
+    (h : ∀ n s, dist2 (g s) ((a n).1 s) = |val (g s) - (a n).growthRate|) : UniformlyApproximable Λ g :=
+        uniformlyApproximable_of_approx fun ε hε => by
   have h₀ : Tendsto (fun n => |val (g OnePoint.infty) - (a n).growthRate|) atTop (𝓝 0) := by
     simpa using ((lim OnePoint.infty).const_sub (val (g OnePoint.infty))).abs
   obtain ⟨n, hn⟩ := (h₀.eventually_lt_const hε).exists
@@ -68,7 +69,8 @@ include ha hb
 theorem tendsto_dist_inf_at :
     Tendsto (fun s => dist2 ((𝔞.inf2 𝔟).at Λ f s) (𝔞.at Λ f s ⊓ 𝔟.at Λ f s)) cofinite (𝓝 0) := by
   have le : ∀ s, (𝔞.inf2 𝔟).at Λ f s ≤ 𝔞.at Λ f s ⊓ 𝔟.at Λ f s := fun s =>
-    le_inf (SaturatedFamily.eval_mono (SaturatedFamily.le_iff_pointwise.2 fun _ => inf_le_left) _) (SaturatedFamily.eval_mono (SaturatedFamily.le_iff_pointwise.2 fun _ => inf_le_right) _)
+    le_inf (SaturatedFamily.eval_mono (SaturatedFamily.le_iff_pointwise.2 fun _ =>
+        inf_le_left) _) (SaturatedFamily.eval_mono (SaturatedFamily.le_iff_pointwise.2 fun _ => inf_le_right) _)
   simpa only [valDist_of_le (le _), val_at_eq_growthRate, sub_self] using
     (tendsto_val_inf_at (Λ := Λ) ha hb f).sub_const (𝔞.inf2 𝔟).growthRate
 
@@ -85,7 +87,8 @@ theorem tendsto_dist_join_at :
   simpa only [e, sub_self] using (tendsto_val_inf_at (Λ := Λ) ha hb f).sub_const (𝔞.inf2 𝔟).growthRate
 end FiniteDegree
 
-theorem exists_approx_pointwise_inf (x y : ApproximableFamily Λ M) : ∃ m : ApproximableFamily Λ M, Tendsto (fun s => dist2 (m.1 s) (x.1 s ⊓ y.1 s)) cofinite (𝓝 0) :=
+theorem exists_approx_pointwise_inf (x y : ApproximableFamily Λ M) : ∃ m : ApproximableFamily Λ M, Tendsto (fun s =>
+    dist2 (m.1 s) (x.1 s ⊓ y.1 s)) cofinite (𝓝 0) :=
   exists_limit_of_approx fun ε hε => by
     obtain ⟨f, 𝔞, 𝔟, ha, hb⟩ := exists_common_controlledApprox x y (ε := ε / 3) (by positivity)
     refine ⟨ApproximableFamily.gen Λ f _ (ha.1.inf2 hb.1), ?_⟩
@@ -95,7 +98,8 @@ theorem exists_approx_pointwise_inf (x y : ApproximableFamily Λ M) : ∃ m : Ap
     rw [valDist_comm] at h₂
     exact h₁.trans (by linarith [ha.2 s, hb.2 s])
 
-theorem exists_join (x y : ApproximableFamily Λ M) : ∃ j : ApproximableFamily Λ M, Tendsto (fun s => dist2 (j.1 s) (x.1 s ⊔ y.1 s)) cofinite (𝓝 0) :=
+theorem exists_join (x y : ApproximableFamily Λ M) : ∃ j : ApproximableFamily Λ M, Tendsto (fun s =>
+    dist2 (j.1 s) (x.1 s ⊔ y.1 s)) cofinite (𝓝 0) :=
   exists_limit_of_approx fun ε hε => by
     obtain ⟨f, 𝔞, 𝔟, ha, hb⟩ := exists_common_controlledApprox x y (ε := ε / 3) (by positivity)
     refine ⟨ApproximableFamily.gen Λ f _ (ha.1.join2 hb.1), ?_⟩
@@ -136,7 +140,8 @@ theorem tendsto_dist_sup_of_isLUB {x y j : ApproximableFamily Λ M} (h : IsLUB {
 
 theorem val_sup_add_val_inf {x y j m : ApproximableFamily Λ M} (hj : IsLUB {x, y} j) (hm : IsGLB {x, y} m) :
     j.growthRate + m.growthRate = x.growthRate + y.growthRate := by
-  have h := (tendsto_val_of_dist_tendsto_zero2 (tendsto_dist_sup_of_isLUB hj)).add (tendsto_val_of_dist_tendsto_zero2 (tendsto_dist_inf_of_isGLB hm))
+  have h := (tendsto_val_of_dist_tendsto_zero2 (tendsto_dist_sup_of_isLUB hj)).add (tendsto_val_of_dist_tendsto_zero2
+      (tendsto_dist_inf_of_isGLB hm))
   simp only [val_sup_add_val_inf2, val_apply2] at h
   exact tendsto_nhds_unique h tendsto_const_nhds
 
@@ -156,7 +161,8 @@ theorem exists_lub_directed (S : Set (ApproximableFamily Λ M)) : ∃ b, IsLUB S
   let : BoundedOrder (ApproximableFamily Λ M) :=
     { top := ⟨_, isCompatible_const ⊤⟩, le_top := fun _ _ => le_top, bot := ⟨_, isCompatible_const ⊥⟩, bot_le := fun _ _ => bot_le }
   let : ValuedLattice (ApproximableFamily Λ M) :=
-    ⟨ApproximableFamily.growthRate, fun x y => val_sup_add_val_inf (hj x y) (hm x y), val_strictMono2, fun a h _ => exists_ub_tendsto_val_of_monotone a h, fun a h _ => exists_lb_tendsto_val_of_antitone a h⟩
+    ⟨ApproximableFamily.growthRate, fun x y => val_sup_add_val_inf (hj x y) (hm x y), val_strictMono2, fun a h _ =>
+        exists_ub_tendsto_val_of_monotone a h, fun a h _ => exists_lb_tendsto_val_of_antitone a h⟩
   exact exists_isLUB2 S
 
 end FamilyApproximation

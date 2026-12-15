@@ -124,7 +124,8 @@ theorem weighted_span_laws : weightedSpanLawsStatement := by
     · exact ⟨fun j hj => absurd hj (Nat.not_lt_zero _), fun j hj => absurd hj (Nat.not_lt_zero _)⟩
     · have ha' := (weightedSpanBound_iff_wittDegreeBound p K n x hn).1 ha
       have hb' := (weightedSpanBound_iff_wittDegreeBound p K n x hn).1 hb
-      exact ⟨(weightedSpanBound_iff_wittDegreeBound p K n x hn).2 (ha'.add hb'), (weightedSpanBound_iff_wittDegreeBound p K n x hn).2 ha'.neg2⟩
+      exact ⟨(weightedSpanBound_iff_wittDegreeBound p K n x hn).2 (ha'.add hb'),
+          (weightedSpanBound_iff_wittDegreeBound p K n x hn).2 ha'.neg2⟩
   · rcases Nat.eq_zero_or_pos n with rfl | hn
     · exact fun j hj => absurd hj (Nat.not_lt_zero _)
     · have ha' := (weightedSpanBound_iff_wittDegreeBound p K n x hn).1 ha

@@ -20,8 +20,10 @@ def DenominatorRadicalBoundOfSmallImage : Prop :=
       logDenominatorRadical (jInv2 W) ≤ 2 / (p + 1) * ht (jInv2 W) + log p ^ 2
 
 def SmallImageHeightOrRadicalReduction : Prop :=
-  GeometricTorsionProductIdentity → GLTwoSubgroupDichotomy → PrimeToPSubgroupClassification → TorsionLineInertiaOrderBound → InertiaActionOfDiscriminantOrder →
-    NumberFieldHeights → StableLinePairHeightOrAuxiliary → PrimeBoundOfStableTorsionLines → heightOrRadicalBound → DenominatorRadicalBoundOfSmallImage →
+  GeometricTorsionProductIdentity → GLTwoSubgroupDichotomy → PrimeToPSubgroupClassification →
+      TorsionLineInertiaOrderBound → InertiaActionOfDiscriminantOrder →
+    NumberFieldHeights → StableLinePairHeightOrAuxiliary → PrimeBoundOfStableTorsionLines → heightOrRadicalBound →
+        DenominatorRadicalBoundOfSmallImage →
       SmallJHeightOrRadicalOfSmallImage
 
 end ArithmeticResults

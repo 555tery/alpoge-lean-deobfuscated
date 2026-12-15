@@ -10,7 +10,7 @@ public import P.Arithmetic.V.ValuationModelReductionStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.ExplicitInequalities2.NormalizedValuationOrder
+namespace ArithmeticCore.UniformSelection.Torsion6.NormalizedValuationOrder
 open NumberField IsDedekindDomain ArithmeticCore.UniformSelection.Core
 
 variable {L : Type} [Field L] [NumberField L]
@@ -112,9 +112,9 @@ private theorem order_rat_cast_eq_padic_val_mul {w : pairConsistencyIndicator L}
     order_int_cast_eq_padic_val_mul hw hnum, order_nat_cast_eq_padic_val_mul hw a.den_nz, padicValRat]
   ring
 
-end ArithmeticCore.UniformSelection.ExplicitInequalities2.NormalizedValuationOrder
+end ArithmeticCore.UniformSelection.Torsion6.NormalizedValuationOrder
 
-namespace ArithmeticCore.UniformSelection.ExplicitInequalities2
+namespace ArithmeticCore.UniformSelection.Torsion6
 open NumberField IsDedekindDomain ArithmeticCore.UniformSelection.Core NormalizedValuationOrder
 
 theorem normalized_order_laws2 : ArithmeticCore.UniformSelection.Approximation3.NormalizedOrderLaws := by
@@ -133,4 +133,4 @@ theorem normalized_order_laws2 : ArithmeticCore.UniformSelection.Approximation3.
     · rw [div_eq_zero_iff, or_iff_left hq.ne']
       constructor <;> intro h <;> exact_mod_cast h
 
-end ArithmeticCore.UniformSelection.ExplicitInequalities2
+end ArithmeticCore.UniformSelection.Torsion6

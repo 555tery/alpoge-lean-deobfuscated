@@ -10,7 +10,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.Main7.SubstMap
 open StatementData NumberField MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field
 open Fintype (card)
 
@@ -189,4 +189,4 @@ theorem extension_or_reduction_assembly : RationalPairDescentOfExtensionAndReduc
               mul_le_mul_of_nonneg_left (hk.trans hDivEq2) hqPos2.le
           _ = J := by field_simp
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.Main7.SubstMap

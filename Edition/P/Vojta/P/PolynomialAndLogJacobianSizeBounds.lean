@@ -13,9 +13,9 @@ public import P.Arithmetic.R.RecursiveImplicitWittExpansion
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.Field
-open MvPolynomial Module ArithmeticCore.V.FrameSpecialization
+open MvPolynomial Module ArithmeticCore.V.Derivations2
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5 coeff_l1_norm_mul_le coeff_l1_norm_prod_le coeff_l1_norm_sum_le coeff_l1_norm_monomial coeff_l1_norm_one)
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5 coeff_l1_norm_mul_le coeff_l1_norm_prod_le coeff_l1_norm_sum_le coeff_l1_norm_monomial coeff_l1_norm_one)
 open Fintype (card)
 
 namespace FieldModelConstructionStatement
@@ -84,7 +84,7 @@ theorem coeff_l1_norm_pderiv_le {σ : Type} (i : σ) (P : MvPolynomial σ ℤ) :
   rw [show coeffNatAbsSum5 P = ∑ m ∈ P.support, (P.coeff m).natAbs from rfl, Finset.mul_sum]
   refine Finset.sum_le_sum fun m hm => ?_
   rw [pderiv_monomial, coeff_l1_norm_monomial, Int.natAbs_mul, Int.natAbs_natCast, mul_comm]
-  exact Nat.mul_le_mul_right _ ((ArithmeticCore.UniformSelection.HeightDescent.exponent_le_sum m i).trans (le_totalDegree hm))
+  exact Nat.mul_le_mul_right _ ((ArithmeticCore.UniformSelection.PolyNorms.exponent_le_sum m i).trans (le_totalDegree hm))
 
 theorem bounded_pderiv {σ : Type} {k : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 k P) (i : σ) :
     Bounded2 (2 * k) (pderiv i P) := by
@@ -240,7 +240,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
         bounded_mono71 (linear_bound_le_next_iterate hG (k := 1) (b := g) (by simp only [Function.iterate_one]; omega))
           (bounded_pderiv hPb i)
       exact ⟨P, _, _, hPb, h1, h2, hVal2 _ (hd _), hVal2 _ (hd _), fun _ => ⟨h0, rfl, rfl, h3⟩⟩
-  choose P du hLocalEq2 hPb hDifferentialNe hDenomNe3 hDiffBound8 hDenomBound3 hP using hex
+  choose P du localUnit hPb hDifferentialNe hDenomNe3 hDiffBound8 hDenomBound3 hP using hex
   have hlj : ∀ β, AlgOfSize2 (G^[4] g) y (logJacobianDet X.D (η β)) := fun β =>
     alg_of_size_log_jacobian4 hG additionLawsExistIff deriv hS hs (η β) (hEtaLe4 β)
   have hThetaAlg : AlgOfSize2 (G^[2] g) y ϑ := up (i := 1) (by norm_num) hVarthetaSize
@@ -263,7 +263,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
     · have := hFrame.1
       exact linear_bound_le_next_iterate hG (k := 1) (b := g) (by simp only [Function.iterate_one]; omega)
   let updatedFamily2 : Finset X.K := (Finset.univ.image fun p : B' × Fin X.s => η p.1 p.2) ∪
-    Finset.univ.image (fun β => logJacobianDet X.D (η β)) ∪ Finset.univ.image du ∪ Finset.univ.image hLocalEq2 ∪
+    Finset.univ.image (fun β => logJacobianDet X.D (η β)) ∪ Finset.univ.image du ∪ Finset.univ.image localUnit ∪
       {evalCoeffPoly c X.T ϑ (Polynomial.derivative W), a₀, basisLift}
   have hSpecialized : ∀ x ∈ updatedFamily2, x ≠ 0 ∧ AlgOfSize2 (G^[4] g) y x := by
     intro x hx
@@ -293,7 +293,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
       (Finset.mem_image_of_mem _ (Finset.mem_univ β)))))))).2.1
   have hDuInvMem : ∀ β, (du β)⁻¹ ∈ F₀ := fun β => (hF₀ _ (hFamilySub _ (Finset.mem_union_left _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ β))))))).2.1
-  have hLocalInvMem : ∀ β, (hLocalEq2 β)⁻¹ ∈ F₀ := fun β => (hF₀ _ (hFamilySub _ (Finset.mem_union_left _
+  have hLocalInvMem : ∀ β, (localUnit β)⁻¹ ∈ F₀ := fun β => (hF₀ _ (hFamilySub _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ β)))))).2.1
   have hInvMem7 : (evalCoeffPoly c X.T ϑ (Polynomial.derivative W))⁻¹ ∈ F₀ :=
     (hF₀ _ (hFamilySub _ (Finset.mem_union_right _ (Finset.mem_insert_self _ _)))).2.1
@@ -417,11 +417,11 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
       pos := pos
       P := P
       u := fun β => ⟨(du β)⁻¹, hF0SubF _ (hDuInvMem β)⟩
-      u' := fun β => ⟨(hLocalEq2 β)⁻¹, hF0SubF _ (hLocalInvMem β)⟩
+      u' := fun β => ⟨(localUnit β)⁻¹, hF0SubF _ (hLocalInvMem β)⟩
       twistedBlock := fun β => ⟨(logJacobianDet X.D (η β))⁻¹, hF0SubF _ (hDInvMem2 β)⟩
       monic := ⟨hWAux, fun _ => Polynomial.monic_X⟩
-      hRankLe3 := fun β => (hη β).2.2
-      rkRoot := hrk
+      rank_le_s := fun β => (hη β).2.2
+      base_eq := hrk
       step := fun β h => ⟨(hStep17 β h).1, fun i hi => Subtype.ext ((hStep17 β h).2 i hi)⟩ }
   have hmb : ImportedModelSize (G' g) 𝓜 := by
     have hPow18 := lv 1 8 (by norm_num)
@@ -452,7 +452,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
           (pderiv (.inr none) (P β)) = 1
         rw [h1]
         exact inv_mul_cancel₀ (hDifferentialNe β)
-      · show (hLocalEq2 β)⁻¹ * evaluationHom2 c (fun o : Option (Fin X.s) => o.elim (η (par β) (pos β)) (η β))
+      · show (localUnit β)⁻¹ * evaluationHom2 c (fun o : Option (Fin X.s) => o.elim (η (par β) (pos β)) (η β))
           (pderiv (.inr (some (pos β))) (P β)) = 1
         rw [h2]
         exact inv_mul_cancel₀ (hDenomNe3 β)

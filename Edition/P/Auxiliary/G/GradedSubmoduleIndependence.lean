@@ -77,14 +77,17 @@ variable {C}
 theorem leadingCoefficientSpace_mem (c : SubmoduleModel.Closed2 𝒲) (hC : ∀ j, C.c j ∈ 𝒲 Unit) (j : Fin C.n) {S : M.Sub ι} (hS : S ∈ 𝒲 ι) :
     C.leadingCoefficientSpace j S ∈ 𝒲 ι := c.sup _ (c.inf _ hS _ (c.pow_mem_scaled_span (hC _))) _ (c.pow_mem_scaled_span (hC _))
 
-theorem closed_gradedFamilies (c : SubmoduleModel.Closed2 𝒲) (hC : ∀ j, C.c j ∈ 𝒲 Unit) : SubmoduleModel.Closed2 (C.gradedFamilies 𝒲) where
+theorem closed_gradedFamilies (c : SubmoduleModel.Closed2 𝒲) (hC : ∀ j, C.c j ∈ 𝒲 Unit) : SubmoduleModel.Closed2
+    (C.gradedFamilies 𝒲) where
   bot ι _ := ⟨fun _ => ⊥, fun _ => c.bot ι, (C.graded_family_eq_bot fun _ => bot_le).symm⟩
   inf := by
     rintro ι _ _ ⟨S, hS, rfl⟩ _ ⟨S', hS', rfl⟩
-    exact ⟨_, fun j => c.inf _ (leadingCoefficientSpace_mem c hC j (hS j)) _ (leadingCoefficientSpace_mem c hC j (hS' j)), C.graded_family_inf S S'⟩
+    exact ⟨_, fun j => c.inf _ (leadingCoefficientSpace_mem c hC j (hS j)) _ (leadingCoefficientSpace_mem c hC j (hS' j)),
+        C.graded_family_inf S S'⟩
   sup := by
     rintro ι _ _ ⟨S, hS, rfl⟩ _ ⟨S', hS', rfl⟩
-    exact ⟨_, fun j => c.sup _ (leadingCoefficientSpace_mem c hC j (hS j)) _ (leadingCoefficientSpace_mem c hC j (hS' j)), C.graded_family_sup S S'⟩
+    exact ⟨_, fun j => c.sup _ (leadingCoefficientSpace_mem c hC j (hS j)) _ (leadingCoefficientSpace_mem c hC j (hS' j)),
+        C.graded_family_sup S S'⟩
   map := by
     rintro ι κ _ _ t _ ⟨S, hS, rfl⟩
     exact ⟨_, fun j => c.map t _ (c.inf _ (hS j) _ (c.pow_mem_scaled_span (hC _))), C.map_graded_family t S⟩
@@ -93,7 +96,8 @@ theorem closed_gradedFamilies (c : SubmoduleModel.Closed2 𝒲) (hC : ∀ j, C.c
     exact ⟨_, fun j => c.comap t _ (leadingCoefficientSpace_mem c hC j (hS j)), C.comap_graded_family t S⟩
 
 theorem product_leading_spaces_eq_sup_low (j : Fin C.n) (S : M.Sub ι) (T : M.Sub κ) :
-    (C.leadingCoefficientSpace j S).vectorTimesRow (C.leadingCoefficientSpace j T) = (C.leadingCoefficientSpace j S).vectorTimesRow T ⊔ C.low (ι × κ) j := by
+    (C.leadingCoefficientSpace j S).vectorTimesRow (C.leadingCoefficientSpace j T) =
+        (C.leadingCoefficientSpace j S).vectorTimesRow T ⊔ C.low (ι × κ) j := by
   refine le_antisymm (fun x hx => ?_) (sup_le (fun x hx => ?_) fun x hx => ?_)
   · obtain ⟨h₁, h₂⟩ := mem_rowColumnProduct.1 hx
     choose y hy z hz e using fun i => mem_sup2.1 (h₂ i)
@@ -106,7 +110,8 @@ theorem product_leading_spaces_eq_sup_low (j : Fin C.n) (S : M.Sub ι) (T : M.Su
   · obtain ⟨h₁, h₂⟩ := mem_rowColumnProduct.1 hx
     exact mem_rowColumnProduct.2 ⟨h₁, fun i => (le_sup_left : _ ≤ C.leadingCoefficientSpace j T)
       ⟨h₂ i, mem_step_iff_fixed.2 fun k => mem_step_iff_fixed.1 (C.interval_projection_le_up j S (h₁ k)) i⟩⟩
-  · exact mem_rowColumnProduct.2 ⟨fun k => C.low_le_interval_projection j S (mem_step_iff_fixed.2 fun i => mem_step_iff_fixed.1 hx (i, k)),
+  · exact mem_rowColumnProduct.2 ⟨fun k => C.low_le_interval_projection j S (mem_step_iff_fixed.2 fun i =>
+      mem_step_iff_fixed.1 hx (i, k)),
       fun i => C.low_le_interval_projection j T (mem_step_iff_fixed.2 fun k => mem_step_iff_fixed.1 hx (i, k))⟩
 
 theorem product_leading_inf_low (j : Fin C.n) (S : M.Sub ι) (T : M.Sub κ) :
@@ -116,10 +121,13 @@ theorem product_leading_inf_low (j : Fin C.n) (S : M.Sub ι) (T : M.Sub κ) :
     ⟨⟨fun k => C.low_le_interval_projection j S (h₁ k), h₂⟩, mem_step_iff_fixed.2 fun p => mem_step_iff_fixed.1 (h₁ p.2) p.1⟩⟩
 
 theorem gradedFamily_product_gradedMap (S : Fin C.n → M.Sub ι) (T : M.Sub κ) :
-    (C.gradedFamily S).vectorTimesRow (C.gradedMap κ T) = C.gradedFamily fun j => (C.leadingCoefficientSpace j (S j)).vectorTimesRow T := C.ext_of_quotient_mem_iff fun x => by
-  have e : ∀ j, C.leadingCoefficientSpace j ((C.leadingCoefficientSpace j (S j)).vectorTimesRow T) = (C.leadingCoefficientSpace j (S j)).vectorTimesRow (C.leadingCoefficientSpace j T) := fun j => by
+    (C.gradedFamily S).vectorTimesRow (C.gradedMap κ T) = C.gradedFamily fun j =>
+        (C.leadingCoefficientSpace j (S j)).vectorTimesRow T := C.ext_of_quotient_mem_iff fun x => by
+  have e : ∀ j, C.leadingCoefficientSpace j ((C.leadingCoefficientSpace j (S j)).vectorTimesRow T) =
+      (C.leadingCoefficientSpace j (S j)).vectorTimesRow (C.leadingCoefficientSpace j T) := fun j => by
     rw [product_leading_spaces_eq_sup_low, leadingCoefficientSpace, inf_eq_left.2]
-    exact fun y hy => mem_step_iff_fixed.2 fun p => mem_step_iff_fixed.1 (C.interval_projection_le_up j _ ((mem_rowColumnProduct.1 hy).1 p.2)) p.1
+    exact fun y hy => mem_step_iff_fixed.2 fun p => mem_step_iff_fixed.1 (C.interval_projection_le_up j _
+        ((mem_rowColumnProduct.1 hy).1 p.2)) p.1
   rw [graded_eq_constant_family, mem_rowColumnProduct, quotient_mem_graded_family_iff]
   simp only [e, mem_rowColumnProduct, forall_and]
   refine and_congr ?_ ?_ <;> rw [forall_comm]
@@ -132,9 +140,11 @@ theorem indep_gradedFamilies_gradedImages : C.inducedMap.Indep (C.gradedFamilies
   rintro ι κ _ _ _ ⟨S, hS, rfl⟩ _ ⟨T, hT, rfl⟩
   rw [gradedFamily_product_gradedMap, measure_graded_family, measure_graded_family, measure_graded, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [measure_interval_projection_sub_low, product_leading_inf_low, inf_eq_left.2, h _ (leadingCoefficientSpace_mem c hC j (hS j)) _ hT, h _ (c.pow_mem_scaled_span (hC _)) _ hT,
+  rw [measure_interval_projection_sub_low, product_leading_inf_low, inf_eq_left.2,
+      h _ (leadingCoefficientSpace_mem c hC j (hS j)) _ hT, h _ (c.pow_mem_scaled_span (hC _)) _ hT,
     sub_mul]
-  exact fun y hy => mem_step_iff_fixed.2 fun p => mem_step_iff_fixed.1 (C.interval_projection_le_up j _ ((mem_rowColumnProduct.1 hy).1 p.2)) p.1
+  exact fun y hy => mem_step_iff_fixed.2 fun p => mem_step_iff_fixed.1 (C.interval_projection_le_up j _
+      ((mem_rowColumnProduct.1 hy).1 p.2)) p.1
 
 include c'
 theorem gradedMap_sup {S S' : M.Sub ι} (hS : S ∈ otherFamily ι) (hS' : S' ∈ otherFamily ι) :
@@ -142,7 +152,8 @@ theorem gradedMap_sup {S S' : M.Sub ι} (hS : S ∈ otherFamily ι) (hS' : S' �
   rw [graded_eq_constant_family, graded_eq_constant_family, graded_eq_constant_family, graded_family_sup, ← graded_family_projection]
   congr 1
   funext j
-  rw [leadingCoefficientSpace, leadingCoefficientSpace, leadingCoefficientSpace, Indep.sup_inf_pow_distrib h.symm c' c hS hS' (hC _), sup_sup_distrib_right]
+  rw [leadingCoefficientSpace, leadingCoefficientSpace, leadingCoefficientSpace,
+      Indep.sup_inf_pow_distrib h.symm c' c hS hS' (hC _), sup_sup_distrib_right]
 theorem gradedMap_inf {S S' : M.Sub ι} (hS : S ∈ otherFamily ι) (hS' : S' ∈ otherFamily ι) :
     C.gradedMap ι (S ⊓ S') = C.gradedMap ι S ⊓ C.gradedMap ι S' := by
   refine eq_of_le_of_dim_le ((C.gradedMap ι).monotone.map_inf_le S S') ?_

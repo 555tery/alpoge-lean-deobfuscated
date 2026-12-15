@@ -8,11 +8,14 @@ import P.NumberFields.O.OrbitFrameTransformationLawsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
-open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+    AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
+    WeightedSupportSystem Core)
 
 private theorem tagged_identity_row_eq_lift {p : ℕ} [Fact p.Prime] (m : ℕ) {σ : Type} [Fintype σ] [DecidableEq σ] (α : σ) :
-    taggedWittRow ((1 : Matrix σ σ (ResidueClosureWittVectors p)) α) = liftLevelVector (basisVector (positiveIndex σ α) : LevelVector p m) := by
+    taggedWittRow ((1 : Matrix σ σ (ResidueClosureWittVectors p)) α) = liftLevelVector (basisVector (positiveIndex σ α) :
+        LevelVector p m) := by
   have : Fact (1 < p ^ (m + 1)) := ⟨Nat.one_lt_pow (Nat.succ_ne_zero m) (Fact.out : p.Prime).one_lt⟩
   unfold taggedWittRow liftLevelVector
   rw [Finset.sum_eq_single α (fun k _ hk => by simp [Matrix.one_apply_ne' hk]) (by simp)]
@@ -26,12 +29,15 @@ private theorem tagged_basisVector_primitive {p : ℕ} [Fact p.Prime] (m : ℕ) 
     IsPrimitive2 (basisVector (positiveIndex σ α) : LevelVector p m) :=
   basis_image_of_coord_eq_one (l := positiveIndex σ α) (by simp)
 
-private theorem smul_extended_rep_linear_combo2 {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} [W.IsDense] (S : Scheme2 D)
-    {U : Set ℝ} {lam : ℝ≥0} (ok : withinBounds p (indicatorWeight U) lam) {m : ℕ} (g : finiteRenamingGroup) {a : LevelVector p m} (ha : IsPrimitive2 a) {i : ℕ}
+private theorem smul_extended_rep_linear_combo2 {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D :
+    WeightedSupportSystem W} [W.IsDense] (S : Scheme2 D)
+    {U : Set ℝ} {lam : ℝ≥0} (ok : withinBounds p (indicatorWeight U) lam) {m : ℕ} (g : finiteRenamingGroup) {a :
+        LevelVector p m} (ha : IsPrimitive2 a) {i : ℕ}
     (hi : i ≤ m + 1) :
     g • S.extendedRep (indicatorWeight U) lam (Function.Embedding.refl ℕ) (linearCombo a i) =
       S.G (indicatorWeight U) (m + 1) i (rename2 g (coordForm (Function.Embedding.refl ℕ) a)) := by
-  rw [S.extendedRep_of_fg (linePoint_fg a i), S.finiteBlockFiltration_linePoint ok.pf ha hi, (S.up_symmetric ok.pf hi).eqv g _ (nondegenerate_of_primitive ha)]
+  rw [S.extendedRep_of_fg (linePoint_fg a i), S.finiteBlockFiltration_linePoint ok.pf ha hi,
+      (S.up_symmetric ok.pf hi).eqv g _ (nondegenerate_of_primitive ha)]
 
 theorem orbit_frame_base_of_renaming : OrbitFrameBaseLaw := by
   intro hC p _ _ W _ D S U lam m _ _ ok R σ _ _ E a hE

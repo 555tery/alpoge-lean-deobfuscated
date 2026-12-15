@@ -8,7 +8,7 @@ public import P.AbelianHeights.T.ThetaHeightDiscriminantAssembly
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open MvPolynomial ArithmeticCore.AbelianHeights2
 
@@ -22,4 +22,4 @@ def WeightedThetaFrameIntegrality : Prop :=
 def RealizabilityOfMonicRelations : Prop :=
   WeightedThetaFrameIntegrality → eventualFrameRealizability
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

@@ -96,7 +96,7 @@ theorem balanced_pair_of_place_bounds (hB : fractionalIdealPlaceBounds) (hP : Ar
     have := (hw w₀).1
     rw [h0, map_zero] at this
     exact absurd this (not_le.2 (mul_pos hμ (Real.exp_pos _)))
-  have hbOneNeZero : b₁ ≠ 0 := by
+  have hb1NeZero : b₁ ≠ 0 := by
     intro h0
     have : (b₁ : F) = 0 := by rw [h0]; rfl
     rw [hb₁] at this
@@ -105,7 +105,7 @@ theorem balanced_pair_of_place_bounds (hB : fractionalIdealPlaceBounds) (hP : Ar
       w u * max (w (a : F)) (w (b : F)) := by
     intro w
     rw [ha₁, hb₁, map_mul, map_mul, mul_max_of_nonneg _ _ (apply_nonneg w u)]
-  have hScale9 : ∀ w : InfinitePlace F, Real.exp
+  have hHeightProd : ∀ w : InfinitePlace F, Real.exp
       (StatementData.ht ((a : F) / b) - Real.log (max (w (a : F)) (w (b : F)))) *
       max (w (a : F)) (w (b : F)) = Real.exp (StatementData.ht ((a : F) / b)) := by
     intro w
@@ -114,15 +114,15 @@ theorem balanced_pair_of_place_bounds (hB : fractionalIdealPlaceBounds) (hP : Ar
       idealApproximationConstant F * Real.exp (StatementData.ht ((a : F) / b)) ≤ max (w (a₁ : F)) (w (b₁ : F)) ∧
       max (w (a₁ : F)) (w (b₁ : F)) ≤ 3 * idealApproximationConstant F * Real.exp (StatementData.ht ((a : F) / b)) := by
     intro w
-    rw [hmax w, ← hScale9 w, ← mul_assoc, ← mul_assoc]
+    rw [hmax w, ← hHeightProd w, ← mul_assoc, ← mul_assoc]
     exact ⟨mul_le_mul_of_nonneg_right (hw w).1 (hM w).le,
         mul_le_mul_of_nonneg_right (hw w).2 (hM w).le⟩
-  have hDivEq2 : (a₁ : F) / b₁ = (a : F) / b := by
+  have hDivEq : (a₁ : F) / b₁ = (a : F) / b := by
     rw [ha₁, hb₁, mul_div_mul_left _ _ hu0]
-  refine ⟨a₁, b₁, hbOneNeZero, ?_, hbounds, ?_⟩
+  refine ⟨a₁, b₁, hb1NeZero, ?_, hbounds, ?_⟩
   · exact_mod_cast (show (a₁ : F) * b = b₁ * a by rw [ha₁, hb₁]; ring)
-  · have key := hP F a₁ b₁ hbOneNeZero
-    rw [hDivEq2] at key
+  · have key := hP F a₁ b₁ hb1NeZero
+    rw [hDivEq] at key
     have hm : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
       exact_mod_cast InfinitePlace.sum_mult_eq
     have hle : ∀ w : InfinitePlace F, Real.log (max (w (a₁ : F)) (w (b₁ : F))) ≤
@@ -198,19 +198,19 @@ theorem power_scaling_of_place_bounds (hB : fractionalIdealPlaceBounds) (hC : Nu
     PowerScalingExists := by
   classical
   intro F _ _ r hr y hy
-  obtain ⟨-, hMuUpper, -, -, -⟩ := hC F
-  obtain ⟨hNonneg, hUpper3, -, -, hLogAux14⟩ := hL F y y hy hy
+  obtain ⟨-, hConstantBound, -, -, -⟩ := hC F
+  obtain ⟨hNonneg, hUpper, -, -, hLogEstimate⟩ := hL F y y hy hy
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
   have hμ0 : 0 < idealApproximationConstant F := by linarith
   have hℓ : logApproximationFactor F = Real.log 3 + Real.log (idealApproximationConstant F) := by
     unfold logApproximationFactor
     rw [Real.log_mul (by norm_num) hμ0.ne']
   have hLogNonneg2 : 0 ≤ Real.log (idealApproximationConstant F) := Real.log_nonneg (by linarith)
-  have hLogThree : 0 < Real.log 3 := Real.log_pos (by norm_num)
+  have hLogThreePos : 0 < Real.log 3 := Real.log_pos (by norm_num)
   have hEllNonneg : 0 ≤ logApproximationFactor F := by linarith
   set A := logNorm2 y with hA
   set g : InfinitePlace F → ℝ := fun w => (Real.log (w (y : F)) - A) / r with hg
-  have hLogEq : ∀ w, (r : ℝ) * g w = Real.log (w (y : F)) - A := fun w => by
+  have hMulGEq : ∀ w, (r : ℝ) * g w = Real.log (w (y : F)) - A := fun w => by
     simp only [hg]
     field_simp
   have hsum : ∑ w : InfinitePlace F, (w.mult : ℝ) * g w = 0 := by
@@ -223,28 +223,28 @@ theorem power_scaling_of_place_bounds (hB : fractionalIdealPlaceBounds) (hC : Nu
       exact_mod_cast InfinitePlace.sum_mult_eq
     rw [Finset.sum_congr rfl fun w _ => e w, ← Finset.sum_div, Finset.sum_sub_distrib,
         ← Finset.sum_mul,
-      sum_mult_log_place_eq_log_norm2 hy, hLogAux14, hm, sub_self, zero_div]
-  have hProdBound : ∏ w : InfinitePlace F, Real.exp (g w) ^ w.mult = 1 := by
+      sum_mult_log_place_eq_log_norm2 hy, hLogEstimate, hm, sub_self, zero_div]
+  have hExpProdOne : ∏ w : InfinitePlace F, Real.exp (g w) ^ w.mult = 1 := by
     rw [← Real.exp_zero, ← hsum, Real.exp_sum]
     refine Finset.prod_congr rfl fun w _ => ?_
     rw [← Real.exp_nat_mul]
   obtain ⟨b, hb1, hb⟩ := hB F 1 (fun w => Real.exp (g w)) one_ne_zero (fun w => Real.exp_pos _)
-    (by rw [hProdBound, FractionalIdeal.absNorm_one]; simp)
+    (by rw [hExpProdOne, FractionalIdeal.absNorm_one]; simp)
   obtain ⟨β, rfl⟩ := (FractionalIdeal.mem_one_iff _).1 hb1
   change ∀ w : InfinitePlace F, idealApproximationConstant F * Real.exp (g w) ≤ w (β : F) ∧
     w (β : F) ≤ 3 * idealApproximationConstant F * Real.exp (g w) at hb
-  have w0 : InfinitePlace F := Classical.arbitrary _
-  have hBetaVal : ∀ w : InfinitePlace F, 0 < w (β : F) := fun w =>
+  have place : InfinitePlace F := Classical.arbitrary _
+  have hBetaPlacePos : ∀ w : InfinitePlace F, 0 < w (β : F) := fun w =>
     lt_of_lt_of_le (by positivity) (hb w).1
-  have hβ' : (β : F) ≠ 0 := fun h => by simpa [h] using hBetaVal w0
-  have hBeta14 : ∀ w : InfinitePlace F, Real.log (idealApproximationConstant F) + g w ≤ Real.log (w (β : F)) ∧
+  have hβ' : (β : F) ≠ 0 := fun h => by simpa [h] using hBetaPlacePos place
+  have hLogBetaBounds : ∀ w : InfinitePlace F, Real.log (idealApproximationConstant F) + g w ≤ Real.log (w (β : F)) ∧
       Real.log (w (β : F)) ≤ logApproximationFactor F + g w := by
     intro w
     constructor
     · rw [← Real.log_exp (g w), ← Real.log_mul hμ0.ne' (Real.exp_pos _).ne']
       exact Real.log_le_log (by positivity) (hb w).1
     · rw [← Real.log_exp (g w), logApproximationFactor, ← Real.log_mul (by positivity) (Real.exp_pos _).ne']
-      exact Real.log_le_log (hBetaVal w) (hb w).2
+      exact Real.log_le_log (hBetaPlacePos w) (hb w).2
   have hnorm : ((FractionalIdeal.absNorm (FractionalIdeal.spanSingleton (𝓞 F)⁰ (β : F)) : ℚ) : ℝ) ≤
       ∏ w : InfinitePlace F, (3 * idealApproximationConstant F) ^ w.mult := by
     rw [FractionalIdeal.absNorm_span_singleton]
@@ -257,7 +257,7 @@ by
           gcongr with w
           exact (hb w).2
       _ = ∏ w : InfinitePlace F, (3 * idealApproximationConstant F) ^ w.mult := by
-          rw [← mul_one (∏ w : InfinitePlace F, (3 * idealApproximationConstant F) ^ w.mult), ← hProdBound,
+          rw [← mul_one (∏ w : InfinitePlace F, (3 * idealApproximationConstant F) ^ w.mult), ← hExpProdOne,
             ← Finset.prod_mul_distrib]
           refine Finset.prod_congr rfl fun w _ => ?_
           rw [mul_pow]
@@ -266,37 +266,37 @@ by
     exact hβ'
   obtain ⟨s, hs1, hs⟩ := hB F _ (fun _ => 3 * idealApproximationConstant F) hI (fun _ => by positivity) hnorm
   obtain ⟨ζ, rfl⟩ := (FractionalIdeal.mem_spanSingleton _).1 hs1
-  have hZetaMul2 : ζ • (β : F) = ((ζ * β : 𝓞 F) : F) := by
+  have hZetaSmulBeta : ζ • (β : F) = ((ζ * β : 𝓞 F) : F) := by
     rw [Algebra.smul_def]
     push_cast
     rfl
-  rw [hZetaMul2] at hs
+  rw [hZetaSmulBeta] at hs
   have hws : ∀ w : InfinitePlace F, 0 < w ((ζ * β : 𝓞 F) : F) := fun w =>
     lt_of_lt_of_le (by positivity) (hs w).1
-  have hs0 : ζ * β ≠ 0 := fun h => by simpa [h] using hws w0
-  have hZeta : ζ ≠ 0 := left_ne_zero_of_mul hs0
-  have hζ' : (ζ : F) ≠ 0 := by exact_mod_cast hZeta
-  have hLogSumBound : ∀ w : InfinitePlace F, Real.log (w ((ζ * β : 𝓞 F) : F)) ≤ 2 * logApproximationFactor F := by
+  have hs0 : ζ * β ≠ 0 := fun h => by simpa [h] using hws place
+  have hZetaNeZero : ζ ≠ 0 := left_ne_zero_of_mul hs0
+  have hζ' : (ζ : F) ≠ 0 := by exact_mod_cast hZetaNeZero
+  have hLogZetaBetaLe : ∀ w : InfinitePlace F, Real.log (w ((ζ * β : 𝓞 F) : F)) ≤ 2 * logApproximationFactor F := by
     intro w
     have h := Real.log_le_log (hws w) (hs w).2
     rw [Real.log_mul (by positivity) (by positivity)] at h
     have hc : logApproximationFactor F = Real.log (3 * idealApproximationConstant F) := rfl
     linarith
-  refine ⟨β, ζ, ζ * β, rfl, hs0, log_house_le_of_log_places_le hs0 (by linarith) hLogSumBound, ?_, ?_⟩
+  refine ⟨β, ζ, ζ * β, rfl, hs0, log_house_le_of_log_places_le hs0 (by linarith) hLogZetaBetaLe, ?_, ?_⟩
   ·
-    have hBeta : β ≠ 0 := by exact_mod_cast hβ'
+    have hBetaNeZero : β ≠ 0 := by exact_mod_cast hβ'
     have hLBound : 0 ≤ logApproximationFactor F + (logHouse y - A) / r := add_nonneg hEllNonneg (div_nonneg (by linarith) hr'.le)
-    have h := log_house_le_of_log_places_le hBeta hLBound fun w => by
+    have h := log_house_le_of_log_places_le hBetaNeZero hLBound fun w => by
       have h1 : g w ≤ (logHouse y - A) / r := by
         simp only [hg]
         exact div_le_div_of_nonneg_right (by linarith [log_place_le_log_house hy w]) hr'.le
-      linarith [(hBeta14 w).2]
+      linarith [(hLogBetaBounds w).2]
     have h2 := mul_le_mul_of_nonneg_left h hr'.le
     rw [mul_add, mul_div_cancel₀ _ hr'.ne'] at h2
     linarith
   ·
-    have hYSupport : y * ζ ^ r ≠ 0 := mul_ne_zero hy (pow_ne_zero _ hZeta)
-    refine log_house_le_of_log_places_le hYSupport (by positivity) fun w => ?_
+    have hYZetaPowNeZero : y * ζ ^ r ≠ 0 := mul_ne_zero hy (pow_ne_zero _ hZetaNeZero)
+    refine log_house_le_of_log_places_le hYZetaPowNeZero (by positivity) fun w => ?_
     have hy' : (y : F) ≠ 0 := by exact_mod_cast hy
     have hwy : 0 < w (y : F) := InfinitePlace.pos_iff.2 hy'
     have hZetaVal : 0 < w (ζ : F) := InfinitePlace.pos_iff.2 hζ'
@@ -306,11 +306,11 @@ by
       rw [map_mul, map_pow, Real.log_mul hwy.ne' (pow_pos hZetaVal r).ne', Real.log_pow]
     have e2 : Real.log (w ((ζ * β : 𝓞 F) : F)) = Real.log (w (ζ : F)) + Real.log (w (β : F)) := by
       push_cast
-      rw [map_mul, Real.log_mul hZetaVal.ne' (hBetaVal w).ne']
-    have hZetaBound5 : Real.log (w (ζ : F)) ≤ 2 * logApproximationFactor F - Real.log (idealApproximationConstant F) - g w := by
-      linarith [hLogSumBound w, (hBeta14 w).1]
-    have h3 := mul_le_mul_of_nonneg_left hZetaBound5 hr'.le
-    rw [mul_sub, mul_sub, hLogEq w] at h3
+      rw [map_mul, Real.log_mul hZetaVal.ne' (hBetaPlacePos w).ne']
+    have hLogZetaLe : Real.log (w (ζ : F)) ≤ 2 * logApproximationFactor F - Real.log (idealApproximationConstant F) - g w := by
+      linarith [hLogZetaBetaLe w, (hLogBetaBounds w).1]
+    have h3 := mul_le_mul_of_nonneg_left hLogZetaLe hr'.le
+    rw [mul_sub, mul_sub, hMulGEq w] at h3
     rw [e1]
     nlinarith [mul_nonneg hr'.le hLogNonneg2]
 
@@ -333,7 +333,7 @@ private lemma quadratic_poly_le_pow_five {q r : ℕ} (hr : 2 ≤ r) :
   have h2 : s ^ 2 ≤ s ^ 5 := pow_le_pow_right₀ hs1 (by norm_num)
   have h4 : s ^ 4 ≤ s ^ 5 := pow_le_pow_right₀ hs1 (by norm_num)
   have h0 : 1 ≤ s ^ 5 := one_le_pow₀ hs1
-  have hTwoLe7 : (q : ℝ) ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ hq (by linarith) 2
+  have hqSq : (q : ℝ) ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ hq (by linarith) 2
   have hrFourth : (r : ℝ) ^ 4 ≤ s ^ 4 := pow_le_pow_left₀ (by linarith) (by linarith) 4
   linarith
 
@@ -343,7 +343,7 @@ private lemma graph_error_le_scaled_fifth_power {q r : ℕ} (hr : 2 ≤ r) {H �
       100 * ((q : ℝ) + r) ^ 5 * (H + Λ) := by
   have hq : (0 : ℝ) ≤ q := Nat.cast_nonneg q
   have hr' : (2 : ℝ) ≤ r := by exact_mod_cast hr
-  have hlog : Real.log (q + 1) ≤ q := by
+  have hLogLe : Real.log (q + 1) ≤ q := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < q + 1 by linarith)
     linarith
   have h1 : ((q : ℝ) + (r : ℝ) ^ 4 + 2 * r + 6) * ℓ ≤
@@ -360,8 +360,8 @@ private lemma graph_error_le_scaled_fifth_power {q r : ℕ} (hr : 2 ≤ r) {H �
   nlinarith
 
 theorem graph_bounds_of_integral_data (hC : NumberFieldConstantBounds) (hL : LogNormProperties) : GraphBoundsOfIntegralData := by
-  intro F _ _ q r K G H h N j z s₀ n₀ M hr hH hBlockH R
-  obtain ⟨hD, hμ, hEllLe2, hΛ, hLamDeg⟩ := hC F
+  intro F _ _ q r K G H h N j z s₀ n₀ M hr hH hHBound R
+  obtain ⟨hD, hμ, hCParam, hΛ, hCLast⟩ := hC F
   have hq : (0 : ℝ) ≤ q := Nat.cast_nonneg q
   have hK : (0 : ℝ) ≤ K := Nat.cast_nonneg K
   have hr' : (2 : ℝ) ≤ r := by exact_mod_cast hr
@@ -369,61 +369,61 @@ theorem graph_bounds_of_integral_data (hC : NumberFieldConstantBounds) (hL : Log
   have hℓ : 0 ≤ logApproximationFactor F := Real.log_nonneg (by linarith)
   have hlq : 0 ≤ Real.log ((q : ℝ) + 1) := Real.log_nonneg (by linarith)
   have hLBound : 0 ≤ Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) := Real.log_nonneg (by linarith)
-  have hPairNondeg : Real.log ((finrank ℚ F : ℝ) + q + 1) ≤ Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) :=
+  have hLogMono : Real.log ((finrank ℚ F : ℝ) + q + 1) ≤ Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) :=
     Real.log_le_log (by linarith) (by linarith)
   have hLogRankBound : Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) ≤
       fieldComplexity F * (2 + Real.log ((q : ℝ) + 1)) := by
     have hLogNonneg : 0 ≤ 1 + Real.log (finrank ℚ F) := by linarith [Real.log_natCast_nonneg (finrank ℚ F)]
-    have hLambdaEq4 : 1 + Real.log (finrank ℚ F) ≤ fieldComplexity F := by
+    have hLogFinrank : 1 + Real.log (finrank ℚ F) ≤ fieldComplexity F := by
       unfold fieldComplexity
       linarith
-    exact (hLamDeg q).trans (mul_le_mul_of_nonneg_right hLambdaEq4 (by linarith))
-  have hE := graph_error_le_scaled_fifth_power hr hH hΛ hEllLe2 hLogRankBound
+    exact (hCLast q).trans (mul_le_mul_of_nonneg_right hLogFinrank (by linarith))
+  have hE := graph_error_le_scaled_fifth_power hr hH hΛ hCParam hLogRankBound
   have ho : heightThreshold7 q r F H = 100 * ((q : ℝ) + r) ^ 5 * (H + fieldComplexity F) := rfl
   rw [← ho] at hE
-  have hQMulNonneg : 0 ≤ (q : ℝ) * logApproximationFactor F := mul_nonneg hq hℓ
-  have hRMulNonneg : 0 ≤ (r : ℝ) * logApproximationFactor F := mul_nonneg (by linarith) hℓ
-  have hRPowMulNonneg : 0 ≤ (r : ℝ) ^ 4 * logApproximationFactor F := mul_nonneg (by positivity) hℓ
-  have hqAux4 : 0 ≤ (q : ℝ) * Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) := mul_nonneg hq hLBound
-  have hONonneg : 0 ≤ heightThreshold7 q r F H := by linarith
-  have hhNonneg2 : 0 ≤ h := hONonneg.trans hBlockH
-  have hSumLeHalf : 0 ≤ (q : ℝ) * h := mul_nonneg hq hhNonneg2
-  have hqSpec : 0 ≤ (q : ℝ) * heightThreshold7 q r F H := mul_nonneg hq hONonneg
-  have hMulBound3 : 0 ≤ (K : ℝ) * h := mul_nonneg hK hhNonneg2
-  have hKMulAux : 0 ≤ (K : ℝ) * heightThreshold7 q r F H := mul_nonneg hK hONonneg
-  obtain ⟨hNonneg, hNondegPair, -⟩ := hL F (shearedFormValue j G z) (shearedFormValue j G z) R.value_ne_zero_iff_isUnitAt2 R.value_ne_zero_iff_isUnitAt2
+  have hqLNonneg : 0 ≤ (q : ℝ) * logApproximationFactor F := mul_nonneg hq hℓ
+  have hrLNonneg : 0 ≤ (r : ℝ) * logApproximationFactor F := mul_nonneg (by linarith) hℓ
+  have hr4LNonneg : 0 ≤ (r : ℝ) ^ 4 * logApproximationFactor F := mul_nonneg (by positivity) hℓ
+  have hqLogNonneg : 0 ≤ (q : ℝ) * Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) := mul_nonneg hq hLBound
+  have hThresholdNonneg : 0 ≤ heightThreshold7 q r F H := by linarith
+  have hHNonneg : 0 ≤ h := hThresholdNonneg.trans hHBound
+  have hqHNonneg : 0 ≤ (q : ℝ) * h := mul_nonneg hq hHNonneg
+  have hqThreshNonneg : 0 ≤ (q : ℝ) * heightThreshold7 q r F H := mul_nonneg hq hThresholdNonneg
+  have hKHNonneg : 0 ≤ (K : ℝ) * h := mul_nonneg hK hHNonneg
+  have hKThreshNonneg : 0 ≤ (K : ℝ) * heightThreshold7 q r F H := mul_nonneg hK hThresholdNonneg
+  obtain ⟨hNonneg, hSecondBound2, -⟩ := hL F (shearedFormValue j G z) (shearedFormValue j G z) R.value_ne_zero_iff_isUnitAt2 R.value_ne_zero_iff_isUnitAt2
   have hY := R.value
   obtain ⟨hs₀, hn₀, hM⟩ := R.const
   obtain ⟨ha, hb, hna⟩ := R.point
   obtain ⟨hβ, hy⟩ := R.unit
-  obtain ⟨h4, h5, h6, hAuxBound, hGrowth, hu⟩ := R.sizes
-  have hφ := R.houseBound
-  have hComparison35 : logHouse (z (.inl 2)) ≤ r * logHouse (z (.inl 2)) :=
+  obtain ⟨h4, h5, h6, hSize3, hSize4, hu⟩ := R.sizes
+  have hφ := R.logHouseBound2
+  have hLog2Le : logHouse (z (.inl 2)) ≤ r * logHouse (z (.inl 2)) :=
     le_mul_of_one_le_left (logHouse_nonneg2 _) (by linarith)
-  have hUpperBound10 : logHouse (z (.inl 0)) ≤ h + heightThreshold7 q r F H := by linarith
+  have hLog0Le : logHouse (z (.inl 0)) ≤ h + heightThreshold7 q r F H := by linarith
   have hKBound11 : (K : ℝ) * logHouse (z (.inl 0)) ≤ K * (h + heightThreshold7 q r F H) :=
-      mul_le_mul_of_nonneg_left hUpperBound10 hK
-  have hScaleAux3 : h - heightThreshold7 q r F H ≤ logNorm2 (z (.inl 0)) := by linarith
+      mul_le_mul_of_nonneg_left hLog0Le hK
+  have hLowerZ0 : h - heightThreshold7 q r F H ≤ logNorm2 (z (.inl 0)) := by linarith
   have hKReal : (K : ℝ) * (h - heightThreshold7 q r F H) ≤ K * logNorm2 (z (.inl 0)) :=
-      mul_le_mul_of_nonneg_left hScaleAux3 hK
-  have hScaleComparison3 : (r : ℝ) * logHouse s₀ ≤ r * (2 * logApproximationFactor F) := mul_le_mul_of_nonneg_left hs₀ (by linarith)
-  have prodB : logHouse (z (.inl 0)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
-  have b1 : logHouse (z (.inl 1)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
-  have b2 : logHouse (z (.inl 2)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
-  have first_index_card_le_two_pow_T : logHouse (z (.inl 3)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
-  have hSecondBound : logHouse (z (.inl 7)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
-  have first_construction_cost_le_size : logHouse (z (.inl 4)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
-  have first_size_le_two_pow_T : logHouse (z (.inl 5)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
-  have hFirstBound : logHouse (z (.inl 6)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
-  have hBBound3 : logHouse (z (.inl 8)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
-  have hCw : logHouse (z (.inl 9)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
+      mul_le_mul_of_nonneg_left hLowerZ0 hK
+  have hrLogS0 : (r : ℝ) * logHouse s₀ ≤ r * (2 * logApproximationFactor F) := mul_le_mul_of_nonneg_left hs₀ (by linarith)
+  have hLog0Bound : logHouse (z (.inl 0)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
+  have hLog1Bound : logHouse (z (.inl 1)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
+  have hLog2Bound : logHouse (z (.inl 2)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
+  have hLog3Bound : logHouse (z (.inl 3)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
+  have hLog7Bound : logHouse (z (.inl 7)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
+  have hLog4Bound : logHouse (z (.inl 4)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
+  have hLog5Bound : logHouse (z (.inl 5)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
+  have hLog6Bound : logHouse (z (.inl 6)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
+  have hLog8Bound : logHouse (z (.inl 8)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
+  have hLog9Bound : logHouse (z (.inl 9)) ≤ (K + q + 1) * (h + heightThreshold7 q r F H) := by linarith
   refine ⟨R.rel, R.lead, R.ne, ⟨by linarith, by linarith, by linarith,
       fun i => by linarith [R.coeff i]⟩,
-    ⟨hNonneg, by linarith⟩, ⟨hUpperBound10, by linarith, hScaleAux3⟩, ⟨by linarith, by linarith⟩, by
+    ⟨hNonneg, by linarith⟩, ⟨hLog0Le, by linarith, hLowerZ0⟩, ⟨by linarith, by linarith⟩, by
       linarith [R.auxiliary_structure_of_components], ?_⟩
   rintro (i | i)
   · fin_cases i
-    exacts [prodB, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, first_size_le_two_pow_T, hFirstBound, hSecondBound, hBBound3, hCw]
+    exacts [hLog0Bound, hLog1Bound, hLog2Bound, hLog3Bound, hLog4Bound, hLog5Bound, hLog6Bound, hLog7Bound, hLog8Bound, hLog9Bound]
   · linarith [hu i]
 
 end ArithmeticCore.NumberFields.CoordDual.Data2

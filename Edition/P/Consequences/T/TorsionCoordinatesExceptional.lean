@@ -42,7 +42,8 @@ private theorem isAlgebraic_algebraMap2 (S : ProductCompatibility) {Ω : Type} [
   exact (Algebra.IsAlgebraic.isAlgebraic e).algebraMap
 theorem torsion_coord_exceptional {G G' : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hGEstimate : BoundedGenericLift
     G G')
-    (hMLe4 : BoundedIntegerPointCombination G) (hRpowLe : SpecialisationSizeBound G) (S : ProductCompatibility) {g : ℕ} {θ : S.k} (hA : S.BoundedDataWithUniversalPoint g θ)
+    (hMLe4 : BoundedIntegerPointCombination G) (hRpowLe : SpecialisationSizeBound G) (S : ProductCompatibility)
+        {g : ℕ} {θ : S.k} (hA : S.BoundedDataWithUniversalPoint g θ)
         {n : ℕ}
     {u : S.G.RationalPoint2 S.E} {y : Fin (S.r + 1) → S.E} {b : Fin (S.r + 1)} (hn : n ≠ 0) (hng : n ≤ g)
         (hUnit : n • u = 0)

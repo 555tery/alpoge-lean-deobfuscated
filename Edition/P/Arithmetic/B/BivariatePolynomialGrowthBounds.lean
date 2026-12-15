@@ -161,12 +161,12 @@ theorem homogeneous_substitution_size_le (hd : d ≤ G^[i] b) (hq : ν.importedP
 
 theorem indexed_polynomial_size_le {ι : Type} [Fintype ι] [DecidableEq ι] {r : IndexQuadruple ι → R} (hι : Nat.card ι ≤ G^[i] b)
     (hr : ∀ t, ν.size (r t) ≤ G^[i] b) (a : MarkedBranchSet ι) : ν.doubleCoverPoly.size (markedSetPolynomial r a) ≤ G^[i + 5] b := by
-  simp only [markedSetPolynomial, FilteredChartTree.factorProduct2]
+  simp only [markedSetPolynomial, Difference.factorProduct2]
   have hc : (Finset.univ : Finset ι).card ≤ G^[i + 3] b := by
     rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
     exact hG.up hι (by omega)
   refine hG.up (ν.doubleCoverPoly.size_prod_le_iterate hG hc fun l _ => ?_) (by omega)
-  unfold FilteredChartTree.chartFactor
+  unfold Difference.chartFactor
   refine ν.doubleCoverPoly.size_ite_le hG ?_ ?_
   · exact hG.up (ν.doubleCoverPoly.scheme_sub_le_sum_pair hG (ν.polySize_X_le_iterate hG (i := i)) (hG.up (ν.polySize_C_le_iterate hG (hr _)) (by omega))) (by omega)
   · exact ν.doubleCoverPoly.scheme_sub_le_sum_pair hG (ν.doubleCoverPoly.one_le_bound3 hG)

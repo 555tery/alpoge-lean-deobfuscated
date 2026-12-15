@@ -236,8 +236,10 @@ theorem torsion_x_coords_separated : TorsionSeparationReduction := by
     rcases haFour with h | h <;> rw [h]
     · rw [Valuation.map_neg]; simpa using valuation_intCast_le_one4 w 27
     · simp
-  refine ⟨?_, division_poly_derivative_unit_at_torsion w hI hIndexJ hR hDiscNeZero hValDiscNe hcSpec ha₁ ha₂ ha₃ hValA4 hp hSixP h5 s hs homogeneous_eq_span_variable_pow hP0 hP,
-    fun hQNonneg hQP hQAux28 => torsion_xRep_diff_valuation_eq_one w hI hIndexJ hDiscNeZero hValDiscNe hcSpec ha₁ ha₂ ha₃ hValA4 hp hSixP hP0 hQNonneg hP hQ
+  refine ⟨?_, division_poly_derivative_unit_at_torsion w hI hIndexJ hR hDiscNeZero hValDiscNe hcSpec ha₁ ha₂
+      ha₃ hValA4 hp hSixP h5 s hs homogeneous_eq_span_variable_pow hP0 hP,
+    fun hQNonneg hQP hQAux28 => torsion_xRep_diff_valuation_eq_one w hI hIndexJ hDiscNeZero hValDiscNe hcSpec
+        ha₁ ha₂ ha₃ hValA4 hp hSixP hP0 hQNonneg hP hQ
       hQP hQAux28⟩
   obtain ⟨x, y, h, rfl⟩ := exists_affine_coords_of_ne_zero P hP0
   simpa using (torsion_point_coords_integral w hI hDiscNeZero hValDiscNe hcSpec ha₁ ha₂ ha₃ hp hSixP h hP).1

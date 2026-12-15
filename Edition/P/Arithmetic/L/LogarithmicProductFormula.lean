@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LatticeConvolutionArithmeticReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open NumberField
 
 namespace LogProductFormula
@@ -55,4 +55,4 @@ theorem log_product_formula2 : LogProductFormula := by
   · rw [FinitePlace.prod_eq_inv_abs_norm hx]
     simpa using hx
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

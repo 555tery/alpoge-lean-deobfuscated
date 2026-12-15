@@ -39,10 +39,10 @@ theorem bound {e : ℕ} {P : MvPolynomial (Fin n) L} (h : P.IsHomogeneous e) (c 
 
 theorem max_entry_valuation_lt_inverse_bound {d : ℕ} {G : MvPolynomial (Fin n) L} (hG : G.IsHomogeneous d) (c : ∀ α, G.coeff α ∈ O) {g h : Matrix (Fin n) (Fin n) L} (e : h * g = 1) {a : L}
     (lo : ∀ x : Fin n → L, (∀ i, x i ∈ O) → (∃ i, O.valuation (x i) = 1) → ∃ j, O.valuation a ≤ O.valuation (∑ i, h i j * eval (h *ᵥ x) (pderiv i G)))
-    {p : Fin n × Fin n} (hMax2 : ∀ i j, O.valuation (g i j) ≤ O.valuation (g p.1 p.2)) {μ : O.ValueGroup} (b : ∀ i j, O.valuation (h i j) ≤ μ) (p0 : 0 < O.valuation (g p.1 p.2)) :
+    {p : Fin n × Fin n} (hMaxEntry : ∀ i j, O.valuation (g i j) ≤ O.valuation (g p.1 p.2)) {μ : O.ValueGroup} (b : ∀ i j, O.valuation (h i j) ≤ μ) (p0 : 0 < O.valuation (g p.1 p.2)) :
     O.valuation a * O.valuation (g p.1 p.2) ^ (d - 1) ≤ μ := by
   obtain ⟨j, l⟩ := lo (fun i => g i p.2 * (g p.1 p.2)⁻¹) (fun i => (O.valuation_le_one_iff _).1 (by
-    rw [map_mul, map_inv₀]; exact mul_inv_le_one_of_le₀ (hMax2 _ _) zero_le)) ⟨p.1, by rw [map_mul, map_inv₀, mul_inv_cancel₀ p0.ne']⟩
+    rw [map_mul, map_inv₀]; exact mul_inv_le_one_of_le₀ (hMaxEntry _ _) zero_le)) ⟨p.1, by rw [map_mul, map_inv₀, mul_inv_cancel₀ p0.ne']⟩
   rw [← le_mul_inv_iff₀ (pow_pos p0 _), ← inv_pow]
   refine l.trans (O.valuation.map_sum_le fun i _ => (map_mul _ _ _).trans_le (mul_le_mul' (b i j) (bound O hG.pderiv
     (fun α => coeff_pderiv G α ▸ mul_mem (c _) (add_mem (natCast_mem O _) (one_mem O))) fun k => ?_)))
@@ -50,9 +50,9 @@ theorem max_entry_valuation_lt_inverse_bound {d : ℕ} {G : MvPolynomial (Fin n)
   refine mul_le_of_le_one_left' ?_
   split_ifs <;> simp
 
-theorem mul_le_one_of_mutual_pow_bounds {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {α l m : Γ} {e : ℕ} (e2 : 2 ≤ e) (hAlphaPointwise : α ≤ 1) (p : 0 < l → α * l ^ e ≤ m) (q : 0 < m → α * m ^ e ≤ l) : α * l ≤ 1 := by
+theorem mul_le_one_of_mutual_pow_bounds {Γ : Type} [LinearOrderedCommGroupWithZero Γ] {α l m : Γ} {e : ℕ} (e2 : 2 ≤ e) (hLeOne11 : α ≤ 1) (p : 0 < l → α * l ^ e ≤ m) (q : 0 < m → α * m ^ e ≤ l) : α * l ≤ 1 := by
   refine not_lt.1 fun c => ?_
-  have l1 : 1 < l := c.trans_le (mul_le_of_le_one_left' hAlphaPointwise)
+  have l1 : 1 < l := c.trans_le (mul_le_of_le_one_left' hLeOne11)
   have relativeMass := zero_lt_one.trans l1
   have k : l < α * l ^ e := (lt_mul_of_one_lt_left relativeMass c).trans_le (by rw [mul_assoc, ← sq]; exact mul_le_mul_right (pow_le_pow_right₀ l1.le e2) α)
   have lm := k.trans_le (p relativeMass)

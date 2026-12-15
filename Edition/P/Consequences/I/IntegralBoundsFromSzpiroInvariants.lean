@@ -72,21 +72,21 @@ private lemma faltings_conductor_bound (hA : ComplexPeriodLowerBound) (hG : Szpi
   intro δ hδ
   obtain ⟨C, hC, hS⟩ := exists_invariant_radical_bound hG (by positivity : 0 < 12 * δ)
   refine ⟨log C / 12, fun W hΔ hW ↦ ?_⟩
-  have hSPos : (0 : ℝ) < ((max (|W.c₄| ^ 3) (W.c₆ ^ 2) : ℤ) : ℝ) :=
+  have hMaxPos4 : (0 : ℝ) < ((max (|W.c₄| ^ 3) (W.c₆ ^ 2) : ℤ) : ℝ) :=
     Int.cast_pos.mpr (max_c4_c6_pos W hΔ)
-  have hComplexDiscNe : (W.map (Int.castRingHom ℂ)).Δ ≠ 0 := by
+  have hDiscNeZero : (W.map (Int.castRingHom ℂ)).Δ ≠ 0 := by
     rw [map_Δ, eq_intCast]
     exact_mod_cast hΔ
-  have hCovolumePos2 := hA _ hComplexDiscNe
-  rw [invariantSize_complex_of_int] at hCovolumePos2
+  have hAApplied := hA _ hDiscNeZero
+  rw [invariantSize_complex_of_int] at hAApplied
   have hN := weighted_radical_pos W
-  have hLow4 : 0 < ((max (|W.c₄| ^ 3) (W.c₆ ^ 2) : ℤ) : ℝ) ^ (-(1 / 6 : ℝ)) :=
-    Real.rpow_pos_of_pos hSPos _
-  have hlog : log (((max (|W.c₄| ^ 3) (W.c₆ ^ 2) : ℤ) : ℝ) ^ (-(1 / 6 : ℝ))) ≤
-      log (importedCurveArea (W.map (Int.castRingHom ℂ))) := Real.log_le_log hLow4 hCovolumePos2
-  rw [Real.log_rpow hSPos] at hlog
-  have hLogSLe := Real.log_le_log hSPos (hS W hΔ hW).1
-  rw [Real.log_mul hC.ne' (Real.rpow_pos_of_pos hN _).ne', Real.log_rpow hN] at hLogSLe
+  have hRpowPos : 0 < ((max (|W.c₄| ^ 3) (W.c₆ ^ 2) : ℤ) : ℝ) ^ (-(1 / 6 : ℝ)) :=
+    Real.rpow_pos_of_pos hMaxPos4 _
+  have hLogLe : log (((max (|W.c₄| ^ 3) (W.c₆ ^ 2) : ℤ) : ℝ) ^ (-(1 / 6 : ℝ))) ≤
+      log (importedCurveArea (W.map (Int.castRingHom ℂ))) := Real.log_le_log hRpowPos hAApplied
+  rw [Real.log_rpow hMaxPos4] at hLogLe
+  have hLogIneq := Real.log_le_log hMaxPos4 (hS W hΔ hW).1
+  rw [Real.log_mul hC.ne' (Real.rpow_pos_of_pos hN _).ne', Real.log_rpow hN] at hLogIneq
   unfold importedFaltingsHeightInt
   nlinarith
 
@@ -95,9 +95,9 @@ private lemma period_conductor_lower_bounds (hR : RealPeriodLowerBound) (hP : La
   intro δ hδ
   obtain ⟨C, hC, hS⟩ := exists_invariant_radical_bound hG (by positivity : 0 < 12 * δ)
   refine ⟨(1 / 3) * C ^ (-(1 / 12 : ℝ)), by positivity, fun W hΔ hW ↦ ?_⟩
-  have hSPos : (0 : ℝ) < ((max (|W.c₄| ^ 3) (W.c₆ ^ 2) : ℤ) : ℝ) :=
+  have hMaxPos4 : (0 : ℝ) < ((max (|W.c₄| ^ 3) (W.c₆ ^ 2) : ℤ) : ℝ) :=
     Int.cast_pos.mpr (max_c4_c6_pos W hΔ)
-  have key := neg_twelfth_power_bound hSPos hC (weighted_radical_pos W) (hS W hΔ hW).1
+  have key := neg_twelfth_power_bound hMaxPos4 hC (weighted_radical_pos W) (hS W hΔ hW).1
   have hpos : 0 ≤ C ^ (-(1 / 12 : ℝ)) * (curveWeightedRadical W : ℝ) ^ (-(1 / 2 + δ)) := by positivity
   constructor
   · have hDiscNe4 : (W.map (Int.castRingHom ℝ)).Δ ≠ 0 := by
@@ -126,7 +126,7 @@ private lemma discriminant_divisor_bound (hD : DivisorCountPowerBound) (hG : Szp
     have := (hS W hΔ hW).2
     norm_num at this
     exact this
-  have hPowBound8 : ((W.Δ.natAbs : ℕ) : ℝ) ^ (δ / 7) ≤ C ^ (δ / 7) * (curveWeightedRadical W : ℝ) ^ δ := by
+  have hDiscPowLe : ((W.Δ.natAbs : ℕ) : ℝ) ^ (δ / 7) ≤ C ^ (δ / 7) * (curveWeightedRadical W : ℝ) ^ δ := by
     rw [hcast]
     calc |(W.Δ : ℝ)| ^ (δ / 7) ≤ (C * (curveWeightedRadical W : ℝ) ^ (7 : ℕ)) ^ (δ / 7) :=
           Real.rpow_le_rpow (abs_nonneg _) h7 (by positivity)
@@ -140,7 +140,7 @@ private lemma discriminant_divisor_bound (hD : DivisorCountPowerBound) (hG : Szp
     _ ≤ max D 0 * ((W.Δ.natAbs : ℕ) : ℝ) ^ (δ / 7) :=
         mul_le_mul_of_nonneg_right (le_max_left _ _) hnn
     _ ≤ max D 0 * (C ^ (δ / 7) * (curveWeightedRadical W : ℝ) ^ δ) :=
-        mul_le_mul_of_nonneg_left hPowBound8 (le_max_right _ _)
+        mul_le_mul_of_nonneg_left hDiscPowLe (le_max_right _ _)
     _ = max D 0 * C ^ (δ / 7) * (curveWeightedRadical W : ℝ) ^ δ := by ring
 
 theorem integral_bounds_of_invariant_bound : IntegralBoundsOfInvariantBound := fun hA hR hP hD hG ↦

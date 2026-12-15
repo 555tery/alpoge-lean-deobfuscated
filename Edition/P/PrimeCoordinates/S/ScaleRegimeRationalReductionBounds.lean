@@ -27,7 +27,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_invLambdaPow_bounds (k :
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s hk ⟨_, _, pos, anti⟩
   exact ⟨pos _, by simpa using hk, by simpa [Sc.invLambdaPow] using anti (Nat.zero_le c)⟩
 private theorem _root_.ArithmeticCore.Scales.eventually_weighted_bound {C₀ : ℕ} (h₀ : 10 ≤ C₀) (b c : ℕ)
-    (hOffNe : b + 2 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ f : Nat.Primes → ℝ, (∀ P, 0 ≤ f P) →
+    (hBeLower2 : b + 2 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ f : Nat.Primes → ℝ, (∀ P, 0 ≤ f P) →
     (∀ T : Finset Nat.Primes, ∑ P ∈ T, f P * Real.log (P : ℕ) ≤ s.J ^ 6) →
     ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => s.lam ^ b * f p.1 ≤ s.invLambdaPow c ^ 2 := by
   filter_upwards [ArithmeticCore.Scales.eventually_J_pow_nine_le_primeCount h₀,
@@ -35,7 +35,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_weighted_bound {C₀ : �
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (b + 2 * c) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s goodPrimeCount hc hb hIndexJ hl f h0 sum
-  clear hOffNe
+  clear hBeLower2
   rw [one_mul] at hc hb
   have hJPos : 0 < s.J := by linarith
   have invLambdaPow : s.invLambdaPow c = (s.lam ^ c)⁻¹ := inv_pow _ _
@@ -50,7 +50,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_weighted_bound {C₀ : �
 variable (hA : DegreeEstimates d C) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
 include hA
 private theorem _root_.ArithmeticCore.Scales.eventually_exists_rational_approx (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → norm2 (A.F x) ^ 2 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → norm2 (A.F x) ^ 2 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
     ∃ w, IsRat d w ((ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (s.lam ^ 1) ∧ dist w (A.F x) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_dist_truncate_le_rate (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_invLambdaPow_bounds 2 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
@@ -59,7 +59,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_exists_rational_approx (
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda (2 * C) 1 (ArithmeticCore.Scales.two_mul_le_T C) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))]
     with s clip ⟨δ₀, δ₁, δ₂⟩ ht hl hC hl₁ x hx norm
-  clear hOffNe
+  clear hBeLower2
   have hn : norm2 (A.F x) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) := (pow_le_pow_iff_left₀ (normOf_nonneg _) (by linarith) two_ne_zero).1 norm
   obtain ⟨a, ha⟩ : ∃ a : ℝ≥0, (a : ℝ) = (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 - 1 := ⟨⟨_, by nlinarith⟩, rfl⟩
   have hScaleBound : 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) * norm2 (A.F x) ≤ a := by
@@ -83,16 +83,16 @@ private theorem _root_.ArithmeticCore.Scales.eventually_exists_rational_approx (
   rw [pow_one] at hC ⊢
   linarith
 theorem _root_.ArithmeticCore.Scales.exists_rat_approx_partitionElement (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {Γ : Type} (Z : SampleDomain → Γ), Loc Z → H Z ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {Γ : Type} (Z : SampleDomain → Γ), Loc Z → H Z ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
     ∃ w, IsRat d w ((ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (s.lam ^ C') ∧ dist w (partitionValue A.toEquivariantModel Z) ≤ s.invLambdaPow c) :=
   ⟨1, rfl, (ArithmeticCore.Scales.eventually_exists_rational_approx hA c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))).mono fun _ h _ _ hMem hH => h _ (partitionPath_isAdapted hMem) ((normFromZero_partitionElement_sq hMem).trans_le hH)⟩
 theorem _root_.ArithmeticCore.Scales.exists_rat_approx_indexElement (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ I : Finset CoordSlot, H (restrictTo I) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ I : Finset CoordSlot, H (restrictTo I) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
     ∃ w, IsRat d w ((ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (s.lam ^ C') ∧ dist w (indexElement A.toEquivariantModel I) ≤ s.invLambdaPow c) :=
   ⟨1, rfl, (ArithmeticCore.Scales.eventually_exists_rational_approx hA c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))).mono fun _ h I hH => h _ (negStep_top_adapted I) ((indexElement_moments_and_norm_sq I).2.trans_le hH)⟩
 include h₀
 private theorem _root_.ArithmeticCore.Scales.eventually_reduce_box_close (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 3 * c + 4 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y z : A.M.F) (R R' B B' : ℝ), IsRat d y R B → IsRat d z R' B' →
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 3 * c + 4 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y z : A.M.F) (R R' B B' : ℝ), IsRat d y R B → IsRat d z R' B' →
     R ≤ s.lam ^ c → R' ≤ s.lam ^ c → B ≤ s.J ^ 3 → B' ≤ s.J ^ 3 → ∃ y' z' : A.M.F,
       dist y' y ≤ 2 * s.invLambdaPow (c + 1) ∧ dist z' z ≤ 2 * s.invLambdaPow (c + 1) ∧ A.isFiniteBasic (y' ⊞₂ z') ∧
       IsBoundedBy (y' ⊞₂ z') (R + R' + 4 * s.invLambdaPow (c + 1)) ∧ d.D (y' ⊞₂ z') ≤ B + B' + s.lam ^ (3 * c + 2) ∧
@@ -105,7 +105,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_reduce_box_close (c : �
     ArithmeticCore.Scales.eventually_le_lambda (8 * C) (ArithmeticCore.Scales.eight_mul_le_T C),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (3 * c + 2) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s primeDensityFilter ⟨δ₀, δ₁, δ₂⟩ hl hC hLamPowLeJ hIndexJ y z R R' B B' hy hz hR hR' hB hB'
-  clear hOffNe
+  clear hBeLower2
   have one : 1 ≤ s.lam ^ c := one_le_pow₀ (by linarith)
   obtain ⟨y', z', f, ny, nz, fin, range, height, f₀, sum, loc⟩ :=
     exists_approximants_reduction_bounds (S := 2 * s.lam ^ c) hA hy hz δ₀ (by linarith) (by linarith)
@@ -126,14 +126,14 @@ private theorem _root_.ArithmeticCore.Scales.eventually_reduce_box_close (c : �
   exact ⟨(pow_le_pow_iff_left₀ dist_nonneg δ₀.le two_ne_zero).1 (sum.trans small),
     (pow_le_pow_iff_left₀ dist_nonneg (by positivity) two_ne_zero).1 (by nlinarith)⟩
 theorem _root_.ArithmeticCore.Scales.exists_rat_approx_add_reduction (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 3 * c + 4 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 3 * c + 2 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y z : A.M.F) (R R' B B' : ℝ), IsRat d y R B → IsRat d z R' B' →
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 3 * c + 4 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 3 * c + 2 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y z : A.M.F) (R R' B B' : ℝ), IsRat d y R B → IsRat d z R' B' →
     R ≤ s.lam ^ c → R' ≤ s.lam ^ c → B ≤ s.J ^ 3 → B' ≤ s.J ^ 3 →
     ∃ w, IsRat d w (R + R' + 1) (B + B' + s.lam ^ C') ∧ dist w (y ⊞₂ z) ≤ s.invLambdaPow c ∧
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (A.restrictValue p.1 y ⊞₂ A.restrictValue p.1 z) ≤ s.invLambdaPow c) := by
   refine ⟨3 * c + 2, by omega, ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_reduce_box_close hA h₀ c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_invLambdaPow_bounds 9 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s pair ⟨δ₀, δ₁, δ₂⟩ y z R R' B B' hy hz hR hR' hB hB'
-  clear hOffNe
+  clear hBeLower2
   obtain ⟨y', z', ny, nz, fin, range, height, primeDensityFilter⟩ := pair y z R R' B B' hy hz hR hR' hB hB'
   have controlled_approx_of_same_point := dist_box_eq_of_compatible y' z' y z
   obtain ⟨center2, mean⟩ := dist_truncation_le (mass_sub_eq_one A) (y' ⊞₂ z') (x := y ⊞₂ z)
@@ -147,19 +147,19 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_approx_add_reduction (c : ℕ)
     dist_triangle4 (A.restrictValue p.1 (y' ⊞₂ z').center2) (A.restrictValue p.1 (y' ⊞₂ z')) (A.restrictValue p.1 y' ⊞₂ A.restrictValue p.1 z')
       (A.restrictValue p.1 y ⊞₂ A.restrictValue p.1 z)]
 private theorem _root_.ArithmeticCore.Scales.exists_average_approx (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 6 * c + 7 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 6 * c + 5 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (u : ℕ → A.M.F) (N : ℕ) (R B : ℝ),
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 6 * c + 7 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 6 * c + 5 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (u : ℕ → A.M.F) (N : ℕ) (R B : ℝ),
     (∀ i < N, IsRat d (u i) R B) → (N : ℝ) ≤ s.lam ^ c → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (N * (R + 1)) (N * (B + s.lam ^ C')) ∧ dist w (boxSum u N) ≤ N * s.invLambdaPow (2 * c + 1) ∧
       ForMostGoodPrimes (N * s.invLambdaPow (2 * c + 1)) fun p : PowerOfTwoConstraints C₀ s.J =>
         dist (A.restrictValue p.1 w) (boxSum (fun i => A.restrictValue p.1 (u i)) N) ≤ N * s.invLambdaPow (2 * c + 1)) := by
-  obtain ⟨C', hConstPos, box⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ (2 * c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hScale40, box⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ (2 * c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [box,
     ArithmeticCore.Scales.eventually_le_lambda 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 3 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 C' (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s box hl hc hC hIndexJ u N R B hu hN hR hB
-  clear hOffNe hConstPos
+  clear hBeLower2 hScale40
   have one : 1 ≤ s.lam ^ c := one_le_pow₀ (by linarith)
   have range : s.lam ^ c * (s.lam ^ c + 1) ≤ s.lam ^ (2 * c + 1) :=
     calc s.lam ^ c * (s.lam ^ c + 1) ≤ s.lam ^ c * (s.lam ^ c * s.lam) := by gcongr; nlinarith
@@ -193,16 +193,16 @@ private theorem _root_.ArithmeticCore.Scales.exists_average_approx (c : ℕ)
       linarith [hp.1, hp.2, dist_triangle (A.restrictValue p.1 w') (A.restrictValue p.1 w ⊞₂ A.restrictValue p.1 (u N))
         (boxSum (fun i => A.restrictValue p.1 (u i)) N ⊞₂ A.restrictValue p.1 (u N))]
 theorem _root_.ArithmeticCore.Scales.exists_rat_approx_boxAverage (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 6 * c + 7 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 6 * c + 5 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (u : ℕ → A.M.F) (N : ℕ) (R B : ℝ), 0 < N →
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 6 * c + 7 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 6 * c + 5 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (u : ℕ → A.M.F) (N : ℕ) (R B : ℝ), 0 < N →
     (∀ i < N, IsRat d (u i) R B) → (N : ℝ) ≤ s.lam ^ c → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (boxAverage u N) ≤ s.invLambdaPow c ∧
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (boxAverage (fun i => A.restrictValue p.1 (u i)) N) ≤ s.invLambdaPow c) := by
-  obtain ⟨C', hConstPos, hCSpec⟩ := ArithmeticCore.Scales.exists_average_approx hA h₀ c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hScale40, hCSpec⟩ := ArithmeticCore.Scales.exists_average_approx hA h₀ c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hCSpec,
     ArithmeticCore.Scales.eventually_lambda_power_absorption 1 c c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone] with s hCSpec small ⟨_, _, pos, anti⟩ u N R B N₀ hu hN hR hB
-  clear hOffNe hConstPos
+  clear hBeLower2 hScale40
   obtain ⟨w, rat, controlled_approx_of_same_point, primeDensityFilter⟩ := hCSpec u N R B hu hN hR hB
   have cancel : ∀ r : ℝ, (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * (N * r) = r := fun r => by
     rw [NNReal.coe_inv, NNReal.coe_natCast, inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 N₀.ne')]
@@ -215,18 +215,18 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_approx_boxAverage (c : ℕ)
   · rw [ArithmeticModel.reduce_smul]
     exact (MetricCone.dist_smul_smul _ _ _).trans_le (mean _ hp)
 theorem _root_.ArithmeticCore.Scales.dist_le_reduced_dist_mostPrimes (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 3 * c + 4 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y z : A.M.F) (R B : ℝ), IsRat d y R B → IsRat d z R B →
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 3 * c + 4 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y z : A.M.F) (R B : ℝ), IsRat d y R B → IsRat d z R B →
     R ≤ s.lam ^ c → B ≤ s.J ^ 3 →
     ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist y z ≤ dist (A.restrictValue p.1 y) (A.restrictValue p.1 z) + s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_reduce_box_close hA h₀ c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_invLambdaPow_bounds 9 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s pair ⟨δ₀, δ₁, _⟩ y z R B hy hz hR hB
-  clear hOffNe
+  clear hBeLower2
   obtain ⟨y', z', ny, nz, -, -, -, primeDensityFilter⟩ := pair y z R R B B hy hz hR hR hB hB
   refine primeDensityFilter.mono (by linarith) fun p hp => ?_
   linarith [hp.2, lipschitz_reduce p.1 y' y, lipschitz_reduce p.1 z' z, dist_triangle4_left y' z' y z,
     dist_triangle4_right (A.restrictValue p.1 y') (A.restrictValue p.1 z') (A.restrictValue p.1 y) (A.restrictValue p.1 z)]
 theorem _root_.ArithmeticCore.Scales.reduction_genericFiber_close (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 3 * c + 2 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k), (E.degree2 : ℝ) ≤ s.lam ^ c →
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 3 * c + 2 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k), (E.degree2 : ℝ) ≤ s.lam ^ c →
     Real.log (2 * E.H * E.degree2) ≤ s.lam ^ c → ∑ v, d.D (E.z v) ≤ s.J ^ 4 →
     ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ E' : LocalModels.Data2 (A.res p.1).M k, E.IsReduction p.1 E' →
       ∀ x : ℤ × ℤ, E'.IsAdapted (x.1, x.2) →
@@ -238,7 +238,7 @@ theorem _root_.ArithmeticCore.Scales.reduction_genericFiber_close (c : ℕ)
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s primeDensityFilter hl hc hC hIndexJ ⟨_, _, pos, _⟩ k E hR hLogBound28 hD
-  clear hOffNe
+  clear hBeLower2
   obtain ⟨reductionData, hReductionSpec, sum, loc⟩ := hA.goodReduction E
   have C₀' := hA.nonneg
   have exponent_le_vanishing_bound : C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ s.J ^ 4 :=

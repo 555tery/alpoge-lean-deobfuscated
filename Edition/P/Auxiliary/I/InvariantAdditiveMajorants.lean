@@ -18,7 +18,8 @@ noncomputable def trivial_of_quartic_vanish (c : A → B →₀ ℤ) (n : A →�
 
 private noncomputable def weightSum (γ : A → ℝ) (n : A →₀ ℕ) : ℝ := n.sum fun a k => (k : ℝ) * γ a
 
-private theorem trivial_add2 (c : A → B →₀ ℤ) (n n' : A →₀ ℕ) : trivial_of_quartic_vanish c (n + n') = trivial_of_quartic_vanish c n + trivial_of_quartic_vanish c n' :=
+private theorem trivial_add2 (c : A → B →₀ ℤ) (n n' : A →₀ ℕ) : trivial_of_quartic_vanish c (n + n') =
+    trivial_of_quartic_vanish c n + trivial_of_quartic_vanish c n' :=
   Finsupp.sum_add_index' (fun _ => zero_smul _ _) fun _ _ _ => add_smul _ _ _
 
 private theorem trivial_single (c : A → B →₀ ℤ) (a : A) (k : ℕ) : trivial_of_quartic_vanish c (Finsupp.single a k) = k • c a :=
@@ -134,7 +135,8 @@ private theorem valueSum_nonpos_of_orbitDifferences {c : A → B →₀ ℤ} {γ
 omit [MulAction G A] in
 private noncomputable def reachableCone (G : Type*) [Group G] [MulAction G B] (c : A → B →₀ ℤ) (γ : A → ℝ) :
     AddSubmonoid ((B →₀ ℤ) × ℝ) where
-  carrier := {x | ∃ (s : Finset G) (n : A →₀ ℕ), trivial_of_quartic_vanish c n - x.1 ∈ orbitDifferences B (s : Set G) ∧ weightSum γ n = x.2}
+  carrier := {x | ∃ (s : Finset G) (n : A →₀ ℕ), trivial_of_quartic_vanish c n - x.1 ∈ orbitDifferences B (s : Set G) ∧
+      weightSum γ n = x.2}
   zero_mem' := ⟨∅, 0, by simp [trivial_of_quartic_vanish], by simp [weightSum]⟩
   add_mem' := by
     classical
@@ -160,7 +162,8 @@ theorem exists_invariant_majorant {G : Type*} [Group G] [MulAction G A] [MulActi
     (c : A → B →₀ ℤ) (γ : A → ℝ)
     (hc : ∀ (g : G) a b, c (g • a) (g • b) = c a b) (hγ : ∀ (g : G) a, γ (g • a) = γ a)
     (hWeightNonpos : ∀ n : A →₀ ℕ, trivial_of_quartic_vanish c n = 0 → (n.sum fun a k => (k : ℝ) * γ a) ≤ 0)
-    (pos : ∀ b, ∃ n, trivial_of_quartic_vanish c n = Finsupp.single b 1) (neg : ∀ b, ∃ n, trivial_of_quartic_vanish c n = -Finsupp.single b 1) :
+    (pos : ∀ b, ∃ n, trivial_of_quartic_vanish c n = Finsupp.single b 1) (neg : ∀ b, ∃ n, trivial_of_quartic_vanish c n =
+        -Finsupp.single b 1) :
     ∃ f : B → ℝ, (∀ a, γ a ≤ (c a).sum fun b k => (k : ℝ) * f b) ∧ ∀ (g : G) b, f (g • b) = f b := by
   have hTrace4 : NoPositiveVertical (reachableCone G c γ) := by
     rintro t ⟨s, n, hn, rfl⟩

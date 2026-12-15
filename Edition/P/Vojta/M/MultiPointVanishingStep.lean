@@ -13,16 +13,16 @@ public import P.Vojta.L.LiftedMultipointWeightEstimates
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.UniformSelection.HasSmallRelation3 ArithmeticCore.V.QuotientClosure
-  ArithmeticCore.V.QuotientClosure.FrobeniusLiftRelations ArithmeticCore.V.Vojta.TransferCertificate.MultiBlockRelations
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.UniformSelection.HasSmallRelation3 ArithmeticCore.V.QuotientClosure
+  ArithmeticCore.V.QuotientClosure.Construction14 ArithmeticCore.V.Vojta.TransferCertificate.MultiBlockRelations
 
 set_option maxHeartbeats 4000000 in
 theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
   intro jump_iterate_property G G' hGG' construction d N n k a a' κ E hn
   refine ⟨d * (E + E * N + κ * a'), multipoint_weight_le_lift hGG' d N n k a a' κ E, fun Γ k' hk' => ?_⟩
-  obtain ⟨complexityBound, hFactorD, hD⟩ := construction d a' (d * (E + E * N) + κ + 1) (fun i => Γ i)
-  rw [Fin.sum_univ_eq_sum_range (fun j => Γ j) d] at hFactorD
-  have hk₀ := (multipoint_complexity_le_lift hGG' d N n k a a' κ E _ complexityBound hFactorD).trans hk'
+  obtain ⟨complexityBound, hkLe17, hD⟩ := construction d a' (d * (E + E * N) + κ + 1) (fun i => Γ i)
+  rw [Fin.sum_univ_eq_sum_range (fun j => Γ j) d] at hkLe17
+  have hk₀ := (multipoint_complexity_le_lift hGG' d N n k a a' κ E _ complexityBound hkLe17).trans hk'
   clear hk'
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   intro p _ K α β σ μ _ _ _ _ _ _ den num e u mon τ γ' t s γ hden hMon hsurj hτ hParam hBound hGamma hγ
@@ -30,7 +30,7 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
   obtain ⟨-, -, -, hPAux2, -⟩ := jump_iterate_property p K (m + 1)
   have hOneLeK : 1 ≤ k' := by omega
   have hkLeTarget : k ≤ k' := by omega
-  have hFactorD : (complexityBound : ℝ) ≤ k' := by exact_mod_cast (show complexityBound ≤ k' by omega)
+  have hkLe17 : (complexityBound : ℝ) ≤ k' := by exact_mod_cast (show complexityBound ≤ k' by omega)
   have hA1 : (d : ℝ) * (E + k) ≤ k' := by exact_mod_cast (show d * (E + k) ≤ k' by omega)
   have hA2 : (2 * E * (N + 1) + a + k + E + d * (E + k + 1) : ℝ) ≤ k' := by
     exact_mod_cast (show 2 * E * (N + 1) + a + k + E + d * (E + k + 1) ≤ k' by omega)
@@ -47,7 +47,7 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
   have htNonneg : 0 ≤ t := (hTauNonneg (.inr (.inl 0))).trans (hτ _).2
   have hs₀ : (0 : ℝ) ≤ d * (k + (E * N + κ * a' + k) + E) := by positivity
   unfold IsLiftData at hBound
-  choose 𝒳 hXMem hXSpec2 hloc form hSumEq4 hSurjI hMapCondition using hBound
+  choose 𝒳 hXMem hXSpec2 hloc form hSumEq4 hSurjI hBasisSpec9 using hBound
   set τ' := fun q : AuxiliaryRelationVar α β μ × Fin d => τ q.1 with hτ'
   set U : ℕ → Unit → CoordPolynomial K (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) := fun j _ =>
     (∏ i, wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K
@@ -61,7 +61,7 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
   set AlgebraicIntegers := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K
       (X (.inr (.inl 0), i)) with hFamilyAux
   set existsBounded := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K
-      (X (.inr (.inl 2), i)) with hUNondeg
+      (X (.inr (.inl 2), i)) with hUDef8
   set ambient := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K
       (X (.inr (.inl 3), i)) with hFrame
   set ub := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K
@@ -72,7 +72,7 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
     (rename (fun s => blockEmbedding (μ := μ) i (Sum.inl (e s))) (form i)) with hForm
   set P := fun i : Fin d => pull p K (m + 1) (blockEmbedding (μ := μ) (α := α) (β := β) i) with hP
   set V := fun i : Fin d => (𝒳 i).map (P i).toLinearMap with hV
-  have hUZeroEq : U 0 () = ∏ i, existsBounded i := by simp only [hU, hUNondeg, ↓reduceIte, pow_one]
+  have hUZeroEq : U 0 () = ∏ i, existsBounded i := by simp only [hU, hUDef8, ↓reduceIte, pow_one]
   have hUs : ∀ j, U (j + 1) () = (∏ i, ambient i) ^ Γ j := fun j => by
     simp only [hU, hFrame, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
   have hX1 : ∀ (l : AuxiliaryRelationVar α β μ) (i : Fin d),
@@ -186,12 +186,12 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
       · exact mem_mul_weightAtMost_mono le_rfl (by linarith) (mul_mem_submodule_mul_weight_at_most6 hrel (pow_mem_weight_le (hX1 _ i) E))
       · exact mem_mul_weightAtMost_mono le_rfl
           (by linarith) (mul_mem_submodule_mul_weight_at_most6 (mem_mul_weightAtMost_of_mem3 le_rfl (hSubMem i)) hBControl)
-    choose B hB hYBound3 using hrep
+    choose B hB hBSpec18 using hrep
     have hc0 : (0 : ℝ) ≤ E + k + 1 := by positivity
     have hdiff := prod_sub_prod_mem_mul_weight_at_most2 (M := FormAlgebra) Finset.univ (fun i => frobeniusPower i ^ E * q i)
         (fun i => existsBounded i * B i) hc0
       (fun i _ => weight_at_most_mono9 (by linarith) (mul_mem_weightAtMost (pow_mem_weight_le (hX1 _ i) E) (hFilter i)))
-      (fun i _ => weight_at_most_mono9 (by linarith) (mul_mem_weightAtMost (hX1 _ i) (hB i))) (fun i _ => hYBound3 i)
+      (fun i _ => weight_at_most_mono9 (by linarith) (mul_mem_weightAtMost (hX1 _ i) (hB i))) (fun i _ => hBSpec18 i)
     rw [Finset.card_univ, Fintype.card_fin] at hdiff
     have hMem5 : ∏ i, existsBounded i * B i ∈
         Submodule.span K {∏ i, existsBounded i} * weightAtMost p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K 1
@@ -225,7 +225,7 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
       · linarith
   have hPowerAux : ∀ i, hScaled3 i ^ E * heightsBoundedBy i ^ a' ∈
       (V i ⊔ FormAlgebra) * weightAtMost p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K 1 k := fun i => by
-    have h1 := hMapSubProp i _ k _ (hMapCondition i)
+    have h1 := hMapSubProp i _ k _ (hBasisSpec9 i)
     simp only [map_mul, map_pow] at h1
     rw [hPDen, hMapForm, Submodule.map_sup] at h1
     exact mul_le_mul' (sup_le_sup le_rfl (hRelationMapLe i)) le_rfl h1
@@ -308,7 +308,7 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
     set Af : ℕ → ℝ := fun i => ((a' + Γ i : ℕ) : ℝ) * s + ((d - 1 : ℕ) : ℝ) *
         ((Γ i : ℝ) * τ (.inr (.inl 3)))
       with hAAux5
-    set tailWeight : ℝ := (a' : ℝ) * (t * κ) with hCAux
+    set tailWeight : ℝ := (a' : ℝ) * (t * κ) with hScaleDef9
     have hTailNonneg : 0 ≤ tailWeight := by positivity
     have hfac : ∀ i : Fin d,
         (if (i : ℕ) < j + 1 then ℓ b i ^ (a' + Γ i) * ∏ i' ∈ Finset.univ.erase i, ambient i' ^ Γ i
@@ -354,7 +354,7 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
         ring
     have hGammaJ := hγ j hjLt4
     push_cast at hGammaJ
-    have hdMulEq : (d : ℝ) * tailWeight = d * a' * t * κ := by rw [hCAux]; ring
+    have hdMulEq : (d : ℝ) * tailWeight = d * a' * t * κ := by rw [hScaleDef9]; ring
     refine weight_at_most_mono9 ?_ (mul_mem_weightAtMost hgTau hProdBound)
     linarith [hsum, hSumAfEq, hGammaJ, hdMulEq]
   have derivation_triangular_induction : ∀ (b : Fin d → μ) (j : ℕ), j ≤ d →
@@ -382,13 +382,13 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
             weightAtMost p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K 1 k' := by
         rw [Submodule.sup_mul, Submodule.sup_mul]
         refine sup_le (sup_le ?_ ?_) ?_
-        · exact mul_le_mul' (le_sup_left.trans le_sup_left) (weight_at_most_mono9 hFactorD)
-        · exact mul_le_mul' (le_sup_right.trans le_sup_left) (weight_at_most_mono9 hFactorD)
+        · exact mul_le_mul' (le_sup_left.trans le_sup_left) (weight_at_most_mono9 hkLe17)
+        · exact mul_le_mul' (le_sup_right.trans le_sup_left) (weight_at_most_mono9 hkLe17)
         · exact (mem_mul_weight_le ih1).trans
             (mul_le_mul' (sup_le le_sup_right (le_sup_right.trans le_sup_left))
                 (weight_at_most_mono9 hTotalLeK))
       have hmem : F' b (j + 1) ∈ Z (j + 1 + 1) := by
-        refine mem_null_succ4 (j := j + 1) (weight_at_most_mono9 hFactorD hdeg) (hFNextWeight b j hjLt4) ?_
+        refine mem_null_succ4 (j := j + 1) (weight_at_most_mono9 hkLe17 hdeg) (hFNextWeight b j hjLt4) ?_
         intro f
         cases f
         rw [hUs j]

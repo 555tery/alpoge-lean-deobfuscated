@@ -252,7 +252,8 @@ theorem joint_entropy_le_add (Y : Ω → α) (Z : Ω → β) : H (fun ω => (Y �
   rw [conditionalEntropy] at this; linarith
 theorem joint_entropy_eq_add_of_independent {Y : Ω → α} {Z : Ω → β} (h : ∀ a b, prob (fun ω => Y ω = a ∧ Z ω = b) =
     prob (fun ω => Y ω = a) * prob fun ω => Z ω = b) : H (fun ω => (Y ω, Z ω)) = H Y + H Z := by
-  rw [entropy_eq_average_neg_log_aux, entropy_eq_average_neg_log_aux Y, entropy_eq_average_neg_log_aux Z, ← add_div, ← Finset.sum_add_distrib]
+  rw [entropy_eq_average_neg_log_aux, entropy_eq_average_neg_log_aux Y, entropy_eq_average_neg_log_aux Z,
+      ← add_div, ← Finset.sum_add_distrib]
   congr 1
   refine Finset.sum_congr rfl fun ω _ => ?_
   simp only [Prod.mk.injEq]

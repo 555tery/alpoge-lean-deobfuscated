@@ -44,9 +44,9 @@ private theorem exists_primitive_model_degree_le (hS : RegularDualBasisExistence
     ∃ G : k[X][X], importedIsModel G t y ∧ DegreeLe2 G (m * (g + m * (2 * (g + 1)) + 2 * (g + 1))) ∧
       G.IsPrimitive := by
   classical
-  obtain ⟨𝓑, rfl, hOff2⟩ := hS k K hK t ht
-  obtain ⟨-, hSpan, -, hgen, -⟩ := hF k K 𝓑
-  have hcard : Fintype.card 𝓑.Index2 = g := by rw [← hg, hgen hOff2]
+  obtain ⟨𝓑, rfl, hSpec⟩ := hS k K hK t ht
+  obtain ⟨-, hGen, -, hgen, -⟩ := hF k K 𝓑
+  have hcard : Fintype.card 𝓑.Index2 = g := by rw [← hg, hgen hSpec]
   have hmm : 𝓑.m + 1 = m := by rw [← hm, finrank_eq_card_basis 𝓑.ω, Fintype.card_fin]
   subst hmm
   have hd : ∀ l, 𝓑.d l ≤ g + 1 := fun l => hcard ▸ hSuccDegreeLePow 𝓑 l
@@ -54,7 +54,7 @@ private theorem exists_primitive_model_degree_le (hS : RegularDualBasisExistence
     have := a.2.isLt
     have := hd a.1
     omega
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun k).1 (hSpan y hy)
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun k).1 (hGen y hy)
   set Δ := traceDet 𝓑 with hDeltaDef2
   set M := mulMatrix 𝓑 (traceAdjugateCombination 𝓑 c) with hMDef
   set G₀ := M.charpoly.comp (C Δ * X) with hDef11
@@ -63,18 +63,18 @@ private theorem exists_primitive_model_degree_le (hS : RegularDualBasisExistence
     rw [← hc, traceDet_mul_linComb_eq_sum, linComb_mul_basis_eq_sum_mulMatrix]
   have hχ := eval2_charpoly_eq_zero_of_eigenvector (aeval 𝓑.t : k[X] →ₐ[k] K).toRingHom M _
     (fun a => 𝓑.ω a)
-    (fun h => by simpa [𝓑.s_zero] using congrFun h 0) hz
-  have hRoot5 : G₀.eval₂ (aeval 𝓑.t : k[X] →ₐ[k] K).toRingHom y = 0 := by
+    (fun h => by simpa [𝓑.atZero] using congrFun h 0) hz
+  have hEvalZero : G₀.eval₂ (aeval 𝓑.t : k[X] →ₐ[k] K).toRingHom y = 0 := by
     rw [hDef11, eval₂_comp, eval₂_mul, eval₂_C, eval₂_X]
     exact hχ
-  have hGZeroDegree : G₀.natDegree = 𝓑.m + 1 := by
+  have hNatDegree : G₀.natDegree = 𝓑.m + 1 := by
     rw [hDef11, natDegree_comp, Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin,
       natDegree_C_mul_X Δ hΔ,
       mul_one]
-  have hGZeroNe : G₀ ≠ 0 := fun h => by
-    rw [h, natDegree_zero] at hGZeroDegree
+  have hG0Ne : G₀ ≠ 0 := fun h => by
+    rw [h, natDegree_zero] at hNatDegree
     omega
-  have hcont : G₀.content ≠ 0 := fun h => hGZeroNe (content_eq_zero_iff.1 h)
+  have hcont : G₀.content ≠ 0 := fun h => hG0Ne (content_eq_zero_iff.1 h)
   have hsplit := eq_C_content_mul_primPart G₀
   refine ⟨G₀.primPart, ⟨ht, hadj, ?_, ?_, ?_⟩, ⟨?_, fun i => ?_⟩, isPrimitive_primPart _⟩
   · have h1 : G₀.eval₂ (aeval 𝓑.t : k[X] →ₐ[k] K).toRingHom y =
@@ -82,23 +82,23 @@ private theorem exists_primitive_model_degree_le (hS : RegularDualBasisExistence
       conv_lhs => rw [hsplit]
       rw [eval₂_mul, eval₂_C]
       rfl
-    rw [hRoot5] at h1
+    rw [hEvalZero] at h1
     have h2 : aeval 𝓑.t G₀.content ≠ 0 := fun h => hcont (transcendental_iff.1 ht _ h)
     exact (mul_eq_zero.1 h1.symm).resolve_left h2
-  · rw [natDegree_primPart, hGZeroDegree]
+  · rw [natDegree_primPart, hNatDegree]
     omega
-  · rw [natDegree_primPart, hGZeroDegree, hm]
-  · rw [natDegree_primPart, hGZeroDegree]
+  · rw [natDegree_primPart, hNatDegree, hm]
+  · rw [natDegree_primPart, hNatDegree]
     exact Nat.le_mul_of_pos_right _ (by omega)
-  · have hSelection : G₀.coeff i = G₀.content * G₀.primPart.coeff i := by
+  · have hCoeffEq : G₀.coeff i = G₀.content * G₀.primPart.coeff i := by
       conv_lhs => rw [hsplit]
       rw [coeff_C_mul]
     by_cases h0 : G₀.coeff i = 0
     · have : G₀.primPart.coeff i = 0 := by
-        rw [h0] at hSelection
-        exact (mul_eq_zero.1 hSelection.symm).resolve_left hcont
+        rw [h0] at hCoeffEq
+        exact (mul_eq_zero.1 hCoeffEq.symm).resolve_left hcont
       simp [this]
-    refine (natDegree_le_of_dvd ⟨G₀.content, by rw [hSelection, mul_comm]⟩ h0).trans ?_
+    refine (natDegree_le_of_dvd ⟨G₀.content, by rw [hCoeffEq, mul_comm]⟩ h0).trans ?_
     have hM : ∀ a b, (M a b).natDegree ≤ g + (𝓑.m + 1) * (2 * (g + 1)) + 2 * (g + 1) := fun a b =>
       natDegree_mulMatrix_le 𝓑 hd _ (nat_degree_trace_adjugate_combination_le 𝓑 hd hj c) a b
     have hDeltaDeg : Δ.natDegree ≤ g + (𝓑.m + 1) * (2 * (g + 1)) + 2 * (g + 1) :=
@@ -112,10 +112,10 @@ private theorem regular_coeff_weighted_sum {k K : Type} [Field k] [Field K] [Alg
   unfold IsRegularDifferentialCoeff
   rw [Finset.sum_smul]
   refine Submodule.sum_mem _ fun a _ => ?_
-  have hSmulCompat : (σ a * (e : K) ^ a.val) • KaehlerDifferential.D k K t =
+  have hSmulEq : (σ a * (e : K) ^ a.val) • KaehlerDifferential.D k K t =
       ((e : k) ^ a.val) • (σ a • KaehlerDifferential.D k K t) := by
     rw [← algebraMap_smul K ((e : k) ^ a.val), smul_smul, map_pow, map_natCast, mul_comm]
-  rw [hSmulCompat]
+  rw [hSmulEq]
   exact Submodule.smul_mem _ _ (h a)
 
 private theorem degreeLe_of_le3 {k : Type} [Field k] {G : k[X][X]} {n n' : ℕ} (h : DegreeLe2 G n)
@@ -134,15 +134,15 @@ private theorem model_degree_estimate_le_bound {g m : ℕ} (hm : m + 1 ≤ 2 * g
     Nat.zero_le (m * m * g)]
 
 theorem bounded_model_of_differential_basis : BoundedDifferentialModelAssembly := by
-  intro hS hF k K _ _ _ _ hC t s ht hs hsr hNormAddLe σ hσ hSigmaSpec15
+  intro hS hF k K _ _ _ _ hC t s ht hs hsr hTCond σ hσ hSigmaCond
   obtain ⟨𝓑, rfl, -⟩ := hS k K hC t ht
   have : FiniteDimensional k⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
-  have hm := ArithmeticCore.forAllCurveFunctionFields.modelDegreeBound hS hF k K hC 𝓑.t s ht hs hsr hNormAddLe
-  have htop := ArithmeticCore.forAllCurveFunctionFields.regular_coeffs_generate_field hS hF k K hC 𝓑.t s ht hs hsr hNormAddLe σ hσ hSigmaSpec15
+  have hm := ArithmeticCore.forAllCurveFunctionFields.modelDegreeBound hS hF k K hC 𝓑.t s ht hs hsr hTCond
+  have htop := ArithmeticCore.forAllCurveFunctionFields.regular_coeffs_generate_field hS hF k K hC 𝓑.t s ht hs hsr hTCond σ hσ hSigmaCond
   obtain ⟨e, he, hy⟩ := ArithmeticCore.forAllCurveFunctionFields.primitive_element_bound k K 𝓑.t _ σ ht inferInstance htop
-  obtain ⟨G, hG, hG2, hPowPos⟩ := exists_primitive_model_degree_le hS hF _ _ k K hC rfl 𝓑.t _ ht rfl
-    (regular_coeff_weighted_sum σ e hSigmaSpec15) hy
+  obtain ⟨G, hG, hGDeg, hGHeight⟩ := exists_primitive_model_degree_le hS hF _ _ k K hC rfl 𝓑.t _ ht rfl
+    (regular_coeff_weighted_sum σ e hSigmaCond) hy
   exact ⟨e, G, he.trans (genus_mul_sq_le_model_bound hm), hG,
-    degreeLe_of_le3 hG2 (model_degree_estimate_le_bound hm), hPowPos⟩
+    degreeLe_of_le3 hGDeg (model_degree_estimate_le_bound hm), hGHeight⟩
 
 end ArithmeticResults.Curves2

@@ -19,13 +19,13 @@ variable {K : Type} [Field K] [CharZero K]
 private theorem is_algebraic_adjoin_of_alg_of_size12 {ι : Type} {g : ℕ} {y : ι → K}
     (hy : AlgebraicIndependent ℚ y) {a : K} (ha : AlgOfSize2 g y a) :
     IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) a := by
-  obtain ⟨H, hHNonneg, -, hH⟩ := ha
+  obtain ⟨H, hHNeZero, -, hH⟩ := ha
   by_contra hna
   have hind : AlgebraicIndependent ℚ fun o : Option ι => o.elim a y :=
     AlgebraicIndependent.option_iff.2 ⟨hy, hna⟩
-  have hMapEq12 : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 :=
+  have hMapZero : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 :=
     (algebraicIndependent_iff.1 hind) _ (by rw [MvPolynomial.aeval_map_algebraMap]; exact hH)
-  exact hHNonneg (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using hMapEq12))
+  exact hHNeZero (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using hMapZero))
 
 private theorem is_transcendence_basis_of_pair_bounded2 {g : ℕ} (P : Pair) (T : Fin P.n → Fin (P.M + 1))
     (hP : PairBounded2 g P T) :
@@ -43,7 +43,7 @@ private theorem is_transcendence_basis_of_pair_bounded2 {g : ℕ} (P : Pair) (T 
     IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin L _)
   refine ⟨fun z => ?_⟩
   have hz : z ∈ E :=
-    (IntermediateField.mem_restrictScalars ℚ).1 (hle (P.adjoin_eq_top ▸ IntermediateField.mem_top))
+    (IntermediateField.mem_restrictScalars ℚ).1 (hle (P.auxProof ▸ IntermediateField.mem_top))
   exact (hE.isAlgebraic ⟨z, hz⟩).algHom E.val
 
 private theorem sum_smul_derivation_apply {n : ℕ} (c : Fin n → K) (D : Fin n → Derivation ℚ K K) (z : K) :
@@ -55,22 +55,22 @@ private theorem exists_dual_derivation_basis4 (hD : DualDerivationsExist) (hE : 
       (∀ i j, b i (t j) = if i = j then 1 else 0) ∧
         ∀ d : Derivation ℚ K K, d = ∑ l, d (t l) • b l := by
   have hbot := (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ (⊥ : IntermediateField ℚ K)).1 ht
-  obtain ⟨D, -, hDNe⟩ := hD K ⊥ n t hbot
+  obtain ⟨D, -, hDSpec⟩ := hD K ⊥ n t hbot
   have hsum : ∀ d : Derivation ℚ K K, d = ∑ l, d (t l) • D l := by
     intro d
     refine (sub_eq_zero.1 (hE K ⊥ K (Fin n) t hbot _ (fun z hz => ?_) fun j => ?_))
     · obtain ⟨r, rfl⟩ := IntermediateField.mem_bot.1 hz
       rw [Derivation.sub_apply, sum_smul_derivation_apply]
       simp only [Derivation.map_algebraMap, mul_zero, Finset.sum_const_zero, sub_zero]
-    · simp [hDNe]
+    · simp [hDSpec]
   have hli : LinearIndependent K D := by
     rw [Fintype.linearIndependent_iff]
     intro c hc i
-    simpa [sum_smul_derivation_apply, hDNe] using congrArg (fun d : Derivation ℚ K K => d (t i)) hc
-  have homogeneous_eq_span_variable_pow : ⊤ ≤ Submodule.span K (Set.range D) := fun d _ => by
+    simpa [sum_smul_derivation_apply, hDSpec] using congrArg (fun d : Derivation ℚ K K => d (t i)) hc
+  have hSpanTop : ⊤ ≤ Submodule.span K (Set.range D) := fun d _ => by
     rw [hsum d]
     exact Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨l, rfl⟩)
-  refine ⟨Basis.mk hli homogeneous_eq_span_variable_pow, fun i j => by rw [Basis.mk_apply]; exact hDNe i j, fun d => ?_⟩
+  refine ⟨Basis.mk hli hSpanTop, fun i j => by rw [Basis.mk_apply]; exact hDSpec i j, fun d => ?_⟩
   simp only [Basis.mk_apply]
   exact hsum d
 

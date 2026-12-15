@@ -30,7 +30,8 @@ theorem bad_reduction_places_finite {F : Type} [Field F] [NumberField F] {f : F[
   · exact (no.2 i hi).le
   · simp [notMem_support_iff.1 hi]
 
-theorem bad_locus_finite_of_inputs (curve_existence_of_inputs : DegreeTwoPairsAndGoodOutside) (lines : GenusZeroMonicModels) (red : PairGoodReductionCriteria)
+theorem bad_locus_finite_of_inputs (curve_existence_of_inputs : DegreeTwoPairsAndGoodOutside) (lines :
+    GenusZeroMonicModels) (red : PairGoodReductionCriteria)
     (ring : ∀ (F : Type) [Field F] [NumberField F] (l : HeightOneSpectrum (𝓞 F)) (c : F),
       c ∈ (l.valuation F).valuationSubring ↔ FinitePlace.mk l c ≤ 1) : BadLocusFinite := by
   intro F _ _ P
@@ -49,9 +50,12 @@ theorem good_outside_bad_locus_bound {F : Type} [Field F] [NumberField F] {P : P
   rw [bound, Pair.normalizedLogConductor2, finsum_mem_eq_finite_toFinset_sum _ fin]
   field_simp
 
-theorem height_conductor_of_pointed (fin : BadLocusFinite) (H : ∀ g n, 2 < 2 * g + n → PointedHeight2 g n) : HeightConductorInequality := by
-  rintro γ n d hn - hyp ε hε h ⟨Φ, ν, ν', s, r, k, c, common_condition_proof, exists_independent_annihilator_tuple, hk, exists_decomp2, all⟩
-  obtain ⟨B, hB⟩ := H γ (n - 1) (by omega) Φ ν ν' s r k common_condition_proof exists_independent_annihilator_tuple hk exists_decomp2 d ε hε
+theorem height_conductor_of_pointed (fin : BadLocusFinite) (H : ∀ g n, 2 < 2 * g + n → PointedHeight2 g n) :
+    HeightConductorInequality := by
+  rintro γ n d hn - hyp ε hε h ⟨Φ, ν, ν', s, r, k, c, common_condition_proof, exists_independent_annihilator_tuple,
+      hk, exists_decomp2, all⟩
+  obtain ⟨B, hB⟩ := H γ (n - 1) (by omega) Φ ν ν' s r k common_condition_proof exists_independent_annihilator_tuple
+      hk exists_decomp2 d ε hε
   refine ⟨|B| + c, fun F _ _ deg P gen card => ?_⟩
   obtain ⟨w, ⟨E, _, _, _, σ, t, i, a, b, h₁, h₂, h₃, h₄, rfl⟩, controlled_approx_of_same_point⟩ := all F P gen card
   obtain ⟨good, eq⟩ := good_outside_bad_locus_bound (fin F P) (1 + ε) B

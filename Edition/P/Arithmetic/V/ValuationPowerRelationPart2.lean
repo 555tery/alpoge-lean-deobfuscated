@@ -94,7 +94,8 @@ theorem valuation_power_relation : ValuationPowerRelation := by
     have hCLogT : c k₀ = -(a * T) :=
       eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp (hkLeT.trans hsum)).resolve_left (pow_ne_zero _ ha0))
     have hTMem9 : T ∈ O :=
-      sum_mem fun l _ => mul_mem (LocalPoleEquationProperties.aeval_mem_subring2 (S := O.toSubring) hEvalMem3 (p.coeff l)) (pow_mem haMemO _)
+      sum_mem fun l _ => mul_mem (LocalPoleEquationProperties.aeval_mem_subring2 (S :=
+          O.toSubring) hEvalMem3 (p.coeff l)) (pow_mem haMemO _)
     have huMem2 : (aeval z c')⁻¹ ∈ O := (O.valuation_le_one_iff _).1 (by rw [map_inv₀, hu, inv_one])
     obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le hα
     have hZPow4 : z i ^ α = -(a * T) * (aeval z c')⁻¹ := by

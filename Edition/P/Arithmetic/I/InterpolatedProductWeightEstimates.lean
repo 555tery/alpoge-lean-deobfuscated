@@ -30,7 +30,8 @@ theorem prod_mem_weightAtMost_sum2 {σ : Type} (s : Finset σ) (f : σ → Coord
     simpa using one_mem_weightAtMost_zero3 (p := p) (K := K) (dep := dep) ω
   · intro a s ha ih h
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
-    exact mul_mem_weightAtMost (h a (Finset.mem_insert_self a s)) (ih fun i polynomialCopy => h i (Finset.mem_insert_of_mem polynomialCopy))
+    exact mul_mem_weightAtMost (h a (Finset.mem_insert_self a s)) (ih fun i polynomialCopy =>
+        h i (Finset.mem_insert_of_mem polynomialCopy))
 
 theorem map_homogeneous_mem_weightAtMost {σ : Type} (φ : MvPolynomial σ K →ₐ[K] CoordPolynomial K dep) {ω : ι → ℝ} {M : ℝ}
     (hX : ∀ i, φ (X i) ∈ weightAtMost p dep K ω M) {f : MvPolynomial σ K} {δ : ℕ} (hf : f.IsHomogeneous δ) :
@@ -61,7 +62,8 @@ theorem frobenius_X_mem_own_weight (ω : ι → ℝ) (l : ι) :
   have hWeightPos : (0 : ℕ) < (fun _ : ι => m + 1) l := Nat.succ_pos m
   have e : wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X l) =
       X (⟨(l, 0), hWeightPos⟩ : CoordIndex (fun _ : ι => m + 1)) ^ p ^ (m + 1 - 1) := by
-    rw [wittFrobeniusSubstitution, aeval_X, AdditionPullback.wittVariables_coeff (p := p) (K := K) (dep := fun _ : ι => m + 1) (l := l) hWeightPos]
+    rw [wittFrobeniusSubstitution, aeval_X, AdditionPullback.wittVariables_coeff (p := p) (K := K) (dep :=
+        fun _ : ι => m + 1) (l := l) hWeightPos]
     rfl
   rw [e]
   refine mem_weightAtMost_iff.2 fun a ha => ?_
@@ -80,10 +82,13 @@ end gen
 section F
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {d r m : ℕ}
 
-theorem polynomial_copy_lift_weight_bound (ω : AuxVar2 r × Fin d → ℝ) {M : ℝ} (h : MvPolynomial (Fin 2) K) {δ : ℕ} (hh : h.IsHomogeneous δ)
+theorem polynomial_copy_lift_weight_bound (ω : AuxVar2 r × Fin d → ℝ) {M : ℝ} (h : MvPolynomial (Fin 2) K) {δ :
+    ℕ} (hh : h.IsHomogeneous δ)
     (i : Fin d) (ha : ω (AuxVar2.a, i) ≤ M) (hc : ω (AuxVar2.c, i) ≤ M) :
-    wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) K (polynomialCopy K d r h i) ∈ weightAtMost p (copiedAuxVarDepth d r m) K ω (δ * M) := by
-  refine map_homogeneous_mem_weightAtMost ((wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) K).comp (aeval ![X (AuxVar2.a, i), X (AuxVar2.c, i) - X (AuxVar2.a, i)])) ?_ hh
+    wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) K (polynomialCopy K d r h i) ∈ weightAtMost p
+        (copiedAuxVarDepth d r m) K ω (δ * M) := by
+  refine map_homogeneous_mem_weightAtMost ((wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) K).comp
+      (aeval ![X (AuxVar2.a, i), X (AuxVar2.c, i) - X (AuxVar2.a, i)])) ?_ hh
   intro j
   fin_cases j
   · simpa using mem_weightAtMost_mono3 ha (frobenius_X_mem_own_weight (p := p) (K := K) (m := m) ω (AuxVar2.a, i))
@@ -92,12 +97,16 @@ theorem polynomial_copy_lift_weight_bound (ω : AuxVar2 r × Fin d → ℝ) {M :
 
 theorem monomial_factor_lift_weight_bound (ω : AuxVar2 r × Fin d → ℝ) (κ δ : ℕ) (i : Fin d) :
     wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) K (auxiliaryMonomial K d r κ δ i) ∈ weightAtMost p (copiedAuxVarDepth d r m) K ω
-      (δ * ω (AuxVar2.c, i) + (interpolationExponent d κ i : ℝ) * (ω (AuxVar2.m, i) + ∑ i' ∈ Finset.univ.erase i, ω (AuxVar2.c, i'))) := by
+      (δ * ω (AuxVar2.c, i) + (interpolationExponent d κ i : ℝ) * (ω (AuxVar2.m, i) + ∑ i' ∈ Finset.univ.erase i,
+          ω (AuxVar2.c, i'))) := by
   simp only [auxiliaryMonomial, map_mul, map_pow, map_prod]
-  have hP := prod_mem_weightAtMost_sum2 (p := p) (Finset.univ.erase i) (fun i' => wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) K (X (AuxVar2.c, i')))
+  have hP := prod_mem_weightAtMost_sum2 (p := p) (Finset.univ.erase i) (fun i' =>
+      wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) K (X (AuxVar2.c, i')))
     (fun i' => ω (AuxVar2.c, i')) fun i' _ => frobenius_X_mem_own_weight (p := p) (K := K) (m := m) ω (AuxVar2.c, i')
-  have := mul_mem_weightAtMost (mul_mem_weightAtMost (pow_mem_weight_le (frobenius_X_mem_own_weight (p := p) (K := K) (m := m) ω (AuxVar2.c, i)) δ)
-    (pow_mem_weight_le (frobenius_X_mem_own_weight (p := p) (K := K) (m := m) ω (AuxVar2.m, i)) (interpolationExponent d κ i))) (pow_mem_weight_le hP (interpolationExponent d κ i))
+  have := mul_mem_weightAtMost (mul_mem_weightAtMost (pow_mem_weight_le (frobenius_X_mem_own_weight (p :=
+      p) (K := K) (m := m) ω (AuxVar2.c, i)) δ)
+    (pow_mem_weight_le (frobenius_X_mem_own_weight (p := p) (K := K) (m := m) ω (AuxVar2.m,
+        i)) (interpolationExponent d κ i))) (pow_mem_weight_le hP (interpolationExponent d κ i))
   convert this using 2
   ring
 
@@ -132,7 +141,8 @@ theorem interpolated_product_lift_weight_le (ω : AuxVar2 r × Fin d → ℝ) {M
     (fun i => wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) K (polynomialCopy K d r h i)) (fun _ => (δ : ℝ) * M)
     fun i _ => polynomial_copy_lift_weight_bound ω h hh i (ha i) (hc i)
   have h2 := prod_mem_weightAtMost_sum2 (p := p) (Finset.univ.filter fun i : Fin d => (i : ℕ) < j)
-    (fun i => wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) K (auxiliaryMonomial K d r κ δ i)) (fun i => (δ : ℝ) * M + (interpolationExponent d κ i : ℝ) * E)
+    (fun i => wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) K (auxiliaryMonomial K d r κ δ i)) (fun i =>
+        (δ : ℝ) * M + (interpolationExponent d κ i : ℝ) * E)
     fun i _ => mem_weightAtMost_mono3 (add_le_add (mul_le_mul_of_nonneg_left (hc i) (Nat.cast_nonneg _))
       (mul_le_mul_of_nonneg_left (hE i) (Nat.cast_nonneg _))) (monomial_factor_lift_weight_bound ω κ δ i)
   refine mem_weightAtMost_mono3 (le_of_eq ?_) (mul_mem_weightAtMost h1 h2)
@@ -148,7 +158,8 @@ theorem interpolated_product_weight_bounds : interpolatedProductWeightBounds := 
       ∑ k ∈ Finset.range (j + 1), (degreeStepFactor d κ (k + 1) : ℝ) :=
     sum_fin_filter_lt_eq_sum_range hjBound (fun k => (degreeStepFactor d κ (k + 1) : ℝ))
   refine ⟨?_, ?_⟩
-  · have H := interpolated_product_lift_weight_le (p := p) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (r := r) (m := m) (1 : AuxVar2 r × Fin d → ℝ) (M := 1)
+  · have H := interpolated_product_lift_weight_le (p := p) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)
+      (r := r) (m := m) (1 : AuxVar2 r × Fin d → ℝ) (M := 1)
       (E := d) κ h hh (fun _ => by simp) (fun _ => by simp)
       (fun i => by simp only [Pi.one_apply]; rw [sum_const_erase_fin hd]; linarith) (j + 1)
     refine mem_weightAtMost_mono3 ?_ H
@@ -168,14 +179,16 @@ theorem interpolated_product_weight_bounds : interpolatedProductWeightBounds := 
     push_cast at hR
     linarith
   · have hM : 0 ≤ max (τ AuxVar2.a) (max (τ AuxVar2.b) (τ AuxVar2.c)) := (hτ _).trans (le_max_left _ _)
-    have H := interpolated_product_lift_weight_le (p := p) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (d := d) (r := r) (m := m) (fun x => τ x.1)
+    have H := interpolated_product_lift_weight_le (p := p) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)
+        (d := d) (r := r) (m := m) (fun x => τ x.1)
       (M := max (τ AuxVar2.a) (max (τ AuxVar2.b) (τ AuxVar2.c))) (E := ((d : ℝ) - 1) * τ AuxVar2.c + τ AuxVar2.m) κ h hh
       (fun _ => le_max_left _ _) (fun _ => (le_max_right _ _).trans (le_max_right _ _))
       (fun (i : Fin d) => by simp only [sum_const_erase_fin hd i]; linarith) (j + 1)
     refine mem_weightAtMost_mono3 ?_ H
     simp only [indicatorWeight]
     rw [hsum]
-    have h1 : (d : ℝ) * δ * max (τ AuxVar2.a) (max (τ AuxVar2.b) (τ AuxVar2.c)) ≤ d * κ * max (τ AuxVar2.a) (max (τ AuxVar2.b) (τ AuxVar2.c)) :=
+    have h1 : (d : ℝ) * δ * max (τ AuxVar2.a) (max (τ AuxVar2.b) (τ AuxVar2.c)) ≤ d * κ * max (τ AuxVar2.a)
+        (max (τ AuxVar2.b) (τ AuxVar2.c)) :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (Nat.cast_le.2 hδ) (Nat.cast_nonneg d)) hM
     linarith
 

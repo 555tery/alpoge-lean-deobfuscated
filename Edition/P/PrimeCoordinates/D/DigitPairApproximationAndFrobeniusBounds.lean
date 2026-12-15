@@ -30,7 +30,7 @@ def basePairPrefixSum (W : ResidueClosureModel p) (j : ℕ) : W.M.F := prefixPar
 theorem digit_input_general_position {a b : ℕ} (h : a ≠ b) : GeneralPosition2 (pairIndexSet p j a b) (digitInputVar p j a b) :=
   (generalPosition_pair h).comp_bijective2 ((digitsEquiv p (j + 1)).prodCongr (digitsEquiv p (j + 1))).bijective
 theorem digit_input_row_eq_weighted_sums (D : WeightedSupportSystem W) (γ γ' : ℕ → ℝ → ℝ≥0) (a b : ℕ) : vectorTimesRow (digitVectorSum D γ) (digitVectorSum D γ') (digitInputVar p j a b) =
-    weighted_digit_sum_mem D (j + 1) γ (inputCoord p j a) ⊞₂ weighted_digit_sum_mem D (j + 1) γ' (inputCoord p j b) := by
+    weightedDigitConeSum D (j + 1) γ (inputCoord p j a) ⊞₂ weightedDigitConeSum D (j + 1) γ' (inputCoord p j b) := by
   rw [vectorTimesRow, digitVectorSum, digitVectorSum]
   congr 2 <;> exact funext fun ω => (digitsEquiv p (j + 1)).symm_apply_apply _
 omit [Fact p.Prime] in
@@ -55,7 +55,7 @@ theorem PairingBoxLowerBound.cancels_digitwise_sum_partition (R : PairingBoxLowe
 
 omit [W.IsDense] in
 theorem PairingBoxLowerBound.cancels_weighted_digit_sum (R : PairingBoxLowerBound W j d Ξ targetFiltration) (D : WeightedSupportSystem W) {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) {a : ℕ}
-    (ha : a < d) : Filtration2.CancelsOnSteps Ξ targetFiltration (weighted_digit_sum_mem D (j + 1) γ (inputCoord p j a)) :=
+    (ha : a < d) : Filtration2.CancelsOnSteps Ξ targetFiltration (weightedDigitConeSum D (j + 1) γ (inputCoord p j a)) :=
   R.slotCompression D γ hγ _ (generalPosition_inputCoord a).exists_uniform_multiplier_of_lifts fun _ _ _ _ e => congrFun e ⟨a, ha⟩
 
 theorem PairingBoxLowerBound.controlledApprox_add_digitwise (R : PairingBoxLowerBound W j d Ξ targetFiltration) (hp : 3 ≤ p) {a b : ℕ} (ha : a < d) (hb : b < d) (hab : a ≠ b) :
@@ -143,8 +143,8 @@ theorem shifted_pair_model_supported {u : W.M.F} (hu : Invariant2 (digitCoordPai
 
 theorem model_integral_le_pow (D : WeightedSupportSystem W) (hp : 3 ≤ p) {γ γ' : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i))
     (θ : ℝ≥0) {u ξ : W.M.F} (hu : Invariant2 (digitCoordPair p j 0 1) u)
-    (controlled_approx_of_same_point : ControlledApprox (basePairPrefixSum W j) u (weighted_digit_sum_mem D (j + 1) γ (inputCoord p j 0) ⊞₂ weighted_digit_sum_mem D (j + 1) γ' (inputCoord p j 1)))
-    (hξ : ξ = weighted_digit_sum_mem D (j + 1) (γ - fun _ _ => θ) (inputCoord p j 0) ⊞₂ weighted_digit_sum_mem D (j + 1) (γ' - fun _ _ => θ) (inputCoord p j 1)) :
+    (controlled_approx_of_same_point : ControlledApprox (basePairPrefixSum W j) u (weightedDigitConeSum D (j + 1) γ (inputCoord p j 0) ⊞₂ weightedDigitConeSum D (j + 1) γ' (inputCoord p j 1)))
+    (hξ : ξ = weightedDigitConeSum D (j + 1) (γ - fun _ _ => θ) (inputCoord p j 0) ⊞₂ weightedDigitConeSum D (j + 1) (γ' - fun _ _ => θ) (inputCoord p j 1)) :
     ∃ C : ℝ, ∀ m N : ℕ, ∃ r, 0 ≤ r ∧ norm2 (prefixBarycenter (fun i => shiftedPairModel j θ u (m + i)) N) ^ 2 + r ^ 2 ≤ norm2 ξ ^ 2 + C / (N + 1) ∧
       ∀ x, SupportedOn (pairIndexSet p j 0 1) x →
         asymptoticDist (basePairPrefixSum W j) x ξ ≤ dist x (prefixBarycenter (fun i => shiftedPairModel j θ u (m + i)) N) + r + √(C / (N + 1)) := by
@@ -164,8 +164,8 @@ theorem model_integral_le_pow (D : WeightedSupportSystem W) (hp : 3 ≤ p) {γ �
   have hip : θ * pairing2 ξ (partitionValue W (digitInputVar p j 0 1)) ≤
       pairing2 ξ (vectorTimesRow (digitVectorSum D (γ ⊓ fun _ _ => θ)) (digitVectorSum D (γ' ⊓ fun _ _ => θ)) (digitInputVar p j 0 1)) := by
     have one : ∀ {γ : ℕ → ℝ → ℝ≥0}, (∀ i, isAdmissibleWeight p (γ i)) → ∀ {L : SampleDomain → ZMod (p ^ (j + 1))}, Uniform2 L →
-        pairing2 (weighted_digit_sum_mem D _ (γ - fun _ _ => θ) L) (weighted_digit_sum_mem D _ (fun _ _ => θ) L) =
-          pairing2 (weighted_digit_sum_mem D _ (γ - fun _ _ => θ) L) (weighted_digit_sum_mem D _ (γ ⊓ fun _ _ => θ) L) := fun {γ} hγ L hL => by
+        pairing2 (weightedDigitConeSum D _ (γ - fun _ _ => θ) L) (weightedDigitConeSum D _ (fun _ _ => θ) L) =
+          pairing2 (weightedDigitConeSum D _ (γ - fun _ _ => θ) L) (weightedDigitConeSum D _ (γ ⊓ fun _ _ => θ) L) := fun {γ} hγ L hL => by
       rw [(weighted_digit_sum_linear_and_gram (pos hγ) (fun _ => isAdmissibleWeight.const θ) 1 hL).2.2, (weighted_digit_sum_linear_and_gram (pos hγ) (low hγ) 1 hL).2.2]
       refine Finset.sum_congr rfl fun i _ => congrArg _ (funext fun μ => ?_)
       rcases le_total (γ i μ) θ with h | h <;> simp [h, tsub_eq_zero_of_le]

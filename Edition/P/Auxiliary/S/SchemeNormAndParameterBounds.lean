@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -25,7 +26,8 @@ namespace FourVertex
 @[reducible] def one2 {a : ℕ} (i : ℕ) (φ : (Fin a → F) → SignType × ℤ) : Val :=
   { a := a, Index7 := Unit, var := fun _ => i, φ := fun _ => φ }
 
-lemma norm_combine_le {x w D s : ℕ} {A : Fin (x + 1) → Fin 4 → (Fin w ⊕ BlockCoordinate x w ⊕ Bool × BlockCoordinate (x + 1) w → F) → LaurentPoly}
+lemma norm_combine_le {x w D s : ℕ} {A : Fin (x + 1) → Fin 4 → (Fin w ⊕ BlockCoordinate x w ⊕ Bool × BlockCoordinate (x +
+    1) w → F) → LaurentPoly}
     (G : Bool → (Fin 4 × BlockCoordinate x w → F) → LaurentPoly) (h : ∀ c v y, norm2 D (A c v y) ≤ 2 ^ (2 * s)) (X) :
     norm2 D (fourVertexEvaluation A G X none) ≤ 2 ^ (x + w + 4 * ((x + 1) * w) + 8 * s) := by
   have k : ∀ {ι : Type} [Fintype ι] (f : ι → LaurentPoly) (a b : ℕ), card ι ≤ 2 ^ a → (∀ j, norm2 D (f j) ≤ 2 ^ b) →
@@ -42,16 +44,19 @@ lemma norm_combine_le {x w D s : ℕ} {A : Fin (x + 1) → Fin 4 → (Fin w ⊕ 
   simp only [prod_const, card_univ, Fintype.card_fin, ← pow_mul]
   congr 1; ring
 
-theorem box_of_scheme [V : Val] {E squareCoords Y StepIndex InputVar : Type} [Fintype E] [Fintype StepIndex] [Fintype squareCoords] [Fintype InputVar]
+theorem box_of_scheme [V : Val] {E squareCoords Y StepIndex InputVar : Type} [Fintype E] [Fintype StepIndex]
+    [Fintype squareCoords] [Fintype InputVar]
     {S : Scheme2 (InputVar → F) E squareCoords Y} {x w N i D a σ Z s s' : ℕ} {p : GadgetParams} {φ : (Fin a → F) → SignType × ℤ}
     (hφ : V.Has2 i φ) (hD : ∀ y, |(φ y).2| ≤ D) (hS : ∀ V i, V.Has2 i φ → S.LocallyRealizable V i)
-    (Q : TriState → squareCoords → ℕ → Prop) (e : StepIndex × Y → BlockCoordinate x w) (hw : 0 < w) (hq : card StepIndex * card InputVar + N ≤ w)
+    (Q : TriState → squareCoords → ℕ → Prop) (e : StepIndex × Y → BlockCoordinate x w) (hw : 0 < w) (hq :
+        card StepIndex * card InputVar + N ≤ w)
     (hm : ∀ cd : StepIndex → InputVar → F, wt (S.combinedMask cd (some false)) + wt (S.combinedMask cd (some true)) ≤ x * w)
     (hN : ∀ cd : StepIndex → InputVar → F, S.flagWeightsSatisfy (Q none) cd → wt (S.combinedMask cd none) ≤ N)
     (h1 : card StepIndex + 1 ≤ Z) (h2 : w ≤ Z) (h3 : card (StepIndex × E) + (x + 1) * w ≤ Z) (h4 : card (StepIndex × E) + N ≤ Z)
     (hσ : Z ≤ 2 ^ σ) (hs : 10 ^ 6 * (card squareCoords + 1) * Z * (σ + 2) ^ 3 ≤ s) (hs' : s ≤ s')
     (hp : x + w + 4 * ((x + 1) * w) + 8 * s ≤ p.m)
-    (degree_blockSum_ge : ∀ X : Fin 4 × BlockCoordinate x w → F, (∀ t, norm2 D (S.evaluate i (Q t) fun b v r => X (v, e (b, r))) ≤ 2 ^ p.m) →
+    (degree_blockSum_ge : ∀ X : Fin 4 × BlockCoordinate x w → F, (∀ t, norm2 D (S.evaluate i (Q t) fun b v r =>
+        X (v, e (b, r))) ≤ 2 ^ p.m) →
       IsSplitGadget D i p ((∀ j, X (0, j) = X (2, j)) ∧ ∀ j, X (1, j) = X (3, j))
         fun t => S.evaluate i (Q t) fun b v r => X (v, e (b, r))) : HasFourVertexRepresentation D i p x w s' := by
   obtain ⟨q⟩ : Nonempty (StepIndex × InputVar ⊕ Fin N ↪ Fin w) := Function.Embedding.nonempty_of_card_le (by simpa using hq)
@@ -75,7 +80,8 @@ theorem box_of_scheme [V : Val] {E squareCoords Y StepIndex InputVar : Type} [Fi
   have hSizeAt := fun b y => @hasSizeBound.norm_from_zero_le (one2 i φ) _ _ _ _ _ _ (hFamilySize b) ok y
   refine ⟨S.ring i (Q none) q e, fun b X => S.evaluate i (Q (some b)) fun b v r => X (v, e (b, r)),
     fun c v => of_size_le ((hRingSize c v).lift' le) hs', fun b => of_size_le ((hFamilySize b).lift' le) hs',
-    fun c v y => ⟨@hasSizeBound.f670928 (one2 i φ) _ _ _ _ _ _ (hRingSize c v) ok y, (n746359 c v y).trans up⟩, fun b y => (hSizeAt b y).trans up,
+    fun c v y => ⟨@hasSizeBound.f670928 (one2 i φ) _ _ _ _ _ _ (hRingSize c v) ok y, (n746359 c v y).trans up⟩,
+        fun b y => (hSizeAt b y).trans up,
     fun _ _ _ _ _ _ => Scheme2.ring_cutoff_unique, fun _ _ _ => Scheme2.ring_unused_coordinate_zero hm, fun X => ?_⟩
   have key : fourVertexEvaluation (S.ring i (Q none) q e) (fun b X => S.evaluate i (Q (some b)) fun b v r => X (v, e (b, r))) X =
       fun t => S.evaluate i (Q t) fun b v r => X (v, e (b, r)) := by
@@ -130,14 +136,16 @@ theorem main_box_bound {x C C' β n b J K : ℕ} {B : SignedDigitExpansion (Fin 
     (hC' : 32 * (x + 1) * (C + β) ≤ C') (hb : 11 ≤ b) (hn : 6 * (x + 1) * b ≤ n)
     (hIndexJ : card (ExpansionTermIndex J (β * n)) ≤ 2 ^ (b + 2)) (hK : K = 48 * 10 ^ 6 * (x + 1) * (x + 6) ^ 3) :
     ∃ φ, UniformFourVertexRepresentation x (8 * K + 6 * (x + 1)) C C' β n φ := by
-  obtain ⟨S, sf, st, hSchemeSpec, hSchemeSize, hSchemeBound⟩ := scheme_bound (R := (C + C' + β) * n) hG hB (Nat.mul_le_mul_right _ (by omega))
+  obtain ⟨S, sf, st, hSchemeSpec, hSchemeSize, hSchemeBound⟩ := scheme_bound (R :=
+      (C + C' + β) * n) hG hB (Nat.mul_le_mul_right _ (by omega))
     ((add_mul ..).ge.trans (Nat.mul_le_mul_right _ (by omega)))
   obtain ⟨enc⟩ : Nonempty (ExpansionTermIndex J (β * n) ↪ (Fin (b + 2) → F)) :=
     Function.Embedding.nonempty_of_card_le (by simpa only [Fintype.card_fun, ZMod.card, Fintype.card_fin] using hIndexJ)
   obtain ⟨dec, hd⟩ : ∃ dec : (Fin (b + 2) → F) → ExpansionTermIndex J (β * n), ∀ s, dec (enc s) = s :=
     ⟨_, Function.leftInverse_invFun enc.injective⟩
   have n1 : 6 * b ≤ n := le_trans (Nat.mul_le_mul_right _ (by omega)) hn
-  obtain ⟨φ, f1, f2⟩ := (S.centeredMatrixOfCode enc dec).exists_universal_scheme_rule (a := 8 * n) (R := (C + C' + β) * n) (by simp; omega)
+  obtain ⟨φ, f1, f2⟩ := (S.centeredMatrixOfCode enc dec).exists_universal_scheme_rule (a := 8 * n) (R :=
+      (C + C' + β) * n) (by simp; omega)
     (by simp; omega) fun v c y d => by
       simp only [Scheme2.centeredMatrixOfCode]
       split_ifs
@@ -157,12 +165,14 @@ theorem main_box_bound {x C C' β n b J K : ℕ} {B : SignedDigitExpansion (Fin 
     (size_le_linear hx schemeData (Nat.pow_pos (by omega))) fun X h => ?_
   · rw [Scheme2.wt_combined_mask, Scheme2.wt_combined_mask, ← sum_add_distrib]
     exact (sum_le_card_nsmul _ _ n fun c _ => hSchemeSpec _).trans_eq (by simp [hProdEqW])
-  · have h' : admissibleTermAssignment κ none fun c => dec (cd c) := (flagCondition_iff ..).1 (by simpa only [Scheme2.flagWeightsSatisfy, Scheme2.centeredMatrixOfCode, sf] using h)
+  · have h' : admissibleTermAssignment κ none fun c => dec (cd c) := (flagCondition_iff ..).1 (by simpa only
+      [Scheme2.flagWeightsSatisfy, Scheme2.centeredMatrixOfCode, sf] using h)
     rw [Scheme2.wt_combined_mask]
     refine (sum_le_sum fun c _ => hSchemeSize (dec (cd c))).trans ?_
     rw [← sum_filter, sum_const, smul_eq_mul]
     exact (Nat.mul_le_mul_right _ (card_right_le h')).trans_eq (by ring)
-  have key : ∀ t, (S.centeredMatrixOfCode enc dec).evaluate i (flagCondition κ t) (fun c v r => X (v, e (c, r))) = B.evaluate ((C + β) * n) (C' * n)
+  have key : ∀ t, (S.centeredMatrixOfCode enc dec).evaluate i (flagCondition κ t) (fun c v r => X (v, e (c,
+      r))) = B.evaluate ((C + β) * n) (C' * n)
       i κ (fun y => y 0 = y 2 ∧ y 1 = y 3) (fun c v => binaryEquiv n fun r => X (v, e (c, r))) t := fun t => by
     rw [Scheme2.generated_eq_of_state_encoding _ hd]
     simp only [Scheme2.evaluate, SignedDigitExpansion.evaluate, st, Scheme2.flagWeightsSatisfy, sf, flagCondition_iff]

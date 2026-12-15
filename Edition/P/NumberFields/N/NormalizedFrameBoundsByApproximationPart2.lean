@@ -33,7 +33,8 @@ private theorem tendsto_measure_real_ici_sub_inv_succ (μ : Measure ℝ) [IsFini
   rw [inter] at lim
   exact (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp lim
 
-private theorem measure_eq_of_controlled_approx {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} {G : Measure ℝ} [IsFiniteMeasure G]
+private theorem measure_eq_of_controlled_approx {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} {G :
+    Measure ℝ} [IsFiniteMeasure G]
     (h : ∀ δ > 0, ∃ x : Filtration2 L, x.extendedGroupLaw = G ∧ ControlledApprox x y δ) : y.extendedGroupLaw = G := by
   have pos : ∀ k : ℕ, (0 : ℝ) < 1 / ((k : ℝ) + 1) := fun k => by positivity
   refine Filtration2.extendedGroupLaw_eq_of_tail y fun a => le_antisymm ?_ ?_
@@ -53,7 +54,8 @@ private theorem norm_eq_of_controlled_approx {L : Type} [CompleteValuedLattice L
   have root : (0 : ℝ) < √(mass2 L) + 1 := by positivity
   obtain ⟨x, hx, controlled_approx_of_same_point⟩ := h (ε / (√(mass2 L) + 1)) (div_pos hε root)
   have close : dist x y ≤ ε / (√(mass2 L) + 1) * √(mass2 L) :=
-    Filtration2.dist_le_of_le_translate (div_pos hε root).le (fun a => controlled_approx_of_same_point.1 a) fun a => controlled_approx_of_same_point.2 a
+    Filtration2.dist_le_of_le_translate (div_pos hε root).le (fun a => controlled_approx_of_same_point.1 a) fun a =>
+        controlled_approx_of_same_point.2 a
   have small : ε / (√(mass2 L) + 1) * √(mass2 L) ≤ ε := by
     rw [div_mul_eq_mul_div, div_le_iff₀ root]
     nlinarith [Real.sqrt_nonneg (mass2 L)]
@@ -62,7 +64,8 @@ private theorem norm_eq_of_controlled_approx {L : Type} [CompleteValuedLattice L
 
 private theorem is_frame_one2 {p : ℕ} [Fact p.Prime] {σ : Type} [Fintype σ] [DecidableEq σ] :
     IsFrame2 (1 : Matrix σ σ (ResidueClosureWittVectors p)) := by
-  have hIdentityCoeffEqBasis : (fun α l => ((1 : Matrix σ σ (ResidueClosureWittVectors p)) α l).coeff 0) = fun α => Pi.basisFun (PrimeCoordinates.PrimeFieldClosure p) σ α := by
+  have hIdentityCoeffEqBasis : (fun α l => ((1 : Matrix σ σ (ResidueClosureWittVectors p)) α l).coeff 0) = fun α =>
+      Pi.basisFun (PrimeCoordinates.PrimeFieldClosure p) σ α := by
     ext α l
     by_cases e : α = l <;> simp [Matrix.one_apply, e, eq_comm]
   unfold IsFrame2
@@ -78,7 +81,8 @@ theorem gaussian_limits_of_frame_transport : GaussianLimitsOfFrameTransport := b
   obtain ⟨E, hE, hErrorProperty⟩ := hStepError (I := Unit) (τ := fun _ => σ) Z w (fun _ => 1) (fun _ => a) hFibreInterp hw
     fun _ => is_frame_one2
   have base := hStepAux.base E a hE
-  have controlled_approx_of_same_point : ∀ δ > 0, ∃ x : W.M.F, (x.extendedGroupLaw = (ζ E a).extendedGroupLaw ∧ norm2 x = norm2 (ζ E a)) ∧ ControlledApprox x (ξ Z w a) δ := by
+  have controlled_approx_of_same_point : ∀ δ > 0, ∃ x : W.M.F, (x.extendedGroupLaw = (ζ E a).extendedGroupLaw ∧
+      norm2 x = norm2 (ζ E a)) ∧ ControlledApprox x (ξ Z w a) δ := by
     intro δ hδ
     obtain ⟨Φ, Ψ, hΦ, hΨ, -, h⟩ := hErrorProperty δ hδ
     refine ⟨mapFilt hΦ (ζ E a), ⟨FiniteRankModel.isoTransfer_preserves_total _ _ _, CoordinateModels.norm_map_filtration _ _ _⟩, ?_⟩

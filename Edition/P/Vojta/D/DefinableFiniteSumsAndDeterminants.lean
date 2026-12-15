@@ -17,22 +17,26 @@ include holdsAtLocal D
 
 theorem definable_finset_sum {K : Γ.P → Type} (s : ∀ π, Finset (K π)) (hs : ShiftChainCondition fun π => (s π).card)
     {φ : ∀ π, Γ.X π → K π → ℂ} (h : IsDefinableFamily Γ K φ) : IsDefinableValue Γ fun π x => ∑ k ∈ s π, φ π x k :=
-  (definableValue_aeval holdsAtLocal D (fun π => ∑ k ∈ s π, X k) (shiftChain_size_of_bounded (g := fun π => 1 + (s π).card) ((ShiftChainCondition.const 1).add hs)
+  (definableValue_aeval holdsAtLocal D (fun π => ∑ k ∈ s π, X k) (shiftChain_size_of_bounded (g := fun π =>
+      1 + (s π).card) ((ShiftChainCondition.const 1).add hs)
     fun π => bounded_finset_sum9 holdsAtLocal _ _ fun k _ => bounded_X7 holdsAtLocal k) h).congr fun _ _ => by simp
 
 theorem definable_finset_prod {K : Γ.P → Type} (s : ∀ π, Finset (K π)) (hs : ShiftChainCondition fun π => (s π).card)
     {φ : ∀ π, Γ.X π → K π → ℂ} (h : IsDefinableFamily Γ K φ) : IsDefinableValue Γ fun π x => ∏ k ∈ s π, φ π x k :=
-  (definableValue_aeval holdsAtLocal D (fun π => ∏ k ∈ s π, X k) (shiftChain_size_of_bounded (g := fun π => (s π).card * 1) (hs.mul (.const 1))
+  (definableValue_aeval holdsAtLocal D (fun π => ∏ k ∈ s π, X k) (shiftChain_size_of_bounded (g := fun π =>
+      (s π).card * 1) (hs.mul (.const 1))
     fun π => bounded_finset_prod2 holdsAtLocal _ _ fun k _ => bounded_X7 holdsAtLocal k) h).congr fun _ _ => by simp
 
-theorem definable_sum_of_pullback {J : Γ.P → Type} {s : ∀ π, Finset (J π)} {φ : ∀ π, Γ.X π → J π → ℂ} (hs : ShiftChainCondition fun π => (s π).card)
+theorem definable_sum_of_pullback {J : Γ.P → Type} {s : ∀ π, Finset (J π)} {φ : ∀ π, Γ.X π → J π →
+    ℂ} (hs : ShiftChainCondition fun π => (s π).card)
     (h : ∀ (Γ' : GaussianRayAgreement) (ρ : Hom Γ' Γ) (j : ∀ π, J (ρ.par π)), (∀ π, j π ∈ s (ρ.par π)) →
       IsDefinableValue Γ' fun π x => φ (ρ.par π) (ρ.pt x) (j π)) : IsDefinableValue Γ fun π x => ∑ j ∈ s π, φ π x j :=
   (definable_finset_sum holdsAtLocal D (K := fun π => s π) (fun _ => Finset.univ) (hs.of_le2 fun _ => by simp)
     (φ := fun π x k => φ π x k.1) (IsDefinableFamily.intro fun Γ' ρ k => h Γ' ρ (fun π => (k π).1) fun π => (k π).2)).congr
     fun π x => (Finset.sum_coe_sort (s π) (φ π x)).symm
 
-theorem definable_prod_of_pullback {J : Γ.P → Type} {s : ∀ π, Finset (J π)} {φ : ∀ π, Γ.X π → J π → ℂ} (hs : ShiftChainCondition fun π => (s π).card)
+theorem definable_prod_of_pullback {J : Γ.P → Type} {s : ∀ π, Finset (J π)} {φ : ∀ π, Γ.X π → J π →
+    ℂ} (hs : ShiftChainCondition fun π => (s π).card)
     (h : ∀ (Γ' : GaussianRayAgreement) (ρ : Hom Γ' Γ) (j : ∀ π, J (ρ.par π)), (∀ π, j π ∈ s (ρ.par π)) →
       IsDefinableValue Γ' fun π x => φ (ρ.par π) (ρ.pt x) (j π)) : IsDefinableValue Γ fun π x => ∏ j ∈ s π, φ π x j :=
   (definable_finset_prod holdsAtLocal D (K := fun π => s π) (fun _ => Finset.univ) (hs.of_le2 fun _ => by simp)
@@ -64,10 +68,13 @@ theorem definable_linearIndependent {I J : Γ.P → Type} {a : ∀ π, Γ.X π �
   refine (D.existsFunction (W := I)
     (R := fun π x g => (∀ j, ∑ i ∈ finsetOfFinite (hI.1 π), g i * a π x i j = 0) → ∀ i, g i = 0)
     fun Γ' ρ c hc => D.imp (D.forallIndex (hIndexJ.comp ρ.components2) fun Γ'' ρ' j =>
-      definable_eq_values D (definable_sum_univ_of_few holdsAtLocal D (hI.comp (ρ'.trans ρ).components2) (IsDefinableFamily.intro fun nextStage rhoNext i =>
-        definableValue_mul holdsAtLocal D (hc.pullback4 (rhoNext.trans ρ') i) (ha.pullback4 ((rhoNext.trans ρ').trans ρ) fun π => (i π, j (rhoNext.par π)))))
+      definable_eq_values D (definable_sum_univ_of_few holdsAtLocal D (hI.comp (ρ'.trans ρ).components2)
+          (IsDefinableFamily.intro fun nextStage rhoNext i =>
+        definableValue_mul holdsAtLocal D (hc.pullback4 (rhoNext.trans ρ') i) (ha.pullback4
+            ((rhoNext.trans ρ').trans ρ) fun π => (i π, j (rhoNext.par π)))))
         (definableValue_zero holdsAtLocal D))
-      (D.forallIndex (hI.comp ρ.components2) fun Γ'' ρ' i => definable_eq_values D (hc.pullback4 ρ' i) (definableValue_zero holdsAtLocal D))).congr fun π x => ?_
+      (D.forallIndex (hI.comp ρ.components2) fun Γ'' ρ' i => definable_eq_values D (hc.pullback4 ρ' i)
+          (definableValue_zero holdsAtLocal D))).congr fun π x => ?_
   letI := hI.1 π
   letI : Fintype (I π) := Fintype.ofFinite _
   rw [Fintype.linearIndependent_iff]

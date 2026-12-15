@@ -208,7 +208,7 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     refine (hS p K (m + 1) η S w).1 ?_ imported_bound_spec
     have hW := hWr I hI
     have hX : 2 ≤ c + k + 2 := by omega
-    have hEstimate20 : a * c + δ * (θ + 1) * c + c * (θ + 1) + c * (θ + 1) ≤ (c + k + 2) ^ 5 := by
+    have hPowBound40 : a * c + δ * (θ + 1) * c + c * (θ + 1) + c * (θ + 1) ≤ (c + k + 2) ^ 5 := by
       have hDeltaTheta2 : δ * (θ + 1) ≤ θ + 1 := by
         calc δ * (θ + 1) ≤ 1 * (θ + 1) := Nat.mul_le_mul_right _ hδ1
           _ = θ + 1 := one_mul _
@@ -225,9 +225,9 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     have hCoeff4 : (c : ℝ) * (((Finsupp.weight (fun z : CoordIndex fun _ : κ => m + 1 => p ^ z.1.2) I :
         ℕ) : ℝ) /
         (p : ℝ) ^ m) ≤ (c : ℝ) * (θ + 1) := mul_le_mul_of_nonneg_left hW (by positivity)
-    have hGrowthBound2 : ((a * c + δ * (θ + 1) * c + c * (θ + 1) + c * (θ + 1) : ℕ) : ℝ) ≤
-        (((c + k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hEstimate20
-    push_cast at hGrowthBound2 hCoeff4 ⊢
+    have hPowBoundReal : ((a * c + δ * (θ + 1) * c + c * (θ + 1) + c * (θ + 1) : ℕ) : ℝ) ≤
+        (((c + k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hPowBound40
+    push_cast at hPowBoundReal hCoeff4 ⊢
     linarith
   · intro J I hJI
     simp only
@@ -257,9 +257,9 @@ theorem assemble_linear_change_estimates : RescalingTransitionAssembly := by
     rw [← mul_assoc]
     refine (hS p K (m + 1) _ S F).1 ?_ imported_bound_spec
     have hW := hWr I hI
-    have hEstimate20 : θ + 2 ≤ (k + 2) ^ 5 := le_trans (by omega) (Nat.le_self_pow (by norm_num) (k + 2))
-    have hGrowthBound2 : ((θ + 2 : ℕ) : ℝ) ≤ (((k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hEstimate20
-    push_cast at hGrowthBound2 ⊢
+    have hPowBound40 : θ + 2 ≤ (k + 2) ^ 5 := le_trans (by omega) (Nat.le_self_pow (by norm_num) (k + 2))
+    have hPowBoundReal : ((θ + 2 : ℕ) : ℝ) ≤ (((k + 2) ^ 5 : ℕ) : ℝ) := by exact_mod_cast hPowBound40
+    push_cast at hPowBoundReal ⊢
     linarith
 
 end ArithmeticCore.FixedDegree2
@@ -363,9 +363,9 @@ theorem weighted_aeval_mem_coeff_filtration {τ : Type} (F : MvPolynomial τ ℤ
   refine Submodule.sum_mem _ fun a ha => ?_
   rw [eq_intCast, ← zsmul_eq_mul]
   refine zsmul_mem ?_ _
-  have hProdBound := prod_mem_coefficientFiltration a.support (fun i => f i ^ a i) (fun i => a i * (wt i * t))
+  have hProdMem10 := prod_mem_coefficientFiltration a.support (fun i => f i ^ a i) (fun i => a i * (wt i * t))
     fun i hi => pow_mem_coefficientFiltration (hf i ((mem_vars_iff_mem_support i).2 ⟨a, ha, hi⟩)) (a i)
-  refine coefficientFiltration_mono (le_of_eq ?_) hProdBound
+  refine coefficientFiltration_mono (le_of_eq ?_) hProdMem10
   rw [← hF (mem_support_iff.mp ha), Finsupp.weight_apply, Finsupp.sum, Nat.cast_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [smul_eq_mul, Nat.cast_mul]
@@ -450,9 +450,9 @@ theorem segment_coefficient_filtration_bound : SegmentCoefficientFiltrationBound
   refine Submodule.sum_mem _ fun a ha => ?_
   rw [← Algebra.smul_def]
   refine Submodule.smul_mem _ _ ?_
-  have hProdBound := prod_mem_coefficientFiltration a.support _ (fun v => a v * ((c * p ^ v.1.2 : ℕ) * t))
+  have hProdMem10 := prod_mem_coefficientFiltration a.support _ (fun v => a v * ((c * p ^ v.1.2 : ℕ) * t))
     fun v _ => pow_mem_coefficientFiltration (hX v.1.1 v.1.2 v.2) (a v)
-  refine coefficientFiltration_mono ?_ hProdBound
+  refine coefficientFiltration_mono ?_ hProdMem10
   have hIndexWeightEq := mem_weightAtMost_iff.1 hQ a ha
   calc ∑ v ∈ a.support, (a v : ℝ) * ((c * p ^ v.1.2 : ℕ) * t) = c * indexWeight p 1 a := by
         rw [indexWeight, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum]

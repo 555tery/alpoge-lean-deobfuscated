@@ -12,7 +12,7 @@ namespace ArithmeticCore.F
 open NumberField Module ArithmeticCore.HeightElimination
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
-section MultiplicitySplitting
+section NormBounds2
 variable {F : Type} [Field F] [NumberField F]
 
 theorem logNorm_eq_log_absNorm_span (x : 𝓞 F) : logNorm2 x = Real.log (Ideal.absNorm (Ideal.span {x}) : ℝ) := by
@@ -51,7 +51,7 @@ theorem sum_exponents_le_pow_four {r : ℕ} (hr : 2 ≤ r) : ∑ j, ex r j ≤ r
   have h3 : 4 ≤ r ^ 2 := by nlinarith
   have h4 : r ^ 4 = r ^ 2 * r ^ 2 := by ring
   have h5 : 4 * r ^ 2 ≤ r ^ 4 := by rw [h4]; exact Nat.mul_le_mul_right _ h3
-  have h6 : 2 * r ≤ r ^ 2 := by nlinarith
+  have hTwoRLe : 2 * r ≤ r ^ 2 := by nlinarith
   nlinarith
 
 theorem logHouse_one_nonpos (hL : LogHouseNormProperties) : logHouse (1 : 𝓞 F) ≤ 0 := by
@@ -79,16 +79,16 @@ theorem exists_small_generator_multiple (hM : MinkowskiIdealElement) (hL : LogHo
       logNorm2 u = Real.log (Ideal.absNorm U : ℝ) + Real.log (Ideal.absNorm m : ℝ) ∧
       0 < Ideal.absNorm m ∧ Real.log (Ideal.absNorm m : ℝ) ≤ finrank ℚ F * onePlusLogAbsDiscriminant F := by
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hLD : 0 ≤ onePlusLogAbsDiscriminant F := by linarith [one_le_lD2 F]
-  have hFStep : 0 < Ideal.absNorm U := Nat.pos_of_ne_zero (by rwa [ne_eq, Ideal.absNorm_eq_zero_iff])
-  have hN : (0 : ℝ) < Ideal.absNorm U := Nat.cast_pos.2 hFStep
-  have hN1 : (1 : ℝ) ≤ Ideal.absNorm U := Nat.one_le_cast.2 hFStep
+  have hLDNonneg : 0 ≤ onePlusLogAbsDiscriminant F := by linarith [one_le_lD2 F]
+  have hNormPos : 0 < Ideal.absNorm U := Nat.pos_of_ne_zero (by rwa [ne_eq, Ideal.absNorm_eq_zero_iff])
+  have hN : (0 : ℝ) < Ideal.absNorm U := Nat.cast_pos.2 hNormPos
+  have hN1 : (1 : ℝ) ≤ Ideal.absNorm U := Nat.one_le_cast.2 hNormPos
   let t : ℝ := (Ideal.absNorm U : ℝ) ^ ((1 : ℝ) / finrank ℚ F)
   have ht : 0 < t := Real.rpow_pos_of_pos hN _
-  have htLower : 1 ≤ t := Real.one_le_rpow hN1 (by positivity)
+  have hOneLeT : 1 ≤ t := Real.one_le_rpow hN1 (by positivity)
   have htd : t ^ finrank ℚ F = Ideal.absNorm U := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hN.le, one_div_mul_cancel hd.ne', Real.rpow_one]
-  obtain ⟨u, hFormula2, hu0, hw⟩ := hM F U hU (fun _ => t) (fun _ => ht) (by
+  obtain ⟨u, huMem, hu0, hw⟩ := hM F U hU (fun _ => t) (fun _ => ht) (by
     show (Ideal.absNorm U : ℝ) ≤ ∏ w : InfinitePlace F, t ^ w.mult
     rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, htd])
   have hh : house (u : F) ≤ Real.exp (onePlusLogAbsDiscriminant F) * t := by
@@ -101,20 +101,20 @@ theorem exists_small_generator_multiple (hM : MinkowskiIdealElement) (hL : LogHo
     unfold logHouse
     calc Real.log (max 1 (house (u : F))) ≤ Real.log (Real.exp (onePlusLogAbsDiscriminant F) * t) :=
           Real.log_le_log (by positivity)
-            (max_le (one_le_mul_of_one_le_of_one_le (Real.one_le_exp hLD) htLower) hh)
+            (max_le (one_le_mul_of_one_le_of_one_le (Real.one_le_exp hLDNonneg) hOneLeT) hh)
       _ = onePlusLogAbsDiscriminant F + Real.log (Ideal.absNorm U : ℝ) / finrank ℚ F := by
           rw [Real.log_mul (Real.exp_pos _).ne' ht.ne', Real.log_exp, Real.log_rpow hN]
           ring
-  have homogeneous_eq_span_variable_pow : Ideal.span {u} ≤ U := (Ideal.span_singleton_le_iff_mem _).2 hFormula2
-  obtain ⟨m, hm⟩ := Ideal.dvd_iff_le.2 homogeneous_eq_span_variable_pow
-  have hUpperBound7 : Ideal.span {u} ≠ ⊥ := by rwa [ne_eq, Ideal.span_singleton_eq_bot]
+  have hSpanLe : Ideal.span {u} ≤ U := (Ideal.span_singleton_le_iff_mem _).2 huMem
+  obtain ⟨m, hm⟩ := Ideal.dvd_iff_le.2 hSpanLe
+  have hSpanNeBot : Ideal.span {u} ≠ ⊥ := by rwa [ne_eq, Ideal.span_singleton_eq_bot]
   have hmb : m ≠ ⊥ := by
     rintro rfl
-    exact hUpperBound7 (by rw [hm, Ideal.mul_bot])
-  have hWeightBound : 0 < Ideal.absNorm m := Nat.pos_of_ne_zero (by rwa [ne_eq, Ideal.absNorm_eq_zero_iff])
+    exact hSpanNeBot (by rw [hm, Ideal.mul_bot])
+  have hNormMPos : 0 < Ideal.absNorm m := Nat.pos_of_ne_zero (by rwa [ne_eq, Ideal.absNorm_eq_zero_iff])
   have hsplit : logNorm2 u = Real.log (Ideal.absNorm U : ℝ) + Real.log (Ideal.absNorm m : ℝ) := by
-    rw [logNorm_eq_log_absNorm_span, hm, map_mul, Nat.cast_mul, Real.log_mul hN.ne' (Nat.cast_pos.2 hWeightBound).ne']
-  refine ⟨u, m, hu0, hm, hlh, hsplit, hWeightBound, ?_⟩
+    rw [logNorm_eq_log_absNorm_span, hm, map_mul, Nat.cast_mul, Real.log_mul hN.ne' (Nat.cast_pos.2 hNormMPos).ne']
+  refine ⟨u, m, hu0, hm, hlh, hsplit, hNormMPos, ?_⟩
   have h1 := ((hL F u 0).2.2.2.2.2.1 hu0).2
   have h2 : (finrank ℚ F : ℝ) * logHouse u ≤ finrank ℚ F * onePlusLogAbsDiscriminant F + Real.log (Ideal.absNorm U : ℝ) := by
     calc (finrank ℚ F : ℝ) * logHouse u
@@ -123,12 +123,12 @@ theorem exists_small_generator_multiple (hM : MinkowskiIdealElement) (hL : LogHo
       _ = _ := by field_simp
   linarith
 
-end MultiplicitySplitting
+end NormBounds2
 
 theorem split_of_power_decomposition : SplitReduction := by
   intro hS hM hL F _ _ r hr y hy
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hLD : 0 ≤ onePlusLogAbsDiscriminant F := by linarith [one_le_lD2 F]
+  have hLDNonneg : 0 ≤ onePlusLogAbsDiscriminant F := by linarith [one_le_lD2 F]
   have hyb : Ideal.span {y} ≠ ⊥ := by rwa [ne_eq, Ideal.span_singleton_eq_bot]
   obtain ⟨U, hdvd, hineq⟩ := hS F r hr _ hyb
   have hex : ∀ j, 1 ≤ ex r j := fun j => (AuxiliaryTheory.CoordinateModels.PrimeFactorGroups.ex_bounds (by omega) j).1
@@ -141,7 +141,7 @@ theorem split_of_power_decomposition : SplitReduction := by
     rw [h, Ideal.zero_eq_bot]
   have hAbsNormPos : ∀ j, 0 < Ideal.absNorm (U j) := fun j =>
     Nat.pos_of_ne_zero (by rw [ne_eq, Ideal.absNorm_eq_zero_iff]; exact hU j)
-  choose u m hu0 hum hlh hLevelParam hm0 hMulLe using fun j => exists_small_generator_multiple hM hL (U j) (hU j)
+  choose u m hu0 hum hlh hLevelParam hm0 hWeightLe13 using fun j => exists_small_generator_multiple hM hL (U j) (hU j)
   obtain ⟨n, hn⟩ : ∃ n : ℤ, n = ∏ j, ((Ideal.absNorm (m j) : ℕ) : ℤ) ^ ex r j := ⟨_, rfl⟩
   have hSpanProdEq : Ideal.span {∏ j, u j ^ ex r j} = (∏ j, U j ^ ex r j) * ∏ j, m j ^ ex r j := by
     rw [← Ideal.prod_span_singleton]
@@ -181,10 +181,10 @@ theorem split_of_power_decomposition : SplitReduction := by
     rw [hLogAbsEq]
     calc ∑ j, (ex r j : ℝ) * Real.log (Ideal.absNorm (m j) : ℝ)
         ≤ ∑ j, (ex r j : ℝ) * (finrank ℚ F * onePlusLogAbsDiscriminant F) :=
-          Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hMulLe j) (Nat.cast_nonneg _)
+          Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hWeightLe13 j) (Nat.cast_nonneg _)
       _ = ((∑ j, ex r j : ℕ) : ℝ) * (finrank ℚ F * onePlusLogAbsDiscriminant F) := by push_cast; rw [Finset.sum_mul]
       _ ≤ ((r ^ 4 : ℕ) : ℝ) * (finrank ℚ F * onePlusLogAbsDiscriminant F) :=
-          mul_le_mul_of_nonneg_right (by exact_mod_cast sum_exponents_le_pow_four hr) (mul_nonneg hd.le hLD)
+          mul_le_mul_of_nonneg_right (by exact_mod_cast sum_exponents_le_pow_four hr) (mul_nonneg hd.le hLDNonneg)
       _ = _ := by push_cast; ring
   · rw [← hy₂, mul_comm]
   · intro k hk
@@ -193,11 +193,11 @@ theorem split_of_power_decomposition : SplitReduction := by
     have hj : ∀ j, (k j : ℝ) * logHouse (u j) ≤
         (ex r j : ℝ) * (onePlusLogAbsDiscriminant F + Real.log (Ideal.absNorm (U j) : ℝ) / finrank ℚ F) := by
       intro j
-      have hLowerBound : 0 ≤ Real.log (Ideal.absNorm (U j) : ℝ) := Real.log_nonneg (Nat.one_le_cast.2 (hAbsNormPos j))
+      have hLogNonneg : 0 ≤ Real.log (Ideal.absNorm (U j) : ℝ) := Real.log_nonneg (Nat.one_le_cast.2 (hAbsNormPos j))
       calc (k j : ℝ) * logHouse (u j)
           ≤ k j * (onePlusLogAbsDiscriminant F + Real.log (Ideal.absNorm (U j) : ℝ) / finrank ℚ F) :=
             mul_le_mul_of_nonneg_left (hlh j) (Nat.cast_nonneg _)
-        _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hk j) (add_nonneg hLD (div_nonneg hLowerBound hd.le))
+        _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hk j) (add_nonneg hLDNonneg (div_nonneg hLogNonneg hd.le))
     have hq : logNorm2 y / finrank ℚ F ≤ logHouse y := by rw [div_le_iff₀ hd]; linarith
     calc ∑ j, (k j : ℝ) * logHouse (u j)
         ≤ ∑ j, (ex r j : ℝ) * (onePlusLogAbsDiscriminant F + Real.log (Ideal.absNorm (U j) : ℝ) / finrank ℚ F) :=
@@ -208,7 +208,7 @@ theorem split_of_power_decomposition : SplitReduction := by
           rw [Finset.sum_div, Finset.sum_mul, ← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun j _ => by ring
       _ ≤ ((r ^ 4 : ℕ) : ℝ) * onePlusLogAbsDiscriminant F + logNorm2 y / finrank ℚ F :=
-          add_le_add (mul_le_mul_of_nonneg_right (by exact_mod_cast sum_exponents_le_pow_four hr) hLD)
+          add_le_add (mul_le_mul_of_nonneg_right (by exact_mod_cast sum_exponents_le_pow_four hr) hLDNonneg)
             (div_le_div_of_nonneg_right hLogNormSumLe hd.le)
       _ ≤ logHouse y + (r : ℝ) ^ 4 * onePlusLogAbsDiscriminant F := by push_cast; linarith
   · have hpr := logNorm_prod_pow u (fun j => ex r j - 1) hu0

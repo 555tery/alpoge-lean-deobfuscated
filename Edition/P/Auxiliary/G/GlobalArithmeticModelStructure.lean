@@ -38,7 +38,8 @@ structure ArithmeticModel extends EquivariantModel ℚ where
     SubmoduleModel.Sub.map (q • (1 : Matrix ι ι ℤ)) S = (pl ℓ).T.scale2 (padicValInt ℓ q) S
   placeImage : ∀ ℓ {ι : Type} [Fintype ι], M.Sub ι →o (pl ℓ).T.toSubmoduleModel.Sub ι
   embeddingEq : ∀ ℓ S, placeImage ℓ S = (pl ℓ).placeImage S
-  pure2 : ∀ ℓ {ι} [Fintype ι] (S : M.Sub ι), (pl ℓ).T.isIntegralSaturated (placeImage ℓ S) ∧ (pl ℓ).T.growthRate (placeImage ℓ S) = FiniteRankModel.size2 S
+  pure2 : ∀ ℓ {ι} [Fintype ι] (S : M.Sub ι), (pl ℓ).T.isIntegralSaturated (placeImage ℓ S) ∧
+      (pl ℓ).T.growthRate (placeImage ℓ S) = FiniteRankModel.size2 S
   blockSum3 : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (S : M.Sub ι) (S' : M.Sub κ),
     placeImage ℓ (S.blockSum S' : M.Sub (ι ⊕ κ)) = (placeImage ℓ S).blockSum (placeImage ℓ S')
   frobeniusLift_comap : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : M.Sub ι) (S' : M.Sub κ),
@@ -51,7 +52,8 @@ structure ArithmeticModel extends EquivariantModel ℚ where
     (S : ℕ → M.Sub ρ), (∀ j, U j ∈ toEquivariantModel.basicSubs) → S 0 = LocalModels.productSub U →
     (∀ i : Fin n, S (i + 1) = S i ⊔ SubmoduleModel.Sub.mapVector (fun j => (v j i : ℚ)) ⊤) → S n = ⊤ →
     ∃ w, IsTransport (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v)
-        (Sum.elim (fun j => FiniteRankModel.size2 (U j)) fun i : Fin n => FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i)) w ∧
+        (Sum.elim (fun j => FiniteRankModel.size2 (U j)) fun i : Fin n => FiniteRankModel.size2 (S (i + 1)) -
+            FiniteRankModel.size2 (S i)) w ∧
       ∑' ℓ : Nat.Primes, ENNReal.ofReal (Real.log ℓ) * ∑ i : Fin n, (pl ℓ).T.rel (placeImage ℓ (S (i + 1)))
         (placeImage ℓ (S i) ⊔ SubmoduleModel.Sub.mapVector (fun j => v j i) (pl ℓ).T.o) ≤
       ENNReal.ofReal (transportEntropy (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v) w)
@@ -85,7 +87,8 @@ theorem height_smul_origin_fixed (ℓ) (g : finiteRenamingGroup CoordSlot) (n : 
     (A.pl ℓ).volume3 (g • n) = (A.pl ℓ).volume3 n ∧ g • (ImportedChain.o : A.X ℓ) = ImportedChain.o :=
   ⟨(A.localAction ℓ).volume3 g n.pt.2, (A.localAction ℓ).actOnChains_origin g⟩
 theorem place_tree_compatible (ℓ : Nat.Primes) : (A.pl ℓ).T.isPadicScaling ℓ := A.shiftOverlap ℓ
-theorem truncation_eq_zero_of_invariant (y : A.M.F) (h : ∀ g : finiteRenamingGroup CoordSlot, A.toEquivariantModel.modularAction g y = y) : y.center2 = 0 :=
+theorem truncation_eq_zero_of_invariant (y : A.M.F) (h : ∀ g : finiteRenamingGroup CoordSlot,
+    A.toEquivariantModel.modularAction g y = y) : y.center2 = 0 :=
   A.toEquivariantModel.truncation_eq_zero_of_invariant A.prod (A.dense Unit) y h
 def placeEmbedding (ℓ : Nat.Primes) : PlaceEmbedding A.M (A.pl ℓ).T :=
   ⟨A.placeImage ℓ, A.pure2 ℓ, A.blockSum3 ℓ, A.frobeniusLift_comap ℓ, A.map_frobenius_lift2 ℓ⟩

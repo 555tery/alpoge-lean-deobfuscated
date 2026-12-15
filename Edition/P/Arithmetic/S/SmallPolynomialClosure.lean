@@ -9,7 +9,7 @@ public import P.Arithmetic.I.IntegralSizeAndDerivationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial
 
 variable {σ : Type}
@@ -112,9 +112,9 @@ theorem aeval_monomial_bounds2 {τ : Type} {X b : ℕ} (Q : σ → MvPolynomial 
     (aeval Q (monomial m c)).totalDegree ≤ b * m.sum (fun _ e => e) ∧
       coeffNatAbsSum5 (aeval Q (monomial m c)) ≤ c.natAbs * X ^ (b * m.sum fun _ e => e) := by
   rw [aeval_monomial, algebraMap_eq]
-  have hProdBound : m.prod (fun i k => Q i ^ k) = ∏ i ∈ m.support, Q i ^ m i := rfl
+  have hProd : m.prod (fun i k => Q i ^ k) = ∏ i ∈ m.support, Q i ^ m i := rfl
   have hSumSupport : (m.sum fun _ e => e) = ∑ i ∈ m.support, m i := rfl
-  rw [hProdBound, hSumSupport]
+  rw [hProd, hSumSupport]
   constructor
   · refine (totalDegree_mul _ _).trans ?_
     rw [totalDegree_C, zero_add, Finset.mul_sum]
@@ -189,4 +189,4 @@ theorem small_poly_closure : SmallPolynomialProperties := by
         _ ≤ X ^ a * X ^ (a * b) := Nat.mul_le_mul_right _ hn
         _ = X ^ (a + a * b) := by rw [pow_add]
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

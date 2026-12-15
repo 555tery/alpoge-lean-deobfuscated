@@ -295,18 +295,22 @@ private theorem scaled_weight_bound_iff_teichmuller_dvd (c : ℕ) (h : WittVecto
     rw [hc, ← pow_mul]
     exact dvd_mul_right _ _
 
-private theorem HasScaledWeightLowerBound.add {c : ℕ} {a b : WittVector p (CoordPolynomial S fun _ : κ => m + 1)} (ha : HasScaledWeightLowerBound c a)
+private theorem HasScaledWeightLowerBound.add {c : ℕ} {a b : WittVector p (CoordPolynomial S fun _ : κ =>
+    m + 1)} (ha : HasScaledWeightLowerBound c a)
     (hb : HasScaledWeightLowerBound c b) : HasScaledWeightLowerBound c (a + b) := by
   obtain ⟨g, hg⟩ := (scaled_weight_bound_iff_teichmuller_dvd c a).1 ha
   obtain ⟨g', hg'⟩ := (scaled_weight_bound_iff_teichmuller_dvd c b).1 hb
   exact (scaled_weight_bound_iff_teichmuller_dvd c _).2 ⟨g + g', by rw [map_add, hg, hg', mul_add]⟩
 
-private theorem HasScaledWeightLowerBound.mul_left2 {c : ℕ} {a : WittVector p (CoordPolynomial S fun _ : κ => m + 1)} (ha : HasScaledWeightLowerBound c a)
+private theorem HasScaledWeightLowerBound.mul_left2 {c : ℕ} {a : WittVector p (CoordPolynomial S fun _ : κ =>
+    m + 1)} (ha : HasScaledWeightLowerBound c a)
     (y : WittVector p (CoordPolynomial S fun _ : κ => m + 1)) : HasScaledWeightLowerBound c (y * a) := by
   obtain ⟨g, hg⟩ := (scaled_weight_bound_iff_teichmuller_dvd c a).1 ha
-  exact (scaled_weight_bound_iff_teichmuller_dvd c _).2 ⟨WittVector.map (weightedSubstitution3 p m).toRingHom y * g, by rw [map_mul, hg]; ring⟩
+  exact (scaled_weight_bound_iff_teichmuller_dvd c _).2 ⟨WittVector.map (weightedSubstitution3 p m).toRingHom y *
+      g, by rw [map_mul, hg]; ring⟩
 
-private theorem HasScaledWeightLowerBound.mul {c d : ℕ} {a b : WittVector p (CoordPolynomial S fun _ : κ => m + 1)} (ha : HasScaledWeightLowerBound c a)
+private theorem HasScaledWeightLowerBound.mul {c d : ℕ} {a b : WittVector p (CoordPolynomial S fun _ : κ =>
+    m + 1)} (ha : HasScaledWeightLowerBound c a)
     (hb : HasScaledWeightLowerBound d b) : HasScaledWeightLowerBound (c + d) (a * b) := by
   obtain ⟨g, hg⟩ := (scaled_weight_bound_iff_teichmuller_dvd c a).1 ha
   obtain ⟨g', hg'⟩ := (scaled_weight_bound_iff_teichmuller_dvd d b).1 hb
@@ -394,7 +398,8 @@ private def strictPerturbationIdeal : Ideal (WittVector p (CoordPolynomial S fun
   carrier := {h | ∀ j ≤ m, RationalPairAbove p m (wittLevelWeight p m j + 1) (h.coeff j)}
   add_mem' {a b} ha hb j hj := by
     rw [coeff_add_eq_add_add_coeff_init]
-    exact ((ha j hj).add (hb j hj)).add (weight_lower_bound_coeff_init_add (mem_perturbation_ideal_of_strict ha) (mem_perturbation_ideal_of_strict hb) hj)
+    exact ((ha j hj).add (hb j hj)).add (weight_lower_bound_coeff_init_add (mem_perturbation_ideal_of_strict ha)
+        (mem_perturbation_ideal_of_strict hb) hj)
   zero_mem' j _ := by rw [WittVector.zero_coeff]; exact zero_has_weight_lower_bound _
   smul_mem' y a ha j hj := by
     have ha' := mem_perturbation_ideal_of_strict ha

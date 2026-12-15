@@ -60,7 +60,8 @@ private theorem height_le_of_integral_scaled {x : F} (z : 𝓞 F) {D : ℕ} (hD 
   exact (ht_div_le _ _).trans (add_le_add (ht_integer_le_log z hC hWitness) (ht_nat_cast_le_log4 D))
 
 omit [NumberField F] in
-private theorem BoundedLatticeBasis.exists_change_of_basis_matrices (h : BoundedLatticeBasis E Λ N M b) (hf : IsReducedBasis E Λ N Q f lam) :
+private theorem BoundedLatticeBasis.exists_change_of_basis_matrices (h : BoundedLatticeBasis E Λ N M b) (hf :
+    IsReducedBasis E Λ N Q f lam) :
     ∃ P P' : Matrix (Fin m) (Fin m) F, (∀ a, f a = ∑ i, P a i • b i) ∧ (∀ i, b i = ∑ c, P' i c • f c) ∧
       P * P' = 1 := by
   have hfE : ∀ a, ∃ x : Fin m → F, f a = ∑ i, x i • b i := fun a =>
@@ -71,14 +72,16 @@ private theorem BoundedLatticeBasis.exists_change_of_basis_matrices (h : Bounded
   choose P' hP' using hMul3
   refine ⟨Matrix.of P, Matrix.of P', hP, hP', Matrix.ext fun a c => ?_⟩
   simp only [Matrix.mul_apply, Matrix.of_apply]
-  refine coeff_eq_of_sum_smul_eq hf.linearIndependent (u := f) (x := fun c => ∑ i, P a i * P' i c) (y := fun c => (1 : Matrix (Fin m) (Fin m) F) a c) ?_ c
+  refine coeff_eq_of_sum_smul_eq hf.linearIndependent (u := f) (x := fun c => ∑ i, P a i * P' i c) (y :=
+      fun c => (1 : Matrix (Fin m) (Fin m) F) a c) ?_ c
   calc ∑ c, (∑ i, P a i * P' i c) • f c = f a := by
         rw [hP a]
         simp_rw [hP', Finset.smul_sum, smul_smul, Finset.sum_smul]
         exact Finset.sum_comm
     _ = _ := by simp [Matrix.one_apply]
 
-private theorem BoundedLatticeBasis.one_le_sq_mul_minimum (h : BoundedLatticeBasis E Λ N M b) (hf : IsReducedBasis E Λ N Q f lam) (a : Fin m) :
+private theorem BoundedLatticeBasis.one_le_sq_mul_minimum (h : BoundedLatticeBasis E Λ N M b) (hf :
+    IsReducedBasis E Λ N Q f lam) (a : Fin m) :
     1 ≤ (M : ℝ) ^ 2 * lam a := by
   obtain ⟨x, hx⟩ := exists_sum_smul_of_mem_span h.span_eq (h.subset _ (hf.mem a))
   obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := by

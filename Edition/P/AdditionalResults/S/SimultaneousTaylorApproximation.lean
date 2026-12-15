@@ -12,7 +12,7 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.PeriodMethod.WeightedInterpolation
 
-open MvPowerSeries CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMethod.Z CyclicIsogenyBounds.PeriodMethod.LatticeCounting CyclicIsogenyBounds.PeriodMethod.MultiplicityGeometry
+open MvPowerSeries CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMethod.Z CyclicIsogenyBounds.PeriodMethod.TaylorSeries2 CyclicIsogenyBounds.PeriodMethod.MultiplicityGeometry
 
 noncomputable section
 
@@ -32,31 +32,31 @@ theorem exists_dot_products_of_independent {m : ℕ} (u : Fin m → Fin 4 → �
   have := congrFun hd k
   simpa [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, U] using this
 
-variable {l : ℂ} (Λ : UnitSubobject l) {m : ℕ}
+variable {l : ℂ} (Λ : PeriodData l) {m : ℕ}
 
 theorem linear_coeff_taylor_x_sub_constant (u : Fin m → Fin 4 → ℂ) (w : Fin 4 → ℂ) (i : Fin 4) (k : Fin m) (c : ℂ) :
-    coeff (Finsupp.single k 1) (constrainedValue Λ u w (outsidePoint i - MvPolynomial.C c)) =
+    coeff (Finsupp.single k 1) (constrainedValue Λ u w (periodVariable i - MvPolynomial.C c)) =
       u k i * PeriodPair.derivWeierstrassP (Λ.matrixBlock i) (w i) := by
   rw [linear_coeff_directional_taylor, map_sub, directional_deriv_x, show (MvPolynomial.C c : ArithmeticCompatibleForms) = algebraMap ℂ ArithmeticCompatibleForms c from rfl,
     Derivation.map_algebraMap, sub_zero, map_smul, map_mul, conicParam, MvPolynomial.aeval_X, uniformization_y_coordinate]
-  simp only [UnitSubobject.weierstrassY3, smul_eq_mul, map_ofNat]
+  simp only [PeriodData.weierstrassY3, smul_eq_mul, map_ofNat]
   ring
 
 theorem constant_coeff_taylor_centered_x (u : Fin m → Fin 4 → ℂ) (w : Fin 4 → ℂ) (i : Fin 4) :
-    constantCoeff (constrainedValue Λ u w (outsidePoint i - MvPolynomial.C (Λ.shiftedWeierstrassX3 i (w i)))) = 0 := by
-  rw [constant_coeff_directional_taylor, map_sub, outsidePoint, MvPolynomial.aeval_X, uniformization_x_coordinate, MvPolynomial.aeval_C]
+    constantCoeff (constrainedValue Λ u w (periodVariable i - MvPolynomial.C (Λ.shiftedWeierstrassX3 i (w i)))) = 0 := by
+  rw [constant_coeff_directional_taylor, map_sub, periodVariable, MvPolynomial.aeval_X, uniformization_x_coordinate, MvPolynomial.aeval_C]
   simp
 
 theorem centered_x_span_mod_ideal_sq (hinj : WeierstrassPairInjectiveModLattice) (J : Finset (Fin 4)) (u : Fin m → Fin 4 → ℂ)
-    (hu : ∀ j, u j ∈ levelLiftExponent J) (hli : LinearIndependent ℂ u) (w : Fin 4 → ℂ)
+    (hu : ∀ j, u j ∈ coordinateSubspace J) (hli : LinearIndependent ℂ u) (w : Fin 4 → ℂ)
     (hw : ∀ i ∈ J, 2 * w i ∉ (Λ.matrixBlock i).lattice) :
     ∀ r ∈ hSupportCond m, ∃ c : Fin 4 → ℂ,
-      r - ∑ i ∈ J, c i • constrainedValue Λ u w (outsidePoint i - MvPolynomial.C (Λ.shiftedWeierstrassX3 i (w i))) ∈ hSupportCond m ^ 2 := by
+      r - ∑ i ∈ J, c i • constrainedValue Λ u w (periodVariable i - MvPolynomial.C (Λ.shiftedWeierstrassX3 i (w i))) ∈ hSupportCond m ^ 2 := by
   intro r hr
   obtain ⟨d, hd⟩ := exists_dot_products_of_independent u hli (fun k => coeff (Finsupp.single k 1) r)
   refine ⟨fun i => d i / PeriodPair.derivWeierstrassP (Λ.matrixBlock i) (w i), mem_ideal_sq_of_zero_constant_linear _ ?_ ?_⟩
   · have hz : ∀ (c : ℂ) (i : Fin 4),
-        constantCoeff (c • constrainedValue Λ u w (outsidePoint i - MvPolynomial.C (Λ.shiftedWeierstrassX3 i (w i)))) = 0 := fun c i => by
+        constantCoeff (c • constrainedValue Λ u w (periodVariable i - MvPolynomial.C (Λ.shiftedWeierstrassX3 i (w i)))) = 0 := fun c i => by
       rw [smul_eq_C_mul, map_mul, constant_coeff_taylor_centered_x, mul_zero]
     rw [map_sub, map_sum]
     simp only [hz, Finset.sum_const_zero, sub_zero]
@@ -75,18 +75,18 @@ theorem centered_x_span_mod_ideal_sq (hinj : WeierstrassPairInjectiveModLattice)
     rw [h1, h2, hd k, sub_self]
 
 theorem exists_local_taylor_approximation (hinj : WeierstrassPairInjectiveModLattice) (J : Finset (Fin 4)) (u : Fin m → Fin 4 → ℂ)
-    (hu : ∀ j, u j ∈ levelLiftExponent J) (hli : LinearIndependent ℂ u) (w : Fin 4 → ℂ)
+    (hu : ∀ j, u j ∈ coordinateSubspace J) (hli : LinearIndependent ℂ u) (w : Fin 4 → ℂ)
     (hw : ∀ i ∈ J, 2 * w i ∉ (Λ.matrixBlock i).lattice) :
     ∀ (n : ℕ) (f : MvPowerSeries (Fin m) ℂ), ∃ q ∈ SampleDomain J (2 * n), f - constrainedValue Λ u w q ∈ hSupportCond m ^ n :=
-  approximate_of_span_mod_ideal_sq (constrainedValue Λ u w) (laurent_equiv_map_smul Λ u w) (SampleDomain J) (one_mem_weighted_span_zero J) (weighted_span_mono J) (mul_mem_weighted_span J) J
-    (fun i => outsidePoint i - MvPolynomial.C (Λ.shiftedWeierstrassX3 i (w i)))
+  approximate_of_span_mod_ideal_sq (constrainedValue Λ u w) (smul9 Λ u w) (SampleDomain J) (one_mem_weighted_span_zero J) (weighted_span_mono J) (mul_mem_weighted_span J) J
+    (fun i => periodVariable i - MvPolynomial.C (Λ.shiftedWeierstrassX3 i (w i)))
     (fun i hi => Submodule.sub_mem _ (x_mem_weighted_span_two J i hi) (constant_mem_weighted_span J 2 _))
     (fun i _ => RingHom.mem_ker.mpr (constant_coeff_taylor_centered_x Λ u w i))
     (centered_x_span_mod_ideal_sq Λ hinj J u hu hli w hw)
 
 theorem exists_simultaneous_taylor_approx (hinj : WeierstrassPairInjectiveModLattice) (J : Finset (Fin 4)) (u : Fin m → Fin 4 → ℂ)
-    (hu : ∀ j, u j ∈ levelLiftExponent J) (hli : LinearIndependent ℂ u) (Γ : Finset (Fin 4 → ℂ))
-    (p1 : Fin 4 → ℂ) (hSymplectic : ∀ γ ∈ Γ, γ ∈ levelLiftExponent J)
+    (hu : ∀ j, u j ∈ coordinateSubspace J) (hli : LinearIndependent ℂ u) (Γ : Finset (Fin 4 → ℂ))
+    (p1 : Fin 4 → ℂ) (hSymplectic : ∀ γ ∈ Γ, γ ∈ coordinateSubspace J)
     (hdist : ∀ γ ∈ Γ, ∀ γ' ∈ Γ, γ - γ' ∈ coordinateLattice Λ J → γ = γ')
     (h2 : ∀ γ ∈ Γ, ∀ i ∈ J, 2 * (p1 i + γ i) ∉ (Λ.matrixBlock i).lattice) (n : ℕ)
     (t : (Fin 4 → ℂ) → MvPowerSeries (Fin m) ℂ) :
@@ -97,13 +97,13 @@ theorem exists_simultaneous_taylor_approx (hinj : WeierstrassPairInjectiveModLat
     intro γ γ'
     by_cases hc : γ ∈ Γ ∧ γ' ∈ Γ ∧ γ ≠ γ'
     · obtain ⟨i, hi, hxy⟩ := exists_separating_curve_coordinate Λ hinj J p1 γ γ' (hSymplectic γ hc.1) (hSymplectic γ' hc.2.1)
-        (fun i hi => not_mem_lattice_of_two_mul _ _ (h2 γ hc.1 i hi))
-        (fun i hi => not_mem_lattice_of_two_mul _ _ (h2 γ' hc.2.1 i hi)) (hdist γ hc.1 γ' hc.2.1) hc.2.2
+        (fun i hi => not_mem_of_two_mul_not_mem _ _ (h2 γ hc.1 i hi))
+        (fun i hi => not_mem_of_two_mul_not_mem _ _ (h2 γ' hc.2.1 i hi)) (hdist γ hc.1 γ' hc.2.1) hc.2.2
       have key : ∃ V ∈ SampleDomain J 3, MvPolynomial.aeval (Λ.energy (p1 + γ)) V ≠
           MvPolynomial.aeval (Λ.energy (p1 + γ')) V := by
         rcases hxy with h | h
-        · refine ⟨outsidePoint i, weighted_span_mono J (by norm_num) (x_mem_weighted_span_two J i hi), ?_⟩
-          rw [outsidePoint, MvPolynomial.aeval_X, MvPolynomial.aeval_X, uniformization_x_coordinate, uniformization_x_coordinate]
+        · refine ⟨periodVariable i, weighted_span_mono J (by norm_num) (x_mem_weighted_span_two J i hi), ?_⟩
+          rw [periodVariable, MvPolynomial.aeval_X, MvPolynomial.aeval_X, uniformization_x_coordinate, uniformization_x_coordinate]
           exact h
         · refine ⟨conicParam i, y_mem_weighted_span_three J i hi, ?_⟩
           rw [conicParam, MvPolynomial.aeval_X, MvPolynomial.aeval_X, uniformization_y_coordinate, uniformization_y_coordinate]
@@ -123,11 +123,11 @@ theorem exists_simultaneous_taylor_approx (hinj : WeierstrassPairInjectiveModLat
         simp only [Algebra.algebraMap_self, RingHom.id_apply]
         exact inv_mul_cancel₀ (sub_ne_zero.mpr hNonzero)
     · exact ⟨1, weighted_span_mono J (Nat.zero_le 3) (one_mem_weighted_span_zero J), fun h1 h2' h3 => absurd ⟨h1, h2', h3⟩ hc⟩
-  choose G hGAux2 hG using hsep
+  choose G hSeparates2 hG using hsep
   set e : (Fin 4 → ℂ) → ArithmeticCompatibleForms := fun γ => ∏ γ' ∈ Γ.erase γ, G γ γ' ^ n with he
   have hEMemIdeal : ∀ γ, e γ ∈ SampleDomain J (3 * n * Γ.card) := by
     intro γ
-    have := prod_mem_weighted_span J (3 * n) (Γ.erase γ) _ (fun γ' _ => pow_mem_weighted_span J 3 _ (hGAux2 γ γ') n)
+    have := prod_mem_weighted_span J (3 * n) (Γ.erase γ) _ (fun γ' _ => pow_mem_weighted_span J 3 _ (hSeparates2 γ γ') n)
     exact weighted_span_mono J (Nat.mul_le_mul_left _ (Finset.card_erase_le)) this
   have hOffDiagMemPow : ∀ γ ∈ Γ, ∀ γ' ∈ Γ, γ ≠ γ' → constrainedValue Λ u (p1 + γ') (e γ) ∈ hSupportCond m ^ n := by
     intro γ hγ γ' hγ' hNonzero
@@ -163,13 +163,13 @@ theorem exists_simultaneous_taylor_approx (hinj : WeierstrassPairInjectiveModLat
       exact Ideal.mul_mem_right _ _ hqm
     · exact ⟨0, Submodule.zero_mem _, fun h => absurd h hγ⟩
   choose Q hQ2 hQ using hloc
-  refine ⟨∑ hGammaNe ∈ Γ, Q hGammaNe * e hGammaNe, Submodule.sum_mem _ fun hGammaNe _ =>
-    mul_mem_weighted_span J _ _ _ _ (hQ2 hGammaNe) (hEMemIdeal hGammaNe), fun γ hγ => ?_⟩
+  refine ⟨∑ hGammaNonneg16 ∈ Γ, Q hGammaNonneg16 * e hGammaNonneg16, Submodule.sum_mem _ fun hGammaNonneg16 _ =>
+    mul_mem_weighted_span J _ _ _ _ (hQ2 hGammaNonneg16) (hEMemIdeal hGammaNonneg16), fun γ hγ => ?_⟩
   rw [map_sum, ← Finset.add_sum_erase _ _ hγ, map_mul]
   rw [show ∀ x y z : MvPowerSeries (Fin m) ℂ, x - (y + z) = (x - y) - z from fun x y z => by ring]
-  refine Ideal.sub_mem _ (hQ γ hγ) (Ideal.sum_mem _ fun hGammaNe hIndexMem => ?_)
+  refine Ideal.sub_mem _ (hQ γ hγ) (Ideal.sum_mem _ fun hGammaNonneg16 hIndexMem => ?_)
   rw [map_mul]
-  exact Ideal.mul_mem_left _ _ (hOffDiagMemPow hGammaNe (Finset.mem_of_mem_erase hIndexMem) γ hγ
+  exact Ideal.mul_mem_left _ _ (hOffDiagMemPow hGammaNonneg16 (Finset.mem_of_mem_erase hIndexMem) γ hγ
     (Finset.ne_of_mem_erase hIndexMem))
 
 end

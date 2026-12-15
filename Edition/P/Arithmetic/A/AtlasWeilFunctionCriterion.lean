@@ -190,7 +190,7 @@ private theorem value_integral_equation (P : V.RationalPoint2 F) {g : V.K} {d : 
 
 end Values
 
-private theorem local_equation_ratio_bounded (hL : ProductFormulaProperties) (hBControl : AdjoinBoundedValues) (hC : AffineValuationCenter) (hU
+private theorem local_equation_ratio_bounded (hL : ProductFormulaProperties) (stepBound7 : AdjoinBoundedValues) (hC : AffineValuationCenter) (hU
     : ValuativeCenterUnique)
     {k : Type} [Field k] [NumberField k] {V : Variety2 k} {U U' : V.X.affineOpens} {s s' : ℕ} {t :
         Fin s → V.K}
@@ -216,12 +216,12 @@ private theorem local_equation_ratio_bounded (hL : ProductFormulaProperties) (hB
           w.norm (P.value2 g) ≤ w.bound M := by
     intro g hg
     obtain ⟨n, d, hn, hd, heq⟩ := exists_integral_equation_of_valuation (k := k) T g (hmem g hg)
-    choose boxTensor hNBound2 using fun m => hBControl k V _ T (d m) (hd m) N
-    refine ⟨2 ^ n * ∏ m ∈ range n, boxTensor m, fun F _ _ _ P w hreg hBounded3 hgAux2 => ?_⟩
-    have hValEq14 := value_integral_equation P hgAux2 (fun m => (hNBound2 m F P w hreg hBounded3).1) heq
+    choose stepConst hBoundSpec8 using fun m => stepBound7 k V _ T (d m) (hd m) N
+    refine ⟨2 ^ n * ∏ m ∈ range n, stepConst m, fun F _ _ _ P w hreg hNormLe51 hgAux2 => ?_⟩
+    have hValEq14 := value_integral_equation P hgAux2 (fun m => (hBoundSpec8 m F P w hreg hNormLe51).1) heq
     rw [← bound_two_pow_mul hL]
     refine norm_le_of_monic_relation hL w n hn _ _ _ ((hL F).2.1 w _ 1).1 (fun m hm => ?_) hValEq14
-    exact (hNBound2 m F P w hreg hBounded3).2.trans (bound_le_bound_of_dvd4 hL w (dvd_prod_of_mem _ (mem_range.2 hm)))
+    exact (hBoundSpec8 m F P w hreg hNormLe51).2.trans (bound_le_bound_of_dvd4 hL w (dvd_prod_of_mem _ (mem_range.2 hm)))
   obtain ⟨M₁, hM₁⟩ := hBase4 (f' / f) fun x hx hx' => (isUnitAt_div_of_isEquationOn hf hf' hx hx').2.1
   obtain ⟨M₂, hM₂⟩ := hBase4 (f / f') fun x hx hx' => (isUnitAt_div_of_isEquationOn hf' hf hx' hx).2.1
   refine ⟨M₁ * M₂, fun F _ _ _ P w hP hP' hb hb' => ?_⟩
@@ -229,30 +229,30 @@ private theorem local_equation_ratio_bounded (hL : ProductFormulaProperties) (hB
     rintro (j | j)
     · exact isRegularAt_of_affineCoordinates ht j hP
     · exact isRegularAt_of_affineCoordinates ht' j hP'
-  have hBounded3 : ∀ j, w.norm (P.value2 (T j)) ≤ w.bound N := by
+  have hNormLe51 : ∀ j, w.norm (P.value2 (T j)) ≤ w.bound N := by
     rintro (j | j)
     · exact hb j
     · exact hb' j
-  exact ⟨(hM₁ F P w hreg hBounded3 (isUnitAt_div_of_isEquationOn hf hf' hP hP').2.1).trans
+  exact ⟨(hM₁ F P w hreg hNormLe51 (isUnitAt_div_of_isEquationOn hf hf' hP hP').2.1).trans
       (bound_le_bound_of_dvd4 hL w (dvd_mul_right _ _)),
-    (hM₂ F P w hreg hBounded3 (isUnitAt_div_of_isEquationOn hf' hf hP' hP).2.1).trans (bound_le_bound_of_dvd4 hL w
+    (hM₂ F P w hreg hNormLe51 (isUnitAt_div_of_isEquationOn hf' hf hP' hP).2.1).trans (bound_le_bound_of_dvd4 hL w
         (dvd_mul_left _ _))⟩
 
 end AtlasWeilFunctionReduction
 
 open AtlasWeilFunctionReduction in
 theorem atlas_weil_function_criterion : AtlasWeilFunctionReduction := by
-  intro hL hBControl hC hU k _ _ V q s 𝒜 D f l hf hLocal3 x
+  intro hL stepBound7 hC hU k _ _ V q s 𝒜 D f l hf hLocal3 x
   obtain ⟨i₀, hx⟩ := 𝒜.covers x
   refine ⟨𝒜.U i₀, f i₀, s, 𝒜.t i₀, hx, hf i₀, 𝒜.embedCoordVars i₀, fun N => ?_⟩
-  choose M hM using fun i => local_equation_ratio_bounded hL hBControl hC hU (𝒜.embedCoordVars i) (𝒜.embedCoordVars i₀)
+  choose M hM using fun i => local_equation_ratio_bounded hL stepBound7 hC hU (𝒜.embedCoordVars i) (𝒜.embedCoordVars i₀)
       ⟨x, hx⟩
     (hf i) (hf i₀) N
-  refine ⟨∏ i, M i, fun F _ _ _ P w hP hsupp hBounded3 => ?_⟩
+  refine ⟨∏ i, M i, fun F _ _ _ P w hP hsupp hNormLe51 => ?_⟩
   obtain ⟨i, hi, hl⟩ := hLocal3 F P w
   have hti : ∀ j, w.norm (P.value2 (𝒜.t i j)) ≤ w.bound N :=
-    hi.2 i₀ hP _ ((hL F).2.1 w N 1).1 hBounded3
-  obtain ⟨h₁, h₂⟩ := hM i F P w hi.1 hP hti hBounded3
+    hi.2 i₀ hP _ ((hL F).2.1 w N 1).1 hNormLe51
+  obtain ⟨h₁, h₂⟩ := hM i F P w hi.1 hP hti hNormLe51
   have hdvd := bound_le_bound_of_dvd4 hL w (dvd_prod_of_mem M (mem_univ i))
   have hErrLe5 : IsUnitAt2 P.pt (D.eqn P.pt) := by
     by_contra h

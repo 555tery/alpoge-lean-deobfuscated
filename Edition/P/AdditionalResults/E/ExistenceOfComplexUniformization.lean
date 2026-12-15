@@ -18,7 +18,7 @@ import P.AdditionalResults.U.UniformizationAndLatticeConsequences
 import P.AdditionalResults.P.PointBaseChangeAndTorsionLifting
 import P.AdditionalResults.C.ComplexAndTorsionUniformizationData
 
-open AbelianVarietyArithmetic Hypotheses ThetaArithmetic.T Transcendence.K flagWeightsSatisfy BoundedRepresentation Matrix Filter Topology CategoryTheory AlgebraicGeometry
+open AbelianVarietyArithmetic Hypotheses ThetaArithmetic.T Transcendence.K Torsion5 Jacobian2 Matrix Filter Topology CategoryTheory AlgebraicGeometry
 noncomputable section
 namespace diagonalEqualizer.stepFiber
 
@@ -27,19 +27,19 @@ variable {K F M M' : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariet
   {j' : V (Fin g') →+ KernelTestBounds B e} {X : Ab M e ε (Fin g)} {Y : Ab M' e ε (Fin g')}
   {π : RatCharSpace (Fin g) →+ Hypotheses.GeometricPoint2 A} {π' : RatCharSpace (Fin g') →+ Hypotheses.GeometricPoint2 B}
 
-theorem shift_invariant_of_le.holomorphic (h : shift_invariant_of_le A Ω j) {σ : RingAut ℂ} (hσ : ∀ z ∈ K, σ (e z) = e z) (x : Fin g → ℂ) :
+theorem ExplicitRepresentation.holomorphic (h : ExplicitRepresentation A Ω j) {σ : RingAut ℂ} (hσ : ∀ z ∈ K, σ (e z) = e z) (x : Fin g → ℂ) :
     ∃ q : (Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ, ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z ∧ ∀ a a', BaseFamily j σ a a' →
       remaining_condition Ω a' = z → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • q z := by
   classical
   have sg := h.sg
-  obtain ⟨U, t, u, N, hu, hPos13, hj⟩ := h.exp
+  obtain ⟨U, t, u, N, hu, hNNeZero7, hj⟩ := h.exp
   obtain ⟨P, hP⟩ := sg.exists_differential_equiv_rat
   obtain ⟨Λ, l1, hPowLe10⟩ := exists_level_four_parametrization sg
-  obtain ⟨k1_2, m, m0, k2⟩ := h.ker
+  obtain ⟨hCoordEq26, m, m0, hRemaining2⟩ := h.ker
   have hDivMul2 : ∀ x, N *ᵥ (N⁻¹ *ᵥ x) = x := fun x => by
-    rw [mulVec_mulVec, mul_nonsing_inv _ (Ne.isUnit hPos13), one_mulVec]
+    rw [mulVec_mulVec, mul_nonsing_inv _ (Ne.isUnit hNNeZero7), one_mulVec]
   have hInvMulVec : ∀ x, N⁻¹ *ᵥ (N *ᵥ x) = x := fun x => by
-    rw [mulVec_mulVec, nonsing_inv_mul _ (Ne.isUnit hPos13), one_mulVec]
+    rw [mulVec_mulVec, nonsing_inv_mul _ (Ne.isUnit hNNeZero7), one_mulVec]
   have hJ12 : Function.Surjective j := fun y => by
     obtain ⟨x, rfl⟩ := hu.surj y
     exact ⟨P.symm (N⁻¹ *ᵥ x), by rw [hj, ← hP, P.apply_symm_apply, hDivMul2]⟩
@@ -58,14 +58,14 @@ theorem shift_invariant_of_le.holomorphic (h : shift_invariant_of_le A Ω j) {σ
   let A : V (Fin g) ≃L[ℝ] (Fin g → ℂ) := P.trans (LinearEquiv.toContinuousLinearEquiv
     ((toLinearEquiv' (((m : ℝ) : ℂ) • N) (invertibleOfIsUnitDet _ (by
       rw [det_smul]
-      exact (mul_ne_zero (pow_ne_zero _ (by exact_mod_cast m0)) hPos13).isUnit))).restrictScalars ℝ))
+      exact (mul_ne_zero (pow_ne_zero _ (by exact_mod_cast m0)) hNNeZero7).isUnit))).restrictScalars ℝ))
   have hA : ∀ a, A a = N *ᵥ remaining_condition Ω (m • a) := fun a => by
     rw [← Nat.cast_smul_eq_nsmul ℝ, periodMap_smul, mulVec_smul, ← smul_mulVec, ← hP]
     rfl
   choose Q hQZero2 hQ using fun i k : LayeredIndex (Fin g) 4 => normalized_exponential_section_data hu (is_lattice_map_linear_equiv A)
     (by
       rintro _ ⟨l, hl, rfl⟩
-      exact (congrArg u (hA l)).trans ((hj _).symm.trans (k2 l hl)))
+      exact (congrArg u (hA l)).trans ((hj _).symm.trans (hRemaining2 l hl)))
     (y := fun z => ![thetaLevel 4 Ω (N⁻¹ *ᵥ z) i, thetaLevel 4 Ω (N⁻¹ *ᵥ z) k])
     (differentiable_pi.2 fun r => by
       fin_cases r <;> exact (differentiable_pi.1 hPowLe10.diff _).comp (diagScale _))
@@ -108,7 +108,7 @@ theorem shift_invariant_of_le.holomorphic (h : shift_invariant_of_le A Ω j) {σ
   let G : AddSubgroup ((Fin g → ℂ) × V (Fin g)) :=
     { carrier := {r | S (j r.2) = j (P.symm r.1)}
       zero_mem' := by simp
-      add_mem' := fun {a b} (a1 : _ = _) (b1 : _ = _) => by simp [a1, b1]
+      add_mem' := fun {a b} (a1 : _ = _) (hStep63 : _ = _) => by simp [a1, hStep63]
       neg_mem' := fun {a} (a1 : _ = _) => by simp [a1] }
   let ev : (Fin g → ℂ) → MvPolynomial (Fin g) ℂ →+* ℂ := fun z => MvPolynomial.eval (τ (N *ᵥ z))
   have e1 : ∀ z, (Pi.evalRingHom _ z).comp (Pi.ringHom ev) = ev z := fun _ => rfl
@@ -125,7 +125,7 @@ theorem shift_invariant_of_le.holomorphic (h : shift_invariant_of_le A Ω j) {σ
       · simp only [hc, hc', hd, Pi.smul_apply, smul_eq_mul, ← map_mul]
         congr 1
         field_simp)
-    (fun a (ha : _ = _) => k1_2 (Hypotheses.map_injective_of_field _ _ _ (ha.trans (by simp))))
+    (fun a (ha : _ = _) => hCoordEq26 (Hypotheses.map_injective_of_field _ _ _ (ha.trans (by simp))))
     (isClosed_of_closure_subset fun v hWitness => by
       by_cases v0 : v = 0
       · exact ⟨0, 0, by simp [v0]⟩
@@ -181,29 +181,29 @@ theorem shift_invariant_of_le.holomorphic (h : shift_invariant_of_le A Ω j) {σ
   rw [← e2, ← hP, P.symm_apply_apply]
   exact Hypotheses.CoordinateFamily.ext e1
 
-theorem shift_invariant_of_le.conjugate_compatible (h : shift_invariant_of_le A Ω j) {σ : RingAut ℂ} (hσ : ∀ z ∈ K, σ (e z) = e z) :
+theorem ExplicitRepresentation.conjugate_compatible (h : ExplicitRepresentation A Ω j) {σ : RingAut ℂ} (hσ : ∀ z ∈ K, σ (e z) = e z) :
     J.degreeClosure2 Ω j σ (conjugateMap A hσ) := fun x => (h.holomorphic hσ x).imp fun _ k => k.mono fun _ k =>
   ⟨k.1, fun a a' c => k.2 a a' ((IntegralBilinearForms.conjugate_iff_map_point_eq hσ).2 c)⟩
 
-theorem shift_invariant_of_le.jet_block_map_eq_top (h : shift_invariant_of_le A Ω j) : Function.Surjective j := fun y => by
-  obtain ⟨U, t, u, N, hu, hPos13, hj⟩ := h.exp
+theorem ExplicitRepresentation.jet_block_map_eq_top (h : ExplicitRepresentation A Ω j) : Function.Surjective j := fun y => by
+  obtain ⟨U, t, u, N, hu, hNNeZero7, hj⟩ := h.exp
   obtain ⟨P, hP⟩ := h.sg.exists_differential_equiv_rat
   obtain ⟨x, rfl⟩ := hu.surj y
   exact ⟨P.symm (N⁻¹ *ᵥ x), by rw [hj, ← hP, P.apply_symm_apply, mulVec_mulVec,
-    mul_nonsing_inv _ (Ne.isUnit hPos13), one_mulVec]⟩
+    mul_nonsing_inv _ (Ne.isUnit hNNeZero7), one_mulVec]⟩
 
 theorem exists_complex_uniformization (A : AbelianVariety3 K) (e : AlgNumbers →+* ℂ) (h : Hypotheses.dim A = g) :
-    ∃ (Ω : _) (j : V (Fin g) →+ KernelTestBounds A e), shift_invariant_of_le A Ω j := by
+    ∃ (Ω : _) (j : V (Fin g) →+ KernelTestBounds A e), ExplicitRepresentation A Ω j := by
   subst h
   obtain ⟨c⟩ := exists_uniformization_coordinates K A
   obtain ⟨u, hu⟩ := c.exp (e.comp (algebraMap K AlgNumbers))
   have k := exponential_kernel_is_lattice _ _ _ _ _ _ hu
   obtain ⟨H, h1, h2⟩ := holomorphic_of_normalized_exponential hu k
-  obtain ⟨Ω, N, m, -, s, n0, m0, k1_2, k2, -⟩ := J.exists_normalized_periods_of_riemann_form k h1 h2
+  obtain ⟨Ω, N, m, -, s, n0, m0, hCoordEq26, hRemaining2, -⟩ := J.exists_normalized_periods_of_riemann_form k h1 h2
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
-  rw [← hP] at k1_2 k2
+  rw [← hP] at hCoordEq26 hRemaining2
   exact ⟨Ω, (u.comp N.mulVecLin.toAddMonoidHom).comp P.toLinearEquiv.toAddMonoidHom, rfl, s,
-    ⟨k1_2, m, m0, k2⟩, _, c.t, u, N, hu, n0, fun a => by rw [← hP]; rfl⟩
+    ⟨hCoordEq26, m, m0, hRemaining2⟩, _, c.t, u, N, hu, n0, fun a => by rw [← hP]; rfl⟩
 
 end diagonalEqualizer.stepFiber
 

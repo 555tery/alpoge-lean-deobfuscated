@@ -118,8 +118,10 @@ theorem alg_of_size_comp_equiv {ι κ K : Type} [CommRing K] {g : ℕ} (e : κ �
   exact hz
 
 
-theorem generic_frame_of_regular_system (lift : charZeroPolynomialStatement) (hTriangular2 : JacobianStatement) (dual : LogJacobianBounds.DualDerivationsExist2)
-    (ext : LogJacobianBounds.DerivationBasisExtensionality) {G : ℕ → ℕ} (hG : Good G) (additionLawsExistIff : Size2.BoxEstimates G) {d b : ℕ}
+theorem generic_frame_of_regular_system (lift : charZeroPolynomialStatement) (hTriangular2 : JacobianStatement)
+    (dual : LogJacobianBounds.DualDerivationsExist2)
+    (ext : LogJacobianBounds.DerivationBasisExtensionality) {G : ℕ → ℕ} (hG : Good G) (additionLawsExistIff :
+        Size2.BoxEstimates G) {d b : ℕ}
     {F : Type} [Field F] [CharZero F] {y : Fin (d + 2) → F} (hy : Function.Injective y)
     {T : Finset (Fin (d + 2))} {ρ : Fin (d + 2) → MvPolynomial (Fin (d + 2)) ℤ}
     (hRhoPos : ρ 0 = X 0) (hRhoIneq : ρ 1 = X 1 - 1) (h0 : (0 : Fin (d + 2)) ∉ T)
@@ -198,14 +200,17 @@ theorem generic_frame_of_regular_system (lift : charZeroPolynomialStatement) (hT
     intro i j
     rw [Module.Basis.mk_apply]
     exact hDualSpec2 i j
-  let X : DifferentialFieldPresentation d := DifferentialFieldPresentation.mk K T.card w AuxIndex2 (Module.Basis.mk hli homogeneous_eq_span_variable_pow) hinj hw0 hw1 htop hbasis hBasisDual
+  let X : DifferentialFieldPresentation d := DifferentialFieldPresentation.mk K T.card w AuxIndex2
+      (Module.Basis.mk hli homogeneous_eq_span_variable_pow) hinj hw0 hw1 htop hbasis hBasisDual
   refine ⟨X, ?_, hspec, fun j => (e j).2, hAuxEstimate5⟩
   show d + 2 ≤ G b ∧ ∀ i, AlgOfSize2 (G b) (w ∘ AuxIndex2) (w i)
   exact ⟨hdb.trans (hG.lowerTail b).le, hsz'⟩
 
 
-theorem regular_system_drop_or_nonexceptional (lift : charZeroPolynomialStatement) (hTriangular2 : JacobianStatement) (dual : LogJacobianBounds.DualDerivationsExist2)
-    (ext : LogJacobianBounds.DerivationBasisExtensionality) {G : ℕ → ℕ} (hG : Good G) (additionLawsExistIff : Size2.BoxEstimates G) {g d b : ℕ}
+theorem regular_system_drop_or_nonexceptional (lift : charZeroPolynomialStatement) (hTriangular2 :
+    JacobianStatement) (dual : LogJacobianBounds.DualDerivationsExist2)
+    (ext : LogJacobianBounds.DerivationBasisExtensionality) {G : ℕ → ℕ} (hG : Good G) (additionLawsExistIff :
+        Size2.BoxEstimates G) {g d b : ℕ}
     {F : Type} [Field F] [CharZero F] {y : Fin (d + 2) → F} (hy : Function.Injective y)
     (third_joint_of_generation_and_bounds : d + 2 ≤ g) {T : Finset (Fin (d + 2))} {ρ : Fin (d + 2) → MvPolynomial (Fin (d + 2)) ℤ}
     (hRhoPos : ρ 0 = X 0) (hRhoIneq : ρ 1 = X 1 - 1) (h0 : (0 : Fin (d + 2)) ∉ T)
@@ -217,7 +222,8 @@ theorem regular_system_drop_or_nonexceptional (lift : charZeroPolynomialStatemen
       ρ' 0 = X 0 ∧ ρ' 1 = X 1 - 1 ∧ (∀ i ∉ T.erase t, Bounded2 (G^[12] b) (ρ' i)) ∧
         IsRegularSystemAt (T.erase t) ρ' y := by
   obtain ⟨X, hFrameCond, hspec, hT, hTi⟩ :=
-    generic_frame_of_regular_system lift hTriangular2 dual ext hG additionLawsExistIff hy hRhoPos hRhoIneq h0 h1 hb het (third_joint_of_generation_and_bounds.trans hgb)
+    generic_frame_of_regular_system lift hTriangular2 dual ext hG additionLawsExistIff hy hRhoPos hRhoIneq h0 h1 hb het
+        (third_joint_of_generation_and_bounds.trans hgb)
   have hGrowth : G^[9] (G b) = G^[10] b := (Function.iterate_succ_apply G 9 b).symm
   by_cases hex : Exceptional2 (G^[10] b) (y ∘ X.T)
   · right
@@ -278,8 +284,10 @@ theorem regular_system_drop_or_nonexceptional (lift : charZeroPolynomialStatemen
     refine ⟨G b, X, hgb.trans (hG.lowerTail b).le, hGrowth.le, hFrameCond, hspec, ?_⟩
     rwa [hGrowth]
 
-theorem exists_bounded_nonexceptional_lift (lift : charZeroPolynomialStatement) (hTriangular2 : JacobianStatement) (dual : LogJacobianBounds.DualDerivationsExist2)
-    (ext : LogJacobianBounds.DerivationBasisExtensionality) {G : ℕ → ℕ} (hG : Good G) (additionLawsExistIff : Size2.BoxEstimates G) {g d : ℕ}
+theorem exists_bounded_nonexceptional_lift (lift : charZeroPolynomialStatement) (hTriangular2 : JacobianStatement)
+    (dual : LogJacobianBounds.DualDerivationsExist2)
+    (ext : LogJacobianBounds.DerivationBasisExtensionality) {G : ℕ → ℕ} (hG : Good G) (additionLawsExistIff :
+        Size2.BoxEstimates G) {g d : ℕ}
     {F : Type} [Field F] [CharZero F] {y : Fin (d + 2) → F} (hy : Function.Injective y)
     (third_joint_of_generation_and_bounds : d + 2 ≤ g) : ∀ (m b : ℕ) (T : Finset (Fin (d + 2)))
       (ρ : Fin (d + 2) → MvPolynomial (Fin (d + 2)) ℤ), T.card ≤ m → ρ 0 = X 0 →
@@ -291,14 +299,16 @@ theorem exists_bounded_nonexceptional_lift (lift : charZeroPolynomialStatement) 
   induction m with
   | zero =>
     intro b T ρ hm hRhoPos hRhoIneq h0 h1 hb het hgb
-    rcases regular_system_drop_or_nonexceptional lift hTriangular2 dual ext hG additionLawsExistIff hy third_joint_of_generation_and_bounds hRhoPos hRhoIneq h0 h1 hb het hgb with
+    rcases regular_system_drop_or_nonexceptional lift hTriangular2 dual ext hG additionLawsExistIff hy
+        third_joint_of_generation_and_bounds hRhoPos hRhoIneq h0 h1 hb het hgb with
       ⟨s, X, hFirst, h2', hTLe, hFour2, hFiveBound⟩ | ⟨t, _, ht, _⟩
     · exact ⟨s, X, hFirst, h2', hTLe, hFour2, hFiveBound⟩
     · have := Finset.card_pos.mpr ⟨t, ht⟩
       omega
   | succ m ih =>
     intro b T ρ hm hRhoPos hRhoIneq h0 h1 hb het hgb
-    rcases regular_system_drop_or_nonexceptional lift hTriangular2 dual ext hG additionLawsExistIff hy third_joint_of_generation_and_bounds hRhoPos hRhoIneq h0 h1 hb het hgb with
+    rcases regular_system_drop_or_nonexceptional lift hTriangular2 dual ext hG additionLawsExistIff hy
+        third_joint_of_generation_and_bounds hRhoPos hRhoIneq h0 h1 hb het hgb with
       ⟨s, X, hFirst, h2', hTLe, hFour2, hFiveBound⟩ | ⟨t, ρ', ht, hRhoNe2, hOneLeRho, hb', hRegular6⟩
     · exact ⟨s, X, hFirst, h2'.trans (hG.iterate_growth_le_tower (by omega) le_rfl), hTLe, hFour2, hFiveBound⟩
     · have hcard : (T.erase t).card ≤ m := by
@@ -366,7 +376,8 @@ theorem tower_height_bound5 : TowerHeightBound := by
         · exact hWitness l ((Finset.mem_filter.mpr ⟨Finset.mem_univ _, hLowerBound, hLamBound2⟩))
   have hcard : ten_pow_eight_le_T.card ≤ d + 2 := by
     simpa using Finset.card_le_univ ten_pow_eight_le_T
-  obtain ⟨s, X, h1, h2, h3, h4, h5⟩ := tower_height_bound5.exists_bounded_nonexceptional_lift lift hTriangular2 dual ext hG additionLawsExistIff hy third_joint_of_generation_and_bounds
+  obtain ⟨s, X, h1, h2, h3, h4, h5⟩ := tower_height_bound5.exists_bounded_nonexceptional_lift lift hTriangular2
+      dual ext hG additionLawsExistIff hy third_joint_of_generation_and_bounds
     (d + 2) g ten_pow_eight_le_T hRhoPositive hcard hVar2 hRhoOne2 (fun h => ((hT0 0).mpr (Or.inl rfl)) h)
     (fun h => ((hT0 1).mpr (Or.inr rfl)) h) hNonneg6 hRegularSystem3 le_rfl
   refine ⟨s, X, h1, h2.trans (hG.iterate_le_jump ?_), h3, h4, h5⟩

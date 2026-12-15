@@ -29,16 +29,16 @@ private theorem exists_kaehler_basis_on_cover (t : R) [IsLocalization.Away t B] 
     ∃ b : Module.Basis ι (Localization.Away (algebraMap R B (W l)))
         Ω[Localization.Away (algebraMap R B (W l))⁄A],
       ∀ i, b i = KaehlerDifferential.D A _ (algebraMap R _ (f l i)) := by
-  set Index4 := Localization.Away (algebraMap R B (W l))
-  have : IsLocalization.Away (t * W l) Index4 := IsLocalization.Away.mul' B Index4 t (W l)
-  have : IsScalarTower A R Index4 := IsScalarTower.of_algebraMap_eq' <| by
-    rw [IsScalarTower.algebraMap_eq A B Index4, IsScalarTower.algebraMap_eq R B Index4,
+  set awayRing := Localization.Away (algebraMap R B (W l))
+  have : IsLocalization.Away (t * W l) awayRing := IsLocalization.Away.mul' B awayRing t (W l)
+  have : IsScalarTower A R awayRing := IsScalarTower.of_algebraMap_eq' <| by
+    rw [IsScalarTower.algebraMap_eq A B awayRing, IsScalarTower.algebraMap_eq R B awayRing,
       IsScalarTower.algebraMap_eq A R B, RingHom.comp_assoc]
   have hL := aeval_etale_away_of_mem_radical (A := A) (f l) (fun _ : Unit ↦ W l) (t * W l)
     (Ideal.le_radical (Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨(), rfl⟩))) fun _ ↦ h l
-  let e : Localization.Away (t * W l) ≃ₐ[A] Index4 :=
-    (IsLocalization.algEquiv (Submonoid.powers (t * W l)) _ Index4).restrictScalars A
-  have key : (MvPolynomial.aeval (fun i ↦ algebraMap R Index4 (f l i)) : MvPolynomial ι A →ₐ[A] Index4) =
+  let e : Localization.Away (t * W l) ≃ₐ[A] awayRing :=
+    (IsLocalization.algEquiv (Submonoid.powers (t * W l)) _ awayRing).restrictScalars A
+  have key : (MvPolynomial.aeval (fun i ↦ algebraMap R awayRing (f l i)) : MvPolynomial ι A →ₐ[A] awayRing) =
       e.toAlgHom.comp (MvPolynomial.aeval fun i ↦ algebraMap R (Localization.Away (t * W l))
         (f l i)) := by
     apply MvPolynomial.algHom_ext
@@ -49,10 +49,10 @@ private theorem exists_kaehler_basis_on_cover (t : R) [IsLocalization.Away t B] 
     (MvPolynomial.aeval fun i ↦ algebraMap R (Localization.Away (t * W l)) (f l i) :
       MvPolynomial ι A →ₐ[A] _).toRingHom.toAlgebra
   have : Algebra.Etale (MvPolynomial ι A) (Localization.Away (t * W l)) := hL
-  let : Algebra (MvPolynomial ι A) Index4 :=
-    (MvPolynomial.aeval fun i ↦ algebraMap R Index4 (f l i) :
-      MvPolynomial ι A →ₐ[A] Index4).toRingHom.toAlgebra
-  let e' : Localization.Away (t * W l) ≃ₐ[MvPolynomial ι A] Index4 :=
+  let : Algebra (MvPolynomial ι A) awayRing :=
+    (MvPolynomial.aeval fun i ↦ algebraMap R awayRing (f l i) :
+      MvPolynomial ι A →ₐ[A] awayRing).toRingHom.toAlgebra
+  let e' : Localization.Away (t * W l) ≃ₐ[MvPolynomial ι A] awayRing :=
     AlgEquiv.ofRingEquiv (f := e.toRingEquiv) fun P ↦ by
       simp [RingHom.algebraMap_toAlgebra, key]
   exact Algebra.Etale.of_equiv e'
@@ -73,8 +73,8 @@ theorem kaehler_span_eq_top_of_cover (t : R) [IsLocalization.Away t B] (W : Φ �
   obtain ⟨l, hl⟩ := r.2
   rw [← hl]
   set w := algebraMap R B (W l)
-  set Index4 := Localization.Away w
-  let g := KaehlerDifferential.map A A B Index4
+  set awayRing := Localization.Away w
+  let g := KaehlerDifferential.map A A B awayRing
   obtain ⟨b, hb⟩ := exists_kaehler_basis_on_cover (B := B) t W f h l
   have hsub : Set.range b ⊆ g '' Set.range fun p : Φ × ι ↦
       KaehlerDifferential.D A B (algebraMap R B (f p.1 p.2)) := by
@@ -82,8 +82,8 @@ theorem kaehler_span_eq_top_of_cover (t : R) [IsLocalization.Away t B] (W : Φ �
     refine ⟨_, ⟨(l, i), rfl⟩, ?_⟩
     simp only [g, KaehlerDifferential.map_D, hb]
     rw [← IsScalarTower.algebraMap_apply]
-  have hmem : g ω ∈ N.localized' Index4 (Submonoid.powers w) g := by
-    have htop : Submodule.span Index4 (g '' Set.range fun p : Φ × ι ↦
+  have hmem : g ω ∈ N.localized' awayRing (Submonoid.powers w) g := by
+    have htop : Submodule.span awayRing (g '' Set.range fun p : Φ × ι ↦
         KaehlerDifferential.D A B (algebraMap R B (f p.1 p.2))) = ⊤ := by
       rw [eq_top_iff, ← b.span_eq]
       exact Submodule.span_mono hsub
@@ -130,18 +130,18 @@ theorem rank_at_stalk_of_etale_cover [Fintype ι] (t : R) [IsLocalization.Away t
         have := IsLocalization.flat (Localization.Away r.1) (Submonoid.powers r.1)
         exact Module.Flat.trans B (Localization.Away r.1) _
   set w := algebraMap R B (W l)
-  set Index4 := Localization.Away w
-  obtain ⟨p, hp⟩ : q ∈ Set.range (PrimeSpectrum.comap (algebraMap B Index4)) := by
-    rw [PrimeSpectrum.localization_away_comap_range Index4 w]
+  set awayRing := Localization.Away w
+  obtain ⟨p, hp⟩ : q ∈ Set.range (PrimeSpectrum.comap (algebraMap B awayRing)) := by
+    rw [PrimeSpectrum.localization_away_comap_range awayRing w]
     exact hl
   obtain ⟨b, -⟩ := exists_kaehler_basis_on_cover (B := B) t W f h l
-  have : Nontrivial Index4 :=
+  have : Nontrivial awayRing :=
     ⟨⟨0, 1, fun h0 ↦
       p.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr (h0 ▸ p.asIdeal.zero_mem))⟩⟩
-  have : Module.Free Index4 Ω[Index4⁄A] := .of_basis b
-  have : Module.Finite Index4 Ω[Index4⁄A] := .of_basis b
-  have hbc : IsBaseChange Index4 (KaehlerDifferential.map A A B Index4) :=
-    (isLocalizedModule_iff_isBaseChange (Submonoid.powers w) Index4 _).mp inferInstance
+  have : Module.Free awayRing Ω[awayRing⁄A] := .of_basis b
+  have : Module.Finite awayRing Ω[awayRing⁄A] := .of_basis b
+  have hbc : IsBaseChange awayRing (KaehlerDifferential.map A A B awayRing) :=
+    (isLocalizedModule_iff_isBaseChange (Submonoid.powers w) awayRing _).mp inferInstance
   rw [← hp, ← Module.rankAtStalk_isBaseChange hbc p, Module.rankAtStalk_eq_finrank_of_free,
     Module.finrank_eq_card_basis b]
   rfl

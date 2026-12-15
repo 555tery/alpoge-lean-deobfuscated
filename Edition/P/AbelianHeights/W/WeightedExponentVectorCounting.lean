@@ -36,13 +36,13 @@ theorem weighted_sum_eq {w : ι → ℕ} {i₀ : ι} {W L : ℕ} (hi₀ : w i₀
   have hle : ∑ j : {j // j ≠ i₀}, w j * (a j : ℕ) ≤ W :=
     le_trans (Finset.sum_le_sum fun j _ => Nat.mul_le_mul_left _ (Nat.lt_succ_iff.mp (a j).isLt)) hW
   rw [Fintype.sum_eq_add_sum_subtype_ne _ i₀]
-  have hRest : ∑ i : {i // i ≠ i₀}, w i * weightedExponentVector w i₀ W L a i =
+  have hSumEq : ∑ i : {i // i ≠ i₀}, w i * weightedExponentVector w i₀ W L a i =
       ∑ j : {j // j ≠ i₀}, w j * (a j : ℕ) := by
     refine Finset.sum_congr rfl fun j _ => ?_
     simp [weightedExponentVector, j.2]
   have h0 : weightedExponentVector w i₀ W L a i₀ = W - ∑ j : {j // j ≠ i₀}, w j * (a j : ℕ) := by
     simp [weightedExponentVector]
-  rw [hRest, h0, hi₀, one_mul]
+  rw [hSumEq, h0, hi₀, one_mul]
   omega
 
 theorem sum_exponents_le {w : ι → ℕ} {i₀ : ι} {W L : ℕ} (hw : ∀ i, 1 ≤ w i) (hi₀ : w i₀ = 1)
@@ -61,7 +61,7 @@ theorem count_bound_inequality (n r k C Q : ℕ) (hr : n + 2 ≤ r) (hk : 1 ≤ 
   rw [← hX]
   obtain ⟨S, hS⟩ : ∃ S, S = 2 * Q * X ^ n := ⟨_, rfl⟩
   rw [← hS]
-  have hPos3 : 0 < X := by
+  have hXPos : 0 < X := by
     rw [hX]
     have hC' : 0 < C := hC
     have hk' : 0 < k := hk
@@ -69,12 +69,12 @@ theorem count_bound_inequality (n r k C Q : ℕ) (hr : n + 2 ≤ r) (hk : 1 ≤ 
     positivity
   have hSPos : 0 < S := by
     rw [hS]
-    exact Nat.mul_pos (Nat.mul_pos (by norm_num) hQ) (pow_pos hPos3 n)
+    exact Nat.mul_pos (Nat.mul_pos (by norm_num) hQ) (pow_pos hXPos n)
   have hT : 2 * (C * (r * k * (S - 1) + 1)) + 1 ≤ X * S := by
     obtain ⟨s, hs⟩ : ∃ s, S = s + 1 := ⟨S - 1, by omega⟩
     rw [hs, Nat.add_sub_cancel, hX]
-    have hkBound : 1 ≤ k * r := by simpa using Nat.mul_le_mul hk (show 1 ≤ r by omega)
-    have hCLeMul2 : C ≤ C * (k * r) := Nat.le_mul_of_pos_right _ hkBound
+    have hOneLeKR : 1 ≤ k * r := by simpa using Nat.mul_le_mul hk (show 1 ≤ r by omega)
+    have hCLeMul2 : C ≤ C * (k * r) := Nat.le_mul_of_pos_right _ hOneLeKR
     nlinarith [Nat.zero_le (C * (k * r) * s)]
   calc 2 * (Q * (2 * (C * (r * k * (S - 1) + 1)) + 1) ^ n) ≤ 2 * (Q * (X * S) ^ n) := by
         gcongr

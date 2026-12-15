@@ -16,12 +16,14 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.WeightedExtensions
 open MetricCone CompleteCATZeroSpace
 
-variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {a₂ : GroupAction2 (finitaryGL p) N}
+variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M}
+    {a₂ : GroupAction2 (finitaryGL p) N}
 open EquivariantFiltrationPair ResidualDecomposition
 
 theorem coord_two_reindexed_swap_eq_zero {n : ℕ} (hn : n ≠ 1) (s : OnePoint (ZMod p)) :
     coordForm2 p 2 ((reindexHom p succEmbedding (swapCoords p 0 n)).1 (projectiveVector s)) = 0 := by
-  have h₀ : (reindexHom p succEmbedding (swapCoords p 0 n)).1 (e p 0) = e p 0 := reindexHom_e_of_notMem_range succEmbedding _ zero_notMem_range_succEmbedding
+  have h₀ : (reindexHom p succEmbedding (swapCoords p 0 n)).1 (e p 0) = e p 0 :=
+      reindexHom_e_of_notMem_range succEmbedding _ zero_notMem_range_succEmbedding
   have h₁ : (reindexHom p succEmbedding (swapCoords p 0 n)).1 (e p 1) = e p (n + 1) := by
     have := reindexHom_embedVector succEmbedding (swapCoords p 0 n) (e p 0)
     simpa using this
@@ -42,13 +44,15 @@ theorem exists_basis_in_coord_two_kernel {v : CoordSpace p} (hWitness : v ≠ 0)
 
 theorem gram_indicator_zero_of_cell_split (X : EquivariantFiltrationPair a) {A : M.Sub Unit}
     (hA : ∀ v ψ, coordForm2 p 2 v = 0 → IsAdmissibleForm p ψ → ψ v ≠ 0 → Filtration2.IsCellSplit (X.F v) (X.H ψ) A) {v : CoordSpace p}
-    (hWitness : v ≠ 0) (h : coordForm2 p 2 v = 0) : pairing2 (Filtration2.indicator2 A) (X.F v) = 0 ∧ pairing2 (Filtration2.indicator2 A) (X.H (vectorToForm v)) = 0 := by
+    (hWitness : v ≠ 0) (h : coordForm2 p 2 v = 0) : pairing2 (Filtration2.indicator2 A) (X.F v) = 0 ∧
+        pairing2 (Filtration2.indicator2 A) (X.H (vectorToForm v)) = 0 := by
   obtain ⟨ψ, hψ, h₁⟩ := exists_homogeneous_chart_numerator hWitness
   obtain ⟨j, hj, h₂⟩ := exists_basis_in_coord_two_kernel hWitness h
   exact ⟨(X.gram_indicator_zero_of_cellSplit (.inr (admissible_coordForm 2)) hA h hψ (h₁ ▸ one_ne_zero)).1,
     (X.gram_indicator_zero_of_cellSplit (.inr (admissible_coordForm 2)) hA hj (admissible_vectorToForm hWitness) h₂).2⟩
 
-variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] {X : EquivariantFiltrationPair a₂} (Φ : EquivariantFamilyData X 0)
+variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] {X : EquivariantFiltrationPair a₂} (Φ :
+    EquivariantFamilyData X 0)
 variable {i : EquivariantEmbedding a a₂} (hΦ : Φ.Good i) {z : M.F} (h₀ : pairing2 (i.toFiltration3 z) (X.h 0) = 0)
   (hz : ∀ v ≠ 0, coordForm2 p 2 v = 0 → pairing2 (i.toFiltration3 z) (X.F v) = 0)
 include hΦ h₀ hz
@@ -56,7 +60,8 @@ theorem gram_basis_dual_nonneg_of_ne_one {n : ℕ} (hn : n ≠ 1) : 0 ≤ pairin
   set g := reindexHom p succEmbedding (swapCoords p 0 n) with hg
   have back : a₂.toFiltration3 g (i.toFiltration3 (a.toFiltration3 g⁻¹ z)) = i.toFiltration3 z := by
     rw [← i.toFiltration_equivariant, ← GroupAction2.act_mul, mul_inv_cancel, GroupAction2.act_one]
-  have move : ∀ x, pairing2 x (i.toFiltration3 (a.toFiltration3 g⁻¹ z)) = pairing2 (i.toFiltration3 z) (a₂.toFiltration3 g x) := fun x => by
+  have move : ∀ x, pairing2 x (i.toFiltration3 (a.toFiltration3 g⁻¹ z)) = pairing2 (i.toFiltration3 z)
+      (a₂.toFiltration3 g x) := fun x => by
     rw [← gram_action2 a₂ g, back, inner_comm]
   have h := hΦ.1 (a.toFiltration3 g⁻¹ z) (((isOpposite_f_h X 0).compatible_iff_inner_add_eq_zero _).2 ?_)
   · rw [move, Φ.G_equivariant _ _ (e_ne_zero2 0), swapCoords_e, Equiv.swap_apply_left, Finset.sum_eq_zero] at h
@@ -64,7 +69,8 @@ theorem gram_basis_dual_nonneg_of_ne_one {n : ℕ} (hn : n ≠ 1) : 0 ≤ pairin
     · intro s _
       rw [move, X.F_equivariant _ _ (projectiveVector_ne_zero s)]
       exact hz _ (by simpa using projectiveVector_ne_zero s) (coord_two_reindexed_swap_eq_zero hn s)
-  · rw [inner_comm, move, inner_comm _ (X.h 0), move, action_reindexSucc_f_zero, action_reindexSucc_h_zero, h₀, hz _ (e_ne_zero2 0) (by simp), add_zero]
+  · rw [inner_comm, move, inner_comm _ (X.h 0), move, action_reindexSucc_f_zero, action_reindexSucc_h_zero,
+      h₀, hz _ (e_ne_zero2 0) (by simp), add_zero]
 theorem gram_shifted_vertex_nonneg : 0 ≤ pairing2 (i.toFiltration3 z) Φ.shiftedVertexProduct := by
   have hb : 0 ≤ pairing2 Φ.b (i.toFiltration3 z) := Φ.pairwise_H_basis.le_inner_limit_of_eventually <| by
     filter_upwards [eventually_ne_atTop 1] with n hn

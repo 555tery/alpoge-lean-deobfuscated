@@ -26,7 +26,8 @@ variable {I : Type*} {𝒰 : Ultrafilter I} {X Y : I → Type*} [∀ i, MetricSp
 theorem exists_hom_of_kernel_preserving (f : ∀ i, X i → Y i) (K : ℝ≥0) (hf : ∀ i, LipschitzWith K (f i))
     (ho : ∃ C, ∀ᶠ i in (𝒰 : Filter I), |s i| * dist (f i (o i)) (o' i) ≤ C) :
     ∃ F : MetricUltralimit 𝒰 X o s → MetricUltralimit 𝒰 Y o' s, LipschitzWith K F ∧
-      ∀ (x : BoundedUltralimitFamily 𝒰 X o s) (y : BoundedUltralimitFamily 𝒰 Y o' s), (∀ i, y.val i = f i (x.val i)) → F (mk x) = mk y := by
+      ∀ (x : BoundedUltralimitFamily 𝒰 X o s) (y : BoundedUltralimitFamily 𝒰 Y o' s), (∀ i, y.val i = f i (x.val i)) →
+          F (mk x) = mk y := by
   obtain ⟨F, hF, -, hFSpec⟩ := MetricUltralimit2.exists_lipschitz_map_of_scaled_bound (s := s) (s' := s) f K (.of_forall fun i a b => by
     rw [mul_left_comm]; exact mul_le_mul_of_nonneg_left ((hf i).dist_le_mul a b) (abs_nonneg _)) ho
   exact ⟨F, hF, fun x y hy => hFSpec x y (.of_forall hy)⟩
@@ -48,8 +49,10 @@ theorem exists_lipschitz_map_of_scaled_bound {s' : I → ℝ} (f : ∀ i, X i �
       (∀ x : BoundedUltralimitFamily 𝒰 X o s, ∃ y : BoundedUltralimitFamily 𝒰 Y o' s', ∀ i, y.val i = f i (x.val i)) ∧
       ∀ (x : BoundedUltralimitFamily 𝒰 X o s) (y : BoundedUltralimitFamily 𝒰 Y o' s'), (∀ᶠ i in (𝒰 : Filter I), y.val i = f i (x.val i)) →
         F (mk x) = mk y := MetricUltralimit2.exists_lipschitz_map_of_scaled_bound f K hf ho
-theorem exists_cat0_interpolant [∀ i, CompleteCATZeroSpace (X i)] (x y : BoundedUltralimitFamily 𝒰 X o s) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
-    ∃ z : BoundedUltralimitFamily 𝒰 X o s, ∀ i, z.val i = CompleteCATZeroSpace.interp (x.val i) (y.val i) t := MetricUltralimit2.exists_cat0_interpolant x y ht
+theorem exists_cat0_interpolant [∀ i, CompleteCATZeroSpace (X i)] (x y : BoundedUltralimitFamily 𝒰 X o s) {t :
+    ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
+    ∃ z : BoundedUltralimitFamily 𝒰 X o s, ∀ i, z.val i = CompleteCATZeroSpace.interp (x.val i) (y.val i) t :=
+        MetricUltralimit2.exists_cat0_interpolant x y ht
 end MetricUltralimit
 
 end AuxiliaryTheory

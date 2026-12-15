@@ -113,8 +113,8 @@ section Frames
 variable {n : ℕ}
 omit [W.IsDense] in
 theorem DigitFlatSubcone.digitFlat_mem_pair {D : WeightedSupportSystem W} {E₁ E₂ : SampleDomain → ZMod (p ^ n)} {𝒦 : Set W.M.F} (h : DigitFlatSubcone D ![E₁, E₂] 𝒦)
-    {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) : PrimeCoordinates.weighted_digit_sum_mem D n γ E₁ ∈ 𝒦 ∧ PrimeCoordinates.weighted_digit_sum_mem D n γ E₂ ∈ 𝒦 :=
-  ⟨h.weighted_digit_sum_mem hγ 0, h.weighted_digit_sum_mem hγ 1⟩
+    {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) : PrimeCoordinates.weightedDigitConeSum D n γ E₁ ∈ 𝒦 ∧ PrimeCoordinates.weightedDigitConeSum D n γ E₂ ∈ 𝒦 :=
+  ⟨h.weightedDigitConeSum hγ 0, h.weightedDigitConeSum hγ 1⟩
 def shearMatrix2 (R : Type) [CommRing R] : OnePoint (ZMod p) → Matrix (Fin 2) (Fin 2) R
   | OnePoint.infty => !![0, 1; 1, 0]
   | (s : ZMod p) => !![1, s.val; 0, 1]
@@ -160,17 +160,17 @@ theorem nondegenerate_digit_pair {i : ℕ} (hi : i < n + 1) : Uniform2 (pair2 (s
     ind.mono (fun _ _ => congrArg _) fun _ _ => congrArg _⟩
 theorem controlled_box_shear (hp : 3 ≤ p) {γ γ' : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i))
     {x y : W.M.F} (hx : Invariant2 (projectiveForm E₁ E₂ s) x) (hy : Invariant2 (projectiveCompanion E₁ E₂ s) y)
-    (hxPolar : ControlledApprox (prefixPartitionSum W _ (projectiveForm E₁ E₂ s)) x (weighted_digit_sum_mem D _ γ (projectiveForm E₁ E₂ s)))
-    (ny : ControlledApprox (prefixPartitionSum W _ (projectiveCompanion E₁ E₂ s)) y (weighted_digit_sum_mem D _ γ' (projectiveCompanion E₁ E₂ s))) :
-    ControlledApprox (familyPrefixPartitionSum W _ ![E₁, E₂]) (x ⊞₂ y) (weighted_digit_sum_mem D _ γ (shearCombination E₁ E₂ s) ⊞₂ weighted_digit_sum_mem D _ γ' (projectiveCompanion E₁ E₂ s)) := by
+    (hxPolar : ControlledApprox (prefixPartitionSum W _ (projectiveForm E₁ E₂ s)) x (weightedDigitConeSum D _ γ (projectiveForm E₁ E₂ s)))
+    (ny : ControlledApprox (prefixPartitionSum W _ (projectiveCompanion E₁ E₂ s)) y (weightedDigitConeSum D _ γ' (projectiveCompanion E₁ E₂ s))) :
+    ControlledApprox (familyPrefixPartitionSum W _ ![E₁, E₂]) (x ⊞₂ y) (weightedDigitConeSum D _ γ (shearCombination E₁ E₂ s) ⊞₂ weightedDigitConeSum D _ γ' (projectiveCompanion E₁ E₂ s)) := by
   obtain ⟨l₀, l₁⟩ := shearMatrix_rows E₁ E₂ s
   have := controlled_approx_combined_digit_sums (D := D) (nondegenerate_fin_two_iff_pair.2 hE) (shearMatrix_isUnit _ s) (γ := ![γ, γ']) (x := ![x, y])
     (Fin.forall_fin_two.2 ⟨hγ, hγ'⟩) (Fin.forall_fin_two.2 ⟨l₀ ▸ hx, l₁ ▸ hy⟩)
     (Fin.forall_fin_two.2 ⟨l₀ ▸ hxPolar, l₁ ▸ ny⟩) hp
   rwa [cone_sum_fin_two, cone_sum_fin_two, congrFun (shear_rows_eq E₁ E₂ s) 1] at this
 theorem digitSum_shear_box {δ : ℕ → ℝ → ℝ≥0} (hδ : ∀ i, isAdmissibleWeight p (δ i)) :
-    weighted_digit_sum_mem D _ δ (shearCombination E₁ E₂ s) ⊞₂ weighted_digit_sum_mem D _ δ (projectiveCompanion E₁ E₂ s) = weighted_digit_sum_mem D _ δ E₁ ⊞₂ weighted_digit_sum_mem D _ δ E₂ := by
-  have split : ∀ {L₁ L₂ : SampleDomain → ZMod (p ^ (n + 1))}, Uniform2 (pair2 L₁ L₂) → weighted_digit_sum_mem D _ δ L₁ ⊞₂ weighted_digit_sum_mem D _ δ L₂ =
+    weightedDigitConeSum D _ δ (shearCombination E₁ E₂ s) ⊞₂ weightedDigitConeSum D _ δ (projectiveCompanion E₁ E₂ s) = weightedDigitConeSum D _ δ E₁ ⊞₂ weightedDigitConeSum D _ δ E₂ := by
+  have split : ∀ {L₁ L₂ : SampleDomain → ZMod (p ^ (n + 1))}, Uniform2 (pair2 L₁ L₂) → weightedDigitConeSum D _ δ L₁ ⊞₂ weightedDigitConeSum D _ δ L₂ =
       coneSum (Finset.range (n + 1)) fun i => D.fibre_interp_indicator_eq_box_add (δ i) (slotCompression p i ∘ L₁) ⊞₂ D.fibre_interp_indicator_eq_box_add (δ i) (slotCompression p i ∘ L₂) := fun hL => by
     obtain ⟨𝒦, h⟩ := exists_digit_flat_subcone D (nondegenerate_fin_two_iff_pair.2 hL)
     exact (h.flat.finsetBoxSum_box (fun i hi => h.fibre_interp_indicator_eq_box_add (hδ i) 0 i (Finset.mem_range.1 hi))

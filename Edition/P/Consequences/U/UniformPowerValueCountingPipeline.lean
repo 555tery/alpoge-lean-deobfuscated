@@ -45,7 +45,8 @@ def ParameterHeightBound (G : ℕ → ℕ) : Prop :=
 
 def PowerValueCountBound (S : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ N k Λ : ℕ, Hyperbolic2 N (k + 2) → ∀ (L : Type) [Field L] [NumberField L], log |(discr L : ℝ)| ≤ Λ →
-    ∀ ρ : Fin (k + 1) → L, IsNormalizedRootConfiguration ρ → ∀ (c : L) (X : Finset L), IsPowerValueSet N ρ c X → X.card ≤ S k (finrank ℚ L) Λ
+    ∀ ρ : Fin (k + 1) → L, IsNormalizedRootConfiguration ρ → ∀ (c : L) (X : Finset L), IsPowerValueSet N ρ c X →
+        X.card ≤ S k (finrank ℚ L) Λ
 
 def SuperellipticPointBound (B : ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ N s Λ : ℕ, AdjustedHyperbolic N s → ∀ (F : Type) [Field F] [NumberField F], log |(discr F : ℝ)| ≤ Λ →
@@ -64,8 +65,10 @@ def SquareApplicationsBound (B : ℕ) : Prop :=
   ∀ N : Fin 5 → ℕ, Function.Injective N → (∀ i, 0 < N i) → {d : ℕ | ∀ i, ∃ b : ℕ, b * (b + d) = N i}.encard ≤ B
 
 def GapPrincipleAt (L : Type) [Field L] [NumberField L] (k R t : ℕ) (E : ℝ) : Prop :=
-  ∀ ρ : Fin (k + 1) → L, IsNormalizedRootConfiguration ρ → ∀ (x₀ : L) (X : Finset L), rootDifferenceProduct4 ρ x₀ ≠ 0 → (∀ x ∈ X, rootDifferenceProduct4 ρ x ≠ 0) →
-    R < X.card → ∃ x ∈ X, reciprocalDifferenceHeight ρ x ≤ placeLogNormSum (pointDifferencePlaces ρ x \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀)) +
+  ∀ ρ : Fin (k + 1) → L, IsNormalizedRootConfiguration ρ → ∀ (x₀ : L) (X : Finset L), rootDifferenceProduct4 ρ x₀ ≠ 0 →
+      (∀ x ∈ X, rootDifferenceProduct4 ρ x ≠ 0) →
+    R < X.card → ∃ x ∈ X, reciprocalDifferenceHeight ρ x ≤ placeLogNormSum (pointDifferencePlaces ρ x \
+        (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀)) +
       (logHeight₁ x + logHeight₁ x₀ + rootHeightSum2 ρ + finrank ℚ L) / t + E
 
 def HeightPlaceRealization : Prop := ∀ (L : Type) [Field L] [NumberField L] (r : ℕ) (β : Fin (r + 1) → L), (∀ i, β i ≠ 0) →
@@ -73,7 +76,8 @@ def HeightPlaceRealization : Prop := ∀ (L : Type) [Field L] [NumberField L] (r
     logHeight β = ∑ w : InfinitePlace L, w.mult * log (w (β (a w))) + ∑ᶠ w : FinitePlace L, log (w (β (b w)))
 
 def PairwiseHeightSumBound : Prop := ∀ (L : Type) [Field L] [NumberField L] (k : ℕ) (ρ : Fin (k + 1) → L) (x x₀ : L),
-  ∑ a, ∑ b, logHeight₁ (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) + ∑ b, logHeight₁ (x₀ - exists_fourth_root_of_vanishing ρ b) +
+  ∑ a, ∑ b, logHeight₁ (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) + ∑ b,
+      logHeight₁ (x₀ - exists_fourth_root_of_vanishing ρ b) +
       (logHeight₁ x + ∑ b, logHeight₁ (x - exists_fourth_root_of_vanishing ρ b)) ≤
     (k + 3) ^ 2 * (logHeight₁ x + logHeight₁ x₀ + rootHeightSum2 ρ + finrank ℚ L)
 
@@ -89,26 +93,32 @@ def SmallPointStatement : Prop := ReciprocalHeightComparison → NewPrimeLogBoun
 def PowerCountStatement : Prop := ReciprocalHeightComparison → ∀ G : ℕ → ℕ, SmallHeightPointExists G →
   ParameterHeightBound G ∧ ∀ B, BoundedHeightCount B → PowerValueCountBound (rootCountBound G B)
 
-def SuperellipticStatement : Prop := affineRootNormalization → reciprocalRootNormalization → ∀ G B, PowerValueCountBound (rootCountBound G B) →
+def SuperellipticStatement : Prop := affineRootNormalization → reciprocalRootNormalization → ∀ G B,
+    PowerValueCountBound (rootCountBound G B) →
   SuperellipticPointBound (superellipticCountBound G B)
 
-def QuinticStatement : Prop := affineRootNormalization → ∀ G B, PowerValueCountBound (rootCountBound G B) → QuinticSquareValueBound (quinticSquareBound G B)
+def QuinticStatement : Prop := affineRootNormalization → ∀ G B, PowerValueCountBound (rootCountBound G B) →
+    QuinticSquareValueBound (quinticSquareBound G B)
 
 def ApplicationsStatement : Prop := ∀ B, QuinticSquareValueBound B → SquareApplicationsBound B
 
 def BoundComputableStatement : Prop := ∀ G B, Computable G → Computable₂ B →
   Computable fun p : ℕ × ℕ × ℕ × ℕ => superellipticCountBound G B p.1 p.2.1 p.2.2.1 p.2.2.2
 
-theorem uniform_power_value_bounds (h₁ : HeightPlaceRealization) (h₂ : PairwiseHeightSumBound) (h₃ : GapPrincipleStatement) (h₄ : SmallPointStatement)
+theorem uniform_power_value_bounds (h₁ : HeightPlaceRealization) (h₂ : PairwiseHeightSumBound) (h₃ :
+    GapPrincipleStatement) (h₄ : SmallPointStatement)
     (h₅ : PowerCountStatement) (h₆ : SuperellipticStatement) (h₇ : QuinticStatement) (h₈ : ApplicationsStatement)
-    (config : ReciprocalHeightComparison) (meet : NewPrimeLogBound) (affine : affineRootNormalization) (drop : reciprocalRootNormalization)
+    (config : ReciprocalHeightComparison) (meet : NewPrimeLogBound) (affine : affineRootNormalization) (drop :
+        reciprocalRootNormalization)
     {G : ℕ → ℕ} {B : ℕ → ℕ → ℕ} (fibre : UnrestrictedDenseHeightBound G) (count : BoundedHeightCount B) :
-    SmallHeightPointExists G ∧ ParameterHeightBound G ∧ SuperellipticPointBound (superellipticCountBound G B) ∧ QuinticSquareValueBound (quinticSquareBound G B) ∧
+    SmallHeightPointExists G ∧ ParameterHeightBound G ∧ SuperellipticPointBound (superellipticCountBound G B) ∧
+        QuinticSquareValueBound (quinticSquareBound G B) ∧
       SquareApplicationsBound (quinticSquareBound G B) := by
   have unmatched_card_bound_of_mixing : SmallHeightPointExists G := h₄ config meet G fun k L _ _ =>
     h₃ h₁ h₂ _ _ _ fibre k _ (interpolationDegree k) (by positivity) (le_of_eq (by unfold interpolationDegree; ring)) L trivial
   have twist := (h₅ config G unmatched_card_bound_of_mixing).2 B count
-  exact ⟨unmatched_card_bound_of_mixing, (h₅ config G unmatched_card_bound_of_mixing).1, h₆ affine drop G B twist, h₇ affine G B twist, h₈ _ (h₇ affine G B twist)⟩
+  exact ⟨unmatched_card_bound_of_mixing, (h₅ config G unmatched_card_bound_of_mixing).1, h₆ affine drop G B twist,
+      h₇ affine G B twist, h₈ _ (h₇ affine G B twist)⟩
 
 theorem SuperellipticPointBound.square_value_bound {B : ℕ → ℕ → ℕ → ℕ → ℕ} (h : SuperellipticPointBound B) : SplitHyperellipticBound := by
   intro F _ _ n hn
@@ -121,8 +131,12 @@ theorem SuperellipticPointBound.square_value_bound {B : ℕ → ℕ → ℕ → 
     omega
 
 theorem applications_of_quintic_bound {B : ℕ} (q : QuinticSquareValueBound B) (h : SquareApplicationsBound B) :
-    DiscriminantIdealSquareCriterion.SplitQuinticSquareValueBound ∧ DiscriminantIdealSquareCriterion.ShiftedProductSquareSetBound ∧ DiscriminantIdealSquareCriterion.BipartiteSquareSumBound ∧
-      DiscriminantIdealSquareCriterion.PairwiseSquareSumBound ∧ DiscriminantIdealSquareCriterion.InjectiveSquareCubeDimensionBound ∧ DiscriminantIdealSquareCriterion.FiveIntegerCommonFactorGapBound :=
+    DiscriminantIdealSquareCriterion.SplitQuinticSquareValueBound ∧
+        DiscriminantIdealSquareCriterion.ShiftedProductSquareSetBound ∧
+        DiscriminantIdealSquareCriterion.BipartiteSquareSumBound ∧
+      DiscriminantIdealSquareCriterion.PairwiseSquareSumBound ∧
+          DiscriminantIdealSquareCriterion.InjectiveSquareCubeDimensionBound ∧
+          DiscriminantIdealSquareCriterion.FiveIntegerCommonFactorGapBound :=
   ⟨⟨_, q⟩, ⟨_, h.1⟩, ⟨_, h.2.1⟩, ⟨_, h.2.2.1⟩, ⟨_, h.2.2.2.1⟩, ⟨_, h.2.2.2.2⟩⟩
 
 end ArithmeticResults.UniformPowerValues

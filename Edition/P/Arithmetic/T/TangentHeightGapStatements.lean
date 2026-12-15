@@ -13,7 +13,7 @@ public import P.Arithmetic.H.HeightDescentFramework
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.One
-open MvPolynomial NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 def HasPadicCorrection {ι : Type} (q : ℕ) (x v : ι → ℚ) : Prop :=
   ∃ c : ℚ, 0 ≤ padicValRat q (q * c) ∧ ∀ l, 0 ≤ padicValRat q (v l / x l - c * padicValRat q (x l))

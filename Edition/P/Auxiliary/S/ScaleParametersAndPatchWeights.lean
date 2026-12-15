@@ -121,10 +121,12 @@ theorem patch_weighted_sum_eq_mass (hη : η < 1 / 4) (hl : ∀ x ∈ Λ, 0 < x)
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p}
 
-theorem tensor_eq_comb_patch [Fintype σ] (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (E : σ → SampleDomain → ZMod (p ^ n)) (a : σ × Fin n → ℝ≥0) :
+theorem tensor_eq_comb_patch [Fintype σ] (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (E : σ → SampleDomain →
+    ZMod (p ^ n)) (a : σ × Fin n → ℝ≥0) :
     schemeTensor 𝒥 E a = 𝒥.comb E (patchState η Λ a) := rfl
 
-theorem scheme_tensor_admissible (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (l : ℝ≥0) (hη : 0 < η ∧ η < 1 / 4) (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ l) :
+theorem scheme_tensor_admissible (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (l : ℝ≥0) (hη : 0 < η ∧
+    η < 1 / 4) (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ l) :
     PrimePowerCombinationLaws (schemeTensor 𝒥) (∑ x ∈ Λ, lo η x ^ 2 * dyadicScale η) (∑ x ∈ Λ, lo η x * dyadicScale η) l where
   add E a b hE := by rw [tensor_eq_comb_patch, patch_weights_add, 𝒥.weightedGeneratorSum_add E _ _ hE]; rfl
   smul E t a hE := by rw [tensor_eq_comb_patch, patch_weights_smul, 𝒥.weighted_sum_smul E _ _ hE]; rfl

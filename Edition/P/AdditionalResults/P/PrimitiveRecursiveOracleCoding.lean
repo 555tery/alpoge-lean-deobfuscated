@@ -94,18 +94,18 @@ theorem primrec_decodeArg (i : ℕ) : Primrec fun e => decodeEntry2 e i := by
   | succ i ih => exact ih.comp primrec_unpair_right
 
 variable {U : Type}
-abbrev depth4 (U : Type) : Type := ((ℕ → U) → U) × (U → U → Prop)
-def val (D : ℕ → depth4 U) (B : U) : ℕ → U
+abbrev OracleSymbolPair (U : Type) : Type := ((ℕ → U) → U) × (U → U → Prop)
+def val (D : ℕ → OracleSymbolPair U) (B : U) : ℕ → U
   | 0 => B
   | n + 1 => (D n.unpair.1).1 fun i => val D B (decodeEntry2 n.unpair.2 i)
 decreasing_by exact Nat.lt_succ_of_le ((decodeArg_le _ _).trans (Nat.unpair_right_le _))
 def encodeCons (c e : ℕ) : ℕ := Nat.pair c e + 1
 def relationCode (c x y : ℕ) : ℕ := Nat.pair c (Nat.pair x y)
-def atomicTruth (D : ℕ → depth4 U) (B : U) (a : ℕ) : Prop := (D a.unpair.1).2 (val D B a.unpair.2.unpair.1) (val D B a.unpair.2.unpair.2)
-theorem val_zero2 (D : ℕ → depth4 U) (B : U) : val D B 0 = B := by rw [val]
-theorem val_of_symbol_code {D : ℕ → depth4 U} {c : ℕ} {y : depth4 U} (h : D c = y) (B : U) (e : ℕ) :
+def atomicTruth (D : ℕ → OracleSymbolPair U) (B : U) (a : ℕ) : Prop := (D a.unpair.1).2 (val D B a.unpair.2.unpair.1) (val D B a.unpair.2.unpair.2)
+theorem val_zero2 (D : ℕ → OracleSymbolPair U) (B : U) : val D B 0 = B := by rw [val]
+theorem val_of_symbol_code {D : ℕ → OracleSymbolPair U} {c : ℕ} {y : OracleSymbolPair U} (h : D c = y) (B : U) (e : ℕ) :
     val D B (encodeCons c e) = y.1 fun i => val D B (decodeEntry2 e i) := by rw [encodeCons, val, Nat.unpair_pair, h]
-theorem atomicTruth_relationCode {D : ℕ → depth4 U} {c : ℕ} {y : depth4 U} (h : D c = y) (B : U) (x x' : ℕ) :
+theorem atomicTruth_relationCode {D : ℕ → OracleSymbolPair U} {c : ℕ} {y : OracleSymbolPair U} (h : D c = y) (B : U) (x x' : ℕ) :
     atomicTruth D B (relationCode c x x') ↔ y.2 (val D B x) (val D B x') := by simp only [atomicTruth, relationCode, Nat.unpair_pair, h]
 theorem primrec_term_code (c : ℕ) (hf : Primrec f) : Primrec fun e => encodeCons c (f e) := Primrec.succ.comp (Primrec₂.natPair.comp (.const c) hf)
 theorem primrec_binary_args {g : ℕ → ℕ} (hf : Primrec f) (hg : Primrec g) : Primrec fun e => Nat.pair (f e) (Nat.pair (g e) 0) :=
@@ -113,10 +113,10 @@ theorem primrec_binary_args {g : ℕ → ℕ} (hf : Primrec f) (hg : Primrec g) 
 theorem Good.relationCode (c : ℕ) {g : ℕ → ℕ} (hf : Primrec f) (hg : Primrec g) : Good fun e t => t (relationCode c (f e) (g e)) :=
   .oracle_query (Primrec₂.natPair.comp (.const c) (Primrec₂.natPair.comp hf hg))
 
-def withinBounds (C : (depth4 U → ℕ) → (ℕ → Prop) → Prop) (C₀ : (depth4 U → ℕ) → (ℕ → depth4 U) → U → Prop) : Prop :=
-  ∃ S : Set (depth4 U), S.Finite ∧ ∀ c, ∃ P, Good P ∧ (∀ t, (∀ e, P e t) → C c t) ∧
+def withinBounds (C : (OracleSymbolPair U → ℕ) → (ℕ → Prop) → Prop) (C₀ : (OracleSymbolPair U → ℕ) → (ℕ → OracleSymbolPair U) → U → Prop) : Prop :=
+  ∃ S : Set (OracleSymbolPair U), S.Finite ∧ ∀ c, ∃ P, Good P ∧ (∀ t, (∀ e, P e t) → C c t) ∧
     ∀ D B, (∀ y ∈ S, D (c y) = y) → (∀ e, P e (atomicTruth D B)) ∧ C₀ c D B
-variable {C C' : (depth4 U → ℕ) → (ℕ → Prop) → Prop} {C₀ C₀' : (depth4 U → ℕ) → (ℕ → depth4 U) → U → Prop}
+variable {C C' : (OracleSymbolPair U → ℕ) → (ℕ → Prop) → Prop} {C₀ C₀' : (OracleSymbolPair U → ℕ) → (ℕ → OracleSymbolPair U) → U → Prop}
 theorem withinBounds.mono (h : withinBounds C C₀) (i : ∀ c t, C c t → C' c t) (i₀ : ∀ c D B, C₀ c D B → C₀' c D B) : withinBounds C' C₀' :=
   h.imp fun _ h => ⟨h.1, fun c => (h.2 c).imp fun _ h => ⟨h.1, fun t k => i c t (h.2.1 t k), fun D B k =>
     ⟨(h.2.2 D B k).1, i₀ c D B (h.2.2 D B k).2⟩⟩⟩
@@ -128,11 +128,11 @@ theorem withinBounds.conj2 : withinBounds C C₀ → withinBounds C' C₀' → w
       have r := d D B fun y m => k y (.inl m)
       have r' := d' D B fun y m => k y (.inr m)
       ⟨fun e => ⟨r.1 e, r'.1 e⟩, r.2, r'.2⟩⟩⟩
-theorem withinBounds.sym (y : depth4 U) : withinBounds (fun _ _ => True) fun c D _ => D (c y) = y :=
+theorem withinBounds.sym (y : OracleSymbolPair U) : withinBounds (fun _ _ => True) fun c D _ => D (c y) = y :=
   ⟨{y}, Set.finite_singleton y, fun _ => ⟨_, .true, fun _ _ => trivial, fun _ _ k => ⟨fun _ => trivial, k y rfl⟩⟩⟩
 theorem withinBounds.triv (h : ∀ c t, C c t) (h₀ : ∀ c D B, C₀ c D B) : withinBounds C C₀ :=
   ⟨∅, Set.finite_empty, fun c => ⟨_, .true, fun t _ => h c t, fun D B _ => ⟨fun _ => trivial, h₀ c D B⟩⟩⟩
-theorem withinBounds.and_forall (h : withinBounds C C₀) {A : (depth4 U → ℕ) → ℕ → (ℕ → Prop) → Prop} (g : ∀ c, Good (A c))
+theorem withinBounds.and_forall (h : withinBounds C C₀) {A : (OracleSymbolPair U → ℕ) → ℕ → (ℕ → Prop) → Prop} (g : ∀ c, Good (A c))
     (s : ∀ c D B, C₀ c D B → ∀ e, A c e (atomicTruth D B)) : withinBounds (fun c t => C c t ∧ ∀ e, A c e t) C₀ :=
   h.imp fun _ h => ⟨h.1, fun c =>
     let ⟨_, a, b, d⟩ := h.2 c

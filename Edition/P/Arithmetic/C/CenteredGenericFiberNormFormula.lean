@@ -10,9 +10,11 @@ import P.Auxiliary.F.FiltrationTruncationGeometry
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.GenericFiberNorm
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible
+    ArithmeticCore.E.WindowWeightTheory
 
-theorem centered_norm_sq_generic_fiber {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F}
+theorem centered_norm_sq_generic_fiber {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ →
+    IntegerObservable} {α γ : σ} {y : A.M.F}
     {ρ k H : ℕ} {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') (t : ℤ × ℤ) (ht : F.E.IsAdapted (intPairToRat t)) :
     norm2 (F.eval2 t).center2 ^ 2 =
       2 * ∑ e ∈ Finset.range (2 * F.E.degree2), FiniteRankModel.size2 (F.E.product_le_sections (e + 1)) -
@@ -30,8 +32,10 @@ theorem generic_fiber_norm_eq_of_adaptedness (incidentLineFiber : AdaptedOfWithi
   intro A σ _ _ Z α γ y ρ k H N π' F s s' hs hs'
   have n1 : 0 ≤ norm2 (F.eval2 s).center2 := dist_nonneg
   have hDistNonneg : 0 ≤ norm2 (F.eval2 s').center2 := dist_nonneg
-  rw [← Real.sqrt_sq n1, ← Real.sqrt_sq hDistNonneg, centered_norm_sq_generic_fiber F s (incidentLineFiber F s hs), centered_norm_sq_generic_fiber F s' (incidentLineFiber F s' hs')]
+  rw [← Real.sqrt_sq n1, ← Real.sqrt_sq hDistNonneg, centered_norm_sq_generic_fiber F s (incidentLineFiber F s hs),
+      centered_norm_sq_generic_fiber F s' (incidentLineFiber F s' hs')]
 
-theorem fiber_norm_equality_of_laws : NormInvarianceOfAdaptedness := fun _ _ _ incidentLineFiber => generic_fiber_norm_eq_of_adaptedness incidentLineFiber
+theorem fiber_norm_equality_of_laws : NormInvarianceOfAdaptedness := fun _ _ _ incidentLineFiber =>
+    generic_fiber_norm_eq_of_adaptedness incidentLineFiber
 
 end ArithmeticCore.E.WindowWeightTheory.isWindowWeight.GenericFiberNorm

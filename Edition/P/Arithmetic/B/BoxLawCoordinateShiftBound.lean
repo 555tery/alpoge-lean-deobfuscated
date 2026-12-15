@@ -108,7 +108,8 @@ theorem box_approx_coordinate_shift : profileBoundedCoordinateShift := by
   haveI : IsProbabilityMeasure ((Measure.pi fun β => box_estimate_of_components (z β)).map (shiftCoordinate α f)) :=
     is_probability_measure_map Measurable.of_discrete
   rw [hDistEq]
-  have h1 : totalVariationDistance ((extendedGroupLaw Z).map (shiftCoordinate α f)) ((Measure.pi fun β => box_estimate_of_components (z β)).map (shiftCoordinate α f)) ≤ π :=
+  have h1 : totalVariationDistance ((extendedGroupLaw Z).map (shiftCoordinate α f)) ((Measure.pi fun β =>
+      box_estimate_of_components (z β)).map (shiftCoordinate α f)) ≤ π :=
     (total_variation_map_le _ _ _).trans h.2
   have h2 : totalVariationDistance ((Measure.pi fun β => box_estimate_of_components (z β)).map (shiftCoordinate α f))
       (Measure.pi fun β => box_estimate_of_components (z β)) ≤

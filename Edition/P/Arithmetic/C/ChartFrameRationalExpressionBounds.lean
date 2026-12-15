@@ -55,7 +55,7 @@ theorem BoundedDatumFamily.PolynomialSizeBound.chart_frame_bounds_of_family {G :
   have hIndexJ : ∀ {x : ℕ} (n : ℕ), n ≤ 10 ^ 9 → x ≤ G^[n] b → x ≤ jump2^[5] G b := fun n hn hx =>
     hG.le_jump_iterate_of_le_count (k := 1) (hG.le_jump_of_billion_iterates hn hx) (by norm_num)
   have hb : ∀ {x : ℕ}, x ≤ b → x ≤ jump2^[5] G b := fun hx => hG.le_iterated_jump_of_le 5 hx
-  have hE := fun c => (V.C o).isChart_ev_range c
+  have hE := fun c => (V.C o).localCharts c
   refine ⟨fun c => hIndexJ (5 + 30) (by norm_num) (Datum3.IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hdb hcb he (hE c)),
     hb (hV.poly o), fun a => hb (hV.value o a), fun c c' => ?_, fun c c' => ?_, fun c c' j => ?_⟩
   · exact (Datum3.IsFourCanonicalChart.bounded_chart_x hG hg hgb hdb hcb he (hE c) hcb (V.exists_bounded_coeffs_det_ne_zero c')).mono

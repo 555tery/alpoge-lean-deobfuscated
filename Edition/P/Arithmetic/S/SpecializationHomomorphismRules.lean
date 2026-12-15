@@ -12,7 +12,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticCore.Complete2.ParameterHeightAssembly
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 variable {τ K F : Type} [Field K] [Field F] (z : RationalPoint2 K F)
 
@@ -43,14 +43,14 @@ theorem val_inv_and_val_ne_zero {a : K} (ha : a ∈ z.A) (ha' : a⁻¹ ∈ z.A) 
 
 theorem val_aeval3 {σ : Type} {ξ : σ → K} (hξ : ∀ i, ξ i ∈ z.A) (p : MvPolynomial σ ℤ) :
     z.val (aeval ξ p) = aeval (z.val ∘ ξ) p := by
-  let xiSubalgebra : σ → z.A := fun i => ⟨ξ i, hξ i⟩
-  have h1 : aeval ξ p = z.A.subtype (aeval xiSubalgebra p) := by
+  let xiSub : σ → z.A := fun i => ⟨ξ i, hξ i⟩
+  have h1 : aeval ξ p = z.A.subtype (aeval xiSub p) := by
     simp only [aeval_def]
     rw [eval₂_comp_left, RingHom.ext_int (z.A.subtype.comp (algebraMap ℤ z.A)) (algebraMap ℤ K)]
     rfl
-  have hmem : aeval ξ p ∈ z.A := by rw [h1]; exact (aeval xiSubalgebra p).2
-  have h2 : (⟨aeval ξ p, hmem⟩ : z.A) = aeval xiSubalgebra p := Subtype.ext h1
-  have h3 : (⇑z.φ ∘ xiSubalgebra) = z.val ∘ ξ := funext fun i => (val_eq_of_mem6 z (hξ i)).symm
+  have hmem : aeval ξ p ∈ z.A := by rw [h1]; exact (aeval xiSub p).2
+  have h2 : (⟨aeval ξ p, hmem⟩ : z.A) = aeval xiSub p := Subtype.ext h1
+  have h3 : (⇑z.φ ∘ xiSub) = z.val ∘ ξ := funext fun i => (val_eq_of_mem6 z (hξ i)).symm
   rw [val_eq_of_mem6 z hmem, h2]
   simp only [aeval_def]
   rw [eval₂_comp_left, RingHom.ext_int (z.φ.comp (algebraMap ℤ z.A)) (algebraMap ℤ F), h3]

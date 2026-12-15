@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.WittConstruction
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 section Degrees
@@ -319,7 +319,7 @@ private theorem ev_frobenius_lift_specialized_dl (hn : 0 < n) (𝓜 : ImportedMo
 
 end Discriminant
 
-section HeightEstimates2
+section PrimeModels
 variable {p : ℕ} [Fact p.Prime] {γ Φ η ψ ζ : Type} [Fintype η] {s : ℕ} {𝓜 : ImportedModel γ s Φ Unit}
   {𝒞 : MonomialChartData Φ η ψ ζ} {n : ℕ} {c : γ → WittVector p (PrimeFieldClosure p)}
 
@@ -349,7 +349,7 @@ private theorem has_section_expansion_of_fintype {Y : Type} [Fintype Y] {b D e :
   rw [hValEq14 S T Θ v hCoeffBound15]
   exact (Equiv.sum_comp indexEquiv.symm fun y => ev (PrimeFieldClosure p) _ T (A y) * ev (PrimeFieldClosure p) _ v (P y)).symm
 
-end HeightEstimates2
+end PrimeModels
 
 theorem section_expansion_step : SectionExpansionStep := by
   intro hAux a G G' hEnergy hJC hJDef hST hESpec γ Φ η ψ ζ _ _ _ _ s 𝓜 I 𝒞 n g hV hn hns
@@ -409,8 +409,8 @@ theorem section_expansion_step : SectionExpansionStep := by
       omega)
   choose! B hBDegree hMatVecAux using hEProperty p c hc
   have hELeIterFour : E ≤ G^[4] (g + b) := hE.trans (apply_le_iterate_succ4 hG hg₂)
-  have hNatDeg2 : 𝓜.W.natDegree ≤ g := hB.2.2.1.1
-  let coordDiff : JetCoeffIndex (PrimeFieldClosure p) n Φ := X (zeroWittCoordIdx2 hn a₁) - X (zeroWittCoordIdx2 hn a₂)
+  have hDegLe : 𝓜.W.natDegree ≤ g := hB.2.2.1.1
+  let diffPoly : JetCoeffIndex (PrimeFieldClosure p) n Φ := X (zeroWittCoordIdx2 hn a₁) - X (zeroWittCoordIdx2 hn a₂)
   by_cases hδ : specializedDl 𝓜 c (p ^ (n - 1)) = 0
   ·
     refine ⟨0, Fin.elim0, Fin.elim0, 1, one_ne_zero, by simp, fun i => i.elim0, ?_⟩
@@ -426,7 +426,7 @@ theorem section_expansion_step : SectionExpansionStep := by
     exact not_isUnit_zero hu
   refine has_section_expansion_of_fintype (Y := Σ i : Fin m, {q // q ∈ Finset.HasAntidiagonal.antidiagonal (J
       i)} ×
-      Fin 𝓜.W.natDegree) (fun y => A y.1 * B (Δ y.2.1.1.2 P') y.2.2) (fun y => Δ y.2.1.1.1 P * coordDiff
+      Fin 𝓜.W.natDegree) (fun y => A y.1 * B (Δ y.2.1.1.2 P') y.2.2) (fun y => Δ y.2.1.1.1 P * diffPoly
           ^ (y.2.2 : ℕ))
     (h * specializedDl 𝓜 c (p ^ (n - 1)) ^ E) (mul_ne_zero hHeightNonneg (pow_ne_zero _ hδ)) ?_ ?_ ?_ ?_
   ·
@@ -447,7 +447,7 @@ theorem section_expansion_step : SectionExpansionStep := by
     intro y
     have hq := index_weight_le_of_mem_antidiagonal (p := p) y.2.1.2
     have h1 := (hΔ _ (hq.1.trans (hExists2 y.1).1)).2.1 η ψ ζ 𝒞 b (2 * g) (b * g + 2 * g) P hPAux
-    have h2 := is_section_mul_sub_pow hn hH hc h1 a₁ a₂ (i := y.2.2) (r := g) (y.2.2.2.le.trans hNatDeg2)
+    have h2 := is_section_mul_sub_pow hn hH hc h1 a₁ a₂ (i := y.2.2) (r := g) (y.2.2.2.le.trans hDegLe)
     refine is_section_mono h2 (hfin _ ?_)
     have h3 := add_le_iterate_succ7 hG (le_iterate_of_le_iterate_of_le3 hG hg₁ (by norm_num : 1 ≤ 2)) hDLeIterTwoAdd
     have h4 := add_le_iterate_succ7 hG h3 (hgx 3)
@@ -457,7 +457,7 @@ theorem section_expansion_step : SectionExpansionStep := by
     rcases subsingleton_or_nontrivial S with hS | hS
     · exact Subsingleton.elim _ _
     have : CharP S p := charP_of_injective_algebraMap (algebraMap (PrimeFieldClosure p) S).injective p
-    have hThetaCoeffZero : Θ.coeff 0 = ev (PrimeFieldClosure p) _ v coordDiff := by
+    have hThetaCoeffZero : Θ.coeff 0 = ev (PrimeFieldClosure p) _ v diffPoly := by
       have hd := (hΘ (WittVector p S) _ T Θ v (vanishes_on_ideal_witt_map hc S) hCoeffBound15.1 hCoeffBound15.2.1 hCoeffBound15.2.2).1
       rw [← hd, map_sub, ev_X, ev_X]
       change WittVector.constantCoeff (v a₁ - v a₂) =

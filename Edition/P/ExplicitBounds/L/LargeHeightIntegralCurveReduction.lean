@@ -76,7 +76,8 @@ theorem height_bound_or_integral_model :
     ring
   rw [hc]
   rcases height_bound_or_exists_bounded_point a N d F hd G α β lam hD s t hst with hDegenerate |
-    ⟨poly4, α₁, β₁, cofactor, s', t', hPoly5, hData5, hCoeffHeight6, hFirstBound8, hBaseBound8, hSlotBound3, hPairZeroOne, h1t, hRoot5, hlo, hHigh3, hw⟩
+    ⟨poly4, α₁, β₁, cofactor, s', t', hPoly5, hData5, hCoeffHeight6, hFirstBound8, hBaseBound8, hSlotBound3,
+        hPairZeroOne, h1t, hRoot5, hlo, hHigh3, hw⟩
   · left
     have h1 : (0 : ℝ) ≤ heightReductionConstant heightConstant3 a N d + 1 := by linarith
     nlinarith [mul_nonneg (mul_nonneg hCastBoundNonneg h1) (by linarith : (0 : ℝ) ≤ dataHeight G α β lam)]
@@ -95,7 +96,8 @@ theorem height_bound_or_integral_model :
   have hqm : baseBound5 * (1 + cm * X + Real.log |(discr F : ℝ)|) + cm * X ≤ (cm + baseBound5 * (cm + 1)) * X := by
     nlinarith [mul_nonneg hCastBoundNonneg (sub_nonneg.2 hX)]
   have hCastDNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
-  refine ⟨poly4, α₁, β₁, cofactor, m0, z, hPoly5, hData5, fun i m => (hCoeffHeight6 i m).trans hCMXLeExpanded, hFirstBound8.trans hCMXLeExpanded,
+  refine ⟨poly4, α₁, β₁, cofactor, m0, z, hPoly5, hData5, fun i m => (hCoeffHeight6 i m).trans hCMXLeExpanded,
+      hFirstBound8.trans hCMXLeExpanded,
     hBaseBound8.trans hCMXLeExpanded, fun m => (hSlotBound3 m).trans hCMXLeExpanded, hm0.trans hDiscrLogBound,
     fun i => ⟨(hzSpec8 i).1, fun m => ((hzSpec8 i).2.1 m).trans hDiscrLogBound, (hzSpec8 i).2.2⟩, fun l => ?_, ?_, ?_,
     hMZeroAux, hZNonneg3, hPairZeroOne, hxz⟩
@@ -177,7 +179,8 @@ theorem large_height_scale_estimates (c1 cSecond cThird : ℕ → ℕ → ℕ �
         (witnessWeightBound a N + 1 : ℕ) * (lx / ((10 * max a d : ℕ) * h)) ∧
       lE ≤ curveSelectionDegreeBound a N d * ((10 * max a d : ℕ) * h) := by
   intro a N d J₀ Q ha hN hd X h lx lE hX hHPos hlo hHigh3 hEMem7
-  obtain ⟨boundExponent, hKAddTwo, hExponentAux, hExponentBound, hFurtherBound, hFinalBound⟩ := le_threshold_bounds c1 cSecond cThird a N d J₀ Q
+  obtain ⟨boundExponent, hKAddTwo, hExponentAux, hExponentBound, hFurtherBound, hFinalBound⟩ :=
+      le_threshold_bounds c1 cSecond cThird a N d J₀ Q
   obtain ⟨s1, s2⟩ := scale_factor_lower_bounds ha hN hd
   have hXNonneg4 : (0 : ℝ) ≤ X := by linarith
   have below : ∀ u : ℕ, u ≤ heightThreshold3 c1 cSecond cThird a N d * (J₀ + Q + 1) → (u : ℝ) * X < h :=
@@ -261,7 +264,8 @@ theorem large_height_integral_reduction : LargeHeightReductionStatement (integra
   have hcR : (combinedConstant (heightReductionConstant heightConstant3) cubicConstant a N d : ℝ) *
       dataHeight G α β lam < StatementData.ht t :=
     (mul_lt_mul_of_pos_right (Nat.cast_lt.2 hc1) (by linarith)).trans hHPos
-  rcases hXAux with hDegenerate | ⟨poly4, α₁, β₁, cofactor, m0, z, hPoly5, hData5, hCoeffHeight6, hFirstBound8, hBaseBound8, hSlotBound3, hScaleNonneg5, hzSpec8, hz,
+  rcases hXAux with hDegenerate | ⟨poly4, α₁, β₁, cofactor, m0, z, hPoly5, hData5, hCoeffHeight6, hFirstBound8,
+      hBaseBound8, hSlotBound3, hScaleNonneg5, hzSpec8, hz,
     hlo, hHigh3, hm0, hZNonneg3, hPairZeroOne, hxz⟩
   · linarith
   obtain ⟨E₃, hEThree, hEThreeBound, hEThreeSpec⟩ := exists_curve_data_reduction_exception a N d F hd poly4 α₁ β₁ cofactor _
@@ -273,7 +277,8 @@ theorem large_height_integral_reduction : LargeHeightReductionStatement (integra
   have hLogHouseZTwo : Real.log (max 1 (house ((z 2 : 𝓞 F) : F))) ≤
       StatementData.ht t + c1 a N d * dataHeight G α β lam := by simpa [fiveVariableWeights] using hz 2
   obtain ⟨E, hENonneg, hEBound, hEMem7, hPair⟩ := exists_point_reduction_exception a N d F hd poly4 m0 z E₃ _ _ hΛ
-    (by linarith) hEThree hPoly5 hCoeffHeight6 hScaleNonneg5 hLogHouseZZero hLogHouseZTwo hm0 hZNonneg3 hPairZeroOne hxz fun q => (hzSpec8 q).2.2
+    (by linarith) hEThree hPoly5 hCoeffHeight6 hScaleNonneg5 hLogHouseZZero hLogHouseZTwo hm0 hZNonneg3
+        hPairZeroOne hxz fun q => (hzSpec8 q).2.2
   obtain ⟨hJPos, hJNonneg, hQLe, hQAux, hTauNonneg, hTauEstimate, hTauUpper, hTauZero, hLogX, hPrelimBound, hParameterBound⟩ :=
     large_height_scale_estimates c1 (sumConstants (curveHeightBound heightConstant3) combinedHeightConstant2)
       (resultantDegreeConstant heightConstant3) a N d J₀ Q hD.a1 hD.N2 scaleX _ _ _ (integerLogHeight E) hX1 hHPos hlo hHigh3

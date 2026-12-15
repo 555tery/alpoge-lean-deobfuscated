@@ -23,7 +23,8 @@ lemma transfer_succ {B : ℕ} (transitionWeights2 : Fin (B + 1) → S → S → 
     transfer2 transitionWeights2 v s = ∑ s', transitionWeights2 0 s s' * transfer2 (fun c => transitionWeights2 c.succ) v s' := rfl
 
 lemma sum_mul_transfer_succ {B : ℕ} (u : S → LaurentPoly) (transitionWeights2 : Fin (B + 1) → S → S → LaurentPoly) (v : S → LaurentPoly) :
-    ∑ s, u s * transfer2 transitionWeights2 v s = ∑ s', (∑ s, u s * transitionWeights2 0 s s') * transfer2 (fun c => transitionWeights2 c.succ) v s' := by
+    ∑ s, u s * transfer2 transitionWeights2 v s = ∑ s', (∑ s, u s * transitionWeights2 0 s s') * transfer2 (fun c =>
+        transitionWeights2 c.succ) v s' := by
   simp only [transfer_succ transitionWeights2, mul_sum, sum_mul, mul_assoc]
   exact sum_comm
 
@@ -46,7 +47,8 @@ lemma path_sum_eq_transfer {B : ℕ} (u : S → LaurentPoly) (transitionWeights2
     simp only [← Fin.succ_last, Fin.cons_succ, Fin.cons_zero, Fin.castSucc_zero, ← Fin.succ_castSucc]
     ring
 
-lemma transfer_support_bounds {B : ℕ} {transitionWeights2 : Fin B → S → S → LaurentPoly} {v : S → LaurentPoly} (h : ∀ c s s', VarsInRange lo hi (transitionWeights2 c s s'))
+lemma transfer_support_bounds {B : ℕ} {transitionWeights2 : Fin B → S → S → LaurentPoly} {v : S →
+    LaurentPoly} (h : ∀ c s s', VarsInRange lo hi (transitionWeights2 c s s'))
     (hWitness : ∀ s, VarsInRange lo hi (v s)) (s : S) : VarsInRange lo hi (transfer2 transitionWeights2 v s) := by
   induction B generalizing s with
   | zero => exact hWitness s

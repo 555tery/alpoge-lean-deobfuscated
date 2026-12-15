@@ -10,7 +10,7 @@ public import P.AbelianHeights.I.IntegralClosureFinitenessStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open MvPolynomial
 
@@ -50,4 +50,4 @@ def HomogeneousDecompositionOfPrereqs : Prop :=
 def NormalizationPresentationOfPrereqs : Prop :=
   integralClosureFiniteNormalStatement → IntegralHomogeneousDecomposition → WeightedNormalizationPresentation
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

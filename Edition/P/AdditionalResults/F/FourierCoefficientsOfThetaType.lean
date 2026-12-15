@@ -22,7 +22,7 @@ variable {k : ℝ} {F : V n → ℂ}
 noncomputable def co (k : ℝ) (F : V n → ℂ) (a : n → ℝ) (l : n → ℤ) : ℂ :=
   ∫ x in ResidueVector 0, ex (-(k * (hcLe2 a ⬝ᵥ hcLe2 x) + 2 * (intVecToComplex l ⬝ᵥ hcLe2 x))) * F (a, x)
 
-structure isPairingInvolution (k : ℝ) (F : V n → ℂ) : Prop where
+structure IsPolarizationForm2 (k : ℝ) (F : V n → ℂ) : Prop where
   p₁ : ∀ a x m, F (a, x + progression2 m) = ex (k * (hcLe2 a ⬝ᵥ intVecToComplex m)) * F (a, x)
   p₂ : ∀ x m, F (progression2 m, x) = ex (-(k * (intVecToComplex m ⬝ᵥ hcLe2 x))) * F (0, x)
 
@@ -31,7 +31,7 @@ theorem ofReal_dotProduct (a b : n → ℝ) : ((a ⬝ᵥ b : ℝ) : ℂ) = hcLe2
 
 omit [DecidableEq n] in
 theorem product_relation_of_torsion {e : (n → ℤ) × (n → ℤ) → ℤ} (he : ∀ l, l.1 ⬝ᵥ l.2 = 0 → e l = 0)
-    (h : ∀ l, translateWitt k (localShiftPoint l) F = (-1 : ℂ) ^ e l • F) : isPairingInvolution k F := by
+    (h : ∀ l, translateWitt k (localShiftPoint l) F = (-1 : ℂ) ^ e l • F) : IsPolarizationForm2 k F := by
   have l1 (m : n → ℤ) : localShiftPoint (0, m) = (0, progression2 m) := by ext i <;> simp [localShiftPoint, progression2]
   have hMapPair (m : n → ℤ) : localShiftPoint (m, 0) = (progression2 m, 0) := by ext i <;> simp [localShiftPoint, progression2]
   refine ⟨fun a x m => ?_, fun x m => ?_⟩
@@ -46,7 +46,7 @@ theorem product_relation_of_torsion {e : (n → ℤ) × (n → ℤ) → ℤ} (he
     rw [← this, ← mul_assoc, ← ex_add]
     simp [ex_zero]
 
-theorem hExpansion7 (h : CellAssignment Ω) (hF : IsHolomorphicAtIdentity Ω k F) (hi : isPairingInvolution k F) (a : n → ℝ) (l : n → ℤ) :
+theorem hExpansion7 (h : CellAssignment Ω) (hF : IsHolomorphicAtIdentity Ω k F) (hi : IsPolarizationForm2 k F) (a : n → ℝ) (l : n → ℤ) :
     co k F a l = ex (k * (hcLe2 a ⬝ᵥ Ω *ᵥ hcLe2 a) + 2 * (intVecToComplex l ⬝ᵥ Ω *ᵥ hcLe2 a)) * co k F 0 l := by
   obtain ⟨f, hf, e⟩ := hF
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
@@ -72,7 +72,7 @@ theorem hExpansion7 (h : CellAssignment Ω) (hF : IsHolomorphicAtIdentity Ω k F
   simp only [dotProduct_add]
   ring_nf
 
-theorem eq_zero_of_fourierCoeff_zero {k : ℕ} (hk : k ≠ 0) (h : CellAssignment Ω) (hF : IsHolomorphicAtIdentity Ω k F) (hi : isPairingInvolution k F)
+theorem eq_zero_of_fourierCoeff_zero {k : ℕ} (hk : k ≠ 0) (h : CellAssignment Ω) (hF : IsHolomorphicAtIdentity Ω k F) (hi : IsPolarizationForm2 k F)
     (h0 : ∀ r : n → Fin k, co k F 0 (fun i => r i) = 0) : F = 0 := by
   have hKPos : (0 : ℤ) < k := by omega
   have h1 (l : n → ℤ) : co k F 0 l = 0 := by
@@ -111,8 +111,8 @@ theorem coeff_linear_combination {α : Type} [Fintype α] {F : α → V n → �
   exact integral_finsetSum _ fun i _ => int (by have := c i; fun_prop)
 
 omit [DecidableEq n] in
-theorem isPairingInvolution.sum2 {α : Type} [Fintype α] {F : α → V n → ℂ} (h : ∀ i, isPairingInvolution k (F i)) (g : α → ℂ) :
-    isPairingInvolution k (∑ i, g i • F i) :=
+theorem IsPolarizationForm2.sum2 {α : Type} [Fintype α] {F : α → V n → ℂ} (h : ∀ i, IsPolarizationForm2 k (F i)) (g : α → ℂ) :
+    IsPolarizationForm2 k (∑ i, g i • F i) :=
   ⟨fun a x m => by simp [(h _).p₁, Finset.mul_sum, mul_left_comm],
     fun x m => by simp [(h _).p₂, Finset.mul_sum, mul_left_comm]⟩
 
@@ -121,7 +121,7 @@ theorem isThetaType_sum {α : Type} [Fintype α] {F : α → V n → ℂ} (h : �
   Finset.sum_induction _ (IsHolomorphicAtIdentity Ω k) (fun _ _ => IsHolomorphicAtIdentity.add) ⟨0, differentiable_const _, by simp⟩
     fun i _ => (h i).smul _
 
-theorem thetaChar_quasiPeriodic (h : CellAssignment Ω) : isPairingInvolution 1 (thetaChar Ω) := product_relation_of_torsion (fun _ => id) h.translate_lattice_thetaChar
+theorem thetaChar_quasiPeriodic (h : CellAssignment Ω) : IsPolarizationForm2 1 (thetaChar Ω) := product_relation_of_torsion (fun _ => id) h.translate_lattice_thetaChar
 
 theorem fourierCoeff_thetaChar_zero (h : CellAssignment Ω) (a : n → ℝ) : co 1 (thetaChar Ω) a 0 = ex (hcLe2 a ⬝ᵥ Ω *ᵥ hcLe2 a) := by
   have z : intVecToComplex (0 : n → ℤ) = 0 := funext fun i => by simp [intVecToComplex]
@@ -170,18 +170,18 @@ theorem CellAssignment.ring_krull_dim_le_of_trdeg_le (h : CellAssignment Ω) {k 
   have hSeries := fun i => product_relation_of_torsion (k := k) (e := fun l => k * (l.1 ⬝ᵥ l.2)) (fun l e => by simp [e]) (hl i)
   have : LinearIndependent ℂ fun i (r : n → Fin k) => co k (F i) 0 fun j => r j :=
     Fintype.linearIndependent_iff.2 fun g hg => Fintype.linearIndependent_iff.1 hi g
-      (eq_zero_of_fourierCoeff_zero hk h (isThetaType_sum hF g) (isPairingInvolution.sum2 hSeries g) fun r => by
+      (eq_zero_of_fourierCoeff_zero hk h (isThetaType_sum hF g) (IsPolarizationForm2.sum2 hSeries g) fun r => by
         rw [coeff_linear_combination fun i => (hF i).continuous2]
         simpa using congrFun hg r)
   simpa using this.fintype_card_le_finrank
 
-theorem CellAssignment.unique2 (h : CellAssignment Ω) {F : V n → ℂ} (hF : IsHolomorphicAtIdentity Ω 1 F)
+theorem CellAssignment.uniqueness2 (h : CellAssignment Ω) {F : V n → ℂ} (hF : IsHolomorphicAtIdentity Ω 1 F)
     (hl : ∀ l, translateWitt 1 (localShiftPoint l) F = (-1 : ℂ) ^ (l.1 ⬝ᵥ l.2) • F) : ∃ c : ℂ, F = c • thetaChar Ω := by
   have h1 : ∀ i : Fin 2, IsHolomorphicAtIdentity Ω 1 (![F, thetaChar Ω] i) := Fin.forall_fin_two.2 ⟨hF, h.holomorphic⟩
-  have h2 : ∀ i : Fin 2, isPairingInvolution 1 (![F, thetaChar Ω] i) :=
+  have h2 : ∀ i : Fin 2, IsPolarizationForm2 1 (![F, thetaChar Ω] i) :=
     Fin.forall_fin_two.2 ⟨product_relation_of_torsion (fun _ => id) hl, thetaChar_quasiPeriodic h⟩
   have := eq_zero_of_fourierCoeff_zero (k := 1) one_ne_zero h (F := ∑ i, ![1, -co 1 F 0 0] i • ![F, thetaChar Ω] i)
-    (by rw [Nat.cast_one]; exact isThetaType_sum h1 _) (by rw [Nat.cast_one]; exact isPairingInvolution.sum2 h2 _) fun r => by
+    (by rw [Nat.cast_one]; exact isThetaType_sum h1 _) (by rw [Nat.cast_one]; exact IsPolarizationForm2.sum2 h2 _) fun r => by
       rw [Nat.cast_one, coeff_linear_combination fun i => (h1 i).continuous2,
         show (fun i => ((r i : ℕ) : ℤ)) = 0 from funext fun i => by simp]
       simp [fourierCoeff_thetaChar_zero h, realVecToComplex_zero, ex_zero]

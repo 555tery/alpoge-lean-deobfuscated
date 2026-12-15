@@ -35,7 +35,8 @@ private theorem prob_eq_zero_of_forall_not {A : SampleDomain → Prop} (h : ∀ 
   rw [prob_congr (B := fun _ => False) fun ω => iff_false_intro (h ω)]
   simp [prob]
 
-theorem condIndep_pair_of_indep_determinedBy {V : SampleDomain → Θ} {Z : SampleDomain → Γ} {W : SampleDomain → Δ} (h : Indep W V) (hDataZ : determinedBy Z V) :
+theorem condIndep_pair_of_indep_determinedBy {V : SampleDomain → Θ} {Z : SampleDomain → Γ} {W : SampleDomain →
+    Δ} (h : Indep W V) (hDataZ : determinedBy Z V) :
     condIndep V (pair2 Z W) Z := by
   have hLocZ2 : Loc Z := h.2.1.of_determined hDataZ
   refine ⟨h.2.1, hLocZ2.pair2 h.1, hLocZ2, fun c ⟨z, w⟩ e => ?_⟩

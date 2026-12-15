@@ -266,13 +266,13 @@ theorem CenterHasNormalCrossings.exists_chart_of_cons {X : Scheme.{u}} {k : Type
       (∀ i < E.length, ∀ t : Fin m, a i = some t → aH ≠ some t) ∧
       (∀ i < E.length, ∀ j < E.length, ∀ t : Fin m, a i = some t → a j = some t → i = j) := by
   obtain ⟨U, hU, m, c, a, S, h1, h2, h3, h4⟩ := h x hx
-  have hZeroTerm : 0 < (H :: E).length := by simp
+  have hResidualZero : 0 < (H :: E).length := by simp
   refine ⟨U, hU, m, c, S, a 0, fun i => a (i + 1), h4, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro h0
-    have hres := h2 0 hZeroTerm h0
+    have hres := h2 0 hResidualZero h0
     simpa using hres
   · intro t ht
-    have hres := h3 0 hZeroTerm t ht
+    have hres := h3 0 hResidualZero t ht
     simpa using hres
   · intro i hi hni
     have hi' : i + 1 < (H :: E).length := by
@@ -287,36 +287,36 @@ theorem CenterHasNormalCrossings.exists_chart_of_cons {X : Scheme.{u}} {k : Type
   · intro i hi t ht hc
     have hi' : i + 1 < (H :: E).length := by
       simp only [List.length_cons]; omega
-    have := h1 (i + 1) hi' 0 hZeroTerm t ht hc
+    have := h1 (i + 1) hi' 0 hResidualZero t ht hc
     omega
-  · intro i hi j hj t hti derivation_kernel_bound
+  · intro i hi j hj t hti htNe6
     have hi' : i + 1 < (H :: E).length := by
       simp only [List.length_cons]; omega
     have hj' : j + 1 < (H :: E).length := by
       simp only [List.length_cons]; omega
-    have := h1 (i + 1) hi' (j + 1) hj' t hti derivation_kernel_bound
+    have := h1 (i + 1) hi' (j + 1) hj' t hti htNe6
     omega
 
 theorem HasNormalCrossingsAt.galois_image_input_of_components {X : Scheme.{u}} {k : Type u} [Field k]
     {p : X ⟶ Spec (CommRingCat.of k)} {D : X.IdealSheafData} {L : List X.IdealSheafData}
     {x : X} (h : HasNormalCrossingsAt p (D :: L) x) : HasNormalCrossingsAt p [D] x := by
   obtain ⟨U, hU, m, c, a, h1, h2, h3⟩ := h
-  have hZeroTerm : 0 < (D :: L).length := by simp
+  have hResidualZero : 0 < (D :: L).length := by simp
   refine ⟨U, hU, m, c, a, ?_, ?_, ?_⟩
-  · intro i hi j hj t hti derivation_kernel_bound
+  · intro i hi j hj t hti htNe6
     simp only [List.length_singleton] at hi hj
     omega
   · intro i hi hni
     simp only [List.length_singleton] at hi
-    have hiBound3 : i = 0 := by omega
-    subst hiBound3
-    have := h2 0 hZeroTerm hni
+    have hIndexZero2 : i = 0 := by omega
+    subst hIndexZero2
+    have := h2 0 hResidualZero hni
     simpa using this
   · intro i hi t ht
     simp only [List.length_singleton] at hi
-    have hiBound3 : i = 0 := by omega
-    subst hiBound3
-    have := h3 0 hZeroTerm t ht
+    have hIndexZero2 : i = 0 := by omega
+    subst hIndexZero2
+    have := h3 0 hResidualZero t ht
     simpa using this
 
 theorem IsSimpleNormalCrossings.galois_image_input_of_components {X : Scheme.{u}} {k : Type u} [Field k]

@@ -45,7 +45,7 @@ theorem adjoin_chart_ratios_eq_top (Φ : ω.GenericFrame o ξ) {b : Fin (r + 1)}
   refine eq_top_iff.2 (Φ.adjoin ▸ IntermediateField.adjoin_le_iff.2 ?_)
   rintro _ ⟨l, rfl⟩
   have hl : ξ l = (ξ l / ξ b) / (ξ o / ξ b) := by
-    rw [Φ.renameToChartVariables.2.1]
+    rw [Φ.inChart.2.1]
     field_simp
   rw [hl]
   exact div_mem (IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩) (IntermediateField.subset_adjoin _ _ ⟨o, rfl⟩)

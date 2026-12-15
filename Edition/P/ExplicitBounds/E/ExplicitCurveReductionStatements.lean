@@ -72,7 +72,8 @@ def SingleWittWitnessStatement : Prop :=
         (derivative (G.map (MvPolynomial.map wittReduction)))) ≠ 0 →
     wittReduction (ζ 0) ≠ 0 → wittReduction m0 ≠ 0 →
     (∀ q, MvPolynomial.eval ζ (curveRelations G m0 q) = 0) →
-    ∃ P : CoordPolynomial (PrimeFieldClosure p) fiveVariableWittDepth, P ∈ weightAtMost p fiveVariableWittDepth (PrimeFieldClosure p) 1 (relationWeightCutoff a N) ∧
+    ∃ P : CoordPolynomial (PrimeFieldClosure p) fiveVariableWittDepth, P ∈ weightAtMost p fiveVariableWittDepth
+        (PrimeFieldClosure p) 1 (relationWeightCutoff a N) ∧
       P ∈ weightAtMost p fiveVariableWittDepth (PrimeFieldClosure p) (fiveVariableWeights a) (witnessWeightBound a N) ∧
       P ∈ (Submodule.span (PrimeFieldClosure p)
             {wittFrobeniusSubstitution p fiveVariableWittDepth (PrimeFieldClosure p) (MvPolynomial.X 0) ^ (witnessWeightBound a N + 1)} ⊔
@@ -86,7 +87,8 @@ def ProductWittWitnessStatement : Prop :=
   ∀ (a N d k p : ℕ) [Fact p.Prime] {R : Type} [CommRing R] (σ : Fin d → (R →+* WittVector p (PrimeFieldClosure p)))
     (G : (MvPolynomial (Fin 2) R)[X]) (m0 : R) (z : Fin 5 → R) (heightParam : ℝ), 0 ≤ heightParam →
     2 * d * relationWeightCutoff a N ≤ k →
-    (∀ i, ∃ P : CoordPolynomial (PrimeFieldClosure p) fiveVariableWittDepth, P ∈ weightAtMost p fiveVariableWittDepth (PrimeFieldClosure p) 1 (relationWeightCutoff a N) ∧
+    (∀ i, ∃ P : CoordPolynomial (PrimeFieldClosure p) fiveVariableWittDepth, P ∈ weightAtMost p fiveVariableWittDepth
+        (PrimeFieldClosure p) 1 (relationWeightCutoff a N) ∧
       P ∈ weightAtMost p fiveVariableWittDepth (PrimeFieldClosure p) (fiveVariableWeights a) (witnessWeightBound a N) ∧
       P ∈ (Submodule.span (PrimeFieldClosure p)
             {wittFrobeniusSubstitution p fiveVariableWittDepth (PrimeFieldClosure p) (MvPolynomial.X 0) ^ (witnessWeightBound a N + 1)} ⊔

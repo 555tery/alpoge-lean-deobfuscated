@@ -102,7 +102,7 @@ theorem mem_closure_of_full_generic_fibres {τ : Type} [Fintype τ] {Z : Set (Op
     rw [(IsAlgClosed.splits F).eval_eq_prod_roots, roots, Polynomial.leadingCoeff,
       Polynomial.natDegree_eq_of_le_of_coeff_ne_zero deg ne, top]
     rfl
-  obtain ⟨v, hWitness, controlled_approx_of_same_point⟩ : ∃ v ∈ s, ‖z none - v‖ < ε := by
+  obtain ⟨v, hWitness, hEventually56⟩ : ∃ v ∈ s, ‖z none - v‖ < ε := by
     by_contra! eventually_low_gap_top
     rw [Set.mem_ofPred_eq, ← value, prod, norm_mul, norm_prod] at h₂
     refine h₂.not_ge (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
@@ -110,7 +110,7 @@ theorem mem_closure_of_full_generic_fibres {τ : Type} [Fintype τ] {Z : Set (Op
     exact Finset.prod_le_prod₀ (fun _ _ => hε.le) eventually_low_gap_top
   refine ⟨_, hs v hWitness, (dist_pi_lt_iff hε).2 ?_⟩
   rintro (_ | i)
-  · exact (dist_eq_norm _ _).trans_lt controlled_approx_of_same_point
+  · exact (dist_eq_norm _ _).trans_lt hEventually56
   · exact (dist_pi_lt_iff hε).1 h₁ i
 
 theorem finite_eval_none_eq_zero_of_coeff_ne_zero {τ : Type} [Fintype τ] {G : MvPolynomial (Option τ) ℂ} {n : ℕ}
@@ -263,32 +263,32 @@ private theorem exists_local_fibre_branches (root : ∀ z ∈ Z, P.eval₂ (eval
     {V : (τ → ℂ) → Finset ℂ} (hV : ∀ u, eval u D ≠ 0 → ∀ v, v ∈ V u ↔ (u, v) ∈ Z) {u : τ → ℂ}
     (h : eval u D ≠ 0) : ∃ b : ℂ → (τ → ℂ) → ℂ, (∀ v ∈ V u, DifferentiableAt ℂ (b v) u) ∧
       ∀ᶠ w in 𝓝 u, V w = (V u).image (b · w) ∧ Set.InjOn (b · w) (V u) := by
-  choose! b b1 b2 first_index_card_le_two_pow_T using fun v (hWitness : v ∈ V u) => branch (u, v) ((hV u h v).1 hWitness) h
-  refine ⟨b, b1, ?_⟩
+  choose! b hBranchDiff hEventuallyEq6 first_index_card_le_two_pow_T using fun v (hWitness : v ∈ V u) => branch (u, v) ((hV u h v).1 hWitness) h
+  refine ⟨b, hBranchDiff, ?_⟩
   have inj : ∀ᶠ w in 𝓝 u, ∀ v ∈ V u, ∀ v' ∈ V u, b v w = b v' w → v = v' := by
     simp only [eventually_all_finset]
     intro v hWitness v' hv'
     rcases eq_or_ne v v' with rfl | hNonzero
     · exact .of_forall fun _ _ => rfl
-    · have := ((b1 v hWitness).continuousAt.sub (b1 v' hv').continuousAt).eventually_ne (y := 0)
-        (by simpa only [Pi.sub_apply, b2 v hWitness, b2 v' hv', sub_ne_zero] using hNonzero)
+    · have := ((hBranchDiff v hWitness).continuousAt.sub (hBranchDiff v' hv').continuousAt).eventually_ne (y := 0)
+        (by simpa only [Pi.sub_apply, hEventuallyEq6 v hWitness, hEventuallyEq6 v' hv', sub_ne_zero] using hNonzero)
       exact this.mono fun w hw e => absurd (sub_eq_zero.2 e) hw
   have surj : ∀ᶠ w in 𝓝 u, ∀ y ∈ Metric.closedBall (0 : ℂ) (C * ‖u‖ + 1), (w, y) ∈ Z → ∃ v ∈ V u,
     b v w = y := by
     refine (isCompact_closedBall _ _).eventually_forall_of_forall_eventually fun y _ => ?_
     by_cases hy : (u, y) ∈ Z
     · have hWitness := (hV u h y).2 hy
-      have := eventually_unique_of_derivative_ne_zero (P := P) (b1 y hWitness).continuousAt (by
-        rw [b2 y hWitness]; exact simple _ hy h)
-      rw [b2 y hWitness] at this
+      have := eventually_unique_of_derivative_ne_zero (P := P) (hBranchDiff y hWitness).continuousAt (by
+        rw [hEventuallyEq6 y hWitness]; exact simple _ hy h)
+      rw [hEventuallyEq6 y hWitness] at this
       filter_upwards [this, (continuousAt_fst (p := (u, y))).eventually (first_index_card_le_two_pow_T y hWitness)] with z h1 h2 h3
       exact ⟨y, hWitness, (h1 ((root _ h3).trans (root _ h2).symm)).symm⟩
     · filter_upwards [isClosed_closure.isOpen_compl.mem_nhds fun c =>
         hy (closed _ c h)] with z h1 h2
       exact absurd (subset_closure h2) h1
-  have controlled_approx_of_same_point : ∀ᶠ w in 𝓝 u, C * ‖w‖ < C * ‖u‖ + 1 :=
+  have hEventually56 : ∀ᶠ w in 𝓝 u, C * ‖w‖ < C * ‖u‖ + 1 :=
     ContinuousAt.eventually_lt (by fun_prop) continuousAt_const (lt_add_one _)
-  filter_upwards [inj, surj, controlled_approx_of_same_point, (eventually_all_finset _).2 first_index_card_le_two_pow_T,
+  filter_upwards [inj, surj, hEventually56, (eventually_all_finset _).2 first_index_card_le_two_pow_T,
     (MvPolynomial.continuous_eval D).continuousAt.eventually_ne h] with w h1 h2 h3 h4 h5
   refine ⟨Finset.ext fun y => ?_, fun v hWitness v' hv' => h1 v hWitness v' hv'⟩
   rw [hV w h5, Finset.mem_image]
@@ -323,8 +323,8 @@ theorem exists_monic_of_simple_fibres (root : ∀ z ∈ Z, P.eval₂ (eval z.1) 
       (R u).coeff j) (C := (1 + |C|) ^ P.natDegree)
       (e := P.natDegree) (fun u hu => ?_)
       (fun u hu => ?_) h₀
-    · obtain ⟨b, b1, b2⟩ := exists_local_fibre_branches root simple branch closed bound hV hu
-      refine (differentiable_at_prod_linear_coeff b1 j).congr_of_eventuallyEq (b2.mono fun w hw => ?_)
+    · obtain ⟨b, hBranchDiff, hEventuallyEq6⟩ := exists_local_fibre_branches root simple branch closed bound hV hu
+      refine (differentiable_at_prod_linear_coeff hBranchDiff j).congr_of_eventuallyEq (hEventuallyEq6.mono fun w hw => ?_)
       simp only [R]
       rw [hw.1, Finset.prod_image hw.2]
     · refine (norm_coeff_prod_linear_le (B := |C| * ‖u‖) (fun v hWitness => (bound _ ((hV u hu v).1 hWitness)).trans
@@ -334,7 +334,7 @@ theorem exists_monic_of_simple_fibres (root : ∀ z ∈ Z, P.eval₂ (eval z.1) 
       exact (pow_le_pow_right₀ (by linarith) (card u)).trans
         (pow_le_pow_left₀ (by linarith) (by nlinarith [abs_nonneg C, norm_nonneg u]) _)
   choose q hq using poly
-  obtain ⟨b, -, b2⟩ := exists_local_fibre_branches root simple branch closed bound hV h₀
+  obtain ⟨b, -, hEventuallyEq6⟩ := exists_local_fibre_branches root simple branch closed bound hV h₀
   have hd := Polynomial.degree_sum_fin_lt fun j : Fin (V u₀).card => q j
   have deg := Polynomial.natDegree_eq_of_degree_eq_some
     ((Polynomial.degree_add_eq_left_of_degree_lt
@@ -349,7 +349,7 @@ theorem exists_monic_of_simple_fibres (root : ∀ z ∈ Z, P.eval₂ (eval z.1) 
     obtain ⟨b, -, k⟩ := exists_local_fibre_branches root simple branch closed bound hV hw
     exact ((continuousAt_const (y := (V w).card)).congr (k.mono fun x hx => by
       simp only [hx.1, Finset.card_image_of_injOn hx.2])).continuousWithinAt
-  filter_upwards [b2, eventually_all.2 fun j : Fin (V u₀).card => hq j,
+  filter_upwards [hEventuallyEq6, eventually_all.2 fun j : Fin (V u₀).card => hq j,
     (MvPolynomial.continuous_eval D).continuousAt.eventually_ne h₀] with u h1 h2 h3 v hWitness
   have m : (R u).Monic := Polynomial.monic_prod_of_monic _ _ fun v _ => Polynomial.monic_X_sub_C v
   have d : (R u).natDegree = (V u₀).card := by
@@ -422,7 +422,7 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
   classical
   let w := u ∘ₗ LinearMap.funLeft ℂ ℂ some
   have hWContinuous : Continuous w := w.continuous_of_finiteDimensional
-  choose Δ R hDeltaNeZero3 minScale rR projectiveStarNorm using fun c => exists_generically_separable_coord_relations w (fun G H h => by
+  choose Δ R hDeltaNeZero3 minScale rR hRSpec18 using fun c => exists_generically_separable_coord_relations w (fun G H h => by
     refine or_iff_not_imp_left.2 fun hG => ?_
     push Not at hG
     obtain ⟨p, hp, hG⟩ := hG
@@ -440,8 +440,8 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
       rR _,
       fun p hp h => ?_⟩
     rw [map_prod, Finset.prod_ne_zero_iff] at h
-    exact ⟨fun c => (projectiveStarNorm c p hp (h c (Finset.mem_univ _))).1,
-      (projectiveStarNorm _ p hp (h _ (Finset.mem_univ _))).2⟩
+    exact ⟨fun c => (hRSpec18 c p hp (h c (Finset.mem_univ _))).1,
+      (hRSpec18 _ p hp (h _ (Finset.mem_univ _))).2⟩
   obtain ⟨p₁, hp₁, hD⟩ : ∃ p ∈ T, eval (w p) D ≠ 0 := by
     by_contra h
     push Not at h

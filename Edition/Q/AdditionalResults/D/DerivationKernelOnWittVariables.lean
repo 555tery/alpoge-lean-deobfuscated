@@ -182,7 +182,8 @@ theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D
       have h1 := derivation_eval_chain_rule (pderiv ((i, j) : V n)) B (X (i, j))
       rw [← hBEqEval, hbc j, pderiv_X_self, mul_one] at h1
       have hdc : coeffDerivation (pderiv ((i, j) : V n)) B = 0 := by
-        refine Polynomial.ext fun r => ?_; rw [coeffDerivation_coeff, Polynomial.coeff_zero]; exact pderiv_eq_zero_of_lowerSet (hB r) le_rfl
+        refine Polynomial.ext fun r => ?_; rw [coeffDerivation_coeff,
+            Polynomial.coeff_zero]; exact pderiv_eq_zero_of_lowerSet (hB r) le_rfl
       rw [hdc, Polynomial.eval_zero, zero_add] at h1
       have h2 := eq_zero_of_eval_X_eq_zero hWitness hB.derivative2 h1.symm
       intro r hr

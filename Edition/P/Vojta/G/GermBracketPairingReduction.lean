@@ -11,7 +11,8 @@ public import P.Vojta.B.BracketFormRadicalSpans
 
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
-open ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AtlasAssembly.ContactFrameExistenceReduction ArithmeticCore.V.AtlasAssembly.CutWeightBasics Submodule
+open ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AtlasAssembly.ContactFrameExistenceReduction
+    ArithmeticCore.V.AtlasAssembly.CutWeightBasics Submodule
 open Fintype (card)
 
 theorem assemble_germ_bracket_reduction : ContactFrameExistenceReduction := by
@@ -61,32 +62,40 @@ theorem assemble_germ_bracket_reduction : ContactFrameExistenceReduction := by
     mono (by omega) (hsum (L₁ := L + 3 * endpointCutWeight a 2) _ (by omega) fun i =>
       mono (by omega) (hmul (L₁ := L + 2 * endpointCutWeight a 2) (by omega) (mono (by omega) (hg i)) (hq d i (h i))))
   have hDerivation2 : ∀ d d' : Derivation ℚ 𝒢.K 𝒢.K, (∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (d (f i))) →
-      (∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (d (g i))) → (∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (d' (f i))) →
-      (∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (d' (g i))) → 𝒢.weightedSimplex X (L + 5 * endpointCutWeight a 2) (logDifferentialPairing f g d d') :=
+      (∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (d (g i))) → (∀ i, 𝒢.weightedSimplex X (L +
+          endpointCutWeight a 2) (d' (f i))) →
+      (∀ i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (d' (g i))) → 𝒢.weightedSimplex X (L + 5 *
+          endpointCutWeight a 2) (logDifferentialPairing f g d d') :=
     fun d d' hDf2 third_joint_of_generation_and_bounds hDeriv4 hLeBound =>
     mono (by omega) (hsum (L₁ := L + 4 * endpointCutWeight a 2) _ (by omega) fun i =>
       mono (by omega) (hsub (L₁ := L + 3 * endpointCutWeight a 2) (by omega)
         (mono (by omega) (hmul (L₁ := L + 2 * endpointCutWeight a 2) (by omega) (mono (by omega) (hLeBound i)) (hq d i (hDf2 i))))
-        (mono (by omega) (hmul (L₁ := L + 2 * endpointCutWeight a 2) (by omega) (mono (by omega) (third_joint_of_generation_and_bounds i)) (hq d' i (hDeriv4 i))))))
-  have hDf : ∀ j i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (𝒢.D j (f i)) := fun j i => hDerivative _ (hDerivations2.2 j) (hU.2 i).1
+        (mono (by omega) (hmul (L₁ := L + 2 * endpointCutWeight a 2) (by omega) (mono (by omega)
+            (third_joint_of_generation_and_bounds i)) (hq d' i (hDeriv4 i))))))
+  have hDf : ∀ j i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (𝒢.D j (f i)) := fun j i =>
+      hDerivative _ (hDerivations2.2 j) (hU.2 i).1
   have hKey : ∀ j i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (𝒢.D j (g i)) := fun j i => hDerivative _ (hDerivations2.2 j) (hg i)
   have hvf : ∀ b i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (v b (f i)) := fun b i => hDerivative _ (hWitness.2 b) (hU.2 i).1
   have hValG : ∀ b i, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (v b (g i)) := fun b i => hDerivative _ (hWitness.2 b) (hg i)
-  obtain ⟨nu, u, hChangeMono, hSpanIff⟩ := ((hL ℚ 𝒢 a X L (locally_realizable_of_level_increase2 hStageBound le_rfl (by omega))).2.2 μ v hWitness).2.2 Empty
+  obtain ⟨nu, u, hChangeMono, hSpanIff⟩ := ((hL ℚ 𝒢 a X L (locally_realizable_of_level_increase2 hStageBound le_rfl
+      (by omega))).2.2 μ v hWitness).2.2 Empty
     (fun m => m.elim) (fun m => m.elim) (fun m => m.elim)
   set V := Sum.elim v u with hVDef
   have hMemAux : ∀ j, 𝒢.D j ∈ Submodule.span 𝒢.K (Set.range V) := fun j => (hSpanIff (𝒢.D j)).2 fun m => m.elim
   choose cf hcf using fun j => (Submodule.mem_span_range_iff_exists_fun 𝒢.K).1 (hMemAux j)
   have hCoeffBound21 : ∀ j x, 𝒢.weightedSimplex X (L + 2 * endpointCutWeight a 2) (cf j x) := fun j x => by
-    have h := ((hL ℚ 𝒢 a X (L + endpointCutWeight a 2) (locally_realizable_of_level_increase2 hStageBound (by omega) (by omega))).2.2 _ V hChangeMono).2.1 (cf j)
+    have h := ((hL ℚ 𝒢 a X (L + endpointCutWeight a 2) (locally_realizable_of_level_increase2 hStageBound (by omega)
+        (by omega))).2.2 _ V hChangeMono).2.1 (cf j)
       (fun i => by rw [hcf j]; exact mono (by omega) (hDerivations2.2 j i)) x
     exact mono (by omega) h
-  obtain ⟨spanCondition, hBD⟩ : ∃ spanCondition : Fin 𝒢.s → μ → 𝒢.K, ∀ j b, spanCondition j b = logDifferentialPairing f g (𝒢.D j) (v b) :=
+  obtain ⟨spanCondition, hBD⟩ : ∃ spanCondition : Fin 𝒢.s → μ → 𝒢.K, ∀ j b, spanCondition j b =
+      logDifferentialPairing f g (𝒢.D j) (v b) :=
     ⟨_, fun _ _ => rfl⟩
   obtain ⟨sizeTerm, hSizeTermEq⟩ : ∃ sizeTerm : Fin nu → Fin 𝒢.s → 𝒢.K, ∀ k j, sizeTerm k j = cf j (.inr k) := ⟨_, fun _ _ => rfl⟩
   obtain ⟨hPowers, hPowersEq⟩ : ∃ hPowers : Fin 𝒢.s → 𝒢.K, ∀ j, hPowers j = logDerivPairing f g (𝒢.D j) := ⟨_, fun _ => rfl⟩
   obtain ⟨pairCoeff2, hPairCoeffEq⟩ : ∃ pairCoeff2 : μ × μ → Fin 𝒢.s → 𝒢.K, ∀ p j,
-      pairCoeff2 p j = spanCondition j p.1 * logDerivPairing f g (v p.2) - spanCondition j p.2 * logDerivPairing f g (v p.1) := ⟨_, fun _ _ => rfl⟩
+      pairCoeff2 p j = spanCondition j p.1 * logDerivPairing f g (v p.2) - spanCondition j p.2 *
+          logDerivPairing f g (v p.1) := ⟨_, fun _ _ => rfl⟩
   have hAAux4 : ∀ k j, 𝒢.weightedSimplex X (L + 7 * endpointCutWeight a 2) (sizeTerm k j) := fun k j => by
     rw [hSizeTermEq]; exact mono (by omega) (hCoeffBound21 j _)
   have hPowersBound : ∀ j, 𝒢.weightedSimplex X (L + 7 * endpointCutWeight a 2) (hPowers j) := fun j => by
@@ -154,7 +163,8 @@ theorem assemble_germ_bracket_reduction : ContactFrameExistenceReduction := by
   have hMemIff4 : ∀ d, d ∈ H ↔ (∀ k, ∑ j, sizeTerm k j * d (𝒢.T j) = 0) ∧ ∑ j, hPowers j * d (𝒢.T j) = 0 := fun d => by
     rw [hH, Submodule.mem_inf, LinearMap.mem_ker, log_deriv_pairing_linear_map_apply, hMemW7, hDerivF]
   have hPairFormula : ∀ d b b', ∑ j, pairCoeff2 (b, b') j * d (𝒢.T j) =
-      bracketCorrectionBilinearForm f g d (v b) * logDerivPairing f g (v b') - bracketCorrectionBilinearForm f g d (v b') * logDerivPairing f g (v b) := by
+      bracketCorrectionBilinearForm f g d (v b) * logDerivPairing f g (v b') - bracketCorrectionBilinearForm f g d
+          (v b') * logDerivPairing f g (v b) := by
     intro d b b'
     rw [hDerivPair d b, hDerivPair d b', Finset.sum_mul, Finset.sum_mul, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun j _ => by rw [hPairCoeffEq]; ring
@@ -191,7 +201,8 @@ theorem assemble_germ_bracket_reduction : ContactFrameExistenceReduction := by
     exact ⟨this.1, fun x i => mono (by omega) (this.2 x i)⟩
   have hJointMem : ∀ x, hJoint4 x ∈ H := fun x => ((hInclusion _).1 (subset_span ⟨x, rfl⟩)).1
   obtain ⟨hPolar2, w, hFamilySpec12, hHSpec⟩ := ((hL ℚ 𝒢 a X (L + 8 * endpointCutWeight a 2)
-    (locally_realizable_of_level_increase2 hStageBound (by omega) (by omega))).2.2 _ hJoint4 huReal).2.2 (Fin nu ⊕ Unit) (Sum.elim sizeTerm fun _ => hPowers)
+    (locally_realizable_of_level_increase2 hStageBound (by omega) (by omega))).2.2 _ hJoint4 huReal).2.2 (Fin nu ⊕ Unit)
+        (Sum.elim sizeTerm fun _ => hPowers)
     (by rintro (k | _) i; exacts [mono (by omega) (hAAux4 k i), mono (by omega) (hPowersBound i)])
     (by
       intro m x
@@ -209,7 +220,8 @@ theorem assemble_germ_bracket_reduction : ContactFrameExistenceReduction := by
   have hElimMem2 : ∀ x, Sum.elim hJoint4 w x ∈ H := fun x => hSpanH ▸ subset_span ⟨x, rfl⟩
   have hKer : ∀ x, logDerivPairingLinearMap2 f g (Sum.elim hJoint4 w x) = 0 := fun x => by
     rw [log_deriv_pairing_linear_map_apply]; exact hKerZero _ (hElimMem2 x)
-  have hLinearIndependent3 := linearIndependent_of_ker_extension (logDerivPairingLinearMap2 f g) (Sum.elim (Sum.elim hJoint4 w) fun _ : Unit => v a₀)
+  have hLinearIndependent3 := linearIndependent_of_ker_extension (logDerivPairingLinearMap2 f g)
+      (Sum.elim (Sum.elim hJoint4 w) fun _ : Unit => v a₀)
     hFamilySpec12.1 hKer ha₀'
   have hSpanAux8 := span_eq_of_inf_ker (logDerivPairingLinearMap2 f g) W (Sum.elim (Sum.elim hJoint4 w) fun _ : Unit => v a₀)
     (hSpanH.trans hH) (subset_span ⟨a₀, rfl⟩ : v a₀ ∈ span 𝒢.K (Set.range v)) ha₀'

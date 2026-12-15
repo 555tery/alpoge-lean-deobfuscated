@@ -24,7 +24,8 @@ theorem eventually_fourPointAbcBound : ∀ᶠ C in atTop, d.FourPointAbcBound C 
   obtain ⟨C₃, hC3Spec, hTower⟩ := d.degree_tower_le
   filter_upwards [eventually_ge_atTop (C₁ + 8 * C₂ + 2 * C₃ + 329)] with C hC a b c E R₀ R₁ ν ha hab add wittAdditionPullback hR₀ hR₁
     fin range importedIteratedJumpAckermannBound off
-  have h : FourPointHeights.FourPointHypotheses a b c E R₀ R₁ ν := ⟨ha, hab, add, wittAdditionPullback, hR₀, hR₁, fin, range, importedIteratedJumpAckermannBound, off⟩
+  have h : FourPointHeights.FourPointHypotheses a b c E R₀ R₁ ν := ⟨ha, hab, add, wittAdditionPullback, hR₀,
+      hR₁, fin, range, importedIteratedJumpAckermannBound, off⟩
   have degree2 := h.degree2
   have hx : (1 : ℚ) ≤ c / a := (one_le_div (by positivity)).2 (by exact_mod_cast add ▸ Nat.le_add_right a b)
   have hTowerBound := hTower _ R₀ (c / a) (fin 0) (h.int 0) (hx.trans (le_abs_self _))
@@ -32,12 +33,14 @@ theorem eventually_fourPointAbcBound : ∀ᶠ C in atTop, d.FourPointAbcBound C 
   have above := h.four_point_height_bound d star
   have below := h.le_ack_five_factorial_add d hTowerBound
   have sections := hC2Spec h.residue_zero_iff_exists_nsmul ν (2 * E.degree2) (by rw [h.threeBranch_totalRadius]; omega)
-  simp only [FourPointHeights.FourPointHypotheses.residue_zero_iff_exists_nsmul, Fin.sum_univ_three, Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc,
+  simp only [FourPointHeights.FourPointHypotheses.residue_zero_iff_exists_nsmul, Fin.sum_univ_three,
+      Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc,
     Nat.cast_one, Nat.cast_mul, Nat.cast_two, mul_one] at sections
   change _ ≤ d.adjustedDegree2 ν (h.residue_zero_iff_exists_nsmul.product_le_sections (2 * E.degree2)) at sections
   have m₁ := FourPointHeights.eventually_error_le_mul_scale (m := 2 * E.degree2 + 2 * R₁) (n := E.degree2) (by omega) (by nlinarith)
   have m₂ := FourPointHeights.eventually_error_le_mul_scale (m := 4 * R₀ + 3) (n := E.degree2) (by omega) (by nlinarith)
-  have m₃ := FourPointHeights.eventually_error_le_mul_scale (m := (2 * R₀ + 2) * (2 * R₁) + (2 * E.degree2 + 2 * R₁)) (n := E.degree2) (by omega) (by nlinarith)
+  have m₃ := FourPointHeights.eventually_error_le_mul_scale (m := (2 * R₀ + 2) * (2 * R₁) + (2 * E.degree2 +
+      2 * R₁)) (n := E.degree2) (by omega) (by nlinarith)
   have n₀ : (R₀ : ℝ) ≤ E.degree2 := by exact_mod_cast (by omega : R₀ ≤ E.degree2)
   have n₁ : (R₁ : ℝ) ≤ E.degree2 := by exact_mod_cast (by omega : R₁ ≤ E.degree2)
   have r₀ : (1 : ℝ) ≤ R₀ := by exact_mod_cast hR₀

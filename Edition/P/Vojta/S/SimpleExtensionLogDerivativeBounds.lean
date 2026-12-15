@@ -422,7 +422,8 @@ theorem simple_extension_of_dual_derivations : SimpleExtensionFromDualDerivation
     · have hWitness : O.valuation (c ⟨g, hg⟩ * ((P ⟨g, hg⟩).map (x - ·)).prod / ((Q ⟨g, hg⟩).map (x - ·)).prod) =
           O.valuation (c ⟨g, hg⟩ * ((P ⟨g, hg⟩).map (comparisonFactor O x a₀ b)).prod /
             ((Q ⟨g, hg⟩).map (comparisonFactor O x a₀ b)).prod) := by
-        rw [map_div₀, map_mul, map_div₀, map_mul, valuation_prod_eq_comparison_prod hvb _ hLogBound, valuation_prod_eq_comparison_prod hvb _ hnLeQ2]
+        rw [map_div₀, map_mul, map_div₀, map_mul, valuation_prod_eq_comparison_prod hvb _ hLogBound,
+            valuation_prod_eq_comparison_prod hvb _ hnLeQ2]
       exact fun h1 => hWitness ▸ h1
     · intro h1
       obtain ⟨n, hn⟩ := valuation_prod_eq_comparison_mul_pow (b := 1) (map_one _) (P ⟨g, hg⟩) hLogBound

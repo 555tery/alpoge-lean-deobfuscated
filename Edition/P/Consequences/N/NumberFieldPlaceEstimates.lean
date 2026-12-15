@@ -24,7 +24,7 @@ theorem finite_place_le_one_of_is_integral5 (w : FinitePlace F) {x : F} (hx : Is
   rw [FinitePlace.norm_embedding_eq] at h
   exact h
 
-def FinitePlace4.valuationSubring2 (w : FinitePlace F) : ValuationSubring F where
+def FinitePlaceExt2.valuationSubring2 (w : FinitePlace F) : ValuationSubring F where
   carrier := {x | w x ≤ 1}
   mul_mem' {a b} ha hb := by
     simp only [Set.mem_setOf_eq, map_mul] at *
@@ -51,7 +51,7 @@ theorem finite_place_sum_le {ι : Type} (w : FinitePlace F) (s : Finset ι) (g :
 
 theorem exists_valuation_subring_extension {E : Type} [Field E] [Algebra F E] (w : FinitePlace F) :
     ∃ O : ValuationSubring E, ∀ x : F, algebraMap F E x ∈ O ↔ w x ≤ 1 := by
-  obtain ⟨O, hO⟩ := DifferentialDescentStatement.exists_valuationSubring_comap_eq (L := E) (FinitePlace4.valuationSubring2 w)
+  obtain ⟨O, hO⟩ := DifferentialDescentStatement.exists_valuationSubring_comap_eq (L := E) (FinitePlaceExt2.valuationSubring2 w)
   refine ⟨O, fun x => ?_⟩
   rw [← ValuationSubring.mem_comap, hO]
   rfl

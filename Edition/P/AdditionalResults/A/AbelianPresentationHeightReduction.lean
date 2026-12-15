@@ -74,7 +74,7 @@ theorem absorb_presentation_height_terms {G G' : ℕ → ℕ} (hIndexJ : Iterate
     _ ≤ (G' g : ℝ) * (boxCol + BoxRow) + (G' (g + d) : ℝ) * L := by
         gcongr
 
-theorem coeff_height_nonneg {F τ : Type} [Field F] [NumberField F] (p : MvPolynomial τ F) : 0 ≤ coeffHeight2 p :=
+theorem coeffHeight_nonneg {F τ : Type} [Field F] [NumberField F] (p : MvPolynomial τ F) : 0 ≤ coeffHeight2 p :=
   Finset.sum_nonneg fun _ _ => zero_le_logHeight₁ _
 
 theorem one_le_one_add_log_abs_discr (F : Type) [Field F] [NumberField F] : 1 ≤ 1 + Real.log |(discr F : ℝ)| := by
@@ -88,8 +88,8 @@ end PresentationBounds
 
 open AbelianHeightBoundTransfer PresentationBounds in
 theorem height_bound_of_presentation : PresentationBounds := by
-  intro hProjModel presentation G G' hIndexJ hEstimates hModular g F _ A r c X m n σ law hσ hX hDistEq hsize hSigmaEq hAlgebraic14 P z hz hP
-  obtain ⟨n₀, ρ, ω, GroundRelation, f, hρ, span, closed, hΛ, hf⟩ := exists_group_law_of_expansion hProjModel presentation c
+  intro projModel presentation G G' hIndexJ hEstimates hModular g F _ A r c X m n σ law hσ hX hDistEq hsize hSigmaEq hAlgebraic14 P z hz hP
+  obtain ⟨n₀, ρ, ω, GroundRelation, f, hρ, span, closed, hΛ, hf⟩ := exists_projective_group_model projModel presentation c
   haveI : IsAlgClosure F Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) F⟩
   let S : ProductCompatibility := ProductCompatibility.mk F r (Fin n₀) ρ hρ ω GroundRelation span closed Algebraic2
   have hEstimate : ∀ Q y, c.RepresentsPoint Q y → (Set.range Q.left ⊆ X ↔ ∀ i, aeval y (σ i) = 0) := by
@@ -100,7 +100,7 @@ theorem height_bound_of_presentation : PresentationBounds := by
     have e : f (.ofMul Q') = f (.ofMul Q) := importedLogForms.RationalPoint2.Has2.ext ((hf Q' y).2 hQ') ((hf Q y).2 hQ)
     have e' : Q' = Q := by simpa using f.injective e
     exact e' ▸ hX'
-  have hFixed36 := on_iff_fixed_by_preserving_maps hf hEstimate
+  have hFixed36 := isOn_iff_of_chart_coordinates hf hEstimate
   obtain ⟨cc, hexpr, hcc⟩ := hEstimates S g m n σ law hΛ hσ
     (fun y hy0 hy => by
       obtain ⟨Q, hQ, -⟩ := (hX y hy0).1 hy
@@ -116,16 +116,16 @@ theorem height_bound_of_presentation : PresentationBounds := by
   rcases hModular S (G g + 3 * g + 1) (r + 1) (Fin m) σ cc hσ hexpr (by show Fintype.card (Fin m) + r + (r + 1) ≤ _; simp only [Fintype.card_fin]; omega)
     (fun i => (hSigmaEq i).trans (by omega)) (fun i b l => (hcc i b l).1.trans (by omega)) z (f (.ofMul P))
     ((hf P _).2 hz) ((hFixed36 P).2 hP) with ⟨H, hH, hb⟩ | hz'
-  · refine .inl ⟨renameWittVariables f H, ?_, fun b hb' => ?_⟩
+  · refine .inl ⟨comapAdditiveEquiv f H, ?_, fun b hb' => ?_⟩
     · exact Infinite.of_injective (β := H) (fun h => ⟨(f.symm h.1).toMul, by simp [mem_pulled_back_subgroup_iff, h.2]⟩)
         fun h h' e => Subtype.ext (f.symm.injective (by simpa using congrArg (fun x => Additive.ofMul x.1) e))
     · rw [← hFixed36, ofMul_mul, map_add]
       exact hb _ ((mem_pulled_back_subgroup_iff f H b).1 hb')
-  · have h0 : S.ω.boundaryCount2 z = 0 := boundary_count_eq_zero_of_empty hΛ z
+  · have h0 : S.ω.boundaryCount2 z = 0 := boundaryCount_eq_zero_of_empty_boundary hΛ z
     rw [h0] at hz'
     refine .inr (absorb_presentation_height_terms hIndexJ (by omega : r ≤ g)
-      (Finset.sum_nonneg fun i _ => coeff_height_nonneg (σ i))
-      (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun l _ => coeff_height_nonneg (law j l))
+      (Finset.sum_nonneg fun i _ => coeffHeight_nonneg (σ i))
+      (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun l _ => coeffHeight_nonneg (law j l))
       (one_le_one_add_log_abs_discr F) ?_ hz')
     calc ∑ a, ∑ b, ∑ l, coeffHeight2 (cc a b l)
         ≤ ∑ _a : Fin (r + 1), ∑ _b : Fin (r + 1), ∑ _l : Fin (r + 1), (G g : ℝ) *
@@ -134,9 +134,9 @@ theorem height_bound_of_presentation : PresentationBounds := by
       _ = _ := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 theorem height_estimate_of_cut_and_presentation : AdditionLawsFromProjectiveModel := by
-  intro hProjModel cut presentation F _ A r c X hX
+  intro projModel cut presentation F _ A r c X hX
   obtain ⟨n', σ, hSigmaHalf, hσ⟩ := cut F A r c X hX
-  obtain ⟨n, ρ, ω, G, f, hρ, -, -, hΛ, hf⟩ := AbelianHeightBoundTransfer.exists_group_law_of_expansion hProjModel presentation c
+  obtain ⟨n, ρ, ω, G, f, hρ, -, -, hΛ, hf⟩ := AbelianHeightBoundTransfer.exists_projective_group_model projModel presentation c
   have hsplit : ∀ y : Fin (r + 1) → Algebraic2, (∀ i, aeval y (Fin.append ρ σ i) = 0) ↔
       (∀ i, aeval y (ρ i) = 0) ∧ ∀ i, aeval y (σ i) = 0 := fun y =>
     ⟨fun h => ⟨fun i => by simpa using h (Fin.castAdd n' i), fun i => by simpa using h (Fin.natAdd n i)⟩,

@@ -48,7 +48,8 @@ theorem finsum_factorization_log {n : ℕ} (hn : n ≠ 0) :
     (Function.support fun q : Nat.Primes => (n.factorization q : ℝ) * Real.log (q : ℕ)).Finite ∧
       ∑ᶠ q : Nat.Primes, (n.factorization q : ℝ) * Real.log (q : ℕ) = Real.log n := by
   have hs : (Function.support fun q : Nat.Primes => (n.factorization q : ℝ) * Real.log (q : ℕ)) ⊆
-      ↑(n.primeFactors.preimage (fun q : Nat.Primes => (q : ℕ)) (Function.Injective.injOn (f := fun q : Nat.Primes => (q : ℕ)) fun _ _ h => Subtype.ext h)) := by
+      ↑(n.primeFactors.preimage (fun q : Nat.Primes => (q : ℕ)) (Function.Injective.injOn (f := fun q : Nat.Primes =>
+          (q : ℕ)) fun _ _ h => Subtype.ext h)) := by
     intro q hq
     rw [Finset.mem_coe]
     refine Finset.mem_preimage.mpr ?_
@@ -167,10 +168,12 @@ theorem spec (d : φ → ℤ) (hb : b ≠ 0) (ha : a f ≠ 0) (hDf2 : d f ≠ 0)
       reducedNumerator3 cls a b f * coordinateSubmodule cls a b f * b = reducedDenominator3 cls a b f * a f ∧
       modInverse (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f) * reducedDenominator3 cls a b f * d f +
           bezoutCoeff (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f) * coordinateSubmodule cls a b f = 1 ∧
-      integerLogHeight (coordinateSubmodule cls a b f) ≤ integerLogHeight (a f) ∧ integerLogHeight (reducedNumerator3 cls a b f) ≤ integerLogHeight (a f) ∧
+      integerLogHeight (coordinateSubmodule cls a b f) ≤ integerLogHeight (a f) ∧
+          integerLogHeight (reducedNumerator3 cls a b f) ≤ integerLogHeight (a f) ∧
       integerLogHeight (reducedDenominator3 cls a b f) ≤ integerLogHeight b ∧
       integerLogHeight (modInverse (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f)) ≤ integerLogHeight (a f) ∧
-      integerLogHeight (bezoutCoeff (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f)) ≤ integerLogHeight b + integerLogHeight (d f) + 1 := by
+      integerLogHeight (bezoutCoeff (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f)) ≤
+          integerLogHeight b + integerLogHeight (d f) + 1 := by
   have hu := factor_group_pos cls a b f
   have hu' : (0 : ℤ) < coordinateSubmodule cls a b f := by exact_mod_cast hu
   have hCoordDvd : (coordinateSubmodule cls a b f : ℤ) ∣ a f := Int.ofNat_dvd_left.mpr (factor_group_dvd ha)
@@ -223,7 +226,8 @@ theorem spec (d : φ → ℤ) (hb : b ≠ 0) (ha : a f ≠ 0) (hDf2 : d f ≠ 0)
   have hua : |(coordinateSubmodule cls a b f : ℤ)| ≤ |a f| := abs_le_abs_of_dvd hCoordDvd ha
   rw [abs_of_pos hu'] at hua
   refine ⟨hu', heq, by linear_combination hbz, height_mono_abs (by rw [abs_of_pos hu']; exact hua),
-    height_mono_abs (abs_le_abs_of_dvd ⟨denominatorGcd cls a b f * coordinateSubmodule cls a b f, by linear_combination -hKappaBound - (coordinateSubmodule cls a b f : ℤ) * hA⟩ ha),
+    height_mono_abs (abs_le_abs_of_dvd ⟨denominatorGcd cls a b f *
+        coordinateSubmodule cls a b f, by linear_combination -hKappaBound - (coordinateSubmodule cls a b f : ℤ) * hA⟩ ha),
     height_mono_abs (abs_le_abs_of_dvd ⟨denominatorGcd cls a b f, hB.symm⟩ hb),
     height_mono_abs (by rw [abs_of_nonneg hNonneg22]; linarith), ?_⟩
   calc integerLogHeight (bezoutCoeff (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f))
@@ -288,7 +292,8 @@ theorem classFactor_coprime {f f' : φ} (h : f ≠ f') :
 end ArithmeticCore.UniformSelection.HasSmallRelation3.ClassFactorization
 
 open ArithmeticCore.UniformSelection.HasSmallRelation3.ClassFactorization in
-theorem ArithmeticCore.UniformSelection.HasSmallRelation3.rounding_balance_identity : ArithmeticCore.UniformSelection.HasSmallRelation3.ScaledLevelEstimates := by
+theorem ArithmeticCore.UniformSelection.HasSmallRelation3.rounding_balance_identity :
+    ArithmeticCore.UniformSelection.HasSmallRelation3.ScaledLevelEstimates := by
   intro φ _ cls a d b hb hDep2 hd
   refine ⟨fun f => (coordinateSubmodule cls a b f : ℤ), reducedNumerator3 cls a b, reducedDenominator3 cls a b,
     fun f => modInverse (reducedDenominator3 cls a b f * d f) (coordinateSubmodule cls a b f),

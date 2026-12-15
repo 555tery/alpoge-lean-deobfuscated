@@ -24,24 +24,24 @@ instance instIsCommMonObj : IsCommMonObj A.X :=
 
 variable {A} {R S T : Type} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S] [CommRing T] [Algebra K T]
 
-def specOver2 (f : R →ₐ[K] S) :
+def specOverMap4 (f : R →ₐ[K] S) :
     Over.mk (specMap2 (algebraMap K S)) ⟶ Over.mk (specMap2 (algebraMap K R)) :=
   Over.homMk (specMap2 (f : R →+* S)) (by
     simp only [Over.mk_hom, specMap2]
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, AlgHom.comp_algebraMap])
 
-theorem spec_over_id : specOver2 (AlgHom.id K R) = 𝟙 _ := by
+theorem spec_over_id : specOverMap4 (AlgHom.id K R) = 𝟙 _ := by
   ext1
-  simp [specOver2, specMap2]
+  simp [specOverMap4, specMap2]
 
 theorem spec_over_comp (f : R →ₐ[K] S) (f' : S →ₐ[K] T) :
-    specOver2 (f'.comp f) = specOver2 f' ≫ specOver2 f := by
+    specOverMap4 (f'.comp f) = specOverMap4 f' ≫ specOverMap4 f := by
   ext1
-  simp [specOver2, specMap2, ← Spec.map_comp]
+  simp [specOverMap4, specMap2, ← Spec.map_comp]
   rfl
 
-def mapAffinePoint (f : R →ₐ[K] S) : A.RationalPoint2 (algebraMap K R) →* A.RationalPoint2 (algebraMap K S) where
-  toFun P := specOver2 f ≫ P
+def pointsMapOfAlgHom (f : R →ₐ[K] S) : A.RationalPoint2 (algebraMap K R) →* A.RationalPoint2 (algebraMap K S) where
+  toFun P := specOverMap4 f ≫ P
   map_one' := MonObj.comp_one _
   map_mul' P Q := MonObj.comp_mul _ _ _
 
@@ -52,22 +52,22 @@ open AbelianVariety2
 variable {K : Ground2} {A : AbelianVariety2 K} {r : ℕ} (c : A.importedCharts (r + 1)) {n : ℕ}
   (ρ : Fin n → MvPolynomial (Fin (r + 1)) K)
 
-def projectiveGroupFunctorOfCharts (hWitness : ∀ i k, c.residueAlgHom k (ρ i) = 0)
-    (hk : ∀ k q, c.residueAlgHom k q = 0 → ∀ (R : Type) [CommRing R] [Algebra K R] (x : Fin (r + 1) → R), x k = 1 →
+def projectiveGroupFunctorOfCharts (hWitness : ∀ i k, c.chartEvalHom3 k (ρ i) = 0)
+    (hk : ∀ k q, c.chartEvalHom3 k q = 0 → ∀ (R : Type) [CommRing R] [Algebra K R] (x : Fin (r + 1) → R), x k = 1 →
         (∀ i, aeval x (ρ i) = 0) → aeval x q = 0) : ProjectiveGroupFunctor ρ where
   CoordinateFamily R _ _ := Additive (A.RationalPoint2 (algebraMap K R))
   group R _ _ := inferInstance
-  map f := (mapAffinePoint f).toAdditive
+  map f := (pointsMapOfAlgHom f).toAdditive
   map_id P := by
-    change specOver2 (AlgHom.id K _) ≫ Additive.toMul P = Additive.toMul P
+    change specOverMap4 (AlgHom.id K _) ≫ Additive.toMul P = Additive.toMul P
     rw [spec_over_id, Category.id_comp]
   map_map f f' P := by
-    change specOver2 f' ≫ specOver2 f ≫ Additive.toMul P = specOver2 (f'.comp f) ≫ Additive.toMul P
+    change specOverMap4 f' ≫ specOverMap4 f ≫ Additive.toMul P = specOverMap4 (f'.comp f) ≫ Additive.toMul P
     rw [spec_over_comp, Category.assoc]
   FieldInequalityAt P j x := ⊤ ≤ P.toMul.left ⁻¹ᵁ c.domain j ∧ ∀ i, x i = value2 P.toMul.left _ (c.ratio j i)
-  IsChart2 _ := True
-  isChart_ev_range _ := trivial
-  eq_of_heightBound := by
+  degreeBound30 _ := True
+  chartOf2 _ := trivial
+  pointLift := by
     rintro R _ _ P j x ⟨hP, hx⟩
     have hx' : x = fun i => value2 P.toMul.left _ (c.ratio j i) := funext hx
     subst hx'
@@ -76,25 +76,25 @@ def projectiveGroupFunctorOfCharts (hWitness : ∀ i k, c.residueAlgHom k (ρ i)
   exists_point_of_chart_solution := by
     intro R _ _ j x _ hxj hρ
     have surj := c.residue_alg_hom_surjective j
-    let φ := (c.residueAlgHom j).liftOfRightInverse _ (Function.rightInverse_surjInv surj)
+    let φ := (c.chartEvalHom3 j).liftOfRightInverse _ (Function.rightInverse_surjInv surj)
       ⟨(aeval x).toRingHom, fun q hq => hk j q hq R x hxj hρ⟩
-    have hφ : ∀ q, φ (c.residueAlgHom j q) = aeval x q := fun q =>
+    have hφ : ∀ q, φ (c.chartEvalHom3 j q) = aeval x q := fun q =>
       RingHom.liftOfRightInverse_comp_apply _ _ _ _ q
     have hc : φ.comp (c.const j) = algebraMap K R := by
       ext a
       have := hφ (C a)
-      simp only [AbelianVariety2.importedCharts.residueAlgHom, coe_eval₂Hom, eval₂_C, aeval_C] at this
+      simp only [AbelianVariety2.importedCharts.chartEvalHom3, coe_eval₂Hom, eval₂_C, aeval_C] at this
       exact this
     obtain ⟨P, hP, hVal2⟩ := c.exists_point_of_bounded φ hc
     refine ⟨Additive.ofMul P, hP, fun i => ?_⟩
     change x i = value2 P.left _ (c.ratio j i)
     rw [hVal2]
     have := hφ (X i)
-    simp only [AbelianVariety2.importedCharts.residueAlgHom, coe_eval₂Hom, eval₂_X, aeval_X] at this
+    simp only [AbelianVariety2.importedCharts.chartEvalHom3, coe_eval₂Hom, eval₂_X, aeval_X] at this
     exact this.symm
   ext := by
     rintro R _ _ P Q j x ⟨hP, hx⟩ ⟨hQ, hy⟩
-    exact c.ext_of_generators hP hQ fun i => (hx i).symm.trans (hy i)
+    exact c.ext_of_chart_ratios hP hQ fun i => (hx i).symm.trans (hy i)
   compatible3 := by
     rintro R _ _ P i j x y ⟨hjAux2, hx⟩ ⟨hPi, hy⟩
     funext l
@@ -108,7 +108,7 @@ def projectiveGroupFunctorOfCharts (hWitness : ∀ i k, c.residueAlgHom k (ρ i)
     refine ⟨hi, fun l => ?_⟩
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [hx l, c.ratio_mul R _ i j l hi hP, ← _root_.mul_assoc, ← hx i, hu, _root_.one_mul]
-  map_ratio_witness_iff := by
+  mapsTo3 := by
     rintro R S _ _ _ _ f P j x ⟨hP, hx⟩
     obtain ⟨h', hv'⟩ := value_spec_map hP (f : R →+* S)
     refine ⟨h', fun l => ?_⟩

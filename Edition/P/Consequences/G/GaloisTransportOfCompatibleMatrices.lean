@@ -63,14 +63,18 @@ theorem galois_transport_compatible_matrix (f : Frame W p L) (hΔ : W.Δ ≠ 0) 
   obtain ⟨sourceLattice, hAgreement2, hLambdaAux2, hca, hCompatibleA⟩ := exists_compatible_scaled_period_pair f hΔ a
   obtain ⟨hDimLe2, finalCost, hBInv, hcb, hCompatibleB⟩ := exists_compatible_scaled_period_pair f hΔ b
   obtain ⟨sourceLatticeComp, ca', hPeriodA, hCEq6, hCompatibleAComp⟩ := exists_compatible_scaled_period_pair f hΔ ((s : L →+* L).comp a)
-  obtain ⟨targetLatticeComp, add_self_add_one_bound, hPeriodB, hRepresentation, hCompatibleBComp⟩ := exists_compatible_scaled_period_pair f hΔ ((s : L →+* L).comp b)
+  obtain ⟨targetLatticeComp, add_self_add_one_bound, hPeriodB, hRepresentation, hCompatibleBComp⟩ :=
+      exists_compatible_scaled_period_pair f hΔ ((s : L →+* L).comp b)
   obtain ⟨hFactorEq2, -, heProp⟩ := exists_scaled_torsion_parametrization (f.τ a) p hLambdaAux2 hca hCompatibleA
   obtain ⟨hIdentity5, -, heAux2⟩ := exists_scaled_torsion_parametrization (f.τ b) p hBInv hcb hCompatibleB
   obtain ⟨ea', -, hSmulA⟩ := exists_scaled_torsion_parametrization (f.τ ((s : L →+* L).comp a)) p hPeriodA hCEq6 hCompatibleAComp
-  obtain ⟨eb', hbb', hSmulB⟩ := exists_scaled_torsion_parametrization (f.τ ((s : L →+* L).comp b)) p hPeriodB hRepresentation hCompatibleBComp
-  obtain ⟨scalarFactor, hEpsMul2, hSBound3⟩ := frame_torsion_map_eq_signed_action f hj hj' hp s a τ hτ' hLambdaAux2 hca hCompatibleA hPeriodA hCEq6
+  obtain ⟨eb', hbb', hSmulB⟩ := exists_scaled_torsion_parametrization (f.τ ((s :
+      L →+* L).comp b)) p hPeriodB hRepresentation hCompatibleBComp
+  obtain ⟨scalarFactor, hEpsMul2, hSBound3⟩ := frame_torsion_map_eq_signed_action f hj hj' hp s a τ hτ'
+      hLambdaAux2 hca hCompatibleA hPeriodA hCEq6
     hCompatibleAComp (hMapEq12 a)
-  obtain ⟨linearMap2, hEpsSq, hSAux2⟩ := frame_torsion_map_eq_signed_action f hj hj' hp s b τ hτ' hBInv hcb hCompatibleB hPeriodB hRepresentation
+  obtain ⟨linearMap2, hEpsSq, hSAux2⟩ := frame_torsion_map_eq_signed_action f hj hj' hp s b τ hτ' hBInv hcb
+      hCompatibleB hPeriodB hRepresentation
     hCompatibleBComp (hMapEq12 b)
   have hμ : ∀ ω ∈ (periodPairOf (f.τ a)).lattice, detAutomorphyQuotient X (f.τ a) * ω ∈
       (periodPairOf (f.τ b)).lattice := det_quotient_mem_multipliers hX

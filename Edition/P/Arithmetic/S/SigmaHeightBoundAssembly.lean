@@ -12,7 +12,7 @@ public import P.Arithmetic.H.HeightBoundsFromLocalScaling
 
 noncomputable section
 namespace ArithmeticCore.Complete2
-open StatementData NumberField Module Height ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.Complete2.ParameterHeightAssembly
+open StatementData NumberField Module Height ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Complete2.ParameterHeightAssembly
 
 private theorem exceptional_mono5 {e e' : ℕ} {ι R : Type} [CommRing R] {x : ι → R} (hx : Exceptional2 e' x)
     (h : e' ≤ e) : Exceptional2 e x := by
@@ -21,14 +21,14 @@ private theorem exceptional_mono5 {e e' : ℕ} {ι R : Type} [CommRing R] {x : �
 
 private theorem height_le_of_scaled_height_bound {H h Λ B C d m L K : ℝ} (hB : H ≤ B * (d + h)) (h₁ : h ≤ m * Λ + 2 * d * L)
     (h₂ : -(2 * d * L) ≤ m * Λ) (hB₀ : 0 ≤ B) (hd : 0 ≤ d) (hm : 1 ≤ m) (hL : 0 ≤ L) (hLK : L ≤ K)
-    (hBLe : B * m ≤ C) (hBK : B * (K + K + 1) ≤ C) (hKC : K + K + 1 ≤ C) : H ≤ C * (Λ + d * C) := by
+    (hBmLe : B * m ≤ C) (hBK : B * (K + K + 1) ≤ C) (hKC : K + K + 1 ≤ C) : H ≤ C * (Λ + d * C) := by
   have hH : H ≤ B * d * (1 + 2 * L) + B * (m * Λ) := by nlinarith [mul_le_mul_of_nonneg_left h₁ hB₀]
   have hB2 : B * (1 + 2 * L) ≤ C :=
     le_trans (mul_le_mul_of_nonneg_left (by linarith : 1 + 2 * L ≤ K + K + 1) hB₀) hBK
   have hC : 1 ≤ C := by linarith
   have e₁ : B * d * (1 + 2 * L) ≤ d * C := by nlinarith [mul_le_mul_of_nonneg_left hB2 hd]
   rcases le_or_gt 0 Λ with hΛ | hΛ
-  · have e₂ : B * (m * Λ) ≤ C * Λ := by nlinarith [mul_le_mul_of_nonneg_right hBLe hΛ]
+  · have e₂ : B * (m * Λ) ≤ C * Λ := by nlinarith [mul_le_mul_of_nonneg_right hBmLe hΛ]
     have e₃ : d * C ≤ d * C * C := by nlinarith [mul_le_mul_of_nonneg_left hC (mul_nonneg hd (by linarith : (0 : ℝ) ≤ C))]
     nlinarith
   · have e₂ : B * (m * Λ) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hB₀ (by nlinarith)
@@ -71,9 +71,9 @@ theorem sigma_height_bound_holds : ParameterHeightAssembly := by
   have hKC : G^[4] g + G^[4] g + 1 ≤ G' g := le' hK₁ (by norm_num)
   have hBK : G^[8] g * (G^[4] g + G^[4] g + 1) ≤ G' g :=
     le' (hG.val_prod_le_add le_rfl (hG.up hK₁ (by norm_num))) (by norm_num)
-  have hBLe : G^[8] g * m ≤ G' g :=
+  have hBmLe : G^[8] g * m ≤ G' g :=
     le' (hG.val_prod_le_add le_rfl (hG.up (hProductBound3.trans (hG.le_growth_iterate 0 g)) (by norm_num))) (by norm_num)
   exact height_le_of_scaled_height_bound hB h₁ h₂ (Nat.cast_nonneg _) (Nat.cast_nonneg _) (by exact_mod_cast hm₀)
-    (Real.log_natCast_nonneg _) hLK (by exact_mod_cast hBLe) (by exact_mod_cast hBK) (by exact_mod_cast hKC)
+    (Real.log_natCast_nonneg _) hLK (by exact_mod_cast hBmLe) (by exact_mod_cast hBK) (by exact_mod_cast hKC)
 
 end ArithmeticCore.Complete2

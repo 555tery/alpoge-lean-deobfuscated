@@ -84,11 +84,11 @@ private lemma integral_c4_and_discriminant {W : WeierstrassCurve F} (h : Integra
   exact ⟨W₀.c₄.2, W₀.Δ.2⟩
 
 private lemma minDiscOrd_le_model_order {W W' : WeierstrassCurve F} (hW' : IsModelAt2 v W W')
-    (hDeltaAux : W'.Δ ≠ 0) (h0 : 0 ≤ projectiveVanishingOrder v W'.Δ) : (minDiscOrd2 v W : ℤ) ≤ projectiveVanishingOrder v W'.Δ := by
+    (hDeltaNe15 : W'.Δ ≠ 0) (h0 : 0 ≤ projectiveVanishingOrder v W'.Δ) : (minDiscOrd2 v W : ℤ) ≤ projectiveVanishingOrder v W'.Δ := by
   have hmem : (projectiveVanishingOrder v W'.Δ).toNat ∈
       {n : ℕ | ∃ W'', IsModelAt2 v W W'' ∧ ¬ DivAt2 v W''.Δ (n + 1)} := by
     refine ⟨W', hW', ?_⟩
-    rw [divAt_iff_le_order v hDeltaAux]
+    rw [divAt_iff_le_order v hDeltaNe15]
     omega
   have := Nat.sInf_le hmem
   rw [← minDiscOrd2] at this
@@ -117,7 +117,7 @@ private lemma exists_exceptional_model_order_le (W : WeierstrassCurve F) (hΔ : 
   let _ : Invertible (3 : F) := invertibleOfNonzero three_ne_zero
   obtain ⟨C₀, hC₀⟩ := W.exists_variableChange_isShortNF
   obtain ⟨ϖ, hϖ⟩ := v.valuation_exists_uniformizer F
-  have hVarpiPos : ϖ ≠ 0 := by
+  have hUnifNe : ϖ ≠ 0 := by
     intro h
     rw [h, map_zero] at hϖ
     exact WithZero.exp_ne_zero hϖ.symm
@@ -133,7 +133,7 @@ private lemma exists_exceptional_model_order_le (W : WeierstrassCurve F) (hΔ : 
   have f₄ : (C₀ • W).c₄ = ((C₀.u⁻¹ : Fˣ) : F) ^ 4 * W.c₄ := variableChange_c₄ W C₀
   have f₆ : (C₀ • W).c₆ = ((C₀.u⁻¹ : Fˣ) : F) ^ 6 * W.c₆ := variableChange_c₆ W C₀
   obtain ⟨h₁, h₂, h₃⟩ := hC₀
-  have hc : ∀ m : ℤ, (ϖ ^ m)⁻¹ ≠ 0 := fun m => inv_ne_zero (zpow_ne_zero m hVarpiPos)
+  have hc : ∀ m : ℤ, (ϖ ^ m)⁻¹ ≠ 0 := fun m => inv_ne_zero (zpow_ne_zero m hUnifNe)
   have hSpecialization9 : ∀ m : ℤ, projectiveVanishingOrder v (ϖ ^ m)⁻¹ = -m := by
     intro m
     rw [order_inv, order_zpow, hOneLeVarpi, mul_one]
@@ -143,84 +143,84 @@ private lemma exists_exceptional_model_order_le (W : WeierstrassCurve F) (hΔ : 
     intro m
     exact ⟨fun h => h.2, fun h => ⟨⟨_, (mul_smul _ _ _).symm⟩, h⟩⟩
   rcases hj with h4 | h6
-  · have haFour : (C₀ • W).a₄ = 0 := by
+  · have hA4_3 : (C₀ • W).a₄ = 0 := by
       have : (-48 : F) * (C₀ • W).a₄ = 0 := by rw [← e₄, f₄, h4, mul_zero]
       simpa using this
-    have haSix : (C₀ • W).a₆ ≠ 0 := by
+    have hA6_2 : (C₀ • W).a₆ ≠ 0 := by
       intro h
       apply hIsUnit2
-      rw [hDisc2, haFour, h]
+      rw [hDisc2, hA4_3, h]
       ring
     set m : ℤ := projectiveVanishingOrder v (C₀ • W).a₆ / 6
-    obtain ⟨s₁, s₂, s₃, s₄, s₆, hScaleSpec10⟩ := short_weierstrass_scaling (C₀ • W) h₁ h₂ h₃ (hc m)
+    obtain ⟨s₁, s₂, s₃, s₄, s₆, hDeltaEq15⟩ := short_weierstrass_scaling (C₀ • W) h₁ h₂ h₃ (hc m)
     set W' := (⟨(Units.mk0 _ (hc m))⁻¹, 0, 0, 0⟩ : VariableChange F) • C₀ • W
-    have hProduct2 : W'.a₆ ≠ 0 := by
+    have hA6Ne : W'.a₆ ≠ 0 := by
       rw [s₆]
-      exact mul_ne_zero (pow_ne_zero _ (hc m)) haSix
+      exact mul_ne_zero (pow_ne_zero _ (hc m)) hA6_2
     have no_dvd_two_pow_l_succ : projectiveVanishingOrder v W'.a₆ = -6 * m + projectiveVanishingOrder v (C₀ • W).a₆ := by
-      rw [s₆, order_mul4 v (pow_ne_zero _ (hc m)) haSix, order_pow2, hSpecialization9]
+      rw [s₆, order_mul4 v (pow_ne_zero _ (hc m)) hA6_2, order_pow2, hSpecialization9]
       push_cast
       ring
-    have hDiscEq : W'.Δ = -(((432 : ℕ) : F) * W'.a₆ ^ 2) := by
-      rw [hScaleSpec10, s₆, hDisc2, haFour]
+    have hDeltaForm : W'.Δ = -(((432 : ℕ) : F) * W'.a₆ ^ 2) := by
+      rw [hDeltaEq15, s₆, hDisc2, hA4_3]
       push_cast
       ring
-    have hDeltaAux : W'.Δ ≠ 0 := by
-      rw [hDiscEq]
-      exact neg_ne_zero.2 (mul_ne_zero (by norm_num) (pow_ne_zero _ hProduct2))
-    have hDiscOrd : projectiveVanishingOrder v W'.Δ = projectiveVanishingOrder v ((432 : ℕ) : F) + 2 * projectiveVanishingOrder v W'.a₆ := by
-      rw [hDiscEq, order_neg2, order_mul4 v (by norm_num) (pow_ne_zero _ hProduct2),
+    have hDeltaNe15 : W'.Δ ≠ 0 := by
+      rw [hDeltaForm]
+      exact neg_ne_zero.2 (mul_ne_zero (by norm_num) (pow_ne_zero _ hA6Ne))
+    have hOrderDelta2 : projectiveVanishingOrder v W'.Δ = projectiveVanishingOrder v ((432 : ℕ) : F) + 2 * projectiveVanishingOrder v W'.a₆ := by
+      rw [hDeltaForm, order_neg2, order_mul4 v (by norm_num) (pow_ne_zero _ hA6Ne),
         order_pow2]
       push_cast
       ring
     have hOrd432 := order_le_of_mul_eq_six_pow_twelve v 432 5038848 (by norm_num)
     have hOrd432Nonneg := vanishingOrder_natCast_nonneg v 432 (by norm_num)
-    refine ⟨W', (hImported m).2 ⟨?_, ?_, ?_, ?_, ?_⟩, hDeltaAux, by omega, by omega⟩
+    refine ⟨W', (hImported m).2 ⟨?_, ?_, ?_, ?_, ?_⟩, hDeltaNe15, by omega, by omega⟩
     · rw [s₁]; simp [DivAt2]
     · rw [s₂]; simp [DivAt2]
     · rw [s₃]; simp [DivAt2]
-    · rw [s₄, haFour, mul_zero]; simp [DivAt2]
-    · rw [divAt_iff_le_order v hProduct2]
+    · rw [s₄, hA4_3, mul_zero]; simp [DivAt2]
+    · rw [divAt_iff_le_order v hA6Ne]
       omega
-  · have haSix : (C₀ • W).a₆ = 0 := by
+  · have hA6_2 : (C₀ • W).a₆ = 0 := by
       have : (-864 : F) * (C₀ • W).a₆ = 0 := by rw [← e₆, f₆, h6, mul_zero]
       simpa using this
-    have haFour : (C₀ • W).a₄ ≠ 0 := by
+    have hA4_3 : (C₀ • W).a₄ ≠ 0 := by
       intro h
       apply hIsUnit2
-      rw [hDisc2, haSix, h]
+      rw [hDisc2, hA6_2, h]
       ring
     set m : ℤ := projectiveVanishingOrder v (C₀ • W).a₄ / 4
-    obtain ⟨s₁, s₂, s₃, s₄, s₆, hScaleSpec10⟩ := short_weierstrass_scaling (C₀ • W) h₁ h₂ h₃ (hc m)
+    obtain ⟨s₁, s₂, s₃, s₄, s₆, hDeltaEq15⟩ := short_weierstrass_scaling (C₀ • W) h₁ h₂ h₃ (hc m)
     set W' := (⟨(Units.mk0 _ (hc m))⁻¹, 0, 0, 0⟩ : VariableChange F) • C₀ • W
     have hFour2 : W'.a₄ ≠ 0 := by
       rw [s₄]
-      exact mul_ne_zero (pow_ne_zero _ (hc m)) haFour
+      exact mul_ne_zero (pow_ne_zero _ (hc m)) hA4_3
     have K_mul_Co_le_first_aux_constant : projectiveVanishingOrder v W'.a₄ = -4 * m + projectiveVanishingOrder v (C₀ • W).a₄ := by
-      rw [s₄, order_mul4 v (pow_ne_zero _ (hc m)) haFour, order_pow2, hSpecialization9]
+      rw [s₄, order_mul4 v (pow_ne_zero _ (hc m)) hA4_3, order_pow2, hSpecialization9]
       push_cast
       ring
-    have hDiscEq : W'.Δ = -(((64 : ℕ) : F) * W'.a₄ ^ 3) := by
-      rw [hScaleSpec10, s₄, hDisc2, haSix]
+    have hDeltaForm : W'.Δ = -(((64 : ℕ) : F) * W'.a₄ ^ 3) := by
+      rw [hDeltaEq15, s₄, hDisc2, hA6_2]
       push_cast
       ring
-    have hDeltaAux : W'.Δ ≠ 0 := by
-      rw [hDiscEq]
+    have hDeltaNe15 : W'.Δ ≠ 0 := by
+      rw [hDeltaForm]
       exact neg_ne_zero.2 (mul_ne_zero (by norm_num) (pow_ne_zero _ hFour2))
-    have hDiscOrd : projectiveVanishingOrder v W'.Δ = projectiveVanishingOrder v ((64 : ℕ) : F) + 3 * projectiveVanishingOrder v W'.a₄ := by
-      rw [hDiscEq, order_neg2, order_mul4 v (by norm_num) (pow_ne_zero _ hFour2),
+    have hOrderDelta2 : projectiveVanishingOrder v W'.Δ = projectiveVanishingOrder v ((64 : ℕ) : F) + 3 * projectiveVanishingOrder v W'.a₄ := by
+      rw [hDeltaForm, order_neg2, order_mul4 v (by norm_num) (pow_ne_zero _ hFour2),
         order_pow2]
       push_cast
       ring
     have hOrd64 := order_le_of_mul_eq_six_pow_twelve v 64 34012224 (by norm_num)
     have hOrd64Nonneg := vanishingOrder_natCast_nonneg v 64 (by norm_num)
-    refine ⟨W', (hImported m).2 ⟨?_, ?_, ?_, ?_, ?_⟩, hDeltaAux, by omega, by omega⟩
+    refine ⟨W', (hImported m).2 ⟨?_, ?_, ?_, ?_, ?_⟩, hDeltaNe15, by omega, by omega⟩
     · rw [s₁]; simp [DivAt2]
     · rw [s₂]; simp [DivAt2]
     · rw [s₃]; simp [DivAt2]
     · rw [divAt_iff_le_order v hFour2]
       omega
-    · rw [s₆, haSix, mul_zero]; simp [DivAt2]
+    · rw [s₆, hA6_2, mul_zero]; simp [DivAt2]
 
 end Model
 
@@ -242,8 +242,8 @@ private lemma exceptional_condExp_eq_two (W : WeierstrassCurve F) (hΔ : W.Δ �
   · apply hnc
     rw [variableChange_c₄, h4, mul_zero]
     simp [DivAt2]
-  · have hProduct2 : (C • W).c₆ = 0 := by rw [variableChange_c₆, h6, mul_zero]
-    have hDeltaAux : (C • W).Δ ≠ 0 := by
+  · have hA6Ne : (C • W).c₆ = 0 := by rw [variableChange_c₆, h6, mul_zero]
+    have hDeltaNe15 : (C • W).Δ ≠ 0 := by
       rw [variableChange_Δ]
       exact mul_ne_zero (pow_ne_zero     _ hu) hΔ
     have hNormC4 : (C • W).c₄ ≠ 0 := by
@@ -253,15 +253,15 @@ private lemma exceptional_condExp_eq_two (W : WeierstrassCurve F) (hΔ : W.Δ �
       simp [DivAt2]
     obtain ⟨i₄, hIntC4⟩ := integral_c4_and_discriminant      v hint
     rw [divAt_iff_le_order v hNormC4] at            i₄ hnc
-    rw [divAt_iff_le_order v hDeltaAux] at            hIntC4
+    rw [divAt_iff_le_order v hDeltaNe15] at            hIntC4
     have rel : (1728 : F) * (C • W).Δ    = (C • W).c₄ ^ 3 := by
-      rw [c_relation, hProduct2]
+      rw [c_relation, hA6Ne]
       ring
     have e := congrArg (projectiveVanishingOrder v) rel
-    rw [order_mul4 v (by norm_num)          hDeltaAux, order_pow2] at e
+    rw [order_mul4 v (by norm_num)          hDeltaNe15, order_pow2] at e
     have hOrd1728 : 0 ≤ projectiveVanishingOrder v (1728 : F) := by
       simpa using vanishingOrder_natCast_nonneg                v 1728 (by norm_num)
-    have hle := minDiscOrd_le_model_order v                ⟨⟨C, rfl⟩, hint⟩ hDeltaAux (by simpa using hIntC4)
+    have hle := minDiscOrd_le_model_order v                ⟨⟨C, rfl⟩, hint⟩ hDeltaNe15 (by simpa using hIntC4)
     push_cast at i₄ hnc hIntC4 e
     omega
 
@@ -274,8 +274,8 @@ private lemma exceptional_minDiscOrd_le (W : WeierstrassCurve F) (hΔ : W.Δ ≠
     push_cast
     omega
   · rw [exceptional_condExp_eq_two v W hΔ hj h0]
-    obtain ⟨W', hW', hDeltaAux, hpos, hle⟩ := exists_exceptional_model_order_le v W hΔ hj
-    have := minDiscOrd_le_model_order v hW' hDeltaAux hpos
+    obtain ⟨W', hW', hDeltaNe15, hpos, hle⟩ := exists_exceptional_model_order_le v W hΔ hj
+    have := minDiscOrd_le_model_order v hW' hDeltaNe15 hpos
     push_cast
     omega
 

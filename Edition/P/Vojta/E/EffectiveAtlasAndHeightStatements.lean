@@ -75,7 +75,8 @@ def AtlasExistenceReduction : Prop := ValuationCoverByAlgebras → FiniteAtlasEx
 def AtlasSearchReduction : Prop := SignedPolynomialCorrectness → FiniteAtlasExistence → CertificateSearchTotal
 def CertificateBoundReduction : Prop := SignedPolynomialCorrectness → ∀ G G', Lift G G' → SearchCertificateAtlasBound G'
 def EncodingBoundReduction : Prop := ∀ G G', Lift G G' → SearchInputEncodingBound G'
-def BoundedAtlasReduction : Prop := V.DualDerivationsExist → SignedPolynomialCorrectness → ∀ h G G', Lift G G' → (∀ b, certificateSearchBound h b ≤ G b) →
+def BoundedAtlasReduction : Prop := V.DualDerivationsExist → SignedPolynomialCorrectness → ∀ h G G', Lift G G' →
+    (∀ b, certificateSearchBound h b ≤ G b) →
   Size2.BoxEstimates G → Field.ChartDescentStatement G → SearchInputEncodingBound G → SearchCertificateAtlasBound G → BoundedAtlas G'
 def ChartHeightReduction : Prop := TrdegOverRational → RationalDerivationBasis → PluriFormEvaluation → ChartDifferentialExpansion →
   DivisorialRegularity → LocalFormGenerator → ∀ G G', Lift G G' → Size2.BoxEstimates G → BoundedAtlas G →

@@ -19,7 +19,8 @@ variable {F : Type} [Field F] [NumberField F]
 def IsIntegralAtGoodReductionAwayFrom (a b c x : F) : Prop := ∀ (w : FinitePlace F) (u : F), w 6 = 1 → w c = 1 → w (u ^ 4 * a) ≤ 1 →
   w (u ^ 6 * b) ≤ 1 → w (u ^ 12 * (4 * a ^ 3 + 27 * b ^ 2)) = 1 → w (u ^ 2 * x) ≤ 1
 
-def integralPointsAwayFrom (a b c : F) : Set (F × F) := {p | p.2 ^ 2 = p.1 ^ 3 + a * p.1 + b ∧ IsIntegralAtGoodReductionAwayFrom a b c p.1}
+def integralPointsAwayFrom (a b c : F) : Set (F × F) := {p | p.2 ^ 2 = p.1 ^ 3 + a * p.1 + b ∧
+    IsIntegralAtGoodReductionAwayFrom a b c p.1}
 
 def weightedPointHeight2 (a b x : F) : ℝ := logHeight ![x ^ 6, a ^ 3, b ^ 2] / (12 * finrank ℚ F)
 
@@ -59,7 +60,8 @@ def IntegralAndThueCorollaries : Prop :=
   ((LogJacobianHeightBound3 {1} fun C L => C * (1 + L)) → RationalIntegralPointBound ∧ LargeValueThueBound ∧ FixedFormThueBound) ∧
   ((∀ d, LogJacobianHeightBound3 {d} fun C L => C * (1 + L)) → FixedFieldIntegralPointBound) ∧
   ((LogJacobianHeightBound3 Set.univ fun C L => C * (1 + L)) → ManyPointsScalingHeightBound) ∧
-  ((∀ d, LogJacobianHeightBound3 {d} fun C L => L + C) → FixedDegreeIntegralPointBound) ∧ (PlaneModelZeroCountBound → NumberFieldThueBound)
+  ((∀ d, LogJacobianHeightBound3 {d} fun C L => L + C) → FixedDegreeIntegralPointBound) ∧ (PlaneModelZeroCountBound →
+      NumberFieldThueBound)
 
 def SuperellipticModelExistence : Prop := ∀ (k : Type) [Field k] [CharZero k] (n : ℕ) (φ : k[X]) (m : k), 0 < n → m ≠ 0 →
   Squarefree φ → 0 < φ.natDegree → ∃ (K : Type) (_ : Field K) (_ : Algebra k K) (t y : K) (D : Derivation k K K),
@@ -101,19 +103,29 @@ def SmallPrimitiveThueSolutionBound : Prop := ∀ n, 3 ≤ n → ∀ r : ℕ, �
     (∀ p ∈ T, homogeneousEval n φ p.1 p.2 = m ∧ IsCoprime p.1 p.2) → N < T.encard →
       ∃ p ∈ T, max |p.1| |p.2| ^ r ≤ N * H ^ N * |m|
 
-def FormBoundsImplySuperellipticGenus : Prop := RegularDualBasisExistence → DifferentialBasisProperties → TraceDualCriterion → SuperellipticGenusLowerBound
-def TowerImpliesSmallMassPoint : Prop := HasBoundedFibers → SuperellipticModelExistence → IndependentCurveCopiesExistence → SimultaneousPointSpecialization → SmallHeight.GeneratedFieldHeightBound → EllipticLocalEstimates →
-  WeightedMassHeightProperties → ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err → SmallWeightedMassPointBound 𝒟 err
-def SmallMassImpliesFixedFieldBound : Prop := WeightedMassHeightProperties → NumberFieldHeightFacts → ∀ d, (SmallWeightedMassPointBound {d} fun C L => C * (1 + L)) →
+def FormBoundsImplySuperellipticGenus : Prop := RegularDualBasisExistence → DifferentialBasisProperties →
+    TraceDualCriterion → SuperellipticGenusLowerBound
+def TowerImpliesSmallMassPoint : Prop := HasBoundedFibers → SuperellipticModelExistence →
+    IndependentCurveCopiesExistence → SimultaneousPointSpecialization → SmallHeight.GeneratedFieldHeightBound →
+    EllipticLocalEstimates →
+  WeightedMassHeightProperties → ∀ 𝒟 err, (∀ L, 0 ≤ L → Monotone fun C => err C L) → TowerConstants2 𝒟 err →
+      SmallWeightedMassPointBound 𝒟 err
+def SmallMassImpliesFixedFieldBound : Prop := WeightedMassHeightProperties → NumberFieldHeightFacts →
+    ∀ d, (SmallWeightedMassPointBound {d} fun C L => C * (1 + L)) →
   ∀ (F : Type) [Field F] [NumberField F] (c : F), finrank ℚ F = d → c ≠ 0 → ∃ N : ℕ, ∀ a b : F,
     4 * a ^ 3 + 27 * b ^ 2 ≠ 0 → (integralPointsAwayFrom a b c).encard ≤ N
 def RationalAwayBoundImpliesPointBound : Prop :=
   (∃ N : ℕ, ∀ a b : ℚ, 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 → (integralPointsAwayFrom a b 1).encard ≤ N) → RationalIntegralPointBound
-def SmallMassImpliesScalingBound : Prop := WeightedMassHeightProperties → (SmallWeightedMassPointBound Set.univ fun C L => C * (1 + L)) → ManyPointsScalingHeightBound
-def SmallMassImpliesFixedDegreeBound : Prop := WeightedMassHeightProperties → NumberFieldHeightFacts → (∀ d, SmallWeightedMassPointBound {d} fun C L => L + C) → FixedDegreeIntegralPointBound
-def TowerImpliesSmallThueSolution : Prop := HasBoundedFibers → SuperellipticModelExistence → IndependentCurveCopiesExistence → SimultaneousPointSpecialization → SmallHeight.GeneratedFieldHeightBound → BinaryFormGradientBounds →
+def SmallMassImpliesScalingBound : Prop := WeightedMassHeightProperties → (SmallWeightedMassPointBound Set.univ fun C L =>
+    C * (1 + L)) → ManyPointsScalingHeightBound
+def SmallMassImpliesFixedDegreeBound : Prop := WeightedMassHeightProperties → NumberFieldHeightFacts → (∀ d,
+    SmallWeightedMassPointBound {d} fun C L => L + C) → FixedDegreeIntegralPointBound
+def TowerImpliesSmallThueSolution : Prop := HasBoundedFibers → SuperellipticModelExistence →
+    IndependentCurveCopiesExistence → SimultaneousPointSpecialization → SmallHeight.GeneratedFieldHeightBound →
+    BinaryFormGradientBounds →
   (TowerConstants2 {1} fun C L => C * (1 + L)) → SmallPrimitiveThueSolutionBound
 def SmallThueBoundImpliesLargeAndFixedBounds : Prop := SmallPrimitiveThueSolutionBound → LargeValueThueBound ∧ FixedFormThueBound
-def CurveBoundImpliesNumberFieldThue : Prop := SuperellipticModelExistence → SuperellipticGenusLowerBound → PlaneModelZeroCountBound → NumberFieldThueBound
+def CurveBoundImpliesNumberFieldThue : Prop := SuperellipticModelExistence → SuperellipticGenusLowerBound →
+    PlaneModelZeroCountBound → NumberFieldThueBound
 
 end ArithmeticResults.Integral

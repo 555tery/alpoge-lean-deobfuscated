@@ -51,11 +51,11 @@ theorem sum_step_index_eq_sum_range (f : ℕ → ℝ) : ∑ i ∈ Finset.Ioc (-(
   all_goals first | (intros; omega) | (congr 1; omega)
 
 theorem sum_rho_eq_radius_add_first_moments : ∑ e ∈ Finset.range (2 * E.degree2), E.rho2 (e + 1) = E.degree2 + ∑ v, (E.z v).mean2 := by
-  have exists_cubic_dominant := E.dim_sections_shift 0
+  have hE0Spec := E.dim_sections_shift 0
   have zero : FiniteRankModel.size2 (E.product_le_sections 0) = 0 := by rw [SubmoduleModel.Sub.eq_of_isEmpty (E.product_le_sections 0) ⊥, FiniteRankModel.dim_bot]
-  rw [zero_add (2 * E.degree2)] at exists_cubic_dominant
+  rw [zero_add (2 * E.degree2)] at hE0Spec
   refine (Finset.sum_range_sub (fun e => FiniteRankModel.size2 (E.product_le_sections e)) _).trans ?_
-  rw [zero, exists_cubic_dominant, A.mass2, Finset.sum_add_distrib]
+  rw [zero, hE0Spec, A.mass2, Finset.sum_add_distrib]
   simp [Data2.degree2, add_comm]
 
 theorem truncated_pairing_generated_zero (z : A.M.F) (R : ℕ) : (E.generatedFamily 0).truncatedLocalPairing 1 z R = 0 := by
@@ -209,7 +209,7 @@ theorem op_mono {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι A.Coo
 
 theorem op_frobenius_lift_le_origin {ι : Type} [Fintype ι] (t : Matrix Unit ι A.CoordPolynomial) (S : A.M.Sub ι) :
     A.B.op ℓ t (A.B.placeImage ℓ S) ≤ (A.bracket2 ℓ).T.o := by
-  refine (A.B.opMatrixCompat ℓ t S).trans ?_
+  refine (A.B.op_sub ℓ t S).trans ?_
   rw [← (A.bracket2 ℓ).lift_top2, ← A.B.embeddingEq]
   exact (A.B.placeImage ℓ).mono le_top
 
@@ -237,7 +237,7 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
   have hΓ := h A E (s : A.F) j hk hs'
   have coef : ∀ i, A.B.op ℓ (C i) (A.B.placeImage ℓ (E.product_le_sections (j + 1))) ≤ A.B.placeImage ℓ (V i) := by
     intro i
-    refine (A.B.opMatrixCompat ℓ _ _).trans ((A.B.placeImage ℓ).mono ((SubmoduleModel.Sub.map_mono2 _ hΓ).trans ?_))
+    refine (A.B.op_sub ℓ _ _).trans ((A.B.placeImage ℓ).mono ((SubmoduleModel.Sub.map_mono2 _ hΓ).trans ?_))
     have hg : (!![1, -(s : A.F); 0, 1] : Matrix (Fin 2) (Fin 2) A.F) * g.map
         (algebraMap A.CoordPolynomial A.F) = 1 := by
       ext a b
@@ -274,7 +274,7 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Matrix.smul_mul, unit_matrix_mul_eq_smul]
   have key : (A.B.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤ Y := by
-    rw [← A.B.opIntMatrixCast, hEvSum]
+    rw [← A.B.op_intMatrix, hEvSum]
     refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (E.product_le_sections (j + 1))) ≤ Y)
       (fun a b ha hb => (A.B.op_add ℓ a b _).trans (sup_le ha hb)) ?_ fun i _ => ?_
     · rw [← Matrix.mul_zero (M := (Matrix.of fun _ _ : Unit => u ^ G : Matrix Unit Unit A.CoordPolynomial))
@@ -283,7 +283,7 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
       exact le_sup_of_le_right (op_mono A ℓ _ (op_frobenius_lift_le_origin A ℓ _ _))
     rcases lt_or_ge (i : ℕ) G with hi | hi
     · rw [A.B.op_mul]
-      refine le_sup_of_le_left ((op_mono A ℓ _ (coef i)).trans ((A.B.opMatrixCompat ℓ _ _).trans
+      refine le_sup_of_le_left ((op_mono A ℓ _ (coef i)).trans ((A.B.op_sub ℓ _ _).trans
         ((A.B.placeImage ℓ).mono ((map_unit_scalar_le A _ _).trans (Filtration2.anti _ ?_)))))
       have : ((i : ℕ) : ℝ) ≤ G := by exact_mod_cast hi.le
       have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
@@ -344,10 +344,10 @@ theorem centered_norm_generic_fiber_eq (A : LocalExpansionData) {k : ℕ} (E : A
 end PrimePowerFiberComparison
 
 open PrimePowerFiberComparison in
-theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEvalDefectBound) (hConstraint2 : TowerAuxiliary.FiberLocalPairingLowerBound) : PrimePowerFiberDistanceBound := by
+theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEvalDefectBound) (pairingLower : TowerAuxiliary.FiberLocalPairingLowerBound) : PrimePowerFiberDistanceBound := by
   intro A k R H N z C hk hN
   have kpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
-  have hRadius : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
+  have hRadiusEq : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
   have hs0 : ∀ v, (0 : A.CoordPolynomial) ≠ N v := fun v h => by
     have e : (0 : ℤ) = N v := by exact_mod_cast h
     linarith [hN v]
@@ -365,7 +365,7 @@ theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEv
       have h := Real.log_natCast_nonneg (2 * H * (k * R))
       push_cast at h
       exact h
-    simp only [boxErrorTerm, C.component2, hRadius, C.H_eq_map_weight]
+    simp only [boxErrorTerm, C.component2, hRadiusEq, C.H_eq_map_weight]
     push_cast
     nlinarith [mul_nonneg (sq_nonneg ((k : ℝ) * R)) hLogNonneg]
   have := Fact.mk q.2
@@ -384,7 +384,7 @@ theorem prime_power_distance_of_aux_bounds (hSumAux : TowerAuxiliary.TotalZeroEv
       rw [show (((k : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * ((k * R : ℕ) : ℝ) = R by push_cast; field_simp]
       exact Nat.ceil_natCast R
     rwa [e] at hzClose
-  have G := hConstraint2 A C.E q hOnCurve huPos.ne' huOnCurve hzApprox hzStep
+  have G := pairingLower A C.E q hOnCurve huPos.ne' huOnCurve hzApprox hzStep
   rw [hvu] at G
   push_cast at G
   have height_bound_of_offdiag := LocalModels.height_bound_of_offdiag A.mass2 C.E.toData2 hk 1 (by simp) (by simpa using hOnCurve) k (by simp)

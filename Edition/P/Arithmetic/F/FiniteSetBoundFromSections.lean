@@ -11,7 +11,8 @@ namespace ArithmeticCore.EffectiveSectionBounds
 
 open MvPolynomial NumberField Height Module V.Vojta HeightTransfer2
 
-theorem finiteSetBound_of_sectionBound (two : TwoIndependentDifferentials) {G G₁ G' : ℕ → ℕ} (hG : Good G) (hL : Lift G₁ G') (additionLawsExistIff : Size2.BoxEstimates G)
+theorem finiteSetBound_of_sectionBound (two : TwoIndependentDifferentials) {G G₁ G' : ℕ → ℕ} (hG : Good G) (hL :
+    Lift G₁ G') (additionLawsExistIff : Size2.BoxEstimates G)
     (sectionFamily_exists : QuantitativeMatrixDescent G G₁) (periodBounds_simplify : SectionHeightBound G) : FiniteSetHeightBound G' := by
   intro g M E ρ hM hE fin hundred_le_lam F _ _ y hy
   set d := finrank ℚ F

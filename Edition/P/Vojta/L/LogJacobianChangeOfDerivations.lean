@@ -76,7 +76,7 @@ theorem derivation_map_eq_sum_dual (ext : DerivationBasisExtensionality) {K₀ K
 
 theorem exists_independent_completion {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {s : ℕ} {α : Type} (W : Fin s ⊕ α → V) (hW : LinearIndependent K (W ∘ Sum.inl))
-    (hSpan : Submodule.span K (Set.range W) = ⊤) :
+    (hSpanTop4 : Submodule.span K (Set.range W) = ⊤) :
     ∃ (c : ℕ) (σ : Fin c → α), c + s = Module.finrank K V ∧
       LinearIndependent K (Sum.elim (W ∘ Sum.inr ∘ σ) (W ∘ Sum.inl)) := by
   classical
@@ -112,7 +112,7 @@ theorem exists_independent_completion {K V : Type} [Field K] [AddCommGroup V] [M
   refine ⟨Fintype.card RightFiber, fun i => (rightFiberEquiv i).1, le_antisymm ?_ ?_, hind⟩
   · simpa using hind.fintype_card_le_finrank
   · have htop : Submodule.span K (Set.range (Sum.elim (W ∘ Sum.inr ∘ fun i => (rightFiberEquiv i).1) (W ∘ Sum.inl))) = ⊤ := by
-      rw [eq_top_iff, ← hSpan, Submodule.span_le]
+      rw [eq_top_iff, ← hSpanTop4, Submodule.span_le]
       rintro _ ⟨x, rfl⟩
       refine Submodule.span_mono ?_ (hExtensionIndependent ⟨x, Set.mem_univ _, rfl⟩)
       rintro _ ⟨y, hy, rfl⟩
@@ -229,7 +229,7 @@ theorem log_jacobian_contraction : ContractionFromDualDerivations := by
   have hVExpansion : ∀ E : Derivation ℚ K K, V E = ∑ g, E (B g) • W g := fun E => funext fun m => by
     have h := derivation_map_eq_sum_dual ext (RingHom.id K) B hB D2 hDualBasis E (ι m)
     simpa [V, W, Finset.sum_apply] using h
-  have hSpan : Submodule.span K (Set.range W) = ⊤ := by
+  have hSpanTop4 : Submodule.span K (Set.range W) = ⊤ := by
     refine Submodule.eq_top_iff'.2 fun v => ?_
     have hVectorExpansion : v = ∑ l, v l • V (liftedDerivations l) := by
       funext m
@@ -250,7 +250,7 @@ theorem log_jacobian_contraction : ContractionFromDualDerivations := by
       rw [Finset.sum_comm]
       simp [← Finset.sum_mul, h1]
     simpa [hDOnT, hi] using h2
-  obtain ⟨c, σ, hcs, hli⟩ := exists_independent_completion W hWl hSpan
+  obtain ⟨c, σ, hcs, hli⟩ := exists_independent_completion W hWl hSpanTop4
   rw [Module.finrank_fintype_fun_eq_card, hcard] at hcs
   let δ : Fin c → Derivation ℚ K K := fun a => D2 (Sum.inr (σ a))
   let e : Fin c ⊕ Fin s ≃ Fin n := finSumFinEquiv.trans (finCongr hcs)

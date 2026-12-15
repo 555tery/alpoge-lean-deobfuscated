@@ -145,14 +145,14 @@ theorem two_le_levelBase {N t : ℕ} (hN : 1 ≤ N) : 2 ≤ baseScale3 N t := by
 section Types
 variable {F : Type} [Field F] [NumberField F]
 
-def placeMultiIndex (N q t : ℕ) (hN : 1 ≤ N) (fF2 : FinitePlace F → Fin q) (a : FinitePlace F → Fin N → ℕ)
+def placeMultiIndex (N q t : ℕ) (hN : 1 ≤ N) (finiteIndex3 : FinitePlace F → Fin q) (a : FinitePlace F → Fin N → ℕ)
     (v : FinitePlace F) : ControlIndex N q (rankBound2 N t) :=
-  (fF2 v, fun i => ⟨reducedExponent (baseScale3 N t) (a v) i,
+  (finiteIndex3 v, fun i => ⟨reducedExponent (baseScale3 N t) (a v) i,
     Nat.lt_succ_of_le ((exponent_rescaling_bounds N (baseScale3 N t) (a v) (two_le_levelBase hN)).1 i)⟩)
 
-def placeClassIdeal (N q t : ℕ) (hN : 1 ≤ N) (T : Finset (FinitePlace F)) (fF2 : FinitePlace F → Fin q)
+def placeClassIdeal (N q t : ℕ) (hN : 1 ≤ N) (T : Finset (FinitePlace F)) (finiteIndex3 : FinitePlace F → Fin q)
     (a : FinitePlace F → Fin N → ℕ) (g : ControlIndex N q (rankBound2 N t)) : Ideal (𝓞 F) :=
-  ∏ v ∈ T.filter (fun v => placeMultiIndex N q t hN fF2 a v = g), v.maximalIdeal.asIdeal ^ exponentDivisor (baseScale3 N t) (a v)
+  ∏ v ∈ T.filter (fun v => placeMultiIndex N q t hN finiteIndex3 a v = g), v.maximalIdeal.asIdeal ^ exponentDivisor (baseScale3 N t) (a v)
 
 end Types
 

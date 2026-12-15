@@ -46,7 +46,7 @@ private theorem scale_pow_rho_le_cubic_residual (hN : L.ParameterConditions) : (
 
 private theorem cubic_residual_eta_le_one (hN : L.ParameterConditions) : 8 * (L.S.depth5 : ℝ) * L.S.η ≤ 1 := by
   have h := hN.low.2.2.1
-  have hη := L.S.etaPos
+  have hη := L.S.inv_sq_pos
   have h₀ : 0 ≤ 8 * (L.S.depth5 : ℝ) * L.S.η := by positivity
   have h₁ := Real.sq_sqrt h₀
   unfold IntervalDimensionModel.translateWitt at h
@@ -77,7 +77,7 @@ private theorem sqrt_sum_le_scale_eps (hN : L.ParameterConditions) {μ : ℝ}
       (L.U : ℝ) ^ 13 * (L.ε / 2) := by
   have hu := hundred_le_scale hN
   have hl := one_le_lam hN
-  have hη := L.S.etaPos
+  have hη := L.S.inv_sq_pos
   have hrm := cubic_residual_eta_le_one hN
   have hρ := scale_pow_rho_le_cubic_residual hN
   have e₁ : √(4 * ((L.U : ℝ) ^ 13 * L.ρ) * L.S.η) ≤ 1 := by
@@ -114,7 +114,7 @@ private theorem error_le_pow_mul_h_div_three (hN : L.ParameterConditions) :
   have hl := one_le_lam hN
   have hρ := scale_pow_rho_le_cubic_residual hN
   have hc := L.S.additionLawsExistIff.nonneg
-  have hProductBound3 := hN.exponent_le_vanishing_bound
+  have hNumericBound := hN.exponent_le_vanishing_bound
   unfold boxErrorTerm LiftParameters.h
   push_cast
   set u : ℝ := (L.U : ℝ) with huDef
@@ -122,7 +122,7 @@ private theorem error_le_pow_mul_h_div_three (hN : L.ParameterConditions) :
   set lam : ℝ := (L.S.lam : ℝ) with hLamDef2
   set R : ℝ := (L.S.depth5 : ℝ) with hRDef2
   have hUPos : 0 < u := by linarith
-  have hlog : Real.log (2 * u ^ 13 * (u ^ 13 * ρ)) ≤ 2 * u ^ 13 * (u ^ 13 * ρ) :=
+  have hLogLeArgument : Real.log (2 * u ^ 13 * (u ^ 13 * ρ)) ≤ 2 * u ^ 13 * (u ^ 13 * ρ) :=
     Real.log_le_self (by positivity)
   have h₁ : L.S.c₀ * (u ^ 13 * ρ) ^ 2 * Real.log (2 * u ^ 13 * (u ^ 13 * ρ)) ≤
       2 * (L.S.c₀ * u ^ 52 * ρ ^ 3) := by
@@ -134,7 +134,7 @@ private theorem error_le_pow_mul_h_div_three (hN : L.ParameterConditions) :
   have h₃ : L.S.c₀ * u ^ 105 * ρ ^ 3 ≤ L.J := by
     calc L.S.c₀ * u ^ 105 * ρ ^ 3 = u ^ 60 * (L.S.c₀ * (u ^ 45 * ρ ^ 3)) := by ring
       _ ≤ u ^ 60 * (L.S.c₀ * R ^ 3) := by gcongr
-      _ ≤ L.J := hProductBound3
+      _ ≤ L.J := hNumericBound
   have h₄ : 2 * (L.S.c₀ * u ^ 52 * ρ ^ 3) ≤ L.S.c₀ * u ^ 105 * ρ ^ 3 := by
     have : (2 : ℝ) ≤ u ^ 53 :=
       le_trans (by norm_num) (hu.trans (le_self_pow₀ (by linarith) (by norm_num)))
@@ -196,7 +196,7 @@ private theorem top_add_house_errors_le_pow_mul_top (hN : L.ParameterConditions)
   set ρ : ℝ := (L.ρ : ℝ) with hRhoDef2
   set lam : ℝ := (L.S.lam : ℝ) with hLamDef2
   have hUPos : 0 < u := by linarith
-  have hBoundAux : 0 ≤ ρ := Nat.cast_nonneg _
+  have hRhoNonneg : 0 ≤ ρ := Nat.cast_nonneg _
   have hq : 0 ≤ lam ^ 2 * L.J := by positivity
   have h₁ : (u ^ 13 * ρ) ^ 2 ≤ 4 * u ^ 44 * lam ^ 2 := by
     calc (u ^ 13 * ρ) ^ 2 ≤ (u ^ 13 * (2 * u ^ 9 * lam)) ^ 2 := by gcongr
@@ -238,7 +238,7 @@ private theorem transfer_sum_le_half_mu (hN : L.ParameterConditions) :
   have hu := hundred_le_scale hN
   have hρ := scale_pow_rho_le_cubic_residual hN
   have hIndexJ := one_le_J hN
-  have hη := L.S.etaPos
+  have hη := L.S.inv_sq_pos
   have htop := top_nonneg hN
   obtain ⟨-, hμ, hμ', -⟩ := hN.levelBounds3
   set u : ℝ := (L.U : ℝ) with huDef
@@ -273,26 +273,26 @@ private theorem transfer_sum_le_half_mu (hN : L.ParameterConditions) :
 end Bounds
 
 theorem lift_combine_step : liftCombineStep := by
-  intro hSlopeInput hBaseIntermediate bounded_exponent_order_properties A n L hN 𝒜 σ _ _ _ _ B _ Z w o top bot y g c m hle hsum hLabelBound hy
+  intro hBaseInput hBaseIntermediate bounded_exponent_order_properties A n L hN 𝒜 σ _ _ _ _ B _ Z w o top bot y g c m hle hsum hLabelBound hy
     hMost
-  have hM := hSlopeInput L.S
+  have hM := hBaseInput L.S
   have hU₀ : 0 < L.U := by have := hN.hundred_le_scale.1; omega
-  obtain ⟨-, -, -, -, hCombo13Eq2⟩ := bounded_exponent_order_properties L.S o hle
-  obtain ⟨hint, hMass⟩ := hCombo13Eq2 top bot hLabelBound
-  have growthLabelNode : ∀ v : Fin (L.U ^ 13), |(-(((v : ℕ) : ℤ) + 1))| ≤ ((L.U ^ 13 : ℕ) : ℤ) :=
+  obtain ⟨-, -, -, -, hLabelProperties⟩ := bounded_exponent_order_properties L.S o hle
+  obtain ⟨hint, hLabelCondition⟩ := hLabelProperties top bot hLabelBound
+  have hAbsNegSuccLe : ∀ v : Fin (L.U ^ 13), |(-(((v : ℕ) : ℤ) + 1))| ≤ ((L.U ^ 13 : ℕ) : ℤ) :=
     fun v => by
       rw [abs_neg, abs_of_nonneg (by positivity)]
       exact_mod_cast Nat.succ_le_of_lt v.2
   have hex : Nonempty (A.SaturatedFiltration (L.U ^ 13) L.ρ (L.U ^ 13) (fun v => -((v : ℕ) + 1))
       fun v => g v • y) :=
-    L.S.additionLawsExistIff.saturated_of_lift_base.of_dense (L.U ^ 13) L.ρ (L.U ^ 13) _ _ (fun v v' h => Fin.ext (by simpa using h))
-      growthLabelNode (Nat.one_le_pow _ _ hU₀) fun v => ⟨hy.1.modularAction (g v), FiltrationApproximation.isIntegerStep_modularAction hy.2.1 (g v)⟩
+    L.S.additionLawsExistIff.saturated_of_lift_base.exists_of_lt_card (L.U ^ 13) L.ρ (L.U ^ 13) _ _ (fun v v' h => Fin.ext (by simpa using h))
+      hAbsNegSuccLe (Nat.one_le_pow _ _ hU₀) fun v => ⟨hy.1.modularAction (g v), FiltrationApproximation.isIntegerStep_modularAction hy.2.1 (g v)⟩
   obtain ⟨C⟩ := hex
   refine ⟨C, fun s hs hsN => ?_⟩
-  have hLevelAvoid : ∀ v : Fin (L.U ^ 13), s ≠ ((-(((v : ℕ) : ℤ) + 1) : ℤ) : A.CoordPolynomial) := fun v => hsN v v.2
-  have hSumD : ∑ v : Fin (L.U ^ 13), A.D (g v • y) ≤ (L.U : ℝ) ^ 13 * L.top := by
-    have hDSpec : ∀ v, A.D (g v • y) = A.D y := fun v => A.D_modularAction (g v) hy.1
-    rw [Finset.sum_congr rfl fun v _ => hDSpec v, Finset.sum_const, Finset.card_univ,
+  have hSNeNegSucc : ∀ v : Fin (L.U ^ 13), s ≠ ((-(((v : ℕ) : ℤ) + 1) : ℤ) : A.CoordPolynomial) := fun v => hsN v v.2
+  have hSumDLe : ∑ v : Fin (L.U ^ 13), A.D (g v • y) ≤ (L.U : ℝ) ^ 13 * L.top := by
+    have hDInvariant : ∀ v, A.D (g v • y) = A.D y := fun v => A.D_modularAction (g v) hy.1
+    rw [Finset.sum_congr rfl fun v _ => hDInvariant v, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul]
     push_cast
     exact mul_le_mul_of_nonneg_left hy.2.2 (by positivity)
@@ -306,16 +306,16 @@ theorem lift_combine_step : liftCombineStep := by
   have hμ : (activeTopCount top o : ℝ) * L.S.κ ≤ L.U * (2 / 5 * (L.S.lam : ℝ) ^ 2) := by
     have h₁ : (activeTopCount top o : ℝ) ≤ L.U := by
       exact_mod_cast (top_order_sum_le (hLabelBound.1.comp Sum.inl_injective) o).trans hsum
-    exact mul_le_mul h₁ hN.lam.2.2 L.S.hKappaNonneg (Nat.cast_nonneg _)
-  have hFiberSum := hBaseIntermediate L.S Z w (orderIndicator o) top bot C s (c * L.ε) (95 * L.π) m
-    ((L.U : ℝ) ^ 14 * L.top) (3 * L.J) (activeTopCount top o * L.S.κ) hLabelBound.1 hint hMass.le hLevelAvoid
+    exact mul_le_mul h₁ hN.lam.2.2 L.S.kappa_nonneg3 (Nat.cast_nonneg _)
+  have hBaseEstimate := hBaseIntermediate L.S Z w (orderIndicator o) top bot C s (c * L.ε) (95 * L.π) m
+    ((L.U : ℝ) ^ 14 * L.top) (3 * L.J) (activeTopCount top o * L.S.κ) hLabelBound.1 hint hLabelCondition.le hSNeNegSucc
     hN.low.2.2.2 hX hT hMost
-  have hH := L.S.additionLawsExistIff.saturated_of_lift_base.height C s hLevelAvoid
+  have hH := L.S.additionLawsExistIff.saturated_of_lift_base.height C s hSNeNegSucc
   refine ⟨⟨hH.1, hH.2.1, hH.2.2.trans ?_⟩, ?_⟩
   · have := top_add_house_errors_le_pow_mul_top hN hs
     push_cast at this ⊢
     linarith
-  · have hSumLe : ((L.U ^ 13 : ℕ) : ℝ) * (c * L.ε) + √(4 * (((L.U ^ 13 : ℕ) : ℝ) * L.ρ) * L.S.η) +
+  · have hCombinedEstimate : ((L.U ^ 13 : ℕ) : ℝ) * (c * L.ε) + √(4 * (((L.U ^ 13 : ℕ) : ℝ) * L.ρ) * L.S.η) +
         √(2 * ((L.U ^ 13 : ℕ) : ℝ) * (activeTopCount top o * L.S.κ)) ≤
         (L.U : ℝ) ^ 13 * (c * L.ε + L.ε / 2) := by
       have := sqrt_sum_le_scale_eps hN hμ
@@ -326,6 +326,6 @@ theorem lift_combine_step : liftCombineStep := by
       have := transfer_sum_le_half_mu hN
       push_cast
       linarith
-    exact hM.mono hFiberSum hwt fun P _ hP => ⟨hP.1, fun E hE => (hP.2 E hE).trans hSumLe⟩
+    exact hM.mono hBaseEstimate hwt fun P _ hP => ⟨hP.1, fun E hE => (hP.2 E hE).trans hCombinedEstimate⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

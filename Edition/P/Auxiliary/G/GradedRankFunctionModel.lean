@@ -45,7 +45,8 @@ private def GradedRankFunction.toMatrixNorm {R T : Type} [CommRing R] [Preorder 
       fun _ _ _ => le_top).2
     rw [Sum.elim_lam_const_lam_const] at h
     exact_mod_cast h
-theorem GradedRankFunction.exists_surjective_strict_of_complete {R T : Type} [CommRing R] [Preorder T] [OrderTop T] (r : GradedRankFunction R T) :
+theorem GradedRankFunction.exists_surjective_strict_of_complete {R T : Type} [CommRing R] [Preorder T]
+    [OrderTop T] (r : GradedRankFunction R T) :
     ∃ (M : FiniteRankModel.{0} R) (U : T → M.Sub Unit), Monotone U ∧ U ⊤ = ⊤ ∧
       ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (a : ι → T) (t : Matrix κ ι R),
         FiniteRankModel.size2 (M := M) (⨆ i, SubmoduleModel.Sub.mapVector (fun k => t k i) (U (a i))) = r.rk (fun _ => ⊤) a t :=

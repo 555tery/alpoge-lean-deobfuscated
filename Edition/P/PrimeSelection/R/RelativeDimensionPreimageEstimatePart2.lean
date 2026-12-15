@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex dualIndexWeight)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount four_point_height_bound)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount coordinatesOverSlots)
 
 section Images
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
@@ -74,15 +74,15 @@ theorem lowerRelativeBound : lowerLengthReduction := by
   have hExtensionRelation : (Z.G.sub2 H).mapEnd f ≤ Z.L.lift (initialNodeLabel S.X.toGeometricPoint2 P (.t z T x)) := by
     refine le_trans ?_ (controlledApprox p ι dep n a e σ S z T x hT).1
     refine le_sup_of_le_left (EndomorphismTheory.map_end_mono f (Z.G.sub_mono_on_support fun t ht _ => ?_))
-    have hcard : ((four_point_height_bound dep T).card : ℝ) ≤ Fintype.card (CoordIndex dep) := by
+    have hcard : ((coordinatesOverSlots dep T).card : ℝ) ≤ Fintype.card (CoordIndex dep) := by
       exact_mod_cast Finset.card_le_univ _
-    have hle := Finset.sum_le_card_nsmul (four_point_height_bound dep T)
+    have hle := Finset.sum_le_card_nsmul (coordinatesOverSlots dep T)
       (fun β => scaledCoord2 p t β - P.Δ + 6) (P.Δ + 9) fun β _ => by linarith [(ht β).2]
     rw [nsmul_eq_mul] at hle
     have heNLeXN : e * P.N ≤ x * P.N := mul_le_mul_of_nonneg_right hx hNPos.le
-    have : ((four_point_height_bound dep T).card : ℝ) * (P.Δ + 9) ≤
+    have : ((coordinatesOverSlots dep T).card : ℝ) * (P.Δ + 9) ≤
         Fintype.card (CoordIndex dep) * (P.Δ + 9) := mul_le_mul_of_nonneg_right hcard (by linarith)
-    change ∑ β ∈ four_point_height_bound dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ x * P.N
+    change ∑ β ∈ coordinatesOverSlots dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ x * P.N
     nlinarith
   obtain ⟨hK0, hLowGap, -⟩ := eventuallyLowGapTop p ι dep n a e σ S
   obtain ⟨⟨hEmbedEq, hKM⟩, -, hGenerated⟩ := word p ι dep n a e σ S K hK

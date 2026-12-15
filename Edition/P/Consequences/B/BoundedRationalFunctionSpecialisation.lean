@@ -236,7 +236,7 @@ private theorem aeval_clear_denominators {κ F : Type} [Fintype κ] [CommRing F]
 
 theorem specialise_quotients_aeval_ne_zero {E Ω ι κ : Type} [Field E] [Field Ω] [Algebra E Ω] [Fintype κ] {G : ℕ → ℕ} (hG : Good G)
     {M g' g'' : ℕ} (hM : G (g' + g'' + Fintype.card κ) ≤ M) (W : ι → Ω) (x : ι → E)
-    (hActionAux : ∀ h : MvPolynomial ι ℤ, Bounded2 M h → aeval W h ≠ 0 → aeval x h ≠ 0) (a b : κ → MvPolynomial ι ℤ)
+    (hNonvanish16 : ∀ h : MvPolynomial ι ℤ, Bounded2 M h → aeval W h ≠ 0 → aeval x h ≠ 0) (a b : κ → MvPolynomial ι ℤ)
     (hab : ∀ j, Bounded2 g' (a j) ∧ Bounded2 g' (b j)) (w : κ → Ω) (hb : ∀ j, aeval W (b j) ≠ 0)
     (hw : ∀ j, aeval W (b j) * w j = aeval W (a j)) (f : MvPolynomial κ ℤ) (hf : Bounded2 g'' f)
     (hfw : aeval w f ≠ 0) : aeval (fun j => aeval x (a j) / aeval x (b j)) f ≠ 0 := by
@@ -257,7 +257,7 @@ theorem specialise_quotients_aeval_ne_zero {E Ω ι κ : Type} [Field E] [Field 
       _ ≤ (B + 2) ^ B * ((B + 2) * (B + 2)) := Nat.mul_le_mul h1 le_rfl
   have hMemSpan : g' ≤ M := le_trans (by omega) (h1.trans ((Nat.pow_le_pow_right (by omega) (by omega)).trans hCardLeM))
   have hbx : ∀ j, aeval x (b j) ≠ 0 := fun j =>
-    hActionAux (b j) ((polynomial_bound_properties2 ι ι g' M (b j) (b j)).1 hMemSpan (hab j).2) (hb j)
+    hNonvanish16 (b j) ((polynomial_bound_properties2 ι ι g' M (b j) (b j)).1 hMemSpan (hab j).2) (hb j)
   have hF : Bounded2 (g'' + c * g'') (complementedPolynomial g'' f) :=
     ⟨total_degree_clear_denominators_le hf.1, (sum_abs_coeff_clear_denominators_le g'' f).trans
       (hf.2.trans (Nat.pow_le_pow_right (by norm_num) (Nat.le_add_right _ _)))⟩
@@ -274,7 +274,7 @@ theorem specialise_quotients_aeval_ne_zero {E Ω ι κ : Type} [Field E] [Field 
   have hWLe2 : aeval W (aeval (Sum.elim a b) (complementedPolynomial g'' f)) ≠ 0 := by
     rw [hcomp, aeval_clear_denominators hf.1 _ _ w fun j => (hw j).symm]
     exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun j _ => pow_ne_zero _ (hb j)) hfw
-  have hxH := hActionAux _ ((polynomial_bound_properties2 ι ι _ M (aeval (Sum.elim a b) (complementedPolynomial g'' f)) (aeval (Sum.elim a b) (complementedPolynomial g'' f))).1 key hH) hWLe2
+  have hxH := hNonvanish16 _ ((polynomial_bound_properties2 ι ι _ M (aeval (Sum.elim a b) (complementedPolynomial g'' f)) (aeval (Sum.elim a b) (complementedPolynomial g'' f))).1 key hH) hWLe2
   rw [hcomp, aeval_clear_denominators hf.1 _ _ (fun j => aeval x (a j) / aeval x (b j)) fun j => by
     have := hbx j; field_simp] at hxH
   exact right_ne_zero_of_mul hxH

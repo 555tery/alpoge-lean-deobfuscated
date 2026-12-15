@@ -97,7 +97,8 @@ theorem eval_translate_coeff_zero {Λ σ : Type} [CommRing Λ] (c : Λ →+* Wit
   exact WittAuxiliary.truncate_eq_iff_coeff.1 h 0 (Nat.zero_le j)
 
 theorem sub_translate_vanishing_and_coeff (a : WittVector p S) (j : ℕ) :
-    WittAuxiliary.WittVanishing.Z (j + 1) (a - WittAuxiliary.EquivariantBasisChanges.translateWitt j a) ∧ (a - WittAuxiliary.EquivariantBasisChanges.translateWitt j a).coeff (j + 1) = a.coeff (j + 1) := by
+    WittAuxiliary.WittVanishing.Z (j + 1) (a - WittAuxiliary.EquivariantBasisChanges.translateWitt j a) ∧
+        (a - WittAuxiliary.EquivariantBasisChanges.translateWitt j a).coeff (j + 1) = a.coeff (j + 1) := by
   have selectionMatrix : ∀ (Q : ℕ → Prop) [DecidablePred Q] (v : WittVector p S) (l : ℕ),
       (WittVector.select Q v).coeff l = if Q l then v.coeff l else 0 := by
     intro Q _ v l; simp [WittVector.select]
@@ -120,7 +121,8 @@ theorem sub_translate_vanishing_and_coeff (a : WittVector p S) (j : ℕ) :
 end ArithmeticCore.UniformSelection.AuxVar
 
 open MvPolynomial ArithmeticCore.UniformSelection.AuxVar in
-theorem ArithmeticCore.UniformSelection.AuxVar.witt_coeff_formula_of_taylor_estimate : ∀ (p : ℕ) [Fact p.Prime], ArithmeticCore.UniformSelection.AuxVar.WittCoeffFormulaOfTaylorEstimate p := by
+theorem ArithmeticCore.UniformSelection.AuxVar.witt_coeff_formula_of_taylor_estimate : ∀ (p : ℕ) [Fact p.Prime],
+    ArithmeticCore.UniformSelection.AuxVar.WittCoeffFormulaOfTaylorEstimate p := by
   intro p _
   unfold ArithmeticCore.UniformSelection.AuxVar.WittCoeffFormulaOfTaylorEstimate ArithmeticCore.UniformSelection.AuxVar.WittSuccessorCoeffFormula
   intro hT Λ S σ _ _ _ _ _ c a P j
@@ -135,7 +137,8 @@ theorem ArithmeticCore.UniformSelection.AuxVar.witt_coeff_formula_of_taylor_esti
   set R := eval₂ c a P - eval₂ c t P - ∑ i, eval₂ c t (pderiv i P) * h i with hR
   have hZR : WittAuxiliary.WittVanishing.Z (j + 2) R := witt_vanishing_of_le (by simp; omega) hT'
   have hTermsInZ : ∀ i ∈ (Finset.univ : Finset σ), WittAuxiliary.WittVanishing.Z (j + 1) (eval₂ c t (pderiv i P) * h i) :=
-    fun i _ => witt_vanishing_of_le (by simp) (WittAuxiliary.WittVanishing.Z.mul (i := 0) (fun l hl => absurd hl (Nat.not_lt_zero l)) (hZ i))
+    fun i _ => witt_vanishing_of_le (by simp) (WittAuxiliary.WittVanishing.Z.mul (i := 0) (fun l hl =>
+        absurd hl (Nat.not_lt_zero l)) (hZ i))
   have hsum := sum_vanishing_and_coeff Finset.univ _ (j + 1) hTermsInZ
   have hY := WittAuxiliary.EquivariantBasisChanges.add_coeff_of_low_zero hsum.1 (witt_vanishing_of_le (by omega) hZR)
   have hTaylorExpand : eval₂ c a P = eval₂ c t P + ((∑ i, eval₂ c t (pderiv i P) * h i) + R) := by

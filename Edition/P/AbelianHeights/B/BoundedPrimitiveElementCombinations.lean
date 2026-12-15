@@ -47,9 +47,9 @@ lemma primitive_add_smul_bounded {F E : Type*} [Field F] [CharZero F] [Field E]
         _ = _ := by rw [natDegree_map, natDegree_map]
     have ht : t.card = f.natDegree * g.natDegree + 1 := by
       rw [Finset.card_image_of_injective _ hinj, Finset.card_range]
-    obtain ⟨e, he, exists_integer_log_deriv_relation⟩ := Finset.exists_mem_notMem_of_card_lt_card (by omega : s.card < t.card)
+    obtain ⟨e, he, heNotMem⟩ := Finset.exists_mem_notMem_of_card_lt_card (by omega : s.card < t.card)
     obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp he
-    refine ⟨c, Nat.lt_succ_iff.mp (Finset.mem_range.mp hc), fun α' hα' β' hβ' h => exists_integer_log_deriv_relation ?_⟩
+    refine ⟨c, Nat.lt_succ_iff.mp (Finset.mem_range.mp hc), fun α' hα' β' hβ' h => heNotMem ?_⟩
     simp only [s, Multiset.mem_toFinset, Multiset.mem_bind, Multiset.mem_map]
     exact ⟨α', hα', β', hβ', h⟩
   refine ⟨c, hcle, ?_⟩
@@ -121,20 +121,20 @@ lemma primitive_combination_bounded {F E : Type*} [Field F] [CharZero F] [Field 
   induction S using Finset.induction_on with
   | empty => exact ⟨0, by simp, by simp, by simp⟩
   | insert a S ha ih =>
-    obtain ⟨c, hUpper2, hc0, hc⟩ := ih
+    obtain ⟨c, hcBound7, hc0, hc⟩ := ih
     set γ := ∑ j ∈ S, (c j : E) * z j with hγ
-    obtain ⟨c', hcPrimeBound, hc'⟩ := primitive_add_smul_bounded (F := F) γ (z a)
+    obtain ⟨c', hcMem, hc'⟩ := primitive_add_smul_bounded (F := F) γ (z a)
     refine ⟨Function.update c a c', ?_, ?_, ?_⟩
     · intro j
       rcases eq_or_ne j a with rfl | h
       · rw [Function.update_self]
-        exact hcPrimeBound.trans (Nat.mul_le_mul ((minpoly.natDegree_le _).trans hr)
+        exact hcMem.trans (Nat.mul_le_mul ((minpoly.natDegree_le _).trans hr)
           ((minpoly.natDegree_le _).trans hr))
       · rw [Function.update_of_ne h]
-        exact hUpper2 j
+        exact hcBound7 j
     · intro j hj
-      have hajNe : j ≠ a := fun h => hj (h ▸ Finset.mem_insert_self _ _)
-      rw [Function.update_of_ne hajNe]
+      have hjNeA : j ≠ a := fun h => hj (h ▸ Finset.mem_insert_self _ _)
+      rw [Function.update_of_ne hjNeA]
       exact hc0 j fun h => hj (Finset.mem_insert_of_mem h)
     · rw [Finset.sum_insert ha, Function.update_self,
         Finset.sum_congr rfl fun j hj => by rw [Function.update_of_ne (ne_of_mem_of_not_mem hj ha)],
@@ -154,10 +154,10 @@ lemma primitive_combination_bounded {F E : Type*} [Field F] [CharZero F] [Field 
         intro x hx
         rcases hx with rfl | hx
         · exact IntermediateField.subset_adjoin F _ (by simp)
-        · have hxAux7 : x ∈ IntermediateField.adjoin F {γ} := by
+        · have hxAdjoin : x ∈ IntermediateField.adjoin F {γ} := by
             rw [hc]
             exact IntermediateField.subset_adjoin F _ hx
-          exact IntermediateField.adjoin.mono F _ _ (by simp) hxAux7
+          exact IntermediateField.adjoin.mono F _ _ (by simp) hxAdjoin
 
 lemma uniform_primitive_combination (r : ℕ) : ∃ N : ℕ,
     ∀ (L L' : Type) [Field L] [CharZero L] [Field L'] [Algebra L L'] [FiniteDimensional L L'],
@@ -166,8 +166,8 @@ lemma uniform_primitive_combination (r : ℕ) : ∃ N : ℕ,
         ∃ c : ι → ℕ, (∀ j, c j ≤ N) ∧ IntermediateField.adjoin L {∑ j, (c j : L') * z j} = ⊤ := by
   refine ⟨r * r, fun L L' _ _ _ _ _ hr ι _ z hz => ?_⟩
   classical
-  obtain ⟨c, hUpper2, -, hc⟩ := primitive_combination_bounded hr z Finset.univ
-  refine ⟨c, hUpper2, ?_⟩
+  obtain ⟨c, hcBound7, -, hc⟩ := primitive_combination_bounded hr z Finset.univ
+  refine ⟨c, hcBound7, ?_⟩
   rw [hc, Finset.coe_univ, Set.image_univ, hz]
 
 end ArithmeticCore.AbelianHeights2

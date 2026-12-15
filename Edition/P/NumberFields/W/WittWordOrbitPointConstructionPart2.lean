@@ -422,6 +422,6 @@ theorem orbit_points_of_word_estimates : OrbitPointsOfWordEstimates := by
   exact ⟨{ pt := orbitPoint4 X
            word := fun u w hu hw => word_geometric_approx_orbitPoint X lim hcg hca u w hu hw
            move := fun g w hw hg hH => action_smul_orbitPoint X lim hcg hca g w hw hg hH
-           torusElement := fun a t w ha hw => torus_orbitPoint_geometric_approx X lim hcg hca t w ha hw }⟩
+           lim_mem := fun a t w ha hw => torus_orbitPoint_geometric_approx X lim hcg hca t w ha hw }⟩
 
 end ArithmeticCore.NumberFields

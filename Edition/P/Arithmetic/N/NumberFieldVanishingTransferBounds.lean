@@ -18,7 +18,8 @@ def numberFieldVanishingReduction (growthBound2 : ℕ → ℕ) : Prop :=
     NumberFieldPrimeSelectionBound d ι κ n s k J₀ ((Q + 1) * growthBound2 k)
 
 theorem encode_lower_bounds2 {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
-    Fintype.card (AuxVar2 r) ≤ requiredDegree d r s l m κ ∧ 7 ≤ requiredDegree d r s l m κ ∧ d + 1 ≤ requiredDegree d r s l m κ ∧ m + 1 ≤ requiredDegree d r s l m κ := by
+    Fintype.card (AuxVar2 r) ≤ requiredDegree d r s l m κ ∧ 7 ≤ requiredDegree d r s l m κ ∧
+        d + 1 ≤ requiredDegree d r s l m κ ∧ m + 1 ≤ requiredDegree d r s l m κ := by
   have h1 : m + 1 ≤ baseMultiplicity m * (l + s + 1) + degreeStepFactor d κ (d + 1) := by
     have : m + 1 ≤ baseMultiplicity m := by unfold baseMultiplicity; nlinarith
     nlinarith [Nat.zero_le (degreeStepFactor d κ (d + 1)), Nat.zero_le (baseMultiplicity m * (l + s))]

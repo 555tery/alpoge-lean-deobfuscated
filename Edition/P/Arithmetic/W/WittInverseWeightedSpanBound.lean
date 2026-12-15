@@ -98,7 +98,7 @@ theorem witt_span_bound_inverse (hL : PeriodRepresentation.weightedSpanLawsState
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   obtain ⟨τ, hτ⟩ : ∃ τ, τ = WittVector.teichmuller p (a.coeff 0) := ⟨_, rfl⟩
   obtain ⟨d, hd⟩ : ∃ d, d = 1 - u * τ := ⟨_, rfl⟩
-  have hdNonneg : d.coeff 0 = 0 := by
+  have hCoeffZero : d.coeff 0 = 0 := by
     have h0 : d.coeff 0 = WittVector.constantCoeff d := rfl
     rw [h0, hd, map_sub, map_one, map_mul]
     change 1 - u.coeff 0 * τ.coeff 0 = 0
@@ -110,9 +110,9 @@ theorem witt_span_bound_inverse (hL : PeriodRepresentation.weightedSpanLawsState
           rw [mul_neg_geom_sum]; ring
       _ = (u * a) * τ * ∑ i ∈ Finset.range (m + 1), d ^ i + a * d ^ (m + 1) := by rw [← hud]; ring
       _ = τ * ∑ i ∈ Finset.range (m + 1), d ^ i + a * d ^ (m + 1) := by rw [hua]; ring
-  obtain ⟨z, hz⟩ := pow_eq_iterate_verschiebung hdNonneg (m + 1)
+  obtain ⟨z, hz⟩ := pow_eq_iterate_verschiebung hCoeffZero (m + 1)
   rw [key, hz, mul_comm a, WittVector.iterate_verschiebung_mul_left, add_iterate_verschiebung_coeff_of_lt _ _ hj]
-  have hTauLe5 : PeriodRepresentation.WittWeightBound p K (m + 1) x (c₀ : ℕ) τ := fun i hi => by
+  have hSucc : PeriodRepresentation.WittWeightBound p K (m + 1) x (c₀ : ℕ) τ := fun i hi => by
     rcases Nat.eq_zero_or_pos i with rfl | hInvNonneg4
     · rw [hτ, WittVector.teichmuller_coeff_zero]; simpa using ha
     · rw [hτ, WittVector.teichmuller_coeff_pos _ _ _ hInvNonneg4]; exact Submodule.zero_mem _
@@ -120,12 +120,12 @@ theorem witt_span_bound_inverse (hL : PeriodRepresentation.weightedSpanLawsState
     have h1 := weighted_span_bound_int_cast4 hL (K := K) (x := x) (n := m + 1) (c + c₀) 1
     rw [Int.cast_one] at h1
     rw [hd, sub_eq_add_neg]
-    exact weighted_span_bound_add4 hL h1 (weighted_span_bound_neg3 hL (weighted_span_bound_mul4 hL hu hTauLe5))
+    exact weighted_span_bound_add4 hL h1 (weighted_span_bound_neg3 hL (weighted_span_bound_mul4 hL hu hSucc))
   have hsum : PeriodRepresentation.WittWeightBound p K (m + 1) x (m * (c + c₀) : ℕ) (∑ i ∈ Finset.range (m + 1), d ^ i) :=
     weighted_span_bound_sum4 hL _ _ fun i hi => weighted_span_bound_nat_mono3 hL (weighted_span_bound_pow4 hL hds i)
       (Nat.mul_le_mul_right _ (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)))
   have hle : c₀ + m * (c + c₀) ≤ (m + 1) * (c + c₀) := by
     rw [Nat.succ_mul, Nat.add_comm c₀]; exact Nat.add_le_add_left (Nat.le_add_left _ _) _
-  exact weighted_span_bound_nat_mono3 hL (weighted_span_bound_mul4 hL hTauLe5 hsum) hle j hj
+  exact weighted_span_bound_nat_mono3 hL (weighted_span_bound_mul4 hL hSucc hsum) hle j hj
 
 end ArithmeticCore.FixedDegree2

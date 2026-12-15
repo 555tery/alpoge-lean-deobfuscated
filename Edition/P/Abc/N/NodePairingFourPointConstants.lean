@@ -48,7 +48,8 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.valuation_pairing_of_section {C
     d.SectionDegreeAndDefectBound C₀)
     (hC : C₀ + 96 ≤ C) : d.ValuationPairingLowerBound C := by
   intro k E h₀
-  exact ⟨EvaluationDefects.totalLocalDefect E, EvaluationDefects.total_local_defect_nonneg E, EvaluationDefects.sum_defect_log_le_global_bound d E hC₀ hC h₀,
+  exact ⟨EvaluationDefects.totalLocalDefect E, EvaluationDefects.total_local_defect_nonneg E,
+      EvaluationDefects.sum_defect_log_le_global_bound d E hC₀ hC h₀,
     fun u ℓ z' R' hu hoff fin hz => EvaluationDefects.generic_fiber_pairing_lower_bound d E ℓ h₀ hu hoff fin hz⟩
 
 
@@ -67,7 +68,8 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.four_point_of_components {C₁ 
           Real.log (2 * R)) (hC : C₁ + 8 * C₂ + 2 * C₃ + 329 ≤ C) : d.FourPointAbcBound C := by
   intro a b c E R₀ R₁ ν ha hab add hNu hR₀ hR₁
     fin range importedIteratedJumpAckermannBound off
-  have h : FourPointHeights.FourPointHypotheses a b c E R₀ R₁ ν := ⟨ha, hab, add, hNu, hR₀, hR₁, fin, range, importedIteratedJumpAckermannBound, off⟩
+  have h : FourPointHeights.FourPointHypotheses a b c E R₀ R₁ ν := ⟨ha, hab, add, hNu, hR₀, hR₁, fin, range,
+      importedIteratedJumpAckermannBound, off⟩
   have degree2 := h.degree2
   have hx : (1 : ℚ) ≤ c / a := (one_le_div (by positivity)).2
                                                  (by exact_mod_cast add ▸ Nat.le_add_right a b)

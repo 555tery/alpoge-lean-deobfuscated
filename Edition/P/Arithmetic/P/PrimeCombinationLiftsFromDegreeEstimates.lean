@@ -21,14 +21,14 @@ include num zero succ small
 
 section OrderedLevels
 variable [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n : ℕ} [Scales.Control (n : ℝ)] [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C]
-theorem eventual_level_lift_of_degree_bounds (hA : d.DegreeEstimates C) (hn : 1 ≤ n) (haLe4 : (108 * n + 72) * (n + 1) + 9 ≤ K.al) {j a c : ℕ} (hj : j ≤ n)
+theorem eventual_level_lift_of_degree_bounds (hA : d.DegreeEstimates C) (hn : 1 ≤ n) (hAlLower2 : (108 * n + 72) * (n + 1) + 9 ≤ K.al) {j a c : ℕ} (hj : j ≤ n)
     (ha : a ≤ 9 * n + 5) (hc : 256 ≤ c) : HasBoundedInputLifts2 d (n := n) (C₀ := 10) (fun _ 𝒮 => ∀ p, hasLevelRealization (𝒮 p)) j a c := by
   have hAlBound : (12 * (9 * n + 5) + 12) * (n + 1) + 9 ≤ K.al := by rwa [show 12 * (9 * n + 5) + 12 = 108 * n + 72 by ring]
-  filter_upwards [eventually_scale_iff.2 fun _ h => h, eventually_errorBound_mono ha hc, ArithmeticCore.Scales.eventually_scale_pos] with s hs m pos 𝒮 hSetCoord V hV sz
+  filter_upwards [eventually_scale_iff.2 fun _ h => h, eventually_errorBound_mono ha hc, ArithmeticCore.Scales.eventually_scale_pos] with s hs m pos 𝒮 hCollection V hV sz
   have e : ((s.lambdaNNReal : ℝ≥0) : ℝ) = s.lam := Real.coe_toNNReal _ (by linarith [pos.1, pos.2.1])
   have adm : ScaleAssumptions n (9 * n + 5) s := ⟨hn, by omega, hAlBound, hs⟩
   have low : ∀ p, ∃ (D : WeightedSupportSystem (𝒮 p).W) (L : OrderedLevels D (etaOfScale s) s.lambdaNNReal), ∀ j, (𝒮 p).T.G j = (L.G j).up n := fun p => by
-    rw [e]; exact hSetCoord p
+    rw [e]; exact hCollection p
   choose D L link using low
   let T : PairedLevelSystems (9 * n + 5) 𝒮 := ⟨D, L, fun p => (exists_lp_isometry_of_opposite_pairs (num adm p).2.2.1).some, link⟩
   have all : ∀ k j, k ≤ j → j ≤ n → levelApproxInvariant d T k j := fun k => by
@@ -41,7 +41,7 @@ theorem eventual_level_lift_of_degree_bounds (hA : d.DegreeEstimates C) (hn : 1 
   obtain ⟨y, hy, hl⟩ := small T hA adm j hj (all j j le_rfl hj) V hV sz
   exact ⟨y, hy.mono le_rfl m.2, hl.mono m.1 m.1⟩
 
-theorem eventually_box_law_lifts (hA : d.DegreeEstimates C) (hn : 1 ≤ n) (C₁ : ℝ) [Scales.Control C₁] (haLe4 : (108 * n + 72) * (n + 1) + 9 ≤ K.al)
+theorem eventually_box_law_lifts (hA : d.DegreeEstimates C) (hn : 1 ≤ n) (C₁ : ℝ) [Scales.Control C₁] (hAlLower2 : (108 * n + 72) * (n + 1) + 9 ≤ K.al)
     {c : ℕ} (hc : 530 + 224 * n ≤ c) (hbe : c ≤ K.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ j : Fin n,
     ∀ 𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s, (∀ p, hasLevelRealization (𝒮 p)) → ∀ z : ℝ, 10 * s.logSizeBound n 10 ≤ z → z ≤ C₁ * s.J →
       ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G (j + 1)) z (invLogPow s 5) (residueRatio s * ((j : ℕ) + 1 : ℕ) * z + s.lam ^ c) := by
@@ -57,41 +57,41 @@ theorem eventually_box_law_lifts (hA : d.DegreeEstimates C) (hn : 1 ≤ n) (C₁
       obtain ⟨a, haSpec, h⟩ := graded_approximation_succ2 (𝒢 := fun _ 𝒮 => ∀ p, hasLevelRealization (𝒮 p)) hA le_rfl C₁ hj a' (by omega)
       obtain ⟨c, hcLe, hc⟩ := h (256 + 224 * j) (by omega)
       rw [show 256 + 224 * (j + 1) = c by omega]
-      exact hc (eventual_level_lift_of_degree_bounds num zero succ small hA hn haLe4 hj (by omega) (by omega)) (ih (by omega) a (by omega))
+      exact hc (eventual_level_lift_of_degree_bounds num zero succ small hA hn hAlLower2 hj (by omega) (by omega)) (ih (by omega) a (by omega))
   refine eventually_all.2 fun j => ?_
   filter_upwards [all (j + 1) j.2 5 (by omega), eventually_errorBound_mono (le_refl 5) (show 256 + 224 * ((j : ℕ) + 1) ≤ c by omega)]
-    with s H m 𝒮 hSetCoord z h₁ h₂ L hL
-  obtain ⟨y, hy, hl⟩ := H 𝒮 hSetCoord z h₁ h₂ L hL
+    with s H m 𝒮 hCollection z h₁ h₂ L hL
+  obtain ⟨y, hy, hl⟩ := H 𝒮 hCollection z h₁ h₂ L hL
   exact ⟨y, hy.mono le_rfl (by linarith [m.2]), hl⟩
 end OrderedLevels
 
 theorem prime_combination_lifts_of_params {A : ArithmeticModel} (d : DegreeTheory A) {C : ℝ} (h : d.DegreeEstimates C) {n m b c : ℕ} {C₁ J t : ℝ} (hn : 1 ≤ n)
-    (combinedGeneratorSystem : n ≤ m) (hValSum2 : 10 ≤ m) (hInConeAux : C₁ ≤ m) (hInCone : C ≤ m) (hb : (108 * n + 72) * (n + 1) + m + 10 ≤ b) (hc : 530 + 224 * n ≤ c)
-    (hT : 10 ^ 6 * ((m : ℝ) + 1) ^ 3 ≤ t) (hUpper : t ^ (b * c) ≤ J) (hLogBound28 : Real.log J ≤ t) :
+    (combinedGeneratorSystem : n ≤ m) (hTenLe5 : 10 ≤ m) (hC1LeM : C₁ ≤ m) (hInCone : C ≤ m) (hb : (108 * n + 72) * (n + 1) + m + 10 ≤ b) (hc : 530 + 224 * n ≤ c)
+    (hT : 10 ^ 6 * ((m : ℝ) + 1) ^ 3 ≤ t) (hLogPowLe4 : t ^ (b * c) ≤ J) (hLogBound28 : Real.log J ≤ t) :
     ArithmeticCore.Scales.hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => CoordinateModels.HasFrameApproximation (p := p) 𝒥) n 10 C₁ b
       (max (b * c) (10 * ((n + 4) * 10 + 21))) J t := by
   let K : logT := ⟨m, b - 1, c, t, by omega, by omega⟩
   have : Scales.Control (n : ℝ) := ⟨Nat.cast_le.2 combinedGeneratorSystem⟩
-  have : Scales.Control ((10 : ℕ) : ℝ) := ⟨Nat.cast_le.2 hValSum2⟩
-  have : Scales.Control C₁ := ⟨hInConeAux⟩
+  have : Scales.Control ((10 : ℕ) : ℝ) := ⟨Nat.cast_le.2 hTenLe5⟩
+  have : Scales.Control C₁ := ⟨hC1LeM⟩
   have : Scales.Control C := ⟨hInCone⟩
   have all := eventually_scale_iff.1 ((eventually_box_law_lifts num zero succ small h hn C₁ (show _ ≤ b - 1 by omega) hc le_rfl).and
     ((ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := 10) (by omega)).and (ArithmeticCore.Scales.eventually_scale_pos.and (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))))))
   have hSevenLeT : (7 : ℝ) ≤ t := (le_T_of_le_million (by norm_num)).trans hT
   have ht : (3 : ℝ) ≤ t := by linarith
   have hIndexJ : (7 : ℝ) ≤ J :=
-    hSevenLeT.trans ((le_self_pow₀ (by linarith) (Nat.mul_ne_zero (by omega) (by omega))).trans hUpper)
+    hSevenLeT.trans ((le_self_pow₀ (by linarith) (Nat.mul_ne_zero (by omega) (by omega))).trans hLogPowLe4)
   have ok : ∀ l : ℝ, t ^ b / 2 ≤ l → l ≤ t ^ b → logT.withinBounds ⟨J, l⟩ := fun l hl hl' => by
-    have hPowBound8 : t ^ (b - 1) ≤ l :=
+    have hTPowPredLeL : t ^ (b - 1) ≤ l :=
       calc t ^ (b - 1) = t ^ (b - 1) * 2 / 2 := by ring
         _ ≤ t ^ (b - 1) * t / 2 := by gcongr; linarith
         _ = t ^ b / 2 := by rw [← pow_succ, Nat.sub_add_cancel (by omega)]
         _ ≤ l := hl
-    refine ⟨hT, hPowBound8, ?_, hLogBound28⟩
-    calc l ^ c ≤ (t ^ b) ^ c := pow_le_pow_left₀ (le_trans (by positivity) hPowBound8) hl' c
+    refine ⟨hT, hTPowPredLeL, ?_, hLogBound28⟩
+    calc l ^ c ≤ (t ^ b) ^ c := pow_le_pow_left₀ (le_trans (by positivity) hTPowPredLeL) hl' c
       _ ≤ J := by rwa [← pow_mul]
   have H := fun l hl hl' => all ⟨J, l⟩ (ok l hl hl')
-  clear all ok hT hUpper hSevenLeT
+  clear all ok hT hLogPowLe4 hSevenLeT
   have e_t : ∀ s : Sc, encoding_of_combined_input s = t := fun _ => rfl
   intro Λ hΛ hd
   have hη : (0 : ℝ) < t⁻¹ ^ 2 := by positivity

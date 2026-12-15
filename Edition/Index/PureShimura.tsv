@@ -1,4 +1,14 @@
 projects	original	reading	layout	locals
-project-zilber-pink	P.M93254	P.PureShimura.E.EffectiveArithmeticInputStatements	-	-
-project-01 project-zilber-pink	P.M57602	P.PureShimura.L.LieDomainZilberPinkFormulation	-	w012146:IsAdaptedFrame2
+project-zilber-pink	P.M86828	P.PureShimura.A.AlmostOrthogonalHilbertSubspaces	-	w087246:hQFst w105579:hQSnd w570428:hInnerEq w748634:hNormSqLower w779332:inner_sq_le_of_angles w823203:hNormAux w874698:hS1Sum w938855:hvU2 w944057:hwW2
+project-zilber-pink	P.M93254	P.PureShimura.E.EffectiveArithmeticInputStatements	b:8:4 b:24:4	-
+project-zilber-pink	P.M13596	P.PureShimura.F.FixedVectorSubspacesAndCommutators	-	w059037:hBLtR w085608:hPowCommute w093081:hCommY2 w182488:hPeriodDvdGcd w207706:hInnerPowInvariant w277002:hBPos w337210:hOrbitSumMem w337609:hInterFixedByZ w382967:hMulYPow w499190:hFixedInnerBound w544219:hSumInner w575353:hCastRPos w624511:hNormSqNonneg w816711:hOrbitSumFixed w823203:hInnerSubLe
+project-zilber-pink	P.M27398	P.PureShimura.G.GeneratedRootVectorGradings	-	w040228:exists_rational_basis_with_toral w059037:hBracketSMem w097175:hBracketGenMem w202795:hKillingHMemQ w433707:hKillingBasisRat w504903:hTopLeSpanS w583709:hBasisMemS w624511:hFMemS w747348:hRangeHSubset w799273:span_subset_iff w823203:hClosProp w956954:hBracketHMem w991681:hKillingSumEqMulVec
+project-01 project-zilber-pink	P.M58814	P.PureShimura.I.IntegralSymplecticBasisExistence	-	w573381:hOrthF w681963:hEMulE w838305:hFTransEX w862646:hEMulVecZero
+project-01 project-zilber-pink	P.M57602	P.PureShimura.L.LieDomainZilberPinkFormulation	-	v006856:FinitenessConditions w012146:IsAdaptedFrame2
+project-zilber-pink	P.M93327	P.PureShimura.S.Sl2WeightsAndKillingSubalgebras	-	v383748:exists_int_weight_and_reflected_vector w066881:hMem w112052:trace_restrict_eq_zero_of_locallyNilpotent w456038:hKerRangeCompl w475049:hOneLeK w702372:hl w780968:exists_invariant_add_mem_commutatorSpan w855738:hRaise w982008:KillingNondegenerateOn
 project-zilber-pink	P.M65664	P.PureShimura.S.SmallIntegralKernelVectors	-	v665726:dot_eq_zero_of_small_at_all_places w041300:hRhoPow w223984:hOneLeNRho w236842:hDotNormBound w288486:hOneLeRho w303567:hCoeLe w374965:hasFiniteMulSupport_sup_finitePlace w377402:hTMeas w475049:hVolLe w573381:hvSupport w590009:hOneLeY w624511:hLinIndep w702372:hLogDiscrNonneg w704652:hOneLtBeta w778853:hOneLeExp w838305:hScaledBound w862646:hCubicBoundLeN w905124:hNormLt w926895:hOneLeE
+project-zilber-pink	P.M63078	P.PureShimura.S.SmoothResidueFieldLifting	-	-
+project-zilber-pink	P.M74890	P.PureShimura.S.SpecialUnitaryAlgebraCoordinates	-	v696560:simpleRootVector w032377:GaloisTraceDual w427422:exists_block_embedding w443571:eq_zero_of_commutes_single w475049:hStarRel w592866:unitaryLieAlgebra w706241:hExistsIm w768470:dichotomy2 w980156:basisLinearCombination
+project-zilber-pink	P.M13913	P.PureShimura.T.TraceDualBasisToolkit	-	w032377:GaloisTraceDual w141970:isUnit_det2 w537204:exists_galois_basis
+project-zilber-pink	P.M72813	P.PureShimura.U.UltrafilterCompactnessAndSeriesLemmas	-	w223984:hyMem w382937:hMaxNorm w744651:hLimitEq w942729:hSummablePow
+project-zilber-pink	P.M12086	P.PureShimura.U.UltrafilterLogGrowthApproximation	-	w298886:hTFinite w303567:hOtherBSpec w305471:hEventuallyErrorBound w456038:hXSpec w475049:hBSpec w603763:hSumPos w881442:hSmallVectorCases w952240:Cover2 w986238:hCastSumEq

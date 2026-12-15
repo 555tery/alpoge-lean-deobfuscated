@@ -92,7 +92,7 @@ private theorem restrictCoordinates_one_eq_aeval (b : Fin (r + 1)) {R : Type} [C
     D.liftedCoords3 b x 1 m = aeval x (X (index r t m).2.1 * D.H b (index r t m).1 (index r t m).2.2) := by
   simp [liftedCoords3, torusWeight_one]
 
-private theorem exists_torus_tangent_coords (hT : ∀ j, T.IsChart2 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
+private theorem exists_torus_tangent_coords (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
     {o : Fin (ambientDimension r t + 1)} {e : Fin (ambientDimension r t + 1) → k}
     (h0 : (D.group hT hV hC).FieldInequalityAt (0 : E.CoordinateFamily k) o e) (j : Fin t) :
     ∃ κ : Fin (ambientDimension r t + 1) → k, (D.group hT hV hC).FieldInequalityAt
@@ -110,12 +110,12 @@ private theorem exists_torus_tangent_coords (hT : ∀ j, T.IsChart2 j) (hV : D.L
     rw [hz]; exact h0
   obtain ⟨y, hy⟩ := InfinitesimalFormExistence.exists_chart_lift_of_nil_kernel G (fstHom k k k) (fun u => ⟨inl u, rfl⟩)
     (fun s hs => InfinitesimalFormExistence.is_nilpotent_of_fst_eq_zero hs) _ ⟨e, hAtZero⟩
-  have hfst := InfinitesimalFormExistence.chart_coords_unique G (G.map_ratio_witness_iff (fstHom k k k) hy) hAtZero
+  have hfst := InfinitesimalFormExistence.chart_coords_unique G (G.mapsTo3 (fstHom k k k) hy) hAtZero
   refine ⟨fun a => (y a).snd, InfinitesimalFormExistence.chart_coords_congr G hy (funext fun a => ?_)⟩
   have := congrFun hfst a
   ext <;> simp_all
 
-private theorem torus_tangent_coords_linear (hT : ∀ j, T.IsChart2 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
+private theorem torus_tangent_coords_linear (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ')
     {o : Fin (ambientDimension r t + 1)} {e : Fin (ambientDimension r t + 1) → k}
     (h0 : (D.group hT hV hC).FieldInequalityAt (0 : E.CoordinateFamily k) o e) {κ : Fin t → Fin (ambientDimension r t + 1) → k}
     (hκ : ∀ j, (D.group hT hV hC).FieldInequalityAt (E.torusElement (.ofMul (Pi.mulSingle j (infinitesimalUnit (1 : k))))) o
@@ -142,7 +142,7 @@ private theorem torus_tangent_coords_linear (hT : ∀ j, T.IsChart2 j) (hV : D.L
         · subst hij; simp [hj, map_infinitesimalUnit_one]
         · simp [hij, Pi.mulSingle_apply]
       rw [hsplit, ofMul_mul, map_add, ← E.torusElementMap]
-      have h2 := InfinitesimalFormExistence.chart_coords_congr G (G.map_ratio_witness_iff (scaleDualNumberHom (k := k) R (w j)) (hκ j))
+      have h2 := InfinitesimalFormExistence.chart_coords_congr G (G.mapsTo3 (scaleDualNumberHom (k := k) R (w j)) (hκ j))
         (funext fun a => by simp [scaleDualNumberHom_apply] :
           (fun a => scaleDualNumberHom  (k := k) R (w j) (inl (e a) + inr (κ j a))) =
             fun a => inl (algebraMap k R (e a)) + inr (algebraMap k R (κ j a) * w j))
@@ -151,7 +151,7 @@ private theorem torus_tangent_coords_linear (hT : ∀ j, T.IsChart2 j) (hV : D.L
   simp only [Finset.mem_univ, if_true] at this
   exact this
 
-theorem exists_infinitesimal_decomposition (hT : ∀ j, T.IsChart2 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ') {o : Fin (ambientDimension r t + 1)}
+theorem exists_infinitesimal_decomposition (hT : ∀ j, T.degreeBound30 j) (hV : D.LiftSatisfies ρ') (hC : D.LiftSurjective ρ') {o : Fin (ambientDimension r t + 1)}
     {e : Fin (ambientDimension r t + 1) → k} (h0 : (D.group hT hV hC).FieldInequalityAt (0 : E.CoordinateFamily k) o e)
     {c : Fin (ambientDimension r t + 1) → Fin (ambientDimension r t + 1) → Fin (ambientDimension r t + 1) →
       MvPolynomial (Fin (ambientDimension r t + 1)) k}
@@ -180,7 +180,7 @@ theorem exists_infinitesimal_decomposition (hT : ∀ j, T.IsChart2 j) (hV : D.Li
     intro u
     have hP := section_add_torus_has_coords D l ⟨X_dvd_sub_const, hxd⟩ u
     refine hUnfold R c0 _ _ _ _ (InfinitesimalFormExistence.chart_coords_congr G hP (funext fun m => (inl_fst_add_inr_snd_eq _).symm)) ?_
-    exact InfinitesimalFormExistence.chart_coords_congr G (G.map_ratio_witness_iff π hP) (funext fun m => hπ _)
+    exact InfinitesimalFormExistence.chart_coords_congr G (G.mapsTo3 π hP) (funext fun m => hπ _)
   have h1 := hMapEq U
   have hS := hMapEq 1
   rw [ofMul_one, map_zero, add_zero] at hS

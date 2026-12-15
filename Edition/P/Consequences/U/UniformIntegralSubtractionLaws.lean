@@ -20,7 +20,7 @@ variable (S : ProductCompatibility)
 def differenceChartEquations (o o' : Fin (S.r + 1)) : Set (MvPolynomial ((Fin (S.r + 1) ⊕ Fin (S.r + 1)) ⊕ Bool) S.k) :=
   Set.range (fun i => rename (Sum.inl ∘ Sum.inl) (S.ρ i)) ∪ Set.range (fun i => rename (Sum.inl ∘ Sum.inr) (S.ρ i)) ∪
     {X (Sum.inr false) * X (Sum.inl (Sum.inl o)) - 1, X (Sum.inr true) * X (Sum.inl (Sum.inr o')) - 1} ∪
-    {q | ∃ j oDoublePrime, S.ω.Λ oDoublePrime = ∅ ∧ q = rename Sum.inl (S.G.law j oDoublePrime)}
+    {q | ∃ j chartIdx, S.ω.Λ chartIdx = ∅ ∧ q = rename Sum.inl (S.G.law j chartIdx)}
 
 theorem span_difference_equations_eq_top {o o' : Fin (S.r + 1)} (ho : S.ω.Λ o = ∅) (ho' : S.ω.Λ o' = ∅) :
     Ideal.span (differenceChartEquations S o o') = ⊤ := by
@@ -51,9 +51,9 @@ theorem span_difference_equations_eq_top {o o' : Fin (S.r + 1)} (ho : S.ω.Λ o 
   obtain ⟨Q, hQ⟩ := importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous hy
     ⟨o', ho', hunit true _ (Or.inl (Or.inr (Or.inr rfl)))⟩
   obtain ⟨j, l, hjl⟩ := S.G.complete _ P Q _ _ hP hQ
-  obtain ⟨oDoublePrime, hoBound, hz⟩ := (S.G.sound _ P Q _ _ hP hQ j l hjl).has_open_chart
+  obtain ⟨chartIdx, hoBound, hz⟩ := (S.G.sound _ P Q _ _ hP hQ j l hjl).has_open_chart
   apply hz
-  have h := hZeroTerm _ (Or.inr ⟨j, oDoublePrime, hoBound, rfl⟩)
+  have h := hZeroTerm _ (Or.inr ⟨j, chartIdx, hoBound, rfl⟩)
   rw [aeval_rename] at h
   rw [Sum.elim_comp_inl_inr]
   exact h
@@ -100,8 +100,8 @@ theorem exists_coeffs_for_integral_subtraction : ∃ T : Finset S.E, ∀ O : Val
     · rw [← O.valuation_le_one_iff]
       simp [hw, hyo]
   have hrel : ∀ q ∈ differenceChartEquations S o o', aeval w q = 0 ∨
-      ∃ j oDoublePrime, S.ω.Λ oDoublePrime = ∅ ∧ aeval w q = aeval (Sum.elim x y) (S.G.law j oDoublePrime) := by
-    rintro q (((⟨i, rfl⟩ | ⟨i, rfl⟩) | hq) | ⟨j, oDoublePrime, hoBound, rfl⟩)
+      ∃ j chartIdx, S.ω.Λ chartIdx = ∅ ∧ aeval w q = aeval (Sum.elim x y) (S.G.law j chartIdx) := by
+    rintro q (((⟨i, rfl⟩ | ⟨i, rfl⟩) | hq) | ⟨j, chartIdx, hoBound, rfl⟩)
     · left
       rw [aeval_rename]
       exact importedLogForms.RationalPoint2.Has2.satisfies_equations S.homogeneous hp i
@@ -112,25 +112,25 @@ theorem exists_coeffs_for_integral_subtraction : ∃ T : Finset S.E, ∀ O : Val
       rcases hq with rfl | rfl
       · simp [hw, hNeZero7]
       · simp [hw, hYNe2]
-    · exact Or.inr ⟨j, oDoublePrime, hoBound, by rw [aeval_rename]; rfl⟩
-  obtain ⟨j, oDoublePrime, hoBound, hv1⟩ : ∃ j oDoublePrime, S.ω.Λ oDoublePrime = ∅ ∧
-      1 ≤ O.valuation (aeval (Sum.elim x y) (S.G.law j oDoublePrime)) := by
+    · exact Or.inr ⟨j, chartIdx, hoBound, by rw [aeval_rename]; rfl⟩
+  obtain ⟨j, chartIdx, hoBound, hv1⟩ : ∃ j chartIdx, S.ω.Λ chartIdx = ∅ ∧
+      1 ≤ O.valuation (aeval (Sum.elim x y) (S.G.law j chartIdx)) := by
     by_contra hno
     push_neg at hno
     have hsum : O.valuation (∑ i, aeval w (f o o' i) * aeval w (g o o' i)) < 1 := by
       refine Valuation.map_sum_lt _ one_ne_zero fun i _ => ?_
-      rcases hrel _ (hg i) with h0 | ⟨j, oDoublePrime, hoBound, hgi⟩
+      rcases hrel _ (hg i) with h0 | ⟨j, chartIdx, hoBound, hgi⟩
       · rw [h0, mul_zero, map_zero]
         exact zero_lt_one
       · rw [map_mul, hgi]
         exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2
-          (IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hf o o' i) hWMem3))).trans_lt (hno j oDoublePrime hoBound)
+          (IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hf o o' i) hWMem3))).trans_lt (hno j chartIdx hoBound)
     have h1 := congrArg (aeval w) hfg'
     simp only [map_sum, map_mul, map_one] at h1
     rw [h1, map_one] at hsum
     exact lt_irrefl _ hsum
-  exact ⟨j, fun l => IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hDistEq j l) hSumMem8, oDoublePrime, hoBound,
-    le_antisymm ((O.valuation_le_one_iff _).2 (IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hDistEq j oDoublePrime) hSumMem8)) hv1⟩
+  exact ⟨j, fun l => IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hDistEq j l) hSumMem8, chartIdx, hoBound,
+    le_antisymm ((O.valuation_le_one_iff _).2 (IntegralDifferenceTransfer.aeval_mem_valuation_subring5 O _ (hDistEq j chartIdx) hSumMem8)) hv1⟩
 
 end UniformIntegralGroupLaws
 

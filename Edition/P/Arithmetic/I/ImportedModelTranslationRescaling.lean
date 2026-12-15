@@ -12,8 +12,8 @@ public import P.Arithmetic.S.SmallRelationOrModelAssembly
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent ArithmeticCore.UniformSelection.HeightDescent.RelationOrModelAssembly
+namespace ArithmeticCore.UniformSelection.Height4
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms ArithmeticCore.UniformSelection.PolyNorms.RelationOrModelAssembly
 
 def modelTranslationInputSize (b : ℕ) : ℕ := (3 * frameLabelCardBound b + 2) * (b + 1) ^ (b + 1) + 2 * frameLabelCardBound b + (b + 1) * b + 2 * b + 1
 
@@ -64,4 +64,4 @@ theorem tangent_minor_bound_of_size : TangentMinorBoundOfSize modelTranslationIn
   obtain ⟨H, H0, diagonalEqualizer, hVanish13⟩ := TranslationBound.translation_bound_of_specialisation model_specialization_compatibility homogeneous_eq_span_variable_pow hc hX hApprox hN hIndexJ hat ht hw hsum
   exact ⟨H, H0, ⟨diagonalEqualizer.1.trans (hkLeG b), diagonalEqualizer.2⟩, hVanish13⟩
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4

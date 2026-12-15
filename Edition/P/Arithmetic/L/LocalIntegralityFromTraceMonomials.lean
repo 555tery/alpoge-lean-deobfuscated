@@ -26,14 +26,14 @@ variable {S : FrameSystem F K Φ} {E : Submodule F K} {l : HeightOneSpectrum (�
   {f : Fin m → K}
 
 theorem scaled_mem_local_of_integral_traces (hE : S.FrameBounds E k n D)
-    (homogeneous_eq_span_variable_pow : Submodule.span F (Set.range f) = E) (hf : ∀ a, f a ∈ S.levelLattice E k) (hN₀ : N₀ ≠ 0)
+    (hSpan44 : Submodule.span F (Set.range f) = E) (hf : ∀ a, f a ∈ S.levelLattice E k) (hN₀ : N₀ ≠ 0)
     (hN : ∀ s ∈ S.levelLattice E k, ∃ c : Fin m → 𝓞 F, (N₀ : F) • s = ∑ a, (c a : F) • f a)
     {r : F} (hr0 : r ≠ 0) (hr : l.valuation F r < 1) {s : K} (hs : s ∈ E)
     (h : ∀ c ∈ S.initialData6 l, ∀ γ : Fin m → ℕ, ∑ a, γ a < n → ∀ i ≤ n * D,
       l.valuation F ((S.frame c).trivializedProductTraceCoeff k f γ i s) ≤ 1) :
     ((n.factorial : F) * (N₀ : F) ^ (n - 1) * r ^ (n - 1)) • s ∈ S.localLattice E k l := by
   set U : F := (n.factorial : F) * (N₀ : F) ^ (n - 1) * r ^ (n - 1) with hU
-  have hfE : ∀ a, f a ∈ E := fun a => homogeneous_eq_span_variable_pow ▸ Submodule.subset_span ⟨a, rfl⟩
+  have hfE : ∀ a, f a ∈ E := fun a => hSpan44 ▸ Submodule.subset_span ⟨a, rfl⟩
   have hN0Ne3 : (N₀ : F) ≠ 0 := Nat.cast_ne_zero.2 hN₀
   have hValLe10 : l.valuation F (N₀ : F) ≤ 1 := by simpa using l.valuation_le_one (N₀ : 𝓞 F)
   have key : ∀ t : ℕ, r ^ (t + 1) • U • s ∈ S.localLattice E k l → r ^ t • U • s ∈ S.localLattice E k l := by
@@ -41,7 +41,7 @@ theorem scaled_mem_local_of_integral_traces (hE : S.FrameBounds E k n D)
     rw [show r ^ t • U • s = r⁻¹ • r ^ (t + 1) • U • s by
       rw [smul_smul r⁻¹, pow_succ', inv_mul_cancel_left₀ hr0]]
     obtain ⟨hEBound, hint⟩ := mem_localLattice.1 h1
-    obtain ⟨x, hx, hxs⟩ := exists_locally_integral_coordinates homogeneous_eq_span_variable_pow hf hN h1
+    obtain ⟨x, hx, hxs⟩ := exists_locally_integral_coordinates hSpan44 hf hN h1
     refine mem_localLattice.2 ⟨E.smul_mem _ hEBound, fun c hc => ?_⟩
     have hu := hint c hc
     rw [map_smul]
@@ -82,7 +82,7 @@ theorem scaled_mem_local_of_integral_traces (hE : S.FrameBounds E k n D)
     · exact h c hc (γ τ) (by rw [hγ τ]; omega) i hi
     · rw [Frame.monomialCoeff_eq_zero_of_gt (n := j + q + 1) hg hw (by rw [hγ τ]; omega) (not_le.1 hi), map_zero]
       exact zero_le
-  obtain ⟨t, ht⟩ := exists_pow_smul_mem_local_lattice homogeneous_eq_span_variable_pow hf hr (E.smul_mem U hs)
+  obtain ⟨t, ht⟩ := exists_pow_smul_mem_local_lattice hSpan44 hf hr (E.smul_mem U hs)
   induction t with
   | zero => simpa using ht
   | succ t ih => exact ih (key t ht)

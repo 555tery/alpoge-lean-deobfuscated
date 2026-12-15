@@ -40,7 +40,8 @@ omit [Fintype n] in
 theorem realVecToComplex_zero : hcLe2 (0 : n → ℝ) = 0 := funext fun i => by simp [hcLe2]
 
 omit [Fintype n] in
-theorem realVecToComplex_intVec (m : n → ℤ) : hcLe2 (progression2 m) = intVecToComplex m := funext fun i => by simp [hcLe2, progression2, intVecToComplex]
+theorem realVecToComplex_intVec (m : n → ℤ) : hcLe2 (progression2 m) = intVecToComplex m :=
+    funext fun i => by simp [hcLe2, progression2, intVecToComplex]
 
 omit [Fintype n] in
 @[fun_prop] theorem continuous_realVecToComplex : Continuous (hcLe2 : (n → ℝ) → n → ℂ) := by unfold hcLe2; fun_prop
@@ -177,7 +178,8 @@ theorem const {h : (n → ℂ) → ℂ} (ha : AnalyticOnNhd ℂ h Set.univ)
       (fun x m => by simp only [realVecToComplex_add, realVecToComplex_intVec, ← add_assoc, hp]) y
   have h2 (w : n → ℝ) (s : ℂ) : HasDerivAt (fun s : ℂ => ∫ x in ResidueVector 0, h (s • hcLe2 w + hcLe2 x)) 0 s := by
     have d := hasDerivAt_weighted_cube_integral (Φ := fun q : ℂ × (n → ℂ) => h (q.1 • hcLe2 w + q.2)) isOpen_univ
-      (fun q _ => (ha _ trivial).comp ((analyticAt_fst.smul analyticAt_const).add analyticAt_snd)) continuous_realVecToComplex (w := fun _ => 1) continuous_const
+      (fun q _ => (ha _ trivial).comp ((analyticAt_fst.smul analyticAt_const).add analyticAt_snd))
+          continuous_realVecToComplex (w := fun _ => 1) continuous_const
       (Set.mem_univ s)
     simp only [one_mul] at d
     have d' := HasDerivAt.comp_ofReal (z := 0) (HasDerivAt.comp_const_add s ((0 : ℝ) : ℂ)

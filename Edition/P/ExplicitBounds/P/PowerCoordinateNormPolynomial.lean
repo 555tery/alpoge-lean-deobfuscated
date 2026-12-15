@@ -170,9 +170,11 @@ private theorem norm_eq_power_matrix_det {F : Type} [Field F] [NumberField F] {d
 
 private theorem power_norm_coeff_height_le {F : Type} [Field F] [NumberField F] {d : ℕ}
     {f : ℤ[X]} (hf : f.Monic) (hd : f.natDegree = d) (hOneLeD4 : 1 ≤ d)
-    (hcoeff : ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) (e : Fin
+    (hcoeff : ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d *
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) (e : Fin
         d →₀ ℕ) :
-    ArithmeticCore.integerLogHeight ((powerNormPolynomial f d).coeff e) ≤ normHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
+    ArithmeticCore.integerLogHeight ((powerNormPolynomial f d).coeff e) ≤ normHeightFactor d *
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   have hOneLeDiscFactor : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
     have : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
     unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
@@ -209,7 +211,8 @@ private theorem power_norm_coeff_height_le {F : Type} [Field F] [NumberField F] 
 theorem exists_bounded_norm_polynomial {F : Type} [Field F] [NumberField F] {d : ℕ} {θ : 𝓞 F}
     {f : Polynomial ℤ} {Δ : ℤ} {co : 𝓞 F →+ (Fin d → ℤ)} (hT : IntegralCoordinateData F d θ f Δ co) :
     ∃ Nf : MvPolynomial (Fin d) ℤ, Nf.totalDegree ≤ d ∧
-      (∀ a, ArithmeticCore.integerLogHeight (Nf.coeff a) ≤ normHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ∧
+      (∀ a, ArithmeticCore.integerLogHeight (Nf.coeff a) ≤ normHeightFactor d *
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ∧
       ∀ m : Fin d → ℤ,
         MvPolynomial.eval m Nf = Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ)) := by
   have hOneLeD4 : 1 ≤ d := hT.finrank_eq ▸ Module.finrank_pos

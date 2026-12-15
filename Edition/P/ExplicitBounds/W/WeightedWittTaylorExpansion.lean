@@ -158,7 +158,8 @@ private theorem RationalPairAbove.pow {e : ℕ} {P : CoordPolynomial S fun _ : �
     rw [pow_succ, Nat.succ_mul]
     exact ih.mul hP
 
-private theorem RationalPairAbove.weight_bound_mul_left_polynomial {e : ℕ} (Q : CoordPolynomial S fun _ : ι => m + 1) {P : CoordPolynomial S fun _ : ι => m + 1}
+private theorem RationalPairAbove.weight_bound_mul_left_polynomial {e : ℕ} (Q : CoordPolynomial S fun _ : ι =>
+    m + 1) {P : CoordPolynomial S fun _ : ι => m + 1}
     (hP : RationalPairAbove p m e P) : RationalPairAbove p m e (Q * P) := by
   simpa using (weight_at_least_zero (p := p) Q).mul hP
 
@@ -393,7 +394,8 @@ private def strictWeightIdeal : Ideal (WittVector p (CoordPolynomial S fun _ : �
   carrier := {h | ∀ j ≤ m, RationalPairAbove p m (perturbationWeight p m j + 1) (h.coeff j)}
   add_mem' {a b} ha hb j hj := by
     rw [coeff_add_eq_sum_add_carry]
-    exact ((ha j hj).add (hb j hj)).add (add_carry_strict_weight (mem_weight_ideal_of_strict_bounds ha) (mem_weight_ideal_of_strict_bounds hb) hj)
+    exact ((ha j hj).add (hb j hj)).add (add_carry_strict_weight (mem_weight_ideal_of_strict_bounds ha)
+        (mem_weight_ideal_of_strict_bounds hb) hj)
   zero_mem' j _ := by rw [WittVector.zero_coeff]; exact zero_weight_at_least _
   smul_mem' y a ha j hj := by
     have ha' := mem_weight_ideal_of_strict_bounds ha
@@ -503,7 +505,8 @@ theorem witt_taylor_substitution : weightedPerturbationChainRule := by
       · have h := hx' ⟨(l, i'), hi⟩
         have hL : RationalPairAbove p m (perturbationWeight p m i') (ratio_scalar_descends p m J (X ⟨(l, i'), hi⟩)) := by
           rw [hCoeffBelowSucc]
-          exact weight_at_least_finset_sum _ _ fun k _ => RationalPairAbove.weight_bound_mul_left_polynomial _ (variable_weight_at_least (p := p) ⟨(k, i'), hi⟩)
+          exact weight_at_least_finset_sum _ _ fun k _ => RationalPairAbove.weight_bound_mul_left_polynomial _
+              (variable_weight_at_least (p := p) ⟨(k, i'), hi⟩)
         have h2 := (h.mono (Nat.le_succ _)).add hL
         simpa [δ] using h2
       · rw [weight_eq_scaled_pow, show m + 1 - i' = 0 by omega, zero_mul]; exact weight_at_least_zero _

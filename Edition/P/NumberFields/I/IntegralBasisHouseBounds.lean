@@ -61,9 +61,9 @@ private theorem degree_factor_le_exp_log_sq (d : ℕ) (hd : 0 < d) :
       nlinarith
     · obtain rfl : d = 1 := by omega
       simp
-  have hPowBound8 : (d : ℝ) ^ Nat.clog 2 d = Real.exp (Nat.clog 2 d * Real.log d) := by
+  have hPowClogEqExp : (d : ℝ) ^ Nat.clog 2 d = Real.exp (Nat.clog 2 d * Real.log d) := by
     rw [Real.exp_nat_mul, Real.exp_log hd']
-  rw [hPowBound8]
+  rw [hPowClogEqExp]
   nth_rewrite 1 [← Real.exp_log hd']
   nth_rewrite 2 [← Real.exp_log hd']
   rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
@@ -73,53 +73,53 @@ theorem number_field_house_bound : boundedIntegralBasisExistence := by
   intro F _ _
   set d := finrank ℚ F with hdDef
   have hd : 0 < d := Module.finrank_pos
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hd
   let ψ : 𝓞 F →+ euclidean.mixedSpace F := (weightedMixedEmbedding F 1).comp (algebraMap (𝓞 F) F).toAddMonoidHom
-  have hBase4 : ∀ a : 𝓞 F, a ≠ 0 → 1 ≤ ‖ψ a‖ := fun a ha =>
+  have hOneLeNormPsi : ∀ a : 𝓞 F, a ≠ 0 → 1 ≤ ‖ψ a‖ := fun a ha =>
     (one_le_house_of_isIntegral (RingOfIntegers.isIntegral_coe a) (by simpa using ha)).trans (house_le_embedding_norm _)
   have hinj : Function.Injective ψ := (injective_iff_map_eq_zero ψ).2 fun a h => by
     by_contra ha
-    have h1 := hBase4 a ha
+    have h1 := hOneLeNormPsi a ha
     rw [h, norm_zero] at h1
     linarith
   let e : Free.ChooseBasisIndex ℤ (𝓞 F) ≃ Fin d :=
     Fintype.equivFinOfCardEq (Module.finrank_eq_card_basis (integralBasis F)).symm
   let v := (RingOfIntegers.basis F).reindex e
-  have hvAux : (fun i => algebraMap (𝓞 F) F (v i)) = (integralBasis F).reindex e := by
+  have hMapVEqBasis : (fun i => algebraMap (𝓞 F) F (v i)) = (integralBasis F).reindex e := by
     funext i
     simp [v, integralBasis_apply]
-  have hWitness : LinearIndependent ℝ (ψ ∘ v) :=
-    weightedMixedEmbedding_independent F 1 (fun _ => one_ne_zero) _ (hvAux ▸ ((integralBasis F).reindex e).linearIndependent)
-  obtain ⟨b, hb, hSpan, hkz⟩ := exists_projection_reduced_basis _ d (ψ ∘ v) hWitness
+  have hPsiVIndependent : LinearIndependent ℝ (ψ ∘ v) :=
+    weightedMixedEmbedding_independent F 1 (fun _ => one_ne_zero) _ (hMapVEqBasis ▸ ((integralBasis F).reindex e).linearIndependent)
+  obtain ⟨b, hb, hBasisProperty, hBasisSpan⟩ := exists_projection_reduced_basis _ d (ψ ∘ v) hPsiVIndependent
   have hrange : Submodule.span ℤ (Set.range b) ≤ LinearMap.range ψ.toIntLinearMap := by
-    rw [hSpan, Submodule.span_le]
+    rw [hBasisProperty, Submodule.span_le]
     rintro _ ⟨i, rfl⟩
     exact ⟨v i, rfl⟩
-  have hInd2 : ∀ k, ‖gramSchmidt ℝ b k‖ ≤ d * Real.exp (logRootDiscriminant F) := by
-    refine gram_schmidt_le_of_dual_minimum _ d b _ hb hkz fun y _ hy hDual => ?_
+  have hGramSchmidtUpper : ∀ k, ‖gramSchmidt ℝ b k‖ ≤ d * Real.exp (logRootDiscriminant F) := by
+    refine gram_schmidt_le_of_dual_minimum _ d b _ hb hBasisSpan fun y _ hy hYNeZero => ?_
     have hsub : Submodule.span ℤ (weightedMixedEmbedding F 1 '' ((1 : FractionalIdeal (𝓞 F)⁰ F) : Set F)) ≤
         Submodule.span ℤ (Set.range b) := by
       rw [Submodule.span_le]
       rintro _ ⟨x, hx, rfl⟩
       obtain ⟨a, rfl⟩ := (FractionalIdeal.mem_one_iff (𝓞 F)⁰).1 hx
-      rw [hSpan]
+      rw [hBasisProperty]
       change ψ a ∈ _
       rw [← v.sum_repr a, map_sum]
       exact Submodule.sum_mem _ fun i _ => by
         rw [map_zsmul]
         exact zsmul_mem (Submodule.subset_span (Set.mem_range_self (f := ⇑ψ ∘ ⇑v) i)) _
-    have h := dual_ideal_lattice_norm_lower_bound F 1 one_ne_zero 1 (fun _ => one_pos) y hy fun x hx => hDual x (hsub hx)
+    have h := dual_ideal_lattice_norm_lower_bound F 1 one_ne_zero 1 (fun _ => one_pos) y hy fun x hx => hYNeZero x (hsub hx)
     have hD : 0 < |(discr F : ℝ)| := abs_pos.2 (by exact_mod_cast discr_ne_zero F)
     simp only [Pi.one_apply, one_pow, Finset.prod_const_one, FractionalIdeal.absNorm_one, Rat.cast_one, one_mul] at h
     rw [Real.rpow_def_of_pos (by positivity), Real.log_div one_ne_zero hD.ne', Real.log_one, zero_sub,
       neg_mul, ← div_eq_mul_inv, ← logRootDiscriminant] at h
-    have hs : 1 ≤ √(finrank ℚ F : ℝ) := Real.one_le_sqrt.2 hBasicBound
+    have hs : 1 ≤ √(finrank ℚ F : ℝ) := Real.one_le_sqrt.2 hOneLeD
     have he := Real.exp_pos (-logRootDiscriminant F)
     calc (1 : ℝ) = Real.exp (logRootDiscriminant F) * Real.exp (-logRootDiscriminant F) := by rw [← Real.exp_add]; simp
       _ ≤ Real.exp (logRootDiscriminant F) * ‖y‖ := by gcongr; nlinarith
   have hΛ : 1 ≤ Real.exp (Real.log d * (1 + Real.log d / 2)) :=
-    Real.one_le_exp (mul_nonneg (Real.log_nonneg hBasicBound) (by linarith [Real.log_nonneg hBasicBound]))
-  have hLow4 : ∀ k, 1 / Real.exp (Real.log d * (1 + Real.log d / 2)) ≤ ‖gramSchmidt ℝ b k‖ := by
+    Real.one_le_exp (mul_nonneg (Real.log_nonneg hOneLeD) (by linarith [Real.log_nonneg hOneLeD]))
+  have hGramSchmidtLower : ∀ k, 1 / Real.exp (Real.log d * (1 + Real.log d / 2)) ≤ ‖gramSchmidt ℝ b k‖ := by
     intro k
     have h0 := gramSchmidt_def'' ℝ b ⟨0, hd⟩
     rw [Finset.sum_eq_zero fun i hi => absurd (Fin.lt_def.1 (Finset.mem_Iio.1 hi)) (Nat.not_lt_zero _), add_zero]
@@ -130,16 +130,16 @@ theorem number_field_house_bound : boundedIntegralBasisExistence := by
       exact hb.ne_zero ⟨0, hd⟩ (by rw [← ha, map_zero])
     have h1 : 1 ≤ ‖gramSchmidt ℝ b ⟨0, hd⟩‖ := by
       rw [← h0, ← ha]
-      exact hBase4 a ha0
-    have h2 := gramSchmidt_ratio_bound _ d b hb hkz ⟨0, hd⟩ k (Fin.le_def.2 (Nat.zero_le _))
+      exact hOneLeNormPsi a ha0
+    have h2 := gramSchmidt_ratio_bound _ d b hb hBasisSpan ⟨0, hd⟩ k (Fin.le_def.2 (Nat.zero_le _))
     rw [div_le_iff₀ (by positivity)]
     linarith [mul_comm (‖gramSchmidt ℝ b k‖) (Real.exp (Real.log d * (1 + Real.log d / 2)))]
-  obtain ⟨U, hU, hAction4, hCoord⟩ := exists_bounded_unitriangular_basis b (by positivity) hInd2 hLow4
-  obtain ⟨ω, hω⟩ := exists_basis_lower_unitriangular ψ hinj v b hb hSpan U hU
+  obtain ⟨U, hU, hUBound, hUSpec⟩ := exists_bounded_unitriangular_basis b (by positivity) hGramSchmidtUpper hGramSchmidtLower
+  obtain ⟨ω, hω⟩ := exists_basis_lower_unitriangular ψ hinj v b hb hBasisProperty U hU
   have hS := degree_factor_le_exp_log_sq d hd
   have hK : (0 : ℝ) ≤ (d : ℝ) ^ Nat.clog 2 d := by positivity
   refine ⟨ω, fun j => ?_, fun a i => ?_⟩
-  · have h := (house_le_embedding_norm _).trans ((le_of_eq (congrArg norm (hω j))).trans (hAction4 j))
+  · have h := (house_le_embedding_norm _).trans ((le_of_eq (congrArg norm (hω j))).trans (hUBound j))
     calc house (algebraMap (𝓞 F) F (ω j)) ≤ d * (d : ℝ) ^ Nat.clog 2 d * (d * Real.exp (logRootDiscriminant F)) := h
       _ = (d * d * (d : ℝ) ^ Nat.clog 2 d) * 1 * Real.exp (logRootDiscriminant F) := by ring
       _ ≤ (d * d * (d : ℝ) ^ Nat.clog 2 d) * Real.exp (Real.log d * (1 + Real.log d / 2)) *
@@ -150,7 +150,7 @@ theorem number_field_house_bound : boundedIntegralBasisExistence := by
       rw [map_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [map_zsmul, hω k, Int.cast_smul_eq_zsmul]
-    have h := hCoord (fun k => (ω.repr a k : ℝ)) i
+    have h := hUSpec (fun k => (ω.repr a k : ℝ)) i
     rw [hsum] at h
     have hn := embedding_norm_le_degree_mul_house (algebraMap (𝓞 F) F a)
     rw [← hdDef] at hn

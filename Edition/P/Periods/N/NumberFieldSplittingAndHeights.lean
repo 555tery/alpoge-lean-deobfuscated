@@ -10,7 +10,7 @@ import P.ExplicitBounds.H.HeightsDiscriminantsAndPrimitiveElements
 import P.Periods.S.SubstitutionActionsAndBoundedRoots
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds ArithBounds.NumberFieldHeights3
-namespace PeriodLatticeRealization.PeriodEncodingEnumeration
+namespace Reduction24.PeriodEncodingEnumeration
 
 open Finset Polynomial IntermediateField Filter
 
@@ -43,7 +43,7 @@ variable {n : ℕ} {K : AlgebraicIntermediateField2} [NumberField K] {β : Modul
   (table : ∀ i j, β i * β j = ∑ k, T i k j • β k)
 include table
 
-theorem mem_box_of_bounded_poly_root {H : ℕ} {v : Fin n → ℚ} (h : IsBoundedTangentFunctional H (∑ i, v i • β i : K)) :
+theorem coords_mem_bounded_of_height {H : ℕ} {v : Fin n → ℚ} (h : IsHeightBounded2 H (∑ i, v i • β i : K)) :
     v ∈ FrameGramIdentities.boundedRationalCoordinates T ((H + 1) ^ (3 * n)) := by
   obtain ⟨P, P₀, -, size, zero⟩ := h
   obtain ⟨d, d₀, le, int, conj⟩ := exists_denominator_of_small_root (z := ∑ i, v i • β i) P₀ size
@@ -54,4 +54,4 @@ theorem mem_box_of_bounded_poly_root {H : ℕ} {v : Fin n → ℚ} (h : IsBounde
     int conj).trans_eq ?_)
   rw [Module.finrank_eq_card_basis β, Fintype.card_fin, Nat.cast_pow]
 
-end PeriodLatticeRealization.PeriodEncodingEnumeration
+end Reduction24.PeriodEncodingEnumeration

@@ -22,13 +22,13 @@ variable {g : ℕ} {L K : Type} [Field L] [NumberField L] [Field K] [Algebra L K
 theorem relFaltingsHeight_smul (h₀ : relHeightFormula) (h₁ : archProductFormula)
     (h₂ : finiteProductFormula) (h₃ : archSqNormSmul) (h₄ : finLogNormSmul) (m : ImportedTopFormModel L K g)
     (c : L) (hc : c ≠ 0) (hfin : (Function.support m.finLogNorm2).Finite)
-    (hVal2 : ∀ w, m.finLogNorm2 w ≠ ⊤ ∧ m.finLogNorm2 w ≠ ⊥) (hreg : m.Regular2) :
+    (hFinNormFinite : ∀ w, m.finLogNorm2 w ≠ ⊤ ∧ m.finLogNorm2 w ≠ ⊥) (hreg : m.Regular2) :
     (m.smul c hc).relFaltingsHeight2 = m.relFaltingsHeight2 := by
   obtain ⟨hsupp, hsum⟩ := h₂ L c hc
   set a : HeightOneSpectrum (𝓞 L) → ℝ :=
     fun w => -((placeOrder2 w c : ℝ) * Real.log (Ideal.absNorm w.asIdeal)) with ha
   have hF : ∀ w, m.finLogNorm2 w = ((m.finLogNorm2 w).toReal : EReal) :=
-    fun w => (EReal.coe_toReal (hVal2 w).1 (hVal2 w).2).symm
+    fun w => (EReal.coe_toReal (hFinNormFinite w).1 (hFinNormFinite w).2).symm
   have hF' : ∀ w, (m.smul c hc).finLogNorm2 w = (((m.finLogNorm2 w).toReal + a w : ℝ) : EReal) := by
     intro w
     rw [h₄ g L K m c hc w, EReal.coe_add, ← hF w]
@@ -38,7 +38,7 @@ theorem relFaltingsHeight_smul (h₀ : relHeightFormula) (h₁ : archProductForm
   have hASuppFinite : (Function.support a).Finite := by
     refine hsupp.subset fun w hw h0 => hw ?_
     simp only [ha, h0, neg_zero]
-  have hRegS : (m.smul c hc).Regular2 := by
+  have hSmulProp : (m.smul c hc).Regular2 := by
     intro s
     have hs : s c ≠ 0 := (map_ne_zero s).2 hc
     rw [h₃ g L K m c hc s]
@@ -51,12 +51,12 @@ theorem relFaltingsHeight_smul (h₀ : relHeightFormula) (h₁ : archProductForm
     apply hw
     rw [hF' w, h.1, h.2]
     simp
-  have hcAux3 : ∀ w, (m.smul c hc).finLogNorm2 w ≠ ⊤ ∧ (m.smul c hc).finLogNorm2 w ≠ ⊥ := fun w => by
+  have hLogNormFinite : ∀ w, (m.smul c hc).finLogNorm2 w ≠ ⊤ ∧ (m.smul c hc).finLogNorm2 w ≠ ⊥ := fun w => by
     rw [hF' w]
     exact ⟨EReal.coe_ne_top _, EReal.coe_ne_bot _⟩
   have e₁ : ∀ w, ((m.smul c hc).finLogNorm2 w).toReal = (m.finLogNorm2 w).toReal + a w := fun w => by
     rw [hF' w, EReal.toReal_coe]
-  have hSup4 : ∀ s : L →+* ℂ, (1 / 2 : ℝ) * Real.log ((m.smul c hc).archSqNorm2 s).toReal =
+  have hArchEq : ∀ s : L →+* ℂ, (1 / 2 : ℝ) * Real.log ((m.smul c hc).archSqNorm2 s).toReal =
       Real.log ‖s c‖ + (1 / 2 : ℝ) * Real.log (m.archSqNorm2 s).toReal := by
     intro s
     have hs : s c ≠ 0 := (map_ne_zero s).2 hc
@@ -67,9 +67,9 @@ theorem relFaltingsHeight_smul (h₀ : relHeightFormula) (h₁ : archProductForm
     ring
   have hsa : ∑ᶠ w, a w = -Real.log |(Algebra.norm ℚ c : ℝ)| := by
     rw [ha, finsum_neg_distrib, hsum]
-  rw [h₀ g L K _ hRegS hSmulSuppFinite hcAux3, h₀ g L K m hreg hfin hVal2, EReal.coe_eq_coe_iff]
+  rw [h₀ g L K _ hSmulProp hSmulSuppFinite hLogNormFinite, h₀ g L K m hreg hfin hFinNormFinite, EReal.coe_eq_coe_iff]
   simp only [e₁]
-  rw [finsum_add_distrib hSuppFinite4 hASuppFinite, hsa, Finset.sum_congr rfl fun s _ => hSup4 s,
+  rw [finsum_add_distrib hSuppFinite4 hASuppFinite, hsa, Finset.sum_congr rfl fun s _ => hArchEq s,
     Finset.sum_add_distrib, h₁ L c hc]
   ring
 
@@ -95,22 +95,22 @@ variable {g : ℕ} {L K : Type} [Field L] [NumberField L] [Field K] [Algebra L K
 
 theorem relFaltingsHeight_eq_of_same_form (h₅ : formInEqOfTripleEq) (h₆ : commonRingEnlargement)
     (h₇ : archSqNormOfLe) (h₈ : archSqNormOfTripleEq) (m m' : ImportedTopFormModel L K g)
-    (hAgreement : m.representsSameForm m') : m.relFaltingsHeight2 = m'.relFaltingsHeight2 := by
+    (hSameForm : m.representsSameForm m') : m.relFaltingsHeight2 = m'.relFaltingsHeight2 := by
   have hfin : ∀ w, m.finLogNorm2 w = m'.finLogNorm2 w := by
     intro w
     unfold ImportedTopFormModel.finLogNorm2 ImportedTopFormModel.logNormSet2
-    simp only [h₅ g L K m m' hAgreement]
-  obtain ⟨n, n', hle, hx, hf, hle', hx', hf', hMulEq⟩ := h₆ g L K m m'
+    simp only [h₅ g L K m m' hSameForm]
+  obtain ⟨n, n', hle, hx, hf, hle', hx', hf', hFinalProp⟩ := h₆ g L K m m'
   have hn : n.representsSameForm n' := by
     have e₁ : m.tripleForm = n.tripleForm := by simp only [ImportedTopFormModel.tripleForm, hf, hx]
     have e₂ : m'.tripleForm = n'.tripleForm := by simp only [ImportedTopFormModel.tripleForm, hf', hx']
     unfold ImportedTopFormModel.representsSameForm
     rw [← e₁, ← e₂]
-    exact hAgreement
-  have hSup4 : ∀ s, m.archSqNorm2 s = m'.archSqNorm2 s := fun s => by
-    rw [h₇ g L K m n hle hx hf s, h₈ g L K n n' hMulEq hn s, ← h₇ g L K m' n' hle' hx' hf' s]
+    exact hSameForm
+  have hArchEq : ∀ s, m.archSqNorm2 s = m'.archSqNorm2 s := fun s => by
+    rw [h₇ g L K m n hle hx hf s, h₈ g L K n n' hFinalProp hn s, ← h₇ g L K m' n' hle' hx' hf' s]
   unfold relFaltingsHeight2 ImportedTopFormModel.finLogNormSum2
-  simp only [hfin, hSup4]
+  simp only [hfin, hArchEq]
 
 end ImportedTopFormModel
 

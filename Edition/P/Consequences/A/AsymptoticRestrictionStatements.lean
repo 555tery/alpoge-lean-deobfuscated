@@ -31,7 +31,8 @@ def SumIntDetClosure : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (L 
     (∀ i j, Z i j ∈ S.V (α i + β j) (ρ i + σ j) l) →
       Z.det ∈ S.V (∑ i, (α i + β i)) (∑ i, (ρ i + σ i)) (Fintype.card ι * (l + Fintype.card ι))
 
-def PolynomialRestrictionExtension : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (L : ℕ) (S : LeveledWeightedFiltration R M L) (n : ℕ),
+def PolynomialRestrictionExtension : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (L : ℕ) (S :
+    LeveledWeightedFiltration R M L) (n : ℕ),
   (∀ (J : Type) (wt : J → M → ℤ), ∃ S' : LeveledWeightedFiltration (MvPolynomial J R) M L,
     (∀ α ρ l a, a ∈ S.V α ρ l → MvPolynomial.C a ∈ S'.V α ρ l) ∧ (∀ j, MvPolynomial.X j ∈ S'.V (-wt j) 0 0) ∧
     (∀ α ρ l H, (∀ β : J →₀ ℕ, H.coeff β ∈ S.V (α + β.sum fun j k => k • wt j) ρ l) → H.support.card ≤ 2 ^ n →
@@ -48,7 +49,8 @@ def SimultaneousPadeBound (G : ℕ → ℕ) : Prop := ∀ (R M : Type) [CommRing
           S.V (Pi.single l (-(k + 1) : ℤ)) (36 * Fintype.card M * s + m / s) (G g)) ∧
           PowerSeries.X ^ n ∣ θ * γ l k - κ * δ l k
 
-def HankelDetRestrictionBound : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (L : ℕ) (S : LeveledWeightedFiltration R M L) (D l : ℕ) (ρ : ℝ)
+def HankelDetRestrictionBound : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (L : ℕ) (S :
+    LeveledWeightedFiltration R M L) (D l : ℕ) (ρ : ℝ)
   (f P Q : PowerSeries R), PowerSeries.constantCoeff Q = 1 → PowerSeries.X ^ (2 * D) ∣ Q * f - P →
   (∀ m < 2 * D, PowerSeries.coeff m P ∈ S.V 0 ρ l ∧ PowerSeries.coeff m Q ∈ S.V 0 ρ l) →
     shiftedHankelDet (fun m => PowerSeries.coeff m f) D ∈ S.V 0 (2 * D * ρ) (2 * D * (l + 2 * D))
@@ -69,6 +71,7 @@ def WeightedCoordinatePowerBound (G : ℕ → ℕ) : Prop := ∀ (F A : Type) [F
 def PolynomialExtensionOfClosure : Prop := SumIntDetClosure → PolynomialRestrictionExtension
 def TruncatedKernelElimination : Prop := SumIntDetClosure → ∀ G G' : ℕ → ℕ, Lift G G' → SimultaneousPadeBound G'
 def HankelBoundOfClosure : Prop := SumIntDetClosure → HankelDetRestrictionBound
-def WeightedResultantElimination : Prop := GrowthClosureProperties → SumIntDetClosure → PolynomialRestrictionExtension → ∀ G G' : ℕ → ℕ, IteratedLift 1 G G' → WeightedCoordinatePowerBound G'
+def WeightedResultantElimination : Prop := GrowthClosureProperties → SumIntDetClosure → PolynomialRestrictionExtension →
+    ∀ G G' : ℕ → ℕ, IteratedLift 1 G G' → WeightedCoordinatePowerBound G'
 
 end ArithmeticResults.Curves2

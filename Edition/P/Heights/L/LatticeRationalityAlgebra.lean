@@ -9,7 +9,8 @@ set_option autoImplicit false
 
 namespace CanonicalHeights2.P.LatticeRationalityAlgebra
 
-theorem discrete_and_span_eq_top_of_int_coordinates {n E : Type} [Fintype n] [NormedAddCommGroup E] [NormedSpace ℝ E] (P : ((n → ℝ) × (n → ℝ)) ≃L[ℝ] E) (Λ : AddSubgroup E)
+theorem discrete_and_span_eq_top_of_int_coordinates {n E : Type} [Fintype n] [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (P : ((n → ℝ) × (n → ℝ)) ≃L[ℝ] E) (Λ : AddSubgroup E)
     (h : ∀ a, P a ∈ Λ ↔ ∃ l : (n → ℤ) × (n → ℤ), a = (fun i => (l.1 i : ℝ), fun i => (l.2 i : ℝ))) :
     DiscreteTopology Λ ∧ Submodule.span ℝ (Λ : Set E) = ⊤ := by
   classical
@@ -49,7 +50,8 @@ theorem embed2 {n : Type} {a : (n → ℝ) × (n → ℝ)} {m : ℕ} (m0 : m ≠
   · have : (m : ℝ) * a.2 i = l.2 i := by simpa using congrFun (congrArg Prod.snd h) i
     simp [← this, z]
 
-theorem curve_valuation_ratio_cases {A B C E : ℂ} (F : ℂ) (a : A ≠ 0) (c : C ≠ 0) (h : A * E = 1 * B * C) : A⁻¹ * (B * F) = E * (C⁻¹ * F) := by
+theorem curve_valuation_ratio_cases {A B C E : ℂ} (F : ℂ) (a : A ≠ 0) (c : C ≠ 0) (h : A * E = 1 * B * C) :
+    A⁻¹ * (B * F) = E * (C⁻¹ * F) := by
   rw [inv_mul_eq_iff_eq_mul₀ a, ← mul_assoc, h, one_mul, mul_assoc, mul_inv_cancel_left₀ c]
 
 theorem mul_mul_inv_mul_cancel {A E : ℂ} (F : ℂ) (e : E ≠ 0) : E * ((A * E)⁻¹ * F) = A⁻¹ * F := by

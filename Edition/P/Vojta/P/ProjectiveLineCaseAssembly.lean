@@ -79,7 +79,7 @@ theorem projective_line_main_of_hypotheses (hData11 : IsStrictNormalCrossingsDiv
       have ht := hExpansionInput L F ξ hXiNeZero hXi4
       rw [hξ, hdeg] at ht
       simp only [discr_rat] at key
-      have hLower2 : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
+      have hDegPos : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
       have hHeightDef : StatementData.ht ξ = Height.logHeight₁ ξ / finrank ℚ L := rfl
       simp only [Int.cast_one, abs_one, Real.log_one, sub_zero, Nat.cast_zero, zero_add] at key
       have hH : Height.logHeight (![1, ξ] : Fin (projectiveLineModel.M + 1) → L) /

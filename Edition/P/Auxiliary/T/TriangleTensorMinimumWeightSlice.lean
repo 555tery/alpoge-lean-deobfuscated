@@ -68,7 +68,8 @@ theorem triangle_weight_min_iff {m : ℕ} {z : Fin 3 → Fin 3 → Fin (m + 1)}
 def triangleTriple (k : ℕ) (p : Fin (k + 1) × Fin (k + 1)) : Fin 3 → Fin (2 * k + 1) :=
   ![⟨p.1, by omega⟩, ⟨p.2, by omega⟩, ⟨2 * k - p.1 - p.2, by omega⟩]
 
-theorem diagonal_restricts_triangle_slice (k : ℕ) : RatRestricts (diagonalIndicator (A := Fin (k + 1) × Fin (k + 1)) (univ : Finset (Fin 3)))
+theorem diagonal_restricts_triangle_slice (k : ℕ) : RatRestricts (diagonalIndicator (A :=
+    Fin (k + 1) × Fin (k + 1)) (univ : Finset (Fin 3)))
     fun z => if ∑ v, triangleWeight (2 * k) v (z v) = 2 * (2 * k) ^ 2 then degree_blockSum_ge (2 * k) z else 0 := by
   refine RatRestricts.sub' (fun _ => triangleTriple k) fun w => ?_
   rw [triangle_tensor_apply, ← ite_and, diagonalIndicator]

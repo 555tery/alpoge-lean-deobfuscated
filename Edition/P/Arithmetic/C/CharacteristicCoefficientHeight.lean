@@ -15,7 +15,7 @@ open scoped BigOperators
 noncomputable section
 
 namespace ArithmeticCore.One
-open MvPolynomial NumberField ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial NumberField ArithmeticCore.UniformSelection.PolyNorms
 
 namespace CharpolyCoeffEvaluationHeightBound
 
@@ -144,12 +144,12 @@ private theorem exists_bounded_charpoly_denominator {F : Type} [Field F] [Number
     calc (1 : ℝ) = ∏ _i : Fin d, (1 : ℝ) := by simp
       _ ≤ A := by rw [hA]; gcongr with i; exact le_max_left _ _
   have hdPos : 0 < d := hd ▸ Module.finrank_pos
-  obtain ⟨D, hD0, hCoeff2, hAD⟩ : ∃ D : ℕ, 0 < D ∧ IsIntegral ℤ ((D : F) * x) ∧ A * D = Height.mulHeight₁ x := by
+  obtain ⟨D, hD0, hIntegral84, hAD⟩ : ∃ D : ℕ, 0 < D ∧ IsIntegral ℤ ((D : F) * x) ∧ A * D = Height.mulHeight₁ x := by
     by_cases hx : x = 0
     · refine ⟨1, one_pos, by simpa [hx] using isIntegral_zero, ?_⟩
       simp [hA, hf, hx]
-    · obtain ⟨D, hD0, hCoeff2, hDExpand⟩ := exists_integral_mul_eq_finite_place_prod hx
-      exact ⟨D, hD0, hCoeff2, by rw [NumberField.mulHeight₁_eq, ← hDExpand, hA, ← prod_max_embeddings_eq_prod_infinite_places σ x]⟩
+    · obtain ⟨D, hD0, hIntegral84, hDExpand⟩ := exists_integral_mul_eq_finite_place_prod hx
+      exact ⟨D, hD0, hIntegral84, by rw [NumberField.mulHeight₁_eq, ← hDExpand, hA, ← prod_max_embeddings_eq_prod_infinite_places σ x]⟩
   have hD1 : (1 : ℝ) ≤ D := by exact_mod_cast hD0
   have hDA : (D : ℝ) ^ d * A ≤ Height.mulHeight₁ x ^ d := by
     rw [← hAD, mul_pow, mul_comm]
@@ -171,7 +171,7 @@ private theorem exists_bounded_charpoly_denominator {F : Type} [Field F] [Number
     simpa using norm_esymm_le_two_pow_mul_prod f (d - l)
   have hint : ∀ l : Fin d, ∃ z : ℤ, (z : ℚ) = ((D ^ d : ℕ) : ℚ) * lmulCharpolyCoeffs d x l := fun l => by
     have h := (HeightBounds8.linear_factor_prod_coeff_bounds (c := f) (N := D) (Height.one_le_mulHeight₁ x)
-      (fun j => by simpa [hf] using map_isIntegral_int (σ j) hCoeff2)
+      (fun j => by simpa [hf] using map_isIntegral_int (σ j) hIntegral84)
       (fun j => HeightBounds8.embedding_norm_le_mul_height (σ j).toRingHom x) Finset.univ l).1
     rw [Finset.card_univ, Fintype.card_fin, ← hCoeffBound] at h
     have h' : IsIntegral ℤ (algebraMap ℚ ℂ (((D ^ d : ℕ) : ℚ) * lmulCharpolyCoeffs d x l)) := by

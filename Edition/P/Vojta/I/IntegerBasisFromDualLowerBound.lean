@@ -10,14 +10,14 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.seminormTransference
+namespace ArithmeticCore.V.AbcCriteria.stages2.seminormTransference
 open Matrix
 
 theorem exists_norm_le_seminorm {r : ℕ} (N : Seminorm ℝ (Fin r → ℝ)) (hN : ∀ x, N x = 0 → x = 0) :
     ∃ c > 0, ∀ x, c * ‖x‖ ≤ N x := by
   classical
-  have hCNonneg : 0 ≤ ∑ i, N (Pi.single i 1) := Finset.sum_nonneg fun i _ => apply_nonneg N _
-  have hInd2 : ∀ x, N x ≤ (∑ i, N (Pi.single i 1)) * ‖x‖ := by
+  have hSumNonneg : 0 ≤ ∑ i, N (Pi.single i 1) := Finset.sum_nonneg fun i _ => apply_nonneg N _
+  have hNLe : ∀ x, N x ≤ (∑ i, N (Pi.single i 1)) * ‖x‖ := by
     intro x
     have hx : x = ∑ i, x i • (Pi.single i 1 : Fin r → ℝ) := by
       ext j
@@ -31,10 +31,10 @@ theorem exists_norm_le_seminorm {r : ℕ} (N : Seminorm ℝ (Fin r → ℝ)) (hN
       _ = (∑ i, N (Pi.single i 1)) * ‖x‖ := by
         rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ => mul_comm _ _
   have hcont : Continuous N := by
-    refine (LipschitzWith.of_dist_le_mul (K := ⟨_, hCNonneg⟩) fun x y => ?_).continuous
+    refine (LipschitzWith.of_dist_le_mul (K := ⟨_, hSumNonneg⟩) fun x y => ?_).continuous
     rw [Real.dist_eq, dist_eq_norm]
-    exact (abs_sub_map_le_sub N x y).trans (hInd2 _)
-  have hSphereBound : ∀ x : Fin r → ℝ, x ≠ 0 → ‖x‖⁻¹ • x ∈ Metric.sphere (0 : Fin r → ℝ) 1 := fun x hx => by
+    exact (abs_sub_map_le_sub N x y).trans (hNLe _)
+  have hNormalized : ∀ x : Fin r → ℝ, x ≠ 0 → ‖x‖⁻¹ • x ∈ Metric.sphere (0 : Fin r → ℝ) 1 := fun x hx => by
     rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_pos_iff.2 hx).ne']
   by_cases hNonzero : (Metric.sphere (0 : Fin r → ℝ) 1).Nonempty
   · obtain ⟨x₀, hx₀, hBelowFind⟩ := (isCompact_sphere (0 : Fin r → ℝ) 1).exists_isMinOn hNonzero hcont.continuousOn
@@ -46,14 +46,14 @@ theorem exists_norm_le_seminorm {r : ℕ} (N : Seminorm ℝ (Fin r → ℝ)) (hN
     rcases eq_or_ne x 0 with rfl | hx
     · simp
     · have hxn : 0 < ‖x‖ := norm_pos_iff.2 hx
-      have h1 := isMinOn_iff.1 hBelowFind _ (hSphereBound x hx)
+      have h1 := isMinOn_iff.1 hBelowFind _ (hNormalized x hx)
       rw [map_smul_eq_mul, norm_inv, norm_norm] at h1
       calc N x₀ * ‖x‖ ≤ ‖x‖⁻¹ * N x * ‖x‖ := mul_le_mul_of_nonneg_right h1 hxn.le
         _ = N x := by field_simp
   · refine ⟨1, one_pos, fun x => ?_⟩
     rcases eq_or_ne x 0 with rfl | hx
     · simp
-    · exact absurd ⟨_, hSphereBound x hx⟩ hNonzero
+    · exact absurd ⟨_, hNormalized x hx⟩ hNonzero
 
 theorem exists_minimal_nonzero_vector {r : ℕ} (N : Seminorm ℝ (Fin r → ℝ)) (hN : ∀ x, N x = 0 → x = 0) (u₀ : Fin r → ℤ)
     (hUPos : u₀ ≠ 0) : ∃ v : Fin r → ℤ, v ≠ 0 ∧
@@ -71,22 +71,22 @@ theorem exists_minimal_nonzero_vector {r : ℕ} (N : Seminorm ℝ (Fin r → ℝ
       have h2 : ((|u a| : ℤ) : ℝ) ≤ ⌈B / c⌉ := by push_cast; exact h1.trans (Int.le_ceil _)
       exact_mod_cast h2
     exact Set.mem_Icc.2 ⟨Pi.le_def.2 fun a => neg_le_of_abs_le (hb a), Pi.le_def.2 fun a => le_of_abs_le (hb a)⟩
-  obtain ⟨v, hMem, hWitness⟩ := Set.exists_min_image _ (fun u : Fin r → ℤ => N (fun a => (u a : ℝ))) hS
+  obtain ⟨v, hvMem, hWitness⟩ := Set.exists_min_image _ (fun u : Fin r → ℤ => N (fun a => (u a : ℝ))) hS
     ⟨u₀, hUPos, le_rfl⟩
-  refine ⟨v, hMem.1, fun u hu => ?_⟩
-  by_cases hScaleBound7 : N (fun a => (u a : ℝ)) ≤ B
-  · exact hWitness u ⟨hu, hScaleBound7⟩
-  · exact hMem.2.trans (not_le.1 hScaleBound7).le
+  refine ⟨v, hvMem.1, fun u hu => ?_⟩
+  by_cases hNormLe42 : N (fun a => (u a : ℝ)) ≤ B
+  · exact hWitness u ⟨hu, hNormLe42⟩
+  · exact hvMem.2.trans (not_le.1 hNormLe42).le
 
 theorem exists_unimodular_first_column {r : ℕ} (v : Fin (r + 1) → ℤ) (hWitness : v ≠ 0) :
     ∃ (U V : Matrix (Fin (r + 1)) (Fin (r + 1)) ℤ) (d : ℤ), U * V = 1 ∧ ∀ a, v a = d * U a 0 := by
   classical
   obtain ⟨n, S⟩ := Submodule.smithNormalForm (Pi.basisFun ℤ (Fin (r + 1))) (Submodule.span ℤ {v})
-  have hvMem5 : v ∈ Submodule.span ℤ {v} := Submodule.mem_span_singleton_self v
+  have hvSpan : v ∈ Submodule.span ℤ {v} := Submodule.mem_span_singleton_self v
   have hn : 0 < n := by
     rcases Nat.eq_zero_or_pos n with h | h
     · subst h
-      have h1 := S.bN.sum_repr ⟨v, hvMem5⟩
+      have h1 := S.bN.sum_repr ⟨v, hvSpan⟩
       rw [Finset.univ_eq_empty, Finset.sum_empty] at h1
       exact absurd (by simpa using (congrArg Subtype.val h1).symm) hWitness
     · exact h
@@ -94,7 +94,7 @@ theorem exists_unimodular_first_column {r : ℕ} (v : Fin (r + 1) → ℤ) (hWit
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact S.bN.ne_zero ⟨0, hn⟩ (Subtype.ext (by simpa using hm.symm))
-  have hZeroTerm : ∀ j, j ≠ S.f ⟨0, hn⟩ → S.bM.repr v j = 0 := by
+  have hReprZero : ∀ j, j ≠ S.f ⟨0, hn⟩ → S.bM.repr v j = 0 := by
     intro j hj
     have h1 : m * S.bM.repr v j = S.a ⟨0, hn⟩ * (Finsupp.single (S.f ⟨0, hn⟩) (1 : ℤ)) j := by
       have h2 := congrArg (fun x => S.bM.repr x j) (hm.trans (S.snf ⟨0, hn⟩))
@@ -102,9 +102,9 @@ theorem exists_unimodular_first_column {r : ℕ} (v : Fin (r + 1) → ℤ) (hWit
       exact h2
     simp only [Finsupp.single_apply, Ne.symm hj, ↓reduceIte, mul_zero] at h1
     exact (mul_eq_zero.1 h1).resolve_left hm0
-  have hRepr3 : v = S.bM.repr v (S.f ⟨0, hn⟩) • S.bM (S.f ⟨0, hn⟩) := by
+  have hvEq : v = S.bM.repr v (S.f ⟨0, hn⟩) • S.bM (S.f ⟨0, hn⟩) := by
     conv_lhs => rw [← S.bM.sum_repr v]
-    exact Finset.sum_eq_single _ (fun j _ hj => by rw [hZeroTerm j hj, zero_smul]) (by simp)
+    exact Finset.sum_eq_single _ (fun j _ hj => by rw [hReprZero j hj, zero_smul]) (by simp)
   refine ⟨Matrix.of fun a j => S.bM (Equiv.swap 0 (S.f ⟨0, hn⟩) j) a,
     Matrix.of fun j a => S.bM.repr (Pi.single a 1) (Equiv.swap 0 (S.f ⟨0, hn⟩) j),
     S.bM.repr v (S.f ⟨0, hn⟩), ?_, fun a => ?_⟩
@@ -118,7 +118,7 @@ theorem exists_unimodular_first_column {r : ℕ} (v : Fin (r + 1) → ℤ) (hWit
     rw [show (if a = a' then (1 : ℤ) else 0) = (Pi.single a' (1 : ℤ) : Fin (r + 1) → ℤ) a by simp [Pi.single_apply], ← h1]
     exact Finset.sum_congr rfl fun j _ => mul_comm _ _
   · rw [Matrix.of_apply, Equiv.swap_apply_left]
-    calc v a = (S.bM.repr v (S.f ⟨0, hn⟩) • S.bM (S.f ⟨0, hn⟩)) a := congrFun hRepr3 a
+    calc v a = (S.bM.repr v (S.f ⟨0, hn⟩) • S.bM (S.f ⟨0, hn⟩)) a := congrFun hvEq a
       _ = _ := by simp
 
 theorem integer_basis_of_unimodular_change {r : ℕ} (N : Seminorm ℝ (Fin r → ℝ)) (B : ℝ) (U V : Matrix (Fin r) (Fin r) ℤ)
@@ -198,7 +198,7 @@ theorem integer_basis_step {n : ℕ} (ih : DualBoundBasisStatement n) (N : Semin
   have hcons : ∀ (t : ℝ) (z : Fin n → ℝ), ‖z‖ ≤ ‖(Fin.cons t z : Fin (n + 1) → ℝ)‖ := fun t z =>
     (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i => by
       simpa using norm_le_pi_norm (Fin.cons t z : Fin (n + 1) → ℝ) i.succ
-  have hNPrimeNeZero2 : ∀ z, projectedSeminorm N z = 0 → z = 0 := fun z hz => by
+  have hProjDef : ∀ z, projectedSeminorm N z = 0 → z = 0 := fun z hz => by
     have h1 : c * ‖z‖ ≤ projectedSeminorm N z := by
       rw [projectedSeminorm_apply]
       exact le_ciInf fun t => (mul_le_mul_of_nonneg_left (hcons t z) hc.le).trans (affine_height_le_projection_add_const _)
@@ -207,15 +207,15 @@ theorem integer_basis_step {n : ℕ} (ih : DualBoundBasisStatement n) (N : Semin
     exact norm_le_zero_iff.1 h2
   have hDual : ∀ θ : Fin n → ℤ, θ ≠ 0 → ∃ z, projectedSeminorm N z ≤ 1 ∧ ε ≤ |∑ a, θ a * z a| := by
     intro θ hθ
-    obtain ⟨x, hx1, hxRpow2⟩ := h (Fin.cons 0 θ : Fin (n + 1) → ℤ)
+    obtain ⟨x, hx1, hLinFormLarge⟩ := h (Fin.cons 0 θ : Fin (n + 1) → ℤ)
       (fun h0 => hθ (funext fun a => by simpa using congrFun h0 a.succ))
     refine ⟨Fin.tail x, ?_, ?_⟩
     · calc projectedSeminorm N (Fin.tail x) ≤ N (Fin.cons (x 0) (Fin.tail x)) := by
             rw [projectedSeminorm_apply]; exact ciInf_le (cons_seminorm_bddBelow N _) _
         _ = N x := by rw [Fin.cons_self_tail]
         _ ≤ 1 := hx1
-    · simpa [Fin.sum_univ_succ, Fin.tail] using hxRpow2
-  obtain ⟨e', hePrime2, heBound2⟩ := ih (projectedSeminorm N) ε hε hNPrimeNeZero2 hDual
+    · simpa [Fin.sum_univ_succ, Fin.tail] using hLinFormLarge
+  obtain ⟨e', hePrime2, heSpec⟩ := ih (projectedSeminorm N) ε hε hProjDef hDual
   have hδ : 0 < 3 ^ n / (2 * ε) := by positivity
   have hlift : ∀ b, ∃ t : ℝ, N (Fin.cons t fun a => (e' b a : ℝ)) <
       projectedSeminorm N (fun a => (e' b a : ℝ)) + 3 ^ n / (2 * ε) := fun b => by
@@ -234,7 +234,7 @@ theorem integer_basis_step {n : ℕ} (ih : DualBoundBasisStatement n) (N : Semin
     apply hePrime2
     refine Matrix.det_eq_zero_of_row_eq_zero b fun a => ?_
     simpa [y] using congrFun hb a.succ
-  have hValLe : ∀ b, N (fun a => (y b a : ℝ)) ≤
+  have hNBound : ∀ b, N (fun a => (y b a : ℝ)) ≤
       projectedSeminorm N (fun a => (e' b a : ℝ)) + 3 ^ n / (2 * ε) + N (Pi.single 0 1) / 2 := by
     intro b
     rw [hyR b]
@@ -243,18 +243,18 @@ theorem integer_basis_step {n : ℕ} (ih : DualBoundBasisStatement n) (N : Semin
     have h1 : |(round (t b) : ℝ) - t b| ≤ 1 / 2 := by rw [abs_sub_comm]; exact abs_sub_round _
     have h2 := mul_le_mul_of_nonneg_right h1 (apply_nonneg N (Pi.single 0 1))
     linarith [ht b]
-  have hTriple5 : 2 * (3 ^ n / ε) + 2 * (3 ^ n / (2 * ε)) = (3 : ℝ) ^ (n + 1) / ε := by
+  have hArith : 2 * (3 ^ n / ε) + 2 * (3 ^ n / (2 * ε)) = (3 : ℝ) ^ (n + 1) / ε := by
     field_simp; ring
   have hyb : ∀ b, N (fun a => (y b a : ℝ)) ≤ 3 ^ (n + 1) / ε := by
     intro b
     have h1 := hBelowFind (y b) (hy0 b)
-    have h2 := hValLe b
-    have h3 := heBound2 b
+    have h2 := hNBound b
+    have h3 := heSpec b
     linarith
   have he0 : N (Pi.single 0 1) ≤ 3 ^ (n + 1) / ε := by
     rcases Nat.eq_zero_or_pos n with hn | hn
     · subst hn
-      obtain ⟨x, hx1, hxRpow2⟩ := h (Pi.single 0 1) (fun h0 => by simpa using congrFun h0 0)
+      obtain ⟨x, hx1, hLinFormLarge⟩ := h (Pi.single 0 1) (fun h0 => by simpa using congrFun h0 0)
       have hx : x = x 0 • (Pi.single 0 1 : Fin (0 + 1) → ℝ) := by
         ext a
         rw [Fin.fin_one_eq_zero a]
@@ -262,7 +262,7 @@ theorem integer_basis_step {n : ℕ} (ih : DualBoundBasisStatement n) (N : Semin
       have h1 : N x = |x 0| * N (Pi.single 0 1) := by
         conv_lhs => rw [hx]
         rw [map_smul_eq_mul, Real.norm_eq_abs]
-      have h2 : ε ≤ |x 0| := by simpa using hxRpow2
+      have h2 : ε ≤ |x 0| := by simpa using hLinFormLarge
       have h3 := mul_le_mul_of_nonneg_right h2 (apply_nonneg N (Pi.single 0 1))
       rw [le_div_iff₀ hε]
       norm_num
@@ -292,14 +292,14 @@ theorem integer_basis_holds (r : ℕ) : DualBoundBasisStatement r := by
   | succ n ih =>
     intro N ε hε hN h
     classical
-    obtain ⟨v, hNz2, hWitness⟩ := exists_minimal_nonzero_vector N hN (Pi.single 0 1) (fun h0 => by simpa using congrFun h0 0)
-    obtain ⟨U, V, d, hUV, hvU⟩ := exists_unimodular_first_column v hNz2
+    obtain ⟨v, hvMem2, hWitness⟩ := exists_minimal_nonzero_vector N hN (Pi.single 0 1) (fun h0 => by simpa using congrFun h0 0)
+    obtain ⟨U, V, d, hUV, hvU⟩ := exists_unimodular_first_column v hvMem2
     have hVU : V * U = 1 := mul_eq_one_comm.1 hUV
     have hUVReal : U.map (Int.castRingHom ℝ) * V.map (Int.castRingHom ℝ) = 1 := by
       have h1 := congrArg (Int.castRingHom ℝ).mapMatrix hUV
       rwa [map_mul, map_one] at h1
     have hVUReal : V.map (Int.castRingHom ℝ) * U.map (Int.castRingHom ℝ) = 1 := mul_eq_one_comm.1 hUVReal
-    have hExpansion : ∀ x, N.comp (Matrix.toLin' (U.map (Int.castRingHom ℝ))) x = 0 → x = 0 := by
+    have hCompDef : ∀ x, N.comp (Matrix.toLin' (U.map (Int.castRingHom ℝ))) x = 0 → x = 0 := by
       intro x hx
       rw [Seminorm.comp_apply, Matrix.toLin'_apply] at hx
       have h1 := hN _ hx
@@ -309,7 +309,7 @@ theorem integer_basis_holds (r : ℕ) : DualBoundBasisStatement r := by
     have hDual : ∀ θ : Fin (n + 1) → ℤ, θ ≠ 0 → ∃ x, N.comp (Matrix.toLin' (U.map (Int.castRingHom ℝ))) x ≤ 1 ∧
         ε ≤ |∑ a, θ a * x a| := by
       intro θ hθ
-      obtain ⟨x, hx1, hxRpow2⟩ := h (θ ᵥ* V) (fun h0 => hθ (by
+      obtain ⟨x, hx1, hLinFormLarge⟩ := h (θ ᵥ* V) (fun h0 => hθ (by
         have h1 := congrArg (· ᵥ* U) h0
         simpa [Matrix.vecMul_vecMul, hVU] using h1))
       refine ⟨V.map (Int.castRingHom ℝ) *ᵥ x, ?_, ?_⟩
@@ -323,38 +323,38 @@ theorem integer_basis_holds (r : ℕ) : DualBoundBasisStatement r := by
             _ = ((fun i => (θ i : ℝ)) ᵥ* V.map (Int.castRingHom ℝ)) ⬝ᵥ x := Matrix.dotProduct_mulVec _ _ _
             _ = ∑ a, ((θ ᵥ* V) a : ℝ) * x a := by simp only [dotProduct, h1]
         rw [h2]
-        exact hxRpow2
+        exact hLinFormLarge
     have hBelowFind : ∀ u : Fin (n + 1) → ℤ, u ≠ 0 → N.comp (Matrix.toLin' (U.map (Int.castRingHom ℝ))) (Pi.single 0 1) ≤
         N.comp (Matrix.toLin' (U.map (Int.castRingHom ℝ))) (fun a => (u a : ℝ)) := by
       intro u hu
       rw [Seminorm.comp_apply, Seminorm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_single_one]
       have hw : (U.map (Int.castRingHom ℝ)).col 0 = fun a => (U a 0 : ℝ) := by
         ext a; simp
-      have hU7 : (U.map (Int.castRingHom ℝ) *ᵥ fun a => (u a : ℝ)) = fun a => ((U *ᵥ u) a : ℝ) := by
+      have hCastMulVec : (U.map (Int.castRingHom ℝ) *ᵥ fun a => (u a : ℝ)) = fun a => ((U *ᵥ u) a : ℝ) := by
         ext a
         simpa [Function.comp_def] using (RingHom.map_mulVec (Int.castRingHom ℝ) U u a).symm
       have hMulVecNeZero : U *ᵥ u ≠ 0 := fun h0 => hu (by
         have h1 := congrArg (V *ᵥ ·) h0
         simpa [Matrix.mulVec_mulVec, hVU] using h1)
-      rw [hw, hU7]
+      rw [hw, hCastMulVec]
       refine le_trans ?_ (hWitness _ hMulVecNeZero)
       have hd : d ≠ 0 := by
         rintro rfl
-        exact hNz2 (funext fun a => by simp [hvU a])
-      have hMulAux : (fun a => (v a : ℝ)) = (d : ℝ) • fun a => (U a 0 : ℝ) := by
+        exact hvMem2 (funext fun a => by simp [hvU a])
+      have hvEq2 : (fun a => (v a : ℝ)) = (d : ℝ) • fun a => (U a 0 : ℝ) := by
         ext a; simp [hvU a]
-      rw [hMulAux, map_smul_eq_mul, Real.norm_eq_abs]
+      rw [hvEq2, map_smul_eq_mul, Real.norm_eq_abs]
       have h1 : (1 : ℝ) ≤ |(d : ℝ)| := by
         rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs hd
       nlinarith [apply_nonneg N fun a => (U a 0 : ℝ)]
-    obtain ⟨e, hReindex2, he⟩ := integer_basis_step ih _ ε hε hExpansion hDual hBelowFind
-    exact integer_basis_of_unimodular_change N _ U V hUV e hReindex2 fun b => by
+    obtain ⟨e, heMem, he⟩ := integer_basis_step ih _ ε hε hCompDef hDual hBelowFind
+    exact integer_basis_of_unimodular_change N _ U V hUV e heMem fun b => by
       simpa [Seminorm.comp_apply, Matrix.toLin'_apply] using he b
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.seminormTransference
+end ArithmeticCore.V.AbcCriteria.stages2.seminormTransference
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.stages2
 
 theorem dual_lower_bound_basis_holds : seminormTransference := fun r => seminormTransference.integer_basis_holds r
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

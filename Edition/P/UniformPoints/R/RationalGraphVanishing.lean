@@ -11,7 +11,9 @@ namespace UniformPoints2.RationalGraphVanishing
 open MvPolynomial
 variable {k K ι κ : Type} [Field k] [Field K] [Algebra k K]
 
-theorem exists_clear_denominators_on_graph (a : MvPolynomial ι k) (A : κ → MvPolynomial ι k) (G : MvPolynomial (ι ⊕ κ) k) : ∃ (N : ℕ) (H : MvPolynomial ι k), ∀ (L : Type) [Field L] [Algebra k L] (z : ι → L) (q : κ → L),
+theorem exists_clear_denominators_on_graph (a : MvPolynomial ι k) (A : κ → MvPolynomial ι k) (G :
+    MvPolynomial (ι ⊕ κ) k) : ∃ (N : ℕ) (H : MvPolynomial ι k), ∀ (L : Type) [Field L] [Algebra k L] (z : ι →
+    L) (q : κ → L),
     (∀ i, aeval z a * q i = aeval z (A i)) → aeval z H = aeval z a ^ N * aeval (Sum.elim z q) G := by
   induction G using MvPolynomial.induction_on with
   | C c => exact ⟨0, C c, fun L _ _ z q _ => by simp⟩
@@ -35,12 +37,14 @@ theorem down2 {H : MvPolynomial ι k} (e : aeval z H = 0) {y : ι → k} (p : ev
   rw [map_mul, p, zero_mul]
 variable {a : MvPolynomial ι k} (a0 : aeval z a ≠ 0) (A : κ → MvPolynomial ι k) (G : MvPolynomial (ι ⊕ κ) k)
 include a0
-theorem dropUnit (e : aeval (Sum.elim z fun i => aeval z (A i) / aeval z a) G = 0) {y : ι → k} {q : κ → k} (p : eval y P = 0 ∧ eval y a ≠ 0 ∧ ∀ i, eval y a * q i = eval y (A i)) :
+theorem dropUnit (e : aeval (Sum.elim z fun i => aeval z (A i) / aeval z a) G = 0) {y : ι → k} {q : κ →
+    k} (p : eval y P = 0 ∧ eval y a ≠ 0 ∧ ∀ i, eval y a * q i = eval y (A i)) :
     eval (Sum.elim y q) G = 0 := by
   obtain ⟨N, H, c⟩ := exists_clear_denominators_on_graph a A G
   have := down2 h ((c K z _ fun i => mul_div_cancel₀ _ a0).trans (by rw [e, mul_zero])) p.1
   exact (mul_eq_zero.1 ((c k y q p.2.2).symm.trans this)).resolve_left (pow_ne_zero _ p.2.1)
-theorem up [IsAlgClosed k] [Finite ι] (e : ∀ y q, (eval y P = 0 ∧ eval y a ≠ 0 ∧ ∀ i, eval y a * q i = eval y (A i)) → eval (Sum.elim y q) G = 0) :
+theorem up [IsAlgClosed k] [Finite ι] (e : ∀ y q, (eval y P = 0 ∧ eval y a ≠ 0 ∧ ∀ i, eval y a * q i = eval y (A i)) →
+    eval (Sum.elim y q) G = 0) :
     aeval (Sum.elim z fun i => aeval z (A i) / aeval z a) G = 0 := by
   obtain ⟨N, H, c⟩ := exists_clear_denominators_on_graph a A G
   have m : a * H ∈ (Ideal.span {P}).radical := by
@@ -53,12 +57,14 @@ theorem up [IsAlgClosed k] [Finite ι] (e : ∀ y q, (eval y P = 0 ∧ eval y a 
   rw [← h, (RingHom.ker_isPrime _).radical, RingHom.mem_ker, map_mul, c K z _ fun i => mul_div_cancel₀ _ a0] at m
   simpa [a0] using m
 omit h a0
-theorem valuation_aeval_le_pow_of_coord_le (O : ValuationSubring K) (o : ∀ c, algebraMap k K c ∈ O) {x : κ → K} {γ : O.ValueGroup} (g : 1 ≤ γ) (l : ∀ i, O.valuation (x i) ≤ γ) {Q : MvPolynomial κ k} {b : ℕ}
+theorem valuation_aeval_le_pow_of_coord_le (O : ValuationSubring K) (o : ∀ c, algebraMap k K c ∈ O) {x : κ →
+    K} {γ : O.ValueGroup} (g : 1 ≤ γ) (l : ∀ i, O.valuation (x i) ≤ γ) {Q : MvPolynomial κ k} {b : ℕ}
     (d : Q.totalDegree ≤ b) : O.valuation (aeval x Q) ≤ γ ^ b := by
   rw [Q.as_sum, map_sum]
   refine O.valuation.map_sum_le fun m q => ?_
   rw [aeval_monomial, map_mul, Finsupp.prod, map_prod]
-  refine (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (o _))).trans ((Finset.prod_le_prod (g := fun i => γ ^ m i) fun i _ => ?_).trans ?_)
+  refine (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (o _))).trans ((Finset.prod_le_prod (g :=
+      fun i => γ ^ m i) fun i _ => ?_).trans ?_)
   · rw [map_pow]
     exact pow_le_pow_left' (l i) _
   · rw [Finset.prod_pow_eq_pow_sum]

@@ -5,7 +5,7 @@ points of bounded denominator, and establishes integer power identities for char
 
 import P.AdditionalResults.R.RationalThetaAxiomsAndCoords
 
-namespace flagWeightsSatisfy.LatticeResidues
+namespace Torsion5.LatticeResidues
 
 open Matrix MvPolynomial Transcendence.K
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k] {r m : ℕ} {e : ℚ → k} {θ : RatCharSpace n → k}
@@ -66,4 +66,4 @@ theorem character_int_mul_and_ne_zero (h : AbstractTheta r e θ) (z : ℤ) (s : 
   exact ⟨by simpa [ε] using map_zpow ε (.ofAdd s) z,
     left_ne_zero_of_mul_eq_one ((h.add s (-s)).symm.trans (by rw [add_neg_cancel, e0]))⟩
 
-end flagWeightsSatisfy.LatticeResidues
+end Torsion5.LatticeResidues

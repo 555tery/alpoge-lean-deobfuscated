@@ -20,8 +20,8 @@ theorem log_le_log_add_div_sub_one (y c : ℝ) (hy : 0 < y) (hc : 0 < c) :
 
 theorem mul_log_le_sub_of_four_mul_sq_le (a X : ℝ) (ha : 1 ≤ a) (hX : 4 * a ^ 2 ≤ X) : a * Real.log X ≤ X - 2 * a := by
   have ha0 : 0 < a := by linarith
-  have hXZero : 0 < X := by nlinarith
-  have h1 := log_le_log_add_div_sub_one X (2 * a) hXZero (by linarith)
+  have hXPos10 : 0 < X := by nlinarith
+  have h1 := log_le_log_add_div_sub_one X (2 * a) hXPos10 (by linarith)
   have h2 := Real.log_le_sub_one_of_pos (show 0 < 2 * a by linarith)
   have h3 : a * (X / (2 * a)) = X / 2 := by field_simp
   calc a * Real.log X ≤ a * (Real.log (2 * a) + X / (2 * a) - 1) :=
@@ -32,7 +32,7 @@ theorem mul_log_le_sub_of_four_mul_sq_le (a X : ℝ) (ha : 1 ≤ a) (hX : 4 * a 
 
 theorem div_ten_mul_log_prime_le (a X : ℝ) (q : ℕ) (ha : 1 ≤ a) (hX : 4 * a ^ 2 ≤ X) (hq : q.Prime)
     (hqX : (q : ℝ) ≤ 2 * X ^ 10) : a / 10 * Real.log q ≤ X := by
-  have hXZero : 0 < X := by nlinarith
+  have hXPos10 : 0 < X := by nlinarith
   have hqPos2 : (0 : ℝ) < q := by exact_mod_cast hq.pos
   have hl : Real.log q ≤ Real.log 2 + 10 * Real.log X := by
     calc Real.log q ≤ Real.log (2 * X ^ 10) := Real.log_le_log hqPos2 hqX
@@ -131,9 +131,9 @@ theorem base_and_homogenizing_coord_bounds : baseAndHomogenizingCoordinateBounds
   have hk : 1 ≤ k := by omega
   have hL : 0 < Real.log q := Real.log_pos (by exact_mod_cast hqp.one_lt)
   have hr := scale_const_pos (n := n) hk
-  have hInd2 := log_level_count_mul_log_le (n := n) hk hL hIndexJ hq
-  have hLow4 := div_scale_le_level_count_mul_log (n := n) hk hL J
-  have hFourK : (0 : ℝ) ≤ weightDenominator k * J := by positivity
+  have hBoundA := log_level_count_mul_log_le (n := n) hk hL hIndexJ hq
+  have hBoundJ := div_scale_le_level_count_mul_log (n := n) hk hL J
+  have hWeightNonneg : (0 : ℝ) ≤ weightDenominator k * J := by positivity
   have hT := base_weight_mul_denominator_eq (n := n) hk J
   refine ⟨fun l => ⟨?_, ?_⟩, ?_, ?_⟩
   · show (hQIndep n k q J * ackermannBound2 n k τ l : ℕ) * Real.log q ≤ (ackermannBound2 n k τ l * baseWeight3 n k) * (weightDenominator k * J)
@@ -148,7 +148,7 @@ theorem base_and_homogenizing_coord_bounds : baseAndHomogenizingCoordinateBounds
       rw [le_div_iff₀ hr]
       nlinarith
     have h2 : (ackermannBound2 n k τ l : ℝ) * (J / (stageCount n k : ℝ)) ≤ ackermannBound2 n k τ l * (hQIndep n k q J * Real.log q) :=
-      mul_le_mul_of_nonneg_left hLow4 (Nat.cast_nonneg _)
+      mul_le_mul_of_nonneg_left hBoundJ (Nat.cast_nonneg _)
     have hneg : logHouse (z l) - ((hQIndep n k q J * ackermannBound2 n k τ l : ℕ) : ℝ) * Real.log q ≤ 0 := by
       push_cast
       nlinarith [(hz l).1]
@@ -157,7 +157,7 @@ theorem base_and_homogenizing_coord_bounds : baseAndHomogenizingCoordinateBounds
     linarith
   · show (hQIndep n k q J : ℝ) * Real.log q ≤ baseWeight3 n k * (weightDenominator k * J)
     rw [hT]
-    exact hInd2
+    exact hBoundA
   · show (Q' : ℝ) * (logHouse (1 : 𝓞 F) - (hQIndep n k q J : ℝ) * Real.log q) ≤ weightDenominator k * J
     rw [log_house_one11]
     have : 0 ≤ (hQIndep n k q J : ℝ) * Real.log q := by positivity

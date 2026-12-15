@@ -9,6 +9,7 @@ import P.Arithmetic.E.EffectiveVojtaBoundsAssembly
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
 open ArithmeticCore.V.Vojta
 
-theorem three_jump_box_estimates_hold : ThreeJumpBoxEstimates := fun G hG _ G' h => ArithmeticCore.EffectiveDiophantineBounds2.size_holds_of_iterated_lift G G' ⟨hG, h⟩
+theorem three_jump_box_estimates_hold : ThreeJumpBoxEstimates := fun G hG _ G' h =>
+    ArithmeticCore.EffectiveDiophantineBounds2.size_holds_of_iterated_lift G G' ⟨hG, h⟩
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

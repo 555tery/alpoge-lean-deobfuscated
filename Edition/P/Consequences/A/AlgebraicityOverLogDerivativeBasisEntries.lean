@@ -32,7 +32,8 @@ private theorem exists_kernel_decomposition_over_base {E L : Type} [Field E] [Fi
     refine Finset.sum_congr rfl fun j _ => ?_
     simp [Algebra.smul_def, mul_comm]
 
-theorem is_algebraic_over_log_basis_entries (hGenus : InvariantDifferentialDecomposition) (S : ProductCompatibility) {Ω₁ : Type} [Field Ω₁] [IsAlgClosed Ω₁]
+theorem is_algebraic_over_log_basis_entries (hGenus : InvariantDifferentialDecomposition) (S : ProductCompatibility)
+    {Ω₁ : Type} [Field Ω₁] [IsAlgClosed Ω₁]
     [CharZero Ω₁] [Algebra S.k Ω₁] [Algebra S.E Ω₁] [IsScalarTower S.k S.E Ω₁] {n p : ℕ} (hn : 0 < n)
     (lam : Fin p → Fin S.ω.g → S.E) (CoordinateFamily : Fin n → S.G.RationalPoint2 Ω₁)
     (hframe : ∀ v : Fin S.ω.g → S.E, (∀ b, ∑ a, lam b a * v a = 0) ↔
@@ -79,7 +80,8 @@ theorem is_algebraic_over_log_basis_entries (hGenus : InvariantDifferentialDecom
   have hUniform2 : ∀ (D : Derivation S.E Ω₁ Ω₁) (v : Fin p → S.E),
       (∀ b, ∑ a, lam b a • S.logDerivative D (CoordinateFamily i0) a = algebraMap S.E Ω₁ (v b)) → ∀ b, v b = 0 := by
     intro D v hWitness b
-    obtain ⟨u', hu'⟩ := ArithmeticPeriodReduction.exists_solution_of_extension_solution lam v (S.logDerivative D (CoordinateFamily i0)) hWitness
+    obtain ⟨u', hu'⟩ := ArithmeticPeriodReduction.exists_solution_of_extension_solution lam v (S.logDerivative D
+        (CoordinateFamily i0)) hWitness
     have hk : ∀ b, ∑ a, lam b a • (S.logDerivative D (CoordinateFamily i0) a - algebraMap S.E Ω₁ (u' a)) = 0 := by
       intro b
       have h1 : ∑ a, lam b a • algebraMap S.E Ω₁ (u' a) = algebraMap S.E Ω₁ (v b) := by

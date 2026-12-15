@@ -31,7 +31,8 @@ private lemma coeff_le_one_of_scaling_box (hProduct3 : ∀ p ∈ scalingBox g, v
 
 variable [CharZero E]
 
-private lemma successor_pair_coeff_bounds (hTorsionProd : BasisReduction) (hHeightEstimates : TwoElementRelation) (hPairing2 : PairRelationCoeffBounds) (hg : 0 < g)
+private lemma successor_pair_coeff_bounds (hTorsionProd : BasisReduction) (hHeightEstimates : TwoElementRelation)
+    (hPairing2 : PairRelationCoeffBounds) (hg : 0 < g)
     (hC : C.IsStandard) (hProduct3 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1) {k : ℕ}
     (hk : 2 * g + k + 1 ≤ 4 * g + 1) {B : ℝ} (hB : 1 ≤ B)
     (hy : ∀ w : ℕ, v (C.c (2 * g + k) w) ≤ B ^ w) (w : ℕ) :
@@ -50,7 +51,8 @@ private lemma successor_pair_coeff_bounds (hTorsionProd : BasisReduction) (hHeig
   exact hPairing2 E v _ _ _ _ F B (by omega) (by omega) hcop hMeanBound hZBound hF (by linarith) hy
     (fun w hw => (coeff_le_one_of_scaling_box hProduct3 ⟨by omega, by omega⟩ hZBound (hw.trans hab)).trans (one_le_pow₀ hB)) w
 
-private lemma coeff_bound_of_nat_abs_ge_one (hTorsionProd : BasisReduction) (hHeightEstimates : TwoElementRelation) (hPairing2 : PairRelationCoeffBounds) (hg : 0 < g)
+private lemma coeff_bound_of_nat_abs_ge_one (hTorsionProd : BasisReduction) (hHeightEstimates : TwoElementRelation)
+    (hPairing2 : PairRelationCoeffBounds) (hg : 0 < g)
     (hC : C.IsStandard) (hN : C.MatchedGenerated) (hProduct3 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1)
     (hSup4 : ∀ a : ℕ, 0 < a → 1 ≤ v a) (k : ℕ) (hk : k ≤ 2 * g + 1) (w : ℕ) :
     v (C.c (2 * g + k) w) ≤ (((2 : ℝ) ^ 2 ^ (4 * g * (4 * g + 1) + 5)) ^ k) ^ w := by
@@ -83,7 +85,8 @@ private lemma pole_order_product_dvd_small (hg : 0 < g) {k : ℕ} (hk : k ≤ 2 
   calc 2 * g + k ≤ 4 * g + 2 := by omega
     _ ≤ (4 * g + 2) ^ 4 := Nat.le_self_pow (by norm_num) _
 
-private lemma nonarchimedean_coeff_bound (hTorsionProd : BasisReduction) (hHeightEstimates : TwoElementRelation) (hPairing2 : PairRelationCoeffBounds) (hg : 0 < g)
+private lemma nonarchimedean_coeff_bound (hTorsionProd : BasisReduction) (hHeightEstimates : TwoElementRelation)
+    (hPairing2 : PairRelationCoeffBounds) (hg : 0 < g)
     (hC : C.IsStandard) (hN : C.MatchedGenerated) (hProduct3 : ∀ p ∈ scalingBox g, v (C.c p.1 p.2) ≤ 1)
     (hna : IsNonarchimedean v) (k : ℕ) (hk : k ≤ 2 * g + 1) (w : ℕ) :
     v (C.c (2 * g + k) w) ≤ ((v (poleOrderProduct g k : E) ^ 2)⁻¹) ^ w := by

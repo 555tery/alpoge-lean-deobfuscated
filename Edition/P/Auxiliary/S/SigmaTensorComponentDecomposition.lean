@@ -36,7 +36,8 @@ theorem sigmaComponent_mk (T : ∀ i, (∀ v, W i v) → ℚ) (i : ι) (x : ∀ 
     sigmaComponent T i (fun v => ⟨i, x v⟩) = T i x :=
   dite_eq_left fun _ => rfl
 
-theorem fst_eq_of_sigmaComponent_ne_zero {T : ∀ i, (∀ v, W i v) → ℚ} {i : ι} {z : ∀ v, Σ i, W i v} (h : sigmaComponent T i z ≠ 0) (v : V) :
+theorem fst_eq_of_sigmaComponent_ne_zero {T : ∀ i, (∀ v, W i v) → ℚ} {i : ι} {z : ∀ v, Σ i, W i v} (h :
+    sigmaComponent T i z ≠ 0) (v : V) :
     (z v).1 = i := by
   by_contra hWitness
   exact h (dite_eq_right fun hCond => hWitness (hCond v))

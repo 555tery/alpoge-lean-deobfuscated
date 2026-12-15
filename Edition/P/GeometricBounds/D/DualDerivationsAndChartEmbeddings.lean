@@ -106,7 +106,8 @@ theorem exists_valuation_subring_comap_eq5 (X Y : DifferentialField n) (ι : X.K
   obtain ⟨z, hz, hzb⟩ := hSizeEq2
   exact hXIntegral (ι.injective (hzb.trans hb') ▸ hz)
 
-theorem exists_dual_derivation_basis5 (dual : LogJacobianBounds.DualDerivationsExist2) (ext : LogJacobianBounds.DerivationBasisExtensionality)
+theorem exists_dual_derivation_basis5 (dual : LogJacobianBounds.DualDerivationsExist2) (ext :
+    LogJacobianBounds.DerivationBasisExtensionality)
     {F : Type} [Field F] [CharZero F] (τ : Fin n → F) (hb : IsTranscendenceBasis ℚ τ) :
     ∃ D : Basis (Fin n) F (Derivation ℚ F F), IsDualToCoordinates D τ := by
   obtain ⟨D', -, hDual⟩ := dual F ⊥ (Fin n) τ (is_transcendence_basis_over_bot2 hb)
@@ -145,7 +146,8 @@ theorem intermediate_field_fg_of_basis_mem (Y : DifferentialField n) (K : Interm
   rw [hHeightPos3]
   exact IntermediateField.fg_adjoin_of_finite ((Set.finite_range _).union t.finite_toSet)
 
-theorem exists_chart_embedding_range_eq (dual : LogJacobianBounds.DualDerivationsExist2) (ext : LogJacobianBounds.DerivationBasisExtensionality) (Y : DifferentialField n)
+theorem exists_chart_embedding_range_eq (dual : LogJacobianBounds.DualDerivationsExist2) (ext :
+    LogJacobianBounds.DerivationBasisExtensionality) (Y : DifferentialField n)
     (K : IntermediateField ℚ Y.K) (hK : ∀ l, Y.τ l ∈ K) :
     ∃ (X : DifferentialField n) (ι : X.K →+* Y.K), ι ∘ X.τ = Y.τ ∧ Set.range ι = K := by
   let τ' : Fin n → K := fun l => ⟨Y.τ l, hK l⟩
@@ -163,7 +165,8 @@ theorem embedding_facts_of_dual_derivations : EmbeddingFactsFromDualDerivations 
   intro dual ext n Y
   refine ⟨fun X ι h => ?_, fun K hK => embedding_facts_of_dual_derivations.exists_chart_embedding_range_eq dual ext Y K hK⟩
   have hD := embedding_facts_of_dual_derivations.map_derivation_of_map_params ext X Y ι h
-  exact ⟨hD, embedding_facts_of_dual_derivations.map_jacobian_of_commute X Y ι hD, embedding_facts_of_dual_derivations.alg_of_size_map_iff2 X Y ι h,
+  exact ⟨hD, embedding_facts_of_dual_derivations.map_jacobian_of_commute X Y ι hD,
+      embedding_facts_of_dual_derivations.alg_of_size_map_iff2 X Y ι h,
     embedding_facts_of_dual_derivations.exists_valuation_subring_comap_eq5 X Y ι⟩
 
 end ArithmeticCore.MilnorWood2.Cone

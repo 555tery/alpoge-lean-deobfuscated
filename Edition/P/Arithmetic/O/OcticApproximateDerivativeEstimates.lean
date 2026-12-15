@@ -37,7 +37,8 @@ theorem approx_add (ap : IsApproximateDerivation2 2 w δ) {f g f' g' : F} {r : �
   · rw [max_eq_right h]; exact hg
   · rw [max_eq_left h]; exact hf
 
-theorem approx_mul (ap : IsApproximateDerivation2 2 w δ) {f g f' g' : F} {r1 r2 r : Γ} (h1 : Approx3 w δ f f' r1) (h2 : Approx3 w δ g g' r2)
+theorem approx_mul (ap : IsApproximateDerivation2 2 w δ) {f g f' g' : F} {r1 r2 r : Γ} (h1 : Approx3 w δ f f' r1)
+    (h2 : Approx3 w δ g g' r2)
     (h : w 2 * (w f * w g) ≤ r) (hf : w f * r2 ≤ r) (hg : w g * r1 ≤ r) :
     Approx3 w δ (f * g) (f * g' + g * f') r := by
   have a := ap.mul f g
@@ -74,7 +75,8 @@ theorem mu_sq_le_mu : μ ^ 2 ≤ μ := by rw [sq]; exact mul_le_of_le_one_right'
 theorem mu_sq_le_one : μ ^ 2 ≤ 1 := (mu_sq_le_mu hε hμ).trans hμ
 theorem valuation_two_le_mu : w 2 ≤ μ := hε.trans (mu_sq_le_mu hε hμ)
 
-theorem fourth_pow_sub_bound_and_approx (ap : IsApproximateDerivation2 2 w δ) {x b : F} (hx : w x ≤ 1) (hb : w b ≤ 1) (hxb : w (x - b) ≤ μ) :
+theorem fourth_pow_sub_bound_and_approx (ap : IsApproximateDerivation2 2 w δ) {x b : F} (hx : w x ≤ 1) (hb :
+    w b ≤ 1) (hxb : w (x - b) ≤ μ) :
     w (x ^ 4 - b ^ 4) ≤ μ ^ 2 ∧
       Approx3 w δ (x ^ 4 - b ^ 4) (4 * x ^ 3 * δ x - 4 * b ^ 3 * δ b) (w 2 * μ ^ 2) := by
   have f1 := valuation_two_le_mu hε hμ
@@ -125,15 +127,18 @@ section core
 variable {μ : Γ} (hε : w 2 ≤ μ ^ 2) (hμ : μ ≤ 1)
 include hε hμ
 
-theorem quadratic_relation_delta_bound (ap : IsApproximateDerivation2 2 w δ) (hPow20 : (2 : F) ≠ 0) {b P P' hCofWeight cofOther : F} (hb : w b ≤ 1)
+theorem quadratic_relation_delta_bound (ap : IsApproximateDerivation2 2 w δ) (hPow20 : (2 : F) ≠ 0)
+    {b P P' hCofWeight cofOther : F} (hb : w b ≤ 1)
     (modifiedWeights : w P ≤ μ ^ 2) (hSumBlock : w P' ≤ μ ^ 2) (hP : Approx3 w δ P hCofWeight (w 2 * μ ^ 2))
     (hP' : Approx3 w δ P' cofOther (w 2 * μ ^ 2)) (key : (P - P') * (P - P') + 2 * ((P - P' - 1) * P' + P * b ^ 4) = 0) :
-    w ((P - P') * (hCofWeight - cofOther) + ((P - P' - 1) * cofOther + P' * ((hCofWeight - cofOther) - δ 1) + (P * (4 * b ^ 3 * δ b) + b ^ 4 * hCofWeight)) +
+    w ((P - P') * (hCofWeight - cofOther) + ((P - P' - 1) * cofOther + P' * ((hCofWeight - cofOther) - δ 1) +
+        (P * (4 * b ^ 3 * δ b) + b ^ 4 * hCofWeight)) +
       ((P - P' - 1) * P' + P * b ^ 4)) ≤ w 2 * μ ^ 2 := by
   have one := mu_sq_le_one hε hμ
   have e1 : ∀ {y : F}, w y ≤ μ ^ 2 → w 2 * w y ≤ w 2 * μ ^ 2 := fun h => mul_le_mul_right h _
   have hTwoMu : w 2 * μ ^ 2 ≤ w 2 := mul_le_of_le_one_right' one
-  have standardPencil : Approx3 w δ (P - P') (hCofWeight - cofOther) (w 2 * μ ^ 2) := approx_sub ap hP hP' (e1 modifiedWeights) (e1 hSumBlock)
+  have standardPencil : Approx3 w δ (P - P') (hCofWeight - cofOther) (w 2 * μ ^ 2) :=
+      approx_sub ap hP hP' (e1 modifiedWeights) (e1 hSumBlock)
   have le_factorial_bound : w (P - P') ≤ μ ^ 2 := (w.map_sub _ _).trans (max_le modifiedWeights hSumBlock)
   have hProjDet : Approx3 w δ (P - P' - 1) ((hCofWeight - cofOther) - δ 1) (w 2) :=
     approx_sub ap (approx_mono4 standardPencil hTwoMu) (approx_delta_self 1 _) (mul_le_of_le_one_right' (le_factorial_bound.trans one))
@@ -184,11 +189,13 @@ theorem quadratic_relation_delta_bound (ap : IsApproximateDerivation2 2 w δ) (h
       _ ≤ (w 2)⁻¹ * (w 2 * (w 2 * w ((P - P' - 1) * P' + P * b ^ 4))) := mul_le_mul_right digitVectorSum _
       _ = w 2 * w ((P - P' - 1) * P' + P * b ^ 4) := inv_mul_cancel_left₀ hc _
       _ ≤ w 2 * μ ^ 2 := e1 bG
-  have e : (P - P') * (hCofWeight - cofOther) + ((P - P' - 1) * cofOther + P' * ((hCofWeight - cofOther) - δ 1) + (P * (4 * b ^ 3 * δ b) + b ^ 4 * hCofWeight)) +
+  have e : (P - P') * (hCofWeight - cofOther) + ((P - P' - 1) * cofOther + P' * ((hCofWeight - cofOther) -
+      δ 1) + (P * (4 * b ^ 3 * δ b) + b ^ 4 * hCofWeight)) +
       ((P - P' - 1) * P' + P * b ^ 4) =
       ((P - P') * δ (P - P') + δ ((P - P' - 1) * P' + P * b ^ 4) + ((P - P' - 1) * P' + P * b ^ 4)) -
       (P - P') * (δ (P - P') - (hCofWeight - cofOther)) -
-      (δ ((P - P' - 1) * P' + P * b ^ 4) - ((P - P' - 1) * cofOther + P' * ((hCofWeight - cofOther) - δ 1) + (P * (4 * b ^ 3 * δ b) + b ^ 4 * hCofWeight))) := by
+      (δ ((P - P' - 1) * P' + P * b ^ 4) - ((P - P' - 1) * cofOther + P' * ((hCofWeight - cofOther) - δ 1) +
+          (P * (4 * b ^ 3 * δ b) + b ^ 4 * hCofWeight))) := by
     ring
   rw [e]
   refine (w.map_sub _ _).trans (max_le ((w.map_sub _ _).trans (max_le hY ?_)) hApprox12)
@@ -205,13 +212,16 @@ open ArithmeticCore.GaussNorm ArithmeticCore.GaussNorm.StdModularFamily
 variable {K : Type} [NormedField K] [Algebra K F]
 local notation "ι" => algebraMap K F
 
-theorem octic_delta_error_bound (ap : IsApproximateDerivation2 2 w δ) (hPow20 : (2 : F) ≠ 0) {μ : Γ} (hε : w 2 ≤ μ ^ 2) (hμ : μ ≤ 1) {a : Fin 4 → F}
+theorem octic_delta_error_bound (ap : IsApproximateDerivation2 2 w δ) (hPow20 : (2 : F) ≠ 0) {μ : Γ} (hε :
+    w 2 ≤ μ ^ 2) (hμ : μ ≤ 1) {a : Fin 4 → F}
     (eq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (one : a 3 = 1) (ne : ∀ i, a i ≠ 0) (le : ∀ i, w (a i) ≤ 1)
-    (h1 : w (secondMinusOne a) ≤ μ) (hFirst : w (diffZeroOne a) ≤ μ) : w (quarticRelation a ^ 2 / 2 - auxiliaryExpression δ a) ≤ w 2 * μ ^ 2 := by
+    (h1 : w (secondMinusOne a) ≤ μ) (hFirst : w (diffZeroOne a) ≤ μ) : w (quarticRelation a ^ 2 / 2 -
+        auxiliaryExpression δ a) ≤ w 2 * μ ^ 2 := by
   have hProduct4 : a 0 ^ 8 + 1 = a 1 ^ 8 + a 2 ^ 8 := by rw [one] at eq; simpa using eq
   obtain ⟨modifiedWeights, hCofWeight⟩ := fourth_pow_sub_bound_and_approx hε hμ ap (le 0) (le 1) hFirst
   obtain ⟨hSumBlock, cofOther⟩ := fourth_pow_sub_bound_and_approx hε hμ ap (le 2) w.map_one.le h1
-  have core := quadratic_relation_delta_bound hε hμ ap hPow20 (le 1) modifiedWeights hSumBlock hCofWeight cofOther (by linear_combination hProduct4)
+  have core := quadratic_relation_delta_bound hε hμ ap hPow20 (le 1) modifiedWeights hSumBlock hCofWeight cofOther
+      (by linear_combination hProduct4)
   have hh' : auxiliaryExpression δ a = 4 * (a 0 ^ 7 * δ (a 0) + 1 ^ 7 * δ 1 - a 1 ^ 7 * δ (a 1) - a 2 ^ 7 * δ (a 2)) := by
     have n0 := ne 0; have n1 := ne 1; have hFirstBound4 := ne 2
     simp only [StdModularFamily.auxiliaryExpression, StdModularFamily.f670928, one]
@@ -237,7 +247,8 @@ theorem octic_delta_error_bound (ap : IsApproximateDerivation2 2 w δ) (hPow20 :
   calc w 3 * w (δ 1) * w P' ≤ 1 * w 2 * μ ^ 2 := mul_le_mul' (mul_le_mul' hMul7 (delta_one_le_two ap)) hSumBlock
     _ = w 2 * μ ^ 2 := by rw [one_mul]
 
-theorem gauss_octic_delta_error_bound {D : Derivation K F F} {a : Fin 4 → F} {la : K} (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈ gaussValuations K (a 1))
+theorem gauss_octic_delta_error_bound {D : Derivation K F F} {a : Fin 4 → F} {la : K} (S :
+    DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈ gaussValuations K (a 1))
     (hs : BaseHypotheses D a la) (h2 : ‖(2 : K)‖ = 1 / 2)
     {μ : ℝ} (hμ : twoPowNeg (1 / 4) ≤ μ) (hμ1 : μ ≤ 1) (h1 : Le K (a 1) (secondMinusOne a) μ) (hFirst : Le K (a 1) (diffZeroOne a) μ)
     (c : K) (hc : μ ≤ ‖c‖) :
@@ -264,16 +275,19 @@ theorem gauss_octic_delta_error_bound {D : Derivation K F F} {a : Fin 4 → F} {
       have : ‖c‖ ^ 4 ≤ ‖c‖ ^ 2 := pow_le_pow_of_le_one (norm_nonneg _) c1 (by norm_num)
       have : μ ^ 4 ≤ ‖c‖ ^ 4 := pow_le_pow_left₀ m0 hc 4
       linarith
-    have := octic_delta_error_bound S.alpha_grade_zero_projection hPow20 hBaseTwo hBaseLe9 hs.presentedSubmodule.eq hs.one hs.presentedSubmodule.ne le (h1 _ hw c hc) (hFirst _ hw c hc)
+    have := octic_delta_error_bound S.alpha_grade_zero_projection hPow20 hBaseTwo hBaseLe9 hs.presentedSubmodule.eq
+        hs.one hs.presentedSubmodule.ne le (h1 _ hw c hc) (hFirst _ hw c hc)
     rwa [map_mul, map_pow, Valuation.map_mul, Valuation.map_pow, alpha_add_three_le_two_pow_I_two]
   ·
     have hTwoLe12 : S.projectedUnitValuation 2 ≤ 1 ^ 2 := by
       rw [one_pow, ← alpha_add_three_le_two_pow_I_two]
       have := (nm 2 1).2 (by rw [h2, norm_one]; norm_num)
       rwa [map_one, Valuation.map_one] at this
-    have s1 : S.projectedUnitValuation (secondMinusOne a) ≤ 1 := (S.projectedUnitValuation.map_sub _ _).trans (max_le (le 2) S.projectedUnitValuation.map_one.le)
+    have s1 : S.projectedUnitValuation (secondMinusOne a) ≤ 1 := (S.projectedUnitValuation.map_sub _ _).trans
+        (max_le (le 2) S.projectedUnitValuation.map_one.le)
     have s1' : S.projectedUnitValuation (diffZeroOne a) ≤ 1 := (S.projectedUnitValuation.map_sub _ _).trans (max_le (le 0) (le 1))
-    have := octic_delta_error_bound S.alpha_grade_zero_projection hPow20 hTwoLe12 le_rfl hs.presentedSubmodule.eq hs.one hs.presentedSubmodule.ne le s1 s1'
+    have := octic_delta_error_bound S.alpha_grade_zero_projection hPow20 hTwoLe12 le_rfl hs.presentedSubmodule.eq
+        hs.one hs.presentedSubmodule.ne le s1 s1'
     refine this.trans ?_
     rw [one_pow, mul_one, map_mul, Valuation.map_mul, alpha_add_three_le_two_pow_I_two]
     refine le_mul_of_one_le_right' ?_
@@ -311,8 +325,10 @@ theorem log_height_eq_four_mul_weighted_sum (δ : F → F) {a : Fin 4 → F} (n 
   simp only [StdModularFamily.auxiliaryExpression, StdModularFamily.f670928]
   field_simp
 
-theorem octic_delta_mul_bracket_eq_minors {D : Derivation K F F} {a : Fin 4 → F} (hs : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) (δ : F → F) :
-    StdModularFamily.auxiliaryExpression δ a * derivativeBracket D a 2 0 = a 1 ^ 7 * StdModularFamily.m768693 D δ a 3 / a 3 - a 3 ^ 7 * StdModularFamily.m768693 D δ a 1 / a 1 := by
+theorem octic_delta_mul_bracket_eq_minors {D : Derivation K F F} {a : Fin 4 →
+    F} (hs : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) (δ : F → F) :
+    StdModularFamily.auxiliaryExpression δ a * derivativeBracket D a 2 0 = a 1 ^ 7 * StdModularFamily.m768693 D δ a 3 /
+        a 3 - a 3 ^ 7 * StdModularFamily.m768693 D δ a 1 / a 1 := by
   have n := hs.ne
   have h1 := n 1; have h3 := n 3
   by_cases c2 : (2 : F) = 0
@@ -325,7 +341,8 @@ theorem octic_delta_mul_bracket_eq_minors {D : Derivation K F F} {a : Fin 4 → 
     rw [show (8 : F) = 2 * 2 * 2 by norm_num]; exact mul_ne_zero (mul_ne_zero c2 c2) c2
   have S : a 0 ^ 7 * D (a 0) + a 3 ^ 7 * D (a 3) = a 1 ^ 7 * D (a 1) + a 2 ^ 7 * D (a 2) := by
     apply mul_left_cancel₀ hC8Le; linear_combination eq_of_dim_le
-  rw [div_sub_div _ _ h3 h1, eq_div_iff (mul_ne_zero h3 h1), minor_three_expansion D δ n, minor_one_expansion D δ n, log_height_eq_four_mul_weighted_sum δ n, derivativeBracket]
+  rw [div_sub_div _ _ h3 h1, eq_div_iff (mul_ne_zero h3 h1), minor_three_expansion D δ n, minor_one_expansion D δ n,
+      log_height_eq_four_mul_weighted_sum δ n, derivativeBracket]
   linear_combination (4 * a 1 * a 3 * (D (a 0) * δ (a 2) - D (a 2) * δ (a 0))) * hs.eq +
     (4 * a 1 * a 3 * (δ (a 0) * a 2 - δ (a 2) * a 0)) * S
 end auxiliaryBlockCompatibility
@@ -344,15 +361,20 @@ theorem minor_eq_bracket_sum (D : Derivation K F F) (δ : F → F) {a : Fin 4 �
   have h0 := n 0; have h1 := n 1; have h2 := n 2; have h3 := n 3
   fin_cases i
   · show a 0 * a 1 * a 2 * a 3 * (4 * StdModularFamily.logDerivDifferenceDet D δ a 2 3 1 3) = _
-    simp only [StdModularFamily.logDerivDifferenceDet, StdModularFamily.f670928, StdModularFamily.logDeriv5, derivativeBracket]; field_simp; simp; ring
+    simp only [StdModularFamily.logDerivDifferenceDet, StdModularFamily.f670928, StdModularFamily.logDeriv5,
+        derivativeBracket]; field_simp; simp; ring
   · show a 0 * a 1 * a 2 * a 3 * (4 * StdModularFamily.logDerivDifferenceDet D δ a 2 3 0 3) = _
-    simp only [StdModularFamily.logDerivDifferenceDet, StdModularFamily.f670928, StdModularFamily.logDeriv5, derivativeBracket]; field_simp; simp; ring
+    simp only [StdModularFamily.logDerivDifferenceDet, StdModularFamily.f670928, StdModularFamily.logDeriv5,
+        derivativeBracket]; field_simp; simp; ring
   · show a 0 * a 1 * a 2 * a 3 * (4 * StdModularFamily.logDerivDifferenceDet D δ a 0 1 1 3) = _
-    simp only [StdModularFamily.logDerivDifferenceDet, StdModularFamily.f670928, StdModularFamily.logDeriv5, derivativeBracket]; field_simp; simp; ring
+    simp only [StdModularFamily.logDerivDifferenceDet, StdModularFamily.f670928, StdModularFamily.logDeriv5,
+        derivativeBracket]; field_simp; simp; ring
   · show a 0 * a 1 * a 2 * a 3 * (4 * StdModularFamily.logDerivDifferenceDet D δ a 0 2 1 2) = _
-    simp only [StdModularFamily.logDerivDifferenceDet, StdModularFamily.f670928, StdModularFamily.logDeriv5, derivativeBracket]; field_simp; simp; ring
+    simp only [StdModularFamily.logDerivDifferenceDet, StdModularFamily.f670928, StdModularFamily.logDeriv5,
+        derivativeBracket]; field_simp; simp; ring
 
-theorem scaled_three_products_bound {x e1 e2 e3 p1 p2 hStep16 : F} {r s : Γ} (hx : w x ≤ 1) (h1 : w e1 ≤ r) (h2 : w e2 ≤ r) (h3 : w e3 ≤ r)
+theorem scaled_three_products_bound {x e1 e2 e3 p1 p2 hStep16 : F} {r s : Γ} (hx : w x ≤ 1) (h1 : w e1 ≤ r) (h2 :
+    w e2 ≤ r) (h3 : w e3 ≤ r)
     (hFirstProduct : w p1 ≤ s) (hSecondProduct : w p2 ≤ s) (hDeltaLe4 : w hStep16 ≤ s) :
     w (4 * x * (e1 * p1 + e2 * p2 + e3 * hStep16)) ≤ w 4 * (r * s) := by
   have t : ∀ {e p : F}, w e ≤ r → w p ≤ s → w (e * p) ≤ r * s := fun he hp => by
@@ -372,22 +394,27 @@ theorem deriv_eighth_pow_relation {D : Derivation K F F} {a : Fin 4 → F} (eq :
 
 variable {D : Derivation K F F} {a : Fin 4 → F} {la : K}
 
-theorem gauss_coord_le_one (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈ gaussValuations K (a 1)) (hs : BaseHypotheses D a la) (i : Fin 4) :
+theorem gauss_coord_le_one (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈
+    gaussValuations K (a 1)) (hs : BaseHypotheses D a la) (i : Fin 4) :
     S.projectedUnitValuation (a i) ≤ 1 := by
   have := (hs.le i i).1 _ hw 1 (by rw [norm_one]); rwa [map_one, Valuation.map_one] at this
 
-theorem digit_linear_combo_eq_mul_transpose (hs : BaseHypotheses D a la) (i j : Fin 4) : derivativeBracket D a i j = ι la * normalizedDigitCombo D a la j i := by
+theorem digit_linear_combo_eq_mul_transpose (hs : BaseHypotheses D a la) (i j : Fin 4) : derivativeBracket D a i j =
+    ι la * normalizedDigitCombo D a la j i := by
   have : ι la ≠ 0 := (map_ne_zero _).2 hs.ne
   rw [normalizedDigitCombo]; field_simp
 
-theorem gauss_bracket_le_scale (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈ gaussValuations K (a 1)) (hs : BaseHypotheses D a la) (i j : Fin 4) :
+theorem gauss_bracket_le_scale (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈
+    gaussValuations K (a 1)) (hs : BaseHypotheses D a la) (i j : Fin 4) :
     S.projectedUnitValuation (derivativeBracket D a i j) ≤ S.projectedUnitValuation (ι la) := by
   rw [digit_linear_combo_eq_mul_transpose hs, S.projectedUnitValuation.map_mul]
   refine mul_le_of_le_one_right' ?_
   have := (hs.le j i).2 _ hw 1 (by rw [norm_one]); rwa [map_one, Valuation.map_one] at this
 
-theorem octic_delta_variation_le_eight (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈ gaussValuations K (a 1)) (hs : BaseHypotheses D a la) (d : S.Dir) :
-    S.projectedUnitValuation (StdModularFamily.auxiliaryExpression (S.δ d) a - StdModularFamily.auxiliaryExpression S.δ0 a) ≤ S.projectedUnitValuation (ι 8) := by
+theorem octic_delta_variation_le_eight (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈
+    gaussValuations K (a 1)) (hs : BaseHypotheses D a la) (d : S.Dir) :
+    S.projectedUnitValuation (StdModularFamily.auxiliaryExpression (S.δ d) a -
+        StdModularFamily.auxiliaryExpression S.δ0 a) ≤ S.projectedUnitValuation (ι 8) := by
   have n := hs.presentedSubmodule.ne
   rw [log_height_eq_four_mul_weighted_sum _ n, log_height_eq_four_mul_weighted_sum _ n, map_ofNat]
   by_cases c2 : (2 : F) = 0
@@ -410,11 +437,14 @@ theorem octic_delta_variation_le_eight (S : DirectionalValuationSystem 2 K F D) 
       _ = S.projectedUnitValuation 2 := one_mul _
   rw [show (8 : F) = 4 * 2 by norm_num, S.projectedUnitValuation.map_mul, S.projectedUnitValuation.map_mul]
   refine mul_le_mul_right ?_ _
-  exact (S.projectedUnitValuation.map_sub _ _).trans (max_le ((S.projectedUnitValuation.map_sub _ _).trans (max_le ((S.projectedUnitValuation.map_add _ _).trans
+  exact (S.projectedUnitValuation.map_sub _ _).trans (max_le ((S.projectedUnitValuation.map_sub _ _).trans
+      (max_le ((S.projectedUnitValuation.map_add _ _).trans
     (max_le (t 0) (t 3))) (t 1))) (t 2))
 
-theorem minor_variation_le_eight_mul_scale (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈ gaussValuations K (a 1)) (hs : BaseHypotheses D a la) (d : S.Dir) (i : Fin 4) :
-    S.projectedUnitValuation (StdModularFamily.m768693 D (S.δ d) a i - StdModularFamily.m768693 D S.δ0 a i) ≤ S.projectedUnitValuation (ι (8 * la)) := by
+theorem minor_variation_le_eight_mul_scale (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈
+    gaussValuations K (a 1)) (hs : BaseHypotheses D a la) (d : S.Dir) (i : Fin 4) :
+    S.projectedUnitValuation (StdModularFamily.m768693 D (S.δ d) a i - StdModularFamily.m768693 D S.δ0 a i) ≤
+        S.projectedUnitValuation (ι (8 * la)) := by
   have n := hs.presentedSubmodule.ne
   obtain ⟨φ, hφ⟩ := S.compat d
   simp only [Nat.cast_ofNat] at hφ
@@ -422,34 +452,47 @@ theorem minor_variation_le_eight_mul_scale (S : DirectionalValuationSystem 2 K F
   have hE : ∀ k, S.projectedUnitValuation (S.δ d (a k) - S.δ0 (a k) - φ * D (a k)) ≤ S.projectedUnitValuation 2 := fun k =>
     (hφ _).trans (mul_le_of_le_one_right' (le k))
   have P := gauss_bracket_le_scale S hw hs
-  rw [minor_eq_bracket_sum D _ n, minor_eq_bracket_sum D _ n, map_mul, map_ofNat, show (8 : F) = 4 * 2 by norm_num, S.projectedUnitValuation.map_mul,
+  rw [minor_eq_bracket_sum D _ n, minor_eq_bracket_sum D _ n, map_mul, map_ofNat, show (8 : F) = 4 * 2 by norm_num,
+      S.projectedUnitValuation.map_mul,
     S.projectedUnitValuation.map_mul]
   fin_cases i
-  · have e : 4 * a 0 * (S.δ d (a 1) * derivativeBracket D a 2 3 + S.δ d (a 2) * derivativeBracket D a 3 1 + S.δ d (a 3) * derivativeBracket D a 1 2) -
-        4 * a 0 * (S.δ0 (a 1) * derivativeBracket D a 2 3 + S.δ0 (a 2) * derivativeBracket D a 3 1 + S.δ0 (a 3) * derivativeBracket D a 1 2) =
+  · have e : 4 * a 0 * (S.δ d (a 1) * derivativeBracket D a 2 3 + S.δ d (a 2) * derivativeBracket D a 3 1 +
+      S.δ d (a 3) * derivativeBracket D a 1 2) -
+        4 * a 0 * (S.δ0 (a 1) * derivativeBracket D a 2 3 + S.δ0 (a 2) * derivativeBracket D a 3 1 + S.δ0 (a 3) *
+            derivativeBracket D a 1 2) =
         4 * a 0 * ((S.δ d (a 1) - S.δ0 (a 1) - φ * D (a 1)) * derivativeBracket D a 2 3 +
-          (S.δ d (a 2) - S.δ0 (a 2) - φ * D (a 2)) * derivativeBracket D a 3 1 + (S.δ d (a 3) - S.δ0 (a 3) - φ * D (a 3)) * derivativeBracket D a 1 2) := by
+          (S.δ d (a 2) - S.δ0 (a 2) - φ * D (a 2)) * derivativeBracket D a 3 1 + (S.δ d (a 3) - S.δ0 (a 3) -
+              φ * D (a 3)) * derivativeBracket D a 1 2) := by
       simp only [derivativeBracket]; ring
     simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero]; rw [e]
     exact (scaled_three_products_bound (le 0) (hE 1) (hE 2) (hE 3) (P 2 3) (P 3 1) (P 1 2)).trans (le_of_eq (mul_assoc _ _ _).symm)
-  · have e : 4 * a 1 * (S.δ d (a 0) * derivativeBracket D a 2 3 + S.δ d (a 2) * derivativeBracket D a 3 0 + S.δ d (a 3) * derivativeBracket D a 0 2) -
-        4 * a 1 * (S.δ0 (a 0) * derivativeBracket D a 2 3 + S.δ0 (a 2) * derivativeBracket D a 3 0 + S.δ0 (a 3) * derivativeBracket D a 0 2) =
+  · have e : 4 * a 1 * (S.δ d (a 0) * derivativeBracket D a 2 3 + S.δ d (a 2) * derivativeBracket D a 3 0 +
+      S.δ d (a 3) * derivativeBracket D a 0 2) -
+        4 * a 1 * (S.δ0 (a 0) * derivativeBracket D a 2 3 + S.δ0 (a 2) * derivativeBracket D a 3 0 + S.δ0 (a 3) *
+            derivativeBracket D a 0 2) =
         4 * a 1 * ((S.δ d (a 0) - S.δ0 (a 0) - φ * D (a 0)) * derivativeBracket D a 2 3 +
-          (S.δ d (a 2) - S.δ0 (a 2) - φ * D (a 2)) * derivativeBracket D a 3 0 + (S.δ d (a 3) - S.δ0 (a 3) - φ * D (a 3)) * derivativeBracket D a 0 2) := by
+          (S.δ d (a 2) - S.δ0 (a 2) - φ * D (a 2)) * derivativeBracket D a 3 0 + (S.δ d (a 3) - S.δ0 (a 3) -
+              φ * D (a 3)) * derivativeBracket D a 0 2) := by
       simp only [derivativeBracket]; ring
     simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero, Matrix.head_cons]; rw [e]
     exact (scaled_three_products_bound (le 1) (hE 0) (hE 2) (hE 3) (P 2 3) (P 3 0) (P 0 2)).trans (le_of_eq (mul_assoc _ _ _).symm)
-  · have e : 4 * a 2 * (S.δ d (a 0) * derivativeBracket D a 3 1 + S.δ d (a 1) * derivativeBracket D a 0 3 + S.δ d (a 3) * derivativeBracket D a 1 0) -
-        4 * a 2 * (S.δ0 (a 0) * derivativeBracket D a 3 1 + S.δ0 (a 1) * derivativeBracket D a 0 3 + S.δ0 (a 3) * derivativeBracket D a 1 0) =
+  · have e : 4 * a 2 * (S.δ d (a 0) * derivativeBracket D a 3 1 + S.δ d (a 1) * derivativeBracket D a 0 3 +
+      S.δ d (a 3) * derivativeBracket D a 1 0) -
+        4 * a 2 * (S.δ0 (a 0) * derivativeBracket D a 3 1 + S.δ0 (a 1) * derivativeBracket D a 0 3 + S.δ0 (a 3) *
+            derivativeBracket D a 1 0) =
         4 * a 2 * ((S.δ d (a 0) - S.δ0 (a 0) - φ * D (a 0)) * derivativeBracket D a 3 1 +
-          (S.δ d (a 1) - S.δ0 (a 1) - φ * D (a 1)) * derivativeBracket D a 0 3 + (S.δ d (a 3) - S.δ0 (a 3) - φ * D (a 3)) * derivativeBracket D a 1 0) := by
+          (S.δ d (a 1) - S.δ0 (a 1) - φ * D (a 1)) * derivativeBracket D a 0 3 + (S.δ d (a 3) - S.δ0 (a 3) -
+              φ * D (a 3)) * derivativeBracket D a 1 0) := by
       simp only [derivativeBracket]; ring
     simp only [Fin.reduceFinMk, Fin.isValue, Matrix.cons_val]; rw [e]
     exact (scaled_three_products_bound (le 2) (hE 0) (hE 1) (hE 3) (P 3 1) (P 0 3) (P 1 0)).trans (le_of_eq (mul_assoc _ _ _).symm)
-  · have e : 4 * a 3 * (S.δ d (a 0) * derivativeBracket D a 2 1 + S.δ d (a 1) * derivativeBracket D a 0 2 + S.δ d (a 2) * derivativeBracket D a 1 0) -
-        4 * a 3 * (S.δ0 (a 0) * derivativeBracket D a 2 1 + S.δ0 (a 1) * derivativeBracket D a 0 2 + S.δ0 (a 2) * derivativeBracket D a 1 0) =
+  · have e : 4 * a 3 * (S.δ d (a 0) * derivativeBracket D a 2 1 + S.δ d (a 1) * derivativeBracket D a 0 2 +
+      S.δ d (a 2) * derivativeBracket D a 1 0) -
+        4 * a 3 * (S.δ0 (a 0) * derivativeBracket D a 2 1 + S.δ0 (a 1) * derivativeBracket D a 0 2 + S.δ0 (a 2) *
+            derivativeBracket D a 1 0) =
         4 * a 3 * ((S.δ d (a 0) - S.δ0 (a 0) - φ * D (a 0)) * derivativeBracket D a 2 1 +
-          (S.δ d (a 1) - S.δ0 (a 1) - φ * D (a 1)) * derivativeBracket D a 0 2 + (S.δ d (a 2) - S.δ0 (a 2) - φ * D (a 2)) * derivativeBracket D a 1 0) := by
+          (S.δ d (a 1) - S.δ0 (a 1) - φ * D (a 1)) * derivativeBracket D a 0 2 + (S.δ d (a 2) - S.δ0 (a 2) -
+              φ * D (a 2)) * derivativeBracket D a 1 0) := by
       simp only [derivativeBracket]; ring
     simp only [Fin.reduceFinMk, Fin.isValue, Matrix.cons_val]; rw [e]
     exact (scaled_three_products_bound (le 3) (hE 0) (hE 1) (hE 2) (P 2 1) (P 0 2) (P 1 0)).trans (le_of_eq (mul_assoc _ _ _).symm)
@@ -462,7 +505,8 @@ local notation "ι" => algebraMap K F
 variable {D : Derivation K F F} {a : Fin 4 → F} {la : K}
 
 theorem minor_and_octic_delta_mem (R : Subalgebra K F) (δ : F → F) (hR : ∀ g ∈ R, D g ∈ R ∧ δ g ∈ R)
-    (ha : ∀ i, a i ∈ R ∧ (a i)⁻¹ ∈ R) (i : Fin 4) : StdModularFamily.m768693 D δ a i ∈ R ∧ StdModularFamily.auxiliaryExpression δ a ∈ R := by
+    (ha : ∀ i, a i ∈ R ∧ (a i)⁻¹ ∈ R) (i : Fin 4) : StdModularFamily.m768693 D δ a i ∈ R ∧
+        StdModularFamily.auxiliaryExpression δ a ∈ R := by
   have hep : ∀ i, StdModularFamily.f670928 δ a i ∈ R := fun i => by
     rw [StdModularFamily.f670928, div_eq_mul_inv]; exact R.mul_mem (hR _ (ha i).1).2 (ha i).2
   have hdl : ∀ i, StdModularFamily.logDeriv5 D a i ∈ R := fun i => by
@@ -487,7 +531,8 @@ theorem gaErr (h : BaseHypotheses D a la) (i : Fin 4) : a i ∈ degreeBounded K 
   rw [h.one, Valuation.map_one] at this
   rw [pow_one, this]; exact Finset.le_sup (f := fun i => u (a i)) (Finset.mem_univ i)
 
-theorem normalized_bracket_mem_degree_two (h : BaseHypotheses D a la) (i j : Fin 4) : normalizedDigitCombo D a la i j ∈ degreeBounded K (a 1) 2 := degreeBounded.div_const2 (fun u hu => by
+theorem normalized_bracket_mem_degree_two (h : BaseHypotheses D a la) (i j : Fin 4) : normalizedDigitCombo D a la i j ∈
+    degreeBounded K (a 1) 2 := degreeBounded.div_const2 (fun u hu => by
   obtain ⟨m, m0, hm⟩ : ∃ m, m ≠ 0 ∧ u m = max 1 (u (a 1)) := by
     rcases le_total (u (a 1)) 1 with b | b
     · exact ⟨1, one_ne_zero, by simp [max_eq_left b]⟩
@@ -503,7 +548,8 @@ theorem normalized_bracket_mem_degree_two (h : BaseHypotheses D a la) (i j : Fin
   refine mul_le_of_le_one_right' (u.map_sub_le ?_ ?_) <;> rw [map_mul] <;>
     exact mul_le_one' (b _) (h.flow.reg u hu _ (b _))) la
 
-theorem minor_pair_cubic_place_bound (hs : BaseHypotheses D a la) (δ : F → F) (u : Valuation F Γ) (hu : IsGeometricValuation K u) (hδ : ∀ g, u (δ g) ≤ u g) :
+theorem minor_pair_cubic_place_bound (hs : BaseHypotheses D a la) (δ : F → F) (u : Valuation F Γ) (hu :
+    IsGeometricValuation K u) (hδ : ∀ g, u (δ g) ≤ u g) :
     u (StdModularFamily.m768693 D δ a 3) ≤ u (ι la) * max 1 (u (a 1)) ^ 3 ∧
       u (StdModularFamily.m768693 D δ a 1 / a 1) ≤ u (ι la) * max 1 (u (a 1)) ^ 3 := by
   have n := hs.presentedSubmodule.ne
@@ -517,16 +563,21 @@ theorem minor_pair_cubic_place_bound (hs : BaseHypotheses D a la) (δ : F → F)
     refine (mul_le_of_le_one_left' u4).trans (le_of_eq ?_)
     rw [mul_left_comm, ← pow_succ']
   constructor
-  · have hBound2_2 : StdModularFamily.m768693 D δ a 3 = 4 * a 3 * (δ (a 0) * derivativeBracket D a 2 1 + δ (a 1) * derivativeBracket D a 0 2 + δ (a 2) * derivativeBracket D a 1 0) :=
+  · have hBound2_2 : StdModularFamily.m768693 D δ a 3 = 4 * a 3 * (δ (a 0) * derivativeBracket D a 2 1 +
+      δ (a 1) * derivativeBracket D a 0 2 + δ (a 2) * derivativeBracket D a 1 0) :=
       minor_eq_bracket_sum D δ n 3
     rw [hBound2_2]
-    refine (scaled_three_products_bound (by rw [hs.one, u.map_one]) (decomposition_error_change_le 0) (decomposition_error_change_le 1) (decomposition_error_change_le 2) (up 2 1) (up 0 2) (up 1 0)).trans fin
-  · have m1 : StdModularFamily.m768693 D δ a 1 = 4 * a 1 * (δ (a 0) * derivativeBracket D a 2 3 + δ (a 2) * derivativeBracket D a 3 0 + δ (a 3) * derivativeBracket D a 0 2) :=
+    refine (scaled_three_products_bound (by rw [hs.one, u.map_one]) (decomposition_error_change_le 0)
+        (decomposition_error_change_le 1) (decomposition_error_change_le 2) (up 2 1) (up 0 2) (up 1 0)).trans fin
+  · have m1 : StdModularFamily.m768693 D δ a 1 = 4 * a 1 * (δ (a 0) * derivativeBracket D a 2 3 + δ (a 2) *
+      derivativeBracket D a 3 0 + δ (a 3) * derivativeBracket D a 0 2) :=
       minor_eq_bracket_sum D δ n 1
-    have e : StdModularFamily.m768693 D δ a 1 / a 1 = 4 * 1 * (δ (a 0) * derivativeBracket D a 2 3 + δ (a 2) * derivativeBracket D a 3 0 + δ (a 3) * derivativeBracket D a 0 2) := by
+    have e : StdModularFamily.m768693 D δ a 1 / a 1 = 4 * 1 * (δ (a 0) * derivativeBracket D a 2 3 + δ (a 2) *
+        derivativeBracket D a 3 0 + δ (a 3) * derivativeBracket D a 0 2) := by
       rw [m1, eq_comm, eq_div_iff (n 1)]; ring
     rw [e]
-    exact (scaled_three_products_bound u.map_one.le (decomposition_error_change_le 0) (decomposition_error_change_le 2) (decomposition_error_change_le 3) (up 2 3) (up 3 0) (up 0 2)).trans fin
+    exact (scaled_three_products_bound u.map_one.le (decomposition_error_change_le 0) (decomposition_error_change_le 2)
+        (decomposition_error_change_le 3) (up 2 3) (up 3 0) (up 0 2)).trans fin
 end ring
 
 section lastc
@@ -538,8 +589,10 @@ variable {D : Derivation K F F} {a : Fin 4 → F} {la : K}
 theorem valuation_lt_of_norm_lt {w : Valuation F Γ} (nm : isNormCompatible K w) {c c' : K} (h : ‖c‖ < ‖c'‖) : w (ι c) < w (ι c') :=
   (lt_iff_lt_of_le_iff_le (nm c' c)).2 h
 
-theorem exists_const_bound_of_le [IsAlgClosed K] (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈ gaussValuations K (a 1)) (h2 : ‖(2 : K)‖ = 1 / 2)
-    {μ : ℝ} (m0 : 0 ≤ μ) {g : F} (hg : Le K (a 1) g μ) : ∃ c : K, S.projectedUnitValuation g ≤ S.projectedUnitValuation (ι c) ∧ ‖c‖ ≤ μ := by
+theorem exists_const_bound_of_le [IsAlgClosed K] (S : DirectionalValuationSystem 2 K F D) (hw :
+    S.projectedUnitValuation ∈ gaussValuations K (a 1)) (h2 : ‖(2 : K)‖ = 1 / 2)
+    {μ : ℝ} (m0 : 0 ≤ μ) {g : F} (hg : Le K (a 1) g μ) : ∃ c : K, S.projectedUnitValuation g ≤
+        S.projectedUnitValuation (ι c) ∧ ‖c‖ ≤ μ := by
   obtain ⟨c, hc⟩ := S.scale g
   refine ⟨c, hc.le, ?_⟩
   by_contra b
@@ -557,7 +610,8 @@ theorem exists_max_norm_choice (c1 c2 : K) : ∃ c : K, ‖c1‖ ≤ ‖c‖ ∧
   · exact ⟨c2, h, le_rfl, Or.inr rfl⟩
   · exact ⟨c1, le_rfl, h, Or.inl rfl⟩
 
-theorem normalized_deriv_error_lt_one [IsAlgClosed K] (S : DirectionalValuationSystem 2 K F D) (hw : S.projectedUnitValuation ∈ gaussValuations K (a 1)) (hs : BaseHypotheses D a la)
+theorem normalized_deriv_error_lt_one [IsAlgClosed K] (S : DirectionalValuationSystem 2 K F D) (hw :
+    S.projectedUnitValuation ∈ gaussValuations K (a 1)) (hs : BaseHypotheses D a la)
     (h2 : ‖(2 : K)‖ = 1 / 2) {μ : ℝ} (hμ : twoPowNeg (1 / 4) ≤ μ) (hμ1 : μ ≤ 1) (h1 : Le K (a 1) (secondMinusOne a) μ)
     (hFirst : Le K (a 1) (diffZeroOne a) μ) {κ π : K} (hκ : ‖2 * κ‖ * μ ^ 2 < ‖π‖) (hπ : π ≠ 0) (hyPos one_le_y : F) :
     S.projectedUnitValuation ((ι κ * quarticRelation a ^ 2 * normalizedDigitCombo D a la 0 2 / 2 - a 1 ^ 7 * hyPos - one_le_y) / ι π -
@@ -571,8 +625,11 @@ theorem normalized_deriv_error_lt_one [IsAlgClosed K] (S : DirectionalValuationS
   have auxiliaryBlockCompatibility := octic_delta_mul_bracket_eq_minors hs.presentedSubmodule S.δ0
   have hProdEq15 : StdModularFamily.auxiliaryExpression S.δ0 a * normalizedDigitCombo D a la 0 2 =
       a 1 ^ 7 * StdModularFamily.m768693 D S.δ0 a 3 / ι la - StdModularFamily.m768693 D S.δ0 a 1 / (a 1 * ι la) := by
-    calc StdModularFamily.auxiliaryExpression S.δ0 a * normalizedDigitCombo D a la 0 2 = StdModularFamily.auxiliaryExpression S.δ0 a * derivativeBracket D a 2 0 / ι la := by rw [normalizedDigitCombo, mul_div_assoc]
-      _ = (a 1 ^ 7 * StdModularFamily.m768693 D S.δ0 a 3 / a 3 - a 3 ^ 7 * StdModularFamily.m768693 D S.δ0 a 1 / a 1)           / ι la := by rw [auxiliaryBlockCompatibility]
+    calc StdModularFamily.auxiliaryExpression S.δ0 a * normalizedDigitCombo D a la 0 2 =
+        StdModularFamily.auxiliaryExpression S.δ0 a * derivativeBracket D a 2 0 / ι la := by rw [normalizedDigitCombo,
+        mul_div_assoc]
+      _ = (a 1 ^ 7 * StdModularFamily.m768693 D S.δ0 a 3 / a 3 - a 3 ^ 7 * StdModularFamily.m768693 D S.δ0 a 1 /
+          a 1)           / ι la := by rw [auxiliaryBlockCompatibility]
       _ = _ := by rw [hs.one]; ring
   have e : (ι κ * quarticRelation a ^ 2 * normalizedDigitCombo D a la 0 2 / 2 - a 1 ^ 7 * hyPos - one_le_y) / ι π -
       a 1 ^ 7 * ((ι κ * StdModularFamily.m768693 D S.δ0 a 3 / ι la - hyPos) / ι π) -
@@ -585,7 +642,8 @@ theorem normalized_deriv_error_lt_one [IsAlgClosed K] (S : DirectionalValuationS
   obtain ⟨finiteness_branch_of_auxiliary_results, hc3⟩ := IsAlgClosed.exists_pow_nat_eq (2 : K) (by norm_num : 0 < 4)
   have sampleDegrees : ‖finiteness_branch_of_auxiliary_results‖ ^ 4 = 1 / 2 := by rw [← norm_pow, hc3, h2]
   obtain ⟨slotLabels, l1, routing_lower_bound, K_mul_Co_le_first_aux_constant⟩ := exists_max_norm_choice c1 c2
-  obtain ⟨c, routing_index_count_le_two_pow_T, routing_cost_le_q_mul_overflow, o⟩ := exists_max_norm_choice slotLabels finiteness_branch_of_auxiliary_results
+  obtain ⟨c, routing_index_count_le_two_pow_T, routing_cost_le_q_mul_overflow, o⟩ :=
+      exists_max_norm_choice slotLabels finiteness_branch_of_auxiliary_results
   have hMuAux : ‖c‖ ≤ μ := by
     rcases o with rfl | rfl
     · rcases K_mul_Co_le_first_aux_constant with rfl | rfl <;> assumption
@@ -606,9 +664,12 @@ theorem normalized_deriv_error_lt_one [IsAlgClosed K] (S : DirectionalValuationS
     have a1 : ‖finiteness_branch_of_auxiliary_results‖ ^ 4 ≤ ‖c‖ ^ 4 := pow_le_pow_left₀ (norm_nonneg _) routing_cost_le_q_mul_overflow 4
     have a2 : ‖c‖ ^ 4 ≤ ‖c‖ ^ 2 := pow_le_pow_of_le_one (norm_nonneg _) hNondegAll (by norm_num)
     linarith
-  have haStep : S.projectedUnitValuation (secondMinusOne a) ≤ S.projectedUnitValuation (ι c) := s1.trans ((nm _ _).2 (l1.trans routing_index_count_le_two_pow_T))
-  have hbStep : S.projectedUnitValuation (diffZeroOne a) ≤ S.projectedUnitValuation (ι c) := s2.trans ((nm _ _).2 (routing_lower_bound.trans routing_index_count_le_two_pow_T))
-  have H := octic_delta_error_bound S.alpha_grade_zero_projection hPow20 hBaseTwo hWidthBound hs.presentedSubmodule.eq hs.one n (gauss_coord_le_one S hw hs) haStep hbStep
+  have haStep : S.projectedUnitValuation (secondMinusOne a) ≤ S.projectedUnitValuation (ι c) :=
+      s1.trans ((nm _ _).2 (l1.trans routing_index_count_le_two_pow_T))
+  have hbStep : S.projectedUnitValuation (diffZeroOne a) ≤ S.projectedUnitValuation (ι c) :=
+      s2.trans ((nm _ _).2 (routing_lower_bound.trans routing_index_count_le_two_pow_T))
+  have H := octic_delta_error_bound S.alpha_grade_zero_projection hPow20 hBaseTwo hWidthBound hs.presentedSubmodule.eq
+      hs.one n (gauss_coord_le_one S hw hs) haStep hbStep
   have hFirstProduct : S.projectedUnitValuation (normalizedDigitCombo D a la 0 2) ≤ 1 := by
     have := (hs.le 0 2).2 _ hw 1 (by rw [norm_one]); rwa [map_one, Valuation.map_one] at this
   have lt : S.projectedUnitValuation (ι (κ * (2 * c ^ 2))) < S.projectedUnitValuation (ι π) := by
@@ -618,7 +679,9 @@ theorem normalized_deriv_error_lt_one [IsAlgClosed K] (S : DirectionalValuationS
       (mul_nonneg (norm_nonneg _) (norm_nonneg _))
   rw [map_div₀, div_lt_one₀ (zero_lt_iff.2 ((S.projectedUnitValuation.ne_zero_iff).2 hpi))]
   refine lt_of_le_of_lt ?_ lt
-  rw [S.projectedUnitValuation.map_mul, S.projectedUnitValuation.map_mul, map_mul, S.projectedUnitValuation.map_mul, map_mul, map_pow, S.projectedUnitValuation.map_mul, S.projectedUnitValuation.map_pow, alpha_add_three_le_two_pow_I_two]
+  rw [S.projectedUnitValuation.map_mul, S.projectedUnitValuation.map_mul, map_mul, S.projectedUnitValuation.map_mul,
+      map_mul, map_pow, S.projectedUnitValuation.map_mul, S.projectedUnitValuation.map_pow,
+      alpha_add_three_le_two_pow_I_two]
   exact mul_le_mul' (mul_le_of_le_one_right' hFirstProduct) H
 end lastc
 
@@ -628,10 +691,13 @@ variable {K : Type} [NormedField K] [Algebra K F]
 local notation "ι" => algebraMap K F
 variable {D : Derivation K F F} {a : Fin 4 → F} {la : K}
 
-theorem minor_pair_cubic_variation_bound (S : DirectionalValuationSystem 2 K F D) (hs : BaseHypotheses D a la) (W : Γ) (hW : 1 ≤ W) (ha : ∀ i, S.projectedUnitValuation (a i) ≤ W)
+theorem minor_pair_cubic_variation_bound (S : DirectionalValuationSystem 2 K F D) (hs : BaseHypotheses D a la)
+    (W : Γ) (hW : 1 ≤ W) (ha : ∀ i, S.projectedUnitValuation (a i) ≤ W)
     (hp : ∀ i j, S.projectedUnitValuation (normalizedDigitCombo D a la i j) ≤ W ^ 2) (d : S.Dir) :
-    S.projectedUnitValuation (StdModularFamily.m768693 D (S.δ d) a 3 - StdModularFamily.m768693 D S.δ0 a 3) ≤ S.projectedUnitValuation (ι (8 * la)) * W ^ 3 ∧
-      S.projectedUnitValuation (StdModularFamily.m768693 D (S.δ d) a 1 / a 1 - StdModularFamily.m768693 D S.δ0 a 1 / a 1) ≤ S.projectedUnitValuation (ι (8 * la)) * W ^ 3 := by
+    S.projectedUnitValuation (StdModularFamily.m768693 D (S.δ d) a 3 - StdModularFamily.m768693 D S.δ0 a 3) ≤
+        S.projectedUnitValuation (ι (8 * la)) * W ^ 3 ∧
+      S.projectedUnitValuation (StdModularFamily.m768693 D (S.δ d) a 1 / a 1 - StdModularFamily.m768693 D S.δ0 a 1 /
+          a 1) ≤ S.projectedUnitValuation (ι (8 * la)) * W ^ 3 := by
   have n := hs.presentedSubmodule.ne
   obtain ⟨φ, hφ⟩ := S.compat d
   simp only [Nat.cast_ofNat] at hφ
@@ -639,25 +705,35 @@ theorem minor_pair_cubic_variation_bound (S : DirectionalValuationSystem 2 K F D
     (hφ _).trans (mul_le_mul_right (ha k) _)
   have P : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ S.projectedUnitValuation (ι la) * W ^ 2 := fun i j => by
     rw [digit_linear_combo_eq_mul_transpose hs, S.projectedUnitValuation.map_mul]; exact mul_le_mul_right (hp j i) _
-  have fin : S.projectedUnitValuation 4 * (S.projectedUnitValuation 2 * W * (S.projectedUnitValuation (ι la) * W ^ 2)) = S.projectedUnitValuation (ι (8 * la)) * W ^ 3 := by
-    rw [map_mul ι, map_ofNat ι 8, show (8 : F) = 4 * 2 by norm_num, S.projectedUnitValuation.map_mul, S.projectedUnitValuation.map_mul, pow_succ' W 2]
+  have fin : S.projectedUnitValuation 4 * (S.projectedUnitValuation 2 * W * (S.projectedUnitValuation (ι la) * W ^ 2)) =
+      S.projectedUnitValuation (ι (8 * la)) * W ^ 3 := by
+    rw [map_mul ι, map_ofNat ι 8, show (8 : F) = 4 * 2 by norm_num, S.projectedUnitValuation.map_mul,
+        S.projectedUnitValuation.map_mul, pow_succ' W 2]
     ac_rfl
   constructor
-  · have hTermDLast : StdModularFamily.m768693 D (S.δ d) a 3 = 4 * a 3 * (S.δ d (a 0) * derivativeBracket D a 2 1 + S.δ d (a 1) * derivativeBracket D a 0 2 +
+  · have hTermDLast : StdModularFamily.m768693 D (S.δ d) a 3 = 4 * a 3 * (S.δ d (a 0) * derivativeBracket D a 2 1 +
+      S.δ d (a 1) * derivativeBracket D a 0 2 +
         S.δ d (a 2) * derivativeBracket D a 1 0) := minor_eq_bracket_sum D _ n 3
-    have hTermLast : StdModularFamily.m768693 D S.δ0 a 3 = 4 * a 3 * (S.δ0 (a 0) * derivativeBracket D a 2 1 + S.δ0 (a 1) * derivativeBracket D a 0 2 +
+    have hTermLast : StdModularFamily.m768693 D S.δ0 a 3 = 4 * a 3 * (S.δ0 (a 0) * derivativeBracket D a 2 1 +
+        S.δ0 (a 1) * derivativeBracket D a 0 2 +
         S.δ0 (a 2) * derivativeBracket D a 1 0) := minor_eq_bracket_sum D _ n 3
-    have e : StdModularFamily.m768693 D (S.δ d) a 3 - StdModularFamily.m768693 D S.δ0 a 3 = 4 * a 3 * ((S.δ d (a 0) - S.δ0 (a 0) - φ * D (a 0)) * derivativeBracket D a 2 1 +
-        (S.δ d (a 1) - S.δ0 (a 1) - φ * D (a 1)) * derivativeBracket D a 0 2 + (S.δ d (a 2) - S.δ0 (a 2) - φ * D (a 2)) * derivativeBracket D a 1 0) := by
+    have e : StdModularFamily.m768693 D (S.δ d) a 3 - StdModularFamily.m768693 D S.δ0 a 3 =
+        4 * a 3 * ((S.δ d (a 0) - S.δ0 (a 0) - φ * D (a 0)) * derivativeBracket D a 2 1 +
+        (S.δ d (a 1) - S.δ0 (a 1) - φ * D (a 1)) * derivativeBracket D a 0 2 + (S.δ d (a 2) - S.δ0 (a 2) - φ *
+            D (a 2)) * derivativeBracket D a 1 0) := by
       rw [hTermDLast, hTermLast]; simp only [derivativeBracket]; ring
     rw [e, ← fin]
     exact scaled_three_products_bound (by rw [hs.one, Valuation.map_one]) (hE 0) (hE 1) (hE 2) (P 2 1) (P 0 2) (P 1 0)
-  · have hTermDOne : StdModularFamily.m768693 D (S.δ d) a 1 = 4 * a 1 * (S.δ d (a 0) * derivativeBracket D a 2 3 + S.δ d (a 2) * derivativeBracket D a 3 0 +
+  · have hTermDOne : StdModularFamily.m768693 D (S.δ d) a 1 = 4 * a 1 * (S.δ d (a 0) * derivativeBracket D a 2 3 +
+      S.δ d (a 2) * derivativeBracket D a 3 0 +
         S.δ d (a 3) * derivativeBracket D a 0 2) := minor_eq_bracket_sum D _ n 1
-    have hValSum2 : StdModularFamily.m768693 D S.δ0 a 1 = 4 * a 1 * (S.δ0 (a 0) * derivativeBracket D a 2 3 + S.δ0 (a 2) * derivativeBracket D a 3 0 +
+    have hValSum2 : StdModularFamily.m768693 D S.δ0 a 1 = 4 * a 1 * (S.δ0 (a 0) * derivativeBracket D a 2 3 +
+        S.δ0 (a 2) * derivativeBracket D a 3 0 +
         S.δ0 (a 3) * derivativeBracket D a 0 2) := minor_eq_bracket_sum D _ n 1
-    have e : StdModularFamily.m768693 D (S.δ d) a 1 / a 1 - StdModularFamily.m768693 D S.δ0 a 1 / a 1 = 4 * 1 * ((S.δ d (a 0) - S.δ0 (a 0) - φ * D (a 0)) * derivativeBracket D a 2 3 +
-        (S.δ d (a 2) - S.δ0 (a 2) - φ * D (a 2)) * derivativeBracket D a 3 0 + (S.δ d (a 3) - S.δ0 (a 3) - φ * D (a 3)) * derivativeBracket D a 0 2) := by
+    have e : StdModularFamily.m768693 D (S.δ d) a 1 / a 1 - StdModularFamily.m768693 D S.δ0 a 1 / a 1 =
+        4 * 1 * ((S.δ d (a 0) - S.δ0 (a 0) - φ * D (a 0)) * derivativeBracket D a 2 3 +
+        (S.δ d (a 2) - S.δ0 (a 2) - φ * D (a 2)) * derivativeBracket D a 3 0 + (S.δ d (a 3) - S.δ0 (a 3) - φ *
+            D (a 3)) * derivativeBracket D a 0 2) := by
       rw [hTermDOne, hValSum2, ← sub_div, div_eq_iff (n 1)]; simp only [derivativeBracket]; ring
     rw [e, ← fin]
     exact scaled_three_products_bound S.projectedUnitValuation.map_one.le (hE 0) (hE 2) (hE 3) (P 2 3) (P 3 0) (P 0 2)

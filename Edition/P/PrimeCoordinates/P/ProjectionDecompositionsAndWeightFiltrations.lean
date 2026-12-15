@@ -26,7 +26,8 @@ theorem mem_top_toSubmodule (w : M.W) : w ∈ toSubmodule2 (⊤ : M.Sub Unit) :=
 theorem mem_bot_toSubmodule_iff {w : M.W} : w ∈ toSubmodule2 (⊥ : M.Sub Unit) ↔ w = 0 :=
   ⟨fun h => congrFun (SubmoduleModel.Sub.mem_bot2.1 h) (), fun h => SubmoduleModel.Sub.mem_bot2.2 (funext fun _ => h)⟩
 theorem mem_inf_toSubmodule {S T : M.Sub Unit} {w : M.W} : w ∈ toSubmodule2 (S ⊓ T) ↔ w ∈ toSubmodule2 S ∧ w ∈ toSubmodule2 T := Iff.rfl
-theorem mem_sup_toSubmodule {S T : M.Sub Unit} {w : M.W} : w ∈ toSubmodule2 (S ⊔ T) ↔ ∃ u ∈ toSubmodule2 S, ∃ v ∈ toSubmodule2 T, u + v = w := by
+theorem mem_sup_toSubmodule {S T : M.Sub Unit} {w : M.W} : w ∈ toSubmodule2 (S ⊔ T) ↔ ∃ u ∈ toSubmodule2 S,
+    ∃ v ∈ toSubmodule2 T, u + v = w := by
   refine ⟨fun h => ?_, fun ⟨u, hu, v, hWitness, e⟩ => SubmoduleModel.Sub.mem_sup2.2 ⟨_, hu, _, hWitness, funext fun _ => e⟩⟩
   obtain ⟨u, hu, v, hWitness, e⟩ := SubmoduleModel.Sub.mem_sup2.1 h
   exact ⟨u (), hu, v (), hWitness, congrFun e ()⟩
@@ -91,8 +92,10 @@ theorem sum_p_inter_fibers_apply {J : Type} [DecidableEq J] (h : I → J) (A : S
     ∑ m ∈ Finset.univ.image h, F.p (A ∩ {k | h k = m}) w = F.p A w := by
   have := LinearMap.congr_fun (congrArg Subtype.val (F.sum_P_inter_fibers h (Finset.univ.image h) A)) w
   simpa [p] using this
-theorem mem_to_submodule_iff_proj_eq_self : w ∈ toSubmodule2 (F.E A) ↔ F.p A w = w := mem_idempotent_range_iff (by rw [P_mul_P, Set.inter_self])
-theorem p_mem_E (A : Set I) (w : M.W) : F.p A w ∈ toSubmodule2 (F.E A) := by rw [mem_to_submodule_iff_proj_eq_self, p_apply_p, Set.inter_self]
+theorem mem_to_submodule_iff_proj_eq_self : w ∈ toSubmodule2 (F.E A) ↔ F.p A w = w :=
+    mem_idempotent_range_iff (by rw [P_mul_P, Set.inter_self])
+theorem p_mem_E (A : Set I) (w : M.W) : F.p A w ∈ toSubmodule2 (F.E A) := by rw [mem_to_submodule_iff_proj_eq_self,
+    p_apply_p, Set.inter_self]
 variable {F}
 theorem p_eq_of_agree_on_support (hw : w ∈ toSubmodule2 (F.E A)) {B B' : Set I} (h : ∀ k ∈ A, k ∈ B ↔ k ∈ B') : F.p B w = F.p B' w := by
   rw [← F.mem_to_submodule_iff_proj_eq_self.1 hw, p_apply_p, p_apply_p]
@@ -103,8 +106,10 @@ theorem p_eq_zero_of_disjoint_support (hw : w ∈ toSubmodule2 (F.E A)) (h : ∀
   (p_eq_of_agree_on_support hw fun k hk => iff_of_false (h k hk) (Set.notMem_empty k)).trans (F.p_empty_apply w)
 theorem p_eq_self_of_support_subset (hw : w ∈ toSubmodule2 (F.E A)) (h : ∀ k ∈ A, k ∈ B) : F.p B w = w :=
   (p_eq_of_agree_on_support hw fun k hk => iff_of_true (h k hk) hk).trans (F.mem_to_submodule_iff_proj_eq_self.1 hw)
-theorem E_mono (h : A ⊆ B) : F.E A ≤ F.E B := le_of_toSubmodule_le fun _ hw => F.mem_to_submodule_iff_proj_eq_self.2 (p_eq_self_of_support_subset hw h)
-theorem p_mem_E_of_inter_subset (hw : w ∈ toSubmodule2 (F.E A)) {B C : Set I} (h : ∀ k ∈ A, k ∈ B → k ∈ C) : F.p B w ∈ toSubmodule2 (F.E C) := by
+theorem E_mono (h : A ⊆ B) : F.E A ≤ F.E B := le_of_toSubmodule_le fun _ hw =>
+    F.mem_to_submodule_iff_proj_eq_self.2 (p_eq_self_of_support_subset hw h)
+theorem p_mem_E_of_inter_subset (hw : w ∈ toSubmodule2 (F.E A)) {B C : Set I} (h : ∀ k ∈ A, k ∈ B →
+    k ∈ C) : F.p B w ∈ toSubmodule2 (F.E C) := by
   rw [← F.mem_to_submodule_iff_proj_eq_self.1 hw, p_apply_p]
   exact toSubmodule_mono (E_mono fun _ hl => h _ hl.2 hl.1) (F.p_mem_E _ w)
 theorem mem_E_of_p_eq_zero (hw : w ∈ toSubmodule2 (F.E A)) (h0 : F.p B w = 0) {C : Set I} (h : ∀ k ∈ A, k ∉ B → k ∈ C) :
@@ -114,10 +119,12 @@ theorem mem_E_of_p_eq_zero (hw : w ∈ toSubmodule2 (F.E A)) (h0 : F.p B w = 0) 
   exact e ▸ p_mem_E_of_inter_subset hw h
 variable (F)
 theorem E_univ : F.E Set.univ = ⊤ := top_unique (le_of_toSubmodule_le fun w _ => F.mem_to_submodule_iff_proj_eq_self.2 (F.p_univ_apply w))
-theorem E_empty : F.E ∅ = ⊥ := bot_unique (le_of_toSubmodule_le fun w hw => mem_bot_toSubmodule_iff.2 ((F.mem_to_submodule_iff_proj_eq_self.1 hw).symm.trans (F.p_empty_apply w)))
+theorem E_empty : F.E ∅ = ⊥ := bot_unique (le_of_toSubmodule_le fun w hw =>
+    mem_bot_toSubmodule_iff.2 ((F.mem_to_submodule_iff_proj_eq_self.1 hw).symm.trans (F.p_empty_apply w)))
 theorem E_inter (A B : Set I) : F.E (A ∩ B) = F.E A ⊓ F.E B :=
   le_antisymm (le_inf (E_mono Set.inter_subset_left) (E_mono Set.inter_subset_right))
-    (le_of_toSubmodule_le fun w hw => by rw [mem_to_submodule_iff_proj_eq_self, ← p_apply_p, F.mem_to_submodule_iff_proj_eq_self.1 hw.2, F.mem_to_submodule_iff_proj_eq_self.1 hw.1])
+    (le_of_toSubmodule_le fun w hw => by rw [mem_to_submodule_iff_proj_eq_self, ← p_apply_p,
+        F.mem_to_submodule_iff_proj_eq_self.1 hw.2, F.mem_to_submodule_iff_proj_eq_self.1 hw.1])
 theorem E_union (A B : Set I) : F.E (A ∪ B) = F.E A ⊔ F.E B := by
   refine le_antisymm (le_of_toSubmodule_le fun w hw => ?_)
     (sup_le (E_mono Set.subset_union_left) (E_mono Set.subset_union_right))
@@ -152,7 +159,8 @@ theorem E_le_of_singletons {S : M.Sub Unit} (h : ∀ k ∈ A, F.E {k} ≤ S) : F
 def DegreeCompatible (c : LocalModels.CellDecomposition M) (f : I → ℤ) : Prop :=
   ∀ a : ℝ, c.z.step a = F.E {k | a ≤ f k} ∧ c.z'.step a = F.E {k | a ≤ -f k}
 
-theorem is_filtration_of_bounded_integer_weights {f : I → ℤ} {R : ℕ} (hf : ∀ k, |f k| ≤ R) : IsFiltration fun a : ℝ => F.E {k | a ≤ f k} := by
+theorem is_filtration_of_bounded_integer_weights {f : I → ℤ} {R : ℕ} (hf : ∀ k, |f k| ≤ R) : IsFiltration fun a : ℝ =>
+    F.E {k | a ≤ f k} := by
   refine IsFiltration.of_abs_le (fun a b h => E_mono fun k hk => h.trans hk) (fun a => ?_) ⟨-R, F.E_eq_top_of_forall_mem fun k => ?_⟩
     ⟨R + 1, F.E_eq_bot_of_forall_not_mem fun k hk => ?_⟩
   · refine ⟨a - (⌈a⌉ - 1), by linarith [Int.ceil_lt_add_one a], fun s hs => congrArg F.E (Set.ext fun k => ?_)⟩
@@ -161,17 +169,21 @@ theorem is_filtration_of_bounded_integer_weights {f : I → ℤ} {R : ℕ} (hf :
   · exact_mod_cast (abs_le.1 (hf k)).1
   · have : (R : ℤ) + 1 ≤ f k := by exact_mod_cast hk
     linarith [(abs_le.1 (hf k)).2]
-theorem is_integer_step_weight_filtration {f : I → ℤ} {R : ℕ} (hf : ∀ k, |f k| ≤ R) : IsIntegerStep (F.is_filtration_of_bounded_integer_weights hf).toFiltration3 R := by
+theorem is_integer_step_weight_filtration {f : I → ℤ} {R : ℕ} (hf : ∀ k, |f k| ≤ R) :
+    IsIntegerStep (F.is_filtration_of_bounded_integer_weights hf).toFiltration3 R := by
   refine ⟨fun a => congrArg F.E (Set.ext fun k => ?_), F.E_eq_top_of_forall_mem fun k => ?_, F.E_eq_bot_of_forall_not_mem fun k hk => ?_⟩
   · simp only [Set.mem_ofPred_eq, Int.cast_le, Int.ceil_le]
   · exact_mod_cast (abs_le.1 (hf k)).1
   · have : (R : ℤ) + 1 ≤ f k := by exact_mod_cast hk
     linarith [(abs_le.1 (hf k)).2]
-theorem exists_measurable_rep {f : I → ℤ} {R : ℕ} (hf : ∀ k, |f k| ≤ R) : ∃ c : LocalModels.CellDecomposition M, c.R = R ∧ F.DegreeCompatible c f := by
+theorem exists_measurable_rep {f : I → ℤ} {R : ℕ} (hf : ∀ k, |f k| ≤ R) : ∃ c : LocalModels.CellDecomposition M,
+    c.R = R ∧ F.DegreeCompatible c f := by
   have hf' : ∀ k, |(-f) k| ≤ R := fun k => by simpa using hf k
-  refine ⟨⟨_, (F.is_filtration_of_bounded_integer_weights hf').toFiltration3, R, ?_, F.is_integer_step_weight_filtration hf⟩, rfl, fun a => ⟨rfl, by simp⟩⟩
+  refine ⟨⟨_, (F.is_filtration_of_bounded_integer_weights hf').toFiltration3, R, ?_,
+      F.is_integer_step_weight_filtration hf⟩, rfl, fun a => ⟨rfl, by simp⟩⟩
   refine Filtration2.ext (funext fun a => ?_)
-  rw [((F.is_integer_step_weight_filtration hf).box (F.is_integer_step_weight_filtration hf')).1, (F.is_integer_step_weight_filtration hf).box_step_eq_iSup_int (F.is_integer_step_weight_filtration hf'),
+  rw [((F.is_integer_step_weight_filtration hf).box (F.is_integer_step_weight_filtration hf')).1,
+      (F.is_integer_step_weight_filtration hf).box_step_eq_iSup_int (F.is_integer_step_weight_filtration hf'),
     Filtration2.zero_step]
   simp only [IsFiltration.toFiltration_step, ← E_inter]
   split_ifs with ha

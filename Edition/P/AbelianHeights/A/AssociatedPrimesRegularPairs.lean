@@ -9,7 +9,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 def PrincipalMaximalOfAssociated : Prop :=
   ∀ (A : Type) [CommRing A] [IsDomain A] [IsLocalRing A] [IsNoetherianRing A]
@@ -67,4 +67,4 @@ def RegularPairLocalizationIntersection : Prop :=
       (∃ (v : A) (n : ℕ), z * algebraMap A _ (b ^ n) = algebraMap A _ v) →
       ∃ t : A, z = algebraMap A _ t
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

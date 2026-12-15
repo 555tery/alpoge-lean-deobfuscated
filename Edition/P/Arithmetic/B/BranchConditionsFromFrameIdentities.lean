@@ -151,7 +151,7 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
   have e3 : ∀ i, f s0 ^ β.M = τ i * f (β.mid2 i) +
       ∑ e, f (β.inner2 i e) * (f (β.top i e) * f (β.bot i e)) := by
     intro i
-    have e' := section_eval_eq_of_dvd_sub (n := n) (w := 4 * β.M) hGNonneg (h.hBezout4 i)
+    have e' := section_eval_eq_of_dvd_sub (n := n) (w := 4 * β.M) hGNonneg (h.hCoeffDvd2 i)
     have L : normalizedEval ξ υ (G σ.baseChart) n (4 * β.M) (N s0 ^ β.M) = f s0 ^ β.M := by
       rw [show 4 * β.M = β.M * 4 by ring, weightedQuotient_pow, hSection, hWeight8]
     have R : normalizedEval ξ υ (G σ.baseChart) n (4 * β.M) (C (π - C (a i)) * N (β.mid2 i) +
@@ -170,12 +170,12 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
   rw [e1] at hProdAux8
   have hFactor3 : f β.eta ≠ 0 := left_ne_zero_of_mul hProdAux8
   have hDerivPiNe : aeval ξ (derivative π) ≠ 0 := right_ne_zero_of_mul hProdAux8
-  have hdt : derivWithRespectTo k ξ t = aeval ξ (derivative π) := by
-    rw [ht, Derivation.map_aeval, deriv_self_of_separating hsep, smul_eq_mul, mul_one]
-  have htSpec : isSeparatingParameter k t := (separating_iff_deriv_ne_zero hsep).2 (hdt ▸ hDerivPiNe)
+  have hdt : derivativeWrt k ξ t = aeval ξ (derivative π) := by
+    rw [ht, Derivation.map_aeval, derivative_self hsep, smul_eq_mul, mul_one]
+  have htSpec : IsSeparatingElement k t := (isSeparating_iff_derivative_ne_zero hsep).2 (hdt ▸ hDerivPiNe)
   have hPlace2 : ∀ P, differentialOrder k t P = differentialDivisor k ξ P + P.ord2 (aeval ξ (derivative π)) := by
     intro P
-    rw [← differential_divisor_apply htSpec, differential_divisor_change_variable hsep htSpec, Finsupp.add_apply, principal_divisor_apply, hdt]
+    rw [← differentialDivisor_apply htSpec, differentialDivisor_change hsep htSpec, Finsupp.add_apply, principal_divisor_apply, hdt]
   have hLow4 : ∀ (P : Place2 k K) s, f s ≠ 0 → -(σ.wt s * differentialDivisor k ξ P) ≤ P.ord2 (f s) := by
     intro P s hs
     have := neg_divisor_le_order_of_mem (P := P) hs (hA.mem s)
@@ -194,7 +194,7 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
     simp [Finsupp.smul_apply]
   have hinf : ∀ P : Place2 k K, ¬P.1 ξ ≤ 1 → P.ord2 ξ = -1 ∧ P.ord2 t = -β.d := by
     intro P hP
-    have h1 := hA.exists_bad_primes P
+    have h1 := hA.degreeEq2 P
     have h2 : P.ord2 ξ < 0 := lt_of_not_ge fun c => hP ((P.order_nonneg_iff_valuation_le_one2 _).1 c)
     have hξ : P.ord2 ξ = -1 := by omega
     refine ⟨hξ, ?_⟩
@@ -209,7 +209,7 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
   have hTauLeOne4 : ∀ (P : Place2 k K) i, P.1 ξ ≤ 1 → P.1 (τ i) ≤ 1 := fun P i hP =>
     P.1.map_sub_le (hreg P hP) (valuation_algebraMap_le_one4 P _)
   have hOrderNonneg : ∀ P : Place2 k K, P.1 ξ ≤ 1 → 0 ≤ differentialOrder k t P := fun P hP =>
-    (P.order_nonneg_iff_valuation_le_one2 _).2 (uniformizer_deriv_preserves_integral P (hreg P hP))
+    (P.order_nonneg_iff_valuation_le_one2 _).2 (valuation_derivative_le_one P (hreg P hP))
   refine ⟨ha, htSpec, ?_, ?_, hinf⟩
   ·
     intro P hP hTauMem3
@@ -307,12 +307,12 @@ theorem BranchSetup.BranchIdentities.branch_conditions {β : BranchSetup σ} {π
     have hw' : ((σ.wt β.eta : ℕ) : ℤ) + 1 = 4 * β.m := by exact_mod_cast β.wtEta
     have key : differentialOrder k t P = P.ord2 (τ i) - (P.ord2 (f β.eta) + σ.wt β.eta * differentialDivisor k ξ P) := by
       linear_combination h4 - h1 + differentialDivisor k ξ P * hw'
-    have hDerivative : derivWithRespectTo k P.u (τ i) = derivWithRespectTo k P.u t := by simp [hτ]
-    have hDifferentialNe : derivWithRespectTo k P.u t ≠ 0 := (separating_iff_deriv_ne_zero (uniformizer_is_separating P)).1 htSpec
-    have hb := valuation_uniformizer_deriv_le P (hTauNonneg i)
+    have hDerivative : derivativeWrt k P.u (τ i) = derivativeWrt k P.u t := by simp [hτ]
+    have hDifferentialNe : derivativeWrt k P.u t ≠ 0 := (isSeparating_iff_derivative_ne_zero (uniformizer_isSeparating P)).1 htSpec
+    have hb := valuation_derivative_le P (hTauNonneg i)
     rw [hDerivative, P.v_eq_sum_V hDifferentialNe, WithZero.exp_le_exp] at hb
     have hq : P.ord2 (τ i) - 1 ≤ differentialOrder k t P := by
-      show _ ≤ P.ord2 (derivWithRespectTo k P.u t)
+      show _ ≤ P.ord2 (derivativeWrt k P.u t)
       linarith
     have hoLeOne : P.ord2 (f β.eta) + σ.wt β.eta * differentialDivisor k ξ P = 1 := by
       have hle : P.ord2 (f β.eta) + σ.wt β.eta * differentialDivisor k ξ P ≤ 1 := by linarith

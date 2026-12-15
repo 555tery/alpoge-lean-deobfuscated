@@ -20,9 +20,11 @@ open ValuedLattice
 variable {K : Type} [Field K] {Λ : FrobeniusData K} {M : FiniteRankModel.{0} K}
 
 theorem pull_at_succ (𝔟 : SaturatedFamily M) (f : ℕ) : (𝔟.pull Λ).at Λ (f + 1) = 𝔟.at Λ f := funext fun s => by
-  rw [SaturatedFamily.at, SaturatedFamily.at, SaturatedFamily.generic_fiber_pull _ _ _ (pointToModel_ne_zero _), ← FrobeniusData.pointToModel_up_one, FrobeniusData.up_one_down_succ]
+  rw [SaturatedFamily.at, SaturatedFamily.at, SaturatedFamily.generic_fiber_pull _ _ _ (pointToModel_ne_zero _),
+      ← FrobeniusData.pointToModel_up_one, FrobeniusData.up_one_down_succ]
 
-theorem controlledApprox_of_le_level {x : OnePoint K → M.Sub Unit} {f g : ℕ} {𝔟 : SaturatedFamily M} {ε : ℝ} (h : ControlledApprox Λ x f 𝔟 ε)
+theorem controlledApprox_of_le_level {x : OnePoint K → M.Sub Unit} {f g : ℕ} {𝔟 : SaturatedFamily M} {ε :
+    ℝ} (h : ControlledApprox Λ x f 𝔟 ε)
     (hfg : f ≤ g) : ∃ 𝔠, ControlledApprox Λ x g 𝔠 ε := by
   induction hfg with
   | refl => exact ⟨𝔟, h⟩
@@ -38,7 +40,8 @@ theorem exists_common_controlledApprox (x y : ApproximableFamily Λ M) {ε : ℝ
   obtain ⟨approxB, hb'⟩ := controlledApprox_of_le_level hb (le_max_right f g)
   exact ⟨_, approxA, approxB, ha', hb'⟩
 
-theorem val_at_eq_growthRate (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : val (𝔟.at Λ f s) = 𝔟.growthRate := 𝔟.dim_eval_eq_growthRate (pointToModel_ne_zero _)
+theorem val_at_eq_growthRate (𝔟 : SaturatedFamily M) (f : ℕ) (s : OnePoint K) : val (𝔟.at Λ f s) = 𝔟.growthRate :=
+    𝔟.dim_eval_eq_growthRate (pointToModel_ne_zero _)
 
 theorem val_apply2 (x : ApproximableFamily Λ M) (s : OnePoint K) : val (x.1 s) = x.growthRate := by
   refine sub_eq_zero.1 (abs_nonpos_iff.1 (le_of_forall_pos_le_add fun ε hε => ?_))
@@ -49,7 +52,8 @@ theorem val_apply2 (x : ApproximableFamily Λ M) (s : OnePoint K) : val (x.1 s) 
   rw [ApproximableFamily.growthRate, ← FiniteRankModel.val_eq_dim, abs_le]
   constructor <;> linarith
 
-theorem uniformlyApproximable_of_approx {g : OnePoint K → M.Sub Unit} (h : ∀ ε > 0, ∃ c : ApproximableFamily Λ M, ∀ s, dist2 (g s) (c.1 s) ≤ ε) :
+theorem uniformlyApproximable_of_approx {g : OnePoint K → M.Sub Unit} (h : ∀ ε > 0, ∃ c : ApproximableFamily Λ M,
+    ∀ s, dist2 (g s) (c.1 s) ≤ ε) :
     UniformlyApproximable Λ g := fun ε hε => by
   obtain ⟨c, hc⟩ := h _ (half_pos hε)
   obtain ⟨f, 𝔟, hb⟩ := c.2 _ (half_pos hε)
@@ -95,7 +99,8 @@ theorem le_val_inf_of_eventually (x y : ApproximableFamily Λ M) {c : ℝ} (h : 
   have h₁ : c - ε / 2 ≤ (𝔞.inf2 𝔟).growthRate :=
     ge_of_tendsto (tendsto_val_inf_at (Λ := Λ) ha.1 hb.1 f)
       (h.mono fun t ht => by linarith [(abs_le.1 (controlled_approx_of_same_point t)).2])
-  have h₂ : (𝔞.inf2 𝔟).growthRate ≤ val (𝔞.at Λ f s ⊓ 𝔟.at Λ f s) := SaturatedFamily.scaled_inter_rank_le_val_inf 𝔞 𝔟 (pointToModel_ne_zero _)
+  have h₂ : (𝔞.inf2 𝔟).growthRate ≤ val (𝔞.at Λ f s ⊓ 𝔟.at Λ f s) := SaturatedFamily.scaled_inter_rank_le_val_inf 𝔞 𝔟
+      (pointToModel_ne_zero _)
   linarith [(abs_le.1 (controlled_approx_of_same_point s)).1]
 
 theorem rel_le_of_eventually (x y : ApproximableFamily Λ M) {ε : ℝ} (h : ∀ᶠ s in cofinite, rel (x.1 s) (y.1 s) ≤ ε)

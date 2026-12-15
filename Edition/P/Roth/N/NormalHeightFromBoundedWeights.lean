@@ -127,14 +127,14 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
   have hdisc : 0 ≤ Real.log |(discr K : ℝ)| :=
     Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero K))
   have hOneAddLogLe : 1 + Real.log (matrixFamilyHouse B) ≤ matrixDiscriminantHeight B := by unfold matrixDiscriminantHeight; linarith
-  have hPhiAux2 : ((rankBound N q d t u : ℝ) + ((u : ℝ) + 1) + 6 * (d : ℝ) ^ 2 * (N : ℝ) ^ 2) * matrixDiscriminantHeight B ≤ J := by
+  have hSumLeJ : ((rankBound N q d t u : ℝ) + ((u : ℝ) + 1) + 6 * (d : ℝ) ^ 2 * (N : ℝ) ^ 2) * matrixDiscriminantHeight B ≤ J := by
     have h := hBound
     simp only [kappa30_2] at h
     push_cast at h
     linarith
   have hRankBoundNonneg : (0 : ℝ) ≤ rankBound N q d t u := Nat.cast_nonneg _
   have hHeightFactorNonneg : 0 ≤ matrixDiscriminantHeight B := by linarith
-  have hJPow : ((u : ℝ) + 1) * matrixDiscriminantHeight B ≤ J := by
+  have hULeJ : ((u : ℝ) + 1) * matrixDiscriminantHeight B ≤ J := by
     nlinarith [mul_nonneg hRankBoundNonneg hHeightFactorNonneg, mul_nonneg (by positivity : (0 : ℝ) ≤ 6 * (d : ℝ) ^ 2 * (N : ℝ) ^ 2) hHeightFactorNonneg]
   have hDegreeFactorLeJ : 6 * (d : ℝ) ^ 2 * (N : ℝ) ^ 2 * matrixDiscriminantHeight B ≤ J := by
     nlinarith [mul_nonneg hRankBoundNonneg hHeightFactorNonneg, mul_nonneg (by positivity : (0 : ℝ) ≤ (u : ℝ) + 1) hHeightFactorNonneg]
@@ -237,7 +237,7 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
       have h := sum_update_add_eq T (fun _ n => n) a' hvMem2 r
       rw [← ha''] at h
       omega
-    have hErrorBound3 : finiteExponentExcessSum T a'' + Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) = finiteExponentExcessSum T a' := by
+    have hExcessEq : finiteExponentExcessSum T a'' + Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) = finiteExponentExcessSum T a' := by
       have h := sum_update_add_eq T
         (fun x n => (((n - 1 : ℕ) : ℝ)) * Real.log (Ideal.absNorm x.maximalIdeal.asIdeal)) a' hvMem2 r
       rw [← ha''] at h

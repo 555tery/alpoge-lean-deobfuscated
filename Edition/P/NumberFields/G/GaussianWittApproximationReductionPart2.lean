@@ -9,7 +9,8 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2.GaussianWittApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels
+    AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate ArithmeticCore.NumberFields MetricCone
 
 theorem gaussian_approximation_reduction : GaussianApproximationReduction := by
   intro hGrowth hExistsLift hGroundFamily hSplit hSplitInput2 p _ _ W n ζ ξ κ l ι _ _ dep E s hp hDepthPos hC hE
@@ -17,7 +18,8 @@ theorem gaussian_approximation_reduction : GaussianApproximationReduction := by
   obtain ⟨b, hb⟩ := hC.action (coordLevel dep) hj E hE
   let d : GaussianFiltrationData ζ κ (coordLevel dep) E := ⟨hC.exact, hj, hE, b⟩
   choose c₁ hc₁ using fun β : WittPolynomials.CoordIndex dep => hGrowth p (b.X β) (b.size2 β) hp
-  let frobIter : (ι → ResidueClosureWittVectors p) → ι → ResidueClosureWittVectors p := fun y i => (WittVector.frobenius)^[dep i - 1] (y i)
+  let frobIter : (ι → ResidueClosureWittVectors p) → ι → ResidueClosureWittVectors p := fun y i =>
+      (WittVector.frobenius)^[dep i - 1] (y i)
   choose c₂ hc₂ using fun q : WittPolynomials.CoordIndex dep × s => hb q.1 (frobIter q.2.1 q.1.1.1)
   obtain ⟨C, hCBound⟩ := (Set.finite_range (Sum.elim c₁ c₂)).bddAbove
   have hK₁ : ∀ β, c₁ β ≤ ⌈C⌉₊ := fun β => (hCBound ⟨Sum.inl β, rfl⟩).trans (Nat.le_ceil C)
@@ -36,7 +38,8 @@ theorem gaussian_approximation_reduction : GaussianApproximationReduction := by
     have hn := (approx_unitAction_iff.1 (hDSecond ⟨β, y, hy⟩ (x β) (hx β))).1
     rw [← hu β (x β)] at hn
     exact hn.mono (div_le_div_of_nonneg_right (hK₂ _) hPowPos.le)
-  have hSplitSpec := hSplitInput2 p W n ζ κ (coordLevel dep) E d D _ u' x _ (shearedIndicatorCone ξ E (frobIter y)) _ hsplit.1 hsplit.2 ht T
+  have hSplitSpec := hSplitInput2 p W n ζ κ (coordLevel dep) E d D _ u' x _ (shearedIndicatorCone ξ E
+      (frobIter y)) _ hsplit.1 hsplit.2 ht T
   have hcard : (T.card : ℝ) * ((⌈C⌉₊ : ℕ) / (p : ℝ) ^ D) ≤
       ((Fintype.card (WittPolynomials.CoordIndex dep) * ⌈C⌉₊ : ℕ) : ℝ) / (p : ℝ) ^ D := by
     rw [Nat.cast_mul, mul_div_assoc]

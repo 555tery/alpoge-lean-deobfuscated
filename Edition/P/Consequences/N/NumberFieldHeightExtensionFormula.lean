@@ -81,12 +81,12 @@ private lemma mul_height_map_integers {ι : Type} [Finite ι] (a : ι → 𝓞 K
     rw [← prod_infinite_place_comap_pow_mult]
     refine Finset.prod_congr rfl fun w _ => ?_
     congr 1
-  have hSpan : Ideal.span (Set.range b) = (Ideal.span (Set.range a)).map (algebraMap (𝓞 K) (𝓞 L)) := by
+  have hSpanMap : Ideal.span (Set.range b) = (Ideal.span (Set.range a)).map (algebraMap (𝓞 K) (𝓞 L)) := by
     rw [Ideal.map_span, ← Set.range_comp]
     rfl
   have hnorm : ((Ideal.span (Set.range b)).absNorm : ℝ) =
       ((Ideal.span (Set.range a)).absNorm : ℝ) ^ finrank K L := by
-    rw [hSpan, Ideal.absNorm_algebraMap, ← IsFractionRing.finrank_eq (𝓞 K) K (𝓞 L) L, Nat.cast_pow]
+    rw [hSpanMap, Ideal.absNorm_algebraMap, ← IsFractionRing.finrank_eq (𝓞 K) K (𝓞 L) L, Nat.cast_pow]
   have hK := absNorm_mul_finprod_finitePlace_eq_one ha
   have hL := absNorm_mul_finprod_finitePlace_eq_one hb
   rw [hnorm] at hL

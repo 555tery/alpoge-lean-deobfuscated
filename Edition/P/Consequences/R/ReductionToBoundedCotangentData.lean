@@ -12,7 +12,7 @@ import P.Consequences.B.BoundedCotangentDataProperties
 
 noncomputable section
 namespace ArithmeticResults.GeneratedCotangent2
-open NumberField Height Module MvPolynomial IsDedekindDomain ArithmeticCore.AmpleCotangent2
+open NumberField Height Module MvPolynomial IsDedekindDomain ArithmeticCore.Specialization16
 
 section Helpers
 variable {k : Type} [Field k] {r : ℕ}

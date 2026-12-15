@@ -12,12 +12,14 @@ open MvPolynomial Filter Topology
 variable {k ι : Type} [Field k] (e : k →+* ℂ)
 
 theorem exists_polynomial_eval_smul (y : ι → ℂ) (P : MvPolynomial ι k) : ∃ A : Polynomial ℂ, ∀ t, A.eval t = eval₂ e (t • y) P := by
-  refine ⟨eval₂ (Polynomial.C.comp e) (fun i => Polynomial.X * Polynomial.C (y i)) P, fun t => (eval₂_comp_left (Polynomial.evalRingHom t) _ _ P).trans ?_⟩
+  refine ⟨eval₂ (Polynomial.C.comp e) (fun i => Polynomial.X * Polynomial.C (y i)) P, fun t =>
+      (eval₂_comp_left (Polynomial.evalRingHom t) _ _ P).trans ?_⟩
   congr 1
   · ext; simp
   · funext i
     exact (Polynomial.eval_mul).trans (by rw [Polynomial.eval_X, Polynomial.eval_C]; rfl)
-theorem hom [Fintype ι] {P : MvPolynomial ι k} {d : ℕ} (h : P.IsHomogeneous d) (t : ℂ) (y : ι → ℂ) : eval₂ e (t • y) P = t ^ d * eval₂ e y P := by
+theorem hom [Fintype ι] {P : MvPolynomial ι k} {d : ℕ} (h : P.IsHomogeneous d) (t : ℂ) (y : ι →
+    ℂ) : eval₂ e (t • y) P = t ^ d * eval₂ e y P := by
   rw [eval₂_eq, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, ← h.degree_eq_sum_deg_support hm]
@@ -54,14 +56,17 @@ theorem norm_root_le_one_add_sum_norm2 {n : ℕ} (γ : Fin n → ℂ) (r : ℂ) 
       refine Finset.sum_le_sum fun i _ => ?_
       rw [norm_mul, norm_pow, mul_left_comm, ← pow_succ']
       exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ k.le i.2) (norm_nonneg _)
-theorem exists_bounded_ratio_of_polynomial_relation {n : ℕ} (γ : Fin n → ℂ) (A B : Polynomial ℂ) (h : ∀ t, A.eval t ^ n + ∑ i, γ i * A.eval t ^ i.1 * B.eval t ^ (n - i) = 0) :
+theorem exists_bounded_ratio_of_polynomial_relation {n : ℕ} (γ : Fin n → ℂ) (A B : Polynomial ℂ) (h : ∀ t,
+    A.eval t ^ n + ∑ i, γ i * A.eval t ^ i.1 * B.eval t ^ (n - i) = 0) :
     ∃ r, ‖r‖ ≤ 1 + ∑ i, ‖γ i‖ ∧ ∀ t, A.eval t = r * B.eval t := by
   let M : Polynomial ℂ := Polynomial.X ^ n + ∑ i, Polynomial.C (γ i) * Polynomial.X ^ i.1
   have M0 : M ≠ 0 := (Polynomial.monic_X_pow_add (Polynomial.degree_sum_fin_lt γ)).ne_zero
   have hM : ∀ r, M.eval r = r ^ n + ∑ i, γ i * r ^ i.1 := fun r => by simp [M, Polynomial.eval_finsetSum]
   by_contra! z
-  have f : ∀ r ∈ insert 0 {r | M.IsRoot r}, {t | (A - Polynomial.C r * B).IsRoot t}.Finite := fun r m => Polynomial.finite_setOf_isRoot fun q => by
-    obtain ⟨t, ht⟩ := z r (m.elim (fun a => by rw [a, norm_zero]; positivity) fun a => norm_root_le_one_add_sum_norm2 γ r ((hM r).symm.trans a))
+  have f : ∀ r ∈ insert 0 {r | M.IsRoot r}, {t | (A - Polynomial.C r * B).IsRoot t}.Finite := fun r m =>
+      Polynomial.finite_setOf_isRoot fun q => by
+    obtain ⟨t, ht⟩ := z r (m.elim (fun a => by rw [a, norm_zero]; positivity) fun a =>
+        norm_root_le_one_add_sum_norm2 γ r ((hM r).symm.trans a))
     exact ht (by rw [sub_eq_zero.1 q]; simp)
   refine Set.infinite_univ ((((Polynomial.finite_setOf_isRoot M0).insert 0).biUnion f).subset fun t _ => ?_)
   have a := h t
@@ -76,26 +81,35 @@ theorem exists_bounded_ratio_of_polynomial_relation {n : ℕ} (γ : Fin n → �
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
 theorem den {f : E → ℂ} (h : AnalyticOnNhd ℂ f Set.univ) (n : f ≠ 0) : Dense {z | f z ≠ 0} := fun z => by
   by_contra a
-  have b : f =ᶠ[𝓝 z] 0 := (show ∀ᶠ y in 𝓝 z, y ∉ closure {z | f z ≠ 0} from isClosed_closure.isOpen_compl.mem_nhds a).mono fun y m => by_contra fun k => m (subset_closure k)
+  have b : f =ᶠ[𝓝 z] 0 := (show ∀ᶠ y in 𝓝 z, y ∉ closure {z | f z ≠ 0} from isClosed_closure.isOpen_compl.mem_nhds
+      a).mono fun y m => by_contra fun k => m (subset_closure k)
   have := NormedSpace.restrictScalars ℝ ℂ E
   exact n (funext fun y => h.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ trivial b trivial)
 variable [Fintype ι]
-theorem hAnalytic2 {Y : E → ι → ℂ} (h : AnalyticOnNhd ℂ Y Set.univ) (P : MvPolynomial ι k) : AnalyticOnNhd ℂ (fun z => eval₂ e (Y z) P) Set.univ := by
+theorem hAnalytic2 {Y : E → ι → ℂ} (h : AnalyticOnNhd ℂ Y Set.univ) (P : MvPolynomial ι k) : AnalyticOnNhd ℂ (fun z =>
+    eval₂ e (Y z) P) Set.univ := by
   induction P using MvPolynomial.induction_on with
   | C a => simpa using analyticOnNhd_const
   | add p q a b => simpa using a.fun_add b
   | mul_X p i a => simpa using a.mul (analyticOnNhd_pi_iff.1 h i)
-theorem exists_torsion_mul_eval_ne_zero {Y : E → ι → ℂ} (h : AnalyticOnNhd ℂ Y Set.univ) (P P' : MvPolynomial ι k) (z : ∀ (t : ℂ) z, eval₂ e (t • Y z) (P * P') = 0) :
+theorem exists_torsion_mul_eval_ne_zero {Y : E → ι → ℂ} (h : AnalyticOnNhd ℂ Y Set.univ) (P P' : MvPolynomial ι k)
+    (z : ∀ (t : ℂ) z, eval₂ e (t • Y z) (P * P') = 0) :
     (∀ (t : ℂ) z, eval₂ e (t • Y z) P = 0) ∨ ∀ (t : ℂ) z, eval₂ e (t • Y z) P' = 0 := by
   have a : AnalyticOnNhd ℂ (fun p : ℂ × E => p.1 • Y p.2) Set.univ := fun p _ => analyticAt_fst.smul ((h _ trivial).comp analyticAt_snd)
   refine or_iff_not_imp_left.2 fun n t w => ?_
-  exact congrFun (Continuous.ext_on (den (hAnalytic2 e a P) fun q => n fun t w => congrFun q (t, w)) (hAnalytic2 e a P').continuous continuous_zero fun p m =>
+  exact congrFun (Continuous.ext_on (den (hAnalytic2 e a P) fun q => n fun t w => congrFun q (t,
+      w)) (hAnalytic2 e a P').continuous continuous_zero fun p m =>
     (mul_eq_zero.1 ((eval₂_mul e _).symm.trans (z p.1 p.2))).resolve_left m) (t, w)
-theorem dense_nonvanishing_and_analytic_quotient (exists_torsion_shift_prod_norm_le : ∀ p q b : E → ℂ, Differentiable ℂ p → Differentiable ℂ q → q ≠ 0 → Continuous b → (∀ z, ‖p z‖ ≤ ‖b z‖ * ‖q z‖) → ∃ r, Differentiable ℂ r ∧ p = r * q)
-    {Y : E → ι → ℂ} (h : AnalyticOnNhd ℂ Y Set.univ) (P P' : MvPolynomial ι k) (n : ℕ) (c : Fin n → MvPolynomial ι k) (nz : ¬ ∀ (t : ℂ) z, eval₂ e (t • Y z) P' = 0)
+theorem dense_nonvanishing_and_analytic_quotient (exists_torsion_shift_prod_norm_le : ∀ p q b : E →
+    ℂ, Differentiable ℂ p → Differentiable ℂ q → q ≠ 0 → Continuous b → (∀ z, ‖p z‖ ≤ ‖b z‖ * ‖q z‖) →
+    ∃ r, Differentiable ℂ r ∧ p = r * q)
+    {Y : E → ι → ℂ} (h : AnalyticOnNhd ℂ Y Set.univ) (P P' : MvPolynomial ι k) (n : ℕ) (c : Fin n →
+        MvPolynomial ι k) (nz : ¬ ∀ (t : ℂ) z, eval₂ e (t • Y z) P' = 0)
     (hc : ∀ i, (c i).IsHomogeneous (n - i)) (z : ∀ (t : ℂ) z, eval₂ e (t • Y z) (P ^ n + ∑ i, c i * P ^ i.1 * P' ^ (n - i)) = 0) :
-    Dense {z | ∃ t : ℂ, t * eval₂ e (t • Y z) P' ≠ 0} ∧ ∃ r : E → ℂ, Differentiable ℂ r ∧ ∀ (t : ℂ) z, eval₂ e (t • Y z) P = r z * (t * eval₂ e (t • Y z) P') := by
-  have a : ∀ (t : ℂ) (P : MvPolynomial ι k), AnalyticOnNhd ℂ (fun z => eval₂ e (t • Y z) P) Set.univ := fun t => hAnalytic2 e fun p _ => (h p trivial).const_smul (c := t)
+    Dense {z | ∃ t : ℂ, t * eval₂ e (t • Y z) P' ≠ 0} ∧ ∃ r : E → ℂ, Differentiable ℂ r ∧ ∀ (t : ℂ) z,
+        eval₂ e (t • Y z) P = r z * (t * eval₂ e (t • Y z) P') := by
+  have a : ∀ (t : ℂ) (P : MvPolynomial ι k), AnalyticOnNhd ℂ (fun z => eval₂ e (t • Y z) P) Set.univ := fun t =>
+      hAnalytic2 e fun p _ => (h p trivial).const_smul (c := t)
   obtain ⟨t₀, h0⟩ : ∃ t : ℂ, (fun z => t * eval₂ e (t • Y z) P') ≠ 0 := by
     by_contra! q
     refine nz fun t w => ?_
@@ -104,7 +118,8 @@ theorem dense_nonvanishing_and_analytic_quotient (exists_torsion_shift_prod_norm
     rw [← hA, (mul_eq_zero.1 this).resolve_left Polynomial.X_ne_zero, Polynomial.eval_zero]
   have a' : ∀ t : ℂ, AnalyticOnNhd ℂ (fun z => t * eval₂ e (t • Y z) P') Set.univ := fun t => (analyticOnNhd_const (v := t)).mul (a t P')
   have d := den (a' t₀) h0
-  choose ρ h1 h2 using fun w => show ∃ r : ℂ, ‖r‖ ≤ 1 + ∑ i, ‖eval₂ e (Y w) (c i)‖ ∧ ∀ t : ℂ, eval₂ e (t • Y w) P = r * (t * eval₂ e (t • Y w) P') by
+  choose ρ h1 h2 using fun w => show ∃ r : ℂ, ‖r‖ ≤ 1 + ∑ i, ‖eval₂ e (Y w) (c i)‖ ∧ ∀ t : ℂ, eval₂ e (t • Y w) P =
+      r * (t * eval₂ e (t • Y w) P') by
     obtain ⟨A, hA⟩ := exists_polynomial_eval_smul e (Y w) P
     obtain ⟨B, hB⟩ := exists_polynomial_eval_smul e (Y w) P'
     obtain ⟨r, k1_2, k2⟩ := exists_bounded_ratio_of_polynomial_relation (fun i => eval₂ e (Y w) (c i)) A (Polynomial.X * B) fun t => by
@@ -113,11 +128,14 @@ theorem dense_nonvanishing_and_analytic_quotient (exists_torsion_shift_prod_norm
       rw [eval₂_mul, eval₂_mul, eval₂_pow, eval₂_pow, hom e (hc i), Polynomial.eval_mul, Polynomial.eval_X, hB]
       ring
     exact ⟨r, k1_2, fun t => by rw [← hA, k2, Polynomial.eval_mul, Polynomial.eval_X, hB]⟩
-  obtain ⟨r, r1, r2⟩ := exists_torsion_shift_prod_norm_le _ _ (fun w => ((1 + ∑ i, ‖eval₂ e (Y w) (c i)‖ : ℝ) : ℂ)) (fun w => (a t₀ P w trivial).differentiableAt) (fun w => (a' t₀ w trivial).differentiableAt) h0
-    (Complex.continuous_ofReal.comp (continuous_const.add (continuous_finsetSum _ fun i _ => (hAnalytic2 e h (c i)).continuous.norm))) fun w => by
+  obtain ⟨r, r1, r2⟩ := exists_torsion_shift_prod_norm_le _ _ (fun w => ((1 + ∑ i, ‖eval₂ e (Y w) (c i)‖ :
+      ℝ) : ℂ)) (fun w => (a t₀ P w trivial).differentiableAt) (fun w => (a' t₀ w trivial).differentiableAt) h0
+    (Complex.continuous_ofReal.comp (continuous_const.add (continuous_finsetSum _ fun i _ =>
+        (hAnalytic2 e h (c i)).continuous.norm))) fun w => by
       rw [h2, norm_mul, Complex.norm_real]
       exact mul_le_mul_of_nonneg_right ((h1 w).trans (le_abs_self _)) (norm_nonneg _)
-  refine ⟨d.mono fun w m => ⟨t₀, m⟩, r, r1, fun t => congrFun (Continuous.ext_on d (a t P).continuous (r1.continuous.mul (a' t).continuous) fun w m => ?_)⟩
+  refine ⟨d.mono fun w m => ⟨t₀, m⟩, r, r1, fun t => congrFun (Continuous.ext_on d (a t P).continuous
+      (r1.continuous.mul (a' t).continuous) fun w m => ?_)⟩
   exact (h2 w t).trans (congrArg (· * _) (mul_right_cancel₀ m ((h2 w t₀).symm.trans (congrFun r2 w))))
 
 end CanonicalHeights2.P.AnalyticPolynomialRelations

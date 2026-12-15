@@ -147,7 +147,7 @@ private theorem exists_bounded_scaled_pow_reduction {τ K : Type} [CommRing K] (
     · dsimp only; split_ifs <;> simp [coeffNorm]
     · rw [Finset.sum_range_succ']; simp
   | succ k ih =>
-    obtain ⟨q, -, hqb, hqBound2⟩ := ih
+    obtain ⟨q, -, hqb, hPowReduce2⟩ := ih
     set a := p (e + 1)
     have hPowBound8 : 2 ^ g * 2 ^ ((g + 1) * k) + 2 ^ g * 2 ^ ((g + 1) * k) =
         2 ^ ((g + 1) * (k + 1)) := by
@@ -182,7 +182,7 @@ private theorem exists_bounded_scaled_pow_reduction {τ K : Type} [CommRing K] (
         simp only [show j < e + 1 from Finset.mem_range.mp hj, ↓reduceIte, map_sub, map_mul]; ring
       have h3 : aeval y a ^ (k + 1) * x ^ (k + 1) =
           aeval y a * x * ∑ j ∈ range (e + 1), aeval y (q j) * x ^ j := by
-        rw [← hqBound2]; ring
+        rw [← hPowReduce2]; ring
       rw [Finset.sum_congr rfl h2, Finset.sum_sub_distrib, ← Finset.mul_sum, h1,
         Finset.sum_range_succ', h3, Finset.sum_range_succ, mul_add, Finset.mul_sum]
       simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel, map_mul, map_zero, zero_mul,
@@ -201,7 +201,7 @@ private theorem exists_relation_of_power_reductions {τ ι K : Type} [Fintype τ
     (hab : ∀ l, (a l).totalDegree ≤ g ∧ coeffNorm (a l) ≤ 2 ^ g)
     (q : ι → ℕ → ℕ → MvPolynomial τ ℤ)
     (hqb : ∀ l k j, (q l k j).totalDegree ≤ k * g ∧ coeffNorm (q l k j) ≤ 2 ^ ((g + 1) * k))
-    (hqBound2 : ∀ l k, aeval y (a l) ^ k * z l ^ k = ∑ j : Fin g, aeval y (q l k j) * z l ^ (j : ℕ))
+    (hPowReduce2 : ∀ l k, aeval y (a l) ^ k * z l ^ k = ∑ j : Fin g, aeval y (q l k j) * z l ^ (j : ℕ))
     (hcard : 2 * (g ^ Fintype.card ι * (g * g * D + 1) ^ Fintype.card τ) ≤
       (D + 1) ^ Fintype.card ι) :
     ∃ H : MvPolynomial ι ℤ, H ≠ 0 ∧ H.totalDegree ≤ g * D ∧
@@ -231,7 +231,7 @@ private theorem exists_relation_of_power_reductions {τ ι K : Type} [Fintype τ
       intro l
       have hs : aeval y (a l) ^ D = aeval y (a l) ^ (D - α l) * aeval y (a l) ^ (α l : ℕ) := by
         rw [← pow_add, Nat.sub_add_cancel (Nat.lt_succ_iff.mp (α l).isLt)]
-      rw [hs, mul_assoc, hqBound2, Finset.mul_sum]
+      rw [hs, mul_assoc, hPowReduce2, Finset.mul_sum]
       exact Finset.sum_congr rfl fun j _ => by rw [map_mul, map_pow]; ring
     rw [Finset.prod_congr rfl fun l _ => h1 l, Fintype.prod_sum]
     refine Finset.sum_congr rfl fun β _ => ?_
@@ -488,7 +488,7 @@ theorem uniform_power_four_mass_gap : CountOfLift := by
     fun l => by
       rw [show (p l).natDegree - 1 + 2 = (p l).natDegree + 1 by have := hdeg l; omega]
       exact hrel l
-  choose q hqPos2 hqb hqBound2 using fun l k => exists_bounded_scaled_pow_reduction E.y (z l) (fun j => (p l).coeff j)
+  choose q hqPos2 hqb hPowReduce2 using fun l k => exists_bounded_scaled_pow_reduction E.y (z l) (fun j => (p l).coeff j)
     ((p l).natDegree - 1) g (hx l) (hpb l) k
   have ha : ∀ l, aeval E.y ((p l).coeff ((p l).natDegree - 1 + 1)) ≠ 0 := fun l =>
     aeval_int_ne_zero_of_algebraic_independent3 E.indep (by
@@ -497,7 +497,7 @@ theorem uniform_power_four_mass_gap : CountOfLift := by
   have hEvalAux8 : ∀ l k, aeval E.y ((p l).coeff ((p l).natDegree - 1 + 1)) ^ k * z l ^ k =
       ∑ j : Fin g, aeval E.y (q l k j) * z l ^ (j : ℕ) := by
     intro l k
-    rw [hqBound2 l k, Fin.sum_univ_eq_sum_range (fun j => aeval E.y (q l k j) * z l ^ j)]
+    rw [hPowReduce2 l k, Fin.sum_univ_eq_sum_range (fun j => aeval E.y (q l k j) * z l ^ j)]
     refine Finset.sum_subset (Finset.range_subset_range.mpr (by have := hnd l; omega))
       fun j _ hj => ?_
     rw [hqPos2 l k j (by simp only [Finset.mem_range, not_lt] at hj; omega), map_zero, zero_mul]

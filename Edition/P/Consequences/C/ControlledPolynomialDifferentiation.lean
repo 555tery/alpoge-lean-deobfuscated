@@ -18,7 +18,7 @@ namespace ArithmeticResults.GeneratedCotangent2.Vojta.PolynomialDifferentiation
 
 open MvPolynomial
 
-section existsSimpleVanishingRelation
+section Construction20
 
 variable {τ : Type}
 
@@ -111,9 +111,9 @@ theorem exists_bounded_simple_relation {F : Type} [Field F] [CharZero F] (x : τ
       exact Nat.mul_le_mul_left c (Nat.mul_le_mul_left (d + 1) (Nat.pow_le_pow_left (by omega) d))
     · exact ⟨G, s, hd, hc.trans (Nat.le_mul_of_pos_right c (by positivity)), hx, h1⟩
 
-end existsSimpleVanishingRelation
+end Construction20
 
-section Preliminaries6
+section Estimates30
 
 variable {ι F : Type} [Fintype ι] [Field F]
 
@@ -161,6 +161,6 @@ theorem directional_derivative_rename_unit (x v : ι → F) (w : ι) (Q : MvPoly
     exact hl hu.symm
   · exact fun h => absurd (Finset.mem_univ _) h
 
-end Preliminaries6
+end Estimates30
 
 end ArithmeticResults.GeneratedCotangent2.Vojta.PolynomialDifferentiation

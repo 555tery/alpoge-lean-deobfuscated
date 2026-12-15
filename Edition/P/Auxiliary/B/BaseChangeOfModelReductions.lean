@@ -19,7 +19,8 @@ open MetricCone CompleteCATZeroSpace
 
 variable {K K' : Type} [Field K] [Field K'] [Algebra K K']
 
-private theorem intMatrix_map_algebraMap {ι κ : Type} (t : Matrix κ ι ℤ) : (intMatrixCast K t).map (algebraMap K K') = intMatrixCast K' t := by
+private theorem intMatrix_map_algebraMap {ι κ : Type} (t : Matrix κ ι ℤ) : (intMatrixCast K t).map (algebraMap K K') =
+    intMatrixCast K' t := by
   ext k i
   simp
 
@@ -34,7 +35,8 @@ end FiniteRankModel.BaseChange
 
 variable [Algebra.IsAlgebraic K K']
 
-private theorem EquivariantModel.equivariant_baseChange (A : EquivariantModel K) {N : FiniteRankModel.{0} K'} (B : FiniteRankModel.BaseChange A.M N)
+private theorem EquivariantModel.equivariant_baseChange (A : EquivariantModel K) {N : FiniteRankModel.{0} K'}
+    (B : FiniteRankModel.BaseChange A.M N)
     {b : FiniteRankModel.GroupAction2 (finiteRenamingGroup CoordSlot) N}
     (hb : ∀ g S, (b.hom g).app Unit (B.app Unit S) = B.app Unit ((A.act.hom g).app Unit S)) :
     A.ModelTransportData N (B.appOrderHom Unit) b where
@@ -47,7 +49,8 @@ private theorem EquivariantModel.equivariant_baseChange (A : EquivariantModel K)
       (fun i => (A.F (PartitionPath.listSum2 (List.ofFn (x i)))).step (a i))
       (fun t j => A.power c t (fun i => x (j i)) (fun i => a (j i)) fun i => hx (j i)) v id
 
-theorem FrobeniusPointReduction.reduction_baseChange {A : EquivariantModel ℚ} {T : Closed2} {b : PlaceEmbedding A.M T} (r : FrobeniusPointReduction A b K) :
+theorem FrobeniusPointReduction.reduction_baseChange {A : EquivariantModel ℚ} {T : Closed2} {b :
+    PlaceEmbedding A.M T} (r : FrobeniusPointReduction A b K) :
     Nonempty (FrobeniusPointReduction A b K') := by
   obtain ⟨N, ⟨B⟩⟩ := r.res.M.exists_algebraic_base_change (K' := K')
   obtain ⟨a, ha⟩ := B.exists_lifted_group_action ⟨r.res.act, r.res.hActDim⟩

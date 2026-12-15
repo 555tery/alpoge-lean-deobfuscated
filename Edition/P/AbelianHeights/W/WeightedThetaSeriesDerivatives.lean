@@ -141,14 +141,14 @@ theorem hasDerivAt_weightedTheta_z (s : Multiset (Fin g)) {τ : Matrix (Fin g) (
     ring
   have hc : ∀ u : Fin g → ℝ, ‖2 * Real.pi * I * ((fun j => (u j : ℂ)) ⬝ᵥ v)‖ ≤
       2 * Real.pi * ‖v‖ * ∑ j, |u j| := fun u => by
-    have hDot : ‖(fun j => (u j : ℂ)) ⬝ᵥ v‖ ≤ ‖v‖ * ∑ j, |u j| := by
+    have hDotProductNormLe : ‖(fun j => (u j : ℂ)) ⬝ᵥ v‖ ≤ ‖v‖ * ∑ j, |u j| := by
       rw [dotProduct, Finset.mul_sum]
       refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_comm]
       exact mul_le_mul_of_nonneg_right (norm_le_pi_norm v j) (abs_nonneg _)
     rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos Real.pi_pos, Complex.norm_two, mul_one]
-    have := mul_le_mul_of_nonneg_left hDot (by positivity : (0 : ℝ) ≤ 2 * Real.pi)
+    have := mul_le_mul_of_nonneg_left hDotProductNormLe (by positivity : (0 : ℝ) ≤ 2 * Real.pi)
     linarith
   rw [hf]
   refine (hasDerivAt_tsum_exp _ _ t one_pos ?_ ?_).congr_deriv ?_

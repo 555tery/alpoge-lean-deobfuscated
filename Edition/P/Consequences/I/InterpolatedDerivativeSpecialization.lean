@@ -83,7 +83,7 @@ private def pullRestriction (z : RationalPoint2 R F) (hc : ∀ c : F, algebraMap
 
 end Pullback
 
-section DerivationExtension2
+section Lemmas8
 
 private theorem iterate_derivation_sum {R A : Type} [CommRing R] [CommRing A] [Algebra R A] (δ : Derivation R A A)
     (n : ℕ) {ι : Type} (s : Finset ι) (f : ι → A) : δ^[n] (∑ i ∈ s, f i) = ∑ i ∈ s, δ^[n] (f i) := by
@@ -146,7 +146,7 @@ private theorem iterate_partial_interpolation_sum (l : M) (j : 𝓑.Index2) (n :
   rw [coord_deriv_parameter_eq_inv_entry, iterate_deriv_mul_const _ (right_partial_zero_on_left_field2 P l (TaylorHomAndHankelProperties.inverse_eval_matrix_mem_left_sub P a j)), mul_vec_eq_of_cm_fixed_torsion,
     iterate_pd_coord]
 
-end DerivationExtension2
+end Lemmas8
 
 section Values
 

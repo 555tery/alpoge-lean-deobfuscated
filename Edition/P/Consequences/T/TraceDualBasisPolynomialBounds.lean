@@ -53,7 +53,7 @@ private theorem traceMatrix_det_ne_zero_and_dual_expansion (𝓑 : IntegralBasis
   have hinj := transcendental_iff_injective.1 hM.transcendental
   have hB0 : ∀ l, aeval 𝓑.t (B l) ≠ 0 := fun l h => hB l (hinj (by rw [h, map_zero]))
   set β : K := aeval 𝓑.t (∏ k, B k) with hβ
-  have hBeta : β ≠ 0 := by
+  have hBetaNe : β ≠ 0 := by
     rw [hβ, map_prod]; exact Finset.prod_ne_zero_iff.2 fun k _ => hB0 k
   have hcol : ∀ b,
       aeval 𝓑.t (∏ k ∈ Finset.univ.erase b, B k) * aeval 𝓑.t (B b) = β := by
@@ -68,7 +68,7 @@ private theorem traceMatrix_det_ne_zero_and_dual_expansion (𝓑 : IntegralBasis
     rw [h, aeval_mul_eq_smul, map_smul, smul_eq_mul, IntermediateField.coe_mul, coe_aeval_gen]
   set M : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) K :=
     (aeval 𝓑.t : F[X] →ₐ[F] K).toRingHom.mapMatrix (traceFormMatrix P A B) with hMDef
-  have hMAux2 : ∀ l b,
+  have hMEntry : ∀ l b,
       M l b = β ^ 2 * ((Algebra.trace F⟮𝓑.t⟯ K (𝓑.ω l * 𝓑.ω b) : F⟮𝓑.t⟯) : K) := by
     intro l b
     simp only [hMDef, RingHom.mapMatrix_apply, Matrix.map_apply, traceFormMatrix, Matrix.of_apply,
@@ -83,10 +83,10 @@ private theorem traceMatrix_det_ne_zero_and_dual_expansion (𝓑 : IntegralBasis
     intro a
     conv_lhs => rw [← 𝓑.ω.sum_repr (𝓑.dual a)]
     simp [hc, Algebra.smul_def]
-  have hPowerBound : M * c = β ^ 2 • (1 : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) K) := by
+  have hMulC : M * c = β ^ 2 • (1 : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) K) := by
     ext l a
     rw [Matrix.mul_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
-    simp_rw [hMAux2, mul_assoc]
+    simp_rw [hMEntry, mul_assoc]
     rw [← Finset.mul_sum]
     congr 1
     have h1 : ((Algebra.trace F⟮𝓑.t⟯ K (𝓑.ω l * 𝓑.dual a) : F⟮𝓑.t⟯) : K) =
@@ -102,28 +102,28 @@ private theorem traceMatrix_det_ne_zero_and_dual_expansion (𝓑 : IntegralBasis
     rw [← h1, 𝓑.trace_dualBasis_mul]
     split_ifs <;> simp
   have hDetAux4 : M.det * c.det = β ^ (2 * (𝓑.m + 1)) := by
-    rw [← Matrix.det_mul, hPowerBound, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin,
+    rw [← Matrix.det_mul, hMulC, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin,
       pow_mul]
   have hMdet : M.det ≠ 0 := fun h => by
-    rw [h, zero_mul] at hDetAux4; exact pow_ne_zero _ hBeta hDetAux4.symm
-  have hDetEval : aeval 𝓑.t (traceFormMatrix P A B).det = M.det := by
+    rw [h, zero_mul] at hDetAux4; exact pow_ne_zero _ hBetaNe hDetAux4.symm
+  have hDetEq : aeval 𝓑.t (traceFormMatrix P A B).det = M.det := by
     rw [hMDef, ← RingHom.map_det]; rfl
-  refine ⟨fun h => hMdet (by rw [← hDetEval, h, map_zero]), fun a => ?_⟩
+  refine ⟨fun h => hMdet (by rw [← hDetEq, h, map_zero]), fun a => ?_⟩
   have hadj : M.det • c = β ^ 2 • M.adjugate := by
     calc M.det • c = (M.adjugate * M) * c := by
           rw [Matrix.adjugate_mul, Matrix.smul_mul, Matrix.one_mul]
       _ = M.adjugate * (M * c) := Matrix.mul_assoc _ _ _
-      _ = β ^ 2 • M.adjugate := by rw [hPowerBound, Matrix.mul_smul, Matrix.mul_one]
-  have hAdjoinEq3 : ∀ b, M.det * c b a = β ^ 2 * M.adjugate b a := fun b => by
+      _ = β ^ 2 • M.adjugate := by rw [hMulC, Matrix.mul_smul, Matrix.mul_one]
+  have hDetMulC : ∀ b, M.det * c b a = β ^ 2 * M.adjugate b a := fun b => by
     have h := congrFun (congrFun hadj b) a
     simpa using h
   have hEvalAdjugate : ∀ b, aeval 𝓑.t ((traceFormMatrix P A B).adjugate b a) = M.adjugate b a := by
     intro b; rw [hMDef, ← RingHom.map_adjugate]; rfl
-  rw [hDetEval, hDual a, Finset.mul_sum, eval₂_finsetSum]
+  rw [hDetEq, hDual a, Finset.mul_sum, eval₂_finsetSum]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [eval₂_mul, eval₂_C, ← hAB b]
   simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul]
-  rw [← mul_assoc, hAdjoinEq3 b, hEvalAdjugate, ← hβ]
+  rw [← mul_assoc, hDetMulC b, hEvalAdjugate, ← hβ]
   linear_combination (-(M.adjugate b a * β * 𝓑.ω b)) * hcol b
 
 private theorem table_eq_reducedTrace (𝓑 : IntegralBasisData F K) {P : F[X][X]} {y : K} (hM : importedIsModel P 𝓑.t y)
@@ -151,15 +151,15 @@ variable {G : ℕ → ℕ} {g : ℕ} {H : ℝ}
 private theorem exists_polynomial_representation (hG : Good G) (hH : 0 ≤ H) {t y f : K} (h : DegreeCompatible F t y g H f) :
     ∃ (A : F[X][X]) (B : F[X]), B ≠ 0 ∧ IterateBivariateBound G g 1 H A ∧ IteratePolyBound G g 1 H B ∧
       aeval t B * f = A.eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y := by
-  obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, hAB⟩ := h
+  obtain ⟨A, B, hB, hA, hBAux, hAH, hBH, hAB⟩ := h
   have hg : g ≤ G^[1] g := hG.le_growth_iterate 1 g
   have h1 : 1 ≤ G^[1] g := by
     rw [Function.iterate_one]; exact Nat.one_le_of_lt (hG.lowerTail g)
-  have hFirst : (1 : ℝ) ≤ ((G^[1] g : ℕ) : ℝ) := by exact_mod_cast h1
-  have hHeightLe27 : H ≤ ((G^[1] g : ℕ) : ℝ) * (1 + H) := by nlinarith
+  have hOneLeIter : (1 : ℝ) ≤ ((G^[1] g : ℕ) : ℝ) := by exact_mod_cast h1
+  have hHLeIter : H ≤ ((G^[1] g : ℕ) : ℝ) * (1 + H) := by nlinarith
   exact ⟨A, B, hB,
-    ⟨hA.1.trans hg, fun i => ⟨(hA.2 i).trans hg, fun j => (hAH i j).trans hHeightLe27⟩⟩,
-    ⟨hBAux.trans hg, fun j => (hB8 j).trans hHeightLe27⟩, hAB⟩
+    ⟨hA.1.trans hg, fun i => ⟨(hA.2 i).trans hg, fun j => (hAH i j).trans hHLeIter⟩⟩,
+    ⟨hBAux.trans hg, fun j => (hBH j).trans hHLeIter⟩, hAB⟩
 
 private theorem degreeCompatible_of_representation (hH : 0 ≤ H) {G' : ℕ → ℕ} {k : ℕ} (hk : G^[k] g ≤ G' g)
     {t y f : K}
@@ -174,39 +174,39 @@ private theorem degreeCompatible_of_representation (hH : 0 ≤ H) {G' : ℕ → 
 end Main
 
 theorem dual_basis_degree_compatibility : LiftedTraceAndDualBasisBounds := by
-  intro G G' hGG' F K _ _ _ _ 𝓑 P y g H hC hM hMon hdeg hHeight hd
+  intro G G' hGG' F K _ _ _ _ 𝓑 P y g H hC hM hMon hDegBound hHeight hd
   have hG : Good G := hGG'.1
   have hG' : ∀ k ≤ 99, G^[k] g ≤ G' g := fun k hk => (hG.up le_rfl hk).trans (hGG'.2 g)
-  have hNotMaxIdeal : 0 ≤ height2 P :=
+  have hHeightNonneg : 0 ≤ height2 P :=
     Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => ht_nonneg _
-  have hHNonneg : 0 ≤ H := hNotMaxIdeal.trans hHeight
+  have hHNonneg : 0 ≤ H := hHeightNonneg.trans hHeight
   have hPc : ∀ i j, ht ((P.coeff i).coeff j) ≤ H := by
     intro i j
     refine le_trans ?_ hHeight
     by_cases hi : P.coeff i = 0
-    · rw [hi, coeff_zero, ht_zero]; exact hNotMaxIdeal
+    · rw [hi, coeff_zero, ht_zero]; exact hHeightNonneg
     by_cases hj : (P.coeff i).coeff j = 0
-    · rw [hj, ht_zero]; exact hNotMaxIdeal
+    · rw [hj, ht_zero]; exact hHeightNonneg
     exact le_trans (Finset.single_le_sum (f := fun j => ht ((P.coeff i).coeff j))
       (fun j _ => ht_nonneg _) (mem_support_iff.mpr hj))
       (Finset.single_le_sum (f := fun i => ∑ j ∈ (P.coeff i).support, ht ((P.coeff i).coeff j))
         (fun i _ => Finset.sum_nonneg fun j _ => ht_nonneg _) (mem_support_iff.mpr hi))
-  have hnNonneg : 0 < P.natDegree := hM.natDegree_pos
+  have hDegPos : 0 < P.natDegree := hM.natDegree_pos
   have hnm : P.natDegree = 𝓑.m + 1 := by
     rw [hM.natDegree_eq, Module.finrank_eq_card_basis 𝓑.ω, Fintype.card_fin]
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
   have hg1 : ∀ k, g ≤ G^[k] g := fun k => hG.le_growth_iterate k g
-  have hm1 : 𝓑.m + 1 ≤ G^[1] g := by rw [← hnm]; exact hdeg.1.trans (hg1 1)
+  have hm1 : 𝓑.m + 1 ≤ G^[1] g := by rw [← hnm]; exact hDegBound.1.trans (hg1 1)
   refine ⟨fun b hb => ?_, fun hω => ?_⟩
   · obtain ⟨A, B, hB, hA, hAbsLogLe, hAB⟩ := exists_polynomial_representation hG hHNonneg hb
     have hStepError := trace_eval_eq_aeval_trace_polynomial hM hMon A
-    have hTraceEq7 : ((Algebra.trace F⟮𝓑.t⟯ K (aeval 𝓑.t B * b) : F⟮𝓑.t⟯) : K) =
+    have hTraceEq : ((Algebra.trace F⟮𝓑.t⟯ K (aeval 𝓑.t B * b) : F⟮𝓑.t⟯) : K) =
         aeval 𝓑.t B * ((Algebra.trace F⟮𝓑.t⟯ K b : F⟮𝓑.t⟯) : K) := by
       rw [aeval_mul_eq_smul, map_smul, smul_eq_mul, IntermediateField.coe_mul, coe_aeval_gen]
-    have hNCast2 : (P.natDegree : K) ≠ 0 := Nat.cast_ne_zero.mpr hnNonneg.ne'
+    have hDegCastNe : (P.natDegree : K) ≠ 0 := Nat.cast_ne_zero.mpr hDegPos.ne'
     have hB' : IteratePolyBound G g 2 H ((P.natDegree : F[X]) * B) :=
-      iterate_poly_bound_nat_cast_mul hG hHNonneg (hdeg.1.trans (hg1 1)) hAbsLogLe
-    have hLe3 : IteratePolyBound G g 8 H (tracePolynomial P A) := iterate_bound_of_monic_model_operation hG hHNonneg hMon hnNonneg hdeg hPc hA
+      iterate_poly_bound_nat_cast_mul hG hHNonneg (hDegBound.1.trans (hg1 1)) hAbsLogLe
+    have hTraceBound : IteratePolyBound G g 8 H (tracePolynomial P A) := iterate_bound_of_monic_model_operation hG hHNonneg hMon hDegPos hDegBound hPc hA
     have hA' : IterateBivariateBound G g 10 H (C (P.natDegree : F[X]) * A - C (tracePolynomial P A)) := by
       refine ⟨?_, fun i => ?_⟩
       · refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
@@ -214,18 +214,18 @@ theorem dual_basis_degree_compatibility : LiftedTraceAndDualBasisBounds := by
         · rw [natDegree_C]; exact Nat.zero_le _
       · rw [coeff_sub, coeff_C_mul, coeff_C]
         have h1 : IteratePolyBound G g 9 H ((P.natDegree : F[X]) * A.coeff i) :=
-          iterate_poly_bound_mono hG hHNonneg (iterate_poly_bound_nat_cast_mul hG hHNonneg (hdeg.1.trans (hg1 1)) (hA.2 i))
+          iterate_poly_bound_mono hG hHNonneg (iterate_poly_bound_nat_cast_mul hG hHNonneg (hDegBound.1.trans (hg1 1)) (hA.2 i))
             (by norm_num)
         have h2 : IteratePolyBound G g 9 H (if i = 0 then tracePolynomial P A else 0) := by
           split_ifs
-          · exact iterate_poly_bound_mono hG hHNonneg hLe3 (by norm_num)
+          · exact iterate_poly_bound_mono hG hHNonneg hTraceBound (by norm_num)
           · exact polynomial_bound_zero2 (by positivity)
         exact iterate_poly_bound_sub hG hHNonneg h1 h2
-    refine degreeCompatible_of_representation hHNonneg (hG' 10 (by norm_num)) (mul_ne_zero (Nat.cast_ne_zero.mpr hnNonneg.ne') hB)
+    refine degreeCompatible_of_representation hHNonneg (hG' 10 (by norm_num)) (mul_ne_zero (Nat.cast_ne_zero.mpr hDegPos.ne') hB)
       hA' (iterate_poly_bound_mono hG hHNonneg hB' (by norm_num)) ?_
     rw [eval₂_sub, eval₂_mul, eval₂_C, eval₂_C]
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at hStepError hAB ⊢
-    rw [← hStepError, ← hAB, hTraceEq7, map_mul, map_natCast]
+    rw [← hStepError, ← hAB, hTraceEq, map_mul, map_natCast]
     field_simp
   · choose A B hB hA hAbsLogLe hAB using fun l => exists_polynomial_representation (G := G) hG hHNonneg (hω l)
     obtain ⟨hDetAux4, hDual⟩ := traceMatrix_det_ne_zero_and_dual_expansion 𝓑 hM hMon A B hB hAB
@@ -233,27 +233,27 @@ theorem dual_basis_degree_compatibility : LiftedTraceAndDualBasisBounds := by
       (Finset.card_le_univ _).trans (by rw [Fintype.card_fin]; exact hm1)
     have hPe : ∀ l, IteratePolyBound G g 4 H (∏ k ∈ Finset.univ.erase l, B k) :=
       fun l => iterate_poly_bound_finset_prod hG hHNonneg _ _ (hcard _) fun k _ => hAbsLogLe k
-    have hPEq2 : IteratePolyBound G g 4 H (∏ k, B k) := iterate_poly_bound_finset_prod hG hHNonneg _ _ (hcard _) fun k _ => hAbsLogLe k
+    have hProdBBound : IteratePolyBound G g 4 H (∏ k, B k) := iterate_poly_bound_finset_prod hG hHNonneg _ _ (hcard _) fun k _ => hAbsLogLe k
     have hT : ∀ l b, IteratePolyBound G g 14 H (traceFormMatrix P A B l b) := by
       intro l b
       have h1 : IteratePolyBound G g 6 H
           ((∏ k ∈ Finset.univ.erase l, B k) * ∏ k ∈ Finset.univ.erase b, B k) :=
         iterate_poly_bound_mul hG hHNonneg (hPe l) (hPe b)
       have h2 : IteratePolyBound G g 12 H (tracePolynomial P (A l * A b)) :=
-        iterate_bound_of_monic_model_operation hG hHNonneg hMon hnNonneg hdeg hPc (iterate_bivariate_bound_mul hG hHNonneg (hA l) (hA b))
+        iterate_bound_of_monic_model_operation hG hHNonneg hMon hDegPos hDegBound hPc (iterate_bivariate_bound_mul hG hHNonneg (hA l) (hA b))
       simp only [traceFormMatrix, Matrix.of_apply]
       exact iterate_poly_bound_mul hG hHNonneg (iterate_poly_bound_mono hG hHNonneg h1 (by norm_num)) h2
-    have hFourteenBound3 : 𝓑.m + 1 ≤ G^[14] g := hG.up hm1 (by norm_num)
-    have hdl : IteratePolyBound G g 19 H (traceFormMatrix P A B).det := iterate_poly_bound_det hG hHNonneg _ hFourteenBound3 hT
+    have hMLeIter : 𝓑.m + 1 ≤ G^[14] g := hG.up hm1 (by norm_num)
+    have hdl : IteratePolyBound G g 19 H (traceFormMatrix P A B).det := iterate_poly_bound_det hG hHNonneg _ hMLeIter hT
     have hadj : ∀ b a, IteratePolyBound G g 19 H ((traceFormMatrix P A B).adjugate b a) :=
-      iterate_poly_bound_adjugate_entry hG hHNonneg _ hFourteenBound3 hT
+      iterate_poly_bound_adjugate_entry hG hHNonneg _ hMLeIter hT
     set A' : Fin (𝓑.m + 1) → F[X][X] := fun a => ∑ b, C ((traceFormMatrix P A B).adjugate b a *
       (∏ k, B k) * ∏ k ∈ Finset.univ.erase b, B k) * A b with hAPrimeDef2
     have hA' : ∀ a, IterateBivariateBound G g 27 H (A' a) := by
       intro a
       refine iterate_bivariate_bound_finset_sum hG hHNonneg _ _ (hG.up (hcard _) (by norm_num)) fun b _ => ?_
       have h1 : IteratePolyBound G g 21 H ((traceFormMatrix P A B).adjugate b a * ∏ k, B k) :=
-        iterate_poly_bound_mul hG hHNonneg (hadj b a) (iterate_poly_bound_mono hG hHNonneg hPEq2 (by norm_num))
+        iterate_poly_bound_mul hG hHNonneg (hadj b a) (iterate_poly_bound_mono hG hHNonneg hProdBBound (by norm_num))
       have h2 : IteratePolyBound G g 23 H ((traceFormMatrix P A B).adjugate b a * (∏ k, B k) *
           ∏ k ∈ Finset.univ.erase b, B k) :=
         iterate_poly_bound_mul hG hHNonneg h1 (iterate_poly_bound_mono hG hHNonneg (hPe b) (by norm_num))
@@ -263,14 +263,14 @@ theorem dual_basis_degree_compatibility : LiftedTraceAndDualBasisBounds := by
     refine ⟨fun a => degreeCompatible_of_representation hHNonneg (hG' 27 (by norm_num)) hDetAux4 (hA' a)
       (iterate_poly_bound_mono hG hHNonneg hdl (by norm_num)) (hAB' a), fun l l' a j => ?_⟩
     have heq := table_eq_reducedTrace 𝓑 hM hMon A B A' (fun _ => (traceFormMatrix P A B).det) hAB hAB' l l' a
-    have hBLe2 : IteratePolyBound G g 21 H (B l * B l') :=
+    have hBMulBound : IteratePolyBound G g 21 H (B l * B l') :=
       iterate_poly_bound_mul hG hHNonneg (iterate_poly_bound_mono hG hHNonneg (hAbsLogLe l) (k' := 19) (by norm_num))
         (iterate_poly_bound_mono hG hHNonneg (hAbsLogLe l') (k' := 19) (by norm_num))
     have hD : IteratePolyBound G g 38 H (B l * B l' * (traceFormMatrix P A B).det) :=
-      iterate_poly_bound_mono hG hHNonneg (iterate_poly_bound_mul hG hHNonneg hBLe2 (iterate_poly_bound_mono hG hHNonneg hdl (k' := 21) (by norm_num)))
+      iterate_poly_bound_mono hG hHNonneg (iterate_poly_bound_mul hG hHNonneg hBMulBound (iterate_poly_bound_mono hG hHNonneg hdl (k' := 21) (by norm_num)))
         (by norm_num)
-    have hSumMul : IteratePolyBound G g 38 H (tracePolynomial P (A l * A l' * A' a)) :=
-      iterate_bound_of_monic_model_operation hG hHNonneg hMon hnNonneg hdeg hPc (iterate_bivariate_bound_mul hG hHNonneg
+    have hTraceMulBound : IteratePolyBound G g 38 H (tracePolynomial P (A l * A l' * A' a)) :=
+      iterate_bound_of_monic_model_operation hG hHNonneg hMon hDegPos hDegBound hPc (iterate_bivariate_bound_mul hG hHNonneg
         (iterate_bivariate_bound_mono hG hHNonneg (iterate_bivariate_bound_mul hG hHNonneg (hA l) (hA l')) (by norm_num)) (hA' a))
     have hQ : (𝓑.table l l' a).natDegree ≤ G^[38] g := by
       by_cases h0 : 𝓑.table l l' a = 0
@@ -278,7 +278,7 @@ theorem dual_basis_degree_compatibility : LiftedTraceAndDualBasisBounds := by
       · have h1 := 𝓑.tableBound l l' a h0
         have h2 : g + g ≤ G^[1] g := hG.val_add_le le_rfl le_rfl
         exact hG.up (by linarith [hd l, hd l']) (by norm_num : 1 ≤ 38)
-    have hq := iterate_poly_bound_of_exact_div hG hHNonneg (mul_ne_zero (mul_ne_zero (hB l) (hB l')) hDetAux4) hD hSumMul.2 hQ heq
+    have hq := iterate_poly_bound_of_exact_div hG hHNonneg (mul_ne_zero (mul_ne_zero (hB l) (hB l')) hDetAux4) hD hTraceMulBound.2 hQ heq
     exact (hq.2 j).trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hG' 43 (by norm_num))
       (by linarith))
 

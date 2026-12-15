@@ -19,7 +19,7 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {n : ℕ}
 def digitsEquiv2 (p n : ℕ) [Fact p.Prime] : ZMod (p ^ n) ≃ (Fin n → ZMod p) := Equiv.ofBijective _ (digits_bijective n)
 theorem digit_digitsEquiv_symm {i : ℕ} (hi : i < n) (v : Fin n → ZMod p) : slotCompression p i ((digitsEquiv2 p n).symm v) = v ⟨i, hi⟩ :=
   congrFun ((digitsEquiv2 p n).apply_symm_apply v) ⟨i, hi⟩
-def weightedDigitVector (D : WeightedSupportSystem W) (γ : ℕ → ℝ → ℝ≥0) (E : SampleDomain → Fin n → ZMod p) : W.M.F := weighted_digit_sum_mem D n γ ((digitsEquiv2 p n).symm ∘ E)
+def weightedDigitVector (D : WeightedSupportSystem W) (γ : ℕ → ℝ → ℝ≥0) (E : SampleDomain → Fin n → ZMod p) : W.M.F := weightedDigitConeSum D n γ ((digitsEquiv2 p n).symm ∘ E)
 
 variable [W.IsDense] (D : WeightedSupportSystem W) {γ γ' : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i))
   {E E' : SampleDomain → Fin n → ZMod p}

@@ -42,10 +42,10 @@ theorem exists_cover_piece_closure_contains {K₀ : Type} [Field K₀] [Algebra 
     unfold ProductCompatibility.zariskiDominated at h
     push Not at h
     exact h
-  choose! q e hqBound2 hqv hDivMul using hq
+  choose! q e hqHomog hqv hDivMul using hq
   have imported_bound_spec : S.zariskiDominated Set.univ Z := hDataZ ▸ (ProductCompatibility.locus_vanishing_iff_specialises S Z Z).2 fun _ _ _ h => h
   have h0 := imported_bound_spec (∏ c ∈ hR.toFinset, q c) (∑ c ∈ hR.toFinset, e c)
-    (IsHomogeneous.prod _ _ _ fun c hc => hqBound2 c (hR.mem_toFinset.1 hc)) fun p _ => by
+    (IsHomogeneous.prod _ _ _ fun c hc => hqHomog c (hR.mem_toFinset.1 hc)) fun p _ => by
       obtain ⟨c, hc, hcp⟩ := hcov p
       rw [map_prod]
       exact Finset.prod_eq_zero (hR.mem_toFinset.2 hc) (hqv c hc p hcp)

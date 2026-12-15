@@ -21,12 +21,14 @@ theorem determinantValuationBound_mono : restrictionInheritsBound := by
 theorem add_one_le_levelBound (d n L : ℕ) : L + 1 ≤ levelParameter d n L :=
   le_trans (by omega) (Nat.le_mul_of_pos_left _ (by positivity))
 
-theorem construction_growth_le_pow_sixteen {b : ℕ} (hb : 16 ≤ b) : Construction6.SumProductStateReduction2.stateReductionBound b ≤ b ^ 16 := by
+theorem construction_growth_le_pow_sixteen {b : ℕ} (hb : 16 ≤ b) :
+    Construction6.SumProductStateReduction2.stateReductionBound b ≤ b ^ 16 := by
   have p : ∀ {i j : ℕ}, i ≤ j → b ^ i ≤ b ^ j := Nat.pow_le_pow_right (by omega)
   have h : Construction6.SumProductStateReduction2.stateReductionBound b = b ^ 8 + 3 * b ^ 7 + 5 * b ^ 6 + 10 * b ^ 5 + 5 *
       b ^ 4 + 6 *
       b ^ 3 + 2 * b ^ 2 + 4 * b ^ 1 := by
-    simp only [Construction6.SumProductStateReduction2.stateReductionBound, Construction6.SumProductStateReduction2.scaledCoefficientBound,
+    simp only [Construction6.SumProductStateReduction2.stateReductionBound,
+        Construction6.SumProductStateReduction2.scaledCoefficientBound,
         Construction6.SumProductStateReduction2.scaledEvaluationBound, Construction6.SumProductStateReduction2.integralRootBound,
         Construction6.SumProductStateReduction2.shearBound]
     ring
