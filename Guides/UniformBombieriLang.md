@@ -3435,6 +3435,256 @@ It bounds $D(n,\delta)$ by
 $\operatorname{ackIterate}(20,1000200(n+1),\delta)$.
 The final theorem in the module uses $n=s+1$ and $\delta=s$: the initial invariant follows from $N\le s$ and nonnegativity of ideal height. Thus $s+1$ steps suffice for the initial set.
 
+#### The ideal-height and finite-union inputs to the recursion
+
+The induction uses [P.M22744 9–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22744.lean#L9-L31). In w501896 the index set $S$ is finite and $b$ is an extended natural number.
+If every $F_i$ has extended cardinality at most $b$ for $i\in S$, the result is
+$$
+\operatorname{encard}\left(\bigcup_{i\in S}F_i\right)\le\operatorname{encard}(S)b.
+$$
+The empty-index case is immediate because the union is empty.
+For the insert step $i\notin S$, split the union into $F_i$ and the union indexed by $S$.
+The extended-cardinality inequality for a union gives an upper bound by the sum of the two bounds:
+$$
+b+\operatorname{encard}(S)b=(1+\operatorname{encard}(S))b.
+$$
+The equality of the new index count with $1+\operatorname{encard}(S)$ uses the hypothesis $i\notin S$.
+No disjointness of the sets $F_i$ is needed.
+In the geometric recursion, the finite index set is the preceding family of irreducible pieces, not the set of points being covered.
+Finiteness follows from its finite extended-cardinality bound.
+The uniform count $B_3+1$ on each subsequent family thus gives $B_1(B_3+1)$ on their union.
+
+In w861963 the ideal associated to a point set $Z$ is
+$$
+I(Z)=\bigcap_{z\in Z}\ker(\operatorname{eval}_z:k[X_1,\ldots,X_N]\to k).
+$$
+The membership lemma w102101 says exactly that $P\in I(Z)$ if and only if $P$ vanishes on every point of $Z$.
+The proof of w224796 uses two parts of the irreducible-piece predicate.
+Nonemptiness makes $I(Z)$ proper: if it were the whole ring, evaluating $1$ at a point of $Z$ would give $1=0$.
+The product test in that predicate gives
+$$
+AB\in I(Z)\ \Longrightarrow\ A\in I(Z)\ \text{or}\ B\in I(Z).
+$$
+These are the two clauses of primality.
+The proof of w203500 bounds the height of this prime by the Krull dimension of the polynomial ring.
+Since the coefficient field has Krull dimension zero, the dimension formula gives
+$$
+\dim k[X_1,\ldots,X_N]=\dim k+N=N.
+$$
+This proves $\operatorname{ht}(I(Z))\le N$ in the form needed in the zero-step case.
+No assumption of algebraic closure is needed for these ideal lemmas.
+
+The subset lemma w403479 uses the relative closed-set description
+$$
+Z=\{x\in X:A(x)=0\text{ for every }A\in T\}.
+$$
+In particular $Z\subseteq X$ is a consequence of the piece predicate, not an extra assumption.
+For a piece $Y$ of the cut $Z\cap V(P)$, this gives $Y\subseteq Z$.
+Vanishing on $Z$ implies vanishing on $Y$.
+The separator belongs to $I(Y)$, whereas its specified nonvanishing point implies $P\notin I(Z)$.
+The strict inclusion of prime ideals increases height by at least one.
+This supplies the decrease of remaining depth in the recursion.
+The degree lemma w281881 enlarges a defining-degree bound using the same defining equations.
+It does not replace the zero locus by a different set.
+See the [reading auxiliary lemmas](../Edition/P/AdditionalResults/I/IrreducibleComponentCoverInduction.lean#L15-L37).
+
+#### The iterated Ackermann inequalities used to bound the recursion
+
+Write $J(k,j,x)$ for w199358 in [P.M90400 5–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90400.lean#L5-L18), retaining $\operatorname{ack}$ for the Mathlib Ackermann function:
+$$
+J(k,j,x)=(\operatorname{ack}(k,-))^{[j]}(x).
+$$
+The square-bracketed exponent denotes function iteration.
+The identities w602167 and w237640 are
+$$
+\begin{aligned}
+J(k,j+1,x)&=\operatorname{ack}(k,J(k,j,x)),\\
+J(k,j,J(k,j',x))&=J(k,j+j',x).
+\end{aligned}
+$$
+The inequality w027287 follows from $\operatorname{ack}(k,x)>x$, which gives $x\le J(k,j,x)$.
+In w235323 the source changes the level, argument and iteration count in separate steps.
+Pointwise monotonicity in the level gives $J(k,j,x)\le J(k',j,x)$ for $k\le k'$.
+Monotonicity of the iterate in its argument gives $J(k',j,x)\le J(k',j,x')$ for $x\le x'$.
+The inflationary property gives $J(k',j,x')\le J(k',j',x')$ for $j\le j'$.
+Composition of these inequalities gives the claimed three-variable bound.
+
+The comparison w895310 absorbs the count in one higher Ackermann level:
+$$
+J(k,j,x)\le\operatorname{ack}(k+1,j+x).
+$$
+For $j=0$ this is $x\le\operatorname{ack}(k+1,x)$.
+For the successor step, monotonicity and the successor identity give
+$$
+\begin{aligned}
+J(k,j+1,x)
+&=\operatorname{ack}(k,J(k,j,x))\\
+&\le\operatorname{ack}(k,\operatorname{ack}(k+1,j+x))\\
+&=\operatorname{ack}(k+1,j+x+1).
+\end{aligned}
+$$
+The last equality is the Ackermann recursion, not a numerical power identity.
+
+In [P.M90400 19–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90400.lean#L19-L35), v847862 gives $2^x\le\operatorname{ack}(3,x)$ from the explicit formula for level three.
+The main estimate w641148 is the pair
+$$
+(x+2)^{x+2}\le\operatorname{ack}(k,x),
+\qquad 250\le\operatorname{ack}(k,x)\quad(k\ge6).
+$$
+First apply w895310 to three iterations of level three.
+The inequalities $x+3\le\operatorname{ack}(5,x)$ and $\operatorname{ack}(5,x+1)\le\operatorname{ack}(6,x)$ give
+$$
+\begin{aligned}
+J(3,3,x)&\le\operatorname{ack}(4,x+3)\\
+&\le\operatorname{ack}(4,\operatorname{ack}(5,x))\\
+&=\operatorname{ack}(5,x+1)\\
+&\le\operatorname{ack}(6,x)\\
+&\le\operatorname{ack}(k,x).
+\end{aligned}
+$$
+Strict increase in the level and the formula for level two give $2x+4\le\operatorname{ack}(3,x)$.
+The inequality $x+2\le2^{x+2}$ then gives
+$$
+\begin{aligned}
+(x+2)^2&\le2^{2x+4}\\
+&\le2^{\operatorname{ack}(3,x)}\\
+&\le J(3,2,x).
+\end{aligned}
+$$
+A second use of the exponential bound gives
+$$
+\begin{aligned}
+(x+2)^{x+2}&\le(2^{x+2})^{x+2}\\
+&=2^{(x+2)^2}\\
+&\le2^{J(3,2,x)}\\
+&\le J(3,3,x).
+\end{aligned}
+$$
+For the constant bound, $\operatorname{ack}(3,x)\ge4$ implies $J(3,2,x)\ge2^4=16$.
+Then $J(3,3,x)\ge2^{16}\ge250$.
+Both desired inequalities follow from the bound for $J(3,3,x)$.
+
+The predicate w488775, reading Control, is the abbreviated inequality
+$$
+\mathcal C(k,j,x;a)\quad\Longleftrightarrow\quad a\le J(k,j,x).
+$$
+The base argument $x$ remains fixed throughout the arithmetic calculations.
+The rule v570375 starts with any $a\le x$.
+The rule mono enlarges the index without changing the controlled quantity.
+The composition rule v987712 states
+$$
+\begin{gathered}
+\mathcal C(k,j,x;a),\qquad C\le J(k',j',a),\qquad k'\le k\\
+\Longrightarrow\mathcal C(k,j'+j,x;C).
+\end{gathered}
+$$
+Indeed
+$$
+C\le J(k',j',a)\le J(k,j',J(k,j,x))=J(k,j'+j,x).
+$$
+This applies to a bound evaluated at an intermediate argument $a$, without requiring the function producing $C$ to be monotone.
+
+For the arithmetic rules in [P.M90400 42–51](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90400.lean#L42-L51), put $z=J(k,j,x)$ with $k\ge6$.
+Any constant at most $250$ is controlled at index $j+1$, by w641148.
+If $a,b\le z$, then
+$$
+a^b\le(z+2)^{z+2}\le J(k,j+1,x).
+$$
+For addition and multiplication it suffices to bound the result by $(z+2)^2$:
+$$
+a+b\le2z\le(z+2)^2,\qquad ab\le z^2\le(z+2)^2.
+$$
+The same square bound holds for $a+t$ when $t\le4$.
+Because $(z+2)^2\le(z+2)^{z+2}$, all three estimates are controlled at index $j+1$.
+These are add, mul and v639272 in the source.
+The factorial rule uses $a!\le a^a$ followed by the power rule.
+The maximum rule is different: $\max(a,b)\le z$ costs no additional iteration.
+To apply a two-operand rule the two input bounds must first be aligned to a common index.
+
+The level-changing rule v480059 in [P.M90400 52–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90400.lean#L52-L53) handles an iteration count that depends on the input.
+Suppose $k\ge5$ and
+$$
+C\le J(k,b,a),\quad \mathcal C(k+1,j,x;a),\quad \mathcal C(k+1,j,x;b).
+$$
+The comparison w895310 gives $C\le\operatorname{ack}(k+1,b+a)$.
+Since $k+1\ge6$, the addition rule bounds $b+a$ by $J(k+1,j+1,x)$.
+Monotonicity gives
+$$
+C\le\operatorname{ack}(k+1,J(k+1,j+1,x))=J(k+1,j+2,x).
+$$
+The higher level thus absorbs a variable iteration count with two additional iterations.
+The final recurrence rule v549216 assumes $f(i+1)\le J(k,j,f(i))$ at every $i$.
+Starting from the identity iterate at $f(0)$, composition at the successor step adds $j$ to $ji$.
+The resulting conclusion is $f(i)\le J(k,ji,f(0))$; no monotonicity of $f$ is imposed.
+See [reading iteration laws and estimates](../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L10-L42) and [reading Control rules](../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L44-L63).
+
+#### Keeping the recursion's exact iteration budget
+
+We now trace w841360 in [P.M24442 102–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24442.lean#L102-L118), retaining the recurrence notation $D,B_1,B_2,B_3$ above.
+The two hypotheses are
+$$
+c_1(t)\le J(7,100^3,t),\qquad c_2(t)\le J(20,100,t).
+$$
+The zero-step result follows by raising the first level from $7$ to $20$ and its index from $100^3$ to $1000200$.
+For the successor step the first maximum combines $\delta$ with $c_1(\delta)$:
+$$
+\mathcal C(20,1000000,\delta;B_1).
+$$
+Apply the second bound at $B_1$, rather than at the original $\delta$.
+Composition adds exactly $100$ to the index:
+$$
+\mathcal C(20,1000100,\delta;c_2(B_1)).
+$$
+Enlarge the bound on $B_1$ to the same index and take the maximum:
+$$
+\mathcal C(20,1000100,\delta;B_2).
+$$
+Apply the induction hypothesis at $B_2$.
+Put $L=1000200(n+1)+1000100$.
+Composition now gives
+$$
+\mathcal C(20,L,\delta;B_3).
+$$
+Enlarge the bound on $B_1$ to index $L$.
+Adding one to $B_3$ costs one iteration.
+With both operands bounded at $L+1$, multiplication bounds $B_1(B_3+1)$ at $L+2$.
+The independent sum $B_1+B_3$ is bounded at $L+1$; enlarge it to $L+2$.
+The final addition gives
+$$
+\mathcal C(20,L+3,\delta;B_1(B_3+1)+(B_1+B_3)).
+$$
+The exact numerical inequality needed at the end of the induction is
+$$
+L+3=1000200(n+1)+1000103\le1000200(n+2).
+$$
+Therefore $D(n,\delta)\le J(20,1000200(n+1),\delta)$.
+The proof only uses the two hypotheses at their actual arguments and the composition rule.
+In particular, monotonicity of $c_1$ or $c_2$ is not needed.
+
+In w511153, [P.M24442 119–131](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24442.lean#L119-L131), the function is $C(s)=D(s+1,s)$.
+Its index at level $20$ is $1000200(s+2)$.
+To control this index itself at level $21$, begin with $\mathcal C(21,1,s;250)$.
+A product gives $\mathcal C(21,2,s;250^2)$.
+Enlarging the first constant's index and multiplying gives $\mathcal C(21,3,s;250^3)$.
+Starting with $s$ at index zero, two small additions bound $s+2$ at index two.
+Enlarge that bound to index three.
+The product gives
+$$
+\mathcal C(21,4,s;250^3(s+2)).
+$$
+Since $1000200\le250^3$, the same bound holds for $1000200(s+2)$.
+The level-changing rule v480059 now takes $a=s$ and $b=1000200(s+2)$, both controlled at index four.
+It gives $\mathcal C(21,6,s;D(s+1,s))$.
+Enlarging the index to $100$ yields the precise bound
+$$
+C(s)\le J(21,100,s).
+$$
+The geometric recursion applies at depth $s+1$ using $N\le s$ and nonnegative prime ideal height.
+Its separator input uses coefficient-field removal with the given algebraic independence of $t$.
+Its component input is the first clause of the component-and-linear-image theorem.
+The numerical and geometric branches of w511153 thus give different clauses of the same recursive-cover conclusion.
+See [reading recursive_cover_bound_le and cast_val_of_dvd](../Edition/P/UniformPoints/R/RecursiveNondominatingPointCovers.lean#L108-L136).
+
 ### How the lift and the closure work
 
 Choose an $\Omega$-basis $b_1,\ldots,b_d$ of $K$. The rank hypothesis
@@ -3543,6 +3793,122 @@ The indexed growth estimate in line 56, using the bounds of P.M69354 59–66, gi
 
 See the [reading projection proof](../Edition/P/UniformPoints/D/DecompositionAndProjectionBounds.lean#L14-L60) and its [assembly](../Edition/P/UniformPoints/D/DecompositionAndProjectionBounds.lean#L61-L67).
 
+#### The exact level-seven bound on components and images
+
+The imported hierarchy $A$ is not Mathlib's Ackermann function.
+The separate comparison in [P.M05921 12–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05921.lean#L12-L45) starts from the iteration comparison w844177 and the exponential comparison v224196.
+For the tower function $S(k,x)$ (original w456828.w731930) the recursion is
+$$
+S(0,x)=x,\qquad S(k+1,x)=2^{S(k,x)}.
+$$
+Induction gives $S(k,x)\le J(3,k,x)$.
+At the successor step the exponential comparison bounds $2^{S(k,x)}$ by $\operatorname{ack}(3,S(k,x))$.
+The induction hypothesis and monotonicity in the argument bound the latter by $J(3,k+1,x)$.
+
+The estimate v957874 proves for all $k$ the auxiliary inequality
+$$
+2^k(x+1)\le J(3,k,x)+1.
+$$
+At $k=0$ both sides are $x+1$.
+The level-two formula $\operatorname{ack}(2,u)=2u+3$ and monotonicity in the level imply
+$$
+\operatorname{ack}(3,u)+1\ge2(u+1).
+$$
+Applying this to $u=J(3,k,x)$ and multiplying the induction hypothesis by two proves the successor case.
+At $k=20$ the coefficient $2^{20}$ is larger than $70000$, so lowering that coefficient absorbs the extra $1$ on the right, even at $x=0$.
+Thus
+$$
+70000x+70000\le J(3,20,x).
+$$
+
+The hierarchy comparison v044035 is
+$$
+A(j,x)\le\operatorname{ack}(j+4,70000x+70000).
+$$
+At $j=0$, the source unfolds $A(0,x)=T(99,x)=S(99,x+65536)$.
+The tower and one-level iteration comparisons give
+$$
+S(99,x+65536)\le J(3,99,x+65536)\le\operatorname{ack}(4,99+x+65536).
+$$
+The last argument is at most $70000x+70000$, proving the base case.
+For the successor step use the induction hypothesis at a variable $y$.
+The affine bound above and the increase of level from three to $j+4$ give
+$$
+70000y+70000\le J(j+4,20,y).
+$$
+Consequently
+$$
+A(j,y)\le\operatorname{ack}(j+4,J(j+4,20,y))=J(j+4,21,y).
+$$
+The hierarchy recursion is $A(j+1,x)=(A(j,-))^{[x+99]}(x)$.
+The proof uses the previously established monotonicity of $A(j,-)$ to compare its iterates with iterates of $J(j+4,21,-)$.
+The latter is already a twenty-one-fold iterate, so repeating it $x+99$ times gives a single iterate with count $21(x+99)$.
+The comparison then yields
+$$
+\begin{aligned}
+A(j+1,x)&\le J(j+4,21(x+99),x)\\
+&\le\operatorname{ack}(j+5,21(x+99)+x)\\
+&\le\operatorname{ack}(j+5,70000x+70000).
+\end{aligned}
+$$
+The final step compares the natural-number arguments.
+See [reading hierarchy comparison](../Edition/P/AdditionalResults/A/AckermannBoundsForGrowthHierarchy.lean#L17-L50) and [reading tower definition](../Edition/P/AdditionalResults/P/PowerTowerBoundCalculus.lean#L88-L91).
+
+In [P.M69354 57–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69354.lean#L57-L60), v865427 applies the hierarchy comparison at $j=3$.
+Use the affine bound again, raising the level from three to seven:
+$$
+\begin{aligned}
+A(3,y)&\le\operatorname{ack}(7,70000y+70000)\\
+&\le\operatorname{ack}(7,J(7,20,y))\\
+&=J(7,21,y).
+\end{aligned}
+$$
+The uniform bound $U(i,g)$ is $(A(3,-))^{[i]}(g)$.
+The recurrence rule v549216 at budget $21$ therefore gives w847157:
+$$
+U(i,g)\le J(7,21i,g).
+$$
+This is a comparison, not an identification of $U$ with $J$.
+
+For the component numerical budget w813017 start with $s$ at index zero of level seven.
+Adding one bounds $s+1$ at index one.
+Raise the bound on $s$ to index one and apply the power rule:
+$$
+\mathcal C(7,2,s;(s+1)^s).
+$$
+Multiply the two equal factors at index two, giving their product at index three.
+The term $s^2$ is controlled at the same index.
+Adding the products at index three, then adding $s$ and then one, gives
+$$
+\mathcal C(7,6,s;b(s)).
+$$
+The comparison for $U(9,-)$ costs $189$ iterations.
+Composition therefore yields
+$$
+U(9,b(s))\le J(7,195,s)\le J(7,100^2,s).
+$$
+The first index is $195=189+6$.
+The final bound is $E(100^2,s)$ in the source's abbreviation $E(j,s)=J(7,j,s)$.
+
+The common component and projection bound in [P.M96057 55–56](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96057.lean#L55-L56) uses the parameter $2s+1$.
+The sum $s+s$ costs one iteration and the addition of one costs another.
+This gives
+$$
+\mathcal C(7,2,s;2s+1).
+$$
+The component numerical estimate at this argument and composition give
+$$
+\mathcal C(7,10002,s;U(9,b(2s+1))).
+$$
+The projection estimate applies $U(9,-)$ once more.
+Using the same iteration comparison adds $189$ to the index:
+$$
+\mathcal C(7,10191,s;U(9,U(9,b(2s+1)))).
+$$
+Since $10191\le100^3$, the common function satisfies the hypothesis $c_1(s)\le J(7,100^3,s)$ used by the recursive cover.
+The original double application of $U$ has been retained.
+Compare [reading component growth](../Edition/P/UniformPoints/E/EffectiveIrreducibleComponentCovers.lean#L61-L71) and [reading projection assembly](../Edition/P/UniformPoints/D/DecompositionAndProjectionBounds.lean#L61-L67).
+
 ### Descending the component and image bounds to the original field
 
 The last two calls in P.M96057 55–61 use [P.M93769 123–193](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93769.lean#L123-L193). Here $K/k$ is a field extension, with $k$ algebraically closed for the component and projection arguments. The point embedding is coordinatewise application of $k\to K$. We distinguish the inverse image of a set of $K$-points from the zero locus over $k$ of its vanishing ideal of polynomials with coefficients in $k$.
@@ -3608,6 +3974,72 @@ The final three branches (lines 17–20) use this common bound in different ways
 - The point-count lemma uses the general-type hypothesis on all tuples satisfying the equations of $X$, and gives cardinality at most $a\le B$.
 
 The three branches share the cover construction. The proof of P.M93940 supplies the two general-type inputs from earlier results. See the corresponding [reading assembly](../Edition/P/UniformPoints/A/ActiveRoleAssembly.lean#L12-L25).
+
+#### From the indexed budget to the single Ackermann value
+
+The final comparison v761359 in [P.M93769 9–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93769.lean#L9-L15) requires $m\ge6$ and $j\le10^7$.
+The inequality w895310 first gives $J(m,j,x)\le\operatorname{ack}(m+1,j+x)$.
+To absorb the argument $j+x$, put $y=\operatorname{ack}(m+1,x)$.
+The two facts used by the source are $250\le y$, from w641148 at level $m+1$, and $x<y$.
+They give
+$$
+\begin{aligned}
+j+x&\le252^2(y+2)\\
+&\le(y+2)^3\\
+&\le(y+2)^{y+2}.
+\end{aligned}
+$$
+For the first inequality use $j\le10^7$ and $y\ge250$; the constant $252^3$ already exceeds $10^7+250$.
+For the second inequality use $252\le y+2$ twice and multiply by $y+2$.
+For the third use $3\le y+2$.
+Apply w641148 at level $m$ with argument $y$.
+The resulting upper bound satisfies
+$$
+\operatorname{ack}(m,y)=\operatorname{ack}(m+1,x+1)\le\operatorname{ack}(m+2,x).
+$$
+The monotonicity and successor equation now give
+$$
+\begin{aligned}
+J(m,j,x)&\le\operatorname{ack}(m+1,j+x)\\
+&\le\operatorname{ack}(m+1,\operatorname{ack}(m+2,x))\\
+&=\operatorname{ack}(m+2,x+1).
+\end{aligned}
+$$
+This proves the conversion with the restrictions on the level and iteration count preserved.
+See [reading ackIterate_le_ack](../Edition/P/UniformPoints/C/CutOutSetsDescentAndProjection.lean#L14-L20).
+
+For [P.M87477 11–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87477.lean#L11-L15), the source first uses $N\le\sigma$ to get $N\sigma\le\sigma^2$.
+The fixed-argument control for $s=\sigma^2+\sigma$ is at index two of level $21$.
+Indeed $\sigma$ is controlled at zero, its square at one, and the sum at two.
+The recursive-cover function at argument $s$ is bounded by one hundred iterations of level $21$.
+Composition gives
+$$
+\mathcal C(21,102,\sigma;a),\qquad a=C(s).
+$$
+Raise the bound for $s$ to index $102$; addition gives $\mathcal C(21,103,\sigma;a+s)$.
+The component-and-image bound is $D(a+s)\le J(7,100^3,a+s)$.
+Composition raises level seven to level $21$ and adds $100^3$ iterations:
+$$
+\mathcal C(21,1000103,\sigma;b),\qquad b=D(a+s).
+$$
+Thus the two operands are controlled at independent explicit indices.
+The final Lean expression applies the outer add rule with common input index $1000200$.
+For the inner multiplication one can enlarge both operands to $1000198$; the product is then controlled at $1000199$.
+Enlarging the bound for $a$ to $1000199$ controls $ab+a$ at $1000200$.
+Enlarge the bound for $b$ to $1000200$ and use the outer rule.
+This gives
+$$
+\mathcal C(21,1000201,\sigma;ab+a+b).
+$$
+The output index is one greater than the explicit input index.
+It is at most $10^7$, so the conversion v761359 with $m=21$ yields
+$$
+ab+a+b\le J(21,1000201,\sigma)\le\operatorname{ack}(23,\sigma+1).
+$$
+This calculation uses the particular function $C$ from the recursive cover and $D$ from the component-and-image input.
+Neither function is required to be monotone.
+The same two-parameter bounded family then serves all three consequences of the theorem.
+Compare [reading field_setup_consequence](../Edition/P/UniformPoints/A/ActiveRoleAssembly.lean#L12-L25).
 
 ## The short deductions worth reading first
 
