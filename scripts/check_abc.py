@@ -301,6 +301,16 @@ end
     ])
 
 
+def ideal_power_descent_original_checks(directory):
+    """Replay P.M90617 solely in the comparison harness, not the reading edition."""
+    return "\n".join([
+        "section",
+        original(directory, "P.M90617", (3, 225)),
+        "end",
+        CHECK_PAIRS.replace("PAIRS", "(`w439130.w846084.w548576, `RationalAbcReading.Elimination.descentWeightBound),\n    (`w439130.w846084.w309003, `RationalAbcReading.Elimination.exponentEmbedding_injective),\n    (`w439130.w846084.slice, `RationalAbcReading.Elimination.residueSlice),\n    (`w439130.w846084.w673128, `RationalAbcReading.Elimination.coeff_residueSlice),\n    (`w439130.w846084.w829274, `RationalAbcReading.Elimination.residueSlice_add),\n    (`w439130.w846084.w593475, `RationalAbcReading.Elimination.residueSliceAddHom),\n    (`w439130.w846084.w691646, `RationalAbcReading.Elimination.exponentEquation_iff),\n    (`w439130.w846084.w980398, `RationalAbcReading.Elimination.residueSlice_mul_expand),\n    (`w439130.w846084.w207439, `RationalAbcReading.Elimination.descentWeightBound_mul),\n    (`w439130.w846084.w422395, `RationalAbcReading.Elimination.descentWeightBound_pow),\n    (`w439130.w846084.w567770, `RationalAbcReading.Elimination.ideal_power_le_generator_powers),\n    (`w439130.w846084.w550129, `RationalAbcReading.Elimination.descend_from_ideal_power)"),
+    ])
+
+
 def uniform_comparisons(directory):
     """Run after abc_certificate, reusing the integer height and Witt definitions."""
     # Turn the original pointwise theorem header into a proposition. Preserve
@@ -457,7 +467,7 @@ def comparisons(directory):
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
-                      elimination_comparisons(directory), uniform_comparisons(directory),
+                      elimination_comparisons(directory), ideal_power_descent_original_checks(directory), uniform_comparisons(directory),
                       local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
 
 
