@@ -1,0 +1,92 @@
+name: Complement localization verification
+on:
+  push:
+    branches: [ci/complement-localization]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e90223c14da285651e35a918052501be9f17cef9
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          set -eu
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build standalone reading edition and audit existing results
+        run: |
+          set -eu
+          lean --version
+          lake exe cache get $(grep -rh '^import Mathlib\.' RationalAbc | cut -d' ' -f2 | sort -u)
+          python3 scripts/check_abc.py
+      - name: Compare original type and audit the new proof
+        run: |
+          python3 - <<'PY'
+          import csv, gzip, hashlib, subprocess
+          from urllib.request import urlopen
+          base = 'https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/'
+          def read(mod):
+              with gzip.open('data/source-files.tsv.gz', 'rt') as f:
+                  row = next(r for r in csv.DictReader(f, delimiter='\t') if r['project']=='project-11' and r['module']=='P.'+mod)
+              with urlopen(base+mod+'.lean', timeout=45) as f:
+                  data = f.read()
+              assert hashlib.sha256(data).hexdigest() == row['sha256']
+              return data.decode().splitlines()
+          src = read('M90908')
+          original = '\n'.join(src[6:14]+['']+src[114:116]+['']+src[194:199])
+          assert original.endswith(':= by')
+          original += '\n  exact RationalAbcReading.Elimination.descend_monic_relation f G p hp hmem'
+          code = 'import RationalAbc\nimport Lean.Util.CollectAxioms\nopen MvPolynomial\nnoncomputable section\nnamespace w439130.w846084\n' + original + '\nend w439130.w846084\n' + '''
+          open RationalAbcReading.Elimination
+          example : @w439130.w846084.w951984 = @ComplementFractionField := rfl
+          example : @w439130.w846084.w395565 = @localizeVariables := rfl
+          example : @w439130.w846084.w613272 = @localizeNestedCoefficients := rfl
+          #print axioms descend_monic_relation
+          #print axioms localizedShift_commutes
+          #print axioms localizeVariables_injective
+          open Lean in
+          run_cmd do
+            let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+            for decl in [``descend_monic_relation, ``localizedShift_commutes, ``localizeVariables_injective, ``isUnit_localize_of_supported] do
+              let axioms ← Lean.collectAxioms decl
+              unless (axioms.filter fun ax => !allowed.contains ax).isEmpty do
+                throwError "Unexpected axioms: {decl}: {axioms}"
+              Lean.logInfo m!"Complement-localization audit passed: {decl}: {axioms}"
+          '''
+          subprocess.run(['lake','env','lean','--stdin'], input=code, text=True, check=True)
+          PY
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e90223c14da285651e35a918052501be9f17cef9
+          persist-credentials: false
+      - run: python3 scripts/routes.py --update
+      - run: git diff --exit-code -- Edition/STATUS.md
+      - run: python3 scripts/edition.py --verify
+      - run: python3 scripts/check.py
+      - name: Verify original archives and the two modules
+        run: |
+          set -eu
+          d=$(mktemp -d)
+          for n in 10 11; do
+            f="Arithmetic_part${n}of14.tar.gz"
+            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+          done
+          grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
+          (cd "$d" && sha256sum -c expected.sha256)
+          for m in M90908; do
+            python3 scripts/inventory.py --read "$d" project-11 "P.$m" > "$d/$m.lean"
+            curl --fail --location --retry 2 "https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/$m.lean" -o "$d/$m.mirror.lean"
+            cmp "$d/$m.lean" "$d/$m.mirror.lean"
+            sha256sum "$d/$m.lean"
+          done
+          nl -ba "$d/M90908.lean" | sed -n '9,14p;195,199p'
