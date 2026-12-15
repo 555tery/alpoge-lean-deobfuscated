@@ -136,13 +136,19 @@ private theorem translate_rename_slot (l : Fin d) (z : ℤ) (R : WittCoordinateP
     have hw : WittVector.map (rename (slotEmbed (n := n) l) : WittCoordinatePolynomial K (constantDepth 1 n) →ₐ[K] WittCoordinatePolynomial K (constantDepth d n)).toRingHom
         ((mapFamily (C : K →+* WittCoordinatePolynomial K (constantDepth 1 n)) (integerWittPoint p K fun _ => z) + wittVariables p (constantDepth 1 n) K : WittFamily p (Fin 1) _) u.1.1) =
         (mapFamily (C : K →+* WittCoordinatePolynomial K (constantDepth d n)) (integerWittPoint p K (Pi.single l z)) + wittVariables p (constantDepth d n) K : WittFamily p (Fin d) _) l := by
-      rw [Pi.add_apply, Pi.add_apply, map_add, mapFamily_apply, mapFamily_apply, integerWittPoint, integerWittPoint, map_intCast, Pi.single_eq_same]
+      simp only [Pi.add_apply, map_add, mapFamily_apply, integerWittPoint, Pi.single_eq_same, map_intCast]
       congr 1
-      refine WittVector.ext fun j => ?_
+      ext1 j
       rw [WittVector.map_coeff]
       by_cases h : j < n
-      · simp [wittVariables, constantDepth, h, slotEmbed]
-      · simp [wittVariables, constantDepth, h]
+      · rw [Coord.coeff_lt_depth (show j < constantDepth 1 n u.1.1 from h),
+          Coord.coeff_lt_depth (show j < constantDepth d n l from h), rename_X]
+        rfl
+      · have h1 : (wittVariables p (constantDepth 1 n) K u.1.1).coeff j = 0 := by
+          simp [wittVariables, constantDepth, h]
+        have h2 : (wittVariables p (constantDepth d n) K l).coeff j = 0 := by
+          simp [wittVariables, constantDepth, h]
+        rw [h1, h2, map_zero]
     exact (congrArg (fun w => WittVector.coeff w u.1.2) hw).symm.trans (WittVector.map_coeff _ _ _)
   exact DFunLike.congr_fun key R
 
