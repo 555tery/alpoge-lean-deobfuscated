@@ -11,6 +11,8 @@ import RationalAbc.Elimination.WittCharacterDerivative
 import RationalAbc.Elimination.WittCharacterCriterion
 import RationalAbc.Elimination.WittDerivativeBaseChange
 import RationalAbc.Elimination.WittCharacterSlotGrading
+import RationalAbc.Elimination.WittTranslationRepresentation
+import RationalAbc.Elimination.WittOriginalRepresentation
 import RationalAbc.Elimination.IdealPowerDerivative
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
