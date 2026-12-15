@@ -1,5 +1,6 @@
 import Mathlib.Algebra.MvPolynomial.Supported
 import Mathlib.RingTheory.Algebraic.Denominator
+import Mathlib.RingTheory.Ideal.GoingUp
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.RingTheory.MvPolynomial.Ideal
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
