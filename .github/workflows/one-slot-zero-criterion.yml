@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: d394dc046ecf4d23a74d74a33b9e43dbf1e89360
+          ref: a3625c6e3a57ef98bdbcab49465f5453945ca57f
           persist-credentials: false
       - name: Install pinned Lean toolchain
         run: |
@@ -32,7 +32,7 @@ jobs:
           d=$(mktemp -d)
           for n in 10 11; do
             f="Arithmetic_part${n}of14.tar.gz"
-            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+            curl --fail --location --connect-timeout 60 --max-time 240 --retry 4 --retry-all-errors "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
           done
           grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
           (cd "$d" && sha256sum -c expected.sha256)
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: d394dc046ecf4d23a74d74a33b9e43dbf1e89360
+          ref: a3625c6e3a57ef98bdbcab49465f5453945ca57f
           persist-credentials: false
       - run: python3 scripts/routes.py --update
       - run: git diff --exit-code -- Edition/STATUS.md
@@ -55,7 +55,7 @@ jobs:
           d=$(mktemp -d)
           for n in 10 11; do
             f="Arithmetic_part${n}of14.tar.gz"
-            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+            curl --fail --location --connect-timeout 60 --max-time 240 --retry 4 --retry-all-errors "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
           done
           grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
           (cd "$d" && sha256sum -c expected.sha256)
