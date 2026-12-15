@@ -117,8 +117,14 @@ theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ
         (mapFamily (C : K →+* A) (integerWittPoint p K z) +
           wittVariables p (constantDepth d n) K) : A →+* A)
         (wittVariables p (constantDepth d n) K) i) = _
-    rw [truncate_eval_variables, hcast]
-    rfl
+    calc
+      _ = WittVector.truncate n
+          ((mapFamily (C : K →+* A) (integerWittPoint p K z) +
+            wittVariables p (constantDepth d n) K) i) :=
+        truncate_eval_variables (K := K) (dep := constantDepth d n)
+          (mapFamily (C : K →+* A) (integerWittPoint p K z) +
+            wittVariables p (constantDepth d n) K) i
+      _ = WittVector.truncate n (u i) := by rw [hcast] <;> rfl
   have hfamily : ∀ l, WittVector.truncate (dep l)
       (mapFamily (E : A →+* A) (gridSubstitution p n K dep Ξ) l) =
       WittVector.truncate (dep l) ((mapFamily (algebraMap K A) y + η) l) := by
